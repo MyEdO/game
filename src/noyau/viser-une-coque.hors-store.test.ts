@@ -1,0 +1,225 @@
+/**
+ * VISER L'EMPLACEMENT D'UNE COQUE par la surface du noyau (`./index`) : la fenêtre d'attaque l'offre, le jet en porte le
+ * malus, le Critique s'ouvre là. EDOC 07 l.314, l.332-347 ; MDG 13 l.571-584 ; LDB 14 l.73 ; #7491
+ */
+import { afterEach, describe, expect, it } from 'vitest';
+import { creerPartie, etatInitialDuJeu, fenetreDAttaque, type EntreesDeLaPartie, type Partie } from './index';
+import { catalogueDuBanc } from './banc.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { lieuxVisables } from './fenetreDAttaque';
+import { critiquesDeNavireDe } from '../engine/journal.testkit';
+import { documentDeCritiques } from '../engine/shipCritical.testkit';
+import { hasCondition } from '../engine/conditions';
+import { vehicleCombatant } from '../engine/vehicle';
+import { faitsDe } from '../engine/faits';
+import { ligneDeRegle } from '../engine/reglesChiffrees';
+import { montantAffiche, type Combatant } from '../engine/types';
+import { recomputeLoadout } from '../engine/items';
+import type { FabriqueDId } from '../engine/fabriqueDId';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
+import { arena } from './mapSpec';
+import { avecRencontres } from './monde/encounterAuthoring';
+import { garanti } from '../lib/garanti';
+
+const SOURCE = { book: 'mer-des-griffes', page: 1 };
+const chute = [{ op: 'fall', hauteur: { metres: 1 } }];
+const moitie = [{ op: 'wounds', amount: { parTranche: 2, of: { degatsDuCoup: true } }, ignoreTB: false, ignoreAP: false }];
+const horsDUsage = [{ op: 'condition', id: { id: 'vehicule-hors-d-usage' }, value: 1 }];
+
+/** Le livre du jeu, plus deux tables de coque que rien d'autre n'écrit : `carriole` (sans tirage : essieu, plateau) et
+ *  `nef` (enveloppe et nacelle, tirées), leurs Critiques, et un véhicule pour chacune. */
+const CAT: Catalogue = (() => {
+  const base = catalogueDuBanc();
+  const vehicule = (id: string, de: string) => {
+    const { alsoIn: _, ...v } = garanti(entreeDe('vehicles', de, base), de, 'véhicule');
+    return { ...v, id, label: `Fixture ${id}`, tableDeCoque: { id: `table-${id}` }, hull: { ...v.hull!, char: { ...v.hull!.char, endurance: 10 } } };
+  };
+  const document = (table: string, lieu: string, entries: unknown[], sides?: number) => documentDeCritiques(table as never, lieu as never, entries as never, sides);
+  return composer({
+    ...bibliothequeDe(base),
+    'localisations-de-coque.json': [...base['localisations-de-coque.json'],
+      ...['essieu', 'plateau', 'enveloppe', 'nacelle'].map((id) => ({ id, type: 'localisations-de-coque', label: `Fixture ${id}`, source: SOURCE }))],
+    'tables-de-coque.json': [...base['tables-de-coque.json'],
+      { id: 'table-carriole', type: 'tables-de-coque', label: 'Carriole', source: SOURCE, critiqueAZero: 'depassement' },
+      { id: 'table-nef', type: 'tables-de-coque', label: 'Nef', source: SOURCE, critiqueAZero: 'depassement', parDefaut: { id: 'nacelle' },
+        tirage: { selon: 'aucun', entries: [{ min: 1, max: 60, localisation: { id: 'enveloppe' } }, { min: 61, max: 100, localisation: { id: 'nacelle' } }] } }],
+    'critiques-de-coque.json': [...base['critiques-de-coque.json'],
+      document('table-carriole', 'essieu', [{ id: 'essieu-rompu', label: 'Essieu rompu', note: 'Fixture.', ops: horsDUsage, crewHit: { crewTarget: { occupants: 'tous' }, ops: chute } }]),
+      document('table-carriole', 'plateau', [{ id: 'plateau-troue', label: 'Plateau troué', note: 'Fixture.', crewHit: { crewTarget: { occupants: 'un' }, ops: moitie } }]),
+      document('table-nef', 'enveloppe', [{ min: 1, max: 6, id: 'toile-eraflee', label: 'Toile éraflée', note: 'Fixture.' }], 6),
+      document('table-nef', 'nacelle', [{ id: 'nacelle-crevee', label: 'Nacelle crevée', note: 'Fixture.' }])],
+    'vehicles.json': [...base['vehicles.json'], vehicule('carriole', 'charrette'), vehicule('nef', 'barque-fluviale')],
+  } as never, base.composition);
+})();
+
+const COQUE = 'enemy-enc-0';
+const OCCUPANTS = ['enemy-enc-1', 'enemy-enc-2'];
+const [SOLDAT, CHASSEUR] = ['soldat', 'chasseur'] as const;
+
+let partie: Partie | null = null;
+afterEach(() => { partie?.fermer(); partie = null; });
+const etat = () => partie!.etat();
+const enJeu = (id: string): Combatant => garanti(etat().battle!.combatants.find((c) => c.id === id), id, 'combattant');
+const entrees = () => etat().battle!.log.map((l) => l.entree);
+const critiquesDits = () => critiquesDeNavireDe(entrees());
+
+/** Le chasseur de scénario, sa fronde en main. */
+function frondeur(idNeuf: FabriqueDId): Combatant {
+  const [h] = groupeDeScenario(idNeuf, 'chasseur');
+  const { uid } = h.items!.find((i) => i.trappingId === 'fronde')!;
+  h.loadouts = [{ id: 'fronde', main: uid }];
+  h.activeLoadoutId = 'fronde';
+  recomputeLoadout(h);
+  return h;
+}
+
+/** Le combat où `role` (le soldat au contact, le chasseur à trois cases) tient le tour face à `vehicule` et à ses deux
+ *  occupants, que le même siège mène en MJ : chaque dé de la coque s'ouvre. */
+function face(vehicule: string, role: typeof SOLDAT | typeof CHASSEUR, cat = CAT): void {
+  const entreesDuJeu: EntreesDeLaPartie = { graine: 7, catalogue: cat, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+  const brigand = (y: number) => ({ creature: { id: 'humain' }, pos: { x: 15, y }, label: `Occupant ${y}` });
+  const scene = avecRencontres(arena({ id: 'cour', label: 'Cour', w: 20, h: 14, heroStart: { x: 3, y: 6 } }), [
+    { id: 'enc', enemies: [{ vehicule: { id: vehicule }, pos: { x: 8, y: 6 }, label: 'Coque', crewIds: OCCUPANTS }, brigand(2), brigand(11)] as never },
+  ]);
+  const ouverture = creerPartie(etatInitialDuJeu(), entreesDuJeu);
+  ouverture.lancer({ party: role === SOLDAT ? groupeDeScenario(idsDeTest, SOLDAT) : [frondeur(idsDeTest)], scene, projet: null, combatDirect: 'enc' });
+  draineCascade(ouverture.etat);
+  ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
+  const garde = ouverture.etat();
+  ouverture.fermer();
+  const battle = garde.battle!;
+  const heros = battle.combatants.find((c) => c.kind === 'heros')!;
+  heros.pos = { x: role === SOLDAT ? 7 : 4, y: 6 };
+  partie = creerPartie({ ...garde, net: { ...garde.net, gmSeat: 0 }, battle: { ...battle, turn: battle.order.indexOf(heros.id), acted: false, movementUsed: 0 } }, entreesDuJeu);
+}
+
+const declarer = () => {
+  const c = enJeu(COQUE);
+  partie!.envoyer({ type: 'cliquerLaCase', args: [{ ...c.pos! }, c.id, { confirm: true }] });
+};
+const viser = (lieu: string | null) => partie!.envoyer({ type: 'jetRegler', args: ['attaque', 'localisation', lieu] });
+const offres = () => fenetreDAttaque(etat())?.localisation?.options.map((o) => o.valeur) ?? null;
+/** Frappe au double 11 : un Coup Critique ; les dés que la suite demande tombent sur `de`. */
+function frapper(de = 1): string[] {
+  const genres: string[] = [];
+  partie!.envoyer({ type: 'jetLancer', args: ['attaque'] });
+  partie!.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 11] });
+  partie!.envoyer({ type: 'jetValider', args: ['attaque'] });
+  for (let p = etat().pendingCascade; p && genres.length < 10; p = etat().pendingCascade) {
+    genres.push(String(p.participants[p.cursor]?.kind));
+    avanceEtapeCascade(etat, () => de);
+  }
+  return genres;
+}
+
+describe('la coque offre ses emplacements à la visée', () => {
+  it.each([SOLDAT, CHASSEUR])('le %s lit les emplacements de la table, chacun au malus de la rangée', (role) => {
+    face('carriole', role);
+    declarer();
+    expect(offres()).toEqual([null, 'essieu', 'plateau']);
+    const malus = montantAffiche(ligneDeRegle('viser-une-localisation', 'localisation', undefined, CAT)!);
+    expect(fenetreDAttaque(etat())!.localisation!.options.slice(1).map((o) => o.libelle)).toEqual([`Fixture essieu (${malus})`, `Fixture plateau (${malus})`]);
+    const cible = () => { const j = fenetreDAttaque(etat())!.jet; return j && 'pending' in j ? j.pending.target! : NaN; };
+    const libre = cible();
+    viser('essieu');
+    expect(fenetreDAttaque(etat())!.localisation!.choisie).toBe('essieu');
+    expect(cible(), 'EDOC 07 l.314 : −20').toBe(libre - 20);
+    viser(null);
+    expect(cible()).toBe(libre);
+  });
+
+  it('un emplacement que la coque n’a pas est refusé, la visée intacte', () => {
+    face('carriole', SOLDAT);
+    declarer();
+    viser('essieu');
+    viser('nacelle');
+    expect(etat().refus?.raison).toMatchObject({ motif: 'choixInconnu', cle: 'nacelle', voies: ['essieu', 'plateau'] });
+    expect(etat().pendingAttack).toMatchObject({ emplacement: 'essieu', location: null });
+    viser('tete');
+    expect(etat().pendingAttack).toMatchObject({ emplacement: 'essieu', location: null });
+  });
+});
+
+describe('le Critique d’un coup visé s’ouvre à l’emplacement', () => {
+  it.each([SOLDAT, CHASSEUR])('le %s rompt l’essieu : la coque hors d’usage, tous ses occupants chutent d’un mètre', (role) => {
+    face('carriole', role);
+    declarer();
+    viser('essieu');
+    const avant = OCCUPANTS.map((id) => enJeu(id).wounds.current);
+    const genres = frapper(10);
+    expect(genres).not.toContain('localisationDeNavire');
+    expect(critiquesDits()).toEqual([{ localisation: 'essieu', rangee: { category: 'rangeesDeCritiqueDeCoque', id: 'essieu-rompu' } }]);
+    expect(enJeu(COQUE).criticalWounds).toBe(1);
+    expect(hasCondition(enJeu(COQUE), 'vehicule-hors-d-usage', CAT)).toBe(true);
+    const chutes = faitsDe(entrees()).filter((f) => f.genre === 'blessures' && OCCUPANTS.includes(f.cible));
+    expect([...new Set(chutes.map((f) => f.cible))].sort()).toEqual(OCCUPANTS);
+    OCCUPANTS.forEach((id, i) => expect(enJeu(id).wounds.current, id).toBeLessThan(avant[i]));
+    expect(etat().pendingCascade).toBeNull();
+  });
+
+  it('le plateau rend la moitié des Dégâts à l’occupant que le dé désigne, réduite de son BE et de ses PA', () => {
+    face('carriole', SOLDAT);
+    declarer();
+    viser('plateau');
+    partie!.envoyer({ type: 'jetLancer', args: ['attaque'] });
+    partie!.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 11] });
+    const degats = etat().pendingAttack!.result!.damage!;
+    const touche = enJeu(OCCUPANTS[1]);
+    const be = Math.floor(touche.characteristics.endurance / 10);
+    const avant = OCCUPANTS.map((id) => enJeu(id).wounds.current);
+    partie!.envoyer({ type: 'jetValider', args: ['attaque'] });
+    draineCascade(etat, 50, () => 2);
+    const perte = Math.max(0, Math.floor(degats / 2) - be - touche.armour.corps);
+    expect(perte, 'prémisse : le coup traverse').toBeGreaterThan(0);
+    expect(OCCUPANTS.map((id, i) => avant[i] - enJeu(id).wounds.current)).toEqual([0, perte]);
+  });
+
+  it('non visé, une table sans tirage ne porte aucun Critique', () => {
+    face('carriole', SOLDAT);
+    declarer();
+    expect(frapper()).toEqual([]);
+    expect(critiquesDits()).toEqual([]);
+    expect(enJeu(COQUE).criticalWounds ?? 0).toBe(0);
+    expect(entrees()).toContainEqual(expect.objectContaining({ sorte: 'sansObjet', raison: { motif: 'critiqueEcartee', cause: 'sansTable' } }));
+  });
+
+  it('une table à tirage se vise aussi : sa Localisation n’est plus tirée', () => {
+    face('nef', SOLDAT);
+    declarer();
+    expect(offres()).toEqual([null, 'enveloppe', 'nacelle']);
+    viser('enveloppe');
+    expect(frapper(1)).toEqual(['critiqueDeNavire']);
+    expect(critiquesDits().map((c) => c.localisation)).toEqual(['enveloppe']);
+  });
+
+  it('sans visée, elle tire sa Localisation puis sa rangée', () => {
+    face('nef', SOLDAT);
+    declarer();
+    expect(frapper(1)).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
+    expect(critiquesDits().map((c) => c.localisation)).toEqual(['enveloppe']);
+  });
+});
+
+describe('les véhicules du livre (EDOC 07 l.190-249, l.332-347)', () => {
+  const lieux = (id: string) => lieuxVisables(vehicleCombatant(garanti(entreeDe('vehicles', id, CAT), id, 'véhicule'), id, undefined, CAT)!, CAT).map((l) => l.emplacement);
+  it('chaque véhicule routier offre les emplacements de sa table ; un navire tait son équipage', () => {
+    for (const id of ['diligence', 'chariot-leger', 'chariot-moyen', 'chariot-lourd']) expect(lieux(id), id).toEqual(['harnachement', 'roues', 'chargement']);
+    for (const id of ['charrette', 'charrette-a-bras']) expect(lieux(id), id).toEqual(['harnachement', 'roues', 'chargement']);
+    expect(lieux('chaise'), 'EDOC 07 l.332 : ni roues ni harnachement').toEqual(['chargement']);
+    expect(lieux('cogue')).not.toContain('equipage');
+    expect(lieux('cogue')).toContain('greement');
+    expect(lieux('cogue'), 'MDG 13 l.571 : une cogue n’a pas d’avirons').not.toContain('avirons');
+  });
+
+  it('la roue d’un chariot l’immobilise sans jeter ses occupants (l.343)', () => {
+    face('chariot-leger', SOLDAT);
+    declarer();
+    viser('roues');
+    frapper();
+    expect(critiquesDits().map((c) => c.rangee?.id)).toEqual(['roue-cassee']);
+    expect(hasCondition(enJeu(COQUE), 'vehicule-hors-d-usage', CAT)).toBe(true);
+    expect(faitsDe(entrees()).filter((f) => OCCUPANTS.includes(f.cible))).toEqual([]);
+  });
+});

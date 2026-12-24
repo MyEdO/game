@@ -289,6 +289,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     expect([relu(E).pos, perdues(E)]).toMatchObject([{ x: BORD, y: 10 }, 0]);
   });
 
+  // Le cavalier À Terre se relève à côté de sa monture, au pied du bord, sans tomber encore de sa selle. AA 09 l.124
   it.each(gestes)('%s : la monture et son cavalier tombent ensemble, chacun sa chute', (_nom, geste) => {
     const { H, E, T } = auBord({ ennemis: 2 });
     poserEn(T, { x: BORD, y: 10 });
@@ -296,8 +297,10 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     relu(E).mountId = T.id;
     relu(T).riderId = E.id;
     sousLesDes(() => geste(H, E));
-    expect([relu(E).pos, relu(T).pos]).toMatchObject([{ x: BORD + 1, y: 10 }, { x: BORD + 1, y: 10 }]);
     finir();
+    expect(relu(T).pos).toMatchObject({ x: BORD + 1, y: 10 });
+    expect(relu(E).pos!.x, 'au pied du bord').toBeGreaterThan(BORD);
+    expect(relu(E).mountId).toBeUndefined();
     expect([perdues(E), perdues(T)]).toEqual([attendu, attendu]);
   });
 

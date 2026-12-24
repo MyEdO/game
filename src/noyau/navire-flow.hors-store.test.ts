@@ -1,3 +1,4 @@
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { findSeaHazard } from '../engine/seaPerils';
@@ -22,7 +23,6 @@ import { navireVise, opsDeRetourDEquipage } from './navireOps';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { jouerLaFile, subirLesCritiques } from './critiqueDeNavire.testkit';
 import { setDesFixes } from '../engine/fixedDie';
-import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { attendreLEvenementDePort, tirerLEvenementDePort, vivreLEscale } from './evenementDePort.testkit';
 import { findTableEntry } from '../engine/tables';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -40,7 +40,7 @@ import {
 } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, validerLeLotDeDes } from './cargaison.testkit';
 import { applierDe, tableSpec } from './cascade';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { daysPerYear, MINUTES_PER_DAY } from '../engine/clock';
@@ -120,7 +120,7 @@ const carte: WorldMap = {
     { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
     { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
   ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
 function etatFrais(): void {
@@ -166,7 +166,7 @@ describe('runFlow — nœud `choice` (#1652 G1)', () => {
   });
 
   it('un coût d’Avantage n’est pas offert hors combat (LDB 14 l.219) : la branche « non » se joue', () => {
-    jouerFlowEntier(runFlow(get, set, { kind: 'choix', invite: 'Payer', coutEnAvantage: 1, oui: drapeau('oui'), non: drapeau('non') }, 'Décision'));
+    jouerFlowEntier(runFlow(get, set, { kind: 'choix', invite: 'Payer', cout: { en: 'avantage', points: 1 }, oui: drapeau('oui'), non: drapeau('non') }, 'Décision'));
     expect(get().pendingCascade).toBeNull();
     expect(get().flags).toEqual({ non: true });
   });
@@ -179,7 +179,7 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)',
 
   it('l’op qui suit un Coup critique attend le dernier dé de sa file (#6389)', () => {
     applyEffects(get, set, [surLeNavire([
-      { op: 'shipCritical', location: 'coque', count: 2 },
+      { op: 'shipCritical', location: { id: 'coque' }, count: 2 },
       { op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
     ])]);
     const moral = (): number => moralDe(get().vessel).score;
@@ -194,7 +194,7 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)',
       { op: 'wounds', amount: 5 },
       { op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
       { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } },
-      { op: 'shipCritical', location: 'coque', count: 1 },
+      { op: 'shipCritical', location: { id: 'coque' }, count: 1 },
     ])]);
     expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
     const v = get().vessel!;
@@ -503,6 +503,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'choixDeFlux')).toBe(true);
     expect(get().vessel!.cargo ?? []).toHaveLength(0);
     avanceEtapeCascade(get, undefined, () => 'oui');
+    draineCascade(get);
     expect(get().vessel!.cargo).toEqual([expect.objectContaining({ enc: 37, basePriceGold: expect.any(Number) })]);
     expect(get().vessel!.cargo![0].basePriceGold).toBeGreaterThan(0);
   });
@@ -1075,12 +1076,12 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
   });
 
   it('`shipCritical.equipageEpargne` : le Critique tombe sans Dégâts à l’équipage exposé (l.49-51)', () => {
-    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0])!, party: get().party.map((h, i) => (i === 0 ? { ...h, shipStation: 'pont' } : h)) });
-    expect(lireCritiqueDeNavire('coque', 3).crewHit, 'prémisse : « Coque dégradée » frappe le pont').toBeDefined();
-    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'], equipageEpargne: true }, { critique: 3 });
+    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0])!, party: get().party.map((h, i) => (i === 0 ? { ...h, station: 'pont' } : h)) });
+    expect(critiqueLu('navire', 'coque', 3).crewHit, 'prémisse : « Coque dégradée » frappe le pont').toBeDefined();
+    subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'coque' }], equipageEpargne: true }, { critique: 3 });
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.criticals).toHaveLength(1);
-    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'] }, { critique: 3 });
+    subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'coque' }] }, { critique: 3 });
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, 'le pont passe son Test').toBe('testDeclencheEnBande');
   });
 });
@@ -2085,6 +2086,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     for (const graine of [1, 2, 3, 4, 5]) {
       seedBattleRng(graine);
       ouvrirLePort(get, set);
+      validerLeLotDeDes(get);
       for (const o of get().port!.offers) expect(o.cargoId, `graine ${graine}`).toBe('vin');
     }
   });
@@ -2092,10 +2094,12 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('Trop beau pour être vrai : le client offre jusqu’à 500 Enc à −50 %, le lot embarqué garde son prix de base (l.256)', () => {
     expect(dEscale('trop-beau-pour-etre-vrai').consequence).toEqual({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'marcheDuPort', offre: { enc: 500, remisePct: 50 } }] } });
     escale('trop-beau-pour-etre-vrai');
+    draineCascade(get);
     const [alteration] = get().alterationsDuMarche;
     expect(alteration).toMatchObject({ placeId: 'B', jusqua: 'escale', offre: { enc: 500, remisePct: 50 } });
     expect(get().journal.filter((e) => e.sorte === 'compte')).toEqual([entreeDeCompte({ flux: 'marche', quoi: 'offre', cargaison: { category: 'cargoes', id: alteration.offre!.cargoId }, enc: 500, remisePct: 50 })]);
     ouvrirLePort(get, set);
+    validerLeLotDeDes(get);
     const offre = get().port!.offers.find((o) => o.remisePct === 50)!;
     expect(offre).toMatchObject({ cargoId: alteration.offre!.cargoId, enc: 500 });
     const devis = devisDAchatEnPort(get(), get().vessel!.uid, offre.cargoId, 10);
@@ -2105,7 +2109,9 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('Trop beau : le lot acheté s’épuise dans l’offre, l’étal rouvert ne le remet pas', () => {
     creditBourse(get, set, get().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     escale('trop-beau-pour-etre-vrai');
+    draineCascade(get);
     ouvrirLePort(get, set);
+    validerLeLotDeDes(get);
     const offre = get().port!.offers.find((o) => o.remisePct === 50)!;
     expect(acheterAuMarche(get, 'port', get().vessel!.uid, offre.cargoId, 10)).toBeNull();
     draineCascade(get);
@@ -2120,6 +2126,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const bois = [1, 2, 3, 4, 5].map((graine) => {
       seedBattleRng(graine);
       ouvrirLePort(get, set);
+      validerLeLotDeDes(get);
       return get().port!.offers.find((o) => o.cargoId === 'bois-mer');
     }).filter((o) => o !== undefined);
     expect(bois.length).toBeGreaterThan(0);

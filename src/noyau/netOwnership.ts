@@ -769,11 +769,12 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
-    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
+    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
     ['ordonner', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
     ['fixerLaSolde', PAR_LA_COMPAGNIE_ARG0],
+    ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
     ['prendreLePoste', PAR_LA_COMPAGNIE_ARG0],
     ['quitterLeCommandement', PAR_LA_COMPAGNIE_ARG0],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
@@ -815,7 +816,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
     ['embarquer', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     ...([
-      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
+      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'quitterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',

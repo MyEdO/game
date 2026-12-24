@@ -43,10 +43,10 @@ describe('gagnerLElan — plafond « Limiter les Avantages » (LDB 14 l.198)', (
 
 describe('elanApresPerte — perte d’Avantage (LDB 14 l.219)', () => {
   it('sans montant : tout est perdu ; avec montant : n retirés, plancher 0', () => {
-    expect(elanApresPerte(4, 'tout', 'contenu')).toBe(0);
-    expect(elanApresPerte(4, 1, 'contenu')).toBe(3);
-    expect(elanApresPerte(1, 3, 'contenu')).toBe(0);
-    expect(elanApresPerte(0, 1, 'contenu')).toBe(0);
+    expect(elanApresPerte(4, 'tout', 'contenu', undefined)).toBe(0);
+    expect(elanApresPerte(4, 1, 'contenu', undefined)).toBe(3);
+    expect(elanApresPerte(1, 3, 'contenu', undefined)).toBe(0);
+    expect(elanApresPerte(0, 1, 'contenu', undefined)).toBe(0);
   });
 });
 

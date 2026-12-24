@@ -79,6 +79,11 @@ const coupDeChute = (difficulty) => ({
 
 const echecs = [];
 
+if (!fs.existsSync(CHEMIN)) {
+  console.log(`${SHIP} : no-op (fichier absent)`);
+  process.exit(0);
+}
+
 const brut = fs.readFileSync(CHEMIN, 'utf8');
 const doc = JSON.parse(brut);
 if (serializeDataset(doc) !== brut) {

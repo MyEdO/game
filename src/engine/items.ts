@@ -30,8 +30,10 @@ import {
   type MentionDuPorteur,
   montantDe,
 } from './types';
-import { bonus, bonusDeForce, caracDeProfil } from './characteristics';
-import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
+import { bonusDeForce, caracDeProfil } from './characteristics';
+import { lectureDuProfil } from './formule';
+import { traitEncumbranceFactor } from './combatFeatures/dispatch';
+import { talentFormule } from './combatFeatures/talents';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
@@ -39,7 +41,15 @@ import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated } from './trauma';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, ouvertParSaRegle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  collectionDuCatalogue,
+  entreeDuCoeurDe,
+  entreeDe,
+  type Catalogue,
+  type EntreeDuDataset,
+  ouvertParSaRegle,
+  regleActive,
+} from '../data/schemas/catalogue/catalogue';
 import {
   bandesDe,
   estDotationDObjet,
@@ -71,6 +81,7 @@ import type { EntityAppearance } from './authoringAppearance';
 import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
+import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
@@ -960,10 +971,11 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
   return it.ebauche ? t('objet.ebauche', { objet: nom }) : nom;
 }
 
-/** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
+/** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 · CRB 021 l.644, l.660 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const factor = traitEncumbranceFactor(c, cat);
-  return (bonus(caracDeProfil(c, 'force', cat)) + bonus(caracDeProfil(c, 'endurance', cat))) * factor + talentEncumbranceBonus(c, cat);
+  const profil = lectureDuProfil((k) => caracDeProfil(c, k, cat));
+  return (profil.bonusDe('force') + profil.bonusDe('endurance')) * factor + talentFormule(c, 'encumbranceBonus', cat, profil);
 }
 
 /** La table d'essayage de l'armure `it` (`weaponGroups.essayage`), hors barde ; sans la règle `armure-recuperee`, aucune.
@@ -2406,6 +2418,43 @@ export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus())
   }
   const loc = LOCALISATIONS_DE_COUP.find((l) => { const s = sourceDuTraitA(c, l, cat); return s?.matiere === 'leather' && s.pa > 0; });
   return loc ? { loc } : undefined;
+}
+
+/** Un objet qu'un sort peut viser sur `c` : l'arme tenue ou la pièce d'armure portée. CRB 071 l.444 */
+export interface ObjetVise {
+  uid: string;
+  label: NomDeDonnee;
+  porte: boolean;
+}
+
+/** Les objets de métal non magiques de `c` que vise un sort (`SpellData.cibleObjet`), tenus puis portés ; les deux bras, ou les
+ *  deux jambes, sont une seule partie du corps. LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
+export function objetsDeMetal(c: Combatant, vise: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue = catalogueDuProcessus()): ObjetVise[] {
+  const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
+  const tenus = c.weapons
+    .filter((w) => estUneVraieArme(w) && w.uid !== undefined && w.derivedFromItem == null && w.matiere === 'metal' && !estMagique(w, cat))
+    .map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), porte: false }));
+  const portes = [...new Set(LOCALISATIONS_DE_COUP.flatMap((loc) => piecesPorteesA(c, loc)))]
+    .filter((it) => matiereDuGroupe(it.subType, cat) === 'metal' && !estMagique(it, cat) && (vise === 'metalNonMagique' || parties(it) === 1))
+    .map((it): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), porte: true }));
+  return [...tenus, ...portes];
+}
+
+/** L'objet visé d'office parmi `objets` : l'armure dont la frappe `abat` la cible, sinon le premier. CRB 071 l.444 */
+export const objetViseDOffice = (objets: readonly ObjetVise[], abat: boolean): ObjetVise | undefined =>
+  (abat ? objets.find((o) => o.porte) : undefined) ?? objets[0];
+
+/** Détruit l'objet `vise` de `c` : une arme tenue tombe, une pièce d'armure ne protège plus. L'objet reste à l'inventaire,
+ *  détruit. CRB 071 l.444 */
+export function detruireLObjetVise(c: Combatant, vise: ObjetVise, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
+  const arme = vise.porte ? undefined : c.weapons.find((w) => w.uid === vise.uid);
+  const it = arme ? objetSourceDeLArme(c, arme) : (c.items ?? []).find((i) => i.uid === vise.uid);
+  if (!arme && !it) return null;
+  const objet = objetTenu(garanti(arme ?? it, vise.uid, 'objet visé'));
+  if (it) it.destroyed = true;
+  if (arme) lacherLArme(c, arme, cat);
+  else recomputeLoadout(c, cat);
+  return faitDObjet(c, objet, 'brisee');
 }
 
 /** LDB 47 l.238 */

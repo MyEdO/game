@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import { maisonSchema, palierSchema, plageSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { conditionSurLaVue, partyWhoSchema } from '../grammaire/mecanique';
+import { travailDeDefenseSchema } from '../grammaire/travail';
 import { refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import { provenanceDeValeurSchema } from '../grammaire/route';
@@ -100,6 +101,7 @@ const doc = document(
     mightModifiers: listeCle(mightModifierRowSchema, 'id'),
     warMachines: refs('engin'),
     structures: listeCle(structureRowSchema, 'id'),
+    travaux: listeCle(travailDeDefenseSchema, 'id', { espace: {} }),
     /** ADE II 08 l.311 */
     hazards: tableTiree(hazardRowSchema),
   },
@@ -110,10 +112,11 @@ const doc = document(
     mightModifiers: { label: 'Modificateurs de Force', hint: 'Modificateurs de Force militaire par facteur tactique' },
     warMachines: { label: 'Machines de guerre', hint: 'Engins utilisables en bataille de masse, dans l’ordre du tableau' },
     structures: { label: 'Structures', hint: 'Catalogue des structures assiégeables (BE, Blessures, Traits)' },
+    travaux: { label: 'Travaux de défense', hint: 'Ce que les hommes d’un lieu clos peuvent y bâtir ou y abattre avant un siège' },
     hazards: { label: 'Aléas de bataille', hint: "Table de tirage d'incidents de la bataille de masse" },
   },
   {
-    edit: { niche: { categories: { massBattlePowerEstimate: 'powerEstimate', massBattleMightModifiers: 'mightModifiers', massBattleStructures: 'structures', massBattleHazards: 'hazards.entries' } } },
+    edit: { niche: { categories: { massBattlePowerEstimate: 'powerEstimate', massBattleMightModifiers: 'mightModifiers', massBattleStructures: 'structures', massBattleTravaux: 'travaux', massBattleHazards: 'hazards.entries' } } },
   },
 );
 

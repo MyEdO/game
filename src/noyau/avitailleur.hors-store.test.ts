@@ -11,6 +11,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { auxDes } from '../engine/dice.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,7 +47,7 @@ describe('#220 — archétype avitailleur (registre)', () => {
       .map((t) => ({ id: t.id, label: t.label, availability: (t.availability as CatalogItem['availability']) ?? null }));
     // seeds multiples : le curated doit ressortir quelle que soit l'issue du Test de Disponibilité du reste du stock
     for (const seed of [1, 2, 3, 42]) {
-      const { stock } = rollStock(articles, 'ville', makeRNG(seed), arch.curated, 0, catalogue);
+      const { stock } = rollStock(articles, 'ville', auxDes(makeRNG(seed)), arch.curated, 0, catalogue);
       const ids = stock.map((l) => l.id);
       expect(ids).toContain('tonneau-d-eau-douce');
       expect(ids).toContain('pieces-detachees-de-navire');

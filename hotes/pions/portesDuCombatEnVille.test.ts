@@ -118,7 +118,7 @@ describe('les portes d’un combat en ville', () => {
 
   it('le Mouvement se lit en mètres, et le socle d’un ogre a le rayon de son corps', async () => {
     await ouvrir(AU_LARGE);
-    expect(ecran.querySelector('.chrome-du-combat')!.textContent! + main().textContent!).toMatch(/\d m \/ \d+ m/);
+    expect(ecran.querySelector('.chrome-du-combat')!.textContent! + main().textContent!).toMatch(/\d\sm \/ \d+\sm/);
     expect(ecran.textContent).not.toMatch(/\bcases?\b/);
     const echelle = (camp: string) => Number(ecran.querySelector<HTMLElement>(`.pion${camp}`)!.style.getPropertyValue('--s'));
     expect(echelle(':not(.camp-heros)') / echelle('.camp-heros')).toBeCloseTo(0.8 / 0.36, 6);

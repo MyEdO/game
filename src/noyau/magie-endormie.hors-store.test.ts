@@ -10,7 +10,7 @@ import { deDeLaPartie, desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { compareEquip } from '../engine/equipCompare';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout, weaponWithAmmo } from '../engine/items';
-import { incomingDamageNullified, skillDRBonus } from '../engine/ops';
+import { incomingDamageNullified } from '../engine/ops';
 import { estMagique, qualiteSuperflue } from '../engine/qualities/dispatch';
 import { effectiveTalents } from '../engine/talentEffects';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
@@ -25,6 +25,7 @@ import { gestesDeLObjet } from './gestesDeLObjet';
 import { arena } from './mapSpec';
 import { effectSourcesOf } from './triggeredEffects';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 const source = { book: 'livre-du-banc', page: 1 };
 type Qualite = NonNullable<LivreDeTest['qualities.json']>[number];

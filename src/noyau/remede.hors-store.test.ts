@@ -52,7 +52,7 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
   const porte = (id: string, uid: string): ItemInstance => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'objet'), uid });
   const heros = (id: string, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(12), pos: { x: 1, y: 1 }, ...reste });
   const medecin = (...items: ItemInstance[]) => heros('doc', { items, skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 30 }] as Combatant['skills'] });
-  const empoisonne = (reste: Partial<Combatant> = {}, difficulte?: 'difficile') => heros('al', { pos: { x: 2, y: 1 }, conditions: [{ id: 'empoisonne', value: 2, ...(difficulte ? { difficulte } : {}) }], ...reste });
+  const empoisonne = (reste: Partial<Combatant> = {}, difficulte?: 'difficile') => heros('al', { pos: { x: 2, y: 1 }, conditions: [{ id: 'empoisonne', value: 2, ...(difficulte ? { pionsLies: [{ rang: 1, difficulte }] } : {}) }], ...reste });
   /** Un combat où `doc` a la main, un adversaire au loin tenant la rencontre ouverte. */
   const combat = (...allies: Combatant[]) => {
     const combatants = [...allies, heros('gob', { kind: 'ennemi', pos: { x: 9, y: 9 } })];

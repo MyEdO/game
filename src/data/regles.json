@@ -390,7 +390,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 166,
-          "note": "CRB 036 l.160"
+          "note": "CRB 036 l.160, l.175"
         },
         "rangees": [
           {
@@ -399,7 +399,9 @@
             "dr": 1,
             "famille": "circonstance"
           }
-        ]
+        ],
+        "perdueATout": true,
+        "cibleRetenue": true
       }
     ]
   },
@@ -547,7 +549,8 @@
             "dr": -1,
             "famille": "circonstance"
           }
-        ]
+        ],
+        "avantLeTir": true
       }
     ]
   },
@@ -669,6 +672,233 @@
     }
   },
   {
+    "id": "incantation",
+    "type": "regles",
+    "label": "Test d'Incantation",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "test-d-incantation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "555eca2d00d5e1e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 234,
+      "note": "LDB 46 « Test d'Incantation »"
+    },
+    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris.",
+    "puissanceTotale": "lance",
+    "forceIneluctableExigeLeNi": true,
+    "magieMineureSimple": false,
+    "composant": {
+      "partDuNi": 1
+    },
+    "malepierreEpuisable": false,
+    "drApresContreSort": "net",
+    "niDuGrimoire": [
+      {
+        "multiply": 2,
+        "scope": {
+          "kinds": [
+            "sort"
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 238,
+          "note": "LDB 47 l.21"
+        }
+      },
+      {
+        "multiply": 4,
+        "scope": {
+          "kinds": [
+            "rituel"
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 27,
+          "note": "VDM 02 l.369"
+        }
+      }
+    ],
+    "grimoireSurincante": true,
+    "influenceCorruptrice": "unitesA8",
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "test-d-incantation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "2bc4ceef78192a32"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 20,
+          "note": "VDM 02 « Test d'Incantation »"
+        },
+        "puissanceTotale": "lanceEtDizaines",
+        "forceIneluctableExigeLeNi": false,
+        "malepierreEpuisable": true,
+        "influenceCorruptrice": "testRate"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "casting-test",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "8c5f310b92bec7f4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 « Casting Test »"
+        },
+        "puissanceTotale": "lanceEtDizaines",
+        "forceIneluctableExigeLeNi": false,
+        "magieMineureSimple": true,
+        "composant": {
+          "prixSansNi": 10,
+          "partDuNi": 0.5
+        },
+        "malepierreEpuisable": true,
+        "drApresContreSort": "incantation",
+        "niDuGrimoire": [],
+        "grimoireSurincante": false,
+        "influenceCorruptrice": "tableRelevee",
+        "sansMalepierre": {
+          "groupe": "skaven",
+          "dr": -4,
+          "accomplis": [
+            "prophete-gris-ancien"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "surincantation",
+    "type": "regles",
+    "label": "Surincantation",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "surincantation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "45006ff3fa79d7dc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 238,
+      "note": "LDB 47 « Surincantation »"
+    },
+    "maison": "Le CRB note l’Aire d’Effet d’un Sort « AoE (X yards) » sans dire si X est un rayon ou un diamètre. Le jeu lit un diamètre pour tout Sort et tout Miracle du CRB, par la règle voisine de *Blast*, « within a diameter of Rating yards » (CRB 086 l.212) ; un « within X yards » écrit en toutes lettres est un rayon.",
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "surincantation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "5f8fe5aab1ba7c77"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 23,
+          "note": "VDM 02 « Surincantation »"
+        },
+        "table": {
+          "id": "surincantation"
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "overcasting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "e225e53de095bc04"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 « Overcasting »"
+        },
+        "table": {
+          "id": "surincantation-crb"
+        },
+        "plafond": {
+          "sum": [
+            {
+              "bonusOf": "intelligence"
+            },
+            {
+              "bonusOf": "force-mentale"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "focalisation-etendue",
     "type": "regles",
     "label": "Test de Focalisation (étendu)",
@@ -690,7 +920,69 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 9 « Test de Focalisation »"
-    }
+    },
+    "reserve": "parSort",
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "test-de-focalisation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 5,
+              "sum": "2921a7c9389eafc0"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 22,
+          "note": "VDM 02 « Test de Focalisation »"
+        },
+        "reserve": "parVentAuNi"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "channelling",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "critical-and-fumbled-channelling",
+              "finSecOcc": 1,
+              "b1": 1,
+              "sum": "9e0f8ba8700af7f3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 « Channelling »"
+        },
+        "reserve": "parVentAuDr",
+        "perteDeFocalisation": {
+          "de": {
+            "n": 1,
+            "sides": 10
+          },
+          "modParDR": 10
+        }
+      }
+    ]
   },
   {
     "id": "lecture-au-grimoire",
@@ -1496,6 +1788,33 @@
         "label": "Taille (plus petit)",
         "valeur": 10,
         "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "size-combat-modifiers",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "fb08a2b0be3776b3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.220"
+        },
+        "rangees": []
       }
     ]
   },
@@ -2654,7 +2973,8 @@
           "page": 167,
           "note": "CRB 036 l.181-187"
         },
-        "resultatChoisi": true
+        "resultatChoisi": true,
+        "defenseRenoncable": true
       }
     ]
   },
@@ -2750,6 +3070,196 @@
         "chargeAvecLaTailleDeLaMonture": false
       }
     ]
+  },
+  {
+    "id": "tomber-d-une-monture",
+    "type": "regles",
+    "label": "Tomber d’une monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tomber-d-une-monture",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "empetre",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "0dbcaf0999ccabce"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 108,
+      "note": "AA 09 l.112-136"
+    },
+    "tests": [
+      {
+        "id": "cavalier-surpris",
+        "label": "Rester en selle, Surpris",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.128"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "facile"
+        }
+      },
+      {
+        "id": "cavalier-sonne",
+        "label": "Rester en selle, Sonné",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.128"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "monture-surprise",
+        "label": "Rester en selle, la monture Surprise",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.130"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "facile"
+        }
+      },
+      {
+        "id": "monture-empetree",
+        "label": "Rester en selle, la monture Empêtrée",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.136"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "s-accrocher",
+        "label": "S’accrocher à sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.134"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "remarquer-la-chute",
+        "label": "Remarquer la chute de son cavalier",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.116"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ],
+    "desarconnement": {
+      "metres": 2,
+      "auDelaDe": "moyenne",
+      "metresParCran": 1,
+      "causes": [
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "inconscient"
+          }
+        },
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "a-terre"
+          }
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "inconscient"
+          }
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "a-terre"
+          }
+        },
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "surpris"
+          },
+          "test": "cavalier-surpris"
+        },
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "sonne"
+          },
+          "test": "cavalier-sonne"
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "surpris"
+          },
+          "test": "monture-surprise",
+          "montureAuTrait": {
+            "id": "nerveux"
+          }
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "empetre"
+          },
+          "test": "monture-empetree",
+          "montureAuTrait": {
+            "id": "nerveux"
+          },
+          "saufPartage": true
+        }
+      ],
+      "accroche": {
+        "etat": {
+          "id": "empetre"
+        },
+        "test": "s-accrocher"
+      }
+    }
   },
   {
     "id": "rechargement",
@@ -2868,6 +3378,282 @@
         ]
       }
     ]
+  },
+  {
+    "id": "tir-en-selle",
+    "type": "regles",
+    "label": "Tir en selle",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attaquer-et-se-defendre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "681ee90581ea3ed2"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.40"
+    },
+    "tirEnSelle": {
+      "uneMain": [
+        "avant",
+        "main"
+      ],
+      "deuxMains": [
+        "avant"
+      ]
+    }
+  },
+  {
+    "id": "avantages-de-la-monture",
+    "type": "regles",
+    "label": "Les montures et les Avantages",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-actions-de-la-monture",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "849e4b3138052448"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.56-59"
+    },
+    "elanEnSelle": {
+      "augmentations": 1
+    }
+  },
+  {
+    "id": "diriger-la-monture",
+    "type": "regles",
+    "label": "Diriger l’Action de sa monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-mouvement-et-l-initiative",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "58327acf1ecf7830"
+        },
+        {
+          "kind": "blocs",
+          "sec": "les-actions-de-la-monture",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d882ddb82ad96b65"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.30-53"
+    },
+    "tests": [
+      {
+        "id": "diriger",
+        "label": "Diriger l’Action de sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.30"
+        },
+        "maison": "Le livre ne chiffre pas ce Test : Intermédiaire (+0), comme celui qui calme la monture (AA 09 l.63). Il se fait sur une monture sans Dressé (Guerre), que le livre dit incapable d’attaquer sans être guidée.",
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "montureNonDresseeSansTour": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "montureNonDresseeSansTour": false
+      }
+    ]
+  },
+  {
+    "id": "juger-le-dressage",
+    "type": "regles",
+    "label": "Juger le dressage d’une bête",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-dressage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8825a291375d9cba"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.67"
+    },
+    "tests": [
+      {
+        "id": "juger",
+        "label": "Juger le dressage d’une bête",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.67"
+        },
+        "test": {
+          "skill": {
+            "id": "dressage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "calmer-la-monture",
+    "type": "regles",
+    "label": "Calmer sa monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "peur-et-terreur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5f68403d853339ec"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.61-63"
+    },
+    "tests": [
+      {
+        "id": "calmer",
+        "label": "Calmer sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "calmeDeLaMonture": {
+      "aLaReussite": 1,
+      "perSL": {
+        "every": 1,
+        "amount": 1
+      }
+    },
+    "maison": "Au cœur 5e, le DR « supplémentaire » d’Aux Armes suit la récupération de Broken : « one more for each SL after the first » (CRB 042 l.69).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "calmeDeLaMonture": {
+          "aLaReussite": 1,
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cavalerie-de-choc",
+    "type": "regles",
+    "label": "Charge de cavalerie de choc",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-dresse-cavalerie-de-choc",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "6f71e0c29968761f"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 107,
+      "note": "AA 09 l.86-90"
+    },
+    "tests": [
+      {
+        "id": "esquiver",
+        "label": "Esquiver la Charge",
+        "source": {
+          "book": "aux-armes",
+          "page": 107,
+          "note": "AA 09 l.86"
+        },
+        "test": {
+          "skill": {
+            "id": "esquive"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "renversement": {
+      "degats": {
+        "sum": [
+          4,
+          {
+            "bonusOf": "force"
+          }
+        ]
+      },
+      "ralentissement": 2
+    }
   },
   {
     "id": "equipe-incomplete-machine-de-guerre",
@@ -4261,7 +5047,34 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.16-31"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "moving-in-combat",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 4,
+              "sum": "41cd18f776997700"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.9-25"
+        },
+        "allure": "course"
+      }
+    ]
   },
   {
     "id": "course",
@@ -4303,6 +5116,50 @@
           "contexte": "course"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sprinting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d93168cb4515a606"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.37"
+        },
+        "tests": [
+          {
+            "id": "courir",
+            "label": "Course",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 163,
+              "note": "CRB 035 l.37"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible",
+              "contexte": "course"
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -4327,7 +5184,33 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.35-37"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "charging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "85bb01b053a3a003"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.41"
+        }
+      }
+    ]
   },
   {
     "id": "desengagement",
@@ -4383,6 +5266,23 @@
             "sens": "desavantage",
             "famille": "circonstance"
           }
+        ],
+        "tests": [
+          {
+            "id": "poursuivre",
+            "label": "Poursuite du désengagé",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 124,
+              "note": "CRB 021 l.510"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            }
+          }
         ]
       }
     ]
@@ -4433,6 +5333,34 @@
           },
           "difficulty": "intermediaire"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fleeing",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "7f756c1a80753a5d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.55-57"
+        },
+        "rangees": [],
+        "tests": []
       }
     ]
   },
@@ -4490,6 +5418,101 @@
           },
           "difficulty": "intermediaire",
           "contexte": "saut"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "leaping",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "313ee6d7bdb46e44"
+            },
+            {
+              "kind": "blocs",
+              "sec": "how-far-though",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c9bb5ca1e2e200a8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.21-23, l.39"
+        },
+        "tests": [
+          {
+            "id": "avec-elan",
+            "label": "Saut avec élan",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 156,
+              "note": "CRB 032 l.21"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "representation",
+                    "spec": "acrobaties"
+                  }
+                }
+              ],
+              "difficulty": "intermediaire",
+              "contexte": "saut"
+            }
+          },
+          {
+            "id": "sans-elan",
+            "label": "Saut sans élan",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 156,
+              "note": "CRB 032 l.21"
+            },
+            "maison": "Même Test et même distance qu’avec élan : le livre ne chiffre que le saut pris avec élan (CRB 032 l.39).",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "representation",
+                    "spec": "acrobaties"
+                  }
+                }
+              ],
+              "difficulty": "intermediaire",
+              "contexte": "saut"
+            }
+          }
+        ],
+        "sautAuMouvement": {
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          },
+          "plafond": 3,
+          "plusDurJusqua": 3,
+          "plusFacileDes": 5
         }
       }
     ]
@@ -4967,7 +5990,64 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.156-162"
-    }
+    },
+    "drDeSonPropreSort": 0,
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dissipation",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "dissiper-des-sorts-permanents",
+              "finSecOcc": 1,
+              "b1": 2,
+              "sum": "29121e7ee93bb801"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 23,
+          "note": "VDM 02 « Dissipation »"
+        },
+        "drDeSonPropreSort": 1
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dispelling",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "dispelling-persistent-spells",
+              "finSecOcc": 1,
+              "b1": 1,
+              "sum": "7fb4876d302061e6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 237,
+          "note": "CRB 070 « Dispelling »"
+        },
+        "drDeSonPropreSort": 1
+      }
+    ]
   },
   {
     "id": "au-contact",
@@ -6131,7 +7211,7 @@
   {
     "id": "blessures-critiques",
     "type": "regles",
-    "label": "Tableau des Critiques",
+    "label": "Blessures critiques",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",
@@ -6237,7 +7317,57 @@
       "book": "livre-de-base",
       "page": 236,
       "note": "LDB 46 l.85"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "magie-vdm-incantation"
+        },
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "incantations-imparfaites",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9878225df1890038"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 20,
+          "note": "VDM 02 l.58"
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fumbled-casting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "67a9863b58261bae"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 l.23, l.161-209"
+        }
+      }
+    ]
   },
   {
     "id": "interruption-de-focalisation",
@@ -6276,6 +7406,92 @@
             "id": "calme"
           },
           "difficulty": "difficile"
+        }
+      }
+    ],
+    "etatInterrompt": false,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "critical-and-fumbled-channelling",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "1e1c7ac4bf125671"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.65"
+        },
+        "etatInterrompt": true,
+        "tests": [
+          {
+            "id": "maintenir",
+            "label": "Focalisation interrompue",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 236,
+              "note": "CRB 070 l.65"
+            },
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "difficile"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "garde-de-la-focalisation",
+    "type": "regles",
+    "label": "Focalisation suspendue",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "070",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "channelling",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9970bf19f19fde06"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 236,
+      "note": "CRB 070 l.59"
+    },
+    "tests": [
+      {
+        "id": "garder",
+        "label": "Garder la réserve",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.59"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
         }
       }
     ]

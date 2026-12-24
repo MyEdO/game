@@ -930,7 +930,8 @@
     "blessings": [],
     "miracles": [],
     "chaosSpells": [
-      "flot-de-corruption"
+      "flot-de-corruption",
+      "festering-inflammation"
     ],
     "descRef": {
       "book": "livre-de-base",
@@ -953,6 +954,60 @@
     },
     "grantGroups": [
       "nurgle"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "sortEnJeu",
+                "est": "durable"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetsDeclenches",
+                      "effet": "purulence",
+                      "effects": [
+                        {
+                          "trigger": "onWoundLoss",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "exposeDisease",
+                                  "disease": {
+                                    "id": "blessure-purulente"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -1477,6 +1532,73 @@
     },
     "grantGroups": [
       "slaanesh"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "chaosSpells": [
+          "consentement",
+          "cacophonie-scabreuse",
+          "langue-aceree",
+          "fantasmagorie"
+        ],
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "sortEnJeu",
+                "est": "durable"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "sens-exacerbes",
+                      "passive": [
+                        {
+                          "op": "testMod",
+                          "amount": -2,
+                          "unite": "dr",
+                          "contexte": "psych",
+                          "psych": [
+                            "animosite",
+                            "haine"
+                          ]
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": -2,
+                          "unite": "dr",
+                          "menace": "corruption"
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": 2,
+                          "unite": "dr",
+                          "contexte": "psych",
+                          "psych": [
+                            "peur",
+                            "terreur"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -1701,6 +1823,57 @@
     },
     "grantGroups": [
       "tzeentch"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire",
+                "menace": "corruption"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "gainResource",
+                      "resource": "fortune",
+                      "amount": 1,
+                      "finDeRencontre": true
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "corruption",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
     ]
   },
   {

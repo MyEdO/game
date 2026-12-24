@@ -58,7 +58,7 @@ export interface PorteurDeGroupes {
   talents?: readonly { talentId: string; spec?: string }[];
   conditions?: readonly Pick<ConditionInstance, 'id'>[];
   diseases?: readonly Disease[];
-  mutations?: readonly unknown[];
+  mutations?: readonly { readonly id?: string; readonly horsCompte?: true }[];
   mountId?: string;
   activeEffects?: readonly ActiveEffect[];
 }
@@ -128,7 +128,7 @@ export function groupesDe(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProce
   }
   for (const e of c.conditions ?? []) pushAll(entreeDe('etats', e.id, cat)?.grantGroups);
   if (c.diseases?.some(maladieDeclaree)) pushAll([GROUPE_DES_MALADES]);
-  if (c.mutations?.length) pushAll([GROUPE_DES_MUTANTS]);
+  if (c.mutations?.some((m) => !m.horsCompte)) pushAll([GROUPE_DES_MUTANTS]); // HEPG 19 l.27
   if (c.mountId) pushAll([GROUPE_DE_LA_CAVALERIE]);
   return out;
 }

@@ -16,7 +16,7 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Get } from './flowTypes';
-import { computeChargeReach, computeRunReach, displayedReach } from './combatFlow';
+import { computeChargeReach, computeLeapReach, computeRunReach, displayedReach } from './combatFlow';
 import { ACTIONS, findActionById } from '../data/index';
 import { memoParVersion } from '../data/versionDataset';
 import { unSiegeAgit } from './netOwnership';
@@ -48,6 +48,7 @@ export const INTENT_REACH: Record<PorteeDIntention, ((get: Get<Jeu>) => Map<stri
   'portee-course': null,
   'portee-charge': (get) => computeChargeReach(get),
   'portee-arme': null,
+  'portee-saut': (get) => computeLeapReach(get),
 };
 
 /** L'intention armée du PROPRIÉTAIRE du store, ou `null` quand un geste s'exécute au nom d'un AUTRE
@@ -109,6 +110,11 @@ export function porteesDuTour(get: Get<Jeu>, monTour: boolean): { intention: Map
 export const PORTEE_CHARGE = 'portee-charge' satisfies PorteeDIntention;
 export function chargeArmee(intentionId: IdDIntention | null): boolean {
   return porteeDeLIntention(intentionId) === PORTEE_CHARGE;
+}
+
+/** L'intention `intentionId` arme-t-elle le SAUT : le clic sur une case d'arrivée le joue ? LDB 15 l.76 ; CRB 032 l.39 */
+export function sautArme(intentionId: IdDIntention | null): boolean {
+  return porteeDeLIntention(intentionId) === 'portee-saut';
 }
 
 /**

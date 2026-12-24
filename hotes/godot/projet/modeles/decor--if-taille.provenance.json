@@ -1,0 +1,13 @@
+{
+  "model": "decor--if-taille.glb",
+  "model_sha256": "3bf04df4d8d89adfd40f59b7a5f4c0b03c476f2ca2bb1d22566ce14c0dd443c7",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

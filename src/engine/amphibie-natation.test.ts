@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { skillDRBonus } from './ops';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { skillDRBonus } from './drDuPorteur.testkit';
 
 /**
  * Amphibie (LDB 85 l.21, VERBATIM du desc) : « Elle peut ajouter son bonus d'Agilité au DR de tous les Tests

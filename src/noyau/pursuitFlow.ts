@@ -24,7 +24,7 @@
  * Un camp dont un siège tient un coureur y ouvre une étape de CHOIX ; un autre tranche par sa POLITIQUE
  * (`PursuitPolicy`, valeur maison éditable à l'Effet `startPursuit` — règle 7, jamais un MJ implicite).
  */
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import type { Combatant } from '../engine/types';
 import {
@@ -189,7 +189,7 @@ const epreuvesDuCatalogue = (cat: Catalogue): readonly EpreuveDePoursuite[] => e
 
 /** Les épreuves du lieu parmi lesquelles se tire une manche, dès la deuxième, sous leur règle optionnelle. LDB 15 l.119 */
 function epreuvesDuLieu(s: JeuLu, p: PursuitPayload): readonly EpreuveDePoursuite[] {
-  if (!regle('poursuite-epreuves-du-terrain', catalogueDu(s))) return [];
+  if (!regleActive('poursuite-epreuves-du-terrain', catalogueDu(s))) return [];
   const role = roleDansLaPoursuite(s, p);
   const milieux = milieuxDeLaCourse(s, porteurs(s, p, role === 'fleeing' ? p.fuyards : p.poursuivants)[0]);
   return epreuvesDuCatalogue(catalogueDu(s)).filter((e) => !e.milieux || trouveDans(milieux, e.milieux, catalogueDu(s)));
@@ -291,7 +291,7 @@ export function ouvrirLaPoursuite(
     // FORMULES DE SCORE EN DONNÉE (l.93) : les poursuivis comptent leur DR le plus BAS, les
     // poursuivants le plus HAUT — le socle applique, ce module ne compare pas à la main.
     // Le terrain se tire dans sa propre fenêtre, avant chaque manche.
-    parametres: { score: { fleeing: 'min', pursuers: 'max' }, ...(regle('poursuite-epreuves-du-terrain', s.catalogue) ? { maxRounds: 2 * SEQUENCE_MAX_ROUNDS } : {}) },
+    parametres: { score: { fleeing: 'min', pursuers: 'max' }, ...(regleActive('poursuite-epreuves-du-terrain', s.catalogue) ? { maxRounds: 2 * SEQUENCE_MAX_ROUNDS } : {}) },
     chargeUtile,
   });
 }
@@ -486,7 +486,7 @@ function pursuitClose(ctx: { get: Get; seq: PursuitSequence; mancheClose: Manche
 function apresLaManche(get: Get, p: PursuitPayload, camps: { fleeing: PursuitRunner[]; pursuers: PursuitRunner[] }, log: EntreeDuJournal[]): SequenceVerdict<PursuitPayload> {
   const s = get();
   const suite = reprendreLaCourse(s, { ...p, gene: undefined, meneur: undefined });
-  const meneur = regle('poursuite-esquive-moi-ca', s.catalogue) ? meneurDeLaManche([...camps.fleeing, ...camps.pursuers]) : undefined;
+  const meneur = regleActive('poursuite-esquive-moi-ca', s.catalogue) ? meneurDeLaManche([...camps.fleeing, ...camps.pursuers]) : undefined;
   if (!meneur) return { suite: 'poursuivre', chargeUtile: suite, log };
   const [camp, adversaires] = camps.fleeing.includes(meneur) ? ['poursuivants', camps.pursuers] as const : ['poursuivis', camps.fleeing] as const;
   if (tenuParUnSiege(s, p, [{ id: meneur.id }])) return { suite: 'poursuivre', chargeUtile: { ...suite, phase: 'obstacle', meneur: { id: meneur.id, adversaires: adversaires.map((r) => r.id) } }, log };

@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { runFlow } from './combatEffects';
-import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { acheterAuPanier } from './marchand.testkit';
 import { emptyScene } from './monde/scene';
 import { refusDeCommande } from './verdictsDInterlude';
@@ -50,7 +50,7 @@ describe('Commande d’un animal doué (ADE3 69 l.13)', () => {
     { article: 'renard-doue', prix: 100, jeune: undefined },
   ])('$article : $prix CO payées à la commande, livré dompté à l’interlude suivant', ({ article, prix, jeune }) => {
     const { banc, id } = interludeDe();
-    banc.setState((s) => ({ party: s.party.map((x) => ({ ...x, expertConnu: true })) })); // LDB 23 l.184
+    banc.setState((s) => ({ party: s.party.map((x) => ({ ...x, expertConnu: expertDeTest() })) })); // LDB 23 l.184
     const avant = bourse(banc);
     banc.actions.commanderLObjet(id, article);
     expect(avant - bourse(banc)).toBe(prix * CO);

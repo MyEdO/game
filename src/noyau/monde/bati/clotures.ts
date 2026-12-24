@@ -5,6 +5,7 @@ import type { Emprise, Scene } from '../scene';
 import { patine, type AtelierDeBati, type PointDeBati, type UvDeBati } from './atelier';
 import { devantures } from './devantures';
 import { couleur } from './lot';
+import { couronnerPilier } from './pilierNoble';
 import { vantailDeGrille, vantailDuPortail } from './portail';
 import type { PorteDuBati } from './portesDuBati';
 
@@ -121,14 +122,17 @@ export function liaisonsDePortails(emprises: readonly Emprise[]) {
 function poserParvis(atelier: AtelierDeBati, largeur: number, rue: number, cour: number) {
   const demi = largeur / 2 + 0.05, rive = Math.min(0.13, demi / 3), bord = demi - rive;
   const avant = -Math.min(0.17, rue), arriere = Math.min(0.17, cour);
-  for (const sens of [-1, 1]) {
-    atelier.box(sens * (demi - rive / 2), 0.041, (cour - rue) / 2, rive, 0.082, rue + cour, 'stone', 0xafa492);
-  }
+  // Par longueurs d'un mètre au plus, que le relief plie.
+  const enLongueurs = (a: number, b: number, poser: (a: number, b: number) => void) => {
+    const n = Math.max(1, Math.ceil(b - a));
+    for (let i = 0; i < n; i++) poser(a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n);
+  };
+  for (const sens of [-1, 1]) enLongueurs(-rue, cour, (a, b) => atelier.box(sens * (demi - rive / 2), 0.041, (a + b) / 2, rive, 0.082, b - a, 'stone', 0xafa492));
   atelier.box(0, 0.043, (avant + arriere) / 2, 2 * bord, 0.086, arriere - avant, 'stone', 0xc3b49f);
   for (const [a, b] of [[-rue, avant], [arriere, cour]]) {
     if (b <= a) continue;
     const h = 0.078;
-    atelier.face('street', 0xffffff, [[-bord, h, a], [-bord, h, b], [bord, h, b], [bord, h, a]]);
+    enLongueurs(a, b, (a, b) => enLongueurs(-bord, bord, (u, v) => atelier.face('street', 0xffffff, [[u, h, a], [u, h, b], [v, h, b], [v, h, a]])));
     const z = a < 0 ? a : b, x = a < 0 ? -bord : bord;
     atelier.face('stone', 0xafa492, [[x, 0, z], [x, h, z], [-x, h, z], [-x, 0, z]], h / 2.4, 2 * bord / 2.4);
   }
@@ -197,7 +201,7 @@ export function portailsDesClotures(scene: Scene, atelier: AtelierDeBati): Porte
       id: `emprise|${e.id}|${cote}|0|0`, emprise: e.id, cote, x, z, nx: dz / largeur, nz: -dx / largeur, largeur, hauteur,
       seuil: { centre: [x, 0, z], largeur, hauteur, deuxVantaux: true, teinte },
       ...(portail.ouverteAuDepart ? { ouverteAuDepart: true } : {}),
-      vantail: (portail.grille ? vantailDeGrille : vantailDuPortail)(largeur / 2, hauteur, teinte),
+      vantail: portail.grille ? vantailDeGrille(largeur / 2, hauteur, teinte, portail.grille) : vantailDuPortail(largeur / 2, hauteur, teinte),
     };
   });
 }
@@ -224,6 +228,7 @@ export function poserClotures(atelier: AtelierDeBati, scene: Scene, emprises: Em
         contour.map((p, i) => hauteurs.get(cle(contour[(i + 1) % n], p)) ?? 0));
       continue;
     }
+    const appareil = b.couronnement || b.blason ? 'ashlar' : 'fieldstone';
     const socle = Math.min(b.h * 0.2, pilier ? 0.39 : 0.28);
     const chaperon = b.h - Math.min(b.h * 0.2, pilier ? 0.32 : 0.17);
     const centre = { x: points.reduce((s, p) => s + p.x, 0) / n, y: points.reduce((s, p) => s + p.y, 0) / n };
@@ -241,7 +246,7 @@ export function poserClotures(atelier: AtelierDeBati, scene: Scene, emprises: Em
           l / 2.4, (haut - y) / 2.4, 0, y / 2.4);
       }
       rang(0, socle, 'stone', 0x918675);
-      rang(socle, chaperon, 'fieldstone', pierre);
+      rang(socle, chaperon, appareil, pierre);
       rang(chaperon, b.h - biseau, 'stone', 0xc3b49f);
       if (biseau) rang(b.h - biseau, b.h, 'stone', 0xd1c4ae, dessus[i], dessus[j]);
     });
@@ -251,5 +256,6 @@ export function poserClotures(atelier: AtelierDeBati, scene: Scene, emprises: Em
       atelier.face('stone', 0xc3b49f, triangle.map((p): PointDeBati => [p.x, b.h, p.y]), 1, 1, 0, 0,
         triangle.map((p): UvDeBati => [p.x / 2.4, p.y / 2.4]));
     }
+    if (pilier && (b.couronnement || b.blason)) couronnerPilier(atelier, points, b);
   }
 }

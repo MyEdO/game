@@ -150,7 +150,23 @@
     "seaModifier": {
       "focalisationDR": -1
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Feu se manifeste par des flammes vives et une chaleur intense (LDB 48 l.203)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Feu se manifeste par des flammes vives et une chaleur intense (LDB 48 l.203).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "castBonus": null,
+        "windModifiers": [],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "lumiere",
@@ -416,7 +432,22 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "mort",
@@ -601,7 +632,113 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "adversaire"
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "mort-vivant"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "demoniaque"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "fabrique"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "ethere"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "mort-vivant"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "demon"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "uniqueParSource": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "vie",
@@ -881,6 +1018,156 @@
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.688) ; le Poison est le seul Type végétal.",
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [
+            "sauvage"
+          ],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        },
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "demoniaque"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "fabrique"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "ethere"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "demon"
+                      }
+                    }
+                  ]
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "hemorragique"
+                      },
+                      "value": 99
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 99
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "bonusOf": "force-mentale"
+                      },
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -1030,7 +1317,31 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "effects": [],
+        "casterOps": [
+          {
+            "op": "gainResource",
+            "resource": "fortune",
+            "amount": 1,
+            "jusquAuDebutDuProchainTour": true
+          }
+        ],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "metal",
@@ -1132,7 +1443,22 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "ombres",
@@ -1235,7 +1561,113 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588).",
+    "effects": [
+      {
+        "trigger": "onCastResolved",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "sortEnJeu",
+                "est": "durable"
+              },
+              {
+                "kind": "sortEnJeu",
+                "est": "protecteur"
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "voile-d-ombre",
+                  "passive": [
+                    {
+                      "op": "skillMod",
+                      "skill": {
+                        "id": "discretion"
+                      },
+                      "mod": 20
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onCastResolved",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "sortEnJeu",
+                    "est": "durable"
+                  },
+                  {
+                    "kind": "sortEnJeu",
+                    "est": "protecteur"
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "voile-d-ombre",
+                      "passive": [
+                        {
+                          "op": "testMod",
+                          "amount": 2,
+                          "unite": "dr",
+                          "skills": [
+                            {
+                              "id": "discretion"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "bete",
@@ -1435,6 +1867,35 @@
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghur reflète une férocité primitive et glaciale (LDB 48 l.9).",
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "casterOps": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "peur",
+              "value": 1
+            },
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            }
+          }
+        ],
+        "environmentBonus": {
+          "environments": [
+            "sauvage"
+          ],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
     ]
   },
   {
@@ -1491,7 +1952,20 @@
       "page": 255
     },
     "sorcery": true,
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "focalisePar": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "composant": {
+          "jetMax": 40
+        }
+      }
+    ]
   },
   {
     "id": "dhar",
@@ -1521,7 +1995,21 @@
       "page": 44
     },
     "famille": "chaos",
-    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident."
+    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "necromancie",
@@ -1560,7 +2048,24 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "focalisePar": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "demonologie",
@@ -1600,7 +2105,24 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "focalisePar": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "magie-naturelle",
@@ -1634,7 +2156,11 @@
       "book": "livre-de-base",
       "page": 44
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465. Le composant obligatoire (LDB 48 l.794 ; CRB 072 l.9) ne se refuse qu’à un héros : la fiche d’un PNJ ne note pas ses possessions, le jeu l’en tient pour muni.",
+    "composant": {
+      "requis": true,
+      "prix": 5
+    }
   },
   {
     "id": "magie-des-mers-de-triton",
@@ -1728,7 +2254,21 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "peste",
@@ -1782,7 +2322,21 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "ruse",
@@ -1836,7 +2390,21 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "waaagh-mineure",
@@ -1862,6 +2430,20 @@
       {
         "book": "guide-frenchy",
         "page": 449
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1890,6 +2472,20 @@
         "page": 182,
         "quote": "Arcane Magic (WAAAGH!)"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
     ]
   },
   {
@@ -1914,6 +2510,20 @@
       "book": "lustria",
       "page": 127,
       "note": "Lustria 53 l.3"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   }
 ]

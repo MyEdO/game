@@ -488,6 +488,17 @@
     ]
   },
   {
+    "id": "groupe-evanoui-se-reveille",
+    "type": "reglesOptionnelles",
+    "label": "Le groupe évanoui se réveille (maison)",
+    "ref": "LDB 16 l.117 / CRB 042 l.135",
+    "maison": "« In most cases, you wake up after a few hours of sleep » (CRB 042 l.135) : aucun livre ne dit perdu un groupe dont plus personne ne tient debout. Par défaut, il l’est hors d’un combat comme au combat, l’exploration demandant un héros debout ; un jeu qui mène le temps sans exploration active cette règle (MyEdO/game#7160).",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Hors d’un combat, la partie continue tant qu’un héros évanoui peut se réveiller. Elle finit quand chacun est mort, damné, ou à 0 Blessure et privé de vivres."
+  },
+  {
     "id": "combat-mort-subite-deces",
     "type": "reglesOptionnelles",
     "label": "Décès en cas de Mort Subite",
@@ -712,6 +723,31 @@
     "default": true,
     "coeur": "5e",
     "hint": "Une monture non dressée pour la guerre, Engagée, fuit à son tour avec son cavalier."
+  },
+  {
+    "id": "monture-sans-cavalier-s-eloigne",
+    "type": "reglesOptionnelles",
+    "label": "La monture sans cavalier s’éloigne",
+    "ref": "AA 09 l.116",
+    "maison": "Le livre laisse au MJ d’autoriser l’animal à remarquer que son cavalier est tombé, et de dire ce qu’il fait ensuite : « Généralement, elle va s’arrêter quelques minutes plus tard » (AA 09 l.116). Par défaut, une monture debout dont le cavalier tombe fait le Test de Perception Accessible (+20) : réussi, elle s’arrête et reste en jeu ; raté, elle s’éloigne et sort de la rencontre.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "La monture dont le cavalier vient de tomber le remarque et reste, ou s’éloigne du combat."
+  },
+  {
+    "id": "combat-localisation-quadrupedes",
+    "type": "reglesOptionnelles",
+    "label": "Localisation des coups sur un quadrupède",
+    "ref": "AA 09 l.94",
+    "source": {
+      "book": "aux-armes",
+      "page": 107
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un coup porté à un animal à quatre pattes se lit sur son propre tableau : Tête 01-16, Corps 17-56, pattes au-delà. Sinon, sur celui de l’humanoïde."
   },
   {
     "id": "encercle-seuil-espace-clos",
@@ -1043,6 +1079,62 @@
     "hint": "Points retirés aux 100 Points de la répartition pour chaque Caractéristique que l’espèce n’a pas. Par défaut 10 : une espèce à neuf Caractéristiques répartit 90 Points."
   },
   {
+    "id": "creation-longue-barbe",
+    "type": "reglesOptionnelles",
+    "label": "Longue Barbe",
+    "ref": "DPG 19 l.95-105",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Nain d’au moins 120 ans peut devenir une Longue Barbe : à la création contre 1 Point de Destin et 1 Point de Chance, ou en jeu à la place d’un Point de Destin accordé en récompense. Désactivé par défaut."
+  },
+  {
+    "id": "creation-elfe-ancien",
+    "type": "reglesOptionnelles",
+    "label": "Elfe ancien",
+    "ref": "HEPG 20 l.5-26",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut être né à une époque révolue : il y gagne des Augmentations par époque vécue et en porte les fardeaux. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion",
+    "ref": "HEPG 19 l.13-38",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut tirer au d100 s’il descend d’Aenarion : 5 % pour un noble, 1 % sinon. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion-au-choix",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion au choix",
+    "ref": "HEPG 19 l.13",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Avec la règle « Sang d’Aenarion », l’ascendance se choisit sans jet. Désactivé par défaut."
+  },
+  {
     "id": "marche-mode",
     "type": "reglesOptionnelles",
     "label": "Système d’achat / vente",
@@ -1219,6 +1311,20 @@
     "max": 100,
     "step": 1,
     "hint": "Part de ses hommes au complet qu’un poste de garnison ou de Guet retrouve par semaine après des morts. À 0, les morts ne sont jamais remplacés. Par défaut : 5 %."
+  },
+  {
+    "id": "indemnite-des-habitants-pistoles",
+    "type": "reglesOptionnelles",
+    "label": "Indemnité des habitants (pistoles par homme)",
+    "ref": "EERC 108 l.13",
+    "maison": "Le livre dit que les personnes lésées par les travaux d’un siège demandent une compensation, sans la chiffrer. Elle vaut ce nombre de pistoles d’argent par homme que le lieu compte.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Ce que coûte l’indemnisation des habitants d’un lieu mécontents, en pistoles d’argent par homme en armes que le lieu compte. Par défaut : 1."
   },
   {
     "id": "deroute-seuil-premier-test",
@@ -1610,6 +1716,7 @@
     "group": "Magie",
     "kind": "mode",
     "default": "off",
+    "coeur": "4e",
     "options": [
       "off",
       "scene",
@@ -1689,6 +1796,7 @@
     "group": "Magie",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Les Sorts de Sorcellerie appliquent les règles de ce Domaine (LDB 49) : +1 Point de Corruption à chaque jet d’Incantation Imparfaite et possibilité d’infliger l’État Hémorragique à la cible. Sans les ingrédients requis, une Incantation Imparfaite Mineure est systématique. Ces ingrédients coûtent le Niveau d’Incantation en sous de cuivre. L’option est désactivée par défaut."
   },
   {
@@ -1703,6 +1811,7 @@
     "group": "Magie",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133) ; dépenser son Action à autre chose avec une réserve en cours est une Interruption (l.139), qu’une Action en début de tour évite en évacuant l’énergie (l.141). Désactivé par défaut (règles du Livre de base)."
   },
   {
@@ -2232,6 +2341,17 @@
     "kind": "flag",
     "default": true,
     "hint": "Livrer un marin au tribut de Stromfels fait compter le facteur « Les circonstances à bord vont très certainement susciter le déplaisir de Manann » (–2d10) une fois, au recalcul hebdomadaire du Moral qui suit ; deux tributs dans la même semaine ne le comptent qu'une fois. Désactiver : le tribut ne suscite aucun facteur."
+  },
+  {
+    "id": "mer-retards-de-cap-cumules",
+    "type": "reglesOptionnelles",
+    "label": "Cumuler les retards du Changement de cap",
+    "ref": "MDG 13 l.328-329",
+    "maison": "MDG 13 l.328-329 ajoute 10 % ou 25 % « au temps que prendra le bateau pour atteindre sa prochaine destination voulue » sans dire ce que fait un second retard sur la même traversée ; l.311 laisse au MJ la fréquence du Test d'Orientation. Joués chaque jour et cumulés, ces retards rendent une longue traversée sans fin : défaut maison = le retard le plus lourd tiré sur la traversée compte seul.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "« Ajoutez 10 % » ou « 25 % au temps que prendra le navire pour atteindre sa prochaine destination voulue » : par défaut, seul le retard le plus lourd de la traversée compte. Activer : chaque retard tiré s'ajoute aux précédents, et une longue traversée menée par un Navigateur moyen peut ne jamais finir."
   },
   {
     "id": "exposition-tests-nuit-difficile",

@@ -424,6 +424,12 @@ Blessures (−BE, min 1). Réparation obligatoire avant usage. EDOC 07 l.266-268
 | Roues | « Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route. Un véhicule à deux roues se renverse, se débarrasse de son chargement et projette ses passagers au sol dans une chute d'1 mètre. » — `EDOC 07 l.343` |
 | Sièges/chargement | « L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule. Une chaise ou une litière a l'un de ses brancards brisé, tombe au sol et demeure immobilisée. » — `EDOC 07 l.347` |
 
+Emplacements par véhicule : les trois à la diligence et aux chariots (roues qui se cassent), les trois aux charrettes à deux
+roues (roues qui renversent), Sièges/chargement seul à la chaise et aux litières. `EDOC 07 l.190, l.200, l.213, l.223, l.249`
+
+Le livre ne dit pas l'arrondi de « la moitié des Dégâts » (l.347) ni combien de roues portent les chariots (l.223) : deux
+valeurs maison, écrites au champ `maison` des entrées de `src/data/critiques-de-coque.json` et `src/data/tables-de-coque.json`.
+
 > « mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre - Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** (pour les Dégâts infligés aux navires). » — `AA 10 l.13-14`
 
 Navires : MDG 13 l.656.

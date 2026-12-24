@@ -2,14 +2,15 @@ import { offresDuLot } from './etalLotFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade, draineCascadeDifferee } from './cascade.testkit';
-import { devisDAchatDeCargaison, generateTradeRumour, ouvrirLeMarche, vendreALaHalle } from './landMarketFlow';
+import { draineCascade, draineCascadeDifferee, draineEtapes } from './cascade.testkit';
+import { devisDAchatDeCargaison, ouvrirLeMarche, vendreALaHalle } from './landMarketFlow';
+import { entendreUneRumeur } from './rumeursDeCommerce';
 import { entreeDePiste } from '../engine/journal';
 import { persistCarriersCargo } from './carriers';
 import { marcheEnVue } from './marcheEnVue';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { buildScene } from './mapSpec';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
@@ -205,10 +206,24 @@ describe('la rumeur entendue se dit par ses biens et le Lieu qu’elle désigne 
   it('la piste de la rumeur, et le board qui la garde', () => {
     launchAtA();
     const { party: [auteur], compagnieDuGroupe: porteur } = get();
-    const entrees = generateTradeRumour(get, set, { auteur, porteur }, lieuDeTest('A'), battleRng());
+    expect(entendreUneRumeur(get, set, { auteur, porteur }, lieuDeTest('A'))).toEqual([]);
+    draineCascade(get);
     const [rumeur] = get().tradeRumours;
-    expect(entrees).toEqual([entreeDePiste({ genre: 'rumeur', biens: rumeur.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: lieuDeTest('B'), nom: 'Altdorf' } })]);
+    expect(get().journal).toContainEqual(expect.objectContaining(entreeDePiste({ genre: 'rumeur', biens: rumeur.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: lieuDeTest('B'), nom: 'Altdorf' } })));
     expect(rumeur).toEqual({ porteur: get().compagnieDuGroupe, placeId: lieuDeTest('B'), biens: rumeur.biens, mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: rumeur.rangee, heardDay: rumeur.heardDay });
+  });
+});
+
+describe('la rumeur vise un des Lieux à marché connus, que son dé départage (MSRC 13 l.180)', () => {
+  it('deux autres Lieux : un d2 posé les désigne dans l’ordre de la carte, puis le d100 posé donne la rangée', () => {
+    launchAtA();
+    const { worldMap, party: [auteur], compagnieDuGroupe: porteur } = get();
+    const [, b] = worldMap!.places;
+    set({ worldMap: { ...worldMap!, places: [...worldMap!.places, { ...b, id: lieuDeTest('C'), label: 'Kemperbad' }] } });
+    entendreUneRumeur(get, set, { auteur, porteur }, lieuDeTest('A'));
+    const etapes = draineEtapes(get, 20, (e) => (e.de ? 2 : 3));
+    expect(etapes.map((e) => [e.kind, e.de?.spec])).toEqual([['rumeurLieu', { n: 1, sides: 2 }], ['rumeurRangee', undefined]]);
+    expect(get().tradeRumours).toMatchObject([{ placeId: 'C', rangee: 'rumeur-mariage' }]);
   });
 });
 
@@ -243,6 +258,40 @@ describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
     set({ etalsDuJour: get().etalsDuJour.map((e) => ({ ...e, jour: e.jour - 1 })) });
     ouvrirLeMarche(get, set);
     expect(get().pendingEtalLot).not.toBeNull();
+  });
+
+  const des = () => get().pendingEtalLot!.participants;
+  const poser = (id: string, face: number) => get().jetImposerLeResultat('etalLot', face, id);
+
+  it('un Emplacement « Commerce » cherche un second marchand au même seuil, un autre lieu un seul (l.28)', () => {
+    launchAtA();
+    ouvrirLeMarche(get, set);
+    const seuls = des().filter((d) => d.id.startsWith('marchand')).map((d) => [d.id, d.spec]);
+    expect(seuls).toEqual([['marchand', { n: 1, sides: 100 }], ['marchand-de-commerce', { n: 1, sides: 100 }]]);
+    const { worldMap } = get();
+    set({ pendingEtalLot: null, worldMap: { ...worldMap!, places: worldMap!.places.map((p) => ({ ...p, market: { produits: ['vin-eau-de-vie'] } })) } });
+    ouvrirLeMarche(get, set);
+    expect(des().filter((d) => d.id.startsWith('marchand')).map((d) => d.id)).toEqual(['marchand']);
+  });
+
+  it('un marchand posé présent fait tomber les dés de ses cargaisons dans la fenêtre, qui reste ouverte ; absent, l’étal est vide', () => {
+    launchAtA();
+    ouvrirLeMarche(get, set);
+    poser('marchand', 100);
+    poser('marchand-de-commerce', 100);
+    get().jetValider('etalLot');
+    expect([get().pendingEtalLot, get().landMarket?.offers]).toEqual([null, []]);
+
+    set({ landMarket: null, etalsDuJour: [], pendingCascade: null });
+    seedBattleRng(7);
+    ouvrirLeMarche(get, set);
+    set({ pendingEtalLot: { ...get().pendingEtalLot!, participants: des().filter((d) => d.id.startsWith('marchand')) } });
+    poser('marchand', 1);
+    get().jetValider('etalLot');
+    expect(get().landMarket).toBeNull();
+    expect(des().map((d) => d.id)).toContain('quantite-vin-eau-de-vie');
+    get().jetValider('etalLot');
+    expect(get().landMarket!.offers.map((o) => o.cargoId)).toContain('vin-eau-de-vie');
   });
 
   it('la fenêtre des dés dit ce qu’ils mettent à l’étal, et la validation pose cet étal', () => {

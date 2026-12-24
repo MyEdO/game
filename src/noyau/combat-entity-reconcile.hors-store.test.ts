@@ -86,7 +86,7 @@ describe('Identité unifiée SceneEntity ↔ Combatant (fix embuscade)', () => {
 
 describe('checkBattleOver — un camp sans personne en action est vaincu, quel qu’objet inanimé lui reste (LDB 13 l.19 ; MDG 13 l.119 ; MDG 14 l.128)', () => {
   const chariot = vehiculeDuLivreDeTest('chariot-du-livre-de-test');
-  const chariotTerrestre = { ...chariot, hull: { ...chariot.hull!, propulsion: 'terrestre' as const } };
+  const chariotTerrestre = { ...chariot, voies: [{ voie: { id: 'terrestre' as const } }] };
   const vehicules = { 'vehicles.json': [navireAPorteDuLivreDeTest(), chariotTerrestre] };
   const CAT = catalogueAvec(vehicules, catalogueDuBanc(SANS_DEROUTE).composition);
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
