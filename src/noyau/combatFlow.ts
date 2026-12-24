@@ -10394,7 +10394,9 @@ function cloreSansHeros(get: Get, set: SetFn): void {
   const issue = herosDuCamp(get(), get().battle!).some(partiDebout) ? 'fuite' : 'defaite';
   const avant = avantLesPertes(herosPlaces(get()));
   finalizeBattle(get, set);
-  poserLIssueDuCombat(get, set, issue, pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue));
+  const pertes = pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue);
+  set({ battle: { ...get().battle!, pertes } });
+  poserLIssueDuCombat(get, set, issue, pertes);
 }
 
 /** Les adversaires du groupe au combat de `s`, comptés par nom : le dernier que le groupe leur a vu (`nomDejaVu`),

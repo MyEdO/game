@@ -26,6 +26,7 @@ import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import { actorStatus, statutTenu } from '../engine/social';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { t } from '../i18n';
 import { faitsDe } from '../engine/faits';
 import { testScene } from '../scenes/test-fixture';
@@ -35,6 +36,7 @@ import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
+import { faitsDesGagesPayes } from './bourseFlow';
 import { laisserLesSedentaires } from './gages';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -137,6 +139,11 @@ function transfert(options?: OptionsDeRecrutement, vider = false) {
 }
 
 const bourseDans = (s: Parameters<typeof placeDuHeros>[0], id: string) => toBrass(bourseOf(placeDuHeros(s, id)!.heros));
+
+it('des gages nuls ne se disent pas : ni bourse débitée, ni paie impayée (MyEdO/game#7160)', () => {
+  const s = ouvrirLeBanc(ENTREES).getState();
+  expect(faitsDesGagesPayes(s, {}, combattantDeTest({ id: 'm', label: 'Mercenaire' }), fromBrass(0))).toEqual([]);
+});
 
 describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#5874, MyEdO/game#5236)', () => {
   it('à gages : la Bande lui paie sa première semaine d’avance, il la reçoit sans rien payer', () => {

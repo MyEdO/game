@@ -13,6 +13,7 @@ import { resumeSuspendedCascade } from './cascade';
 import { applyLandCargoRaid, faitsDeCargaison } from './carriers';
 import { t } from '../i18n';
 import { avecLaPosition } from './compagnies';
+import { checkPartyWiped } from './partyWipe';
 import { lieuDuGroupe, placeById } from './worldMap';
 import type { Get, Set } from './flowTypes';
 import { purgerLesEtats } from '../engine/conditions';
@@ -51,7 +52,8 @@ export function choixDuButin(get: Get, set: Set) {
 }
 
 /** Quitte le combat que le groupe n'a pas gagné : le sort du convoi (#327), l'exploration, et le lieu du groupe, sa scène
- *  hors de celle du combat (MyEdO/game#7442), ou le repli de l'auteur du site, quitté sans poursuivant (MyEdO/game#6505). */
+ *  hors de celle du combat (MyEdO/game#7442), ou le repli de l'auteur du site, quitté sans poursuivant (MyEdO/game#6505) ;
+ *  défait sans un survivant, le groupe est anéanti (`checkPartyWiped`, MyEdO/game#6891). */
 function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuGroupe, 'victoire'>): void {
   get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct)
   if (get().scene) set({ mode: 'exploration', battle: null });
@@ -64,6 +66,7 @@ function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuGroupe, 'vic
     if (refuge !== lieu) set(avecLaPosition(get(), { lieu: refuge.id }));
     if (get().scene?.id !== refuge.scene.id) get().quitterLaScene(refuge.scene.id, refuge.entry);
   }
+  if (issue === 'defaite' && get().party.every((h) => h.dead) && checkPartyWiped(get, set)) return;
   resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
 }
 

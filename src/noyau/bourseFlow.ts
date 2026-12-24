@@ -417,10 +417,11 @@ export const faitsDuMouvement = (s: Jeu, mouvement: Record<string, Money>, signe
   });
 
 /** Les gages `montant` payés à `heros` sur l'allocation `debits` (`payerUnHerosDeLaCompagnie`) : chaque bourse débitée, la
- *  sienne créditée, puis sa paie. LDB 75 l.5 */
+ *  sienne créditée, puis sa paie ; rien pour un montant nul. LDB 75 l.5 */
 export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros: Combatant, montant: Money): EntreeDuJournal[] {
   const source = { libelle: t('ecran.gages') };
   const brass = toBrass(montant);
+  if (!brass) return [];
   return [...faitsDuMouvement(s, debits, -1, source), entreeDeFait(heros, faitDArgent(heros, brass), source), entreeDeFait(heros, faitDeGages(heros, brass))];
 }
 

@@ -10,8 +10,8 @@ import {
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
-import { pluriel, t } from '../i18n';
-import { elementsDesGestes, ligne, type Bouton, type Element, type Entite } from './elements';
+import { listeEt, pluriel, t } from '../i18n';
+import { elementsDesGestes, ligne, type Bouton, type Element, type Entite, type Ligne } from './elements';
 import { fenetreADessiner, renduDe, type GesteDeLaFenetre } from './gestes';
 
 export interface ZonesDuRecit {
@@ -33,7 +33,8 @@ type FenetreDeFin = (typeof FENETRES_DE_FIN)[number];
 const estUneFin = (cle: string | undefined): cle is FenetreDeFin => FENETRES_DE_FIN.some((f) => f === cle);
 
 type Victoire = NonNullable<Jeu['pendingVictory']>;
-type Perte = Victoire['pertes'][number]['pertes'][number];
+type PertesDuMembre = Victoire['pertes'][number];
+type Perte = PertesDuMembre['pertes'][number];
 
 /** La suite d'une fin autre que la victoire, sous sa bannière. */
 const SUITES = { defaite: 'fenetre.defaite.suite', fuite: 'fenetre.fuite.suite', repli: 'fenetre.repli.suite', aneantissement: 'fenetre.aneantissement.suite' } as const;
@@ -61,7 +62,7 @@ function gainsDeLaVictoire(etat: Jeu, v: Victoire): string[] {
 const nomDeSequelle = (s: Trauma): string => (s.traumaId ? libelleDeSequelle(traumaFicheById(s.traumaId)) : s.label);
 
 /** La ligne de la perte `p` du héros `heroId`, au rang `i`. */
-function ligneDeLaPerte(etat: Jeu, heroId: string, p: Perte, i: number): Element {
+function ligneDeLaPerte(etat: Jeu, heroId: string, p: Perte, i: number): Ligne {
   switch (p.genre) {
     case 'mort': return ligne(`mort/${i}`, t('ecran.issue.mort'), 'echec');
     case 'sortie': return ligne(`sortie/${i}`, t(`ecran.issue.sortie.${p.raison}`), 'echec');
@@ -109,6 +110,25 @@ function vaincus(v: Victoire, depecer: Element | undefined): Element[] {
   ]);
 }
 
+/** La suite de la défaite ou de la fuite `cle` : le sort de la compagnie, puis ce qu'elle y a perdu (`battle.pertes`), les
+ *  tués, les hors de combat, et les critiques et séquelles des survivants. MyEdO/game#6891 */
+function suiteDeLaPerte(etat: Jeu, cle: 'defaite' | 'fuite'): string {
+  const pertes = etat.battle?.pertes ?? [];
+  const nom = (m: PertesDuMembre) => garanti(nomEnVue(etat, m.heroId), m.heroId, 'membre de la perte');
+  const touches = (genre: Perte['genre']) => pertes.filter((m) => m.pertes.some((p) => p.genre === genre));
+  const tues = touches('mort'), horsDeCombat = touches('horsDeCombat');
+  const atteintes = pertes.filter((m) => !tues.includes(m)).flatMap((m) => {
+    const maux = m.pertes.flatMap((p, i) => (p.genre === 'critique' || p.genre === 'sequelle' ? [ligneDeLaPerte(etat, m.heroId, p, i).texte] : []));
+    return maux.length ? [`${nom(m)} (${listeEt(maux)})`] : [];
+  });
+  return [
+    t(cle === 'defaite' && etat.party.every((h) => h.dead) ? 'fenetre.defaite.sansSurvivant' : SUITES[cle]),
+    ...(tues.length ? [t('journal.jalon.combat.bilan.morts', { noms: listeEt(tues.map(nom)) })] : []),
+    ...(horsDeCombat.length ? [t('journal.jalon.combat.bilan.horsDeCombat', { noms: listeEt(horsDeCombat.map(nom)) })] : []),
+    ...(atteintes.length ? [t('ecran.issue.atteintes', { noms: listeEt(atteintes) })] : []),
+  ].join(' ');
+}
+
 /** Le récit de la fenêtre de fin de combat qui tient la main sur `etat` (`FENETRES_DE_FIN`) ; `null` hors d'elle. PUR. */
 export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
   const cle = fenetreDuJeu(etat)?.cle;
@@ -117,7 +137,7 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
   const ouvert = (g: GesteDuJeu) => gestes.find((x) => x.cle === cleDuGeste(g) && x.ouvert);
   const fermer = ouvert({ verbe: VERBE_DE_SORTIE, fenetre: cle });
   const geste = fermer ? elementsDesGestes([fermer]).filter((e): e is Bouton => e.type === 'bouton') : [];
-  if (cle !== 'victoire') return { 'recit.titre': titre(t(`fenetre.${cle}`), 'echec', [t(cle === 'repli' && etat.battle?.over === 'fuite' ? 'fenetre.repli.fuite.suite' : SUITES[cle])]), 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste };
+  if (cle !== 'victoire') return { 'recit.titre': titre(t(`fenetre.${cle}`), 'echec', [cle === 'defaite' || cle === 'fuite' ? suiteDeLaPerte(etat, cle) : t(cle === 'repli' && etat.battle?.over === 'fuite' ? 'fenetre.repli.fuite.suite' : SUITES[cle])]), 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste };
   const v = garanti(etat.pendingVictory, cle, 'victoire de la fenêtre');
   const depecer = ouvert({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe: 'depecer' });
   return {

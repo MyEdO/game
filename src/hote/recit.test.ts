@@ -121,9 +121,24 @@ describe('recitDeLaFenetre : la défaite', () => {
     const groupe = [membre('kurt'), membre('berta')];
     const etat = finDuCombat(groupe, [...groupe.map((h) => ({ ...structuredClone(h), conditions: [{ id: COND.inconscient, value: 1 }] })), debout('o1', 'Orc')]).getState();
     const r = recitDeLaFenetre(etat)!;
-    expect(titreDe(r)).toEqual([['Défaite', 'echec', ['Le combat est perdu, la compagnie reprend pied sur les lieux.']]]);
+    expect(titreDe(r)).toEqual([['Défaite', 'echec', ['Le combat est perdu, la compagnie reprend pied sur les lieux. Hors de combat : kurt et berta.']]]);
     expect([r['recit.pertes'], r['recit.vaincus'], r['recit.butin']]).toEqual([[], [], []]);
     expect(r['recit.geste'].map((b) => [b.libelle, b.jeu])).toEqual([['Reprendre', { type: 'fenetreFermer', args: ['defaite'] }]]);
+  });
+
+  it('dit les tués, puis les critiques et les séquelles des survivants (MyEdO/game#6891)', () => {
+    const groupe = [membre('kurt'), membre('berta')];
+    const finit = [{ ...structuredClone(groupe[0]), dead: true }, { ...structuredClone(groupe[1]), conditions: [{ id: COND.inconscient, value: 1 }], critEntriesSuffered: [CRITIQUE], traumas: [sequelle('s1', 'Main amputée')] }];
+    const r = recitDeLaFenetre(finDuCombat(groupe, [...finit, debout('o1', 'Orc')]).getState())!;
+    expect(titreDe(r)[0][2]).toEqual(['Le combat est perdu, la compagnie reprend pied sur les lieux. Tués : kurt. Hors de combat : berta. Blessures critiques et séquelles : berta (Nez cassé et Main amputée).']);
+  });
+
+  it('sans un survivant, la défaite le dit, et sa sortie rend le groupe anéanti (MyEdO/game#6891)', () => {
+    const groupe = [membre('kurt'), membre('berta')];
+    const banc = finDuCombat(groupe, [...groupe.map((h) => ({ ...structuredClone(h), dead: true })), debout('o1', 'Orc')]);
+    expect(titreDe(recitDeLaFenetre(banc.getState())!)[0][2]).toEqual(['Le combat est perdu, personne n’en revient. Tués : kurt et berta.']);
+    banc.actions.fenetreFermer('defaite');
+    expect(titreDe(recitDeLaFenetre(banc.getState())!)).toEqual([['Le groupe a péri', 'echec', ['Aucun héros ne tient debout.']]]);
   });
 });
 

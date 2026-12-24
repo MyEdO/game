@@ -40,7 +40,7 @@ try {
       } else if (cas === 'vente') {
         const lot = '#scene-du-commerce [data-commerce-choisi^="lot/"]';
         await clic(lot);
-        assert.match(await p.locator('#page').innerText(), /20 Enc/i);
+        assert.match(await p.locator('#page').innerText(), /20\sEnc/i);
         assert.match(await p.locator('#page .refusee').filter({ hasText: 'Brader' }).getAttribute('data-bulle'), /ne brade pas/);
         await clic('#scene-du-commerce [data-commerce-choisi^="offre/"]');
         await p.locator('#page [data-id$="#acheter/true"]').waitFor();
