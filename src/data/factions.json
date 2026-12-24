@@ -97,7 +97,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "patrouille-fluviale-imperiale",
@@ -124,7 +125,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "armee-reguliere-du-reikland",
@@ -170,7 +172,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "couleur": "#a8322a"
+    "couleur": "#a8322a",
+    "captifs": "rancon"
   },
   {
     "id": "repurgateurs",
@@ -283,7 +286,8 @@
     ],
     "delits": {
       "id": "delits-de-bandits"
-    }
+    },
+    "captifs": "enrolement"
   },
   {
     "id": "pirates-des-rivieres",
@@ -304,7 +308,8 @@
     ],
     "delits": {
       "id": "delits-de-bandits"
-    }
+    },
+    "captifs": "enrolement"
   },
   {
     "id": "gobelins-des-forets",
@@ -363,7 +368,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "clan-havrebas",
@@ -391,7 +397,8 @@
     ],
     "delits": {
       "id": "delits-de-gang"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "gangs-du-baron",
@@ -419,7 +426,8 @@
     ],
     "delits": {
       "id": "delits-de-gang"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "doigts-crochus",
@@ -433,7 +441,8 @@
     },
     "delits": {
       "id": "delits-de-gang"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "gangs-des-aventuriers",
@@ -480,7 +489,8 @@
     ],
     "delits": {
       "id": "delits-de-gang"
-    }
+    },
+    "captifs": "enrolement"
   },
   {
     "id": "bandes-des-aventuriers",
@@ -563,7 +573,8 @@
     ],
     "delits": {
       "id": "delits-de-bandits"
-    }
+    },
+    "captifs": "enrolement"
   },
   {
     "id": "maison-jungfreud",
@@ -609,7 +620,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "maison-aschaffenberg",
@@ -643,7 +655,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "maison-bruner",
@@ -677,7 +690,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "maison-schluessel",
@@ -711,7 +725,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "maison-schadelfaust",
@@ -745,7 +760,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "maison-hardenburg",
@@ -785,7 +801,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "conseil-de-kemperbad",
@@ -825,7 +842,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "maison-saponatheim",
@@ -865,7 +883,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "maison-wallenstein",
@@ -905,7 +924,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "dodvakt",
@@ -927,7 +947,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "veslvakt",
@@ -949,7 +970,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "jarlvakt",
@@ -971,7 +993,8 @@
     ],
     "justice": {
       "id": "pris-par-la-patrouille"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "reseau-skink-d-hexoatl",
@@ -1014,7 +1037,8 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "captifs": "enrolement"
   },
   {
     "id": "maisonnee-du-negociant",
@@ -1033,7 +1057,8 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "captifs": "rancon"
   },
   {
     "id": "defricheurs-du-cap",
@@ -1044,7 +1069,8 @@
       "page": 200,
       "note": "Lustria 82 l.386"
     },
-    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée du cap de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011."
+    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée du cap de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011.",
+    "captifs": "rancon"
   },
   {
     "id": "defricheurs-de-la-baie",
@@ -1055,7 +1081,8 @@
       "page": 200,
       "note": "Lustria 82 l.386"
     },
-    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée de la baie de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011."
+    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée de la baie de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011.",
+    "captifs": "rancon"
   },
   {
     "id": "poissons",
@@ -1076,7 +1103,8 @@
     ],
     "delits": {
       "id": "delits-de-gang"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "crochets",
@@ -1097,7 +1125,8 @@
     ],
     "delits": {
       "id": "delits-de-gang"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "royaumes-nains",
@@ -1126,7 +1155,8 @@
         ]
       },
       "maison": "Dwarf Hospitality (LSS 40 l.7-11) : les exceptions que le livre donne en exemple s’ouvrent toutes ensemble, sous leur règle optionnelle, sauf « certain kinds of Income », dont le livre ne dit pas lesquels. L’accueil plus large de Barak Varr, de Karak Kadrin, de Karak aux Huit Pics et des amis des Nains n’est pas distingué."
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "chasseurs-de-primes",
@@ -1137,7 +1167,8 @@
       "book": "deft-steps-light-fingers",
       "page": 108,
       "note": "DSLF 104 l.43-65"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "brunner",
@@ -1148,7 +1179,8 @@
       "book": "deft-steps-light-fingers",
       "page": 110,
       "note": "DSLF 105"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "recherches",
@@ -1159,7 +1191,8 @@
       "book": "deft-steps-light-fingers",
       "page": 109,
       "note": "DSLF 104 l.67-90"
-    }
+    },
+    "captifs": "rancon"
   },
   {
     "id": "deserteurs",
@@ -1170,6 +1203,7 @@
       "page": 51,
       "note": "Lustria 22 l.17"
     },
-    "maison": "Les déserteurs d’une expédition, réfugiés au Cast Away ; valeur d’adaptation MyEdO/game#7467."
+    "maison": "Les déserteurs d’une expédition, réfugiés au Cast Away ; valeur d’adaptation MyEdO/game#7467.",
+    "captifs": "enrolement"
   }
 ]

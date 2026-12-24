@@ -1725,6 +1725,8 @@ export type Cloture =
   /** L'humeur des habitants des lieux au terme du tour, puis ce qu'elle y fait (`noyau/humeurDesLieux.ts`). EERC 108 l.5-39 ; MyEdO/game#7672 */
   | { verbe: 'compterLHumeur' }
   | { verbe: 'suivreLHumeur' }
+  /** Le captif de guerre `captif` livré à la justice, son jugement rendu (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
+  | { verbe: 'relacherLeCaptif'; captif: string }
   /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
    *  cachée s'y tient à l'entour de ce lieu, sans lui partout. MyEdO/game#7467 */
   | { verbe: 'leverDesCompagnies'; faction: Id<'faction'>; nombre: number; entour?: IdDeLieu }
@@ -2112,6 +2114,8 @@ export interface CascadeStepMeta {
   roundDeBataille?: number;
   /** L'acte de la chasse à l'homme que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
   traque?: import('./chasse').ActeDeTraque;
+  /** Le captif de guerre que l'étape tente d'enrôler (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
+  captif?: string;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
   embuscade?: import('./embuscade').ActeDEmbuscade;
   /** La journée dont l'étape joue la récupération (`journeeDeRepos`). CRB 038 l.13 */

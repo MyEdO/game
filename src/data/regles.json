@@ -11588,6 +11588,65 @@
     ]
   },
   {
+    "id": "prisonniers-de-guerre",
+    "type": "regles",
+    "label": "Les prisonniers de guerre",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-mort-subite",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b12cf4bf719df514"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 173,
+      "note": "LDB 18 l.46"
+    },
+    "maison": "Au tour de campagne, un vaincu vivant, à terre et laissé là est pris par un vainqueur qui fait des captifs ; aux pertes d’une bataille, qui commande un poste ou tient un Statut d’Or est Inconscient plutôt que mort. La garnison d’une enceinte prise d’assaut, ou sans refuge, se rend ; au Round qui lui ôte sa dernière Puissance, la moitié seulement des hommes qu’elle perdrait meurt. Un homme en garde cinq, et chacun mange chaque jour aux frais de qui le garde (LDB, « Nourriture, courses/journée ») ; ceux de trop, ou qu’on ne nourrit pas, s’échappent. La rançon vaut quatre semaines de revenu du captif (LDB 08 l.115-119), douze pour un Statut d’Or : le livre la dit exorbitante pour un noble (DSLF 086 l.11). Enrôler un captif est un Test opposé, un essai par semaine ; d’une troupe, en suivent le Bonus de Sociabilité et le DR (LDB 09 l.124). Une faction que le jeu mène demande rançon, échange ses captifs contre les siens, et au bout de quatre semaines enrôle ou renvoie, selon sa conduite. Un chef pris laisse son poste vacant et le reprend, libre, si les siens tiennent encore le lieu.",
+    "tests": [
+      {
+        "id": "enroler",
+        "label": "Enrôler un captif",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.124"
+        },
+        "maison": "Le livre oppose le Commandement au Calme de qui ne vous doit pas obéissance, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "refuser",
+        "label": "Rester fidèle aux siens",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.124"
+        },
+        "maison": "Le livre oppose le Commandement au Calme de qui ne vous doit pas obéissance, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "boyau",
     "type": "regles",
     "label": "Boyau",

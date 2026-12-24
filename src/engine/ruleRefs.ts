@@ -197,6 +197,7 @@ export const TESTS_DE_REGLE = {
   'peser-sur-un-conseil': ['charme', 'intimidation', 'subornation', 'mensonge'],
   'parler-en-public': ['conseil'],
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
+  'prisonniers-de-guerre': ['enroler', 'refuser'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],

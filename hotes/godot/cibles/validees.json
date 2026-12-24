@@ -1008,5 +1008,20 @@
     "date": "2026-12-24",
     "empreinte": "7999842ca2110fffd4e1d3e5cfeb690108e7ea3891b3d6e9bba57b4477267fe7",
     "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "prisonniers-un-chef-captif": {
+    "date": "2026-12-24",
+    "empreinte": "5522f9b4df8d443946dbf01116cb66b366d0383fd0c02e6cc7c065108e8046e1",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "prisonniers-une-troupe-rendue": {
+    "date": "2026-12-24",
+    "empreinte": "f7c9a2ec4092444eb5722f3e545ef67ece996d356afc08822b9e458a2229f3ae",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "prisonniers-un-des-votres-pris": {
+    "date": "2026-12-24",
+    "empreinte": "793f7b8fc496e7998f61150ad367a36814661e08822f1f86aabeee289703e867",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
   }
 }

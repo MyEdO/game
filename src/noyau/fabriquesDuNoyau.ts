@@ -79,6 +79,7 @@ import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
 import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
+import { creerActionsDesCaptifs } from './sortDesCaptifs';
 import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDeLHumeur } from './humeurDesLieux';
 import { creerActionsDesSites } from './sites';
@@ -155,12 +156,12 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
  *  à la forme pronominale (`seRelever`). */
 type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aider' | 'annuler' | 'approvisionner'
   | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'briguer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
-  | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
-  | 'dissiper' | 'donner' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
+  | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'decider' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
+  | 'dissiper' | 'donner' | 'echanger' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
   | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
   | 'incanter' | 'indemniser' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'parler' | 'partir' | 'peser' | 'pivoter' | 'poser' | 'pousser'
-  | 'prendre' | 'proposer' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
+  | 'prendre' | 'proposer' | 'quitter' | 'racheter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer'
   | 'transmettre' | 'utiliser' | 'verser' | 'voter';
@@ -581,6 +582,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'enjamber'
   | 'ennemi'
   | 'ennemis'
+  | 'enrolement'
   | 'ensanglantee'
   | 'entite'
   | 'entrainement'
@@ -1055,6 +1057,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ragot'
   | 'rallier'
   | 'ramassage'
+  | 'rancon'
   | 'rang'
   | 'rangee'
   | 'rangees'
@@ -1577,6 +1580,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLaGarde(get, set),
     ...creerActionsDesChefsDePoste(get, set),
     ...creerActionsDuConseil(get, set),
+    ...creerActionsDesCaptifs(get, set),
     ...creerActionsDeLaSolde(get, set),
     ...creerActionsDeLHumeur(get, set),
     ...creerActionsDesSites(get, set),

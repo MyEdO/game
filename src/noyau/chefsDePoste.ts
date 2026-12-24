@@ -87,7 +87,7 @@ export function creerActionsDesChefsDePoste(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
-/** La succession des chefs, à la clôture du tour. Le héros mort, sorti de la partie, ou dont la compagnie ne sert plus la
+/** La succession des chefs, à la clôture du tour. Le héros mort, détenu, sorti de la partie, ou dont la compagnie ne sert plus la
  *  faction du poste ni ne tient le lieu, perd sa place (`viderLePoste`). Un poste sans chef depuis une semaine, où il reste un
  *  homme, est pris par lui, un homme de moins au rang et un de plus à remplacer. Valeur maison. MyEdO/game#7672 */
 export function pourvoirLesPostes(get: Get, set: Set): void {
@@ -100,7 +100,7 @@ export function pourvoirLesPostes(get: Get, set: Set): void {
       if (!chef) continue;
       if (chef.heros) {
         const ou = placeDuHeros(s, chef.heros.id);
-        const c = ou && !ou.heros.dead ? compagnieParId(s, compagnieDeLaPlace(s, ou)) : undefined;
+        const c = ou && !ou.heros.dead && ou.ou !== 'geole' ? compagnieParId(s, compagnieDeLaPlace(s, ou)) : undefined;
         if (!c || !(tenantEnPersonne(s, lieu, c) || (c.faction !== undefined && c.faction === factionDuPoste(s, place, poste)))) viderLePoste(get, set, lieu, poste, ou?.heros.dead === true);
         continue;
       }

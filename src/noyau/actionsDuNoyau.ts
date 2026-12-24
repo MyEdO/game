@@ -26,7 +26,7 @@ import type {
   IdDePatient,
   IdDeCibleDeSort,
   IdDeHerosPlace,
-  IdDeCompagnie,
+  IdDeCaptif, IdDeCompagnie,
   IdDeProfil,
   IdDePorteur,
   IdDePossession,
@@ -500,6 +500,15 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le héros qui siège, ou le seigneur du lieu, propose au conseil l'affaire `affaire` du catalogue, et y défend l'issue `issue`. Refus DIT (`refusDeProposer`). EDO 10 l.27 ;
    *  MyEdO/game#7769 */
   proposerUneAffaire: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, affaire: IdDAffaireDeVille, issue: IdDIssue) => void;
+  /** La compagnie `compagnie` décide du sort `sort` du captif de guerre `captif` qu'elle garde, ou que garde le lieu où elle se tient et qu'elle commande (noyau/sortDesCaptifs). Refus DIT
+   *  (`refusDeDecider`). LDB 09 l.124 ; MyEdO/game#7707 */
+  deciderDuCaptif: (compagnie: IdDeCompagnie, captif: IdDeCaptif, sort: import('./sortDesCaptifs').SortDUnCaptif) => void;
+  /** Elle rend le captif `rendu` contre `recu`, un des siens que garde l'IA. Refus DIT (`refusDEchanger`). MyEdO/game#7707 */
+  echangerDesCaptifs: (compagnie: IdDeCompagnie, rendu: IdDeCaptif, recu: IdDeCaptif) => void;
+  /** Elle paie la rançon, ou l'amende, du sien `captif`. Refus DIT (`refusDeRacheter`). DSLF 090 l.9 ; MyEdO/game#7707 */
+  racheterLeSien: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
+  /** Le détenu `captif` de la compagnie `compagnie` tente l'évasion au tour de campagne. Refus DIT (`refusDeSEvader`). DSLF 095 ; MyEdO/game#7707 */
+  tenterLEvasion: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
   /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
    *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
   fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;

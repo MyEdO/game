@@ -4,6 +4,7 @@
  * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), son emblème (`embleme`, MyEdO/game#5638) et sa
  * couleur d'affichage (`couleur`, MyEdO/game#5490).
  */
+import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
 import { accueilSchema, relationSchema } from '../grammaire/faction';
@@ -31,6 +32,9 @@ const doc = document(
     /** La table des délits que tire une compagnie de la faction qui sévit (`noyau/justiceDuTour.ts`) ; absente : ses membres ne
      *  relèvent pas de la justice. DSLF 091 */
     delits: ref('table', undefined, 'tiree').optional(),
+    /** Ce que la faction fait de ses prisonniers au bout du temps qu'elle attend leur rançon (`noyau/captifs.ts`) : les enrôler, ou les
+     *  renvoyer ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; MyEdO/game#7707 */
+    captifs: z.enum(['rancon', 'enrolement']).optional(),
     /** L'emblème de la faction (`emblemeDe`), porté par ses membres et montré sur la carte. MyEdO/game#5638 */
     embleme: emblemeSchema.optional(),
     /** La couleur d'affichage de la faction sur la carte : la zone d'une région qu'elle tient (`decorDuPlan`), l'écu de ses
@@ -43,6 +47,7 @@ const doc = document(
     accueil: { label: 'Accueil', hint: 'Les Groupes à qui les lieux de la faction laissent leurs Activités et leurs Événements d’interlude ; absent, tous' },
     justice: { label: 'Fait la loi', hint: 'La table jouée pour chaque criminel que ses compagnies battent' },
     delits: { label: 'Délits', hint: 'La table que tire sa compagnie quand elle sévit ; vide, la faction ne relève pas de la justice' },
+    captifs: { label: 'Prisonniers', hint: 'Ce qu’elle fait de ceux que nul ne rachète : `rancon`, les renvoyer ; `enrolement`, les enrôler ; vide, elle ne prend personne et nul ne la prend' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
     couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la faction sur la carte : la zone de ses régions, l’écu de ses lieux et le pion de ses compagnies ; vide, l’écu et le pion prennent une teinte du kit' },
   },

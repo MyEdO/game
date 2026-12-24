@@ -71,6 +71,7 @@ import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
 import { TABLES as horloge } from './horloge';
 import { TABLES as siegerEnVille } from './siegerEnVille';
+import { TABLES as sortDesCaptifs } from './sortDesCaptifs';
 import { TABLES as tourDeCampagne } from './tourDeCampagne';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
 import { TABLES as lienDeLaBete } from './lienDeLaBete';
@@ -166,6 +167,7 @@ function assembler() {
     sites.appliers,
     tavernFlow.appliers,
     siegerEnVille.appliers,
+    sortDesCaptifs.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
     travailDesCompagnies.appliers,
@@ -197,6 +199,7 @@ function assembler() {
     rituelFlow.clotures,
     seaVoyageFlow.clotures,
     sites.clotures,
+    sortDesCaptifs.clotures,
     testsDeScene.clotures,
     tourDeCampagne.clotures,
     travailDesCompagnies.clotures,
