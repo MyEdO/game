@@ -20,6 +20,7 @@ import { tenueDuNoeud } from './carteEnVue';
 import { biensDesHeros } from './developpement';
 import { entrepriseDe, interetDu, niveauxEffectifs, sourcesDeLEntreprise } from './entreprises';
 import type { Jeu } from './etat';
+import { gardeEnVue } from './gardeEnVue';
 import { fretDuLieu, nomDeLaMarchandise } from './etatsDesLieux';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDAction } from './monde/usable';
@@ -85,6 +86,7 @@ export function domainesEnVue(s: Etat) {
     const mecenat = s.mecenes[id];
     return {
       id, nom: lieu.label, ici: ici?.id === id, ...tenue(s, { lieu: id }),
+      garde: gardeEnVue(s, id),
       taille: tailleDuLieu(lieu, contexte), richesse: richesseDuLieu(lieu, contexte),
       colonie: lieu.croissance && {
         ravitaillement: ravitaillementDuLieu(lieu, vue), echange: s.ravitaillementEchange[id] ?? 0,

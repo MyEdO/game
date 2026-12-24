@@ -218,7 +218,7 @@ export function consommableDe(
 
 /** Les ops qui soignent aussitôt qui les reçoit. */
 const OPS_CURATIVES: ReadonlySet<GameOp['op']> = new Set<GameOp['op']>([
-  'heal', 'removeCondition', 'aideMedicale', 'preventInfection', 'cureDisease', 'reduceDiseaseDays', 'suppressSymptom', 'leverLEffetDurable',
+  'heal', 'removeCondition', 'aideMedicale', 'preventInfection', 'cureDisease', 'reduceDiseaseDays', 'suppressSymptom', 'attenuateSymptom', 'remedeDeMaladie', 'leverLEffetDurable',
 ]);
 
 /** Les usages de la fiche `t` qu'un soigneur administre à un patient, dans l'ordre de la fiche : ceux qui portent une op
@@ -290,6 +290,10 @@ export function objetChargeDe<N extends OpPassive['op']>(
   return undefined;
 }
 
+/** L'usage de l'objet se paie-t-il du Mouvement du Tour. DPG 26 l.31 */
+export const usagePayeDuMouvement = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean =>
+  !!ficheDObjetPorte(item, resolveTrapping)?.payeDuMouvement;
+
 /** L'objet est-il un gibier, que son usage dépèce ? DSLF 124 l.7-24 */
 export const seDepece = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean =>
   ficheDObjetPorte(item, resolveTrapping)?.gibier !== undefined;
@@ -321,7 +325,8 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'sequence': return { kind: 'sequence', etapes: f.etapes.map(bake) };
       case 'si': return { kind: 'si', condition: f.condition, alors: bake(f.alors), ...(f.sinon ? { sinon: bake(f.sinon) } : {}) };
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
-      case 'choix': return { kind: 'choix', invite: f.invite, ...(f.coutEnAvantage != null ? { coutEnAvantage: f.coutEnAvantage } : {}), ...(f.prix ? { prix: f.prix } : {}), ...(f.icon ? { icon: f.icon } : {}), ...(f.alternative ? { alternative: f.alternative } : {}), oui: bake(f.oui), ...(f.non ? { non: bake(f.non) } : {}) };
+      case 'choix': return { kind: 'choix', invite: f.invite, ...(f.cout ? { cout: f.cout } : {}), ...(f.prix ? { prix: f.prix } : {}), ...(f.icon ? { icon: f.icon } : {}), ...(f.alternative ? { alternative: f.alternative } : {}), oui: bake(f.oui), ...(f.non ? { non: bake(f.non) } : {}) };
+      case 'pourChaque': return { ...f, faire: bake(f.faire) };
     }
   };
   return bake(flow);

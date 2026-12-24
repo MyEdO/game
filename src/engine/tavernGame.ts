@@ -70,7 +70,7 @@ export function roundSL(t: TestResult, cap?: number): number {
 
 /**
  * Roule UN côté (Intermédiaire (+0)) — PRIMITIVE `roll*` (convention du dépôt : `roll*` = un seul jet,
- * jamais une décision de confrontation ; cf. `rollMerchantOpposition`/`rollTest`). Utilisée par
+ * jamais une décision de confrontation ; cf. `rollTest`). Utilisée par
  * l'APPLIER (`noyau/tavernFlow.ts`, POST-COMMIT du jet du joueur déjà surfacé par `openRoll`) pour
  * rouler le côté ADVERSAIRE (« l'adversaire roule côté monde » — jamais le côté joueur, qui passe par
  * le seam). N'accepte QU'un rng — ne décide rien (#370).

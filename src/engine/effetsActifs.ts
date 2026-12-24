@@ -16,9 +16,6 @@ export const EFFET_BATTU = 'battue';
 /** L'adversaire distrait par un Distraire. LDB 10 l.364 ; CRB 021 l.199 */
 export const EFFET_DISTRAIT = 'distrait';
 
-/** L'effet qui tient la manœuvre `id` fermée à qui l'a activée, jusqu'à l'échéance de son `delaiHeures`. CRB 115 l.374 */
-export const effetDuDelai = (id: string): string => `delai-de-manoeuvre-${id}`;
-
 /** `c` est-il distrait (`EFFET_DISTRAIT`). LDB 10 l.364 ; CRB 021 l.199 */
 export const estDistrait = (c: Pick<Combatant, 'activeEffects'>): boolean => effetAgit(c, EFFET_DISTRAIT);
 
@@ -33,11 +30,14 @@ export function ignoreLesVentsDefavorables(c: Pick<Combatant, 'activeEffects' | 
   return !!effet && (src?.kind !== 'objet' || (c.items ?? []).some((it) => it.trappingId === src.id && objetAgissant(c, it) && !magieDeFicheEndormie(it)));
 }
 
-/** LDB 46 l.119 */
-export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Applique, cat: Catalogue = catalogueDuProcessus()) {
+/** Pose `effect` sur `target` : il remplace celui du même sort et du même lanceur, et, `sansCumul`, celui de la même source,
+ *  à la même Caractéristique. LDB 46 l.119 ; DPG 21 l.127 */
+export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Applique, cat: Catalogue = catalogueDuProcessus(), sansCumul = false) {
   target.activeEffects = target.activeEffects ?? [];
   const sp = effect.spell;
-  const idx = sp ? target.activeEffects.findIndex((e) => e.characteristic === effect.characteristic && e.spell?.spellId === sp.spellId && e.spell.casterId === sp.casterId) : -1;
+  const src = sansCumul ? effect.source : undefined;
+  const idx = sp ? target.activeEffects.findIndex((e) => e.characteristic === effect.characteristic && e.spell?.spellId === sp.spellId && e.spell.casterId === sp.casterId)
+    : src ? target.activeEffects.findIndex((e) => e.characteristic === effect.characteristic && e.source?.kind === src.kind && e.source.id === src.id) : -1;
   if (idx >= 0) target.activeEffects[idx] = effect;
   else target.activeEffects.push(effect);
   reconcilierLesBlessures(target, a, cat);

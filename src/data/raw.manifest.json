@@ -136,7 +136,7 @@
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",
     "ticket": "#673",
-    "bloque": "Tir ciblé vers un emplacement du véhicule (Harnachement, Roues, Sièges/chargement, EDOC 07 l.334-347) : aucun producteur de visée d'emplacement sur une coque routière, l'effet de l'emplacement sur Critique n'est pas joué. Test de Conduite d'attelage Difficile (-20) du conducteur d'un véhicule en mouvement après un Critique ou à 0 Blessures (EDOC 07 l.334) : aucun état « en mouvement » d'une coque routière au combat. Le refus de la Blessure Critique est joué, et seuls les effets du Coup Critique (`coupCritique`) s'exercent"
+    "bloque": "Harnachement visé (EDOC 07 l.338) : la rangée du Critique se mémorise, son Problème Incontrôlable n'est pas joué, aucune coque routière ne bouge au combat. Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse. Test de Conduite d'attelage Difficile (-20) du conducteur d'un véhicule en mouvement après un Critique ou à 0 Blessures (EDOC 07 l.334) : aucun état « en mouvement » d'une coque routière au combat."
   },
   {
     "id": "4e/maladies#maladie-type",
@@ -316,5 +316,74 @@
     "type": "raw.manifest",
     "label": "Qui fait la loi (Who Makes the Law)",
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/aeronefs#s-ecraser",
+    "type": "raw.manifest",
+    "label": "S'écraser",
+    "ticket": "#7421"
+  },
+  {
+    "id": "4e/aeronefs#vent-tres-fort-de-cote-ou-de-face",
+    "type": "raw.manifest",
+    "label": "Vent très fort de côté ou de face",
+    "ticket": "#7421",
+    "bloque": "Non joué : le Coup Critique à une Localisation du dirigeable après un Test raté (EER 014 l.29)."
+  },
+  {
+    "id": "4e/aeronefs#localisations-d-un-dirigeable",
+    "type": "raw.manifest",
+    "label": "Localisations d'un dirigeable",
+    "ticket": "#7421",
+    "bloque": "Non joué : la Localisation touchée selon le côté de l'attaque (EER 014 l.49-58), qui attend la visée d'une partie de véhicule (#7491)."
+  },
+  {
+    "id": "4e/aeronefs#critiques-d-un-dirigeable",
+    "type": "raw.manifest",
+    "label": "Critiques d'un dirigeable",
+    "ticket": "#7421",
+    "bloque": "Non joués : les Coups Critiques de la Coque, du Pont, du Moteur et du Ballon (EER 014 l.62-66, l.83-93, l.99, l.103)."
+  },
+  {
+    "id": "4e/aeronefs#incendie-a-bord-d-un-dirigeable",
+    "type": "raw.manifest",
+    "label": "Incendie à bord d'un dirigeable",
+    "ticket": "#7421",
+    "bloque": "Non joués : le feu, son évolution et son extinction (EER 014 l.68-79, l.95, l.99, l.105)."
+  },
+  {
+    "id": "4e/aeronefs#reparer-un-aeronef",
+    "type": "raw.manifest",
+    "label": "Réparer un aéronef",
+    "ticket": "#7421",
+    "bloque": "Non jouées : la réparation d'un Coup Critique (EER 014 l.115) et la réparation de fortune (DPG 28 l.25)."
+  },
+  {
+    "id": "4e/aeronefs#gyrocopteres-pointe-de-vitesse-et-variantes",
+    "type": "raw.manifest",
+    "label": "Gyrocoptères : pointe de vitesse et variantes",
+    "ticket": "#7421",
+    "bloque": "Non jouées : la pointe de vitesse au combat et les variantes « rapide » et « Pack Mule » (DPG 29 l.54-60)."
+  },
+  {
+    "id": "4e/aeronefs#bombes-aeriennes",
+    "type": "raw.manifest",
+    "label": "Bombes aériennes",
+    "ticket": "#7421",
+    "bloque": "Non joué : le largage de bombes depuis un appareil en vol (DPG 29 l.68-70)."
+  },
+  {
+    "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",
+    "type": "raw.manifest",
+    "label": "Suivre la réputation (Tracking Reputation)",
+    "ticket": "#7489",
+    "bloque": "Option de campagne, sans Test ni valeur (SWC 07 l.133-149) : la réputation positive est hors du plan. La mauvaise réputation d’un intrigant démasqué est l’effet durable `reputation-entachee` (HEPG 52 l.13)."
+  },
+  {
+    "id": "4e/intrigue#intrigue-et-commerce-intrigue-and-trade",
+    "type": "raw.manifest",
+    "label": "Intrigue et commerce (Intrigue and Trade)",
+    "ticket": "#7489",
+    "bloque": "Hors du plan : le marchandage et le négoce gardent leurs Tests (SWC 07 l.159-161)."
   }
 ]

@@ -346,7 +346,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `i
   it('une Terreur causée par un PNJ de la scène mémorise ses Groupes perçus', () => {
     const scene = { ...emptyScene('scene-banshee', 20, 20), entities: [{ id: 'banshee-1', kind: 'personnage', creature: { id: 'banshee' }, pos: { x: 5, y: 5 } }] } as never;
     banc.setState({ battle: null, mode: 'exploration', journal: [], pendingCascade: null, scene, party: [hero({ label: 'Hardi', characteristics: { ...CHARS, 'force-mentale': 90 }, terreursSubies: [] })] });
-    const [banshee] = sceneFearSources(banc.getState());
+    const [banshee] = sceneFearSources(banc.getState(), null);
     const groupes = groupesPercus(banshee, banc.getState().catalogue);
     expect(groupes.length).toBeGreaterThan(0);
     const decl = { kind: 'terreur' as const, sourceId: banshee.id, sourceName: nomDe(banshee), indice: 1 };

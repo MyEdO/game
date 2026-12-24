@@ -40,7 +40,7 @@ function jete(pa: Partial<PendingAttack>, avant: (h: Combatant) => void = () => 
 describe('la marque de l’attaque gratuite ou supplémentaire', () => {
   it('attaque pilotée : absente de l’attaque normale, posée au balayage, à la seconde arme et à la gratuite tenue', () => {
     expect(jete({}).dmgProxy).toBeUndefined();
-    expect([jete({ cleave: true }), jete({ dualSecond: true }), jete({ freeKind: 'pietinement' })].map((r) => r.dmgProxy)).toEqual([GRATUITE, GRATUITE, GRATUITE]);
+    expect([jete({ cleave: true }), jete({ dualSecond: true }), jete({ freeManeuverId: 'pietinement' })].map((r) => r.dmgProxy)).toEqual([GRATUITE, GRATUITE, GRATUITE]);
   });
 
   it('Frénésie : l’attaque d’Arme gratuite du tour, puis plus l’attaque de l’Action', () => {

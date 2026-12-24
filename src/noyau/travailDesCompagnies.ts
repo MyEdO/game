@@ -19,18 +19,18 @@ import { lieuDuGroupe, type MapPlace } from './worldMap';
 import { estUneAgglomeration } from '../engine/croissances';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { couvreSaNote, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
-import { creditBourse } from './bourseFlow';
-import { gainDesRevenus, testDeGain } from './verdictsDInterlude';
+import { revenusAPrendre, testDeGain } from './verdictsDInterlude';
+import { contexteDuJet } from '../engine/tests';
 import { composeRollLabel, idDansLaSequence, monoStep, openSequence } from './rollSeam';
 import { cloturer, MAIN_RENDUE } from './combatEffects';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { battleRng } from './battleRng';
+import { prendreLeGain } from './gainDesRevenus';
+import type { BuiltCascadeStep } from './stepBrand';
 import { activityById, matchOutcomes } from '../engine/activities';
 import { jouerLesSuitesDuGain } from './gainsDEntreprise';
+import { fromBrass } from '../engine/money';
 import { sourceDeGain, sourceDuHeros, type IdDeSource } from './entreprises';
 import { semaineCourante } from '../engine/gages';
-import { fromBrass } from '../engine/money';
-import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 
 const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
@@ -107,7 +107,7 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
     const step = gain && monoStep({
       id: `${idDansLaSequence(get, REVENUS_DU_TRAVAIL, 'test')}-${h.id}`, kind: REVENUS_DU_TRAVAIL, actor: h, label: composeRollLabel(h, gain.revenus.label, gain.test, cat), difficulty: gain.difficulty,
       stake: stakeRef('activite', gain.revenus.id, undefined, cat),
-      ligne: { test: gain.test, surLaCible: gain.mods },
+      ligne: { test: gain.test, surLaCible: gain.mods }, ...contexteDuJet(gain),
       meta: source ? { activite: gain.revenus.id, sourceDeRevenu: source.id } : { activite: gain.revenus.id },
     }, cat);
     return step ? [{ step, titre: gain.revenus.label }] : [];
@@ -136,7 +136,7 @@ export const GENRES_D_ETAPE = [REVENUS_DU_TRAVAIL] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Le gain des Revenus du membre à la part de la bande d'issue de l'Activité (`payoutPct`, `gainDesRevenus`), au
+    /** Le gain des Revenus du membre à la part de la bande d'issue de l'Activité (`payoutPct`, `prendreLeGain`), au
      *  Statut de la Source de son Entreprise qu'il a prise quand il passe le sien, crédité à sa bourse. LDB 08 l.110-118 ;
      *  CRB 048 l.145-153 ; ADE3 06 l.40 ; ADE3 18 l.31 */
     [REVENUS_DU_TRAVAIL]: (get, set, step, hero) => {
@@ -145,11 +145,11 @@ export const TABLES = {
       const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');
       const bande = garanti(matchOutcomes(def, { issue: issueDeTest(step.result, { requis: 0 }, cat), roll: step.result.roll ?? null }, cat).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
-      const { brass: gain } = gainDesRevenus(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'), battleRng(), source?.statut, source?.id);
-      const suites = source ? jouerLesSuitesDuGain(get, set, hero, source.id) : [];
-      if (gain === 0) return { applique: suites };
-      creditBourse(get, set, hero.id, fromBrass(gain));
-      return { applique: [entreeDeFait(hero, faitDArgent(hero, gain)), ...suites] };
+      const revenus = revenusAPrendre(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'),
+        source ? { statut: source.statut, sourceId: source.id } : { gain: { carriere: hero.career, reussi: step.result.success } });
+      const insert: BuiltCascadeStep[] = [];
+      const pris = prendreLeGain(get, set, hero, revenus, 'bourse', (etape) => insert.push(etape));
+      return { applique: source ? [...pris, ...jouerLesSuitesDuGain(get, set, hero, source.id)] : pris, insert };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

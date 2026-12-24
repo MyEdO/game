@@ -65,7 +65,7 @@ describe('l’embuscade d’une route fluviale (MyEdO/game#6461)', () => {
   it('sur le fleuve, deux barges posées par leurs ponts, chaque camp sur le pont de la sienne, trois grappins, et le combat mené à son issue', () => {
     const monde = ouvrir(1);
     const s = monde.partie.etat();
-    const route = s.worldMap!.routes.find((r) => r.river && r.ambush?.scene.id === 'combat-fleuve')!;
+    const route = s.worldMap!.routes.find((r) => r.voie?.id === 'fluvial' && r.ambush?.scene.id === 'combat-fleuve')!;
     const [patrouille, pirates] = ['patrouille-fluviale-imperiale', 'pirates-des-rivieres'].map((f) => s.compagnies.find((c) => c.faction === f)!.id);
     const save = sauver(monde, DATE);
     monde.partie.fermer();

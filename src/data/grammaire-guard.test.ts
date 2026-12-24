@@ -351,13 +351,14 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.skillDRBonus|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.skillMod|skill',
       'src/data/schemas/grammaire/mecanique.ts:compareSubjectSchema|skill',
-      // Les sept variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
-      ...Array<string>(7).fill('src/data/schemas/grammaire/mecanique.ts:hasConditionSchema|ref'),
+      // Les huit variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
+      ...Array<string>(8).fill('src/data/schemas/grammaire/mecanique.ts:hasConditionSchema|ref'),
       'src/data/schemas/grammaire/mecanique.ts:sujetDuJetSchema|skill',
       'src/data/schemas/grammaire/poursuite.ts:deployerSchema|skill',
       'src/data/schemas/grammaire/poursuite.ts:obstacleSchema|skill',
       'src/data/schemas/grammaire/poursuite.ts:voieSchema|skill',
       'src/data/schemas/grammaire/reference.ts:jokerDeDotationSchema|wildcard',
+      'src/data/schemas/grammaire/valeurs.ts:augmentationsAPrixFixeSchema|skill',
       'src/data/schemas/grammaire/valeurs.ts:voieDObstacleSchema|skill',
     ]);
     const auStock = dansLaGrammaire.filter((cle) => cle in GRAMMAIRE_STOCK);

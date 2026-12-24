@@ -82,7 +82,7 @@ const teteDeListe = (gauche: string, droite: string) => `<div class="tete-l">${g
  *  plume ; il se joue dès qu'elle est écrite (`data-a="ecrit"`, `brancherLesElements`) ; cernée en saisie (`focus`, ou
  *  le champ tenu). */
 const ligneEcrite = (f: Formulaire, tete: string, d: DessinsDeLHote) =>
-  `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
+  `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit" data-au-fil>${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
     ? saisieALaPlace(c, `${champ('', `aria-label="${esc(f.libelle)}" data-texte="${esc(f.libelle)}"`, { valeur: c.valeur, enSaisie: f.focus })}${picto(d.icone('interface/editer'), 16, '', 1.5)}`)
     : saisie(c))).join('')}</form>`;
 /** Un choix à la place d'une ligne écrite : sous `tete`, la valeur pressée, puis la liste à choisir (`listeAChoisir`). */

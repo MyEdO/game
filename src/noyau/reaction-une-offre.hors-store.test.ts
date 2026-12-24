@@ -145,7 +145,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, order: [E.id, H.id], baseOrder: [E.id, H.id], turn: 0, acted: false, movementUsed: 0 } });
     let file: string[] | undefined;
-    const fin = banc.subscribe((st) => { const e = st.battle?.combatants.find((c) => c.id === E.id); if (e?.chargedThisTurn && !file) file = fileDesGratuites(e).melee; });
+    const fin = banc.subscribe((st) => { const e = st.battle?.combatants.find((c) => c.id === E.id); if (e?.chargedThisTurn && !file) file = fileDesGratuites({ scene: st.scene, battle: st.battle! }, e).melee; });
     runEnemyAI(banc.getState, banc.setState, E.id);
     for (let i = 0; i < 6 && banc.enAttente() && !file; i++) banc.reprendreLesEnAttente();
     fin();
@@ -230,6 +230,7 @@ function scene(qui: Porteur) {
   const { H, E } = setup();
   const [porteur, tiers] = qui === 'ennemi' ? [E, H] : [H, E];
   poserLElan(porteur, 3);
+  porteur.fortune = 3;
   porteur.characteristics.initiative = 99;
   return { porteur, tiers };
 }
@@ -261,7 +262,7 @@ describe('#3159 — classe : le bus ne joue aucun Flow à attaque gratuite, reso
       expect(empetre(tiers.id) + empetre(porteur.id)).toBe(0);
       const trigger = DECLENCHEURS_D_ATTAQUE_GRATUITE.find((d) => d === eff.trigger);
       expect(trigger, 'la grammaire n’admet une attaque gratuite qu’aux déclencheurs de resolveFreeAttacks').toBeDefined();
-      resolveFreeAttacks(banc.getState, banc.setState, porteur, trigger!, tiers, { weapon, attackType });
+      resolveFreeAttacks(banc.getState, banc.setState, porteur, trigger!, tiers, { weapon, attackType, conditionName: eff.condition });
       for (let i = 0; i < 4 && etapeCourante()?.kind === 'choixDeclenche'; i++) avanceEtapeCascade(banc.getState, undefined, () => 'oui');
       if (etapeCourante()?.kind === 'testDeclenche') avanceEtapeCascade(banc.getState);
       expect(imputees(porteur.id, tiers.id)).toBeLessThanOrEqual(1);

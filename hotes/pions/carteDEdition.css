@@ -25,6 +25,7 @@
 .carte-d-edition svg > g > polyline[data-id], .carte-d-edition [data-esquisse] {
   fill: none; stroke: var(--sepia); stroke-width: .3; stroke-dasharray: .9 .6;
 }
+.carte-d-edition svg > g > polyline[data-voie="air"] { stroke-dasharray: 2.4 1.2; }
 .carte-d-edition svg > g > polyline[data-ton="reussite"], .carte-d-edition [data-esquisse] {
   stroke: var(--cire); stroke-width: .45;
 }

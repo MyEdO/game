@@ -101,6 +101,8 @@ const doc = document(
     /** Localisations VISIBLES (`maison`) qui activent `visiblePassive`. */
     visibleLocations: z.array(hitLocationSchema).optional(),
     capabilities: symptomCapabilitiesSchema.optional(),
+    /** FOH 48 l.23 */
+    grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** LDB 20 l.163 ; CRB 039 l.197 */
     aLaFin: noeudTestFixe(flowSchema, { echecSeulServi: 'conditionnel' }).optional(),
     perteLocalisee: perteLocaliseeSchema.optional(),
@@ -123,6 +125,7 @@ const doc = document(
     },
     visibleLocations: { label: 'Localisations visibles' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
+    grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
     aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué à l’entretien qui suit la guérison de la maladie qui le porte, ou le retrait de l’effet qui l’octroie ; la branche d’échec reçoit la Localisation des dés inversés' },
     groupeDeRemede: { label: 'Groupe de remèdes', hint: 'Le groupe de symptômes de la règle des remèdes du commerce (`remedes-du-commerce`) qui fixe le prix et la Difficulté de son remède' },
     perteLocalisee: { label: 'Perte d’une Localisation', hint: 'Une Localisation tirée (ou imposée par la maladie), un Test par jour, perdue au-delà du Bonus d’Endurance en échecs' },

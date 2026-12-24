@@ -8,7 +8,7 @@ import type { Somme, TrappingRef } from '../data';
 import type { Possession, PossessionInput } from './possession';
 import { jaugesNeuves } from './jauges';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rollDice, type DiceSpec, type RNG } from './dice';
+import type { DiceSpec } from './dice';
 import { enPieces, type Money } from './money';
 
 /** Le nombre d'unités qu'une ref de dotation donne : `count.fixed`, `count.roll` par `jet` (le total des dés, que
@@ -37,18 +37,18 @@ export function possessionNeuve(modele: { id: string; type: 'creature' | 'vehicl
 
 /** PUR — n'écrit rien, l'appelant (noyau/possessionsFlow.ts) matérialise via `ajouterLaPossession`. Ne lit que
  *  les dotations de possession `{id, type}`. `count.fixed` spawn N
- *  possessions ; `count.roll` (dé, ex. « Bateaux de patrouille » 1d10) TIRE N via le rouleur canonique
- *  (`rollDice`, `engine/dice.ts`) sur le `RNG` seedable injecté (#663) ; sans `count`, 1 possession. */
-export function possessionGrantsFromRefs(refs: TrappingRef[], ownerId: string, rng: RNG, now: number, cat: Catalogue): PossessionInput[] {
+ *  possessions ; `count.roll` (dé, ex. « Bateaux de patrouille » 1d10) en tire N au total que rend `jet` pour sa dotation
+ *  (#663) ; sans `count`, 1 possession. */
+export function possessionGrantsFromRefs(refs: TrappingRef[], ownerId: string, jet: (de: DiceSpec, dotee: PossessionInput) => number, now: number, cat: Catalogue): PossessionInput[] {
   const grants: PossessionInput[] = [];
   for (const ref of refs) {
-    const n = compteDeLaDotation(ref, (de) => rollDice(de, rng));
     if (!('type' in ref)) continue;
     // Objet NEUF à CHAQUE itération (jamais la même réf poussée N fois) — `ajouterLaPossession` ne fait
     // qu'un spread SUPERFICIEL (`{...p, uid}`, possessionsFlow.ts) : un `items`/`location` partagé
     // entre N possessions dupliquées les ferait muter ensemble (embarquer sur l'une affecterait
     // les autres).
     const neuve = () => possessionNeuve({ id: ref.id, type: ref.type }, { ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ...(ref.label ? { label: ref.label } : {}) }, now, cat);
+    const n = compteDeLaDotation(ref, (de) => jet(de, neuve()));
     for (let i = 0; i < n; i++) grants.push(neuve());
   }
   return grants;

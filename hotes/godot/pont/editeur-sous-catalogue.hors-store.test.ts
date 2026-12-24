@@ -20,8 +20,8 @@ afterEach(remettreLaDonnee);
 const textesDe = (r: Reponse): string[] =>
   Object.values((r as unknown as { vue: { zones: ZonesDeLEditeur } }).vue.zones).flat().flatMap((el: Ligne | Choix | Bouton | Formulaire | Plan) => (el.type === 'ligne' && /^validation\/\d+$/.test(el.id) ? [el.texte] : []));
 
-/** Le véhicule déclaré par la suite. */
-const DECLARE = vehiculeDuLivreDeTest('vehicule-du-pont-de-test');
+/** Le véhicule déclaré par la suite, aux avirons : la table de coque se lit selon la propulsion. */
+const DECLARE: ReturnType<typeof vehiculeDuLivreDeTest> = { ...vehiculeDuLivreDeTest('vehicule-du-pont-de-test'), propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] };
 const VEHICULE = DECLARE.id;
 /** Le véhicule déclaré et son livre, posés au seam. */
 function poserLeVehicule(): void {

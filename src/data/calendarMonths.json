@@ -3,132 +3,396 @@
     "id": "nachhexen",
     "type": "calendarMonths",
     "label": "Nachhexen",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 32,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Adderhekes",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Adderhekes"
+      }
+    ]
   },
   {
     "id": "jahrdrung",
     "type": "calendarMonths",
     "label": "Jahrdrung",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Verzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Verzet"
+      }
+    ]
   },
   {
     "id": "pflugzeit",
     "type": "calendarMonths",
     "label": "Pflugzeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Durgzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Durgzet"
+      }
+    ]
   },
   {
     "id": "sigmarzeit",
     "type": "calendarMonths",
     "label": "Sigmarzeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Kazakzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Kazakzet"
+      }
+    ]
   },
   {
     "id": "sommerzeit",
     "type": "calendarMonths",
     "label": "Sommerzeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Zhomerzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Zhomerzet"
+      }
+    ]
   },
   {
     "id": "vorgeheim",
     "type": "calendarMonths",
     "label": "Vorgeheim",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Fornskrak",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Fornskrak"
+      }
+    ]
   },
   {
     "id": "nachgeheim",
     "type": "calendarMonths",
     "label": "Nachgeheim",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 32,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Adderskrak",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Adderskrak"
+      }
+    ]
   },
   {
     "id": "erntezeit",
     "type": "calendarMonths",
     "label": "Erntezeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Egrizet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Egrizet"
+      }
+    ]
   },
   {
     "id": "brauzeit",
     "type": "calendarMonths",
     "label": "Brauzeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Valdezet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Valdezet"
+      }
+    ]
   },
   {
     "id": "kaldezeit",
     "type": "calendarMonths",
     "label": "Kaldezeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Kulkelzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Kulkelzet"
+      }
+    ]
   },
   {
     "id": "ulriczeit",
     "type": "calendarMonths",
     "label": "Ulriczeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Wyrzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Wyrzet"
+      }
+    ]
   },
   {
     "id": "vorhexen",
     "type": "calendarMonths",
     "label": "Vorhexen",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Fornhekes",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Fornhekes"
+      }
+    ]
   }
 ]

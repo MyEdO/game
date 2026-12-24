@@ -4,7 +4,16 @@
  * le web. Le duel est celui de `combatDeTest.testkit.ts`, dans la scène de fixture.
  */
 import { describe, it, expect } from 'vitest';
-import { creerPartie, etatInitialDuJeu, fenetreDAttaque, LOCALISATIONS_DE_COUP, type EntreesDeLaPartie, type FenetreDAttaque, type Partie } from './index';
+import {
+  creerPartie,
+  defenseAttendueDe,
+  etatInitialDuJeu,
+  fenetreDAttaque,
+  LOCALISATIONS_DE_COUP,
+  type EntreesDeLaPartie,
+  type FenetreDAttaque,
+  type Partie,
+} from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -45,6 +54,23 @@ describe('fenetreDAttaque — la modale d’attaque lue par la seule surface du 
     const { partie } = duel();
     try {
       expect(fenetreDAttaque(partie.etat())).toBeNull();
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('la défense attendue de la cible se lit avant la fenêtre, telle qu’elle l’annonce ; au tir, à bout portant seulement (MyEdO/game#7183)', () => {
+    const { H, E, partie } = duel();
+    try {
+      const arme = H.weapons[0];
+      const attendue = defenseAttendueDe(partie.etat(), H, E, arme);
+      const loin = { ...E, pos: { x: E.pos!.x + 6, y: E.pos!.y } };
+      const arc = { ...arme, type: 'distance' as const, range: 60, qualities: [] };
+      expect([defenseAttendueDe(partie.etat(), H, E, arc)?.label, defenseAttendueDe(partie.etat(), H, loin, arc)], 'LDB 13 l.135').toEqual([expect.any(String), undefined]);
+      partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
+      const { defense } = vue(partie);
+      expect(attendue).toBeDefined();
+      expect(defense).toMatchObject({ pending: attendue! });
     } finally {
       partie.fermer();
     }

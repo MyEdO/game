@@ -34,7 +34,8 @@ import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { auPlus } from './formule';
 import { type Formula, type GameOp } from './ops';
 import { isStructure, isEngin, isInanimate } from './structures';
-import { isVehicle, estNavire } from './coque';
+import { isVehicle, type CoqueEnVoie } from './coque';
+import { tableDeLaCoque } from './shipBuild';
 import { usesSuddenDeath } from './conditions';
 
 export type { CritTableKey, JeuDeCritique };
@@ -158,8 +159,6 @@ export function aaCriticalOffset(overkill: number): number {
 interface RegimeCritique {
   /** Modificateur appliqué au jet NATUREL du tableau avant le lookup (le plancher 01 est au socle). */
   severite(target: Combatant, overkill: number, cat: Catalogue): number;
-  /** Une perte de Blessures hors d'un coup ouvre ses Blessures critiques (`OpsCtx.onPerteHorsCoup`). CRB 038 l.9 */
-  perteHorsCoup: boolean;
   /** Ce qu'emporte le passage à 0 Blessure, lu sur les tables du cœur. LDB 18 l.15 ; CRB 038 l.9 */
   aZero: 'aTerreEtDecompte' | 'critiquesSeules';
 }
@@ -173,9 +172,9 @@ const severiteParBlessure = (_target: Combatant, overkill: number): number => aa
 
 /** Rattache chaque jeu de tables au calcul de sévérité de ses rangées. */
 export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>> = {
-  ldb: { severite: severiteLdb, perteHorsCoup: false, aZero: 'aTerreEtDecompte' },
-  aa: { severite: severiteParBlessure, perteHorsCoup: false, aZero: 'aTerreEtDecompte' },
-  crb: { severite: severiteParBlessure, perteHorsCoup: true, aZero: 'critiquesSeules' },
+  ldb: { severite: severiteLdb, aZero: 'aTerreEtDecompte' },
+  aa: { severite: severiteParBlessure, aZero: 'aTerreEtDecompte' },
+  crb: { severite: severiteParBlessure, aZero: 'critiquesSeules' },
 };
 
 /** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`).
@@ -190,7 +189,7 @@ export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcess
 }
 
 /** Porteur d'une Blessure critique : le régime qui compte les Critiques d'un coup. */
-export type Porteur = 'personnage' | 'structure' | 'navire' | 'vehicule-routier' | 'inerte';
+export type Porteur = 'personnage' | 'structure' | 'coque' | 'inerte';
 /** Ce qui ouvre une Blessure critique : le Coup Critique (LDB 13 l.183, LDB 14 l.3 ; en `aa`, le passage à 0
  *  d'un Personnage, AA 07 l.34, l.36, l.38 ; #1595 c.6226467544), le dépassement des Blessures (LDB 13 l.161,
  *  LDB 18 l.23 ; EDOC 07 l.334), un coup sur une coque à 0 (AA 10 l.114 ; MDG 13 l.656), ou une règle qui l'impose
@@ -199,8 +198,8 @@ export type OrigineCritique = 'coup-critique' | 'depassement' | 'a-zero' | 'impo
 /** Cause d'un Coup Critique : double (LDB 13 l.183), Empaleuse (LDB 62 l.248), Incantation critique (LDB 46 l.28, l.30). */
 export type CauseCoupCritique = 'double' | 'empaleuse' | 'incantation-critique';
 export interface CritiqueDuCoup { origine: OrigineCritique; overkill: number }
-/** Ce que `critiquesDuCoup` compte d'un coup. `current` = Blessures AVANT le coup ; `touche` : AA 10 l.114 ;
- *  MDG 13 l.656 ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;
+/** Ce que `critiquesDuCoup` compte d'un coup. `current` = Blessures AVANT le coup ; `touche` : vrai pour un coup (AA 07 l.36 ;
+ *  AA 10 l.114 ; MDG 13 l.656), faux pour une perte de Blessures hors d'un coup (LDB 18 l.17) ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;
  *  AA 07 l.25, l.32) ; `blessures` = Blessures du coup à sa Localisation (LDB 13 l.159). */
 export interface CoupACompter {
   coupCritique: CauseCoupCritique | null;
@@ -260,30 +259,30 @@ const jamais = (): boolean => false;
 export const REGIMES_DE_PORTEUR: Record<Porteur, RegimeDePorteur> = {
   personnage: { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: (jeu) => (jeu === 'aa' ? 1 : 2), coupCritiqueNu: (jeu) => jeu !== 'aa', relance: true, passageAZeroEstCoupCritique: (jeu) => jeu === 'aa', fenetre: true, clore: true },
   structure: { aZeroToutCoup: true, coupCritiqueCompte: (lost, current) => lost >= current * 0.25, depassement: false, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: false },
-  navire: { aZeroToutCoup: true, coupCritiqueCompte: toujours, depassement: false, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
-  'vehicule-routier': { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
+  coque: { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
   inerte: { aZeroToutCoup: false, coupCritiqueCompte: jamais, depassement: false, plafond: () => 0, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
 };
 
 const EST_UN_PERSONNAGE: ReadonlySet<BodyShape> = new Set(FORMES_DE_PERSONNAGE);
 
 /** Porteur d'un combattant — SEUL classifieur du régime de Critique, TOTAL : une forme sans ligne lève. */
-export function porteurDeCritique(
-  c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label'>, cat: Catalogue = catalogueDuProcessus(),
-): Porteur {
+export function porteurDeCritique(c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label'>): Porteur {
   if (isStructure(c)) return 'structure';
-  if (isVehicle(c)) return estNavire(c, cat) ? 'navire' : 'vehicule-routier';
+  if (isVehicle(c)) return 'coque';
   if (isInanimate(c) || isEngin(c)) return 'inerte';
   const forme = c.bodyShape ?? 'humanoide';
   if (EST_UN_PERSONNAGE.has(forme)) return 'personnage';
   throw new Error(`porteurDeCritique : « ${c.label} » (forme « ${forme} ») n'a pas de ligne dans REGIMES_DE_PORTEUR.`);
 }
 
-/** Le régime d'un porteur, pour les lecteurs du store (fenêtre, plafond). */
+/** Le régime d'un porteur, celui d'une coque sous la règle de sa table. MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334 */
 export function regimeDePorteur(
-  c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label'>, cat: Catalogue = catalogueDuProcessus(),
+  c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label'> & CoqueEnVoie, cat: Catalogue = catalogueDuProcessus(),
 ): RegimeDePorteur {
-  return REGIMES_DE_PORTEUR[porteurDeCritique(c, cat)];
+  const porteur = porteurDeCritique(c);
+  const regime = REGIMES_DE_PORTEUR[porteur];
+  const critiqueAZero = porteur === 'coque' ? tableDeLaCoque(c, cat)?.critiqueAZero : undefined;
+  return critiqueAZero ? { ...regime, aZeroToutCoup: critiqueAZero === 'toutCoup', depassement: critiqueAZero === 'depassement' } : regime;
 }
 
 /** La Localisation de la Blessure critique se relance-t-elle ? SEUL prédicat, lu à la naissance du coup ;
@@ -300,9 +299,10 @@ export function relanceLaLocalisation(
   return R.relance && (coup.coupCritique !== null || (R.passageAZeroEstCoupCritique(jeu ?? jeuDeCritique(false, cat)) && coup.current <= 0));
 }
 
-/** Le coup est-il « supérieur au total » (LDB 13 l.161) ou fait-il « tomber à 0 » (AA 07 l.36) ? */
-function depasse(jeu: JeuDeCritique, lost: number, current: number): boolean {
-  return jeu === 'aa' ? lost >= current : lost > current;
+/** Le coup est-il « supérieur au total » (LDB 13 l.161) ou fait-il « tomber à 0 » (AA 07 l.36) ? Une perte hors d'un coup
+ *  (`touche` faux) dépasse toujours le total. LDB 18 l.17 */
+function depasse(jeu: JeuDeCritique, touche: boolean, lost: number, current: number): boolean {
+  return jeu === 'aa' && touche ? lost >= current : lost > current;
 }
 
 /** La perte mène-t-elle à 0 Blessure ? CRB 038 l.96-98 ; CRB 042 l.41 */
@@ -328,7 +328,7 @@ export function critiquesDuCoup(
   const R = regimeDePorteur(c, cat);
   const jeu = jeuForce ?? jeuDeCritique(false, cat);
   if (usesSuddenDeath(c, cat)) {
-    const seuilAtteint = jeu === 'crb' ? atteintZero(lost, current) : depasse(jeu, lost, current);
+    const seuilAtteint = jeu === 'crb' ? atteintZero(lost, current) : depasse(jeu, coup.touche, lost, current);
     return compteNe([], R.depassement && jeu !== 'aa' && seuilAtteint, false, lost);
   }
   const overkill = Math.max(0, lost - current);
@@ -336,7 +336,7 @@ export function critiquesDuCoup(
   const cc = coup.coupCritique !== null && R.coupCritiqueCompte(lost, current);
   if (cc) critiques.push({ origine: 'coup-critique', overkill: R.coupCritiqueNu(jeu) ? 0 : overkill });
   else if (coup.touche && R.aZeroToutCoup && current <= 0) critiques.push({ origine: 'a-zero', overkill });
-  if (R.depassement && (coup.critiqueAZero ? atteintZero(lost, current) : depasse(jeu, lost, current))) critiques.push({ origine: R.passageAZeroEstCoupCritique(jeu) ? 'coup-critique' : 'depassement', overkill });
+  if (R.depassement && (coup.critiqueAZero ? atteintZero(lost, current) : depasse(jeu, coup.touche, lost, current))) critiques.push({ origine: coup.touche && R.passageAZeroEstCoupCritique(jeu) ? 'coup-critique' : 'depassement', overkill });
   // CRB 038 l.45+51+53 ; #6164 c.7652331641
   if (jeu === 'crb' && R.plafond(jeu) === 2) critiques.reverse();
   return compteNe(critiques.slice(0, R.plafond(jeu)), false, coup.relance, lost);

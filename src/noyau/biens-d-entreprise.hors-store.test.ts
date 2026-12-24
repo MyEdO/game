@@ -17,7 +17,7 @@ import { refKey } from '../engine/careerSlots';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { testValueParts } from '../engine/skills';
 import { passifsPosesSur } from '../engine/suspension';
-import { reussiteDOffice } from '../engine/menace';
+import { issuesOffertes } from '../engine/issueDeSeance';
 import { amenager } from './amenagements';
 import { compterLesBiens, compterLesPertes, remettreLesBiens } from './biensDEntreprise';
 import { BETE_DE_FIXTURE, DRESSE_A_LA_CHASSE, LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE } from './betesDeFixture.testkit';
@@ -292,7 +292,7 @@ describe('ce que l’Entreprise accorde à un héros', () => {
   it('la réussite d’office aux Tests de la Compétence, sans compte ni menace (ADE3 16 l.19)', () => {
     const banc = opSur(ouvrir([niveau()]), { op: 'effetDurable', effet: 'marchandage-d-office', passive: [{ op: 'reussiteDOffice', skills: ['ragot'] }] });
     const cat = banc.getState().catalogue;
-    expect([reussiteDOffice(heros(banc), { skill: 'ragot' }, cat), reussiteDOffice(heros(banc), { skill: 'charme' }, cat), reussiteDOffice(heros(banc, ASSOCIE), { skill: 'ragot' }, cat)])
-      .toEqual([{ usage: null, avantLeJet: false, sl: 0 }, null, null]);
+    expect([issuesOffertes(heros(banc), { skill: 'ragot' }, cat), issuesOffertes(heros(banc), { skill: 'charme' }, cat), issuesOffertes(heros(banc, ASSOCIE), { skill: 'ragot' }, cat)])
+      .toEqual([[{ issue: 'reussite', de: null, avantLeJet: false }], [], []]);
   });
 });
