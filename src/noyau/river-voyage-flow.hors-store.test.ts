@@ -718,7 +718,7 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
     applierDe(rate.kind)!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
     const apresCollision = avant - (variante ? 12 : 20);
     expect(coque()).toBe(apresCollision);
-    const echouage = variante ? 7 : 12;
+    const echouage = (variante ? 7 : 12) - 4; // BE de la barge ; SYL 09 l.139
     expect(rateLaDetection().applique).toContainEqual(expect.objectContaining({
       sorte: 'fait', source: { libelle: t('fleuve.sourceEchouage') }, fait: expect.objectContaining({ genre: 'blessures', valeur: -echouage }),
     }));
@@ -863,9 +863,9 @@ describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dan
     expect(strand(120).renflouage?.mods).toContainEqual(malusDEnc(220));
   });
 
-  it('la coque encaisse 12 Dégâts à l\'échouage (l.99), cargaison ou non', () => {
+  it('la coque encaisse à l\'échouage 12 Dégâts moins son BE (l.99 ; SYL 09 l.139), cargaison ou non', () => {
     strand(50);
-    expect(get().travelPlan!.vehicle!.wounds.current).toBe(48); // 60 − 12
+    expect(get().travelPlan!.vehicle!.wounds.current).toBe(52); // 60 − (12 − 4)
   });
 });
 

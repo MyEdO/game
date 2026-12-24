@@ -48043,7 +48043,8 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "maison": "Le Test de Savoir (Sylvanie) ne révèle que le sens du rite, que la description donne déjà : aucun jet."
       },
       {
         "min": 8,
@@ -48571,7 +48572,7 @@
             }
           }
         },
-        "maison": "« Petit objet » : un objet sans Encombrement."
+        "maison": "Le livre ne chiffre pas le larcin : le Test opposé des esprits des marais (SYL 11 l.39). « Petit objet » : un objet sans Encombrement."
       },
       {
         "min": 9,
