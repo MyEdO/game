@@ -334,5 +334,285 @@
     "type": "raw.manifest",
     "label": "Corruption et mort d'un familier",
     "ticket": "#7465"
+  },
+  {
+    "id": "4e/elfes#ameliorations-du-chantier-silverwave-flotteur-outrigger",
+    "type": "raw.manifest",
+    "label": "Améliorations du chantier Silverwave : flotteur (Outrigger)",
+    "ticket": "#7494",
+    "bloque": "SWC 03 l.1152-1154 : prix et poids par Taille de coque, +25 % à la contenance ; aucune entrée de `naval-traits.json`"
+  },
+  {
+    "id": "4e/elfes#traversee-des-iles-mouvantes",
+    "type": "raw.manifest",
+    "label": "Traversée des Îles Mouvantes",
+    "ticket": "#7494",
+    "bloque": "SWC 02 l.43-67 : Test de Navigation quotidien, sa table de DR et ses trois modificateurs ; aucune donnée de navigation ne les porte"
+  },
+  {
+    "id": "4e/elfes#carriere-maitre-des-epees-swordmaster",
+    "type": "raw.manifest",
+    "label": "Carrière : Maître des épées (Swordmaster)",
+    "ticket": "#7494",
+    "bloque": "HEPG 28 l.29 : le Talent *Sword-dancing* manque au Niveau 2 (`careerLevels.json › maitre-des-epees-2`), ses techniques n'étant pas au catalogue"
+  },
+  {
+    "id": "4e/elfes#obsessions",
+    "type": "raw.manifest",
+    "label": "Obsessions",
+    "ticket": "#7494",
+    "bloque": "HEPG 17 l.9-42 : aucune Obsession au lieu de l'Ambition à long terme, ni Test de Psychologie décidé par le joueur une fois par séance, ni −2 DR de contrepartie selon l'état du yenlui"
+  },
+  {
+    "id": "4e/elfes#reves-prophetiques",
+    "type": "raw.manifest",
+    "label": "Rêves prophétiques",
+    "ticket": "#7494",
+    "bloque": "HEPG 18 l.7-13 : aucun Rêve au lieu de l'Ambition à court terme, ni +1 DR aux Tests réussis pendant l'événement annoncé"
+  },
+  {
+    "id": "4e/elfes#sanctuaires-et-pretres-elfes",
+    "type": "raw.manifest",
+    "label": "Sanctuaires et prêtres elfes",
+    "ticket": "#7492",
+    "bloque": "HEPG 44 l.195 et l.209-228 : ni Incantation renforcée au sanctuaire de son dieu, ni Carrières de prêtre elfe (Niveaux 3 à 5 depuis le Mage de Niveau 2), ni sacrifices, ni préceptes"
+  },
+  {
+    "id": "4e/elfes#cultes-des-plaisirs-pacte-avec-slaanesh-et-priere-a-atharti",
+    "type": "raw.manifest",
+    "label": "Cultes des plaisirs : pacte avec Slaanesh et prière à Atharti",
+    "ticket": "#7494",
+    "bloque": "HEPG 48 l.29 et l.33 : seule la fiche `regles.json › invocation-d-atharti` les cite ; ni le +2 DR et la Corruption Mineure du Sombre pacte, ni la prière qui annule la Corruption de Slaanesh ne se jouent"
+  },
+  {
+    "id": "4e/elfes#aeskhaine-et-la-folie-de-khaine",
+    "type": "raw.manifest",
+    "label": "Aeskhaine et la Folie de Khaine",
+    "ticket": "#7494",
+    "bloque": "HEPG 49 l.23 : rien au jeu ne fait tomber un Elfe dans l'Aeskhaine, le livre ne donnant ni durée au yenlui Sombre ni Test"
+  },
+  {
+    "id": "4e/elfes#invoquer-khaine-priere-individuelle-et-priere-rituelle",
+    "type": "raw.manifest",
+    "label": "Invoquer Khaine : prière individuelle et prière rituelle",
+    "ticket": "#7494",
+    "bloque": "HEPG 49 l.45 : la prière individuelle avant un combat, son Animosité envers la faction ou l'espèce adverse puis sa Haine à la seconde, et la Haine que risque la Frénésie du rituel, n'ont pas de vocabulaire"
+  },
+  {
+    "id": "4e/elfes#tor-koruali-crimes-peines-et-gemmes-ataraciques",
+    "type": "raw.manifest",
+    "label": "Tor Koruali : crimes, peines et gemmes ataraciques",
+    "ticket": "#7494",
+    "bloque": "SWC 03 l.62-70 : barème et gemme propres à une ville de scénario, qui entrent avec son adaptation"
+  },
+  {
+    "id": "4e/elfes#tor-koruali-commerce-maritime",
+    "type": "raw.manifest",
+    "label": "Tor Koruali : commerce maritime",
+    "ticket": "#7494",
+    "bloque": "SWC 03 l.74 : Tor Koruali n'est pas un port de `naval-ports.json`"
+  },
+  {
+    "id": "4e/elfes#tor-koruali-intrigue-et-facteurs-de-pression",
+    "type": "raw.manifest",
+    "label": "Tor Koruali : intrigue et facteurs de pression",
+    "ticket": "#7494",
+    "bloque": "SWC 03 l.316-374 : ces facteurs servent les règles d'intrigue du HEPG (HEPG 50-52), que rien ne joue"
+  },
+  {
+    "id": "4e/elfes#heritiers-de-mathlann-a-bord",
+    "type": "raw.manifest",
+    "label": "Héritiers de Mathlann à bord",
+    "ticket": "#7494",
+    "bloque": "SWC 03 l.418 : le +2d10 à l'Humeur de Manann d'un navire qui porte dix Héritiers n'est pas joué"
+  },
+  {
+    "id": "4e/elfes#armes-nommees-des-princes-de-cothique",
+    "type": "raw.manifest",
+    "label": "Armes nommées des princes de Cothique",
+    "ticket": "#7494",
+    "bloque": "SWC 03 l.280-284, l.639-643, l.775-777, l.799-801 : quatre armes de PNJ nommés, qui entrent avec l'adaptation de leur ville"
+  },
+  {
+    "id": "4e/elfes#vin-de-mirk-et-poisson-des-reves",
+    "type": "raw.manifest",
+    "label": "Vin de mirk et poisson des rêves",
+    "ticket": "#7494",
+    "bloque": "SWC 03 l.932 et l.1472 : ni ce vin ni cette sauce au catalogue ; le pas de yenlui à chaque Test d'alcool raté et la Frénésie qui remplace la table d'ivresse demandent une ivresse propre à la boisson"
+  },
+  {
+    "id": "4e/elfes#peste-debilitante-crippling-plague",
+    "type": "raw.manifest",
+    "label": "Peste débilitante (Crippling Plague)",
+    "ticket": "#7494",
+    "bloque": "SWC 04 l.85-93 : cette maladie de scénario n'est pas à `maladies.json`"
+  },
+  {
+    "id": "4e/elfes#shadowblade-armes-venin-et-potions",
+    "type": "raw.manifest",
+    "label": "Shadowblade : armes, venin et potions",
+    "ticket": "#7494",
+    "bloque": "SWC 04 l.101-127 : ni le profil de Shadowblade, ni la Potion de force diabolique, ni le Cœur du malheur ; PNJ nommé, qui entre avec son scénario"
+  },
+  {
+    "id": "4e/elfes#dons-de-khaine-d-un-pnj-4e",
+    "type": "raw.manifest",
+    "label": "Dons de Khaine d'un PNJ (4e)",
+    "ticket": "#7492",
+    "bloque": "SWC 04 l.139-151 : les trois Dons d'un PNJ, payés d'un point de Chance, ne sont pas au catalogue"
+  },
+  {
+    "id": "4e/elfes#chars-profils-et-allure",
+    "type": "raw.manifest",
+    "label": "Chars : profils et allure",
+    "ticket": "#7495",
+    "bloque": "SWC 05 l.19-45 : aucun des cinq chars au catalogue, ni malus de Conduite selon l'allure"
+  },
+  {
+    "id": "4e/elfes#chars-attaques-recues-et-choc",
+    "type": "raw.manifest",
+    "label": "Chars : attaques reçues et choc",
+    "ticket": "#7495",
+    "bloque": "SWC 05 l.49-83 : tir visé d'un emplacement de char, choc au Mouvement parcouru et faux de roue, sans char au catalogue pour les jouer"
+  },
+  {
+    "id": "4e/elfes#chars-man-uvres-du-conducteur",
+    "type": "raw.manifest",
+    "label": "Chars : manœuvres du conducteur",
+    "ticket": "#7495",
+    "bloque": "SWC 05 l.91-141 : actions du conducteur, table du Test de Manœuvre, *Trample and Crush* et *Hit and Run*, sans char au catalogue pour les jouer"
+  },
+  {
+    "id": "4e/elfes#chars-plate-forme-de-combat-et-mort-d-un-attelage",
+    "type": "raw.manifest",
+    "label": "Chars : plate-forme de combat et mort d'un attelage",
+    "ticket": "#7495",
+    "bloque": "SWC 05 l.157-174 : bénéfices de la plate-forme et table de la mort d'une bête d'attelage, sans char au catalogue pour les jouer"
+  },
+  {
+    "id": "4e/elfes#corsaires-de-flariel-profil-et-gabarits",
+    "type": "raw.manifest",
+    "label": "Corsaires de Flariel : profil et gabarits",
+    "ticket": "#7494",
+    "bloque": "CCF 05 à 13 : ni l'Elfe noir ni les huit gabarits d'équipage au bestiaire"
+  },
+  {
+    "id": "4e/elfes#cape-de-dragon-des-mers-4e",
+    "type": "raw.manifest",
+    "label": "Cape de dragon des mers (4e)",
+    "ticket": "#7494",
+    "bloque": "CCF 06 l.21 : l'enduit frais qui rend à la cape son état normal n'est pas joué, et `effetDurable` attache l'enduit au porteur, non à la cape"
+  },
+  {
+    "id": "4e/elfes#navire-corbeau-et-equipage-du-raptor-s-talon-4e",
+    "type": "raw.manifest",
+    "label": "Navire corbeau et équipage du Raptor's Talon (4e)",
+    "ticket": "#7494",
+    "bloque": "CCF 15 l.15-17 et CCF 16 l.9 : l'équipage nommé entre avec son scénario ; le profil du navire est celui du cœur 5e (TOS 24 l.36), que `vehicles.json › navire-corbeau` porte"
+  },
+  {
+    "id": "5e/elfes-noirs#competences-et-talents-d-espece-des-elfes-noirs",
+    "type": "raw.manifest",
+    "label": "Compétences et Talents d'espèce des Elfes noirs",
+    "ticket": "#7494",
+    "bloque": "TOS 41 l.36-38 : aucune espèce jouable `species.json` pour l'Elfe noir ; la race et ses noms seuls existent"
+  },
+  {
+    "id": "5e/elfes-noirs#profils-elfe-noir-haut-ne-gens-de-peu",
+    "type": "raw.manifest",
+    "label": "Profils : Elfe noir, haut-né, gens de peu",
+    "ticket": "#7494",
+    "bloque": "TOS 14 l.7-103 : les quatre profils ne sont pas au bestiaire"
+  },
+  {
+    "id": "5e/elfes-noirs#oint-druchii-druchii-anointed",
+    "type": "raw.manifest",
+    "label": "Oint druchii (Druchii Anointed)",
+    "ticket": "#7494",
+    "bloque": "TOS 16 l.15-59 : l'Oint n'est pas au bestiaire"
+  },
+  {
+    "id": "5e/elfes-noirs#sorcier-de-feu-funeste-doomfire-warlock",
+    "type": "raw.manifest",
+    "label": "Sorcier de feu funeste (Doomfire Warlock)",
+    "ticket": "#7494",
+    "bloque": "TOS 17 l.11-39 : le sorcier n'est pas au bestiaire ; la perte de sa Protection contre un porteur de la Marque de Slaanesh n'a pas de vocabulaire vérifié"
+  },
+  {
+    "id": "5e/elfes-noirs#gabarits-d-elfe-noir-templates",
+    "type": "raw.manifest",
+    "label": "Gabarits d'Elfe noir (Templates)",
+    "ticket": "#7494",
+    "bloque": "TOS 17 l.49-417 : les quinze gabarits ne sont pas à `creatureTemplates.json`"
+  },
+  {
+    "id": "5e/elfes-noirs#aborder-le-temple-of-spite",
+    "type": "raw.manifest",
+    "label": "Aborder le Temple of Spite",
+    "ticket": "#7494",
+    "bloque": "TOS 10 l.9-19 : approche d'un lieu de scénario, qui entre avec son adaptation"
+  },
+  {
+    "id": "5e/elfes-noirs#rencontres-et-reactions-a-bord",
+    "type": "raw.manifest",
+    "label": "Rencontres et réactions à bord",
+    "ticket": "#7494",
+    "bloque": "TOS 10 l.47-69 : tables de rencontre d'un lieu de scénario, qui entrent avec son adaptation"
+  },
+  {
+    "id": "5e/elfes-noirs#evenements-a-bord-1d100",
+    "type": "raw.manifest",
+    "label": "Événements à bord (1d100)",
+    "ticket": "#7494",
+    "bloque": "TOS 10 l.103-124 : table d'événements d'un lieu de scénario, qui entre avec son adaptation"
+  },
+  {
+    "id": "5e/elfes-noirs#armures-des-elfes-noirs-et-cape-de-dragon-des-mers",
+    "type": "raw.manifest",
+    "label": "Armures des Elfes noirs et cape de dragon des mers",
+    "ticket": "#7494",
+    "bloque": "TOS 20 l.9 : l'enduit de vrasha s'attache au porteur (`effetDurable › cape-enduite`), non à la cape ; et rien ne refuse la réparation des PA perdus, que le livre dit irrécupérables"
+  },
+  {
+    "id": "5e/elfes-noirs#venins-potions-et-breuvages-druchii",
+    "type": "raw.manifest",
+    "label": "Venins, potions et breuvages druchii",
+    "ticket": "#7494",
+    "bloque": "TOS 21 l.7, l.23, l.25 : restent en pièce narrative le Test d'Exposition au froid retranché par le barvalk, les sens perdus et la permanence au dixième usage de la vrasha, et l'attaque de la créature la plus proche après le breuvage de sorcière"
+  },
+  {
+    "id": "5e/elfes-noirs#chars-des-elfes-noirs",
+    "type": "raw.manifest",
+    "label": "Chars des Elfes noirs",
+    "ticket": "#7495",
+    "bloque": "TOS 24 l.27-30 : ni le char Fouetteur ni le char à sang-froid au catalogue"
+  },
+  {
+    "id": "5e/elfes-noirs#navires-tires-par-une-bete",
+    "type": "raw.manifest",
+    "label": "Navires tirés par une bête",
+    "ticket": "#7494",
+    "bloque": "TOS 24 l.11, l.43-47 : ni le Trait Bête captive ni les trois navires au catalogue"
+  },
+  {
+    "id": "5e/elfes-noirs#dons-de-khaine-gifts-of-khaine",
+    "type": "raw.manifest",
+    "label": "Dons de Khaine (Gifts of Khaine)",
+    "ticket": "#7492",
+    "bloque": "TOS 29 l.9-43 : ni le Talent ni ses huit Dons au catalogue"
+  },
+  {
+    "id": "5e/elfes-noirs#epine-de-verre-agents-et-espions",
+    "type": "raw.manifest",
+    "label": "Épine de Verre : agents et espions",
+    "ticket": "#7494",
+    "bloque": "TOS 33 l.104-248 : PNJ nommés et homme de main d'un scénario, qui entrent avec son adaptation"
+  },
+  {
+    "id": "4e/bestiaire#betes-d-ulthuan-swc",
+    "type": "raw.manifest",
+    "label": "Bêtes d'Ulthuan (SWC)",
+    "ticket": "#7494",
+    "bloque": "SWC 06 l.85-87 : la renaissance du phénix (dernière incantation à sa mort, brasier de 2d10 Rounds, retour en jeu) n'a pas de vocabulaire ; le Trait `renaissance-du-phenix` n'a pas d'effet"
   }
 ]
