@@ -35,6 +35,7 @@ import { newDraft, withCareer, withSpecies } from '../noyau/creation/brouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
+import { fenetreDuJeu } from '../noyau/combatAuto';
 import { compagnieParId, placeDuHeros } from '../noyau/compagnies';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
@@ -346,6 +347,26 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
       expect(joueur.o.lignes - rang, 'le rang avancé d’autant').toBe(recues.length);
       expect(coup.journal, 'la recrue se tient loin du groupe : rien à montrer (MyEdO/game#7574)').toEqual([]);
       expect(joueur.sansJoueur(null), 'au repos, un coup vide').toEqual({ panneau: null, journal: [], resultats: [] });
+    } finally {
+      joueur.o.partie.fermer();
+    }
+  });
+
+  it('les dés déjà tombés d’un membre de l’IA en flammes se valident sans joueur (MyEdO/game#7763)', () => {
+    const { o, g2 } = partieDuTour(ENTREES.graine, JEU, 'manuel');
+    const save = snapshotSave(o.partie.etat(), '2026-12-24T00:00:00.000Z');
+    o.partie.fermer();
+    const { heros: brule } = save.data.compagnies.find((c) => c.id === g2)!.reserve[0];
+    Object.assign(brule, { wounds: { ...brule.wounds, current: 0 }, conditions: [{ id: 'en-flammes', value: 1 }, { id: 'inconscient', value: 1 }], fate: 0 });
+    const campagne = { recharger: (x) => rouvrirLaSauvegarde(x, JEU, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const joueur = ouvrirLaPartieJoueur(campagne, A, save);
+    const etat = () => joueur.o.partie.etat();
+    try {
+      joueur.tourSuivant(null);
+      const attend = fenetreDuJeu(etat())?.etape;
+      expect([attend?.kind, attend?.actorId, !!attend?.de?.result], 'témoin : le dé de l’effet, tombé, attend sa validation').toEqual(['operationsDe', brule.id, true]);
+      joueur.sansJoueur(null);
+      expect(etat().pendingCascade, 'aucune fenêtre laissée au joueur').toBeNull();
     } finally {
       joueur.o.partie.fermer();
     }
