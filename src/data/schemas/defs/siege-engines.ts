@@ -4,13 +4,15 @@ import { metaDesChamps } from '../grammaire/meta';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { availabilitySchema, familleDEnginSchema, moneySchema } from '../grammaire/valeurs';
 import { champsDesVues, metaDesVues, refuserLesVues } from '../grammaire/vues';
-import { categorieDArmeSchema, lireLesGroupesDeSiege, profilDArmeDeCatalogueSchema } from './trappings';
+import { affinerLesAtoutsAuChoix, categorieDArmeSchema, lireLesGroupesDeSiege, profilDArmeDeCatalogueSchema } from './trappings';
 
 export const file = 'siege-engines.json';
 export const famille = 'entite';
 
 /** Champs qu'une variante d'engin redéclare. TOS 19 l.34 ; CCF 16 l.7 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'range', 'damage', 'qualities', 'availability', 'price', 'munitions', 'maison'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'range', 'damage', 'qualities', 'qualitesAuChoix', 'availability', 'price', 'munitions', 'maison'] as const;
+
+type ProfilDEngin = z.output<typeof profilDArmeDeCatalogueSchema>;
 
 const doc = document(
   'siege-engines',
@@ -55,7 +57,11 @@ const doc = document(
       affinerAvecCatalogues(entree, (lire) => {
         const estGroupeDeSiege = lireLesGroupesDeSiege(lire);
         return (v, ctx) => {
-          const { subType, qualities, siegeFootprint } = v as z.output<typeof profilDArmeDeCatalogueSchema> & { subType: { id: string }; siegeFootprint?: number };
+          const { id, subType, qualities, qualitesAuChoix, siegeFootprint, variants } = v as ProfilDEngin & { id: string; subType: { id: string }; siegeFootprint?: number; variants?: readonly Partial<ProfilDEngin>[] };
+          affinerLesAtoutsAuChoix(id, { qualities, qualitesAuChoix }, ctx);
+          variants?.forEach((variante, i) => affinerLesAtoutsAuChoix(id, {
+            qualities: variante.qualities ?? qualities, qualitesAuChoix: variante.qualitesAuChoix ?? qualitesAuChoix,
+          }, ctx, ['variants', i]));
           refuserLesVues(v as Parameters<typeof refuserLesVues>[0], siegeFootprint ?? 1, ctx);
           if (!estGroupeDeSiege(subType.id)) {
             ctx.addIssue({ code: 'custom', path: ['subType', 'id'], message: 'Un engin de siège appartient à un Groupe de siège' });

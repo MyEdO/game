@@ -339,13 +339,6 @@
     "bloque": "SWC 03 l.1152-1154 : prix et poids par Taille de coque, +25 % à la contenance ; aucune entrée de `naval-traits.json`"
   },
   {
-    "id": "4e/elfes#traversee-des-iles-mouvantes",
-    "type": "raw.manifest",
-    "label": "Traversée des Îles Mouvantes",
-    "ticket": "#7494",
-    "bloque": "SWC 02 l.43-67 : Test de Navigation quotidien, sa table de DR et ses trois modificateurs ; aucune donnée de navigation ne les porte"
-  },
-  {
     "id": "4e/elfes#carriere-maitre-des-epees-swordmaster",
     "type": "raw.manifest",
     "label": "Carrière : Maître des épées (Swordmaster)",
@@ -401,25 +394,11 @@
     "bloque": "contenu de scénario (barème et gemme propres à une ville, SWC 03 l.62-70) : il entre avec l’adaptation de Tor Koruali, aucune règle à implémenter"
   },
   {
-    "id": "4e/elfes#tor-koruali-commerce-maritime",
-    "type": "raw.manifest",
-    "label": "Tor Koruali : commerce maritime",
-    "ticket": "#7494",
-    "bloque": "SWC 03 l.74 : Tor Koruali n'est pas un port de `naval-ports.json`"
-  },
-  {
     "id": "4e/elfes#tor-koruali-intrigue-et-facteurs-de-pression",
     "type": "raw.manifest",
     "label": "Tor Koruali : intrigue et facteurs de pression",
     "ticket": "#7489",
     "bloque": "SWC 03 l.316-374 : ces facteurs servent les règles d'intrigue du HEPG (HEPG 50-52), que rien ne joue"
-  },
-  {
-    "id": "4e/elfes#heritiers-de-mathlann-a-bord",
-    "type": "raw.manifest",
-    "label": "Héritiers de Mathlann à bord",
-    "ticket": "#7494",
-    "bloque": "SWC 03 l.418 : le +2d10 à l'Humeur de Manann d'un navire qui porte dix Héritiers n'est pas joué"
   },
   {
     "id": "4e/elfes#armes-nommees-des-princes-de-cothique",

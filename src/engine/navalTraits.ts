@@ -42,6 +42,12 @@ export function navalTraitsDe(vehicleId: string | undefined, upgrades: NavalTrai
   return [...(entreeDe('vehicles', vehicleId, cat)?.ship?.traits ?? []), ...(upgrades ?? [])];
 }
 
+/** Contenance de la cale d'un navire, ses Traits et Améliorations compris ; 0 sans profil naval. MDG 12 l.70-75 ; SWC 03 l.1154. PUR. */
+export function contenanceDuNavire(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const pct = navalTraitsDe(vehicleId, upgrades, cat).reduce((somme, t) => somme + (entreeDe('navalTraits', t.id, cat)?.capacityPct ?? 0), 0);
+  return Math.round((entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0) * (1 + pct / 100));
+}
+
 /** Réfs navales EFFECTIVES d'une COQUE en jeu (`Combatant` : combat, manœuvre, Critiques, spawn). PUR. */
 export function hullNavalTraits(hull: Pick<Combatant, 'creatureId' | 'upgrades'>, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
   return navalTraitsDe(hull.creatureId, hull.upgrades, cat);

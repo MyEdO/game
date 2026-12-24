@@ -86,9 +86,11 @@ import {
   composeRollLabel,
   surfaceOf,
   effectiveTarget,
+  libelleDuTeste,
   tableStep,
   displayStep,
 } from './rollSeam';
+import { secondeLecture } from './testCombine';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeSecondRead, CascadeStep, CascadeStepMeta, CascadeTableDecl } from './pendings';
 import { advantageModLine, weaponSkillId, type ModLine } from '../engine/combat';
@@ -564,12 +566,8 @@ function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, dif
   const regles = game.combined;
   if (!regles) return undefined;
   const test = testDeSequence(regles.second);
-  return {
-    label: testSkillLabel(test, cat) ?? game.label,
-    teste: test,
-    base: acteur ? testValue(acteur, test, undefined, cat) : nue,
-    ...combinedSecondTarget(regles, acteur, difficulty, nue, cat),
-    difficulty,
+  return acteur ? secondeLecture(acteur, test, difficulty, cat) : {
+    label: libelleDuTeste(test, cat), teste: test, base: nue, ...combinedSecondTarget(regles, acteur, difficulty, nue, cat), difficulty,
   };
 }
 

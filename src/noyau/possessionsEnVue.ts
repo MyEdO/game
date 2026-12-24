@@ -1,4 +1,5 @@
 /** Les biens porteurs du héros et la coque commune sur sa fiche. MyEdO/game#5236, #614, #267 */
+import { contenanceDuNavire } from '../engine/navalTraits';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { carrierUsedEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -52,7 +53,7 @@ export function possessionsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   const v = s.vessel;
   if (v) biens.push({
     uid: v.uid, nature: 'campagne', nom: nomDuNavire(v, cat),
-    charge: chargeDuNavireDeCampagne(s, cat), capacite: entreeDe('vehicles', v.vehicleId, cat)?.ship?.capacity,
+    charge: chargeDuNavireDeCampagne(s, cat), capacite: contenanceDuNavire(v.vehicleId, v.upgrades, cat),
     lieu: v.escale && nomDuLieu(s.worldMap, v.escale), blessures: v.wounds, moral: scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
   });
   return biens;

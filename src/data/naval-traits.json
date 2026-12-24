@@ -1747,5 +1747,67 @@
       ]
     },
     "maison": "Les navires du High Elf Player’s Guide en sont gréés d’office : leur Mouvement imprimé les compte déjà, ils ne portent donc pas l’Amélioration (SWC 03 l.1148)."
+  },
+  {
+    "id": "balancier",
+    "type": "naval-traits",
+    "label": "Balancier",
+    "icon": "nautique/coque",
+    "kind": "amelioration",
+    "capacityPct": 25,
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "maxLengthM": 20,
+            "value": 2
+          },
+          {
+            "maxLengthM": 50,
+            "value": 200
+          },
+          {
+            "maxLengthM": null,
+            "value": 600
+          }
+        ]
+      },
+      "weightEnc": {
+        "bands": [
+          {
+            "maxLengthM": 20,
+            "value": 15
+          },
+          {
+            "maxLengthM": 50,
+            "value": 150
+          },
+          {
+            "maxLengthM": null,
+            "value": 350
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 58,
+      "note": "SWC 03 l.1150-1154"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outrigger",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "985020f31e84a4f2"
+        }
+      ]
+    },
+    "maison": "Le livre donne un prix et un poids aux Tailles Minuscule à Très petite, puis Moyenne à Grande, puis Énorme à Monstrueuse : la Taille Petite n’y figure pas. Elle suit la première tranche, le balancier stabilisant les petites embarcations (SWC 03 l.1152-1154)."
   }
 ]

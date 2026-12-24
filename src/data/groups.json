@@ -1542,5 +1542,15 @@
       "page": 51,
       "note": "TOS 16 l.41"
     }
+  },
+  {
+    "id": "heritiers-de-mathlann",
+    "type": "groups",
+    "label": "Héritiers de Mathlann",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 31,
+      "note": "SWC 03 l.418"
+    }
   }
 ]

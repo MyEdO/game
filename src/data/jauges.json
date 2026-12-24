@@ -439,6 +439,28 @@
           "page": 130,
           "note": "ch.15 « Longs voyages » — table EFFET SUR L’HUMEUR DE MANANN (l.97-124)."
         }
+      },
+      {
+        "id": "heritiers-de-mathlann-a-bord",
+        "label": "Une unité d’au moins dix Héritiers de Mathlann à bord",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "aBord": {
+          "groupe": {
+            "id": "heritiers-de-mathlann"
+          },
+          "min": 10
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 31,
+          "note": "SWC 03 l.418"
+        }
       }
     ],
     "maison": "Les sacrifices ne sont pas cumulatifs (MDG 15 l.85) ; le livre ne dit pas lequel compte : le meilleur effet obtenu, seul.",

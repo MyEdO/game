@@ -1183,7 +1183,11 @@
     "taille": 4,
     "richesse": 4,
     "production": [
-      "commerce-mer"
+      "commerce-mer",
+      "produits-de-luxe-mer",
+      "sel",
+      "poisson-sale",
+      "vin"
     ],
     "surplus": {
       "pieces-detachees-de-navire": 1
@@ -1209,7 +1213,15 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 139
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "sea-wardens-of-cothique",
+        "page": 20,
+        "note": "SWC 03 l.73",
+        "quote": "Other cargos available here are Luxuries, Salt, Saltfish, and Wine."
+      }
+    ]
   },
   {
     "id": "tor-yvresse",

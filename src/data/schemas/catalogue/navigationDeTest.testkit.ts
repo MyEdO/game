@@ -16,6 +16,7 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
       bonusDeDeriveMajeure: 0, coteDeLaDerive: { tribordMax: 1 },
       changementDeCap: { die: { n: 1, sides: 1 }, entries: [{ min: 1, max: 1, outcome: 'aucun', desc: 'Témoin', source }] },
     },
+    zones: [],
     phares: {
       voirLaLumiere: [{ min: null, max: 15, difficulty: 'accessible', source }],
       perilSpotBonus: 0, source, clocher: { orientationDR: 0, distanceDiviseur: 1, source },

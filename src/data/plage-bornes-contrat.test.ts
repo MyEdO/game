@@ -79,6 +79,11 @@ const POSITIONS_OUVERTES = [
   'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
+  'sea-navigation.json::.zones[].reperes[]|outcome=attente',
+  'sea-navigation.json::.zones[].reperes[]|outcome=avance',
+  'sea-navigation.json::.zones[].reperes[]|outcome=demi-tour',
+  'sea-navigation.json::.zones[].reperes[]|outcome=derive',
+  'sea-navigation.json::.zones[].reperes[]|outcome=traverse',
   'ship-construction.json::.standard[].lengthM', 'sites.json::.entries[]', 'structure-criticals.json::.entries[]', 'tables.json::[].entries[]',
   'tavernGames.json::[].table[]', 'weather.json::.seasons[].entries[]',
 ];
@@ -239,7 +244,8 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     ).toEqual([]);
     const positions = paires.filter((p) => p.bornes.every((b) => bornesOuvertes.has(b))).map((p) => p.site).sort();
     expect(positions, 'les positions qui composent `plageOuverteSchema` ont changé : chacune se nomme ici.').toEqual(POSITIONS_OUVERTES);
-    const positionsAdmises = new Set(positions);
+    // Le chemin d'une donnée ne nomme pas la branche d'union que porte celui du schéma.
+    const positionsAdmises = new Set(positions.map((p) => p.replace(/\|[^.[]*$/, '')));
     expect(
       [...new Set(M.bandesOuvertes.map((s) => `${s.doc}::${s.chemin}`))].filter((site) => !positionsAdmises.has(site)),
       'une bande OUVERTE est portée à une position qui ne compose pas `plageOuverteSchema`.',
