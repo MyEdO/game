@@ -38,6 +38,7 @@ import { createHero } from '../engine/character';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { chaosSpellsOf, spells } from '../data';
 import { eligibleTalent } from '../engine/grimoire';
+import { itemFromTrappingById } from '../engine/items';
 import type { Combatant } from '../engine/types';
 import { blessuresReconciliees } from '../engine/characteristics';
 import type { SceneEntity } from './monde/scene';
@@ -300,6 +301,23 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   });
 });
 
+describe('un Rituel par la Magie du Chaos (VDM 02 l.381-383)', () => {
+  it('ne coûte que ses PX : ni prise du Talent, ni Corruption, le Talent au Maxi, et la prise gratuite reste due', () => {
+    const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000, corruption: 0 };
+    w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
+    const domaine = chaosSpellsOf('nurgle');
+    avecGroupe([w], (partie) => {
+      const lu = () => partie.etat().party[0];
+      partie.envoyer({ type: 'acheterLeSort', args: [w.id, 'creer-un-familier'] });
+      expect([lu().spells, lu().xp, lu().corruption, lu().talents]).toEqual([['creer-un-familier'], 750, 0, w.talents]);
+      partie.envoyer({ type: 'acheterLeSort', args: [w.id, domaine[0]] });
+      expect([lu().spells, lu().xp, lu().corruption, lu().talents]).toEqual([['creer-un-familier', domaine[0]], 750, 1, w.talents]);
+      partie.envoyer({ type: 'acheterLeSort', args: [w.id, 'art-de-la-malediction'] });
+      expect([lu().spells!.length, lu().xp, lu().corruption]).toEqual([3, 650, 1]);
+    });
+  });
+});
+
 describe('gesteDeLaPanoplie et gestesDeLObjet(…, setId) — le set désigné par son id', () => {
   /** Un soldat à un set d'armes de plus (`creerLaPanoplie`), et l'un de ses sets vides hors de l'actif. */
   function deuxSets(jouerAvec: (partie: Partie, heros: Combatant, neuf: string) => void): void {
@@ -382,6 +400,41 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
       expect(gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu')!.refus).toEqual({ motif: 'cibleAbsente', id: 'inconnu' });
       refuseCommeLeVerbe(partie, gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu'));
       expect(partie.etat().pendingCast).toBeFalsy();
+    });
+  });
+});
+
+describe('un héros hors d’état d’agir n’accomplit aucun geste hors combat (LDB 16 l.113, l.125 ; #7580)', () => {
+  const SORT = 'benediction-de-puissance', ARCANE = 'carreau';
+  const refusDuVerbe = (partie: Partie, verbe: string, ...args: unknown[]) => ditParLAppel(partie, partie.envoyer({ type: verbe, args } as unknown as Intention)).refus;
+  const groupeDe = (etat: Partial<Combatant>): Combatant[] => {
+    const p = { ...herosDeScenario(idsDeTest, 'pretre'), id: 'p' };
+    p.talents = [...p.talents.filter((x) => x.talentId !== 'beni'), { talentId: 'beni', spec: 'sigmar', times: 1 }];
+    const objet = (id: string, uid: string) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid });
+    p.items = [objet('potion-de-guerison', 'potion'), { ...objet('dague', 'hantee'), qualities: [{ id: 'farfadet-captif' }] }];
+    return [{ ...p, spells: [SORT, ARCANE], wounds: { ...p.wounds, current: 1 }, focus: { spell: ARCANE, dr: 2 }, ...etat }, { ...heros('soldat'), id: 'c' }];
+  };
+  it.each<[string, Partial<Combatant>]>([['mort', { dead: true }], ['Inconscient', { conditions: [{ id: 'inconscient', value: 1 }] }]])('%s', (_etat, hors) => {
+    avecGroupe(groupeDe(hors), (partie) => {
+      const motif = { motif: 'unableToAct' };
+      const gestes = gestesDeLObjet(partie.etat(), 'p', 'potion')!;
+      const hantee = gestesDeLObjet(partie.etat(), 'p', 'hantee')!;
+      for (const offre of [gesteDIncantation(partie.etat(), 'p', SORT, 'c')!, gestes.utiliser as GesteFermable, hantee.liberer!]) {
+        expect(offre.refus).toEqual(motif);
+        refuseCommeLeVerbe(partie, offre);
+      }
+      expect(refusDuVerbe(partie, 'focaliserLeSort', 'p', ARCANE)).toEqual(motif);
+      expect(refusDuVerbe(partie, 'quitterLaFocalisation', 'p')).toEqual(motif);
+      expect(refusDuVerbe(partie, 'dissiperLeSort', 'p', ARCANE, 'c')).toEqual(motif);
+      expect(refusDuVerbe(partie, 'jouerALaTaverne', 'p', { gameId: 'dominos', opponent: { kind: 'heros', id: 'c' } })).toMatchObject({ motif: 'nonTentable', qui: nomDe(partie.etat().party[0]) });
+      expect(gestes.donner!.refus, 'sa potion se prend encore dans son sac').toBeNull();
+      jouer(partie, gestes.donner!.choix[0].geste);
+      expect(partie.etat().party[1].items!.map((x) => x.uid)).toContain('potion');
+    });
+  });
+  it('en état d’agir, il use de sa potion et libère l’occupant', () => {
+    avecGroupe(groupeDe({}), (partie) => {
+      expect([(gestesDeLObjet(partie.etat(), 'p', 'potion')!.utiliser as GesteFermable).refus, gestesDeLObjet(partie.etat(), 'p', 'hantee')!.liberer!.refus]).toEqual([null, null]);
     });
   });
 });

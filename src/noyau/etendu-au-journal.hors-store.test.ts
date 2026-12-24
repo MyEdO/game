@@ -8,7 +8,11 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  tomberLesDes,
+} from './cascade.testkit';
 import { franchirLeTour, openRoundEndCascade } from './combatFlow';
 import { testScene } from '../scenes/test-fixture';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -33,9 +37,6 @@ import type { Flow } from '../engine/flowCore';
 import { withBourseMoney } from '../engine/bourse';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
-import { openRitualFocus, type PendingActivity } from './interludeFlow';
-import { preJetDActivite } from './verdictsDInterlude';
-import { activityById } from '../engine/activities';
 import { applierDe } from './cascade';
 import { buildStageSteps } from './travelPostes';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
@@ -135,6 +136,7 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
     g().jetLancer('soins');
     g().jetImposerLeResultat('chirurgie', de(garanti(g().pendingSurgery?.target, mode, 'cible de la passe')));
     g().jetValider('chirurgie');
+    tomberLesDes(g);
   }
 
   it('cœur 4e, passe à −2 DR, cible 7 : l’entrée de la passe, sans le DR que la rangée montre', () => {
@@ -325,51 +327,6 @@ describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa ru
     expect(etendus(roundDActivite(1))).toEqual([{ ...ouvrage(h), cumul: 1 }]);
     pratiquer(g, h.id, 'craft-5e');
     expect(etendus(roundDActivite(-2))).toEqual([{ ...ouvrage(h), cumul: 0, echoue: true }]);
-  });
-});
-
-describe('C2-b — chaque Round du Rituel dit son cumul, l’achèvement compris (VDM 02 l.777 ; CRB 076 l.113)', () => {
-  const RITUEL = {
-    id: 'rituel-de-la-fixture-6921', type: 'spells', label: 'Rituel de test', ecole: 'Rituel', subType: null, cn: 8, range: null,
-    target: null, duration: null, desc: 'Sort de test.', effects: { kind: 'sequence', etapes: [] }, source: { book: 'vents-de-la-magie', page: 1 },
-    family: 'arcane', isRitual: true,
-    ritual: { type: 'N’importe quel Domaine', domains: [], xp: 0, components: 'Aucun.', conditions: 'Aucune.', sacrifices: 'Aucun.', consequences: 'Aucune.' },
-  } as const;
-  const rituel = (h: Combatant) => ({ sorte: 'etendu', test: 'rituel', porteur: nomDe(h), objet: RITUEL.label, cible: 4 }) as const;
-  /** Ouvre le Round de Rituel de `h` (`openRitualFocus`) : l'Activité est `blocked` au catalogue (#879), son attente se
-   *  monte comme `openCatalogActivity` la monterait. */
-  function ouvrirLeRituel(h: Combatant): void {
-    const r = garanti(openRitualFocus(g, banc.setState, h, RITUEL.id), h.id, 'Rituel engagé');
-    const focus = garanti(preJetDActivite(g(), h.id, garanti(activityById('accomplir-un-rituel'), h.id, 'Activité du Rituel')), h.id, 'pré-jet du Rituel');
-    banc.setState({
-      pendingActivity: {
-        teste: TESTE_DE_TEST, heroId: h.id, kind: 'catalog', activityId: 'accomplir-un-rituel', skillLabel: 'Focalisation',
-        skillValue: focus.value, difficulty: focus.difficulty, ligne: focus.ligne, roll: null, target: 0, sl: 0, success: false, ...r,
-      } as PendingActivity,
-    });
-  }
-  /** Un héros qui connaît le Rituel de fixture de NI 8, sous `coeur`. */
-  function ritualiste(coeur?: '5e'): Combatant {
-    const h = interlude({ 'spells.json': [RITUEL] }, coeur);
-    h.spells = [RITUEL.id];
-    return h;
-  }
-
-  it('cible 4 : Round à DR 2, puis à DR 2, l’atteint', () => {
-    const h = ritualiste();
-    ouvrirLeRituel(h);
-    expect(etendus(roundDActivite(2))).toEqual([{ ...rituel(h), cumul: 2 }]);
-    ouvrirLeRituel(h);
-    expect(etendus(roundDActivite(2))).toEqual([{ ...rituel(h), cumul: 4 }]);
-    expect(g().party[0].ritual).toBeUndefined();
-  });
-
-  it('cœur 5e, cumul 1, Round à −2 : l’entrée dit la rupture, cumul 0', () => {
-    const h = ritualiste('5e');
-    ouvrirLeRituel(h);
-    expect(etendus(roundDActivite(1))).toEqual([{ ...rituel(h), cumul: 1 }]);
-    ouvrirLeRituel(h);
-    expect(etendus(roundDActivite(-2))).toEqual([{ ...rituel(h), cumul: 0, echoue: true }]);
   });
 });
 

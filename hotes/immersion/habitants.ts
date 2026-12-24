@@ -500,7 +500,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function proposer(v?: Voisin) {
     if (proche === v) return;
     proche = v;
-    invitation.innerHTML = v ? plaque('Parler à ' + esc(v.fiche.nom) + ' · T', 'data-parler', { taille: 'petite' }) : '';
+    invitation.innerHTML = v ? plaque('Parler à ' + esc(v.fiche.nom) + ' · T', 'data-parler') : '';
   }
   function fermer() {
     if (!interlocuteur) return;

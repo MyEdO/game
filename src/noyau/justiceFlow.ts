@@ -10,11 +10,13 @@ import type { Compagnie, Detenu, Jeu, Peine } from './etat';
 import type { ScheduledEffect } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import type { Combatant } from '../engine/types';
+import { RNG_FERME } from '../engine/dice';
 import type { OpDeLaJustice } from '../engine/faitsDOp';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
 import type { ContexteDuMonde } from './opsDuMonde';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { flowEffects } from '../engine/flowCore';
 import { avecLeDelit, avecLeMandat, horsLaLoiAu, sansLeDelit, sansMandatDuTribunal, type Casier } from '../engine/justice';
 import { entreeDeDonnee, type Designe, type EntreeDuJournal } from '../engine/journal';
 import { resolveFormula, valeurSansTirage } from '../engine/formule';
@@ -36,6 +38,7 @@ import {
   placeDuHeros,
   type PlaceDuHeros,
 } from './compagnies';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
 import {
@@ -58,9 +61,12 @@ export function lieuDuHeros(s: Jeu & CatalogueDeLaPartie, heroId: string): RefDe
   return place && lieuDeLaPlace(s, place);
 }
 
-/** Une compagnie de la justice (`factions.justice`), debout et pas vaincue, se tient-elle au lieu `lieu`. DSLF 084 l.33 */
-export const patrouilleAuLieu = (s: Jeu & CatalogueDeLaPartie, lieu: RefDeLieu['lieu']): boolean => s.compagnies.some((c) =>
-  c.position?.lieu === lieu && !c.vaincue && entreeDe('factions', c.faction, catalogueDu(s))?.justice !== undefined && membresDebout(s, c.id).length > 0);
+/** Une compagnie de la justice (`factions.justice`), debout et pas vaincue, se tient-elle au lieu `lieu` : elle y patrouille.
+ *  Une garnison garde ses murs, et le Guet du lieu compte à sa présence (`presenceDuGuet`). DSLF 084 l.13-33 */
+export function patrouilleAuLieu(s: Jeu & CatalogueDeLaPartie, lieu: RefDeLieu['lieu']): boolean {
+  const deLaJustice = (faction: Id<'faction'> | undefined) => entreeDe('factions', faction, catalogueDu(s))?.justice !== undefined;
+  return s.compagnies.some((c) => c.position?.lieu === lieu && !c.vaincue && deLaJustice(c.faction) && membresDebout(s, c.id).length > 0);
+}
 
 /** L'établissement du lieu `lieu` dont la sorte est de celles qu'admet `admet`. */
 export function etablissementDuLieu(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>, lieu: RefDeLieu['lieu'], admet: (sorte: EntreeDuDataset<'lieuxServices'>) => boolean): Required<RefDeLieu> | undefined {
@@ -129,17 +135,21 @@ function detenir(get: Get, set: SetFn, place: PlaceDuHeros, ici: RefDeLieu, pein
 /** La détention du détenu `d` est-elle échue à l'état `s`. */
 const echue = (s: Jeu, d: Detenu): boolean => d.terme !== undefined && d.terme <= s.gameTime;
 
+/** Le terme du détenu `d` le rend-il à la liberté : aucune peine à la suite, et ses ops du terme le libèrent. MyEdO/game#7658 */
+export const libreAuTerme = (s: Pick<Jeu, 'scheduledEffects'>, d: Detenu): boolean => !d.ensuite?.length
+  && s.scheduledEffects.some(({ detenu, flow }) => detenu === d.heros.id && flow && flowEffects(flow).some((e) => e.type === 'ops' && e.ops.some((o) => o.op === 'liberer')));
+
 /** Le détenu `d` l'est-il à vie. */
 const aVie = (d: Detenu): boolean => d.terme === undefined && d.amende === undefined;
 
 /** Le héros de la place `place` gardé par l'op `o` (`detenir`) ; détenu dont la détention court encore, il purge cette peine
- *  à la suite, avant toute détention à vie. Rien hors de la carte, ni pour le dernier héros vivant du groupe. DSLF 085 l.11 ; DSLF 090 */
-function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'emprisonner' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
+ *  à la suite, avant toute détention à vie. Rien hors de la carte, ni pour le dernier héros vivant du groupe d'une partie sans tour de campagne. DSLF 085 l.11 ; DSLF 090 */
+function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'emprisonner' }>, place: PlaceDuHeros): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
-  if (!ici || (place.ou === 'groupe' && !s.party.some((h) => h.id !== heros.id && !h.dead))) return [];
-  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros, ctx.rng)));
+  if (!ici || (place.ou === 'groupe' && !s.tourDeCampagne && !s.party.some((h) => h.id !== heros.id && !h.dead))) return [];
+  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros, RNG_FERME)));
   const peine: Peine = {
     geole: o.geole,
     ...(o.terme === undefined ? {} : 'jours' in o.terme
@@ -250,7 +260,7 @@ export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, hero
       ecrireLeCasier(get, set, place.heros, (c) => horsLaLoiAu(c, lieu));
       return [entree({ nature: 'horsLaLoi', nom, lieu: designeLeLieu(s.worldMap, lieu).nom })];
     }
-    case 'emprisonner': return emprisonner(get, set, o, place, ctx);
+    case 'emprisonner': return emprisonner(get, set, o, place);
     case 'mandat': return rechercher(get, set, o, place);
   }
 }
@@ -277,7 +287,7 @@ export function payerLAmende(get: Get, set: SetFn, heroId: string): void {
   if (detenu.amende === undefined) return;
   const debits = payFromGroup(get, set, fromBrass(detenu.amende), { motif: 'amende' }, payeursDeLAmende(get(), detenu));
   if (!debits) return;
-  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t('justice.amende') }), ...acheverLaPeine(get, set, garanti(get().detenus.find((d) => d.heros.id === heroId), heroId, 'détenu à l’amende'))]);
+  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t(`justice.paiement.${detenu.geole}`) }), ...acheverLaPeine(get, set, garanti(get().detenus.find((d) => d.heros.id === heroId), heroId, 'détenu à l’amende'))]);
 }
 
 /** Rend les détenus morts à leur compagnie (`liberer`), et paie les amendes (`payerLAmende`) des détenus de l'IA. */

@@ -1,12 +1,13 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId } from '../engine/trauma';
+import { avecSequelles, dechirureFractureFicheId } from '../engine/trauma';
+import { traumaAuxDes } from '../engine/trauma.testkit';
 import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
@@ -43,7 +44,7 @@ const chirurgien = () => heros({ id: 'doc', label: 'Doc', skills: [{ id: 'gueris
 /** Patient à `pb` PB, BE 3, une Fracture (Majeure) à la jambe gauche à opérer. */
 const patient = (pb: number, p: Partial<Combatant> = {}) => heros({
   id: 'p', label: 'Patient', wounds: blessuresDeBase(12, pb),
-  traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'majeur', 'jambeG'), { be: 3, d10: 5 }, 'jambeG', s().catalogue)]), ...p,
+  traumas: avecSequelles([], [traumaAuxDes(dechirureFractureFicheId('fracture', 'majeur', 'jambeG'), { be: 3, d10: 5 }, 'jambeG', s().catalogue)]), ...p,
 });
 
 let banc: Banc;
@@ -74,6 +75,7 @@ function passe(jet: number): void {
   s().jetLancer('chirurgie');
   s().jetImposerLeResultat('chirurgie', jet);
   s().jetValider('chirurgie');
+  if (s().pendingCascade?.participants[s().pendingCascade!.cursor]?.kind === 'blessuresDeChirurgie') avanceEtapeCascade(s);
 }
 
 /** L'opération reste armée sans passe posée : le brouillon de l'infirmerie en offre la reprise. */
@@ -135,7 +137,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(p.criticalWounds, 'l’excédent de 2 donne une Blessure critique (LDB 18 l.17)').toBe(1);
     expect(p.critEntriesSuffered, 'jambe, 50 − 20 = 30 : Perte d’équilibre (LDB 18 l.17 ; #5173 c.7261759180 Q2)').toEqual(['perte-d-equilibre']);
     expect(hasCondition(p, 'inconscient', s().catalogue), 'à 0 avec Hémorragique (LDB 16 l.105)').toBe(true);
-    expect(s().gameTime, 'le Round attend le Test que la Critique impose (LDB 18 l.164)').toBe(0);
+    expect(s().gameTime, 'le Round attend le Test que la Critique impose (LDB 18 l.167)').toBe(0);
     draineCascade(s);
     expect(s().gameTime, 'un Round s’écoule après la passe (LDB 12 l.172)').toBe(TIME_COST.combatRound);
     expect(s().journal, 'le Round joue l’Hémorragique').toContainEqual({ sorte: 'jet', camp: campDuJet(nomDe(p), { libelle: t('cond.deDAgonie') }, { roll: 50, target: 10 }), reussi: false, contexte: { id: 'hemorragie' } });
@@ -176,6 +178,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     s().jetImposerLeResultat('chirurgie', 85);
     projeterLesEtats(leChirurgien(), [...leChirurgien().conditions, { id: 'inconscient', value: 1 }]);
     s().jetValider('chirurgie');
+    expect(avanceEtapeCascade(s)).toBe('blessuresDeChirurgie');
     expect(s().medic?.surgery).toBeUndefined();
     expect(s().pendingSurgery).toBeNull();
   });

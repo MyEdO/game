@@ -49,3 +49,12 @@
 #affaire .offertes .bloc>.tete{align-items:center;gap:16px;margin-bottom:4px}
 #affaire .offertes .bloc>.tete>.plaque{flex:none;width:136px}
 #affaire .offertes .etapes{margin-top:8px}
+/* au téléphone, les blocs et les lectures l'un sous l'autre, le geste sous le titre */
+@media (max-width:899px){
+  #affaire>.fond{padding:24px 16px 18px}
+  #affaire :is(.entree,.defile){flex:none;height:auto;min-height:auto;overflow:visible}
+  #affaire :is(.blocs,.lectures){grid-template-columns:minmax(0,1fr)}
+  #affaire .bloc.recit{grid-row:auto}
+  #affaire .entree>.tete{flex-wrap:wrap;gap:8px}
+  #affaire .entree>.tete>.plaque{margin-left:0}
+}

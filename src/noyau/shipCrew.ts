@@ -33,6 +33,7 @@ import {
   jaugeDuMoral,
   scoreDuMoral,
   maladieFaitRage,
+  type ConstatDuBord,
   type CrewAssignment,
   type CrewHireATerme,
   type UndercrewPenalty,
@@ -59,12 +60,15 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import {
   echeancesDeLaJauge,
   etatDeLaJauge,
+  facteurDeLaJauge,
+  noterLeFacteur,
   passifsDesJauges,
   passifsDesRoles,
   recalculer,
   reglerLesJauges,
   varier,
   type Jauge,
+  jaugesDuPorteur,
 } from '../engine/jauges';
 import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { drDuTypeDeTest, hullNavalTraits, navalTestTypeDR } from '../engine/navalTraits';
@@ -725,7 +729,9 @@ export function tickCampaignVesselWeek(get: Get, set: SetFn, today: number, rng:
 function reglerLesAutresJauges(get: Get, set: SetFn, today: number, rng: RNG): EntreeDuJournal[] {
   const { vessel, catalogue } = get();
   if (!vessel) return [];
-  const { portees, recalculs } = reglerLesJauges('navire', vessel.jauges, today * MINUTES_PER_DAY, rng, catalogue, jaugeDuMoral(catalogue).id);
+  const { portees, recalculs } = reglerLesJauges(
+    jaugesDuPorteur('navire', catalogue).filter((j) => j.id !== jaugeDuMoral(catalogue).id), vessel.jauges, today * MINUTES_PER_DAY, rng, catalogue,
+  );
   if (!recalculs.length) return [];
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
   set({ vessel: { ...vessel, jauges: portees } });
@@ -748,6 +754,16 @@ function facteursDeSituation(get: Get, set: SetFn, coque: Combatant): string[] {
     ...(malade ? facteursDuConstat((fait) => fait === 'maladie', catalogue) : []),
     ...(presents < minimum ? facteursDuConstat((fait) => fait === 'manqueDeBras', catalogue) : []),
   ];
+}
+
+/** Le constat du bord que fait la relâche à terre, accordée ou refusée. MDG 14 l.159, l.167 */
+export const constatDeLaRelache = (accordee: boolean): ConstatDuBord => (accordee ? 'relacheAccordee' : 'relacheRefusee');
+
+/** `vessel`, les facteurs que suscite `constat` notés à son prochain recalcul du Moral. MDG 14 l.143 */
+export function noterLeConstat(vessel: CampaignVessel, constat: ConstatDuBord, cat: Catalogue): CampaignVessel {
+  const jauge = jaugeDuMoral(cat);
+  const moral = facteursDuConstat((fait) => fait === constat, cat).reduce((e, id) => noterLeFacteur(e, jauge, facteurDeLaJauge(jauge, id)), etatDeLaJauge(vessel.jauges, jauge));
+  return { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: moral } };
 }
 
 /** Règle chaque semaine due au jour `today` (`semainesDues` ; MDG 14 l.143, l.293-302) : une solde et un
@@ -849,10 +865,6 @@ const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null
 
 /** Le nombre d'inscrits aux registres du bord. MDG 14 l.293-302 */
 export const nombreDInscrits = (vessel: Pick<CampaignVessel, RegistreDuBord>): number => inscritsDuBord({ vessel }).reduce((n, h) => n + h.count, 0);
-
-/** Le nombre de postes sur lequel se tire un membre de l'équipage : les inscrits aux registres, au moins un.
- *  MDG 14 l.15, l.293-302 */
-export const postesDuTirage = (s: Pick<Jeu, 'vessel'>): number => Math.max(1, s.vessel ? nombreDInscrits(s.vessel) : 0);
 
 /** Le poste d'indice `i` parmi les inscrits aux registres dans leur ordre, chaque inscrit un poste. MDG 14 l.293-302 */
 export function posteDuMembre(s: Pick<Jeu, 'vessel'>, i: number): PosteDuBord {

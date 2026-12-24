@@ -31,11 +31,12 @@ import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
-import { possessionsAvecCle } from './ficheDuPorteur';
+import { possessionsAvecCle, renvoyable, type Renvoyable } from './ficheDuPorteur';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { nomDuMembre } from './visionDuGroupe';
 import { effectifDeLaCompagnie } from './compagnies';
 import type { PlayerText } from '../i18n/playerText';
+import type { UniteAchetable } from '../data/schemas/merchants.types';
 
 /** Un article de l'étal : son nom, sa quantité en stock, son prix unitaire (`null` : sans prix), ce que le panier en
  *  tient, et son ajout au panier. */
@@ -95,6 +96,15 @@ export function familleDeLArticle(id: string, cat: Catalogue = catalogueDuProces
   if (!objet) return familles.repli;
   if (isShieldTrapping(objet.id, undefined, cat)) return familles.boucliers ?? familles.repli;
   return familles.parCategorie.get(objet.categorie) ?? familles.repli;
+}
+
+/** La rubrique du Compendium où vit chaque unité vendue. */
+const RUBRIQUE_DE_LUNITE: Record<UniteAchetable, string> = { bete: 'creatures', 'vehicule-terrestre': 'vehicles', engin: 'siegeEngines' };
+
+/** L'article `id` (`IdDArticle`), nommé `nom`, au Compendium : l'entrée de son unité, sinon son objet. */
+export function renvoiDeLArticle(id: string, nom: string, cat: Catalogue): Renvoyable {
+  const unite = catalogEntryOf(id, cat)?.unit;
+  return unite ? renvoyable(RUBRIQUE_DE_LUNITE[unite.kind], unite.id, nom, cat) : renvoyable('trappings', id, nom, cat);
 }
 
 /** L'étal de l'échoppe `m`, dans l'ordre de `merchantFamilies`. */

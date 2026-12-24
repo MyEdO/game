@@ -68,10 +68,18 @@
     "ticket": "#1033"
   },
   {
-    "id": "4e/magie#sorts-de-contact-en-combat",
+    "id": "4e/magie#sorts-de-contact-baton-enchante-ajout-vdm",
     "type": "raw.manifest",
-    "label": "Sorts de Contact en Combat",
-    "ticket": "#2669"
+    "label": "Sorts de Contact — bâton enchanté (ajout VDM)",
+    "ticket": "#6925",
+    "bloque": "Le bâton qui attire Dhar donne son −1 au NI sans son coût, l’Exposition Mineure à la Corruption et son Test quotidien tant qu’il est porté (VDM 12 l.50) : un effet déclenché d’objet (`effects`, `onDayStart`) ne lit pas la spécialisation de l’objet porté, la Condition `hasItem` comparant l’objet par son seul id."
+  },
+  {
+    "id": "4e/magie#rituels-liste-vdm",
+    "type": "raw.manifest",
+    "label": "Rituels — liste (VDM)",
+    "ticket": "#6925",
+    "bloque": "Seuls « Créer un familier » (VDM 02 l.497-533), « Imprégner un bâton » et « Lien spirituel » (ADE3 70 l.9-23) se jouent. En dette, leurs sacrifices, épreuves de chaque Round, conditions de lieu, conséquences ou effets n’étant pas joués : Art de la malédiction, Corrompre une pierre gardienne, Créer un Fabriqué, Créer une pierre de pouvoir, Créer une propriété de pierre gardienne, Les Faux croisées, Graver une pierre d’ogham, Invocation de démon, Invocation de l’élémentaire incarné de la Mort, Invocation de Jack des Cendres, Invocation du Prédateur sanglant, Lever une malédiction, Lier une bête monstrueuse, Lier un esprit à une pierre de pouvoir, Matérialiser le marais-vivant, et les trois Rituels de Lords of Stone and Steel (LSS 55 l.29-43), Éveiller l’idole de Gork (ou Mork), Éveiller l’idole de Gork (ou Mork) (Énorme), Éveiller l’idole de Gork (ou Mork) (Monstrueuse). Les invocations n’ont aucune créature durable hors combat ; un Rituel ne se joue pas en combat (VDM 02 l.361-764)."
   },
   {
     "id": "4e/combat#tableau-des-incidents-de-tir-d-artillerie-par-salve",
@@ -136,12 +144,6 @@
     "label": "Maladie (Type)",
     "ticket": "#3040",
     "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
-  },
-  {
-    "id": "4e/activites#meteo-defavorable",
-    "type": "raw.manifest",
-    "label": "Météo défavorable",
-    "bloque": "Météo défavorable (LDB 22 l.56) : le −10 aux Tests de Compétences sociales pour la prochaine aventure attend un `GameOp` de Test filtré par groupe de Compétences. Le marché applique le +20 % au prix des aliments."
   },
   {
     "id": "4e/activites#semer-la-dissension-citadins-ruraux",
@@ -324,34 +326,9 @@
     "bloque": "topic documentaire (conseils au MJ, sans Test ni valeur), aucune règle à implémenter"
   },
   {
-    "id": "4e/contacts#avantages-de-gang-et-autres-emplois-des-contacts",
-    "type": "raw.manifest",
-    "label": "Avantages de gang et autres emplois des Contacts",
-    "ticket": "#5966",
-    "bloque": "Le Marché noir n’a pas d’issue en jeu (DSLF 040 l.11), et le Contact charlatan du Contrefacteur n’est pas donné par sa carrière (DSLF 041 l.51-57)."
-  },
-  {
     "id": "4e/justice#qui-fait-la-loi-who-makes-the-law",
     "type": "raw.manifest",
     "label": "Qui fait la loi (Who Makes the Law)",
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
-  },
-  {
-    "id": "4e/familiers#naissance-d-un-familier-cree",
-    "type": "raw.manifest",
-    "label": "Naissance d'un familier créé",
-    "ticket": "#7465"
-  },
-  {
-    "id": "4e/familiers#comportement-et-communication",
-    "type": "raw.manifest",
-    "label": "Comportement et communication",
-    "ticket": "#7465"
-  },
-  {
-    "id": "4e/familiers#corruption-et-mort-d-un-familier",
-    "type": "raw.manifest",
-    "label": "Corruption et mort d'un familier",
-    "ticket": "#7465"
   }
 ]

@@ -226,7 +226,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
 describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan § 3.13)', () => {
   /** La graine où la compagnie vaincue sur la route reste en état de combattre au lieu d'où elle venait : mesurée, la
    *  première de 1 à 40. */
-  const GRAINE_DE_LA_ROUTE = 1;
+  const GRAINE_DE_LA_ROUTE = 2;
   it('deux compagnies de l’IA qui se croisent sur la route se battent au combat de cette route, sa scène et sa rencontre, et l’issue désigne la route (MyEdO/game#6082)', () => {
     const [X, Y] = ['x', 'y'].map((id) => lieuDeTest(`chemin-${id}`));
     const carteDuChemin: WorldMap = {
@@ -455,7 +455,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect(joueur.affaire(null), 'aucune avant le tour').toBeNull();
       joueur.tourSuivant(null);
       const r = joueur.affaire(null);
-      if (!r || 'coup' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
+      if (!r || 'sansJoueur' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
       expect(etat().tourDeCampagne!.numero, 'le tour attend l’issue').toBe(numero);
       expect(() => joueur.tourSuivant(null)).toThrow(t('refus.tourRevele'));
       const { issue } = jouerLeCombat(r.derivee, r.recus);

@@ -166,12 +166,12 @@ describe('Test différé armé par une rangée de Critique', () => {
     const esc = critiqueDoc('ldb', 'tete', cat).entries.find((e) => e.id === declencheur)?.escalation;
     it('un déclencheur équivalent empêche le nouvel armement', () => {
       const traumas: Trauma[] = [];
-      stampCriticalEscalation(traumas, esc, 'tete', C(), deFixe(1), [armed()], undefined, cat);
+      stampCriticalEscalation(traumas, esc, 'tete', C(), [armed()], undefined, cat);
       expect(traumas.some((t) => t.critTrigger)).toBe(false);
     });
     it('sans déclencheur équivalent, le Test est armé', () => {
       const traumas: Trauma[] = [];
-      stampCriticalEscalation(traumas, esc, 'tete', C(), deFixe(1), [], undefined, cat);
+      stampCriticalEscalation(traumas, esc, 'tete', C(), [], undefined, cat);
       expect(traumas.some((t) => t.critTrigger?.whileCondition === 'extenue')).toBe(true);
     });
   });

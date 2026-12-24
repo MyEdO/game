@@ -362,9 +362,11 @@ export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
   remove: traitsRetiresSchema,
   /** Un ou plusieurs octrois (Vouivre ZI : 4 — 3 caractéristiques + 1 compétence). */
   grant: listeSansCle(z.array(swapGrantSchema)),
+  /** Les Traits que la note pose à la place des retirés. TNP 23 l.31-33 */
+  ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
   size: sizeCategorySchema.optional(),
   wounds: z.number().optional(),
-}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
+}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
 
 /** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
  *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */
@@ -545,16 +547,19 @@ function dotationDObjet<S extends typeof objetDeCatalogueSansApparence.shape>(
 export const dotationDeCatalogueSchema = dotationDObjet(objetDeCatalogueSchema, undefined, avecApparenceDeDotation);
 
 /** Dotation d'une MENTION : un bien imprimé que la fiche porte sous sa nature ; un immeuble désigne la sorte
- *  d'établissement dont il remplit la fonction (`sorte`), que le héros tient sur la carte (`poserLesBiensDuHeros`).
- *  #4053 ; MyEdO/game#5484 */
+ *  d'établissement dont il remplit la fonction (`sorte`), que le héros tient sur la carte (`poserLesBiensDuHeros`) ; une
+ *  personne, la sorte de Contact qu'elle est (`contact`), que le héros a dès l'entrée en jeu (`poserLesContactsDeDepart`).
+ *  #4053 ; MyEdO/game#5484 ; MyEdO/game#7628 */
 export const dotationDeMentionSchema = nommerNoeud(nommerChamps(z.strictObject({
   label: z.string().min(1),
   nature: natureDeMentionSchema,
   sorte: ref('serviceDeLieu').optional(),
+  contact: ref('contact').optional(),
   count: countSpecSchema.optional(),
 }).superRefine((mention, ctx) => {
+  if (mention.contact && mention.nature !== 'personne') ctx.addIssue({ code: 'custom', path: ['contact'], message: 'seule une mention de personne (nature « personne ») désigne une sorte de Contact.' });
   if (mention.sorte && mention.nature !== 'immeuble') ctx.addIssue({ code: 'custom', path: ['sorte'], message: 'seule une mention de lieu (nature « immeuble ») désigne une sorte d’établissement.' });
-}), { label: { label: 'libellé' }, nature: { label: 'nature' }, sorte: { label: 'sorte d’établissement' }, count: { label: 'nombre' } }), { label: 'mention' });
+}), { label: { label: 'libellé' }, nature: { label: 'nature' }, sorte: { label: 'sorte d’établissement' }, contact: { label: 'sorte de Contact' }, count: { label: 'nombre' } }), { label: 'mention' });
 export type DotationDeMention = z.infer<typeof dotationDeMentionSchema>;
 
 /** Dotation d'une ligne hors catalogue : son texte imprimé et sa quantité. */

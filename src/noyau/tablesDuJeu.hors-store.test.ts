@@ -50,6 +50,11 @@ describe('tablesDuJeu — une donnée tirable éditée se relit au tirage suivan
     expect(figees, 'une famille qui ne relit aucun dataset sert la donnée d’avant l’édition').toEqual([]);
   });
 
+  it('chaque table tirable vient d’une seule famille : leur ordre ne décide de rien', () => {
+    const ids = tablesDuJeu().famillesTirables.flatMap((famille) => [...famille(banc.getState().catalogue).keys()]);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+
   it('fourchettes d’une table de rencontre éditées après le rassemblement : le même dé tire la ligne éditée, puis la livrée une fois restaurée', () => {
     expect(tablesPosees(), 'les tables posées sont celles du jeu, déjà rassemblées').toBe(tablesDuJeu());
     const { catalogue } = banc.getState();

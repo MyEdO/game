@@ -221,7 +221,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'cocon', 'toile', 'oeuf-dragon', 'cadavre', 'ossements', 'crane-monstre', 'trophee-cranes', 'mare-sang',
       'detritus', 'banniere-chaos', 'etendard', 'rack-lances', 'tas-or', 'bourse', 'cle', 'lettre', 'panneau',
       'pieu', 'grille', 'roue-dentee', 'enclume', 'cuve-brasserie', 'stalle-ecurie', 'rouleau-de-cordage',
-      'ecoutille', 'canon-de-pont', 'barre-de-navire', 'cabestan', 'mat-de-navire', 'ancre-de-navire',
+      'ecoutille', 'canon-de-pont', 'barre-de-navire', 'cabestan', 'mat-de-navire', 'ancre-de-navire', 'grappin',
       // #3686 — le hamac de l'équipage, montants compris, tient sous les 2 m d'une case.
       'hamac',
       // #3790 — le fanal de bord de la barge, sorti de son modèle 3D.

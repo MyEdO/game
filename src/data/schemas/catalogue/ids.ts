@@ -4,7 +4,8 @@
  * (`lecteurDe`, `references.ts`), au `cat` reçu en dernier paramètre ; dans un raffinement, ce `cat` est celui de
  * `lire.catalogueLu(…)`. #5256
  */
-import { entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
+import { carriereOfferte } from './carrieresAleatoires';
+import { collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
 import { groupeLuSous } from './objets';
 import { lecteurDe } from './references';
 import { lecturesDesIds, memeSpecialisation, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
@@ -46,13 +47,14 @@ const sourceDeGroupes = (src: SpecsSource | undefined): boolean =>
   !!src && sourceAuCatalogue(src) && lireCleDEspace(SOURCES_DE_SPECS[src].univers).fichier === fichierDuDataset('weaponGroups');
 
 /** Le POOL de spécialisations d'une Compétence ou d'un Talent sous `cat` : celui de sa `specsSource` (`LDB 09 l.40`),
- *  sans le Groupe qui se lit sous un autre (`groupeLuSous`), aucun pour une source de lieux, dont le sujet se pose en
+ *  sans le Groupe qui se lit sous un autre (`groupeLuSous`), les Carrières offertes (`carriereOfferte`), aucun pour une source de lieux, dont le sujet se pose en
  *  jeu, sinon ses entrées `specs[]` sans `pool: false`. CRB 020 l.169 ; #6163 */
 export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly { readonly id: string; readonly pool?: boolean }[] }, cat: Catalogue): string[] {
   if (!def.specsSource) return (def.specs ?? []).filter((e) => e.pool !== false).map((e) => e.id);
   if (!sourceAuCatalogue(def.specsSource)) return [];
   const source: { readonly univers: string; readonly pool?: string } = SOURCES_DE_SPECS[def.specsSource];
   const pool = [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
+  if (def.specsSource === 'careers') return collectionDuCatalogue('careers', cat).flatMap((c) => (carriereOfferte(c, cat) ? [c.id] : []));
   return sourceDeGroupes(def.specsSource) ? pool.filter((id) => groupeLuSous(id, cat) === id) : pool;
 }
 
@@ -73,16 +75,16 @@ export function refLueSous<R extends RefASpecialisation>(dataset: 'skills' | 'ta
   return spec === ref.spec ? ref : { ...ref, spec };
 }
 
-/** Les Compétences imprimées `list` d'un profil sous `cat`, chacune lue par `refLueSous` : une spécialisation relue
- *  sous une autre fusionne avec l'instance qu'elle rejoint, à la valeur imprimée la plus haute. Q8 (#6163, 2026-12-07) */
-export function competencesLuesSous(list: readonly SkillRef[], cat: Catalogue): SkillRef[] {
+/** Les Compétences imprimées `list` d'un profil, ou offertes par une espèce, sous `cat`, chacune lue par `refLueSous` : une
+ *  spécialisation relue sous une autre fusionne avec l'instance qu'elle rejoint, à la valeur imprimée la plus haute. Q8 (#6163, 2026-12-07) */
+export function competencesLuesSous<R extends RefASpecialisation & Partial<Pick<SkillRef, 'value'>>>(list: readonly R[], cat: Catalogue): R[] {
   const lues = list.map((ref) => {
     const lue = refLueSous('skills', ref, cat);
     return { ref: lue, relue: lue.spec !== ref.spec };
   });
   const absorbee = ({ ref: d, relue }: (typeof lues)[number], i: number) => lues.some((x, j) => j !== i && (x.relue || relue)
     && x.ref.choix == null && d.choix == null && x.ref.id === d.id && memeSpecialisation(x.ref.spec, d.spec)
-    && (x.ref.value > d.value || (x.ref.value === d.value && j < i)));
+    && ((x.ref.value ?? 0) > (d.value ?? 0) || (x.ref.value === d.value && j < i)));
   return lues.filter((l, i) => !absorbee(l, i)).map((l) => l.ref);
 }
 

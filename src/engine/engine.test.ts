@@ -194,7 +194,7 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
     const d = fighter(30);
     const rate = { roll: 95, target: 80, success: verdictFixe(false), sl: drFixe(-2), isDouble: false };
     const melee = rederivePassiveAttack(a, d, a.weapons[0], rate, 'melee', {});
-    const tir = rederivePassiveAttack(a, d, { ...a.weapons[0], type: 'distance' }, rate, 'distance', {});
+    const tir = rederivePassiveAttack(a, d, { ...a.weapons[0], type: 'distance' }, rate, 'distance', { deFace: false });
     expect({ advantageTo: melee.advantageTo, netSL: melee.netSL, hit: melee.hit }).toEqual({ advantageTo: tir.advantageTo, netSL: tir.netSL, hit: tir.hit });
   });
 });
@@ -295,7 +295,6 @@ import {
   resolveCasting,
   issueDuJetDIncantation,
   resolveMagicMissile,
-  resolveFocus,
   castTestTalentDR,
   counterspellOutcomeFrom,
   isDispellableSpell,
@@ -303,6 +302,7 @@ import {
   type SortNomme,
   incantationArcane,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { deFixe, desDuTest } from './dice.testkit';
@@ -666,27 +666,27 @@ describe('Magie — correctifs de fidélité (audit)', () => {
   // durée STRUCTURÉE. (L'échelle Rounds est portée par `{kind:'rounds'}`, hors de durationClockMinutes.)
   it('durationClockMinutes : clock littéral/(Bonus de X)/(X), untilDawn ; null hors-horloge', () => {
     const c = caster({ 'force-mentale': 45, intelligence: 38 }); // BFM 4 ; Int 38
-    expect(durationClockMinutes({ kind: 'clock', value: 1, unit: 'hours' }, c, 0, 0, desDuTest)).toBe(60);
-    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'days' }, c, 0, 0, desDuTest)).toBe(4 * 24 * 60);
-    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' }, c, 0, 0, desDuTest)).toBe(4);
-    expect(durationClockMinutes({ kind: 'clock', value: { charOf: 'intelligence' }, unit: 'minutes' }, c, 0, 0, desDuTest)).toBe(38); // carac PLEINE
+    expect(durationClockMinutes({ kind: 'clock', value: 1, unit: 'hours' }, c, 0, 0)).toBe(60);
+    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'days' }, c, 0, 0)).toBe(4 * 24 * 60);
+    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' }, c, 0, 0)).toBe(4);
+    expect(durationClockMinutes({ kind: 'clock', value: { charOf: 'intelligence' }, unit: 'minutes' }, c, 0, 0)).toBe(38); // carac PLEINE
     // « Jusqu'au lever du soleil » : prochaine aube (05:00) ; à l'aube pile → un cycle entier.
-    expect(durationClockMinutes({ kind: 'untilDawn' }, c, 0, 0, desDuTest)).toBe(5 * 60);
-    expect(durationClockMinutes({ kind: 'untilDawn' }, c, 5 * 60, 0, desDuTest)).toBe(24 * 60);
+    expect(durationClockMinutes({ kind: 'untilDawn' }, c, 0, 0)).toBe(5 * 60);
+    expect(durationClockMinutes({ kind: 'untilDawn' }, c, 5 * 60, 0)).toBe(24 * 60);
     // Hors-horloge : Rounds (échelle tactique), Instantané, Spécial → null (rien d'inventé).
-    expect(durationClockMinutes({ kind: 'rounds', value: 6 }, c, 0, 0, desDuTest)).toBeNull();
-    expect(durationClockMinutes({ kind: 'instant' }, c, 0, 0, desDuTest)).toBeNull();
-    expect(durationClockMinutes({ kind: 'special', text: 'Spécial' }, c, 0, 0, desDuTest)).toBeNull();
+    expect(durationClockMinutes({ kind: 'rounds', value: 6 }, c, 0, 0)).toBeNull();
+    expect(durationClockMinutes({ kind: 'instant' }, c, 0, 0)).toBeNull();
+    expect(durationClockMinutes({ kind: 'special', text: 'Spécial' }, c, 0, 0)).toBeNull();
     // AUCUN plancher moteur : à BFM 0, « (Bonus de FM) heures » vaut 0 minute — comme la même formule
     // en Rounds. Un minimum vit dans la FORMULE du sort (`{minimum, of}`), jamais ici.
     const faible = caster({ 'force-mentale': 9 });
-    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'hours' }, faible, 0, 0, desDuTest)).toBe(0);
-    expect(durationClockMinutes({ kind: 'clock', value: { minimum: 1, of: { bonusOf: 'force-mentale' } }, unit: 'hours' }, faible, 0, 0, desDuTest)).toBe(60);
+    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'hours' }, faible, 0, 0)).toBe(0);
+    expect(durationClockMinutes({ kind: 'clock', value: { minimum: 1, of: { bonusOf: 'force-mentale' } }, unit: 'hours' }, faible, 0, 0)).toBe(60);
   });
 
   it('durationClockMinutes : une durée qui porte le DR compte le DR du lancer (LRCC 23 l.459-467)', () => {
     const c = caster({ 'force-mentale': 45 }); // BFM 4
-    expect(durationClockMinutes({ kind: 'clock', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] }, unit: 'minutes' }, c, 0, 3, desDuTest)).toBe(7);
+    expect(durationClockMinutes({ kind: 'clock', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] }, unit: 'minutes' }, c, 0, 3)).toBe(7);
   });
 });
 
@@ -710,8 +710,8 @@ describe('Magie — compétences Avancées (gating)', () => {
     const sans = caster({ intelligence: 80 }, skills);
     const avec = caster({ intelligence: 80 }, skills);
     avec.talents = [{ talentId: 'diction-instinctive', times: 2 }];
-    expect(sommeDesModificateursDR(castTestTalentDR(avec, { id: 'langue', spec: 'magick' }))).toBe(2);
-    expect(sommeDesModificateursDR(castTestTalentDR(sans, { id: 'langue', spec: 'magick' }))).toBe(0);
+    expect(sommeDesModificateursDR(castTestTalentDR(avec, { id: 'langue', spec: 'magick' }, 'reussite'))).toBe(2);
+    expect(sommeDesModificateursDR(castTestTalentDR(sans, { id: 'langue', spec: 'magick' }, 'reussite'))).toBe(0);
     // même graine = même d100 : sur un jet RÉUSSI, le DR final diffère exactement du niveau du Talent
     for (let seed = 1; seed <= 6; seed++) {
       const a = resolveCasting(sans, FLECHETTE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
@@ -723,7 +723,7 @@ describe('Magie — compétences Avancées (gating)', () => {
   it('un Talent lié à une AUTRE Langue ne booste pas l’incantation (Langue (Magick) exigé)', () => {
     const c = caster({ intelligence: 80 });
     c.talents = [{ talentId: 'linguistique', times: 3 }]; // test data : « Langue (Toutes) » ? — ne doit pas matcher Magick
-    expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'langue', spec: 'magick' }))).toBe(0);
+    expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'langue', spec: 'magick' }, 'reussite'))).toBe(0);
   });
 
   it('Harmonisation aethyrique ×N : +N DR aux Tests de Focalisation réussis (LDB 10 l.19)', () => {

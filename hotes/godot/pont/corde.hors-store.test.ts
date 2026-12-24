@@ -1,7 +1,8 @@
 /**
  * LA LIGNE DE GRAPPIN DANS LA VUE (MyEdO/game#6523) : une corde est un combattant sans portée ; la vue la dessine à sa case,
- * nommée, ses Blessures lisibles, sans corps (`vue.corps.combattants[id]` nul : son anneau et son étiquette,
- * `combattant.gd`), et la vise à sa case au tour du héros posé à son contact. MSRC 14 l.159-161
+ * nommée, ses Blessures lisibles, sans base (`vue.corps.combattants[id]` nul) mais au corps du
+ * décor `grappin` (`vue.corps.vehicules[id]`, MyEdO/game#6616) et tenue par son lanceur, vers qui l'hôte tend sa corde
+ * (`corde_tendue.gd`), et la vise à sa case au tour du héros posé à son contact. MSRC 14 l.159-161
  */
 import { describe, expect, it } from 'vitest';
 import { modelesCommites, servirLesModeles, suiteDe, table, vueDe } from './pont.testkit';
@@ -20,7 +21,7 @@ import type { Jeu } from '../../../src/noyau/index';
 const COMMITES = await modelesCommites();
 
 describe('la ligne de grappin dans la vue', () => {
-  it('la corde en vue se dessine à sa case, nommée, ses Blessures lisibles, sans corps', () => {
+  it('la corde en vue se dessine à sa case, nommée, ses Blessures lisibles, au modèle du grappin, tenue par un lanceur dessiné (#6616)', () => {
     const { appel } = table();
     suiteDe(appel('demarrer', { scenario: 'embuscade-fluviale', graine: 7 }));
     servirLesModeles(appel, COMMITES);
@@ -30,8 +31,12 @@ describe('la ligne de grappin dans la vue', () => {
     for (const c of cordes) {
       expect([c.camp, c.pb, c.pos?.[2]], c.id).toEqual(['pnj', [8, 8], 1]);
       expect(c.nom, c.id).toBeTruthy();
-      expect(vue.corps.combattants[c.id], `${c.id} : sans corps`).toBeNull();
+      expect(vue.corps.combattants[c.id], `${c.id} : sans base`).toBeNull();
+      expect(vue.corps.vehicules[c.id], c.id).toMatchObject({ element: 'decor--grappin', empreinte: 1, taille: 'reelle' });
+      expect(c.lanceur, `${c.id} : son lanceur`).toBeTruthy();
     }
+    const enVue = new Set(vue.projection.combat!.voisins.liste.map((c) => c.id));
+    expect(cordes.filter((c) => enVue.has(c.lanceur!)).length, 'une corde a son lanceur dessiné').toBeGreaterThan(0);
   });
 
   it('la corde se vise à sa case au tour du héros à son contact', () => {

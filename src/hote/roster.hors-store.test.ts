@@ -75,10 +75,10 @@ describe('la procédure du roster sur un stockage', () => {
   it('mettre à jour porte le héros présent, et n’ajoute pas un héros absent', () => {
     const s = stockageEnMemoire();
     ajouterAuRoster(r(s), CAT, entry('h1'));
-    const edite = { ...hero('h1'), motivation: 'Foi' } as unknown as Combatant;
+    const edite = { ...hero('h1'), motivation: 'sigmar' } as unknown as Combatant;
     mettreAJourLeRoster(r(s), CAT, edite);
     mettreAJourLeRoster(r(s), CAT, hero('absent'));
-    expect(chargerLeRoster(r(s), CAT)).toEqual([{ ...entry('h1'), hero: edite, draft: { ...brouillonComplet(), motivation: 'Foi', ambitionShort: '', ambitionLong: '' } }]);
+    expect(chargerLeRoster(r(s), CAT)).toEqual([{ ...entry('h1'), hero: edite, draft: { ...brouillonComplet(), motivation: 'sigmar' } }]);
   });
 
   it('un roster d’un autre format, ou illisible : RETIRÉ du stockage, témoin `retire` posé, pris une fois', () => {
@@ -260,7 +260,7 @@ describe('engager un brouillon de création (#3059)', () => {
     const [a, b] = [membre(1), membre(2)];
     const banc = ouvrirLeBanc({ etat: {
       party: [a, b],
-      possessions: [{ uid: 'pos-a', nature: 'bete', ownerId: a.id, location: { kind: 'avec-son-proprietaire' }, items: [], beastId: 'cheval-de-selle', label: 'Cheval' } as never],
+      possessions: [{ uid: 'pos-a', nature: 'bete', ownerId: a.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'cheval-de-monte' }, label: 'Cheval' }],
       etats: { sosie: a.id },
       pendingOrders: [{ genre: 'commande', heroId: a.id, articleId: 'corde' }],
     } });

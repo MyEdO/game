@@ -209,7 +209,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     const especes = datasetArray('species');
     const index = especes.findIndex((e) => e.id === 'gnomes');
     const gnomes = especes[index];
-    const racesDuLdb = new Set(especes.filter((e) => e.gatedByRule === undefined).map((e) => e.refChar));
+    const racesDuLdb = new Set(especes.filter((e) => e.gatedByRule === undefined && !e.horsDeLaCreation).map((e) => e.refChar));
     const table = tableDesRacesAleatoires(racesDuLdb);
     expect(table.id).toBe('races-ldb');
 

@@ -51,7 +51,7 @@ export interface FicheDeHeros {
   resilience: number;
   /** Absente : un PNJ créé façon PJ, qui n'en gagne ni n'en dépense. */
   xp?: number;
-  motivation?: string;
+  motivation?: Combatant['motivation'];
   details?: HeroDetails;
   apparence?: CreateHeroOptions['apparence'];
   /** La variante d'espèce (`poseDeLaVariante`), seule source de ce qu'elle apporte. #6003 */
@@ -145,7 +145,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const skills: SkillInstance[] = [];
   for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances, cat);
   const variante = fiche.variante && garanti(poseDeLaVariante(espece, fiche.variante, cat), fiche.variante.facultatif, 'variante offerte');
-  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat) };
+  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat), talents };
 
   return assemblerLeHeros({
     espece: structuredClone(espece), // #2097

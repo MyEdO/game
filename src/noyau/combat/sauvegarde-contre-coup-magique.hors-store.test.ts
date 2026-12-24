@@ -1,6 +1,10 @@
 /** Une sauvegarde de Trait que les coups magiques percent, et une autre qui les arrête. CRB 115 l.88 ; LDB 85 l.278 */
 import { describe, expect, it } from 'vitest';
-import { seuilsDeSauvegarde } from './hitModifiers';
+import { seuilsDeSauvegarde, TABLES, type HitModifier, type LectureDeTouche } from './hitModifiers';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../../engine/items';
+import type { Weapon } from '../../engine/types';
+import { composerLeJeu } from '../../hote/catalogue';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -17,4 +21,22 @@ describe('seuilsDeSauvegarde — le coup magique', () => {
 
   it('un coup ordinaire : les deux sauvegardes s’offrent', () => expect(seuils(false)).toEqual([8, 9]));
   it('un coup magique : seule s’offre celle qui ne l’exclut pas', () => expect(seuils(true)).toEqual([9]));
+});
+
+describe('la touche dit son coup magique', () => {
+  const jeu = composerLeJeu({ regles: {}, coeur: '5e' });
+  const arme = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, jeu)! as unknown as Weapon;
+  const cible = combattantDeTest({ id: 'c', traits: [{ id: 'demoniaque', value: 8 }] });
+  const sauvegarde: HitModifier = TABLES.modificateursDeTouche.find((m) => m.id === 'ward-saves')!;
+  const seuils = (l: Pick<LectureDeTouche, 'attaque' | 'weapon'>, traits: { id: string }[] = []) => sauvegarde.toucher({
+    ...l, attacker: combattantDeTest({ id: 'a', traits }), target: cible, differe: false, etat: { battle: null, scene: null, catalogue: jeu } as unknown as LectureDeTouche['etat'],
+    res: { hit: true, attackerRoll: 11, netSL: 1, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 3 } as unknown as LectureDeTouche['res'],
+  }).seuils?.length ?? 0;
+
+  it('l’arme, l’auteur ou le Projectile magique perce la sauvegarde du Démoniaque ; un coup ordinaire, non', () => {
+    expect([
+      seuils({ attaque: 'melee', weapon: arme('dague') }), seuils({ attaque: 'distance', weapon: arme('dague') }),
+      seuils({ attaque: 'melee', weapon: arme('epee-de-peste') }), seuils({ attaque: 'melee', weapon: arme('dague') }, [{ id: 'magique' }]), seuils({ attaque: 'magique' }),
+    ]).toEqual([1, 1, 0, 0, 0]);
+  });
 });

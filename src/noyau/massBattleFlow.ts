@@ -35,6 +35,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } from '../engine/types';
 import { ecrireActeur } from './monde/combatants';
+import { isOutOfAction } from '../engine/conditions';
 import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
 import { dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, ouvrirLEtape, participantsDuJet, rollStep, tableStep } from './rollSeam';
@@ -46,6 +47,8 @@ import { inanimateCombatant } from '../engine/inanimate';
 import { appliquerLesOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
+import type { Equipe } from '../engine/relations';
+import { jouerLesClotures } from './combatEffects';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -153,6 +156,14 @@ export interface MassBattleCombatScene {
  *  DR, sa réussite, et la Puissance qu'il ôte à l'adversaire. ADE II 08 l.120 */
 export interface ChocDUneArmee { puissance: number; bonus: number; jet: number; dr: number; reussi: boolean; ote: number }
 
+/** Ce que rend une bataille finie : son issue, et la Puissance de départ et finale de chaque armée. ADE II 08 l.19, l.124 */
+export interface BatailleRendue { issue: IssueDeLaBataille; puissances: Readonly<Record<Equipe, { depart: number; finale: number }>> }
+
+/** La suite d'une bataille ouverte par une rencontre du tour (clôture `suivreLaBataille`) : la scène `retour` que le groupe y
+ *  retrouve, absente s'il ne l'a pas quittée, et ce que son issue lit du monde d'avant elle (`avantLaRencontre`,
+ *  `noyau/tourDeCampagne.ts`). MyEdO/game#7672 */
+export interface SuiteDeBataille { retour?: string; morts: readonly string[]; valeurs: readonly number[] }
+
 /** État runtime d'une bataille de masse. */
 export interface MassBattleState {
   allie: MassBattleArmy;
@@ -215,6 +226,8 @@ export interface MassBattleState {
   combatScene?: MassBattleCombatScene;
   /** Rencontres de la scène à démarrer pour les Scènes de COMBAT/MENACE (par id de Scène). */
   sceneEncounters?: MassBattleSpec['sceneEncounters'];
+  /** Ce que la fin de la bataille fait suivre ; elle ne se quitte alors qu'à son issue. */
+  suite?: SuiteDeBataille;
   /** État PERSISTANT par Scène entre Rounds (générique) — ex. Point de rupture d'une « Tenez votre
    *  position » (`HoldState`, l.161). Clé = id de Scène. */
   sceneState: Record<string, HoldState>;
@@ -302,8 +315,8 @@ export function nomDArmee(spec: MassBattleSpec, camp: 'allie' | 'ennemi'): strin
  *  d'`amorcerLaBataille` et de l'effet `startMassBattle`. PUR. */
 export const refusDAmorcerLaBataille = (s: Pick<Jeu, 'battle'>): RaisonDuRefus | null => (s.battle ? { motif: 'enCombat', effet: 'startMassBattle' } : null);
 
-/** Ouvre une bataille de masse et bascule sur sa vue. */
-export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): void {
+/** Ouvre une bataille de masse, de suite `suite`, et bascule sur sa vue. */
+export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec, suite?: SuiteDeBataille): void {
   const refus = refusDAmorcerLaBataille(get());
   if (refus) return void get().ecrireAuJournal(entreeDeRefus(refus));
   const allyMight = clampMight(spec.puissanceAlliee);
@@ -335,6 +348,7 @@ export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): voi
     ralliedHeroes: [],
     sceneEncounters: spec.sceneEncounters,
     sceneState: {},
+    ...(suite ? { suite } : {}),
   };
   set({ massBattle: mb });
   // « Interlude c'est interlude » : la PRÉPARATION (Activités 'bataille') se joue DANS le menu d'interlude,
@@ -411,10 +425,10 @@ function etapeDeBataille(
   return garanti(step, def.id, 'étape de la bataille');
 }
 
-/** Héros éligibles au SOUTIEN d'une Activité de préparation : vivants ET que `refusDActivite` laisse agir (budget
+/** Héros éligibles au SOUTIEN d'une Activité de préparation : ceux que `refusDActivite` laisse agir (budget
  *  UNIQUE d'interlude, LDB 23 l.5 / ADE II 8 l.65). Sans interlude ouvert, personne. */
 function budgetedParty(s: EtatDInterlude): Combatant[] {
-  return s.party.filter((h) => !h.dead && refusDActivite(s, h.id) === null);
+  return s.party.filter((h) => refusDActivite(s, h.id) === null);
 }
 
 // ── Activités pré-combat (l.79-110) ──────────────────────────────────────────────────────────────
@@ -502,9 +516,9 @@ export function postesDeBataille(mb: MassBattleState, cat: Catalogue = catalogue
   return mb.situation.map((id) => battleSceneById(id, cat)).filter((d): d is ActivityDef => !!d && !estUneSceneDeCombat(d) && !mb.resolvedScenes.includes(d.id));
 }
 
-/** Les PJ qui se postent : en préparation, les vivants ; au Round, ceux qui n'ont pas agi ce Round (`herosLibres`). */
+/** Les PJ qui se postent, aucun hors de combat (`isOutOfAction`) : en préparation, tous ; au Round, ceux qui n'ont pas agi ce Round (`herosLibres`). */
 export const herosQuiSePostent = (mb: MassBattleState, party: readonly Combatant[]): Combatant[] =>
-  (mb.phase === 'prep' ? party.filter((h) => !h.dead) : herosLibres(mb, party));
+  (mb.phase === 'prep' ? party : herosLibres(mb, party)).filter((h) => !isOutOfAction(h));
 
 /** Écrit l'AFFECTATION `heroIds` du poste `posteId` ; une liste vide l'efface. */
 function ecrireLePoste(get: Get, set: Set, posteId: string, heroIds: string[]): void {
@@ -1013,9 +1027,13 @@ export function validationsDeBatailleDeMasse(get: Get, set: Set) {
   return { batailleDeMasse: () => passerAuRoundSuivant(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
-/** Ferme la bataille et revient au jeu. */
+/** Ferme la bataille et revient au jeu, puis joue sa suite (`MassBattleState.suite`). */
 function cloreLaBataille(get: Get, set: Set): void {
+  const { allie, ennemi, outcome, suite } = garanti(get().massBattle, 'massBattle', 'bataille à clore');
   set({ massBattle: null, screen: get().scene ? 'campaign' : 'menu' });
+  if (!suite) return;
+  const lue = (a: MassBattleArmy) => ({ depart: armyStartMight(a), finale: armyMight(a) });
+  jouerLesClotures(get, set, [{ verbe: 'suivreLaBataille', ...suite, issue: garanti(outcome, 'outcome', 'issue de la bataille'), puissances: { allie: lue(allie), ennemi: lue(ennemi) } }]);
 }
 
 // ── Sélecteurs pour la vue ───────────────────────────────────────────────────────────────────────
@@ -1052,7 +1070,7 @@ export function battleSceneEffectLabel(def: ActivityDef): string {
 export function creerActionsDeBatailleDeMasse(get: Get, set: Set) {
   return {
     // Combat de masse / Puissance de Bataille (ADE II 08) — flux d'orchestration + jet de PJ différé.
-    amorcerLaBataille: (spec) => amorcerLaBataille(get, set, spec),
+    amorcerLaBataille: (spec, suite) => amorcerLaBataille(get, set, spec, suite),
     engagerLaBataille: () => engagerLaBataille(get, set),
     menerLActionDeBataille: (heroId, activityId) => openMassBattleActivity(get, set, heroId, activityId),
   } satisfies FabriqueDuNoyau;

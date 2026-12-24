@@ -30,16 +30,18 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon, HitLocation, ItemInstance } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
-import { armeDeLaParadeOuDeLaMain, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
+import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
-import { attackHasKeyword } from '../../engine/ops';
+import { vientDeMagie } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
-import { canPushback, estMagique } from '../../engine/qualities/dispatch';
+import {
+  canPushback,
+} from '../../engine/qualities/dispatch';
 import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import type { DiceSpec } from '../../engine/dice';
@@ -52,7 +54,7 @@ import { pouvoirDeLObjet } from '../../engine/consumables';
 import { estCharge } from '../../engine/recharge';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
-import { isUnarmed } from '../../engine/items';
+import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { distanceDeCombat } from '../monde/footprint';
 import { casesDansLaPorteeSansPlancher, porteeEnCases } from '../../engine/grid';
@@ -200,6 +202,24 @@ export function issueNiee(attaquant: Combatant, cible: Combatant, sort: CampsDuC
 export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu['pendingFateSave']>): void {
   if (get().pendingFateSave) set({ fateSaveQueue: [...get().fateSaveQueue, p] });
   else set({ pendingFateSave: p });
+}
+
+/** La fenêtre de Destin que `porteurId` attend de trancher, au slot ou dans la file ; aucune sinon. LDB 17 l.29 */
+export function destinEnAttente(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'>, porteurId: string): Jeu['pendingFateSave'] {
+  return [s.pendingFateSave, ...s.fateSaveQueue].find((p) => p?.heroId === porteurId) ?? null;
+}
+
+/** Les étapes d'une Blessure critique qui reste à subir. LDB 18 l.53 ; LDB 63 l.30 */
+const CRITIQUE_A_SUBIR: ReadonlySet<string> = new Set(['localisationDuCritiqueSansTouche', 'deviation']);
+
+/** `porteurId` tel qu'avant le coup que son Destin peut encore éviter : sa mort attend son choix, ou il lui reste une
+ *  Blessure critique de ce coup à subir ; aucun sinon. LDB 17 l.29-32 */
+export function avantLeCoupEnSuspens(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue' | 'critiquesSuspendus' | 'pendingCascade' | 'suspendedCascades'>, porteurId: string): Combatant | undefined {
+  const destin = destinEnAttente(s, porteurId);
+  if (destin?.source === 'hit') return destin.avantLeCoup;
+  const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
+  return s.critiquesSuspendus.find((c) => c.porteurId === porteurId && (c.avantLeCoup.fate ?? 0) > 0
+    && etapes.some((e) => e.id === c.etapeId && CRITIQUE_A_SUBIR.has(e.kind)))?.avantLeCoup;
 }
 
 /** Projectile « constitué de matière organique » (Bouclier anti-flèches, LDB 47) — flag maison
@@ -479,7 +499,7 @@ export const TABLES = {
         // critique » (LDB 85 l.98) — le dé, lui, se lit à sa rangée ou à sa trace (`unwitnessedTraceLines`).
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
-        const coupMagique = attaque === 'magique' || estMagique(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
+        const coupMagique = attaque === 'magique' || vientDeMagie(target, { weapon, caster: attacker }, cat);
         const seuils = [...seuilsDuSort, ...seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, res.location ?? 'corps', cat)];
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le
         // suivant n'existe que si le précédent a raté, aucun dé n'est minté d'avance.
@@ -537,13 +557,15 @@ export const TABLES = {
         const priest = res.hit && !res.degatsTransferes && raw ? martyrGuardOf(etat, target) : null;
         if (!priest || !raw) return { res };
         // LDB 13 l.159, LDB 43 l.107.
-        const taken = woundsFromHit(weapon, priest, res.location ?? 'corps', raw - bonus(effectiveChar(priest, 'endurance')), 0, 1, attacker, catalogueDu(etat));
+        const lieu = res.location ?? 'corps';
+        const cat = catalogueDu(etat);
+        const taken = woundsFromHit(weapon, priest, lieu, raw - bonus(effectiveChar(priest, 'endurance', cat)), -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker, cat);
         return {
           res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },
           ecrire: () => {
             const consequences: Applique = [];
-            loseWounds(priest, taken, attacker.id, consequences, null, catalogueDu(etat));
+            loseWounds(priest, taken, attacker.id, consequences, null, cat);
             return consequences;
           },
         };

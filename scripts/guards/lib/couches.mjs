@@ -193,7 +193,8 @@ export const COUCHES = Object.freeze({
     affichages: ['pions'],
     outillage: {
       'projets/lustrie/construire.mjs': ['scripts/web/construire-une-page.mjs'],
-      'projets/lustrie/recette/commun.mjs': ['scripts/recette/navigateur.mjs', 'scripts/entree-d-hote.mjs'],
+      'projets/lustrie/enNode.mjs': ['scripts/entree-d-hote.mjs'],
+      'projets/lustrie/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
       'projets/lustrie/catalogue.ts': ['scripts/docs/lib/tableauMarkdown.mjs'],
     },
   }),

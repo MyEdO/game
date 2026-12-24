@@ -3,6 +3,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { actorIn } from './monde/combatants';
 import { combatTestPenalty } from '../engine/conditions';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -35,7 +38,7 @@ describe('Perturbant — aura de DONNÉE projetée par la transition du jeu', ()
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5 } as never }); // BE 3 → 3 m
     const hero = mk({ id: 'h', kind: 'heros', pos: { x: 6, y: 5 } as never }); // 1 case = 2 m ≤ 3 m
     recompute([p, hero]);
-    expect(lu(hero).passifsProjetes).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }]);
+    expect(lu(hero).passifsProjetes).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' }, de: 'p' }]);
     expect(combatTestPenalty(lu(hero))).toBe(-20);
   });
   it('hors de portée → aucune aura', () => {
@@ -49,7 +52,7 @@ describe('Perturbant — aura de DONNÉE projetée par la transition du jeu', ()
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5 } as never });
     const ally = mk({ id: 'a', kind: 'ennemi', pos: { x: 6, y: 5 } as never });
     recompute([p, ally]);
-    expect(lu(ally).passifsProjetes).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }]);
+    expect(lu(ally).passifsProjetes).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' }, de: 'p' }]);
     expect(combatTestPenalty(lu(ally))).toBe(-20);
   });
   it('la créature Perturbante elle-même n’est JAMAIS touchée par son aura', () => {
@@ -67,6 +70,20 @@ describe('Perturbant — aura de DONNÉE projetée par la transition du jeu', ()
     expect(lu(hero).passifsProjetes?.length).toBe(2); // deux sources accumulées
     expect(combatTestPenalty(lu(hero))).toBe(-20); // mais non-cumul (pool min), pas −40
   });
+  it('une aura à portée fixe se mesure en mètres, sans Bonus (ADE3 71 l.15)', () => {
+    const p = mk({ id: 'p', kind: 'ennemi', pos: { x: 5, y: 5 } as never }); // BE 3, FM 3
+    applyOps(p, [{ op: 'aura', rangeMeters: 4, affects: 'tous', passive: [{ op: 'testMod', amount: -20 }] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Aura' });
+    const pres = mk({ id: 'a', kind: 'heros', pos: { x: 7, y: 5 } as never }); // 2 cases = 4 m
+    const loin = mk({ id: 'b', kind: 'heros', pos: { x: 8, y: 5 } as never }); // 6 m
+    recompute([p, pres, loin]);
+    expect([pres, loin].map((c) => combatTestPenalty(lu(c)))).toEqual([-20, 0]);
+  });
+  it('l’aura du maître ne touche aucun voisin (ADE3 71 l.15)', () => {
+    const bete = mk({ id: 'p', kind: 'heros', traits: [{ id: 'compagnon-duperie' }] as never, pos: { x: 5, y: 5 } as never });
+    const voisins = [mk({ id: 'a', kind: 'heros', pos: { x: 6, y: 5 } as never }), mk({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 6 } as never })];
+    recompute([bete, ...voisins]);
+    expect(voisins.map((c) => lu(c).passifsProjetes ?? [])).toEqual([[], []]);
+  });
   it('HEIGHT/Z-AWARE (#805) : un étage au-dessus (même x,y, `pos.h` élevé) échappe à l’aura', () => {
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5, h: 0 } as never }); // BE 3 → 3 m
     const above = mk({ id: 'h', kind: 'heros', pos: { x: 5, y: 5, h: 10 } as never }); // même case au plan, 10 m plus haut
@@ -77,7 +94,7 @@ describe('Perturbant — aura de DONNÉE projetée par la transition du jeu', ()
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5, h: 3 } as never });
     const hero = mk({ id: 'h', kind: 'heros', pos: { x: 6, y: 5, h: 3 } as never });
     recompute([p, hero]);
-    expect(lu(hero).passifsProjetes).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }]);
+    expect(lu(hero).passifsProjetes).toEqual([{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' }, de: 'p' }]);
   });
   it('recalcul intégral : sorti de portée au Round suivant → aura effacée', () => {
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5 } as never });

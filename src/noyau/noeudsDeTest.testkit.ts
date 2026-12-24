@@ -127,7 +127,7 @@ export function noeudsDeTest(): Noeud[] {
  *  (proposé de la porte du Test de groupe) : une conséquence qui tombe sur h3 y est tombée par ROUTAGE. */
 export function groupeDeQuatre(): Combatant[] {
   return [1, 2, 3, 4].map((i) => createHero({ idNeuf: idsDeTest,
-    speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, motivation: 'Sonde', seed: i, id: `h${i}`,
+    speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, seed: i, id: `h${i}`,
   }));
 }
 
@@ -146,7 +146,7 @@ export function decorHorsCombat(): Partial<Jeu> {
   return {
     battle: null, interlude: null, scene: lieuDuDecor(), flags: {}, journal: [],
     pendingTest: null, pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
-    gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(),
+    gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(), possessions: [],
   };
 }
 

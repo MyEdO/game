@@ -21,7 +21,10 @@
 import { fatigueDuJourEnSelle } from './journeeEnSelle';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { EFFECTIF_MAX, dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, tirerUneBande, type Bande } from './bandeDeRencontre';
 import { battleRng } from './battleRng';
+import { issueSansFenetre } from './testSansFenetre';
+import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { preparerLEntretienQuotidien } from './horloge';
@@ -35,6 +38,7 @@ const LAND_PERIL_INTERRUPT = 'travel-land';
 import { ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
+import { laisserLesSedentaires } from './gages';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { betesHorsRencontre } from './monde/combatants';
@@ -72,21 +76,20 @@ import {
 import { bonus } from '../engine/characteristics';
 import { joursDeVivres, vivresAssuresParmi } from '../engine/provisions';
 import { nourrisAuSite } from './milieuxDeLaCarte';
-import { mountIncidentEffects, vehicleProblemDie } from '../engine/travelTables';
-import { applyOps } from '../engine/ops';
-import { jouerFlowEntier, applyEffectsLoot } from './combatEffects';
+import { mountIncidentEffects } from '../engine/travelTables';
+import { jouerFlowEntier, applyEffectsLoot, revealPurpose } from './combatEffects';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { getTestPolicy } from '../engine/testPolicy';
-import { peutTenter, refusPersonneNePeutTenter, type TestDesigne } from '../engine/skills';
+import { peutTenter, refusPersonneNePeutTenter} from '../engine/skills';
 import type { Applique } from '../engine/faits';
 import type { Money } from '../engine/money';
 import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
-import { findTableEntry, tableOuverte, type BandeOuverte } from '../engine/tables';
+import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import { saisonDuProfil, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
@@ -100,7 +103,7 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
-import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
+import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, enPartance, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
 import {
   ecrireLEtatDEtape,
   etatInitialDEtape,
@@ -111,7 +114,7 @@ import {
   voyageursDuMeta,
   type TrajetDEtape,
 } from './voyageursDuTrajet';
-import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep, type Cloture, type PendingCascade, type Suite } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
 import {
@@ -125,13 +128,23 @@ import {
 } from './seaVoyageFlow';
 import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente, type RiverVoyageState } from './riverVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
-import { sommeDesModificateursDR, verser, type Combatant, type Difficulty, type ModificateursDuTest } from '../engine/types';
+import { sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 
 import type { Get, Set } from './flowTypes';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDAcces } from '../engine/flowCore';
+import {
+  CONDUITE_D_ATTELAGE,
+  DIFFICULTE_DE_REPRISE,
+  infligerLeProbleme,
+  PROBLEMES_DE_VEHICULE,
+  suiteDuProbleme,
+  tableDesProblemes,
+  vehiculeAuPas,
+  finirAPied,
+} from './problemeDeVehicule';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -146,9 +159,7 @@ import {
   type RaisonDuRefus,
   campDuJet,
 } from '../engine/journal';
-import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { hasCondition } from '../engine/conditions';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -178,7 +189,8 @@ export interface TravelRecapDay {
  *  d10) : elle se joue à l'acquittement de la fenêtre `recitDeVoyage` (`sortiesDuVoyage`). */
 export type TravelThen =
   | { kind: 'effects'; effects: import('../data/schemas/defs-scenes/effets').Effect[] }
-  | { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe' };
+  /** `bande` : celle qui tient la place de l'adversaire de la rencontre (`placeDeLAdversaire`). MyEdO/game#7502 */
+  | { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe'; bande?: Bande };
 
 /** Récapitulatif d'un segment de voyage (audit M4), que la fenêtre `recitDeVoyage` tient à l'arrivée, à
  *  l'interruption (péripétie) et à l'arrêt (surcharge). */
@@ -301,7 +313,7 @@ export function baseHoursPerDay(map: WorldMap | null): number {
 }
 
 /** La vitesse à pied (km/h) des `voyageurs` (`marcheursDe`, `partyWalkSpeed`). PUR. */
-export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(s, voyageurs));
+export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(enPartance(s, voyageurs), voyageurs));
 
 /** Vitesse terrestre (km/h) du groupe sur `route` : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
  *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Sous la règle `voyage-etapes-duree`, sur une route qui
@@ -455,7 +467,7 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
   return passagers.map((h) => (pilotes.some((c) => aAugmente(h, c, cat)) ? part : 100));
 }
 
-/** Devis d'un départ des `voyageurs` sur `route` depuis `fromId` en `mode`. Le groupe : son effectif `party`, la marche
+/** Devis d'un départ des `voyageurs`, sans leurs sédentaires (`enPartance`), sur `route` depuis `fromId` en `mode`. Le groupe : son effectif `party`, la marche
  *  déjà faite du jour (`hoursTravelledToday`), sa coque de descente (`coqueDeDescente`), son billet en main et ses
  *  marchandages, ses bourses. Une compagnie du tour de campagne : ses membres debout (`marcheursDe`), partie au début de
  *  son jour, sans coque, sans billet ni marchandage, les vivants de son effectif pour passagers et pour payeurs sa
@@ -464,7 +476,8 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
  *  marcheurs (`etapesDuTrajet`) sous le voyage par Étapes. MyEdO/game#7014. `aPied` : la vitesse à pied de ces
  *  voyageurs (`vitesseAPied`), que l'appelant de plusieurs routes ne calcule qu'une fois (MyEdO/game#6761). SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
  *  et du départ d'une compagnie au tour de campagne (`tourDeCampagne.ts`, MyEdO/game#5753, #5585, #5894). PUR. */
-export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): DevisDeTrajet {
+export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): DevisDeTrajet {
+  const s = enPartance(etat, voyageurs);
   const groupe = voyageurs === 'groupe';
   const marcheurs = marcheursDe(s, voyageurs);
   const prior = groupe ? hoursTravelledToday(s) : AUCUNE_MARCHE;
@@ -507,7 +520,8 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
  *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse ; hors mer, un devis (`devisDeTrajet`) sans vitesse, un
  *  passage sans tarif, ou que la cotisation des voyageurs ne paie pas, montant nommé ; `null` : le trajet est admis. Lu par
  *  le départ du groupe (`refusDeDepart`) et par l'offre, l'ordre et la résolution du tour de campagne. PUR. */
-export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): RaisonDuRefus | null {
+export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): RaisonDuRefus | null {
+  const s = enPartance(etat, voyageurs);
   const cat = catalogueDu(s);
   if (mode === 'monture' && !regle('voyage-allures', cat)) return { motif: 'modeNonDesservi' };
   if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
@@ -580,6 +594,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     differerALAube(get, set, { mode, cause: 'budget' });
     return;
   }
+  laisserLesSedentaires(get, set, 'groupe');
 
   // Route MARITIME (MDG 13-15) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en
   // MILLES, résolution du jour déléguée à `seaVoyageFlow` (météo/vent, Tests d'équipage, événements).
@@ -1053,8 +1068,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   if (fp) {
     const kmDone = Math.min(plan.km, plan.kmDone + fp.km);
     set({ travelPlan: { ...get().travelPlan!, kmDone } });
-    // EDOC 07 l.268, l.274
-    if (vehiculeHorsDUsage(plan, get().catalogue)) set({ travelPlan: { ...get().travelPlan!, mode: 'pied', allure: undefined } });
+    finirAPied(get, set);
     if (recapDay) { recapDay.kmTo = get().travelPlan?.kmDone ?? recapDay.kmTo; recapDay.hours = fp.hours; }
   }
   // Arrivée recalculée depuis `plan.kmDone` À JOUR (posé au build sur le chemin synchrone, ci-dessus
@@ -1076,8 +1090,8 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     for (const id of ctx?.marchHeroes ?? []) {
       const h = get().party.find((x) => x.id === id);
       if (!h) continue;
-      const r = forcedMarchTest(h, battleRng(), get().catalogue);
-      if (r) { log(get, set, [r.entree, ...r.applique]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: r.applique, tone: r.applique.length ? 'echec' : 'reussite' }); }
+      const r = forcedMarchTest(h, battleRng(), issueSansFenetre(get), get().catalogue);
+      if (r) { log(get, set, [r.entree, ...r.applique, ...r.issue]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [...r.applique, ...r.issue], tone: r.applique.length ? 'echec' : 'reussite' }); }
     }
     set({ party: [...get().party] });
   };
@@ -1124,15 +1138,31 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJourna
 }
 
 /** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
- *  dont la garde du groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
+ *  dont la garde du groupe relève la surprise. Une rencontre à adversaire oppose une bande tirée des dangers de la route
+ *  (`dangersDeLaRoute`) ; une route sans embuscade, ou sans danger, le dit. LDB 51 l.221 ; EDOC 08 l.227 ; MyEdO/game#7502 */
 export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean): EntreeDuJournal[] {
+  const { worldMap, catalogue } = get();
   const ambush = route.ambush;
-  if (!ambush?.scene.id || !ambush.encounter) {
+  const plateau = ambush && sceneAuteurDuRegistre(ambush.scene.id);
+  const attendUnAdversaire = !!plateau?.encounters.some((e) => e.id === ambush!.encounter && placeDeLAdversaire(plateau, e));
+  const dangers = attendUnAdversaire && worldMap ? dangersDeLaRoute(worldMap, route, catalogue) : undefined;
+  const bande = dangers && tirerUneBande(battleRng(), dangers.candidats, { valeur: dangers.valeur, effectifMax: EFFECTIF_MAX });
+  if (!ambush || (attendUnAdversaire && !bande?.length)) {
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris });
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(bande && { bande }) });
 }
 
+
+/** Le groupe entre dans une copie neuve de la scène de l'embuscade `then`, sans ses déclencheurs ni ses dialogues, où la
+ *  `bande` tient la place de l'adversaire (`sceneAuxAdversaires`), et le combat se lance. MyEdO/game#7502 */
+function entrerDansLEmbuscade(get: Get, then: Extract<TravelThen, { kind: 'ambush' }>, bande: Bande): void {
+  const plateau = garanti(sceneAuteurDuRegistre(then.scene), then.scene, 'scène de l’embuscade');
+  const place = garanti(placeDeLAdversaire(plateau, garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade')), then.encounter, 'place de l’adversaire');
+  const scene = sceneAuxAdversaires({ ...plateau, id: get().forgerUnId('scene'), triggers: [], dialogues: [] }, place,
+    bande.map((b) => ({ id: b.profil, nombre: b.effectif })), { id: then.encounter, surprise: 'groupe' }, get().catalogue);
+  get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise }], then.entry);
+}
 
 /** Les bêtes de l'attelage telles que le résolveur pur les attend : `draft.count` pions du MÊME profil
  *  (`montures.json`), dont le Bonus d'Endurance dérive de l'Endurance du profil. EDOC 07 l.253 */
@@ -1149,58 +1179,20 @@ function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): EntreeDuJourn
   }));
 }
 
-const VEHICULE_ENDOMMAGE = 'vehicule-endommage';
-const VEHICULE_HORS_D_USAGE = 'vehicule-hors-d-usage';
-
-/** Le véhicule du trajet `plan` ne roule qu'au pas. EDOC 07 l.274 */
-export const vehiculeAuPas = (plan: TravelPlan, cat: Catalogue): boolean =>
-  !!plan.vehicle && hasCondition(plan.vehicle, VEHICULE_ENDOMMAGE, cat);
-
-/** Le véhicule du trajet `plan` ne se conduit plus. EDOC 07 l.268, l.274 */
-const vehiculeHorsDUsage = (plan: TravelPlan, cat: Catalogue): boolean =>
-  !!plan.vehicle && hasCondition(plan.vehicle, VEHICULE_HORS_D_USAGE, cat);
-
-/** L'id de la table des Problèmes de véhicule. EDOC 07 l.259-264 */
-const PROBLEMES_DE_VEHICULE = 'problemes-vehicule';
-
-/** La table tirable des Problèmes de véhicule du catalogue lu. EDOC 07 l.259-264 */
-const tableDesProblemes = memoParIdentite((cat: Catalogue) => {
-  const rangees = collectionDuCatalogue('problemesVehicule', cat);
-  return new Map<string, TableStepDef>(rangees.length ? [[PROBLEMES_DE_VEHICULE, {
-    label: t('step.problemeDeVehicule'), die: vehicleProblemDie(cat),
-    rows: rangees.map(({ id, min, max }) => ({ id, min, max })),
-    lines: (die) => [dataLabel(findTableEntry(rangees, die).label)],
-  }]] : []);
-});
-
-/** La rangée `id` des Problèmes de véhicule, et l'entrée qui dit que le véhicule du trajet la subit. */
-function problemeDuVehicule(get: Get, id: string) {
-  const cat = get().catalogue;
-  const vehicule = garanti(get().travelPlan?.vehicle, id, 'véhicule du trajet');
-  const rangee = garanti(entreeDe('problemesVehicule', id, cat), id, 'Problème de véhicule');
-  const entree = entreeDeDonnee({ category: 'problemesVehicule', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(vehicule) });
-  return { vehicule, rangee, entree };
+/** Le véhicule du trajet et ses occupants subissent la rangée `id`, `avant` ses entrées déjà dites ; ses dés tombés, la
+ *  chaîne de Conduite se clôt sur le reste de `journee` (`cloreLePasDeCourse`), puis `suite`. EDOC 07 l.266-286 */
+function subirLeProbleme(get: Get, set: Set, id: string, journee: NonNullable<LandDayContext['forcedPaceResult']>, avant: readonly EntreeDuJournal[], suite: Suite) {
+  const applique = infligerLeProbleme(get, set, id, get().party.filter((h) => !h.dead && !h.outOfRencontre), avant);
+  return { applique, suite: [{ verbe: 'cloreLePasDeCourse', journee }, ...suite] satisfies Suite };
 }
 
-/** Le véhicule du trajet et ses occupants subissent la rangée `id`, `avant` ses entrées déjà dites, et la chaîne de
- *  Conduite se clôt sur le reste de `journee`. EDOC 07 l.266-286 */
-function subirLeProbleme(get: Get, set: Set, id: string, journee: NonNullable<LandDayContext['forcedPaceResult']>, avant: EntreeDuJournal[]) {
-  const { vehicule, rangee, entree } = problemeDuVehicule(get, id);
-  const ctx = { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, label: rangee.label };
-  const lignes = [...avant, entree, ...applyOps(vehicule, rangee.vehicleOps ?? [], ctx)];
-  if (rangee.occupantOps) {
-    for (const h of get().party) {
-      if (!h.dead && !h.outOfRencontre) lignes.push(...applyOps(h, rangee.occupantOps, { ...ctx, ...crochetsDeBlessure(get, set) }));
-    }
-  }
-  set({ party: [...get().party], travelPlan: { ...get().travelPlan! } });
-  return finalizeForcedPace(get, set, journee, lignes);
+/** Clôt la chaîne de Conduite du jour une fois tombés les dés d'un Problème de véhicule : ses étapes suivent celle qui les
+ *  portait. EDOC 07 l.266-286 */
+function cloreLePasDeCourse(get: Get, set: Set, { journee }: Extract<Cloture, { verbe: 'cloreLePasDeCourse' }>): void {
+  const { applique, insert } = finalizeForcedPace(get, set, journee, []);
+  applique.forEach((l) => get().ecrireAuJournal(l));
+  insert?.forEach((etape) => pushStep(set, etape, revealPurpose('travelDay', false)));
 }
-
-/** Ce que teste le conducteur d'un attelage forcé. EDOC 07 l.229 */
-const CONDUITE_D_ATTELAGE: TestDesigne = { skill: { id: 'conduite-d-attelage' } };
-/** La Difficulté de la reprise de contrôle d'un attelage incontrôlable. EDOC 07 l.284 */
-const DIFFICULTE_DE_REPRISE: Difficulty = 'intermediaire';
 
 /** Le CONDUCTEUR d'un attelage forcé et son Soutien, quand aucune étape ne le fait désigner : `conducteur` s'il tient
  *  déjà les rênes, sinon le testeur d'office (`testeurDOffice`). Les passagers d'un même véhicule sont adjacents
@@ -1378,8 +1370,11 @@ export function sortiesDuVoyage(get: Get, set: Set) {
       if (then.kind === 'effects') {
         jouerFlowEntier(applyEffectsLoot(get, set, then.effects, t('eff.titreDeDecouverte'))); // trouvaille d'étape de voyage → fenêtre aussi
       } else {
-        get().quitterLaScene(then.scene, then.entry);
-        get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise });
+        if (then.bande) entrerDansLEmbuscade(get, then, then.bande);
+        else {
+          get().quitterLaScene(then.scene, then.entry);
+          get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise });
+        }
         // Vol terrestre (#327) : cette embuscade terrestre met la cargaison du convoi en jeu — la
         // perte GRADUÉE se dénoue au teardown de combat. Posé APRÈS lancerLeCombat (le reset `combatStart`
         // n'efface donc pas le marqueur).
@@ -1503,22 +1498,18 @@ export const TABLES = {
       const tiree = step.table?.result;
       if (!tiree) return;
       const journee = journeeDuPasDeCourse(step);
-      const { rangee, entree } = problemeDuVehicule(get, tiree.id);
-      if (rangee.nonMaitrise) {
-        const driver = forcedPaceDriver(get, hero);
-        const reprise = driver && monoStep({
-          id: `${step.id}-control`, kind: 'rythmeForceATerreControle', icon: 'voyage/charrette',
-          label: t('step.reprendreControle'), difficulty: DIFFICULTE_DE_REPRISE,
-          stake: stakeRef('voyage', 'route-allure-forcee-controle', undefined, get().catalogue),
-          groupe: { membres: get().party, impose: driver.actor }, test: CONDUITE_D_ATTELAGE,
-          meta: { ...journee, nonMaitrise: rangee.nonMaitrise },
-        }, get().catalogue);
-        if (reprise) return { applique: [entree], insert: [reprise] };
-        return subirLeProbleme(get, set, rangee.nonMaitrise, journee, [entree, entreeDeRefus(refusPersonneNePeutTenter(CONDUITE_D_ATTELAGE))]);
-      }
-      return rangee.plusViteQueLaMarche
-        ? subirLeProbleme(get, set, rangee.plusViteQueLaMarche, journee, [entree])
-        : subirLeProbleme(get, set, rangee.id, journee, []);
+      const { subie, aMaitriser, dites } = suiteDuProbleme(get, tiree.id);
+      if (!aMaitriser) return subirLeProbleme(get, set, subie, journee, dites, step.meta?.apresSuite ?? []);
+      const driver = forcedPaceDriver(get, hero);
+      const reprise = driver && monoStep({
+        id: `${step.id}-control`, kind: 'rythmeForceATerreControle', icon: 'voyage/charrette',
+        label: t('step.reprendreControle'), difficulty: DIFFICULTE_DE_REPRISE,
+        stake: stakeRef('voyage', 'route-allure-forcee-controle', undefined, get().catalogue),
+        groupe: { membres: get().party, impose: driver.actor }, test: CONDUITE_D_ATTELAGE,
+        meta: { ...journee, nonMaitrise: subie },
+      }, get().catalogue);
+      return reprise ? { applique: dites, insert: [reprise] }
+        : subirLeProbleme(get, set, subie, journee, [...dites, entreeDeRefus(refusPersonneNePeutTenter(CONDUITE_D_ATTELAGE))], step.meta?.apresSuite ?? []);
     },
     /** EDOC 07 l.284 */
     rythmeForceATerreControle: (get, set, step) => {
@@ -1526,9 +1517,10 @@ export const TABLES = {
       const journee = journeeDuPasDeCourse(step);
       return step.result.success
         ? finalizeForcedPace(get, set, journee, [])
-        : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, []);
+        : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, [], step.meta?.apresSuite ?? []);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: { cloreLePasDeCourse },
   famillesTirables: [tablesDeMeteo, tableDesProblemes],
   interruptionsDePeril: {
     // PROTOCOLE DE REPRISE TERRESTRE : les effets d'un péril interrompant ne s'appliquent PAS tout de

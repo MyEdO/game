@@ -31,7 +31,7 @@ import { applyOups, applyAttackResult, applyBladeTrap, firedWeapon, resolveAttac
 import { MAIN_RENDUE } from './combatEffects';
 import { tablesDuJeu } from './tablesDuJeu';
 import { emptyScene } from './monde/scene';
-import { runCascadeImmediate, stepInteraction } from './cascade';
+import { applierDe, runCascadeImmediate, stepInteraction } from './cascade';
 import { jetsEnVue } from './jetsEnVue';
 import { cascadeDeTest, spyApplier, jouerLaMaladresse } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
@@ -195,6 +195,15 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     ]);
   });
 
+  it('l’étape de la Maladresse rend les faits que son application a écrits au journal', () => {
+    const hero = tirRateSur(33, pistolet());
+    banc.getState().jetImposerLeResultat('cascadeTirage', 30, etapeCourante()!.id);
+    const etape = etapeCourante()!;
+    const rendu = applierDe(etape.kind)!(banc.getState, banc.setState, etape, hero, { steps: [etape], index: 0 });
+    expect(rendu).toMatchObject({ applique: [{ fait: { genre: 'objet', cible: hero.id } }], dejaDites: true });
+    expect(faitsDe(rendu?.applique ?? [])).toEqual(faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'objet'));
+  });
+
   it.each([[1, 'jambeG'], [2, 'jambeD']] as const)('Oups ! 85 (LDB 14 l.29) : le côté de la cheville tordue se tire à son étape, %i → %s', (cote, lieu) => {
     const hero = tirRateSur(33, pistolet());
     poser(85);
@@ -211,7 +220,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     const maladresseDe = (allies: Combatant[]) => {
       const tireur = mk('heros', 'bretteur', { weapons: [arme] });
       setBattle([tireur, ...allies], [tireur, ...allies]);
-      applyOups(banc.getState, banc.setState, tireur, arme, 'oups');
+      applyOups(banc.getState, banc.setState, tireur, arme, { tableau: 'oups', jetDuTest: 33 });
       poser(95);
     };
     const blessesDe = (allies: Combatant[]) => allies.filter((c) => c.wounds.current < c.wounds.max).map((c) => c.id);
@@ -384,7 +393,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape à t
   const monteHote = (arme: Weapon): Combatant => {
     const hero = mk('heros', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
-    applyOups(banc.getState, banc.setState, hero, arme, 'oups');
+    applyOups(banc.getState, banc.setState, hero, arme, { tableau: 'oups', jetDuTest: 33 });
     return hero;
   };
   const etapesDeCasse = (): CascadeStep[] =>
@@ -979,7 +988,7 @@ describe('Maladresse poussée sous le pilote immédiat : jamais validée sans so
       ...tablesDuJeu().appliers,
       coup: (get, set, st) => {
         applied.push(st.id);
-        applyOups(get, set, hero, arme, 'oups');
+        applyOups(get, set, hero, arme, { tableau: 'oups', jetDuTest: 33 });
         return undefined;
       },
       suite: spyApplier(applied, (st) => st.id),

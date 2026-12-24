@@ -23,6 +23,7 @@ import {
 import {
   RACINE_DU_SEAM,
   rollSeamExcluded,
+  ROLL_SEAM_CORE,
   ROLL_SEAM_PHASE2_STOCK,
   WORLD_DIE_SUBTRACTED_STOCK,
   PENDING_JET_FABRICATION_STOCK,
@@ -163,9 +164,9 @@ describe('garde-fou « seam de jet » — exclusivité de rollTest/d100/TestOutc
     expect(battleRngEngineLeakExcluded('scripts/ops/table-des.mts')).toBe(true);
   });
 
-  it('le noyau du seam (rollSeam.ts, hors scan) porte bien TestOutcome.seal( — sinon le foyer a bougé', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/rollSeam.ts'), 'utf8');
-    expect(scanRollSeamExclusivity('src/noyau/rollSeam.ts', src).length).toBeGreaterThan(0);
+  it('la porte sans fenêtre (testSansFenetre.ts, hors scan) porte bien rollTest( — sinon le foyer a bougé', () => {
+    const src = readFileSync(join(ROOT, 'src/noyau/testSansFenetre.ts'), 'utf8');
+    expect(scanRollSeamExclusivity('src/noyau/testSansFenetre.ts', src).length).toBeGreaterThan(0);
   });
 
   it('lignes EXACTES : un JSDoc de 10 lignes avant le site ne décale pas la ligne rapportée', () => {
@@ -398,6 +399,18 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
     expect(scanBattleRngEngineLeak('src/state/x.ts', regressed, contexte()).length).toBe(1);
   });
 
+  it('zéro faux positif : le même résolveur sous `RNG_FERME`, voisin d’un battleRng(), ne matche pas (#7587)', () => {
+    const ferme = [
+      "import { resolveFormula } from '../engine/ops';",
+      "import { RNG_FERME } from '../engine/dice';",
+      "import { battleRng } from '../noyau/battleRng';",
+      'const v = resolveFormula(f, ref, RNG_FERME);',
+      'tirer(battleRng());',
+    ].join('\n');
+    expect(scanBattleRngEngineLeak('src/state/x.ts', ferme, contexte())).toEqual([]);
+    expect(scanBattleRngEngineLeak('src/state/x.ts', ferme.replace('ref, RNG_FERME', 'ref, battleRng()'), contexte()).length).toBe(1);
+  });
+
   it('le scanner MORD le rng HOISTÉ (battleRng() et resolveXxx( sur des lignes séparées, #370)', () => {
     const hoisted = [
       "import { resolveMelee } from '../engine/combat';",
@@ -497,7 +510,7 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
   });
 });
 
-/**
+/*
  * REGISTRE DES CHEMINS DE JET (#1066) — deux familles de plus, MÊME module de gardes (mécanique dans
  * `rollSeamExclusivity.mjs`, policy dans `rollSeamWhitelist.mjs`), jamais un scanner parallèle : deux
  * comptes divergents du même stock sont le défaut classique. Les deux populations que les gardes
@@ -508,10 +521,6 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
  * Ce lot FIGE la population avant que #1064 la fasse bouger : une entrée sans justification, un site
  * de plus, ou une entrée devenue vide sont rouges.
  */
-const SEAM_CORE = new Set([
-  'src/noyau/rollSeam.ts', 'src/noyau/rollFlowFactory.ts', 'src/noyau/cascade.ts',
-  'src/noyau/rollFlowSpecs.ts', 'src/noyau/combat/triggeredTest.ts',
-]);
 
 /** Fichiers de PRODUCTION scannables (hors tests), en chemin relatif POSIX — vue du `corpus()`. */
 function prodFiles(...dirs: string[]): Pick<CorpusFile, 'rel' | 'text'>[] {
@@ -629,7 +638,7 @@ describe('REGISTRE des chemins de jet (#1657) — la section « NON routés » s
 describe('REGISTRE des chemins de jet (#1066) — (F) fabrication d’un pending de jet', () => {
   const mesure = () => {
     const m = new Map<string, string[]>();
-    for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(prodFiles('src').filter(({ rel }) => !SEAM_CORE.has(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(prodFiles('src').filter(({ rel }) => !ROLL_SEAM_CORE.has(rel)))) {
       const sites = scanPendingJetFabrication(rel, text, sourceFile!);
       if (sites.length) m.set(rel, sites.map(({ line }) => `l.${line}`));
     }
@@ -678,7 +687,7 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
 
   const mesure = (table: Readonly<Record<string, readonly string[]>>) => {
     const m = new Map<string, string[]>();
-    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src/state', 'src/noyau', 'src/ui').filter(({ rel }) => !SEAM_CORE.has(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src/state', 'src/noyau', 'src/ui').filter(({ rel }) => !ROLL_SEAM_CORE.has(rel)))) {
       const noms = scanEngineDelegatedRoll(rel, text, table, sourceFile!, checker).map(({ name }) => name);
       if (noms.length) m.set(rel, noms);
     }
@@ -894,7 +903,6 @@ const HORS_PERIMETRE_COMBAT = [
 ];
 const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   // TYPES (aucun montage) — `kind` + `target` en position de DÉCLARATION
-  'src/data/schemas/defs/spells.ts': 1,
   'src/data/schemas/defs-scenes/effets.ts': 2, // schémas `inflictPsychology` et `exposureNight`
   'src/noyau/interludeFlow.ts': 2, // PendingActivity (type) + `target: 0` sentinelle d'ouverture
   // RELAIS d'une ligne DÉJÀ montée par le monteur (rien à recalculer ici) — EXEMPTION AU SITE
@@ -1118,7 +1126,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   /** Mesure du corpus de PRODUCTION hors moteur et hors noyau du seam. */
   const mesureDesHorsPorte = detenteur((): Map<string, string[]> => {
     const m = new Map<string, string[]>();
-    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src').filter(({ rel }) => !rel.startsWith('src/engine/') && !SEAM_CORE.has(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src').filter(({ rel }) => !rel.startsWith('src/engine/') && !ROLL_SEAM_CORE.has(rel)))) {
       const noms = scanDesHorsPorte(rel, text, desRollers(), sourceFile!, checker).map(({ name }) => name);
       if (noms.length) m.set(rel, noms);
     }
@@ -1209,6 +1217,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     const moteur = [{ rel: 'src/engine/ops.ts', text: [
       'export function jouer(c, ctx) { return ctx.rng.int(1, 6); }',
       'export function jouerSansDe(c, ctx) { return jouer(c, { ...ctx, rng: RNG_FERME }); }',
+      'export function jouerPuisRendre(c, ctx) { const joue = { ...ctx, rng: RNG_FERME }; jouer(c, joue); ctx.lu = joue.lu; }',
       'export function composer(c, ctx) { return jouer(c, { ...ctx }); }',
     ].join('\n') }];
     expect(engineDiceRollers(moteur)['src/engine/ops.ts']).toEqual(['jouer', 'composer']);
@@ -1246,6 +1255,12 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   it('zéro faux positif : un `roll` LOCAL (déclencheur de flux, non importé du moteur) n’est pas un dé', () => {
     const ui = "export function Modale({ roll }) { return <button onClick={() => roll()}>Lancer</button>; }";
     expect(scanDesHorsPorte('src/ui/x.tsx', ui, desRollers())).toEqual([]);
+  });
+
+  it('un export tireur appelé sous `RNG_FERME` n’est pas un dé, le même sous un RNG reçu si (#7587)', () => {
+    const lit = (rng: string) => `import { resolveFormula } from '../engine/ops';\nexport const f = (o, ref, rng) => resolveFormula(o, ref, ${rng});`;
+    expect(scanDesHorsPorte('src/state/x.ts', lit('RNG_FERME'), desRollers())).toEqual([]);
+    expect(scanDesHorsPorte('src/state/x.ts', lit('rng'), desRollers()).map((s) => s.name)).toEqual(['resolveFormula']);
   });
 
   it('(S) position de spec : un dé dans le callback `resolve` d’une spec de flux reste exclu', () => {

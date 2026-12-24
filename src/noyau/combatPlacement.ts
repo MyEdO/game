@@ -3,34 +3,29 @@
  * Perturbante, dégagement des plus petits, retrait d'entités, traversée de zones. La géométrie
  * qu'ils lisent vit dans `combatGeometry.ts`.
  */
-import { entreeDeSansObjet } from '../engine/journal';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
-import { Scene, isWalkable, sansLesEntites } from './monde/scene';
-import { Pt, pushAway, sensDepuis, tileKey } from './monde/path';
+import { Scene, sansLesEntites } from './monde/scene';
+import { Pt, footFits, pointDeCase, pushAway, sensDepuis } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import { distanceEntre } from '../engine/grid';
-import { EN_DECA_M, footprintTiles, footprintN, occupiesTile, rayonDuCorps } from './monde/footprint';
-import { memeNiveau } from './monde/espaceDeLaScene';
+import { footprintN, footprintTiles, footprintsOverlap, rayonDuCorps } from './monde/footprint';
 import { actorIn, corpsDuCouple } from './monde/combatants';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
-import { crossZones, zoneSansEffetSur, zoneTraversee } from './monde/zones';
-import { battleRng } from './battleRng';
-import { ev, prolonger } from './combatLog';
+import {
+  priseDeLaTraversee,
+} from './monde/zones';
+import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
-import { corpsEnPlace, moveEnv, occupied, placesEnCercles, premiereCaseEnAnneaux } from './monde/combatGeometry';
-import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
-import { EMPTY_FLOW } from '../engine/flowCore';
-import { testerLaTraverseeDeZone } from './combat/triggeredTest';
+import { moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
+import { chebyshev } from '../engine/grid';
+import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
 import { mountOf } from './mount';
-import { nomDe } from '../engine/nom';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import { estEntiteDeNavire } from './planDeNavire';
@@ -45,25 +40,8 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   // Le couple de la cible recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
   const target = battle && (mountOf(battle, cible) ?? cible);
   if (!scene || !battle || !attacker.pos || !target?.pos || tiles <= 0) return null;
-  if (scene.deplacement === 'libre') {
-    const { dest, pushed } = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelleDe(scene)), target.pos, tiles, moveEnv(scene, battle, target, cat), cat);
-    return pushed ? { pos: dest, moved: pushed } : null;
-  }
-  let pos: Pt = target.pos;
-  const dx = Math.sign(pos.x - attacker.pos.x);
-  const dy = Math.sign(pos.y - attacker.pos.y);
-  if (!dx && !dy) return null;
-  const blocked = occupied(scene, battle, target, cat);
-  let moved = 0;
-  const tz = target.pos.z ?? 0; // la poussée glisse au même étage que la cible (clé z-aware ; z=0 → « x,y »)
-  for (let i = 0; i < tiles; i++) {
-    const next = tz ? { x: pos.x + dx, y: pos.y + dy, z: tz } : { x: pos.x + dx, y: pos.y + dy };
-    const foot = footprintTiles(next, footprintN(target));
-    if (!foot.every((t) => isWalkable(scene, t.x, t.y, tz) && !blocked.has(tileKey(t.x, t.y, tz)))) break;
-    pos = next;
-    moved++;
-  }
-  return moved ? { pos, moved } : null;
+  const { dest, pushed } = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelleDe(scene)), target.pos, tiles, moveEnv(scene, battle, target, cat), cat);
+  return pushed ? { pos: dest, moved: pushed } : null;
 }
 
 /** Pose `target` et l'autre corps de son couple (`placerLeCouple`) à la case de son recul (`reculPerturbant`), repoussés
@@ -90,26 +68,39 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
     if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
-    if (!memeNiveau(scene, mover.pos, c.pos, get().catalogue)) continue; // pas le même étage → hors d'atteinte du mover
-    const dessous = scene.deplacement === 'libre' ? distanceEntre(echelleDe(scene), mover.pos, c.pos) * sceneMetresPerTile(scene) < rayonDe(scene, mover, get().catalogue) + rayonDe(scene, c, get().catalogue) - EN_DECA_M
-      : occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y);
-    if (!dessous) continue; // pas sous l'empreinte du mover
+    if (!seChevauchent(scene, mover, c, get().catalogue)) continue; // pas sous l'empreinte du mover
     const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
     if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
   }
   return moved;
 }
 
-/** Case walkable la plus proche de `c`, non occupée (toutes empreintes) et HORS de l'empreinte de
+/** Case la plus proche de `c` où son empreinte tient (`footFits`), non occupée (toutes empreintes) et HORS de celle de
  *  `mover` — anneaux croissants (rayon ≤ 6), au déplacement libre `placesEnCercles`. `undefined` si rien (c reste, co-occupation tolérée). */
 function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mover: Combatant, cat: Catalogue): Pt | undefined {
   if (scene.deplacement === 'libre') return placesEnCercles(scene, c.pos!, [rayonDe(scene, c, cat)], corpsEnPlace(scene, battle.combatants, (o) => o.id !== c.id && o.id !== c.riderId, cat), cat)[0];
   const blocked = occupied(scene, battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
   const cz = c.pos!.z ?? 0; // le dégagement reste sur l'étage de `c` (z-aware)
+  const cote = footprintN(c, cat);
   const p = premiereCaseEnAnneaux(c.pos!, 1, 6, (x, y) =>
-    !occupiesTile(mover.pos!, footprintN(mover), x, y) // garder hors empreinte du mover
-    && isWalkable(scene, x, y, cz) && !blocked.has(tileKey(x, y, cz)));
-  return p && (cz ? { ...p, z: cz } : p); // même étage que `c`
+    !footprintsOverlap(mover.pos!, footprintN(mover, cat), { x, y }, cote) // garder hors empreinte du mover
+    && footFits(scene, x, y, cz, cote, blocked, cat));
+  return p && pointDeCase(p.x, p.y, cz); // même étage que `c`
+}
+
+/** L'ancre (coin NO) la plus proche de `corps` d'où son empreinte entière tient (`footFits`, sous `moveEnv`) en couvrant
+ *  la case `libere`, au déplacement libre `placesEnCercles` ; `undefined` si aucune : un grand corps ne sort pas du plateau en prenant la case d'une cible tuée.
+ *  LDB 14 l.9 ; LDB 15 l.12 */
+export function ancreSurLaCaseLiberee(scene: Scene, battle: BattleState, corps: Combatant, libere: Pt, cat: Catalogue): Pt | undefined {
+  const { blocked, foot = 1, swim, corps: autres = [] } = moveEnv(scene, battle, corps, cat);
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, libere, [rayonDe(scene, corps, cat)], autres, cat)[0];
+  const z = libere.z ?? 0;
+  const depart = corps.pos ?? libere;
+  const ecart = (p: Pt) => chebyshev(p, depart);
+  return footprintTiles({ x: 0, y: 0 }, foot)
+    .map((d) => pointDeCase(libere.x - d.x, libere.y - d.y, z))
+    .filter((p) => footFits(scene, p.x, p.y, z, foot, blocked, cat, swim))
+    .reduce<Pt | undefined>((proche, p) => (proche && ecart(proche) <= ecart(p) ? proche : p), undefined);
 }
 
 /** L'OUBLI des fiches gardées (`fichesDesPnj`) des entités `ids` de la scène `sceneId` : leur fiche se relit de l'entité
@@ -198,43 +189,14 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 }
 
 
-/** Traversée de zones persistantes (Mur de feu, LDB 47 — L11) au terme d'un déplacement :
- *  applique l'`onCross` des zones SANS `crossTest` et journalise (comportement inchangé) ; pour les
- *  zones GATÉES (Forêt d'épines, LDB 48 l.749 : « doit réussir un Test… sans posséder le Talent… »),
- *  route un `test` cadence-aware par le hook — succès → `onCross` sauté, échec → identique à `onCross`.
- *  (La Téléportation ne « traverse » pas — apparition — et n'appelle pas ce helper.)
- *  `resolveCaster` résout via la primitive PARTAGÉE `actorIn` (docs/primitives.md, table des primitives — combat
- *  OU groupe) plutôt qu'une fermeture `inBattleId` ad hoc : un lanceur mort/inconscient (`dead`/États)
- *  RESTE dans `battle.combatants` (aucune purge « morts persistants », #211 — non implémentée) donc
- *  reste résolvable, gardant SA Force Mentale comme référent des formules (`escapeStrength` de l'op
- *  `condition` posé par `onCross`, `ref = ctx.caster ?? target` — LDB 48 l.749 : « qui utilise VOTRE
- *  Force Mentale », pas celle du traverseur) ; le référent EST le mover uniquement quand `casterId` est
- *  absent/introuvable dans la bataille (cf. `applyTriggeredTestBranch`/`CascadeStepMeta.casterId` pour
- *  le threading identique côté cascade héros — même fallback, même réf). */
+/** Traversée de zones persistantes au terme d'un déplacement : chacune prend `mover` une fois (`priseDeLaTraversee`), la
+ *  Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn` (combat ou groupe) : mort
+ *  ou inconscient, il reste le référent des formules. LDB 47 ; LDB 48 l.749 ; #211 */
 export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
-  const battle = get().battle;
-  if (!battle?.zones?.length || !path.length) return;
-  const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
-  const { forgerUnId, campaignNarratif, catalogue, scene } = get();
-  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, scene, get().gameTime);
-  battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, mover.id)));
-  if (lines.length) bus.emit(EVT.SCENE_DIRTY);
-  if (mover.dead || isOutOfAction(mover, catalogue)) return;
-  for (const z of battle.zones) {
-    if (!z.crossTest || !zoneTraversee(z, path, scene, catalogue)) continue;
-    const sansEffet = zoneSansEffetSur(z, mover, catalogue);
-    if (sansEffet) {
-      const b = get().battle;
-      if (b) b.log = prolonger(get(), b.log, [ev('information', entreeDeSansObjet(nomDe(mover), sansEffet), mover.id)]);
-      continue;
-    }
+  for (const z of get().battle?.zones ?? []) {
+    const prise = priseDeLaTraversee(z, mover, path, (id) => actorIn(get(), id), get().scene, get().catalogue);
+    if (!prise) continue;
+    journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, prise) });
     bus.emit(EVT.SCENE_DIRTY);
-    const caster = resolveCaster(z.casterId) ?? mover;
-    const flow: CoreFlow<EffectOp> = {
-      kind: 'test', test: z.crossTest, reussite: EMPTY_FLOW,
-      echec: z.onCross?.length ? { kind: 'effet', effet: { type: 'ops', ops: z.onCross, on: 'target' } } : EMPTY_FLOW,
-    };
-    // L'ENTITÉ qui a posé la zone voyage avec le Test : la fenêtre dit ce qui barre le passage (#1262 V2 L6d).
-    testerLaTraverseeDeZone(get, set, mover, caster, z.casterId ?? null, flow, z.label, z.source);
   }
 }

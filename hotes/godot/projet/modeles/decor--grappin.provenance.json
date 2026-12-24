@@ -1,0 +1,13 @@
+{
+  "model": "decor--grappin.glb",
+  "model_sha256": "332e0bcc46813c854e0440a013630a64606ed86b8713d29fd940ae1871d910c4",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

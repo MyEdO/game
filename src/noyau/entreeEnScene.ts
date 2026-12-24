@@ -18,7 +18,7 @@ import { refuserGeste } from './refusVisible';
 import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
 import { cloreLeCombatQuitte } from './combatFlow';
 import * as partyFlow from './partyFlow';
-import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
+import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
@@ -28,6 +28,7 @@ import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampag
 import { refusDuProfil } from './profilsDeCompagnie';
 import { avecLaCompagnie, avecLaPosition, herosPlaces } from './compagnies';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
+import { poserLesContactsDeDepart } from './contacts';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -68,7 +69,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
         compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
       } = s;
-      const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
+      const groupe = premierJeuDuGroupe(s, s.party);
       const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c);
       const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
@@ -91,6 +92,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         flags: { ...scene.flags },
         campaignSceneId: scene.id,
         journal,
+        reperesDuJournal: journal.map((_, i) => ({ rang: lignesAuJournal + i, heure: neuf.gameTime })),
         campaignNarratif: narratif ?? null,
       });
       for (const entree of journal) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });
@@ -114,7 +116,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
-      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? []) : null;
+      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? [], get().catalogue) : null;
       if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       for (const [id, profil] of Object.entries(get().profilsDeCompagnie)) {
         const refus = refusDuProfil(profil, get().catalogue, worldMap ?? null);
@@ -135,6 +137,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         get().poserLeDepart(entry.id);
         for (const heros of herosPlaces(get())) {
           poserLesBiensDuHeros(get, set, heros);
+          poserLesContactsDeDepart(get, set, heros.id);
           poserLEntrepriseDeDepart(get, set, heros);
         }
       }
@@ -234,9 +237,9 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       set(avecLaPosition(get(), lieu === undefined ? null : { lieu }));
       if (!departPose(get())) get().poserLesCompagniesDeDepart();
     },
-    entrerDansLaScene: (scene, combat) => {
+    entrerDansLaScene: (scene, combat, entree) => {
       registerScene(scene, get().catalogue);
-      get().quitterLaScene(scene.id);
+      get().quitterLaScene(scene.id, entree);
       set({ screen: 'campaign' });
       if (combat) get().lancerLeCombat(...combat);
     },
