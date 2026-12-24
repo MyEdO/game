@@ -108,7 +108,7 @@ describe('Le choix se fait au lancer, une fois', () => {
     const terrains = poolDeSpecs(entreeDe('talents', 'bon-marcheur', CAT)!, CAT);
     expect(lancer('traversee-rapide').map((o) => o.id)).toEqual(terrains.map((id) => `terrain/${id}`));
     jouer('traversee-rapide', 'l', 'terrain/marecages');
-    expect(qui('l').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'grimpeur' }, { talentId: 'bon-marcheur', spec: 'marecages' }]);
+    expect(qui('l').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'grimpeur', enPlus: 1 }, { talentId: 'bon-marcheur', spec: 'marecages', enPlus: 1 }]);
   });
 
   it('Dévotion de la Vierge Guerrière : l’ennemi de Sans peur', () => {
@@ -116,7 +116,7 @@ describe('Le choix se fait au lancer, une fois', () => {
     const spec = poolDeSpecs(entreeDe('talents', 'sans-peur', CAT)!, CAT)[0];
     lancer('devotion-de-la-vierge-guerriere');
     jouer('devotion-de-la-vierge-guerriere', 'c', `ennemi/${spec}`);
-    expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'sans-peur', spec }]);
+    expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'sans-peur', spec, enPlus: 1 }]);
   });
 
   it('Forge de Chamon : chaque Atout d’objet, et les seuls Défauts que l’arme tenue porte', () => {

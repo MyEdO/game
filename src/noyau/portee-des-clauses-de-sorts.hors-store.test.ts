@@ -1,7 +1,8 @@
 /**
  * Ce que chaque clause de Sort vise, atteint, ajoute et attend, jouée du lancer à son effet.
  * VDM 11 l.267-271 ; VDM 07 l.368, l.477 ; EDOC 13 l.441-457 ; VDM 04 l.339 ; VDM 08 l.518 ; VDM 02 l.351 ; VDM 05 l.486 ; LDB 48 l.229, l.239 ;
- * LDB 42 l.136, l.173 ; LDB 43 l.20, l.162, l.186, l.307 ; PDTC 35 l.51 ; AA 06 l.495
+ * LDB 42 l.136, l.173 ; LDB 43 l.20, l.162, l.186, l.307 ; PDTC 35 l.51 ; AA 06 l.495 ; VDM 13 l.185-191 ;
+ * LDB 15 l.84 ; CRB 037 l.45 ; LDB 40 l.19 ; LDB 46 l.119
  */
 import { describe, expect, it } from 'vitest';
 import { refCouvre } from '../data/schemas/grammaire/ref';
@@ -15,7 +16,10 @@ import { contractDisease } from '../engine/disease';
 import { TIME_COST } from '../engine/timeCost';
 import type { JetDUneFiche } from '../engine/apportsDeLaFiche';
 import type { Combatant } from '../engine/types';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuJeu5e } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { creatureToCombatant } from './monde/spawn';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { castCommitZone, constaterLesMisesHorsDeCombat, finalizeBattle } from './combatFlow';
 import { runCombatHooks } from './combatHooks';
@@ -27,9 +31,9 @@ function jouer({ banc }: Combat, des: Record<string, number> = {}, sinon = 50): 
   for (let n = 0; banc.getState().pendingCascade && n < 30; n++) avanceEtapeCascade(banc.getState, (e) => (e.kind === 'contactDuSort' ? 1 : des[e.kind] ?? sinon));
 }
 /** Incante `id` sur `cible`, l'`effet` au choix retenu, la zone posée sur la colonne `x` s'il en a une. */
-function lancer(combat: Combat, id: string, cible: string, regler: () => void = () => {}, x = 3, effet?: string): Combat {
+function lancer(combat: Combat, id: string, cible: string, regler: () => void = () => {}, x = 3, effet?: string, lanceur = 'l'): Combat {
   const { getState, setState } = combat.banc;
-  incanter(combat, id, cible, effet);
+  incanter(combat, id, cible, effet, 13, lanceur);
   regler();
   if (getState().pendingCast?.zone) castCommitZone(getState, setState, { x, y: 4 });
   else getState().jetValider('incantation');
@@ -39,7 +43,8 @@ const option = (combat: Combat, dr: number) => () => combat.banc.getState().jetR
 const perdues = ({ qui }: Combat, id: string, sur = 60) => sur - qui(id).wounds.current;
 
 describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 11 l.267-271)', () => {
-  const HUMAIN = { groups: ['humain'] }, ORC = { groups: ['peau-verte'] }, MULE = { groups: ['bete', 'animaux-domestiques'] }, CHAT_FAMILIER = { groups: ['bete'] };
+  const HUMAIN = { groups: ['humain'] }, ORC = { groups: ['peau-verte'] }, MULE = { groups: ['bete', 'animaux-domestiques'] };
+  const fiche = (id: string) => creatureToCombatant(entreeDe('creatures', id, CAT)!, 'c', { x: 3, y: 4 }, undefined, CAT);
   const subir = (plus: object, dr: number) => {
     const combat = auCombat({ id: 'c', x: 3, plus: plus as Partial<Combatant> });
     lancer(combat, 'bete-indomptee', 'c', option(combat, dr));
@@ -52,11 +57,18 @@ describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 11
     ['l’humain ne subit rien sans l’option', HUMAIN, 0, [0, false]],
     ['l’humain se transforme à +4 DR', HUMAIN, 4, [0, true]],
     ['l’orc ne subit rien', ORC, 4, [0, false]],
-    ['le familier ne subit rien', CHAT_FAMILIER, 4, [0, false]],
   ])('%s', (_cas, plus, dr, attendu) => { expect(subir(plus, dr)).toEqual(attendu); });
+  it.each<[string, number]>([
+    ['blaireau-familier', 0], ['chat-familier', 0], ['corbeau-familier', 0], ['renard-familier', 0], ['hibou-familier', 0], ['hermine-familiere', 0],
+    ['cheval-de-trait', 1], ['boeuf', 1], ['loup', 0],
+  ])('la fiche %s : %i Brisé (VDM 13 l.185)', (id, brise) => { expect(subir(fiche(id), 4)).toEqual([brise, false]); });
+  it('la bête liée à un lanceur ne fuit plus (VDM 13 l.191)', () => {
+    const cheval = fiche('cheval-de-trait');
+    expect(subir({ ...cheval, traits: [...cheval.traits!, { id: 'familier-lie' }] }, 0)).toEqual([0, false]);
+  });
 
   it('un familier n’en est jamais perdu (VDM 13 l.185)', () => {
-    const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: CHAT_FAMILIER as Partial<Combatant> });
+    const combat = auCombat({ id: 'c', x: 3, plus: { ...fiche('chat-familier'), kind: 'heros' } });
     const { getState, setState } = combat.banc;
     setState({ possessions: [{ uid: 'c', nature: 'bete', ownerId: 'l', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'chat-familier' } }], party: getState().party.filter((h) => h.id !== 'c') });
     lancer(combat, 'bete-indomptee', 'c');
@@ -115,13 +127,37 @@ describe('Malédiction du Destin : Destin fatal porte à 1 mille (VDM 07 l.368)'
 });
 
 describe('Crevasse : la chute (VDM 04 l.339)', () => {
-  const tomber = (esquive: number, dr = 0) => {
-    const combat = auCombat({ id: 'c', x: 3 });
+  const ENDURANT = { characteristics: { endurance: 60 } as Combatant['characteristics'] };
+  const tomber = (esquive: number, dr = 0, plus: Partial<Combatant> = {}, de = 5) => {
+    const combat = auCombat({ id: 'c', x: 3, plus });
     lancer(combat, 'crevasse-lumiere', 'c', option(combat, dr));
-    jouer(combat, { testDeclenche: esquive }, 5);
+    jouer(combat, { testDeclenche: esquive }, de);
     const c = combat.qui('c');
     return { perdues: perdues(combat, 'c'), aTerre: stacks(c, 'a-terre') > 0, broyee: (c.activeEffects ?? []).some((e) => e.flowAtExpiry) };
   };
+  it('À Terre au-delà du Bonus d’Endurance seulement (LDB 15 l.84)', () => {
+    expect([tomber(99, 0, ENDURANT, 1), tomber(99, 0, ENDURANT, 5)]).toEqual([{ perdues: 4, aTerre: false, broyee: true }, { perdues: 8, aTerre: true, broyee: true }]);
+  });
+  it.each(['crevasse-lumiere', 'puits-de-tarnus'])('%s en 5e : le Test d’Endurance raté met à Terre, réussi non (CRB 037 l.45)', (id) => {
+    const aTerre = (endurance: number) => {
+      const combat = auCombat({ id: 'c', x: 3 });
+      const { getState, setState } = combat.banc;
+      setState({ catalogue: catalogueDuJeu5e() });
+      incanter(combat, id, 'c', undefined, 3);
+      if (getState().pendingCast?.zone) castCommitZone(getState, setState, { x: 3, y: 4 });
+      else getState().jetValider('incantation');
+      const tests = [99, endurance];
+      for (let n = 0; getState().pendingCascade && n < 30; n++) avanceEtapeCascade(getState, (e) => (e.kind === 'contactDuSort' ? 1 : e.kind === 'testDeclenche' ? tests.shift() ?? 50 : 5));
+      return [tests.length, stacks(combat.qui('c'), 'a-terre') > 0];
+    };
+    expect([aTerre(1), aTerre(99)]).toEqual([[0, false], [0, true]]);
+  });
+  it('Puits de Tarnus : debout sous le Bonus d’Endurance (LDB 15 l.84)', () => {
+    const combat = auCombat({ id: 'c', x: 3, plus: ENDURANT });
+    lancer(combat, 'puits-de-tarnus', 'c');
+    jouer(combat, { testDeclenche: 99 }, 1);
+    expect([perdues(combat, 'c'), stacks(combat.qui('c'), 'a-terre')]).toEqual([4, 0]);
+  });
   it('l’Échec fait tomber de 3 mètres, à Terre, et la crevasse se refermera sur la victime', () => {
     expect(tomber(99)).toEqual({ perdues: 3 * 3 + 5 - 3, aTerre: true, broyee: true });
   });
@@ -198,6 +234,37 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
       return effectiveTalents(combat.qui(porteur), CAT).filter((t) => t.talentId === talentId && (deja ? t.spec === spec : true)).map((t) => t.times);
     };
     expect([niveau(false), niveau(true)]).toEqual([[1], [2]]);
+  });
+  it.each<[string, string, number, string?, string?, string?]>([
+    ['inspirant', 'coude-a-coude', 3], ['coeurs-ardents', 'coude-a-coude', 3], ['coeurs-ardents', 'coeur-vaillant', 3],
+    ['grace-de-ranald', 'souplesse-feline', 3], ['devotion-de-la-vierge-guerriere', 'sans-peur', 2, 'bete', undefined, 'ennemi/bete'],
+    ['instincts-animaux', 'sens-aiguise', 3, 'odorat', 'sens/odorat'],
+  ])('%s, de deux lanceurs : %s ne se cumule pas (LDB 40 l.19 ; LDB 46 l.119)', (id, talentId, x, spec, reponse, effet) => {
+    const deuxFois = (deja: boolean) => {
+      const combat = auCombat({ id: 'c', x: 3, kind: 'heros' }, { id: 'm', x: 2, kind: 'heros' }, { id: 'e', x: 15 });
+      const { qui, banc: { getState, setState } } = combat;
+      const { characteristics, skills, talents, spells } = structuredClone(qui('l'));
+      Object.assign(qui('m'), { characteristics, skills, talents, spells, pos: { x: 2, y: 5 } });
+      if (deja) (qui('c').talents ??= []).push({ talentId, ...(spec ? { spec } : {}), times: 1 });
+      const niveaux = ['l', 'm'].map((lanceur) => {
+        const b = getState().battle!;
+        setState({ battle: { ...b, turn: b.order.indexOf(lanceur), acted: false, action: null, selectedSpellId: null } });
+        lancer(combat, id, 'c', undefined, x, effet, lanceur);
+        if (reponse) repondre(combat.banc, reponse);
+        jouer(combat);
+        return effectiveTalents(qui('c'), CAT).filter((t) => t.talentId === talentId).map((t) => [t.spec, t.times]);
+      });
+      expect((qui('c').activeEffects ?? []).filter((e) => e.grantedTalent?.talentId === talentId), 'prémisse : deux lancers').toHaveLength(2);
+      return niveaux;
+    };
+    expect([deuxFois(false), deuxFois(true)]).toEqual([[[[spec, 1]], [[spec, 1]]], [[[spec, 2]], [[spec, 2]]]]);
+  });
+  it.each([[0, 3], [1, 4]])('Couronne de flammes, %i Seigneur de guerre possédé, deux prises : %i (LDB 48 l.239-241)', (deja, attendu) => {
+    const combat = auCombat({ id: 'c', x: 3 });
+    if (deja) combat.qui('l').talents!.push({ talentId: 'seigneur-de-guerre', times: deja });
+    lancer(combat, 'couronne-de-flammes', 'l', () => prendre(combat.banc, 'couronne-de-flammes', 'seigneur-de-guerre', 'seigneur-de-guerre'));
+    jouer(combat);
+    expect(effectiveTalents(combat.qui('l'), CAT).filter((t) => t.talentId === 'seigneur-de-guerre').map((t) => t.times)).toEqual([attendu]);
   });
   it('Cœurs ardents : Sans peur s’ajoute à celui d’un Ennemi, et vaut contre tous (LDB 48 l.229 ; LDB 10 l.1051)', () => {
     const rangs = (deja: boolean) => {

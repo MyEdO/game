@@ -29421,43 +29421,20 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "si",
-          "condition": {
-            "kind": "talent",
-            "id": "vision-nocturne"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "vision-nocturne"
-                  },
-                  "enPlus": 1,
-                  "pourLaProchaineAventure": "pendant"
-                }
-              ]
-            }
-          },
-          "sinon": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "vision-nocturne"
-                  },
-                  "pourLaProchaineAventure": "pendant"
-                }
-              ]
-            }
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "vision-nocturne"
+                },
+                "enPlus": 1,
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
           }
         }
       },

@@ -1654,107 +1654,28 @@
                     "id": "extenue"
                   },
                   "value": 99
-                }
-              ]
-            }
-          },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "has",
-              "who": "target",
-              "what": "talent",
-              "ref": {
-                "id": "coude-a-coude"
-              }
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "coude-a-coude"
-                    },
-                    "enPlus": 1
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "coude-a-coude"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+                },
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "coude-a-coude"
+                  },
+                  "enPlus": 1
+                },
                 {
                   "op": "grantTalent",
                   "talent": {
                     "id": "sans-peur"
                   }
+                },
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "coeur-vaillant"
+                  },
+                  "enPlus": 1
                 }
               ]
-            }
-          },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "has",
-              "who": "target",
-              "what": "talent",
-              "ref": {
-                "id": "coeur-vaillant"
-              }
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "coeur-vaillant"
-                    },
-                    "enPlus": 1
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "coeur-vaillant"
-                    }
-                  }
-                ]
-              }
             }
           }
         ]
@@ -1787,50 +1708,15 @@
                   "domaine": {
                     "id": "feu"
                   }
+                },
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "seigneur-de-guerre"
+                  },
+                  "enPlus": 1
                 }
               ]
-            }
-          },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "has",
-              "who": "target",
-              "what": "talent",
-              "ref": {
-                "id": "seigneur-de-guerre"
-              }
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "seigneur-de-guerre"
-                    },
-                    "enPlus": 1
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "seigneur-de-guerre"
-                    }
-                  }
-                ]
-              }
             }
           }
         ]
@@ -6154,45 +6040,19 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "si",
-            "condition": {
-              "kind": "has",
-              "who": "target",
-              "what": "talent",
-              "ref": {
-                "id": "coude-a-coude"
-              }
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "coude-a-coude"
-                    },
-                    "enPlus": 1
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "coude-a-coude"
-                    }
-                  }
-                ]
-              }
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "coude-a-coude"
+                  },
+                  "enPlus": 1
+                }
+              ]
             }
           }
         ]
@@ -6412,56 +6272,19 @@
               "kind": "sequence",
               "etapes": [
                 {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "talent",
-                    "ref": {
-                      "id": "sans-peur",
-                      "choix": true
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "sans-peur",
-                            "choix": true
-                          },
-                          "enPlus": 1
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "sans-peur",
-                            "choix": true
-                          }
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
                     "on": "target",
                     "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "sans-peur",
+                          "choix": true
+                        },
+                        "enPlus": 1
+                      },
                       {
                         "op": "narrative",
                         "text": "Dévotion de la Vierge Guerrière : Cet ennemi peut être soit un individu en particulier, soit une espèce en particulier."
@@ -6540,50 +6363,15 @@
                     "id": "discretion"
                   },
                   "mod": 10
+                },
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "souplesse-feline"
+                  },
+                  "enPlus": 1
                 }
               ]
-            }
-          },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "has",
-              "who": "target",
-              "what": "talent",
-              "ref": {
-                "id": "souplesse-feline"
-              }
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "souplesse-feline"
-                    },
-                    "enPlus": 1
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "souplesse-feline"
-                    }
-                  }
-                ]
-              }
             }
           }
         ]
@@ -7412,50 +7200,15 @@
                 {
                   "op": "narrative",
                   "text": "Bondissant comme un cerf : De plus, vous réussissez automatiquement tous les Tests d'Athlétisme pour sauter avec au moins 0 DR ; si vous obtenez moins, augmentez le DR à 0."
+                },
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "bonnes-jambes"
+                  },
+                  "enPlus": 1
                 }
               ]
-            }
-          },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "has",
-              "who": "target",
-              "what": "talent",
-              "ref": {
-                "id": "bonnes-jambes"
-              }
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "bonnes-jambes"
-                    },
-                    "enPlus": 1
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "bonnes-jambes"
-                    }
-                  }
-                ]
-              }
             }
           }
         ]
@@ -7514,48 +7267,20 @@
                   }
                 },
                 "flow": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "talent",
-                    "ref": {
-                      "id": "sens-aiguise",
-                      "choix": true
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "sens-aiguise",
-                            "choix": true
-                          },
-                          "enPlus": 1
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "sens-aiguise",
-                            "choix": true
-                          }
-                        }
-                      ]
-                    }
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "sens-aiguise",
+                          "choix": true
+                        },
+                        "enPlus": 1
+                      }
+                    ]
                   }
                 }
               }
@@ -8876,12 +8601,6 @@
                           "de": "option"
                         },
                         "max": 10
-                      }
-                    },
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "a-terre"
                       }
                     },
                     {
@@ -11141,14 +10860,6 @@
                       "id": "bon-marcheur",
                       "spec": "regions-boisees"
                     },
-                    "enPlus": 1
-                  },
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "bon-marcheur",
-                      "spec": "regions-boisees"
-                    },
                     "enPlus": {
                       "every": 2,
                       "formule": 1,
@@ -11157,22 +10868,23 @@
                   }
                 ]
               }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
-                      "id": "bon-marcheur",
-                      "spec": "regions-boisees"
-                    }
-                  }
-                ]
-              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "bon-marcheur",
+                    "spec": "regions-boisees"
+                  },
+                  "enPlus": 1
+                }
+              ]
             }
           },
           {
@@ -12616,12 +12328,6 @@
                         "metres": {
                           "bonusOf": "force-mentale"
                         }
-                      }
-                    },
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "a-terre"
                       }
                     },
                     {
@@ -14868,12 +14574,41 @@
           {
             "kind": "si",
             "condition": {
-              "kind": "has",
-              "who": "target",
-              "what": "group",
-              "ref": {
-                "id": "animaux-domestiques"
-              }
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "animaux-domestiques"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "telepathie-animale"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "familier-lie"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
             },
             "alors": {
               "kind": "effet",
@@ -15427,13 +15162,6 @@
                           "talent": {
                             "id": "grimpeur"
                           },
-                          "enPlus": 1
-                        },
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "grimpeur"
-                          },
                           "enPlus": {
                             "every": 2,
                             "formule": 1,
@@ -15442,21 +15170,22 @@
                         }
                       ]
                     }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "grimpeur"
-                          }
-                        }
-                      ]
-                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "grimpeur"
+                        },
+                        "enPlus": 1
+                      }
+                    ]
                   }
                 },
                 {
@@ -15482,34 +15211,10 @@
                             "id": "bon-marcheur",
                             "choix": true
                           },
-                          "enPlus": 1
-                        },
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "bon-marcheur",
-                            "choix": true
-                          },
                           "enPlus": {
                             "every": 2,
                             "formule": 1,
                             "de": "option"
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "bon-marcheur",
-                            "choix": true
                           }
                         }
                       ]
@@ -15522,6 +15227,14 @@
                     "type": "ops",
                     "on": "caster",
                     "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "choix": true
+                        },
+                        "enPlus": 1
+                      },
                       {
                         "op": "moveMod",
                         "mod": 1
