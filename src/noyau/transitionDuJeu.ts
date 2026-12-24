@@ -107,16 +107,19 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   }
   const cat = catalogueDu(s);
   const enFile = new Set(apresLeReport(s) ? [] : battle?.combatants.map((c) => c.id));
-  const libres = new Map(herosPlaces(s).filter((h) => !enFile.has(h.id)).map((h) => [h.id, h]));
-  const betes = possessions.flatMap((p) =>
-    (libres.has(p.ownerId) && !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat)
-      ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
-  const horsRencontre = aurasDuCombat(null, [...libres.values(), ...betes].map((c) => ({ ...c, pos: undefined })), possessions);
+  const libres = new Set(herosPlaces(s).filter((h) => !enFile.has(h.id)).map((h) => h.id));
+  // Hors rencontre, une aura n'unit qu'un maître et ses bêtes liées (`aurasDuCombat`) : un héros se projette sans les autres.
+  const seul = (c: Combatant): ReturnType<typeof aurasDuCombat> => {
+    const siennes = possessions.filter((p) => p.ownerId === c.id);
+    const betes = siennes.flatMap((p) =>
+      (!enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat) ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
+    return aurasDuCombat(null, [c, ...betes].map((x) => ({ ...x, pos: undefined })), siennes);
+  };
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
     if (!libres.has(c.id)) return c;
-    const voulus = voulusPour(c, horsRencontre);
+    const voulus = voulusPour(c, seul(c));
     return memes(c, voulus) ? c : { ...c, passifsProjetes: voulus };
-  });
+  }, !battle && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
   return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
 }
 
