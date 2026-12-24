@@ -14,7 +14,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { emptyScene, areteOcculte, wallBetween, wallIsOpen, setDoorOpen, setStructureDown, wallOnSight, type Scene, type WallSeg } from '../noyau/monde/scene';
-import { buildOpaque } from '../noyau/monde/vision';
+import { buildOpaque } from '../noyau/monde/lineOfSight';
 import { METRES_PER_LEVEL } from '../noyau/monde/relief';
 import { schema as schemaStructures } from '../data/schemas/defs/structures';
 import { refsInLine } from '../../scripts/guards/lib/rawRefIntegrity.mjs';
@@ -125,7 +125,7 @@ describe('PARITÉ des deux lecteurs — combat et vision ne divergent jamais sur
     // Lecteur 1 — défaut d'`edgeBlocks` de `wallOnSight` (combat), sur le couple de cases que l'arête sépare.
     expect(wallOnSight(s, { x: 0, y: 1 }, { x: 1, y: 1 }, 0)).toBe(bloque);
     // Lecteur 2 — Set d'arêtes précalculé de `buildOpaque` (vision/brouillard), MÊME arête.
-    expect(buildOpaque(s).walls.has('0,1,E')).toBe(bloque);
+    expect(buildOpaque(s).walls.has('0,1,E,0')).toBe(bloque);
   });
 });
 

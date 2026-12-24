@@ -65,7 +65,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
 /** Statbloc personnalisé (PNJ/bête custom d'éditeur) — moteur pur, `engine/statblock.ts` (#614) :
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
-import { chebyshev } from '../../engine/grid';
+import { chebyshev, pasDuTrajet } from '../../engine/grid';
 import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 
@@ -1128,7 +1128,7 @@ export function areteSepareLeCoupEntre(scene: Scene, ax: number, ay: number, bx:
  *  (« pas à travers les murs ») et le contact (`distanceDeContact`). Le test PAR ARÊTE est injectable
  *  (`edgeBlocks`) : le défaut interroge l'OPACITÉ de l'arête (`areteOcculte` sur l'index d'arêtes
  *  `noyau/monde/wallIndex`, O(1) par pas) — jamais sa franchissabilité : une Ligne de Vue n'a pas à savoir si
- *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La vision injecte un prédicat dont
+ *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La grille d'opacité (`regardSurLaGrille`) injecte un prédicat dont
  *  le verdict est déjà CUIT (arêtes de l'`Occ`, cuites en tableau dans la grille, même verdict). Les diagonales ne croisent pas d'arête
  *  cardinale. */
 export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks: ((ax: number, ay: number, bx: number, by: number) => boolean) | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -1140,8 +1140,8 @@ export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks: (
   const steps = chebyshev(to, from);
   let ax = from.x, ay = from.y;
   for (let i = 1; i <= steps; i++) {
-    const bx = Math.round(from.x + ((to.x - from.x) * i) / steps);
-    const by = Math.round(from.y + ((to.y - from.y) * i) / steps);
+    const bx = pasDuTrajet(from.x, to.x, i, steps);
+    const by = pasDuTrajet(from.y, to.y, i, steps);
     const px = ax, py = ay;
     ax = bx; ay = by;
     if (px !== bx && py !== by) {

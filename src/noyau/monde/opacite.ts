@@ -1,11 +1,12 @@
+import { chebyshev, pasDuTrajet } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { propFootTiles } from './footprint';
 import type { Pt } from './path';
 import { METRES_PER_LEVEL } from './relief';
-import { hauteurDe, heightAt, plafondDe, plancherPresent, tileAt, type Scene } from './scene';
+import { edgeOf, hauteurDe, heightAt, plafondDe, plancherPresent, tileAt, wallOnSight, type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { memoByRefDeps } from './sceneMemo';
+import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { terrainOpaque, terrainSolidHeightM } from './terrain';
 
 /** Sommet des masses opaques de chaque colonne, lu en O(1) par la vision et le tir. */
@@ -53,8 +54,8 @@ export function grilleDesMasses(scene: Scene, cat: Catalogue = catalogueDuProces
   return grilleRetenue(scene, [cat], () => calculerGrilleDesMasses(scene, cat));
 }
 
-/** La hauteur (m) à laquelle une masse opaque (`masseOcculte`) juge le regard entre `de` et `vers`, au tir comme à la
- *  vue : le plus haut de leurs sols (`hauteurDe`), si bien que deux cases se voient l'une l'autre ou pas du tout. */
+/** La hauteur (m) à laquelle une masse opaque (`masseOcculte`) juge le contact entre `de` et `vers` : le plus haut de leurs
+ *  sols (`hauteurDe`). */
 export const solDuRegard = (scene: Scene, de: Pt, vers: Pt): number => Math.max(hauteurDe(scene, de), hauteurDe(scene, vers));
 
 export function masseOcculte(grille: GrilleDesMasses, index: number, hauteur: number): boolean {
@@ -133,20 +134,100 @@ export function grilleDesPlanchers(scene: Scene, cat: Catalogue = catalogueDuPro
 
 const TOLERANCE_M = 1e-9;
 
-/** Le segment de hauteur `zDepart` (m, en `t = 0`) à `zArrivee` (en `t = 1`) franchit-il strictement, sur l'intervalle
- *  `[tIn, tOut]` de la colonne `index`, un de ses planchers (`grilleDesPlanchers`) ? Un intervalle de longueur nulle (un
- *  coin) n'en franchit aucun. */
-export function plancherFranchi(
-  planchers: GrilleDesPlanchers,
-  index: number,
-  tIn: number,
-  tOut: number,
-  zDepart: number,
-  zArrivee: number,
-): boolean {
+/** Le segment qui va de la hauteur `hIn` (m) à `hOut` dans la colonne `index` y franchit-il strictement un plancher
+ *  (`grilleDesPlanchers`) ? */
+function plancherFranchi(planchers: GrilleDesPlanchers, index: number, hIn: number, hOut: number): boolean {
   const hauteurs = planchers.hauteurs[index];
-  if (!hauteurs || tOut - tIn <= TOLERANCE_M) return false;
-  const zIn = zDepart + tIn * (zArrivee - zDepart), zOut = zDepart + tOut * (zArrivee - zDepart);
-  const lo = Math.min(zIn, zOut) + TOLERANCE_M, hi = Math.max(zIn, zOut) - TOLERANCE_M;
+  if (!hauteurs) return false;
+  const lo = Math.min(hIn, hOut) + TOLERANCE_M, hi = Math.max(hIn, hOut) - TOLERANCE_M;
   return hauteurs.some((hf) => lo < hf && hf < hi);
+}
+
+/** Ce qui arrête un regard sur la grille, lu par la vue, la lumière et le tir. `walls` : arêtes occultantes cardinales, clé
+ *  `x,y,côté,z`. `aretes` : par arête cardinale (`edgeOf`), les hauteurs (m) et la couche `[pied, sommet, z]`
+ *  (`etendueDeLArete`, `sommetDeLArete`) de ses arêtes occultantes. `sols` : le sol plein de chaque colonne, la surface (m) de sa
+ *  couche la plus basse, `-Infinity` sans plancher (`plancherPresent`). */
+export interface Occ extends GrilleDesMasses {
+  walls: Set<string>;
+  aretes: Map<string, (readonly [pied: number, sommet: number, z: number])[]>;
+  planchers: GrilleDesPlanchers;
+  sols: Float64Array;
+}
+
+/** Par couche qui en porte, le prédicat d'arête O(1) de la grille d'opacité, bâti UNE fois par `Occ` (`memoByRef`) et non par
+ *  rayon : c'est le même pour tous les rayons d'une scène, et il en part un par case regardée. Les arêtes de
+ *  `occ.walls` y sont cuites en tableau indexé par case et côté, lu à chaque pas sans clé de chaîne ; hors grille, l'arête se lit au Set. */
+const edgeBlockerOf = memoByRef((occ: Occ) => {
+  const parCouche = new Map<number, Uint8Array>();
+  const indice = (x: number, y: number, side: 'N' | 'E') => (y * occ.w + x) * 2 + (side === 'E' ? 1 : 0);
+  for (const cle of occ.walls) {
+    const [x, y, side, z] = cle.split(',');
+    let murs = parCouche.get(+z);
+    if (!murs) parCouche.set(+z, murs = new Uint8Array(occ.w * occ.h * 2));
+    if (caseDansGrille(occ, +x, +y)) murs[indice(+x, +y, side as 'N' | 'E')] = 1;
+  }
+  return new Map([...parCouche].map(([z, murs]) => [z, (ax: number, ay: number, bx: number, by: number): boolean => {
+    const e = edgeOf(ax, ay, bx, by);
+    return !!e && (caseDansGrille(occ, e.x, e.y) ? murs[indice(e.x, e.y, e.side)] === 1 : occ.walls.has(`${e.x},${e.y},${e.side},${z}`));
+  }]));
+});
+
+/** Une arête occultante de `occ` entre les cases adjacentes `a` et `b` se dresse-t-elle à la hauteur `h` (m), celles de la
+ *  couche `hors` exceptées ? */
+function areteA(occ: Occ, ax: number, ay: number, bx: number, by: number, h: number, hors: number | undefined): boolean {
+  const e = edgeOf(ax, ay, bx, by);
+  return !!e && !!occ.aretes.get(`${e.x},${e.y},${e.side}`)?.some(([pied, sommet, z]) => z !== hors && pied < h && h < sommet);
+}
+
+/** Le rayon passe-t-il de la case `p` à la case `c` à la hauteur `h` (m) à travers une arête occultante ? Au coin
+ *  franchi en diagonale, comme `wallOnSight` : seulement si ses deux contournements sont murés. `hors` : voir `areteA`. */
+function areteFranchie(occ: Occ, px: number, py: number, x: number, y: number, h: number, hors: number | undefined): boolean {
+  if (px === x || py === y) return areteA(occ, px, py, x, y, h, hors);
+  return (areteA(occ, px, py, x, py, h, hors) || areteA(occ, x, py, x, y, h, hors)) && (areteA(occ, px, py, px, y, h, hors) || areteA(occ, px, y, x, y, h, hors));
+}
+
+/** Ce que la grille ôte à un œil des hauteurs visées d'une case : `arrete`, aucune qu'un tir atteigne ; `cache`, aucune qu'il
+ *  voie, une masse au contact de la case coupant aussi la vue ; `couvertes`, combien sont arrêtées ou coupées par la masse au
+ *  contact que rencontre le dernier pas du trajet (`tilesBetween`). LDB 14 l.86 */
+export interface RegardSurLaGrille { arrete: boolean; cache: boolean; couvertes: number }
+
+/** Ce que la scène, hors fumée, cache de la case `vers` à un œil ou une flamme à la hauteur `oeil` (m) dans la case `de` :
+ *  chaque segment vers une hauteur visée s'arrête à un plancher (`plancherFranchi`), au sol plein (`Occ.sols`), à une masse
+ *  hors des extrémités, à une arête dressée à sa hauteur (`areteFranchie`) ; au même étage, une arête occultante de cette
+ *  couche arrête tout (`wallOnSight`). */
+export function regardSurLaGrille(
+  scene: Scene, cat: Catalogue, occ: Occ, de: Pt, vers: Pt, oeil: number, visees: readonly number[],
+): RegardSurLaGrille {
+  const z = de.z ?? 0, memeEtage = z === (vers.z ?? 0), murees = edgeBlockerOf(occ);
+  if (memeEtage) {
+    const murs = murees.get(z);
+    if (murs && wallOnSight(scene, de, vers, z, murs, cat)) return { arrete: true, cache: true, couvertes: visees.length };
+  }
+  const toutes = (1 << visees.length) - 1;
+  const pas = chebyshev(de, vers), dernierX = pasDuTrajet(de.x, vers.x, pas - 1, pas), dernierY = pasDuTrajet(de.y, vers.y, pas - 1, pas);
+  const hors = memeEtage ? z : undefined, aretesAJuger = murees.size > (memeEtage && murees.has(z) ? 1 : 0);
+  let arretees = 0, auContact = 0, couvertes = 0;
+  let px = NaN, py = NaN;
+  colonnesDuRayon(occ, de, vers, (x, y, index, tIn, tOut, extremite) => {
+    const ax = px, ay = py;
+    px = x; py = y;
+    const sommet = !extremite && occ.g[index] ? occ.topH[index] : -Infinity;
+    for (let i = 0; i < visees.length; i++) {
+      const hauteur = 1 << i;
+      if (arretees & hauteur) continue;
+      const hIn = oeil + tIn * (visees[i] - oeil), hOut = oeil + tOut * (visees[i] - oeil), bas = Math.min(hIn, hOut) + TOLERANCE_M;
+      if (bas < occ.sols[index] || plancherFranchi(occ.planchers, index, hIn, hOut)
+        || (aretesAJuger && !Number.isNaN(ax) && areteFranchie(occ, ax, ay, x, y, hIn, hors))) arretees |= hauteur;
+      else if (bas < sommet) {
+        if (chebyshev({ x, y }, vers) > 1) arretees |= hauteur;
+        else {
+          auContact |= hauteur;
+          if (x === dernierX && y === dernierY) couvertes |= hauteur;
+        }
+      }
+    }
+    return arretees === toutes;
+  });
+  couvertes |= arretees;
+  return { arrete: arretees === toutes, cache: (arretees | auContact) === toutes, couvertes: visees.reduce((n, _, i) => n + (couvertes >> i & 1), 0) };
 }

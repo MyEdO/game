@@ -50,7 +50,7 @@ import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../en
 import type { Maladresse } from '../engine/oups';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
-import type { StakeRef, SpellData } from '../data';
+import type { ManeuverDef, StakeRef, SpellData } from '../data';
 import type { AuxValeursInitiales, OvercastAxis } from '../engine/overcast';
 import type { CleDOption } from '../engine/optionsDuLancement';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile, SpellLike } from '../engine/magic';
@@ -1762,6 +1762,9 @@ export type Cloture =
   | { verbe: 'jugerLaTraque'; chasseur: IdDeCompagnie; objectif: string; verdict: VerdictDePoursuite }
   /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
   | { verbe: 'poursuivreLaFuite'; fuite: FuiteDuCRB }
+  /** Ce que la Langue de `attackerId` fait de `cibleId` une fois la traction jouée (`combatFlow.acheverLaTraction`). LDB 85 l.213 ;
+   *  CRB 115 l.328 */
+  | { verbe: 'acheverLaTraction'; attackerId: string; cibleId: string; def: ManeuverDef }
   /** La poursuite des adversaires en fuite, que le groupe a choisie (`poursuiteDuCombat.ts`). LDB 15 l.88 */
   | { verbe: 'poursuivreLesFuyards' }
   /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 10 l.434 */
