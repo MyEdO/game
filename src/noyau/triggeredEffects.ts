@@ -537,7 +537,7 @@ export function geometrieDuBrise(get: Get, actor: Combatant): { hiddenFromFoes: 
   if (!battle || !actor.pos) return { hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity };
   const cat = catalogueDu(get());
   const foes = battle.combatants.filter((e) => campOf(e) !== campOf(actor) && !isOutOfAction(e, cat) && e.pos);
-  const hiddenFromFoes = !!scene && foes.length > 0 && !tileSeenByFoe(scene, foes, actor.pos, smokeOf(battle), cat);
+  const hiddenFromFoes = !!scene && foes.length > 0 && !tileSeenByFoe(scene, foes, actor.pos, (f) => smokeOf(battle, f, cat), cat);
   const nearestFoeDist = foes.length ? Math.min(...foes.map((e) => chebyshev(actor.pos!, e.pos!))) : Infinity;
   return { hiddenFromFoes, engaged: isEngaged(actor, battle.combatants, cat), nearestFoeDist };
 }

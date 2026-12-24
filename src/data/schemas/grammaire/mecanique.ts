@@ -632,7 +632,9 @@ const premierEviteSchema = z.discriminatedUnion('quoi', [
     ...champsDuPremierEvite, quoi: z.literal('blessureCritique'),
   }), metaDuPremierEvite)),
 ]);
-const modDAttributPassifSchema = z.discriminatedUnion('attr', [...autresModsDAttribut, modDesBlessuresPassifSchema]);
+/** Les Activités que le porteur prend de plus à chaque interlude. DPG 34 l.243 */
+const modDesActivitesSchema = variante('Activités', nommerChamps(z.strictObject({ ...champsDuModDAttribut, attr: z.literal('activites') }), metaDuModDAttribut));
+const modDAttributPassifSchema = z.discriminatedUnion('attr', [...autresModsDAttribut, modDesActivitesSchema, modDesBlessuresPassifSchema]);
 const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autresModsDAttributExecutes, modDesBlessuresExecuteSchema]);
 
 /** Le canal passif garde le diagnostic d’un marquage de Blessures au total au niveau du champ. */
@@ -1272,6 +1274,9 @@ const DECLARATIONS_D_OPS = {
   /** `visionNocturne` — passif : sous une lumière non nulle, le porteur voit clairement à `porteeM` mètres et étend de
    *  `extensionM` mètres le rayon de toute source de lumière, répété par Niveau. `LDB 11 l.176` ; `CRB 021 l.432` */
   visionNocturne: nommerChamps(z.strictObject({ op: z.literal('visionNocturne'), porteeM: z.number().min(0), extensionM: z.number().min(0) }), { op: { label: "opération" }, porteeM: { label: "portée claire (m)" }, extensionM: { label: "extension des lumières (m)" } }),
+  /** `percerLesVapeurs` — passif : le regard du porteur traverse le brouillard, la brume et la fumée ; `magiques`, celles d'un
+   *  Sort aussi. MDG 06 l.259 ; DPG 34 l.183 */
+  percerLesVapeurs: nommerChamps(z.strictObject({ op: z.literal('percerLesVapeurs'), magiques: z.literal(true).optional() }), { op: { label: "opération" }, magiques: { label: "vapeurs magiques comprises" } }),
   lifeSteal: nommerChamps(z.strictObject({ op: z.literal('lifeSteal'), num: z.number().min(1), den: z.number().min(1), round: arrondiSchema.optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, round: { label: "arrondi" } }),
   /** LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465, l.491 */
   push: nommerChamps(z.strictObject({
@@ -1296,6 +1301,8 @@ const DECLARATIONS_D_OPS = {
     id: refDEtatSchema,
     value: formulaSchema.optional(),
     valuePerSL: perSLSchema.optional(),
+    /** L'État que donne une vapeur magique au regard qui ne la perce pas. MDG 06 l.259 ; DPG 34 l.183 */
+    vapeur: z.literal(true).optional(),
     perRound: z.boolean().optional(),
     durationRounds: formulaSchema.optional(),
     durationMinutes: formulaSchema.optional(),
@@ -1320,7 +1327,7 @@ const DECLARATIONS_D_OPS = {
     /** L'État posé au début de la prochaine aventure, reporté à la clôture de l'intermède
      *  (`reporterALaProchaineAventure`). ADE3 12 l.35 ; Lustria 88 l.17 */
     pourLaProchaineAventure: enumNomme({ pendant: 'au début de la prochaine aventure' }).optional(),
-  }).superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valuePerSL: { label: "pions par DR" }, perRound: { label: "chaque Round" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulte: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, pionDistinct: { label: "verrou ou échéance du seul pion posé" }, deverrouillerSeulement: { label: "déverrouiller sans retirer" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" } }),
+  }).superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valuePerSL: { label: "pions par DR" }, vapeur: { label: "par une vapeur magique" }, perRound: { label: "chaque Round" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulte: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, pionDistinct: { label: "verrou ou échéance du seul pion posé" }, deverrouillerSeulement: { label: "déverrouiller sans retirer" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" } }),
   removeCondition: nommerChamps(z.strictObject({
     op: z.literal('removeCondition'),
     id: refDEtatSchema.optional(),
@@ -2554,6 +2561,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     lengthMeters: formulaSchema.optional(),
     lengthPerSL: longueurDeZoneParDR.optional(),
     blocksLoS: z.boolean().optional(),
+    vapeur: z.literal(true).optional(),
     onCross: executeesDe(liens.op()).optional(),
     perRound: executeesDe(liens.op()).optional(),
     crossTest: z.lazy(() => flowTestSchema).optional(),
@@ -2562,7 +2570,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     noCorruption: z.boolean().optional(),
     durationRounds: formulaSchema.optional(),
     rendu: ref('rendu').optional(),
-  }).superRefine(refusDuDRPerduAuRound('perRound')).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'onCross', v.onCross, v.crossTest !== undefined)), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, barrier: { label: "barrière" }, gate: { label: "condition d’accès"  }, noCorruption: { label: "sans Corruption" } }), 'declarationsDOpsRecursives', 'zone'),
+  }).superRefine(refusDuDRPerduAuRound('perRound')).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'onCross', v.onCross, v.crossTest !== undefined)), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, vapeur: { label: "vapeur", hint: "Un regard peut la percer" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, barrier: { label: "barrière" }, gate: { label: "condition d’accès"  }, noCorruption: { label: "sans Corruption" } }), 'declarationsDOpsRecursives', 'zone'),
   augmentWeapon: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('augmentWeapon'),
     addQualities: refs('quality').optional(),
@@ -2664,11 +2672,12 @@ type ChargeDOp = SortiesDOps<Regimes>[Exclude<keyof DeclarationsDOps, 'beginPsyc
 type ChargePsyExecutee = OpPosePsy | OpAvecCibleExecutee<SortiesDOps<Regimes>['grantPsychTrait' | 'removePsychTrait']>;
 
 /** Sortie des charges strictes et des formes de Cible construites à l’exécution. */
-export type GameOp = FermerOp<ChargeDOp, false> | ChargePsyExecutee | SuspensionDeTalentsPassive | InversionPassive;
+export type GameOp = FermerOp<ChargeDOp, false> | ChargePsyExecutee | ModPassifDesActivites | SuspensionDeTalentsPassive | InversionPassive;
 
 type ModDesBlessures = Extract<SortiesDOps<Regimes>['attrMod'], { attr: 'wounds' }>;
 type ChargePassiveDesBlessures = z.output<typeof modDesBlessuresPassifSchema>;
 type ModPassifDesBlessures = ChargePassiveDesBlessures & { auTotal?: never };
+type ModPassifDesActivites = z.output<typeof modDesActivitesSchema> & { auTotal?: never; pourLaProchaineAventure?: never };
 type ModDeMouvementPassif = z.output<typeof modDeMouvementPassifSchema>;
 type SuspensionDeTalentsPassive = z.output<typeof suspensionDeTalentsPassiveSchema> & { durationDays?: never };
 /** Les champs que seule porte l'inversion exécutée. */
@@ -2682,7 +2691,7 @@ type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'attaquesSubies'] };
 /** Les charges qu'aucune liste passive ne porte, à tout régime (`construire`) : celles de scène, l'op différée et la
  *  zone. #5663 #5676 */
 type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones'] };
-export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif | SuspensionDeTalentsPassive | InversionPassive;
+export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false> | ChargePsyExecutee | ModPassifDesBlessures | ModPassifDesActivites | ModDeMouvementPassif | SuspensionDeTalentsPassive | InversionPassive;
 
 /** L'op d'auteur de la feuille de scène, des Flows que `runFlow` joue et des listes qu'une feuille du navire joue en
  *  place : toutes les charges, hors des marqueurs de combat qu'aucune famille d'auteur n'admet. Hors d'elles
@@ -4045,6 +4054,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   visionNocturne: 'Vision nocturne : voir clairement, étendre les lumières',
+  percerLesVapeurs: 'Voir au travers du brouillard et de la fumée',
   jetDeTraitDivise: 'Dé d’un Trait divisé',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',

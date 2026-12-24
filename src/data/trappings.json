@@ -12049,7 +12049,8 @@
         "test": {
           "characteristic": "force-mentale",
           "difficulty": "tresDifficile",
-          "label": "Fleur de lune"
+          "label": "Fleur de lune",
+          "contexte": "toxineAmbiante"
         },
         "reussite": {
           "kind": "effet",
@@ -20013,7 +20014,8 @@
                 },
                 "rendu": {
                   "id": "souffle-de-fumee"
-                }
+                },
+                "vapeur": true
               }
             ]
           }

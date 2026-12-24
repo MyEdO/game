@@ -1759,6 +1759,9 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
+/** La Qualité `id` de l'objet `uid`, de Cible `arg`. DPG 34 l.53 */
+export interface CibleARenommer { uid: string; id: string; arg: string }
+
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -1769,7 +1772,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | QueueDuCoup | MunitionPerdue | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | QueueDuCoup | MunitionPerdue | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | CibleARenommer | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
   severite?: number;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
@@ -1802,6 +1805,8 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
+  /** La Qualité dont l'étape renomme la Cible. DPG 34 l.53 */
+  cibleARenommer?: CibleARenommer;
   /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
   volee?: QueueDuCoup;
   /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 04 l.278 */

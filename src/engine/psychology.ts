@@ -815,6 +815,14 @@ export function ciblesDAnimositeAcquise(porteur: PorteurDeGroupes, tueur: Porteu
   return ciblesOrdonnees(percus, races[0], cat);
 }
 
+/** Les Cibles contre qui `c` peut nommer sa rancune : celles de ses Traits psy, puis les Races qui ne sont pas les siennes,
+ *  dans l'ordre de `groups.json`. PUR. DPG 34 l.53 */
+export function ciblesDeRancune(c: Combatant, cat: Catalogue): CiblePsy[] {
+  const siennes = racesDe(groupesDe(c, cat), cat);
+  const races = racesDe(collectionDuCatalogue('groups', cat).map((g) => g.id), cat).filter((r) => !siennes.includes(r));
+  return [...new Set([...traitsPsyPossedes(c).flatMap((p) => p.cible ?? []), ...races.map(ciblePsy.groupe)])];
+}
+
 /** Les Cibles de la Phobie du noir au cumul des `terreurs` subies, lues sur les Groupes perçus de leurs causes
  *  que connaît `groups.json` ; `undefined` sans Phobie. PUR. ADE II 09 l.9 ; #3045 */
 export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSubie[], cat: Catalogue = catalogueDuProcessus()): CiblesAcquises | undefined {

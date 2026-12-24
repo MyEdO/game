@@ -227,7 +227,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'inventee' | 'inversion' | 'investir' | 'investisseurs' | 'invite' | 'invocation' | 'iso' | 'issue' | 'ivre' | 'ivresse' | 'jambe' | 'jauge' | 'jet' | 'jeter'
   | 'jeton' | 'jets' | 'jeu' | 'jeux' | 'joueur' | 'jour' | 'journal' | 'jungle' | 'jours' | 'jusqu' | 'jusqua' | 'l' | 'la' | 'lame' | 'lanceur' | 'lancement'
   | 'langue' | 'le' | 'lecture' | 'les' | 'levee' | 'liberation' | 'liberer' | 'liee' | 'lieu' | 'lieux' | 'ligne' | 'local' | 'localisation' | 'localisee' | 'longue' | 'lot' | 'lourds'
-  | 'lumiere' | 'm' | 'magie' | 'magique' | 'main' | 'mains' | 'maison' | 'maj' | 'majeure' | 'majore' | 'mal' | 'maladie'
+  | 'lumiere' | 'm' | 'magie' | 'magique' | 'magiques' | 'renommee' | 'main' | 'mains' | 'maison' | 'maj' | 'majeure' | 'majore' | 'mal' | 'maladie'
   | 'maladresse' | 'malgre' | 'malus' | 'manche' | 'manches' | 'manoeuvre' | 'marchand' | 'marchandage' | 'marche' | 'marin' | 'martyr'
   | 'masse' | 'materiaux' | 'max' | 'mecenat' | 'mecene' | 'medicale' | 'melee' | 'membre' | 'mentale' | 'menu' | 'mer' | 'mes' | 'metal' | 'meteo' | 'milieu' | 'mineure' | 'mise' | 'mod'
   | 'mode' | 'modificateur' | 'moitie' | 'momentum' | 'monde' | 'montant' | 'monte' | 'monture' | 'moral' | 'morsure' | 'mort' | 'morte' | 'mortelle' | 'mot' | 'motif'
@@ -235,7 +235,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'niveau' | 'nocturne' | 'nombre' | 'nommee' | 'non' | 'normal' | 'nourri' | 'objet' | 'objets' | 'obliges' | 'obstacle'
   | 'occupant' | 'octroi' | 'offert' | 'offerte' | 'offre' | 'op' | 'operations' | 'oppose' | 'opposition' | 'option' | 'optionnel' | 'optionnelle' | 'options' | 'or' | 'orientation' | 'oter' | 'ou' | 'oui' | 'ouvert' | 'ouverte' | 'ouverture'
   | 'ouvrage' | 'p' | 'pa' | 'paie' | 'panier' | 'panne' | 'panoplie' | 'panoramique' | 'par' | 'parade' | 'parametres' | 'parchemin' | 'part' | 'participants' | 'pas' | 'passer' | 'mandat' | 'metier' | 'ops'
-  | 'patient' | 'pause' | 'pave' | 'payer' | 'payeur' | 'peche' | 'penalites' | 'pendant' | 'penurie' | 'perce' | 'perception' | 'perd' | 'perdants' | 'perdu'
+  | 'patient' | 'pause' | 'pave' | 'payer' | 'payeur' | 'peche' | 'penalites' | 'pendant' | 'penurie' | 'perce' | 'percer' | 'perception' | 'perd' | 'perdants' | 'perdu'
   | 'perdue' | 'perdus' | 'peril' | 'permanente' | 'persistance' | 'persistante' | 'personne' | 'personnelle' | 'perte'
   | 'peur' | 'phare' | 'phase' | 'physique' | 'piece' | 'pied' | 'piege' | 'pietinement' | 'pillee' | 'pirates' | 'pire' | 'pires' | 'pitance'
   | 'pister' | 'pivot' | 'placarde' | 'place' | 'plaie' | 'plancher' | 'planque' | 'plateau' | 'plein' | 'plus' | 'pnj' | 'polymorphie' | 'port'
@@ -258,7 +258,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'suspendre' | 'suspendu' | 'suspendue' | 'symptome' | 'systeme' | 'table' | 'tableau' | 'taille' | 'talent' | 'talents' | 'tapi' | 'tas' | 'taverne' | 'teleportation'
   | 'temoins' | 'temporaire' | 'tenant' | 'tenir' | 'tentacules' | 'tenue' | 'terrain' | 'terre' | 'terreur' | 'test' | 'testeur' | 'tests' | 'tete' | 'tir' | 'tirage' | 'tire' | 'tiree' | 'tireur' | 'toit'
   | 'tonneau' | 'touche' | 'tour' | 'tourbillon' | 'tous' | 'tout' | 'toutes' | 'trace' | 'train' | 'trait' | 'trajet' | 'transformation' | 'travail' | 'travailler' | 'traumatisme'
-  | 'tribut' | 'troc' | 'troquer' | 'trot' | 'trouve' | 'tuteur' | 'un' | 'unanime' | 'une' | 'unique' | 'unites' | 'usage' | 'usure' | 'utile' | 'vainqueurs' | 'validation' | 'valeur' | 'vapeur' | 'variable' | 'vdm' | 'vehicule' | 'vendre'
+  | 'tribut' | 'troc' | 'troquer' | 'trot' | 'trouve' | 'tuteur' | 'un' | 'unanime' | 'une' | 'unique' | 'unites' | 'usage' | 'usure' | 'utile' | 'vainqueurs' | 'validation' | 'valeur' | 'vapeur' | 'vapeurs' | 'variable' | 'vdm' | 'vehicule' | 'vendre'
   | 'vendu' | 'vent' | 'vente' | 'victime' | 'victoire' | 'vider' | 'vie' | 'vin' | 'virage' | 'virement' | 'visee' | 'viser' | 'vision' | 'vivres' | 'voie' | 'volee' | 'vol' | 'suspension' | 'traque' | 'vif' | 'vents'
   | 'bruyant' | 'chaleur' | 'froid' | 'nul' | 'pions' | 'plafond' | 'servants' | 'signal' | 'toujours' | 'type' | 'vise' | 'volontaire' | 'volontaires' | 'vomi' | 'vote' | 'voyage' | 'vue' | 'zero' | 'zone';
 /** Une clé de libellé, ses segments joints par des tirets. */

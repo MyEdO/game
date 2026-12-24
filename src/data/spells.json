@@ -8752,7 +8752,8 @@
                   "id": {
                     "id": "aveugle"
                   },
-                  "carried": true
+                  "carried": true,
+                  "vapeur": true
                 },
                 {
                   "op": "condition",
@@ -40799,7 +40800,8 @@
                   "id": "aveugle"
                 },
                 "value": 3,
-                "carried": true
+                "carried": true,
+                "vapeur": true
               }
             ]
           }
@@ -40813,7 +40815,8 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "blocksLoS": true
+                "blocksLoS": true,
+                "vapeur": true
               }
             ]
           }

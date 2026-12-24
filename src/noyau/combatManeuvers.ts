@@ -486,7 +486,7 @@ export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: Pick<Battle
   if (def.ciblage !== 'distance' || !attacker.pos || !c.pos) return null;
   const portee = measureMeters(def.range, attacker, cat);
   if (portee != null && distanceDeContact(scene, attacker, c, cat) * sceneMetresPerTile(scene) > portee) return 'range';
-  return scene && !cibleDegagee(scene, attacker.pos, c, makeLosMemo(scene, smokeOf(battle), cat).clear, cat) ? 'los' : null;
+  return scene && !cibleDegagee(scene, attacker.pos, c, makeLosMemo(scene, smokeOf(battle, attacker, cat), cat).clear, cat) ? 'los' : null;
 }
 
 /** Jet du DÉFENSEUR opposé à la manœuvre, selon `def.defense`. `null` = pas d'opposition (Résistance/
@@ -650,7 +650,7 @@ export function resolveManeuver(
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
-      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, rounds: dur, blocksLoS: true, ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
+      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, rounds: dur, blocksLoS: true, vapeur: true, ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
       lines.push(entreeDeZone(zone, 'posee'));
       set({ battle: { ...get().battle!, zones: [...(get().battle!.zones ?? []), zone] } });
     }

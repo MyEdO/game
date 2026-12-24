@@ -82,6 +82,7 @@ export const REPORT_DE_COMBATTANT = {
   characteristics: PERSISTE, wounds: PERSISTE,
   advantage: rencontre(REGLE, ELAN_NUL), // LDB 14 l.219
   elanDePoste: rencontre(REGLE), // DPG 34 l.407
+  chancePretee: PERSISTE,
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,

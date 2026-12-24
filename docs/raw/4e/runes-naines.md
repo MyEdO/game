@@ -531,9 +531,9 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.109, DPG 34 l.167, DPG 34 l.219, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, LDB 10 l.1026, LDB 46 l.156, LSS 25 l.37
+**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.53, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.207, DPG 34 l.219, DPG 34 l.243, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.307, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, LDB 10 l.1026, LDB 46 l.156, LSS 25 l.37
 
-Dix points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
+Quinze points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -565,5 +565,15 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **9. Le double d'un Test sauvé** (*maison*). Avec la *Master Rune of Snorri Spangelhelm*, un Test de Corps à corps raté sur un double est une réussite à 0 DR sur un double : un Coup Critique, et plus une Maladresse (DPG 34 l.109).
 
 **10. L'équipage d'une pièce** (*maison*). Les servants d'une pièce gravée sont ceux qui la tiennent, le chef compris, tant que le chef est en état. La couverture de la *Master Rune of Defence* complète un couvert plus léger jusqu'à -30 sans s'y ajouter (DPG 34 l.407, l.419).
+
+**11. La Chance d'un talisman** (*maison*). La séance est celle qui rend la Chance du groupe. D'ici là, un talisman donne ses points une seule fois : ôté puis remis, ou passé à un compagnon, il n'en rend aucun (DPG 34 l.207).
+
+**12. Le surcroît d'Industrie** (*maison*). L'Activité de plus s'ajoute après le plafond d'Activités de l'intermède, qu'elle dépasse (DPG 34 l.243).
+
+**13. L'ennemi que la rune poursuit** (*maison*). L'intermède offre de renommer la cible, ou de la garder, sans vérifier sa mort : la cible est une Race ou un Groupe, qui ne se tue pas. Les candidats sont les objets des Traits psychologiques du porteur, puis les Races autres que la sienne (DPG 34 l.53).
+
+**14. Les toxines de l'air et de l'eau** (*maison*). Ce sont l'exposition à une eau souillée, le Souffle soporifique et le parfum de la Fleur de lune. Un poison de lame ou de boisson n'en est pas (DPG 34 l.307).
+
+**15. Ce que percent les yeux clairs** (*maison*). La fumée compte avec le brouillard et la brume. Une vapeur magique est la zone d'un sort qui en est une, et l'État qu'elle inflige. Un mur dressé par magie reste opaque. En mer, le Test d'équipage perd le malus du brouillard quand tous ceux qui y prennent part voient à travers (DPG 34 l.183).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

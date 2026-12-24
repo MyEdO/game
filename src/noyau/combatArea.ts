@@ -144,7 +144,7 @@ export function resolveWeaponArea(
       // Courte-Longue : cible + Indice plus proches VISIBLES du tireur. Extrême : idem mais −Indice aux Dégâts. AA 08 l.93 ; MDG 12 l.471
       const dmg = band === 'extreme' ? hit.damage - indice : hit.damage;
       const depuis = hit.attacker.pos;
-      const voit = scene && depuis ? makeLosMemo(scene, battle ? smokeOf(battle) : [], cat).clear : undefined;
+      const voit = scene && depuis ? makeLosMemo(scene, battle ? smokeOf(battle, hit.attacker, cat) : [], cat).clear : undefined;
       const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
       for (const sec of visibles.slice(0, indice))
         lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id, rng));

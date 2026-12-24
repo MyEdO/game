@@ -342,7 +342,7 @@ const NOMMES = [
   'premier|courant|extreme',
   // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
   'presenceDuGuet',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|oppositionDeMelee',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|toxineAmbiante|contraction|document|oppositionDeMelee',
   // `environnementSchema` : l'environnement d'une Scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.690 ; ADE II 04 l.504
   'rural|urbain|sauvage',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680

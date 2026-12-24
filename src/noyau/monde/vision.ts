@@ -52,6 +52,8 @@ export interface Viewer {
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
+  /** Les cases enfumées qui bloquent sa vue (`smokeOf`), aucune absente. */
+  fumee?: readonly Pt[];
 }
 
 /** Une source de lumière ponctuelle (torche portée, brasero posé…). */
@@ -399,12 +401,12 @@ export function computeLightField(
  * de surface à viser : elle se voit par sa colonne, au-dessus d'une case vue, jusqu'au premier sol (`airDeLaColonne`). PUR.
  */
 export function computeVisible(
-  scene: Scene, viewers: Viewer[], light: LightField, smoke: Pt[] = [],
+  scene: Scene, viewers: Viewer[], light: LightField,
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(),
 ): Set<string> {
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
-  const smokeSet = new Set(smoke.map((s) => `${s.x},${s.y}`));
+  const fumees = new Map(viewers.map((v) => [v, new Set((v.fumee ?? []).map((s) => `${s.x},${s.y}`))]));
   const maxZ = scene.layers.reduce((m, l) => Math.max(m, l.z), 0);
   const vis = new Set<string>();
   const seuilDeVue = regle('eclairage-seuil-de-vue', cat);
@@ -428,7 +430,7 @@ export function computeVisible(
           const lit = d <= v.radiusTiles && light.at(x, y, zr) >= seuilDeVue;
           if (d > 0 && !lit && eclairageDeLaCase({ x, y, z: zr }, light, v, cat) !== 'plein') continue;
           // Même étage : LdV 2D pleine (murs d'arête compris). Autre étage : une arête ne coupe qu'à sa hauteur (`autreEtage`).
-          if ((d > 0 || zr !== z) && rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, zr !== z, solDuRegard(scene, { ...v.pos, z }, { x, y, z: zr }), { oeil, cible: hauteursVisees(scene, { x, y, z: zr }, cat) })) continue;
+          if ((d > 0 || zr !== z) && rayBlocked(scene, cat, opacite, fumees.get(v)!, v.pos, { x, y }, zr !== z, solDuRegard(scene, { ...v.pos, z }, { x, y, z: zr }), { oeil, cible: hauteursVisees(scene, { x, y, z: zr }, cat) })) continue;
           vis.add(k);
           const pied = piedDeMasse(scene, opacite, x, y, zr);
           if (pied) pieds.push({ ...pied, rang });
@@ -446,7 +448,7 @@ export function computeVisible(
         const vz = v.z ?? 0;
         const viewerH = hauteurDe(scene, { ...v.pos, z: vz });
         const regard = { oeil: viewerH + oeilDeLaCase(scene, { ...v.pos, z: vz }, cat), cible: hauteursVisees(scene, { x, y, z }, cat) };
-        if ((chebyshev(v.pos, { x, y }) === 0 && vz === z) || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, vz !== z, solDuRegard(scene, { ...v.pos, z: vz }, { x, y, z }), regard)) {
+        if ((chebyshev(v.pos, { x, y }) === 0 && vz === z) || !rayBlocked(scene, cat, opacite, fumees.get(v)!, v.pos, { x, y }, vz !== z, solDuRegard(scene, { ...v.pos, z: vz }, { x, y, z }), regard)) {
           vis.add(k);
           const pied = piedDeMasse(scene, opacite, x, y, z);
           if (pied) pieds.push({ ...pied, rang: -1 });
@@ -464,7 +466,7 @@ export function computeVisible(
       const faces = pied.masses.filter(({ x, y, dx, dy }) => (v.pos.x - x) * dx + (v.pos.y - y) * dy >= 1);
       if (!faces.length) continue;
       const voit = pied.rang === rang || (d === 0 && pied.z === z)
-        || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, pied, pied.z !== z, solDuRegard(scene, { ...v.pos, z }, pied), { oeil, cible: hauteursVisees(scene, pied, cat) });
+        || !rayBlocked(scene, cat, opacite, fumees.get(v)!, v.pos, pied, pied.z !== z, solDuRegard(scene, { ...v.pos, z }, pied), { oeil, cible: hauteursVisees(scene, pied, cat) });
       if (voit) for (const { x, y } of faces) vis.add(`${x},${y},0`);
     }
   }

@@ -12,6 +12,7 @@ import { Pt, MoveEnv, tileKey, climbTraverseFor, walkComponentsFrom, walkCompone
 import { footprintTiles, footprintN, occupiesTile, distanceDeContact, porteParLaScene } from './footprint';
 import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
+import { vapeursPercees } from '../../engine/vapeurs';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
@@ -286,8 +287,10 @@ export function combatantsWithinRadius(
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
 
-/** Cases bloquant la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lues de `battle.zones`. */
-export const smokeOf = (battle: Pick<BattleState, 'zones'>): Pt[] => losBlockingTiles(battle.zones);
+/** Cases bloquant la Ligne de Vue de `regard` (zones opaques : Fumée du Souffle…), hors les vapeurs qu'il perce ; de
+ *  personne, toutes. L11 : lues de `battle.zones`. */
+export const smokeOf = (battle: Pick<BattleState, 'zones'>, regard: Combatant | null, cat: Catalogue): Pt[] =>
+  losBlockingTiles(battle.zones, regard && battle.zones?.some((z) => z.vapeur) ? vapeursPercees(regard, cat) : null);
 
 const DIR8_RING: Dir8[] = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
 /** Flanc/dos (LDB 14 l.62) : l'attaquant frappe-t-il hors du champ de vision avant du défenseur ?

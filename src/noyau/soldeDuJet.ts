@@ -45,7 +45,7 @@ export function inversionsDeLIncantation(s: PartieLue, c: Combatant, teste: Test
   const { pendingCast: pc, battle, scene } = s;
   const spell = pc?.casterId === c.id ? entreeDe('spells', pc.spellId, cat) : undefined;
   if (!pc || !spell || castInfoIsPrayer(spell) || teste.skill?.id !== castInfo(spell).skill.id) return [];
-  const voit = (e: Combatant) => !!scene && !!e.pos && !!c.pos && cibleDegagee(scene, e.pos, c, makeLosMemo(scene, battle ? smokeOf(battle) : [], cat).clear, cat);
+  const voit = (e: Combatant) => !!scene && !!e.pos && !!c.pos && cibleDegagee(scene, e.pos, c, makeLosMemo(scene, battle ? smokeOf(battle, e, cat) : [], cat).clear, cat);
   return (battle?.combatants ?? []).filter((e) => effectivelyHostile(e, c) && !isOutOfAction(e, cat) && !renoncent.includes(e.id)).flatMap((e) => passiveMods(e, cat).flatMap((m) => {
     const visee = m.op.op === 'grantReverseToken' ? m.op.incantationAdverse : undefined;
     return (visee === 'contreLePorteur' && e.id === pc.targetId && !zoneNonPosee(pc)) || (visee === 'enVue' && voit(e)) ? [sourceDuPassif(m, 'desavantage', cat)] : [];

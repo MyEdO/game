@@ -3676,7 +3676,7 @@ export type WaterExposureKind = (typeof WATER_EXPOSURE_KINDS)[number];
 export function etapesDExpositionHydrique(heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }, kind: WaterExposureKind, cat: Catalogue): BuiltCascadeStep[] {
   if (!heroes.length) return [];
   const { test } = waterExposureDe(cat);
-  const sujet = { skill: test.skill };
+  const sujet = { skill: test.skill, contexte: 'toxineAmbiante' } as const;
   const src = sourceExposureMod(e.source, cat);
   return heroes.flatMap((actor) => {
     const parts = [...(src ? [src] : []), ...autoExposureMods(actor, e.mode, cat)];

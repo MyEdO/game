@@ -94,7 +94,7 @@ function entreesDeLaLumiere(s: VisionInput, cat: Catalogue): { ambient: number; 
   return {
     ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
     sources: sceneLightSources(s, cat),
-    smoke: s.battle?.zones ? smokeOf(s.battle) : [],
+    smoke: s.battle?.zones ? smokeOf(s.battle, null, cat) : [],
   };
 }
 
@@ -175,18 +175,19 @@ export function tenuEnPleineLumiere(s: VisionInput, porteur: Combatant, cat: Cat
 
 /** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */
 function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
-  if (!s.battle) return [spectateurDe(scene, s.gameTime, s.party ?? [], s.partyPos, cat)];
+  const { battle } = s;
+  if (!battle) return [spectateurDe(scene, s.gameTime, s.party ?? [], s.partyPos, cat)];
   // Brouillard PARTY-ONLY : seuls les héros du GROUPE (manuels, ou héros coop d'autres joueurs)
   // révèlent la carte. Un PNJ allié piloté par l'IA (`aiControlled` : défenseur de siège, équipage
   // d'une pièce) ne contribue PAS à la vue du groupe — sinon il dévoilerait tout le champ adverse.
   // Une pièce INERTE (affût de baliste/canon, côté allié `kind:'heros'` mais SANS IA) n'a pas d'yeux :
   // postée sur le rempart (z=1), elle dévoilerait sinon tout le champ d'en contrebas par-dessus le parapet.
   // `z` du viewer = ÉTAGE du combattant (vision cross-niveau : un défenseur sur le rempart z=1 voit en contrebas z=0).
-  return s.battle.combatants
+  return battle.combatants
     .filter((c) => c.kind === 'heros' && !c.aiControlled && !c.inert && !isOutOfAction(c, cat))
     .flatMap((c) => {
       const pos = caseDuRegard(s, c);
-      return pos ? [spectateurDe(scene, s.gameTime, [c], pos, cat)] : [];
+      return pos ? [{ ...spectateurDe(scene, s.gameTime, [c], pos, cat), fumee: smokeOf(battle, c, cat) }] : [];
     });
 }
 
@@ -238,7 +239,7 @@ export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
       const visible = new Set<string>();
       for (const ext of new Set(viewers.map((v) => v.extensionTiles ?? 0))) {
         const champ = ext ? computeLightField(scene, ambient, sources, smoke, occ, cat, ext) : light;
-        for (const k of computeVisible(scene, viewers.filter((v) => (v.extensionTiles ?? 0) === ext), champ, smoke, occ, cat)) visible.add(k);
+        for (const k of computeVisible(scene, viewers.filter((v) => (v.extensionTiles ?? 0) === ext), champ, occ, cat)) visible.add(k);
       }
       for (const k of siens) visible.add(k);
       return { visible, light, smoke };
@@ -258,10 +259,10 @@ export function perceivedTiles(s: VisionInput, viewer: Combatant): ReadonlySet<s
   if (!scene || !viewer.pos) return new Set();
   const cat = s.catalogue ?? catalogueDuProcessus();
   const { ambient, sources, smoke } = entreesDeLaLumiere(s, cat);
-  const regard = spectateurDe(scene, s.gameTime, [viewer], viewer.pos, cat);
+  const regard = { ...spectateurDe(scene, s.gameTime, [viewer], viewer.pos, cat), fumee: s.battle ? smokeOf(s.battle, viewer, cat) : [] };
   return perceptionDuCombattant(viewer, [scene, cat, versionDesDatasets(), JSON.stringify([ambient, sources, smoke, regard])], () => {
     const occ = buildOpaque(scene, cat);
-    return computeVisible(scene, [regard], sceneLightField(s, occ, cat, regard.extensionTiles).light, smoke, occ, cat);
+    return computeVisible(scene, [regard], sceneLightField(s, occ, cat, regard.extensionTiles).light, occ, cat);
   });
 }
 

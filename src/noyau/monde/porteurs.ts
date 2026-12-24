@@ -28,7 +28,7 @@ export function* sourcesEnVue(
 ): Generator<Combatant, void, undefined> {
   const depuis = porteur.pos;
   if (!depuis) return;
-  const voit = makeLosMemo(scene, smokeOf(battle), cat).clear;
+  const voit = makeLosMemo(scene, smokeOf(battle, porteur, cat), cat).clear;
   for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
 }
 
