@@ -2676,7 +2676,7 @@ function piloteImmediat(
     // La séquence ouverte ou étendue par l'applier passe avant la suite du pilote. La reprise partagée
     // lui rend le slot s'il est libre ; à sa clôture, le pilote reprend au curseur qu'il a parqué.
     if ((ctx || finSurArret) && !combatALEntree && r.aOuvertOuEtendu) {
-      parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx?.title ?? cur[i].label ?? ''));
+      parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx?.title ?? ''));
       conduireLaSequenceSansSiege(get, set);
       reprendreLaPile(get, set);
       return undefined;
