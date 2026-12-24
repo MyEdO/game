@@ -1,14 +1,16 @@
-import type { Scene } from '../scene';
+import type { Emprise, Scene } from '../scene';
 import { emprisesDuBati, EPS, planAuNiveau, type Emprise3 } from './angles';
 import { coteDuPalier, type EscalierDuBati } from './escaliersDuBati';
 import { toursDeLEnceinte } from './enceinte';
+import type { MaisonMarchande } from './maison';
 
 type Point = { x: number; y: number };
 type Centre = { x: number; z: number };
 type Anneau = Emprise3['anneau'];
+type Courtine = NonNullable<MaisonMarchande['courtines']>[number];
 type Tour = {
-  plan: Emprise3; centre: Centre; riveVers?: string; chenalVers?: string; courtineVers?: string; coudeDeCourtine?: Centre;
-  passageVoute?: boolean; niveau: number; sol: number; escalier?: EscalierDuBati;
+  plan: Emprise3; centre: Centre; riveVers?: string; chenalVers?: string; courtines: readonly Courtine[]; pierre: string;
+  niveau: number; sol: number; escalier?: EscalierDuBati;
   bords: { origine: Point; baies: BaieDeRonde[] }[];
   voisines: Set<Tour>;
 };
@@ -19,6 +21,8 @@ export interface TraveeDeRonde {
   emprise: string; centre: Centre; angle: number; sol: number; type: 'arche' | 'chenal' | 'courtine' | 'passage';
   coupes: number[]; gauche: (z: number) => number; droite: (z: number) => number;
   l: number; r: number; courte?: true;
+  /** La pierre des tours, que prend la courtine. */
+  pierre: string;
 }
 /** Le tablier entre deux tours : son plancher, et l'axe de chacun de ses parapets. */
 export interface TablierDeRonde { emprise: string; niveau: number; sol: number; contour: Point[]; parapets: Point[][] }
@@ -100,8 +104,7 @@ function bordDuTablier(mur: ReturnType<typeof appui>, axe: ReturnType<typeof rep
   return [...angles, z].map((v) => axe.monde(mur.x(v) + mur.sens * 0.003, v));
 }
 
-function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRonde['type'], suite: Map<Point, Point>) {
-  const coude = type === 'courtine' ? depart.coudeDeCourtine : undefined;
+function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRonde['type'], suite: Map<Point, Point>, { coude, sansRonde }: Pick<Courtine, 'coude' | 'sansRonde'>) {
   const debut = repere(depart.centre, coude ?? opposee.centre);
   const fin = coude ? repere(coude, opposee.centre) : debut;
   const g = appui(depart.plan.anneau.map(([x, z]) => debut.local(x, z)), 1);
@@ -111,7 +114,7 @@ function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRo
   const gaucheMax = Math.max(...gauches), droiteMin = Math.min(...droites);
   const l = gaucheMax + 0.85, r = droiteMin - 0.85;
   const { sol } = depart;
-  const commun = { emprise: depart.plan.id, sol, type, coupes };
+  const commun = { emprise: depart.plan.id, sol, type, coupes, pierre: depart.pierre };
   // Intersection des parallèles à chaque profondeur, du pied de la courtine aux chaperons.
   const pente = Math.tan((fin.angle - debut.angle) / 2);
   const joint = (z: number) => debut.longueur - z * pente;
@@ -130,7 +133,7 @@ function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRo
     const portee = r - l < 3 ? { l: gaucheMax, r: droiteMin, courte: true as const } : { l, r };
     plan.travees.push({ ...commun, centre: debut.centre, angle: debut.angle, gauche: g.x, droite: d.x, ...portee });
   }
-  if (!depart.escalier || !opposee.escalier || opposee.niveau !== depart.niveau || Math.abs(opposee.sol - sol) > EPS) return;
+  if (sansRonde || !depart.escalier || !opposee.escalier || opposee.niveau !== depart.niveau || Math.abs(opposee.sol - sol) > EPS) return;
   const a = passage(depart, g, debut), b = passage(opposee, d, fin);
   if (!a || !b) return;
   plan.baies.push(a, b);
@@ -185,10 +188,12 @@ function assembler(composante: Set<Tour>, suite: Map<Point, Point>) {
   }
 }
 
-export function tracerRondes(scene: Scene, escaliers: readonly EscalierDuBati[]): PlanDeRonde {
+/** `enFace` : les tours qu'une courtine rejoint hors de `scene` ; elle s'arrête à leur mur. */
+export function tracerRondes({ emprises: siennes = [], ...scene }: Scene, escaliers: readonly EscalierDuBati[], enFace: readonly Emprise[] = []): PlanDeRonde {
   const plan: PlanDeRonde = { travees: [], baies: [], tabliers: [] };
-  const enceinte = toursDeLEnceinte(scene);
-  const emprises = (scene.emprises ?? []).filter((e) => enceinte.has(e.id));
+  const leurs = new Set(enFace.map((e) => e.id)), reliees = toursDeLEnceinte({ ...scene, emprises: siennes });
+  for (const { id, batisseur: b } of siennes) if (b?.type === 'maisonMarchande') for (const { vers } of b.courtines ?? []) reliees.add(id).add(vers);
+  const emprises = [...siennes, ...enFace].filter((e) => reliees.has(e.id));
   const plans = emprisesDuBati({ ...scene, emprises });
   const tours = new Map<string, Tour>();
   for (const e of emprises) {
@@ -201,25 +206,26 @@ export function tracerRondes(scene: Scene, escaliers: readonly EscalierDuBati[])
       const [x, y] = p.anneau[p.sens > 0 ? i : (i + 1) % p.anneau.length];
       return { origine: { x, y }, baies: [] };
     });
-    tours.set(e.id, { plan: p, centre: e.repere, ...b.tourDeTreuil, courtineVers: b.courtineVers, coudeDeCourtine: b.coudeDeCourtine,
-      passageVoute: b.passageVoute, niveau, sol, escalier, bords, voisines: new Set() });
+    tours.set(e.id, { plan: p, centre: e.repere, ...b.tourDeTreuil, courtines: b.courtines ?? [], pierre: b.pierre,
+      niveau, sol, escalier, bords, voisines: new Set() });
   }
   const ordre = (a: Tour, b: Tour) => a.plan.id.localeCompare(b.plan.id);
   const ordonnees = [...tours.values()].sort(ordre);
   const liaisons = new Set<string>();
   const suite = new Map<Point, Point>();
   for (const t of ordonnees) {
-    function joindre(id: string | undefined, type: TraveeDeRonde['type']) {
+    if (leurs.has(t.plan.id)) continue;
+    function joindre(id: string | undefined, type: TraveeDeRonde['type'], courtine: Pick<Courtine, 'coude' | 'sansRonde'> = {}) {
       const autre = id && tours.get(id);
       if (!autre || autre === t) return;
       const cle = JSON.stringify([t.plan.id, autre.plan.id].sort());
       if (liaisons.has(cle)) return;
       liaisons.add(cle);
-      relier(plan, t, autre, type, suite);
+      relier(plan, t, autre, type, suite, courtine);
     }
     joindre(t.riveVers, 'arche');
     joindre(t.chenalVers, 'chenal');
-    joindre(t.courtineVers, t.passageVoute ? 'passage' : 'courtine');
+    for (const c of t.courtines) joindre(c.vers, c.passageVoute ? 'passage' : 'courtine', c);
   }
   const visites = new Set<Tour>();
   for (const t of ordonnees) {

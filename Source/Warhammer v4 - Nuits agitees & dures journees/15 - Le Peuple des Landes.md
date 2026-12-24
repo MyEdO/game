@@ -120,11 +120,11 @@ Les gnomes croient que leurs dieux ont créé leur race à une époque de grand 
 
 <span id="page-91-0" data-folio="90"></span>
 
-| Dieu   | Sphères                                     | Adorateurs                                      | Offrandes                                                 | Bénédictions                                                     | Miracles                                                                         |
-|--------|---------------------------------------------|-------------------------------------------------|-----------------------------------------------------------|------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| Evawn  | Voyage,<br>Commerce,<br>Vol                 | Marchands,<br>mendiants,<br>voleurs             | Or,<br>objets volés,<br>artefacts étrangers               | Charisme, Courage,<br>Chance, Finesse,<br>Protection, Vigueur    | Saltimbanques, Invitation,<br>Abri de Rhya, Riche,<br>Pauvre, Voleurs            |
-| Mabyn  | Ombres,<br>Vengeance,<br>Magie              | Assassins,<br>sorciers,<br>victimes d'injustice | Ennemis morts des<br>gnomes, épées,<br>artefacts magiques | Bataille, Droiture,<br>Protection, Ténacité,<br>Sagesse, Vigueur | Masque mortuaire,<br>Vous ne m'avez pas vu,<br>n'est-ce pas ?<br>Épée de justice |
-| Ringil | Divertissement,<br>Espionnage,<br>Tromperie | Charlatans,<br>amuseurs, espions                | Secrets, argent, vin                                      | Souffle, Charisme,<br>Conscience, Grâce,<br>La Chasse, Vivacité  | Grâce de Ranald,<br>Justice aveugle,<br>Bondissant comme un cerf                 |
+| Dieu | Sphères | Adorateurs | Offrandes | Bénédictions | Miracles |
+|---|---|---|---|---|---|
+| Evawn | Voyage, Commerce, Vol | Marchands, mendiants, voleurs | Or, objets volés, artefacts étrangers | Charisme, Courage, Chance, Finesse, Protection, Vigueur | Saltimbanques, Invitation, Abri de Rhya, Riche, Pauvre, Voleurs |
+| Mabyn | Ombres, Vengeance, Magie | Assassins, sorciers, victimes d'injustice | Ennemis morts des gnomes, épées, artefacts magiques | Bataille, Droiture, Protection, Ténacité, Sagesse, Vigueur | Masque mortuaire, Vous ne m'avez pas vu, n'est-ce pas ? Épée de justice |
+| Ringil | Divertissement, Espionnage, Tromperie | Charlatans, amuseurs, espions | Secrets, argent, vin | Souffle, Charisme, Conscience, Grâce, La Chasse, Vivacité | Grâce de Ranald, Justice aveugle, Bondissant comme un cerf |
 
 ### **Prêtres gnomes**
 
