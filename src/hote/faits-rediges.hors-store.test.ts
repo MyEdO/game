@@ -24,9 +24,10 @@ import { applyOps, type OpsCtx } from '../engine/ops';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+import { tableTotale } from '../lib/tableTotale';
 
 /** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.475 */
-const malusEgal = (n: number) => Object.fromEntries(DRUNK_CARACS.map((c) => [c, n]));
+const malusEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
 const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>

@@ -22,10 +22,11 @@ import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { tableTotale } from '../lib/tableTotale';
 import { issueDeMarge } from './issueDeTest';
 
 /** Le même malus à chaque Caractéristique de l'ivresse. */
-const malusDIvresseEgal = (n: number) => Object.fromEntries(DRUNK_CARACS.map((k) => [k, n]));
+const malusDIvresseEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
 /** Le malus d'ivresse à l'Intelligence, 0 sans lui. */
 const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'intelligence')[0] ?? 0;
 
