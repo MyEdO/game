@@ -50,7 +50,7 @@ const PILOTES: ProfilDeCompagnie = {
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
 /** La lisière en plein jour : les rencontres `bataille` et `souillee`, dont l'adversaire s'ancre au point d'entrée
- *  `adverse`, la seconde avec un mutant corrompu, et la rencontre `gobelins`, sans adversaire. */
+ *  `adverse`, la seconde avec un mutant corrompu qui tient plus d'un round, et la rencontre `gobelins`, sans adversaire. */
 function lisiere(): Scene {
   const adversaire = { id: 'adverse' };
   return buildScene({
@@ -59,7 +59,7 @@ function lisiere(): Scene {
     encounters: [
       { id: 'bataille', adversaire },
       { id: 'gobelins', enemies: [{ creature: { id: 'jeune-gobelin' }, pos: { x: 22, y: 14 } }] },
-      { id: 'souillee', adversaire, enemies: [{ statblock: { type: 'statblock', char: {}, label: 'Mutant', traits: [{ id: 'corruption', arg: 'mineure' }] }, pos: { x: 22, y: 14 } }] },
+      { id: 'souillee', adversaire, enemies: [{ statblock: { type: 'statblock', char: { B: 200 }, label: 'Mutant', traits: [{ id: 'corruption', arg: 'mineure' }] }, pos: { x: 22, y: 14 } }] },
     ],
   });
 }
