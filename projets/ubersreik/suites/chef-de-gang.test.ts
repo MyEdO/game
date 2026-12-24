@@ -142,8 +142,9 @@ describe('les gros bras au repaire', () => {
     organiser(banc);
     clore(banc);
     niveau(banc, 2);
-    interludeAuLieu(banc, REPAIRE, 1);
-    expect(hommes(banc), 'l’Événement de l’ouverture lui en a pris deux').toEqual([2, 0]);
+    interludeSansEvenement(banc);
+    defendreSonTerritoire(banc);
+    expect(hommes(banc)).toEqual([2, 0]);
     clore(banc);
     expect([repaire(banc)?.niveau, hommes(banc)]).toEqual([1, [2, 0]]);
   }, 60_000);
