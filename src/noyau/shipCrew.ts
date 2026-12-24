@@ -32,6 +32,7 @@ import {
   isFreePayChoice,
   freePayChoiceId,
   recommendedPayChoiceId,
+  facteursDeLEncadrement,
   facteursDuConstat,
   jaugeDuMoral,
   scoreDuMoral,
@@ -47,7 +48,19 @@ import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAuto } from '../engine/cadence';
 import type { DiceSpec } from '../engine/dice';
-import { REGISTRES_DU_BORD, type BattleState, type CampaignVessel, type EtatDeJeu, type Jeu, type RegistreDuBord } from './etat';
+import {
+  REGISTRES_DU_BORD,
+  type BattleState,
+  type CampaignVessel,
+  type Compagnie,
+  type EtatDeJeu,
+  type Jeu,
+  type PosteDInscrit,
+  type PosteDuBord,
+  type RegistreDuBord,
+} from './etat';
+import { perdreUnHomme } from './garde';
+import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
 import type { PairedSense, PassiveMod } from '../engine/ops';
@@ -86,7 +99,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { actorIn, betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
-import { navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
+import { compagnieParId, navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { SeaVoyageState } from './seaVoyageFlow';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -102,7 +115,7 @@ import { avecLesTemps } from './maladiesALaPorte';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
-import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
+import { WORLD_STEP_OWNER, type BatchParticipant } from './pendings';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import {
@@ -267,13 +280,18 @@ export function drPlatsDEquipage(get: Get, ship: Combatant, testTypeId: string):
   return shipSaboteurDR(ship) + navalTestTypeDR(hullNavalTraits(ship, catalogue), testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId);
 }
 
-/** Les gens à bord du navire de campagne : les héros vivants et les inscrits aux registres du bord (`nombreDInscrits`).
- *  L'équipage mange la cale le jour (`consumeCrewProvisions`), les héros à leur entretien (`runDailyUpkeep`). PUR.
- *  MDG 14 l.238, l.287, l.293-302 */
-export function shipboardSouls(s: Pick<JeuDuNoyau, 'party' | 'vessel'>): { heroes: number; crew: number; total: number } {
+/** Les hommes en nombre de la compagnie du groupe (`Compagnie.effectif`), qui embarquent avec lui. MyEdO/game#7672 */
+const troupeDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): Compagnie['effectif'] => compagnieParId(s, s.compagnieDuGroupe)?.effectif;
+
+/** Les gens à bord du navire de campagne : les héros vivants, les inscrits aux registres du bord (`nombreDInscrits`), et la
+ *  troupe du groupe (`troupeDuGroupe`), qui y prend place, mange et prête ses bras sans être inscrite. L'équipage et la troupe
+ *  mangent la cale le jour (`consumeCrewProvisions`), les héros à leur entretien (`runDailyUpkeep`). PUR.
+ *  MDG 12 l.21 ; MDG 14 l.11, l.238, l.287, l.293-302 */
+export function shipboardSouls(s: Pick<JeuDuNoyau, 'party' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>): { heroes: number; crew: number; troupe: number; total: number } {
   const heroes = s.party.filter((h) => !h.dead).length;
   const crew = s.vessel ? nombreDInscrits(s.vessel) : 0;
-  return { heroes, crew, total: heroes + crew };
+  const troupe = s.vessel ? nombreDHommes(troupeDuGroupe(s)) : 0;
+  return { heroes, crew, troupe, total: heroes + crew + troupe };
 }
 
 /** La Caractéristique Équipage du navire `vessel`, 0 sans navire. MDG 12 l.21 */
@@ -344,7 +362,7 @@ export function porteursDesBetes(get: Get, set: SetFn): PorteurABord[] {
 
 /**
  * Les PORTEURS DE MALADIES à bord du navire de campagne : les PJ vivants, puis l'équipage PNJ collectif
- * (`CampaignVessel.porteurDeLEquipage`) tant que son effectif présent (`shipboardSouls`) n'est pas nul. Chacun dit sa
+ * (`CampaignVessel.porteurDeLEquipage`), troupe du groupe comprise, tant que son effectif présent (`shipboardSouls`) n'est pas nul. Chacun dit sa
  * rangée de Test et écrit son état : le collectif teste à la valeur maison `mer-resistance-de-l-equipage`, en rangée de
  * monde. MDG 14 l.172, l.208-209, l.230 ; #4243
  */
@@ -355,7 +373,8 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
   const pjs = s.party.filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
-  if (!s.vessel || !shipboardSouls(s).crew) return pjs;
+  const { crew, troupe } = shipboardSouls(s);
+  if (!s.vessel || !(crew + troupe)) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
   return [...pjs, {
@@ -386,14 +405,14 @@ export function contracterABord(
 }
 
 /** Le minimum requis (É) de la propulsion du jour du navire `ship` et ses présents : le navire de campagne compte ses
- *  héros aptes, lus dans leur état en jeu (`actorIn`), et ses inscrits, une autre coque sa Caractéristique Équipage
+ *  héros aptes, lus dans leur état en jeu (`actorIn`), ses inscrits et la troupe du groupe, une autre coque sa Caractéristique Équipage
  *  moins ses `crewIds` hors d'état (`exposedCrew`, #2853 lecture 4). MDG 12 l.41 ; MDG 13 l.77 ; MDG 14 l.39, l.55 */
 function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): { minimum: number; presents: number } {
   const etat = get();
   const { vessel, party, catalogue } = etat;
   const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
   const minimum = propulsionEnJeu(get, ship).crew;
-  if (campagne) return { minimum, presents: equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)).length + nombreDInscrits(campagne) };
+  if (campagne) return { minimum, presents: equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)).length + shipboardSouls(etat).crew + shipboardSouls(etat).troupe };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
   return { minimum, presents: Math.max(0, nominal - (named.length - exposedCrew(named).length)) };
@@ -762,14 +781,16 @@ export function semainesDuConseil(s: Jeu & Partial<CatalogueDeLaPartie>): number
 }
 
 /** Les facteurs de Moral que suscite la situation du navire de campagne de coque `coque` : une maladie qui y fait rage
- *  (`maladieFaitRage`), des présents sous son minimum requis (`effectifDuNavire`). MDG 14 l.55, l.160, l.172 */
+ *  (`maladieFaitRage`), des présents sous son minimum requis (`effectifDuNavire`), le nombre de ses officiers parmi ses inscrits
+ *  (`facteursDeLEncadrement`). MDG 14 l.55, l.143, l.154, l.160, l.169, l.172, l.179 */
 function facteursDeSituation(get: Get, set: SetFn, coque: Combatant): string[] {
-  const { party, catalogue } = get();
+  const { party, vessel, catalogue } = get();
   const { minimum, presents } = effectifDuNavire(get, coque, []);
   const malade = maladieFaitRage(party, porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER)?.porteur, catalogue);
   return [
     ...(malade ? facteursDuConstat((fait) => fait === 'maladie', catalogue) : []),
     ...(presents < minimum ? facteursDuConstat((fait) => fait === 'manqueDeBras', catalogue) : []),
+    ...facteursDeLEncadrement(inscritsDuBord({ vessel }), party, catalogue),
   ];
 }
 
@@ -869,21 +890,6 @@ export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): strin
 /** Le rôle tenu par défaut par un membre de l'équipage sans autre poste. MDG 14 l.15 */
 export const roleParDefaut = (cat: Catalogue) => collectionDuCatalogue('crewRoles', cat).find((r) => r.parDefaut);
 
-/** Le poste d'un inscrit : son rôle, le registre qui l'y compte, et le terme de son service sans solde (`jusqua`).
- *  MDG 14 l.293-302 ; MDG 15 l.204 */
-export interface PosteDuBord extends Omit<CrewHireATerme, 'count'> { registre: RegistreDuBord }
-
-/** Le `poste` dans le `meta` d'une étape (`posteDeLEtape`). */
-export const metaDuPoste = (poste: PosteDuBord): CascadeStepMeta => ({
-  roleDuMembre: poste.roleId, registreDuMembre: poste.registre, ...(poste.jusqua === undefined ? {} : { jusquaDuMembre: poste.jusqua }),
-});
-
-/** Le poste que porte le `meta` d'une étape (`metaDuPoste`), s'il en porte un. */
-export function posteDeLEtape(meta: CascadeStepMeta | undefined): PosteDuBord | undefined {
-  return meta?.roleDuMembre === undefined || meta.registreDuMembre === undefined ? undefined
-    : { roleId: meta.roleDuMembre, registre: meta.registreDuMembre, ...(meta.jusquaDuMembre === undefined ? {} : { jusqua: meta.jusquaDuMembre }) };
-}
-
 /** Les postes du bord dans leur ordre : les registres de l'équipage par rôle (`REGISTRES_DU_BORD`), chaque inscrit à son
  *  rôle. MDG 14 l.293-302 */
 const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }) => REGISTRES_DU_BORD.flatMap((registre) => (s.vessel?.[registre] ?? []).map((h: CrewHireATerme) => ({ ...h, registre })));
@@ -901,23 +907,35 @@ export function deDesPostesPerdus(s: Pick<Jeu, 'vessel'>, k: number): DiceSpec |
 
 /** Les postes des `k` marins perdus que désigne la `face` du dé (`deDesPostesPerdus`) : pris à intervalle égal dans l'ordre des
  *  registres depuis elle, chaque inscrit à la même chance ; tous quand `k` les vaut. MDG 15 l.202, l.245 */
-export function postesPerdus(s: Pick<Jeu, 'vessel'>, k: number, face = 1): PosteDuBord[] {
+export function postesPerdus(s: Pick<Jeu, 'vessel'>, k: number, face = 1): PosteDInscrit[] {
   const n = s.vessel ? nombreDInscrits(s.vessel) : 0;
   const perdus = Math.min(k, n);
-  return Array.from({ length: perdus }, (_, j) => posteDuMembre(s, (face - 1 + Math.floor((j * n) / perdus)) % n));
+  return Array.from({ length: perdus }, (_, j) => posteDeLInscrit(s, (face - 1 + Math.floor((j * n) / perdus)) % n));
 }
 
 /** Le poste d'indice `i` parmi les inscrits aux registres dans leur ordre, chaque inscrit un poste. MDG 14 l.293-302 */
-export function posteDuMembre(s: Pick<Jeu, 'vessel'>, i: number): PosteDuBord {
+export function posteDeLInscrit(s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }, i: number): PosteDInscrit {
   let reste = i;
   for (const h of inscritsDuBord(s)) {
     if (reste < h.count) return { roleId: h.roleId, registre: h.registre, ...(h.jusqua === undefined ? {} : { jusqua: h.jusqua }) };
     reste -= h.count;
   }
-  return garanti<PosteDuBord>(undefined, i, 'poste du bord');
+  return garanti<PosteDInscrit>(undefined, i, 'poste du bord');
 }
 
-function modifierUnRegistre(vessel: CampaignVessel, { roleId, registre, jusqua }: PosteDuBord, compte: number): CampaignVessel {
+/** Le membre du bord sans fiche d'indice `i` : les inscrits (`posteDeLInscrit`), puis les hommes de la troupe du groupe.
+ *  MDG 14 l.15, l.293-302 */
+export function posteDuMembre(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>, i: number): PosteDuBord {
+  let reste = i - (s.vessel ? nombreDInscrits(s.vessel) : 0);
+  if (reste < 0) return posteDeLInscrit(s, i);
+  for (const { nombre, ...homme } of troupesDe(troupeDuGroupe(s))) {
+    if (reste < nombre) return { homme };
+    reste -= nombre;
+  }
+  return garanti<PosteDuBord>(undefined, i, 'membre de la troupe à bord');
+}
+
+function modifierUnRegistre(vessel: CampaignVessel, { roleId, registre, jusqua }: PosteDInscrit, compte: number): CampaignVessel {
   return { ...vessel, [registre]: ajouterAuRoster(vessel[registre], roleId, compte, jusqua).filter((h) => h.count > 0) };
 }
 
@@ -940,7 +958,7 @@ export function applyVesselCrewLoss(
   get: Get,
   set: SetFn,
   delta: number,
-  selection: PosteDuBord | { postes: readonly PosteDuBord[] },
+  selection: PosteDInscrit | { postes: readonly PosteDInscrit[] },
   raison: RaisonDEquipage,
   source?: SourceDuFait,
 ): { applique: Applique; variation: number } {
@@ -956,7 +974,7 @@ export function applyVesselCrewLoss(
   } else {
     suivant = modifierUnRegistre(suivant, selection, -variation);
   }
-  const apres = nombreDInscrits(suivant) ? suivant : avecLEquipage(suivant, undefined);
+  const apres = nombreDInscrits(suivant) || shipboardSouls(etat).troupe ? suivant : avecLEquipage(suivant, undefined);
   set({ vessel: apres });
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
   const role = 'roleId' in selection
@@ -984,17 +1002,25 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
   return coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue)))] : [];
 }
 
-/** Le membre de l'équipage au `poste` comme combattant : le profil de son rôle (`CrewRoleData.profil`), nommé par son
- *  rôle, en camp `pnj`, sans case. MDG 14 l.305-380 */
+/** Le membre du bord au `poste` comme combattant, en camp `pnj`, sans case : un inscrit au profil de son rôle
+ *  (`CrewRoleData.profil`), nommé par lui ; un homme de la troupe à son propre profil. MDG 14 l.305-380 */
 export function membreDuBord(poste: PosteDuBord, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  if ('homme' in poste) return pnjSansCase({ ref: poste.homme.id }, id, garanti(entreeDe('creatures', poste.homme.id, cat), poste.homme.id, 'profil d’un homme de la troupe').label, cat);
   const role = garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage');
   return pnjSansCase({ ref: role.profil.id }, id, role.label, cat);
 }
 
-/** Un membre de l'équipage au `poste` meurt : l'effectif perd une personne (`applyVesselCrewLoss`), et son registre une
- *  personne à son rôle. Rend son fait `equipage`. LDB 18 l.34 ; MDG 14 l.293-302 */
+/** Un membre du bord au `poste` meurt : son registre perd une personne à son rôle (`applyVesselCrewLoss`), ou la troupe du
+ *  groupe un homme (`perdreUnHomme`). Rend son fait `equipage`. LDB 18 l.34 ; MDG 14 l.293-302 */
 export function perdreUnMembreDuBord(get: Get, set: SetFn, poste: PosteDuBord): Applique {
-  return applyVesselCrewLoss(get, set, 1, poste, 'mort').applique;
+  if (!('homme' in poste)) return applyVesselCrewLoss(get, set, 1, poste, 'mort').applique;
+  perdreUnHomme(get, set, get().compagnieDuGroupe, poste.homme);
+  const etat = get();
+  const vessel = garanti(etat.vessel, poste.homme.id, 'navire du mort');
+  const { crew, troupe } = shipboardSouls(etat);
+  if (!(crew + troupe)) set({ vessel: avecLEquipage(vessel, undefined) });
+  const coque = garanti(navireVise(etat)?.coque, vessel.vehicleId, 'coque du navire de campagne');
+  return [entreeDeFait(coque, faitDEquipage(coque, 'mort', -1, espacesDEquipageOccupes(etat, vessel, etat.catalogue), effectifNominal(vessel, etat.catalogue)))];
 }
 
 /** Le jet de d100 auquel, ou en dessous duquel, un membre de l'équipage déserte à la relâche accordée : le plus haut
@@ -1014,7 +1040,7 @@ export function desDeLaDesertion(get: Get): { spec: DiceSpec; chacunSous: number
 /** Les membres de l'équipage aux `rangs` désertent : leurs postes sont perdus. MDG 14 l.187-202 */
 export function deserter(get: Get, set: SetFn, rangs: readonly number[]): Applique {
   const vessel = garanti(get().vessel, 'desertion', 'navire de campagne');
-  const postes = rangs.map((i) => posteDuMembre({ vessel }, i));
+  const postes = rangs.map((i) => posteDeLInscrit({ vessel }, i));
   return postes.length ? applyVesselCrewLoss(get, set, postes.length, { postes }, 'desertion').applique : [];
 }
 

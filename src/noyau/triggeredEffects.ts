@@ -89,9 +89,8 @@ import { autresDuLien, porteurParId, possessionEnJeu, tientLeTour } from './mond
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
-import { distanceDeCombat } from './monde/footprint';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
-import { tileSeenByFoe } from './monde/lineOfSight';
+import { distanceDeCombat, tileSeenByFoe } from './monde/lineOfSight';
 import { smokeOf, combatantsWithinRadius } from './monde/combatGeometry';
 import { echelleDe } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';

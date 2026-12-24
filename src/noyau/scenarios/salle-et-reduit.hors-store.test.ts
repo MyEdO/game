@@ -4,7 +4,7 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/salle-et-reduit';
 import { mountMovement } from '../mount';
-import { distanceDeCombat } from '../monde/footprint';
+import { distanceDeCombat } from '../monde/lineOfSight';
 
 describe('« La salle et le réduit » : le combat s’engage sans détour (anti-grind)', () => {
   it('à l’ouverture du combat, chaque héros atteint au contact un gobelin d’un seul Mouvement, en ligne droite dans la salle', () => {

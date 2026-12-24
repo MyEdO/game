@@ -209,7 +209,7 @@ export function atelierDeBati(): AtelierDeBati {
 }
 
 /** Les triangles d'une face, en rangs de ses sommets : `face` de `city.js` jusqu'à 4 sommets, `trianglesDuPolygone` au-delà. */
-function trianglesDeLaFace(pts: readonly PointDeBati[]): [number, number, number][] {
+export function trianglesDeLaFace(pts: readonly PointDeBati[]): [number, number, number][] {
   if (pts.length === 3) return [[0, 1, 2]];
   if (pts.length === 4) return [[0, 1, 2], [0, 2, 3]];
   const poly: Vec3[] = pts.map(([x, y, z]) => ({ x, y, z }));
