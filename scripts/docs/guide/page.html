@@ -77,7 +77,7 @@ th,td{text-align:left;padding:5px 6px 5px 0;border-bottom:1px solid var(--line);
 <script type="application/json" id="donnees">__DONNEES__</script>
 <script>
 {
-const { chapitres, listes: catalogue, noms, motsDeJoueur, jour } = JSON.parse(document.getElementById('donnees').textContent)
+const { chapitres, listes: catalogue, noms, motsDeJoueur, synonymes, jour } = JSON.parse(document.getElementById('donnees').textContent)
 const COEUR = { 4: 'LDB', 5: 'CRB' }
 const nom = (livre) => livre === 'LDB' ? 'Livre de base 4e' : livre === 'CRB' ? 'Livre de base 5e' : noms[livre]
 const estCoeur = (livre) => livre === 'LDB' || livre === 'CRB'
@@ -223,7 +223,7 @@ function afficherSujet({ sujet }, ouvrir) {
   const enPlus = new Map(sujet[2].map(([rubrique, siens]) => [rubrique, siens.map(lieuDe).filter(ouvrable).map(({ nom, cle }) => ligne(cle, nom)).join('')]))
   const rubriques = [...Map.groupBy(chapitre, (b) => b.g)].map(([g, parties]) => `<section>${g && g !== titreDe(sujet) ? `<h2>${g}</h2>` : ''}${parties.map((b) => partieHtml(b, blocs.find(({ t }) => t === b.t), ouvrir ? slug(b.t) === ouvrir : chapitre.length === 1, dites.get(b.t))).join('')}${enPlus.get(g) ?? ''}</section>`).join('')
   const seules = [...enPlus].filter(([g, html]) => html && !chapitre.some((b) => b.g === g)).map(([g, html]) => `<section><h2>${g}</h2>${html}</section>`).join('')
-  page.innerHTML = `${tete(titreDe(sujet), livres)}${chapitre.length || seules ? `${chapitre.length > 1 ? '<button class="tous" data-deplier></button>' : ''}${rubriques}${seules}` : manque(sujet)}${liste ? `<section><h2>${liste.titre}</h2>${cadreDeListe()}</section>` : ''}`
+  page.innerHTML = `${tete(titreDe(sujet), livres)}${aLire(sujet) ? '' : manque(sujet)}${chapitre.length > 1 ? '<button class="tous" data-deplier></button>' : ''}${rubriques}${seules}${liste ? `<section><h2>${liste.titre}</h2>${cadreDeListe()}</section>` : ''}`
   if (liste) remplirLaListe(liste, new Set([...dites.values()].map(([cle]) => cle)))
   lierLesNoms()
   comparer = (titre) => comparaison(blocs.find(({ t }) => t === titre))
@@ -331,19 +331,35 @@ function uneFaute(a, b) {
   return a.slice(n + 1) === b.slice(n) || a.slice(n) === b.slice(n + 1) || a.slice(n + 1) === b.slice(n + 1) || (a[n] === b[n + 1] && a[n + 1] === b[n] && a.slice(n + 2) === b.slice(n + 2))
 }
 /** Ce que vaut le meilleur mot de `noms` pour le mot cherché : 1 le mot même, moins pour son début, sa famille ou une faute, 0 rien. */
-const accord = (mot, noms) => noms.reduce((note, nom) => Math.max(note, nom === mot ? 1 : nom.startsWith(mot) ? 0.9 : memeFamille(mot, nom) ? 0.8 : uneFaute(mot, nom) ? 0.6 : 0), 0)
-const PETITS = new Set(['a', 'au', 'aux', 'd', 'de', 'des', 'du', 'en', 'et', 'l', 'la', 'le', 'les', 'ou', 'par', 'pour', 'sa', 'se', 'ses', 'son', 's', 'sur', 'un', 'une'])
-/** La note d'un nom pour les mots cherchés : tous y sont, plus haute s'il ne dit rien d'autre. */
-function proximite(titre, mots) {
-  const noms = motsDe(titre)
-  const accords = mots.map((m) => accord(m, noms))
-  const vides = noms.filter((n) => !PETITS.has(n)).length
-  return accords.includes(0) ? 0 : 100 * Math.min(...accords) + 60 * Math.min(1, mots.length / Math.max(1, vides)) + (plat(titre).startsWith(mots[0]) ? 10 : 0)
+const accord = (mot, noms) => noms.reduce((note, nom) => Math.max(note, nom === mot ? 1 : mot.length > 2 && nom.startsWith(mot) ? 0.9 : memeFamille(mot, nom) ? 0.8 : uneFaute(mot, nom) ? 0.6 : 0), 0)
+const PETITS = new Set(['a', 'au', 'aux', 'avec', 'd', 'dans', 'de', 'des', 'du', 'en', 'et', 'l', 'la', 'le', 'les', 'ma', 'mes', 'mon', 'ou', 'par', 'pour', 'sa', 'se', 'ses', 'son', 's', 'sur', 'ta', 'tes', 'ton', 'un', 'une'])
+const pleins = (texte) => { const dits = motsDe(texte), utiles = dits.filter((m) => !PETITS.has(m)); return utiles.length ? utiles : dits }
+const familles = synonymes.map((famille) => famille.map(pleins))
+/** Ce qui est cherché, terme par terme : chaque terme avec ses autres noms, chacun une suite de mots. */
+function termesDe(texte) {
+  const mots = pleins(texte), termes = []
+  for (let i = 0; i < mots.length;) {
+    const dite = (nom) => nom.length <= mots.length - i && nom.every((n, k) => n === mots[i + k] || memeFamille(n, mots[i + k]))
+    const siennes = familles.flatMap((f) => f.filter(dite).map((nom) => [nom.length, f]))
+    const long = Math.max(1, ...siennes.map(([n]) => n))
+    termes.push([mots.slice(i, i + long), ...siennes.filter(([n]) => n === long).flatMap(([, f]) => f.filter((nom) => nom.length < long || !dite(nom)))])
+    i += long
+  }
+  return termes
 }
-/** Combien un texte parle des mots cherchés : ils y sont tous, surtout en gras. */
-function presence({ gras, corps }, mots) {
-  const fois = mots.map((m) => { const long = m.length > 3; const la = (l) => l.filter((n) => n === m || (long && (n.startsWith(m) || memeFamille(m, n)))).length; return 4 * la(gras) + la(corps) })
-  return fois.includes(0) ? 0 : 20 + Math.min(50, 5 * Math.min(...fois))
+/** La note d'un terme : son meilleur nom, dont chaque mot est là. Un autre nom que celui qui est cherché vaut un peu moins. */
+const noteDuTerme = (noms, deMot) => noms.reduce((note, nom, i) => Math.max(note, (i ? 0.9 : 1) * Math.min(...nom.map(deMot))), 0)
+/** La note d'un nom pour les termes cherchés : tous y sont, plus haute s'il ne dit rien d'autre. */
+function proximite(titre, termes) {
+  const noms = motsDe(titre)
+  const accords = termes.map((t) => noteDuTerme(t, (m) => accord(m, noms)))
+  const vides = noms.filter((n) => !PETITS.has(n)).length
+  return accords.includes(0) ? 0 : 100 * Math.min(...accords) + 60 * Math.min(1, termes.length / Math.max(1, vides)) + (plat(titre).startsWith(termes[0][0][0]) ? 10 : 0)
+}
+/** Combien de fois un texte dit chaque terme cherché ; un mot en gras en vaut quatre. */
+function foisDits({ gras, corps }, termes) {
+  const deMot = (m) => { const long = m.length > 3; const la = (l) => l.filter((n) => n === m || (long && (n.startsWith(m) || memeFamille(m, n)))).length; return 4 * la(gras) + la(corps) }
+  return termes.map((t) => noteDuTerme(t, deMot))
 }
 const textes = new Map()
 /** Les mots d'une partie dans l'édition choisie : ceux en gras, et les autres. */
@@ -356,30 +372,41 @@ function texteDe(b, cle) {
   return textes.get(place)
 }
 
-/** Les pages qui répondent aux mots cherchés, la meilleure d'abord : `{ cle, titre, sous, livres }`, avec ses suppléments. */
-function trouver(mots) {
+/** Les pages qui répondent aux termes cherchés, la meilleure d'abord : `{ cle, titre, sous, livres }`, avec ses suppléments. */
+function trouver(termes) {
   const parCle = new Map()
   const garde = (note, cle, titre, sous, livres) => { if (note > (parCle.get(cle)?.note ?? 15)) parCle.set(cle, { note, cle, titre, sous, livres }) }
-  const trouvees = []
+  const trouvees = [], presque = []
   for (const { liste, f } of fiches.values()) {
-    const note = proximite(f[1], mots)
+    const note = proximite(f[1], termes)
     if (note && enVigueur(f) && !sujetDeLaFiche.has(f[0])) trouvees.push([note, f, liste.genre])
   }
   const homonymes = Map.groupBy(trouvees, ([, f, genre]) => `${genre} ${plat(f[1])}`)
   for (const [note, f, genre] of trouvees) garde(note, f[0], f[1], homonymes.get(`${genre} ${plat(f[1])}`).length > 1 ? `${genre}, ${nom(livreDe(f)[0])}` : genre, [livreDe(f)[0]])
-  for (const { nom, cle, titre } of autresNoms()) { const note = proximite(nom, mots); if (note) garde(note + 15, cle, nom, titre, []) }
+  for (const { nom, cle, titre } of autresNoms()) { const note = proximite(nom, termes); if (note) garde(note + 15, cle, nom, titre, []) }
   for (const [cle, { chapitre, sujet }] of sujets) {
     const blocs = reglesEnVigueur(sujet[1])
     if (!aLire(sujet)) continue
     const depuis = lieux.find((l) => l.cle === cle)?.depuis ?? chapitre
-    const dits = (partie) => (motsDeJoueur[partie ? `${sujet[0]}~${partie}` : sujet[0]] ?? []).reduce((n, m) => Math.max(n, proximite(m, mots)), 0)
-    const note = Math.max(proximite(titreDe(sujet), mots), dits())
+    const dits = (noms) => noms.reduce((n, m) => Math.max(n, proximite(m, termes)), 0)
+    const siens = motsDeJoueur[sujet[0]] ?? []
+    const note = dits([titreDe(sujet), ...siens])
     if (note) garde(note + 30, cle, titreDe(sujet), depuis, livresDe(blocs))
     for (const b of blocs) {
-      const titre = Math.max(proximite(b.t, mots), dits(b.t))
-      const vaut = titre ? titre + 20 : Math.max(proximite(`${b.t} ${titreDe(sujet)}`, mots) && !note ? 75 : 0, presence(texteDe(b, `${cle}~${b.t}`), mots))
-      garde(vaut, `${cle}~${slug(b.t)}`, b.t, titreDe(sujet), livresDe([b]))
+      const autres = [...motsDeJoueur[`${sujet[0]}~${b.t}`] ?? [], ...new Set(b.r.map(({ o }) => o).filter(Boolean))]
+      const titre = dits([b.t, ...autres])
+      const la = [`${cle}~${slug(b.t)}`, b.t, titreDe(sujet), livresDe([b])]
+      const fois = foisDits(texteDe(b, `${cle}~${b.t}`), termes)
+      garde(titre ? titre + 20 : Math.max(proximite(`${b.t} ${titreDe(sujet)}`, termes) && !note ? 75 : 0, fois.includes(0) ? 0 : 20 + Math.min(50, 5 * Math.min(...fois))), ...la)
+      const noms = motsDe([b.t, titreDe(sujet), ...siens, ...autres].join(' '))
+      presque.push([termes.map((t, i) => Math.max(noteDuTerme(t, (m) => accord(m, noms)), Math.min(0.6, fois[i] / 10))), la])
     }
+  }
+  if (termes.length > 1) {
+    // un terme pèse d'autant plus que peu de parties le disent
+    const poids = termes.map((_, i) => Math.log(1 + presque.length / (1 + presque.filter(([parts]) => parts[i]).length)))
+    const total = poids.reduce((n, p) => n + p)
+    for (const [parts, la] of presque) garde(75 * parts.reduce((n, part, i) => n + part * poids[i], 0) / total, ...la)
   }
   return [...parCle.values()].sort((a, b) => b.note - a.note)
 }
@@ -391,9 +418,9 @@ function avecTousLesLivres(lire) {
   try { return lire() } finally { etat.sans = sans }
 }
 /** Les réponses des livres choisis, puis celles qu'un livre décoché ajouterait, sous son nom. */
-function reponses(mots) {
-  const trouves = trouver(mots), cles = new Set(trouves.map(({ cle }) => cle))
-  const ailleurs = Object.values(etat.sans).some(Boolean) ? avecTousLesLivres(() => trouver(mots)).filter(({ cle, note, livres }) => note > 60 && !cles.has(cle) && livres.some((l) => etat.sans[l])).slice(0, 12) : []
+function reponses(termes) {
+  const trouves = trouver(termes), cles = new Set(trouves.map(({ cle }) => cle))
+  const ailleurs = Object.values(etat.sans).some(Boolean) ? avecTousLesLivres(() => trouver(termes)).filter(({ cle, note, livres }) => note > 45 && !cles.has(cle) && livres.some((l) => etat.sans[l])).slice(0, 12) : []
   return `${resultats(trouves.map(({ cle, titre, sous }) => ligne(cle, titre, sous))) || '<p class="note">Rien trouvé.</p>'}${ailleurs.length ? `<h2>Dans un livre que tu n’as pas coché</h2>${ailleurs.map(({ cle, titre, livres }) => ligne(cle, titre, livres.filter((l) => etat.sans[l]).map(nom).join(', '))).join('')}` : ''}`
 }
 const PREMIERS = 30
@@ -405,8 +432,7 @@ function afficherLAccueil() {
     <div id="sujets"></div>`
   filtrer = () => {
     const cible = document.getElementById('sujets')
-    const dits = motsDe(etat.recherche), utiles = dits.filter((m) => !PETITS.has(m)), mots = utiles.length ? utiles : dits
-    if (mots.join('').length > 1) { cible.innerHTML = reponses(mots); return }
+    if (pleins(etat.recherche).join('').length > 1) { cible.innerHTML = reponses(termesDe(etat.recherche)); return }
     const visees = new Set(lieux.map(({ cle }) => cle))
     cible.innerHTML = `${chapitres.map(([titre, siens, siennes]) => {
       // un sujet qu'un autre ouvre en entier, ou partie par partie, n'a pas de ligne ici
@@ -419,7 +445,8 @@ function afficherLAccueil() {
   filtrer()
 }
 
-const adresse = () => decodeURIComponent(location.hash.slice(1))
+/** L'adresse lue ; mal écrite, elle mène à l'accueil. */
+const adresse = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
 function afficher() {
   const ou = sujetDeLaFiche.get(adresse()) ?? adresse()
   const [cle, bloc] = ou.split('~')
@@ -440,8 +467,10 @@ function reafficher(etats = plis()) {
 /** Ce que chaque page avait à l'écran, pour la retrouver au retour. */
 const quittees = new Map()
 history.scrollRestoration = 'manual'
-let ici = adresse(), pas = 0
+let ici = adresse()
+if (!history.state) history.replaceState({ duGuide: false }, '')
 const changerDePage = () => {
+  if (!history.state) history.replaceState({ duGuide: true }, '')
   const retour = quittees.get(adresse())
   etat.recherche = retour?.recherche ?? ''
   ici = adresse()
@@ -452,7 +481,7 @@ const changerDePage = () => {
 const quitter = () => quittees.set(ici, { hauteur: scrollY, recherche: etat.recherche, plis: plis() })
 addEventListener('hashchange', changerDePage)
 page.addEventListener('click', (e) => {
-  if (e.target.closest('a')) { quitter(); quittees.delete(decodeURIComponent(e.target.closest('a').hash.slice(1))); pas++; return }
+  if (e.target.closest('a')) { quitter(); quittees.delete(decodeURIComponent(e.target.closest('a').hash.slice(1))); return }
   const d = e.target.closest('button')?.dataset
   if (!d) return
   if (d.edition) { etat.edition = Number(d.edition); garder(); reafficher() }
@@ -460,7 +489,7 @@ page.addEventListener('click', (e) => {
   else if (d.livre) { etat.sans[d.livre] = !etat.sans[d.livre]; garder(); reafficher() }
   else if (d.tous || d.aucun) { for (const l of (d.tous || d.aucun).split('|')) etat.sans[l] = !d.tous; garder(); reafficher() }
   else if ('deplier' in d) { const plies = page.querySelector('[data-partie]:not([open])'); for (const p of page.querySelectorAll('[data-partie]')) p.open = Boolean(plies) }
-  else if ('retour' in d) { if (pas) { pas--; history.back() } else location.hash = '' }
+  else if ('retour' in d) { if (history.state?.duGuide) history.back(); else location.hash = '' }
 })
 page.addEventListener('input', (e) => {
   if (e.target.id === 'recherche') { etat.recherche = e.target.value; filtrer(); return }

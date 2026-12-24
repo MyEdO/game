@@ -213,12 +213,25 @@ test('une rangée de table ne redit pas son titre', () => {
 test('un supplément converti garde le compte d’une valeur, et dit l’Élan', () => {
   assert.equal(convertiEn5e('votre Force augmente de +10'), 'votre Force augmente de +10')
   assert.match(convertiEn5e('Tu gagnes 2 Avantages.'), /Élan/)
+  assert.equal(convertiEn5e('une Force de +10, et une Valeur de +10'), 'une Force de +10, et une Valeur de +10')
+  assert.equal(convertiEn5e("−5 aux Tests d'Agilité"), '−5 en Agilité')
 })
 
 test('un renvoi aux pages d’un livre s’efface, et la phrase reste', () => {
   assert.equal(sansPages('Il gagne le Trait *Peur 2* (voir page 338).'), 'Il gagne le Trait *Peur 2*.')
   assert.equal(sansPages('Il gagne le Trait *Peur 2* (LDB, durée 3 Rounds).'), 'Il gagne le Trait *Peur 2* (LDB, durée 3 Rounds).')
+  assert.equal(sansPages('Il porte plus (voir p293) que toi.'), 'Il porte plus que toi.')
   assert.equal(sansPages('Lance les dés. Consultez la page 181 du Livre de Base.'), 'Lance les dés.')
+})
+
+test('une liste écrite juste sous sa phrase reste une liste', () => {
+  const compendium = { '4e': { a: [{ id: 'x', label: 'X', source: { book: 'LDB' }, desc: 'Au choix :\n- un\n- deux' }] }, '5e': { a: [] } }
+  assert.match(listesDuCatalogue(compendium, [{ titre: 'A', de: ['a'], nom: 'A' }])[0][2][0][5], /<p>Au choix :<\/p><div class="li">un<\/div><div class="li">deux<\/div>/)
+})
+
+test('les milles se lisent en kilomètres', () => {
+  const page = (html) => pageDuGuide('__DONNEES__', { chapitres: [['C', [['S', [{ g: '', t: 'P', r: [{ h: { 4: html } }] }], []]], []]], listes: [], motsDeJoueur: {}, synonymes: [], jour: '' })
+  assert.match(page('à 1 mille, ou 1d10 milles'), /à 1,6 km, ou 1d10 × 1,6 km/)
 })
 
 test('un fait se lit comme on le dit à la table', () => {
@@ -263,6 +276,8 @@ test('d’une liste de tables déjà lue, seules restent celles qu’un sujet ci
   const [[, , tables], [, , [[, , , , , trait]]]] = listesDuCatalogue(compendium, listes, {}, undefined, new Set(['tables/oups']))
   assert.deepEqual(tables.map(([cle]) => cle), ['tables/oups'])
   assert.match(trait, /Effet de siphon/)
+  const [, [, , [[, , , , , finie]]]] = listesDuCatalogue(compendium, [{ ...listes[0], finit: { perdue: 'traits/t' } }, listes[1]], {}, undefined, new Set(['tables/oups', 'tables/siphon']))
+  assert.match(finie, /Effet de perdue/)
 })
 
 test('la règle écrite en français pour la 5e ne se lit qu’en 5e ; une page seule garde l’entrée de la 4e', () => {

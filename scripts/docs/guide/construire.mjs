@@ -14,6 +14,7 @@ import { traducteurDe } from './traduction.mjs'
 import CATALOGUE from './catalogue.json' with { type: 'json' }
 import VF from './vf.json' with { type: 'json' }
 import MOTS from './mots-de-joueur.json' with { type: 'json' }
+import SYNONYMES from './synonymes.json' with { type: 'json' }
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
 
 const CIBLE = 'dist/guide-des-regles/index.html'
@@ -24,6 +25,6 @@ const chapitres = chapitresDe(sectionsDeLAtlas(), SOMMAIRE, LECTEUR_DU_DISQUE, l
 const citees = new Set(chapitres.flatMap(([, sujets]) => sujets.flatMap(([, blocs]) => blocs.flatMap(({ r }) => r.flatMap(({ t }) => t ?? [])))))
 const listes = listesDuCatalogue(compendium, CATALOGUE, VF, traducteurDe(termesDuCatalogue()), citees)
 mkdirSync(dirname(CIBLE), { recursive: true })
-writeFileSync(CIBLE, pageDuGuide(readFileSync(SQUELETTE, 'utf8'), { chapitres, listes, motsDeJoueur: MOTS, jour: new Date().toISOString().slice(0, 10) }))
+writeFileSync(CIBLE, pageDuGuide(readFileSync(SQUELETTE, 'utf8'), { chapitres, listes, motsDeJoueur: MOTS, synonymes: SYNONYMES, jour: new Date().toISOString().slice(0, 10) }))
 console.log(`${CIBLE} : ${chapitres.reduce((n, [, sujets]) => n + sujets.length, 0)} sujets, ${listes.reduce((n, [, , fiches]) => n + fiches.length, 0)} fiches`)
 process.exit(0) // le chargeur de Vite garde le processus ouvert

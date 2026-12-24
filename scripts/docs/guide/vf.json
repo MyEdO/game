@@ -583,7 +583,14 @@
     "rancune-ancestrale": "Choisis un peuple ou une faction : Orques, Gobelins, Skavens, Trolls, Démons de Khorne… Tu l'inscris à ton Livre des Rancunes, d'une rancune que rien ne règle. Chaque **victoire importante** contre lui te donne **50 PX**. À chaque nouvel achat, une autre faction.\n\nLe MJ peut donner plus pour une faction plus petite : 75 PX pour une tribu gobeline précise, 100 pour une lignée humaine.",
     "beni-d-isha": "**Réservé aux elfes.** Tu as été novice d'Isha et tu as reçu la bénédiction de la Reine éternelle en Ulthuan, ou d'Ariel en Athel Loren. Tu peux maintenant prendre le Talent *Haute Magie*.",
     "haute-magie": "**Réservé aux Slanns et aux elfes *Béni d'Isha*.**\n- **La première fois** : tu lances les sorts des huit Domaines des Couleurs sans que le manque d'un Vent t'en empêche, et tu apprends 1 sort de Haute Magie. La règle qui limite à un seul Domaine ne vaut plus pour toi.\n- **Chaque fois d'après** : 1 sort de Haute Magie de plus.\n- **Un sort réussi** : ton niveau dans ce Talent s'ajoute au DR de Surincantation, pour les effets en plus des sorts de Haute Magie.",
-    "assistant-animal": "Pour un animal familier. Il peut aider le lanceur auquel il est lié à ses Tests de Focalisation et de Langue (Magick), et aussi à ceux de Survie en extérieur, ou de Perception quand la magie est en jeu. Il donne le **+10** habituel, qu'il ait la Compétence ou non."
+    "assistant-animal": "Pour un animal familier. Il peut aider le lanceur auquel il est lié à ses Tests de Focalisation et de Langue (Magick), et aussi à ceux de Survie en extérieur, ou de Perception quand la magie est en jeu. Il donne le **+10** habituel, qu'il ait la Compétence ou non.",
+    "infatigable": [
+      "",
+      "Un dos solide, rompu au dur labeur. **+1 DR** à tout Test opposé de Force, et **1 Enc** de plus à porter. Pris une seconde fois : **+3 DR**, et **3 Enc**.",
+      127
+    ],
+    "sang-d-aenarion": "Tu descends du premier roi Phénix, promis à un destin exceptionnel : **1 Point de Destin de plus** à la création.\n\n**À la fin de chaque semaine**, Test de Calme Accessible (+20), ou tu gagnes le Trait *Yenlui (sombre)*.\n\n**Khaine pèse sur toi** : une folie tirée à la création agit comme une mutation mentale, sans compter comme une mutation.",
+    "elfe-ancien": "Tu as vécu une ou plusieurs époques d'Ulthuan. Chacune te donne une Carrière passée et un fardeau, **et tous s'ajoutent**. Seul le Test de *Yenlui* de la semaine ne se cumule pas : garde celui de ton époque de naissance."
   },
   "traits": {
     "a-distance": "L'arme à distance de la créature et sa munition, puis entre parenthèses sa Compétence et ses Dégâts en tout, sa portée en mètres, ses Atouts et Défauts. *Arc et flèches (30/+7) 50 mètres, Empaleuse* : 30 pour toucher, +7 Dégâts.",
@@ -762,7 +769,7 @@
     "cameleon": "La créature prend la couleur de ce qui l'entoure. La repérer : **−4 DR** au Test de Perception, −2 si elle bouge. Lui tirer dessus : **−2 DR** au Test de Projectiles.",
     "telepathie-animale": "Le Familier et son lanceur de sorts se parlent sans un mot ni un bruit, à **4 mètres** au plus. L'un ou l'autre peut commencer. Ce qu'ils se disent est aussi compliqué que l'Intelligence de l'animal le permet.",
     "messager-ade3": "Le Familier porte un message jusqu'à **(Intelligence) milles**, sans Test pour suivre des consignes compliquées loin de son maître. Le message est écrit, ou dit de vive voix par un Familier qui a la Compétence Langue voulue. Un pays inconnu peut le retarder ou le mettre en danger.",
-    "partage-sensoriel": "Le lanceur de sorts voit, entend et sent par son Familier, jusqu'à une distance en milles égale à la **plus basse** de leurs deux Forces Mentales. Il ne peut pas lancer de sort par lui, ni lui parler par télépathie à plus de 4 mètres.",
+    "partage-sensoriel": "Le lanceur de sorts voit, entend et sent par son Familier, jusqu'à la **plus basse** de leurs deux Forces Mentales × 1,6 km. Il ne peut pas lancer de sort par lui, ni lui parler par télépathie à plus de 4 mètres.",
     "invisibilite": "**Une fois par jour**, le Familier devient presque transparent pendant (Force Mentale) heures, sans pouvoir arrêter plus tôt. Le remarquer demande un **Test de Perception Très difficile (−30)**. S'il se cache, seul *Perception de la magie* permet de le voir.",
     "regard-vampirique": "Le vampire plonge ses yeux dans ceux d'une cible ; en combat, c'est son Action. S'il gagne un **Test opposé** de sa Force Mentale contre le Calme de la cible, elle lui obéit en tout pendant **1 + DR heures**. Elle peut se libérer par un **Test de Calme Accessible (+20)** quand il lui ordonne ce qui la révolte, ou en dépensant 1 point de Détermination.",
     "attaquant-immobile": "Une plante ou une bête fixée à sa place, plus piège que combattant. Elle a l'*Immunité psychologique*, ne poursuit pas, ne charge pas, ne fuit pas, ne grimpe pas : elle ne fait que ses attaques.\n\n**Qui passe à son Allonge** est Engagé, et elle peut l'attaquer aussitôt en le rendant *Surpris*.\n\n| Taille | Allonge |\n|---|---|\n| Minuscule ou Très petite | Très courte |\n| Petite | Courte |\n| Moyenne | Moyenne |\n| Grande | Longue |\n| Énorme | Très longue |\n| Monstrueuse | Considérable |\n\n**Pour la repérer** dans les fourrés : un **Test de Perception Intermédiaire (+0)**, puis un Test de Savoir qui convient pour savoir ce que c'est. Raté l'un ou l'autre, on ne voit pas le danger.",
@@ -793,7 +800,8 @@
     "vigueur-mortuaire": "Les morts-vivants à moins de 8 mètres de la charrette ignorent le Trait *Instable*. Elle, non.",
     "glas-des-morts": "Tout sort du Domaine de la Nécromancie lancé à moins de 8 mètres de la charrette l'est à **+20**. Cesse si elle est détruite.",
     "brasero-de-malefeu": "Certaines charrettes portent un brasero de malepierre au lieu d'une cloche : **−20** à tous les Tests de Savoir (Magie) à moins de 8 mètres. Il remplace l'aide aux nécromanciens.",
-    "arboricole": "Dans les bois, elle ajoute son Bonus d'Agilité en DR à ses Tests d'Escalade et de Discrétion."
+    "arboricole": "Dans les bois, elle ajoute son Bonus d'Agilité en DR à ses Tests d'Escalade et de Discrétion.",
+    "longue-barbe": "Au moins 120 ans de vie, et un grand prestige chez les nains.\n\n**Devant d'autres nains**, son Statut compte comme Or 1, ou 1 de Standing de plus s'il est déjà Or. Ce Statut joue sur les Tests sociaux, pas sur ses revenus.\n\n**Têtu** : +10 à tout Test pour éviter un État ou s'en défaire."
   },
   "maneuvers": {
     "langue-prehensile": "En perdant l'Élan, attaque gratuite à distance, Dégâts BF +0. Portée fixée par le MJ, d'ordinaire 3 mètres, ou 12 pour une créature plus que Grande. Touchée, la cible gagne 1 État *Empêtré* et, si elle est plus petite, elle est tirée au contact et Engagée.",
@@ -1431,7 +1439,7 @@
     "roc-vifplume": "Un rapace géant d'Ulthuan, plus petit et plus rapide que les autres Rocs. Dressé pour tirer les chars volants des hauts elfes, il est très dur à tenir à la saison des amours.",
     "engloutisseur": "Un ogre rejeté à la naissance et jeté au fond des cavernes, où il a muté dans le noir. Toujours affamé, il mange tout, même ses semblables, et suit le sang à l'odeur. Les ogres le lâchent parfois devant eux à la guerre.\n\n**Mâchoires distensibles** : s'il les ouvre comme un serpent, sa *Morsure* gagne l'Atout *Immobilisante*.\n\n**Ses dents repoussent** en 1d10 jours, après une Blessure critique ou une maladie.",
     "dragon-de-magma": "Un dragon trapu et cuirassé des volcans des Terres Sombres, aux griffes d'obsidienne. Il chasse les manticores et les chimères, à défaut les nains et les humains.\n\n**Souffle de soufre** : en dépensant 2 Avantages, il souffle en Attaque gratuite. Il choisit une cible qu'il voit à moins de 20 + BE mètres. **Un seul Test de Capacité de Tir**, que chacun à moins de BF mètres d'elle oppose avec Esquive. Qui perd subit l'Indice du *Souffle* en Dégâts sans compter ses PA, et gagne 1 État *En flammes*, 1 *Aveuglé* et 2 *Empoisonné*.\n\nCe souffle est magique, et il y est immunisé.",
-    "idole-sauvage": "Un tas de pierres dressé par les orcs en l'honneur de Gork (ou Mork), que trop de magie a mis en marche. Il casse tout, amis compris. Les chamanes qui l'éveillent le tiennent mal.\n\n**Quand la magie retombe**, il s'effondre, parfois pour se relever des années plus tard.",
+    "idole-sauvage": "Un tas de pierres dressé par les orcs en l'honneur de Gork (ou Mork), que trop de magie a mis en marche. Il casse tout, amis compris. Les chamanes qui l'éveillent le tiennent mal.\n\n**Quand la magie retombe**, il s'effondre, parfois pour se relever des années plus tard.\n\n**À chaque Round, le chamane qui l'a éveillée** peut la guider : Test de Commandement Intermédiaire (+0). Raté, elle fait ce qui lui plaît.\n\n**S'il meurt**, lance 1d10 :\n\n| 1d10 | L'idole |\n|---|---|\n| 1–2 | **Détruite.** Un tas de pierres sans vie |\n| 3–4 | **Se rassied** et redevient une effigie. Un rituel pour la relever voit son NI divisé par deux |\n| 5–6 | **Rage passagère.** Elle casse tout pendant 1d10 jours, puis se rassied |\n| 7–8 | **Rage durable.** La même chose, pendant 1d10 mois |\n| 9–10 | **Possédée** par l'esprit du chamane : elle prend son Intelligence et sa Force Mentale, et lui obéit, mais n'a aucun de ses autres pouvoirs |",
     "destrier-du-chaos": "Un cheval noir comme le charbon, au sang de démon et aux dents d'aiguille, d'une intelligence cruelle. Il porte souvent un caparaçon d'acier ou de bronze rongé.",
     "skrakk": "Le second d'Ungrakk. Il hurle et charge en tête, sans rien organiser, ce qui suffit à le faire respecter. Il s'impatiente de ne pas se battre.",
     "ungrakk": "Le chef de la harde : 5 Gors et 15 Ungors archers. Il ne pense qu'à tuer les humains et abattre ce qu'ils bâtissent, et veut grossir ses forces avant de s'en prendre aux villages.",
@@ -2291,7 +2299,11 @@
     "aura-ordinaire": 244,
     "bouclier-magique": 244,
     "chute": 244,
-    "vol-du-destin": 246,
+    "vol-du-destin": [
+      "",
+      "Une nuée de corbeaux, ou d'autres oiseaux du coin, attaque tous ceux de la zone qui n'ont pas *Magie des Arcanes (Bêtes)*. À la fin de chaque Round, chacun prend un coup **à la tête, Dégâts 7**. Dans la zone, il a aussi 1 *Aveuglé*.",
+      246
+    ],
     "ironie-du-destin": 249,
     "clarte-d-esprit": 251,
     "sanctifier": 247,
@@ -2300,7 +2312,11 @@
     "reanimation": 258,
     "l-appel-de-vanhel": 259,
     "forge-de-chamon": 253,
-    "maitre-de-la-bete": 246,
+    "maitre-de-la-bete": [
+      "",
+      "Une créature qui a les Traits *Bestial* et *Taille (Petite, Moyenne ou Grande)* te prend pour son chef de meute. Elle se bat à mort pour te protéger, et suit d'instinct tes ordres simples. À la fin du Sort, elle te respecte assez pour ne pas t'attaquer, sauf si on l'y force. Tes alliés n'ont pas toujours cette chance.",
+      246
+    ],
     "choc": [
       "",
       "Une étincelle magique frappe la cible que tu touches : 1 *Sonné*, jusqu'à la fin de ton prochain Tour.",
@@ -2720,7 +2736,14 @@
       "Fais tout de suite, sans opposition, une attaque de *Souffle* d'acide et de poison : un **Projectile magique** dont les Dégâts valent ton **Bonus d'Endurance**, et qui ignore les PA. Qui y perd plus de Blessures que son Bonus d'Endurance fait un **Test de Résistance Intermédiaire (+0 DR)** ou attrape l'*Infection du Sang*.",
       259
     ],
-    "linceul-de-brume": "Un épais brouillard couvre la région : on n'y voit pas à plus de **10 mètres**. Il n'est pas magique et ne peut pas être dissipé.",
+    "linceul-de-brume": [
+      "",
+      "Un épais brouillard couvre la région : on n'y voit pas à plus de **10 mètres**. Il n'est pas magique et ne peut pas être dissipé.",
+      null,
+      {
+        "Cible": "Zone d'effet, (Bonus de Force Mentale) × 1,6 km"
+      }
+    ],
     "deforgeage-arcanique": "La cible subit au corps **1 Dégât pour 2 PA** qu'elle porte, toutes Localisations additionnées : 3 PA sur les six Localisations font 18, donc 9 Dégâts. Son Bonus d'Endurance compte, pas ses PA. Ensuite, si tu réussis un **Test de Force Mentale Intermédiaire (+0)**, un de ses objets magiques, tiré au hasard, est détruit.\n\n**Surincantation :**\n- +1 DR : détruit 1 PA de métal ou de cuir.\n- +8 DR : 1 Dégât par PA.\n- Un Slann, par tranche de +5 DR : un essai de plus contre un objet magique au hasard.",
     "drain-de-magie": "Tous les sorts qui durent encore dans la Zone d'Effet sont dissipés, sans Test étendu. Les objets magiques et la magie naturelle d'une créature n'en souffrent pas.\n\n**Surincantation :**\n- +5 DR : la Zone d'Effet passe à (Force Mentale) mètres.\n- +7 DR : les Bénédictions et les Miracles qui durent sont dissipés aussi.\n- Un Slann, par tranche de +4 DR : il vide un croisement de lignes telluriques, ou baisse d'un niveau la magie ambiante.",
     "ligne-tellurique": "L'énergie court sur une ligne tellurique, dans le sens choisi, jusqu'au prochain croisement. Quiconque est sur la ligne réussit un **Test de Résistance Difficile (−20)** ou subit **15 Dégâts** au corps, Bonus d'Endurance déduit mais pas les PA.\n\n**Surincantation :**\n- +4 DR : un passage de 8 mètres de large, aussi long qu'on veut, traverse l'eau en suivant la ligne. Il dure (Bonus de Force Mentale) heures et ne se dissipe pas.\n- +6 DR : un chemin de 8 mètres de large s'ouvre dans la jungle ou la forêt, le long de la ligne.",
@@ -2816,7 +2839,76 @@
     "invocation-sans-nom": "Tu prépares un cercle large de ton Bonus de Force Mentale en mètres, au plus. Fais un **Test de Calme Intermédiaire (+0)**, puis lance **1d10** et ajoute les DR de ce Test :\n\n| Total | Ce qui vient | Son attitude | Ce qu'elle veut |\n|---|---|---|---|\n| −5 ou moins | Le membre d'un démon majeur, qui te saisit et t'emporte chez lui | hostile | Ta chair, ton sang et ton âme |\n| −4 à 0 | Un démon mineur, ou un esprit puissant (*Spectre de cairn*, *Banshee*) | hostile | Le sacrifice immédiat de 1d10 êtres doués de raison |\n| 1 à 4 | Un démon mineur ou un esprit puissant | neutre | Le sacrifice d'un seul |\n| 5 à 9 | Un démon mineur ou un esprit puissant | favorable | La promesse d'un sacrifice ou d'un grand service |\n| 10 ou plus | Un démon majeur, qui préfère parler que te tuer | neutre si on lui donne ce qu'il veut, sinon hostile | Un grand service, comme fonder un culte à son nom, et ton essence à l'heure de ta mort |\n\nTu ne choisis ni ce qui vient, ni ce que cela fait ; en échange de son aide, cela demande presque toujours quelque chose.\n\nLe sort dure tant que l'entité reste dans le cercle. Si elle en sort, il lui reste autant de Rounds que son Bonus de Force Mentale, 1 au moins.",
     "eveiller-l-idole": "Réussi, le rituel crée une **Idole sauvage** de Gork (ou Mork). Son NI dépend de la Taille voulue : 200 pour une *Énorme*, 400 pour une *Monstrueuse*, celui de la fiche de départ pour une *Grande*.\n\nElle se conduit comme un orc de pierre de près de 4 mètres : elle s'en prend aux nains, aux humains et aux Skavens, parfois aux orcs et gobelins sur son chemin, ou à un mur plutôt qu'à l'ennemi. Cela s'ajoute à son Trait *Stupide*. Le chamane qui l'a éveillée peut la guider : **Test de Commandement Intermédiaire (+0)** à chaque Round. Raté, elle fait ce qu'elle veut.",
     "eveiller-l-idole-enorme": "Réussi, le rituel crée une **Idole sauvage** de Gork (ou Mork). Son NI dépend de la Taille voulue : 200 pour une *Énorme*, 400 pour une *Monstrueuse*, celui de la fiche de départ pour une *Grande*.\n\nElle se conduit comme un orc de pierre de près de 4 mètres : elle s'en prend aux nains, aux humains et aux Skavens, parfois aux orcs et gobelins sur son chemin, ou à un mur plutôt qu'à l'ennemi. Cela s'ajoute à son Trait *Stupide*. Le chamane qui l'a éveillée peut la guider : **Test de Commandement Intermédiaire (+0)** à chaque Round. Raté, elle fait ce qu'elle veut.",
-    "eveiller-l-idole-monstrueuse": "Réussi, le rituel crée une **Idole sauvage** de Gork (ou Mork). Son NI dépend de la Taille voulue : 200 pour une *Énorme*, 400 pour une *Monstrueuse*, celui de la fiche de départ pour une *Grande*.\n\nElle se conduit comme un orc de pierre de près de 4 mètres : elle s'en prend aux nains, aux humains et aux Skavens, parfois aux orcs et gobelins sur son chemin, ou à un mur plutôt qu'à l'ennemi. Cela s'ajoute à son Trait *Stupide*. Le chamane qui l'a éveillée peut la guider : **Test de Commandement Intermédiaire (+0)** à chaque Round. Raté, elle fait ce qu'elle veut."
+    "eveiller-l-idole-monstrueuse": "Réussi, le rituel crée une **Idole sauvage** de Gork (ou Mork). Son NI dépend de la Taille voulue : 200 pour une *Énorme*, 400 pour une *Monstrueuse*, celui de la fiche de départ pour une *Grande*.\n\nElle se conduit comme un orc de pierre de près de 4 mètres : elle s'en prend aux nains, aux humains et aux Skavens, parfois aux orcs et gobelins sur son chemin, ou à un mur plutôt qu'à l'ennemi. Cela s'ajoute à son Trait *Stupide*. Le chamane qui l'a éveillée peut la guider : **Test de Commandement Intermédiaire (+0)** à chaque Round. Raté, elle fait ce qu'elle veut.",
+    "silence": [
+      "",
+      "Autour de toi, aucun bruit ne circule : on n'entend rien dans la zone, et rien n'en sort. Incanter y est plus dur : la Difficulté des Tests d'Incantation monte **d'un cran**.",
+      240,
+      {
+        "Portée": "Vous",
+        "Cible": "Zone d'effet, (Bonus de Force Mentale) mètres",
+        "Durée": "(Bonus de Force Mentale) minutes",
+        "NI": "4"
+      }
+    ],
+    "haletha-s-joy": [
+      "",
+      "Tu demandes à un dieu de la fertilité de bénir la cible. Tant que le Sort dure, et si son corps le permet, elle concevra un enfant. Le Sort s'arrête une fois utilisé.",
+      255
+    ],
+    "shepherd-s-eye": [
+      "",
+      "Sert surtout à retrouver le bétail perdu. Mets dans un bol d'eau un peu de matière d'une seule créature : laine, sang, crotte. Après **10 minutes moins ton Bonus d'Initiative** à scruter l'eau, le MJ te décrit l'endroit où elle est. Si tu connais l'endroit, tu le reconnais.",
+      255
+    ],
+    "glamour": [
+      "",
+      "La cible, un adulte, paraît l'âge adulte que tu choisis.",
+      257
+    ],
+    "make-hale": [
+      "",
+      "La cible regagne **ton Bonus de Force Mentale en Blessures**, et perd 1 *Exténué* et 1 *Sonné*. Avec **+3 DR**, la Portée peut passer à ton Bonus de Force Mentale en mètres.",
+      257
+    ],
+    "festering-inflammation": [
+      "",
+      "Une des plaies de la cible devient une *Blessure Purulente*.",
+      259
+    ],
+    "plaisir-dans-la-douleur": [
+      "",
+      "La cible gagne le Trait *Insensible à la douleur*. Si elle subit une Blessure critique, **Test de Résistance Accessible (+2 DR)** ou elle lâche ses armes et reste Sans défense, perdue dans l'extase.",
+      260,
+      {
+        "Portée": "Contact",
+        "Cible": "1",
+        "Durée": "(Bonus de Force Mentale) Rounds",
+        "NI": "6"
+      }
+    ],
+    "fantasmagorie": [
+      "",
+      "Des visions de créatures belles et terribles emplissent la zone. Toi et tes alliés gagnez le Trait *Perturbant* tant que le Sort dure. Vous ne vous gênez pas entre vous.",
+      260,
+      {
+        "Portée": "Vous",
+        "Cible": "Zone d'effet, (Bonus de Force Mentale) mètres",
+        "Durée": "(Bonus de Force Mentale) Rounds",
+        "NI": "8"
+      }
+    ],
+    "avantage-de-tzeentch": [
+      "",
+      "Choisis un Sort de n'importe quel Domaine. Tant que celui-ci dure, tu peux le lancer comme si tu l'avais mémorisé, sans pouvoir l'écrire dans un grimoire. Pour le focaliser, sers-toi de Focalisation (*Dhar*) ou de la Focalisation de ce Sort, si tu l'as.\n\n**Une Incantation imparfaite** avec le Sort choisi : tu oublies celui-ci, et il s'efface de ton grimoire.",
+      260,
+      {
+        "Portée": "Vous",
+        "Cible": "Vous",
+        "Durée": "(Bonus d'Intelligence) jours",
+        "NI": "9"
+      }
+    ]
   },
   "careers": {
     "conseiller-5e": 45,

@@ -457,6 +457,8 @@ Table des ennuis de conduite : `LDB 09 l.142-147`. Prix des animaux et des véhi
 
 (EDOC 07 l.99-110)
 
+**Ces prix sont ceux de la 4e**, où un cheval de trait coûte 4 CO, et non 20. (EDOC 07 l.99-110) <!-- 5e -->
+
 - **En temps de guerre** : le prix d'un cheval de guerre double ou triple. (EDOC 07 l.112)
 
 ### Preuves
@@ -1521,6 +1523,8 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 **Test de Navigation.** Voile sur un voilier, fait par la personne à la barre. Ramer sur une barque, fait par le meilleur rameur. (MSRC 07 l.11, MSRC 07 l.13)
 
 **Quand.** Seulement si quelque chose d'inhabituel l'exige. Avec les Étapes de voyage, un Test par Étape. (MSRC 07 l.15)
+
+**Tu peux t'en passer.** Toutes les règles de ce livre sur la navigation sont optionnelles : sans elles, tu arrives sans encombre. (MSRC 07 l.5, MSRC 07 l.62)
 
 **Savoir (Voies fluviales).** +1 DR, sur les fleuves, les rivières et les canaux. (MSRC 07 l.13)
 

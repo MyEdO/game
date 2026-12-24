@@ -1,6 +1,6 @@
 // Les renvois d'un livre à ses pages, ou à celles d'un autre : le guide a ses liens, et les pages changent d'une édition à l'autre.
 const BLANC = String.raw`[\s\u00a0]`
-const PAGE = String.raw`(?<![\p{L}\d])(?:pages?|pp?\.)${BLANC}?\d+(?:${BLANC}?(?:[-–,]|et|and|à|to|ou)${BLANC}?\d+)*(?!\d)`
+const PAGE = String.raw`(?<![\p{L}\d])(?:pages?|pp?\.?)${BLANC}?\d+(?:${BLANC}?(?:[-–,]|et|and|à|to|ou)${BLANC}?\d+)*(?!\d)`
 const LIVRE_NOMME = String.raw`(?:(?:Compagnon de )?(?:WFJDR|WFRP)|Livre d(?:e |['’])(?:Règles|Base|aventure)|Compagnon(?: de \p{Lu}[^.,;()|\n]*)?|sourcebook)`
 const LIVRE = String.raw`(?:[*_]+\p{Lu}[^*_|\n]*[*_]+|${LIVRE_NOMME})`
 /** « , comme décrit à la page 181 de **WFJDR** », « **WFJDR**, page 341 », « voir page 90 du Compagnon ». */

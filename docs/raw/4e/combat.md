@@ -294,7 +294,7 @@ L'État *Surpris* signifie : « Vous avez été pris au dépourvu et vous n'ête
 - **S'il faut un Test**, ce n'en est pas une. (LDB 13 l.106)
 - ***Engagé***, tu peux perdre celles qui demandent de la concentration ou t'exposent. (LDB 13 l.106)
 
-#### Ton Tour › Sur la Défensive
+#### Ton Tour › Sur la Défensive <!-- option: Sur la Défensive -->
 
 **Prends ton Action et choisis une Compétence** pour te défendre : parer, esquiver, dissiper. Tu as +20 aux Tests de défense jusqu'au début de ton prochain Tour. (LDB 13 l.110)
 
@@ -1482,9 +1482,7 @@ Notes mécaniques par arme (`AA 08 l.228-260`) :
 
 #### Empoigner › À ton Tour, empoigné
 
-**Tu as plus d'Avantages que lui** : tu peux te libérer et bouger, sans compter comme Engagé. (LDB 14 l.161)
-
-**Sinon, ton Action est un Test opposé de Force.** Gagné, choisis : (LDB 14 l.161)
+**Ton Action est un Test opposé de Force.** Gagné, choisis : (LDB 14 l.161)
 
 - tu le blesses : Bonus de Force + DR, sans compter l'armure, à l'endroit donné par ton jet ; (LDB 14 l.163)
 - tu lui donnes un État Empêtré ; (LDB 14 l.165)
@@ -1492,9 +1490,11 @@ Notes mécaniques par arme (`AA 08 l.228-260`) :
 
 **Perdu**, tu ne fais rien d'autre et il gagne +1 Avantage. (LDB 14 l.167)
 
+**Avec plus d'Avantages que lui**, pas de Test : tu peux te libérer et bouger, sans compter comme Engagé. (LDB 14 l.161) <!-- id: empoigne-plus-d-avantages -->
+
 #### Empoigner › Frapper des gens empoignés
 
-**Quand tu n'es pas dans l'empoignade** : +20 pour toucher celui qui a le moins d'Avantages, +10 pour toucher l'autre. (LDB 14 l.169)
+**Quand tu n'es pas dans l'empoignade** : +20 pour toucher celui qui a le moins d'Avantages, +10 pour toucher l'autre. (LDB 14 l.169) <!-- id: empoigne-toucher -->
 
 #### Empoigner › Essayer autre chose <!-- option: Empoigner avec une autre Compétence -->
 
@@ -1763,7 +1763,7 @@ Certains Talents en donnent aussi, et le MJ peut en donner pour d'autres raisons
 
 #### Commander et menacer › Passer l'avantage à un allié
 
-**Test de Commandement réussi** : tu donnes 1 de tes Avantages à un allié qui t'entend, et 1 de plus par DR, au même ou à d'autres. (LDB 09 l.128)
+**Test de Commandement réussi** : tu donnes 1 de tes Avantages à un allié qui t'entend, et 1 de plus par DR, au même ou à d'autres. (LDB 09 l.128) <!-- id: avantage-allie -->
 
 #### Commander et menacer › Intimider
 
@@ -5844,7 +5844,7 @@ Table : AA 09 l.100-105
 
 #### Ta monture › Avantages en commun
 
-**Vos Avantages.** Si elle est Dressée (Guerre) et que tu as une Augmentation dans la bonne Compétence Chevaucher, vous les mettez en commun. Un coup qui les ferait perdre n'en retire que la moitié. Sans Dressé (Guerre), elle n'en gagne pas. (AA 09 l.57, AA 09 l.59) <!-- 4e -->
+**Vos Avantages.** Si elle est Dressée (Guerre) et que tu as une Augmentation dans la bonne Compétence Chevaucher, vous les mettez en commun. Un coup qui les ferait perdre n'en retire que la moitié. Sans Dressé (Guerre), elle n'en gagne pas. (AA 09 l.57, AA 09 l.59) <!-- 4e --> <!-- id: monture-avantages -->
 
 #### Ta monture › Dresser sa monture
 
@@ -6844,7 +6844,7 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 
 #### Avantages de groupe › Deux réserves <!-- option: Avantage de groupe -->
 
-Personne ne garde ses Avantages : ils vont dans la réserve de son camp, celle des alliés ou celle des adversaires. Un PNJ neutre compte avec les adversaires. (AA 11 l.5, AA 11 l.11-13) <!-- 4e --> <!-- remplace: avantage-chacun avantage-gagner avantage-perdre avantage-depenser -->
+Personne ne garde ses Avantages : ils vont dans la réserve de son camp, celle des alliés ou celle des adversaires. Un PNJ neutre compte avec les adversaires. (AA 11 l.5, AA 11 l.11-13) <!-- 4e --> <!-- remplace: avantage-chacun avantage-gagner avantage-perdre avantage-depenser empoigne-plus-d-avantages empoigne-toucher monture-avantages avantage-allie -->
 
 **Ils ne donnent plus +10.** On les dépense, chacun à son Tour, sans avoir à demander l'accord des autres. (AA 11 l.5, AA 11 l.30) <!-- 4e --> <!-- remplace: avantage-bonus -->
 

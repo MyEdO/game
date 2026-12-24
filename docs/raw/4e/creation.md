@@ -1750,7 +1750,7 @@ Un prénom long et son diminutif (Esméralda, Esme ; Theodosius, Theo), et un no
 
 (LDB 05 l.744-754, LDB 05 l.758-768)
 
-#### Clans › Venir d'un clan
+#### Clans › Venir d'un clan <!-- option: Venir d'un clan halfling -->
 
 Garde sept Compétences de halfling et prends-en quatre à ton clan. Le Talent de ton clan remplace un Talent aléatoire. (ADE I 02 l.257, ADE I 02 l.259, ADE I 02 l.261)
 

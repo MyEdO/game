@@ -88,16 +88,19 @@ const COMPTE = "(?:Capacité de (?:Combat|Tir)|Force(?: Mentale)?|Endurance|Init
 const LIAISON = "(?:(?:à|en|de|aux?|sur|d['’]|l['’]|la|les?|leurs?|ses|son|sa|tes|ton|ta|vos|votre|ces) ?)*(?:score (?:initial )?d(?:e |['’]))?"
 /** Le mot « Test » décide, ou ce qu'on tente. */
 const D_UN_TEST = /^(?! ?%)[^.;]{0,12}\bTests?\b|^ ?(?:pour(?! chaque)|contre|aux tentatives)(?!\p{L})/u
-const COMPTE_APRES = new RegExp(`^(?: ?(?:à|ou) [+−–-]\\d+)? ?${LIAISON}(?:${COMPTE}|Points?|Moral|Humeur|mètres|m(?!\\p{L})|CO|DR|%|score de combat|Tableau|(?:lancer|jet)(?: sur l| :| de (?:Blessure|sévérité))|résultat)|^ pour chaque|^ par Caractéristique`, 'u')
+const COMPTE_APRES = new RegExp(`^(?: ?(?:à|ou) [+−–-]\\d+)? ?${LIAISON}(?:${COMPTE}|Points?|Moral|Humeur|mètres|m(?!\\p{L})|CO|DR|%|score de combat|Tableau|tirage|(?:lancer|jet)(?: sur l| :| de (?:Blessure|sévérité))|résultat)|^ pour chaque|^ par Caractéristique`, 'u')
 /** « Endurance −20 », « votre Force augmente de +10 », « un lancer de dés de +10 » : ce qui change est dit avant, sans autre bonus entre les deux. */
 const COMPTE_AVANT = new RegExp(`(?:(?<!\\p{L}|Bonus d(?:e |['’]))(?:${COMPTE}|[Vv]aleur|Arme|Souffle|Cornes|lancer de dés|Coups Critiques))(?:(?!\\bTests?\\b)[^.;(]){0,50}$`, 'u')
-const SIGNE = /[+−–-]\s?\d/
+const SIGNE = /[+−–-]\s?\d+/
 const MODIFICATEUR = /(?<![\d%] ?)([+−–-])\s?(\d)0(?![\d%])/g
+
+/** Un ±5 n'a pas de DR : il se compte sur ce qu'on teste. */
+const CINQ = /((?<!\d)[+−–-]\s?5) (?:à (?:tous )?(?:les|vos|tes|ses|leurs) |aux |à ses )Tests (?:de |d['’])(?=\p{Lu})/gu
 
 /** La phrase où se lit un ±10, avant et après lui, sans sa mise en forme. */
 const autour = (texte, debut, fin) => [texte.slice(0, debut).split(/[.;!?](?=\s)|\n/).at(-1), texte.slice(fin)].map((t) => t.replaceAll('*', ''))
 const horsTest = (avant, apres) => !D_UN_TEST.test(apres)
-  && (COMPTE_APRES.test(apres) || (!SIGNE.test(avant) && !/\bTests? (?:de |d['’])[^,]*$/.test(avant) && COMPTE_AVANT.test(avant)))
+  && (COMPTE_APRES.test(apres) || (!/\bTests? (?:de |d['’])[^,]*$/.test(avant) && COMPTE_AVANT.test(avant.split(SIGNE).at(-1))))
 
 /** @param {string} texte @param {string} [sujet] ce que le texte chiffre : le titre de sa colonne ou de son en-tête @param {boolean} [difficulteSeule] */
 const enDR = (texte, sujet = '', difficulteSeule = false) => {
@@ -106,7 +109,7 @@ const enDR = (texte, sujet = '', difficulteSeule = false) => {
     const [avant, apres] = autour(difficulte, place, place + lu.length)
     return horsTest(`${sujet} ${avant}`, apres) ? lu : `${signe}${n} DR`
   })
-  const reserves = RESERVES.reduce((t, [motif, par]) => t.replace(motif, par), dr)
+  const reserves = RESERVES.reduce((t, [motif, par]) => t.replace(motif, par), dr.replace(CINQ, '$1 en '))
   return /groupe/i.test(reserves) ? reserves : AVANTAGE.reduce((t, [motif, par]) => t.replace(motif, par), reserves)
 }
 /** La colonne ou la table entière d'une table qui compte autre chose qu'un Test. */

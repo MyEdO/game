@@ -35,7 +35,7 @@ const REPLIEES = new Set(['Carrières accessibles', 'Âge, taille & apparence'])
 const EN_CLAIR = {
   'Effet mécanique': 'Effet', 'Modificateurs passifs': 'Effet permanent', 'Modificateurs passifs, à chaque niveau': 'Effet permanent, à chaque niveau',
   'Effets déclenchés': 'Quand ça arrive', 'Manœuvres conférées': 'Attaque', 'Qualités conférées': 'Atouts et Défauts donnés', 'Trait conféré': 'Trait donné',
-  'Récolte (Précieuses Entrailles)': 'Ce qu’on tire de sa dépouille', 'Récolte (1 Enc)': 'Dépouille, 1 Enc', 'Coût Av': 'Avantage dépensé', 'Coût Momentum': 'Élan dépensé', Épargne: 'N’atteint pas',
+  'Récolte (Précieuses Entrailles)': 'Ce qu’on tire de sa dépouille', 'Récolte (1 Enc)': 'Dépouille, 1 Enc', 'Coût Av': 'Avantage dépensé', 'Coût Momentum': 'Coût', Épargne: 'N’atteint pas',
 }
 const enClair = (titre) => EN_CLAIR[titre] ?? titre
 /** Au-delà, une liste de spécialisations redit une autre liste du guide. */
@@ -47,12 +47,13 @@ export const nu = (texte) => texte.replace(/ — arbitrage maison.*/s, '').repla
 /** Une quantité comme on la dit à la table : « +le Bonus d’Agilité DR » donne autant de DR, une « ZdE » est une zone d'effet. */
 const quantiteEnClair = (texte) => texte
   .replace(/\+(l[ae] (?:Bonus|Capacité|Force|Endurance|Initiative|Agilité|Dextérité|Intelligence|Sociabilité)\b.*?) (DR|PA)\b/g, (_, mesure, quoi) => `autant de ${quoi} que ${mesure}`)
-  .replace(/ \(terrains : ([^)]*)\)/g, ' ($1)').replace(/^ZdE /, "Zone d'effet, ").replace(/\bBFM\b/g, 'Bonus de Force Mentale')
+  .replace(/ \(terrains : ([^)]*)\)/g, ' ($1)').replace(/^ZdE,? /, "Zone d'effet, ").replace(/^Special$/, 'Spécial').replace(/\bBFM\b/g, 'Bonus de Force Mentale')
   .replace(/^(Gratuite) \(coût .*\)$/, '$1').replace(/\b(\d+) ([\p{L}]+)\(s\)/gu, (_, n, mot) => `${n} ${mot}${Number(n) > 1 ? 's' : ''}`)
 /** La valeur d'un fait, `label` son titre : un prix « 3/4 » s'écrit en pistoles et en sous, une foule « 45000 » avec ses milliers. */
 export const faitEnClair = (label, dite) => {
   const valeur = quantiteEnClair(dite)
   if (label === 'Spécialisations' && valeur.split(', ').length > TROP_DE_NOMS) return `${valeur.split(', ').slice(0, 6).join(', ')}…`
+  if (label === 'Coût Momentum') return 'l’Élan'
   if (/^(?:Prix|Coût|Valeur)/.test(label)) return nu(valeur).replace(/(\d+)\/(\d+)/g, (_, pistoles, sous) => `${enPistoles(pistoles)} ${sous} sous`).replace(/(\d) sc\b/g, '$1 sous')
   return /^(?:Population|Garnison|Milice)/.test(label) ? nu(valeur).replace(/\d(?=(?:\d{3})+\b)/g, '$& ') : nu(valeur)
 }
@@ -102,8 +103,9 @@ const profilHtml = (profil) => `<table class="profil"><tr>${profil.map((c) => `<
 const proseHtml = (md) => sansPages(md).split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean).map((b) => {
   if (b.startsWith('|')) return tableHtml(b)
   if (b.startsWith('#')) return `<h4>${phrase(b.replace(/^#+ /, ''))}</h4>`
-  const lignes = b.split('\n')
-  return lignes.every((l) => /^[-*] /.test(l)) ? lignes.map((l) => `<div class="li">${phrase(l.slice(2).replace(/^(\**)•\s*/, '$1'))}</div>`).join('') : `<p>${phrase(b)}</p>`
+  const lignes = b.split('\n'), puces = lignes.findIndex((l) => /^[-*] /.test(l))
+  if (puces < 0 || !lignes.slice(puces).every((l) => /^[-*] /.test(l))) return `<p>${phrase(b)}</p>`
+  return `${puces ? `<p>${phrase(lignes.slice(0, puces).join('\n'))}</p>` : ''}${lignes.slice(puces).map((l) => `<div class="li">${phrase(l.slice(2).replace(/^(\**)•\s*/, '$1'))}</div>`).join('')}`
 }).join('')
 
 /** Un texte français du dépôt suit les règles de la 4e, même quand la 5e reprend l'entrée. */
@@ -138,13 +140,13 @@ function ficheHtml(cle, e, edition, { lien, vf, titreDe, enFrancais }) {
   // un objet dont nos données ne savent que l'encombrement n'a rien à dire
   if (!texte && !anglais && !sections.length && !e.statblock && faits.every((m) => m.label === 'Enc')) return ''
   return [
-    faits.length ? `<div class="faits">${faits.map((m) => `<span>${echappe(enClair(m.label))} <b>${phrase(dire(elide(faitsEnVF?.[m.label] ?? faitEnClair(m.label, m.value)), m.label))}</b></span>`).join('')}</div>` : '',
+    faits.length ? `<div class="faits">${faits.map((m) => `<span>${echappe(enClair(m.label))} <b>${phrase(dire(elide(faitEnClair(m.label, faitsEnVF?.[m.label] ?? m.value)), m.label))}</b></span>`).join('')}</div>` : '',
     e.statblock ? profilHtml(e.statblock.profile) : '',
     e.statblock?.traits.length ? sectionHtml({ title: 'Traits', layout: 'chips', rows: e.statblock.traits }, lien, dire) : '',
     chiffree ? '' : texte,
     sections.map((s) => sectionHtml(s, lien, dire, titreDe)).join(''),
     chiffree && texte ? `<details class="pli"><summary>Description</summary>${texte}</details>` : '',
-    anglais ? `<details class="pli"><summary>Texte du livre, en anglais</summary>${proseHtml(enFrancais(prose))}</details>` : '',
+    anglais ? `<details class="pli"><summary>Texte du livre, en anglais</summary>${proseHtml(dire(enFrancais(prose)))}</details>` : '',
   ].join('')
 }
 
@@ -172,7 +174,7 @@ export function entreesDe(compendium, categorie, edition) {
 /** Les listes du catalogue : `[titre, nom, [[clé, nom, sous-titre, livre, page, html 4e, html 5e, groupe, livre et page en 5e s'ils
  *  diffèrent], …], lue]`, « lue » quand les sujets du guide en disent déjà les fiches ; l'html à 1 s'il est celui de la 4e, à 0 si l'entrée n'existe pas sous l'édition ;
  *  `enFrancais` traduit la prose d'un livre en VO. D'une liste de tables déjà « lue », seules restent les `citees` d'un sujet : les autres,
- *  il les dit à sa façon. Une table qui porte le nom d'une fiche la finit. PURE. */
+ *  il les dit à sa façon. Une table qui porte le nom d'une fiche la finit, ou celle que dit « finit ». PURE. */
 export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais = traducteurDe(), citees = undefined) {
   const groupeDe = (liste, e) => e.group ?? (liste.parSousTitre ? nu(e.sub ?? '') : '')
   /** Pour une liste à « familles », la famille d'une entrée : celle qui la nomme, sinon celle de son groupe. */
@@ -268,11 +270,11 @@ export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais
       const cle = cleDe(categorie, lue.id)
       const e = edition === '5e' && liste.sans5e && !estDuCoeur(lue.source) ? { ...lue, meta: lue.meta?.filter((m) => !liste.sans5e.includes(m.label)) } : lue
       const html = liste.nom === 'Table' ? tables.parEntree(liste)(e, edition) ?? fiche(cle, e, edition) : fiche(cle, e, edition)
-      return html ? [{ cle, nom: nomDe(cle, e, edition), sous: sousDe(liste, e), livre: livreDe(vf, cle, e, edition), html: `${html}${(liste.nom !== 'Table' && suites[edition].get(plat(e.label))) || ''}`, groupe: familles.get(liste)?.(e) ?? groupeDe(liste, e) }] : []
+      return html ? [{ cle, nom: nomDe(cle, e, edition), sous: sousDe(liste, e), livre: livreDe(vf, cle, e, edition), html: `${html}${(liste.nom !== 'Table' && (suites[edition].get(cle) ?? suites[edition].get(plat(e.label)))) || ''}`, groupe: familles.get(liste)?.(e) ?? groupeDe(liste, e) }] : []
     })
   }
 
-  const tablesDeFiche = (edition) => new Map(listes.filter((l) => l.nom === 'Table' && l.lue && l.de).flatMap((l) => l.de.flatMap((c) => entreesDe(compendium, c, edition).filter((e) => !citees?.has(cleDe(c, e.id))).map((e) => [plat(nu(e.label)), tables.parEntree(l)(e, edition)]))))
+  const tablesDeFiche = (edition) => new Map(listes.filter((l) => l.nom === 'Table' && l.lue && l.de).flatMap((l) => l.de.flatMap((c) => entreesDe(compendium, c, edition).filter((e) => !citees?.has(cleDe(c, e.id))).map((e) => [l.finit?.[e.id] ?? plat(nu(e.label)), tables.parEntree(l)(e, edition)]))))
   const suites = tableTotale(EDITIONS, tablesDeFiche)
 
   return listes.map((liste) => [liste.titre, liste.nom, ranger(EDITIONS.flatMap((ed) => fichesDe(liste, ed).map((f) => [ed, f]))), Boolean(liste.lue)])

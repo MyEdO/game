@@ -48,7 +48,7 @@
 
 **Un coup de plus qui te blesse** : une Blessure critique. (LDB 18 l.17) <!-- id: zero-coup -->
 
-**Tout coup de plus qui te blesse** : une Blessure critique, avec +10 au lancer par Blessure. (AA 07 l.25, AA 07 l.36) <!-- remplace: zero-terre zero-inconscient zero-coup --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+**Tout coup de plus qui te blesse** : une Blessure critique, avec +10 au lancer par Blessure. (AA 07 l.25, AA 07 l.36) <!-- remplace: zero-coup --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 

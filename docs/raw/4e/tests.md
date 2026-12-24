@@ -774,7 +774,7 @@ Talents concernés (LDB 10) :
 
 ### Règle
 
-#### Jeux de taverne › Jouer vite
+#### Jeux de taverne › Jouer vite <!-- option: Jeux de taverne rapides -->
 
 **Un Test opposé Intermédiaire (+0)** de la Compétence du jeu, ou de Pari s'il n'en a pas. Le plus de DR gagne. (NADJ 16 l.11)
 

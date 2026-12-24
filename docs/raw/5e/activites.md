@@ -772,18 +772,6 @@ Tables : LOCATING HERBS FOR REMEDIES `CRB 031 l.39-46`, REMEDY CREATION DIFFICUL
 - **Lotus noir (feuilles)**, respiré : Test de Résistance (−1 DR), ou 2 États *Sonné*, et 1 de plus par DR d'échec. (CRB 031 l.90)
 - **Juck** (Herbes), sur la peau : Test de Résistance (+2 DR), ou Démangeaisons pendant 40 minutes, plus 10 par DR d'échec. (CRB 031 l.94)
 
-#### Les poisons › Ivre mort
-
-| 1d10 | Ce qui t'arrive |
-|---|---|
-| 1–2 | +2 DR pour résister à la Peur |
-| 3–4 | Tu oublies toutes tes Animosités |
-| 5–6 | À ton Tour, tu bouges ou tu agis, pas les deux |
-| 7–8 | Animosité envers tout le monde |
-| 9–10 | Tu te réveilles le lendemain sans souvenir. Test de Résistance à l'alcool, ou 1 État *Empoisonné* en plus |
-
-(CRB 028 l.218-224)
-
 ### Preuves
 
 > « There is a massive variety of venoms, toxins, sedatives, irritants, and other poisons that can be concocted from chemicals, derived from plants, or extracted from animals. The **Selection of Poisons** presents some of the more common varieties. » — `CRB 031 l.68`

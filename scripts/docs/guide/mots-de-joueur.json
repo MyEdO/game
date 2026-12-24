@@ -80,7 +80,9 @@
     "dépenser ses XP",
     "monter de niveau",
     "avancement",
-    "augmentations"
+    "augmentations",
+    "acheter un talent",
+    "améliorer son personnage"
   ],
   "Progresser~Passer au suivant": [
     "changer de carrière",
@@ -390,7 +392,8 @@
     "prière",
     "miracle",
     "bénédiction",
-    "clerc"
+    "clerc",
+    "choisir un dieu"
   ],
   "Prier~Les 19 Bénédictions": [
     "bénédiction",
@@ -560,7 +563,8 @@
     "temps mort",
     "entre-deux-aventures",
     "intermède",
-    "downtime"
+    "downtime",
+    "emprunter de l'argent"
   ],
   "Le déroulé, les événements, l'argent~Les étapes de l'intermède": [
     "entre-deux-aventures",
@@ -586,7 +590,10 @@
   "Fonder et tenir une entreprise": [
     "commerce",
     "affaire",
-    "business"
+    "business",
+    "monter une taverne",
+    "ouvrir une boutique",
+    "tenir un commerce"
   ],
   "Dresser un animal": [
     "dressage",
@@ -610,5 +617,14 @@
     "piège",
     "désamorcer",
     "désarmer"
+  ],
+  "Voyager en pleine nature": [
+    "perdu en forêt"
+  ],
+  "Chercher un filon, tenir une mine": [
+    "mine d'or"
+  ],
+  "Domaine noble": [
+    "acheter une maison"
   ]
 }

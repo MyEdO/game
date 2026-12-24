@@ -69,5 +69,5 @@
     "lue": true
   },
   {"titre": "Critiques de navire", "nom": "Table", "de": ["critiquesDeCoque"], "rangees": "rangeesDeCritiqueDeCoque", "lue": true},
-  {"titre": "Événements et découvertes", "nom": "Table", "de": ["effectTables"], "rangees": "effectTableRows", "lue": true}
+  {"titre": "Événements et découvertes", "nom": "Table", "de": ["effectTables"], "rangees": "effectTableRows", "lue": true, "finit": {"vdm-incantateur-hasardeux-domaine": "traits/incantateur-hasardeux", "visions-amanite-mauve-eerc": "trappings/amanite-mauve"}}
 ]
