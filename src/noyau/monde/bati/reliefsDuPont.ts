@@ -1,4 +1,4 @@
-/** LES RELIEFS DU PONT D'UBERSREIK (Guide VF 04 l.174) : `clef`, `pileCentrale`, `entrelacs` et `pilastre` de `grodni-reliefs.js`
+/** LES RELIEFS DU PONT D'UBERSREIK (BI 04 l.174) : `clef`, `pileCentrale`, `entrelacs` et `pilastre` de `grodni-reliefs.js`
  *  du POC. Coordonnées de la face, les mêmes des deux côtés : droite, hauteur, saillie. MyEdO/game#7264 */
 import type { PointDeBati, UvDeBati } from './atelier';
 

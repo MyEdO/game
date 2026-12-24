@@ -26,7 +26,7 @@ function monte(vignetteDuTrace: typeof trace.vignetteDuTrace) {
 async function montrer(libelle: string) {
   const champ = chercher<HTMLSelectElement>('.ae-catalogue select');
   champ.value = [...champ.options].find((o) => o.text === libelle)!.value;
-  champ.dispatchEvent(new Event('change'));
+  champ.dispatchEvent(new Event('change', { bubbles: true }));
   await vi.waitFor(() => expect(document.querySelectorAll('.ae-images button:not([data-prete])')).toHaveLength(0));
   return [...document.querySelectorAll('.ae-images button')].map((b) => b.textContent!.trim());
 }

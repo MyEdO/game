@@ -1,5 +1,5 @@
 /**
- * LE PONT D'UBERSREIK (Guide VF 04 l.172-185, illustration d'ouverture) : la voie, les jours et les piles suivent une seule
+ * LE PONT D'UBERSREIK (BI 04 l.172-185, illustration d'ouverture) : la voie, les jours et les piles suivent une seule
  * fonction de l'abscisse, que lisent aussi les pas. Ses reliefs viennent du POC (`reliefsDuPont.ts`). MyEdO/game#7264
  */
 import type { pontonLibreSchema } from '../../../data/schemas/grammaire/bati';
