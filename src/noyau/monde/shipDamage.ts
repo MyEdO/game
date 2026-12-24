@@ -1,7 +1,7 @@
 /**
  * Foyer COQUE — vocabulaire UNIQUE des Dégâts/soins de coque (MSRC 7, MDG 13-15) : les Dégâts de coque se perdent tels
- * quels (bélier, collision, réparation temporaire) ou `reduits` par BE et PA (échouage), `ignoreTB`/`ignoreAP` du GameOp
- * `wounds` (LDB 18) l'expriment directement.
+ * quels (réparation temporaire, valeur déjà réduite en mer) ou `reduits` par BE et PA (péril de rivière, échouage),
+ * `ignoreTB`/`ignoreAP` du GameOp `wounds` (LDB 18) l'expriment directement.
  *
  * SOURCE UNIQUE de la coque : `state.vessel.wounds` (#296). Le Combattant-coque de trajet
  * (`travelPlan.vehicle`) reste une COPIE DE TRAVAIL nécessaire à `applyOps` (langue unique des effets)

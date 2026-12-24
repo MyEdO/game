@@ -644,7 +644,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
 /**
  * GOLDEN RNG (à graine fixe) : la mise en scène en cascade ne change RIEN aux issues RAW — km
  * parcourus, Dégâts de coque et état fluvial FIGÉS par graine (probe) : seed 7/45km → 12 km,
- * coque 60/60 ; seed 9 + débris → 12 km, coque 40/60 ; seed 3 + Très fort de côté (chavirage)
+ * coque 60/60 ; seed 9 + débris → 12 km, coque 48/60 ; seed 3 + Très fort de côté (chavirage)
  * → 12 km (dérive), coque 60/60, non coulé.
  */
 describe('GOLDEN — km / Dégâts de coque figés à graine égale', () => {
@@ -660,14 +660,14 @@ describe('GOLDEN — km / Dégâts de coque figés à graine égale', () => {
     expect(get().pendingRest).toBeTruthy(); // halte de nuit (45 km non atteints en un jour)
   });
 
-  it('seed 9 / débris (chance 100 %) → 12 km, coque 40/60 (20 Dégâts de collision)', () => {
+  it('seed 9 / débris (chance 100 %) → 12 km, coque 48/60 (deux coups de 10 Dégâts, moins le BE)', () => {
     launch(false, 45, { riverPerils: [{ perilId: 'debris', chancePct: 100 }] });
     seedBattleRng(9);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     draineCascade(get);
     const plan = get().travelPlan!;
     expect(plan.kmDone).toBe(12);
-    expect(plan.vehicle!.wounds.current).toBe(40); // débris : 20 Dégâts (parité inline)
+    expect(plan.vehicle!.wounds.current).toBe(48); // 60 − 2 × (10 − 4)
     expect(get().journal.map((e) => redigerLEntree(e) ?? '').join('\n')).toContain('Débris');
   });
 
@@ -698,7 +698,7 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
     ...livreDe(origine),
     'river-navigation.json': { ...navigation, echouage: { ...navigation.echouage, hullDamage: variante ? 7 : 12 } },
     'river-perils.json': { ...perils, perils: [{ ...debris, label: variante ? 'Arbres charriés' : 'Débris flottants',
-      onFail: variante ? { hullHits: 3, damagePerHit: 4 } : { hullHits: 2, damagePerHit: 10 } }, ...perilsAEchouageCertain(origine).perils.filter((p) => p.id === 'eaux-peu-profondes')] },
+      onFail: variante ? { hullHits: 3, damagePerHit: 6 } : { hullHits: 2, damagePerHit: 10 } }, ...perilsAEchouageCertain(origine).perils.filter((p) => p.id === 'eaux-peu-profondes')] },
   });
   const a = catalogueDuPeril(false);
   const b = catalogueDuPeril(true);
@@ -713,10 +713,10 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
     expect(peril.label).toBe(variante ? 'Arbres charriés' : 'Débris flottants');
     const [evitement] = survenir(peril).ouvertes;
     expect(evitement.kind).toBe('fleuvePerilNavigation');
-    expect(evitement.stake).toMatchObject({ values: variante ? { hits: 3, damagePerHit: 4 } : { hits: 2, damagePerHit: 10 } });
+    expect(evitement.stake).toMatchObject({ values: variante ? { hits: 3, damagePerHit: 6 } : { hits: 2, damagePerHit: 10 } });
     const rate = { ...evitement, result: { roll: 99, target: evitement.target!, sl: drFixe(-3), success: verdictFixe(false) } };
     applierDe(rate.kind)!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
-    const apresCollision = avant - (variante ? 12 : 20);
+    const apresCollision = avant - (variante ? 3 * (6 - 4) : 2 * (10 - 4)); // chaque coup moins le BE de la barge
     expect(coque()).toBe(apresCollision);
     const echouage = (variante ? 7 : 12) - 4; // BE de la barge ; SYL 09 l.139
     expect(rateLaDetection().applique).toContainEqual(expect.objectContaining({
@@ -773,7 +773,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     { endurance: 3, blessures: 7, coups: 1 },
     { endurance: 3, blessures: 8, coups: 2 },
     { endurance: 10, blessures: 3, coups: 3 },
-  ])('FORCER au bélier : un barrage de BE $endurance et $blessures Blessures cède au coup $coups, dix Dégâts à la coque chaque fois (l.128)', ({ endurance, blessures: tirees, coups }) => {
+  ])('FORCER au bélier : un barrage de BE $endurance et $blessures Blessures cède au coup $coups, dix Dégâts moins son BE à la coque chaque fois (l.128)', ({ endurance, blessures: tirees, coups }) => {
     launch(false, 45, { riverPerils: [{ perilId: 'barrage', chancePct: 100 }] });
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!, journal: [] });
     const check = buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril')!;
@@ -788,10 +788,10 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
       choix = issue.ouvertes[0];
     }
     expect([joues, nombre]).toEqual([coups, 0]);
-    expect(get().travelPlan!.vehicle!.wounds.current).toBe(60 - 10 * coups);
+    expect(get().travelPlan!.vehicle!.wounds.current).toBe(60 - (10 - 4) * coups);
     const blessures = get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [{ fait: e.fait, source: e.source }] : []));
     expect(blessures).toEqual(Array.from({ length: coups }, () => ({
-      fait: { genre: 'blessures', cible: get().travelPlan!.vehicle!.id, camp: 'groupe', valeur: -10, mitigation: 'sans' },
+      fait: { genre: 'blessures', cible: get().travelPlan!.vehicle!.id, camp: 'groupe', valeur: -(10 - 4), mitigation: { be: 'deduit', pa: 'touches' } },
       source: { libelle: findRiverPeril('barrage', get().catalogue)!.label },
     })));
   });
@@ -1917,14 +1917,14 @@ describe('les périls subis d’une table du jour', () => {
     expect(hasCondition(get().travelPlan!.vehicle!, 'echoue', get().catalogue)).toBe(true);
   });
 
-  it.each([[-1, 13], [-4, 16], [2, 12]])('la collision ratée à %i DR blesse de %i : ses DR perdus s’ajoutent, la Manœuvre du bateau est à la barre (SYL 09 l.138)', (sl, degats) => {
+  it.each([[-1, 13], [-4, 16], [2, 12]])('la collision ratée à %i DR inflige %i Dégâts, moins le BE de la coque : ses DR perdus s’ajoutent, la Manœuvre du bateau est à la barre (SYL 09 l.138)', (sl, degats) => {
     const evitement = garanti(survenir(devant(ECUEIL)).ouvertes[0], ECUEIL, 'évitement');
     expect(evitement.difficulty).toBe('complexe');
     expect(evitement.modsDR).toContainEqual(expect.objectContaining({ dr: 2 }));
     const coque = () => get().travelPlan!.vehicle!.wounds.current;
     const avant = coque();
     const issue = appliquerEnChaine(get, set, { ...evitement, result: { roll: 90, target: 30, sl: drFixe(sl), success: verdictFixe(false) } }, deFixe(100));
-    expect(avant - coque()).toBe(degats);
+    expect(avant - coque()).toBe(degats - 4);
     expect(issue.ouvertes).toEqual([]);
   });
 
