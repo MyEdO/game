@@ -6,6 +6,9 @@
  *    seul le DERNIER état part.
  *  - INVITÉ : rejoint par code ; ses actions de l'allowlist partent en intention vers l'hôte
  *    (`transmettreLesIntentions`, `noyau/reseau.ts`), l'état local n'est que le reflet des instantanés reçus.
+ *  - CAMPAGNE À BANDES (`EtatDeJeu.reglageDuTour`, déclaré par le jeu) : l'hôte tient seul le monde. Aucun siège n'en
+ *    reçoit l'instantané ni n'y joue d'intention ; chacun reçoit de la table (`table.ts`) sa partie, et la rend.
+ *    MyEdO/game#5325
  * Reconnexion (spec v2 §6) : coupure d'un invité → son siège est réservé `GRACE_MS` (présence `absent` chez l'hôte), il
  * reprend par token (persisté par room, `cleDuJeton`) ; passé la grâce, ses héros reviennent à l'hôte (`fermerLeSiege`).
  *
@@ -23,10 +26,13 @@ import {
   type Get,
 } from '../../noyau/index';
 import { t } from '../../i18n';
+import { garanti } from '../../lib/garanti';
 import { gesteDuVerbe, SANS_PISTE, type Geste } from '../geste';
 import { ErreurDeGeste } from '../partie';
-import { RoomGuest, RoomHost, type PortsDuRelais } from './relay';
+import type { MessageDeLaTable, PartieEnvoyee, PartieRendue, PlaceDeLaTable, SorteDePartie } from './protocol';
+import { MessageTropVolumineux, RoomGuest, RoomHost, type PortsDuRelais } from './relay';
 import { GuestSession, HostSession } from './session';
+import { tenirLaTable, type MondeDeLaTable, type Table } from './table';
 
 /** Siège réservé pendant la reconnexion d'un invité (spec v2 §6). */
 export const GRACE_MS = 120_000;
@@ -53,6 +59,16 @@ export interface StockageDuJeton {
   setItem(cle: string, valeur: string): void;
 }
 
+/** Ce qu'un jeu à bandes branche au salon : son monde, quand il héberge, et ce que la table lui dit. */
+export interface RappelsDesBandes extends MondeDeLaTable {
+  /** La table a changé, chez l'hôte comme chez l'invité. */
+  recevoirLaTable(places: PlaceDeLaTable[]): void;
+  /** INVITÉ : sa partie à jouer ; la même, au même id, à chaque reprise du lien. */
+  recevoirLaPartie(partie: PartieEnvoyee): void;
+  /** INVITÉ : la partie `id` qu'il a rendue est au monde. Un refus va à `refuserLIntention`. */
+  cloreLaPartie(id: string): void;
+}
+
 /** La plateforme du salon, injectée par l'hôte. */
 export interface PortsDuSalon extends PortsDuRelais {
   /** L'URL HTTP du relay, relue à chaque connexion. */
@@ -62,6 +78,8 @@ export interface PortsDuSalon extends PortsDuRelais {
   stockage: () => StockageDuJeton | null;
   /** Abonne `ecouteur` à chaque écriture de l'état ; rend le désabonnement. */
   abonner: (ecouteur: () => void) => () => void;
+  /** Absent : le jeu n'a pas de campagne à bandes en ligne. */
+  bandes?: RappelsDesBandes;
 }
 
 /** HÔTE : siège FERMÉ (départ définitif, fin de grâce) — `fermerLeSiege` (spec §6), dit à `aviser`. */
@@ -96,17 +114,34 @@ export interface Salon {
   /** Quitte la session (les deux rôles) — retour au mode local, actions restaurées. Une ouverture en vol se résout
    *  dans l'appel (`coop.ouvertureAbandonnee`). */
   quitter(get: Get): void;
+  /** Choisit la faction `faction` pour ce joueur. HÔTE : rend le refus de la table. INVITÉ : la demande part, son refus
+   *  revient à `refuserLIntention`. */
+  choisirLaFaction(faction: string): string | null;
+  /** HÔTE : envoie au siège `siege` sa partie `sorte` (`MondeDeLaTable.envoyer`) ; rend le refus de la table ou du monde. */
+  envoyerLaPartie(siege: number, sorte: SorteDePartie): string | null;
+  /** INVITÉ : rend à l'hôte la partie reçue, jouée. */
+  rendreLaPartie(rendue: PartieRendue): void;
 }
 
 export function creerLeSalon(ports: PortsDuSalon): Salon {
   let host: HostSession | null = null;
   let guest: GuestSession | null = null;
+  let table: Table | null = null;
   let roomHost: RoomHost | null = null;
   let roomGuest: RoomGuest | null = null;
   let desabonner: (() => void) | null = null;
   let annulerLaDiffusion: (() => void) | null = null;
   let ouverture: Ouverture | null = null;
   const graces = new Map<number, () => void>();
+
+  /** Les ports du relay d'une session : un message trop gros pour lui est un avis au joueur, toute autre levée une panne. */
+  const portsDeLaSession = (aviser: (texte: string) => void): PortsDuRelais => ({
+    ...ports,
+    panne: (erreur) => {
+      if (erreur instanceof MessageTropVolumineux) aviser(t('coop.messageTropVolumineux'));
+      else ports.panne(erreur);
+    },
+  });
 
   /** Pose l'ouverture en vol ; sa fin `annule` ce qu'elle a armé puis `resolve` son issue. */
   function commencer(resolve: (issue: string | null) => void, annuler: () => void = () => {}): Ouverture {
@@ -176,6 +211,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     graces.clear();
     host?.close();
     host = null;
+    table = null;
     guest?.close();
     guest = null;
     roomHost?.close();
@@ -210,12 +246,13 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
   function poserLHote(
     get: Get, appliquer: AppliquerLIntention, name: string, room: { code: string; hostToken: string }, aviser: (texte: string) => void,
   ): void {
-    const rh = new RoomHost(ports.relais(), room.code, room.hostToken, ports);
+    const rh = new RoomHost(ports.relais(), room.code, room.hostToken, portsDeLaSession(aviser));
+    const aBandes = () => get().reglageDuTour !== null;
     roomHost = rh;
     host = new HostSession({
       build: buildDeLaCoop(),
       applyIntent: (action, args, siege) => {
-        if (!GUEST_INTENTS.has(action)) return;
+        if (aBandes() || !GUEST_INTENTS.has(action)) return;
         let geste: Geste;
         try {
           geste = withActingSeat(siege, () => gesteDuVerbe(get(), { type: action, args }, SANS_PISTE));
@@ -225,20 +262,31 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
         }
         return appliquer(geste.type, geste.args, siege);
       },
-      getSnapshot: () => instantaneDeLaCoop(get()),
-      onSeatClosed: (seat) => siegeFerme(get, seat, aviser),
+      getSnapshot: () => (aBandes() ? null : instantaneDeLaCoop(get())),
+      onHello: (seat) => table?.saluer(seat),
+      onTable: (m, seat) => (!table ? null : m.kind === 'choix' ? table.choisir(seat, m.faction) : table.rendre(seat, m)),
+      onSeatClosed: (seat) => {
+        table?.fermer(seat);
+        siegeFerme(get, seat, aviser);
+      },
     });
     rh.onFatal = () => {
       aviser(t('coop.hote.lienPerdu'));
       quitter(get);
     };
+    const finirLaGrace = (seat: number): void => {
+      graces.get(seat)?.();
+      graces.delete(seat);
+    };
     rh.onJoin = (seat, gname) => {
+      finirLaGrace(seat);
+      table?.asseoir(seat, gname, true);
       presente(get, seat, gname, true);
       host?.addGuest(rh.seatTransport(seat), seat);
     };
     rh.onResume = (seat, gname) => {
-      graces.get(seat)?.();
-      graces.delete(seat);
+      finirLaGrace(seat);
+      table?.asseoir(seat, gname, false);
       // Revenu APRÈS la grace : son siège a été fermé → re-join sur le même siège.
       if (!host?.seats[seat]) host?.addGuest(rh.seatTransport(seat), seat);
       presente(get, seat, gname);
@@ -251,7 +299,22 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       }, GRACE_MS));
     };
     get().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: room.code, seatNames: { 0: name } });
+    const { bandes } = ports;
+    if (bandes) {
+      table = tenirLaTable(room.code, bandes, (m, siege) => {
+        host?.envoyer(m, siege);
+        if (m.kind === 'table' && siege === undefined) bandes.recevoirLaTable(m.places);
+      });
+      table.asseoir(0, name, true);
+    }
     desabonner = ports.abonner(diffuser);
+  }
+
+  /** Ce que la table de l'hôte dit à cet invité. */
+  function recevoirDeLaTable(m: MessageDeLaTable): void {
+    if (m.kind === 'table') ports.bandes?.recevoirLaTable(m.places);
+    else if (m.kind === 'partie') ports.bandes?.recevoirLaPartie({ id: m.id, sorte: m.sorte, save: m.save });
+    else ports.bandes?.cloreLaPartie(m.id);
   }
 
   function rejoindre(
@@ -266,7 +329,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       const o = commencer(resolve, ports.minuterie.programmer(() => echouer(get, o, t('coop.joinFailed')), DELAI_DE_CONNEXION_MS));
       let rg: RoomGuest;
       try {
-        rg = new RoomGuest(ports.relais(), code, name, ports, ports.stockage()?.getItem(cleDuJeton(code)) ?? undefined);
+        rg = new RoomGuest(ports.relais(), code, name, portsDeLaSession(aviser), ports.stockage()?.getItem(cleDuJeton(code)) ?? undefined);
       } catch (erreur) {
         echouer(get, o, t('coop.joinFailed'));
         ports.panne(erreur);
@@ -296,6 +359,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
           label: name,
           applySnapshot: appliquerSnapshot,
           onIntentRefused: refuserLIntention,
+          onTable: recevoirDeLaTable,
           // Motif typé de l'hôte : un avis, distinct du onClose générique qui suit juste après (silencieux, cf. session.ts).
           onProtocolMismatch: (expected, got) => aviser(t('coop.protocolMismatch', { got, expected })),
           onFormatMismatch: () => aviser(t('coop.formatMismatch')),
@@ -313,5 +377,12 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     heberger,
     rejoindre,
     quitter,
+    choisirLaFaction: (faction) => {
+      if (table) return table.choisir(0, faction);
+      guest?.envoyer({ kind: 'choix', faction });
+      return null;
+    },
+    envoyerLaPartie: (siege, sorte) => garanti(table, 'table', 'table du salon hôte').envoyer(siege, sorte),
+    rendreLaPartie: (rendue) => guest?.envoyer({ kind: 'rendue', ...rendue }),
   };
 }

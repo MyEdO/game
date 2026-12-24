@@ -947,7 +947,8 @@ src/noyau/monde/asciiMap.ts       AUTHORING de map en ASCII pour les scénarios 
                             puis scanner leurs positions.
 src/hote/coop/              Coop en ligne, plateforme injectée : protocol.ts, session.ts, relay.ts (RelayClient
                             heartbeat/backoff, RoomHost = un Transport virtuel par siège, RoomGuest), salon.ts
-                            (politique de session), page.ts (ports de la page : adresse du relay, `fetch`,
+                            (politique de session), table.ts (campagne à bandes : places, factions, la partie
+                            envoyée à chaque siège et rendue au monde ; aucun instantané ne part), page.ts (ports de la page : adresse du relay, `fetch`,
                             socket, stockage du jeton), compression.ts (CompressionStream, port `Compression`) ;
                             Le pont Godot compose le transport, la minuterie et la reprise.
                             L'attribution des sièges (héros, emplacement, rôle MJ) n'y vit pas : trois verbes
@@ -955,7 +956,8 @@ src/hote/coop/              Coop en ligne, plateforme injectée : protocol.ts, s
                             de `src/noyau/sieges.ts`
                             — codes de room 6 chars, reconnexion auto par token (grace 2 min)
                             Reprise du lien invité ou retour de l'hôte (host-up) : GuestSession.rejoin
-                            relance le handshake, puis reçoit un snapshot autoritaire frais.
+                            relance le handshake, puis reçoit un snapshot autoritaire frais, ou en
+                            campagne à bandes la table et la partie en cours, au même id.
 server/                     Worker Cloudflare du relay coop (Durable Object « Room », hibernation WS,
                             TTL 30 min) — npm run relay:dev / relay:deploy
 art-ref/                    Illustrations extraites des PDFs + mapping.json (GITIGNORÉ — droits Cubicle 7)

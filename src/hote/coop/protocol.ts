@@ -5,6 +5,10 @@
  * la FORME de chaque message : le réseau est une entrée non fiable → null, jamais d'exception.
  * Un `intent-refused` porte le verdict de l'hôte au seul transport qui a émis l'intent.
  *
+ * Une campagne à bandes ne diffuse pas d'instantané : l'hôte envoie à un siège sa partie (`partie`), le siège la rend
+ * (`rendue`) et l'hôte la clôt (`partie-close`) ou dit son refus (`intent-refused`) ; `choix` demande une faction,
+ * `table` dit à tous les places. Le contenu d'une `save` se juge chez qui l'ouvre (`lireSave`). MyEdO/game#5325
+ *
  * `hello.build` : le format de l'état et l'empreinte des registres que nomme un snapshot
  * (`buildDeLaCoop`, `noyau/coop.ts`), comparée par l'hôte au hello.
  *
@@ -12,21 +16,70 @@
  * pour distinguer une fermeture VOLONTAIRE d'une coupure réseau banale côté invité, qui en affiche
  * le motif précis.
  */
+import type { SaveGame } from '../../noyau/index';
+import type { IssueDuCombat } from '../combat';
 import { estObjet } from '../../lib/objet.mjs';
 
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
+
+const SORTES_DE_PARTIE = ['fondation', 'semaine', 'affaire'] as const;
+/** Ce que joue un siège dans la partie qu'il reçoit : la fondation de sa bande, sa semaine, ou une affaire du tour. */
+export type SorteDePartie = (typeof SORTES_DE_PARTIE)[number];
+
+const ETATS_DE_PLACE = ['choisit', 'fonde', 'joue', 'pret', 'absent'] as const;
+
+/** Une place de la table : le siège, son joueur, la faction qu'il tient et où il en est. */
+export interface PlaceDeLaTable {
+  siege: number;
+  nom: string;
+  faction?: string;
+  etat: (typeof ETATS_DE_PLACE)[number];
+}
+
+/** Une partie envoyée à un siège. */
+export interface PartieEnvoyee {
+  id: string;
+  sorte: SorteDePartie;
+  save: SaveGame;
+}
+
+/** Une partie qu'un siège rend, et l'issue de la rencontre qu'il y a jouée. */
+export interface PartieRendue {
+  id: string;
+  save: SaveGame;
+  issue?: IssueDuCombat['issue'];
+}
+
+const ISSUES = Object.keys({ victoire: true, defaite: true, fuite: true, impasse: true } satisfies Record<IssueDuCombat['issue'], true>) as IssueDuCombat['issue'][];
+
+/** Ce qu'un siège dit à la table. */
+export type MessageDUnSiege = { kind: 'choix'; faction: string } | ({ kind: 'rendue' } & PartieRendue);
+/** Ce que la table dit à un siège. */
+export type MessageDeLaTable = ({ kind: 'partie' } & PartieEnvoyee) | { kind: 'partie-close'; id: string } | { kind: 'table'; places: PlaceDeLaTable[] };
 
 export type NetMessage =
   | { kind: 'hello'; protocol: number; build: string; label: string }
   | { kind: 'intent'; action: string; args: unknown[]; seat: number }
   | { kind: 'snapshot'; data: Record<string, unknown> }
   | { kind: 'intent-refused'; texte: string }
+  | MessageDUnSiege
+  | MessageDeLaTable
   | { kind: 'error'; reason: 'protocol-mismatch'; expected: number; got: number }
   | { kind: 'error'; reason: 'format-mismatch'; expected: string; got: string }
   | { kind: 'bye' };
 
 export function serializeMessage(m: NetMessage): string {
   return JSON.stringify(m);
+}
+
+/** La place `v` reçue ; null si malformée. */
+function lirePlace(v: unknown): PlaceDeLaTable | null {
+  if (!estObjet(v)) return null;
+  const { siege, nom, faction } = v;
+  const etat = ETATS_DE_PLACE.find((e) => e === v.etat);
+  if (typeof siege !== 'number' || typeof nom !== 'string' || etat === undefined) return null;
+  if (faction === undefined) return { siege, nom, etat };
+  return typeof faction === 'string' ? { siege, nom, faction, etat } : null;
 }
 
 export function parseMessage(raw: string): NetMessage | null {
@@ -53,6 +106,28 @@ export function parseMessage(raw: string): NetMessage | null {
         : null;
     case 'intent-refused':
       return typeof m.texte === 'string' ? { kind: 'intent-refused', texte: m.texte } : null;
+    case 'choix':
+      return typeof m.faction === 'string' ? { kind: 'choix', faction: m.faction } : null;
+    case 'partie': {
+      const sorte = SORTES_DE_PARTIE.find((s) => s === m.sorte);
+      return typeof m.id === 'string' && sorte !== undefined && estObjet(m.save)
+        ? { kind: 'partie', id: m.id, sorte, save: m.save as unknown as SaveGame }
+        : null;
+    }
+    case 'rendue': {
+      if (typeof m.id !== 'string' || !estObjet(m.save)) return null;
+      const rendue = { kind: 'rendue' as const, id: m.id, save: m.save as unknown as SaveGame };
+      if (m.issue === undefined) return rendue;
+      const issue = ISSUES.find((i) => i === m.issue);
+      return issue === undefined ? null : { ...rendue, issue };
+    }
+    case 'partie-close':
+      return typeof m.id === 'string' ? { kind: 'partie-close', id: m.id } : null;
+    case 'table': {
+      if (!Array.isArray(m.places)) return null;
+      const places = m.places.map(lirePlace);
+      return places.every((p) => p !== null) ? { kind: 'table', places } : null;
+    }
     case 'error':
       if (m.reason === 'protocol-mismatch' && typeof m.expected === 'number' && typeof m.got === 'number')
         return { kind: 'error', reason: 'protocol-mismatch', expected: m.expected, got: m.got };

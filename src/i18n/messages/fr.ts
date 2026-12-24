@@ -4854,6 +4854,10 @@ export const fr = {
   'coop.protocolMismatch': "Version du jeu différente de l'hôte (protocole {got} ≠ {expected}) — mettez à jour.",
   'coop.formatMismatch': "Format de partie différent de celui de l'hôte — l'hôte et l'invité doivent jouer la même version du jeu.",
   'coop.seatClosed': "Un joueur a quitté — ses héros reviennent à l'hôte.",
+  'coop.messageTropVolumineux': 'Envoi trop volumineux pour le service coop : il n’est pas parti.',
+  'coop.table.factionPrise': '{nom} tient déjà cette faction.',
+  'coop.table.partieEnCours': '{nom} n’a pas encore rendu sa partie.',
+  'coop.table.siegeFerme': 'Ce joueur n’est plus à la table.',
   'coop.participant.local': 'Joueur de la partie solo',
   'coop.participant.offre': 'Participant {id} · {nom}',
 
