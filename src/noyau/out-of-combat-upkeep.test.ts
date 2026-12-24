@@ -428,7 +428,7 @@ describe.each(['4e', '5e'] as const)('l’État que seule la Prière lève, au c
     const banc = decor([c], coeur === '5e' ? { catalogue: catalogueDuJeu5e() } : {});
     const { catalogue, forgerUnId, gameTime } = banc.getState();
     const { tirage, ops } = tirerAuDe('colere', de, catalogue, { peche });
-    const poser = (o: GameOp[]) => applyOps(porteur(banc, c), o, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, source: miscastRowSource(tirage.rangee.id), now: gameTime, catalogue });
+    const poser = (o: GameOp[]) => applyOps(porteur(banc, c), o, { idNeuf: forgerUnId, auteurId: null, source: miscastRowSource(tirage.rangee.id), now: gameTime, catalogue });
     poser(ops);
     const etat = (id: string) => porteur(banc, c).conditions.find((x) => x.id === id);
     const pions = (id: string) => stacks(porteur(banc, c), id);
@@ -503,7 +503,7 @@ it('à 0 Blessure, la Prière réussie lève le verrou du dieu, pas l’À Terre
   c.characteristics.sociabilite = 30;
   const banc = decor([c]);
   const { catalogue, forgerUnId, gameTime } = banc.getState();
-  applyOps(porteur(banc, c), tirerAuDe('colere', 16, catalogue).ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, source: miscastRowSource('colere-prouvez-votre-devotion'), now: gameTime, catalogue });
+  applyOps(porteur(banc, c), tirerAuDe('colere', 16, catalogue).ops, { idNeuf: forgerUnId, auteurId: null, source: miscastRowSource('colere-prouvez-votre-devotion'), now: gameTime, catalogue });
   avancer(banc);
   testOuvert(banc, c, 'priere');
   jouer(banc, 5);

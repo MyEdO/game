@@ -4,7 +4,7 @@ import { distanceEntre } from '../engine/grid';
 import { mannedPosteWeapon } from '../engine/items';
 import { bus, EVT } from './bus';
 import { entiteDAction, evDuGeste, evLines, prolonger } from './combatLog';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
 import { mountMovement, segmentJoue } from './mount';
@@ -50,7 +50,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
     return servant && !servant.loseNextMovement ? [servant] : [];
   });
   for (const id of plan.poste.crewIds ?? []) gacherLaVisee(get().battle, inBattleId(battle, id), 'mouvement', get().catalogue);
-  const faits = servants.map((servant) => evLines(appliquerLesOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
+  const faits = servants.map((servant) => evLines(applyOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
   const engin = { id: plan.hull.id, nom: nomDe(plan.hull) };
   const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'pousser', engin, cases: distanceEntre(echelleDe(scene), delta, { x: 0, y: 0 }), ...echelleDuFait(scene) }, entiteDAction('poussee')), ...faits.flat()]);
   set({

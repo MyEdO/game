@@ -14,7 +14,6 @@ import { creatureToCombatant, spawnEnemy } from '../noyau/monde/spawn';
 import { bypassedAP, sourcesDArmureA } from './armourBypass';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
-import { makeRNG } from './dice';
 import { endOfRound } from './conditions';
 import { spellOps } from './flowCore';
 import { attacherLaMutation, damageArmour, deviatableArmourAt, itemFromTrappingById, recomputeLoadout } from './items';
@@ -150,7 +149,7 @@ describe('Repousser les Vents : le Trait Armure d’une matière d’armure est 
 
 
 describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
-  const ctx = () => ({ idNeuf: idsDeTest, rng: makeRNG(1), auteurId: null, catalogue: cat });
+  const ctx = () => ({ idNeuf: idsDeTest, auteurId: null, catalogue: cat });
 
   it('l’ours conserve son PA de peau à l’octroi d’une arme, puis perd durablement le PA de la localisation usée', () => {
     const ours = spawnEnemy({ presetId: 'ours-fixture', presetCreature: creature({ ...PEAU, value: 1 }) }, 'ours', undefined);
@@ -194,7 +193,7 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
     expect(blessures(c, false)).toBe(100 - be(c) - 4);
     expect(blessures(c, true)).toBe(100 - be(c) - 1);
     recomputeLoadout(c);
-    endOfRound(c, makeRNG(1), idsDeTest);
+    endOfRound(c, idsDeTest);
     expect(effectiveArmourAt(c, 'corps')).toBe(2);
     expect(blessures(c, true)).toBe(100 - be(c) - 1);
   });

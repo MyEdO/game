@@ -16,7 +16,7 @@ import {
   purgerLesEtats,
   projeterLesEtats,
 } from '../../engine/conditions';
-import { aucunDe, deFixe } from '../../engine/dice.testkit';
+import { deFixe } from '../../engine/dice.testkit';
 import { survivreParLeDestin } from '../../engine/fortune';
 import { applyHealWounds } from '../../engine/healing';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -39,7 +39,7 @@ const crb = composer(livre, { coeur: '5e', regles: {} });
 const ldb = composer(livre, { coeur: '4e', regles: {} });
 const aa = composer({ ...livre, ...AUX_ARMES_DE_TEST }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
 const blesse = (criticalWounds = 5, pb = 2) => blesseDeTest(pb, { kind: 'heros', id: 'h', criticalWounds, characteristics: { endurance: 30 } });
-const ctx = { catalogue: crb, auteurId: null, rng: aucunDe, idNeuf: idsDeTest };
+const ctx = { catalogue: crb, auteurId: null, idNeuf: idsDeTest };
 function assommer(c: Combatant, origine: Pick<OpsCtx, 'origineDuCoup' | 'source'> = { origineDuCoup: 'critique' }, catalogue: Catalogue = crb) {
   applyOps(c, [{ op: 'condition', id: { id: COND.inconscient } }], { ...ctx, ...origine, catalogue });
 }
@@ -50,7 +50,7 @@ describe('Agonie à la pose d’Inconscient', () => {
     const victim = blesse();
     applyTriggeredEffects(banc.getState, combattantDeTest({ id: 'a' }), [{
       trigger, on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: COND.inconscient } }] } },
-    }], trigger, { victim, rng: aucunDe });
+    }], trigger, { victim});
     expect(victim.roundsAvantMortParCritiques).toBe(3);
   });
 
@@ -130,7 +130,7 @@ describe('Agonie à la pose d’Inconscient', () => {
     const c = blesse();
     applyOps(c, [{ op: 'condition', id: { id: COND.inconscient }, perRound: true, durationRounds: 2 }], { ...ctx, origineDuCoup: 'attaque' });
     expect(c.roundsAvantMortParCritiques).toBeUndefined();
-    endOfRound(c, aucunDe, idsDeTest, undefined, crb);
+    endOfRound(c, idsDeTest, undefined, crb);
     expect(c.roundsAvantMortParCritiques).toBe(3);
   });
 

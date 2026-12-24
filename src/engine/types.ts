@@ -17,6 +17,7 @@ import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme
 import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type {
   CibleEtendue,
@@ -529,6 +530,8 @@ export interface ConditionInstance {
   /** Auteur de la dernière pose qui en nomme un (`sourceDeLEtat`) ; un État qui s'oppose à sa source le porte par pion
    *  (`Entrave.sourceId`). #5347 */
   sourceId?: string;
+  /** Le cavalier que cet État retient s'est accroché à sa monture (`corpsQuiForce`). AA 09 l.134 */
+  tenuEnSelle?: true;
   /** Durée en Rounds d'un État non cumulable, décrémentée en fin de Round : l'État se dissipe à 0. Une pose de plus garde la
    *  durée la plus longue (`garderLaPlusLongue`) ; un État cumulable porte la sienne par pion (`pionsLies`). LDB 16 l.115 */
   roundsLeft?: number;
@@ -2099,8 +2102,9 @@ export interface Combatant {
    *  Manifestation de démon…) : `byId` = le lanceur ; `expiresAtRound` = la créature se dissipe au
    *  franchissement de Round une fois ce numéro dépassé ; `despawnIfSummonerDown` = elle s'effondre
    *  si le lanceur est hors de combat (minions de Nécromancie liés au sorcier) ; `cercle` = la place qu'elle ne quitte que
-   *  pour repartir, `sursis` Rounds après (RM 48 l.435). Géré par noyau/summonFlow. */
-  summon?: { byId: string; expiresAtRound?: number; cercle?: { centre: { x: number; y: number }; rayonM: number; sursis: number }; despawnIfSummonerDown?: boolean; label?: string; spellId?: string };
+   *  pour repartir, `sursis` Rounds après (RM 48 l.435) ; `poste` = l'établissement
+   *  et le poste d'où il vient, qu'il quitte s'il meurt. Géré par noyau/summonFlow. */
+  summon?: { byId: string; expiresAtRound?: number; cercle?: { centre: { x: number; y: number }; rayonM: number; sursis: number }; despawnIfSummonerDown?: boolean; label?: string; spellId?: string; poste?: { bien: RefDeLieu; id: string } };
   // L'ÉTAT DE CHARGE (munition choisie/capturée, `loaded`, progression, chargeur) vit sur l'INSTANCE
   // D'ARME (`Weapon`) : chaque arme à distance possédée gère son propre rechargement et sa propre
   // munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance elles gèrent chacune leur
@@ -2371,6 +2375,8 @@ export type UpkeepDeferTest = (spec: {
 ))
   /** Aucun Test : le dé du temps d'une maladie. LDB 20 l.10-14, l.200 */
   | SansTest & { kind: 'temps-de-maladie'; de: { spec: DiceSpec; unite: string }; tirage?: never }
+  /** Aucun Test : le dé d'un facteur que tire le recalcul d'une jauge. MDG 14 l.143 */
+  | SansTest & { kind: 'echeance-de-jauge'; de: { spec: DiceSpec }; tirage?: never }
   /** Aucun Test encore : l'épreuve que la maladie `epreuve` tire. Lustria 79 l.111-126 */
   | SansTest & { kind: 'epreuve-de-maladie'; tirage: { epreuve: string }; de?: never }
 )) => void;

@@ -44,6 +44,7 @@ function rendu() {
   // ---------------------------------------------------------------------------
   const CONCEPTS = [
     ['Bêtes possédées : incidents, séquelles de monte, naissance, lien', /^(?:incidentDeBete|sequelleDeMonte|lierLaBete|naitreLeFamilier|desapprendreLeTrait)\b/i],
+    ['Combat monté : tomber de selle, s\'y tenir, quitter la rencontre, ralentir la Charge', /^(?:desarconner|tenirEnSelle|quitterLaRencontre|ralentirLaCharge)\b/i],
     ['Ambitions : en recevoir une, l\'accomplir', /\bAmbition\b/i],
     ['Armure, Points d\'Armure, protection', /\bPA\b|armure|bouclier|d[ôo]me|prot[ée]ction|prot[ée]g/i],
     ['Armes : enchanter, altérer, invoquer, désarmer', /\barmes?\b|d'arme|lame|d[ée]sarm|\bl[âa]che l'objet|atout\/d[ée]faut|passif d'arme/i],
@@ -62,8 +63,7 @@ function rendu() {
     ['Factions : tenue d\'un lieu, présence, attitude', /faction|\btenant\b|attitude/i],
     ['Fret, ravitaillement et état d\'un lieu : structures, ruine, blocus, jungle', /\bfret\b|ravitaillement|vivres|structures?\b|ruine|blocus|jungle|d[ée]fricher/i],
     ['Faim, provisions, alcool, ivresse', /\bfaim\b|\bnourrir\b|manger|\bboire\b|provision|fourrage|\brations?\b|alcool|ivresse|boisson/i],
-    ['Gages : conscience professionnelle d\'un employé', /^tirerLaConscience\b/i],
-    ['Intermède : activités, événements et marchés', /^(?:ecouler|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|adherer|quotaAcquitte)\b/i],
+    ['Intermède : activités, événements et marchés', /^(?:ecouler|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
     ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister|lotsIllicites)\b/i],
     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
     ['Lieu fragile : Intégrité, éboulement, effondrement', /^perilDuLieu\b/i],

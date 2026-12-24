@@ -1,6 +1,7 @@
 import { hitLocationByShape } from './localisationDuCoup';
 import { elanFixe } from './elan.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
@@ -241,7 +242,7 @@ describe('États en combat (LDB 16)', () => {
   it('Empoisonné : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {stacks})', () => {
     const c = combattantDeTest({ wounds: blessuresDeBase(10) });
     poserLEtat(c, 'empoisonne', 2, catalogueDuProcessus(), { auteur: null });
-    endOfRound(c, desDuTest, idsDeTest);
+    endOfRound(c, idsDeTest);
     // Dégâts de poison portés par la donnée (etats.json + fireConditionEffects, cf. state/etat-perround.test) :
     // endOfRound ne les applique pas → PB inchangés ici.
     expect(c.wounds.current).toBe(10);
@@ -249,13 +250,13 @@ describe('États en combat (LDB 16)', () => {
   it('En Flammes : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {sum})', () => {
     const c = combattantDeTest({ characteristics: { endurance: 70 }, wounds: blessuresDeBase(20) });
     poserLEtat(c, 'en-flammes', 3, catalogueDuProcessus(), { auteur: null });
-    endOfRound(c, deFixe(4), idsDeTest); // dégâts de feu portés par la donnée (cf. state/etat-perround.test)
+    endOfRound(c, idsDeTest); // dégâts de feu portés par la donnée (cf. state/etat-perround.test)
     expect(c.wounds.current).toBe(20); // endOfRound seul : aucun dégât de feu
   });
   it('Sonné : endOfRound NE touche plus le Sonné — Test de Résistance migré en DONNÉES (l.125-127)', () => {
     const c = combattantDeTest({ characteristics: { endurance: 50 }, wounds: blessuresDeBase(10) });
     poserLEtat(c, 'sonne', 2, catalogueDuProcessus());
-    endOfRound(c, deFixe(5), idsDeTest); // la Résistance au Sonné est `effects: onRoundEnd test` (etats.json), résolue par le dispatcher
+    endOfRound(c, idsDeTest); // la Résistance au Sonné est `effects: onRoundEnd test` (etats.json), résolue par le dispatcher
     expect(c.conditions.some((x) => x.id === 'sonne')).toBe(true);   // endOfRound ne retire aucun pion (cf. noyau/combat/round-upkeep-cascade.hors-store.test)
     expect(c.conditions.some((x) => x.id === 'extenue')).toBe(false);
   });
@@ -305,7 +306,7 @@ import {
 import { resolveFocus } from './focalisation.testkit';
 import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
-import { deFixe, desDuTest } from './dice.testkit';
+import { deFixe } from './dice.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
 
 describe('Tests & DR', () => {
@@ -357,9 +358,15 @@ describe('Localisation', () => {
 });
 
 describe('Localisation par forme du corps (LDB « Point d’Impact des Créatures » p.312)', () => {
-  it('humanoïde / quadrupède / oiseau partagent le tableau humanoïde (mêmes cases)', () => {
+  it('le quadrupède a son tableau, ou celui de l’humanoïde sans sa règle optionnelle (AA 09 l.92-106)', () => {
+    const bornes = [1, 16, 17, 56, 57, 67, 68, 78, 79, 89, 90, 100];
+    expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede'))).toEqual(['tete', 'tete', 'corps', 'corps', 'brasG', 'brasG', 'brasD', 'brasD', 'jambeG', 'jambeG', 'jambeD', 'jambeD']);
+    const cat = catalogueDuProcessus();
+    const sans = composer(bibliothequeDe(cat), { ...cat.composition, regles: { ...cat.composition.regles, 'combat-localisation-quadrupedes': false } });
+    expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede', sans))).toEqual(bornes.map((r) => hitLocation(r)));
+  });
+  it('humanoïde / oiseau partagent le tableau humanoïde (mêmes cases)', () => {
     for (const r of [5, 18, 32, 60, 85, 95]) {
-      expect(hitLocationByShape(r, 'quadrupede')).toBe(hitLocation(r));
       expect(hitLocationByShape(r, 'oiseau')).toBe(hitLocation(r));
       expect(hitLocationByShape(r)).toBe(hitLocation(r)); // défaut humanoïde
     }
@@ -615,7 +622,7 @@ describe('Magie — effets actifs (buffs temporisés)', () => {
     const c = caster({ 'capacite-de-combat': 35 });
     const eff: ActiveEffect = { label: 'Bénédiction de Bataille', source: { kind: 'sort', id: 's-Bénédiction de Bataille' }, characteristic: 'capacite-de-combat', bonus: 10, duration: { scale: 'rounds', left: 1 } };
     c.activeEffects = [eff];
-    endOfRound(c, desDuTest, idsDeTest);
+    endOfRound(c, idsDeTest);
     expect(c.activeEffects.length).toBe(0);
     expect(effectiveChar(c, 'capacite-de-combat')).toBe(35);
   });

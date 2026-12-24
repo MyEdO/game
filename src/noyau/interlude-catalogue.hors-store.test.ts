@@ -27,7 +27,6 @@ import type { Favor } from '../engine/favor';
 import type { PsychTrait } from '../engine/psychology';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -229,7 +228,7 @@ describe('Convalescence — le Trait psychologique est une cible choisie (ADE II
     pratiquer(banc.getState, heroId, 'convalescence', { traitPsy: 'peur' });
     expect(banc.getState().pendingTest?.actorId, 'témoin : le héros qui pratique jette le Test').toBe(heroId);
     const h = heros(banc, heroId);
-    applyOps(h, [{ op: 'removePsychTrait', psychType: { id: 'peur' } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) }); // la Peur part entre l'ouverture et la confirmation
+    applyOps(h, [{ op: 'removePsychTrait', psychType: { id: 'peur' } }], { auteurId: null, idNeuf: idsDeTest }); // la Peur part entre l'ouverture et la confirmation
     banc.setState((s) => ({ party: [...s.party] }));
     confirmerLeTest(banc, true, 1);
     expect(heros(banc, heroId).psychTraits, 'la Frénésie, non choisie, reste').toEqual([{ type: 'frenesie' }]);

@@ -11,7 +11,6 @@ import { hasActiveFlag } from '../engine/activeFlags';
 import { dayIndex } from '../engine/clock';
 import type { Banc } from './banc.testkit';
 import { applyOps } from '../engine/ops';
-import { battleRng } from './battleRng';
 
 /** Le banc de deux colons à l'eau rare, `rationne` : le premier a pratiqué le rationnement ; l'interlude clos, `preparer`
  *  joué, un jour d'entretien passé. */
@@ -41,7 +40,7 @@ describe('Rationnement (Lustria 88 l.62-68)', () => {
   });
 
   it('l’eau trouvée pour des jours désaltère tout le groupe, sans le nourrir ; LSS 36 l.15', () => {
-    const banc = apresUnJour(false, ({ getState: get }) => applyOps(get().party[1], [{ op: 'vivresAssures', eauSeule: true, durationDays: 2 }], { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime }));
+    const banc = apresUnJour(false, ({ getState: get }) => applyOps(get().party[1], [{ op: 'vivresAssures', eauSeule: true, durationDays: 2 }], { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime }));
     expect(privations(banc)).toEqual([[true, false], [true, false]]);
   });
 });

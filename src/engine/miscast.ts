@@ -26,7 +26,6 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dureeDuCtx, resolveFormula, type Formula, type GameOp, type OpsCtx } from './ops';
-import { RNG_FERME } from './dice';
 import { opDeContrecoupSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import {
@@ -249,9 +248,9 @@ export function contrecoupALier(m: MiscastResult): MiscastResult {
 
 /** Le contexte `ctx` sous la durée commune du contrecoup `m`, et le rayon de son aire en mètres (0 sans aire), leurs dés
  *  déjà tombés (`contrecoupALier`). CRB 070 l.177, l.196 */
-export function cadrerLeContrecoup(m: Pick<MiscastResult, 'duree' | 'autour'>, caster: Combatant, ctx: Omit<OpsCtx, 'rng'>): { ctx: Omit<OpsCtx, 'rng'>; metres: number } {
+export function cadrerLeContrecoup(m: Pick<MiscastResult, 'duree' | 'autour'>, caster: Combatant, ctx: OpsCtx): { ctx: OpsCtx; metres: number } {
   return {
-    ctx: m.duree ? { ...ctx, ...dureeDuCtx(m.duree, caster, { ...ctx, rng: RNG_FERME }) } : ctx,
-    metres: m.autour ? resolveFormula(m.autour.radiusMeters, caster, RNG_FERME, undefined, undefined, undefined, undefined, undefined, undefined, ctx.catalogue) : 0,
+    ctx: m.duree ? { ...ctx, ...dureeDuCtx(m.duree, caster, ctx) } : ctx,
+    metres: m.autour ? resolveFormula(m.autour.radiusMeters, caster, undefined, undefined, undefined, undefined, undefined, undefined, ctx.catalogue) : 0,
   };
 }

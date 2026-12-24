@@ -7,7 +7,6 @@ import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.test
 import * as objets from './items';
 import { shieldAdvantageLevel } from './combatFeatures/dispatch';
 import { applyOps } from './ops';
-import { desDuTest } from './dice.testkit';
 import { estMagique } from './qualities/dispatch';
 import { itemCapability } from './capabilities';
 import { effectiveWeapon } from './weaponDamage';
@@ -68,7 +67,7 @@ describe('propriétés intrinsèques de l’objet (#2967)', () => {
     const { hero, item, objet } = porteurDObjetDeCampagne(idsDeTest, apparence, {}, CAT);
     setDataset('trappings', [...catalogue, { ...objet, shape: { id: admise ? 'hache' : 'epee' }, formChoices: [] }]);
     applyOps(hero, [{ op: 'augmentWeapon', requiresWeapon: ['epee'], addQualities: ['magique'] }], { auteurId: null, idNeuf: idsDeTest,
-      rng: desDuTest, label: 'Épée de justice', defaultDurationRounds: 4,
+      label: 'Épée de justice', defaultDurationRounds: 4,
     });
     expect(estMagique(hero.weapons[0])).toBe(admise);
     expect(item.enchants?.length ?? 0).toBe(admise ? 1 : 0);

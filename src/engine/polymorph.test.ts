@@ -7,7 +7,6 @@ import { endOfRound } from './conditions';
 import { hasTraitKey } from './traits/dispatch';
 import type { Combatant } from './types';
 import { combattantDeTest, type SurchargeDeCombattant, blessuresSurLeProfil } from './combattantDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 // Forme bestiale (LDB 48) : `polymorphOps` (charMod + grantTrait, auto-restitués à l'expiration).
@@ -42,7 +41,7 @@ const op = (creatures: readonly string[], plus: Partial<OpDeMetamorphose> = {}):
   remplace: ['force', 'endurance', 'agilite', 'dexterite'], sansTraits: [{ id: idDeFixtureSousCatalogue('trait', 'bestial', undefined, cat) }], ...plus,
 });
 const ctx = (label: string, defaultDurationRounds: number): OpsCtx =>
-  ({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label, defaultDurationRounds, catalogue: cat });
+  ({ auteurId: null, idNeuf: idsDeTest, label, defaultDurationRounds, catalogue: cat });
 
 /** Mage F30 E30 FM40 (formule Moyenne 3 + 6 + 4 = 13), né à B 14 imprimé : écart 1 (`blessuresPosees`). */
 const dummy = (p: SurchargeDeCombattant = {}): Combatant => {
@@ -75,7 +74,7 @@ describe('polymorphOps — Forme bestiale', () => {
   it('reprend sa vraie forme à l’expiration (Caractéristiques restaurées, Traits retirés)', () => {
     const c = dummy({});
     applyOps(c, polymorphOps(c, op(['bete-grande']), undefined, cat), ctx('Forme bestiale', 1));
-    endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(effectiveChar(c, 'force', cat)).toBe(30);
     expect(effectiveChar(c, 'agilite', cat)).toBe(40);
     expect(hasTraitKey(c.traits, 'morsure')).toBe(false);
@@ -107,7 +106,7 @@ describe('polymorphOps — Blessures recalculées sur le profil ET la Taille de 
     c.wounds = { ...c.wounds, current: 10 };
     applyOps(c, polymorphOps(c, op([ref]), undefined, cat), ctx('Forme bestiale', 1));
     expect(c.wounds).toEqual({ current: max - 4, max, ecart: 1 });
-    endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(c.wounds).toEqual({ current: 10, max: 14, ecart: 1 });
   });
 
@@ -115,7 +114,7 @@ describe('polymorphOps — Blessures recalculées sur le profil ET la Taille de 
     const c = dummy();
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'nuee' } }], ctx('Nuée', 1));
     expect(c.wounds).toEqual({ current: (13 + 1) * 5, max: (13 + 1) * 5, ecart: 1 });
-    endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(c.wounds).toEqual({ current: 14, max: 14, ecart: 1 });
   });
 });

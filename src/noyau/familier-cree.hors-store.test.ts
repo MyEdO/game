@@ -14,7 +14,7 @@ import { auxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
-import { applyOps, opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
+import { opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
 import { applyRecoveryDay } from '../engine/rest';
 import type { Combatant, Weapon } from '../engine/types';
 import { composerLeJeu } from '../hote/catalogue';
@@ -25,6 +25,7 @@ import { humanizeRefus } from './codex/refus';
 import { contagionsDues } from './combatFlow';
 import { spellActionValue } from './monde/aiSpellValue';
 import { projeterLaBete } from './monde/spawn';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 const CAT = composerLeJeu({ regles: {}, coeur: '4e' });
 const CAT_5E = composerLeJeu({ regles: {}, coeur: '5e' });
@@ -58,7 +59,7 @@ const ORDINAIRES: Source[] = [MIRACLE, BENEDICTION, REMEDE,
   ['une arme ordinaire', () => ({ weapon: arme('dague'), source: { kind: 'qualite', id: 'taillade' } })]];
 
 const jouer = (c: Combatant, ops: GameOp[], [, ctx]: Source, cat = CAT) =>
-  applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(5), catalogue: cat, onTempsDeMaladie: auxDes(deFixe(5), cat), ...ctx(c) });
+  opsAuxDes(c, ops, { auteurId: null, idNeuf: idsDeTest, catalogue: cat, onTempsDeMaladie: auxDes(deFixe(5), cat), ...ctx(c) }, deFixe(5));
 const pions = (c: Combatant, id: string): number => c.conditions.find((e) => e.id === id)?.value ?? 0;
 const malade = (c: Combatant): string[] => (c.diseases ?? []).map((d) => d.id);
 const poser = (id: (typeof ETATS)[number]): GameOp => ({ op: 'condition', id: { id } });

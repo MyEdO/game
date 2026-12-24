@@ -101,6 +101,8 @@ export type RuleId =
   | 'echouer-en-mer'
   | 'navigation-echouage'
   | 'lieu-de-l-entretien-du-navire'
+  /** ADE II 08 l.55-56 */
+  | 'cout-de-la-guerre'
   | 'statut'
   /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
   | 'reparer-les-navires'
@@ -155,6 +157,7 @@ export const RANGEES_DE_REGLE = {
   encombrement: ['resister-a-l-extenue'],
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
+  'cout-de-la-guerre': ['demi-solde', 'solde-impayee'],
   statut: [
     'mendicite', 'charme-au-dessus', 'charme-au-dessous', 'standing-au-dessus', 'standing-au-dessous', 'intimidation-au-dessus', 'ragot-autre-echelon',
     'commandement-deux-echelons', 'commandement-un-echelon', 'commandement-au-dessus', 'intimidation-or', 'deux-echelons', 'un-echelon',
@@ -176,12 +179,17 @@ export const estRegleAUneRangee = (id: string): id is RegleChiffree =>
  * Les règles qui NOMMENT un Test et ses clés, que le moteur lit de leur fiche (`regles.json`, champ
  * `tests`) par `testDeRegle` (`src/engine/reglesChiffrees.ts`) : aucun site n'écrit sa compétence, sa
  * Difficulté ni son libellé — ni l'ouvreur, ni le jet, ni l'écran qui l'annonce ou le propose. Seule
- * substitution de site : la compétence du cavalier (`testDuCavalier`, `src/engine/movement.ts`,
+ * substitution de site : la compétence du cavalier (`chevaucher`, `src/noyau/mount.ts`,
  * LDB 14 l.179). Clés = ids des fiches : la SITUATION que le Test tranche, jamais sa compétence. #1173
  */
 export const TESTS_DE_REGLE = {
   course: ['courir'],
   chute: ['tenter'],
+  'tomber-d-une-monture': ['cavalier-surpris', 'cavalier-sonne', 'monture-surprise', 'monture-empetree', 's-accrocher', 'remarquer-la-chute'],
+  'calmer-la-monture': ['calmer'],
+  'diriger-la-monture': ['diriger'],
+  'juger-le-dressage': ['juger'],
+  'cavalerie-de-choc': ['esquiver'],
   saut: ['avec-elan', 'sans-elan'],
   desengagement: ['poursuivre'],
   fuite: ['touche-en-fuyant'],
@@ -192,6 +200,7 @@ export const TESTS_DE_REGLE = {
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
+  'cout-de-la-guerre': ['retenir'],
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],

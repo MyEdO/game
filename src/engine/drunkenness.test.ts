@@ -24,6 +24,7 @@ import { faitsDe } from './faits';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import { issueDeMarge } from './issueDeTest';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 /** Le même malus à chaque Caractéristique de l'ivresse. */
 const malusDIvresseEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
@@ -73,11 +74,11 @@ function hero(E = 30): Combatant {
   }) as unknown as Combatant;
 }
 
-const ctxDe = (catalogue: OpsCtx['catalogue'], rng: RNG, q: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng, catalogue, ...q });
+const ctxDe = (catalogue: OpsCtx['catalogue'], q: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue, ...q });
 /** Un Test de Résistance à l'alcool raté, de DR `sl`, à la minute `now`. */
-const boit = (c: Combatant, cat: OpsCtx['catalogue'], rng: RNG, q: Partial<OpsCtx> = {}) => applyOps(c, [{ op: 'intoxicate' }], ctxDe(cat, rng, q));
+const boit = (c: Combatant, cat: OpsCtx['catalogue'], rng: RNG, q: Partial<OpsCtx> = {}) => opsAuxDes(c, [{ op: 'intoxicate' }], ctxDe(cat, q), rng);
 /** Un verre bu à un Test de Résistance à l'alcool réussi, de DR `sl`, à la minute `now`. */
-const boitSansRater = (c: Combatant, cat: OpsCtx['catalogue'], rng: RNG, q: Partial<OpsCtx> = {}) => applyOps(c, [{ op: 'intoxicate', reussi: true }], ctxDe(cat, rng, q));
+const boitSansRater = (c: Combatant, cat: OpsCtx['catalogue'], rng: RNG, q: Partial<OpsCtx> = {}) => opsAuxDes(c, [{ op: 'intoxicate', reussi: true }], ctxDe(cat, q), rng);
 /** Les effets d'ivresse de `c` : l'effet `ivre` et ce qui vit sous lui. */
 const effetsDIvresse = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.effectId === EFFET_D_IVRESSE);
 const echeances = (c: Combatant) => effetsDIvresse(c).map((e) => e.duration);
@@ -97,10 +98,10 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
 
   it('le dé de la rangée passe par la porte : déclaré au seul Test qui atteint le BE, sa valeur posée fait foi', () => {
     const c = hero(20);
-    expect(desDeclaresDe({ op: 'intoxicate' }, c, ctxDe(CAT_4E, deFixe(1)))).toEqual([]);
+    expect(desDeclaresDe({ op: 'intoxicate' }, c, ctxDe(CAT_4E))).toEqual([]);
     boit(c, CAT_4E, deFixe(1));
-    expect(desDeclaresDe({ op: 'intoxicate' }, c, ctxDe(CAT_4E, deFixe(1))).map((d) => [d.champ, d.spec])).toEqual([['ivresse', { n: 1, sides: 10 }]]);
-    boit(c, CAT_4E, deFixe(1), { des: new Map([[cleDeDe(0, 'ivresse'), 8]]) });
+    expect(desDeclaresDe({ op: 'intoxicate' }, c, ctxDe(CAT_4E)).map((d) => [d.champ, d.spec])).toEqual([['ivresse', { n: 1, sides: 10 }]]);
+    boit(c, CAT_4E, deFixe(8));
     expect(porteurDIvresse(c)?.ivre?.rangee).toBe('hargne');
     expect(c.psychTraits?.some((p) => p.type === 'animosite' && p.cible === ciblePsy.groupe('tout'))).toBe(true);
   });
@@ -120,7 +121,7 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
   it('un verre au Test réussi ne compte pas, et n’annonce aucun dé', () => {
     const c = hero(20);
     boit(c, CAT_4E, deFixe(1));
-    expect(desDeclaresDe({ op: 'intoxicate', reussi: true }, c, ctxDe(CAT_4E, deFixe(1), { issue: issueDeMarge(1) }))).toEqual([]);
+    expect(desDeclaresDe({ op: 'intoxicate', reussi: true }, c, ctxDe(CAT_4E, { issue: issueDeMarge(1) }))).toEqual([]);
     boitSansRater(c, CAT_4E, deFixe(1), { issue: issueDeMarge(1) });
     expect(porteurDIvresse(c)?.ivre).toEqual({ echecs: 1 });
   });
@@ -155,7 +156,7 @@ describe('dessoûlage — le DR du 1ᵉʳ Test fixe l’échéance, la gueule de
 describe('Ivre d’emblée, à durée (CRB 031 l.89, l.98)', () => {
   it('`intoxicate {ivre, durationHours}` : la rangée et ses ops sous l’échéance, aucun échec compté ; tout part à l’échéance', () => {
     const c = hero();
-    applyOps(c, [{ op: 'intoxicate', ivre: true, durationHours: 2 }], ctxDe(CAT_4E, deFixe(5), { now: 600 }));
+    opsAuxDes(c, [{ op: 'intoxicate', ivre: true, durationHours: 2 }], ctxDe(CAT_4E, { now: 600 }), deFixe(5));
     expect(porteurDIvresse(c)?.ivre).toEqual({ echecs: 0, rangee: 'vertige' });
     expect(effetsDIvresse(c).some((e) => e.mouvementOuAction)).toBe(true);
     expect(echeances(c)).toEqual([{ scale: 'clock', until: 720 }, { scale: 'clock', until: 720 }]);
@@ -166,14 +167,14 @@ describe('Ivre d’emblée, à durée (CRB 031 l.89, l.98)', () => {
 
   it('sans durée, ni de l’op ni de son contexte : erreur nommée, rien posé (#6723)', () => {
     const c = hero();
-    expect(() => applyOps(c, [{ op: 'intoxicate', ivre: true }], ctxDe(CAT_4E, deFixe(5)))).toThrow(/durée de l’op.*intoxicate/);
+    expect(() => applyOps(c, [{ op: 'intoxicate', ivre: true }], ctxDe(CAT_4E))).toThrow(/durée de l’op.*intoxicate/);
     expect(c.activeEffects).toEqual([]);
   });
 
   it('la rangée lue est celle du tableau effectif : la variante du cœur 5e', () => {
     const rangeeSous = (cat: OpsCtx['catalogue']) => {
       const c = hero();
-      applyOps(c, [{ op: 'intoxicate', ivre: true, durationHours: 1 }], ctxDe(cat, deFixe(1)));
+      opsAuxDes(c, [{ op: 'intoxicate', ivre: true, durationHours: 1 }], ctxDe(cat), deFixe(1));
       return effetsDIvresse(c).flatMap((e) => e.passive ?? []);
     };
     expect(rangeeSous(CAT_4E)).toEqual([{ op: 'skillMod', skill: { id: 'calme' }, mod: 15 }]);
@@ -222,7 +223,7 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
 
   it('un verre raté n’abrège pas un STINKING DRUNK d’emblée plus long (CRB 031 l.98)', () => {
     const c = hero();
-    applyOps(c, [{ op: 'intoxicate', ivre: true, durationHours: 15 }], ctxDe(CAT_5E, deFixe(1), { now: 0 }));
+    opsAuxDes(c, [{ op: 'intoxicate', ivre: true, durationHours: 15 }], ctxDe(CAT_5E, { now: 0 }), deFixe(1));
     boit(c, CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 60 });
     echoirLesEffets(c, echuAHorloge(180), [], CAT_5E);
     expect([isDrunk(c), echeances(c)]).toEqual([true, [{ scale: 'clock', until: 900 }, { scale: 'clock', until: 900 }]]);
@@ -231,8 +232,8 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
   it('la porte annonce le dé que fait naître un verre plus tôt dans la même liste, et c’est lui qui tire la rangée', () => {
     const c = hero();
     const deuxVerres: GameOp[] = [{ op: 'intoxicate' }, { op: 'intoxicate' }];
-    expect(demandesDeDes(deuxVerres, c, ctxDe(CAT_5E, deFixe(1), { issue: issueDeMarge(-1) })).map((d) => d.cle)).toEqual([cleDeDe(1, 'ivresse')]);
-    applyOps(c, deuxVerres, ctxDe(CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 600, des: new Map([[cleDeDe(1, 'ivresse'), 8]]) }));
+    expect(demandesDeDes(deuxVerres, c, ctxDe(CAT_5E, { issue: issueDeMarge(-1) })).map((d) => d.cle)).toEqual([cleDeDe(1, 'ivresse')]);
+    applyOps(c, deuxVerres, ctxDe(CAT_5E, { issue: issueDeMarge(-1), now: 600, des: new Map([[cleDeDe(1, 'ivresse'), 8]]) }));
     expect(porteurDIvresse(c)?.ivre?.rangee).toBe('hargne');
   });
 
@@ -248,7 +249,7 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
 
 describe('particularités de la boisson (LSS 42 l.52-73)', () => {
   /** Le Test d'alcool raté d'une boisson aux Qualités `ids`. */
-  const rate = (c: Combatant, ...ids: string[]) => applyOps(c, [{ op: 'intoxicate', ...(ids.length ? { boissons: ids as never } : {}) }], ctxDe(CAT_4E, deFixe(1)));
+  const rate = (c: Combatant, ...ids: string[]) => opsAuxDes(c, [{ op: 'intoxicate', ...(ids.length ? { boissons: ids as never } : {}) }], ctxDe(CAT_4E), deFixe(1));
   const malus = (c: Combatant) => DRUNK_CARACS.map((k) => drunkCharPenalties(c, k)[0] ?? 0);
 
   it('des Caractéristiques épargnées ne perdent rien, une boisson sans Qualité leur compte ensuite son échec', () => {

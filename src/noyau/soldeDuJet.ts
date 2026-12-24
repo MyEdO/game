@@ -21,6 +21,7 @@ import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
 import { savoirsDuLieu } from './worldMap';
 import { shipOfCrew } from './monde/shipPostes';
@@ -31,7 +32,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
 /** L'état que lit le juge des Conditions d'une ligne « Tests ». */
-type EtatDuJuge = Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>
+type EtatDuJuge = Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'scene' | 'partyPos'>
   & Partial<Pick<EtatDeJeu, 'travelPlan' | 'worldMap'>> & Partial<CatalogueDeLaPartie>;
 
 /** Les eaux où navigue `porteur` : celles de la coque dont il est de l'équipage au combat, sinon de son voyage, et s'il a
@@ -44,13 +45,15 @@ function eauxDuPorteur(s: EtatDuJuge, porteur: Combatant, cat: Catalogue): { mil
   return { milieu, connues: savoirs.some((spec) => possesses(porteur, { id: 'savoir', spec }, cat)) };
 }
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, l'Engagement de son porteur et le
- *  cadre `cadre` du Test : l'Activité dont il est celui, l'action de combat qu'il joue. LDB 10 l.19, l.306 */
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et son porteur :
+ *  ses eaux (`eauxDuPorteur`), engagé ou non (`isEngaged`), et sa case (`estUnEspaceClos`), lus aux seules Conditions qui les demandent. LDB 10 l.19, l.306 */
 export function conditionsTenues(s: EtatDuJuge, cadre?: CadreDuTest): JugeDesConditions {
   const cat = catalogueDu(s);
   return (cond, porteur) => evalCondition(cond, {
     eaux: () => eauxDuPorteur(s, porteur, cat),
-    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, engaged: !!s.battle && isEngaged(porteur, s.battle.combatants, cat), activiteDuTest: cadre?.activite, actionDuTest: cadre?.action,
+    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action,
+    get engaged() { return !!s.battle && isEngaged(porteur, s.battle.combatants, cat); },
+    get enEspaceClos() { return !!s.scene && estUnEspaceClos(s.scene, porteur.pos ?? s.partyPos, cat); },
   }, cat);
 }
 

@@ -38,7 +38,6 @@ import { applyOps } from '../engine/ops';
 import { gameOpSchema, mecaniqueDe, CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique';
 import { entree as spellEntreeSchema } from '../data/schemas/defs/spells';
 import type { Combatant, ActiveEffect } from '../engine/types';
-import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Applique } from '../engine/faits';
 import type { SpellDuration } from '../engine/spellDuration';
@@ -265,7 +264,7 @@ describe('Détermination sur un État PORTÉ — « Retirez un État » (LDB 17 
     const c = vue(cible.id);
     // Un passif NON-État porté par le MÊME Sort (canal `ActiveEffect.passive`, #1695).
     c.activeEffects!.push({ label: 'Transmutation de Chamon', bonus: 0, duration: { scale: 'rounds', left: 3 }, sourceSpellId: CHAMON, passive: [{ op: 'skillMod', skill: { id: 'escalade' }, mod: -10 }] });
-    const fenetre = fenetreDetermination(c, 'sonne', 0, desDuTest)!;
+    const fenetre = fenetreDetermination(c, 'sonne', 0)!;
     suspendSource(c, SRC, fenetre, 'Détermination (conscience)', 'determination-conscience:sonne', 'sonne');
     syncDerivedConditions(c);
     expect(stacks(c, 'sonne')).toBe(0);
@@ -338,7 +337,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
 
   it('« carried » sans DURÉE de contexte : erreur nommée, rien posé (#6723)', () => {
     const c = mk('heros', 'seul');
-    expect(() => applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, carried: true }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) })).toThrow(/durée de l’op.*condition/);
+    expect(() => applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, carried: true }], { auteurId: null, idNeuf: idsDeTest })).toThrow(/durée de l’op.*condition/);
     expect(stacks(c, 'sonne'), 'un État PORTÉ a été posé sans source à durée — il serait permanent').toBe(0);
     expect(c.activeEffects ?? [], 'un effet porteur PERMANENT a été posé').toHaveLength(0);
   });
@@ -359,7 +358,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
 describe('pose d’un État porté : la durée dite au journal (#4948)', () => {
   it('deux porteurs du même État : la re-pose dit le reste du porteur le PLUS LONG', () => {
     const c = mk('heros', 'deux');
-    for (const n of [2, 7]) applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: n }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Purifier la chair' });
+    for (const n of [2, 7]) applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: n }], { auteurId: null, idNeuf: idsDeTest, label: 'Purifier la chair' });
     projeterLesEtats(c, c.conditions.filter((x) => x.id !== 'inconscient'));
     expect(faitsDe(syncDerivedConditions(c))).toEqual([expect.objectContaining({ genre: 'etat', id: 'inconscient', valeur: 1, duree: { rounds: 7 } })]);
   });

@@ -48,7 +48,7 @@ describe('shipUndercrew du navire de campagne — ses héros aptes dans leur ét
   const coque = { ...cogue, kind: 'heros', navireDeCampagneUid: 'navire-1', crewIds: heros.map((h) => h.id) } as unknown as Combatant;
   const vessel = { uid: 'navire-1', vehicleId: 'cogue', crew: [{ roleId: 'mousse', count: 4 }] };
   const enBataille = (tombe: boolean) => [coque, ...heros.map((h, i) => ({ ...structuredClone(h), ...(tombe && i === 0 ? { dead: true } : {}) }))];
-  const getEnCombat = (combattants: Combatant[]) => (() => ({ vessel, party: heros, battle: { combatants: combattants } })) as unknown as Get;
+  const getEnCombat = (combattants: Combatant[]) => (() => ({ vessel, party: heros, compagnies: [], battle: { combatants: combattants } })) as unknown as Get;
 
   it('8 à bord en combat → aucune pénalité', () => {
     const file = enBataille(false);

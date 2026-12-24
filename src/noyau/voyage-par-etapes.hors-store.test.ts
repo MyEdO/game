@@ -490,7 +490,7 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
   function donnerLaCarte(naissance: { trajet?: string; spec?: string }): void {
     const h = garanti(get().party[0], 'h', 'Hilda');
     applyOps(h, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE, ...(naissance.spec ? { spec: naissance.spec } : {}) } }], {
-      rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, ...(naissance.trajet ? { trajet: { route: naissance.trajet, jour: 0 } } : {}),
+      idNeuf: get().forgerUnId, auteurId: null, ...(naissance.trajet ? { trajet: { route: naissance.trajet, jour: 0 } } : {}),
     });
     banc.setState({ party: [...get().party] });
   }
@@ -627,7 +627,7 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   it('la carte du trajet rend Accessible le Test de chaque voie', () => {
     poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, 'reikland');
     const savant = voyageur('savant', { reikland: 40, orientation: 5 });
-    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, trajet: { route: 'r1', jour: 0 } });
+    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { idNeuf: get().forgerUnId, auteurId: null, trajet: { route: 'r1', jour: 0 } });
     banc.setState({ party: [savant, voyageur('guide', { orientation: 30 })] });
     partir();
     jusquAuTestDOrientation();

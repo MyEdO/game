@@ -338,6 +338,9 @@ export function fearSizeAsMount(c: Combatant, cat: Catalogue = catalogueDuProces
   return featuresOf(c, cat).some(({ def }) => def.fearSizeAsMount);
 }
 
+/** `c` dirige-t-il l'Action de sa monture sans Test ni Action ? AA 09 l.30 */
+export const dirigeSansAction = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.dirigeSansAction);
+
 /** Coût d'Avantage d'une Retraite stratégique (Désengagement, mode groupe AA 11 l.37 : 2 Avantages) pour
  *  `c` : abaissé au `retreatCost` déclaré par un Talent (Impitoyable AA 13 l.74 → 1). Défaut 2. Lu par le
  *  Désengagement en mode « Avantage de groupe ». */

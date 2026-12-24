@@ -11,7 +11,6 @@ import { blessuresPosees, effectiveChar } from './characteristics';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { tickDurations } from './conditions';
 import { CHUTE_DE_TEST } from './chute.testkit';
-import { deFixe } from './dice.testkit';
 import { faitsDe } from './faits';
 import { grantTrait } from './grantedTraits';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -19,6 +18,8 @@ import { applyOps, opSansObjet, type GameOp, type OpsCtx } from './ops';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { liveMorphRef } from './polymorph';
 import type { EffectSource } from './types';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { deFixe } from './dice.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const sort: EffectSource = { kind: 'sort', id: 'mue-du-temoin' };
@@ -73,7 +74,7 @@ const b = catalogue(true);
 const c = catalogue(false, true);
 const catalogues = [a, b, a] as const;
 const contexte = (catalogue: Catalogue): OpsCtx => ({
-  catalogue, auteurId: 'auteur', idNeuf: idsDeTest, rng: deFixe(4), defaultDurationRounds: 1, source: sort, sourceSpellId: sort.id,
+  catalogue, auteurId: 'auteur', idNeuf: idsDeTest, defaultDurationRounds: 1, source: sort, sourceSpellId: sort.id,
 });
 const soin: GameOp = { op: 'heal', amount: 3 };
 const mur = () => combattantDeTest({ bodyShape: 'structure', wounds: blessuresDeBase(40, 5) });
@@ -165,7 +166,7 @@ describe('opérations sous le catalogue de leur partie', () => {
   it('lit le Bonus d’Endurance pour les blessures et l’État de chute', () => {
     const resultats = catalogues.map((cat) => {
       const cible = porteurDuProfil(cat, 12);
-      const journal = applyOps(cible, [{ op: 'fall', hauteur: { metres: 1 } }], contexte(cat));
+      const journal = opsAuxDes(cible, [{ op: 'fall', hauteur: { metres: 1 } }], contexte(cat), deFixe(4));
       return [faitsDe(journal).find((f) => f.genre === 'blessures')?.valeur, cible.conditions.some((e) => e.id === 'a-terre')];
     });
     expect(resultats).toEqual([[-4, true], [-2, false], [-4, true]]);

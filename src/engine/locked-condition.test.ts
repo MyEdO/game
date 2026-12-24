@@ -22,7 +22,6 @@ import { tirerAuDe } from './miscast.testkit';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { schema as etatsSchema } from '../data/schemas/defs/etats';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { conditionLockCtx } from './actorView';
 import { evalCondition, flattenFlow } from './flowCore';
@@ -30,6 +29,8 @@ import { itemFromTrappingById, weaponFromItem } from './items';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { desDuTest } from './dice.testkit';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -122,10 +123,10 @@ describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / 
 
   it('op condition { unlockBy } : figée sur l’instance par applyOps ; un soin de sort (magie) la lève', () => {
     const c = mk();
-    applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, unlockBy: 'medicalAid' }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Critique' });
+    applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, unlockBy: 'medicalAid' }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, label: 'Critique' });
     expect(c.conditions.find((x) => x.id === 'inconscient')!.unlockBy).toBe('medicalAid');
     // Soin d’un SORT (ctx.sourceSpellId) = magie ⊇ Aide Médicale → l’op heal lève le verrou medicalAid.
-    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Bénédiction', sourceSpellId: 'benediction-soin' });
+    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, label: 'Bénédiction', sourceSpellId: 'benediction-soin' });
     expect(hasCondition(c, 'inconscient', cat)).toBe(false);
   });
 
@@ -133,7 +134,7 @@ describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / 
     const c = mk();
     poserLEtat(c, 'hemorragique', 1, cat, { auteur: null, pose: { ...{ unlockBy: 'surgery' } } });
     ajouter(c, 'sonne', 1, { unlockBy: 'medicalAid' });
-    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Potion' }); // pas de sourceSpellId → medicalAid
+    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, label: 'Potion' }); // pas de sourceSpellId → medicalAid
     expect(hasCondition(c, 'sonne', cat)).toBe(false); // verrou medicalAid levé
     expect(hasCondition(c, 'hemorragique', cat)).toBe(true); // verrou surgery INTACT
     expect(isConditionLocked(c.conditions.find((x) => x.id === 'hemorragique')!, c, cat)).toBe(true);
@@ -185,7 +186,7 @@ describe('Données — verrous & escapeStrength câblés (RAW)', () => {
     // Résolution du 1d10×5 (multiple de 5, borné 5..50) via applyOps.
     for (let i = 0; i < 20; i++) {
       const c = mk();
-      applyOps(c, structuredClone(ops), { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Tenue indisciplinée' });
+      opsAuxDes(c, structuredClone(ops), { auteurId: null, catalogue: cat, idNeuf: idsDeTest, label: 'Tenue indisciplinée' }, desDuTest);
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
       const force = inst.pionsLies![0].entrave!.escapeStrength!;
       expect(force % 5).toBe(0);

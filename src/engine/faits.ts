@@ -384,7 +384,7 @@ export interface ObjetTenu {
 }
 
 /** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 ;
- *  ADE3 22 l.13-33 */
+ *  ADE3 22 l.13-33 ; AA 09 l.67 */
 export type ConnaissanceDObjet =
   /** Objet révélé ; `magie` : `magicKnown` posé avec lui. */
   | { issue: 'identifiee'; valeur: 1; magie?: true }
@@ -393,6 +393,8 @@ export type ConnaissanceDObjet =
   /** `magicKnown` posé, l'objet reste non identifié. */
   | { issue: 'magique'; valeur: 1 }
   | { issue: 'sansAura'; valeur: 0 }
+  /** Les Traits Dressé (`traits.json`) d'une bête. AA 09 l.67 */
+  | { issue: 'dressageJuge'; valeur: 1; dressages: readonly { id: string }[] }
   /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 04 l.50-52 */
   | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] }
   /** L'armure faite pour un autre qu'il a essayée. ADE3 22 l.13-33 */

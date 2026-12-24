@@ -1,7 +1,8 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** LDB 13 l.137-145 ; LDB 76 l.15-29 ; MDG 13 ; MSRC 7. */
+/** LDB 13 l.137-145 ; LDB 76 l.15-29 ; AA 09 l.92-106 ; MDG 13 ; MSRC 7. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
+import { ref } from '../grammaire/ref';
 import { hitLocationSchema, plageSchema, sourceRefSchema } from '../grammaire/valeurs';
 
 export const file = 'localisation.json';
@@ -47,10 +48,14 @@ const doc = document(
   famille,
   {
   personnage: nommerChamps(z.strictObject({
-    /** Clé = `BodyShape` (`src/engine/types.ts`) — seules `humanoide`/`serpent`/`araignee` sont
-     *  présentes dans le JSON (les autres formes retombent sur `humanoide`, cf. `hitLocationByShape`). */
+    /** Clé = `BodyShape` (`src/engine/types.ts`) ; une forme sans table lit celle de `humanoide` (`formeDeLocalisation`). */
     shapes: z.record(z.string(), z.array(bodyLocEntry)),
-  }), { shapes: { label: 'formes corporelles' } }),
+    /** La règle optionnelle qui ouvre la table d'une forme, à la même clé. */
+    formesOptionnelles: z.record(z.string(), ref('regleOptionnelle')).optional(),
+  }), {
+    shapes: { label: 'formes corporelles' },
+    formesOptionnelles: { label: 'formes sous règle optionnelle', hint: 'La table de cette forme ne sert que si sa règle est active' },
+  }),
   navire: tableNavale,
   'navire-fluvial': tableNavale,
   },

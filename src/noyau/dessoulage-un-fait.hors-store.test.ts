@@ -9,7 +9,6 @@ import { catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -52,7 +51,7 @@ describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     applyOps(h, [{ op: 'intoxicate', tantQuIvre: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -10 }] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue });
+      { auteurId: null, idNeuf: idsDeTest, catalogue });
     banc.setState({ battle: null, mode: 'exploration', journal: [], pendingCascade: null, pendingRest: null,
       party: [h], gameTime: 0, lastUpkeepDay: 0, lastNightDay: 0 });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);

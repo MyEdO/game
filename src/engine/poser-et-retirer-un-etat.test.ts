@@ -12,7 +12,6 @@ import {
 import { elanDe, poserLElan } from './elan';
 import type { Applique } from './faits';
 import { applyOps } from './ops';
-import { deFixe } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { carryOverState } from './persistence';
@@ -37,7 +36,7 @@ const CRB = composer({
   'etats.json': [etat('inconscient', { nonCumulable: true, persistsAfterCombat: true }), etat('hemorragique', { persistsAfterCombat: true })],
 }, { coeur: '5e', regles: {} });
 
-const CTX = { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), catalogue: LDB };
+const CTX = { auteurId: null, idNeuf: idsDeTest, catalogue: LDB };
 const NOM = 'Combattant de test';
 const SRC = { category: 'spells', id: 'sort-x' } as const;
 const fait = (f: object, source?: object) => ({ sorte: 'fait', fait: { cible: 'p', camp: 'neutre', ...f }, nom: NOM, ...(source ? { source } : {}) });

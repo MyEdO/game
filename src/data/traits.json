@@ -1944,11 +1944,16 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "prerequisDeDressage": {
+      "id": "dresse-guerre"
+    },
     "source": {
       "book": "aux-armes",
       "page": 107
     },
     "capabilities": {
+      "chargeDeChoc": true,
       "grantGroups": [
         "animaux-domestiques"
       ]

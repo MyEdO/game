@@ -17,7 +17,7 @@ import type { EntreeDuJournal } from './journal';
 import type { Applique } from './faits';
 import { projeterLesEtats } from './conditions';
 import type { FabriqueDId } from './fabriqueDId';
-import type { RNG, Tirage } from './dice';
+import type { Tirage } from './dice';
 import { findTableEntry } from './tables';
 import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { catalogueDu } from './catalogueDu';
@@ -360,13 +360,13 @@ function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarg
  * touchés par un coup CERTAIN via `applyOps`) ; `de` désigne le poste parmi plusieurs (MDG 13 l.763).
  */
 export function applyCrewHit(
-  hull: Combatant, crew: Combatant[], crewHit: ShipCrewHit, de: number | undefined, rng: RNG, idNeuf: FabriqueDId, auteur: string | null, cat: Catalogue = catalogueDuProcessus(),
+  hull: Combatant, crew: Combatant[], crewHit: ShipCrewHit, de: number | undefined, idNeuf: FabriqueDId, auteur: string | null, cat: Catalogue = catalogueDuProcessus(),
 ): CrewHitOutcome {
   const { victims, fermees } = crewHitVictims(hull, crew, crewHit.crewTarget, de, cat);
   const ids = victims.map((c) => c.id);
   if (crewHit.test) return { victims: ids, testFlow: crewHit.test, applique: [], stationsFermees: fermees };
   const ops = crewHit.ops ?? [];
-  const applique = victims.flatMap((sailor) => applyOps(sailor, ops, { rng, idNeuf, hull, auteurId: auteur, catalogue: cat }));
+  const applique = victims.flatMap((sailor) => applyOps(sailor, ops, { idNeuf, hull, auteurId: auteur, catalogue: cat }));
   return { victims: ids, applique, stationsFermees: fermees };
 }
 
@@ -374,7 +374,7 @@ export function applyCrewHit(
  *  marins exposés que l'Indice. `des` : les dés tombés de `demandesDuCritique`. PUR (mute la coque et les marins).
  *  MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
-  hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, rng: RNG, idNeuf: FabriqueDId, auteur: string | null,
+  hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, idNeuf: FabriqueDId, auteur: string | null,
   { set: jeu, equipageEpargne, repliSansExpose, des }: { set?: ShipCritSet; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
@@ -385,9 +385,9 @@ export function appliquerCritiqueDeNavire(
   const exposed = equipageEpargne ? [] : exposedCrew(crew);
   memoriserLeCritique(hull, crit, set, cat);
   const tete: CritiqueDeCoque = { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}), ...(repliSansExpose ? { repliSansExpose } : {}) };
-  const surLaCoque = applyOps(hull, crit.ops, { rng, idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) });
-  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des?.get(DE_DU_POSTE), rng, idNeuf, auteur, cat) : undefined;
-  const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, set.shrapnelHit ?? [], { rng, idNeuf, auteurId: auteur, catalogue: cat }));
+  const surLaCoque = applyOps(hull, crit.ops, { idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) });
+  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des?.get(DE_DU_POSTE), idNeuf, auteur, cat) : undefined;
+  const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, set.shrapnelHit ?? [], { idNeuf, auteurId: auteur, catalogue: cat }));
   const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}) };
   return {
     lines: [{ sorte: 'critiqueDeNavire', critique }, ...surLaCoque, ...(crewHit?.applique ?? []), ...eclats],

@@ -30,7 +30,6 @@ import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 
@@ -336,12 +335,12 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
   });
 
   // AA 09 l.124
-  it('la monture tuée désarçonne son cavalier : EXACTEMENT le lien défait', () => {
+  it('la monture tuée désarçonne son cavalier : le lien défait, puis la chute, son dé à la porte', () => {
     const { scene, montureId, cavalierId } = cavalerieScene(true);
     const battle = startCavalerie(scene);
     const monture = battle.combatants.find((c) => c.id === montureId)!;
     const cavalier = battle.combatants.find((c) => c.id === cavalierId)!;
-    const mort = applyOps(monture, [{ op: 'kill' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, round: battle.round, catalogue: banc.getState().catalogue });
+    const mort = applyOps(monture, [{ op: 'kill' }], { auteurId: null, idNeuf: idsDeTest, round: battle.round, catalogue: banc.getState().catalogue });
     expect(faitsDe(mort).map((f) => f.genre)).toEqual(['mort']);
     const l0 = banc.getState().battle!.log.length;
     checkBattleOver(banc.getState, banc.setState);
@@ -349,6 +348,9 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
       { sorte: 'fait', fait: { genre: 'monture', cible: cavalierId, camp: campOf(cavalier), monture: { id: montureId, nom: nomDe(monture) }, valeur: -1 }, nom: nomDe(cavalier) },
     ]);
     expect(cavalier.mountId).toBeUndefined();
+    expect(banc.getState().pendingCascade?.participants).toMatchObject([
+      { kind: 'operationsDe', actorId: cavalierId, de: { spec: { n: 1, sides: 10 } }, meta: { operationsDe: [{ op: 'fall', hauteur: { metres: 3 } }] } },
+    ]);
   });
 
   it('membre `mount` SANS `ridesEntityId` : la monture reste chevauchable, personne ne la monte', () => {

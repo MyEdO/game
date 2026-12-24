@@ -11,7 +11,7 @@ import { nomDe } from './nom';
 import { applyOps } from './ops';
 import type { Combatant, Trauma, HitLocation } from './types';
 import type { RNG } from './dice';
-import { desDuTest, desEnSuite } from './dice.testkit';
+import { desEnSuite } from './dice.testkit';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FIN } from './journal.testkit';
@@ -97,7 +97,7 @@ const seq = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
 describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé, un fait par acte', () => {
   const aide = { genre: 'aideMedicale', cible: 'c', camp: 'groupe', valeur: 1 };
   const gate = (): Trauma => plaie('brasD', { awaitingMedicalAid: true, perRound: FINGER_PER_ROUND });
-  const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest };
+  const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest };
   it('receiveMedicalAid lève awaitingMedicalAid sur TOUTES les séquelles en attente, et le dit une fois', () => {
     const c = C({ traumas: [gate(), plaie('corps', { awaitingMedicalAid: true })] });
     const a = receiveMedicalAid(c);

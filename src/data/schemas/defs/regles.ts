@@ -15,6 +15,8 @@ import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
 import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from '../grammaire/incantation';
+import { desarconnementSchema } from '../grammaire/desarconnement';
+import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema } from '../grammaire/enSelle';
 import { integriteSchema } from '../grammaire/integrite';
 import { passageSchema } from '../grammaire/passage';
 import { tenebresSchema } from '../grammaire/tenebres';
@@ -134,9 +136,9 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
 
@@ -151,6 +153,8 @@ const doc = document(
     motifExclusionDeCorruption: maisonSchema.optional(),
     /** LDB 14 l.183 ; CRB 036 l.243 */
     chargeAvecLaTailleDeLaMonture: z.boolean().optional(),
+    /** AA 09 l.46 */
+    montureNonDresseeSansTour: z.boolean().optional(),
     /** LDB 13 l.114 ; CRB 036 l.5 */
     cibleEngageeExigee: z.boolean().optional(),
     /** LDB 62 l.335 ; CRB 086 l.296 */
@@ -178,6 +182,16 @@ const doc = document(
     degatsDeChute: degatsDeChuteSchema.optional(),
     /** CRB 032 l.23, l.39 */
     sautAuMouvement: sautAuMouvementSchema.optional(),
+    /** AA 09 l.114, l.124-136 */
+    desarconnement: desarconnementSchema.optional(),
+    /** AA 09 l.40 */
+    tirEnSelle: tirEnSelleSchema.optional(),
+    /** AA 09 l.56-59 */
+    elanEnSelle: elanEnSelleSchema.optional(),
+    /** AA 09 l.86-88 */
+    renversement: renversementSchema.optional(),
+    /** AA 09 l.63 */
+    calmeDeLaMonture: quantiteDuTestSchema.optional(),
     /** LDB 09 l.265 ; CRB 039 l.201 */
     plancherDuSoin: z.number().int().min(0).optional(),
     /** LDB 09 l.265 ; CRB 039 l.201 */
@@ -266,6 +280,7 @@ const doc = document(
     groupesDeSymptomes: { label: 'Groupes de symptômes', hint: 'Le prix et la Difficulté des remèdes de chaque groupe de symptômes' },
     exclusDeCorruption: { label: 'Profils exclus de la Corruption personnelle' },
     motifExclusionDeCorruption: { label: 'Motif de l’exclusion maison', texte: { regime: 'technique' } },
+    montureNonDresseeSansTour: { label: 'Monture non dressée sans tour', hint: 'Vrai : chevauchée, la monture sans dressage de guerre n’agit que dirigée par son cavalier' },
     chargeAvecLaTailleDeLaMonture: { label: 'Charge avec la Taille de la monture', hint: 'Vrai : la Charge montée prend la Force et la Taille de la monture ; faux : le meilleur Bonus de Force du couple, la Taille du cavalier' },
     cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
     resultatChoisi: { label: 'Résultat choisi', hint: 'Vrai : de corps à corps ou à bout portant, l’attaquant choisit le résultat de son jet contre une cible sans défense ; faux : le dé tiré réussit en Coup Critique, à toute portée' },
@@ -281,6 +296,11 @@ const doc = document(
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
     degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },
     sautAuMouvement: { label: 'Saut au Mouvement', hint: 'La distance que couvre le Test de saut réussi et sa Difficulté selon le Mouvement ; vide : un tiers du Mouvement sans Test' },
+    desarconnement: { label: 'Désarçonnement', hint: 'La hauteur dont tombe le cavalier, et les États qui le font tomber' },
+    tirEnSelle: { label: 'Tir en selle', hint: 'Les côtés où tire un cavalier, selon les mains de son arme' },
+    elanEnSelle: { label: 'Avantage en selle', hint: 'Ce qu’il faut au cavalier pour combiner son Avantage à celui de sa monture dressée pour la guerre' },
+    renversement: { label: 'Renversement', hint: 'Ce que subit une créature que renverse une Charge de cavalerie de choc' },
+    calmeDeLaMonture: { label: 'Calme rendu à la monture', hint: 'Les niveaux de l’État que retire à sa monture le Test du cavalier' },
     plancherDuSoin: { label: 'Plancher de la Durée soignée (jours)', hint: 'Jours de Durée en deçà desquels le jour veillé par un soignant ne réduit plus la maladie' },
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },

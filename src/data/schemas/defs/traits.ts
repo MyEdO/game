@@ -133,6 +133,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   monture: z.boolean().optional(),
   /** CRB 115 l.354 ; CRB 036 l.242 */
   montureDeGuerre: z.boolean().optional(),
+  /** AA 09 l.86 */
+  chargeDeChoc: z.boolean().optional(),
   /** ADE II 8 l.296 */
   structResistant: z.boolean().optional(),
   /** ADE II 8 l.300 */
@@ -208,6 +210,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   skittishMount: { label: 'Monture craintive' },
   monture: { label: 'Accepte un cavalier' },
   montureDeGuerre: { label: 'Monture de guerre', hint: 'Monture menée au combat sans Désavantage' },
+  chargeDeChoc: { label: 'Charge de choc', hint: 'Sa Charge montée renverse les créatures plus petites sur son passage' },
   structResistant: { label: 'Structure résistante' },
   structImpenetrable: { label: 'Structure impénétrable' },
   fly: { label: 'Vol' },
@@ -271,6 +274,8 @@ const doc = document(
     capabilities: traitCapabilitiesSchema.optional(),
     /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
     disciplineDeDressage: z.literal(true).optional(),
+    /** AA 09 l.84 */
+    prerequisDeDressage: ref('trait').optional(),
     /** DSLF 126 l.45 ; DSLF 127 l.33 */
     disciplineDeChasse: disciplineDeChasseSchema.optional(),
     /** LDB 85 l.108 ; CRB 115 l.346 ; DSLF 126 l.59 ; Lustria 69 l.46 */
@@ -335,6 +340,7 @@ const doc = document(
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
     passive: { label: 'Effets passifs' },
     disciplineDeDressage: { label: 'Appris par le Dressage' },
+    prerequisDeDressage: { label: 'Dressage préalable', hint: 'Trait que la bête possède déjà pour apprendre celui-ci' },
     disciplineDeChasse: { label: 'Discipline de chasse', hint: 'Bêtes qui l’apprennent, par Spécialisation de Dressage, et Difficulté de l’apprentissage' },
     confereTrait: { label: 'Trait conféré', hint: 'Trait de créature que confère celui-ci, inné ou appris' },
     bonusDeCaracteristiqueAppris: { label: 'Bonus de caractéristique appris' },

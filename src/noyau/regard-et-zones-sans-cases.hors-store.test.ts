@@ -22,7 +22,7 @@ import { applyZoneCrossings } from './combatPlacement';
 import type { BattleState } from './etat';
 import { moveEnv } from './monde/combatGeometry';
 import { bornesDeLaScene, espaceDeLaScene, pointDeChute } from './monde/espaceDeLaScene';
-import { corpsInterposes, couvertDuCoup, lineOfSightCover, pointVise, smokeZone, trajetSubi } from './monde/lineOfSight';
+import { corpsInterposes, couvertDuCoup, lineOfSightCover, pointVise, smokeZone } from './monde/lineOfSight';
 import { baieDeLaPorte, cat, en, M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
 import { basculerLaPorteBatie, emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { positionPosee } from './monde/spawn';
@@ -146,7 +146,6 @@ describe('les zones', () => {
     expect([en(5, 5), en(5.4, 6.9), en(5.6, 5), en(5, 7.1)].map((p) => casesCouvrent(mur.tiles, p, scene, cat))).toEqual([true, true, false, false]);
     const traverse = (...path: Lieu[]) => zoneTraversee(mur, path, scene, cat);
     expect([traverse(en(3, 5), en(7, 5)), traverse(en(3, 8), en(7, 8)), traverse(en(3, 4), en(3, 6)), traverse(en(7, 5))]).toEqual([true, false, false, false]);
-    expect(trajetSubi(scene, en(3, 5), en(7, 5))).toEqual([en(3, 5), en(7, 5)]);
     // De biais, le mur reste d'équerre sur l'axe du lanceur.
     const biais = wallTiles(en(0, 0), en(6, 3), 2, undefined, echelle);
     expect([en(6 - 0.8, 3 + 1.6), en(6 + 0.8, 3 + 1.6)].map((p) => casesCouvrent(biais, p, scene, cat))).toEqual([true, false]);

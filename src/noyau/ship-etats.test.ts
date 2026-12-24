@@ -4,12 +4,11 @@ import { fireConditionEffects } from './triggeredEffects';
 import { stacks, poserLEtat } from '../engine/conditions';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
-import { makeRNG } from '../engine/dice';
 
 // Stub `get` (hors combat) comme outOfCombatUpkeep — les États navals tickent par le MÊME pipeline
 // data-driven (`fireConditionEffects` → onRoundEnd) que Empoisonné / En flammes / Hémorragique.
 const GET = (() => ({ battle: undefined })) as never;
-const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', { rng: makeRNG(1) });
+const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', {});
 /** Coque de Diligence (E45 / B50) — un Combattant comme un autre (le navire suivra le même patron). */
 const ship = () => vehicleCombatant(findVehicleById('diligence')!)!;
 

@@ -6,7 +6,6 @@ import { catalogueDuBanc, catalogueDuJeu5e } from '../noyau/banc.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { echoirPionsLies, poserLEtat, raisonRefusDetermination, retirerLEtat, stacks, tickDurations, type DureeDeLaPose } from './conditions';
-import { deFixe } from './dice.testkit';
 import { faitsDe, type Applique } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, type GameOp } from './ops';
@@ -20,7 +19,7 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue) => {
   const cat = catalogue();
   const poser = (...ops: GameOp[]): Combatant => {
     const c = combattantDeTest({ id: 'p' });
-    applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), now: 0 });
+    applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0 });
     return c;
   };
   const extenues = (c: Combatant) => stacks(c, 'extenue', cat);
@@ -61,7 +60,7 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue) => {
     expect(raisonRefusDetermination(c, 'extenue', cat)).toBeUndefined();
     retirerLEtat(c, 'extenue', 1, cat);
     expect(extenues(c)).toBe(1);
-    applyOps(c, [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) });
+    applyOps(c, [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(extenues(c)).toBe(0);
   });
 

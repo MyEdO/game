@@ -12,12 +12,14 @@ import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { combatTestPenalty } from '../engine/conditions';
 import { desDuTest, deFixe } from '../engine/dice.testkit';
+import type { RNG } from '../engine/dice';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { auxDes } from '../engine/maladie.testkit';
 import { applyContraction, diseaseTestModLines } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { castPenaltyMod } from '../engine/magic';
-import { applyOps, opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
+import { opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
 import { SANS_ISSUE } from '../engine/journal.testkit';
 import { restRecovery, testDeRecuperation } from '../engine/rest';
 import { testValue } from '../engine/skills';
@@ -63,7 +65,7 @@ const heros = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest(
 const bancDe = (c: Combatant): Banc => ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true, etat: { party: [c] } });
 const h = (banc: Banc) => banc.getState().party[0];
 const bonus = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.characteristic === 'agilite').map((e) => e.bonus);
-const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}) => applyOps(c, ops, { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT, ...ctx });
+const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}, de: RNG = desDuTest) => opsAuxDes(c, ops, { idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT, ...ctx }, de);
 
 describe('testMod.menace : le Test qui résiste à la menace nommée (MSRC 04 l.128)', () => {
   it('pèse sur le Test qui résiste à la magie, pas sur celui du poison ni sur un Test sans menace', () => {
@@ -131,7 +133,7 @@ describe('la Dose comptée (MSRC 04 l.148, l.171, l.241)', () => {
   it('le dé d’une dose doit dépasser les doses déjà prises : au dé 1 la première agit, la deuxième non ; au dé 2 elle agit', () => {
     const avecDoses = (n: number, de: number) => {
       const c = heros({ dosesDuJour: { [TIREE]: n } });
-      jouer(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [agilite(1)] }] }], { rng: deFixe(de) });
+      jouer(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [agilite(1)] }] }], {}, deFixe(de));
       return bonus(c);
     };
     expect([avecDoses(1, 1), avecDoses(2, 1), avecDoses(2, 2)]).toEqual([[1], [], [1]]);
@@ -147,7 +149,7 @@ describe('leverLEffetDurable lève aussi les modificateurs d’incantation de l�
     const c = structuredClone(h(banc));
     banc.setState({ party: [c] });
     const lignes: unknown[] = [];
-    emitCombatEvent('onCastResolved', { get: banc.getState, set: banc.setState, battle: undefined as never, self: c, sink: (e) => lignes.push(e), triggerCtx: { rng: desDuTest } });
+    emitCombatEvent('onCastResolved', { get: banc.getState, set: banc.setState, battle: undefined as never, self: c, sink: (e) => lignes.push(e), triggerCtx: {} });
     expect(castPenaltyMod(c, 'langue', undefined, CAT)).toBe(-5);
     expect(c.activeEffects ?? []).toEqual([]);
     expect(lignes.length).toBeGreaterThan(0);

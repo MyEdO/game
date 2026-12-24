@@ -321,6 +321,11 @@ describe('accepteUnCavalier — LDB 85 l.112 ; AA 09 l.23 ; arbitrages du 2026-1
     expect(accepteUnCavalier(monture('monture-moyenne'), cavalier('grande'), cat)).toBe(false);
     expect(accepteUnCavalier(monture('monture-grande'), cavalier('grande'), cat)).toBe(true);
   });
+  it('une monture léguée par son dompteur n’accepte que lui (AA 09 l.157)', () => {
+    const leguee = { ...monture('monture-moyenne'), dompteurId: 'dompteur' };
+    expect(accepteUnCavalier(leguee, { ...cavalier('moyenne'), id: 'heritier' }, cat)).toBe(false);
+    expect(accepteUnCavalier(leguee, { ...cavalier('moyenne'), id: 'dompteur' }, cat)).toBe(true);
+  });
   it('une monture à `competenceDuCavalier` exige cette Spécialisation de Chevaucher, pas une autre', () => {
     const exigeante = monture('monture-exigeante', ['dresse-monture']);
     expect(accepteUnCavalier(exigeante, cavalier('moyenne'), cat)).toBe(false);

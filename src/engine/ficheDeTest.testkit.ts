@@ -15,6 +15,14 @@ type Cle<R extends Regle> = (typeof TESTS_DE_REGLE)[R][number];
 export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]> } = {
   course: { courir: ['esquive', 'tresDifficile'] },
   chute: { tenter: ['escalade', 'difficile'] },
+  'tomber-d-une-monture': {
+    'cavalier-surpris': ['escalade', 'difficile'], 'cavalier-sonne': ['escalade', 'complexe'], 'monture-surprise': ['esquive', 'difficile'],
+    'monture-empetree': ['esquive', 'complexe'], 's-accrocher': ['escalade', 'accessible'], 'remarquer-la-chute': ['intuition', 'difficile'],
+  },
+  'calmer-la-monture': { calmer: ['dressage', 'difficile'] },
+  'juger-le-dressage': { juger: ['chevaucher', 'difficile'] },
+  'diriger-la-monture': { diriger: ['dressage', 'difficile'] },
+  'cavalerie-de-choc': { esquiver: ['athletisme', 'difficile'] },
   saut: { 'avec-elan': ['natation', 'complexe'], 'sans-elan': ['perception', 'tresDifficile'] },
   desengagement: { poursuivre: ['escalade', 'tresDifficile'] },
   fuite: { 'touche-en-fuyant': ['intuition', 'tresDifficile'] },
@@ -25,6 +33,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   corrompu: { contenir: ['esquive', 'complexe'] },
   'temps-de-voyage': { 'marche-forcee': ['athletisme', 'difficile'] },
   'bras-de-fer-en-ville': { initier: ['commandement', 'difficile'], 'tenir-tete': ['charme', 'complexe'] },
+  'cout-de-la-guerre': { retenir: ['charme', 'difficile'] },
   'chasse-a-l-homme': {
     sommer: ['charme', 'difficile'], 'sommer-sous-termes-favorables': ['commandement', 'complexe'], 'refuser-de-se-rendre': ['resistance', 'complexe'],
     poursuivre: ['escalade', 'complexe'], fuir: ['esquive', 'difficile'],

@@ -155,6 +155,11 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     poserLeDialogue(dialogues, ouvert && avecLeMessage(ouvert, m), vue, poserLaVue);
   }
   const montrerLeDialogue = () => annoncer('');
+  /** Laisse la page à la couche qui s'ouvre par-dessus elle : le message de la vue se tait avec elle. */
+  function cacherLaVue(): void {
+    vue.hidden = true;
+    message.hidden = true;
+  }
 
   function telecharger(nom: string, documentJson: string): void {
     const a = document.createElement('a');
@@ -225,7 +230,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       },
     });
     if (refus !== null) return dire(refus);
-    vue.hidden = true;
+    cacherLaVue();
   }
 
   /** Montre le lieu où une lecture a fait entrer quelque chose ; refusée, elle laisse la page où elle est. */
@@ -274,7 +279,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
 
   function jouerLaRencontre(): void {
     const { partie, recus, fin } = projet.pageDesRencontres.jouer();
-    vue.hidden = true;
+    cacherLaVue();
     ouvrirLeCombat(combat, {
       partie, recus, dessins: dessinsDeLaPage(() => partie.partie.etat()),
       fin(issue) {
@@ -291,7 +296,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   function placerSurLePlateau(nom: string): void {
     const r = projet.rencontre(nom);
     const { terrain } = projet.pageDesRencontres.donnees().ouverte!;
-    vue.hidden = true;
+    cacherLaVue();
     placement.hidden = false;
     const terminer = () => {
       editeur.fermer();

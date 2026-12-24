@@ -43,6 +43,7 @@ import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../eng
 import { avecLEntreprise, entrepriseDe, entrepriseInvestie, entrepriseReleve, type ApportsDEntreprise, type IdDeSource } from './entreprises';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import { garanti } from '../lib/garanti';
+import { changerDEffectif, gensDus } from './personnel';
 import { t } from '../i18n';
 
 /** Le niveau atteint de l'établissement `ref` de la carte de l'état `monde` ; 0 hors de tout établissement. */
@@ -71,7 +72,7 @@ const entreprisesInvesties = (s: Jeu, ref: RefDeLieu, cout: NiveauDEtablissement
 /** Monte d'un niveau l'établissement `ref`, sauf si `refusDeDevelopper` le refuse sur l'état du moment : une étape d'un
  *  Flow joué en entier n'a pas été jugée seule à son ouverture (`refusDOuvrirLeFlow`) ; les apports `entreprise` investis
  *  dans son Entreprise, le reste du coût du niveau ajouté à sa dette, et la Source `releve` relevée au choix par le niveau
- *  atteint. ADE3 06 l.46 ; ADE3 08 l.5-9 ; ADE3 09 l.103 */
+ *  atteint, ses gens engagés (`changerDEffectif`). ADE3 06 l.46 ; ADE3 08 l.5-9 ; ADE3 09 l.103 ; ADE3 11 l.21 */
 export function developper(get: Get, set: Set, ref: RefDeLieu, entreprise?: ApportsDEntreprise, releve?: IdDeSource): void {
   const s = get();
   if (refusDeDevelopper(s, ref)) return;
@@ -79,16 +80,20 @@ export function developper(get: Get, set: Set, ref: RefDeLieu, entreprise?: Appo
   const suivant = garanti(niveauQuiSuit(service, entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux), cleDuNoeud(ref), 'niveau suivant');
   const niveau = niveauDe(s, ref) + 1;
   const investies = entreprisesInvesties(s, ref, suivant.cout, entreprise);
+  const dus = gensDus(s, ref);
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })), {
     entreprises: releve === undefined ? investies : avecLEntreprise(investies, ref, (e) => entrepriseReleve(e, niveau, releve)),
   });
+  for (const l of changerDEffectif(get, set, ref, dus)) get().ecrireAuJournal(l);
 }
 
 /** Redescend d'un niveau l'établissement `ref`, au niveau 0 non bâti, son Entreprise et sa dette gardées ; la Source que
- *  relevait au choix le niveau perdu oubliée ; au niveau 0, rien. ADE3 09 l.11, l.79 */
-export function perdreUnNiveau(get: Get, set: Set, ref: RefDeLieu): void {
+ *  relevait au choix le niveau perdu oubliée, ses gens congédiés (`changerDEffectif`) ; rend les entrées du journal qui le
+ *  disent ; au niveau 0, rien. ADE3 09 l.11, l.79 */
+function perdreUnNiveau(get: Get, set: Set, ref: RefDeLieu): EntreeDuJournal[] {
   const niveau = niveauDe(get(), ref);
-  if (niveau <= 0) return;
+  if (niveau <= 0) return [];
+  const dus = gensDus(get(), ref);
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => {
     const { niveau: _, ...sans } = noeud as PlaceService;
     return (niveau > 1 ? { ...sans, niveau: niveau - 1 } : sans) as typeof noeud;
@@ -98,9 +103,10 @@ export function perdreUnNiveau(get: Get, set: Set, ref: RefDeLieu): void {
       return Object.keys(gardes).length ? { ...e, relevesChoisis: gardes } : e;
     }),
   });
+  return changerDEffectif(get, set, ref, dus);
 }
 
-/** Fait perdre son dernier niveau à l'établissement `ref`, ou le détruit au niveau 1 d'une sorte tenue par le héros qui la
+/** Fait perdre son dernier niveau à l'établissement `ref`, ou le détruit, ses gens congédiés, au niveau 1 d'une sorte tenue par le héros qui la
  *  bâtit (`bienDeHeros`) ; rend l'entrée du journal qui le dit, aucune au niveau 0. ADE3 09 l.11, l.79 ; DSLF 058 l.7 ;
  *  DSLF 059 l.15-21, l.25 */
 export function dechoir(get: Get, set: Set, ref: RefDeLieu): EntreeDuJournal[] {
@@ -108,9 +114,8 @@ export function dechoir(get: Get, set: Set, ref: RefDeLieu): EntreeDuJournal[] {
   const service = etablissementDe(s.worldMap, ref);
   const niveau = niveauDe(s, ref);
   if (!service || niveau <= 0) return [];
-  if (niveau === 1 && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.bienDeHeros) return detruireLesEtablissements(get, set, ref.lieu, [service.id]);
-  perdreUnNiveau(get, set, ref);
-  return [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'niveauPerdu', suspendu: false })];
+  if (niveau === 1 && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.bienDeHeros) return [...perdreUnNiveau(get, set, ref), ...detruireLesEtablissements(get, set, ref.lieu, [service.id])];
+  return [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'niveauPerdu', suspendu: false }), ...perdreUnNiveau(get, set, ref)];
 }
 
 /** Un établissement bâti et le héros qui le tient. */
@@ -152,7 +157,7 @@ export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: strin
 
 /** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau `niveau` (`etablissementNeuf`), avec la
  *  Bénédiction et la divinité `beni` que la composition a choisies, tenu par la compagnie du groupe, ou par le héros
- *  `batisseur` quand sa sorte est le bien d'un héros (`bienDeHeros`), les apports `entreprise` investis dans l'Entreprise qu'il fonde, sauf si `refusDeBatir` le refuse sur l'état du moment ; rend
+ *  `batisseur` quand sa sorte est le bien d'un héros (`bienDeHeros`), les apports `entreprise` investis dans l'Entreprise qu'il fonde, ses gens engagés (`changerDEffectif`), sauf si `refusDeBatir` le refuse sur l'état du moment ; rend
  *  l'entrée du journal qui le dit. Lustria 86 l.13, l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; ADE3 07 l.13 ;
  *  DSLF 058 l.5 ; #6733 */
 export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], niveau: number, batisseur: string | undefined, beni: Pick<PlaceService, 'benediction' | 'dieu'>, entreprise?: ApportsDEntreprise): EntreeDuJournal[] {
@@ -168,7 +173,7 @@ export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], niv
     tenants: { ...s.tenants, [cleDuNoeud(ref)]: tenant },
     entreprises: entreprisesInvesties(s, ref, cout, entreprise),
   });
-  return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) })];
+  return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) }), ...changerDEffectif(get, set, ref, { niveau: 0, gens: new Map() })];
 }
 
 /** Au lieu du groupe, le premier établissement bâti des `sortes` de l'op `o`, dans l'ordre de bâtisse, dont le niveau

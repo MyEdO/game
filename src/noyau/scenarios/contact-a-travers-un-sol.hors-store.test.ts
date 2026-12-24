@@ -3,7 +3,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { MELEE, ouvrirLeDuel } from '../combatDeTest.testkit';
 import { testScenarios } from '../../scenes/test-scenarios';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { distanceDeCombat, distanceDeContact, footprintChebyshev } from '../monde/footprint';
+import { distanceDeContact, footprintChebyshev } from '../monde/footprint';
+import { distanceDeCombat } from '../monde/lineOfSight';
 import { positionPosee } from '../monde/spawn';
 import { STEP_MAX_M } from '../monde/relief';
 import { emptyScene, heightAt, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';

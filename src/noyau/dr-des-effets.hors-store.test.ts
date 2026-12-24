@@ -360,7 +360,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
     const nu = porteur(0);
     const c = structuredClone(nu);
     const ops = skillModsDe(entree);
-    applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, label: 'Témoin', defaultDurationRounds: 3, now: 0, rng: deFixe(1), catalogue: cat });
+    applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, label: 'Témoin', defaultDurationRounds: 3, now: 0, catalogue: cat });
     const valeur = (x: Combatant, id: string) => testValue(x, { skill: { id } }, undefined, cat);
     return tableTotale([...new Set([...ops.map((o) => o.skill.id), 'survie-en-exterieur'])], (id) => valeur(c, id) - valeur(nu, id));
   };

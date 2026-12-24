@@ -34,7 +34,6 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import { battleRng } from './battleRng';
 import { pushStep, type TableStepDef } from './cascade';
 import { attackerFumbled, checkBattleOver } from './combatFlow';
 import type { CombatHook } from './combatHooks';
@@ -131,7 +130,7 @@ const presents = (s: Jeu, auteur?: Combatant): Combatant[] =>
 
 /** Joue `flow`, que la règle `regle` cause, sur chacun de `cibles`, un Test en une seule fenêtre. */
 export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[], flow: Flow, regle: string): void {
-  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'regle', id: regle }, catalogue: get().catalogue };
+  const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'regle', id: regle }, catalogue: get().catalogue };
   if (flow.kind === 'test') {
     const bande = bandeTriggeredTest(get, set, [...cibles], structuredClone(flow), idDansLaSequence(get, 'perilEboulement'), opsCtx);
     if (bande) pushStep(set, (index) => ({ ...bande, id: `${bande.id}-${index}` }), ancreDuDeclencheur);

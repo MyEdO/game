@@ -344,8 +344,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    // La graine 9 : les cinq membres survivent à la première bataille.
-    const stockage = stockageDUneBande(9, 5);
+    const stockage = stockageDUneBande(3, 6);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -381,7 +380,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('l’interlude tient seul le lieu, reprend l’Activité du chef et rend la main à la partie à la clôture (#5742)', () => {
-    const stockage = stockageDUneBande(3, 5);
+    const stockage = stockageDUneBande(3, 6);
     const p = page(stockage);
     const chef = p.gardee().party[0]!.id;
     const valider = '.vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-id="fenetreValider@interlude"]';

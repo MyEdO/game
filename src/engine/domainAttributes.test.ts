@@ -29,7 +29,7 @@ import { hasCondition, stacks } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
 import { applyTriggeredEffects } from '../noyau/triggeredEffects';
 import type { Get } from '../noyau/flowTypes';
-import { aucunDe, desDuTest, desEnSuite } from './dice.testkit';
+import { aucunDe, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { charDRBonusOf } from './ops';
 import { opsAuxDes } from './opsAuxDes.testkit';
@@ -130,9 +130,9 @@ const CATALOGUE = catalogueDeTest({
 
 /** Applique les riders onHit AUTHORÉS d'un Domaine à `target` (gating par les Conditions Flow, contre
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
-const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): Applique => {
+const applyDomain = (caster: Combatant, target: Combatant, domainId: string): Applique => {
   const lines: Applique = [];
-  for (const eff of effetsDesAttributs(caster, { domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }));
+  for (const eff of effetsDesAttributs(caster, { domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CATALOGUE }));
   return lines;
 };
 
@@ -297,7 +297,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
       'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
     });
     const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
-    applyTriggeredEffects(get, caster, effetsDesAttributs(caster, { domainId: { id: 'cieux' } }, cat), 'onHit', { rng: desDuTest, victim });
+    applyTriggeredEffects(get, caster, effetsDesAttributs(caster, { domainId: { id: 'cieux' } }, cat), 'onHit', { victim });
 
     expect(nearMail.wounds.current).toBe(10);   // 12 − 2 : métal percé
     expect(nearLeather.wounds.current).toBe(12); // armure non-métal intacte

@@ -57,6 +57,10 @@ export function apresLesPertes(e: EffectifDuLieu, pertes: number): EffectifDuLie
   return parts.reduce((apres, p) => avecLesHommes(apres, p, -(p.morts + (enPlus.has(p) ? 1 : 0))), e);
 }
 
+/** Les hommes de l'effectif `avant` qui ne sont plus dans `apres`, où nul n'est entré. */
+export const manquantsEntre = (avant: EffectifDuLieu, apres: EffectifDuLieu): EffectifDuLieu =>
+  troupesDe(apres).reduce((x, { nombre, ...homme }) => avecLesHommes(x, homme, -nombre), avant);
+
 /** L'effectif `e` réduit à ses postes `postes`. */
 export const auxPostes = (e: EffectifDuLieu, postes: readonly PosteDuLieu[]): EffectifDuLieu =>
   tableTotale(POSTES_DU_LIEU.filter((p) => e[p] !== undefined && postes.includes(p)), (p) => e[p]);

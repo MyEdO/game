@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import { fireTriggers } from './triggeredEffects';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -50,7 +50,7 @@ describe('onWoundLoss — toute perte de PB, par quelque voie que ce soit', () =
     const foe = alive({ id: 'fo', engagedWith: ['ac'] as never });
     const banc = ouvrirLeBanc();
     banc.setState({ battle: { combatants: [acid, foe], order: ['ac', 'fo'], turn: 0, round: 1, log: [], over: null } as never });
-    appliquerLesOps(banc.getState().battle!.combatants[0], [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }], { idNeuf: banc.getState().forgerUnId, auteurId: null, catalogue: banc.getState().catalogue });
+    applyOps(banc.getState().battle!.combatants[0], [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }], { idNeuf: banc.getState().forgerUnId, auteurId: null, catalogue: banc.getState().catalogue });
     expect(draineCascade(banc.getState, 200, () => 9)).toEqual(['operationsDe']);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'fo')!.wounds.current).toBe(5); // 10 − (9 − BE 4) ; aucun gate « mêlée seulement »
   });

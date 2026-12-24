@@ -62,7 +62,6 @@ import {
 } from './combatEffects';
 import { ouvrirLesContagions } from './combatFlow';
 import { touchActors } from './combatOrParty';
-import { battleRng } from './battleRng';
 import type { Get, Set as SetFn } from './flowTypes';
 import { actorIn } from './monde/combatants';
 
@@ -82,7 +81,6 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
       const lines = applyLeafOps(get, set, hero, node.effet, { idNeuf: get().forgerUnId,
-        rng: battleRng(),
         auteurId: null, ...duTest,
       });
       hero = apresLesOpsDuMonde(get, hero, node.effet.ops);

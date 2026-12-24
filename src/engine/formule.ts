@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
 import { actorStatus } from './social';
-import { rollDice, type DiceSpec, type RNG } from './dice';
+import { formatDice, type DiceSpec } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
@@ -105,11 +105,16 @@ export function evaluer<J>(
   return jet(f as J);
 }
 
-/** Résout une formule contre son référent (`ref`) — RNG seedable pour les dés. `rolled` = valeur du
+/** Un dé resté dans une formule dont la porte a posé les dés (`poserLesDes`) n'est pas tombé : il lève. #7587 */
+function deNonTombe(spec: DiceSpec): never {
+  throw new Error(`#7587 — dé ${formatDice(spec)} non tombé : la porte l'ouvre avant (\`demandesDeDes\`).`);
+}
+
+/** Résout une formule sans dé, ou aux dés posés, contre son référent (`ref`). `rolled` = valeur du
  *  jet courant d'un `rollThreshold` (injectée par l'op ; 0 hors de ce contexte) ; `indice` = Indice
  *  de l'attaque naturelle d'une manœuvre (`{indiceOf}`, 0 hors contexte). */
 export function resolveFormula(
-  f: Formula, ref: Combatant | Referent, rng: RNG,
+  f: Formula, ref: Combatant | Referent,
   rolled: number | undefined = undefined,
   indice: number | undefined = undefined,
   stacks: number | undefined = undefined,
@@ -118,7 +123,7 @@ export function resolveFormula(
   drs: DrsDuCtx = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => rollDice(spec, rng), rolled, drs), indice, stacks, gap, woundsDealt, cat);
+  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, deNonTombe, rolled, drs), indice, stacks, gap, woundsDealt, cat);
 }
 
 /** Valeur d'une formule dont chaque terme `{dice}` vaut `de(spec, rang)`, `rang` comptant les termes de dés dans

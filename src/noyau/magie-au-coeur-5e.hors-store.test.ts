@@ -17,7 +17,7 @@ import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
 import type { PendingCast } from './pendings';
 import type { Combatant } from '../engine/types';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import type { CastResult } from '../engine/magic';
 import { lignesDuTestDeMagie, maitriseLaMalepierre, resistanceAuTest } from '../engine/magic';
 import { learnableSpells } from '../engine/grimoire';
@@ -204,7 +204,7 @@ describe('les Dieux Sombres (CRB 074 l.11, l.39, l.61)', () => {
     const [, o] = auCombat(adepte('nurgle'), cible());
     lancer('enchevetrement', [o]);
     expect(effets(vivant('o'))).toEqual(['purulence']);
-    appliquerLesOps(vivant('o'), [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: g().catalogue });
+    applyOps(vivant('o'), [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: g().catalogue });
     expect(vivant('o').diseaseExposure).toMatchObject([{ disease: 'blessure-purulente' }]);
     for (let i = 0; i < 4; i++) { franchirLeRound(banc, ['w', 'o']); lancerLeRoundDu(banc); }
     expect(effets(vivant('o')), 'le Sort fini, son attribut finit').toEqual([]);

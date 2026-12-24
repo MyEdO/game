@@ -4,7 +4,6 @@ import { describe, it, expect } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
 import { COND, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /**
@@ -22,7 +21,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   ...over,
 })) as unknown as Combatant;
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onTurnStart', { rng: desDuTest });
+const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onTurnStart', {});
 
 describe('Trait Redoutable (ZI) — Avantage minimum = Indice au début du tour', () => {
   it('porte l’Avantage jusqu’à l’Indice (value:2)', () => {

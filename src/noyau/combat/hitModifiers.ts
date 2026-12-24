@@ -59,9 +59,9 @@ import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
 import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
-import { distanceDeCombat } from '../monde/footprint';
-import { casesDansLaPorteeSansPlancher, porteeEnCases } from '../../engine/grid';
-import { reculPerturbant, poserLeRecul } from '../combatPlacement';
+import { distanceDeCombat } from '../monde/lineOfSight';
+import { porteeEnCases } from '../../engine/grid';
+import { reculPerturbant } from '../combatPlacement';
 import { type Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { actorIn } from '../monde/combatants';
@@ -69,7 +69,6 @@ import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { emitCombatEvent } from '../combatEvents';
-import { battleRng } from '../battleRng';
 import { effetsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
@@ -269,15 +268,13 @@ function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
   return pousseeAuBouclierPayable(l.etat.battle, attacker, l.target, weapon, l.res, l.differe, cat) ? () => repousseAuBouclier(l) : null;
 }
 
-/** Perturbante : l'adversaire recule d'1 m par DR du Test opposé, en cases à l'échelle de la scène. LDB 62 l.272-274 ;
- *  LDB 15 l.12 */
+/** Perturbante : la prévision du recul (`reculPerturbant`), que l'après-coup joue (`SUITES_DU_MODE`). LDB 62 l.272-274 */
 function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   const meters = Math.max(0, res.netSL);
-  const wanted = casesDansLaPorteeSansPlancher(meters, echelleDe(etat.scene));
-  const recul = reculPerturbant(etat, attacker, target, wanted, catalogueDu(etat));
+  const recul = reculPerturbant(etat, attacker, target, meters, catalogueDu(etat));
   return {
-    issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: (recul?.moved ?? 0) < wanted },
-    ecrire: () => { if (recul && etat.scene && etat.battle) poserLeRecul(etat.battle, etat.scene, target, recul.pos); return []; },
+    issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: recul?.bloque ?? meters > 0 },
+    ecrire: () => [], suite: 'repoussePerturbante',
   };
 }
 
@@ -431,8 +428,8 @@ function enchainer(
 /** L'APPLICATION de la chaîne : chaque modifier écrit ce qu'il a réécrit, avant que le suivant lise.
  *
  *  UN DÉ DÉCLARÉ ARRÊTE LA CHAÎNE (#1508) : tant que la sauvegarde n'est pas tombée, la touche n'est
- *  pas connue — un modifier d'ordre supérieur qui muterait l'état (Martyr `loseWounds`, Perturbante
- *  `poserLeRecul`) le ferait AVANT le dé, puis une SECONDE fois à la ré-entrée. L'arrêt vit ICI, dans
+ *  pas connue — un modifier d'ordre supérieur qui muterait l'état (Martyr
+ *  `loseWounds`) le ferait AVANT le dé, puis une SECONDE fois à la ré-entrée. L'arrêt vit ICI, dans
  *  le socle : aucun appelant ne peut l'oublier.
  *  À la ré-entrée (`res.sauvegarde` posée), `ward-saves` est TRAVERSANT et la chaîne tourne UNE fois. */
 export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
@@ -480,7 +477,7 @@ export const TABLES = {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
           ecrire: ({ get, set }) => {
             const lignes = retirerLEtat(target, COND.inconscient, 1, catalogueDu(etat));
-            emitCombatEvent('onReveilDuDormeur', { get, set, battle: get().battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: attacker, rng: battleRng() } });
+            emitCombatEvent('onReveilDuDormeur', { get, set, battle: get().battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: attacker } });
             return lignes;
           },
         };
