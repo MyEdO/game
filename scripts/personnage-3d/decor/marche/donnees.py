@@ -1,9 +1,10 @@
-"""Données des places de marché (#7264) : un GLB par étal d'`ETALS`, la `souche-geante` et la `banniere-au-laurier` de
+"""Données des places de marché (#7264) : un GLB par étal d'`ETALS`, l'`etal-nappe`, la `souche-geante` et la `banniere-au-laurier` de
 `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repère (x à
 l'est, le front de la recette vers -y, z vers le haut).
 
 - un étal : un comptoir de planches entre quatre poteaux, une faîtière et deux sablières, une toile à lés de deux couleurs
   sur deux versants, qui retombe en lambrequin à festons ; ses marchandises (`marchandises`) ;
+- `etal-nappe` : une table sous une nappe qui tombe en plis, pains, fromages, cruches et pommes ;
 - `souche-geante` : la souche d'un chêne abattu il y a des siècles, assez large pour porter un orateur ; contreforts,
   coupe usée à cernes, une marche taillée ;
 - `banniere-au-laurier` : une perche, sa traverse, un drap noir à queue d'aronde, une couronne de laurier dorée."""
@@ -23,14 +24,16 @@ MATERIAUX = {
     "etal-de-potier": {**BOIS, **ORANGE, "gres": ("accent", "terre-cuite"), "emaille": ("corps", "emaille"), "paille": ("vegetal", "paille")},
     "grande-tente-de-marche": {**BOIS, **BLEU, **OSIER, "laiton": ("metal2", "laiton-dore"), "fromage": ("corps", "cire"),
                                "pain": ("cuir", "croute"), "pomme": ("accent", "chapeau-rouge")},
+    "etal-nappe": {**BOIS, **OSIER, "nappe": ("vet1", "toile-ecrue"), "pain": ("cuir", "croute"), "fromage": ("corps", "cire"),
+                   "gres": ("accent", "terre-cuite"), "pomme": ("vet2", "chapeau-rouge"), "paille": ("vegetal", "paille")},
     "souche-geante": {"ecorce": ("bois", "ecorce"), "coeur": ("bois", "bois-mort")},
     "banniere-au-laurier": {**BOIS, "drap": ("vet1", "encre-noire"), "or": ("metal2", "or-fin"), "pierre": ("corps", "pierre-atre")},
 }
 
 BUDGET_TRIANGLES = {"etal-de-primeurs": 15500, "etal-de-drapier": 9200, "etal-de-charcutier": 9500, "etal-de-potier": 10600,
-                    "grande-tente-de-marche": 13700, "souche-geante": 5200, "banniere-au-laurier": 3900}
+                    "grande-tente-de-marche": 13700, "etal-nappe": 9000, "souche-geante": 5200, "banniere-au-laurier": 3900}
 
-ANGLE_LISSE = {"bois": 30, "fer": 40, "osier": 40, "rayure": 60, "fond": 60, "pomme": 70, "chou": 70, "oignon": 70, "navet": 70,
+ANGLE_LISSE = {"nappe": 60, "bois": 30, "fer": 40, "osier": 40, "rayure": 60, "fond": 60, "pomme": 70, "chou": 70, "oignon": 70, "navet": 70,
                "rouge": 60, "ocre": 60, "sombre": 60, "laine": 60, "jambon": 70, "saucisse": 70, "corde": 60, "gres": 50,
                "emaille": 50, "paille": 50, "laiton": 60, "fromage": 40, "pain": 70, "ecorce": 45, "coeur": 30, "drap": 60, "or": 40,
                "pierre": 30}
@@ -93,6 +96,10 @@ ETALS = {
         "pains": ((0.55, 0.85), (0.75, 0.85), (0.95, 0.85), (1.15, 0.85)),
         "paniers": ((-1.9, 1.62, 0.0, 0.26, 0.34, "pomme", 0.05), (1.9, 1.6, 0.0, 0.28, 0.36, "pain", 0.08), (-1.3, -0.6, 0.0, 0.32, 0.5, "pain", 0.09))},
 }
+# Nappe : ce qu'elle laisse voir du pied (m), son épaisseur, le creux d'un pli au bas (m), ses plis par face longue et courte.
+NAPPE = {"table": 0, "plateau": 1, "pied": 0.32, "epais": 0.012, "creux": 0.055, "plis": (7, 3), "pas": 6, "cageot": (0.56, 0.02, 0.4, 0.5, "pomme", 0.05),
+         "panier": (-0.55, 0.02, 0.21, 0.2, "pain", 0.05), "meules": ((0.2, 0.12, 0.15, 0.09, 2),),
+         "pots": ((-0.18, -0.1, True, "cruche", 0.1, 0.3, "gres"), (0.02, -0.14, True, "cruche", 0.075, 0.22, "gres"), (-0.12, 0.2, True, "bol", 0.09, 0.07, "gres")), "pains": ()}
 CHAPELET = {"rayon": 0.02, "maillon": 0.13, "creux": 0.16, "sous": 0.16}
 TENTURE = {"large": 0.62, "haut": 0.95, "plis": 4}
 

@@ -1,0 +1,13 @@
+{
+  "model": "decor--etal-nappe.glb",
+  "model_sha256": "352e8eb73f775cf8d7ccd4dd13d977852ba8b0b0874c28cc9566253ed1583b0b",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
