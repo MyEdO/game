@@ -1429,6 +1429,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'reparerUnObjet': return t('codex.op.reparerUnObjet', { qualite: refLabel('qualities', o.qualite, undefined, cat) });
     case 'argentParEchelon': return t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.auDebutDeLAventure') : '');
     case 'px': return t('codex.op.px', { n: humanizeFormula(o.amount, cat) });
+    case 'revelerLeDefaut': return t('codex.op.defautDeRune', { issue: t(`rune.defaut.${o.issue}`) });
     case 'taillerLObjet': return o.pour ? t('codex.op.objetTaille', { taille: SIZE_LABEL[o.pour] }) : t(o.armures ? 'codex.op.objetTaille.armure' : 'codex.op.objetTaille.porteur');
     case 'poserDesQualites':
       if (o.auChoix) return t(o.auChoix === 'atout' ? 'codex.op.qualite.pose.atoutAuChoix' : 'codex.op.qualite.pose.defautAuChoix');
@@ -1625,6 +1626,9 @@ export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessu
  *  `rest.refus.*`, que lisent le journal (`humanizeSansObjet`) et l'écran du repos (`hote/ecran.ts`). */
 export const fragmentDeRecuperation = (motif: MotifDeRefusDeRecuperation): PlayerText => t(`rest.refus.${motif}`);
 
+/** La phrase qu'une rune répète, à la suite de son alerte. DPG 34 l.271 */
+const phraseRetenue = (phrase: PlayerText | undefined): string => (phrase === undefined ? '' : t('sansObjet.phraseRetenue', { phrase }));
+
 /** La phrase joueur de la raison pour laquelle une op, un Effet, un événement tiré ou une étape est resté sans objet sur
  *  son sujet `name` (`RaisonSansObjet`) : la table UNIQUE que lisent le journal de l'hôte et les verdicts du noyau, patron
  *  de `humanizeRefus` ; une Durée de maladie inchangée n'y passe qu'aux verdicts, le journal la rédigeant par son fait
@@ -1742,8 +1746,8 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'invocationSansCase': return t(estContinue(r.echelle) ? 'summon.noRoom.libre' : 'summon.noRoom', { name });
     case 'invocationHorsRencontre': return t('sansObjet.invocationHorsRencontre', { name });
     case 'invocationSansRenfort': return t('summon.personne', { name, label: r.invoque });
-    case 'intrusSignale': return t('sansObjet.intrusSignale', { name, objet: r.objet });
-    case 'surpriseDejouee': return t('sansObjet.surpriseDejouee', { name, objet: r.objet });
+    case 'intrusSignale': case 'graveurPrevenu': return t(`sansObjet.${r.motif}`, { name, objet: r.objet }) + phraseRetenue(r.phrase);
+    case 'surpriseDejouee': return t('sansObjet.surpriseDejouee', { name, objet: r.objet }) + phraseRetenue(r.phrase);
     case 'sansPersonneADesigner': return t('op.personneAbsente', { name });
     case 'cibleAcquiseAbsente': return t('op.cibleAcquiseAbsente', { name });
     case 'roleSansTitulaire': return t('sansObjet.roleSansTitulaire', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });

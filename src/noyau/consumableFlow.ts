@@ -15,6 +15,7 @@
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
  */
 import type { EntreeDuJournal } from '../engine/journal';
+import { revelerLesDefauts } from './defautsDeRune';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
   flowDUsage,
@@ -151,7 +152,7 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
   const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s));
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
   consignerLaDose(s, hero, item, vise);
-  return { perdu, suites: utiliserLObjetPorte(get, set, hero, item, pouvoir) };
+  return { perdu, suites: [...utiliserLObjetPorte(get, set, hero, item, pouvoir), ...(pouvoir ? revelerLesDefauts(get, hero, item, 'usage', pouvoir.src.id) : [])] };
 }
 
 /** PAIE l'op `charge` (`objetChargeDe`) dont `porteur` use : le pouvoir d'une fiche par l'usage de l'objet (`payerLUsage`), celui
@@ -160,7 +161,7 @@ export function payerLaCharge(get: Get, set: SetFn, porteur: Combatant, { objet,
   if (!pouvoir) return [];
   if (pouvoir.src.kind === 'objet') return payerLUsage(get, set, porteur, objet).suites;
   decharger(objet, pouvoir, get().gameTime);
-  return [];
+  return revelerLesDefauts(get, porteur, objet, 'usage', pouvoir.src.id);
 }
 
 /** Exécute le Flow d'un consommable, dans son usage `vise`, sur son buveur (durée résolue + bake, puis la voie du

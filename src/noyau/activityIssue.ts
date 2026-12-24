@@ -6,6 +6,7 @@
  */
 import { applyTravelActivityResult, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
 import type { GameOp } from '../engine/ops';
+import { type OpsCtx } from '../engine/ops';
 import { dayIndex } from '../engine/clock';
 import { type Applique } from '../engine/faits';
 import { entreeDeRefus } from '../engine/journal';
@@ -45,13 +46,13 @@ export function appliquerIssueActivite(
 
 /** Applique à `hero` les ops `ops` que l'Activité `def` lui donne sur le Test d'issue `issue` (absente sans Test), sous le contexte de l'Activité : sa source et son
  *  libellé, l'horloge, et le trajet en cours de ses voyageurs (`voyageursDuHeros`, `trajetDEtape`), sa route et le jour de
- *  cette horloge (`dayIndex`), où naissent les objets qu'elle donne (`OpsCtx.trajet`) ; `objet`, l'objet qu'elle vise
- *  (`OpsCtx.objet`). EDOC 08 l.161 ; MyEdO/game#7023 ; MyEdO/game#7127 */
-export function applyOpsDeLActivite(get: Get, set: Set, hero: Combatant, def: ActivityDef, ops: readonly GameOp[], issue: IssueDeTest | undefined, objet?: string): Applique {
+ *  cette horloge (`dayIndex`), où naissent les objets qu'elle donne (`OpsCtx.trajet`) ; `vise`, l'objet
+ *  qu'elle vise et la gravure qu'il reçoit. EDOC 08 l.161 ; MyEdO/game#7023 ; MyEdO/game#7127 */
+export function applyOpsDeLActivite(get: Get, set: Set, hero: Combatant, def: ActivityDef, ops: readonly GameOp[], issue: IssueDeTest | undefined, vise: Pick<OpsCtx, 'objet' | 'gravure'> = {}): Applique {
   const { catalogue, forgerUnId, gameTime } = get();
   const route = trajetDEtape(get(), voyageursDuHeros(get(), hero.id))?.routeId;
   return jouerDesOps(get, set, hero, ops, {
-    catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, issue, objet,
+    catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, issue, ...vise,
     source: { kind: 'activite', id: def.id }, ...(route === undefined ? {} : { trajet: { route, jour: dayIndex(gameTime) } }),
   });
 }

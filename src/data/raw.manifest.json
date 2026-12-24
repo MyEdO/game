@@ -343,7 +343,7 @@
     "type": "raw.manifest",
     "label": "Défauts runiques (Flawed Creations)",
     "ticket": "#7464",
-    "bloque": "Le défaut choisi donne ses 5 DR et reste caché dans la rune (`QualityInstance.rune.defaut`, DPG 33 l.49). Sa table (l.53-60) ne se joue pas (C4)."
+    "bloque": "Le défaut se choisit, se tire et se joue (DPG 33 l.49-60), sauf la rune capricieuse (9-10) : son issue s’écrit et se dit, mais l’usage ne coûte aucun point de Chance. Un engin possédé ne garde pas l’état de ses runes d’un combat à l’autre (C2)."
   },
   {
     "id": "4e/runes-naines#carriere-de-maitre-des-runes-runesmith",
@@ -370,7 +370,7 @@
     "type": "raw.manifest",
     "label": "Runes de protection (Protection Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-decouverte` (rien ne déclare le métal ni la gemme qu’elle cherche : `matiere` ne vaut que `metal` dans `trappings.json`, sur des armes ; `cargoes.json` n’a que `metal` et `metaux` ; un gisement ou une veine de `lieux-services.json` ne nomme pas ce qu’il donne). En partie : `rune-de-verrouillage` s’arrête à deux runes, aucune serrure n’ayant de clé à refuser ; `rune-d-alarme` sonne toujours, sans la phrase enregistrée de deux runes ni le message télépathique de trois : l’instance ne garde ni texte ni graveur, et la veille ne connaît pas l’instance qui sonne."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-decouverte` (rien ne déclare le métal ni la gemme qu’elle cherche : `matiere` ne vaut que `metal` dans `trappings.json`, sur des armes ; `cargoes.json` n’a que `metal` et `metaux` ; un gisement ou une veine de `lieux-services.json` ne nomme pas ce qu’il donne). En partie : `rune-de-verrouillage` s’arrête à deux runes, aucune serrure n’ayant de clé à refuser ; le message de trois `rune-d-alarme` n’atteint que le graveur, non son plus proche descendant, faute de parenté suivie."
   },
   {
     "id": "4e/runes-naines#runes-d-ingenierie-engineering-runes",

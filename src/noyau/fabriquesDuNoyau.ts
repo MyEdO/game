@@ -1000,6 +1000,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'peur'
   | 'phare'
   | 'phase'
+  | 'phrase'
   | 'physique'
   | 'piece'
   | 'pieces'

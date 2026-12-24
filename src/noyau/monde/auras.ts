@@ -21,7 +21,7 @@ import { effetsAgissants, memeSource } from '../../engine/suspension';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { traitAuras } from '../../engine/traits/dispatch';
 import { passiveMods } from '../../engine/trauma';
-import { effectRef, type Combatant, type ItemInstance } from '../../engine/types';
+import { effectRef, type Combatant, type ItemInstance, type QualityInstance } from '../../engine/types';
 import { vivante } from '../../engine/structures';
 import { distanceDeCombat } from './lineOfSight';
 import type { Pt } from './path';
@@ -29,7 +29,7 @@ import type { Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 
 type AuraPortee = NonNullable<NonNullable<Combatant['activeEffects']>[number]['aura']>;
-type AuraEmise = Pick<PassiveMod, 'src' | 'kind' | 'de'> & { aura: AuraPortee; porteeM: number; servants?: readonly string[] };
+type AuraEmise = Pick<PassiveMod, 'src' | 'kind' | 'de' | 'gravure'> & { aura: AuraPortee; porteeM: number; servants?: readonly string[] };
 
 /** Un objet posé dans la scène, à la case de son décor. */
 export interface ObjetPose { objet: ItemInstance; pos: Pt }
@@ -67,10 +67,14 @@ function rayonDuGenre(q: ResolvedQuality, it: ItemInstance, cat: Catalogue): num
   return Math.max(0, ...rayons);
 }
 
+/** Ce que l'aura d'une rune gravée dit de sa gravure. DPG 34 l.271 */
+const gravureDe = ({ rune }: QualityInstance): Pick<AuraEmise, 'gravure'> =>
+  (rune?.par === undefined ? {} : { gravure: { par: rune.par, ...(rune.phrase === undefined ? {} : { phrase: rune.phrase }) } });
+
 /** Les auras des Qualités `qualites` de l'objet `it`, chacune avec ce qui la distingue d'une autre rune (`cleDuDonDeQualite`). */
 const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], porteur: Combatant | undefined, cat: Catalogue): (AuraEmise & { cle: unknown })[] =>
   qualites.flatMap((q) => q.passive.flatMap((op) => (op.op !== 'aura' ? [] : [{
-    aura: op, src: { category: 'qualities' as const, id: q.id }, kind: 'intrinseque' as const, ...(porteur ? { de: porteur.id } : {}), cle: cleDuDonDeQualite(q, op),
+    aura: op, src: { category: 'qualities' as const, id: q.id }, kind: 'intrinseque' as const, ...(porteur ? { de: porteur.id } : {}), ...gravureDe(q.instance), cle: cleDuDonDeQualite(q, op),
     porteeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op) : 0,
   }])));
 
@@ -96,7 +100,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
       de: c, porteur: c, auras: isOutOfAction(c, cat) ? [] : aurasDeLActeur(c, cat),
       objets: [...(c.items ?? []).filter((it) => !it.destroyed).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)), ...aurasDeLaPiece(c, cat)],
     })),
-    ...poses.map(({ objet, pos }) => ({ de: { pos, kind: 'heros' as const, footprint: 1 }, auras: [], objets: [[...aurasDeLaFiche(objet), ...aurasDeLObjet(objet, resolveQualities(objet, cat), undefined, cat)]] })),
+    ...poses.filter(({ objet }) => !objet.destroyed).map(({ objet, pos }) => ({ de: { pos, kind: 'heros' as const, footprint: 1 }, auras: [], objets: [[...aurasDeLaFiche(objet), ...aurasDeLObjet(objet, resolveQualities(objet, cat), undefined, cat)]] })),
   ].filter((s) => s.auras.length || s.objets.some((o) => o.length));
   const maitres = new Map(possessions.filter((p) => estLieeAuMaitre(p, cat)).map((p) => [p.uid, p.ownerId]));
   const maitreOuSoi = (c: Combatant): string => maitres.get(c.id) ?? c.id;
@@ -120,7 +124,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
       ...desActeurs.filter((a, i) => !a.aura.sourceUnique || !desActeurs.slice(0, i).some((b) => memeSource(b.src, a.src))),
       ...donsRetenus(sources.flatMap((s) => s.objets.map((o) => o.filter(touche(s)))), ({ cle }) => cle).flat(),
     ];
-    if (recues.length) out.set(c.id, recues.flatMap(({ aura, src, kind, de }) => structuredClone(aura.passive).map((op): PassiveMod => ({ op, ...(src ? { src } : {}), ...(kind ? { kind } : {}), ...(de === undefined ? {} : { de }) }))));
+    if (recues.length) out.set(c.id, recues.flatMap(({ aura, src, kind, de, gravure }) => structuredClone(aura.passive).map((op): PassiveMod => ({ op, ...(src ? { src } : {}), ...(kind ? { kind } : {}), ...(de === undefined ? {} : { de }), ...(gravure ? { gravure } : {}) }))));
   }
   return out;
 }

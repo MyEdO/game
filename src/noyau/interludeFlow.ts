@@ -253,6 +253,7 @@ import {
   metierDeLOuvrage,
   bonusDesEchecs,
   soutienDInterlude,
+  demandeUnePhrase,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
@@ -1313,8 +1314,9 @@ function graver(get: Get, set: Set, heroId: string, def: ActivityDef, c: Composi
   const { uid: objetUid, trappingId } = isolerDuLot(h, garanti(c.cibles.itemUid, heroId, 'objet à graver'), forgerUnId, cat);
   const { dr, difficulty } = coteDeLOuvrage(def, undefined, c.atouts, cat);
   const { groupId } = c.cibles;
+  const phrase = c.phrase && demandeUnePhrase(def, c, cat) ? { phrase: c.phrase } : {};
   const uid = forgerUnId('ouvrage');
-  ecrireLOuvrage(h, uid, { activite: def.id, objet: { trappingId: garanti(idDObjet(garanti(trappingId, objetUid, 'Possession gravée'), cat), objetUid, 'Possession gravée'), ...(groupId === undefined ? {} : { spec: groupId }), uid: objetUid }, qualites: [...c.atouts], fait: 0, cible: dr, difficulte: difficulty });
+  ecrireLOuvrage(h, uid, { activite: def.id, objet: { trappingId: garanti(idDObjet(garanti(trappingId, objetUid, 'Possession gravée'), cat), objetUid, 'Possession gravée'), ...(groupId === undefined ? {} : { spec: groupId }), uid: objetUid }, ...phrase, qualites: [...c.atouts], fait: 0, cible: dr, difficulte: difficulty });
   set(ecrireActeur(get(), heroId, () => h));
   for (const e of journaliserLOuvrage(get, h, uid, lu.metier, {}, source)) get().ecrireAuJournal(e);
 }
@@ -2651,6 +2653,7 @@ export function choixDInterlude(get: Get, set: Set) {
       objet: poser('objet'),
       sort: poser('sort'),
       groupe: poser('groupe'),
+      phrase: (phrase, pid) => composer(get, set, pid, { ...composee(pid), phrase: phrase.trim() }),
       traitPsychologique: poser('traitPsychologique'),
       animal: poser('animal'),
       discipline: poser('discipline'),

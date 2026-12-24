@@ -2224,10 +2224,31 @@ export function paParMatiereA(
 /** 1 Dégât à la pièce d'armure `it` de `c`, à l'Emplacement `loc`, et son fait ; brisée, son mécanisme ne la retient plus.
  *  L'appelant re-dérive. LDB 63 l.19, l.21 ; ADE3 27 l.28 */
 export function userLaPieceA(c: Combatant, it: ItemInstance, loc: HitLocation, cat: Catalogue): FaitDObjet {
+  return faitDObjet(c, { armure: loc }, degatALaPiece(c.items, it, loc, cat));
+}
+
+/** 1 Dégât à la pièce d'armure `it`, portée parmi `items`, à l'Emplacement `loc`. */
+function degatALaPiece(items: readonly ItemInstance[] | undefined, it: ItemInstance, loc: HitLocation, cat: Catalogue): 'usee' | 'brisee' {
   it.usure = { ...it.usure, [loc]: (it.usure?.[loc] ?? 0) + 1 };
-  const tient = armureUtilisableA(pieceEtendue(c.items, it, cat), loc, cat);
+  const tient = armureUtilisableA(pieceEtendue(items, it, cat), loc, cat);
   if (!tient) delete it.mecanismeBloque;
-  return faitDObjet(c, { armure: loc }, tient ? 'usee' : 'brisee');
+  return tient ? 'usee' : 'brisee';
+}
+
+/** 1 Dégât que ni l'Incassable ni une autre parade n'évite, à l'objet `it` porté parmi `items` : une armure à son premier
+ *  Emplacement encore protégé, une arme comme au combat (`degatALArme`), tout autre objet comme une pièce à 1 PA (*maison*).
+ *  L'appelant re-dérive. DPG 33 l.60 ; DPG 34 l.167 */
+export function degatSansRempart(items: readonly ItemInstance[], it: ItemInstance, cat: Catalogue): 'usee' | 'brisee' {
+  if (it.kind === 'melee' || it.kind === 'distance') return degatALArme(it, cat);
+  const locs = it.kind === 'armor' && it.pa ? it.locs ?? [] : [];
+  const loc = locs.find((l) => armureUtilisableA(pieceEtendue(items, it, cat), l, cat));
+  if (loc) {
+    degatALaPiece(items, it, loc, cat);
+    return locs.some((l) => armureUtilisableA(pieceEtendue(items, it, cat), l, cat)) ? 'usee' : 'brisee';
+  }
+  it.damageTaken = (it.damageTaken ?? 0) + 1;
+  if (it.damageTaken > 1) it.destroyed = true;
+  return it.destroyed ? 'brisee' : 'usee';
 }
 
 /** Le premier Dégât du jour de `it` s'ignore-t-il ? L'use alors (`premierDegatDuJour`). ADE II 04 l.349, l.376 */
@@ -2455,6 +2476,11 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
 function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
   if (isUnbreakable(it, cat)) return 'intacte';
   if (ignorerLePremierDegat(it, cat)) return 'epargnee';
+  return degatALArme(it, cat);
+}
+
+/** 1 Dégât à l'arme `it`, qui se brise en dessous d'une arme improvisée. LDB 62 l.135, l.262 */
+function degatALArme(it: ItemInstance, cat: Catalogue): 'usee' | 'brisee' {
   const deja = !!it.destroyed;
   if (it.improvised || isImprovised({ ...weaponFromItem(it, undefined, undefined, undefined, cat), damageTaken: it.damageTaken ?? 0 }, cat)) it.destroyed = true;
   it.damageTaken = (it.damageTaken ?? 0) + 1;

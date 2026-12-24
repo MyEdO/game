@@ -1157,7 +1157,7 @@ import { defaireLesCouples } from './combat/desarconnement';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './combat/sentinelle';
 import { aPorteeDe } from './monde/exploreNav';
 import { objetsPoses, type ObjetPose } from './monde/auras';
-import { effrayerDuBruit, signalDUnRodeur } from './combat/entreeDansLAura';
+import { effrayerDuBruit, prevenirLesGraveurs, signalDUnRodeur } from './combat/entreeDansLAura';
 import { eviterLePremier } from '../engine/premierEvite';
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
@@ -1661,7 +1661,8 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   // DPG 34 l.271, l.295
   const signal = signalDUnRodeur(ambushers, cat);
   if (signal) {
-    enfilerAuJournal(get, set, [entreeDeSansObjet(nomDe(surprised[0]), { motif: 'surpriseDejouee', objet: signal.objet })], surprised[0].id);
+    enfilerAuJournal(get, set, [entreeDeSansObjet(nomDe(surprised[0]), { motif: 'surpriseDejouee', objet: signal.objet, ...(signal.phrase === undefined ? {} : { phrase: signal.phrase }) })], surprised[0].id);
+    prevenirLesGraveurs(get, signal);
     if (signal.bruyante) effrayerDuBruit(get, set, (entree, id) => enfilerAuJournal(get, set, [entree], id));
     journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
     return;
@@ -4957,7 +4958,7 @@ function appliquerLaTouche(
   }
   // Un projectile de volée naît du tir : il ne charge, ne décharge ni ne consomme rien. ADE II 04 l.287
   const tire = weapon.type === 'distance' && !suite?.volee;
-  const objetDuCoup = suite?.volee ? undefined : attacker.items?.find((it) => it.uid === weapon.uid);
+  const objetDuCoup = suite?.volee ? undefined : objetSourceDeLArme(attacker, weapon);
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
   const firedAmmo = tire && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), attacker, weapon, cat) : undefined;
   // LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266, l.294-296 ; #126
@@ -7856,7 +7857,7 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
     return;
   }
   const impose = pa.deImpose === undefined ? undefined : tirImposeEnAttente(get());
-  if (impose) payerLaCharge(get, set, attacker, impose);
+  if (impose) enfilerAuJournal(get, set, payerLaCharge(get, set, attacker, impose), attacker.id);
   // Contexte du jet FIGÉ sur le pending (#1153) : l'OBJET arme réellement tiré, la distance et les
   // lignes de contexte de la défense (`defenseEnv`). Toutes les influences de la ligne résolue (Chance, Relancer, dé choisi,
   // Résilience) re-dérivent AVEC eux, sans repasser par le choix d'arme (`pickAttackWeaponList`),
@@ -9178,7 +9179,7 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
     inversion: j.choix === 'inverser' ? inverses.find(({ c }) => c.id === j.membres[0].id)?.passif : undefined,
   }));
   if (!jets.length) return;
-  for (const { membres: [c], charge } of jets) if (charge) payerLaCharge(get, set, c, charge);
+  for (const { membres: [c], charge } of jets) if (charge) enfilerAuJournal(get, set, payerLaCharge(get, set, c, charge), c.id);
   for (const { membres } of jets) for (const c of membres) c.dispelledThisRound = true;
   for (const { jet, aides } of jets) {
     if (!aides.length) continue;

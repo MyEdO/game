@@ -4,7 +4,7 @@ import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
 import { jugerLesRunesVoisines, synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie, type ObjetPresent } from '../engine/magieDesObjets';
-import { combattantsReecrits, type ChampAuxCombattants } from './combattantsDeLEtat';
+import { combattantsMutes, combattantsReecrits } from './combattantsDeLEtat';
 import { isIndoor } from './monde/scene';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -18,7 +18,6 @@ import { passifsDesPassages } from './monde/passages';
 import { passifsDuSeulPorteur } from './tenebres';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { maxBy } from '../engine/pick';
-import { tableTotale } from '../lib/tableTotale';
 import { testValue } from '../engine/skills';
 import {
   estLieeAuMaitre,
@@ -82,17 +81,11 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
   const ou = circonstancesDuGroupe(s);
   const avant = circonstancesDuGroupe(prev);
   const cat = catalogueDu(s);
-  const touches = new Set<ChampAuxCombattants>();
-  combattantsReecrits(s, (c, champ) => {
+  return combattantsMutes(s, (c) => {
     const recoltees = synchroniserLesPiecesRecoltees(c, ou.gameTime, cat);
     const magie = synchroniserLaMagieDesObjets(c, ou, cat);
-    if (synchroniserLaChanceDesObjets(c, cat) || magie || recoltees) touches.add(champ);
-    return c;
+    return synchroniserLaChanceDesObjets(c, cat) || magie || recoltees;
   }, ou.gameTime === avant.gameTime && ou.pleinAir === avant.pleinAir ? prev : undefined);
-  return tableTotale([...touches], (champ) => {
-    const valeur = s[champ];
-    return Array.isArray(valeur) ? [...valeur] : { ...valeur };
-  }) as Partial<EtatDeJeu>;
 }
 
 /** Les champs dont dépendent les objets runiques présents et leurs écarts. */
