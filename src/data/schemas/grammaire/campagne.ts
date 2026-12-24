@@ -8,12 +8,13 @@ import { nommerChamps } from './meta';
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
 import { enumNomme, sexeSchema, sourceRefSchema } from './valeurs';
-import { idDe, ref } from './ref';
+import { idDe, ref, refs } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { ciblePsyExecutee, conditionSchema } from './mecanique';
 import { listeCle } from './collection-cle';
+import { listeSansCle } from './liste-sans-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
 import type { Condition } from '../../../engine/flowCore';
 import type { MiscastSeverity } from '../../../engine/miscast';
@@ -32,7 +33,7 @@ import type { ButDeCampagne } from '../../../engine/journal';
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
   'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise', 'regle',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'abattu', 'faveurDue', 'gereUneEntreprise', 'regle',
   'all', 'any', 'not',
 ]);
 
@@ -94,6 +95,22 @@ export const relanceSchema = structureDuDomaine(nommerChamps(z.strictObject({
   raison: 'la relance d’une rangée d’Incantation Imparfaite, que seul le document de ces tables compose', ticket: 7422,
 });
 
+/** Ce que le solde des Ambitions ajoute au dé d'une table (`tirageDuGroupeSchema`, `modDesAmbitions`). LSS 48 l.39 */
+const modDesAmbitionsSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  sortes: refs('sorteDAmbition', { min: 1 }),
+  borne: z.int().positive(),
+}), { sortes: { label: 'sortes d’Ambition' }, borne: { label: 'au plus', hint: 'Ce que le solde des Ambitions ajoute ou retire au plus' } }), {
+  raison: 'le modificateur des Ambitions au tirage d’une table par le groupe, que seul le document des tables compose', ticket: 7490,
+});
+
+/** Le tirage d'une table par le groupe (`tirageDuGroupe`). LSS 48 l.39-48 */
+export const tirageDuGroupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  quand: conditionCondCtxSchema,
+  modDesAmbitions: modDesAmbitionsSchema.optional(),
+}), { quand: { label: 'quand' }, modDesAmbitions: { label: 'solde des Ambitions', hint: 'Une de plus par Ambition accomplie depuis le dernier intermède, une de moins par Ambition perdue' } }), {
+  raison: 'le tirage d’une table d’intermède par le groupe, que seul le document des tables compose', ticket: 7490,
+});
+
 /** Ce qu'un acteur conduit fait d'une étape : le but de campagne qu'il y poursuit (`but`, `BUTS_DE_CAMPAGNE` hors `replier`)
  *  et le lieu de la carte qu'il vise (`lieu`, absent : tout lieu candidat du but), lus par l'ordre de l'IA (`ordreDeLIA`),
  *  qui, sans elle, la dérive de la Condition de l'objectif (`conduiteDuQuand`). MyEdO/game#7020 ; MyEdO/game#7113 */
@@ -117,18 +134,26 @@ export const etapeDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(
   raison: 'l’étape d’une Ambition, que seul le narratif du paquet compose', ticket: 7019,
 });
 
+/** Celui qui répond d'une Ambition à la place de sa Cible (`ambitionSchema`, `cible`) dès que `quand` est vraie. DPG 22 l.53 */
+const heritierDeLaCibleSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  quand: conditionCondCtxSchema,
+  cible: ciblePsyExecutee,
+}), { quand: { label: 'Dès que' }, cible: { label: 'Cible' } }), { raison: 'l’héritier de la Cible d’une Ambition, que seul le narratif du paquet compose', ticket: 7490 });
+
 /** Une Ambition du paquet : son titre, sa prose, sa sorte (`sortesDAmbition.json`), qui dit qui la porte et ce qu'elle
- *  rapporte, la Cible envers qui sa sorte fait tenir un Trait tant qu'elle court, s'il la connaît (`raffineNarratif`), et la suite de ses étapes,
+ *  rapporte, la Cible envers qui sa sorte fait tenir un Trait tant qu'elle court, s'il la connaît (`raffineNarratif`), ceux qui héritent tour à tour de ce qu'elle lui
+ *  reproche (`heritiers`, `cibleEnCours`), et la suite de ses étapes,
  *  que l'Effet `poserAmbition` pose toutes à son porteur. Le jeu en constate le progrès à la fin de séance (`terminerLaSeance`), l'accomplissement au solde de sa dernière étape (`franchirLesEtapes`).
  *  CRB 017 l.23, l.25, l.68 ; LDB 05 l.795-841 ; MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315 ;
- *  MyEdO/game#7318 ; DPG 22 l.13, l.49 */
+ *  MyEdO/game#7318 ; DPG 22 l.13, l.49, l.53 */
 export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
   id: z.string().min(1, 'id vide.'),
   titre: z.string().min(1, 'titre vide.'),
   sorte: ref('sorteDAmbition'),
   cible: ciblePsyExecutee.optional(),
+  heritiers: listeSansCle(z.array(heritierDeLaCibleSchema).min(1)).optional(),
   etapes: listeCle(etapeDAmbitionSchema, 'id'),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sorte: { label: 'sorte' }, cible: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' }, etapes: { label: "étapes" } }), 'narratif.ambitions[].desc'), {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sorte: { label: 'sorte' }, cible: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' }, heritiers: { label: 'Héritiers de la Cible', hint: 'Chacun prend sa place dès que sa condition est vraie ; le dernier l’emporte' }, etapes: { label: "étapes" } }), 'narratif.ambitions[].desc'), {
   raison: 'l’Ambition en étapes, personnelle ou de groupe, que seul le narratif du paquet compose', ticket: 7019,
 });
 

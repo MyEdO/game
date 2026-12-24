@@ -13,7 +13,6 @@ import { resolveFreeAttacks, runEnemyAI, doAttack, fileDesGratuites } from './co
 import { distanceDeContact } from './monde/footprint';
 import { poserLEtat } from '../engine/conditions';
 import { emitCombatEvent } from './combatEvents';
-import { battleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { setCadence } from '../engine/cadence';
@@ -253,7 +252,7 @@ describe('#3159 — classe : le bus ne joue aucun Flow à attaque gratuite, reso
       const attackType = eff.attackType ?? 'melee';
       const avant = { adv: vif(porteur.id).advantage, log: banc.getState().battle!.log.length, file: banc.getState().pendingLogQueue?.length ?? 0 };
       const sink: string[] = [];
-      emitCombatEvent(eff.trigger, { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, self: porteur, sink: (e) => sink.push(texteRedige(e)), triggerCtx: { victim: tiers, weapon, attackType, rng: battleRng() } });
+      emitCombatEvent(eff.trigger, { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, self: porteur, sink: (e) => sink.push(texteRedige(e)), triggerCtx: { victim: tiers, weapon, attackType } });
       expect(banc.getState().pendingCascade).toBeNull();
       expect(sink).toEqual([]);
       expect(banc.getState().battle!.log.length).toBe(avant.log);

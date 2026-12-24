@@ -16,7 +16,7 @@ import { rollLine } from './ligneDeJet';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import { type OpsCtx } from '../engine/ops';
 import type { GameOp } from '../engine/ops';
 import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -30,6 +30,7 @@ import { jetDeLaRangee } from './cascade';
 import { isDrunk } from '../engine/drunkenness';
 import type { Combatant } from '../engine/types';
 import { issueDeMarge } from '../engine/issueDeTest';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 type Rangee = NonNullable<LivreDeTest['drunkenness.json']>['entries'][number];
 
@@ -63,9 +64,9 @@ let banc: Banc;
 afterEach(() => setCadence('manuel'));
 
 const g = () => banc.getState();
-const ctxDe = (rng: OpsCtx['rng'], q: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng, catalogue: g().catalogue, ...q });
+const ctxDe = (q: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue: g().catalogue, ...q });
 /** `c` Ivre d'emblée pour `heures`, sur la rangée du d10 `de`, à l'heure de la partie. */
-const ivre = (c: Combatant, de: number, heures: number) => applyOps(c, [{ op: 'intoxicate', ivre: true, durationHours: heures }], ctxDe(deFixe(de), { now: g().gameTime }));
+const ivre = (c: Combatant, de: number, heures: number) => opsAuxDes(c, [{ op: 'intoxicate', ivre: true, durationHours: heures }], ctxDe({ now: g().gameTime }), deFixe(de));
 
 function buveur(endurance = 30): Combatant {
   return combattantDeTest({
@@ -109,9 +110,9 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
     const h = buveur(30);
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
     const boire: GameOp[] = [{ op: 'intoxicate' }];
-    applyOps(h, boire, ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
+    opsAuxDes(h, boire, ctxDe({ issue: issueDeMarge(-1), now: g().gameTime }), deFixe(1));
     g().avancerLeTemps(30);
-    applyOps(g().party[0], boire, ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
+    opsAuxDes(g().party[0], boire, ctxDe({ issue: issueDeMarge(-1), now: g().gameTime }), deFixe(1));
     expect(isDrunk(g().party[0])).toBe(true);
     const entrees = capterLesEntrees(banc);
     g().avancerLeTemps(119);
@@ -126,7 +127,7 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
     banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuJeu5e()) });
     const h = buveur(30);
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
-    for (let verre = 0; verre < 2; verre++) applyOps(h, [{ op: 'intoxicate' }], ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
+    for (let verre = 0; verre < 2; verre++) opsAuxDes(h, [{ op: 'intoxicate' }], ctxDe({ issue: issueDeMarge(-1), now: g().gameTime }), deFixe(1));
     g().avancerLeTemps(120);
     return g().party[0];
   }
@@ -149,7 +150,7 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
 
   it('un remède qui ôte tout Exténué ôte aussi la gueule de bois', () => {
     const h = cuve();
-    applyOps(h, [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], ctxDe(deFixe(1)));
+    opsAuxDes(h, [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], ctxDe(), deFixe(1));
     expect(extenues()).toBe(0);
   });
 });
@@ -165,8 +166,8 @@ describe('Ivre et Sonné pour –DR heures (CRB 031 l.89)', () => {
     banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuJeu5e()) });
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [buveur(be * 10)], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
   }
-  const macher = (sl: number) => applyOps(g().party[0], RACINE, ctxDe(deFixe(1), { issue: issueDeMarge(sl), now: g().gameTime }));
-  const verreRate = () => applyOps(g().party[0], [{ op: 'intoxicate' }], ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
+  const macher = (sl: number) => opsAuxDes(g().party[0], RACINE, ctxDe({ issue: issueDeMarge(sl), now: g().gameTime }), deFixe(1));
+  const verreRate = () => opsAuxDes(g().party[0], [{ op: 'intoxicate' }], ctxDe({ issue: issueDeMarge(-1), now: g().gameTime }), deFixe(1));
   const nb = (id: 'sonne' | 'inconscient') => stacks(g().party[0], id, g().catalogue);
   const etat = () => [isDrunk(g().party[0]), nb('sonne')];
 

@@ -34,13 +34,15 @@ const powerEstimateRowSchema = nommerChamps(z.strictObject({
 });
 
 /** `when` se juge sur la vue de CHAQUE membre (`target = caster = vue`, comme `conditionLockCtx`) : un sujet que cette
- *  vue ne porte pas serait évalué FAUX en silence, il est refusé au parse. `who` quantifie sur les membres. */
+ *  vue ne porte pas serait évalué FAUX en silence, il est refusé au parse. `who` quantifie sur les membres ; `part`, sous
+ *  `any`, dit en pour cent la part du camp qui y fait une unité. */
 const mightModifierRowSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   mod: z.number(),
   when: conditionSurLaVue('Modificateur de Puissance'),
   who: partyWhoSchema,
+  part: z.int().min(1).max(100).optional(),
   example: z.string(),
   source: sourceRefSchema,
   maison: maisonSchema.optional(),
@@ -50,6 +52,7 @@ const mightModifierRowSchema = nommerChamps(z.strictObject({
   mod: { label: 'modificateur' },
   when: { label: 'condition', hint: 'Jugée sur chaque membre du camp' },
   who: { label: 'quantificateur', hint: 'Un membre au moins, ou tous les membres' },
+  part: { label: 'part du camp (%)', hint: 'Part du camp au-dessous de laquelle ces membres ne font pas une unité' },
   example: { label: 'exemple' },
   source: { label: 'source' },
   maison: { label: 'arbitrage maison' },

@@ -73,8 +73,12 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 - **Conservation** : à un lieu qui déclare un effectif, toute levée, réponse ou recrue de sa faction y prend un homme mobilisable, et
   n'a pas lieu sans lui ; chaque homme garde le poste et le profil d'où il vient (`MembreDeLaReserve.homme`), et ses vivants y rentrent
   à sa dissolution au lieu de sa faction. Un lieu sans effectif déclaré garde le régime actuel, son peuple n'étant pas compté.
-- **Chef de poste** (laurent, 2026-12-23) : une ligne peut nommer son chef, une fiche. Mort, le poste est vacant ; le tenant y
-  nomme le plus apte des siens, ou le héros qui le demande et qu'il tient en estime ; le chef mobilise le poste et le mène.
+- **Chef de poste** (laurent, 2026-12-23) : `MapPlace.chefs` nomme, par poste, une créature et parfois son nom. Il mène la garde en
+  fiche et peut y mourir ; chassé avec sa garnison, il redevient un homme du refuge. Le poste vacant est pris par un héros dont la
+  compagnie sert la faction du poste ou tient le lieu (`prendreLePoste`), sinon par un homme du rang au bout d'une semaine (valeur
+  maison, `src/noyau/chefsDePoste.ts`). Le héros chef affecte les hommes de son poste sans tenir le lieu.
+- **Relève des morts** : `MapPlace.manquants` compte les morts ; chaque semaine, un poste en retrouve 5 % de son complet, un au moins,
+  pris sur la milice où elle est comptée (`remplacement-des-morts-pct`, valeur maison). Milice épuisée, plus personne.
 - **Entreprise et concurrence** (laurent, 2026-12-23) : le personnel d'une Entreprise est une ligne du même modèle ; un rival est une
   Entreprise d'un autre tenant, qui perd ses hommes par débauchage, menace ou mort et suspend son niveau faute d'eux
   (ADE3 09, *New Competition* ; DSLF 060 l.49-53).
@@ -94,11 +98,14 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
    environ à Chroniques, les quartiers et les villes du duché d'Ubersreik, les places des trois Vakts de Skeggi.
 3. **Grande bataille du groupe** : une rencontre en Puissance où le groupe, tenu par un joueur, prend part s'ouvre au monde en
    bataille de masse (`ouvrirLaBataille`, `amorcerLaBataille`), aux Rounds de la rencontre (un, cinq à un siège) ; ses Scènes de
-   combat opposent autant de soldats adverses que de héros debout, sur le plateau de la rencontre (`ActivityDef.contreLaTroupe`) ;
+   combat opposent autant de soldats adverses que de héros debout, sur le plateau de la rencontre (`ActivityDef.contre`) ;
    elle ne se quitte ni ne se sauvegarde avant son issue, qui rend le groupe à sa scène, les pertes et le tour (clôture
-   `suivreLaBataille`). Un camp allié sans Puissance se résout sans elle. Le duel contre le chef adverse attend le chef de poste.
-4. **Entretien et chefs** : ADE II 08 l.55-56 (#5349), impayé, la garde part (#6075) ; remplacement payé, borné par la population ;
-   chef de poste, vacance et nomination.
+   `suivreLaBataille`). Un camp allié sans Puissance se résout sans elle. Son Duel oppose le groupe au chef
+   adverse, dont la défaite vaut le Général abattu d'ADE II 08.
+4. **Solde et chefs** : sous la règle optionnelle `cout-de-la-guerre`, une compagnie paie chaque jour ses hommes en nombre
+   (`src/noyau/soldeDesTroupes.ts`, ADE II 08 l.55-56, #5349), à demi (−10), ou impayés deux jours les voit partir, sauf Commandement
+   (−20) ; les hommes d'un lieu sont payés par lui, son trésor restant à #6075 ; relève des morts ; chefs, vacance, succession, duel.
+   Une unité d'élite, de Vétérans ou bien équipée compte pour l'armée à partir du dixième de ses hommes (`mightModifiers.part`).
 5. **Établissements et Entreprises** : marques à compte migrées, Consciences par rangée, `indisponible jusqu'à`, manque au
    niveau, rivaux (#5481) ; après la fusion de #7659.
 6. **Navire** : `CrewHire` et `recueillisSansSolde`, par `applyVesselCrewLoss`, facteurs d'officiers (#7282).

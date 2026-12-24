@@ -6,13 +6,12 @@ import type { RNG } from '../engine/dice';
 import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
 import { resolveOpposed, rollTest, type CeQueTeste, type JetDeTest, type OpposedResult, type TestResult } from '../engine/tests';
 import { catalogueDu } from '../engine/catalogueDu';
-import { battleRng } from './battleRng';
 import { refusePorte, surfaceOf } from './rollSeam';
 import { jouerLIssueDuTest } from './triggeredEffects';
 
 /** L'issue des Tests que le jeu de `get` résout sans fenêtre (`jouerLIssueDuTest`). */
 export const issueSansFenetre = (get: Get): IssueSansFenetre => (porteur, teste, jet) =>
-  jouerLIssueDuTest(get, porteur, { reussi: jet.success, sl: jet.sl, jet: { porteur: porteur.id, teste }, rng: battleRng() });
+  jouerLIssueDuTest(get, porteur, { reussi: jet.success, sl: jet.sl, jet: { porteur: porteur.id, teste } });
 
 /**
  * PORTE DE REPLI SANS-PILOTE (#918 phase 2a), jumelle d'`openRoll` : quand AUCUN siège humain ne tient l'acteur, il n'y a
@@ -50,7 +49,7 @@ export function reagirSansFenetre(
   const opposition = resolveOpposed(aT, jet);
   const entrees = denouer(jet, opposition);
   if (opposition.winner === 'egalite') return entrees;
-  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { reussi: opposition.winner === 'defenseur', sl: jet.sl, jet: porte, rng, set })];
+  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { reussi: opposition.winner === 'defenseur', sl: jet.sl, jet: porte, set })];
 }
 
 /** Le jet d'un Test sans porteur, l'entrave ou l'objet qui veille : personne n'en joue l'issue. */

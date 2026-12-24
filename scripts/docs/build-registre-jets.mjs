@@ -263,8 +263,7 @@ function rendu() {
   out += `- **(D)** indexe les fonctions de \`src/engine\` par nom **à plat** : deux homonymes dans deux modules se\n`
   out += `  confondent, et un homonyme local d'un rouleur peut faire entrer un export au titre de la transitivité.\n`
   out += `- **(D)** scanne \`src/noyau\` (les consommateurs de flux) ; **(F)** scanne tout \`src\`.\n`
-  out += `- **Un tirage qui n'appelle ni \`rollTest\` ni \`d100\` n'est vu par AUCUN des trois scanners** — ex. le \`rollDice\` de\n`
-  out += `  \`combatEffects.ts\` (\`scheduleDelayedOps\`, le délai d'une op différée que nulle étape n'a tiré) ; le scanner des dés\n`
+  out += `- **Un tirage qui n'appelle ni \`rollTest\` ni \`d100\` n'est vu par AUCUN des trois scanners** (\`rollDice\`) : le scanner des dés\n`
   out += `  hors porte (\`scanDesHorsPorte\`) le voit, et son stock (\`DES_HORS_PORTE_STOCK\`) en nomme le ticket.\n`
   out += `- Les formes **(S)** « position de spec » et **(M)** « dé de monde » restent des exclusions par FORME du garde\n`
   out += `  d'exclusivité (critères et angles morts : en-tête de \`scripts/guards/lib/rollSeamExclusivity.mjs\`).\n`

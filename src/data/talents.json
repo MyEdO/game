@@ -6414,7 +6414,8 @@
     "type": "talents",
     "label": "Identité secrète",
     "max": {
-      "bonusOf": "intelligence"
+      "bonusOf": "intelligence",
+      "parSpecialisation": 1
     },
     "test": {
       "raw": "Tests de Divertissement (Interprétation) pour appuyer vos identités secrètes",
@@ -10262,6 +10263,39 @@
         }
       }
     ]
+  },
+  {
+    "id": "rancune-ancestrale",
+    "type": "talents",
+    "label": "Rancune ancestrale",
+    "max": {
+      "bonusOf": "force-mentale",
+      "parSpecialisation": 1
+    },
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-willpower-bonus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "dddc82e23c43ef49"
+        }
+      ]
+    },
+    "specsSource": "ciblesPsy",
+    "confereTrait": {
+      "id": "haine"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.39-49"
+    }
   },
   {
     "id": "rat-d-egout",
@@ -14524,38 +14558,6 @@
       "deuxJets": [
         "mutation"
       ]
-    }
-  },
-  {
-    "id": "rancune-ancestrale",
-    "type": "talents",
-    "label": "Rancune ancestrale",
-    "max": {
-      "bonusOf": "force-mentale"
-    },
-    "test": null,
-    "descRef": {
-      "book": "guide-des-nains",
-      "ch": "21",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "max-willpower-bonus",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 3,
-          "sum": "dddc82e23c43ef49"
-        }
-      ]
-    },
-    "specsSource": "ciblesPsy",
-    "confereTrait": {
-      "id": "haine"
-    },
-    "source": {
-      "book": "guide-des-nains",
-      "page": 80,
-      "note": "DPG 21 l.39-49"
     }
   },
   {

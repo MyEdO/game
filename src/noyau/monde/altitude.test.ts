@@ -26,7 +26,7 @@ describe('altitudeDeLaScene', () => {
     const contour = carre(6, 46, 12);
     expect(lever([emprise('m', contour)]).deLEmprise('m')).toBeCloseTo(4);
     const { a, deLEmprise } = lever([emprise('m', contour)], [porte('m', 6, 52, { nx: -1, nz: 0 })]);
-    expect(deLEmprise('m')).toBeCloseTo(2);
+    expect(deLEmprise('m')).toBeCloseTo(5.6 / 3);
     expect([a(7, 50), a(17, 50)], 'le même plancher d’un mur à l’autre').toEqual([deLEmprise('m'), deLEmprise('m')]);
   });
 
@@ -35,7 +35,7 @@ describe('altitudeDeLaScene', () => {
     for (const { deLEmprise } of [
       lever(deux, [rue], [{ id: 'logis', emprises: ['bas', 'haut'] }] as Scene['batiments']),
       lever(deux, [rue, porte('bas', 9, 49, { voisine: { emprise: 'haut', cote: 3 } })]),
-    ]) expect([deLEmprise('bas'), deLEmprise('haut')]).toEqual([expect.closeTo(1), expect.closeTo(1)]);
+    ]) expect([deLEmprise('bas'), deLEmprise('haut')]).toEqual([expect.closeTo(2.6 / 3), expect.closeTo(2.6 / 3)]);
   });
 
   it('raccorde la rue à chaque seuil, et la rend au terrain plus loin', () => {
@@ -43,6 +43,22 @@ describe('altitudeDeLaScene', () => {
     expect(deLEmprise('m'), 'la moyenne des deux rues').toBeCloseTo(4);
     expect([rue(5.5, 47), rue(18.5, 57)]).toEqual([expect.closeTo(4), expect.closeTo(4)]);
     expect(rue(24, 57), 'hors de portée').toBeCloseTo(8);
+  });
+
+  it('porte une maison au niveau de sa terrasse, sans raccorder la rue à son seuil, et rend le terrain nu à part', () => {
+    const { rue, nue, deLEmprise, soutenements } = altitudeDeLaScene({
+      courbesDeNiveau: BUTTE, terrasses: [{ id: 't', altitudeM: 6, contour: carre(2, 42, 20) }], emprises: [emprise('m', carre(6, 46, 12))], metresPerTile: 1,
+    } as unknown as Scene, [porte('m', 6, 52, { nx: -1, nz: 0 })])!;
+    expect(deLEmprise('m')).toBe(6);
+    expect([rue(4, 52), rue(21, 52), rue(24, 52)]).toEqual([6, 6, expect.closeTo(8)]);
+    expect(nue(4, 52)).toBeCloseTo(4 / 3);
+    expect(soutenements.length).toBeGreaterThan(0);
+  });
+
+  it('élève une scène d’une seule terrasse, sans courbe de niveau', () => {
+    const { a, etendue } = altitudeDeLaScene({ terrasses: [{ id: 't', altitudeM: 2, contour: carre(10, 10, 5) }], metresPerTile: 1 } as unknown as Scene, [])!;
+    expect([a(12, 12), a(20, 12)]).toEqual([2, 0]);
+    expect([etendue.x0 < 10, etendue.x1 > 15]).toEqual([true, true]);
   });
 
   it('laisse une clôture suivre le terrain', () => {

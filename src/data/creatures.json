@@ -152,6 +152,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Les peuples du Reikland vivent dans ses communautés et voyagent sur ses routes ; le livre ne les place pas."
+    },
+    "carriere": {
+      "id": "soldat",
+      "niveau": 2
     }
   },
   {
@@ -4792,7 +4796,8 @@
       "tenue": "nu"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "goules"
     ],
     "milieux": [
       "cimetiere"
@@ -7116,7 +7121,8 @@
       "species": "rat-ogre"
     },
     "grantGroups": [
-      "skaven"
+      "skaven",
+      "rats-ogres"
     ],
     "milieux": [
       "souterrain"
@@ -28201,6 +28207,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Guet des villes, que nomme son dossier."
+    },
+    "carriere": {
+      "id": "milicien",
+      "niveau": 2
     }
   },
   {
@@ -28404,6 +28414,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Guet des villes, que nomme son dossier."
+    },
+    "carriere": {
+      "id": "milicien",
+      "niveau": 3
     }
   },
   {
@@ -28633,6 +28647,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Guet des villes, que nomme son dossier."
+    },
+    "carriere": {
+      "id": "milicien",
+      "niveau": 4
     }
   },
   {
@@ -28792,6 +28810,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Garde des villages, que nomme son dossier."
+    },
+    "carriere": {
+      "id": "milicien",
+      "niveau": 1
     }
   },
   {
@@ -28988,6 +29010,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Garde des villages, que nomme son dossier."
+    },
+    "carriere": {
+      "id": "milicien",
+      "niveau": 2
     }
   },
   {
@@ -29218,6 +29244,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Garde des villages, que nomme son dossier."
+    },
+    "carriere": {
+      "id": "milicien",
+      "niveau": 3
     }
   },
   {
@@ -29464,6 +29494,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Garde des villages, que nomme son dossier."
+    },
+    "carriere": {
+      "id": "milicien",
+      "niveau": 4
     }
   },
   {
@@ -32680,6 +32714,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Soldats et mercenaires des garnisons des villes et des routes."
+    },
+    "carriere": {
+      "id": "soldat",
+      "niveau": 1
     }
   },
   {
@@ -32901,6 +32939,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Soldats et mercenaires des garnisons des villes et des routes."
+    },
+    "carriere": {
+      "id": "soldat",
+      "niveau": 2
     }
   },
   {
@@ -33130,6 +33172,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Soldats et mercenaires des garnisons des villes et des routes."
+    },
+    "carriere": {
+      "id": "soldat",
+      "niveau": 3
     }
   },
   {
@@ -33370,6 +33416,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Soldats et mercenaires des garnisons des villes et des routes."
+    },
+    "carriere": {
+      "id": "soldat",
+      "niveau": 4
     }
   },
   {
@@ -67548,7 +67598,8 @@
       "species": "rat-ogre"
     },
     "grantGroups": [
-      "skaven"
+      "skaven",
+      "rats-ogres"
     ],
     "milieux": [
       "souterrain",
@@ -67745,7 +67796,8 @@
       "species": "rat-ogre"
     },
     "grantGroups": [
-      "skaven"
+      "skaven",
+      "rats-ogres"
     ],
     "milieux": [
       "souterrain",
@@ -107066,6 +107118,10 @@
         "note": "EER 010 l.139"
       },
       "maison": "Troupes en marche dans tout l’Empire et gardes en poste, rangées aux routes et aux villes."
+    },
+    "carriere": {
+      "id": "soldat",
+      "niveau": 2
     }
   },
   {
@@ -107211,6 +107267,10 @@
         "note": "EER 010 l.139"
       },
       "maison": "Troupes en marche dans tout l’Empire et gardes en poste, rangées aux routes et aux villes."
+    },
+    "carriere": {
+      "id": "soldat",
+      "niveau": 3
     }
   },
   {
@@ -110812,6 +110872,10 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Guet des villes, à leurs portes et dans leurs tavernes (CRB 104 l.125)."
+    },
+    "carriere": {
+      "id": "milicien",
+      "niveau": 2
     }
   },
   {

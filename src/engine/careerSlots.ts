@@ -358,7 +358,10 @@ export function talentMaxLabel(max: EntreeDuDataset<'talents'>['max']): string {
   if (max == null) return t('slot.maxNone');
   if (typeof max === 'number') return String(max);
   if (max === 'sortsDuDomaine') return t('slot.maxSortsDuDomaine');
-  return 'parSpecialisation' in max ? t('slot.maxParSpecialisation', { n: max.parSpecialisation }) : t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] });
+  return [
+    ...('bonusOf' in max ? [t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] })] : []),
+    ...('parSpecialisation' in max ? [t('slot.maxParSpecialisation', { n: max.parSpecialisation })] : []),
+  ].join(', ');
 }
 
 /** `VDM 02 l.190-192` (texte identique `LDB 46 l.177`). Voir `arcaneDomainCap`/`arcaneDomainGate`. */

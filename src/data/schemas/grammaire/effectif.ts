@@ -37,4 +37,22 @@ export const guetDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
   raison: 'Seule la carte dit de qui est le Guet d’un lieu et combien d’hommes le mettent au complet.',
   ticket: 7672,
 });
+
+/** Le chef d'un poste : son profil au bestiaire, et son nom s'il en a un. */
+const chefDePosteSchema = structureDuDomaine(ref('creature', { nom: nommerNoeud(z.string().min(1).optional(), { nom: 'nom du chef' }) }), {
+  raison: 'Seule la carte nomme le chef d’un poste ; la sauvegarde du lieu le reprend.',
+  ticket: 7672,
+});
+
+/** Les chefs d'un lieu, un par poste au plus, que tue le combat et que la partie remplace (`noyau/chefsDePoste.ts`) ; un poste sans
+ *  chef déclaré n'en a jamais. MyEdO/game#7672 */
+export const chefsDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  garnison: chefDePosteSchema.optional(),
+  guet: chefDePosteSchema.optional(),
+  milice: chefDePosteSchema.optional(),
+}), { garnison: { label: 'garnison' }, guet: { label: 'Guet' }, milice: { label: 'milice' } }), {
+  raison: 'Seule la carte nomme le chef de chaque poste d’un lieu ; la sauvegarde du lieu les reprend.',
+  ticket: 7672,
+});
 export type EffectifDuLieu = z.output<typeof effectifDuLieuSchema>;
+export type ChefsDuLieu = z.output<typeof chefsDuLieuSchema>;

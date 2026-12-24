@@ -14,6 +14,9 @@ import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
+import { integriteSchema } from '../grammaire/integrite';
+import { passageSchema } from '../grammaire/passage';
+import { tenebresSchema } from '../grammaire/tenebres';
 import { gainDActeReconnuSchema } from '../grammaire/motivation';
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
@@ -182,6 +185,12 @@ const doc = document(
     opinionsExtremes: opinionsExtremesSchema.nullable().optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
+    /** LSS 38 l.13-27 */
+    passage: passageSchema.optional(),
+    /** LSS 38 l.80-118 */
+    integrite: integriteSchema.optional(),
+    /** LSS 38 l.47, l.76 */
+    tenebres: tenebresSchema.optional(),
     /** LDB 17 l.81-83 */
     acteReconnu: gainDActeReconnuSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
@@ -228,6 +237,9 @@ const doc = document(
     epreuvesDePoursuite: { label: 'Épreuves de la poursuite', hint: 'Ce que chaque manche fait tester selon le lieu ; absentes : chaque manche se court' },
     opinionsExtremes: { label: 'Opinions extrêmes', hint: 'Ce que devient la ligne de Statut face à un interlocuteur aux opinions extrêmes' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
+    tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
+    passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },

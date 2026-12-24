@@ -17,7 +17,6 @@ import { qualityIndice } from '../engine/qualities/dispatch';
 import { testValue } from '../engine/skills';
 import type { Combatant, Weapon } from '../engine/types';
 import { effectiveWeapon } from '../engine/weaponDamage';
-import { makeRNG } from '../engine/dice';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
@@ -54,7 +53,7 @@ describe('Les États d’un porteur', () => {
       banc.setState({ party: [tireur, cible], battle: null });
       const w = arme(armeId);
       const effets = entreeDe('qualities', 'empaleuse', cat)!.effects ?? [];
-      applyTriggeredEffects(banc.getState, tireur, effets, 'onCrit', { victim: cible, ...faitsDeLArmeAdverse(w, cat), origine: 'coup-critique', rng: makeRNG(1) });
+      applyTriggeredEffects(banc.getState, tireur, effets, 'onCrit', { victim: cible, ...faitsDeLArmeAdverse(w, cat), origine: 'coup-critique' });
       return [stacks(cible, 'carreau-de-harponneur', cat), stacks(cible, 'munition-logee', cat), severiteEnPlus(tireur, w, cat)];
     };
     expect([loge('harponneur', 'arbalete'), loge('harponneur', 'arc'), loge(null, 'arbalete')]).toEqual([[1, 0, 20], [0, 1, 0], [0, 1, 0]]);
@@ -69,7 +68,7 @@ describe('Les États d’un porteur', () => {
     lire(entreeDe('qualities', atout, cat)!.effects);
     const pions = (t: string | null) => {
       const cible = porteur(null, 1, { id: 'cible' });
-      applyOps(cible, ops, { idNeuf: idsDeTest, rng: makeRNG(1), caster: porteur(t, 2), auteurId: null, catalogue: cat });
+      applyOps(cible, ops, { idNeuf: idsDeTest, caster: porteur(t, 2), auteurId: null, catalogue: cat });
       return stacks(cible, etat, cat);
     };
     expect([pions(null), pions(talentId)]).toEqual([1, 3]);
@@ -98,10 +97,10 @@ describe('Courage liquide (DPG 21 l.127)', () => {
     banc.setState({ party: [c], battle: null, gameTime: 600 });
     const lu = () => [effectiveChar(c, 'force', cat), effectiveChar(c, 'endurance', cat), c.activeEffects?.map((e) => (e.duration.scale === 'clock' ? e.duration.until : null))];
     const [force, endurance] = lu() as number[];
-    fireBoisson(banc.getState, c, makeRNG(1));
+    fireBoisson(banc.getState, c);
     expect(lu()).toEqual([force + 10, endurance + 10, [660, 660]]);
     banc.setState({ gameTime: 630 });
-    fireBoisson(banc.getState, c, makeRNG(1));
+    fireBoisson(banc.getState, c);
     expect(lu()).toEqual([force + 10, endurance + 10, [690, 690]]);
   });
 });
@@ -162,7 +161,7 @@ describe('Fin glorieuse (DPG 21 l.99-101)', () => {
     const { banc, H, E } = duel(['fin-glorieuse']);
     H.fortune = fortune;
     engage(H, E);
-    const lignes = applyOps(H, [{ op: 'condition', id: { id: etat } }] as GameOp[], { idNeuf: idsDeTest, rng: makeRNG(1), auteurId: E.id, catalogue: cat });
+    const lignes = applyOps(H, [{ op: 'condition', id: { id: etat } }] as GameOp[], { idNeuf: idsDeTest, auteurId: E.id, catalogue: cat });
     expect(lignes.length, 'l’État est posé').toBeGreaterThan(0);
     handleConditionGained(banc.getState, banc.setState, H, etat, { elanEnJeu: false });
     const offre = banc.getState().pendingCascade?.participants.find((p) => p.kind === 'choixDeclenche');

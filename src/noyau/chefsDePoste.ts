@@ -1,0 +1,147 @@
+/**
+ * LES CHEFS DE POSTE (MyEdO/game#7672) : qui commande la garnison, le Guet et la milice d'un lieu (`chefDuPoste`). Un héros
+ * prend la place d'un chef mort ; faute de lui, un homme sorti du rang la prend une semaine plus tard. Et le lieu remplace, de
+ * semaine en semaine, ses hommes morts (`EtatDesPostes.manquants`).
+ */
+import type { Jeu } from './etat';
+import type { Get, Set } from './flowTypes';
+import type { IdDeHerosPlace, IdDeCompagnie } from './designations';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { RaisonDuRefus } from '../engine/journal';
+import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { MapPlace } from './worldMap';
+import { designeLeLieu, placeById } from './worldMap';
+import { avecLesHommes, nombreDHommes, POSTES_DU_LIEU, troupesDe, type PosteDuLieu } from '../engine/effectifs';
+import { catalogueDu } from '../engine/catalogueDu';
+import { dayIndex, minutesParSemaine, semainesCompletes } from '../engine/clock';
+import { nomDe } from '../engine/nom';
+import { regle } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { garanti } from '../lib/garanti';
+import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
+import { chefDuPoste, ecrireLEffectif, ecrireLesManquants, factionDuTenant, nommerLeChef, tenantEnPersonne, viderLePoste } from './garde';
+import { jouerLOpDeLaTenue } from './tenueFlow';
+import { refuserGeste } from './refusVisible';
+
+/** La faction que servent les hommes du poste `poste` du lieu `lieu` : pour le Guet, celle qu'il nomme, sinon celle du tenant. PUR. */
+const factionDuPoste = (s: Jeu, { id, guet }: MapPlace, poste: PosteDuLieu): Id<'faction'> | undefined =>
+  (poste === 'guet' ? guet?.faction?.id : undefined) ?? factionDuTenant(s, id);
+
+/** Le poste que tient le héros `heros`, et son lieu ; `undefined` : aucun. PUR. */
+export function posteDuHeros(s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, heros: string): { lieu: IdDeLieu; poste: PosteDuLieu } | undefined {
+  for (const { id: lieu } of s.worldMap?.places ?? []) {
+    const poste = POSTES_DU_LIEU.find((p) => chefDuPoste(s, lieu, p)?.heros?.id === heros);
+    if (poste) return { lieu, poste };
+  }
+  return undefined;
+}
+
+/** Ce qui refuse au héros `heros` de la compagnie `id` la place du chef du poste `poste` au lieu où elle se tient : en combat,
+ *  sous une rencontre révélée ; une compagnie inconnue, en route ou hors carte ; un héros qui n'en est pas, ou mort ; un poste
+ *  sans place de chef, ou dont le chef vit ; une compagnie d'une autre faction que le poste, qui ne tient pas le lieu en propre ;
+ *  `null` : il la prend. PUR. */
+export function refusDePrendreLePoste(s: Jeu, id: IdDeCompagnie, heros: string, poste: PosteDuLieu): RaisonDuRefus | null {
+  if (s.battle) return { motif: 'tourApresLeCombat' };
+  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
+  const c = compagnieParId(s, id);
+  if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  const compagnie = dataLabel(c.label);
+  if (!c.position || !s.worldMap) return { motif: 'compagnieHorsCarte', compagnie };
+  if (!effectifDeLaCompagnie(s, id).some((h) => h.id === heros && !h.dead)) return { motif: 'chefAbsent', compagnie };
+  const lieu = garanti(placeById(s.worldMap, c.position.lieu), c.position.lieu, 'lieu du poste');
+  if (chefDuPoste(s, lieu.id, poste)?.vacantDepuis === undefined) return { motif: 'posteTenu' };
+  const faction = factionDuPoste(s, lieu, poste);
+  const sert = faction !== undefined && (c.faction === undefined || c.faction === faction);
+  return sert || tenantEnPersonne(s, lieu.id, c) ? null : { motif: 'lieuNonCommande', compagnie };
+}
+
+/** Le poste `poste` du lieu `lieu` est pris, fait `poste-pris` au journal du tour, par le héros `heros` ou, sans lui, un homme du rang. */
+function dire(get: Get, lieu: IdDeLieu, poste: PosteDuLieu, heros?: { id: string; nom: string }): void {
+  const { tourDeCampagne, worldMap, ecrireAuJournal } = get();
+  if (tourDeCampagne) ecrireAuJournal({ sorte: 'tour', fait: { genre: 'poste-pris', numero: tourDeCampagne.numero, lieu: designeLeLieu(worldMap, lieu), poste, ...(heros ? { heros } : {}) } });
+}
+
+/** Les verbes des chefs de poste. */
+export function creerActionsDesChefsDePoste(get: Get, set: Set) {
+  return {
+    prendreLePoste: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, poste: PosteDuLieu) => {
+      const s = get();
+      const refus = refusDePrendreLePoste(s, compagnie, herosPlaceId, poste);
+      if (refus) return void refuserGeste(get, set, refus);
+      const { position, faction: sienne } = compagnieParId(s, compagnie)!;
+      const lieu = placeById(s.worldMap!, position!.lieu)!;
+      const quitte = posteDuHeros(s, herosPlaceId);
+      if (quitte) viderLePoste(get, set, quitte.lieu, quitte.poste);
+      const faction = factionDuPoste(s, lieu, poste);
+      if (sienne === undefined && faction !== undefined) jouerLOpDeLaTenue(get, set, { op: 'changerDeFaction', compagnie: { id: compagnie }, faction: { id: faction } });
+      nommerLeChef(get, set, lieu.id, poste, { id: chefDuPoste(s, lieu.id, poste)!.id, heros: { id: herosPlaceId } });
+      dire(get, lieu.id, poste, { id: herosPlaceId, nom: nomDe(placeDuHeros(s, herosPlaceId)!.heros) });
+    },
+    quitterLeCommandement: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace) => {
+      const s = get();
+      const tenu = effectifDeLaCompagnie(s, compagnie).some((h) => h.id === herosPlaceId) ? posteDuHeros(s, herosPlaceId) : undefined;
+      if (!tenu) return void refuserGeste(get, set, { motif: 'sansPoste' });
+      viderLePoste(get, set, tenu.lieu, tenu.poste);
+    },
+  } satisfies FabriqueDuNoyau;
+}
+
+/** La succession des chefs, à la clôture du tour. Le héros mort, sorti de la partie, ou dont la compagnie ne sert plus la
+ *  faction du poste ni ne tient le lieu, perd sa place (`viderLePoste`). Un poste sans chef depuis une semaine, où il reste un
+ *  homme, est pris par lui, un homme de moins au rang et un de plus à remplacer. Valeur maison. MyEdO/game#7672 */
+export function pourvoirLesPostes(get: Get, set: Set): void {
+  const semaine = minutesParSemaine(catalogueDu(get()));
+  for (const { id: lieu } of get().worldMap?.places ?? []) {
+    for (const poste of POSTES_DU_LIEU) {
+      const s = get();
+      const place = placeById(s.worldMap!, lieu)!;
+      const chef = chefDuPoste(s, lieu, poste);
+      if (!chef) continue;
+      if (chef.heros) {
+        const ou = placeDuHeros(s, chef.heros.id);
+        const c = ou && !ou.heros.dead ? compagnieParId(s, compagnieDeLaPlace(s, ou)) : undefined;
+        if (!c || !(tenantEnPersonne(s, lieu, c) || (c.faction !== undefined && c.faction === factionDuPoste(s, place, poste)))) viderLePoste(get, set, lieu, poste);
+        continue;
+      }
+      const [premier] = place.effectif?.[poste] ?? [];
+      if (chef.vacantDepuis === undefined || s.gameTime - chef.vacantDepuis < semaine || !premier) continue;
+      const homme = { poste, id: premier.id };
+      ecrireLEffectif(get, set, lieu, (e) => avecLesHommes(e, homme, -1));
+      nommerLeChef(get, set, lieu, poste, { id: chef.id });
+      if (poste !== 'milice') ecrireLesManquants(get, set, lieu, (morts) => avecLesHommes(morts, homme, 1));
+      dire(get, lieu, poste);
+    }
+  }
+}
+
+/** Les morts qu'un lieu remplace, à la clôture d'un tour parti à la minute `debut` : chaque semaine qu'il a franchie, chaque
+ *  poste reçoit la part `remplacement-des-morts-pct` de ses hommes au complet, un au moins, au plus ceux qui lui manquent, et
+ *  au plus ce que sa milice, si elle est comptée, a encore d'hommes à lui donner ; fait `releve` au journal du tour. Un lieu
+ *  dont la milice s'épuise ne remplace plus personne. Valeur maison. MSRC 13 l.276 ; MyEdO/game#7672 */
+export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
+  const cat = catalogueDu(get());
+  const part = regle('remplacement-des-morts-pct', cat);
+  const semaines = semainesCompletes(dayIndex(get().gameTime), cat) - semainesCompletes(dayIndex(debut), cat);
+  if (part === 0 || semaines <= 0) return;
+  for (const { id: lieu } of get().worldMap?.places ?? []) {
+    let releves = 0;
+    for (const { nombre, ...homme } of troupesDe(get().postesDesLieux[lieu]?.manquants)) {
+      const { effectif = {} } = placeById(get().worldMap!, lieu)!;
+      const dus = get().postesDesLieux[lieu]?.manquants ?? {};
+      const complet = nombreDHommes(effectif, homme.poste) + nombreDHommes(dus, homme.poste);
+      const recrues = Math.min(nombre, semaines * Math.max(1, Math.ceil((complet * part) / 100)), effectif.milice ? nombreDHommes(effectif, 'milice') : Infinity);
+      if (recrues === 0) continue;
+      let reste = recrues;
+      const sansEux = (effectif.milice ?? []).reduce((e, { id, nombre: n }) => {
+        const pris = Math.min(reste, n);
+        reste -= pris;
+        return avecLesHommes(e, { poste: 'milice', id }, -pris);
+      }, effectif);
+      ecrireLEffectif(get, set, lieu, () => avecLesHommes(sansEux, homme, recrues));
+      ecrireLesManquants(get, set, lieu, (morts) => avecLesHommes(morts, homme, -recrues));
+      releves += recrues;
+    }
+    if (releves) get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'releve', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, lieu), hommes: releves } });
+  }
+}

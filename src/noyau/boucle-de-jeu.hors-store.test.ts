@@ -50,7 +50,6 @@ import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow }
 import { humanizeRefus } from './codex/refus';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -2203,7 +2202,7 @@ describe('Chance interdite aux Tests sociaux pendant la prochaine aventure (CRB 
   function rate(sujet: TestDesigne): Combatant {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     hero.fortune = 2;
-    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Rumeurs' });
+    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Rumeurs' });
     banc.setState({
       party: [hero],
       pendingTest: { sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',

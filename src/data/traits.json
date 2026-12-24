@@ -9930,5 +9930,64 @@
         }
       ]
     }
+  },
+  {
+    "id": "pacte-rompu",
+    "type": "traits",
+    "label": "Pacte rompu",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pactbind",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 8,
+          "sum": "b6d43d3cd207345d"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 128,
+      "note": "RM 48 l.379"
+    },
+    "passive": [
+      {
+        "op": "gainMultiplie",
+        "etat": {
+          "id": "extenue"
+        },
+        "facteur": 2
+      },
+      {
+        "op": "severiteSubie",
+        "amount": 40
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onWoundLoss",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "hemorragique"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
   }
 ]

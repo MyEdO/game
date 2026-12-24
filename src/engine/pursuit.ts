@@ -105,6 +105,11 @@ export interface VerdictDePoursuite {
   abandonnes: { id: string; face?: string }[];
 }
 
+/** Les poursuivis que le verdict met face à un poursuivant : ceux encore en course quand elle est perdue, et chaque
+ *  abandonné pour qui l'un s'est arrêté. LDB 15 l.94 */
+export const poursuivisRejoints = (v: VerdictDePoursuite): string[] =>
+  [...(v.rejoints ? v.fuyards : []), ...v.abandonnes.flatMap((x) => (x.face === undefined ? [] : [x.id]))];
+
 /** « le plus lent d'entre eux » (l.94) : le coureur au plus petit Mouvement du camp ; à Mouvement égal,
  *  le plus petit DR de la manche (il traîne le plus). `undefined` sur un camp vide ou d'un seul coureur
  *  — sacrifier le dernier fuyard ne laisserait personne à qui profiter de la manœuvre. */
