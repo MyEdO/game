@@ -1281,14 +1281,20 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
   }
 }
 
-/** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures par quelque voie que ce soit
- *  (`setWoundsLostHook`). LDB 85 l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.74 */
-export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number): void {
+/** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures, et rend leurs lignes : à la perte hors d'un
+ *  coup (`setWoundsLostHook`), et au coup encaissé, après ses Blessures critiques (`encaisserLeCoup`, Projectile magique).
+ *  LDB 85 l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.74 */
+export function reactionsALaPerte(get: Get, set: SetFn, c: Combatant, woundsDealt: number): EntreeDuJournal[] {
   const { battle } = get();
-  if (porteurParId(get(), c.id) !== c) return;
+  if (porteurParId(get(), c.id) !== c) return [];
   const lines: EntreeDuJournal[] = [];
   emitCombatEvent('onWoundLoss', { get, set, battle: inBattleId(battle, c.id) ? battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { woundsDealt } });
-  enfilerAuJournal(get, set, lines, c.id);
+  return lines;
+}
+
+/** `reactionsALaPerte` de `c`, au journal. */
+export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number): void {
+  enfilerAuJournal(get, set, reactionsALaPerte(get, set, c, woundsDealt), c.id);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
