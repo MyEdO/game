@@ -39,7 +39,7 @@ export function jugerLesInterieurs(fichiers: readonly string[], url: string) {
   });
   afterEach(() => { Array.prototype.push = push; });
 
-  const parts = fichiers.filter((f) => /^interieurs-\d+\.test\.ts$/.test(f)), part = parts.indexOf(basename(fileURLToPath(url)));
+  const parts = fichiers.filter((f) => /^interieurs-\d+\./.test(f)), part = parts.indexOf(basename(fileURLToPath(url)));
   const secteurs = villesDe(fichiers).flatMap(([fichier, ville]) => ville.secteurs.map(({ id }) => ({ fichier, ville, id })));
   it.each(secteurs.filter((_, i) => i % parts.length === part))('$fichier, $id : dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs portes ouvertes, leurs meubles et les maisons voisines, relie chaque foyer au toit, et ne pose aucun meuble dans un conduit ni devant une porte qui s’ouvre', ({ ville, id }) => {
     let n = 0;
