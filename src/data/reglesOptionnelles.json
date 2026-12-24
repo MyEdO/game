@@ -2747,6 +2747,17 @@
     "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
   },
   {
+    "id": "maladresse-en-passage",
+    "type": "reglesOptionnelles",
+    "label": "Maladresse dans un passage bas : le crâne au plafond",
+    "ref": "LSS 38 l.23",
+    "maison": "LSS 38 l.23 laisse au MJ le choix entre le coup au crâne et le Tableau des Oups !. Sans MJ, la règle le donne toujours, ou jamais.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Dans un passage bas, la Maladresse d’un Personnage de Taille Moyenne lui cogne la tête (8 Dégâts et l’État Sonné) au lieu d’un tirage au Tableau des Oups !."
+  },
+  {
     "id": "conscience-professionnelle",
     "type": "reglesOptionnelles",
     "label": "Conscience professionnelle",
@@ -2759,5 +2770,29 @@
     "kind": "flag",
     "default": true,
     "hint": "Activée par défaut. Active, chaque employé tire sa Conscience professionnelle à son embauche : membre à gages, recrue d’une bande que mène l’ordinateur, mercenaire payé pour l’interlude, personnel de la mine. Il peut exiger davantage, ne pas venir, ne pas voyager, ou bâcler son travail sans ordre ni surveillance. Le tirage est secret : le MJ le jette et le lit ; sans MJ à la table, il tombe en silence."
+  },
+  {
+    "id": "victoire-notable",
+    "type": "reglesOptionnelles",
+    "label": "Rancune ancestrale : victoire notable",
+    "ref": "DPG 21 l.47",
+    "group": "Avancement",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 5,
+    "hint": "Combien d’adversaires de la Cible le groupe doit abattre dans le combat, par héros engagé, pour que la victoire paie la Rancune ancestrale. 0 : un seul suffit.",
+    "maison": "DPG 21 l.47 ne chiffre pas ce qu’est une victoire notable. Un adversaire abattu par héros engagé est une adaptation."
+  },
+  {
+    "id": "humeur-des-nains",
+    "type": "reglesOptionnelles",
+    "label": "Humeur des Nains",
+    "ref": "LSS 48 l.39",
+    "group": "Entre deux aventures",
+    "kind": "flag",
+    "default": true,
+    "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
+    "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
   }
 ]

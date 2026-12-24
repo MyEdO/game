@@ -3,12 +3,14 @@
  * et TT 03 l.345-359 (Night Goblin Chief, base TT 03 l.162-168), Traits retirés, dotations, quotas de sorts, refus. Options du Chef,
  * gabarits de Troll (Cragtooth, Grua Gribbleback, TT 10 l.299-335), options de monture (TT 03 l.343, l.537-565), gabarits
  * d'Ogre (TT 03 l.302-304 ; TT 09 l.38-52), sorts d'un gabarit qui les donne (TT 10 l.227) : MyEdO/game#6016.
+ * Monture relevée (TNP 12-14), liche aux sorts par Domaine (TNP 08), armure du Chaos en option (WBM 14 l.5) : MyEdO/game#7495.
  * Les gabarits et les créatures sont des fixtures de ce livre, aux valeurs des tables du Source.
  */
 import { describe, it, expect } from 'vitest';
 import { spawnEnemy, statblockDeLaCreature } from './spawn';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { forceDuPorteur } from '../../engine/characteristics';
@@ -24,6 +26,7 @@ import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCrea
 const documents = livreDe(catalogueDuBanc());
 const CRB = { book: 'core-rulebook-5e', page: 353 } as const;
 const TT = { book: 'tribes-and-tribulations', page: 17 } as const;
+const TNP = { book: 'night-parade', page: 10 } as const;
 const MELEE = ['base', 'armes-d-hast', 'deux-mains', 'bagarre', 'cavalerie', 'escrime', 'fleau', 'parade'];
 const deuxArmes = { pick: 2, of: MELEE.map((spec) => ({ id: 'corps-a-corps', spec })) };
 const baseOuHast = { id: 'corps-a-corps', choix: ['base', 'armes-d-hast'] };
@@ -84,6 +87,25 @@ const GABARITS = [
   { id: 'boucher-de-test', label: 'Boucher ogre', source: TT, caracteristiques: chars([0, 0, 0, 15, 15, 0, 10, 5, 15, 0].map((n) => n || undefined!)),
     competences: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'], seulement: ['ogre-de-test'] },
   ...GABARITS_DE_TROLL,
+  /** TNP 14 l.11-15 ; TNP 12 l.7 */
+  { id: 'monture-relevee-de-test', label: 'Monture relevée', source: TNP, caracteristiques: chars([0, 0, 0, 0, -25, -20, 0, 0, 0, 0]), caracteristiquesFixees: { intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
+    moitie: { caracteristiques: ['capacite-de-combat'], traits: ['vol'] }, mouvement: -1, ajouteTraits: [{ id: 'peur', value: 2 }], options: [{ id: 'territorial', ajouteTraits: [{ id: 'territorial' }] }],
+    admet: { traits: ['dresse-monture'], tailleMax: 'grande' } },
+  /** TNP 08 l.13-19 */
+  { id: 'liche-de-test', label: 'Liche', source: TNP, caracteristiques: chars([20, 20, 0, 20, 30, 0, 10, 65, 70, 20]),
+    talents: [{ id: 'magie-des-arcanes', spec: 'mort' }, { id: 'magie-des-arcanes', spec: 'necromancie' }, { id: 'magie-mineure' }],
+    sorts: { mineure: 4, domaine: 8, parDomaine: [{ domaine: { id: 'necromancie' }, nombre: 3 }] } },
+  /** TNP 07 l.13-19 */
+  { id: 'liche-mineure-de-test', label: 'Liche mineure', source: TNP, caracteristiques: chars([10, 20, 0, 10, 15, 0, 0, 40, 45, 10]),
+    talents: [{ id: 'magie-des-arcanes' }, { id: 'magie-des-arcanes', spec: 'necromancie' }, { id: 'magie-mineure' }],
+    sorts: { mineure: 3, domaine: 2, parDomaine: [{ domaine: { id: 'necromancie' }, nombre: 1 }] } },
+  /** TNP 09 l.11 ; TNP 10 l.11 */
+  { id: 'revenant-de-test', label: 'Revenant', source: TNP, caracteristiques: chars([15, 10, 10, 15, 10, 0, 0, 10, 10, 10]) },
+  { id: 'champion-revenant-de-test', label: 'Champion revenant', source: TNP, caracteristiques: chars([30, 20, 20, 25, 20, 0, 0, 30, 40, 30]) },
+  { id: 'refabrique-de-test', label: 'Monture squelettique', source: TNP, caracteristiques: {}, ajouteTraits: [{ id: 'fabrique' }] },
+  { id: 'liche-sans-fabrique-de-test', label: 'Liche', source: TNP, caracteristiques: chars([10, 20, 0, 10, 15, 0, 0, 40, 45, 10]), retireTraits: ['fabrique'] },
+  /** WBM 14 l.5 */
+  { id: 'sorcier-de-test', label: 'Sorcier', source: TNP, caracteristiques: {}, retireTraits: ['armure'], options: [{ id: 'armure-du-chaos', ajouteTraits: [{ id: 'armure', value: 5, matiere: 'chaos' }] }] },
 ].map((e) => ({ type: 'creatureTemplates', ...e, caracteristiques: Object.fromEntries(Object.entries(e.caracteristiques).filter(([, n]) => n !== undefined && n !== 0)) }));
 
 const creature = (id: string, profil: readonly number[], M: number, B: number, extra: object) => ({
@@ -116,6 +138,19 @@ const SANGLIER_DE_GUERRE = creature('sanglier-de-guerre-de-test', [45, 0, 33, 35
   traits: [{ id: 'armure', value: 1 }, { id: 'bestial' }, { id: 'taille', arg: 'grande' }, { id: 'arme', value: 6 }], skills: [],
 });
 
+const SANGLIER_CUIRASSE = { ...SANGLIER_DE_GUERRE, id: 'sanglier-cuirasse-de-test', traits: [{ id: 'armure', value: 6, matiere: 'metal' }] };
+/** LDB 82, p.329-330 : B 12 au Bonus de Force du Fabriqué (LDB 85 l.142) */
+const SQUELETTE = creature('squelette-de-test', [25, 25, 30, 30, 20, 20, 25, 0, 0, 0], 4, 12, { traits: [{ id: 'arme', value: 7 }, { id: 'fabrique' }], skills: [] });
+const ZOMBIE = creature('zombie-de-test', [15, 0, 30, 30, 5, 10, 15, 0, 0, 0], 4, 12, { traits: [{ id: 'arme', value: 7 }, { id: 'fabrique' }], skills: [] });
+const ZOMBIE_MONTE = { ...ZOMBIE, id: 'zombie-monte-de-test', optionals: [{ id: 'dresse-monture' }] };
+const griffon = (id: string, taille: string, optionals: object[]) => creature(id, [45, 0, 50, 45, 40, 45, 0, 15, 35, 15], 6, 40, {
+  traits: [{ id: 'arme', value: 9 }, { id: 'taille', arg: taille }, { id: 'vol', value: 75 }], optionals, skills: [],
+});
+const DEMI_GRIFFON = griffon('demi-griffon-de-test', 'grande', [{ id: 'dresse-monture' }]);
+const DEMI_GRIFFON_REDOUTE = { ...DEMI_GRIFFON, id: 'demi-griffon-redoute-de-test', traits: [{ id: 'arme', value: 9 }, { id: 'taille', arg: 'grande' }, { id: 'peur', value: 3 }] };
+const GRAND_GRIFFON = griffon('grand-griffon-de-test', 'enorme', [{ id: 'dresse-monture' }]);
+const GRIFFON_SAUVAGE = griffon('griffon-sauvage-de-test', 'grande', []);
+
 /** Un Tableau des Corruptions physiques par table que la règle `corruption-tables-edoc` désigne, chacun d'une seule
  *  mutation qui le signe. EDOC 12 l.63 */
 const MUTATION_DU_TABLEAU = { physique: 'mutation-du-livre-de-base-de-test', 'edoc-phys-khorne': 'mutation-de-khorne-de-test', 'edoc-phys-nurgle': 'mutation-de-nurgle-de-test' } as const;
@@ -127,7 +162,7 @@ const MUTATIONS_DE_TEST = Object.values(MUTATION_DU_TABLEAU).map((id) => ({ id, 
 const livre = {
   ...documents,
   'creatureTemplates.json': GABARITS as never,
-  'creatures.json': [...(documents['creatures.json'] ?? []), GOR, GOBELIN, TROLL, OGRE, SANGLIER_DE_GUERRE, MUTANT] as never,
+  'creatures.json': [...(documents['creatures.json'] ?? []), GOR, GOBELIN, TROLL, OGRE, SANGLIER_DE_GUERRE, SANGLIER_CUIRASSE, MUTANT, SQUELETTE, ZOMBIE, ZOMBIE_MONTE, DEMI_GRIFFON, DEMI_GRIFFON_REDOUTE, GRAND_GRIFFON, GRIFFON_SAUVAGE] as never,
   /** TT 10 l.153 */
   'traits.json': [...(documents['traits.json'] ?? []), { id: 'vomi-corrupteur-de-test', type: 'traits', label: 'Vomi corrupteur', source: TT }] as never,
   'mutationTables.json': [...(documents['mutationTables.json'] ?? []).filter((t) => !(t.id in MUTATION_DU_TABLEAU)), ...TABLEAUX_DE_TEST] as never,
@@ -372,5 +407,101 @@ describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l
       const vomi = c.traits!.filter((t) => t.id === 'vomissement');
       expect(vomi.map((t) => [t.value, t.confere?.map((x) => x.id)])).toEqual([[8, ['vomi-corrupteur-de-test']]]);
     }
+  });
+});
+
+describe('gabarit de monture morte-vivante (TNP 12 l.7 ; TNP 14 l.5-15)', () => {
+  const RELEVEE = [{ id: 'monture-relevee-de-test' }];
+  it('réduit de moitié la CC et l’Indice de Vol, à l’inférieur, et met Int, FM et Soc à 0', () => {
+    const c = spawn(DEMI_GRIFFON.id, RELEVEE);
+    expect(profil(c)).toEqual([22, 0, 50, 45, 15, 25, 0, 0, 0, 0]);
+    expect(c.movement).toBe(5);
+    expect(profil(spawn(ZOMBIE_MONTE.id, RELEVEE))).toEqual([7, 0, 30, 30, 0, 0, 15, 0, 0, 0]);
+    expect(c.traits!.filter((t) => t.id === 'vol' || t.id === 'peur').map((t) => [t.id, t.value])).toEqual([['vol', 37], ['peur', 2]]);
+  });
+
+  it('sous des Caractéristiques aléatoires (LDB 77 l.108), aucune ne passe sous 0', () => {
+    for (let graine = 0; graine < 20; graine++) {
+      const c = spawnEnemy({ ref: ZOMBIE_MONTE.id }, 'n1', undefined, { gabarits: fixtures(RELEVEE), randomChars: true, graineDuTirage: graine }, cat);
+      expect(Math.min(...profil(c))).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('un Indice imprimé supérieur à celui du gabarit reste (TNP 13 l.13)', () => {
+    const peur = (id: string) => spawn(id, RELEVEE).traits!.filter((t) => t.id === 'peur').map((t) => t.value);
+    expect([peur(DEMI_GRIFFON_REDOUTE.id), peur(DEMI_GRIFFON.id)]).toEqual([[3], [2]]);
+  });
+
+  it('une option prise pose son Trait', () => {
+    expect(spawn(DEMI_GRIFFON.id, [{ id: 'monture-relevee-de-test', choix: { options: ['territorial'] } }]).traits!.map((t) => t.id)).toContain('territorial');
+    expect(spawn(DEMI_GRIFFON.id, RELEVEE).traits!.map((t) => t.id)).not.toContain('territorial');
+  });
+
+  it('refuse une créature qui ne peut être Dressée (Monture), ou plus que Grande', () => {
+    expect(refusDeLEntite(DEMI_GRIFFON.id, RELEVEE)).toEqual([]);
+    expect(refusDeLEntite(GRAND_GRIFFON.id, RELEVEE)).toEqual(['combat.gabarits']);
+    expect(refusDeLEntite(GRIFFON_SAUVAGE.id, RELEVEE)).toEqual(['combat.gabarits']);
+  });
+});
+
+describe('Blessures d’un mort-vivant sous gabarit (LDB 85 l.142)', () => {
+  it('Squelette + Revenant ou Champion revenant : profils du Héraut et de Mheava (TNP 18 l.21 ; TNP 19 l.23), B au Bonus de Force du Fabriqué', () => {
+    const heraut = spawn(SQUELETTE.id, [{ id: 'revenant-de-test' }]);
+    expect(profil(heraut)).toEqual([40, 35, 40, 45, 30, 20, 25, 10, 10, 10]);
+    expect(heraut.wounds.max).toBe(4 + 2 * 4 + 4);
+    const mheava = spawn(SQUELETTE.id, [{ id: 'champion-revenant-de-test' }]);
+    expect(profil(mheava)).toEqual([55, 45, 50, 55, 40, 20, 25, 30, 40, 30]);
+    expect(mheava.wounds.max).toBe(5 + 2 * 5 + 5);
+  });
+
+  it('Zombie + Liche, Fabriqué retiré = Vieux Jasper, B 15', () => {
+    expect(spawn(ZOMBIE.id, [{ id: 'liche-sans-fabrique-de-test' }]).wounds.max).toBe(15);
+  });
+
+  it('un gabarit qui repose le Fabriqué imprimé ne change pas les Blessures', () => {
+    expect(spawn(SQUELETTE.id, [{ id: 'refabrique-de-test' }]).wounds.max).toBe(12);
+    const statbloc = statblockDeLaCreature(SQUELETTE as never, 'n1', cat);
+    expect(spawnEnemy({ statblock: statbloc }, 'n1', undefined, { gabarits: fixtures([{ id: 'refabrique-de-test' }]) }, cat).wounds.max).toBe(12);
+  });
+
+  it('sans gabarit, le Fabriqué garde son B imprimé', () => {
+    expect([SQUELETTE, ZOMBIE].map((x) => spawnEnemy({ ref: x.id }, 'x', undefined, undefined, cat).wounds.max)).toEqual([12, 12]);
+  });
+});
+
+describe('gabarits de lanceur aux sorts par Domaine (TNP 07 l.19 ; TNP 08 l.19)', () => {
+  const listes = (id: string) => {
+    const gabarits = [{ id }];
+    const c = spawn(GOR.id, gabarits);
+    const par = listesDeSorts(c, cat, quotasDesGabarits(fixtures(gabarits), cat));
+    return { c, par, ouvre: (cle: string, id_: string) => par.find((l) => l.cle === cle)!.admet(entreeDe('spells', id_, cat)!) };
+  };
+
+  it('le seigneur liche : 4 de Magie mineure, 8 d’Arcane et de la Mort, 3 de Nécromancie', () => {
+    const { c, par, ouvre } = listes('liche-de-test');
+    expect(Object.fromEntries(par.map((l) => [l.cle, l.quota]))).toEqual({ 'magie-des-arcanes:mort': 8, 'magie-des-arcanes:necromancie': 3, 'magie-mineure:': 4 });
+    expect([ouvre('magie-des-arcanes:mort', 'vol-de-vie'), ouvre('magie-des-arcanes:mort', 'terrifiant'), ouvre('magie-des-arcanes:necromancie', 'terrifiant')]).toEqual([true, true, false]);
+    expect(c.spells).toHaveLength(15);
+  });
+
+  it('le maître des cadavres : 3 de Magie mineure, 2 d’Arcane, 1 de Nécromancie', () => {
+    const { c, par, ouvre } = listes('liche-mineure-de-test');
+    expect(Object.fromEntries(par.map((l) => [l.cle, l.quota]))).toEqual({ 'magie-des-arcanes:': 2, 'magie-des-arcanes:necromancie': 1, 'magie-mineure:': 3 });
+    expect([ouvre('magie-des-arcanes:', 'terrifiant'), ouvre('magie-des-arcanes:', 'vol-de-vie')]).toEqual([true, false]);
+    expect(c.spells).toHaveLength(6);
+  });
+});
+
+describe('Trait remplacé (WBM 14 l.5 ; TNP 23 l.31-33)', () => {
+  const armure = (c: Combatant) => c.traits!.filter((t) => t.id === 'armure').map((t) => [t.value, t.matiere]);
+  it('le gabarit retire l’Armure imprimée, son option pose la sienne à la place', () => {
+    expect(armure(spawn(GOBELIN.id, [{ id: 'sorcier-de-test' }]))).toEqual([]);
+    expect(armure(spawn(GOBELIN.id, [{ id: 'sorcier-de-test', choix: { options: ['armure-du-chaos'] } }]))).toEqual([[5, 'chaos']]);
+    expect(armure(spawn(SANGLIER_CUIRASSE.id, [{ id: 'sorcier-de-test', choix: { options: ['armure-du-chaos'] } }]))).toEqual([[5, 'chaos']]);
+  });
+
+  it('la note « swap » pose un Trait à la place du retiré', () => {
+    const c = spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, { optionals: [{ note: 'swap', label: 'Territorial à la place de l’Armure', remove: ['armure'], grant: [], ajouteTraits: [{ id: 'territorial' }] }] }, cat);
+    expect(c.traits!.map((t) => t.id).sort()).toEqual(['arme', 'territorial']);
   });
 });

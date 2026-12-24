@@ -82593,11 +82593,23 @@
      "id": "ubersreik"
     },
     "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 6
+    },
     "effectif": {
      "garnison": [
       {
        "id": "soldat",
        "nombre": 1000
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 14
       }
      ]
     }
@@ -82617,7 +82629,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 3
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ]
+    }
    },
    {
     "id": "artisans",
@@ -82705,7 +82731,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 4
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 4
+      }
+     ]
+    }
    },
    {
     "id": "teubrucke",
@@ -82855,8 +82895,22 @@
      "id": "ubersreik"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
     "controle": {
      "id": "controle-des-cargaisons"
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
     }
    },
    {
@@ -82945,7 +82999,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    }
    },
    {
     "id": "dawihafen",
@@ -83006,7 +83074,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 3
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ]
+    }
    },
    {
     "id": "marktplatz",
@@ -83174,7 +83256,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 6
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 10
+      }
+     ]
+    }
    },
    {
     "id": "marchands",
@@ -83279,7 +83375,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    }
    },
    {
     "id": "morgenseite",
@@ -83362,7 +83472,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    }
    },
    {
     "id": "marche-aux-bestiaux",
@@ -83388,7 +83512,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 4
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 4
+      }
+     ]
+    }
    },
    {
     "id": "champ-de-morr",
@@ -83414,7 +83552,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    }
    },
    {
     "id": "eperon-d-etain",
@@ -83440,7 +83592,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    }
    },
    {
     "id": "wurfel",
@@ -84158,6 +84324,9 @@
      "id": "duche-de-roche-noire"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "Le graf Sigismund, qui dirigeait autrefois tout le duché d’Ubersreik, est dorénavant réfugié, considérablement diminué, dans le château de Neufaljung. Il est prompt à la colère et c’est un homme difficile à apprécier, mais il est réputé diriger de façon ferme et juste.",
     "adapteDe": {
      "book": "boite-d-initiation",
@@ -84169,6 +84338,12 @@
       {
        "id": "soldat",
        "nombre": 1000
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
       }
      ]
     }
@@ -84329,11 +84504,20 @@
      "id": "duche-de-karstadt"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "effectif": {
      "garnison": [
       {
        "id": "soldat",
        "nombre": 300
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
       }
      ]
     }
@@ -84949,6 +85133,9 @@
      "id": "duche-d-aschaffenberg"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "La richesse du duché provient en très grande partie des gisements de minerai pour le commerce, et de la rivière Teufel pour la pêche. De nombreux nautoniers (guides de rivières), exercent leur métier dans la ville d’Aschaffen, et aident les péniches à naviguer dans les eaux traîtresses jusqu’à Auerswald.",
     "adapteDe": {
      "book": "boite-d-initiation",
@@ -84960,6 +85147,12 @@
       {
        "id": "soldat",
        "nombre": 150
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
       }
      ]
     }
@@ -85221,6 +85414,9 @@
      "id": "baronnie-de-graustadt"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "La baronnie de Graustadt est également dirigée par les Jungfreud, mais se retrouve aujourd’hui isolée, car elle n’est plus reliée à Roche Noire par des terres leur appartenant. Pour compenser cette situation, Rudolf Trocheim, le plus fin stratège des Jungfreud, en a été nommé intendant et trois régiments lui ont été accordés pour défendre la province.",
     "adapteDe": {
      "book": "boite-d-initiation",
@@ -85232,6 +85428,12 @@
       {
        "id": "soldat",
        "nombre": 1000
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
       }
      ]
     }
