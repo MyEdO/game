@@ -30,17 +30,22 @@ import { voileDuLieu } from './meteoDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { porteurParId } from './monde/combatants';
 import { requeteDuTesteur } from './voyageursDuTrajet';
+import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
-
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et son
- *  `porteur`, engagé ou non (`isEngaged`). */
-export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>, cadre?: CadreDuTest, porteur?: Combatant): (cond: Condition) => boolean {
-  return (cond) => evalCondition(cond, {
-    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, engaged: !!porteur && !!s.battle && isEngaged(porteur, s.battle.combatants, catalogueDu(s)), activiteDuTest: cadre?.activite, actionDuTest: cadre?.action, crewTest: cadre?.equipage,
-  }, catalogueDu(s));
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et son porteur :
+ *  engagé ou non (`isEngaged`), et sa case (`estUnEspaceClos`), lus aux seules Conditions qui les demandent. LDB 10 l.19 */
+export function conditionsTenues(
+  s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, cadre?: CadreDuTest,
+): (cond: Condition, porteur: Combatant) => boolean {
+  const cat = catalogueDu(s);
+  return (cond, porteur) => evalCondition(cond, {
+    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action, crewTest: cadre?.equipage,
+    get engaged() { return !!s.battle && isEngaged(porteur, s.battle.combatants, cat); },
+    get enEspaceClos() { return !!s.scene && estUnEspaceClos(s.scene, porteur.pos ?? s.partyPos, cat); },
+  }, cat);
 }
 
 /** Le DR que `actor` n'ajoute qu'au Test `test` réussi, sous le cadre `cadre` : ses Talents liés (`talentTestSLBonus`,
@@ -49,7 +54,7 @@ export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'batt
  *  jets (`lireLePorteur`). */
 export function drDeReussiteDuTest(s: PartieLue, actor: Combatant, test: SujetDeLaLigneTests & Pick<JetDeTest, 'domaine'>, cadre?: CadreDuTest): number {
   const cat = catalogueDu(s);
-  return talentTestSLBonus(actor, test, conditionsTenues(s, cadre, actor), cat)
+  return talentTestSLBonus(actor, test, conditionsTenues(s, cadre), cat)
     + (test.skill ? skillDRBonus(actor, test.skill, { domaine: test.domaine, milieux: milieuxDuTest(s, actor.id, test, cadre?.activite), surReussite: true }, cat) : 0)
     + sommeDesModificateursDR(charDRBonusOf(actor, test.characteristic ?? (test.skill ? effectiveSkillCharKey(actor, test, undefined, cat) : undefined), cat, true))
     + (s.battle ? drDuChefDeGuerreEnVue(s.battle, s.scene, voileDuLieu(s), actor, test, cat) : 0);
@@ -85,7 +90,7 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   const carac = effectiveSkillCharKey(c, teste, undefined, cat);
   const atteintes = c.traumas?.some((t) => t.crb) || effetsAgissants(c).some((e) => e.testModHand && e.testModDR);
   const effets = atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, cible.combat) : undefined;
-  const sources = [...sourcesDeMonture(s, c, cat), ...(effets?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, conditionsTenues(s, cadre, c), cat)];
+  const sources = [...sourcesDeMonture(s, c, cat), ...(effets?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, conditionsTenues(s, cadre), cat)];
   const activite = activiteJetee(s, c.id);
   const q: ReverseQuery = { ...teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...(contexte ? { contexte } : {}), ...requeteDuTesteur(s, c.id, contexte) };
   const bras = effets?.prise;

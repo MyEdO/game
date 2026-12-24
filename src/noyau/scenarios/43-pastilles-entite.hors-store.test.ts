@@ -7,7 +7,7 @@ import { offresDeLActif, offresParPorteur, type Offre } from '../actionRegistry'
 import { activeCombatant } from '../combatFlow';
 import type { Jeu } from '../etat';
 import { chebyshev } from '../../engine/grid';
-import { distanceDeCombat } from '../monde/footprint';
+import { distanceDeCombat } from '../monde/lineOfSight';
 import { capterLesEntrees } from '../banc.testkit';
 import { nomDe } from '../../engine/nom';
 import { zonesDeLEtat } from '../../hote/ecran.testkit';

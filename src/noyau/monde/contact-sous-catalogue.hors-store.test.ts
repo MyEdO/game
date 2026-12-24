@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { structureCombatant, structureEnduranceMult, structureTaille } from '../../engine/structures';
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
@@ -8,6 +8,8 @@ import { distanceDeContact } from './footprint';
 import { couvertDuCoup, couvertDuTir, lineOfSightCover, makeLosMemo, SANS_VOILE } from './lineOfSight';
 import { sourcesPsyEnVue } from './porteurs';
 import type { Scene, SceneEntity } from './scene';
+
+const catalogueDuContact = (livre: LivreDeTest) => catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, ...livre });
 
 const cloison = {
   id: 'cloison-privee-du-contact',
@@ -41,11 +43,11 @@ function plan(id: string, w: number, h: number): Scene {
 describe('contact et couvert sous le catalogue de la partie', () => {
   it('une cloison qu’on voit à travers peut séparer le coup et abriter la cible', () => {
     const ajouree = { ...cloison, occulte: false } as const;
-    const ferme = catalogueDeTest({ 'structures.json': [cloison] });
-    const abrite = catalogueDeTest({
+    const ferme = catalogueDuContact({ 'structures.json': [cloison] });
+    const abrite = catalogueDuContact({
       'structures.json': [{ ...ajouree, arreteLeCoup: true, couvertPenalty: 'difficile' }],
     });
-    const libre = catalogueDeTest({ 'structures.json': [ajouree] });
+    const libre = catalogueDuContact({ 'structures.json': [ajouree] });
     const scene: Scene = {
       ...plan('couloir-du-contact', 4, 2),
       walls: [{ x: 0, y: 0, side: 'E', structure: cloison.id }],
@@ -88,8 +90,8 @@ describe('contact et couvert sous le catalogue de la partie', () => {
         }],
       },
     }) satisfies NonNullable<Parameters<typeof catalogueDeTest>[0]['props.json']>[number];
-    const court = catalogueDeTest({ 'props.json': [decor(1)] });
-    const long = catalogueDeTest({ 'props.json': [decor(3)] });
+    const court = catalogueDuContact({ 'props.json': [decor(1)] });
+    const long = catalogueDuContact({ 'props.json': [decor(3)] });
     const meuble: SceneEntity = {
       id: 'meuble-pose', kind: 'prop', pos: { x: 1, y: 2 }, decor: { id: 'meuble-prive-du-couvert' },
     };
@@ -108,8 +110,8 @@ describe('contact et couvert sous le catalogue de la partie', () => {
   });
 
   it('la Taille d’une cible de siège se relit dans le catalogue qui juge le coup', () => {
-    const enorme = catalogueDeTest({ 'structures.json': [cloison] });
-    const moyenne = catalogueDeTest({ 'structures.json': [{ ...cloison, taille: 'moyenne' }] });
+    const enorme = catalogueDuContact({ 'structures.json': [cloison] });
+    const moyenne = catalogueDuContact({ 'structures.json': [{ ...cloison, taille: 'moyenne' }] });
     const cible = structureCombatant(enorme['structures.json'][0], undefined, enorme);
 
     expect(structureTaille(cible, enorme)).toBe('enorme');

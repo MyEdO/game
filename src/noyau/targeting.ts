@@ -7,7 +7,8 @@
  */
 import { Combatant } from '../engine/types';
 import { isActionLocked, isOutOfAction } from '../engine/conditions';
-import { distanceDeCombat, EN_DECA_M } from './monde/footprint';
+import { EN_DECA_M } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePreview } from './targetingModes';

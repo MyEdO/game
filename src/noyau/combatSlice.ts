@@ -148,7 +148,12 @@ import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
-import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
+import {
+  cibleDegagee,
+  makeLosMemo,
+  pointDeVueDe,
+  distanceDeCombat,
+} from './monde/lineOfSight';
 import { voileDuLieu } from './meteoDuLieu';
 import { passageARamper, prendreLesPostures, seMettreATerreAuPassage } from './monde/passages';
 import {
@@ -395,7 +400,7 @@ import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sor
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { moveReachFor, tileKey, Pt } from './monde/path';
 import { chebyshev, distanceEntre } from '../engine/grid';
-import { coteDeLEmpreinte, distanceDeCombat, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
+import { coteDeLEmpreinte, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
 import { combatOrder, departageEn5e, rollInitiative, type Departage } from './combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './combat/initiativeDeCombat';
 import { dansLaZoneJouable, isMerScene, type Scene } from './monde/scene';

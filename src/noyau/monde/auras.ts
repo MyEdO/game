@@ -17,7 +17,7 @@ import { memeSource } from '../../engine/suspension';
 import { traitAuras } from '../../engine/traits/dispatch';
 import { effectRef, type Combatant } from '../../engine/types';
 import type { CodexTarget } from '../../engine/ruleRefs';
-import { distanceDeCombat } from './footprint';
+import { distanceDeCombat } from './lineOfSight';
 import { type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { effetsAgissants } from '../../engine/suspension';

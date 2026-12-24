@@ -26,7 +26,6 @@ import { isStructure } from '../../engine/structures';
 import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { verticalTiles } from './relief';
-import { losClear, pointDeVueDe, pointVise } from './lineOfSight';
 import { espaceDeLaScene, type CorpsEnPlace, type PiedPose } from './espaceDeLaScene';
 import { grilleDesMasses, masseOcculte, solDuRegard } from './opacite';
 import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPonts';
@@ -190,7 +189,7 @@ export function debordDuCorps(scene: Scene | null, c: Pick<Combatant, 'size' | '
 const TOLERANCE_DU_CALCUL = 1e-6;
 
 /** Au déplacement libre : l'écart des centres, hauteur comprise, moins le débord de chaque corps. LDB 15 l.12 ; CRB 035 l.7 */
-function ecartDesCorps(scene: Scene, a: Corps, b: Corps, cat: Catalogue): number {
+export function ecartDesCorps(scene: Scene, a: Corps, b: Corps, cat: Catalogue): number {
   const ecart = Math.hypot(distanceEntre(echelleDe(scene), a.pos, b.pos), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
   return Math.max(0, ecart - (debordDuCorps(scene, a, cat) + debordDuCorps(scene, b, cat)) - TOLERANCE_DU_CALCUL);
 }
@@ -200,21 +199,6 @@ function ecartDesCorps(scene: Scene, a: Corps, b: Corps, cat: Catalogue): number
 export const distanceAuSol = (scene: Scene | null, a: Corps, b: Corps, cat: Catalogue = catalogueDuProcessus()): number =>
   scene?.deplacement === 'libre' ? ecartDesCorps(scene, { ...a, pos: { ...a.pos, h: 0 } }, { ...b, pos: { ...b.pos, h: 0 } }, cat)
     : footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
-
-/**
- * Distance de COMBAT, dans l'unité du plan, entre deux combattants : `ecartDesCorps` au déplacement libre, sinon Chebyshev d'empreinte et séparation verticale
- * (`verticalTiles` sur la hauteur du point que chacun vise de l'autre, `pointVise`, à l'échelle `sceneMetresPerTile` de
- * `scene`) ; `Infinity` si l'un n'est pas posé. Mesure de la PORTÉE. LDB 15 l.12.
- */
-export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!a.pos || !b.pos) return Infinity;
-  if (scene?.deplacement === 'libre') return ecartDesCorps(scene, { ...a, pos: a.pos }, { ...b, pos: b.pos }, cat);
-  const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
-  const hauteurVisee = (de: Combatant, cible: Combatant) =>
-    (scene ? pointVise(scene, pointDeVueDe(de, de.pos!), cible, (depuis, vers) => losClear(scene, depuis, vers, undefined, cat), cat) : cible.pos!).h ?? 0;
-  const vertical = verticalTiles(hauteurVisee(b, a), hauteurVisee(a, b), sceneMetresPerTile(scene));
-  return Math.max(horizontal, vertical);
-}
 
 /** La `pos` de `c` n'est-elle qu'une ancre, sa géométrie étant celle de la scène : une structure de siège (ses arêtes), un
  *  navire sur ses ponts (leurs cloisons) ? */
