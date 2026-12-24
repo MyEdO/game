@@ -15,7 +15,7 @@
  * jamais par des closures anonymes publiées positionnellement.
  */
 import { traitsPortes } from '../engine/talentsPossedes';
-import { elanDe } from '../engine/elan';
+import { elanDe, regleDElanJoue } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
@@ -73,7 +73,7 @@ import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import {
-  adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
+  adversairesADesarmer, adversairesAIntimider, animauxADresser, animauxAdversesEnVue, animauxAInfluencer, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { possesses } from '../engine/skills';
@@ -491,6 +491,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Un animal en vue à dresser (`animauxADresser`). LDB 09 l.204 */
   'animal-a-dresser': (ctx) => animauxADresser(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noDresserTarget' }),
+  /** LDB 09 l.219 */
+  'emprise-en-combat': (ctx) => (regleDElanJoue('empriseDuLDB', catalogueDu(ctx)) && animauxAdversesEnVue(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noEmpriseTarget' })),
+  /** Un animal adverse en vue à influencer (`animauxAInfluencer`). LDB 09 l.217-219 */
+  'animal-a-influencer': (ctx) => animauxAInfluencer(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noEmpriseTarget' }),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no({ motif: 'notEngaged' })),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
   'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
@@ -541,7 +546,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'dressage-en-combat', 'emprise-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -1190,6 +1195,7 @@ const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffr
   'adversaire-a-desarmer': ['targetId'],
   'adversaire-a-intimider': ['targetId'],
   'animal-a-dresser': ['targetId'],
+  'animal-a-influencer': ['targetId'],
 };
 
 /** Les clés de case que l'entrée `def` désigne par un candidat (celles que son porteur DÉCLARE) ou par un préalable qui
