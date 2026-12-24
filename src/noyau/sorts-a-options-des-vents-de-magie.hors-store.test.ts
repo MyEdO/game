@@ -66,7 +66,6 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
     ['flamme-fascinante', [['foyer', 2, 1], ['grand-feu', 4, 1]]],
     ['tempete-de-flammes', [['taille', 2]]],
     ['epees-sanguines', [['epee', 2, 5]]],
-    ['malediction-de-la-rouille', [['encombrement', 2], ['non-metallique', 4, 1]]],
     ['croissance-vitale', [['doubler', 2, 1], ['tripler', 4, 1], ['quadrupler', 6, 1]]],
     ['allie-de-wyssan', [['trait', 1]], BETE],
     ['appel-fissurant', [['largeur', 4, 1]]],
@@ -310,8 +309,6 @@ describe('Chaque prise joue la clause', () => {
 
   it.each([
     ['epees-sanguines', 'epee', 'en invoquer une supplémentaire'],
-    ['malediction-de-la-rouille', 'encombrement', 'plus 1 Point d\'Encombrement'],
-    ['malediction-de-la-rouille', 'non-metallique', 'altérer un objet non métallique'],
     ['croissance-vitale', 'tripler', 'la tripler avec deux Rounds'],
   ])('%s, %s : la clause se dit une fois par prise, jamais sans prise', (id, option, clause) => {
     const fois = (...options: string[]) => {

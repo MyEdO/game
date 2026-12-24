@@ -1141,6 +1141,7 @@ import {
   soutiensPossibles,
   type SignalDeSuite,
 } from './combatEffects';
+import { sonParvient } from '../engine/voix';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep, tirerLesVents } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
@@ -1750,7 +1751,7 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
   const { temps } = meteoDuLieu(get());
   if (!temps || !weatherLightningNervous(temps, get().catalogue)) return;
   for (const c of battle.combatants) {
-    if (!isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => { const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [ev('etat', entree, c.id)]); }, triggerCtx: { startleCause: 'noise' } });
+    if (!isOutOfAction(c, get().catalogue) && sonParvient({}, c)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => { const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [ev('etat', entree, c.id)]); }, triggerCtx: { startleCause: 'noise' } });
   }
 }
 
@@ -5044,7 +5045,7 @@ function appliquerLaTouche(
   // Les lignes des flux que le coup a déclenchés (Test d'un Critique, ses États) suivent la ligne qui les porte (#4911).
   log.push(...evLines(critLog, 'critique', attacker.id, target.id), ...drainPendingLog(get, set));
   // Nerveux, bruits forts : LDB 85 l.249 ; #4345
-  if (weapon.type === 'distance' && armeAPoudre(weapon, cat) && !estATirer(incident)) effrayerDuBruit(get, set, (entree, id) => log.push(ev('etat', entree, id)));
+  if (weapon.type === 'distance' && armeAPoudre(weapon, cat) && !estATirer(incident)) effrayerDuBruit(get, set, attacker, (entree, id) => log.push(ev('etat', entree, id)));
   // Effets DÉCLENCHÉS « à la touche » authorés (donnée éditable) : Traits de l'attaquant (Toile, Venin…),
   // Atouts de l'arme (Assommante, Immobilisante…) et Enchantements actifs — agrégés et appliqués par UN
   // dispatcher générique (noyau/triggeredEffects). `location` (Assommante Tête) et `woundsDealt` (Venin
@@ -5437,11 +5438,11 @@ function maladresseIgnoree(get: Get, set: SetFn, porteur: Combatant): EntreeDuJo
   return entreeDeFait(porteur, { genre: 'effet', cible: porteur.id, camp: campOf(porteur), op: { op: 'maladresseIgnoree' }, valeur: -1 }, { libelle: dataLabel(src) });
 }
 
-/** Un bruit fort effraie chaque combattant en état : son `onStartled`, cause `noise`. LDB 85 l.249 ; CRB 115 l.274 */
-function effrayerDuBruit(get: Get, set: SetFn, sink: (entree: EntreeDuJournal, id: string) => void): void {
+/** Un bruit fort de `emetteur` effraie chaque combattant en état à qui il parvient (`sonParvient`) : son `onStartled`, cause `noise`. LDB 85 l.249 ; CRB 115 l.274 */
+function effrayerDuBruit(get: Get, set: SetFn, emetteur: Combatant, sink: (entree: EntreeDuJournal, id: string) => void): void {
   const { battle, catalogue } = get();
   for (const c of battle?.combatants ?? []) {
-    if (!isOutOfAction(c, catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => sink(entree, c.id), triggerCtx: { startleCause: 'noise' } });
+    if (!isOutOfAction(c, catalogue) && sonParvient(emetteur, c)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => sink(entree, c.id), triggerCtx: { startleCause: 'noise' } });
   }
 }
 
@@ -6012,7 +6013,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
         }
       }
       if (!r.explosion) unloadWeapon(c, weapon); // CRB 036 l.112
-      else if (tableDIncidentDeTir(catalogue)) effrayerDuBruit(get, set, (entree) => log.push(entree));
+      else if (tableDIncidentDeTir(catalogue)) effrayerDuBruit(get, set, c, (entree) => log.push(entree));
       break;
     }
   }

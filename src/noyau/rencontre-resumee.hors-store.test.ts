@@ -68,8 +68,8 @@ function partie(jeuOuvert: JeuOuvert, cadence: 'auto' | 'manuel' = 'auto', party
     if ('puissance' in jet.teste) jets.push({ cible: resultat.target, dr: resultat.sl });
     precedent?.(jet, resultat, origine);
   });
-  const moduleur: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible) => {
-    const rendu = moduleur?.(jet, roll, cible);
+  const moduleur: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible, origine) => {
+    const rendu = moduleur?.(jet, roll, cible, origine);
     if ('puissance' in jet.teste) modules.push(rendu);
     return rendu;
   });

@@ -1427,8 +1427,18 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
   }
   if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
+  if (op.op === 'objetPerdu' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
+  if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
+    const { aChoisir: _choisi, ...don } = op;
+    return { ...don, objet: { id: arg } };
+  }
+  if (op.op === 'augmentWeapon' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
   if (op.op === 'augmentWeapon' && attendUnArgument(op)) {
     return { ...op, ...(op.addQualities ? { addQualities: remplir(op.addQualities) } : {}), ...(op.removeQualities ? { removeQualities: remplir(op.removeQualities) } : {}) };
+  }
+  if (op.op === 'grantReverseToken' && attendUnArgument(op)) {
+    if (arg === undefined) return null;
+    return { ...op, ...(op.competences ? { competences: remplir(op.competences) } : {}), ...(op.domaines ? { domaines: remplir(op.domaines) } : {}) };
   }
   if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) return { ...op, talent: { id: op.talent.id, spec: arg } };
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
@@ -1450,7 +1460,10 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
 /** L'op attend-elle l'argument d'une option : le gabarit `ARG_TEMPLATE`, ou la spécialisation au choix d'un Talent ? */
 export const attendUnArgument = (op: GameOp): boolean =>
   op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
-      : op.op === 'augmentWeapon' ? [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
+      : op.op === 'augmentWeapon' ? op.objet === ARG_TEMPLATE || [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
+      : op.op === 'objetPerdu' ? op.objet === ARG_TEMPLATE
+      : op.op === 'grantReverseToken' ? [op.competences, op.domaines].some((ids) => (ids as readonly string[] | undefined)?.includes(ARG_TEMPLATE))
+      : op.op === 'giveTrapping' ? op.aChoisir === true
         : op.op === 'grantTalent' && op.talent.choix === true;
 
 /** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option, celle d'une répartition. */
@@ -1547,15 +1560,16 @@ export function* opsRetenues(noeud: unknown, retenue: (n: Record<string, unknown
   for (const v of Object.values(n)) yield* opsRetenues(v, retenue, ferme);
 }
 
-/** Une feuille d'ops de `branche`, Tests imbriqués exclus, porte-t-elle l'op `op` sur le testeur ? */
-function branchePorteSurLeTesteur(branche: unknown, op: 'condition' | 'removeCondition', horsDe: 'caster' | undefined): boolean {
-  return !opsRetenues(branche, (n) => n.op === op, (n) => n.kind === 'test' || (horsDe !== undefined && n.type === 'ops' && n.on === horsDe)).next().done;
+/** Une feuille d'ops de `branche`, Tests imbriqués exclus, porte-t-elle l'op `op`, de l'État `etat` ou de tout État, sur le testeur ? */
+function branchePorteSurLeTesteur(branche: unknown, op: 'condition' | 'removeCondition', horsDe: 'caster' | undefined, etat?: string): boolean {
+  return !opsRetenues(branche, (n) => n.op === op && (etat === undefined || (n.id as { id?: string } | undefined)?.id === etat), (n) => n.kind === 'test' || (horsDe !== undefined && n.type === 'ops' && n.on === horsDe)).next().done;
 }
 
-/** Le nœud `test` à son contexte : celui que sa donnée déclare, sinon `etat` quand son échec pose un État au testeur ou que sa
- *  réussite en retire un. DPG 19 l.103 */
+/** Le nœud `test` à son contexte : celui que sa donnée déclare, sinon `empetre` quand son échec pose l'État Empêtré au testeur,
+ *  `etat` quand il en pose un autre ou que sa réussite en retire un. DPG 19 l.103 ; VDM 11 l.475 */
 export function avecLeContexteDEtat<N extends { test: { contexte?: ContexteDeTest }; reussite: unknown; echec: unknown }>(noeud: N): N {
   if (noeud.test.contexte !== undefined) return noeud;
+  if (branchePorteSurLeTesteur(noeud.echec, 'condition', 'caster', 'empetre')) return { ...noeud, test: { ...noeud.test, contexte: 'empetre' } };
   const vise = branchePorteSurLeTesteur(noeud.echec, 'condition', 'caster') || branchePorteSurLeTesteur(noeud.reussite, 'removeCondition', undefined);
   return vise ? { ...noeud, test: { ...noeud.test, contexte: 'etat' } } : noeud;
 }

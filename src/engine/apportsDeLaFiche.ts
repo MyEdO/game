@@ -3,26 +3,32 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, sourcesDAvantage } from './conditions';
 import { plafondDeDR } from './magic';
 import { charDRBonusOf, drDesEffetsDansLaCible, offTerrainTestDRLines, skillDRBonusLines } from './ops';
-import { soldeDuTest } from './reverseToken';
+import { apportsAuProchainTest, soldeDuTest } from './reverseToken';
 import { sequellesDuTest } from './sequellesDuTest';
 import { effectiveSkillCharKey, type TestDesigne } from './skills';
 import { effetsAgissants } from './suspension';
 import { niveauxAuDR, type JugeDesConditions } from './talentsPossedes';
 import { avecPlafond, avecSource, sommeDesDRComptes, type Cible, type JetDeTest, type ModulationDuJet } from './tests';
-import type { Combatant, LigneDeDR, LigneDeSource, ReverseQuery } from './types';
+import { effectRef, type ActiveEffect, type Combatant, type LigneDeDR, type LigneDeSource, type ReverseQuery } from './types';
 
 /** Un jet de Test de porteur désigné (`JetDeTest`), hors de la Puissance d'une armée. */
 export type JetDUneFiche = Omit<JetDeTest, 'teste' | 'porteur'> & { readonly teste: TestDesigne };
 
 /** Ce que la partie seule dit du porteur : les sources que sa monture lui donne, les Conditions de ses Talents, les
- *  milieux où il fait le Test, les DR qu'elle n'ajoute qu'à sa réussite, et où il en est entre deux aventures. */
+ *  milieux où il fait le Test, les DR qu'elle n'ajoute qu'à sa réussite, où il en est entre deux aventures, et si le dé de
+ *  ce Test a déjà pris ses effets d'un seul Test (`entame`, `apportsAuProchainTest`). */
 export interface PartieDuPorteur {
   readonly monture?: readonly LigneDeSource[];
   readonly whenHolds?: JugeDesConditions;
   readonly milieux?: () => readonly string[];
   readonly aLaReussite?: readonly LigneDeDR[];
   readonly interlude?: Pick<ReverseQuery, 'horsAventure' | 'activite'>;
+  readonly entame?: boolean;
 }
+
+/** Le Test que lisent les jetons du porteur du jet `jet`. */
+const testDesJetons = ({ teste, contexte, domaine, elanEngage }: Pick<JetDUneFiche, 'teste' | 'contexte' | 'domaine' | 'elanEngage'>, interlude: PartieDuPorteur['interlude']): ReverseQuery =>
+  ({ ...teste, ...(contexte ? { contexte } : {}), ...(domaine ? { domaine } : {}), ...interlude, ...(elanEngage ? { elanEngage } : {}) });
 
 /** Le jet de `c` tel que sa fiche le lit : la Caractéristique testée, et ce que ses séquelles y font (`sequellesDuTest`). */
 function lectureDuJet(c: Combatant, { teste }: Pick<JetDUneFiche, 'teste'>, combat: boolean, cat: Catalogue) {
@@ -35,20 +41,21 @@ function lectureDuJet(c: Combatant, { teste }: Pick<JetDUneFiche, 'teste'>, comb
 export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: LigneDeDR[] }
 
 /** Les DR du porteur `c` que la composition de son jet ne range pas (`PartsDeDR`) : Test de Caractéristique brut, séquelles,
- *  bras, et, hors attaque et parade (`combat`), États et passifs ; puis, hors d'un jet qui les compose (`composeSonDR`), ses
+ *  bras, effets d'un seul Test (`apportsAuProchainTest`), et, hors attaque et parade (`combat`), États et passifs ; puis, hors d'un jet qui les compose (`composeSonDR`), ses
  *  bonus par Compétence et par Caractéristique, ses Traits hors de leur terrain, ses Talents, et ceux que la partie lui
  *  donne (`aLaReussite`). Au cœur où tout DR juge la réussite (`drDesEffetsDansLaCible`), ils comptent tous à toute issue, et
  *  aucun jet ne les compose. Seule lecture du dé (`apportsDeLaFiche`) et de son annonce. LDB 10 l.19 ; MDG 16 l.17 ;
- *  MDG 09 l.236 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
+ *  MDG 09 l.236 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 ; VDM 05 l.435, l.486 */
 export function drDuPorteur(
-  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'composeSonDR'>, combat: boolean,
-  { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture' | 'interlude'>, cat: Catalogue,
+  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'composeSonDR' | 'elanEngage'>, combat: boolean,
+  { whenHolds = () => false, milieux = () => [], aLaReussite = [], interlude, entame = false }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): PartsDeDR {
   const { teste, contexte, psych, domaine, menace } = jet;
   const ctx = { skill: teste.skill?.id, characteristic: carac, contexte, psych, domaine, menace };
   const nus = [
     ...drDesTestsBruts(c, teste), ...(sequelles?.drs ?? []), ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
+    ...apportsAuProchainTest(c, testDesJetons(jet, interlude), entame, cat).flatMap((e) => (e.reverseToken?.dr ? [{ label: e.label, dr: e.reverseToken.dr, famille: 'jet' as const, ref: effectRef(e) }] : [])),
     ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),
   ];
   const dansLaCible = drDesEffetsDansLaCible(cat);
@@ -62,27 +69,30 @@ export function drDuPorteur(
 }
 
 /** Ce que la fiche d'un porteur ajoute à une cible : la cible qu'elle change, le Test que lisent ses jetons (`q`), ses DR à
- *  toute issue (`dr`, dont `malus` la part négative) et à la seule réussite, ou l'échec qu'elle impose. */
-export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQuery; readonly dr: number; readonly malus: number; readonly reussite: number; readonly echec: boolean }
+ *  toute issue (`dr`, dont `malus` la part négative) et à la seule réussite, l'échec qu'elle impose, et ses effets d'un seul Test (`prochains`),
+ *  dont `de` fait les points de d100. */
+export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQuery; readonly dr: number; readonly malus: number; readonly reussite: number; readonly echec: boolean; readonly prochains: readonly ActiveEffect[]; readonly de: number }
 
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` : ses sources d'Avantage et de Désavantage hors
  *  jetons, États et privations (sa monture ; ses séquelles ; ses Traits et ses Talents, `sourcesDAvantage`), le Test que
  *  lisent ses jetons (`q`), et les DR que sa composition ne range pas (`drDuPorteur`) ; `malus` : la part négative de ces DR, que la levée ôte
  *  (`drCompte`) ; la cible prend aussi son plafond de DR (`plafondDeDR`).
- *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 */
+ *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 ; VDM 07 */
 export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie: PartieDuPorteur = {}): ApportsDuPorteur {
-  const { teste, contexte, psych, menace, elanEngage } = jet;
-  const { monture = [], whenHolds = () => false, interlude } = partie;
+  const { teste, contexte, psych, menace } = jet;
+  const { monture = [], whenHolds = () => false, interlude, entame = false } = partie;
   const lecture = lectureDuJet(c, jet, cible.combat, cat);
   const { sequelles } = lecture;
   const sources = [...monture, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat)];
-  const q: ReverseQuery = { ...teste, ...interlude, ...(elanEngage ? { elanEngage } : {}) };
+  const q = testDesJetons(jet, interlude);
+  const prochains = apportsAuProchainTest(c, q, entame, cat);
   const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
   const plafond = plafondDeDR(c, teste.skill, cat);
   const sourcee = sources.reduce(avecSource, cible);
   return {
     cible: plafond === undefined ? sourcee : avecPlafond(sourcee, plafond), q, echec: !!sequelles?.echec,
     dr: sommeDesDRComptes(cible, toute), malus: toute.reduce((n, { dr }) => n + Math.min(0, dr), 0), reussite: sommeDesDRComptes(cible, reussite),
+    prochains, de: prochains.reduce((n, e) => n + (e.reverseToken?.de ?? 0), 0),
   };
 }
 

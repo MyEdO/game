@@ -47,13 +47,13 @@ const DEUX_BFM = { sum: [{ bonusOf: 'force-mentale' }, { bonusOf: 'force-mentale
 const ZONE = sort('zone-degats-puis-test', ops('caster', { op: 'zone', shape: 'disc', radiusMeters: 1, perRound: suite(ops('target', FRAPPE), testPuis('extenue')) }));
 const AU_TOUR = sort('frappe-au-tour-de-la-cible', ops('target', { op: 'effetsDeclenches', jusquALaFinDuTourDuPorteur: true, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: ops('target', FRAPPE) }] }));
 const TANT_QUE = sort('tant-que-l-etat-tient', ops('target', etat('empetre'), {
-  op: 'effetsDeclenches', effet: 'bourbier-d-abattement', jusquADissipation: true, effects: [
+  op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
     { trigger: 'onRoundEnd', on: 'soi', flow: testPuis('extenue', EMPETRE) },
     { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: EMPETRE }, alors: ops('target', { op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' }) } },
   ],
 }), { duration: { kind: 'special', text: 'Spéciale' } });
 const A_CHAQUE_ROUND = sort('tirage-a-chaque-round', ops('target', {
-  op: 'effetsDeclenches', jusquADissipation: true, effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops('target', {
+  op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops('target', {
     op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [etat('extenue')] }],
   }) }],
 }), { duration: { kind: 'instant' } });

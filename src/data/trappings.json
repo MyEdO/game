@@ -3368,7 +3368,8 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "flechette",
@@ -3466,7 +3467,8 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "javelot",
@@ -3679,7 +3681,8 @@
         },
         "range": 40
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-a-repetition",
@@ -3785,7 +3788,8 @@
         },
         "range": 20
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "arquebuse",
@@ -3884,7 +3888,8 @@
         },
         "range": 40
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "long-fusil-d-hochland",
@@ -3994,7 +3999,8 @@
           "id": "ingenierie"
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet",
@@ -4094,7 +4100,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "tromblon",
@@ -4209,7 +4216,8 @@
         },
         "enc": 2
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "carreau",
@@ -6505,7 +6513,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "cruche",
@@ -9031,7 +9040,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "balai",
@@ -9320,7 +9330,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "clef",
@@ -9363,7 +9374,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "clou",
@@ -9390,7 +9402,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "couteau-2",
@@ -9416,7 +9429,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "cure-oreille",
@@ -9468,7 +9482,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "gaffe",
@@ -9535,7 +9550,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "maillet",
@@ -9587,7 +9603,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "menottes",
@@ -9644,7 +9661,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "miroir-a-main",
@@ -9928,7 +9946,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "peigne",
@@ -9995,7 +10014,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "perche",
@@ -10065,7 +10085,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "piege-a-animaux",
@@ -10105,7 +10126,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "piege-a-homme",
@@ -10133,7 +10155,8 @@
       "page": 310,
       "note": "CRB 091 l.55"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "matiere": "metal"
   },
   {
     "id": "pilon-et-mortier",
@@ -10188,7 +10211,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pince-a-epiler",
@@ -10214,7 +10238,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pinceau",
@@ -10283,7 +10308,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "plume-d-oie",
@@ -10361,7 +10387,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "seau",
@@ -18040,7 +18067,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "chiffons",
@@ -18119,7 +18147,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "couverture",
@@ -18237,7 +18266,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "clef-des-secrets",
@@ -18639,7 +18669,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "matraque",
@@ -20649,7 +20680,8 @@
           "note": "CRB 086 l.157"
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "caillou",
@@ -20761,7 +20793,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "arquebuse-a-meche",
@@ -20820,7 +20853,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "hache-arquebuse",
@@ -20882,7 +20916,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "hallebarde-arquebuse",
@@ -20951,7 +20986,8 @@
         "page": 101,
         "quote": "Hallebarde-arquebuse"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "haquebute",
@@ -21023,7 +21059,8 @@
         "page": 101,
         "quote": "Haquebute"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-patte-de-griffon",
@@ -21092,7 +21129,8 @@
         "page": 101,
         "quote": "Pistolet patte de griffon"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "tromblon-a-meche",
@@ -21167,7 +21205,8 @@
         "page": 101,
         "quote": "Tromblon à mèche"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "canne-pistolet",
@@ -21235,7 +21274,8 @@
         "page": 101,
         "quote": "Canne-pistolet"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "mortier-a-main",
@@ -21310,7 +21350,8 @@
         "page": 101,
         "quote": "Mortier à main"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "poivriere",
@@ -21382,7 +21423,8 @@
         "page": 101,
         "quote": "Poivrière"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "balle-de-gros-calibre-et-poudre",
@@ -21799,7 +21841,8 @@
         "page": 102,
         "quote": "Grappin"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "poudre-impregnee-d-aqshy",
@@ -22118,7 +22161,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "bouclier-de-jezail",
@@ -22469,7 +22513,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "trident-de-triton",
@@ -22621,7 +22666,8 @@
     },
     "shape": {
       "id": "pertuisane"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pistolet-patte-d-oie-a-malepierre",
@@ -22689,7 +22735,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "malelame-a-deux-mains",
@@ -22944,7 +22991,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "etoile-de-malepierre",
@@ -22989,7 +23037,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "bombe-fumigene",
@@ -26986,7 +27035,8 @@
     "munitions": [
       "balle-crache-plomb",
       "boulet-crache-plomb"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-ogre",
@@ -27045,7 +27095,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "harpon",
@@ -30576,7 +30627,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "poings-d-ignominie",
@@ -31414,7 +31466,8 @@
     "valeurDeRevente": true,
     "consequences": [
       "consequences-de-l-or"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "ornements-d-or",
@@ -31454,7 +31507,8 @@
     },
     "consequences": [
       "consequences-de-l-or"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "gemmes-douze-joyaux",
@@ -34226,7 +34280,8 @@
           "sum": "11e4c26bf6ba7818"
         }
       ]
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "crampons",
@@ -34267,7 +34322,8 @@
           "sum": "2a67ba23b4b37c6e"
         }
       ]
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "coupe-verre",
@@ -34391,7 +34447,8 @@
         }
       ]
     },
-    "maison": "Prix, Encombrement et Disponibilité lus à la ligne « Thin Jimmy » de la table Tools du même chapitre : seule ligne de la table sans section, comme la section Steel Mummit est la seule sans ligne de table."
+    "maison": "Prix, Encombrement et Disponibilité lus à la ligne « Thin Jimmy » de la table Tools du même chapitre : seule ligne de la table sans section, comme la section Steel Mummit est la seule sans ligne de table.",
+    "matiere": "metal"
   },
   {
     "id": "baton-telescopique",
@@ -36706,7 +36763,8 @@
       "book": "empire-en-ruine",
       "page": 27,
       "note": "EER 010 l.545"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "amulette-de-jade",
@@ -38033,7 +38091,8 @@
           "sum": "917f74309ebe1ce5"
         }
       ]
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "amulette-d-argent-vertueux",
@@ -38097,7 +38156,8 @@
           "sum": "a16721a20f4884c3"
         }
       ]
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "charme-du-voyageur",

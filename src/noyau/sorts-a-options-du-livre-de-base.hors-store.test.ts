@@ -264,19 +264,6 @@ describe('Chaque prise joue la clause', () => {
     expect(entreeDe('creatures', creature, CAT)).toBeTruthy();
     expect([compte(), compte(option)]).toEqual([base, base + parPrise]);
   });
-
-  it.each([
-    ['abri-de-rhya', 'individu', 'il autorise un individu supplémentaire'],
-  ])('%s : la clause se dit une fois par prise, jamais sans prise', (id, option, clause) => {
-    const fois = (...options: string[]) => {
-      const { banc, qui } = auCombat({ id: 'c', x: 4 });
-      jeter({ banc, qui }, id, sort(id).range?.kind === 'self' ? 'l' : 'c');
-      prendre(banc, id, ...options);
-      valider(banc);
-      return dits(banc).split(clause).length - 1;
-    };
-    expect([fois(), fois(option)]).toEqual([0, 1]);
-  });
 });
 
 describe('Le moteur prend l’option sans se tromper de cible', () => {

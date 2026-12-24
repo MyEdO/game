@@ -64,7 +64,7 @@ const EXPLOSE = sort('sang-qui-explose', {
 });
 const TANT_QUE = sort('tant-que-son-etat-tient', {
   duration: { kind: 'special', text: 'Spéciale' },
-  effects: ops('target', etat('empetre'), { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', jusquADissipation: true, effects: [
+  effects: ops('target', etat('empetre'), { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
     { trigger: 'onRoundEnd', on: 'soi', flow: si({ kind: 'not', of: sousLEtat('empetre') }, ops('target', { op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' })) },
   ] }),
 });

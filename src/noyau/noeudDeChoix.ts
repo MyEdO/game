@@ -36,8 +36,8 @@ export const ouiOuNon = (flow: Flow | undefined, sinon?: Flow): OptionDuNoeud[] 
 ];
 
 /** Le nœud `noeud`, ses sources d'options lues sur `cible` (`deployerLesOptions`). */
-export const choixDeploye = (noeud: NoeudDeChoix, cible: Combatant | undefined, cat: Catalogue): NoeudDeChoix =>
-  (noeud.options.some((o) => o.parmi) ? { ...noeud, options: deployerLesOptions(noeud.options, cible, cat) } : noeud);
+export const choixDeploye = (noeud: NoeudDeChoix, cible: Combatant | undefined, cat: Catalogue, drDOption?: number): NoeudDeChoix =>
+  (noeud.options.some((o) => o.parmi) ? { ...noeud, options: deployerLesOptions(noeud.options, cible, cat, drDOption) } : noeud);
 
 /** Le prix `prix` en mots : son montant, s'il en a un ou ne prend rien d'autre, puis ses objets. */
 const prixDit = ({ montant, objets }: PrixResolu, cat: Catalogue): string[] => [

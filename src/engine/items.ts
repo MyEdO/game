@@ -2164,9 +2164,13 @@ export function paParMatiereA(
   });
 }
 
+/** L'objet est-il fragilisé par un enchantement ? VDM 05 l.411 */
+const estFragile = (it: ItemInstance): boolean => !!it.enchants?.some((e) => e.fragile);
+
 /** 1 Dégât à la pièce d'armure `it` de `c`, à l'Emplacement `loc`, et son fait ; brisée, son mécanisme ne la retient plus.
  *  L'appelant re-dérive. LDB 63 l.19, l.21 ; ADE3 27 l.28 */
 export function userLaPieceA(c: Combatant, it: ItemInstance, loc: HitLocation, cat: Catalogue): FaitDObjet {
+  if (estFragile(it)) it.destroyed = true;
   it.usure = { ...it.usure, [loc]: (it.usure?.[loc] ?? 0) + 1 };
   const tient = armureUtilisableA(it, loc, cat);
   if (!tient) delete it.mecanismeBloque;
@@ -2393,7 +2397,7 @@ function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'ep
   if (isUnbreakable(it, cat)) return 'intacte';
   if (ignorerLePremierDegat(it, cat)) return 'epargnee';
   const deja = !!it.destroyed;
-  if (it.improvised || isImprovised({ ...weaponFromItem(it, undefined, undefined, undefined, cat), damageTaken: it.damageTaken ?? 0 }, cat)) it.destroyed = true;
+  if (estFragile(it) || it.improvised || isImprovised({ ...weaponFromItem(it, undefined, undefined, undefined, cat), damageTaken: it.damageTaken ?? 0 }, cat)) it.destroyed = true;
   it.damageTaken = (it.damageTaken ?? 0) + 1;
   return !deja && it.destroyed ? 'brisee' : 'usee';
 }

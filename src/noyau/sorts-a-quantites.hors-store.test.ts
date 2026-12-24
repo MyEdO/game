@@ -18,13 +18,13 @@ function recits(noeud: unknown): Dit[] {
   const o = noeud as Record<string, unknown>;
   return o.sorte === 'narration' ? [o as unknown as Dit] : Object.values(o).flatMap(recits);
 }
-interface Reglages { dr?: number; prises?: string[]; effet?: string; fm?: number }
+interface Reglages { dr?: number; prises?: string[]; effet?: string; fm?: number; sur?: string }
 /** Lance `id` avec `dr` DR sur l'échelle du Sort et les `prises` d'option ; rend le banc et ses récits. */
-function lancer(id: string, { dr = 0, prises = [], effet, fm }: Reglages = {}) {
+function lancer(id: string, { dr = 0, prises = [], effet, fm, sur }: Reglages = {}) {
   const { banc, qui } = auCombat({ id: 'c', x: 3 });
   const l = qui('l');
   if (fm) l.characteristics['force-mentale'] = fm;
-  incanter({ banc, qui }, id, sort(id).range?.kind === 'self' ? 'l' : 'c', effet);
+  incanter({ banc, qui }, id, sur ?? (sort(id).range?.kind === 'self' ? 'l' : 'c'), effet);
   const regler = banc.getState().jetRegler;
   if (prises.length) prendre(banc, id, ...prises);
   if (dr) regler('incantation', 'surincantationOption', dr);
@@ -44,14 +44,12 @@ describe('Le journal dit la quantité obtenue', () => {
     ['invitation', 'systèmes de verrouillage', 1, 4, 3],
     ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
     ['denouer-les-noeuds', 'un indice', 1, 4, 3],
-    ['reproduction-de-levorg', "L'Encombrement maximum", 4, 6, 7],
     ['escalier-en-colimacon', 'dont la hauteur', 30, 6, 120],
     ['destin-eclairci', 'une question fermée', 1, 6, 4],
     ['poches-profondes', 'un Encombrement de 0 ou 1', 1, 4, 3],
     ['shyish-a-decouvert', 'au cours du dernier mois', 1, 5, 6],
     ['vaporisation-de-musc', 'Le musc subsiste', 1, 6, 4, 'asperger'],
     ['vaporisation-de-musc', 'Le musc subsiste', 1, 4, 3, 'territoire'],
-    ['poids-des-annees', "L'Encombrement maximal", 2, 6, 5],
     ['coffre-en-bois', 'La cible peut peser', 1, 5, 6],
   ])('%s, « %s » : %i, puis à +%i DR %i (%s)', (id, fragment, base, dr, apres, effet) => {
     expect([nombres(id, fragment, { effet }), nombres(id, fragment, { dr, effet })]).toEqual([[base], [apres]]);
@@ -95,7 +93,7 @@ describe('Un palier remplace le précédent', () => {
   });
 
   it('Inscription : la rune secrète à +2 DR, sur la surface gravée', () => {
-    const rune = (dr: number) => nombres('inscription', 'rune secrète', { effet: 'graver', dr }).length;
+    const rune = (dr: number) => nombres('inscription', 'rune secrète', { sur: 'l', dr }).length;
     expect([rune(0), rune(2)]).toEqual([0, 1]);
   });
 });
@@ -115,14 +113,6 @@ describe('Une alternative se prend option par option', () => {
     prendre(banc, 'shyish-a-decouvert', 'question', 'question');
     banc.getState().jetRegler('incantation', 'surincantationOption', 4);
     expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(0);
-  });
-
-  it('Reproduction de Levorg : 1d10 Couronnes, et 1d10 de plus par prise', () => {
-    const tas = (...prises: string[]) => nombres('reproduction-de-levorg', '1d10 Couronnes', { prises });
-    expect(tas()).toHaveLength(1);
-    const trois = tas('couronnes', 'couronnes');
-    expect(trois).toHaveLength(3);
-    for (const n of trois) expect(n! >= 1 && n! <= 10).toBe(true);
   });
 });
 
