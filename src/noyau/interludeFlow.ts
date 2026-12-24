@@ -1410,10 +1410,10 @@ function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chantier, d
   ecrireLOuvrage(h, ouvrage.uid, undefined);
   const flows = [o, ...prises].flatMap(({ acheve }) => acheve ?? []);
   if (!o.donne) return { lines: [{ sorte: 'etendu', test: 'activite', objet: dataLabel(def.label), cible: ouvrage.cible, cumul: ouvrage.cible }], flows };
-  const { trapping, unites } = o.donne;
+  const { objet: modele, unites } = o.donne;
   const spec = prises.flatMap((v) => v.specialisation ?? [])[0];
   const qualities = qualitesALaNaissance(prises.flatMap((v) => v.qualite?.id ?? []), cat);
-  const objet = garanti(objetDeLOuvrage({ id: trapping.id, spec, qualities }, h, get().forgerUnId, cat), trapping.id, 'objet du travail');
+  const objet = garanti(objetDeLOuvrage({ id: modele.id, spec, qualities }, h, get().forgerUnId, cat), modele.id, 'objet du travail');
   return { lines: [recevoirLOuvrage(h, unites === undefined ? objet : { ...objet, qty: unites }, activite, cat)], flows };
 }
 
@@ -1958,7 +1958,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const id = garanti(pa.invention, h.id, 'invention du Plan');
       const bonus = Math.max(0, pa.sl);
       if (pa.success) porterLePlan(get, h, garanti(activityById(pa.activityId ?? '', cat), h.id, 'Activité du Plan'), id, bonus);
-      const plan = { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { id }, etape: 'plan' } as const;
+      const plan = { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { id }, etape: 'planifie' } as const;
       return { lines: [entreeDeFait(h, pa.success ? { ...plan, valeur: 1, bonus } : { ...plan, valeur: -1 })] };
     }
     // Résolveurs d'interlude SANS branche ici : leur issue est produite en amont (`entrainement` par

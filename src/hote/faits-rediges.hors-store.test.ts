@@ -395,8 +395,8 @@ describe('la puce d’un ouvrage, par son étape, et d’un dépôt, par son iss
   it('plan achevé, plan manqué, ouvrage installé, puis dépôt posé, retiré et perdu : leur libellé, leur valeur, leur ton', () => {
     const ouvrage = refLabel('trappings', { id: 'ouvrage-du-banc' });
     expect(pucesDesFaits((lui) => [
-      { genre: 'ouvrage', ...lui, ouvrage: { id: 'ouvrage-du-banc' }, etape: 'plan', valeur: 1, bonus: 2 },
-      { genre: 'ouvrage', ...lui, ouvrage: { id: 'ouvrage-du-banc' }, etape: 'plan', valeur: -1 },
+      { genre: 'ouvrage', ...lui, ouvrage: { id: 'ouvrage-du-banc' }, etape: 'planifie', valeur: 1, bonus: 2 },
+      { genre: 'ouvrage', ...lui, ouvrage: { id: 'ouvrage-du-banc' }, etape: 'planifie', valeur: -1 },
       { genre: 'ouvrage', ...lui, ouvrage: { id: 'ouvrage-du-banc' }, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc' } },
       { genre: 'depot', ...lui, depot: 'investir', indice: 4, montant: 240, valeur: 1 },
       { genre: 'depot', ...lui, depot: 'planque', montant: 240, valeur: 0 },

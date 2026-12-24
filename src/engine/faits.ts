@@ -600,7 +600,7 @@ export interface FaitDeChute extends FaitSurUneCible {
  *  (`valeur` 1, `bonus` de DR à sa Construction) ou manqué (−1), l'Artisanat installé, `dr` à atteindre au Test étendu de son
  *  `metier`, le travail commencé, l'un ou l'autre abandonné (−1). CRB 048 l.163-169 ; LDB 23 l.76 ; LSS 42 l.15-73 */
 export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage' } & (
-  | { ouvrage: { id: string } } & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'abandonne'; valeur: -1 })
+  | { ouvrage: { id: string } } & ({ etape: 'planifie'; valeur: 1; bonus: number } | { etape: 'planifie'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'abandonne'; valeur: -1 })
   | { activite: { id: string } } & ({ etape: 'commence'; valeur: 1; dr: number } | { etape: 'abandonne'; valeur: -1 })
 );
 

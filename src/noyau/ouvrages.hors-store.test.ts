@@ -63,7 +63,7 @@ const CAT = catalogueAvec({
   'lieux-services.json': [sorteDeBien(TOUR, ['basse', 'haute', 'gardee']), sorteDeBien(CARRIERE_DE_PIERRE, ['carriers'])],
   'activities.json': [
     activite(FACONNER, {
-      dr: 4, materiaux: { brass: 10 }, outillage: true, donne: { trapping: { id: STATUETTE }, unites: 2 },
+      dr: 4, materiaux: { brass: 10 }, outillage: true, donne: { objet: { id: STATUETTE }, unites: 2 },
       options: [
         { id: 'pierre', label: 'Pierre', valeurs: [{ id: 'tendre', specialisation: 'facile' }, { id: 'dure', specialisation: 'difficile', dr: 5 }] },
         { id: 'soins', label: 'Soins', auPlus: 2, valeurs: [

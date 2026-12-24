@@ -49,7 +49,7 @@ export function optionsPrises(o: OuvrageFixe, choix: Readonly<Record<string, rea
 export function nomDeLOption(o: OuvrageFixe, v: ValeurDOption, cat: Catalogue): string {
   if (v.label !== undefined) return v.label;
   if (v.qualite) return garanti(entreeDe('qualities', v.qualite.id, cat), v.id, 'Qualité de l’option').label;
-  const source = entreeDe('trappings', o.donne?.trapping.id, cat)?.specsSource;
+  const source = entreeDe('trappings', o.donne?.objet.id, cat)?.specsSource;
   return source && v.specialisation !== undefined ? libelleDeSpecSource(source, v.specialisation, cat) : v.id;
 }
 

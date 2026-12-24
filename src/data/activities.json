@@ -16864,7 +16864,7 @@
       },
       "outillage": true,
       "donne": {
-        "trapping": {
+        "objet": {
           "id": "biere-de-brassin"
         },
         "unites": 8

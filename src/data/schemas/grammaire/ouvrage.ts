@@ -43,7 +43,7 @@ const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...champsDAcces,
 }).superRefine((v, ctx) => {
   if (v.dr !== undefined && v.moitie) ctx.addIssue({ code: 'custom', path: ['moitie'], message: `option « ${v.id} » : elle ajoute des DR ou les divise par deux, jamais les deux.` });
-  if (v.label === undefined && !v.qualite && v.specialisation === undefined) ctx.addIssue({ code: 'custom', path: ['label'], message: `option « ${v.id} » : sans Qualité ni spécialisation qui la nomme, elle porte son libellé.` });
+  if (!v.label && !v.qualite && !v.specialisation) ctx.addIssue({ code: 'custom', path: ['label'], message: `option « ${v.id} » : sans Qualité ni spécialisation qui la nomme, elle porte son libellé.` });
   refuserLAccesMuet(v, ctx, 'une option d’ouvrage');
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
@@ -77,8 +77,8 @@ const aideDEquipeSchema = structureDuDomaine(nommerChamps(z.strictObject({ sorte
   sorte: { label: 'Établissement' }, marque: { label: 'Ses gens', texte: { regime: 'technique' } },
 }), admission('les gens qui aident l’équipe d’un ouvrage : seule l’Activité qui le mène les déclare'));
 
-const donDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({ trapping: ref('trapping'), unites: z.number().int().positive().optional() }), {
-  trapping: { label: 'Objet' }, unites: { label: 'Unités' },
+const donDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({ objet: ref('trapping'), unites: z.number().int().positive().optional() }), {
+  objet: { label: 'Objet' }, unites: { label: 'Unités' },
 }), admission('l’objet que donne un ouvrage à DR fixe : seule l’Activité qui le mène le déclare'));
 
 const equipeDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
