@@ -198,7 +198,6 @@ const doc = document(
     composant: composantSchema.optional(),
     /** LDB 46 l.173 ; VDM 02 l.165 ; CRB 070 l.135 */
     malepierreEpuisable: z.boolean().optional(),
-    /** VDM 02 l.169 ; CRB 070 l.145 */
     /** LDB 46 l.156 ; VDM 02 l.178 ; CRB 070 l.149 */
     drApresContreSort: enumNomme({ net: 'Le DR net du Test opposé', incantation: 'Le DR du Test d’Incantation' }).optional(),
     /** LDB 47 l.21 ; VDM 12 l.646-647 ; CRB 070 l.121-123 */

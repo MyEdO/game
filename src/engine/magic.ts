@@ -472,7 +472,7 @@ export function castPenaltyLine(c: Combatant, skill: CompetenceDeMagie, sort?: s
   return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
 
-/** Un lanceur de sorts à la Magie du Chaos, ou du Groupe Chaos autrement que par une mutation. VDM 02 l.169 ; WBM 13 l.5 ; WBM 14 l.5 */
+/** Un lanceur de sorts à la Magie du Chaos, ou du Groupe Chaos autrement que par une mutation. VDM 02 l.169 ; CRB 070 l.145 ; WBM 13 l.5 ; WBM 14 l.5 */
 function sorcierDuChaos(c: Combatant, cat: Catalogue): boolean {
   const talents = casterTalents(c, cat);
   return talents.some((t) => t.kind === 'chaos')
