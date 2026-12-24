@@ -1958,13 +1958,13 @@ export function attackEnv(
       .filter((c) => c.id !== attacker.id && c.id !== target.id && !isOutOfAction(c, cat) && !isInanimate(c));
     const depuis = pointDeVueDe(attacker, attacker.pos!);
     const los = lineOfSightCover(scene, depuis, viseeDe(depuis), corpsInterposes(occupants), voile, cat);
+    // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
+    if (tirEmpecheParLeTemps(temps, weapon, cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
     if (los.blocked && !weapon.indirect) return { env, blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null }; // LDB 13 l.114 ; DPG 27 l.38
     lignesDeLaVisee(battle, attacker, target, weapon, los.blocked, (oeil) => voit(oeil, viseeDe(oeil)), cat).forEach(poser);
     // AA 09 l.40 ; la monture qui peut encore se mouvoir se tourne vers la cible, et le tir se fait en mouvement : `maison`, #6388.
     const tourne = horsDuTirEnSelle(s, battle, attacker, target, weapon, cat);
     if (tourne && !peutTournerSaMonture(battle, attacker, echelleDe(scene), !!opts?.tirImmobile, cat)) return { env, blocked: 'horsDuTirEnSelle', inMelee: [], crowd: [], cm: null };
-    // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
-    if (tirEmpecheParLeTemps(temps, weapon, cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
     if (subi) poser(weatherAttackLine(subi, canal, cat));
     // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).

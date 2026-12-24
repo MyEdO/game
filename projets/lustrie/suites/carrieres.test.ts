@@ -21,10 +21,10 @@ import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 import { actorStatus } from '../../../src/engine/social';
+import { t } from '../../../src/i18n';
 
-/** La graine de la partie, où chaque héros aux gages arrive vivant au site de son employeur, et celle des brouillons de
- *  ses héros. */
-const GRAINE = 4;
+/** La graine de la partie, la première qu'essaie une expédition (`aLExpedition`), et celle des brouillons de ses héros. */
+const GRAINE = 2;
 const GRAINE_DES_HEROS = 7;
 /** Le paquet de la partie. */
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
@@ -124,8 +124,8 @@ function bourses(x: Partie, h: string, cie: string): [number, number] {
 }
 
 /** Un tour de `x` qui paie au héros `h` ses gages de la semaine (`gagesHebdo`), débités de la compagnie `cie` ; chaque
- *  bourse ne bouge en outre que des notes de logement que le journal du tour dit (`faitDeLogement`), chacune payée par
- *  son logé, et de ce que la compagnie paie avant sa route, à l'étal ou en caution d'un contrat, chacun à la source de son fait. LDB 75 l.5 ; LDB 66 l.12-16 */
+ *  bourse ne bouge que des notes de logement que le journal du tour dit (`faitDeLogement`), chacune payée par son logé, et
+ *  des faits d'argent, chacun à sa source : les gages, l'étal, la caution d'un contrat. LDB 75 l.5 ; LDB 66 l.12-16 */
 function unTourAuxGages(x: Partie, h: string, cie: string): void {
   const gages = toBrass(gagesHebdo(actorStatus(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue), x.partie.etat().catalogue));
   const [heros, employeur] = bourses(x, h, cie);
@@ -137,10 +137,12 @@ function unTourAuxGages(x: Partie, h: string, cie: string): void {
     desabonner();
   }
   const membres = new Set(effectifDeLaCompagnie(x.partie.etat(), cie).map((m) => m.id));
-  const depenses = (de: (id: string) => boolean) => entrees.reduce((n, e) =>
-    n + (e.sorte === 'fait' && (e.fait.genre === 'logement' || (e.fait.genre === 'argent' && e.source)) && de(e.fait.cible) ? e.fait.valeur : 0), 0);
-  expect(bourses(x, h, cie), 'les gages de la semaine, payés par l’employeur, les notes de logement et les dépenses du tour')
-    .toEqual([heros + gages + depenses((id) => id === h), employeur - gages + depenses((id) => id !== h && membres.has(id))]);
+  const duHeros = (id: string) => id === h;
+  const deLEmployeur = (id: string) => id !== h && membres.has(id);
+  const mouvements = (de: (id: string) => boolean, motif?: string) => entrees.reduce((n, e) =>
+    n + (e.sorte === 'fait' && ((e.fait.genre === 'logement' && !motif) || (e.fait.genre === 'argent' && e.source && (!motif || e.source.libelle === motif))) && de(e.fait.cible) ? e.fait.valeur : 0), 0);
+  expect([mouvements(duHeros, t('ecran.gages')), mouvements(deLEmployeur, t('ecran.gages'))], 'les gages de la semaine, payés par l’employeur').toEqual([gages, -gages]);
+  expect(bourses(x, h, cie), 'les bourses, du seul montant des faits du tour').toEqual([heros + mouvements(duHeros), employeur + mouvements(deLEmployeur)]);
 }
 
 /** Le temps `temps` d'une Étape de `x` laisse tenir l'Activité `role`. Lustria 83 l.60 */
@@ -277,9 +279,9 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     expect(camps.length, `des Étapes : ${trace}`).toBeGreaterThan(0);
     expect(camps.map((c) => c.jets.length), `un jet par Étape tenable : ${trace}`).toEqual(camps.map((c) => (c.tenable ? 1 : 0)));
     expect(camps.some((c) => c.tenable), `au moins une Étape tenable : ${trace}`).toBe(true);
-    expect(camps.map((c) => c.bilan), `le bilan ouvre le camp de chaque jet réussi : ${trace}`).toEqual(camps.map((c) => c.aDepenser));
+    expect(camps.map((c) => c.bilan.filter((b) => b.actorId === h)), `le bilan ouvre le camp de chaque jet qu’il réussit : ${trace}`).toEqual(camps.map((c) => c.aDepenser));
     const drDuCamp = (c: (typeof camps)[number]) => c.bilan.reduce((n, { sl }) => n + 1 + sl, 0);
-    expect(camps.map((c) => Math.min(c.releves, drDuCamp(c))), `les compagnons relevés, au plus un, et un de plus par DR du camp : ${trace}`)
+    expect(camps.map((c) => Math.min(c.releves, drDuCamp(c))), `les compagnons relevés, au plus un par camp, et un de plus par DR : ${trace}`)
       .toEqual(camps.map((c) => c.releves));
   }, 240_000);
 

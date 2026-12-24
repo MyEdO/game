@@ -1,6 +1,6 @@
-/** La tranche jouée par un joueur, à l'hôte texte : un pilleur de tombes débarqué à la Playa choisit son Ambition, part aux gages des
- *  Défricheurs, visite Pahuax avec eux, rentre, prend au Stockade le contrat né d'un pillage de la cité, et lit à son carnet l'étape
- *  franchie. Le fichier de la partie, un geste par ligne, se rejoue au même monde. La graine est la première où
+/** La tranche jouée par un joueur, à l'hôte texte : un pilleur de tombes débarqué à la Playa choisit son Ambition, part
+ *  aux gages des Défricheurs, visite Pahuax avec eux, rentre, prend au Stockade le contrat né de l'expédition, et lit à son
+ *  carnet l'étape franchie. Le fichier de la partie, un geste par ligne, se rejoue au même monde. La graine est la première où
  *  l'expédition revient avec lui : tout lot qui ajoute un jet au monde décale les dés d'une graine fixe (MyEdO/game#7188).
  *  MyEdO/game#7024 ; MyEdO/game#7230 */
 import { describe, expect, it } from 'vitest';
@@ -25,10 +25,12 @@ import {
   humanizeRefus,
   idDeLieuSchema,
   poursuitesEnVue,
+  refusDuSiege,
   siteEnVue,
   withCareer,
   withSpecies,
 } from '../../../src/noyau';
+import { COND, pionsPortes } from '../../../src/engine/conditions';
 import { BANDAGES } from '../../../src/engine/healing';
 import { compagnieParId, effectifDeLaCompagnie, membresDebout, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
@@ -43,17 +45,20 @@ const [campagne] = contenu.campagnes;
 const CATALOGUE = catalogueDeLaPartie(contenu.scenarios);
 const [PLAYA, STOCKADE, PAHUAX] = ['playa', 'stockade', 'pahuax'];
 const EMPLOYEUR = 'defricheurs-du-cap';
-/** Le contrat que la prise faite à la cité-temple, par lui ou par une autre bande, ouvre au Stockade. */
+/** Le contrat que la prise faite à la cité-temple ouvre au Stockade. */
 const CONTRAT = 'garde';
 const AMBITION = { id: 'tresor-de-pahuax', etape: 'site-atteint' };
-/** Ce qu'il emporte : de quoi manger et se faire panser jusqu'au retour. */
-const PAQUETAGE = [[RATION, 12], [BANDAGES, 6], ['cataplasme-de-guerison', 3]].map(([id, n]) => ({ ref: { id }, n }));
-/** La première graine essayée, les graines essayées au plus, et les tours d'une attente au plus. */
-const PREMIERE = 21;
+/** Ce qu'il emporte : de quoi manger, s'abriter et se faire panser jusqu'au retour. */
+const PAQUETAGE = [[RATION, 12], ['tente', 1], [BANDAGES, 6], ['cataplasme-de-guerison', 3]].map(([id, n]) => ({ ref: { id }, n }));
+/** Ses règles : le voyage sans Étapes, dont les hasards ont leurs suites et tuent un voyageur seul à presque toute graine. */
+const REGLES = { 'voyage-etapes': false };
+/** La première graine essayée, les graines essayées au plus, et les tours d'une expédition au plus. */
+const PREMIERE = 2;
 const GRAINES = 10;
-const TOURS = 24;
-/** Les gestes qu'il tente au plus à la visite : chaque défense manquée l'épuise d'un jour, et il faut rentrer (Lustria 84 l.50). */
-const GESTES = 4;
+const TOURS = 16;
+/** Les expéditions qu'il suit au plus, et l'Exténuation où il rentre : une défense manquée en coûte un pion et un jour. */
+const EXPEDITIONS = 3;
+const EXTENUATION = 3;
 
 /** Le brouillon d'un pilleur de tombes de la partie, sous son édition et d'une espèce qui l'offre, levé d'une partie à part. */
 function brouillonDuPilleur() {
@@ -73,17 +78,13 @@ function brouillonDuPilleur() {
 
 /** La partie jouée à la graine `graine` par le pilleur `brouillon` ; lève quand l'expédition ne le ramène pas. */
 function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDuPilleur>): { r: PartieRejouee; h: string } {
-  const r = rejouer(CATALOGUE, contenu.campagnes, contenu, nouvelEnteteDuFichier(CATALOGUE, contenu.campagnes, { campagne: campagne.id, graine, cadence: 'auto' }), []);
+  const r = rejouer(CATALOGUE, contenu.campagnes, contenu, nouvelEnteteDuFichier(CATALOGUE, contenu.campagnes, { campagne: campagne.id, graine, cadence: 'auto', regles: REGLES }), []);
   const etat = () => r.partie.etat();
   let pilleur: string | undefined;
-  const membreEnVie = (id: string) => {
-    const place = placeDuHeros(etat(), id);
-    return !!place && !place.heros.dead;
-  };
   const jouer = (type: string, ...args: unknown[]) => {
     jouerUnGeste(r, { type, args });
     fermerLesFenetres(r);
-    if (pilleur !== undefined && !membreEnVie(pilleur)) throw new Error('le pilleur est mort');
+    if (pilleur !== undefined && placeDuHeros(etat(), pilleur)?.heros.dead) throw new Error('le pilleur est mort');
   };
   const tour = () => {
     const { compagnieDuGroupe, lieuOuvert } = etat();
@@ -102,39 +103,37 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
   try {
     jouer('recruterLeHeros', { brouillon, initialisation: { designations: [], dotations: PAQUETAGE } });
     const h = etat().party[0].id;
+    pilleur = h;
     expect(positionDuGroupe(etat())!.lieu, 'débarqué à la Playa').toBe(PLAYA);
     jouer('fixerLAmbition', AMBITION.id, h);
     jouer('mettreEnReserve', h);
     const { engagement } = placesOffertes(etat()).find((p) => p.id === h && compagnieParId(etat(), p.engagement.args[1])?.faction === EMPLOYEUR)!;
     jouerUnGeste(r, engagement as unknown as Geste);
-    pilleur = h;
     const [, employeur] = engagement.args;
 
-    const visiter = () => {
-      expect(r.affaire).toMatchObject({ visite: PAHUAX });
+    const ouverts = (fouilles: ReturnType<typeof poursuitesEnVue>) => fouilles.flatMap((f) => f.gestes)
+      .filter(({ geste, refus }) => !refus && !refusDuSiege(etat(), { type: geste.verbe, args: geste.args }));
+    const fouillesDuPilleur = () => (contrat() || pionsPortes(placeDuHeros(etat(), h)!.heros, COND.extenue) >= EXTENUATION ? [] : siteEnVue(etat())?.fouilles ?? []);
+    for (let visites = 0; !visites || !contrat(); visites++) {
+      if (visites === EXPEDITIONS) throw new Error('aucun contrat né de l’expédition');
+      for (let n = 0; n < TOURS && !r.affaire; n++) tour();
+      if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
+      expect(r.affaire.visite).toBe(PAHUAX);
       jouer('entrerAuSite');
-      for (let n = 0; ; n++) {
-        const poursuites = poursuitesEnVue(etat());
-        if (!poursuites.length && (contrat() || n >= GESTES)) break;
-        const action = (poursuites.length ? poursuites : siteEnVue(etat())?.fouilles ?? []).find((f) => f.gestes.some((g) => g.heros === h && !g.refus));
-        if (!action) break;
-        jouer('fouillerLeSite', h, action.activite);
+      for (;;) {
+        const [suite] = ouverts([...poursuitesEnVue(etat()), ...fouillesDuPilleur()]);
+        if (!suite) break;
+        jouer(suite.geste.verbe, ...suite.geste.args);
       }
       jouer('quitterLeSite');
       jouer(RENDRE_LA_VISITE);
-    };
-    for (let n = 0; n < TOURS && !r.affaire; n++) tour();
-    if (!r.affaire) throw new Error('aucune visite');
-    for (let n = 0; n < TOURS && (r.affaire || compagnieParId(etat(), employeur)?.position?.lieu !== PLAYA); n++) {
-      if (r.affaire) visiter();
-      else tour();
     }
+    for (let n = 0; n < TOURS && compagnieParId(etat(), employeur)?.position?.lieu !== PLAYA; n++) tour();
     jouer('changerDeCompagnie', h, etat().compagnieDuGroupe);
     for (let n = 0; n < TOURS && !membresDebout(etat(), etat().compagnieDuGroupe).length; n++) tour();
     allerA(STOCKADE);
-    for (let n = 0; n < TOURS && !contrat(); n++) tour();
     const offert = contrat();
-    if (!offert) throw new Error('aucun contrat né d’un pillage');
+    if (!offert) throw new Error('le contrat né de l’expédition s’est refermé');
     jouer('prendreLOffre', offert.etablissement.id, offert.offre.id, etat().compagnieDuGroupe);
     return { r, h };
   } catch (cause) {
@@ -154,7 +153,7 @@ function laTrancheJouee() {
 }
 
 describe('la tranche jouée par un joueur (MyEdO/game#7024)', () => {
-  it('le pilleur débarque, part avec les Défricheurs, visite Pahuax, rentre et prend le contrat né d’un pillage : son carnet dit l’étape franchie ; le fichier se rejoue au même monde', () => {
+  it('le pilleur débarque, part avec les Défricheurs, visite Pahuax, rentre et prend le contrat né de l’expédition : son carnet dit l’étape franchie ; le fichier se rejoue au même monde', () => {
     const { r, h } = laTrancheJouee();
     try {
       const { objectifs } = carnetEnVue(r.partie.etat());

@@ -208,13 +208,17 @@ function jouerLeVerbe(r: PartieRejouee, lu: Geste): void {
   const faitsAvant = empreinteDesFaits(avant);
   const refusAvant = avant.refus;
   const resultat = envoyerLIntention(r.partie, intention);
-  // Un geste a un effet s'il change les FAITS ou, admis, programme une suite ; un événement émis seul (`move_blocked`) informe.
-  const refuse = r.partie.etat().refus !== refusAvant && r.partie.etat().refus !== null;
-  if ((refuse || !resultat.evenements.some((e) => e.type === 'programme')) && empreinteDesFaits(r.partie.etat()) === faitsAvant) {
-    throw new ErreurDeGeste('regle', `${intention.type} sans effet${ceQueDitLeJeu(refusAvant, r.partie.etat(), resultat)}`);
+  const apres = r.partie.etat();
+  const [lignes, pas] = [r.journal.length, r.gestes.length + 1];
+  absorber(r, resultat, pas);
+  // Un geste a un effet s'il change les FAITS, ses jetons repris : la cadence auto en programme un à toute écriture, un
+  // refus compris ; un événement émis seul (`move_blocked`) informe.
+  if (empreinteDesFaits(r.partie.etat()) === faitsAvant) {
+    r.journal.length = lignes;
+    r.reprises.length = pas;
+    throw new ErreurDeGeste('regle', `${intention.type} sans effet${ceQueDitLeJeu(refusAvant, apres, resultat)}`);
   }
   r.gestes.push(geste);
-  absorber(r, resultat, r.gestes.length);
 }
 
 /** Le service `persisterLeHeros` de l'hôte texte : il ne persiste aucun héros, une partie se rejoue de son fichier
