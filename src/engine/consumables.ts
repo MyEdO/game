@@ -299,7 +299,7 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'si': return { kind: 'si', condition: f.condition, alors: bake(f.alors), ...(f.sinon ? { sinon: bake(f.sinon) } : {}) };
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
       case 'choix': return parOption(f, bake);
-      case 'repartition': return { ...f, effets: bake(f.effets) };
+      case 'repartition': return f.effets ? { ...f, effets: bake(f.effets) } : f;
     }
   };
   return bake(flow);

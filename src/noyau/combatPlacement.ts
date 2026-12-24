@@ -28,9 +28,11 @@ import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
 import { moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
 import { chebyshev } from '../engine/grid';
+import { trajetSubi } from './monde/lineOfSight';
 import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testerLaTraverseeDeZone } from './combat/triggeredTest';
+import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
 import { mountOf } from './mount';
@@ -66,10 +68,11 @@ const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, 
 /**
  * Après qu'un combattant a bougé, « dégage de son chemin » les combattants de Taille STRICTEMENT
  * inférieure dont la case se retrouve SOUS son empreinte (LDB 85 l.373-374 : un plus grand « se
- * déplace où il veut ») : chacun est poussé vers la case libre la plus proche, hors de l'empreinte.
+ * déplace où il veut ») : chacun est poussé vers la case libre la plus proche, hors de l'empreinte,
+ * et traverse les zones de son trajet (`applyZoneCrossings`).
  * Mute les `pos` en place ; l'appelant émet SCENE_DIRTY / re-set la bataille. Renvoie true si déplacé.
  */
-export function displaceSmaller(get: Get, mover: Combatant): boolean {
+export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean {
   const battle = get().battle;
   const scene = get().scene;
   if (!battle || !scene || !mover.pos || footprintN(mover) <= 1) return false;
@@ -79,7 +82,11 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
     if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
     if (!seChevauchent(scene, mover, c, get().catalogue)) continue; // pas sous l'empreinte du mover
     const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
-    if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
+    if (!free) continue;
+    const depart = { ...c.pos };
+    placerLeCouple(battle, scene, c, free);
+    applyZoneCrossings(get, set, c, trajetSubi(scene, depart, free));
+    moved = true;
   }
   return moved;
 }
@@ -201,7 +208,8 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 /** Traversée de zones persistantes (Mur de feu, LDB 47 — L11) au terme d'un déplacement :
  *  applique l'`onCross` des zones SANS `crossTest` et journalise (comportement inchangé) ; pour les
  *  zones GATÉES (Forêt d'épines, LDB 48 l.749 : « doit réussir un Test… sans posséder le Talent… »),
- *  route un `test` cadence-aware par le hook — succès → `onCross` sauté, échec → identique à `onCross`.
+ *  route un `test` cadence-aware par le hook — succès → `onCross` sauté, échec → identique à `onCross` ; un vortex touche
+ *  qui y entre (`toucherQuiEntre`).
  *  (La Téléportation ne « traverse » pas — apparition — et n'appelle pas ce helper.)
  *  `resolveCaster` résout via la primitive PARTAGÉE `actorIn` (docs/primitives.md, table des primitives — combat
  *  OU groupe) plutôt qu'une fermeture `inBattleId` ad hoc : un lanceur mort/inconscient (`dead`/États)
@@ -219,9 +227,10 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, scene, get().gameTime);
   battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, mover.id)));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
+  toucherQuiEntre(get, set, mover, path);
   if (mover.dead || isOutOfAction(mover, catalogue)) return;
   for (const z of battle.zones) {
-    if (!z.crossTest || !zoneTraversee(z, path, scene, catalogue)) continue;
+    if (!z.crossTest || !zoneTraversee(z, mover, path, scene, catalogue)) continue;
     const sansEffet = zoneSansEffetSur(z, mover, catalogue);
     if (sansEffet) {
       const b = get().battle;

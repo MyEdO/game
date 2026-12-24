@@ -7135,6 +7135,7 @@ export const fr = {
   'codex.flow.repartition': 'Le lanceur désigne des cibles ({n}){parmi}, {reprise} : {effet}',
   'codex.flow.repartition.distinctes': 'chacune une seule fois',
   'codex.flow.repartition.reprise': 'la même autant de fois qu’il veut',
+  'codex.flow.repartition.effetsDuSort': 'les effets du sort, sur sa Zone d’Effet autour de chacune',
   'codex.flow.repartition.parmi': ' (si {cond})',
   'codex.flow.choix': 'Au choix « {invite} » : {options}',
   'codex.flow.choix.option': '{label}{cout}{prix}{quand}, {effet}',

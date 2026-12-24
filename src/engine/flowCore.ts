@@ -812,8 +812,8 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme.
- *  - `repartition` : l'auteur du Flow désigne une cible, `nombre` + `parDR` fois, et `effets` se joue sur elle ; seul un
- *    sort en porte, joué une fois par lancer. VDM 06 l.427
+ *  - `repartition` : l'auteur du Flow désigne une cible, `nombre` + `parDR` fois, et `effets` se joue sur elle, ou, sans
+ *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 06 l.427 ; VDM 07 l.465
  */
 export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
@@ -927,9 +927,9 @@ export function spellOps<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' |
 }
 
 /** Le Flow d'un sort a-t-il quelque chose à jouer dans la passe du lanceur (`spellFlowFor`) : une op de sa cible `caster`, ou une
- *  répartition ? */
+ *  répartition à effets propres ? */
 export function aUnePasseDuLanceur<E = EffectOp>(flow: Flow<E> | undefined): boolean {
-  return spellOps(flow, 'caster').length > 0 || (!!flow && !walkFlow(flow, (n) => (n.kind === 'repartition' ? 'stop' : undefined)));
+  return spellOps(flow, 'caster').length > 0 || (!!flow && !walkFlow(flow, (n) => (n.kind === 'repartition' && n.effets ? 'stop' : undefined)));
 }
 
 /** OPS VISÉES d'un Flow de sort : celles de `spellOps`, sauf qu'un `test` joué dans la passe de cible
@@ -1004,7 +1004,8 @@ export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
  *  d'un AUTRE `on` devient un `sequence` vide (neutre) ; un `effet` non-ops est rattaché à la cible. Un nœud
  *  INTERACTIF (`test`, `choix`) se joue dans UNE seule passe, ENTIER (ses feuilles des deux `on`, que
  *  `runCombatFlow` adresse chacune à son porteur) : celle de la cible dès qu'il porte une feuille de
- *  cible ou n'en porte aucune, celle du lanceur sinon. Une `repartition` est de la passe du lanceur, jouée une fois. Une décision ou un jet n'est ainsi jamais joué deux
+ *  cible ou n'en porte aucune, celle du lanceur sinon. Une `repartition` est de la passe du lanceur, jouée une fois ;
+ *  sans effets propres, elle n'est d'aucune (`groupesDuSort`). Une décision ou un jet n'est ainsi jamais joué deux
  *  fois pour une même cible : la passe de cible se rejoue, elle, à chaque cible du lancement. */
 export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): Flow<E> {
   if (!flow) return { kind: 'sequence', etapes: [] };
@@ -1017,7 +1018,7 @@ export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'targe
       case 'test':
       case 'choix':
         return passeDuNoeud(f) === on ? f : vide;
-      case 'repartition': return on === 'caster' ? f : vide;
+      case 'repartition': return on === 'caster' && f.effets ? f : vide;
     }
   };
   return keep(flow);
@@ -1082,7 +1083,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
     case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
     case 'choix': return flow.options.some((o) => o.flow && flowPorteUneOp(o.flow, pred));
-    case 'repartition': return flowPorteUneOp(flow.effets, pred);
+    case 'repartition': return !!flow.effets && flowPorteUneOp(flow.effets, pred);
   }
 }
 
@@ -1209,7 +1210,7 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
     case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
     case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
     case 'choix': return parOption(flow, (f) => avecLesParticipants(f, participants));
-    case 'repartition': return { ...flow, effets: avecLesParticipants(flow.effets, participants) };
+    case 'repartition': return flow.effets ? { ...flow, effets: avecLesParticipants(flow.effets, participants) } : flow;
     case 'test': return flow;
     case 'effet': {
       const { effet } = flow;
@@ -1254,7 +1255,7 @@ export function reecrireFlow<E, T, C, D>(
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
     case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
     case 'choix': return f(parOption(flow, (n) => reecrireFlow(n, f)));
-    case 'repartition': return f({ ...flow, effets: reecrireFlow(flow.effets, f) });
+    case 'repartition': return f(flow.effets ? { ...flow, effets: reecrireFlow(flow.effets, f) } : flow);
     case 'effet': return f(flow);
   }
 }
@@ -1465,7 +1466,7 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate
       return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
     case 'choix':
       return flow.options.every((o, i) => !o.flow || walkFlow(o.flow, visit, [...chemin, 'options', i, 'flow']));
-    case 'repartition': return walkFlow(flow.effets, visit, [...chemin, 'effets']);
+    case 'repartition': return !flow.effets || walkFlow(flow.effets, visit, [...chemin, 'effets']);
     case 'effet': return true;
     default:
       flow satisfies never;

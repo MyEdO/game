@@ -90,8 +90,8 @@ import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/gra
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
 import { casesCouvrent, casesDeLaZdE } from './zones';
-import { meilleurCap } from './vortex';
-import { vortexDuSort } from '../../engine/spellRange';
+import { meilleurePose } from './vortex';
+import { toucheApresSaPose } from '../../engine/spellRange';
 import { determinationDe } from '../../engine/talentEffects';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
@@ -427,9 +427,9 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
 
 /** Les cases de la ZdE `forme` visée sur `visee` par un lanceur en `origine`, et ce qu'elles couvrent : quel que soit
  *  l'étage sur une grille, au même niveau au déplacement libre (`casesDeLaZdE`, comme `castCommitZone`). */
-const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: Pt): ((p: Pt) => boolean) => {
+const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: Pt, cat: Catalogue): ((c: Combatant) => boolean) => {
   const cases = casesDeLaZdE(forme, origine, visee, undefined, echelleDe(scene));
-  return (p) => casesCouvrent(cases, scene.deplacement === 'libre' ? p : { x: p.x, y: p.y }, scene);
+  return (c) => casesCouvrent(cases, scene.deplacement === 'libre' ? c : { ...c, pos: c.pos && { x: c.pos.x, y: c.pos.y } }, scene, cat);
 };
 
 /**
@@ -447,14 +447,15 @@ function bestAreaCenter(
   forme: FormeDeZdE,
   range: number | null,
   losAt: (pt: Pt) => boolean,
+  cat: Catalogue,
 ): { center: Pt; covered: number } | null {
   let best: { center: Pt; covered: number } | null = null;
   for (const h of heroes) {
     const center = h.pos!;
     if (range != null && distanceEntre(echelleDe(scene), enemyPos, center) > range) continue;
     if (!losAt(center)) continue;
-    const couvre = couvertureDeLaZdE(scene, forme, enemyPos, center);
-    const covered = heroes.filter((o) => couvre(o.pos!)).length;
+    const couvre = couvertureDeLaZdE(scene, forme, enemyPos, center, cat);
+    const covered = heroes.filter(couvre).length;
     if (
       !best || covered > best.covered ||
       (covered === best.covered && (center.x < best.center.x || (center.x === best.center.x && center.y < best.center.y)))
@@ -748,7 +749,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const canCast = !frenzied && spells.some((sp) => !sp.active && spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => (sp.range == null || fpDist(h) <= sp.range) && sp.landProb(h) > 0)
       : sp.shape === 'self' ? false
-        : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
+        : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt, cat)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
@@ -1223,12 +1224,12 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const sansCible = ctx(null);
         if (sansCible.landProb <= 0) continue;
         const forme = sp.shape.area;
-        const vortex = vortexDuSort(sp.data.effects);
-        if (vortex && forme.kind === 'disque') {
-          // Un vortex part du lanceur : ce que vaut son premier déplacement, vers le meilleur cap. VDM 02 l.80-81
+        if (forme.kind === 'disque' && toucheApresSaPose(sp.data.effects)) {
+          // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.80-81 ; VDM 07 l.465
           const presents = [enemy, ...squad, ...shootableHeroes].filter((c) => c.pos);
-          const { valeur } = meilleurCap({ ...enemy, pos }, sp.data, vortex, forme.rayon, presents, scene, sansCible, cat);
-          if (valeur > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: pos }, kind: 'incantationDeZone', utility: valeur * (vortex.nombre ?? 1), targetId: '', coord: pos });
+          const { valeur } = meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || distanceEntre(echelleDe(scene), pos, c.pos!) <= sp.range) && losAt(c.pos!), scene, sansCible, cat);
+          const net = valeur - prix(sansCible.landProb);
+          if (net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: pos }, kind: 'incantationDeZone', utility: net, targetId: '', coord: pos });
           continue;
         }
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
@@ -1238,8 +1239,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
           const center = cand.pos!;
           if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
-          const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center);
-          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter((e) => dansLaZone(e.pos!)), allies.filter((f) => dansLaZone(f.pos!)), sansCible) - prix(sansCible.landProb);
+          const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center, cat);
+          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter(dansLaZone), allies.filter(dansLaZone), sansCible) - prix(sansCible.landProb);
           if (!best || net > best.net) best = { center, net };
         }
         if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });

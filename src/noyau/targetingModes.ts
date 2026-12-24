@@ -701,7 +701,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     const approachPath = plan.path;
     const chargeFrom = { ...active.pos! };
     placerLeCouple(battle, get().scene, active, plan.dest, cat);
-    displaceSmaller(get, geom); // charge d'un grand : idem dégage les plus petits (85 l.373-374)
+    displaceSmaller(get, set, geom); // charge d'un grand : idem dégage les plus petits (85 l.373-374)
     for (const c of corpsDuCouple(battle, active)) get().orienterSelonLeChemin(c.id, approachPath);
     apresDeplacement = emettreLApproche(battle, active, approachPath, 'charge');
     applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
@@ -722,13 +722,13 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       const approachPath = plan.path;
       const moveFrom = { ...active.pos! };
       placerLeCouple(b, get().scene, active, plan.dest, cat);
-      displaceSmaller(get, geom);
+      displaceSmaller(get, set, geom);
       for (const c of corpsDuCouple(b, active)) get().orienterSelonLeChemin(c.id, approachPath);
       apresDeplacement = emettreLApproche(b, active, approachPath);
       applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11)
       journaliserLEscalade(get, active, approachPath);
       noteApproachMove(active, moveFrom); // LDB 21 l.27 — événement EN ATTENTE, scellé par l'attaque qui suit
-      set({ battle: { ...b, moveSnapshot: snapshot, movementUsed: (b.movementUsed ?? 0) + plan.cost, movedPreAction: b.movedPreAction || !b.acted, action: null, reachable: new Map(), preview: null } });
+      set({ battle: { ...get().battle!, moveSnapshot: snapshot, movementUsed: (b.movementUsed ?? 0) + plan.cost, movedPreAction: b.movedPreAction || !b.acted, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
     }
     if (option.freeKind) {
@@ -795,11 +795,11 @@ function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): voi
   if (!battle.reachable.has(k)) return;
   const from = { ...teleporte.pos };
   placerLeCouple(battle, scene, teleporte, pt, cat);
-  displaceSmaller(get, mountOf(battle, teleporte) ?? teleporte); // LDB 85 l.373-374
+  displaceSmaller(get, set, mountOf(battle, teleporte) ?? teleporte); // LDB 85 l.373-374
   get().orienterSelonLeChemin(teleporte.id, [from, pt]);
   for (const c of corpsDuCouple(battle, teleporte)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [{ ...pt }] });
   const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) }, cat);
-  set({ battle: { ...battle, ...suite, preview: null } });
+  set({ battle: { ...garanti(get().battle, teleporte.id, 'combat du téléporté'), ...suite, preview: null } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 

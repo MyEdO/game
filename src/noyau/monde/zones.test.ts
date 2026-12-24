@@ -246,10 +246,17 @@ describe('z-blind — zones authorées d’étage (#799)', () => {
     const tiles = barrierTilesFor([bz], mk({ id: 'm' }), CAT);
     expect(tiles).toEqual([{ x: 4, y: 4, z: 1 }]);
   });
+  it.each([[2, true], [1, false]])('un corps d’empreinte %i touche le mur par un bord : %s, à la traversée comme au Round (LDB 47 l.28)', (footprint, touche) => {
+    const mur: BattleZone = { label: 'Mur', tiles: [{ x: 5, y: 5 }], rounds: 2, onCross: [{ op: 'wounds', amount: 4 }] };
+    const corps = mk({ id: 'corps', pos: { x: 4, y: 4 }, footprint });
+    expect(zoneCovers(mur, corps)).toBe(touche);
+    expect(crossZones([mur], corps, [{ x: 4, y: 4 }], () => undefined, rng, idsDeTest, undefined, CAT).length > 0).toBe(touche);
+  });
+
   it('zoneCovers : rétro-compat z absent des deux côtés = z0 (aucune régression du legacy sans z)', () => {
     const wall: BattleZone = { label: 'Mur de feu', tiles: [{ x: 4, y: 4 }], rounds: 3 };
-    expect(zoneCovers(wall, { x: 4, y: 4 })).toBe(true);
-    expect(zoneCovers(wall, { x: 4, y: 4, z: 1 })).toBe(false);
+    expect(zoneCovers(wall, { pos: { x: 4, y: 4 } })).toBe(true);
+    expect(zoneCovers(wall, { pos: { x: 4, y: 4, z: 1 } })).toBe(false);
   });
 });
 

@@ -9,7 +9,7 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
-import { catalogStakeSchema, executeesDe, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../grammaire/mecanique';
+import { catalogStakeSchema, deplacementDuVortexSchema, executeesDe, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../grammaire/mecanique';
 import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../engine/ops';
 import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
@@ -118,6 +118,7 @@ const doc = document(
     nature: enumNomme({ rencontre: 'Rencontre de voyage' }).optional(),
     lieu: ref('milieu').optional(),
     categorie: enumNomme({ positives: 'Positives', fortuites: 'Fortuites', dangereuses: 'Dangereuses' }).optional(),
+    deplacement: deplacementDuVortexSchema.optional(),
   },
   {
     kind: { label: 'Sorte', hint: 'Tirée au dé, qu’elle porte, ou lue par une valeur de la partie (un compteur), sans dé' },
@@ -128,6 +129,7 @@ const doc = document(
     nature: { label: 'Nature de la table', hint: 'Rencontre de voyage : une scène du groupe, tirée par une Étape ou un jour de trajet' },
     lieu: { label: 'Lieu', hint: 'Le milieu où la rencontre se tire ; vide, en tout lieu' },
     categorie: { label: 'Catégorie de rencontre', hint: 'La catégorie que tirent les Activités de l’Étape ; vide, tirée à chaque Étape' },
+    deplacement: { label: 'Déplacement du vortex', hint: 'La distance de chaque déplacement et le Test qui en choisit la direction au lancement' },
   },
   {
     // La vue `effectTableRows` : les rangées à `id` (`rangeesNommees`, `src/data/schemas/catalogue/effectTables.ts`), une fiche chacune.

@@ -2684,8 +2684,6 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     rendu: ref('rendu').optional(),
     vortex: marquerProduit(nommerChamps(z.strictObject({
       mouvements: ref('table'),
-      distance: diceSpecSchema,
-      trajectoire: z.lazy(() => flowTestSchema),
       nombre: z.number().int().min(2).optional(),
       coeur: marquerProduit(nommerChamps(z.strictObject({ diametre: formuleSansTirageSchema, effets: liens.flow() }), { diametre: { label: "diamètre en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, effets: { label: "effets sur la cible touchée" } }), 'declarationsDOpsRecursives', 'zone.vortex.coeur').optional(),
       petits: marquerProduit(nommerChamps(z.strictObject({
@@ -2702,7 +2700,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
       }), 'declarationsDOpsRecursives', 'zone.vortex.petits').optional(),
       maison: maisonSchema.optional(),
     }), {
-      mouvements: { label: "Tableau de mouvements", texte: { regime: "technique" } }, distance: { label: "distance de chaque déplacement (m)" }, trajectoire: { label: "Test de trajectoire" },
+      mouvements: { label: "Tableau de mouvements", texte: { regime: "technique" } },
       nombre: { label: "nombre de vortex" }, coeur: { label: "cœur" }, petits: { label: "vortex plus petits" }, maison: { label: "Arbitrage maison", texte: { regime: "technique" } },
     }), 'declarationsDOpsRecursives', 'zone.vortex').optional(),
   }).superRefine(refusDuDRPerduAuRound('perRound')).superRefine((v, ctx) => {
@@ -3879,6 +3877,11 @@ const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...m
 /** Le Test de flux. */
 export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeFlux, metaDeLAjoutDuTestDeFlux, opposeSchema);
 
+/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`). VDM 02 l.80-83 */
+export const deplacementDuVortexSchema = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ distance: diceSpecSchema, trajectoire: flowTestSchema }), {
+  distance: { label: 'distance de chaque déplacement (m)' }, trajectoire: { label: 'Test de trajectoire' },
+}), 'deplacementDuVortexSchema', 'deplacement'), { raison: 'le déplacement des vortex, que seul leur Tableau de mouvements porte', ticket: 5725 });
+
 /** Le Test de flux de la famille du monde (`REGIMES_DU_MONDE`), que `jouerLaRangee` joue par `runFlow`, une fois par héros
  *  visé, sur ses voies au choix (`champsDesVoies`). DSLF 060 l.51 ; DSLF 088 l.11 */
 const flowTestDuMondeSchema = testDeDonnee(
@@ -4917,17 +4920,17 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
   const repartition = variante('Répartition', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('repartition'),
     nombre: formuleSansTirageSchema.optional(),
-    parDR: formuleParDRSchema,
+    parDR: formuleParDRSchema.optional(),
     distinctes: z.literal(true).optional(),
     parmi: condition.optional(),
-    effets: renvoi,
+    effets: renvoi.optional(),
   }), {
     kind: { label: 'type' },
     nombre: { label: 'désignations de base', hint: 'Absent : aucune sans DR', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-    parDR: { label: 'désignations par DR' },
+    parDR: { label: 'désignations par DR', hint: 'Absent : le nombre de base seul' },
     distinctes: { label: 'cibles distinctes', hint: 'Absent : la même cible se désigne plusieurs fois' },
     parmi: { label: 'désignable si', hint: 'Jugée sur chaque cible que le sort touche ou, sans zone ni nombre de cibles, à sa portée' },
-    effets: { label: 'effets sur la cible désignée' },
+    effets: { label: 'effets sur la cible désignée', hint: 'Absent : ceux du sort, sur sa Zone d’Effet autour de la cible désignée' },
   }), 'arbreDeFlow', 'flow.repartition'));
   const toutes = z.discriminatedUnion('kind', [...communes, repartition]);
   // Le type de sortie est celui de toutes les formes, que lisent les marcheurs de Flow.

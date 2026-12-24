@@ -84,7 +84,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
         });
       }).join(' / ') });
     }
-    case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: flowSummary(f.effets, etats, cat) });
+    case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: f.effets ? flowSummary(f.effets, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
   }
 }
 
@@ -151,7 +151,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
         return rows.length ? [{ t: 'sub', label: dataLabel(o.label) }, ...rows] : [];
       });
     }
-    case 'repartition': return flowOpRows(f.effets, etats, cat);
+    case 'repartition': return f.effets ? flowOpRows(f.effets, etats, cat) : [];
   }
 }
 

@@ -24480,44 +24480,117 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "test",
-          "test": {
-            "characteristic": "force-mentale",
-            "difficulty": "intermediaire",
-            "label": "Résister à la pétrification",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
                 {
-                  "op": "moveScale",
-                  "num": 0,
-                  "den": 1
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "fabrique"
+                  }
                 },
                 {
-                  "op": "noBreath"
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "demoniaque"
+                  }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Contact doré : Après avoir lancé ce Sort, la prochaine créature vivante que vous touchez se transforme en statue dorée."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Contact doré : Sous forme de statue, la cible ne peut pas voir, entendre ou sentir quoi que ce soit"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Contact doré : La cible est considérée comme ayant un Bonus d'Endurance de 10, mais elle subit des Blessures normalement. Si elle en reçoit, le Sort prend immédiatement fin."
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
                 }
               ]
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "label": "Résister à la pétrification",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "moveScale",
+                    "num": 0,
+                    "den": 1
+                  },
+                  {
+                    "op": "noBreath"
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "aveugle"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "assourdi"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "loseTurn"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "loseTurn"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : Après avoir lancé ce Sort, la prochaine créature vivante que vous touchez se transforme en statue dorée."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : Sous forme de statue, la cible ne peut pas voir, entendre ou sentir quoi que ce soit"
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : La cible est considérée comme ayant un Bonus d'Endurance de 10, mais elle subit des Blessures normalement. Si elle en reçoit, le Sort prend immédiatement fin."
+                  }
+                ]
+              }
             }
           }
         }
@@ -24893,32 +24966,117 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "test",
-          "test": {
-            "characteristic": "force-mentale",
-            "difficulty": "intermediaire",
-            "label": "Résister à la pétrification",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
                 {
-                  "op": "moveScale",
-                  "num": 0,
-                  "den": 1
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "fabrique"
+                  }
                 },
                 {
-                  "op": "noBreath"
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "demoniaque"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
                 }
               ]
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "label": "Résister à la pétrification",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "moveScale",
+                    "num": 0,
+                    "den": 1
+                  },
+                  {
+                    "op": "noBreath"
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "aveugle"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "assourdi"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "loseTurn"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "loseTurn"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : Après avoir lancé ce Sort, la prochaine créature vivante que vous touchez se transforme en statue dorée."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : Sous forme de statue, la cible ne peut pas voir, entendre ou sentir quoi que ce soit"
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : La cible est considérée comme ayant un Bonus d'Endurance de 10, mais elle subit des Blessures normalement. Si elle en reçoit, le Sort prend immédiatement fin."
+                  }
+                ]
+              }
             }
           }
         },
@@ -24934,17 +25092,7 @@
                 "vortex": {
                   "mouvements": {
                     "id": "vdm-mouvements-du-vortex"
-                  },
-                  "distance": {
-                    "n": 2,
-                    "sides": 10
-                  },
-                  "trajectoire": {
-                    "characteristic": "force-mentale",
-                    "difficulty": "accessible",
-                    "label": "Diriger le vortex"
-                  },
-                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round."
+                  }
                 }
               }
             ]
@@ -28279,7 +28427,8 @@
       "span": "diameter",
       "meters": {
         "bonusOf": "force-mentale"
-      }
+      },
+      "maison": "Chaque groupe est la Zone d’Effet centrée sur un ennemi à portée, et touche tous ceux qu’elle couvre. Une cible que deux groupes couvrent n’est touchée qu’une fois."
     },
     "duration": {
       "kind": "instant"
@@ -28334,46 +28483,48 @@
           }
         },
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "zone",
-                "shape": "disc",
-                "vortex": {
-                  "mouvements": {
-                    "id": "vdm-mouvements-du-vortex"
-                  },
-                  "distance": {
-                    "n": 2,
-                    "sides": 10
-                  },
-                  "trajectoire": {
-                    "characteristic": "force-mentale",
-                    "difficulty": "accessible",
-                    "label": "Diriger le vortex"
-                  },
-                  "nombre": 4,
-                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round. Les quatre vortex font un déplacement, puis disparaissent : le Sort est Instantané."
+          "kind": "choix",
+          "invite": "Que soufflent les Quatre Vents ?",
+          "options": [
+            {
+              "id": "vortex",
+              "label": "Faites apparaître 4 Vortex aléatoires",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "zone",
+                      "shape": "disc",
+                      "vortex": {
+                        "mouvements": {
+                          "id": "vdm-mouvements-du-vortex"
+                        },
+                        "nombre": 4,
+                        "maison": "Les quatre vortex font un déplacement, puis disparaissent : le Sort est Instantané."
+                      }
+                    }
+                  ]
                 }
               }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Que soufflent les Quatre Vents ! : Faites apparaître 4 *Vortex aléatoires* (page 20) ou choisissez 4 groupes d'ennemis à portée."
+            },
+            {
+              "id": "groupes",
+              "label": "Choisissez 4 groupes d'ennemis à portée",
+              "flow": {
+                "kind": "repartition",
+                "nombre": 4,
+                "distinctes": true,
+                "parmi": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                }
               }
-            ]
-          }
+            }
+          ]
         }
       ]
     },
@@ -28550,17 +28701,7 @@
                 "vortex": {
                   "mouvements": {
                     "id": "vdm-mouvements-du-vortex"
-                  },
-                  "distance": {
-                    "n": 2,
-                    "sides": 10
-                  },
-                  "trajectoire": {
-                    "characteristic": "force-mentale",
-                    "difficulty": "accessible",
-                    "label": "Diriger le vortex"
-                  },
-                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round."
+                  }
                 }
               }
             ]
@@ -30685,6 +30826,31 @@
           }
         },
         {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 4,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "beginPsych",
+                  "type": {
+                    "id": "peur"
+                  },
+                  "indice": 2
+                }
+              ]
+            }
+          }
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -30701,7 +30867,7 @@
                     "ops": [
                       {
                         "op": "suffocate",
-                        "durationRounds": 2
+                        "durationRounds": 1
                       }
                     ]
                   }
@@ -30709,15 +30875,6 @@
                 "vortex": {
                   "mouvements": {
                     "id": "vdm-mouvements-du-vortex"
-                  },
-                  "distance": {
-                    "n": 2,
-                    "sides": 10
-                  },
-                  "trajectoire": {
-                    "characteristic": "force-mentale",
-                    "difficulty": "accessible",
-                    "label": "Diriger le vortex"
                   },
                   "coeur": {
                     "diametre": 1,
@@ -30730,19 +30887,31 @@
                         "de": "option"
                       },
                       "alors": {
-                        "kind": "test",
-                        "test": {
-                          "skill": {
-                            "id": "calme"
-                          },
-                          "difficulty": "intermediaire",
-                          "menace": "magie"
+                        "kind": "si",
+                        "condition": {
+                          "kind": "all",
+                          "of": [
+                            {
+                              "kind": "compare",
+                              "subject": {
+                                "who": "target",
+                                "characteristic": "force"
+                              },
+                              "op": "<=",
+                              "value": 0
+                            },
+                            {
+                              "kind": "compare",
+                              "subject": {
+                                "who": "target",
+                                "characteristic": "force-mentale"
+                              },
+                              "op": "<=",
+                              "value": 0
+                            }
+                          ]
                         },
-                        "reussite": {
-                          "kind": "sequence",
-                          "etapes": []
-                        },
-                        "echec": {
+                        "alors": {
                           "kind": "effet",
                           "effet": {
                             "type": "ops",
@@ -30753,36 +30922,50 @@
                               }
                             ]
                           }
+                        },
+                        "sinon": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "calme"
+                            },
+                            "difficulty": "intermediaire",
+                            "gate": {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "trait",
+                                "ref": {
+                                  "id": "fabrique"
+                                }
+                              }
+                            },
+                            "menace": "magie"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "kill"
+                                }
+                              ]
+                            }
+                          }
                         }
                       }
                     }
-                  },
-                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round."
+                  }
                 }
               }
             ]
-          }
-        },
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 4,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Cendre et poussière : Cette sphère d'obscurité bordée de violet fait 1 mètre de diamètre, provoque la *Peur (2)* et désintègre tout ce qu'elle touche. Les obstacles comme les murs et les portes se consument automatiquement."
-                }
-              ]
-            }
           }
         }
       ]
@@ -33986,15 +34169,6 @@
                   "mouvements": {
                     "id": "vdm-mouvements-du-vortex"
                   },
-                  "distance": {
-                    "n": 2,
-                    "sides": 10
-                  },
-                  "trajectoire": {
-                    "characteristic": "force-mentale",
-                    "difficulty": "accessible",
-                    "label": "Diriger le vortex"
-                  },
                   "petits": {
                     "nombre": {
                       "every": 2,
@@ -34023,7 +34197,7 @@
                       }
                     }
                   },
-                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round."
+                  "maison": "Un vortex que le Tableau de mouvements laisse sur place ne s’est pas déplacé : il ne produit aucun petit vortex."
                 }
               }
             ]

@@ -12,7 +12,7 @@ import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
 import {
   auContact,
-  debordDuCorps,
+  distanceAuSol,
   EN_DECA_M,
   footprintTiles,
   footprintN,
@@ -383,9 +383,9 @@ export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: 
  *  - effets DÉCLENCHÉS d'aire (`TriggeredEffect.on = {near, radiusMeters}`, triggeredEffects : tout
  *    Trait/Talent/Atout/État qui pose une zone SOURCE-AGNOSTIQUE → `GameOp[]` à chaque cible).
  * Le tri par distance sert le plafond « N plus proches » (Tir de zone) ; les autres applicateurs sont
- * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : centre à centre, moins le débord du corps,
- * `debordDuCorps`, Z-AWARE #798) est surchargeable pour une distance d'EMPREINTE (footprint-aware, `distanceDeCombat`)
- * quand la Taille des combattants compte (effets déclenchés d'aire centrés sur un combattant).
+ * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : du centre au corps du combattant, `distanceAuSol`,
+ * Z-AWARE #798) est surchargeable pour une distance entre deux corps (`distanceDeCombat`), celle des effets déclenchés
+ * d'aire centrés sur un combattant.
  * CHOIX z du défaut : une aire de zone (souffle, munition, zone déclenchée) est HORIZONTALE — elle ne
  * porte qu'un centre `Pt` (jamais de portée verticale à mesurer) ; le défaut ne compte donc QUE les
  * combattants du MÊME étage que `center` (`memeNiveau`), les autres valant `Infinity` (hors rayon,
@@ -396,7 +396,7 @@ export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: 
 export function combatantsWithinRadius(
   scene: Scene | null, center: Pt, radiusTiles: number, combatants: Combatant[], filter?: (c: Combatant) => boolean,
   dist: (center: Pt, c: Combatant) => number = (ctr, c) =>
-    memeNiveau(scene, ctr, c.pos!) ? distanceEntre(echelleDe(scene), ctr, c.pos!) - debordDuCorps(scene, c) : Infinity,
+    memeNiveau(scene, ctr, c.pos!) ? distanceAuSol(scene, { pos: ctr }, { ...c, pos: c.pos! }) : Infinity,
 ): Combatant[] {
   return combatants
     .filter((c) => c.pos && dist(center, c) <= radiusTiles && (!filter || filter(c)))

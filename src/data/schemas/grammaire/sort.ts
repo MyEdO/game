@@ -10,6 +10,7 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
+import { choixDuLancement } from '../../../engine/spellRange';
 import {
   attendUnArgument,
   carriedFlows,
@@ -87,16 +88,25 @@ export const spellDurationSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
 ]);
 
+/** Le chemin `chemin` d'un nœud des effets `flow`, compté depuis l'option du choix fait au lancement qui le porte. VDM 07 l.465 */
+function sousLeChoixDuLancement(flow: Flow<unknown>, chemin: readonly (string | number)[]): readonly (string | number)[] {
+  const rang = chemin.indexOf('options');
+  const noeud = choixDuLancement(flow)?.noeud;
+  const porteur = rang === 0 ? flow : rang === 2 && flow.kind === 'sequence' ? flow.etapes[Number(chemin[1])] : undefined;
+  return porteur && porteur === noeud ? chemin.slice(rang + 3) : chemin;
+}
+
 /** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui
  *  les lisent aux feuilles `on: caster` : une zone et un rebond par sort, chacun dans une feuille `on: caster` de premier
- *  niveau, joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 */
+ *  niveau, ou d'une option du choix fait au lancement (`choixDuLancement`), joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 */
 function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
   const vues = { zone: 0, chain: 0 };
   const nom = { zone: 'la zone', chain: 'le rebond' } as const;
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
     const feuille = noeud.effet;
-    const premierNiveau = chemin.length === 0 || (chemin.length === 2 && chemin[0] === 'etapes');
+    const sous = sousLeChoixDuLancement(flow, chemin);
+    const premierNiveau = sous.length === 0 || (sous.length === 2 && sous[0] === 'etapes');
     feuille.ops.forEach((o, i) => {
       if (o.op !== 'zone' && o.op !== 'chain') return;
       const path = [...chemin, 'effet', 'ops', i];
@@ -124,7 +134,7 @@ function refuserLeGabaritHorsDUneSource(flow: Flow<unknown>, ctx: z.RefinementCt
 }
 
 /** Une répartition se joue une fois par lancer, après ses cibles (`applyCast`, `noyau/combatFlow.ts`) : jamais sous un Test,
- *  un choix joué par cible, une autre répartition ou le Flow que porte une op. Le `choix` racine se joue une fois au lancer.
+ *  un choix joué par cible, une autre répartition ou le Flow que porte une op. Le choix fait au lancement (`choixDuLancement`) se joue une fois au lancer.
  *  VDM 06 l.427 */
 function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.RefinementCtx, chemin: readonly (string | number)[] = []): void {
   walkFlow(flow, (noeud, ici) => {
@@ -133,7 +143,8 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
       return;
     }
     if (noeud.kind !== 'repartition') return;
-    const sous = ici[0] === 'options' ? ici.slice(3) : ici;
+    const sous = sousLeChoixDuLancement(flow, ici);
+    if (noeud.nombre === undefined && !noeud.parDR) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'nombre'], message: 'une répartition porte son nombre de désignations, par DR ou de base.' });
     if (chemin.length || sous.some((cle) => ['reussite', 'echec', 'options', 'effets'].includes(String(cle))))
       ctx.addIssue({ code: 'custom', path: [...chemin, ...ici], message: 'une répartition se joue une fois par lancer : l’écrire hors de tout Test, choix par cible, autre répartition ou effet différé.' });
   });

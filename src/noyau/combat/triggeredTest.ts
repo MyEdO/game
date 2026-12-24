@@ -21,6 +21,7 @@
  * depuis `get()`/`hero`, jamais capturé (zéro closure dans le pending).
  */
 import { garanti } from '../../lib/garanti';
+import { tableTotale } from '../../lib/tableTotale';
 import { nomDe } from '../../engine/nom';
 import {
   rollTest,
@@ -57,7 +58,6 @@ import {
 } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
-import { caracDuCombattant, quantiteParDR, valeurSansTirage } from '../../engine/formule';
 import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -134,7 +134,8 @@ import {
   type BandLigne,
 } from '../rollSeam';
 import { choixDeploye, choixDu, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type NoeudDeChoix, type OptionOuverte } from '../choixDeFlow';
-import { HORIZON_DE_BENEFICE, meilleureCible, meilleureOption } from '../monde/aiSpellValue';
+import { HORIZON_DE_BENEFICE, meilleureCible, meilleureOption, nombreDeDesignations } from '../monde/aiSpellValue';
+import { meilleurGroupe } from '../monde/vortex';
 import { designeGaranti, malusDeLaLigne, rollLine, type RollLineParts, type RollLineSpec } from '../ligneDeJet';
 import { conditionsTenues } from '../soldeDuJet';
 import { type BuiltCascadeStep } from '../stepBrand';
@@ -171,7 +172,7 @@ import { campSpend, spendableAdvantage } from './advantagePool';
 import { t } from '../../i18n';
 import { conditionCtxDe, payerLePrix, prixDeLEtape } from '../bourseFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
+import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap, toucherLesCouverts } from '../combatFlow';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
 
 /** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
@@ -722,9 +723,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     },
     repartition: (node, reste) => {
       const lanceur = garanti(ctx.caster, oc.auteurId ?? undefined, 'lanceur de la répartition');
-      const referent = caracDuCombattant(lanceur, catalogue);
-      const total = Math.floor(valeurSansTirage(node.nombre ?? 0, referent, catalogue) + quantiteParDR(node.parDR, oc, referent, catalogue));
-      jouerLaRepartition(vivant, { noeud: node, rang: 1, total, ids: oc.ciblesDesignables ?? [] }, reste());
+      jouerLaRepartition(vivant, { noeud: node, rang: 1, total: nombreDeDesignations(node, oc, lanceur, catalogue), ids: oc.ciblesDesignables ?? [] }, reste());
       return FIN_DU_FLOW;
     },
     fin: () => undefined,
@@ -980,25 +979,44 @@ function designerLaPersonne(ctx: ExecCtx, cible: Combatant, effet: EffectOp, oc:
   return fluxDEnvers(effet, auto, !!auto && sontAmis(cible, auto));
 }
 
-/** Les combattants que le lanceur peut désigner : encore en jeu, et admis par la condition du nœud. */
-function ciblesADesigner(ctx: ExecCtx, { noeud, ids }: RepartitionEnCours): Combatant[] {
+/** Les combattants que le lanceur peut désigner : encore en jeu, admis par la condition du nœud, et dont le groupe a encore
+ *  quelqu'un à toucher. */
+function ciblesADesigner(ctx: ExecCtx, { noeud, ids, groupes }: RepartitionEnCours): Combatant[] {
   const { catalogue } = ctx.get();
   return ids.flatMap((id) => {
     const c = actorIn(ctx.get(), id);
-    return c && !c.dead && !c.outOfRencontre && (!noeud.parmi || evalCondition(noeud.parmi, conditionsDuFlow({ ...ctx, target: c }, catalogue), catalogue)) ? [c] : [];
+    return c && !c.dead && !c.outOfRencontre && (!groupes || groupes.couverts[id].length > 0) && (!noeud.parmi || evalCondition(noeud.parmi, conditionsDuFlow({ ...ctx, target: c }, catalogue), catalogue)) ? [c] : [];
   });
 }
 
-/** La répartition une fois `id` désigné : le rang suivant, `id` retiré si les cibles sont distinctes. */
-const repartitionSuivante = (e: RepartitionEnCours, id: string): RepartitionEnCours =>
-  ({ ...e, rang: e.rang + 1, ids: e.noeud.distinctes ? e.ids.filter((x) => x !== id) : e.ids });
+/** La répartition une fois `id` désigné : le rang suivant, `id` retiré si les cibles sont distinctes, et ceux que son groupe a
+ *  touchés retirés de tous les autres. */
+const repartitionSuivante = (e: RepartitionEnCours, id: string): RepartitionEnCours => ({
+  ...e, rang: e.rang + 1, ids: e.noeud.distinctes ? e.ids.filter((x) => x !== id) : e.ids,
+  ...(e.groupes ? { groupes: { ...e.groupes, couverts: tableTotale(Object.keys(e.groupes.couverts), (x) => e.groupes!.couverts[x].filter((c) => !e.groupes!.couverts[id].includes(c))) } } : {}),
+});
+
+/** Ce que joue la désignation de `cible` : les effets du nœud sur elle, ou ceux du lancer sur chacun de son groupe. */
+function jouerLaDesignation(ctx: ExecCtx, { noeud, groupes }: RepartitionEnCours, cible: Combatant): void {
+  if (!groupes) { runCombatFlow({ ...ctx, target: cible }, garanti(noeud.effets, ctx.label, 'effets de la répartition')); return; }
+  const lanceur = garanti(ctx.caster, ctx.label, 'lanceur de la répartition');
+  enfilerAuJournal(ctx.get, ctx.set, toucherLesCouverts(ctx.get, ctx.set, lanceur, groupes.lancer, groupes.couverts[cible.id].flatMap((id) => actorIn(ctx.get(), id) ?? [])), lanceur.id);
+}
+
+/** La désignation qui vaut le plus pour `lanceur` parmi `cibles`, à égalité la première ; aucune si aucune ne vaut rien. */
+function designationDOffice(ctx: ExecCtx, lanceur: Combatant, { noeud, groupes }: RepartitionEnCours, cibles: readonly Combatant[]): Combatant | undefined {
+  const evalue = { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: ctx.get().catalogue, drDOption: ctx.opsCtx?.drDOption };
+  if (!groupes) return meilleureCible(lanceur, garanti(noeud.effets, ctx.label, 'effets de la répartition'), cibles, evalue);
+  const mieux = meilleurGroupe(lanceur, groupes.lancer.spell, cibles.map((c) => ({ centre: c, couverts: groupes.couverts[c.id].flatMap((id) => actorIn(ctx.get(), id) ?? []) })), { ...evalue, landProb: 1 });
+  return mieux?.item.centre;
+}
 
 /**
  * Joue les désignations restantes d'une RÉPARTITION, puis la continuation `after`. Lanceur SURFACÉ : une étape
  * `cibleRepartie` par désignation, à son siège, dont il peut se passer ; sinon chacune va à la cible qui vaut le plus
- * (`meilleureCible`), à égalité la moins servie, et s'arrête quand aucune ne vaut rien. VDM 06 l.427 ; VDM 09 l.340 ; Lustria 78 l.77, l.105
+ * (`designationDOffice`), à égalité la moins servie, et s'arrête quand aucune ne vaut rien. VDM 06 l.427 ; VDM 09 l.340 ; Lustria 78 l.77, l.105
  */
-function jouerLaRepartition(ctx: ExecCtx, depart: RepartitionEnCours, after: Flow): void {
+export function jouerLaRepartition(ctx: ExecCtx, depart: RepartitionEnCours, after: Flow): void {
   const lanceur = garanti(ctx.caster, ctx.label, 'lanceur de la répartition');
   const servies: string[] = [];
   const fois = (c: Combatant): number => servies.filter((id) => id === c.id).length;
@@ -1018,9 +1036,9 @@ function jouerLaRepartition(ctx: ExecCtx, depart: RepartitionEnCours, after: Flo
       }));
       return;
     }
-    const cible = meilleureCible(lanceur, e.noeud.effets, [...cibles].sort((a, b) => fois(a) - fois(b)), { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: ctx.get().catalogue, drDOption: ctx.opsCtx?.drDOption });
+    const cible = designationDOffice(ctx, lanceur, e, [...cibles].sort((a, b) => fois(a) - fois(b)));
     if (!cible) break;
-    runCombatFlow({ ...ctx, target: cible }, e.noeud.effets);
+    jouerLaDesignation(ctx, e, cible);
     servies.push(cible.id);
     e = repartitionSuivante(e, cible.id);
   }
@@ -1312,7 +1330,7 @@ export const TABLES = {
       const lanceur = oc.caster ?? hero;
       const ctx: ExecCtx = { get, set, target: lanceur, caster: lanceur, label: nomDeSource(oc), opsCtx: oc };
       const cible = ciblesADesigner(ctx, e).find((c) => c.id === step.chosen);
-      if (cible) runCombatFlow({ ...ctx, target: cible }, e.noeud.effets);
+      if (cible) jouerLaDesignation(ctx, e, cible);
       jouerLaRepartition(ctx, cible ? repartitionSuivante(e, cible.id) : { ...e, rang: e.total + 1 }, step.meta?.after ?? EMPTY_FLOW);
       return { applique: drainPendingLog(get, set).map((entree) => entree.entree) };
     },
