@@ -7,7 +7,7 @@ import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
-import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
+import { SEIGNEUR, type Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -42,7 +42,6 @@ import {
   gouvernementJoue,
   ouvriersDe,
   recettes,
-  SEIGNEUR,
   siegeDuHeros,
   siegesTenus,
   tenueParLaPartie,

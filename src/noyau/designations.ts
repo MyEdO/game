@@ -83,8 +83,9 @@ import { nomEnVue } from './visionDuGroupe';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import { SEIGNEUR } from '../data/schemas/grammaire/gouvernement';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
-import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, SEIGNEUR, villeDe } from './villes';
+import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
 import { garanti } from '../lib/garanti';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */

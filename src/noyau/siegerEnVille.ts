@@ -12,7 +12,7 @@ import type { CascadeStep } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant, EffectSource } from '../engine/types';
-import type { Gouvernement, Siege } from '../data/schemas/grammaire/gouvernement';
+import { SEIGNEUR, type Gouvernement, type Siege } from '../data/schemas/grammaire/gouvernement';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -33,7 +33,6 @@ import {
   ecrireLaVille,
   gouvernementEnPlace,
   gouvernementJoue,
-  SEIGNEUR,
   siegeDeLElection,
   siegeDuHeros,
   siegesTenus,

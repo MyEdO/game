@@ -175,7 +175,7 @@ export function zonesDeLaVille(etat: Partie, tenue: TenueAuCommerce): Partial<Zo
       ligne('sous', enSuite([sousDuLieu(v), v.conseil])), ligne('services', t('ecran.gouverner.gouverner')), ligne('pied', pied),
       ...v.assis.map((h) => avecIcone(puce(h.id, h.siege, null), SERVICES.charges)),
     ]), SERVICES.ville)],
-    'commerce.services': (Object.keys(SERVICES) as (keyof typeof SERVICES)[]).flatMap((id) => (contenu[id] ? [avecIcone({ ...entite(id, t(`ecran.gouverner.service.${id}`), []), ...contenu[id] }, SERVICES[id])] : [])),
+    'commerce.services': (Object.entries(SERVICES) as [keyof typeof SERVICES, IconId][]).flatMap(([id, icone]) => (contenu[id] ? [avecIcone({ ...entite(id, t(`ecran.gouverner.service.${id}`), []), ...contenu[id] }, icone)] : [])),
     'commerce.rumeur': [], 'commerce.main': [], 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [],
     'fenetre.gestes': [quitterLeLieu(t('ecran.gouverner.quitter'))],
   };
