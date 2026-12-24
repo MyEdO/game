@@ -38,6 +38,7 @@ import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../da
 import type { RNG } from '../../engine/dice';
 import { carriereActuelle, refusDuParcours } from '../../engine/pnjDeCarriere';
 import type { PorteurDeFiche } from '../../engine/statblock';
+import { refusDesGabarits } from '../../engine/gabaritsDeCreature';
 import { porteurDuProfil } from '../../engine/trappingChoices';
 import { spawnEnemy } from '../monde/spawn';
 import { individuDeRace, nomSurLaGraine } from '../monde/sceneNpc';
@@ -92,7 +93,7 @@ interface EngagementDuBrouillon {
  *  `PorteurDeFiche`, et le nom et le sexe de la personne qu'elle est ; sans sexe, ceux de la créature ; sans nom, tiré sur l'id du
  *  héros (`herosDeLEngagement`). MyEdO/game#5958 ;
  *  MyEdO/game#7489 */
-export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours'> { nom?: string; sexe?: Sexe }
+export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours' | 'gabarits'> { nom?: string; sexe?: Sexe }
 
 /** La personne qu'une offre propose d'engager : son profil, sa carrière et le Niveau qu'elle y a atteint. */
 export type PersonneAEngager = z.output<typeof executantSchema>;
@@ -143,11 +144,14 @@ interface EngagementDUneFiche { fiche: HorsDesignation<FicheDeCreature>; id?: Ho
  *  MyEdO/game#5958 */
 export type HerosEngage = EngagementDuBrouillon | { pretire: IdDePretire } | EngagementDUneFiche;
 
-/** Ce qui refuse la fiche `f` sous `cat` : une créature inconnue, ou son parcours refusé au porteur du profil de la
- *  créature (`refusDuParcours`) ; `null` si elle est admise. MyEdO/game#5958 */
+/** Ce qui refuse la fiche `f` sous `cat` : une créature inconnue, ses gabarits refusés à cette créature (`refusDesGabarits`),
+ *  ou son parcours refusé au porteur du profil de la créature (`refusDuParcours`) ; `null` si elle est admise.
+ *  MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
 export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RaisonDuRefus | null {
   const creature = entreeDe('creatures', f.ref, cat);
   if (!creature) return { motif: 'ficheInconnue', id: f.ref };
+  const fautes = refusDesGabarits(f.gabarits ?? [], f.ref, cat);
+  if (fautes.length) return { motif: 'gabaritsRefuses', id: f.ref, fautes };
   return (f.parcours && refusDuParcours(f.parcours, porteurDuProfil(creature, cat), cat)) ?? null;
 }
 

@@ -8,6 +8,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { spawnEnemy, statblockDeLaCreature } from './spawn';
+import { ficheDEntite } from './sceneNpc';
+import type { SceneEntity } from './scene';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -177,7 +179,7 @@ const cat = catalogueDeTest(livre);
 
 /** Les gabarits de fixture `gabarits`, au type de l'entité (ids hors de l'union générée). */
 const fixtures = (gabarits: readonly { id: string; choix?: object }[]): GabaritApplique[] => gabarits as never;
-const spawn = (ref: string, gabarits: readonly { id: string; choix?: object }[]) => spawnEnemy({ ref }, `${ref}-1`, undefined, { gabarits: fixtures(gabarits) }, cat);
+const spawn = (ref: string, gabarits: readonly { id: string; choix?: object }[]) => spawnEnemy({ ref, gabarits: fixtures(gabarits) }, `${ref}-1`, undefined, undefined, cat);
 const profil = (c: Combatant) => CHAR_KEYS.map((k) => c.characteristics[k]);
 const valeur = (c: Combatant, id: string, spec?: string) => {
   const s = c.skills.find((x) => x.id === id && (x.spec ?? undefined) === spec)!;
@@ -231,9 +233,9 @@ describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Bray
 
 describe('gabarit de créature — preuve d’instance TT 03 l.345-359 (Night Goblin Chief)', () => {
   it('Gobelin de la Nuit + Chef, aux écarts de l’exemple près : FM +25 (exemple +15), Corps à corps +15 (exemple +20)', () => {
-    const c = spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, {
-      gabarits: fixtures([{ id: 'chef-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'armes-d-hast' }], dotations: { [adresseDeCreation.dotation([1])]: 1 } } }]),
-    }, cat);
+    const c = spawnEnemy({
+      ref: GOBELIN.id, gabarits: fixtures([{ id: 'chef-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'armes-d-hast' }], dotations: { [adresseDeCreation.dotation([1])]: 1 } } }]),
+    }, 'n1', undefined, undefined, cat);
     expect(profil(c)).toEqual([50, 45, 45, 45, 55, 55, 30, 35, 43, 30]);
     expect(c.wounds.max).toBe(16);
     expect(['esquive', 'intimidation', 'intuition', 'commandement', 'perception'].map((id) => valeur(c, id))).toEqual([70, 60, 70, 45, 65]);
@@ -395,8 +397,8 @@ describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l
   const CHAOS = fixtures([{ id: 'chaos-de-test' }]);
   /** Le Troll sous ce gabarit, au catalogue `sous`, par le chemin de la créature et par celui du statbloc. */
   const lesDeuxChemins = (sous: typeof cat) => [
-    spawnEnemy({ ref: TROLL.id }, 'troll-1', undefined, { gabarits: CHAOS }, sous),
-    spawnEnemy({ statblock: statblockDeLaCreature(TROLL as never, 'troll-2', sous) }, 'troll-2', undefined, { gabarits: CHAOS }, sous),
+    spawnEnemy({ ref: TROLL.id, gabarits: CHAOS }, 'troll-1', undefined, undefined, sous),
+    spawnEnemy({ statblock: statblockDeLaCreature(TROLL as never, 'troll-2', sous), gabarits: CHAOS }, 'troll-2', undefined, undefined, sous),
   ];
   const mutationsDesDeuxChemins = (sous: typeof cat) => lesDeuxChemins(sous).map((c) => (c.mutations ?? []).map((m) => m.id));
   const sousLaRegle = (mode: string) => catalogueDeTest({ ...livre, regles: { 'corruption-tables-edoc': mode } });
@@ -442,7 +444,7 @@ describe('gabarit de monture morte-vivante (TNP 12 l.7 ; TNP 14 l.5-15)', () => 
 
   it('sous des Caractéristiques aléatoires (LDB 77 l.108), aucune ne passe sous 0', () => {
     for (let graine = 0; graine < 20; graine++) {
-      const c = spawnEnemy({ ref: ZOMBIE_MONTE.id }, 'n1', undefined, { gabarits: fixtures(RELEVEE), randomChars: true, graineDuTirage: graine }, cat);
+      const c = spawnEnemy({ ref: ZOMBIE_MONTE.id, gabarits: fixtures(RELEVEE) }, 'n1', undefined, { randomChars: true, graineDuTirage: graine }, cat);
       expect(Math.min(...profil(c))).toBeGreaterThanOrEqual(0);
     }
   });
@@ -481,7 +483,7 @@ describe('Blessures d’un mort-vivant sous gabarit (LDB 85 l.142)', () => {
   it('un gabarit qui repose le Fabriqué imprimé ne change pas les Blessures', () => {
     expect(spawn(SQUELETTE.id, [{ id: 'refabrique-de-test' }]).wounds.max).toBe(12);
     const statbloc = statblockDeLaCreature(SQUELETTE as never, 'n1', cat);
-    expect(spawnEnemy({ statblock: statbloc }, 'n1', undefined, { gabarits: fixtures([{ id: 'refabrique-de-test' }]) }, cat).wounds.max).toBe(12);
+    expect(spawnEnemy({ statblock: statbloc, gabarits: fixtures([{ id: 'refabrique-de-test' }]) }, 'n1', undefined, undefined, cat).wounds.max).toBe(12);
   });
 
   it('sans gabarit, le Fabriqué garde son B imprimé', () => {
@@ -509,6 +511,15 @@ describe('gabarits de lanceur aux sorts par Domaine (TNP 07 l.19 ; TNP 08 l.19)'
     expect(Object.fromEntries(par.map((l) => [l.cle, l.quota]))).toEqual({ 'magie-des-arcanes:': 2, 'magie-des-arcanes:necromancie': 1, 'magie-mineure:': 3 });
     expect([ouvre('magie-des-arcanes:', 'terrifiant'), ouvre('magie-des-arcanes:', 'vol-de-vie')]).toEqual([true, false]);
     expect(c.spells).toHaveLength(6);
+  });
+});
+
+describe('l’individu garde les gabarits de sa fiche (LDB 76 l.11 ; #1882)', () => {
+  it('une entité de scène à gabarits renaît de son porteur au même profil', () => {
+    const entite = { id: 'e', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: ZOMBIE.id }, combat: { gabarits: fixtures([{ id: 'champion-revenant-de-test' }]) } } as unknown as SceneEntity;
+    const c = ficheDEntite(entite, () => undefined, undefined, cat);
+    expect(profil(c)).not.toEqual(profil(spawn(ZOMBIE.id, [])));
+    expect(profil(spawnEnemy(c.porteurDeFiche!, 'e2', undefined, undefined, cat))).toEqual(profil(c));
   });
 });
 

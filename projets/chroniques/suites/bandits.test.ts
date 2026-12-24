@@ -78,7 +78,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
   });
 
   it('il forme la sienne, en fait un fief et monte Roi des bandits, et le perd s’il le délaisse', () => {
-    const banc = ouvrir(2); // le chef voisin perd son Test opposé
+    const banc = ouvrir(10); // le chef voisin perd son Test opposé
     const etat = () => [bande(banc, RUINE)?.niveau, bande(banc, RUINE)?.marques?.map((m) => m.id) ?? []];
     interludeAuLieu(banc, RUINE, 3);
     expect(monter(banc, 3)).toBe(2);
@@ -162,7 +162,7 @@ describe('la bande d’un héros sur les routes (MyEdO/game#7728)', () => {
 
 describe('les brigands de Chroniques (MyEdO/game#7467)', () => {
   it('guettent une route et y tendent une embuscade à qui passe', () => {
-    const o = ouvrirLaPartie(2);
+    const o = ouvrirLaPartie(8);
     try {
       const embuscades = () => o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'embuscade' ? [fait] : []));
       for (let jour = 0; jour < 12 && !embuscades().length; jour++) jouerLeTour(o);

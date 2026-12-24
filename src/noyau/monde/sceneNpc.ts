@@ -38,16 +38,17 @@ import { hashSeed, makeRNG } from '../../engine/dice';
  *  coque ou son engin, dans cet ordre ; `undefined` si elle n'en porte aucun, ou si son preset ou son corps ne se
  *  résout pas (#1882). `presetDe` résout un preset (`nomDEntite`). */
 function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue): { porteur: PorteurDeFiche; appearance?: EntityAppearance } | undefined {
+  const gabarits = ent.combat?.gabarits; // CRB 113 ; MyEdO/game#6005
   if (ent.presetId) { // `''` n'est pas un porteur (`typeNonNomme`, `defs-scenes/scene.ts`)
     const preset = resolvePresetCreature(ent.presetId, presetDe, cat);
-    return preset && { porteur: { presetCreature: preset.creature, presetId: ent.presetId }, appearance: { ...preset.apparence, ...ent.appearance } };
+    return preset && { porteur: { presetCreature: preset.creature, presetId: ent.presetId, gabarits }, appearance: { ...preset.apparence, ...ent.appearance } };
   }
   if (ent.statblock) {
     const espece = entreeDe('creatures', ent.creature?.id, cat)?.appearance?.species;
-    return { porteur: { statblock: ent.statblock }, appearance: { ...(espece ? { species: espece } : {}), ...ent.appearance } };
+    return { porteur: { statblock: ent.statblock, gabarits }, appearance: { ...(espece ? { species: espece } : {}), ...ent.appearance } };
   }
   if (ent.heros) return { porteur: { heros: ent.heros }, appearance: ent.appearance };
-  if (ent.creature) return entreeDe('creatures', ent.creature.id, cat) ? { porteur: { ref: ent.creature.id, parcours: parcoursDe(ent) }, appearance: ent.appearance } : undefined;
+  if (ent.creature) return entreeDe('creatures', ent.creature.id, cat) ? { porteur: { ref: ent.creature.id, parcours: parcoursDe(ent), gabarits }, appearance: ent.appearance } : undefined;
   if (ent.vehicule) return entreeDe('vehicles', ent.vehicule.id, cat)?.hull ? { porteur: { vehicule: ent.vehicule.id }, appearance: ent.appearance } : undefined;
   if (ent.engin) return entreeDe('siegeEngines', ent.engin.id, cat) ? { porteur: { engin: ent.engin.id }, appearance: ent.appearance } : undefined;
   return undefined;
@@ -127,7 +128,6 @@ function fiche(
     optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, graineDuTirage: ent.combat?.graineDuTirage, // LDB 76/78
     skills: ent.combat?.skills, // AA 10 l.142-146
     talents: ent.combat?.talents, charAdvances: ent.combat?.charAdvances, // LDB 10 l.9 ; LDB 05 l.463
-    gabarits: ent.combat?.gabarits, // CRB 113 ; MyEdO/game#6005
     crewIds: ent.crewIds, // MDG 14
     postes: ent.postes, // MDG 12-13
     upgrades: ent.upgrades, // MDG 12

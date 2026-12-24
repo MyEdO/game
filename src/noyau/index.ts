@@ -52,6 +52,7 @@ export {
   type Difficulty,
   type EffectSource,
 } from '../engine/types';
+export { adresseDeCreation } from '../engine/adresseDeCreation';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, spellMoney, toBrass, type Money } from '../engine/money';
 export { rationCount } from '../engine/provisions';

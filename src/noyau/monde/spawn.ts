@@ -880,17 +880,19 @@ export function spawnEnemy(
   porteur: PorteurDeFiche,
   id: string,
   pos: { x: number; y: number; z?: number } | undefined, // z (étage) conservé sur c.pos via les spreads/shorthands ; absente : un assaillant sans case (`serieSubie`)
-  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; objetsLibres?: readonly ObjetLibre[]; resolveTrapping?: TrappingResolver; mutations?: readonly string[]; portes?: Pick<Possession, 'items'> & Pick<Combatant, 'loadouts' | 'activeLoadoutId'> } & SpawnExtras,
+  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; objetsLibres?: readonly ObjetLibre[]; resolveTrapping?: TrappingResolver; mutations?: readonly string[]; portes?: Pick<Possession, 'items'> & Pick<Combatant, 'loadouts' | 'activeLoadoutId'> } & Omit<SpawnExtras, 'gabarits'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
-  const c = porteur.presetCreature ? creatureToCombatant(porteur.presetCreature, id, pos, opts, cat)
-    : porteur.statblock ? statblockToCombatant(porteur.statblock, id, pos, opts?.appearance, opts, cat)
+  const { gabarits } = porteur;
+  const extras = { ...opts, gabarits };
+  const c = porteur.presetCreature ? creatureToCombatant(porteur.presetCreature, id, pos, extras, cat)
+    : porteur.statblock ? statblockToCombatant(porteur.statblock, id, pos, opts?.appearance, extras, cat)
     : porteur.heros ? ficheDuHeros(porteur.heros, cat, id, pos)
-    : ficheDuCorps(porteur, cat, id, pos, opts);
+    : ficheDuCorps(porteur, cat, id, pos, extras);
   c.porteurDeFiche = porteur;
   if (opts?.mutations?.length) porterLesMutationsChoisies(c, opts.mutations, cat);
-  const desGabarits = sortsConnusDesGabarits(opts?.gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
-  const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], cat, quotasDesGabarits(opts?.gabarits, cat));
+  const desGabarits = sortsConnusDesGabarits(gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
+  const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], cat, quotasDesGabarits(gabarits, cat));
   if (sorts.length) c.spells = sorts;
   if (opts?.crewIds) c.crewIds = opts.crewIds;
   const vehicule = 'vehicule' in porteur ? entreeDe('vehicles', porteur.vehicule, cat) : undefined;
@@ -924,7 +926,7 @@ export function spawnEnemy(
     });
   }
   const trappings = portes ? undefined : porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
-  const dotations = deplierLesDotations(opts?.gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
+  const dotations = deplierLesDotations(gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
   if (trappings?.length || c.items?.length || Object.keys(dotations.inventaire).length) {
     equiperDeLInventaire(c, dotations.inventaire, resolveTrapping, trappings, profil?.traits ?? [], cat);
   }

@@ -3531,6 +3531,7 @@ export const fr = {
   'refus.adversaireSansEmplacement': 'La rencontre « {id} » n’a pas d’emplacement adverse : aucune compagnie ne peut l’y tenir.',
   'refus.regleOptionnelleInconnue': 'règle optionnelle inconnue : « {id} »',
   'refus.ficheInconnue': 'Aucune créature ne porte l’id « {id} ».',
+  'refus.gabaritsRefuses': 'La créature « {id} » n’admet pas ses gabarits : {fautes}',
   'refus.pretireInconnu': 'Aucun pré-tiré ne porte l’id « {id} ».',
   'refus.valeurNonConforme': 'valeur {valeur} non conforme à la règle « {id} »',
   'refus.membreHorsReserve': '« {id} » n’est pas de l’effectif de la compagnie « {compagnie} ».',

@@ -593,6 +593,21 @@
     }
   },
   {
+    "id": "furdienst",
+    "type": "locations",
+    "label": "Furdienst",
+    "parent": {
+      "id": "les-marais-maudits-et-fetides"
+    },
+    "prefix": null,
+    "suffix": "Le",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 7,
+      "note": "EW 05 l.31 ; EW 06 ; DSLF 100 l.85"
+    }
+  },
+  {
     "id": "tourbieres-d-uhland",
     "type": "locations",
     "label": "tourbières d'Uhland",
