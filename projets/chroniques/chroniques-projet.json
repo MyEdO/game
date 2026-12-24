@@ -4,7 +4,7 @@
  "label": "Chroniques",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EIS 10 l.377), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
+ "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.500), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
  "narratif": {
   "affaires": [],
   "indices": [],

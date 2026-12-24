@@ -135,7 +135,7 @@ const champs = {
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
     /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302). */
     embauche: baremeDEmbaucheSchema.optional(),
-    /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 08 l.55 ; MyEdO/game#7672 */
+    /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 08 l.56 ; MyEdO/game#7672 */
     carriere: ref('career', { niveau: nommerNoeud(z.number().int().min(1).max(4), { nom: 'niveau' }) }).optional(),
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
