@@ -524,7 +524,7 @@ const doc = document(
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
-          if (e.lecture && ('sort' in e.lecture && e.lecture.sort ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
+          if (e.lecture && ('famille' in e.lecture || ('sort' in e.lecture && e.lecture.sort) ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
             ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.sort\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });

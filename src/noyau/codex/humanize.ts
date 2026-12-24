@@ -710,7 +710,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'charMod': return `${[t(o.mod >= 0 ? 'codex.op.modificateur.gagneEn' : 'codex.op.modificateur.subitEn', { mod: avecSigne(o.mod), nom: CHAR_LABELS[o.characteristic] }), plancher(o)].filter(Boolean).join(', ')}${pendant(o, cat)}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
     case 'ap': {
       const { perte, n } = gainOuPerte(o.amount, cat);
-      const pa = o.loc ? t(perte ? 'codex.op.pa.localisation.perd' : 'codex.op.pa.localisation', { n, loc: HIT_LOCATION_LABELS[o.loc] }) : t(perte ? 'codex.op.pa.perd' : 'codex.op.pa', { n });
+      const pa = o.surLArmure ? t('codex.op.pa.surLArmure', { n }) : o.loc ? t(perte ? 'codex.op.pa.localisation.perd' : 'codex.op.pa.localisation', { n, loc: HIT_LOCATION_LABELS[o.loc] }) : t(perte ? 'codex.op.pa.perd' : 'codex.op.pa', { n });
       return (o.attackType ? `${pa}${t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) })}` : pa) + echeance(o, cat);
     }
     case 'corruption': return t('codex.op.corruption', { n: formuleSignee(o.amount, cat) });
@@ -744,6 +744,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
             : t(o.entreDeuxAventures ? 'op.periode.intermede' : 'op.periode.aventure'),
         });
       }
+      if (o.de !== undefined) return t('codex.op.deCompte', { de: String(o.de).padStart(2, '0'), quoi, contexte }) + pendant(o, cat);
       return t(o.illimite ? 'codex.op.jetonDInversion.illimite' : 'codex.op.jetonDInversion', { quoi, contexte });
     }
     case 'grantTrait': return t(o.sAjoute ? 'codex.op.octroiDeTrait.plus' : 'codex.op.octroiDeTrait', { trait: traitOctroyeLisible(o, humanizeFormula, cat), duree: pendant(o, cat) });
@@ -912,7 +913,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'effetsDeclenches': return t('codex.op.effetsDeclenches', { effets: o.effects.map((e) => `${enteteDEffetDeclenche(e)}, ${humanizeFlowSentence(e.flow, [], cat)}`).join(' ; ') }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'aura': return t(o.affects === 'servants' ? 'codex.op.aura.servants' : 'codex.op.aura', {
       si: o.siEngage ? t('codex.op.aura.siEngage') : '',
-      portee: o.affects === 'servants' ? '' : o.rangeChar ? t('codex.op.aura.caracteristique', { car: deElide(CHAR_LABELS[o.rangeChar]) }) : t(o.rayonRunique === 1 ? 'codex.op.aura.objet' : 'codex.op.aura.objetFois', { n: o.rayonRunique ?? 1 }),
+      portee: o.affects === 'servants' ? '' : o.rangeChar ? t('codex.op.aura.caracteristique', { car: deElide(CHAR_LABELS[o.rangeChar]) }) : o.rayonMeters !== undefined ? t('codex.op.aura.fixe', { n: o.rayonMeters }) : t(o.rayonRunique === 1 ? 'codex.op.aura.objet' : 'codex.op.aura.objetFois', { n: o.rayonRunique ?? 1 }),
       qui: o.affects === 'servants' ? '' : t(`codex.op.aura.${o.affects ?? 'tous'}`), ceux: o.onlyGroups ? t('codex.op.aura.groupe', { ceux: o.onlyGroups.map((id) => (id === ARG_TEMPLATE ? t('codex.op.aura.groupeVise') : refLabel('groups', { id }, undefined, cat))).join(', ') }) : '',
       lui: o.porteurCompris ? t('codex.op.aura.porteur') : '', ops: o.passive.map((op) => (op.op === 'grantReverseToken' ? humanizeInversionPassive(op, cat) : humanizeOp(op, cat))).join(' ; ') });
     case 'changerDeTenant': return o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) });

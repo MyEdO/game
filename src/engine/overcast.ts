@@ -67,9 +67,10 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
 /**
  * Axes de Surincantation PERMIS pour CE sort — prédicat UNIQUE, lu par la modale, par
  * réglage `cast.surincantation*` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
- * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79`.
+ * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79` ; aucun pour une rune frappée, `DPG 34 l.443`.
  */
 export function overcastAxesFor(spell: OvercastSpell, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
+  if (spell.family === 'runique') return [];
   const source = overcastSourceOf(spell);
   const vous = spell.range?.kind === 'self' || spell.target?.kind === 'self';
   const permis: Record<OvercastAxis, boolean> = {

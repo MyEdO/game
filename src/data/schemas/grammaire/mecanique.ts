@@ -33,6 +33,7 @@ import { declarerEnfants, defDe } from './descente';
 import { controlerSousPortee, listeCle, ouvrirPortees, restreindreSousPortee, type ControleSousPortee } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { marquerProduit } from './interne/produits';
+import { outillageSchema } from './outillage';
 import { structureDuDomaine } from './interne/domaine';
 import { categorieAPool, trousDeLEnjeu } from '../catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
@@ -1249,10 +1250,12 @@ const DECLARATIONS_D_OPS = {
     amount: formulaSchema,
     noDeviation: z.boolean().optional(),
     atHitLocation: z.boolean().optional(),
+    /** Aux seules Localisations que l’armure du porteur couvre à la pose. DPG 34 l.451 */
+    surLArmure: z.literal(true).optional(),
     /** PA qui ne valent que contre ce type d'attaque (« contre les Attaques de Corps à corps », LDB 48 l.134). */
     attackType: genreDArmeSchema.optional(),
     ...CHAMPS_D_ECHEANCE,
-  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { ...META_D_ECHEANCE, op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" }, attackType: { label: "contre les attaques" } }),
+  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => !o.surLArmure || (o.loc === undefined && !o.atHitLocation), { path: ['surLArmure'], message: 'Les PA de l’armure portée vont à toutes ses Localisations.' }), { ...META_D_ECHEANCE, op: { label: "opération"  }, surLArmure: { label: "à l’armure portée" }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" }, attackType: { label: "contre les attaques" } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)" } }),
   gainResource: nommerChamps(z.strictObject({
     op: z.literal('gainResource'),
@@ -2173,6 +2176,8 @@ const DECLARATIONS_D_OPS = {
   grantReverseToken: nommerChamps(z.strictObject({
     op: z.literal('grantReverseToken'), ...sujetDuJetSchema.shape, contexte: contexteDeTestSchema.optional(), illimite: z.literal(true).optional(),
     sens: sensDuJetonSchema.optional(),
+    /** Le dé compte comme `de` au lieu de s’inverser. DPG 34 l.447 */
+    de: z.int().min(1).max(100).optional(),
     // CRB 038 l.179+181+185
     movementOnly: z.literal(true).optional(),
     durationRounds: formulaSchema.optional(),
@@ -2185,7 +2190,7 @@ const DECLARATIONS_D_OPS = {
   }).refine((o) => !(o.jusquALaFinDuTourDuPorteur && o.durationRounds != null)
     && (!(o.jusquALaFinDuTourDuPorteur || o.durationRounds != null) || (!o.entreDeuxAventures && !o.pourLaProchaineAventure && !!o.sens)), {
     path: ['durationRounds'], message: 'Un Avantage ou Désavantage temporaire porte une seule échéance.',
-  }).refine((o) => !(o.sort && o.deLaBenediction), { path: ['deLaBenediction'], message: 'Le jeton vise un sort nommé ou la Bénédiction de l’établissement choisi, pas les deux.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, movementOnly: { label: "Déplacement uniquement" },
+  }).refine((o) => o.de === undefined || (!o.sens && !o.pourLaProchaineAventure && !o.entreDeuxAventures), { path: ['de'], message: 'Un dé compté est offert au joueur, le temps de l’effet qui le donne.' }).refine((o) => !(o.sort && o.deLaBenediction), { path: ['deLaBenediction'], message: 'Le jeton vise un sort nommé ou la Bénédiction de l’établissement choisi, pas les deux.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, de: { label: "dé compté", hint: "Absent : le dé s’inverse" }, movementOnly: { label: "Déplacement uniquement" },
     durationRounds: META_D_ECHEANCE.durationRounds, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, sort: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   exposeDisease: nommerChamps(z.strictObject({
     op: z.literal('exposeDisease'),
@@ -2527,16 +2532,18 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     op: z.literal('aura'), ...champsDAura(liens.passifs()), rangeChar: charKeySchema.optional(),
     /** DPG 34 l.407, l.413, l.419 */
     affects: enumNomme({ ennemis: 'les ennemis', allies: 'les alliés', tous: 'tous', servants: 'les servants de la pièce' }).optional(),
+    /** DPG 26 l.43 */
+    rayonMeters: z.number().positive().optional(),
     rayonRunique: reserve(z.number().int().positive().optional()),
     onlyGroups: listeSansCle(z.array(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE), ARG_TEMPLATE))).optional(),
     porteurCompris: z.literal(true).optional(),
     siEngage: z.literal(true).optional(),
   }, {
-    op: { label: 'opération' }, ...metaDAura, rayonRunique: { label: 'fois le rayon du genre runique' },
+    op: { label: 'opération' }, ...metaDAura, rayonMeters: { label: 'rayon en mètres' }, rayonRunique: { label: 'fois le rayon du genre runique' },
     onlyGroups: { label: 'groupes affectés', texte: { regime: 'technique' } }, porteurCompris: { label: 'porteur compris' }, siEngage: { label: 'si le porteur est Engagé' },
   }, z.superRefine((o: Record<string, unknown>, ctx) => {
-    if ([o.rangeChar !== undefined, o.rayonRunique !== undefined, o.affects === 'servants'].filter(Boolean).length !== 1)
-      ctx.addIssue({ code: 'custom', path: ['rangeChar'], message: 'Une aura a une seule portée : une Caractéristique, le rayon du genre runique de sa Qualité, ou les servants de sa pièce.' });
+    if ([o.rangeChar !== undefined, o.rayonMeters !== undefined, o.rayonRunique !== undefined, o.affects === 'servants'].filter(Boolean).length !== 1)
+      ctx.addIssue({ code: 'custom', path: ['rangeChar'], message: 'Une aura a une seule portée : une Caractéristique, un rayon en mètres, le rayon du genre runique de sa Qualité, ou les servants de sa pièce.' });
   })),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
    *  `engine/faitsDOp.ts`), puis `ops` jouées sur chaque héros visé voué à ce dieu (`priestCult`). CRB 046 l.9 */
@@ -4906,7 +4913,8 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
 const effetsDeLaLectureSchema = flowDeConsommableSchema.optional();
 const metaDesEffetsDeLaLecture = { effets: { label: 'Effets à l’usage réussi' } };
 /** Le Sort que lance un objet : lu par un Test de Langue (parchemin), ou lancé `sansTest` (anneau de sort), celui de sa fiche
- *  (`sort`) ou de sa spécialisation. ADE II 04 l.418-422, l.459-467 ; VDM 12 l.61-67 */
+ *  (`sort`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 04 l.418-422, l.459-467 ;
+ *  VDM 12 l.61-67 ; DPG 34 l.441-443 */
 export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerChamps(z.strictObject({
   talent: ref('talent'),
   langue: specDe('skill', 'langue'),
@@ -4927,6 +4935,18 @@ export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerCha
   sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR' },
   sort: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
   ...metaDesEffetsDeLaLecture,
+})), variante('Frappé sur l’objet posé', nommerChamps(z.strictObject({
+  famille: z.literal('runique'),
+  talent: ref('talent'),
+  skill: ref('skill'),
+  difficulte: difficultySchema,
+  outillage: outillageSchema,
+}), {
+  famille: { label: 'Famille', hint: 'Les runes de cette famille se frappent toutes sur l’objet, posé dans la scène' },
+  talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne frappe l’objet' },
+  skill: { label: 'Compétence' },
+  difficulte: { label: 'Difficulté du Test' },
+  outillage: { label: 'Outils en possession' },
 }))]);
 /** VDM 12 l.75-79 */
 export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObject({

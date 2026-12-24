@@ -156,8 +156,11 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.765-773)', () => {
     const coups = (items: ItemInstance[], reste: Partial<Combatant> = {}) => {
       const banc = engager(ouvrirLeBanc({ catalogue: catalogueDuJeu5e() }), [corps('h', 1, items, reste), corps('e', 2, [])]);
       const vus: [string | undefined, string | undefined, number | undefined][] = [];
+      const opposees: boolean[] = [];
       const lache = bus.on(EVT.ANIM_ATTACK, (c: ChargeDAttaque) => {
-        if (c.kind === 'melee') vus.push([c.weapon.uid, c.weapon.hand, c.result.attackerDetail?.drComptes]);
+        if (c.kind !== 'melee') return;
+        vus.push([c.weapon.uid, c.weapon.hand, c.result.attackerDetail?.drComptes]);
+        opposees.push(!!c.result.defenderDetail);
       });
       let offres = 0;
       attaquer(banc, 'h', 'e', enJeu(banc, 'h').weapons.find((w) => w.uid === 'epee')!, 12, undefined, null);
@@ -169,10 +172,13 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.765-773)', () => {
         banc.getState().jetValider('cascade');
       }
       lache();
-      return { vus, offres, achetee: enJeu(banc, 'h').freeAttacksThisTurn?.momentum };
+      return { vus, offres, opposees, achetee: enJeu(banc, 'h').freeAttacksThisTurn?.momentum };
     };
     it('un coup de l’arme offre une fois la seconde frappe, de la main secondaire, à −2 DR et sans Momentum', () => {
-      expect(coups([grave('epee', [FUREUR])])).toEqual({ vus: [['epee', 'main', undefined], ['epee', 'secondaire', -2]], offres: 1, achetee: undefined });
+      expect(coups([grave('epee', [FUREUR])])).toMatchObject({ vus: [['epee', 'main', undefined], ['epee', 'secondaire', -2]], offres: 1, opposees: [true, true], achetee: undefined });
+    });
+    it('la dague qui en vaut deux pare par le Talent : sa seconde frappe est sans opposition (CRB 086 l.246)', () => {
+      expect(coups([grave('dague', [FUREUR], 'epee')])).toMatchObject({ offres: 1, opposees: [true, false] });
     });
     it('sans la rune, le Talent n’offre rien à une arme seule', () => {
       expect(coups([grave('epee')], { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] })).toMatchObject({ vus: [['epee', 'main', undefined]], offres: 0 });
@@ -267,7 +273,7 @@ describe('les runes d’ingénierie', () => {
   it('Immolation : l’engin détruit quitte la Scène à la fin du combat, l’engin intact y reste', () => {
     const apres = (servants?: Partial<Combatant>) => {
       const { banc } = immoler(servants);
-      banc.setState({ scene: { ...banc.getState().scene!, entities: [{ id: 'affut', kind: 'personnage', pos: { x: 10, y: 0 } }] } });
+      banc.setState({ scene: { ...banc.getState().scene!, entities: [{ id: 'affut', kind: 'personnage', engin: { id: 'baliste' }, pos: { x: 10, y: 0 } }] } });
       finalizeBattle(banc.getState, banc.setState);
       return banc.getState().scene!.entities.map((e) => e.id);
     };

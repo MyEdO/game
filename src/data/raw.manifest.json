@@ -403,7 +403,7 @@
     "type": "raw.manifest",
     "label": "Compétences et Talents du graveur de runes",
     "ticket": "#7464",
-    "bloque": "Sans mécanique : les trois Doom Runes de la première prise de `magie-des-runes-maitresses` (l.155), `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613). La réserve aux nains (l.5) ne ferme pas la spécialisation Savoir (Runes)."
+    "bloque": "Sans mécanique : `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613). La réserve aux nains (l.5) ne ferme pas la spécialisation Savoir (Runes)."
   },
   {
     "id": "4e/runes-naines#carriere-de-maitre-des-runes-runesmith",
@@ -444,7 +444,7 @@
     "type": "raw.manifest",
     "label": "Enclume du Destin et ses trois runes (Anvil of Doom)",
     "ticket": "#7464",
-    "bloque": "Ni l’objet (DPG 26 l.13, l.43-47) ni les trois Doom Runes (DPG 34 l.445-455) ne sont au catalogue."
+    "bloque": "Le +20 de l’Enclume aux Tests étendus de Forgeage de runes (DPG 26 l.43) attend l’Activité de gravure (DPG 33)."
   },
   {
     "id": "4e/runes-naines#runes-de-lords-of-stone-and-steel",

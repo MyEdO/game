@@ -373,6 +373,7 @@ import {
   composantLie,
   prendUnComposant,
   castInfoIsPrayer,
+  estUneRune,
   incantationCritique,
   castLandProbability,
   malepierreItemOf,
@@ -460,7 +461,7 @@ import { critTableSchema } from '../data/schemas/grammaire/valeurs';
 import { critiqueDie, critiqueDoc, type JeuDeCritique } from '../data/schemas/catalogue/criticals';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { auDomaineDuLancement, canCastFromGrimoire, carriedGrimoire, GRIMOIRE_NI_MODS, refusDeLireAuGrimoire } from '../engine/grimoire';
-import { effetsDeLaLecture, lectureDe, refusDeLier } from '../engine/lecture';
+import { effetsDeLaLecture, frappeDe, lectureDe, refusDeLier, runesAFrapper, type ParcheminPorte } from '../engine/lecture';
 import { refusDInventaire } from './verrousDeFiche';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { effectiveCastingNumber } from '../engine/castingNumber';
@@ -959,6 +960,8 @@ import {
   jouerLesFinsDEffet,
 } from './combat/triggeredTest';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './combat/sentinelle';
+import { aPorteeDe } from './monde/exploreNav';
+import { objetsPoses, type ObjetPose } from './monde/auras';
 import { effrayerDuBruit, signalDUnRodeur } from './combat/entreeDansLAura';
 import { eviterLePremier } from '../engine/premierEvite';
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
@@ -1029,7 +1032,7 @@ import {
   idDeLEtapeEnValidation,
 } from './cascade';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import { inversionDeTalent, sourceDuPassif } from '../engine/reverseToken';
+import { inversionDOffice, sourceDuPassif } from '../engine/reverseToken';
 import { nightBands, splitBandRows } from './nightBands';
 import { combatEndBands, combatEndRowMeta } from './combatEndBands';
 import type {
@@ -2131,7 +2134,7 @@ export function ligneDeDefense(
 /** Ce qui se lance : la Prière, la lecture d'un parchemin, le Sort sans Test d'un anneau, ou l'Incantation et son NI `ni`.
  *  LDB 40 l.13 ; LDB 46 l.24 ; ADE II 04 l.420, l.459 */
 export const libelleDuLancement = (spell: SpellLike, ni: number): string =>
-  castInfoIsPrayer(spell) ? tr('cf.libelleDeLaPriere') : !spell.lecture ? tr('cf.libelleDuSort', { ni })
+  castInfoIsPrayer(spell) ? tr('cf.libelleDeLaPriere') : estUneRune(spell) ? tr('cf.libelleDeLaFrappe') : !spell.lecture ? tr('cf.libelleDuSort', { ni })
     : tr('sansTest' in spell.lecture ? 'cf.libelleSansTest' : 'cf.libelleDeLaLecture');
 
 /** Pré-jet d'INCANTATION (même rôle que previewAttack/previewDefense) : la ligne du jet `p` de `lanceur` sur `cible`, montée
@@ -7108,6 +7111,7 @@ function refusDIncanter(caster: Combatant, spell: SpellData, cat: Catalogue): Ra
   const priere = castInfoIsPrayer(spell);
   const imposee = priere ? null : refusPriereImposee(caster);
   if (imposee) return imposee;
+  if (estUneRune(spell)) return null;
   const blocked = castBlockedBy(caster, priere ? 'priere' : 'langue', cat, spell.id);
   if (blocked) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(blocked) };
   const talentManquant = prayerTalentMissing(caster, spell, cat);
@@ -7117,10 +7121,23 @@ function refusDIncanter(caster: Combatant, spell: SpellData, cat: Catalogue): Ra
   return null;
 }
 
-/** L'objet `uid` de `lanceur` où il lit `spell`, ou ce qui l'en empêche : un parchemin (`lectureDe`, ADE II 04 l.420), ou
- *  l'écrit à achever où il l'inscrit (VDM 12 l.75-79). */
-export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif' | 'gameTime'>, lanceur: Combatant, spell: SpellData, uid: string): { support: SupportDuSort } | { refus: RaisonDuRefus } {
+/** Les objets posés à portée de main de `c` (`aPorteeDe`). DPG 34 l.441 */
+const posesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<CatalogueDeLaPartie>, c: Combatant): ObjetPose[] =>
+  (c.pos ? objetsPoses(s.scene, s.objetsAuSol, catalogueDu(s)).filter(({ pos }) => aPorteeDe(c.pos!, { pos, z: pos.z })) : []);
+
+/** Les runes que `c` sait frapper sur les objets posés à portée de main (`runesAFrapper`). DPG 34 l.441-443 */
+export const runesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<CatalogueDeLaPartie>, c: Combatant): (ParcheminPorte & Pick<ObjetPose, 'pos'>)[] =>
+  posesAPortee(s, c).flatMap(({ objet, pos }) => runesAFrapper(c, objet, catalogueDu(s)).map((sort) => ({ item: objet, sort, pos })));
+
+/** L'objet `uid` où `lanceur` lit `spell`, ou ce qui l'en empêche : l'objet posé où il frappe une rune (`frappeDe`,
+ *  DPG 34 l.441-443), un parchemin (`lectureDe`, ADE II 04 l.420), ou l'écrit à achever où il l'inscrit (VDM 12 l.75-79). */
+export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif' | 'gameTime' | 'scene' | 'objetsAuSol'>, lanceur: Combatant, spell: SpellData, uid: string): { support: SupportDuSort } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
+  const pose = estUneRune(spell) ? posesAPortee(s, lanceur).find((p) => p.objet.uid === uid) : undefined;
+  if (pose) {
+    const frappe = frappeDe(lanceur, pose.objet, pose.pos, spell.id, cat);
+    return 'refus' in frappe ? frappe : { support: frappe.lecture };
+  }
   const item = lanceur.items?.find((i) => i.uid === uid && !i.destroyed);
   if (!item) return { refus: { motif: 'supportSansCeSort', qui: nomDe(lanceur), sort: { id: spell.id } } };
   if (item.ebauche && item.spec === spell.id) {
@@ -7134,6 +7151,7 @@ export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'
 /** Le refus de lire `spell` sur l'objet `uid` (`supportDuSort`), ou sans objet au grimoire (`refusDeLireAuGrimoire`) ;
  *  `null` s'il se lance. */
 export function refusDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): RaisonDuRefus | null {
+  if (uid === undefined && estUneRune(spell)) return { motif: 'supportSansCeSort', qui: nomDe(lanceur), sort: { id: spell.id } };
   if (uid === undefined) return refusDeLireAuGrimoire(lanceur, spell, !!s.battle, catalogueDu(s));
   const lu = supportDuSort(s, lanceur, spell, uid);
   return 'refus' in lu ? lu.refus : null;
@@ -7481,7 +7499,7 @@ export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolea
 function etapeDesVents(get: Get, lanceur: Combatant): BuiltCascadeStep | undefined {
   const { battle, pendingCast: pc, catalogue } = get();
   const spell = pc && effectiveSpellOf(pc, catalogue);
-  if (!spell || battle?.windsOfMagic || castInfoIsPrayer(spell) || castInfo(spell).sansTest || !exposeAuxVents(get(), lanceur, catalogue)) return undefined;
+  if (!spell || battle?.windsOfMagic || castInfoIsPrayer(spell) || estUneRune(spell) || castInfo(spell).sansTest || !exposeAuxVents(get(), lanceur, catalogue)) return undefined;
   return tableStep({
     id: idDansLaSequence(get, `vents-${lanceur.id}`, 'combat'), kind: 'ventsDuLancement', actorId: lanceur.id, icon: 'magie/puissance',
     label: tr('step.ventsDuLancement'), table: { tableId: documentDesVents(catalogue).id },
@@ -7577,10 +7595,10 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   const ancrage = ancreDeLaZdE(spell);
   const res = pc.result;
   if (ancrage === 'target' || !castAfterCrit(res, pc.critChoice)) return;
-  const centre = ancrage === 'caster' ? caster.pos : pt;
+  const centre = ancrage === 'caster' ? ancreDuLanceur(spell, caster.pos) : pt;
   const forme = garanti(formeDuLancer(get(), pc, spell, caster, get().catalogue), spell.id, 'forme de la Zone d’Effet');
   const range = porteeDeLaVisee(forme, spell, caster, pc.overcast?.range ?? 0, sceneMetresPerTile(get().scene), get().catalogue);
-  const refus: RaisonDuRefus | null = range != null && chebyshev(caster.pos, centre) > range
+  const refus: RaisonDuRefus | null = ancrage !== 'caster' && range != null && chebyshev(caster.pos, centre) > range
     ? { motif: 'zoneHorsDePortee', sort: { id: spell.id }, portee: range }
     : ancrage !== 'caster' && castSightBlocked(get, caster.pos, centre) ? { motif: 'sansLigneDeVue', sort: { id: spell.id } } : null;
   if (refus) {
@@ -7717,9 +7735,12 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   );
   // Sorts connus, résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
   const spells: CastableSpell[] = [];
-  for (const id of sortsDisponibles(enemy, get().catalogue)) {
-    const data = resolveSpell(id, get().catalogue);
-    if (!data || (refusDIncanter(enemy, data, get().catalogue) ?? refusDuSupport(get(), enemy, data, undefined))) continue;
+  const connus = sortsDisponibles(enemy, get().catalogue).map((sort) => ({ sort, rune: undefined }));
+  for (const { sort, rune } of [...connus, ...runesAPortee(get(), enemy).map((r) => ({ sort: r.sort, rune: r }))]) {
+    const lu = resolveSpell(sort, get().catalogue);
+    if (!lu || (refusDIncanter(enemy, lu, get().catalogue) ?? refusDuSupport(get(), enemy, lu, rune?.item.uid))) continue;
+    const data = sortAuSupport(get(), enemy, lu, rune?.item.uid);
+    const affects = rune && filtreDeCiblesDuSort(data.target, undefined);
     const cn = data.cn ?? 0;
     const ready = focalisationAboutie(enemy, data, get().catalogue);
     const missile = toucheParLIncantation(data);
@@ -7754,6 +7775,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     spells.push({
       id: data.id, data, cn, range: porteeDeLaVisee(forme, data, enemy, 0, sceneMetresPerTile(scene), get().catalogue), shape, landProb, focusState,
       active: isSpellActive(data, enemy, battle, get().catalogue),
+      ...(rune ? { pose: { uid: rune.item.uid, centre: rune.pos, touche: (c: Combatant) => !affects || evalCondition(affects, combatConditionCtx(c, { caster: enemy, now: get().gameTime })) } } : {}),
     });
   }
   const cibles = ciblesDeStructureIA(battle, enemy, get().catalogue);
@@ -8617,7 +8639,7 @@ export function applyCast(
   /** DR du Sort tel que le subit `t` — lu par les Flows, les zones, l'invocation, le NI. */
   const slFor = (t: Combatant): number => drDuSortContre(portee, t, get().catalogue);
 
-  const isSort = !castInfoIsPrayer(spell);
+  const isSort = !castInfoIsPrayer(spell) && !estUneRune(spell);
   const sourceSpell = sourceDissipableDe(spell, caster, get().catalogue);
   // LDB 46 l.28-32, l.156 ; VDM 02 l.52-56
   const critique = incantationCritique(res, spell);
@@ -8851,11 +8873,14 @@ function conclureLInscription(caster: Combatant, { uid, sort }: NonNullable<Pend
   a.push(entreeDeGeste({ id: caster.id, nom: nomDe(caster) }, { verbe: 'inscrire', sort, objet: objetTenu(ecrit) }));
 }
 
+/** Le centre d'une ZdE ancrée au lanceur : sa case `pos`, ou celle de l'objet posé où il frappe la rune. DPG 34 l.445-453 */
+export const ancreDuLanceur = <P extends Pt | undefined>({ lecture }: SortJoue, pos: P): P | Pt => (lecture && 'pos' in lecture ? lecture.pos : pos);
+
 /** Le centre de la ZdE d'un sort sans placeur, relevé AVANT que son Flow ne joue : le lanceur ou la cible qui l'ancre ; un
  *  sort ancré à un point n'en a pas. */
 function centreDirectDeLaZone(spell: SortJoue, caster: Combatant, ancre: Combatant | undefined): Pt | undefined {
   const ancrage = ancreDeLaZdE(spell);
-  const position = ancrage === 'caster' ? caster.pos : ancrage === 'point' ? undefined : ancre?.pos;
+  const position = ancrage === 'caster' ? ancreDuLanceur(spell, caster.pos) : ancrage === 'point' ? undefined : ancre?.pos;
   return position && { ...position };
 }
 
@@ -10585,7 +10610,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
       }
       case 'zone':
         clearActorAoe(get, set, acteur.id);
-        lancerLaZone(get, set, acteur, geste.spellId, geste.centre);
+        lancerLaZone(get, set, acteur, geste.spellId, geste.centre, geste.supportUid);
         return;
       case 'deplacer':
         clearActorMove(get, set, acteur.id);
@@ -10706,8 +10731,8 @@ function intimidationVoulue(get: Get, enemy: Combatant, cible: Combatant): boole
 }
 
 /** Le sort de ZONE d'un tour d'IA (ZdE, LDB 47 l.28), au centre décidé par l'IA pure. */
-function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, spellId: string, centre: Pt): void {
-  if (!castZoneSpell(get, set, acteur, spellId)) { advanceTurn(get, set); return; } // pas une zone chiffrable → passe
+function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, spellId: string, centre: Pt, supportUid?: string): void {
+  if (!castZoneSpell(get, set, acteur, spellId, supportUid)) { advanceTurn(get, set); return; } // pas une zone chiffrable → passe
   const pc = get().pendingCast;
   if (!pc) { resumeEnemyTurn(get, set); return; } // refus (contrecoup bloquant) — castZoneSpell a journalisé
   // Porte le centre auto-choisi sur le pending (zone non encore posée, `center` reste null pour que le
@@ -11688,7 +11713,7 @@ function passeDePsy(get: Get, set: SetFn, collect: (get: Get, c: Combatant, roun
 function resoudreEnLigne(get: Get, set: SetFn, c: Combatant, decl: CombatPsychDecl, row: BatchParticipant): void {
   const jet = garanti(row.result, c.id, 'rangée de Psychologie jetée');
   const inv = estJete(jet)
-    ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, cibleDe(row),
+    ? inversionDOffice(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, cibleDe(row),
       (tr) => drDuJetDeCascade(row, hydrateTR({ ...tr, base: row.base })))
     : null;
   const r = inv && estJete(jet) ? { ...jet, ...inv } : jet;
@@ -12244,11 +12269,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       // (`area` portée par `input.spells`).
       const chosenAoe = input.spells.find((s) => s.id === action.spell);
       const forme = garanti(chosenAoe && typeof chosenAoe.shape === 'object' ? chosenAoe.shape.area : undefined, action.spell, 'forme de la Zone d’Effet');
-      const aoeSp = resolveSpell(action.spell, get().catalogue);
-      const center = aoeSp && ancreDeLaZdE(aoeSp) === 'caster' ? enemy.pos ?? action.center : action.center;
+      const supportUid = chosenAoe?.pose?.uid;
+      const lu = resolveSpell(action.spell, get().catalogue);
+      const aoeSp = lu && sortAuSupport(get(), enemy, lu, supportUid);
+      const center = aoeSp && ancreDeLaZdE(aoeSp) === 'caster' ? ancreDuLanceur(aoeSp, enemy.pos) ?? action.center : action.center;
       set({ actorAoe: { casterId: enemy.id, cases: casesDeLaZdE(forme, enemy.pos ?? center, center, center.z) } });
       bus.emit(EVT.SCENE_DIRTY);
-      armerLaSuite(get, set, enemy, { kind: 'zone', spellId: action.spell, centre: center }, TEMPO.aimTelegraph);
+      armerLaSuite(get, set, enemy, { kind: 'zone', spellId: action.spell, centre: center, ...(supportUid === undefined ? {} : { supportUid }) }, TEMPO.aimTelegraph);
       return;
     }
     case 'focalisation': {

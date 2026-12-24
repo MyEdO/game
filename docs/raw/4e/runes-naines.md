@@ -450,7 +450,7 @@ Support (DPG 34 l.365) :
 | *Rune of Oath and Steel* | les armures portées par les nains gagnent 2 PA | fin du Round suivant | DPG 34 l.449-451 |
 | *Rune of Wrath and Ruin* | les ennemis subissent 12 Dégâts à une Localisation aléatoire, réduits par BE et PA | immédiat | DPG 34 l.453-455 |
 
-**Ambiguïtés.** (1) Le +20 de l'Enclume vise les Tests étendus (DPG 26 l.43) ; le Test d'une *Doom Rune* n'en est pas un (DPG 34 l.443). (2) L'usure par *excessive use* (DPG 26 l.45) n'a ni seuil ni effet chiffré. (3) Une *Doom Rune* se dissipe comme un sort (DPG 34 l.443), mais n'a pas de NI pour la dissiper une fois en place.
+**Ambiguïtés.** (1) Le +20 de l'Enclume vise les Tests étendus (DPG 26 l.43) ; le Test d'une *Doom Rune* n'en est pas un (DPG 34 l.443). (2) L'usure par *excessive use* (DPG 26 l.45) n'a ni seuil ni effet chiffré. (3) Une *Doom Rune* se dissipe comme un sort (DPG 34 l.443), mais n'a pas de NI pour la dissiper une fois en place. Lectures retenues : points 17 à 21 des [lectures maison](#lectures-maison).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesenclume-du-destin-et-ses-trois-runes-anvil-of-doom)
 
@@ -533,7 +533,7 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 **Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.109, DPG 34 l.167, DPG 34 l.219, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.85, DPG 34 l.91, DPG 34 l.231, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, CRB 021 l.232, CRB 036 l.214-215
 
-Seize points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
+Vingt et un points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -577,5 +577,15 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **15. Le Sort gêné** (*maison*). La *Rune of Warding* pèse sur l'incantation d'un Sort nuisible qui vise le porteur, ni sur une Prière ni sur une Zone d'Effet : le livre nomme la magie qui le prend pour cible (DPG 34 l.231). La Rune de Brise-Sort compte aussi les Zones d'Effet qui l'incluent (EER 084 l.453) : son malus s'applique à la pose, quand on sait qui s'y trouve, et ceux de plusieurs porteurs s'ajoutent.
 
 **16. L'engin immolé** (*maison*). La *Master Rune of Immolation* se déclenche au Tour du nain qui sert la pièce, et sans Test. Ses Dégâts touchent aussi l'équipage, le déclencheur compris (DPG 34 l.431).
+
+**17. Frapper sur l'Enclume** (*maison*). Le graveur frappe depuis une case voisine de l'Enclume, au même étage ; le livre ne donne pas de distance (DPG 26 l.43, DPG 34 l.441). Son Test, d'une *Doom Rune*, n'a pas le +20 des Tests étendus (DPG 26 l.43).
+
+**18. Une rune n'est pas une incantation** (*maison*). Elle se dissipe comme un Sort (DPG 34 l.443), et n'en reçoit rien d'autre : ni Vents de Magie, ni Surincantation, ni Incantation Critique, ni Incantation Imparfaite. Le Contre-sort s'oppose au DR du Test de *Runesmithing*. En place, elle n'a pas de NI : le premier Test de dissipation réussi la lève.
+
+**19. Compter un 01** (*maison*). Avec la *Rune of Hearth and Home*, le joueur choisit après avoir vu son dé, à chaque Test. Un personnage que personne ne pilote compte toujours 01 (DPG 34 l.447).
+
+**20. L'armure portée** (*maison*). La *Rune of Oath and Steel* ajoute ses 2 PA aux Localisations que l'armure couvre au moment de la frappe, celle d'un Trait Armure comprise (DPG 34 l.451).
+
+**21. Les nains et les ennemis de la rune** (*maison*). *All Dwarfs* compte les nains des deux camps, le graveur compris ; *all enemies*, ceux du graveur (DPG 34 l.447-455). L'usure de l'Enclume par *excessive use*, sans seuil ni effet, ne se joue pas (DPG 26 l.45).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

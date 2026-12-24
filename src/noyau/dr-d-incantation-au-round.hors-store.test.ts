@@ -52,7 +52,7 @@ function ouvrirLeCombat(resistance: Partial<Combatant> = {}) {
     combatants: [lanceur, cible, voisin], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
-  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ regles: {} }) });
+  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ regles: { 'resistance-a-la-magie-dissipe': false } }) });
   banc.setState({ mode: 'battle', scene: { ...emptyScene('au-round'), metresPerTile: 2 }, battle, party: [lanceur], net: { ...banc.getState().net, gmSeat: 0 } });
   return banc;
 }

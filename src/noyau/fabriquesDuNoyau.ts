@@ -234,7 +234,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'motivation' | 'mouvement' | 'multiplie' | 'munition' | 'mur' | 'mutation' | 'narratif' | 'natation' | 'nature' | 'naturelle' | 'naufrage'
   | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'niveau' | 'nocturne' | 'nombre' | 'nommee' | 'non' | 'normal' | 'nourri' | 'objet' | 'objets' | 'obliges' | 'obstacle'
   | 'occupant' | 'octroi' | 'offert' | 'offerte' | 'offre' | 'op' | 'operations' | 'oppose' | 'opposition' | 'option' | 'optionnel' | 'optionnelle' | 'options' | 'or' | 'orientation' | 'oter' | 'ou' | 'oui' | 'ouvert' | 'ouverte' | 'ouverture'
-  | 'ouvrage' | 'p' | 'pa' | 'paie' | 'panier' | 'panne' | 'panoplie' | 'panoramique' | 'par' | 'parade' | 'parametres' | 'parchemin' | 'part' | 'participants' | 'pas' | 'passer' | 'mandat' | 'metier' | 'ops'
+  | 'ouvrage' | 'p' | 'pa' | 'paie' | 'panier' | 'panne' | 'panoplie' | 'panoramique' | 'par' | 'parade' | 'parametres' | 'parchemin' | 'rune' | 'part' | 'participants' | 'pas' | 'passer' | 'mandat' | 'metier' | 'ops'
   | 'patient' | 'pause' | 'pave' | 'payer' | 'payeur' | 'peche' | 'penalites' | 'pendant' | 'penurie' | 'perce' | 'perception' | 'perd' | 'perdants' | 'perdu'
   | 'perdue' | 'perdus' | 'peril' | 'permanente' | 'persistance' | 'persistante' | 'personne' | 'personnelle' | 'perte'
   | 'peur' | 'phare' | 'phase' | 'physique' | 'piece' | 'pied' | 'piege' | 'pietinement' | 'pillee' | 'pirates' | 'pire' | 'pires' | 'pitance'

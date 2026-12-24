@@ -57,7 +57,7 @@ export function casterTalents(c: Combatant, cat: Catalogue = catalogueDuProcessu
 }
 
 /** Famille d'achat d'un sort (pour le comptage et l'éligibilité). */
-function familyOf(spell: SpellData): CasterTalent['kind'] | null {
+function familyOf(spell: SpellData): SpellData['family'] {
   return spell.family; // famille STABLE portée par la donnée, jamais déduite du libellé `type` (multilangue)
 }
 
@@ -163,11 +163,11 @@ export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spel
 }
 
 /** Le Domaine que porte la famille d'incantation `famille`, dont les Sorts n'en nomment aucun (`domains.json › famille`). */
-export const domaineDeLaFamille = (famille: CastingKind | undefined, cat: Catalogue): string | undefined =>
+export const domaineDeLaFamille = (famille: string | undefined, cat: Catalogue): string | undefined =>
   famille && collectionDuCatalogue('domains', cat).find((d) => d.famille === famille)?.id;
 
 /** Le Domaine d'un Sort pour un objet qui en sert un : le sien, sinon celui de sa famille. */
-export const domaineAssocie = (spell: SortAuDomaine & { family?: CastingKind }, cat: Catalogue): string | undefined =>
+export const domaineAssocie = (spell: SortAuDomaine & { family?: string }, cat: Catalogue): string | undefined =>
   spell.domainId?.id ?? domaineDeLaFamille(spell.family, cat);
 
 /** Sorts connus que seule la Magie du Chaos ouvre : un par prise du Talent (LDB 10 l.706-708). */

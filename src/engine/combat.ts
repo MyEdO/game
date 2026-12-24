@@ -1129,11 +1129,13 @@ export function bonusDInitiativeDeLArme(c: Combatant, cat: Catalogue = catalogue
 }
 
 /** L'arme `arme` de `c` porte-t-elle la Parade : capacité `parade` de ses qualités, ou forme que nomme une capacité
- *  `paradeADeuxArmes` de `c` quand l'arme est de sa paire tenue (`paireTenue`). CRB 086 l.246 ; CRB 021 l.232 */
+ *  `paradeADeuxArmes` de `c` quand l'arme est de sa paire tenue (`paireTenue`) ou compte pour deux (`compteDouble`). CRB 086 l.246 ; CRB 021 l.232 ;
+ *  DPG 34 l.45 */
 export function porteLaParade(c: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (resolveQualities(arme, cat).some((r) => r.caps?.parade)) return true;
   const forme = objetSourceDeLArme(c, arme)?.shape?.id;
   if (!forme || !formesParantesADeuxArmes(c, cat).includes(forme)) return false;
+  if (resolveQualities(arme, cat).some((r) => r.caps?.compteDouble)) return true;
   const paire = paireTenue(c, cat);
   return !!paire && (paire.principale.uid === arme.uid || paire.secondaire.uid === arme.uid);
 }

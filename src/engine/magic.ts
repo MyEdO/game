@@ -81,6 +81,7 @@ import {
   entreeDe,
   regle,
   type Catalogue,
+  type EntreeDuDataset,
   coeurDeLaPartie,
 } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
@@ -119,7 +120,7 @@ export interface SpellLike {
   cn: number | null;
   duration?: SpellDuration | null;
   /** Famille d'incantation STABLE (discriminant moteur, multilangue) — cf. SpellData.family. */
-  family?: import('./combatFeatures/types').CastingKind;
+  family?: EntreeDuDataset<'spells'>['family'];
   /** Projectile magique + Dégâts — DONNÉE (multilangue), cf. SpellData. Remplace les regex sur la desc. */
   missile?: boolean;
   damage?: number;
@@ -149,7 +150,7 @@ export interface TestDIncantation {
 /** Branche d'incantation déduite du type de sort. */
 export interface CastInfo extends TestDIncantation {
   /** Compétence de test, Spécialisation requise comprise (id STABLE de skills.json — `'priere'` / `'langue'`). */
-  skill: { id: 'priere' | 'langue'; spec?: string };
+  skill: RefDesignee;
   /** Faut-il comparer le DR au Niveau d'Incantation ? (faux pour les Prières.) */
   requireNI: boolean;
   /** Difficulté du Test ; absente : `DIFFICULTE_PAR_DEFAUT`. */
@@ -171,13 +172,18 @@ export function castInfoIsPrayer(spell: SpellLike): boolean {
   return isPrayerFamily(spell.family);
 }
 
+/** `spell` est-il une rune frappée : dissipable comme un Sort, sans Vents, Surincantation, Incantation Critique ni Imparfaite.
+ *  DPG 34 l.443 */
+export const estUneRune = (spell: { family?: string }): boolean => spell.family === 'runique';
+
 /** Le Test qui lance le Sort : celui de la Prière, de la lecture du parchemin qui le porte, ou d'Incantation. LDB 40 l.13 ;
- *  LDB 46 l.22-24 ; ADE II 04 l.420 ; VDM 12 l.63-69 */
+ *  LDB 46 l.22-24 ; ADE II 04 l.420 ; VDM 12 l.63-69 ; DPG 34 l.443 */
 export function castInfo(spell: SpellLike): CastInfo {
   const sort = spell.id === undefined ? {} : { sort: spell.id };
   if (spell.lecture) {
     const arcane = incantationArcane();
     if ('sansTest' in spell.lecture) return { ...arcane, requireNI: false, sansTest: true, ...sort };
+    if ('skill' in spell.lecture) return { skill: spell.lecture.skill, requireNI: false, difficulte: spell.lecture.difficulte, ...sort };
     const { langue, difficulte } = spell.lecture;
     return { ...(langue === arcane.skill.spec ? arcane : { skill: { id: 'langue', spec: langue } }), requireNI: false, difficulte, ...sort };
   }
@@ -209,7 +215,7 @@ export function composantLie(c: Combatant, spellId: string): ItemInstance | unde
 }
 
 /** La pénalité `p` vise-t-elle la compétence de magie `skill` (id stable) ? */
-function penaltyMatches(p: { skill: string }, skill: 'priere' | 'langue' | 'focalisation'): boolean {
+function penaltyMatches(p: { skill: string }, skill: string): boolean {
   return p.skill === ALL_MAGIC || p.skill === skill;
 }
 
@@ -254,7 +260,7 @@ const viseLeSort = (c: Combatant, p: CastPenalty, sort: string | undefined): boo
 /** Somme des modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort` : contrecoups (« Langue
  *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet
  *  `sortOuvert` l'ouvre, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
-export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus()): number {
+export function castPenaltyMod(c: Combatant, skill: string, sort?: string, cat: Catalogue = catalogueDuProcessus()): number {
   const ouverts = sort === undefined ? [] : sortsOuverts(c).filter((o) => o.spell === sort);
   let m = 0;
   for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && viseLeSort(c, p, sort)) m += p.mod;
@@ -372,7 +378,7 @@ export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spe
 }
 
 /** La ligne des contrecoups (`castPenaltyMod`) au Test de `skill` qui lance `sort`, `null` sans contrecoup. */
-export function castPenaltyLine(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+export function castPenaltyLine(c: Combatant, skill: string, sort?: string, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
   const value = castPenaltyMod(c, skill, sort, cat);
   return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
@@ -843,6 +849,7 @@ export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind,
  *  VDM 14 l.26, l.160, l.167, l.249 ; ADE II 04 l.395 */
 export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
   const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
+  if (spell && estUneRune(spell)) return 0;
   const pen = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
   const seaDR = spell
     ? (kind === 'focalisation'
@@ -903,7 +910,7 @@ export function resolveCasting(
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
   // l'écriture de la réserve (`consumeMalepierre`) vit au site de résolution (state layer), sur
   // `malepierreConsumed` figé sur le résultat.
-  const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(caster, cat)) : 0;
+  const malepierreConsumed = adj.success && !estUneRune(spell) ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(caster, cat)) : 0;
   const res = evaluateCasting(caster, spell, malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj, !!sea.atSea, env, niMods, cat);
   return malepierreConsumed ? { ...res, malepierreConsumed } : res;
 }
@@ -938,7 +945,7 @@ export function castLandProbability(caster: Combatant, spell: SpellLike, ctx: Om
   const cible = castTestTarget(caster, spell, ctx.difficulty ?? info.difficulte, ctx.extraMod, cat);
   if (!cible) return 0;
   const policy = getTestPolicy(cat);
-  const reserve = malepierreReserveOf(caster, cat);
+  const reserve = estUneRune(spell) ? 0 : malepierreReserveOf(caster, cat);
   let lands = 0;
   for (let r = 1; r <= 100; r++) {
     const t = withCastTestDRMods(caster, 'incantation', evaluateTest(r, cible, undefined, policy), { ...ctx, spell }, cat);
@@ -980,7 +987,7 @@ export function evaluateCasting(
   const isFumble = (jet.isDouble || widenSea) && !jet.success;
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
   // seam de jet a chargé de la valeur TESTÉE (Avantage, contrecoup, ward, Soutien fondus). LDB 12 l.160.
-  return { cast, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base: castingBaseValue(caster, info, cat), isCritical, isFumble, ...(info.requireNI ? { niRequired: ni } : spell.lecture ? { niDeReference: ni } : {}) };
+  return { cast, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base: castingBaseValue(caster, info, cat), isCritical, isFumble, ...(info.requireNI ? { niRequired: ni } : spell.lecture && !estUneRune(spell) ? { niDeReference: ni } : {}) };
 }
 
 // ── Résistance à la Magie : le DR du Sort CONTRE une cible ────────────────────────────────────────
@@ -1092,7 +1099,7 @@ export function isDispellableSpell(spell: SpellLike): boolean {
 
 /** Le jet `res` du lancement de `sort` est-il une Incantation Critique ? Jamais pour une Prière. LDB 40 l.13 ; LDB 46 l.26-32 */
 export function incantationCritique(res: Pick<CastResult, 'isCritical'>, sort: SpellLike): boolean {
-  return res.isCritical && !castInfoIsPrayer(sort);
+  return res.isCritical && !castInfoIsPrayer(sort) && !estUneRune(sort);
 }
 
 /** Le Test de dissipation par la Résistance à la Magie. DPG 34 l.219 */

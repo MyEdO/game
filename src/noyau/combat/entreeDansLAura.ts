@@ -51,7 +51,7 @@ export function franchirLesAuras(get: Get, set: SetFn, mover: Combatant, depart:
   const { battle, scene, objetsAuSol } = get();
   if (!battle) return;
   const cat = catalogueDu(get());
-  const poses = objetsPoses(scene, objetsAuSol);
+  const poses = objetsPoses(scene, objetsAuSol, cat);
   const recues = (pos: Pt): Map<string, Map<string, PassiveMod[]>> =>
     new Map([...aurasDuCombat(scene, battle.combatants.map((c) => (c.id === mover.id ? { ...c, pos } : c)), poses, cat)].map(([id, mods]) => {
       const parCle = new Map<string, PassiveMod[]>();

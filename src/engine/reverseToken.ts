@@ -118,7 +118,7 @@ function specificite(tok: JetonDInversion): number {
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue): ActiveEffect | undefined {
   let best: ActiveEffect | undefined;
   for (const e of effetsAgissants(c)) {
-    if (!e.reverseToken || e.reverseToken.sens || !tokenMatches(c, e.reverseToken, q, cat)) continue;
+    if (!e.reverseToken || e.reverseToken.sens || e.reverseToken.de !== undefined || !tokenMatches(c, e.reverseToken, q, cat)) continue;
     if (!best || specificite(e.reverseToken) > specificite(best.reverseToken!)) best = e;
   }
   return best;
@@ -156,21 +156,31 @@ function voieTalent(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, e
   return evaluer(tr)?.success ? tr : null;
 }
 
+/** L'effet de `c` dont son Test `q` compte le dé (`JetonDInversion.de`), au plus bas, sans jamais s'user. DPG 34 l.447 */
+export function deCompte(c: Combatant, q: ReverseQuery, cat: Catalogue): number | undefined {
+  const des = effetsAgissants(c).flatMap(({ reverseToken: r }) => (r?.de !== undefined && tokenMatches(c, r, q, cat) ? [r.de] : []));
+  return des.length ? Math.min(...des) : undefined;
+}
+
 /** Le Test naturel que l'inversion pose et sa voie, `null` si aucune n'est offerte. Le jeton est LIBRE
  *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition) ; un passif du porteur ou de l'arme l'est aussi,
  *  et ne se dépense pas (`gratuite`, comme le Talent). DPG 34 l.103, l.249 */
 function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; gratuite: boolean } | null {
   const pol = policy ?? getTestPolicy(cat);
+  const de = deCompte(c, q, cat);
+  if (de !== undefined) return de === roll ? null : { tr: naturel(de, cible, pol), gratuite: true };
   const talent = voieTalent(c, q, roll, cible, evaluer, pol, cat);
   if (talent) return { tr: talent, gratuite: true };
   const gratuite = !!q.parLArme || inversionsPassives(c, q, cat).length > 0;
   return gratuite || jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), cible, pol), gratuite } : null;
 }
 
-/** Issue de la RANGÉE inversée par la seule voie TALENT, `null` si elle n'est pas offerte : la rangée
- *  qu'aucun joueur ne tient la prend d'office, gratuite et sans perte (LDB 10 ; LDB 85 l.13). */
-export function inversionDeTalent(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee = TEST_NATUREL, cat: Catalogue = catalogueDuProcessus()): IssueDuDe | null {
-  const tr = voieTalent(c, q, roll, cible, evaluer, getTestPolicy(cat), cat);
+/** Issue de la RANGÉE au dé que son effet compte (`deCompte`), sinon inversée par la seule voie TALENT, `null` si aucune n'est
+ *  offerte : la rangée qu'aucun joueur ne tient la prend d'office, gratuite et sans perte (LDB 10 ; LDB 85 l.13 ;
+ *  DPG 34 l.447). */
+export function inversionDOffice(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee = TEST_NATUREL, cat: Catalogue = catalogueDuProcessus()): IssueDuDe | null {
+  const de = deCompte(c, q, cat);
+  const tr = de !== undefined ? naturel(de, cible, getTestPolicy(cat)) : voieTalent(c, q, roll, cible, evaluer, getTestPolicy(cat), cat);
   return tr ? issueDuDe(evaluer(tr)) : null;
 }
 

@@ -111,6 +111,8 @@ export interface CastableSpell {
   focusState: 'none' | 'ready' | PlanDeFocalisation;
   /** Unicité RAW (LDB 46 l.116-121 / 40 l.16-19) : un effet/une invocation de CE sort est déjà actif. */
   active: boolean;
+  /** La rune frappée sur l'objet posé `uid` (`runesAPortee`) : sa zone, centrée sur lui, ne touche que `touche`. DPG 34 l.441-453 */
+  pose?: { uid: string; centre: Pt; touche: (c: Combatant) => boolean };
 }
 
 /** Focalisation espérée d'un sort (`buildAiInput`) : Rounds restants avant le NI 0 et fiabilité à NI 0. */
@@ -125,8 +127,8 @@ export const focalisable = (sp: CastableSpell): sp is CastableSpell & { focusSta
 /** `c` garde sa distance : un sort offensif sans effet en cours (`CastableSpell.active`), ou une arme à distance hors de
  *  la restriction de la rencontre (`banRanged`, NADJ 06 l.181). Lu par la décision de l'IA et par l'ouverture de
  *  l'Empoignade (`startGrapple`, `voieDEmpoignade`). LDB 14 l.161 */
-export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'active' | 'data'>[], banRanged = false, cat?: Catalogue): boolean {
-  return spells.some((sp) => !sp.active && spellIsOffensive(sp.data, cat)) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
+export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'active' | 'data' | 'pose'>[], banRanged = false, cat?: Catalogue): boolean {
+  return spells.some((sp) => !sp.active && !sp.pose && spellIsOffensive(sp.data, cat)) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
 }
 
 export type EnemyAction =
@@ -658,7 +660,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // Possède-t-il un sort OFFENSIF jouable (data-driven : Projectile ou op de dégât/contrôle hostile) ? Si
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
-  const hasAnyOffensiveSpell = spells.some((sp) => !sp.active && spellIsOffensive(sp.data, input.catalogue));
+  const hasAnyOffensiveSpell = spells.some((sp) => !sp.active && !sp.pose && spellIsOffensive(sp.data, input.catalogue));
   // #537 : `banRanged` (duel judiciaire, NADJ 06 l.181) ne vise QUE les armes, jamais les sorts offensifs.
   const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && enemy.weapons.some((w) => w.type === 'distance');
   const hasMeleeWeapon = enemy.weapons.some((w) => w.type === 'melee');
@@ -705,14 +707,14 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
   // le bonus de portée préférée et le sous-bloc de REPOSITION (un lanceur kite). Les ZdE offensives comptent
   // ici (le lanceur a de quoi agir → il ne fonce pas bêtement au contact).
-  const canCast = !frenzied && spells.some((sp) => !sp.active && spellIsOffensive(sp.data, input.catalogue) && (
+  const canCast = !frenzied && spells.some((sp) => !sp.active && !sp.pose && spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => (sp.range == null || fpDist(h) <= sp.range) && sp.landProb(h) > 0)
       : sp.shape === 'self' ? false
         : sp.landProb(null) > 0 && !!bestAreaCenter(pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
-    if (sp.active || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, input.catalogue)) continue;
+    if (sp.active || sp.pose || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, input.catalogue)) continue;
     if (sp.range == null) { castRange = null; break; }
     castRange = Math.max(castRange ?? 0, sp.range);
   }
@@ -1142,22 +1144,22 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: Pt; net: number } | null = null;
-        for (const cand of offensiveZde ? shootableHeroes : allies) {
-          const center = cand.pos!;
-          if (sp.range != null && chebyshev(pos, center) > sp.range) continue;
-          if (!losAt(center)) continue;
-          const dansLaZone = couvertureDeLaZdE(forme, pos, center);
+        for (const center of sp.pose ? [sp.pose.centre] : (offensiveZde ? shootableHeroes : allies).map((c) => c.pos!)) {
+          if (!sp.pose && sp.range != null && chebyshev(pos, center) > sp.range) continue;
+          if (!sp.pose && !losAt(center)) continue;
+          const couvre = couvertureDeLaZdE(forme, pos, center);
+          const touche = (c: Combatant): boolean => couvre(c.pos!) && (sp.pose?.touche(c) ?? true);
           let net: number;
           if (offensiveZde) {
-            const foesIn = shootableHeroes.filter((e) => dansLaZone(e.pos!));
+            const foesIn = shootableHeroes.filter(touche);
             // TIR AMI : on évalue le MAL fait aux alliés couverts comme aux ennemis (dégâts ET États hostiles,
             // via `spellTargetHarm` — l'ancien calcul ne comptait QUE les dégâts → une ZdE de contrôle KO les
             // alliés sans pénalité). AVERSION ×2 : blesser/incapaciter un allié coûte deux fois un gain ennemi
             // équivalent — un lanceur ne nuke pas son propre camp pour un gain marginal (retour playtest 2026-06-27).
-            const allyHarm = allies.reduce((s, a) => dansLaZone(a.pos!) ? s + sansCible.landProb * finite(spellTargetHarm(enemy, a, sp.data), 0) : s, 0);
+            const allyHarm = allies.reduce((s, a) => touche(a) ? s + sansCible.landProb * finite(spellTargetHarm(enemy, a, sp.data), 0) : s, 0);
             net = spellActionValue(enemy, sp.data, { kind: 'area', covered: foesIn }, sansCible) - FRIENDLY_FIRE_AVERSION * allyHarm;
           } else {
-            net = spellActionValue(enemy, sp.data, { kind: 'area', covered: allies.filter((a) => dansLaZone(a.pos!)) }, sansCible);
+            net = spellActionValue(enemy, sp.data, { kind: 'area', covered: allies.filter(touche) }, sansCible);
           }
           if (!best || net > best.net) best = { center, net };
         }

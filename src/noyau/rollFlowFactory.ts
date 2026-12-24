@@ -68,6 +68,7 @@ import {
 } from '../engine/tests';
 import {
   applyReverse,
+  deCompte,
   reverseAvailable as engineReverseAvailable,
   reversePreview as engineReversePreview,
   type EvaluationDeRangee,
@@ -842,18 +843,19 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   };
   /** La voie d'INVERSION du slot (LDB 23 l.209/218 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
    *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. Offerte selon
-   *  l'`inversion` de la politique du cœur (LDB 12 l.42 ; CRB 024 l.50-54). */
+   *  l'`inversion` de la politique du cœur (LDB 12 l.42 ; CRB 024 l.50-54), ou le dé qu'un effet compte (`deCompte`, DPG 34 l.447). */
   const voieDInversion = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot):
     { actor: Combatant; cur: { roll: number; cible: Cible }; q: ReverseQuery; evaluer: EvaluationDeRangee; policy: TestPolicy | undefined } | FermetureDuJet => {
     const rev = spec.reverse;
-    if (!rev || POLITIQUES_DU_COEUR[coeurDeLaPartie(catalogueDu(s))].inversion !== 'verbe') return 'nonOffert';
+    const verbe = POLITIQUES_DU_COEUR[coeurDeLaPartie(catalogueDu(s))].inversion === 'verbe';
+    if (!rev || (!verbe && !spec.actor(s, slot, p)?.activeEffects?.some((e) => e.reverseToken?.de !== undefined))) return 'nonOffert';
     if (spec.jetImpose?.(slot)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!spec.rolled(slot, s)) return 'jetNonLance';
     const actor = spec.actor(s, slot, p); if (!actor) return 'sansActeur';
     const cur = rev.current(slot, p);
     const q = cur && rev.skillOf(s, slot, actor, get, p);
-    if (!cur || !q) return 'sansVoieDInversion';
+    if (!cur || !q || (!verbe && deCompte(actor, q, catalogueDu(s)) === undefined)) return 'sansVoieDInversion';
     const evaluer: EvaluationDeRangee = (tr) => rev.evaluate(s, slot, actor, get, tr, p)?.issue ?? null;
     const policy = spec.die?.policy?.(s, p);
     // L'aperçu nul (rangée sans évaluation : cible ou porteur absent) ferme la voie : le jeton ne se dépense jamais pour rien.

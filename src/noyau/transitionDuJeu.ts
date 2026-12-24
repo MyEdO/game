@@ -80,7 +80,7 @@ function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
   const { battle, scene, party, partyPos, objetsAuSol } = s;
   if (battle === prev.battle && scene === prev.scene && objetsAuSol === prev.objetsAuSol && (battle || (party === prev.party && partyPos === prev.partyPos))) return {};
   const presents = battle?.combatants ?? party;
-  const auras = aurasDuCombat(scene, battle ? presents : presents.map((h) => ({ ...h, pos: partyPos })), objetsPoses(scene, objetsAuSol), catalogueDu(s));
+  const auras = aurasDuCombat(scene, battle ? presents : presents.map((h) => ({ ...h, pos: partyPos })), objetsPoses(scene, objetsAuSol, catalogueDu(s)), catalogueDu(s));
   let change = false;
   for (const c of presents) {
     const voulu = auras.get(c.id);

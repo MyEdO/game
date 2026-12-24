@@ -46,7 +46,7 @@ export function adjacentWalkable(sc: Scene, target: Pt, from: Pt, cat: Catalogue
  *  Ce prédicat est le MÊME pour ce que la pastille montre, pour ce que le clic joue sur place, pour
  *  ce que `jouerAction` accepte, pour ce que l'abord décide et pour ce qu'un Round permet de
  *  ramasser : l'écrire deux fois, c'est promettre d'un côté ce que l'autre refuse. */
-export function aPorteeDe(pos: Pt, ent: SceneEntity): boolean {
+export function aPorteeDe(pos: Pt, ent: Pick<SceneEntity, 'pos' | 'z'>): boolean {
   return chebyshev(pos, ent.pos) <= 1 && (ent.z ?? 0) === (pos.z ?? 0);
 }
 
