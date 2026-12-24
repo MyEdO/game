@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dansLeContour } from '../../geometry/contour';
-import { villes } from './interieurs.testkit';
+import { villesDe } from './interieurs.testkit';
 import { lireVille } from './ville';
+
+const villes = villesDe(listerDossier(import.meta.dirname));
 
 it.each(villes)('%s : ne pose aucun décor d’un secteur dans une maison d’un autre', (_fichier, { secteurs }) => {
   const maisons = secteurs.flatMap(({ id: secteur, emprises }) => emprises.map(({ id, contour }) => ({ secteur, id, contour })));

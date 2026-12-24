@@ -4,8 +4,8 @@
  */
 import type { Bouton, Choix, Jeu } from '../../src/hote/elements';
 import type { ElementDuFormulaire } from '../../src/hote/formulaire';
-import { dialogue } from '../kit/dialogues';
 import { esc } from '../kit/kit';
+import { poserLeDialogue } from '../kit/pose';
 
 /** Les pixels d'une image, et leur part à l'écran : dessinée deux fois plus grande, elle se lisse. */
 const TAILLE = [440, 340] as const;
@@ -24,31 +24,30 @@ export interface CatalogueDuTrace {
   jouer(jeu: Jeu): void;
 }
 
-/** Ouvre le catalogue dans `cadre`, au-dessus du plan, sur le premier choix. */
+/** Ouvre le catalogue devant l'Atelier `cadre`, sur le premier choix. */
 export function ouvrirLeCatalogue(cadre: HTMLElement, { elements, peindre, jouer }: CatalogueDuTrace): void {
-  const choix = choixDuCatalogue(elements), precedent = document.activeElement;
-  const voile = document.createElement('div');
-  voile.className = 'ae-catalogue';
-  voile.innerHTML = dialogue({
-    titre: 'Choisir en images', fermer: 'data-fermer-le-catalogue',
-    corps: choix.length ? `<label class="ae-champ-du-catalogue">Ce qui se choisit
-      <select data-champ>${choix.map((c, i) => `<option value="${i}">${esc(c.libelle)}</option>`).join('')}</select></label><div class="ae-images"></div>`
-      : '<p>Rien à choisir ici : ouvrez un bâtiment ou l’un de ses ajouts.</p>',
-  });
+  const choix = choixDuCatalogue(elements), couche = document.createElement('div');
+  couche.className = 'ae-catalogue';
   let tour = 0;
   function fermer() {
     tour++;
-    voile.remove();
-    if (precedent instanceof HTMLElement) precedent.focus({ preventScroll: true });
+    poserLeDialogue(couche, undefined, cadre);
+    couche.remove();
   }
-  async function montrer(rang: number) {
-    const ici = ++tour, images = voile.querySelector('.ae-images')!;
-    images.innerHTML = choix[rang].valeurs.map((v, i) => `<button type="button" data-valeur="${i}" aria-pressed="${v.presse}"${v.refus ? ' disabled' : ''}>
-      <canvas width="${TAILLE[0]}" height="${TAILLE[1]}" aria-hidden="true"></canvas><span>${esc(v.libelle)}</span></button>`).join('');
-    for (const [i, v] of choix[rang].valeurs.entries()) {
+  const image = (v: Bouton, i: number) => `<button type="button" data-valeur="${i}" aria-pressed="${v.presse}"${v.refus ? ' disabled' : ''}>
+    <canvas width="${TAILLE[0]}" height="${TAILLE[1]}" aria-hidden="true"></canvas><span>${esc(v.libelle)}</span></button>`;
+  const montrer = (rang: number) => poserLeDialogue(couche, {
+    titre: 'Choisir en images', fermer: 'data-fermer-le-catalogue',
+    corps: choix.length ? `<label class="ae-champ-du-catalogue">Ce qui se choisit
+      <select data-champ="choix">${choix.map((c, i) => `<option value="${i}"${i === rang ? ' selected' : ''}>${esc(c.libelle)}</option>`).join('')}</select></label>
+      <div class="ae-images">${choix[rang].valeurs.map(image).join('')}</div>` : '<p>Rien à choisir ici : ouvrez un bâtiment ou l’un de ses ajouts.</p>',
+  }, cadre, () => { void peindreLesImages(choix[rang]?.valeurs ?? []); });
+  async function peindreLesImages(valeurs: readonly Bouton[]) {
+    const ici = ++tour, cartes = couche.querySelectorAll<HTMLButtonElement>('[data-valeur]');
+    for (const [i, v] of valeurs.entries()) {
       await new Promise((suite) => { setTimeout(suite); });
       if (ici !== tour) return;
-      const carte = images.children[i] as HTMLButtonElement, peinte = v.refus ?? peindre(v.jeu, TAILLE);
+      const carte = cartes[i], peinte = v.refus ?? peindre(v.jeu, TAILLE);
       if (typeof peinte === 'string') {
         carte.disabled = true;
         carte.title = peinte;
@@ -62,21 +61,20 @@ export function ouvrirLeCatalogue(cadre: HTMLElement, { elements, peindre, jouer
       carte.dataset.prete = '';
     }
   }
-  const champ = voile.querySelector<HTMLSelectElement>('[data-champ]');
-  champ?.addEventListener('change', () => { void montrer(Number(champ.value)); });
-  voile.addEventListener('click', (ev) => {
+  const champ = () => couche.querySelector<HTMLSelectElement>('[data-champ]')!;
+  couche.addEventListener('change', () => { montrer(Number(champ().value)); });
+  couche.addEventListener('click', (ev) => {
     const vise = ev.target instanceof Element ? ev.target : null, carte = vise?.closest<HTMLElement>('[data-valeur]');
     if (carte) {
-      const { jeu } = choix[Number(champ!.value)].valeurs[Number(carte.dataset.valeur)];
+      const { jeu } = choix[Number(champ().value)].valeurs[Number(carte.dataset.valeur)];
       fermer();
       jouer(jeu);
     } else if (vise?.closest('[data-fermer-le-catalogue]')) fermer();
   });
-  voile.addEventListener('keydown', (ev) => {
+  couche.addEventListener('keydown', (ev) => {
     ev.stopPropagation();
     if (ev.key === 'Escape') fermer();
   });
-  cadre.append(voile);
-  (champ ?? voile.querySelector<HTMLElement>('[data-fermer-le-catalogue]'))?.focus();
-  if (champ) void montrer(0);
+  cadre.after(couche);
+  montrer(0);
 }

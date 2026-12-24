@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dansLeContour, seCoupent } from '../../geometry/contour';
 import { atelierDuMonde, decorsDuBati } from '../../noyau/monde/bati/atelierDuMonde';
@@ -14,8 +13,8 @@ import { obstaclesDesDecors } from '../../noyau/monde/volume/partsDesCases';
 import { lireVille, scenarioDeVille } from './ville';
 
 const cat = catalogueDuProcessus();
-/** Les villes, leur nom de fichier et leur document lu. */
-export const villes = listerDossier(import.meta.dirname).filter((f) => f.endsWith('.json'))
+/** Les villes parmi les `fichiers` du dossier : leur nom de fichier et leur document lu. */
+export const villesDe = (fichiers: readonly string[]) => fichiers.filter((f) => f.endsWith('.json'))
   .map((fichier): [string, ReturnType<typeof lireVille>] => [fichier, lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat)]);
 
 const etagesDe = ({ batisseur: b }: NonNullable<Scene['emprises']>[number]) => b?.type === 'maisonMarchande' ? b.floors : 0;
@@ -29,8 +28,8 @@ const cotesDe = ({ contour }: Plein) => contour.map((a, i) => ({ a, b: contour[(
 const seTouchent = (p: Plein, q: Plein) => auMemeNiveau(p, q)
   && (cotesDe(p).some((s) => cotesDe(q).some((t) => seCoupent(s.a, s.b, t.a, t.b))) || dansLeContour(p.contour[0], q.contour) || dansLeContour(q.contour[0], p.contour));
 
-/** Juge les intérieurs d'une part des secteurs de toutes les villes : celle du fichier `url`, parmi les `interieurs-<n>.test.ts`. */
-export function jugerLesInterieurs(url: string) {
+/** Juge les intérieurs d'une part des secteurs de toutes les villes : celle de l'essai `url`, parmi les `interieurs-<n>.test.ts` des `fichiers` du dossier. */
+export function jugerLesInterieurs(fichiers: readonly string[], url: string) {
   beforeEach(() => {
     Array.prototype.push = function (...ajouts: unknown[]) {
       if (ajouts.length > ARGUMENTS_AU_PLUS) throw new RangeError(`${ajouts.length} éléments étalés dans un seul push`);
@@ -39,8 +38,8 @@ export function jugerLesInterieurs(url: string) {
   });
   afterEach(() => { Array.prototype.push = push; });
 
-  const parts = listerDossier(import.meta.dirname).filter((f) => /^interieurs-\d+\.test\.ts$/.test(f)), part = parts.indexOf(basename(fileURLToPath(url)));
-  const secteurs = villes.flatMap(([fichier, ville]) => ville.secteurs.map(({ id }) => ({ fichier, ville, id })));
+  const parts = fichiers.filter((f) => /^interieurs-\d+\.test\.ts$/.test(f)), part = parts.indexOf(basename(fileURLToPath(url)));
+  const secteurs = villesDe(fichiers).flatMap(([fichier, ville]) => ville.secteurs.map(({ id }) => ({ fichier, ville, id })));
   it.each(secteurs.filter((_, i) => i % parts.length === part))('$fichier, $id : dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs portes ouvertes, leurs meubles et les maisons voisines, relie chaque foyer au toit, et ne pose aucun meuble dans un conduit ni devant une porte qui s’ouvre', ({ ville, id }) => {
     let n = 0;
     const { scene } = scenarioDeVille(ville, id).construire(() => `e${n++}`, cat);

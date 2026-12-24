@@ -1,3 +1,4 @@
+import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { jugerLesInterieurs } from './interieurs.testkit';
 
-jugerLesInterieurs(import.meta.url);
+jugerLesInterieurs(listerDossier(import.meta.dirname), import.meta.url);
