@@ -5508,10 +5508,12 @@ export type FormesDeFlow = z.output<ReturnType<
   typeof branchesDeFlow<typeof FEUILLE_DE_FLOW, typeof TEST_DE_FLOW, typeof COUT_DU_FLOW, typeof CONDITION_DU_FLOW, LienRecursif>
 >>;
 
-/** Les nœuds que tout Flow admet ; `pourChaque` est réservé au régime `parAdversaireEngage`. #7491 */
-export type NoeudsCommuns = Exclude<FormesDeFlow, { kind: 'pourChaque' }>;
+/** Les nœuds que tout Flow admet ; `pourChaque` est réservé au régime `parAdversaireEngage`, `repartition` au régime `repartitions`. #7491 */
+export type NoeudsCommuns = Exclude<FormesDeFlow, { kind: 'pourChaque' | 'repartition' }>;
 /** Les nœuds qu'admettent les régimes `R`. */
-type NoeudsDe<R> = R extends { [PAR_ADVERSAIRE_ENGAGE]: 'admis' } ? FormesDeFlow : NoeudsCommuns;
+type NoeudsDe<R> = NoeudsCommuns
+  | (R extends { [PAR_ADVERSAIRE_ENGAGE]: 'admis' } ? Extract<FormesDeFlow, { kind: 'pourChaque' }> : never)
+  | (R extends { [REPARTITIONS]: 'admis' } ? Extract<FormesDeFlow, { kind: 'repartition' }> : never);
 
 type ChampDuFlow<V, E, T, C, D, N extends FormesDeFlow> =
   V extends LienRecursif ? ArbreDeFlow<E, T, C, D, N>
