@@ -13,6 +13,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { refusDeRevenus } from './verdictsDInterlude';
 import { pratiquer } from './interlude.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { garanti } from '../lib/garanti';
 
 /** d100 de « Répression du crime » (Tableau des Événements, `tables.json`, 19-21) : Revenus bloqués aux roublards. */
 const REPRESSION_DU_CRIME = 20;
@@ -54,14 +55,14 @@ describe('refusDeRevenus — la possession que le niveau de carrière exige (DPG
   const refus = (objet: string | null, detruite = false, exigees = true) => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'patrouilleur-des-karak', label: 'Thora', seed: 1701 });
     h.careerLevel = 2;
-    h.items = objet ? [{ ...itemFromTrappingById(objet, idsDeTest)!, ...(detruite ? { destroyed: true } : {}) }] : [];
+    h.items = objet ? [{ ...garanti(itemFromTrappingById(objet, idsDeTest), objet, 'objet de la donnée'), ...(detruite ? { destroyed: true } : {}) }] : [];
     const banc = ouvrirLeBanc({ graine: 7, desFixes: false, catalogue: catalogueDuBanc({ 'possessions-requises': exigees }), etat: { party: [h] } });
     banc.actions.ouvrirLInterlude(1);
     draineCascade(banc.getState, 200, poseSurDeNonTombe(50));
     return refusDeRevenus(banc.getState(), h.id)?.motif ?? null;
   };
   it('absente ou détruite : les Revenus sont fermés ; portée en état : ouverts', () => {
-    expect([refus(null), refus('hache'), refus('grande-hache-naine', true), refus('grande-hache-naine')])
+    expect([refus(null), refus('hache-d-armes'), refus('grande-hache-naine', true), refus('grande-hache-naine')])
       .toEqual(['possessionRequiseManquante', 'possessionRequiseManquante', 'possessionRequiseManquante', null]);
   });
   it('règle désactivée : aucune possession n’est exigée', () => {
