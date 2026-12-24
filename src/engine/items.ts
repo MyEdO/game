@@ -597,7 +597,7 @@ function kindOf(categorie: string): ItemKind {
 /** Le GABARIT d'un objet : tout ce qu'une instance porte, sauf son identité (`uid`). Ce que prend un site qui
  *  LIT un objet sans le faire entrer dans l'état (qualités d'un butin, profil d'une arme de créature, étal,
  *  galerie) : il n'a pas de quoi forger un id. Seul le site qui fait entrer l'objet dans l'état lui en donne
- *  un (`itemFromTrappingById`, `itemFromGive`, `buildInventory`). #2907 */
+ *  un (`itemFromTrappingById`, `itemFromGive`, `inventaireDesDotations`). #2907 */
 export type GabaritDObjet = Omit<ItemInstance, 'uid'>;
 
 /** Les objets locaux gardent leur fiche. Une fiche globale naît sous le seul cœur de la partie (`entreeDuCoeurDe`),
@@ -741,7 +741,7 @@ export function objetsDeLInventaire(
  * `resolveTrappingChoices`) en objet de sac. COUTURE UNIQUE ref → objet : le catalogue donne les
  * stats (`itemFromTrappingById`), la REF donne ce que la dotation ajoute par-dessus — la
  * spécialisation imprimée entre parenthèses (`ItemInstance.spec`) et les Atouts ATTACHÉS. Le `count`
- * de la ref se lit à `buildInventory`.
+ * de la ref se lit à `resoudreLesDotations`.
  */
 export function itemFromTrappingRef(
   ref: Extract<TrappingRef, { id: string; type?: never }>,
@@ -2573,21 +2573,6 @@ export function damageScore(d?: WeaponDamageSpec): number {
   return d && 'flat' in d ? d.flat : 0;
 }
 
-/** L'inventaire des dotations d'objet (`estDotationDObjet`) de `refs` : le `count` d'une ref `{id}`
- *  (`compteDeLaDotation`, tiré sur `rng`) se résout ici, puis sa `valeur` (`sommeTiree`, tirée après tous les
- *  comptes), puis `inventaireDesDotations`. Une dotation de texte, de possession, d'argent, une mention ou un
- *  emplacement non tranché (`trappingChoices.ts`) ne donne aucun objet. */
-export function buildInventory(
-  refs: TrappingRef[],
-  rng: RNG,
-  idNeuf: FabriqueDId,
-  contexte: ContexteDeNaissanceDObjet | undefined = undefined,
-  resolveTrapping: TrappingResolver | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): ItemInstance[] {
-  return inventaireDesDotations(resoudreLesDotations(refs.filter(estDotationDObjet), (de) => rollDice(de, rng)).objets, idNeuf, contexte, resolveTrapping, cat);
-}
-
 /** Prépare les choix, quantités et valeurs des objets du profil avant leur remise. */
 export function preparerLesObjetsDuCatalogue(
   dotations: readonly TrappingRef[],
@@ -2598,22 +2583,25 @@ export function preparerLesObjetsDuCatalogue(
   return resoudreLesDotations(resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref).filter(estDotationDObjet), (de) => rollDice(de, rng)).objets;
 }
 
-/** Les dotations RÉSOLUES de `refs` (`resolveTrappingChoices`), `jet` rendant le total de leurs dés, dans cet ordre : le
+/** Les dotations RÉSOLUES de `refs` (`resolveTrappingChoices`), `jet` rendant le total des dés d'une ref, dans cet ordre : le
  *  nombre de chaque objet, puis sa valeur ; les sommes d'argent ; le nombre de chaque mention, avec sa sorte
  *  d'établissement. LDB 05 l.572 ; EDO 11 l.19, l.44 */
-export function resoudreLesDotations(refs: readonly TrappingRef[], jet: (de: DiceSpec) => number): { objets: DotationResolue[]; sommes: Money[]; mentions: MentionDuPorteur[] } {
+export function resoudreLesDotations(refs: readonly TrappingRef[], jet: (de: DiceSpec, ref: TrappingRef) => number): { objets: DotationResolue[]; sommes: Money[]; mentions: MentionDuPorteur[] } {
   // Une spécialisation au choix laissée sans choix ne fait naître aucun objet. CRB 018 l.1385
   const comptes = refs.filter(estDotationDObjet).filter((dotation) => !dotation.choix).map((dotation) => ({
     dotation,
-    ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, jet) }),
+    ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => jet(de, dotation)) }),
   }));
-  const objets = comptes.map(({ dotation: { id, spec, qualities, valeur, apparence }, ...compte }) => ({
-    ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }), ...(apparence === undefined ? {} : { apparence }) },
-    ...compte,
-    ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, jet) }),
-  }));
-  const sommes = refs.filter(estDotationDArgent).map((s) => sommeTiree(s, jet));
-  const mentions = refs.filter(estMention).map((m): MentionDuPorteur => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), ...(m.contact ? { contact: { id: m.contact.id } } : {}), nombre: compteDeLaDotation(m, jet) }));
+  const objets = comptes.map(({ dotation, ...compte }) => {
+    const { id, spec, qualities, valeur, apparence } = dotation;
+    return {
+      ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }), ...(apparence === undefined ? {} : { apparence }) },
+      ...compte,
+      ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, (de) => jet(de, dotation)) }),
+    };
+  });
+  const sommes = refs.filter(estDotationDArgent).map((s) => sommeTiree(s, (de) => jet(de, s)));
+  const mentions = refs.filter(estMention).map((m): MentionDuPorteur => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), ...(m.contact ? { contact: { id: m.contact.id } } : {}), nombre: compteDeLaDotation(m, (de) => jet(de, m)) }));
   return { objets, sommes, mentions };
 }
 

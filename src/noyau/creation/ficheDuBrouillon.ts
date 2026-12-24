@@ -6,6 +6,7 @@ import { buildHero, draftSpecies, ID_D_APERCU, prisesDuBrouillon, withCareerTale
 import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
 import { divinitesDeLaCarriere, diviniteDuTalentDePriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
+import { sourceDeLaGraine } from '../rollSeam';
 import { simulerAchatsDeProgression } from '../partyFlow';
 import { referenceDeLaPrise, type ReferenceDOption } from '../../engine/optionsDeCreation';
 import { prolongementManquant } from '../../engine/advancement';
@@ -105,8 +106,8 @@ export function ficheDeHerosDuBrouillon(
   const idNeuf: FabriqueDId = fabriqueLocale(ID_D_APERCU);
   let c = buildHero(d, idNeuf, ID_D_APERCU, cat);
   for (const [rang, [carriere, niveau]] of etapes.entries()) {
-    c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat, selection);
-    if (etapes.slice(rang + 1).some(([suivante]) => prolongementManquant(c, suivante, cat)?.carriere.id === carriere)) c = porterAuNiveau(c, niveau, idNeuf, cat, selection, true);
+    c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, sourceDeLaGraine, cat, selection);
+    if (etapes.slice(rang + 1).some(([suivante]) => prolongementManquant(c, suivante, cat)?.carriere.id === carriere)) c = porterAuNiveau(c, niveau, idNeuf, sourceDeLaGraine, cat, selection, true);
   }
   const sp = draftSpecies(d, cat);
   const pose = d.variante && sp ? poseDeLaVariante(sp, d.variante, cat) : undefined;

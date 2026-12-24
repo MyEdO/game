@@ -19,6 +19,7 @@ import {
 } from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
 import { detenteur } from '../../../../src/lib/detenteur.testkit';
+import { sourceDeLaGraine } from '../noyau';
 
 /** Le jeu du roguelite, sous son cœur par défaut. */
 const JEU = composerLeJeu(JEU_DU_ROGUELITE.composition);
@@ -100,14 +101,14 @@ describe('recrues : la création 5e du noyau', () => {
       casesAuSeuil(c, p.niveau - 1, 'recrue');
       ecarts.push(...horsDuPas(c).map((x) => `${cle} : ${x}`));
 
-      const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1, fabriqueLocale('b'));
+      const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1, fabriqueLocale('b'), sourceDeLaGraine);
       if (porte.careerLevel !== p.niveau + 1 || (porte.xp ?? 0) !== 0) ecarts.push(`${cle} : porté au niveau ${porte.careerLevel}, ${porte.xp} PX restants`);
       casesAuSeuil(porte, p.niveau, 'porté');
       ecarts.push(...horsDuPas(porte).map((x) => `${cle} porté : ${x}`));
 
-      const budget = porterParLeBudget({ ...c, xp: 0 }, { px: BUDGET, argent: { gold: 0, silver: 0, brass: 0 } }, fabriqueLocale('b'));
+      const budget = porterParLeBudget({ ...c, xp: 0 }, { px: BUDGET, argent: { gold: 0, silver: 0, brass: 0 } }, fabriqueLocale('b'), sourceDeLaGraine);
       const reliquat = budget.xp ?? 0;
-      const suivante = planDuNiveau(budget)[0];
+      const suivante = planDuNiveau(budget, sourceDeLaGraine)[0];
       if (reliquat < 0 || (suivante && reliquat >= suivante.cout)) ecarts.push(`${cle} : budget de ${BUDGET} PX, reliquat ${reliquat} pour une étape suivante à ${suivante?.cout}`);
       for (let n = 1; n <= (budget.careerLevel ?? 1); n++) {
         const cases = casesDuNiveau(budget, budget.career!, n);

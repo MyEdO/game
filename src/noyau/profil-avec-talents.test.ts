@@ -21,6 +21,7 @@ import { perdreLaBase } from '../engine/perteDeBase';
 import { polymorphOps } from '../engine/polymorph';
 import { CHAR_KEYS, type CharKey, type Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
+import { sourceDeLaGraine } from './rollSeam';
 
 const COEURS = ['4e', '5e'] as const;
 const plusCinq = (k: CharKey): string => `plus-cinq-${k}`;
@@ -49,7 +50,7 @@ const heros = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest(
 const creature = (cat: Catalogue): Combatant => creatureToCombatant({
   id: 'profil-de-test', type: 'creatures', label: 'Profil de test', source: { book: 'livre-de-base', page: 1 }, char: { M: 5, B: 12, ...profilDeTest() },
   traits: [], optionals: [], skills: [], talents: TALENTS.map((id) => ({ id })), trappings: [], spells: [],
-} as never, 'porteur', undefined, undefined, cat);
+} as never, 'porteur', sourceDeLaGraine, undefined, undefined, cat);
 
 describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) => {
   const cat = catalogue(coeur);

@@ -9,11 +9,12 @@ import { costPerEnc, harvestYield, rareteDeLaPiece } from '../engine/harvest';
 import { formatMoney } from '../engine/money';
 import { harvestProfileFor } from './recolteDeLaCreature';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 import { valeurDuCombattant } from './valeurDuCombattant';
 
 const cat = catalogueDuProcessus();
 const de = (id: string) => entreeDe('creatures', id, cat)!;
-const valeurDe = (id: string) => valeurDuCombattant(spawnEnemy({ ref: id }, id, undefined, undefined, cat), cat)!;
+const valeurDe = (id: string) => valeurDuCombattant(spawnEnemy({ ref: id }, id, undefined, sourceDeLaGraine, undefined, cat), cat)!;
 
 describe('la récolte imprimée au livre', () => {
   // ZI 13 l.337

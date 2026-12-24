@@ -6,7 +6,7 @@
  * Maître d'armes (sac garni à équiper).
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, itemFromGive, recomputeLoadout } from '../../engine/items';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { Combatant } from '../../engine/types';
@@ -17,10 +17,41 @@ import { t } from '../../i18n';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
+const FICHES = {
+  negociant: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { soldat: 1 } },
+    id: 'test-negociant',
+    label: 'Négociant (test)',
+    initiales: { 'capacite-de-combat': 35, 'capacite-de-tir': 37, force: 29, endurance: 36, initiative: 36, agilite: 39, dexterite: 39, intelligence: 37, 'force-mentale': 30, sociabilite: 32 },
+    charAdvances: { 'capacite-de-combat': 2, endurance: 2, 'force-mentale': 1 },
+    skills: [{ id: 'athletisme', advances: 5 }, { id: 'calme', advances: 8 }, { id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'esquive', advances: 5 }, { id: 'langue', spec: 'bataille', advances: 5 }, { id: 'musicien', spec: 'tambour', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 5 }, { id: 'commandement', advances: 3 }, { id: 'evaluation', advances: 3 }],
+    talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'doigts-de-fee', times: 1 }, { id: 'lire-ecrire', times: 1 }, { id: 'maitrise-des-des', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'plastron-de-cuir', qte: 1 }, { id: 'uniforme', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+  maitreArmes: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { soldat: 1 } },
+    id: 'test-equipement',
+    label: "Maître d'armes (test)",
+    initiales: { 'capacite-de-combat': 28, 'capacite-de-tir': 32, force: 24, endurance: 32, initiative: 26, agilite: 34, dexterite: 37, intelligence: 39, 'force-mentale': 33, sociabilite: 32 },
+    charAdvances: { 'capacite-de-combat': 2, endurance: 2, 'force-mentale': 1 },
+    skills: [{ id: 'athletisme', advances: 5 }, { id: 'calme', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 8 }, { id: 'escalade', advances: 5 }, { id: 'esquive', advances: 5 }, { id: 'langue', spec: 'bataille', advances: 5 }, { id: 'musicien', spec: 'fifre', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'charme', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 3 }, { id: 'langue', spec: 'bretonnien', advances: 3 }],
+    talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'imperturbable', times: 1 }, { id: 'doigts-de-fee', times: 1 }, { id: 'bonnes-jambes', times: 1 }, { id: 'tireur-de-precision', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'plastron-de-cuir', qte: 1 }, { id: 'uniforme', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+} satisfies Record<string, FicheDeHeros>;
+
 /** Négociant : épée magique non identifiée (qualité d'ADE II + teinte), maille endommagée, dague à vendre,
  *  selle et harnais (charger une monture/déplacer vers la mule, DoD Possessions testable). */
 function negociant(idNeuf: FabriqueDId): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Négociant (test)', seed: 2510, id: 'test-negociant' });
+  const h = heroDeFiche(FICHES.negociant, idNeuf);
   // Épée bâtarde à qualité magique (« De plaies atroces », ADE II) et teinte bleutée, non identifiée.
   const epee = itemFromGive({ trappingId: 'epee-batarde', teinte: { id: 'aethyrique' }, qualities: ['de-plaies-atroces'] }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h));
   epee.identified = false;
@@ -39,7 +70,7 @@ function negociant(idNeuf: FabriqueDId): Combatant {
 
 /** Maître d'armes : sac garni pour l'écran d'EMPLACEMENTS (couches d'armure LDB 63 + 2 sets d'armes + cape). */
 function maitreArmes(idNeuf: FabriqueDId): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: "Maître d'armes (test)", seed: 2606, id: 'test-equipement' });
+  const h = heroDeFiche(FICHES.maitreArmes, idNeuf);
   const take = (id: string, equipped = false) => {
     const it = itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
     it.equipped = equipped;

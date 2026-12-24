@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
-import { avanceEtapeCascade } from '../../../src/noyau/cascade.testkit';
+import { avanceEtapeCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { subirLesCritiques } from '../../../src/noyau/critiqueDeNavire.testkit';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
@@ -38,6 +38,7 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
     const { getState: s } = banc;
     s().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));
     expect(poserLaCampagne(s, campagneDuJeu(garanti(campagnes.find((c) => c.id === campagne), campagne, 'campagne livrée')), sceneId)).toBeNull();
+    naitreDOffice(s);
     s().lancerLeCombat(s().scene!.encounters[0].id, undefined, { noSurprise: true });
 
     const combattant = (id: string) => garanti(s().battle!.combatants.find((c) => c.id === id), id, 'combattant de la rencontre');

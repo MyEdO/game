@@ -12,6 +12,7 @@ import { ALDO, BRUNA, CORA, etatAttable, rangsAssis, taverneAttablee } from './t
 import { effectiveMaxWounds } from '../engine/characteristics';
 import { entreeDeNarration } from '../engine/journal';
 import { fixtureText } from '../i18n/fixtureText';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** Transition du jeu (#2817 D7) : la chaise suit le corps, observée sur l'état avant/après. */
 describe('transitionDuJeu — occupation des sièges', () => {
@@ -113,7 +114,7 @@ describe('transitionDuJeu — le maximum des Blessures suit ses porteurs', () =>
 
   it('un porteur NÉ mutant (`statblockToCombatant`, LDB 85 l.245) entre dans l’état à son maximum : aucune écriture', () => {
     setDataset('mutations', [...datasetArray('mutations'), { id: ID_DE_PORTEUR, type: 'mutations', label: 'Mutation de test', desc: '', kind: 'physique', passive: plus3() }]);
-    const ne = statblockToCombatant({ label: 'Mutant', char: {}, traits: [{ id: 'mutation', arg: ID_DE_PORTEUR }] } as unknown as CustomStatblock, 'ne', { x: 0, y: 0 });
+    const ne = statblockToCombatant({ label: 'Mutant', char: {}, traits: [{ id: 'mutation', arg: ID_DE_PORTEUR }] } as unknown as CustomStatblock, 'ne', sourceDeLaGraine, { x: 0, y: 0 });
     expect(ne.wounds.current).toBe(ne.wounds.max);
     expect(ne.wounds.max - effectiveMaxWounds({ ...ne, mutations: [] })).toBe(3);
     const prev = etatInitialDuJeu();

@@ -32,7 +32,6 @@ import { t } from '../i18n';
 import type { RaisonDuRefus } from './journal';
 
 import { refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
-import { tirerUn, type RNG } from './dice';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 export {
@@ -209,12 +208,12 @@ export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuPr
   return slot.options.flatMap((o) => (o.optionId === undefined ? [] : (o.wildcard ? wildcardSpecs(o, slot.kind, cat) : [o.spec]).map((spec) => refKey(o.optionId!, spec))));
 }
 
-/** Un Talent tiré sur `rng` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
+/** Un Talent tiré par `prendre` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un que `porteur` peut prendre
  *  (`refusDeLaPrise`) et que son espèce ne s'interdit pas (`interditALEspece`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
-export function talentTire(porteur: PorteurDeTalents & Pick<Combatant, 'species'>, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+export function talentTire(porteur: PorteurDeTalents & Pick<Combatant, 'species'>, slots: CareerSlot[], ajoutes: readonly RefDesignee[], prendre: <T>(liste: readonly T[]) => T | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !refusDeLaPrise(porteur, r, cat) && !interditALEspece(porteur, 'talent', r, cat))).filter((l) => l.length);
-  return tirerUn(tirerUn(offerts, rng) ?? [], rng);
+  return prendre(prendre(offerts) ?? []);
 }
 
 /** Désignations d'un héros pour une carrière : slotKey → clé d'identité `refKey(id, spec)`

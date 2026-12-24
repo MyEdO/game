@@ -21,7 +21,8 @@
 import { fatigueDuJourEnSelle } from './journeeEnSelle';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { EFFECTIF_MAX, dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, tirerUneBande, type Bande } from './bandeDeRencontre';
+import { dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
+import { bandeDeLaRoute, ouvrirLesNaissancesPuis } from './naissances';
 import { battleRng } from './battleRng';
 import { DE_DIX } from '../engine/dice';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -120,10 +121,11 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import {
   monoStep,
   coutureStep,
-  dieStep,
   tableStep,
   pousseSi,
+  sourceAuxFaces,
   testeurDOffice,
+  dieStep,
 } from './rollSeam';
 import { rencontresDuJour } from './rencontresDeVoyage';
 import { COND } from '../engine/conditions';
@@ -225,8 +227,10 @@ export interface TravelRecapDay {
  *  d10) : elle se joue à l'acquittement de la fenêtre `recitDeVoyage` (`sortiesDuVoyage`). */
 export type TravelThen =
   | { kind: 'effects'; effects: import('../data/schemas/defs-scenes/effets').Effect[] }
-  /** `bande` : celle qui tient la place de l'adversaire de la rencontre (`placeDeLAdversaire`). MyEdO/game#7502 */
-  | { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe'; bande?: Bande; poursuite?: VerdictDePoursuite };
+  | EmbuscadeDeRoute;
+/** L'embuscade d'une route ; la place de l'adversaire de la rencontre (`placeDeLAdversaire`) revient à la `bande` qui
+ *  poursuit le groupe, sinon à celle que tirent les dangers de `route`. MyEdO/game#7502 */
+export type EmbuscadeDeRoute = { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe'; route?: string; bande?: Bande; poursuite?: VerdictDePoursuite };
 
 /** Récapitulatif d'un segment de voyage (audit M4), que la fenêtre `recitDeVoyage` tient à l'arrivée, à
  *  l'interruption (péripétie) et à l'arrêt (surcharge). */
@@ -1210,31 +1214,31 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJourna
 
 /** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
  *  dont la garde du groupe relève la surprise. Une rencontre à adversaire oppose la bande de la `poursuite` qui y mène,
- *  sinon une bande tirée des dangers de la route (`dangersDeLaRoute`) ; une route sans embuscade, ou sans danger, le dit.
+ *  sinon une bande que tirent les dangers de la route (`ouvrirLesNaissancesPuis`) ; une route sans embuscade, ou sans danger, le dit.
  *  LDB 51 l.221 ; EDOC 08 l.227 ; LSS 35 l.77 ; MyEdO/game#7502 */
 export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean, poursuite?: { verdict: VerdictDePoursuite; bande: Bande }): EntreeDuJournal[] {
   const { worldMap, catalogue } = get();
   const ambush = route.ambush;
   const plateau = ambush && sceneAuteurDuRegistre(ambush.scene.id);
   const attendUnAdversaire = !!plateau?.encounters.some((e) => e.id === ambush!.encounter && placeDeLAdversaire(plateau, e));
-  const dangers = attendUnAdversaire && !poursuite && worldMap ? dangersDeLaRoute(worldMap, route, catalogue) : undefined;
-  const tiree = dangers && tirerUneBande(battleRng(), dangers.candidats, { valeur: dangers.valeur, effectifMax: EFFECTIF_MAX });
-  const bande = attendUnAdversaire ? poursuite?.bande ?? tiree : undefined;
-  if (!ambush || (attendUnAdversaire && !bande?.length)) {
+  const bande = attendUnAdversaire && poursuite?.bande.length ? poursuite.bande : undefined;
+  const enDanger = attendUnAdversaire && !poursuite && !!worldMap && !!dangersDeLaRoute(worldMap, route, catalogue)?.candidats.length;
+  if (!ambush || (attendUnAdversaire && !bande && !enDanger)) {
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(bande && { bande }), ...(poursuite && { poursuite: poursuite.verdict }) });
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(enDanger && { route: route.id }), ...(bande && { bande }), ...(poursuite && { poursuite: poursuite.verdict }) });
 }
 
 
 /** Le groupe entre dans une copie neuve de la scène de l'embuscade `then`, sans ses déclencheurs ni ses dialogues, où la
- *  `bande` tient la place de l'adversaire (`sceneAuxAdversaires`), et le combat se lance. MyEdO/game#7502 */
-function entrerDansLEmbuscade(get: Get, then: Extract<TravelThen, { kind: 'ambush' }>, bande: Bande): void {
+ *  `bande` tient la place de l'adversaire (`sceneAuxAdversaires`), et le
+ *  combat se lance. MyEdO/game#7502 ; #7589 */
+function entrerDansLEmbuscade(get: Get, then: EmbuscadeDeRoute, bande: Bande): void {
   const plateau = garanti(sceneAuteurDuRegistre(then.scene), then.scene, 'scène de l’embuscade');
   const place = garanti(placeDeLAdversaire(plateau, garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade')), then.encounter, 'place de l’adversaire');
   const scene = sceneAuxAdversaires({ ...plateau, id: get().forgerUnId('scene'), triggers: [], dialogues: [] }, place,
     [{ id: then.encounter, surprise: 'groupe', adversaires: bande.map((b) => ({ id: b.profil, nombre: b.effectif })) }], get().catalogue);
-  get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
+  get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
 }
 
 /** Le Test de Résistance de chacune des `nombre` bêtes d'Endurance `endurance` de l'attelage repassé au pas, une étape
@@ -1441,15 +1445,15 @@ export function sortiesDuVoyage(get: Get, set: Set) {
       if (then.kind === 'effects') {
         jouerFlowEntier(applyEffectsLoot(get, set, then.effects, t('eff.titreDeDecouverte'))); // trouvaille d'étape de voyage → fenêtre aussi
       } else {
-        if (then.bande) entrerDansLEmbuscade(get, then, then.bande);
-        else {
+        const { route, bande } = then;
+        if (bande) entrerDansLEmbuscade(get, then, bande);
+        else if (route !== undefined) {
+          const flux = [battleRng().graine(), 'embuscade', route, get().gameTime].join(':');
+          ouvrirLesNaissancesPuis(get, set, { route, flux }, { verbe: 'entrerDansLEmbuscade', then: { ...then, route }, flux });
+        } else {
           get().quitterLaScene(then.scene, then.entry);
-          get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise, ...(then.poursuite && { poursuite: then.poursuite }) });
+          get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) });
         }
-        // Vol terrestre (#327) : cette embuscade terrestre met la cargaison du convoi en jeu — la
-        // perte GRADUÉE se dénoue au teardown de combat. Posé APRÈS lancerLeCombat (le reset `combatStart`
-        // n'efface donc pas le marqueur).
-        if (get().battle) set({ cargoRaid: true });
       }
     },
   } satisfies Partial<SortiesDeFenetre>;
@@ -1611,6 +1615,8 @@ export const TABLES = {
   famillesTirables: [tablesDeMeteo, tableDesProblemes],
   clotures: {
     cloreLePasDeCourse,
+    entrerDansLEmbuscade: (get, _set, { then, flux, faces }) =>
+      entrerDansLEmbuscade(get, then, bandeDeLaRoute(get, { route: then.route, flux }, sourceAuxFaces(new Map(Object.entries(faces))).des)),
     rejoindreLEmbuscade: (get, set, { route, bande, verdict }) => {
       if (!poursuivisRejoints(verdict).length) return;
       get().ecrireAuJournal(tomberDansLEmbuscade(get, set, garanti(get().worldMap?.routes.find((r) => r.id === route), route, 'route du trajet'), false, { verdict, bande }));

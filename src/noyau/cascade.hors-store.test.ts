@@ -226,6 +226,18 @@ describe('Cascade séquentielle influençable', () => {
     expect(applied).toHaveLength(1);
   });
 
+  it('la table tombée dont l’issue reste à choisir n’a pas de drive ; choisie, celui de la valider (#7589)', () => {
+    const h = hero();
+    const deviation: CascadeStep = {
+      id: 'd', kind: cleDeFixture('pick'), actorId: h.id, table: { tableId: 'critiques-tete', result: { roll: 40, die: 100, id: 'x', lines: [] } },
+      options: [{ key: 'devier', label: fixtureText('Dévier') }, { key: 'subir', label: fixtureText('Subir') }],
+    };
+    banc.setState({ pendingCascade: { title: 'T', purpose: 'test', cursor: 0, seq: 1, participants: [deviation] } });
+    expect(fenetreDuJeu(banc.getState())?.drive).toBeUndefined();
+    banc.setState({ pendingCascade: { title: 'T', purpose: 'test', cursor: 0, seq: 1, participants: [{ ...deviation, chosen: 'subir' }] } });
+    expect(fenetreDuJeu(banc.getState())?.drive).toEqual([{ verbe: 'jetValider', flux: 'cascade' }]);
+  });
+
   it('« Tout résoudre » s’annonce fermé exactement quand le jouer ne change rien', () => {
     banc.getState().ensemencerLeTirage(7);
     const h = hero();

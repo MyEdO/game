@@ -20,6 +20,7 @@ import {
   CLIC_DU_CHAMP,
   cleDuGeste,
   entreeDeNarration,
+  type EntreeDuJournal,
   type GesteDuJeu,
 } from '../../src/noyau/index';
 import { lireLeFichier, rejouer, type LigneNumerotee, type PartieRejouee } from './partieTexte';
@@ -203,6 +204,11 @@ describe('le journal', () => {
     const lues = [`${loin} [pas 1] l${loin}`, `${loin + 1} [pas 1] l${loin + 1}`];
     expect([rendreLeJournal(SEUL, journal, 0), rendreLeJournal(SEUL, journal)]).toEqual([lues, lues]);
     expect(rendreLeJournal(SEUL, journal.slice(0, loin))).toEqual(['journal vide']);
+  });
+  it('les dés d’une levée se lisent sous leur entrée, un par ligne (MyEdO/game#7529)', () => {
+    const de = (roll: number): EntreeDuJournal => ({ sorte: 'de', nom: null, roll, total: roll });
+    const journal: LigneNumerotee[] = [{ n: 0, pas: 1, ligne: { de: 'journal', entree: { sorte: 'tirages', qui: fixtureText('Elsa'), entrees: [de(3), de(8)] }, heure: 0 }, differee: false }];
+    expect(rendreLeJournal(SEUL, journal)).toEqual(['0 [pas 1] Elsa : 2 tirages de création.', 'Tirage : dé 3, soit 3.', 'Tirage : dé 8, soit 8.']);
   });
   it('un saut de ligne interne se coupe comme une ligne', () => {
     expect(borner(['un\ndeux', 'trois'], 'journal')).toEqual(['un', 'deux', 'trois']);

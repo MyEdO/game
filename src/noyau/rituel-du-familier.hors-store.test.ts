@@ -20,7 +20,7 @@ import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { nourri } from '../engine/privation.testkit';
-import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { clore, pratiquer } from './interlude.testkit';
 import { laBeteHorsRencontre } from './monde/spawn';
 import type { CascadeStep } from './pendings';
@@ -61,6 +61,7 @@ function ouvrir(o: { domaines?: string[]; chaos?: string; interlude?: boolean; s
   Object.assign(h, { fate: 2, resilience: 2 });
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [nourri(h)] } });
   banc.actions.lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.setState({ possessions: Array.from({ length: o.familiers ?? 0 }, (_, i): Possession => (
     { uid: `ancien-${i}`, nature: 'bete', ownerId: h.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: COMBAT } })) });
   if (o.interlude) {
@@ -163,6 +164,9 @@ describe('le titre de la fenêtre', () => {
     let choix = 0;
     for (; genre(b) === 'choixDeNaissance'; choix++) { expect(titre()).toBe(naissance); jouer(b, etape(b)!.defaultChoice!); }
     expect(choix).toBeGreaterThan(3);
+    let des = 0;
+    for (; genre(b) === 'naissance'; des++) { expect(titre()).toBe(naissance); jouer(b); }
+    expect(des).toBeGreaterThan(9);
     expect([b.getState().pendingCascade, b.getState().suspendedCascades]).toEqual([null, []]);
   });
 });

@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items';
 import { COND, poserLEtat } from '../engine/conditions';
@@ -56,6 +56,7 @@ function ouvrir(o: { vdm?: boolean; interlude?: boolean; domaines?: string[]; so
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [h] } });
   reglerLaPartie(REGLE, o.vdm === true);
   banc.actions.lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   if (o.interlude !== false) {
     banc.actions.ouvrirLInterlude(3);
     draineCascade(banc.getState, 200, poseSansEffet);

@@ -5,7 +5,7 @@
  * Fixtures : le prétiré de test (`poserLesPretires`), la campagne de test du contenu du commun.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { erreurDe, suiteDe, table, vueDe } from './pont.testkit';
+import { erreurDe, fenetresVidees, suiteDe, table, vueDe } from './pont.testkit';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { chargerLaSave } from '../../../src/noyau/index';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../../../src/noyau/creation/pretireDeTest.testkit';
@@ -52,7 +52,7 @@ describe('le cœur de règles choisi à la nouvelle partie par le pont', () => {
     const { pont, appel } = table();
     ouvert = pont;
     let s = suiteDe(appel('ouvrir', { graine: 7 }));
-    s = suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], `pretire/${PRETIRE_DE_TEST.id}`, 'recruter').jeu));
+    s = fenetresVidees(appel, suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], `pretire/${PRETIRE_DE_TEST.id}`, 'recruter').jeu)));
     const refus = t('ecran.groupe.coeur.refus.groupe');
     expect(valeur(s, '5e').refus).toBe(refus);
     expect(erreurDe(appel('coeur', valeur(s, '5e').jeu))).toEqual({ categorie: 'regle', message: refus });
@@ -65,7 +65,7 @@ describe('le cœur de règles choisi à la nouvelle partie par le pont', () => {
     const { pont, appel } = table();
     ouvert = pont;
     let s = suiteDe(appel('ouvrir', { graine: 7 }));
-    s = suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], `pretire/${PRETIRE_DE_TEST.id}`, 'recruter').jeu));
+    s = fenetresVidees(appel, suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], `pretire/${PRETIRE_DE_TEST.id}`, 'recruter').jeu)));
     s = suiteDe(appel('lancer', bouton(s.vue.zones['groupe.campagnes'], `campagne/${campagneDeTest.id}`, 'lancer').jeu));
     expect(s.vue.zones['groupe.coeur'], 'la partie en cours, aucun choix des règles').toEqual([]);
     expect(erreurDe(appel('coeur', { coeur: '5e' })).categorie).toBe('validation');
