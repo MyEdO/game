@@ -23,6 +23,7 @@ type Carburant = PropulsionDuNavire['carburant'];
 /** Une cellule du tableau des vents en vol. EER 014 l.17-23 */
 export type EffetDuVentEnVol = AirNavigationData['effets'][string][RiverWindDirId];
 
+/** Le barème de la navigation aérienne de la partie : vents, pilotage, carburant, remorquage. EER 014 l.7-43. PUR. */
 export const navigationAerienne = (cat: Catalogue): AirNavigationData => garanti(cat['air-navigation.json'], 'air-navigation.json', 'document air-navigation.json');
 
 /** `vehicleId` prend-il l'air : sa première voie est de procédure `air`. DPG 29 l.29-36. PUR. */
