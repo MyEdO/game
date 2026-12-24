@@ -881,6 +881,10 @@ export interface ActiveEffect {
   sequelles?: string[];
   /** Le combattant sur qui s'est reportée une créature détournée du lanceur (op `detourneDuLanceur`). RM 48 l.259 */
   detourneVers?: string;
+  /** L'allégeance que cet effet impose au porteur (op `allegeance`, `effectId` `allegeance`) : le camp du lanceur, figé à la
+   *  pose (`campOf`), et l'id de celui qui conduit le porteur, absent quand il agit de lui-même (`aiDriven`, `siegeDe`).
+   *  La dernière posée est en tête de `activeEffects`. */
+  allegeance?: { camp: import('./relations').Camp; conducteur?: string };
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;
@@ -2125,7 +2129,8 @@ export interface Combatant {
    *  des AURAS à portée desquelles il se trouve (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15), et ceux que les paliers des jauges
    *  du navire donnent au rôle qu'il tient à bord (`passifsDesRolesABord` ; MDG 14 l.187-202). Lu par `combatTestPenaltyParts` (pool des auras,
    *  LDB 85 l.262), par `drPassifs` (`testMod` en DR) et par `skillDRBonus`/`charDRBonusOf`, ses Talents octroyés par
-   *  `effectiveTalents`. Dérivés, jamais persistés (`snapshotSave`). Chaque op voyage
+   *  `effectiveTalents` et ses Traits prêtés posés par `synchroniserLesTraitsConferes`. Ses propres `tantQue` tenus y
+   *  figurent tels quels (`passifsSousCondition`). Dérivés, jamais persistés (`snapshotSave`). Chaque op voyage
    *  emballée en `PassiveMod` : son `src` porte le trait, l'effet ou la jauge émetteurs, ce qui NOMME la chip du jet. */
   passifsProjetes?: import('./ops').PassiveMod[];
   /** Les jauges de personnage (`jauges.json`) qu'une op `jauge` a posées sur lui, par id (`jouerLOpDeJauge`) : leurs paliers

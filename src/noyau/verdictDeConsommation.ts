@@ -21,7 +21,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
+import { conditionCtxDe } from './bourseFlow';
 import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -34,13 +34,14 @@ import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { formeDePreparation } from '../engine/activities';
 import type { Jeu } from './etat';
 import { acteursEnJeu } from './monde/combatants';
+import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
 
 /** ConditionCtx de SCÈNE augmenté du BUVEUR comme acteur (`target` ET `caster`) — les Conditions
  *  d'acteur (`has group elfe` de la Fleur de lune, `compare woundsCurrent` de la Potion de guérison)
  *  s'évaluent sur LUI, les Conditions de scène (flags/horloge/bourse) restent celles du monde. */
-export function drinkerCtx(s: EtatDesConditions, hero: Combatant): ConditionCtx {
+export function drinkerCtx(s: EtatDuLieu, hero: Combatant): ConditionCtx {
   const view = buildActorView(hero, catalogueDu(s));
-  return { ...conditionCtxDe(s), roundDeCombat: !!s.battle, target: view, caster: view };
+  return { ...conditionCtxDe(s), roundDeCombat: !!s.battle, target: view, caster: view, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(hero) };
 }
 
 /** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`), chaque Test qu'il ne joue pas
@@ -68,7 +69,7 @@ export function opsDeLUsage(s: EtatDeConsommation, patient: Combatant, flow: Flo
 
 /** État que lit le verdict de consommation : les conditions du monde, l'horloge, la fiche courante de l'objet et les
  *  héros en jeu (`acteursEnJeu`). */
-export type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif' | 'battle'>;
+export type EtatDeConsommation = EtatDuLieu & Pick<Jeu, 'campaignNarratif'>;
 
 /** L'objet et la préparation dont `item` donne l'usage `vise` : les siens, ou ceux qu'une pièce récoltée donne telle quelle
  *  (`usageBrutDe`) ; `undefined` hors catalogue. MSRC 04 l.77-93 ; ZI 13 l.459-462 */

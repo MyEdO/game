@@ -6481,7 +6481,11 @@
         "flow": {
           "kind": "si",
           "condition": {
-            "kind": "enPleineLumiere"
+            "kind": "eclairage",
+            "who": "caster",
+            "est": [
+              "plein"
+            ]
           },
           "alors": {
             "kind": "test",

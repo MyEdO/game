@@ -61,7 +61,18 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'personnageJoueur': return cond.kind === 'personnageJoueur' ? cond : { kind: 'personnageJoueur', who: ACTEUR };
     case 'immunitePsychologique': return cond.kind === 'immunitePsychologique' ? cond : { kind: 'immunitePsychologique', who: ACTEUR };
     case 'hiddenFromFoes': return { kind: 'hiddenFromFoes' };
-    case 'enPleineLumiere': return { kind: 'enPleineLumiere' };
+    case 'eclairage': return cond.kind === kind ? cond : { kind, who: ACTEUR, est: ['plein'] };
+    case 'terrain': {
+      if (cond.kind === kind) return cond;
+      const [terrain] = collectionDuCatalogue('terrains', cat);
+      return terrain && { kind, who: ACTEUR, est: [terrain.id] };
+    }
+    case 'pleinAir': return { kind };
+    case 'milieu': {
+      if (cond.kind === kind) return cond;
+      const [milieu] = collectionDuCatalogue('milieux', cat);
+      return milieu && { kind, est: [milieu.id] };
+    }
     case 'enEspaceClos': return { kind: 'enEspaceClos' };
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };

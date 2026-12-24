@@ -180,11 +180,11 @@ describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.110
     const cavalier = combattantDeTest({ id: 'cavalier', label: 'cavalier', kind: 'ennemi', pos: { x: 6, y: 5 } });
     const monture = combattantDeTest({ id: 'monture', label: 'monture', kind: 'ennemi', pos: { x: 6, y: 5 } });
     const libre = combattantDeTest({ id: 'libre', label: 'libre', kind: 'ennemi', pos: { x: 4, y: 4 } });
-    expect(auContactParmi(null, [cible, cavalier, monture, libre], cible, 'ennemi').map((c) => c.id), 'monture libre : un combattant').toEqual(['cavalier', 'monture', 'libre']);
+    expect(auContactParmi(null, [cible, cavalier, monture, libre], cible, 'hostile').map((c) => c.id), 'monture libre : un combattant').toEqual(['cavalier', 'monture', 'libre']);
     mountUp(cavalier, monture, []);
-    expect(effectifAuContactParmi(null, [cible, cavalier, monture], cible, 'ennemi')).toBe(1);
+    expect(effectifAuContactParmi(null, [cible, cavalier, monture], cible, 'hostile')).toBe(1);
     const fantassin = combattantDeTest({ id: 'fantassin', label: 'fantassin', kind: 'ennemi', pos: { x: 5, y: 6 } });
-    expect(auContactParmi(null, [cible, cavalier, monture, fantassin], cible, 'ennemi').map((c) => c.id)).toEqual(['cavalier', 'fantassin']);
+    expect(auContactParmi(null, [cible, cavalier, monture, fantassin], cible, 'hostile').map((c) => c.id)).toEqual(['cavalier', 'fantassin']);
   });
 
   it('un PNJ allié de la rencontre (`side: \'allie\'`) compte au contact pour le camp des héros', () => {
@@ -204,7 +204,7 @@ describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.110
     banc.getState().lancerLeCombat('enc');
     const { combatants } = banc.getState().battle!;
     const [ennemi, allie] = ['enemy-enc-0', 'enemy-enc-1'].map((id) => combatants.find((c) => c.id === id)!);
-    expect(auContactParmi(banc.getState().scene, combatants, ennemi, 'heros')).toEqual([allie]);
+    expect(auContactParmi(banc.getState().scene, combatants, ennemi, 'groupe')).toEqual([allie]);
   });
 });
 

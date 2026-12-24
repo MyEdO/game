@@ -70,9 +70,9 @@ export function traitsOctroyes(
   return traitsSansTirage(posesOctroyees(o, porteur, cibles, drs, cat), { id: porteur.id, indice: indiceSurLeProfil(lanceur, cat) }, cat, { src, dejaPortes: porteur.traits });
 }
 
-/** Les instances qu'un passif `src` de `porteur` lui confère, sans dé : ni table de Cibles, ni fourchette
+/** Les instances qu'un passif confère à `porteur`, à la provenance `src`, sans dé : ni table de Cibles, ni fourchette
  *  (`traitsSansTirage`). ADE II 04 l.482 */
-export function traitsConferes(o: OctroiPose, porteur: Combatant, src: EffectSource, cat: Catalogue): TraitInstance[] {
-  if (o.cible) throw new Error(`« ${src.id} » : le Trait d'un passif ne tire pas sa Cible.`);
+export function traitsConferes(o: OctroiPose, porteur: Combatant, src: EffectSource | undefined, cat: Catalogue): TraitInstance[] {
+  if (o.cible) throw new Error(`« ${src?.id ?? o.trait.id} » : le Trait d'un passif ne tire pas sa Cible.`);
   return traitsSansTirage(posesOctroyees(o, porteur, [], {}, cat), { id: porteur.id, indice: indiceSurLeProfil(porteur, cat) }, cat, { src });
 }

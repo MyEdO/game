@@ -1,6 +1,5 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import { apportsDeLaFiche, type ApportsDuPorteur, type JetDUneFiche, type PartieDuPorteur } from '../engine/apportsDeLaFiche';
-import { isEngaged } from '../engine/engagement';
 import { evalCondition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
 import { possesses } from '../engine/skills';
@@ -17,11 +16,11 @@ import {
 import type { Combatant } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
+import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
-import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
 import { savoirsDuLieu } from './worldMap';
 import { shipOfCrew } from './monde/shipPostes';
@@ -31,13 +30,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** L'état que lit le juge des Conditions d'une ligne « Tests ». */
-type EtatDuJuge = Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'scene' | 'partyPos'>
-  & Partial<Pick<EtatDeJeu, 'travelPlan' | 'worldMap'>> & Partial<CatalogueDeLaPartie>;
-
 /** Les eaux où navigue `porteur` : celles de la coque dont il est de l'équipage au combat, sinon de son voyage, et s'il a
  *  le Savoir d'une région de son lieu ou de sa route (`savoirsDuLieu`) ; `undefined` : aucune. CRB 021 l.452, l.530, l.732 */
-function eauxDuPorteur(s: EtatDuJuge, porteur: Combatant, cat: Catalogue): { milieu: MilieuDeNavigation; connues: boolean } | undefined {
+function eauxDuPorteur(s: EtatDuLieu, porteur: Combatant, cat: Catalogue): { milieu: MilieuDeNavigation; connues: boolean } | undefined {
   const coque = shipOfCrew(s.battle?.combatants ?? [], porteur.id);
   const milieu = coque ? milieuDeLaCoque(coque, s.travelPlan, cat) : milieuNavalDeclare({}, s.travelPlan);
   if (!milieu) return undefined;
@@ -45,15 +40,15 @@ function eauxDuPorteur(s: EtatDuJuge, porteur: Combatant, cat: Catalogue): { mil
   return { milieu, connues: savoirs.some((spec) => possesses(porteur, { id: 'savoir', spec }, cat)) };
 }
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et son porteur :
- *  ses eaux (`eauxDuPorteur`), engagé ou non (`isEngaged`), et sa case (`estUnEspaceClos`), lus aux seules Conditions qui les demandent. LDB 10 l.19, l.306 */
-export function conditionsTenues(s: EtatDuJuge, cadre?: CadreDuTest): JugeDesConditions {
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test, les eaux
+ *  (`eauxDuPorteur`) et le lieu (`faitsDuLieu`) de son porteur. LDB 10 l.19, l.306 */
+export function conditionsTenues(s: EtatDuLieu, cadre?: CadreDuTest): JugeDesConditions {
   const cat = catalogueDu(s);
+  const lieu = faitsDuLieu(() => s);
   return (cond, porteur) => evalCondition(cond, {
     eaux: () => eauxDuPorteur(s, porteur, cat),
     flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action,
-    get engaged() { return !!s.battle && isEngaged(porteur, s.battle.combatants, cat); },
-    get enEspaceClos() { return !!s.scene && estUnEspaceClos(s.scene, porteur.pos ?? s.partyPos, cat); },
+    faitsDuLieu: () => lieu.duCorps(porteur),
   }, cat);
 }
 

@@ -242,7 +242,9 @@ import { estOperation, roundSansTest, soinAEngager, soinSansAcces } from './acte
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
-import { nomOuAbsence } from '../engine/nom';
+import { nomDe, nomOuAbsence } from '../engine/nom';
+import { campDeNature } from '../engine/relations';
+import { effetAgissant } from '../engine/suspension';
 import { entreeDeFait } from '../engine/faits';
 import { ev, journaliser, prolonger } from './combatLog';
 import {
@@ -940,12 +942,15 @@ function paresseux<T extends Record<string, () => unknown>>(fabriques: T): { rea
 }
 
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes
- *  (LDB 10 l.767-773) ; une Charge dont la cible a répondu (LDB 15 l.35 ; LDB 10 l.500). Lu par `refusDAnnuler` et par
+ *  (LDB 10 l.767-773) ; une Charge dont la cible a répondu (LDB 15 l.35 ; LDB 10 l.500) ; la frappe d'un héros qu'un autre
+ *  conduit (`ActiveEffect.allegeance`), dont son joueur ne tient que le jet. Lu par `refusDAnnuler` et par
  *  la fenêtre (`fenetreDAttaque`). */
-export function refusDAnnulerLAttaque(pa: PendingAttack): RaisonDuRefus | null {
+export function refusDAnnulerLAttaque(s: Jeu, pa: PendingAttack): RaisonDuRefus | null {
   if (pa.result) return null;
   if (pa.dualSecond) return { motif: 'secondCoupImpose' };
   if (pa.fromCharge && !pa.chargeUndo) return { motif: 'chargeEngagee' };
+  const attaquant = inBattleId(s.battle, pa.attackerId);
+  if (attaquant && campDeNature(attaquant) === 'groupe' && effetAgissant(attaquant, 'allegeance')) return { motif: 'pasLaMain', qui: nomDe(attaquant) };
   return null;
 }
 
@@ -1071,7 +1076,7 @@ export const FLOWS = paresseux({
         return { patch: { result }, issue: { ...tr, sl: result.attackerDetail?.sl ?? tr.sl } };
       },
     },
-    refusDAnnuler: (_s, pa) => refusDAnnulerLAttaque(pa),
+    refusDAnnuler: refusDAnnulerLAttaque,
     // « Annuler » : défaire la charge misclic AVANT le jet
     // (positions/orientation/Mouvement/Avantage +1 rendu/chargedThisTurn), no-op sur une 2ᵉ frappe
     // imposée, fin de balayage pour un cleave, sinon fermeture (+ sortie de l'hôte `attaque`).

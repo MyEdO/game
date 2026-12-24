@@ -93,6 +93,7 @@ import {
   fenetreDuSoin,
   infirmerieEnVue,
   type HealMode,
+  campOf,
   enTeteDuPorteur,
   fenetreDesParticipants,
   libelleDuDepot,
@@ -633,8 +634,11 @@ export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number;
 function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
   const id = `jets/${i}`;
   const duel = j.flux === 'cascade' && j.sorte === 'oppose' && j.lignes.length === 2;
-  const heros = (l: LigneDeJet) => l.qui !== null && porteurParId(etat, l.qui)?.kind === 'heros';
-  const gauche = duel && heros(j.lignes[0]) && !heros(j.lignes[1]) ? 0 : 1;
+  const duGroupe = (l: LigneDeJet): boolean => {
+    const porteur = l.qui === null ? undefined : porteurParId(etat, l.qui);
+    return !!porteur && campOf(porteur) === 'groupe';
+  };
+  const gauche = duel && duGroupe(j.lignes[0]) && !duGroupe(j.lignes[1]) ? 0 : 1;
   const jets = j.lignes.map((l, k) => j.flux === 'defense' && l.genre === 'test' && l.id === 'defenseur' && l.etat === 'aJouer'
     ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
@@ -2126,7 +2130,7 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
     const x = porteurParId(etat, id);
     if (!x) return [];
     const presse = ouverte?.porteur === id;
-    const ton: Ton = famille === 'ordre' && id === c.actif?.id ? 'alerte' : x.kind === 'ennemi' ? 'echec' : 'neutre';
+    const ton: Ton = famille === 'ordre' && id === c.actif?.id ? 'alerte' : campOf(x) === 'hostile' ? 'echec' : 'neutre';
     return [{
       type: 'entite', id: `${famille}/${id}`, ton, nom: garanti(nomEnVue(etat, id), id, 'nom du rang de l’ordre'),
       elements: [
@@ -2445,8 +2449,9 @@ export interface ZonesDeLaSuite {
 const tonDeLEvenement = (etat: Jeu, e: CombatEvent): Ton => {
   if (e.kind === 'round') return 'alerte';
   if (toneOf(e.kind) !== 'grave') return 'neutre';
-  const frappe = e.targetId ?? e.actorId;
-  return frappe && porteurParId(etat, frappe)?.kind === 'heros' ? 'echec' : 'reussite';
+  const id = e.targetId ?? e.actorId;
+  const frappe = id ? porteurParId(etat, id) : undefined;
+  return frappe && campOf(frappe) === 'groupe' ? 'echec' : 'reussite';
 };
 
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
