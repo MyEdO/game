@@ -12,7 +12,7 @@
 
 /* le round */
 #round .fond{display:flex;align-items:center;gap:12px;padding:0 14px}
-#round .titre{width:96px}
+#round .titre{min-width:96px;white-space:nowrap}
 
 /* l'ordre du tour : colonne du bord gauche, l'actif en bas ; ses rangs (`.rangs`), de la largeur de la colonne, défilent
    au-dessus de lui dans leur place, le dernier au pied, son ombre portée sur les 16 px sous eux, la barre du défilé dans
@@ -53,7 +53,7 @@
 #journal>.rub{height:34px;display:flex;justify-content:flex-end;align-items:center;gap:9px;margin-bottom:7px}
 #journal .defile{height:115px;margin:-12px -24px;padding:12px 24px}
 #journal .defile:has(p:nth-of-type(4)){clip-path:inset(9px 0 0)}
-#journal p{margin:0 0 5px;font-style:italic;font-size:14.5px;line-height:19px;color:#e6dabd}
+#journal p{margin:0 0 5px;font-style:italic;font-size:14.5px;line-height:19px;color:var(--creme-3)}
 #journal p.vieux{color:#bdb096}
 #journal p.borne-j{font-family:"Fell SC";font-style:normal;font-size:12.5px;letter-spacing:1px;color:var(--creme-2)}
 
@@ -88,15 +88,16 @@
 #journal-entier .rub{margin-bottom:6px}
 #journal-entier p{margin:0 0 6px;font-style:italic;font-size:14.5px;line-height:19px;color:var(--encre);white-space:normal}
 
-/* un État au rang d'un combattant qui n'a pas la main : un sceau de cire, ses exemplaires */
-#ordre .etat-porte{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-#ordre .etat-porte b{font-family:"Grenze Gotisch";font-weight:600;font-size:14px;color:var(--ivoire)}
-#ordre .etat-porte.presse .sceau{box-shadow:0 0 0 2px var(--or-eclat),0 0 12px var(--halo-vif)}
+/* un État en sceau (`etatEnSceau`, `tour.ts`) : au rang d'un combattant qui n'a pas la main, à la barre près des emplacements rapides */
+.etat-porte{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.etat-porte b{font-family:"Grenze Gotisch";font-weight:600;font-size:14px;color:var(--ivoire)}
+.etat-porte.presse .sceau{box-shadow:0 0 0 2px var(--or-eclat),0 0 12px var(--halo-vif)}
 #ordre .rang .etats{display:flex;gap:9px;margin-top:4px}
 
 /* le meuble étendu : trois rangs de mesures à gauche, deux rangs de plaques à droite */
 #etat .portes{grid-column:1 / 3;display:flex;align-items:center;gap:7px;height:auto;font-size:12px;color:var(--creme-2)}
 #etat .portes em{font-size:13px}
+#etat.avec-rapides .portes{flex:none}
 
 /* l'offre que porte une entité du champ */
 .pastille-entite{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -129,6 +130,9 @@
 #etat.avec-rapides .tiers{height:auto;gap:12px}
 #etat.avec-rapides .libelle-valeur{flex:none;gap:8px}
 #etat.avec-rapides .pas{margin-top:0}
+/* les losanges entiers, ou aucun quand les États prennent leur place */
+#etat .au-large{flex:0 1 auto;min-width:0;align-self:stretch;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;row-gap:20px;overflow:clip;overflow-clip-margin:10px}
+#etat .au-large::before{content:"";width:0;height:100%}
 #barre #rapides{position:absolute;left:12px;top:76px;width:306px;display:flex}
 #apercu-sort.rapide .apercu{left:calc(50% - 480px + 13px);bottom:204px;--pointe:23px}
 #apercu-sort.liste .apercu{left:calc(50% - 480px + 148px);bottom:212px;--pointe:150px}
@@ -140,27 +144,45 @@
    en une rangée qui défile, l'actif à son bout, chaque nom sur sa ligne ; le journal à son rond, qui l'ouvre entier ; le portrait et le nom de l'actif sur un rang avec
    la fin du tour, la barre dessous, ses places, ses aperçus et ses gestes à la ligne */
 @media (max-width: 899px) {
-  #ordre { flex-direction: row; align-items: flex-end; gap: 12px; padding-bottom: 0; }
-  #ordre > .defile { flex-direction: row; overflow-x: auto; overflow-y: hidden; margin: 0; padding: 0 0 6px; }
-  #ordre .rangs { flex-direction: row; align-items: flex-end; gap: 12px; width: auto; margin: 0 0 0 auto; clip-path: none; }
-  #ordre > .place { flex: none; clip-path: none; }
+  /* autant de rangs entiers que la largeur en tient, l'actif à droite */
+  #ordre { flex-direction: row; justify-content: flex-end; align-items: flex-end; gap: 0; padding-bottom: 0; }
+  #ordre > .defile { flex-direction: row; box-sizing: border-box; flex: none; width: round(down, 100cqw - 164px, 92px); overflow-x: auto; overflow-y: hidden; margin: 0; padding: 0 0 6px; }
+  #ordre .rangs { flex-direction: row; align-items: flex-start; gap: 8px; width: auto; margin: 0 0 0 auto; padding-right: 8px; clip-path: none; }
+  #ordre > .place { flex: none; width: 164px !important; clip-path: none; }
   #ordre [data-place] > [data-entite] { height: auto; }
   #ordre .rang.actif { flex-direction: row; align-items: center; gap: 8px; height: auto; }
-  #ordre .rang :is(.nom, .nom-propre) { white-space: nowrap; }
-  #ordre .rang .nom { font-size: 13.5px; }
+  #ordre .rangs .rang { flex-direction: column; align-items: flex-start; flex: none; width: 84px; }
+  #ordre .rang .nom { font-size: 13px; line-height: 15px; }
+  #ordre .rangs .rang .nom { font-size: 11.5px; line-height: 14px; letter-spacing: 0; min-height: 28px; overflow-wrap: anywhere; }
+  /* ses États sur une ligne, serrés dans son rang */
+  #ordre .rang .etats { flex-wrap: nowrap; gap: 3px; max-width: 100%; }
+  #ordre .rang .etats > * { flex: 0 1 auto; min-width: 0; gap: 2px; overflow: clip; }
   :is(#ordre .rang.actif, #actif-portrait) .portrait { width: 48px; height: 58px; padding: 3px; }
+  /* du journal, son seul rond ; le nom du geste de fin, lisible sur le plateau */
   #journal .defile { display: none; }
+  #journal > .rub { font-size: 0; }
+  .scene-fixe:has(> #barre) > #fin > .rubrique { padding: 2px 8px; border-radius: 3px; background: var(--ombre-forte); }
+  /* le journal entier prend la place du round et de l'ordre */
+  .scene-fixe:has(> #journal-entier) > :is(#round, #ordre) { display: none; }
   #ordre [data-place], #barre :is(#etat, #gestes, #rapides, #tour-outils, .place), :is(#apercu-sort, #apercu-cible) .apercu {
     position: static !important; width: auto !important; height: auto !important;
   }
   #barre #gestes, #barre #rapides { display: flex; flex-wrap: wrap; gap: 6px; }
-  #barre #rapides { margin-top: 10px; row-gap: 12px; }
+  #barre > .onglets { top: -6px; }
+  #barre:has(> .onglets) > .fond { padding-top: 42px; }
+  #barre #rapides { margin-top: 10px; gap: 12px 0; justify-content: space-between; }
+  #barre #rapides .case-r { width: 49px; }
   #barre #gestes > .defile { display: contents; }
   .scene-fixe:has(> #barre) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
   .scene-fixe:has(> #barre) > * { grid-column: 1 / -1; }
   .scene-fixe > #actif-portrait { grid-area: 1 / 1; margin: 0 0 10px 16px; }
   .scene-fixe > #actif-nom { grid-area: 1 / 2; margin: 0 0 10px; text-align: left; }
-  #actif-nom .a { white-space: normal; }
+  #actif-nom :is(.a, .nom-propre) { white-space: normal; }
   .scene-fixe:has(> #barre) > #fin { grid-area: 1 / 3; flex-direction: row-reverse; gap: 10px; margin: 0 16px 10px 0; }
   .scene-fixe:has(> #barre) > #fin .bouton-rond { width: 48px; height: 48px; }
+  .scene-fixe:has(> #barre) > #fin { z-index: 5; }
+  /* au début du round, le sablier éteint ne se pose pas sur les pions */
+  .scene-fixe:has(> .fenetre-nue) > #fin { display: none; }
+  #fin > .bulle-refus { bottom: auto; top: calc(100% + 11px); }
+  #fin > .bulle-refus::before { top: -5px; bottom: auto; right: 19px; box-shadow: -2px -2px 0 var(--contour); }
 }

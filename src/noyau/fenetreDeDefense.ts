@@ -15,7 +15,7 @@ import type { FaitApplique } from '../engine/faits';
 import { defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
 import { ligneDeDefense, faitsAuJet } from './combatFlow';
 import { difficultyText } from './difficultyText';
-import { DEFENSE_LABEL, coupAApplique, coupAuJet, type DefenseMode } from '../engine/combat';
+import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { seuilDeReussite } from '../engine/tests';
 import { isUnarmed } from '../engine/items';
@@ -25,7 +25,7 @@ import { libelleDuReglage } from './libelles';
 import { defenseGagneeEnMelee } from './combatFlow';
 import { shieldReactionCost, contreSurDefenseGagnee, contresEpuisees } from '../engine/combatFeatures/dispatch';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
-import type { ReglageDu } from './reglagesDuJet';
+import type { ReglageDu, ReglagesDuJet } from './reglagesDuJet';
 import type { ReactionDeBouclier } from './pendings';
 import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { nomEnVue } from './visionDuGroupe';
@@ -36,9 +36,12 @@ import type {
 } from '../engine/journal';
 import { libelleDElan } from '../engine/elan';
 
+/** Ce que le réglage `defense.reaction` pose : un mode de défense, ou aucune. */
+type Reaction = ReglagesDuJet['defense']['reaction'];
+
 /** La réaction de la Défense : chaque mode offert porte la cible de son jet (`ligneDeDefense`), réglé comme le réglage
- *  `defense.reaction` le pose. */
-export type ChoixDeReaction = Omit<ChoixNomme<DefenseMode>, 'options'> & { options: (ChoixNomme<DefenseMode>['options'][number] & { cible: number })[] };
+ *  `defense.reaction` le pose ; `null` pour qui renonce à s'opposer. */
+export type ChoixDeReaction = Omit<ChoixNomme<Reaction>, 'options'> & { options: (ChoixNomme<Reaction>['options'][number] & { cible: number | null })[] };
 
 /** La fenêtre de la Défense : ses combattants par id, l'arme de l'attaque, le Test de la réaction, et ses choix (l'arme
  *  de parade : `null` hors d'une parade à plusieurs armes ; Porte-Bouclier : `null` hors d'une parade qui la coûte ;
@@ -61,8 +64,10 @@ export interface FenetreDeDefense {
   porteBouclier: ChoixNomme<ReactionDeBouclier> | null;
   /** LDB 10 l.1037 : aucune valeur retenue quand les Ripostes du Round sont portées. */
   riposte: ChoixNomme<boolean> | null;
+  /** Le défenseur renonce à s'opposer : aucun jet. CRB 036 l.187 */
+  renonce: boolean;
   /** Le jet de la réaction avant le dé, monté comme le flux le jette (`ligneDeDefense`), et le texte de sa
-   *  Difficulté (`difficultyText`) ; `null` une fois jeté. */
+   *  Difficulté (`difficultyText`) ; `null` une fois jeté, ou sans jet (`renonce`). */
   jet: (ReturnType<typeof ligneDeDefense> & { difficulte: string }) | null;
   /** L'issue du coup une fois jeté : son genre, son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ;
    *  `null` avant le dé. */
@@ -95,6 +100,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const reactions: ChoixDeReaction['options'] = [
     ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], cible: seuilDeReussite(ligneDu(m), undefined, cat) })),
     ...(social ? [{ valeur: 'social' as const, libelle: social.libelle, cible: seuilDeReussite(ligneDu('social'), undefined, cat) }] : []),
+    ...(defenseRenoncable(cat) ? [{ valeur: 'renoncement' as const, libelle: t('valeur.renoncement'), cible: null }] : []), // CRB 036 l.187
   ];
   const choix = <V extends string | boolean>(reglage: ReglageDu<'defense'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('defense', reglage, cat)): ChoixNomme<V> => ({ geste: gesteDuReglage('defense', reglage), libelle, choisie, options });
   const res = pd.result;
@@ -119,7 +125,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const coup = auJet ? coupAuJet(defenseur, auJet, pd.weapon, attaquant, cat) : null;
   const differe = pd.suite.mode === 'pilotee' ? avantageDiffere(pd.suite.pa) : !!pd.suite.coup.deferAttackerAdvantage;
   const faits = res ? faitsAuJet(s, res, pd.weapon, attaquant, defenseur, grapple, differe) : [];
-  const ligne = res ? null : ligneDu(pd.mode);
+  const ligne = res || pd.renonce ? null : ligneDu(pd.mode);
   return {
     attaquantId: attaquant.id,
     defenseurId: defenseur.id,
@@ -129,22 +135,23 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     social,
     armesDeParade,
     parade,
-    reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction', cat), choisie: pd.mode, options: reactions },
-    armeDeParade: !res && pd.mode === 'parade' && armesDeParade.length >= 2
+    reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction', cat), choisie: pd.renonce ? 'renoncement' : pd.mode, options: reactions },
+    armeDeParade: !res && !pd.renonce && pd.mode === 'parade' && armesDeParade.length >= 2
       ? choix('armeDeParade', pd.parryWeaponUid ?? parade?.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: libelleDeParade(w) })))
       : null,
-    porteBouclier: coutDuBouclier > 0
+    porteBouclier: coutDuBouclier > 0 && !pd.renonce
       ? choix('porteBouclier', pd.shieldReaction ?? null, [
         { valeur: null, libelle: t('valeur.aucun'), refus: res ? jetLance : null },
         ...reactionsDuBouclier(cat).map((genre) => ({ valeur: genre, libelle: t(`valeur.${genre}`), refus: refusDuBouclier(genre) })),
       ], t('defense.porteBouclier', { cout: libelleDElan('cout', { cout: coutDuBouclier }, cat) }))
       : null,
-    riposte: contre?.choisie
+    riposte: contre?.choisie && !pd.renonce
       ? choix('riposte', refusDeLaRiposte ? null : pd.riposte !== false, [
         { valeur: true, libelle: t('valeur.oui'), refus: refusDeLaRiposte ?? (res ? (gagnee ? jetLance : { motif: 'defenseNonGagnee', geste: 'riposte' }) : null) },
         { valeur: false, libelle: t('valeur.non'), refus: refusDeLaRiposte ?? (res ? jetLance : null) },
       ])
       : null,
+    renonce: !!pd.renonce,
     jet: ligne && { ...ligne, difficulte: difficultyText(ligne.difficulty, ligne.difficultyCombined) },
     issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : pd.mode === 'parade' ? 'parade' : 'esquive', coup: coupDApresLElan(coup.entree, !res.hit, faits, defenseur), faits } : null,
   };

@@ -5,6 +5,7 @@ import { scenarioEntities } from '../../../scenes/opera/furnished';
 import { buildOperaFloorplan } from '../../../scenes/opera/floorplan';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import {
+  AU_DESSUS_DES_TETES_M,
   aretesNonAppariees,
   CAP_IDENTITE_PROP,
   empreinteDeriveeDuProp,
@@ -217,11 +218,11 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'barriere', 'cloture', 'palissade', 'balustrade-loge', 'bastingage', 'escalier-bois', 'escalier-loge',
       'gargouille', 'menhir', 'rocher', 'stalagmite', 'autel', 'arche-ruine', 'fontaine', 'puits',
       'sarcophage', 'tombe', 'gibet', 'pilori', 'cage', 'cercle-runique', 'gravats',
-      'arbre', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
+      'arbre', 'grand-chene', 'saule', 'haie-de-buis', 'if-taille', 'massif-de-fleurs', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
       'cocon', 'toile', 'oeuf-dragon', 'cadavre', 'ossements', 'crane-monstre', 'trophee-cranes', 'mare-sang',
       'detritus', 'banniere-chaos', 'etendard', 'rack-lances', 'tas-or', 'bourse', 'cle', 'lettre', 'panneau',
       'pieu', 'grille', 'roue-dentee', 'enclume', 'cuve-brasserie', 'stalle-ecurie', 'rouleau-de-cordage',
-      'ecoutille', 'canon-de-pont', 'barre-de-navire', 'cabestan', 'mat-de-navire', 'ancre-de-navire',
+      'ecoutille', 'canon-de-pont', 'barre-de-navire', 'cabestan', 'mat-de-navire', 'ancre-de-navire', 'grappin',
       // #3686 — le hamac de l'équipage, montants compris, tient sous les 2 m d'une case.
       'hamac',
       // #3790 — le fanal de bord de la barge, sorti de son modèle 3D.
@@ -245,6 +246,9 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'tableau-des-equipes', 'casiers-a-lettres', 'lits-superposes', 'paillasse',
       'guichet-de-poste', 'harnais-au-mur', 'table-de-jeu', 'latrines', 'soue-a-cochons',
       'alcove-a-banquettes', 'table-de-des', 'oratoire-de-ranald', 'table-de-comptable', 'butin-recele', 'jambons-pendus',
+      // #7260 — l'Enclos à Chiens, les Ratiers de Wahlund et les Ailes du Pégase.
+      'table-a-the', 'presentoir-a-gateaux', 'fourneau-de-cuisine', 'table-dressee', 'buffet-de-mets-exotiques', 'pupitre-de-maitre-d-hotel',
+      'box-de-chenil', 'autel-de-stromfels', 'porte-des-egouts', 'attirail-de-ratier',
       // #7460 — la jungle et les cités-temples de Lustrie.
       'fromager', 'fougere-arborescente', 'palmier', 'bananier', 'fougeres', 'blocs-moussus', 'stele-glyphee',
       'serpent-de-pierre', 'pilier-glyphe', 'poteau-sculpte', 'pierre-runique', 'recif-de-corail', 'recif-d-ossements',
@@ -253,13 +257,22 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'chevalement-de-mine', 'wagonnet-de-mine', 'tas-de-charbon', 'gibier-pendu', 'affut-de-chasse',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'lit-double', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
-    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
     // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
     'foyer-central': { ns: [2, 2], eo: [2, 2] },
     // #7142 — le socle de la statue d'Ulric, à Ubersreik.
     'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
+    // #7264 — la Marktplatz d'Ubersreik : étals de 3,90 × 2,30 m, tentes de 5,40 × 4 m, souche de 4,10 m, socle de 5,40 × 4,40 m.
+    ...tableTotale(['etal-de-primeurs', 'etal-de-drapier', 'etal-de-charcutier', 'etal-de-potier'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    'grande-tente-de-marche': { ns: [3, 2], eo: [2, 3] },
+    'souche-geante': { ns: [3, 3], eo: [3, 3] },
+    'statue-de-magnus': { ns: [3, 3], eo: [3, 3] },
+    'banniere-au-laurier': { ns: [1, 1], eo: [1, 1] },
+    // #7264 — le coin du Soleil, à Ubersreik : la charrette chargée de la charrette à bras, la table nappée.
+    'charrette-chargee': { ns: [2, 1], eo: [1, 2] },
+    'etal-nappe': { ns: [1, 1], eo: [1, 1] },
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
   };
 
@@ -277,11 +290,11 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     }
   });
 
-  it.each(IDS)('%s : son CORPS (sièges exclus) tient dans son empreinte dérivée, à chacun de ses caps', (id) => {
+  it.each(IDS)('%s : son CORPS (sièges et parties au-dessus des têtes exclus) tient dans son empreinte dérivée, à chacun de ses caps', (id) => {
     for (const facing of DIR4_ORDER) {
       const demi = demiAuCap(id, facing);
       const bornes = facing === 'E' || facing === 'O' ? { x: demi.y, y: demi.x } : demi;
-      const debordants = corpsEtSieges(id).corps.filter(({ e }) =>
+      const debordants = corpsEtSieges(id).corps.filter(({ e }) => e.bas < AU_DESSUS_DES_TETES_M).filter(({ e }) =>
         Math.max(Math.abs(e.x0), Math.abs(e.x1)) - bornes.x > 1e-9
         || Math.max(Math.abs(e.y0), Math.abs(e.y1)) - bornes.y > 1e-9);
       expect(debordants.map((v) => v.e), `${id} cap ${facing}`).toEqual([]);

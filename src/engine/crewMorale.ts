@@ -6,17 +6,16 @@
  * jet (LDB 12) : il a donc son propre additionneur, un `rollTest` par contributeur. MDG 14 l.7-19
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { RNG } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, type Jauge, type JaugesPortees } from './jauges';
 import { rollTest, easeDifficulty, ECHEC_SANS_JET, type JetDeTest } from './tests';
 import { meilleurTestDe, refusNePeutTenter } from './skills';
+import { findTableEntry, tableOuverte } from './tables';
 import type { RefusNonTentable } from './journal';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { talentTestSLBonus } from './magic';
-import { skillDRBonus } from './ops';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { priceToMoney, toBrass } from './money';
 import { effectRef, type Combatant, type Difficulty } from './types';
 import type { ModLine } from './combat';
@@ -42,6 +41,21 @@ const paie = (facteur: string, cat: Catalogue): Paie | undefined => paies(cat).f
 /** Les facteurs de Moral (ids) que suscite chaque constat du bord que retient `retenu`. MDG 14 l.156, l.160, l.166, l.171, l.172 */
 export const facteursDuConstat = (retenu: (fait: ConstatDuBord) => boolean, cat: Catalogue): string[] =>
   (cat['crew-morale.json']?.circonstances ?? []).filter((c) => retenu(c.fait)).map((c) => c.facteur.id);
+
+/** Les facteurs de Moral (ids) que suscite le nombre des officiers à bord : les membres d'équipage que mène chacun, parmi les
+ *  inscrits `inscrits`, les officiers comptés à part (`encadrement.officier`), les vivants de `personnages` parmi eux sous la règle maison
+ *  `mer-moral-heros-officiers` ; sans officier, nul n'en mène assez. Rien sans membre à mener. PUR. MDG 14 l.143, l.154, l.169, l.179 */
+export function facteursDeLEncadrement(inscrits: readonly CrewHire[], personnages: readonly Combatant[], cat: Catalogue): string[] {
+  const encadrement = cat['crew-morale.json']?.encadrement;
+  if (!encadrement) return [];
+  const compter = (officier: boolean) => inscrits.reduce((n, h) => n + ((entreeDe('crewRoles', h.roleId, cat)?.profil.id === encadrement.officier.id) === officier ? h.count : 0), 0);
+  const membres = compter(false);
+  if (!membres) return [];
+  const officiers = compter(true) + (regle('mer-moral-heros-officiers', cat) ? personnages.filter((p) => !p.dead).length : 0);
+  const chacun = Math.ceil(membres / officiers);
+  const { facteur } = findTableEntry(tableOuverte(encadrement.paliers), chacun);
+  return facteur ? [facteur.id] : [];
+}
 
 /** Un Personnage vivant de `personnages` porte-t-il une maladie contagieuse déclarée (`contagiousDiseases`), sous la règle
  *  maison `mer-moral-maladie-contagieuse-a-bord` ? MDG 14 l.143, l.172, l.208 */
@@ -113,9 +127,6 @@ interface CrewContributorBase {
   difficulty?: Difficulty;
   /** Modificateurs SUR LA CIBLE de SON jet (`crewRoleTestMods`). */
   modifier?: number;
-  /** +DR de Talent sur SON jet RÉUSSI (règle LDB 10 l.19, contexte Test d'équipage — Commandant émérite,
-   *  MDG 09 l.54 : « Ce bonus s'applique aux Tests d'équipage »). Ajouté AVANT le doublement essentiel. */
-  successDR?: number;
   drDeCompetence?: number;
 }
 
@@ -142,7 +153,7 @@ export function resolveCrewTest(
 ): CrewTestResult {
   const contributions = contributors.map((c) => {
     const t = c.refus != null ? ECHEC_SANS_JET : rollTest(c.jet, c.value, c.difficulty ?? difficulty, rng, c.modifier ?? 0);
-    const sl = t.sl + (c.refus == null ? c.drDeCompetence ?? 0 : 0) + (t.success ? c.successDR ?? 0 : 0); // +DR de Talent sur un jet RÉUSSI (Commandant émérite)
+    const sl = t.sl + (c.refus == null ? c.drDeCompetence ?? 0 : 0);
     const counted = c.essential ? sl * 2 : sl;
     return { label: c.label, sl, essential: !!c.essential, counted, ...(c.refus != null ? { refus: c.refus } : {}) };
   });
@@ -253,10 +264,17 @@ export function crewTestModOf(c: Combatant): number {
   return crewTestModParts(c).reduce((s, m) => s + m.value, 0);
 }
 
+/** `ref` est-elle la Compétence d'une propulsion du catalogue, Spécialisation comprise quand la propulsion la fixe ?
+ *  MDG 13 l.17-19 ; MDG 12 l.311. PUR. */
+export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  collectionDuCatalogue('propulsions', cat).some((p) => refCouvre(p.competence, ref));
+
 /** Compétences du rôle `role` à bord d'un navire de Compétence de Navigation `navigation`
- *  (`propulsionDuNavire().competence`) : la Compétence du rôle qui EST celle du navire porte sa
- *  Spécialisation (MDG 13 l.18-19, l.97 ; MDG 14 l.24-32). PUR. */
-export function competencesDuRole(role: CrewRoleData, navigation: RefDesignee): RefDesignee[] {
+ *  (`PropulsionDuNavire.competence`) : un rôle à une seule Compétence de propulsion teste `navigation` ; un rôle qui en a
+ *  plusieurs garde son choix, celle du navire à sa Spécialisation (MDG 13 l.17-19, l.97 ; MDG 14 l.24-32). PUR. */
+export function competencesDuRole(role: CrewRoleData, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+  const deNavigation = (role.skills ?? []).filter((s) => estCompetenceDePropulsion(s, cat));
+  if (deNavigation.length === 1) return role.skills.map((s) => (s === deNavigation[0] ? navigation : s));
   return (role.skills ?? []).map((s) => (s.id === navigation.id && !s.spec && navigation.spec ? { ...s, spec: navigation.spec } : s));
 }
 
@@ -270,7 +288,7 @@ export function crewRoleValue(
   crew: Combatant, role: CrewRoleData, navigation: RefDesignee,
   sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): CrewRoleValue {
-  const skills = competencesDuRole(role, navigation);
+  const skills = competencesDuRole(role, navigation, cat);
   const b = meilleurTestDe(crew, skills.map((skill) => ({ skill })), sense, cat);
   if (!b) {
     const sk = skills[0];
@@ -300,20 +318,6 @@ export function crewRoleTestMods(
   return precipitationTestMods(crew.envPrecipitation, used, cat);
 }
 
-/** +DR de TALENT d'un membre sur SON jet de rôle RÉUSSI, en contexte TEST D'ÉQUIPAGE — règle UNIVERSELLE
- *  `talentTestSLBonus` (LDB 10 l.19) évaluée avec le contexte `crewTest` VRAI : Commandant émérite
- *  (MDG 09 l.50-54, `when {crewTest}`) s'applique « aux Tests d'équipage comme aux Tests de Commandement
- *  individuels » — ici la moitié Tests d'équipage. Compétence = celle que le rôle utilise (`crewRoleValue.used`).
- *  S'y AJOUTE le +DR d'effet/trait/objet par Compétence (`skillDRBonus` — Boussole : +1 DR Orientation,
- *  MDG 14 l.275 ; MÊME règle d'application « sur un jet réussi » que dans le combat, combat.ts). PUR. */
-export function crewTalentDR(crew: Combatant, role: CrewRoleData, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
-  const rv = crewRoleValue(crew, role, navigation, undefined, cat);
-  const used = rv.used;
-  if (!used || rv.refus) return 0;
-  return talentTestSLBonus(crew, { skill: used }, (cond) => cond.kind === 'crewTest', cat)
-    + skillDRBonus(crew, used, undefined, cat);
-}
-
 /**
  * Test d'équipage PILOTÉ PAR LES RÔLES (MDG 14) — système PROPRE à la Mer des Griffes (vérifié ABSENT du
  * Compagnon de Mort sur le Reik, qui s'en tient au Personnage à la barre + Soutien LDB, déjà au moteur via
@@ -341,16 +345,18 @@ export function resolveCrewTestByRoles(
     if (!role) throw new Error(`Test d'équipage : rôle inconnu « ${a.roleId} »`);
     const rv = crewRoleValue(a.crew, role, navigation, undefined, cat);
     return {
-      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: { porteur: a.crew.id, teste: { skill: rv.used } } }),
+      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: jetDuRole(a.crew, rv.used) }),
       modifier: crewRoleTestMods(a.crew, role, navigation, undefined, cat).reduce((s, m) => s + m.value, 0),
       essential: a.roleId === essentialRole,
       label: role.label,
       difficulty: a.doubleRole ? easeDifficulty(difficulty, -2) : undefined,
       drDeCompetence: rv.used && opts.drParCompetence?.(rv.used.id),
-      successDR: crewTalentDR(a.crew, role, navigation, cat), // Commandant émérite (MDG 09 l.54)
     };
   });
   const res = resolveCrewTest(contributors, difficulty, rng, (opts.understaffed ? UNDERCREW_DR : 0) + (opts.extraDR ?? 0));
   // MDG 14 l.55 · LDB 12 l.110
   return opts.understaffed ? { ...res, total: capToSuccesMinime(res.total) } : res;
 }
+
+/** Le jet de `crew` à son rôle, de Compétence `used`, au contexte du Test d'équipage. MDG 14 l.13 ; MDG 09 l.54 */
+export const jetDuRole = (crew: Combatant, used: RefDesignee) => ({ porteur: crew.id, teste: { skill: used }, contexte: 'equipage' }) as const satisfies JetDeTest;

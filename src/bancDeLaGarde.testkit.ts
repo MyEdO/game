@@ -1,0 +1,107 @@
+/**
+ * LE BANC DE LA GARDE D'UN LIEU (MyEdO/game#7672) : la chaîne A-B-C-D-E de `tourDeCampagne.testkit.ts`, A à D tenus par la guilde,
+ * hostile à la ligue, où chaque lieu compte ses hommes, leurs chefs et son Guet.
+ */
+import { afterAll, beforeAll, expect } from 'vitest';
+import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from './hote/partie';
+import { auSiege } from './hote/geste.testkit';
+import { bibliothequeDeLHote, remplacerLaBibliotheque } from './hote/catalogue';
+import { BIBLIOTHEQUE } from './data/_racines-vivantes.generated';
+import { LIVRE_DES_FACTIONS } from './engine/factionsDeTest.testkit';
+import { regionDeTest } from './engine/lieuDeTest.testkit';
+import { tenantDe } from './engine/factions';
+import { nombreDHommes, type PosteDuLieu } from './engine/effectifs';
+import { currentSeason, type Season } from './engine/travelStages';
+import { MINUTES_PER_DAY } from './engine/clock';
+import { lireSave, snapshotSave } from './noyau/persistance/save';
+import type { EffectifDuLieu } from './data/schemas/grammaire/effectif';
+import { lancementDuProjet } from './noyau/lancementDeScenario';
+import { emptyNarratif } from './noyau/monde/campaignNarratif';
+import { draineCascade } from './noyau/cascade.testkit';
+import { buildScene } from './noyau/mapSpec';
+import type { Jeu } from './noyau/etat';
+import type { MapPlace, WorldMap } from './noyau/worldMap';
+import type { FaitDuTour } from './engine/journal';
+import { ENTREES, LIEUX, REGLAGE, carte, jeu, ordonnerAuSiege, sceneDu } from './noyau/tourDeCampagne.testkit';
+
+export const SOLDAT = 'soldat' as NonNullable<EffectifDuLieu['garnison']>[number]['id'];
+export const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
+const VILLE = regionDeTest('ville-gardee');
+const ENCEINTE = 'scene-enceinte';
+type JeuDuBanc = ReturnType<typeof jeu>;
+
+/** Pose, pour toute la suite, la bibliothèque aux factions de fixture. */
+export function sousLesFactionsDeTest(): void {
+  let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
+  beforeAll(() => {
+    bibliotheque = bibliothequeDeLHote();
+    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'] } as never);
+  });
+  afterAll(() => remplacerLaBibliotheque(bibliotheque));
+}
+
+export const garnison = (nombre: number): EffectifDuLieu => ({ garnison: [{ id: SOLDAT, nombre }] });
+
+type Guet = Pick<MapPlace, 'guet' | 'presenceDuGuet'>;
+export const guet = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, guet: [{ id: SOLDAT, nombre }] });
+/** Un Guet au complet de `complet` hommes, à une présence d'auteur nulle, sous la faction `faction`, sinon celle du tenant. */
+export const veille = (complet: number, faction?: string): Guet => ({ presenceDuGuet: 0, guet: { complet, ...(faction ? { faction: { id: faction as never } } : {}) } });
+
+/** Ce que la partie gardée ajoute à la chaîne A-B-C-D-E : le jeu ouvert, le groupe en A, les lieux clos, un autre tenant, les
+ *  lieux qui comptent un Guet, d'une même ville, les chefs de poste, les règles optionnelles choisies et la graine. */
+interface PartieGardee {
+  sous?: JeuDuBanc;
+  party?: Parameters<typeof lancementDuProjet>[1];
+  enceintes?: readonly string[];
+  tenants?: Partial<Record<string, string>>;
+  guets?: Partial<Record<string, Guet>>;
+  chefs?: Partial<Record<string, MapPlace['chefs']>>;
+  regles?: Parameters<typeof ouvrirLeLancement>[0]['regles'];
+  graine?: number;
+}
+
+/** La partie du tour où chaque lieu de `effectifs` compte ses hommes. */
+export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sous = RESUMEES, party = [], enceintes = [], tenants = {}, guets = {}, chefs = {}, regles = {}, graine = ENTREES.graine }: PartieGardee = {}): PartieAuGroupe {
+  const scenes = [...[...LIEUX, 'route'].map((l) => sceneDu(l)), buildScene({
+    id: ENCEINTE, label: 'Enceinte', size: [8, 8], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [6, 6] },
+    encounters: (['groupe', 'ennemis'] as const).map((siege) => ({ id: `assaut-${siege}`, siege, adversaire: { id: 'adverse' } })),
+  })];
+  const c = carte();
+  const worldMap: WorldMap = { ...c, regions: [{ id: VILLE, label: 'Ville', plan: { pos: { x: 0, y: 50 } } }], places: c.places.map((p) => ({
+    ...p,
+    ...(effectifs[p.id] ? { effectif: effectifs[p.id] } : {}),
+    ...(chefs[p.id] ? { chefs: chefs[p.id] } : {}),
+    ...(guets[p.id] ? { ...guets[p.id], region: { id: VILLE } } : {}),
+    ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
+    ...(enceintes.includes(p.id) ? { assaut: { id: ENCEINTE as never } } : {}),
+  })) };
+  return ouvrirLeLancement({ ...ENTREES, regles, graine }, sous, () => lancementDuProjet({ scenes, worldMap, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
+}
+
+/** La partie `o` rouverte de sa sauvegarde, sous `sous`, aux premiers jours de la saison `saison`, ses postes des lieux ceux que donne `postes` à cette minute ; `o` se ferme. */
+export function enSaison(o: PartieAuGroupe, saison: Season, sous: JeuDuBanc = RESUMEES, postes?: (minute: number) => Jeu['postesDesLieux']): PartieAuGroupe {
+  const s = o.partie.etat();
+  let jours = 0;
+  while (currentSeason(s.gameTime + jours * MINUTES_PER_DAY, s.catalogue) !== saison) jours++;
+  const gameTime = s.gameTime + jours * MINUTES_PER_DAY;
+  const tourDeCampagne = s.tourDeCampagne && { ...s.tourDeCampagne, debut: gameTime };
+  const lue = lireSave(JSON.stringify(snapshotSave({ ...s, gameTime, lastUpkeepDay: s.lastUpkeepDay + jours, tourDeCampagne, postesDesLieux: postes?.(gameTime) ?? s.postesDesLieux }, '2026-12-24T00:00:00.000Z')), null);
+  o.partie.fermer();
+  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+  return rouvrirLaSauvegarde(lue, sous, () => {});
+}
+
+/** Résout un tour où les compagnies `tiennent` tiennent leur place, dés compris. */
+export function tour(o: PartieAuGroupe, ...tiennent: string[]): void {
+  for (const id of tiennent) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
+  auSiege(o, 'resoudreLeTour');
+  draineCascade(() => o.partie.etat());
+}
+
+export const noms = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i}`);
+export const auLieu = (o: PartieAuGroupe, lieu: string, poste?: PosteDuLieu) => nombreDHommes(o.partie.etat().worldMap!.places.find((p) => p.id === lieu)?.effectif, poste);
+export const tenantEn = (o: PartieAuGroupe, lieu: string) => tenantDe(o.partie.etat(), { lieu: lieu as never });
+export const gardes = (o: PartieAuGroupe) => o.partie.etat().compagnies.filter((c) => c.garde);
+/** Les faits de genre `genre` de l'archive du tour, que la fenêtre du journal ne tronque pas. */
+export const faits = <G extends FaitDuTour['genre']>(o: PartieAuGroupe, genre: G) =>
+  o.partie.etat().faitsDuTour.map(({ fait }) => fait).filter((f): f is Extract<FaitDuTour, { genre: G }> => f.genre === genre);

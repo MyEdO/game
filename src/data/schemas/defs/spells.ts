@@ -8,15 +8,33 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { conditionSchema, perSLSchema, portesSansDuree, sujetDuJetSchema } from '../grammaire/mecanique';
+import {
+  enumNomme,
+  castingNumberModSchema,
+} from '../grammaire/valeurs';
+import {
+  armourBypassSchema,
+  conditionSchema,
+  perSLSchema,
+  portesSansDuree,
+  sujetDuJetSchema,
+  mecaniqueDe,
+  objetsDuPrixSchema,
+  REGIMES_DES_EFFETS_DECLENCHES,
+} from '../grammaire/mecanique';
+import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
 import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 
 export const file = 'spells.json';
 export const famille = 'entite';
+
+/** Le Flow d'un temps du Rituel, joué sur son lanceur par le walker de combat, en combat comme hors combat. */
+const flowDuRituel = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
 
 /** VDM 02 l.377-393 */
 const ritualSchema = nommerChamps(z.strictObject({
@@ -41,14 +59,29 @@ const ritualSchema = nommerChamps(z.strictObject({
     cn: { label: 'Seuil d’incantation' },
     xp: { label: 'Points d’Expérience' },
   }).optional(),
-  /** Rubrique **Composants** (`l.385`) VERBATIM. */
-  components: z.string(),
+  /** Rubrique **Composants** (`l.385`) VERBATIM ; absente, comme les trois suivantes, d'un Rituel que rend son `descRef`. */
+  components: z.string().optional(),
   /** Rubrique **Conditions** (`l.387`) VERBATIM. */
-  conditions: z.string(),
+  conditions: z.string().optional(),
   /** Rubrique **Sacrifices** (`l.389`) VERBATIM. */
-  sacrifices: z.string(),
+  sacrifices: z.string().optional(),
   /** Rubrique **Conséquences** (`l.391`) VERBATIM. */
-  consequences: z.string(),
+  consequences: z.string().optional(),
+  /** Le Rituel vise une bête de son lanceur, en harmonie avec lui : celle que déclare l'`harmonie` de ce Trait (son Groupe,
+   *  son prérequis, sa durée). Absent : le Rituel vise son lanceur. ADE3 70 l.7, l.15 */
+  beteEnHarmonie: ref('trait').optional(),
+  /** Le modificateur du NI, appliqué une fois par bête vivante du lanceur qui porte déjà le Trait que lie le Rituel
+   *  (`lierLaBete`). ADE3 70 l.23 */
+  niParBeteLiee: castingNumberModSchema.optional(),
+  familier: familierDuRituelSchema.optional(),
+  /** VDM 02 l.385 */
+  composants: objetsDuPrixSchema.optional(),
+  /** VDM 02 l.389 */
+  sacrifice: flowDuRituel.optional(),
+  /** Joué avant chaque Test de Focalisation du Rituel. VDM 02 l.418 */
+  chaqueRound: flowDuRituel.optional(),
+  /** VDM 02 l.391 */
+  echec: flowDuRituel.optional(),
 }), {
   type: { label: 'Type' },
   domains: { label: 'Domaines' },
@@ -59,6 +92,13 @@ const ritualSchema = nommerChamps(z.strictObject({
   conditions: { label: 'Conditions' },
   sacrifices: { label: 'Sacrifices' },
   consequences: { label: 'Conséquences' },
+  beteEnHarmonie: { label: 'Bête visée, par son Trait d’harmonie' },
+  niParBeteLiee: { label: 'Modificateur du NI par bête déjà liée' },
+  familier: { label: 'Familier créé', hint: 'Choix du Rituel qui crée un familier, posés avant tout paiement' },
+  composants: { label: 'Composants consommés' },
+  sacrifice: { label: 'Sacrifice au début' },
+  chaqueRound: { label: 'Épreuve de chaque Round' },
+  echec: { label: 'Effets des conséquences' },
 });
 
 // ── Champs d'où dérive SpellData (src/data/index.ts) ───────────────────────────────────────────────────────────────
@@ -84,18 +124,27 @@ const champs = {
   damage: z.number().optional(),
   /** LDB 51 l.17 */
   damagePerSL: perSLSchema.optional(),
-  ignorePA: z.boolean().optional(),
+  bypass: armourBypassSchema.optional(),
   ignoreBE: z.boolean().optional(),
-  /** LDB 47 l.509 */
-  breathAttack: z.literal(true).optional(),
+  /** LDB 48 l.582 ; CRB 071 l.127 */
+  missileContre: conditionSchema.optional(),
+  /** LDB 48 l.252 ; CRB 071 l.207 */
+  voisins: voisinsDuProjectileSchema.optional(),
+  /** CRB 071 l.65 */
+  localisationAuChoix: z.literal(true).optional(),
+  /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
+  cibleObjet: enumNomme({ metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
+  impactDiffere: impactDiffereSchema.optional(),
+  breathAttack: souffleDuSortSchema.optional(),
   /** LDB 51 l.17 */
   breathType: ref('breathType').optional(),
   opposed: nommerChamps(z.strictObject({
-    kind: z.enum(['resist', 'contact']),
     ...sujetDuJetSchema.shape,
     /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`openCastOpposition`). #6035 */
     garde: conditionSchema.optional(),
-  }), { kind: { label: 'Type' }, skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
+  }), { skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
+  /** CRB 071 l.87 */
+  contactALaMain: z.literal(true).optional(),
   /** #3666 */
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
@@ -106,7 +155,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'source', 'cn', 'duration', 'effects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'contactALaMain'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
@@ -136,11 +185,17 @@ const doc = document(
     missile: { label: 'Est un projectile magique' },
     damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique' },
     damagePerSL: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
-    ignorePA: { label: 'Ignore les PA', hint: 'Le projectile magique ignore les Points d’armure de la cible' },
+    bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le projectile magique ignore : un nombre, ou une matière' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
+    missileContre: { label: 'Projectile contre', hint: 'Les cibles que le projectile magique frappe ; les autres ne subissent que les effets du sort' },
+    voisins: { label: 'Autres cibles de la Zone', hint: 'La touche de projectile magique que subissent les autres cibles de la Zone d’Effet' },
+    localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
+    cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
+    impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
     breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
     breathType: { label: 'Type de Souffle fixé', hint: 'Type de Souffle du sort Souffle, à la place de celui du Domaine du lanceur' },
-    opposed: { label: 'Test opposé', hint: 'Le sort exige un Test de résistance ou de contact de la cible' },
+    opposed: { label: 'Test opposé', hint: 'Le sort exige un Test de résistance de la cible' },
+    contactALaMain: { label: 'Contact de la main', hint: 'Le Sort ne se transmet que par la main, jamais par un objet tenu' },
     titreVO: { label: 'Titre VO', hint: 'Titre VO d’un sort qu’un livre fan traduit : sa VF officielle le remplacera' },
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
@@ -153,6 +208,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    nullables: ['damagePerSL'],
     espace: { discriminant: 'family', marqueurs: ['cn'] },
     /** LDB 48 l.495 */
     affinerEntree: (entree) =>
@@ -164,6 +220,16 @@ const doc = document(
         refuserLesPosesEnTrop(ctx, ['surincantation'], e.effects, options);
         if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
           ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
+        }
+        const { ritual, descRef } = v as { ritual?: z.output<typeof ritualSchema>; descRef?: unknown };
+        for (const rubrique of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {
+          if (ritual && ritual[rubrique] === undefined && descRef === undefined) ctx.addIssue({ code: 'custom', path: ['ritual', rubrique], message: 'une rubrique ne manque qu’au Rituel que rend son « descRef ».' });
+        }
+        if (ritual?.niParBeteLiee && opsRetenues(e.effects, (n) => n.op === 'lierLaBete').next().done) {
+          ctx.addIssue({ code: 'custom', path: ['ritual', 'niParBeteLiee'], message: 'le NI par bête déjà liée exige l’op « lierLaBete » qui nomme le Trait du lien.' });
+        }
+        if (ritual && (ritual.familier !== undefined) === opsRetenues(e.effects, (n) => n.op === 'naitreLeFamilier').next().done) {
+          ctx.addIssue({ code: 'custom', path: ['ritual', 'familier'], message: 'les choix d’un familier (« familier ») et l’op « naitreLeFamilier » vont ensemble.' });
         }
         // MyEdO/game#5868
         const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown };
@@ -220,7 +286,7 @@ const doc = document(
           const intervalles = new Set(clauses.filter((c) => c.kind !== 'slThreshold').map((c) => c.every));
           // VDM 04 l.316
           const premiersCrans = new Set([...opsRetenues(sort.effects, (n) => n.kind === 'si')]
-            .filter((si) => clausesDOption({ effects: si.alors }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
+            .filter((si) => clausesDOption({ effects: si.alors as (typeof sort)['effects'] }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
             .map((si) => si.condition));
           if (!clauses.length && (v as { surincantation?: { echelle?: true }[] }).surincantation?.some((g) => g.echelle)) {
             ctx.addIssue({ code: 'custom', path: ['surincantation'], message: '« echelle » gouverne l’option « par +N DR » du sort : écrire sa clause (« de: option ») dans les effets, ou retirer « echelle ».' });

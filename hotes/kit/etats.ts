@@ -643,3 +643,47 @@ export function poserLesMarques(hote: HTMLElement, marques: readonly MarqueAPein
   hote.append(noms);
   POSES.set(hote, { cle, noms, calque });
 }
+
+/** Une aire au plan de tous les porteurs : son axe, son pied, sa taille. */
+interface Aire { x: number; y: number; largeur: number; hauteur: number }
+const seCoupent = (a: Aire, b: Aire) => Math.abs(a.x - b.x) < (a.largeur + b.largeur) / 2 && a.y > b.y - b.hauteur && b.y > a.y - a.hauteur;
+
+/** Ce que la jauge et le visage d'un porteur couvrent sous ses noms, à l'échelle 1 : leur largeur, leur haut et leur bas de part et d'autre de sa tête. */
+const VISAGE = { largeur: 40, haut: NOMS - 4, bas: 14 };
+
+/** De combien chaque pile de `piles` monte pour qu'aucune n'en recouvre une autre : la plus basse à l'écran reste à sa
+ *  place, chaque suivante passe au-dessus de celles qu'elle couperait. Celle qui couvrirait alors un de ses `visages`,
+ *  ceux des autres porteurs, se replie (`null`) et n'écarte plus rien. */
+function monteesDesNoms(piles: readonly (Aire & { visages: readonly Aire[] })[]): (number | null)[] {
+  const posees: Aire[] = [];
+  const montees = new Map<Aire, number | null>();
+  for (const pile of [...piles].sort((a, b) => b.y - a.y)) {
+    const posee = { ...pile };
+    const coupee = () => posees.find((q) => seCoupent(q, posee));
+    for (let q = coupee(); q; q = coupee()) posee.y = q.y - q.hauteur;
+    const repliee = pile.visages.some((v) => seCoupent(v, posee));
+    if (!repliee) posees.push(posee);
+    montees.set(pile, repliee ? null : pile.y - posee.y);
+  }
+  return piles.map((pile) => montees.get(pile)!);
+}
+
+/** Écarte les noms des marques posées (`poserLesMarques`) sur les `porteurs` d'un même plan, où l'origine de l'élément de
+ *  chacun est en `origine`, à l'échelle `echelle`, sa tête en `tete` dans son repère : aucun n'en recouvre un autre ; ceux
+ *  qui couvriraient la jauge ou le visage d'un voisin se replient (`serree`), le survol du porteur ou son tour les montre. */
+export function ecarterLesNoms(porteurs: readonly { hote: HTMLElement; origine: Point; echelle: number; tete: Point }[]): void {
+  const visages = porteurs.map(({ origine: [x, y], echelle: k, tete }) => ({
+    x: x + tete[0] * k, y: y + (tete[1] + VISAGE.bas) * k, largeur: VISAGE.largeur * k, hauteur: (VISAGE.haut + VISAGE.bas) * k,
+  }));
+  const nommes = porteurs.flatMap((p, i) => {
+    const noms = POSES.get(p.hote)?.noms;
+    return noms ? [{ ...p, noms, visages: visages.filter((_, j) => j !== i) }] : [];
+  });
+  const montees = monteesDesNoms(nommes.map(({ noms, origine: [x, y], echelle: k, visages: autres }) => ({
+    x: x + parseFloat(noms.style.left) * k, y: y + parseFloat(noms.style.top) * k, largeur: noms.offsetWidth * k, hauteur: noms.offsetHeight * k, visages: autres,
+  })));
+  nommes.forEach(({ noms, echelle: k }, i) => {
+    noms.classList.toggle('serree', montees[i] === null);
+    noms.style.marginTop = `${-(montees[i] ?? 0) / k}px`;
+  });
+}

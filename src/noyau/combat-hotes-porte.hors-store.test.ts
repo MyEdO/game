@@ -266,7 +266,7 @@ describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {
     expect(st, 'la Maladresse du défenseur est une étape de la séquence').toBeTruthy();
     expect(st!.actorId).toBe(hero.id);
     expect(st!.table, 'les Oups ! restent à tirer').toEqual({ tableId: 'oups' });
-    expect(st!.casse, 'sa charge vit SUR l’étape').toMatchObject({ des: [], reprise: { mode: 'oups', actorId: hero.id, weapon: { uid: 'sw' }, maladresse: 'oups' } });
+    expect(st!.casse, 'sa charge vit SUR l’étape').toMatchObject({ des: [], reprise: { mode: 'oups', actorId: hero.id, weapon: { uid: 'sw' }, maladresse: { tableau: 'oups' } } });
   });
 });
 
@@ -275,7 +275,9 @@ describe('#1262 lot 5a — AFFICHAGES adossés aux situations de combat', () => 
     const { hero } = setup({ x: 1, y: 0 }, [sword]);
     seedBattleRng(3);
     applyMiscast(banc.getState, banc.setState, hero, 'mineure');
-    avanceEtapeCascade(banc.getState); // le dé du Tableau tombe à son étape → la révélation suit
+    // Le dé du Tableau, puis ceux de la rangée tirée, tombent à leur étape ; la révélation suit.
+    avanceEtapeCascade(banc.getState);
+    avanceEtapeCascade(banc.getState);
     const st = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'incantationImparfaite')!;
     expect(st.label).toBe('Imparfaite');
     expect(st.icon).toBe('feu/explosif');

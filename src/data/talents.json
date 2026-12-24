@@ -57,7 +57,8 @@
     },
     "combat": {
       "reglesIgnorees": [
-        "esquive-montee"
+        "esquive-montee",
+        "tir-en-selle"
       ]
     },
     "variants": [
@@ -383,7 +384,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous pouvez recharger avec facilité les armes à Poudre noire. Ajoutez un DR égal à votre niveau d'artilleur à n'importe quel Test étendu pour recharger une arme à Poudre noire. Recharger une arme à Poudre noire pendant un combat est également considéré comme une Action Évaluer pour vous. Vous gagnez +1 Avantage supplémentaire quand vous effectuez ce Test d'Évaluer.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "artilleur",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "f40909b40d017ad1"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -676,7 +690,37 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 186
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "assistance",
+          "tests": [
+            {
+              "skill": {
+                "id": "focalisation"
+              }
+            },
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "magie"
+              }
+            },
+            {
+              "skill": {
+                "id": "langue",
+                "spec": "magick"
+              }
+            }
+          ],
+          "bonus": 20
+        }
+      ]
+    },
+    "maison": "VDM 13 l.493 ne dit pas d'où le familier aide : 4 mètres, comme l'Assistant animal (ADE3 71 l.11). Il aide sans Augmentation dans la Compétence (LDB 12 l.195), que VDM 13 l.440 lui interdit d'acquérir en Focalisation et en Langue (Magick). Les Tests de Recherche, admis « pourvu qu'il s'agisse de découvertes ou d'innovations magiques », n'en profitent pas : aucun Test ne dit l'objet de sa recherche. MyEdO/game#7465"
   },
   {
     "id": "attirant",
@@ -876,7 +920,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous êtes entraîné à effectuer des frappes précises contrôlées sur l'arme de votre adversaire, créant une ouverture pour une attaque ou empêchant simplement une attaque de vous atteindre. Pour votre Action, vous pouvez choisir Battement avant de lancer les dés. Effectuez un Test de **Corps à Corps** ; sur un Succès, la réserve d'Avantages du camp adverse perd -1 Avantage et -1 de plus si vous avez obtenu 6 DR. Ce Test n'est pas opposé. Ce Talent est inutile si votre adversaire ne porte pas d'arme, ou est d'une Taille supérieure à la vôtre.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "battement",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "e34646fcba088499"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -1054,85 +1111,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "littoral",
-        "label": "Littoral",
-        "milieux": [
-          "regions-cotieres"
-        ]
-      },
-      {
-        "id": "deserts",
-        "label": "Déserts",
-        "milieux": [
-          "desert"
-        ]
-      },
-      {
-        "id": "marecages",
-        "label": "Marécages",
-        "milieux": [
-          "marais"
-        ]
-      },
-      {
-        "id": "rocailleux",
-        "label": "Rocailleux",
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "toundra",
-        "label": "Toundra",
-        "milieux": [
-          "toundra"
-        ]
-      },
-      {
-        "id": "regions-boisees",
-        "label": "Régions boisées",
-        "milieux": [
-          "foret",
-          "jungle"
-        ]
-      },
-      {
-        "id": "montagnes",
-        "label": "Montagnes",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 36,
-          "note": "ADE II 02 l.962"
-        },
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "plaine",
-        "label": "Plaine",
-        "source": {
-          "book": "guide-frenchy",
-          "page": 184
-        },
-        "pool": false,
-        "milieux": [
-          "prairie"
-        ]
-      },
-      {
-        "id": "rural",
-        "label": "Rural",
-        "source": {
-          "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 114,
-          "note": "EDOC 16 l.493"
-        },
-        "pool": false
-      }
-    ],
+    "specsSource": "terrainsDElection",
     "source": {
       "book": "livre-de-base",
       "page": 133
@@ -1414,7 +1393,7 @@
             "spec": "cheval"
           },
           "when": {
-            "kind": "engaged"
+            "kind": "roundDeCombat"
           }
         }
       ]
@@ -1438,6 +1417,9 @@
       "book": "livre-de-base",
       "page": 134
     },
+    "combat": {
+      "dirigeSansAction": true
+    },
     "variants": [
       {
         "when": {
@@ -1451,18 +1433,32 @@
                 "id": "chevaucher"
               },
               "when": {
-                "kind": "engaged"
+                "kind": "roundDeCombat"
               }
             }
           ]
         },
-        "desc": "Vous êtes à l'aise en selle même dans les situations les plus difficiles, et savez comment tirer le meilleur de votre monture pendant les conflits. En supposant que vous possédiez la Compétence Chevaucher, vous pouvez directement demander à votre monture d'effectuer une Action, pas seulement un Mouvement, sans Test de Chevaucher. De plus, vous considérez votre Taille comme égale à celle de votre monture pour résister à la *Peur* et à la *Terreur* causées uniquement par la Taille de votre adversaire, car vous êtes confiant une fois monté.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cavalier-emerite",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "924c90dda4c12da0"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
         },
         "combat": {
-          "fearSizeAsMount": true
+          "fearSizeAsMount": true,
+          "dirigeSansAction": true
         }
       },
       {
@@ -1505,7 +1501,8 @@
               "id": "chevaucher"
             },
             "mouvement": 1
-          }
+          },
+          "dirigeSansAction": true
         }
       }
     ]
@@ -2222,7 +2219,9 @@
           "skill": {
             "id": "esquive"
           },
-          "manual": true
+          "when": {
+            "kind": "enEspaceClos"
+          }
         }
       ]
     },
@@ -2321,7 +2320,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous êtes doué pour la fabrication de potions, de philtres et de décoctions. Vous pouvez effectuer gratuitement une Activité *Artisanat* ou *Brasser une potion* pour utiliser Métier (Apothicaire) ou Métier (Alchimiste) sans avoir besoin d'atelier ou de laboratoire. Les autres Activités *Artisanat* suivent les règles normales.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "concocter",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "67c45e6ae7b3ba03"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 161
@@ -2700,7 +2712,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous avez été formé à combattre côte à côte avec d'autres soldats. Chaque Personnage possédant le Talent Coude-à-coude compte comme deux combattants pour ce qui est de perdre un Avantage (voir page 134).",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "coude-a-coude",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "77931c2dd0bfb180"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -3402,7 +3427,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous êtes formé à effectuer des mouvements simples pour distraire ou surprendre votre adversaire, détournant les regards de votre véritable intention. Vous pouvez utiliser votre Mouvement pour Distraire. Ceci se résout par un Test opposé d'**Athlétisme/Calme** contre votre cible. Sur un succès, votre adversaire ne gagne pas d'Avantage pour sa réserve jusqu'à la fin du prochain Round.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "distraire",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "d7832e1e3a62e229"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -4000,7 +4038,48 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "feu"
+          },
+          "bonus": 1,
+          "surReussite": true
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "frenesie"
+        }
+      },
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "feu"
+        },
+        "tests": [
+          {
+            "characteristic": "force-mentale",
+            "psych": {
+              "id": "frenesie"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-d-azyr",
@@ -4044,7 +4123,41 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "cieux"
+          },
+          "bonus": 1,
+          "surReussite": true
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "cieux"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "perception"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-d-ulgu",
@@ -4087,7 +4200,41 @@
         "quote": "Vous pouvez utiliser votre Compétence Focalisation (*Ulgu*) au lieu de Discrétion pour les Tests appropriés."
       }
     ],
-    "maison": "DETTE de vocabulaire (#874) : « toute tentative réussie pour jeter des sorts du Domaine des Ombres à moins de 8 mètres gagne +1 DR. Ce bonus ne peut être obtenu qu'une seule fois, quel que soit le nombre de Personnages avec Empreint d'Ulgu dans le voisinage du lanceur de sorts » (verbatim ci-dessus, NADJ folio 88). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "ombres"
+          },
+          "bonus": 1,
+          "surReussite": true
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "ombres"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "discretion"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-chamon",
@@ -4131,7 +4278,41 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "metal"
+          },
+          "bonus": 1,
+          "surReussite": true
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "metal"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "evaluation"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-ghur",
@@ -4181,7 +4362,47 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "bete"
+          },
+          "bonus": 1,
+          "surReussite": true
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "bete"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "emprise-sur-les-animaux"
+            }
+          },
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "betes-sauvages"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-ghyran",
@@ -4243,7 +4464,59 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "vie"
+          },
+          "bonus": 1,
+          "surReussite": true
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "vie"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "animaux"
+            }
+          },
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "herbes"
+            }
+          },
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "plantes"
+            }
+          },
+          {
+            "skill": {
+              "id": "soin-aux-animaux"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-hysh",
@@ -4287,7 +4560,41 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "lumiere"
+          },
+          "bonus": 1,
+          "surReussite": true
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "lumiere"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "recherche"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-shyish",
@@ -4331,7 +4638,41 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "mort"
+          },
+          "bonus": 1,
+          "surReussite": true
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "mort"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "intimidation"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-la-magie",
@@ -4359,7 +4700,7 @@
       "page": 79
     },
     "codexOnly": true,
-    "maison": "DETTE de vocabulaire (#874) : « Tous les Sorts lancés à votre Bonus de Force Mentale en mètres autour de vous gagnent +1 DR au lancé. Ce Bonus ne peut être appliqué qu'une fois par lancement, quel que soit le nombre de Personnages à proximité possédant ce Talent » (EDOC 13, folio 79). Ici AUCUN filtre de Domaine n'est demandé et la portée (`aura.rangeChar: 'force-mentale'`) serait exprimable — ce qui manque est le PORTEUR : un TALENT n'a pas de champ `aura`, la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura`. Le non-cumul (« qu'une fois par lancement ») ne l'est pas non plus : les auras se SOMMENT dans `Combatant.passifsProjetes`. NOTE : le libellé imprimé par la source est « Empreint de Magie », pas « Empreint de la Magie »."
+    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `chacun`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
   },
   {
     "id": "ergoteur",
@@ -5046,7 +5387,20 @@
           "rule": "combat-aa-avantage-groupe"
         },
         "max": 1,
-        "desc": "Vous êtes un expert pour frapper vos ennemis aux endroits les plus vulnérables. Quand vous effectuez un lancer dans un tableau de Blessures Critiques, lancez les dés deux fois et choisissez le résultat que vous préférez.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "frappe-blessante",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "5df9486d5b3741a6"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 140
@@ -5411,7 +5765,20 @@
             }
           ]
         },
-        "desc": "Quand votre vie est en jeu, vous êtes capable de courir à une vitesse impressionnante. Votre Attribut de Mouvement compte comme s'il était augmenté de 1 quand vous Fuyez ou quand vous êtes la Cible d'une Poursuite.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fuite",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "327a6dcff3988d0c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -5454,6 +5821,7 @@
         "test": null,
         "combat": {
           "fuiteSansBrise": true,
+          "moveDeFuite": true,
           "poursuite": {
             "role": "fleeing",
             "dr": 1
@@ -5899,7 +6267,8 @@
     "type": "talents",
     "label": "Identité secrète",
     "max": {
-      "bonusOf": "intelligence"
+      "bonusOf": "intelligence",
+      "parSpecialisation": 1
     },
     "test": {
       "raw": "Tests de Divertissement (Interprétation) pour appuyer vos identités secrètes",
@@ -6150,7 +6519,20 @@
           "rule": "combat-aa-avantage-groupe"
         },
         "max": 1,
-        "desc": "Quand votre esprit est rivé sur une cible, personne ne peut vous empêcher de l'atteindre. La dépense d'Avantages pour une Retraite stratégique tombe à 1 pour vous.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "impitoyable",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "5f5a6ef0a66d669d"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -6185,6 +6567,7 @@
           "note": "CRB 021 l.510"
         },
         "combat": {
+          "poursuitQuiSeDesengage": true,
           "poursuite": {
             "role": "pursuing",
             "dr": 1
@@ -7038,7 +7421,7 @@
             "id": "corps-a-corps",
             "spec": "bagarre"
           },
-          "manual": true
+          "contexte": "contact"
         }
       ]
     },
@@ -7099,11 +7482,24 @@
                 "id": "corps-a-corps",
                 "spec": "bagarre"
               },
-              "manual": true,
+              "contexte": "contact",
               "donne": "avantage"
             }
           ]
-        }
+        },
+        "passive": []
+      }
+    ],
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "skills": [
+          {
+            "id": "corps-a-corps"
+          }
+        ],
+        "contexte": "contact"
       }
     ]
   },
@@ -8875,6 +9271,7 @@
                   "colline",
                   "marais",
                   "riviere",
+                  "lac",
                   "mer",
                   "regions-cotieres"
                 ]
@@ -8893,6 +9290,7 @@
                   "colline",
                   "marais",
                   "riviere",
+                  "lac",
                   "mer",
                   "regions-cotieres"
                 ]
@@ -8921,13 +9319,14 @@
       "book": "livre-de-base",
       "page": 143
     },
-    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’une mer, d’une côte ou d’un marais, pas d’un lac ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
+    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’un lac, d’une mer, d’une côte ou d’un marais, celle que longe la route ou que la carte dessine à une heure de marche ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
     "passive": [
       {
         "op": "nourrirLesSiens",
         "autres": 1,
         "milieux": [
           "riviere",
+          "lac",
           "mer",
           "regions-cotieres",
           "marais"
@@ -8973,6 +9372,7 @@
             },
             "milieux": [
               "riviere",
+              "lac",
               "mer",
               "regions-cotieres",
               "marais"
@@ -9470,7 +9870,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous êtes habile dans le maniement de votre bouclier pour manœuvrer en combat afin de pouvoir tirer le meilleur parti d'une situation désespérée. Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "porte-bouclier",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "87613c9fcdb1eab8"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -9688,6 +10101,39 @@
     ]
   },
   {
+    "id": "rancune-ancestrale",
+    "type": "talents",
+    "label": "Rancune ancestrale",
+    "max": {
+      "bonusOf": "force-mentale",
+      "parSpecialisation": 1
+    },
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-willpower-bonus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "dddc82e23c43ef49"
+        }
+      ]
+    },
+    "specsSource": "ciblesPsy",
+    "confereTrait": {
+      "id": "haine"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.39-49"
+    }
+  },
+  {
     "id": "rat-d-egout",
     "type": "talents",
     "label": "Rat d'égout",
@@ -9798,7 +10244,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous pouvez recharger avec facilité les armes à distance. Ajoutez un DR égal à votre niveau de Rechargement rapide à n'importe quel Test étendu pour recharger une arme à distance. Recharger une arme à distance pendant un combat est également considéré comme une Action Évaluer pour vous. Vous gagnez +1 Avantage supplémentaire quand vous effectuez ce Test d'Évaluer.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "rechargement-rapide",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "fe3b9303b356559c"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -9942,7 +10401,20 @@
         "when": {
           "rule": "combat-aa-avantage-groupe"
         },
-        "desc": "Vous êtes habitué aux combats désespérés, capable de retourner même les situations les plus désastreuses à votre avantage. Si vous gagnez le Test opposé de **Corps à Corps**, au lieu de gagner +1 Avantage, vous pouvez prendre 1 Avantage dans la réserve d'Avantages du camp opposé et l'ajouter à la vôtre. Dans ce cas, vous ne pouvez infliger aucun Dégât, même si c'était votre Tour dans le Round.",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "renversement",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "1aee4a09c038d2be"
+            }
+          ]
+        },
         "source": {
           "book": "aux-armes",
           "page": 141
@@ -13640,9 +14112,7 @@
           "skill": {
             "id": "commandement"
           },
-          "when": {
-            "kind": "crewTest"
-          }
+          "contexte": "equipage"
         }
       ]
     },
@@ -13864,7 +14334,33 @@
       "page": 81,
       "note": "ADE3 71 l.7"
     },
-    "codexOnly": true
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "assistance",
+          "tests": [
+            {
+              "skill": {
+                "id": "focalisation"
+              }
+            },
+            {
+              "skill": {
+                "id": "langue",
+                "spec": "magick"
+              }
+            },
+            {
+              "skill": {
+                "id": "survie-en-exterieur"
+              }
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "corruption-choisie",
@@ -13897,5 +14393,346 @@
         "mutation"
       ]
     }
+  },
+  {
+    "id": "sang-d-aenarion",
+    "type": "talents",
+    "label": "Sang d’Aenarion",
+    "max": 1,
+    "test": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51,
+      "note": "HEPG 19 l.15-27"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talent-blood-of-aenarion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "58eec0b0d0b44be1"
+        }
+      ]
+    },
+    "specs": [
+      {
+        "id": "prodige-magique",
+        "label": "Prodige magique"
+      },
+      {
+        "id": "prodige-martial",
+        "label": "Prodige martial"
+      }
+    ],
+    "passiveParSpec": [
+      {
+        "specs": [
+          "prodige-magique"
+        ],
+        "passive": [
+          {
+            "op": "remiseEnPx",
+            "pct": 50,
+            "sorts": true
+          }
+        ]
+      },
+      {
+        "specs": [
+          "prodige-martial"
+        ],
+        "passive": [
+          {
+            "op": "remiseEnPx",
+            "pct": 50,
+            "talents": [
+              "combat-instinctif",
+              "veloce",
+              "reflexes-foudroyants",
+              "tireur-de-precision",
+              "perspicace",
+              "tres-fort",
+              "guerrier-ne"
+            ]
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": ">",
+            "value": -1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible",
+              "label": "Sang d’Aenarion"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "yenlui"
+                    },
+                    "delta": {
+                      "sign": -1,
+                      "dice": {
+                        "n": 0,
+                        "sides": 10,
+                        "plus": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "elfe-ancien",
+    "type": "talents",
+    "label": "Elfe ancien",
+    "max": 1,
+    "test": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52,
+      "note": "HEPG 20 l.9-26"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "centuries-of-experience",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c87527b1d94942b0"
+        }
+      ]
+    },
+    "maison": "Le livre ne nomme pas de porteur : l’époque de naissance se garde comme la spécialisation d’un Talent, que nul ne peut acheter.",
+    "specs": [
+      {
+        "id": "temps-de-l-acier",
+        "label": "Temps de l’Acier"
+      },
+      {
+        "id": "temps-de-l-incursion",
+        "label": "Temps de l’Incursion"
+      },
+      {
+        "id": "temps-des-voyages",
+        "label": "Temps des Voyages"
+      },
+      {
+        "id": "temps-du-sage",
+        "label": "Temps du Sage"
+      },
+      {
+        "id": "temps-des-ombres",
+        "label": "Temps des Ombres"
+      }
+    ],
+    "passiveParSpec": [
+      {
+        "specs": [
+          "temps-des-voyages",
+          "temps-du-sage",
+          "temps-des-ombres"
+        ],
+        "passive": [
+          {
+            "op": "plafondDActivites",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "<",
+            "value": 1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire",
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-de-l-acier"
+                    }
+                  },
+                  "difficulty": "facile"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-de-l-incursion"
+                    }
+                  },
+                  "difficulty": "accessible"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-du-sage"
+                    }
+                  },
+                  "difficulty": "complexe"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-des-ombres"
+                    }
+                  },
+                  "difficulty": "difficile"
+                }
+              ],
+              "label": "Poids des ans"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "elfe-ancien",
+                  "spec": "temps-des-voyages"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 2
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
   }
 ]

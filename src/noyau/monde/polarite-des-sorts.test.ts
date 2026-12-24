@@ -68,7 +68,7 @@ const FORME_FRENESIE = sort('forme-frenesie', {
   },
 });
 const OPPOSE_GARDE = sort('oppose-garde', {
-  opposed: { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE },
+  opposed: { characteristic: 'force-mentale', garde: ADVERSAIRE },
   effects: surLaCible([{ op: 'charMod', characteristic: 'force', mod: 30 }]),
 });
 
@@ -103,7 +103,7 @@ describe('spellAffinity : côté visé par l’effet visé', () => {
     expect(spellAffinity(OPPOSE_GARDE, CAT)).toBe('tout');
   });
   it('opposition sans garde → ennemi', () => {
-    expect(spellAffinity(sort('oppose', { opposed: { kind: 'resist', characteristic: 'force-mentale' }, effects: OPPOSE_GARDE.effects }), CAT)).toBe('ennemi');
+    expect(spellAffinity(sort('oppose', { opposed: { characteristic: 'force-mentale' }, effects: OPPOSE_GARDE.effects }), CAT)).toBe('ennemi');
   });
   it('soin, et Corruption retirée sur la réussite de la cible (forme Lumière de guérison) → allie', () => {
     const lumiere = sort('forme-lumiere', {
@@ -168,7 +168,7 @@ describe('IA : une op hostile sur son propre camp n’est jamais un gain', () =>
     const catalogue = catalogueDeTest({
       ...livreDe(CAT),
       'maneuvers.json': [{
-        id: 'forme-perdue-de-test', type: 'maneuvers', label: 'Forme perdue', kind: 'hurlement', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
+        id: 'forme-perdue-de-test', type: 'maneuvers', label: 'Forme perdue', kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
         effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'endTransform', tag: 'forme-de-test' }, { op: 'loseTurn', what: 'action' }] } } }],
         source: { book: 'livre-de-base', page: 1 }, stakeForm: 'descripteur', rendu: null,
       }],

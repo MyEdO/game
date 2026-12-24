@@ -44,7 +44,7 @@ describe('#5252 — l’ancre de l’adversaire d’une rencontre', () => {
 describe('#5252 — `startCombat` ne lance jamais une rencontre à `adversaire`', () => {
   it('refusé au parse, la rencontre nommée', () => {
     expect(messages(scene('adverse', RENCONTRE))).toEqual([
-      `triggers.0.flow.effet.encounter.id la rencontre « ${RENCONTRE} » oppose une compagnie de héros (adversaire) : elle s’ouvre à l’entrée en scène, qui nomme la compagnie, jamais par un effet « startCombat ».`,
+      `triggers.0.flow.effet.encounter.id la rencontre « ${RENCONTRE} » attend un camp adverse (adversaire) : elle s’ouvre à l’entrée en scène, qui le nomme, jamais par un effet « startCombat ».`,
     ]);
   });
 

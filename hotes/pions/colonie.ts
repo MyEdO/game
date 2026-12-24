@@ -4,20 +4,19 @@ import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { chargerLesPreferences } from '../../src/hote/preferences';
-import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeReglage, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { avisDeRemplacement, sauvegardable, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
 import { lieuDesigne } from '../kit/elements';
-import { enTeteDuComptoir, pagesDuComptoir } from '../kit/comptoir';
+import { pagesDuComptoir } from '../kit/comptoir';
 import { monterLeGabarit } from '../kit/gabarits';
-import { rondDuMenu } from '../kit/ouverture';
+import { esc, plaque } from '../kit/kit';
+import { poserLEcran } from '../kit/pose';
 import { carteFigee, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
-import { sortirDeLaVille } from './ecranDeLaCarte';
+import { sortieDeLaVille } from './ecranDeLaCarte';
 import { dessinsDeLaPage } from './page';
 import { monterLaGestion, vueDeLAccueil, vueDesSauvegardes } from './pageDeGestion';
 import { menuDeLaPage } from './pause';
@@ -45,7 +44,8 @@ export interface Colonie extends Pick<GestionDeCompagnie, 'ouvrir' | 'reprendre'
  *  comptoir, jamais au premier clic. MyEdO/game#7024, MyEdO/game#7300 */
 function carteDeLaPartie(monde: MondeAMontrer, choisi?: string): string {
   const [, , largeur, hauteur] = viewBoxDeLaVue(monde, VUE_D_ENSEMBLE).split(' ');
-  return `<div class="carte-de-la-partie" style="aspect-ratio:${largeur} / ${hauteur}">${carteFigee(monde, VUE_D_ENSEMBLE, { choisi })}</div>${sortirDeLaVille(monde)}`;
+  const sortie = sortieDeLaVille(monde);
+  return `<div class="carte-de-la-partie" style="aspect-ratio:${largeur} / ${hauteur}">${carteFigee(monde, VUE_D_ENSEMBLE, { choisi })}</div>${sortie ? `<div class="gestes">${plaque(esc(sortie.libelle), sortie.attrs, { taille: 'petite' })}</div>` : ''}`;
 }
 
 export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, graine: number, config: Colonie, vue: typeof vueDeGestion) {
@@ -89,10 +89,11 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     // il porte alors les pages du comptoir.
     const menuDe = (couvert: boolean) => menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu, couvert ? pages : []);
     const enTete = (etape: boolean) => {
-      barre.innerHTML = etape && racineDeLaVue.querySelector('.ecran-plein') ? '' : enTeteDuComptoir({
-        titre: config.titre, menu: rondDuMenu(menuDe(false).zones, dessins), fondee, accueil, journal: page === 'journal', objectif, etape,
+      if (etape && racineDeLaVue.querySelector('.ecran-plein')) return barre.replaceChildren();
+      poserLEcran(barre, monterLeGabarit('enTeteDuComptoir', {
+        titre: config.titre, menu: menuDe(false).zones, fondee, accueil, journal: page === 'journal', objectif, etape,
         regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),
-      }, dessins);
+      }, dessins));
     };
     if (sauve || titre || vueDuJeu) tableau.replaceChildren();
     tableau.hidden = sauve || titre || vueDuJeu;
@@ -101,13 +102,18 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     if (sauve) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, titre ? null : etat), confirmation, refus });
     if (titre) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     if (vueDuJeu) {
-      const { lieu, zones, disposition, monde, commerce } = vue(o, panneau, () => null);
-      const contenu = { ...zones, 'journal.lignes': lieu ? lignes : [], 'groupe.gestes': [] };
+      const { lieu, zones, disposition, monde, commerce, duJet } = vue(o, panneau, () => null);
+      // La partie continue au comptoir après une déroute : la fenêtre dit la suite, jamais une fin.
+      const deroute = etat.partyWiped ? {
+        'fenetre.titre': zones['fenetre.titre'].map((l) => ({ ...l, texte: objectif })),
+        'fenetre.gestes': zones['fenetre.gestes'].map((g) => ({ ...g, libelle: 'Continuer' })),
+      } : {};
+      const contenu = { ...zones, 'journal.lignes': lieu ? lignes : [], 'groupe.gestes': [], ...deroute };
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
       const menu = { menu: menuDe(true) };
-      if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus });
-      else afficher({ type: 'panneau', ...menu, commerce, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde });
-      return enTete(true);
+      if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus }, () => enTete(true));
+      else afficher({ type: 'panneau', ...menu, commerce, duJet, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde }, () => enTete(true));
+      return;
     }
     const { zones, monde } = vue(o, panneau, () => null, true);
     afficher({ type: 'repos', refus: null, ...(fondee && !accueil ? { menu: menuDe(false) } : {}) });
@@ -118,10 +124,10 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const vise = destination !== undefined && monde ? lieuDesigne(monde.lieux, destination) : destination;
     const lieu = carte ? domaines.find((d) => d.id === vise) ?? ici : base;
     const plan = carte && monde ? carteDeLaPartie(monde, lieu?.id) : undefined;
-    tableau.innerHTML = monterLeGabarit('comptoir', {
+    poserLEcran(tableau, monterLeGabarit('comptoir', {
       nom: config.titre, introduction: config.introduction, avis: accueil ? avisDeRemplacement(stockage, config.jeu) : null, aide, accueil, fondee, fin, jouer, page, depart,
-      plan, base, ici, lieu, carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
-    }, dessins);
+      plan, base, ici, lieu, lieux: carte ? domaines : [], carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
+    }, dessins));
   }
 
   function enregistrer(slot?: AnySlot) {
@@ -175,7 +181,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     if ('charger' in jeu) {
       const chargee = config.reprendre(stockage, jeu.charger);
       if (!chargee) throw new Error(t('ecran.accueil.reprendre.aucune'));
-      remplacer(chargee);
+      remplacer(chargee, journalRelu(chargee));
       return;
     }
     if (fondee && page !== 'nouvelle') {
@@ -185,7 +191,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       agir(() => jeu);
       if (enJeu || !aJouer()) page = ouverte;
     }
-  }), (reglage) => tenter(() => void jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, o.partie)));
+  }), (reglage) => tenter(() => { lignes.push(...(jouerLeReglage(o, stockage, reglage, panneau)?.journal ?? [])); }));
 
   /** La partie ouvre-t-elle quelque chose à jouer : une fenêtre, un panneau de l'hôte ou la création d'un héros. */
   function aJouer() {
@@ -193,11 +199,11 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     return !!(fenetreADessiner(etat) || panneau || etat.creation);
   }
 
-  function remplacer(nouvelle: PartieDeLHote) {
+  function remplacer(nouvelle: PartieDeLHote, journal: Ligne[] = []) {
     o.partie.fermer();
     o = nouvelle;
     panneau = null;
-    lignes = [];
+    lignes = journal;
     destination = batiment = undefined;
     page = 'jeu';
     fondee = true;
@@ -206,11 +212,11 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   }
 
   racine.addEventListener('click', (e) => {
-    const el = (e.target as Element).closest<HTMLElement>('[data-colonie],[data-geste],.navigation-colonie [data-a="onglet"],[data-commande],[data-batiment],.carte-de-la-partie [data-lieu]:not([data-jeu])');
+    const el = (e.target as Element).closest<HTMLElement>('[data-colonie],[data-geste],[data-commande],[data-batiment],.carte-de-la-partie [data-lieu]:not([data-jeu])');
     if (!el || el.matches(':disabled') || (el.dataset.geste && !pages.some((g) => g.id === el.dataset.geste))) return;
     const saisie = tableau.querySelector<HTMLInputElement>('[data-graine]');
     if (saisie?.validity.valid) depart = saisie.valueAsNumber;
-    const { colonie = el.dataset.geste ?? el.dataset.k, commande, lieu: choisi, batiment: id } = el.dataset;
+    const { colonie = el.dataset.geste, commande, lieu: choisi, batiment: id } = el.dataset;
     tenter(() => {
       if (commande) {
         const c = config.cycle(o).commandes.find((x) => x.id === commande);

@@ -7,8 +7,8 @@
 import { Combatant } from './types';
 import type { OpPassive, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';
-import { resolveQualities } from './qualities/dispatch';
-import { isWearable, type GabaritDObjet } from './items';
+import { passifsDeLaFiche, resolveQualities } from './qualities/dispatch';
+import { isWearable, visiereEstOuverte, type GabaritDObjet } from './items';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { possessionASaTaille } from './size';
 import { isHeld } from './weaponLoad';
@@ -17,7 +17,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 type PorteurDePieces = { items?: readonly GabaritDObjet[] };
-type CompetenceVisee = NonNullable<Extract<OpPassive, { op: 'testMod' }>['skills']>[number];
+type ModDeTest = Extract<OpPassive, { op: 'testMod' }>;
 
 type PenaliteDePort = NonNullable<GabaritDObjet['penalitesDePort']>[number];
 /** Une pénalité de port en vigueur : sa Compétence, son montant (≤ 0) dans son unité, la pièce qui la nomme. */
@@ -40,6 +40,14 @@ function penalitesDuType(piece: GabaritDObjet, cat: Catalogue): readonly Penalit
   return (piece.subType && entreeDe('weaponGroups', piece.subType, cat)?.penalitesDePort) || [];
 }
 
+/** Les pénalités propres à `piece` : visière ouverte, celles que sa capacité `visiere` nomme remplacent les siennes pour les
+ *  mêmes Compétences. LDB 63 l.12 ; CRB 087 l.15 ; ADE3 25 l.34 */
+function penalitesDeLaPiece(piece: GabaritDObjet, cat: Catalogue): readonly PenaliteDePort[] {
+  const propres = piece.penalitesDePort ?? [];
+  const ouvertes = visiereEstOuverte(piece, cat) ? resolveQualities(piece, cat).flatMap((r) => r.caps?.visiere?.penalitesDePort ?? []) : [];
+  return [...propres.filter((p) => !ouvertes.some((o) => o.competence.id === p.competence.id)), ...ouvertes];
+}
+
 /** Les pénalités de port en vigueur des armures ÉQUIPÉES de `c`, sous le cœur de `cat` : celles de chaque pièce et celles
  *  de son type, modulées par l'artisanat de la pièce. SOURCE UNIQUE : le collecteur passif et l'affichage des pièces.
  *  LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 ; CRB 116 l.19 */
@@ -49,8 +57,11 @@ export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogu
   const out: PenaliteEnVigueur[] = [];
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor') continue;
-    const modulations = resolveQualities(piece, cat).flatMap((r) => (r.caps?.penalitesDePort ? [r.caps.penalitesDePort] : []));
-    const comptees = [...(piece.penalitesDePort ?? []), ...penalitesDuType(piece, cat)].filter((p) => {
+    const caps = resolveQualities(piece, cat).flatMap((r) => r.caps ?? []);
+    const modulations = caps.flatMap((c) => c.penalitesDePort ?? []);
+    const levees = new Set<string>(caps.flatMap((c) => c.penalitesDePortLevees ?? []));
+    const comptees = [...penalitesDeLaPiece(piece, cat), ...penalitesDuType(piece, cat)].filter((p) => {
+      if (levees.has(p.competence.id)) return false; // ADE II 04 l.143
       if (!p.parType) return true;
       const cle = `${piece.subType}|${p.competence.id}`;
       if (typesComptes.has(cle)) return false;
@@ -81,26 +92,25 @@ export function qualityWearMods(c: PorteurDePieces, cat: Catalogue = catalogueDu
 export const porteHorsDeSaTaille = (c: Pick<Combatant, 'items' | 'size'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
   (c.items ?? []).some((i) => i.equipped && !i.inside && isWearable(i, cat) && !possessionASaTaille(i.sizeFor, c.size));
 
-/** Les Compétences que servent les outils tenus par `c` hors de sa Taille : celles que leur passif modifie. */
-function competencesDesOutilsHorsDeSaTaille(c: Pick<Combatant, 'items' | 'size' | 'weapons'>, cat: Catalogue): CompetenceVisee[] {
-  const ids = (c.items ?? []).filter((i) => isHeld(c, i) && !possessionASaTaille(i.sizeFor, c.size))
-    .flatMap((i) => (i.passive ?? []).flatMap((op) => ((op.op === 'skillMod' || op.op === 'skillDRBonus') && 'skill' in op && op.skill ? [op.skill.id] : [])));
-  return [...new Set(ids)].flatMap((id) => { const s = entreeDe('skills', id, cat); return s ? [{ id: s.id }] : []; });
+/** Les Tests que servent les outils tenus par `c` hors de sa Taille : la Compétence, et le contexte s'il y en a un, que
+ *  leur passif modifie. */
+function testsDesOutilsHorsDeSaTaille(c: Pick<Combatant, 'items' | 'size' | 'weapons'>, cat: Catalogue): Pick<ModDeTest, 'skills' | 'contexte'>[] {
+  const tests = (c.items ?? []).filter((i) => isHeld(c, i) && !possessionASaTaille(i.sizeFor, c.size))
+    .flatMap((i) => passifsDeLaFiche(i).flatMap((op): Pick<ModDeTest, 'skills' | 'contexte'>[] => {
+      if (op.op === 'testMod') return (op.skills ?? []).map((skill) => ({ skills: [skill], ...(op.contexte ? { contexte: op.contexte } : {}) }));
+      const skill = (op.op === 'skillMod' || op.op === 'skillDRBonus') && 'skill' in op ? entreeDe('skills', op.skill?.id, cat) : undefined;
+      return skill ? [{ skills: [{ id: skill.id }] }] : [];
+    }));
+  return [...new Map(tests.map((t) => [JSON.stringify(t), t])).values()];
 }
 
 /** La pénalité de qui utilise des possessions hors de sa Taille, dans l'unité de sa rangée en vigueur : à tous les Tests,
- *  une seule quel que soit le nombre de pièces, quand il en porte une ; sinon aux Tests des Compétences que servent les
- *  outils qu'il tient ainsi. ADE II 02 l.753 */
+ *  une seule quel que soit le nombre de pièces, quand il en porte une ; sinon aux Tests que servent les outils qu'il
+ *  tient ainsi. ADE II 02 l.753 */
 export function horsDeSaTailleMods(c: Pick<Combatant, 'items' | 'size' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  const portee = porteHorsDeSaTaille(c, cat);
-  const competences = portee ? [] : competencesDesOutilsHorsDeSaTaille(c, cat);
-  const ligne = portee || competences.length ? ligneDeRegle('possession-pas-a-sa-taille', 'possession-pas-a-sa-taille', undefined, cat) : null;
+  const tests = porteHorsDeSaTaille(c, cat) ? [{}] : testsDesOutilsHorsDeSaTaille(c, cat);
+  const ligne = tests.length ? ligneDeRegle('possession-pas-a-sa-taille', 'possession-pas-a-sa-taille', undefined, cat) : null;
   if (!ligne) return [];
-  const mod = { kind: 'intrinseque' as const, label: ligne.label, src: refDeRegle('possession-pas-a-sa-taille') };
-  const valeur = 'value' in ligne ? ligne.value : 0;
-  if (portee) return [{ op: 'dr' in ligne ? { op: 'testMod', amount: ligne.dr, unite: 'dr' } : { op: 'testMod', amount: valeur }, ...mod }];
-  return competences.map((skill): PassiveMod => {
-    const op: OpPassive = 'dr' in ligne ? { op: 'testMod', amount: ligne.dr, unite: 'dr', skills: [skill] } : { op: 'skillMod', skill, mod: valeur };
-    return { op, ...mod };
-  });
+  const penalite: ModDeTest = 'dr' in ligne ? { op: 'testMod', amount: ligne.dr, unite: 'dr' } : { op: 'testMod', amount: 'value' in ligne ? ligne.value : 0 };
+  return tests.map((t): PassiveMod => ({ op: { ...penalite, ...t }, kind: 'intrinseque', label: ligne.label, src: refDeRegle('possession-pas-a-sa-taille') }));
 }

@@ -33,7 +33,7 @@ const livre = {
       { type: 'melee', confere: [{ id: 'prompte-fx' }], passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }] },
       { type: 'distance', passive: [{ op: 'weaponRollMod', phase: 'caracteristiqueDInitiative', flatMod: 10 }] },
     ] }),
-    qualite('hardie-fx', { auFourreau: true, passive: [{ op: 'immunitePsy', psych: ['peur'] }] }),
+    qualite('hardie-fx', { agit: 'fourreau', passive: [{ op: 'immunitePsy', psych: ['peur'] }] }),
     qualite('hardie-en-main-fx', { passive: [{ op: 'immunitePsy', psych: ['peur'] }] }),
     qualite('vigoureuse-fx', { passive: [{ op: 'ignoreStatePenalties', etats: ['extenue'], enCombat: true }] }),
     qualite('feroce-fx', { passive: [{ op: 'attackWardFM', difficulty: 'complexe', trait: { id: 'bestial' } }] }),
@@ -41,7 +41,7 @@ const livre = {
     qualite('terrible-fx', { passive: [{ op: 'grantTalent', talent: { id: PEUR } }] }),
     qualite('magique-fx', { capabilities: { objetMagique: true } }),
     qualite('rageuse-fx', { effects: ['onCombatStart', 'onDegaine'].map((trigger) => ({ trigger, on: 'soi', flow: ops({ op: 'beginPsych', type: { id: 'frenesie' } }) })) }),
-    qualite('salee-fx', { auFourreau: true, passive: [{ op: 'actionSupplementaire', round: 1 }] }),
+    qualite('salee-fx', { agit: 'fourreau', passive: [{ op: 'actionSupplementaire', round: 1 }] }),
     qualite('lourde-fx', {}),
     qualite('changeante-fx', { effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops({ op: 'augmentWeapon', auChoix: ['prompte-fx', 'lourde-fx'], durationRounds: 1 }) }] }),
     qualite('fleau-fx', { specsSource: 'groupesDAppartenance', passive: [{ op: 'multiplieLesBlessures', facteur: 2, envers: { id: '$arg' } }] }),
@@ -85,12 +85,12 @@ it('l’Initiative tirée au cœur 4e compte l’ajout de l’arme (LDB 13 l.29)
 
 describe.each(COEURS)('utilisateur et porteur (ADE II 04 l.212), cœur %s', (_nom, cat) => {
   const immunise = (c: Combatant) => psychImmuneToFrom(c, sourceCombattant(ennemi()), 'peur', cat);
-  it('une Qualité `auFourreau` immunise l’arme tenue ou rangée dans un set, jamais au fond du sac', () => {
+  it('une Qualité `agit: fourreau` immunise l’arme tenue ou rangée dans un set, jamais au fond du sac', () => {
     const hardie = () => arme('hardie', 'melee', 'hardie-fx');
     const epee = () => arme('epee', 'melee');
     expect([porteur(cat, hardie()), porteur(cat, epee(), { fourreau: hardie() }), porteur(cat, epee(), { sac: hardie() })].map(immunise)).toEqual([true, true, false]);
   });
-  it('sans `auFourreau`, seule l’arme tenue compte', () => {
+  it('sans `agit: fourreau`, seule l’arme tenue compte', () => {
     const hardie = () => arme('hardie', 'melee', 'hardie-en-main-fx');
     expect([porteur(cat, hardie()), porteur(cat, arme('epee', 'melee'), { fourreau: hardie() })].map(immunise)).toEqual([true, false]);
   });
@@ -125,7 +125,7 @@ describe('Avantage compté en plus face à une créature Instable (l.241)', () =
     banc.setState({ battle: { combatants: [z, h], order: ['z', 'h'], baseOrder: ['z', 'h'], turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: emptyScene('s', 5, 5) });
     const vif = banc.getState().battle!.combatants[0];
     const avant = vif.wounds.current;
-    fireTriggers(banc.getState, vif, 'onRoundEnd', { rng: makeRNG(1) });
+    fireTriggers(banc.getState, vif, 'onRoundEnd', {});
     return avant - vif.wounds.current;
   };
   it('à Avantage égal, l’arme fait perdre 3 Blessures ; une arme ordinaire, aucune', () => {
@@ -197,7 +197,7 @@ describe.each(COEURS)('ce que l’arme change au tour, cœur %s', (_nom, cat) =>
   it('au début du Round, le joueur choisit un Atout que l’arme n’a pas, pour ce Round (l.249)', () => {
     auTour(porteur(cat, arme('m', 'melee', 'changeante-fx', 'lourde-fx')));
     const options = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'choixDOp')?.options?.map((o) => o.key);
-    const declencher = () => fireTriggers(banc.getState, vif(), 'onRoundStart', { rng: makeRNG(1), set: banc.setState });
+    const declencher = () => fireTriggers(banc.getState, vif(), 'onRoundStart', { set: banc.setState });
     declencher();
     expect(options()).toEqual(['prompte-fx']);
     banc.getState().jetRegler('cascade', 'choix', 'prompte-fx', banc.getState().pendingCascade!.participants[0].id);
@@ -209,7 +209,7 @@ describe.each(COEURS)('ce que l’arme change au tour, cœur %s', (_nom, cat) =>
   it('sans siège qui le tienne, le porteur prend le premier Atout qui manque à l’arme', () => {
     const m = porteur(cat, arme('m', 'melee', 'changeante-fx', 'prompte-fx'));
     auTour({ ...m, kind: 'ennemi' });
-    fireTriggers(banc.getState, vif(), 'onRoundStart', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, vif(), 'onRoundStart', { set: banc.setState });
     expect(hasQuality(vif().weapons[0], 'lourde-fx' as never, cat)).toBe(true);
   });
 });

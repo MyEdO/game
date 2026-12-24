@@ -15,7 +15,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { avanceEtapeCascade, draineEtapes, poseSansEffet } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, poseSansEffet, tomberLesDes } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -91,6 +91,15 @@ describe('Catalogue par édition (CRB 116 l.3-35)', () => {
   });
 });
 
+it('une Activité sous une règle optionnelle ne se propose ni ne s’ouvre sans elle (HEPG 16 l.15)', () => {
+  const SOUS_REGLE = auLivre('dernieres-nouvelles', 'fx-sous-regle', 'aux-armes', { gatedByRule: { id: 'argent-a-gaspiller' } });
+  const lue = (active: boolean) => avecActivite(SOUS_REGLE, () => {
+    const s = apresLeTirage(heros('soldat', 1), [], 1, composerLeJeu({ regles: { 'argent-a-gaspiller': active } })).getState();
+    return [interludeCatalog(s, s.party[0]).some((d) => d.id === SOUS_REGLE.id), refusDeLActivite(s, s.party[0].id, SOUS_REGLE)?.motif];
+  });
+  expect([lue(false), lue(true)]).toEqual([[false, 'activiteFermee'], [true, undefined]]);
+});
+
 describe('Income : un échec rend la moitié (CRB 048 l.153), là où le LDB tombe à zéro sur un Échec Stupéfiant (LDB 08 l.110)', () => {
   /** Les bandes de chaque livre, telles que leur texte les donne. */
   const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e', {
@@ -113,6 +122,7 @@ describe('Income : un échec rend la moitié (CRB 048 l.153), là où le LDB tom
       banc.actions.jetLancer('activite');
       banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } }));
       banc.actions.jetValider('activite');
+      tomberLesDes(banc.getState);
       return banc.getState().interlude!.perHero[lui(banc).id].revenueBrass ?? 0;
     });
   }

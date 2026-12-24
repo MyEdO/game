@@ -7,6 +7,7 @@ import { openSequence, displayStep, monoStep, pushDisplay, choiceStep } from './
 import { testDeRegle } from '../engine/reglesChiffrees';
 import {
   startCascade,
+  pushStep,
   advanceCascade,
   resolveRemainingCascade,
   runCascadeImmediate,
@@ -31,6 +32,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import type { GenreDeCascade } from './tablesPosees';
 import { applyCounterspellOutcome, openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
 import { emptyScene } from './monde/scene';
+import { actorIn } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
@@ -576,6 +578,19 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     expect(get().suspendedCascades, 'la pile est vide').toEqual([]);
   });
 
+  it('pilote imbriqué sous l’étape en validation d’une séquence qu’aucun siège ne tient, dont l’applier étend cette séquence : chaque étape se joue une fois, l’imbriquée reprend après elle', () => {
+    const automate = get().party[1];
+    flowOuvert = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: automate.id, ops: [{ op: 'condition', id: { id: 'extenue' }, durationRounds: { dice: { n: 1, sides: 10 } } }] } };
+    pushStep(set, displayStep({ id: 'p1', kind: KIND_PILOTE_IMBRIQUE, actorId: automate.id, label: fixtureText('Au slot') })!, 'sequence');
+    expect(get().pendingCascade?.participants.map((s) => s.id), 'prémisse : l’étape de l’Automate tient le slot').toEqual(['p1']);
+    get().jetValider('cascade');
+    while (get().pendingCascade) avanceEtapeCascade(get);
+    expect(apples, 'l’étape qui lance l’imbriquée, puis ses deux étapes, une fois chacune').toBe(3);
+    expect(joues, 'l’imbriquée dans son ordre').toEqual(['i1', 'i2']);
+    expect(actorIn(get(), automate.id)?.conditions.map((c) => c.id), 'l’État du dé, posé une fois').toEqual(['extenue']);
+    expect(get().suspendedCascades, 'la pile est vide').toEqual([]);
+  });
+
   it('pilote non-jour qui lit son retour (`seaScorbut`) : son dénouement est routé une fois, après la clôture de ce que l’applier a ouvert', () => {
     const automate = get().party[1];
     let continuations = 0;
@@ -1059,7 +1074,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
     applyCounterspellOutcome(banc.getState, banc.setState, cible,
-      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: entreeDeNarration(fixtureText('Dissipé')) });
+      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, drDuSort: -2, log: entreeDeNarration(fixtureText('Dissipé')) });
     expect(banc.getState().pendingCast?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
     banc.getState().jetValider('incantation');
 
@@ -1288,7 +1303,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
     it('charge défaite avant le jet : positions rendues, l’hôte est validé, l’étape qui le suit reste au curseur (LDB 15 l.35)', () => {
       const { heros, ennemi } = duel();
-      const chargeUndo = { pos: { [heros.id]: { x: 6, y: 10 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false };
+      const chargeUndo = { pos: { [heros.id]: { x: 6, y: 10 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false, visee: undefined };
       poserLElan(heros, 1);
       openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null, fromCharge: true, chargeUndo }, 'Charge', 'action/attaquer');
       suiteDejaAppendue(heros);

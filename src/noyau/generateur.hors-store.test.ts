@@ -2,7 +2,7 @@
  *  générateurs livrés. MyEdO/game#7489 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
-import { engagementNomme, herosDeLEngagement, refusDeLaFiche } from './creation/engagement';
+import { engagementDeLaPersonne, herosDeLEngagement, refusDeLaFiche } from './creation/engagement';
 import { avecLePnj, etablissementTire, relancer, tirer } from './generateur';
 import { tableStepDef } from './cascade';
 import type { SceneEntity } from './monde/scene';
@@ -160,10 +160,13 @@ it.each([['4e', catalogueDuBanc], ['5e', catalogueDuJeu5e]] as const)('sous le c
     for (const offre of sortie.genre === 'etablissement' ? sortie.offres : []) {
       walkFlow(offre.flow, (n) => {
         if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages') return;
-        const h = engagementNomme(n.effet.personne, makeRNG(1), cat);
-        const refus = 'fiche' in h ? refusDeLaFiche(h.fiche, cat) : null;
+        if (n.effet.personne === 'expert') return;
+        const h = engagementDeLaPersonne(n.effet.personne, cat);
+        const refus = refusDeLaFiche(h.fiche, cat);
         const recrue = refus ? undefined : herosDeLEngagement(h, idsDeTest, makeRNG(1), cat);
-        if (!recrue || !('fiche' in h && h.fiche.nom) || nomDe(recrue) !== h.fiche.nom || toBrass(gagesHebdo(statutTenu(recrue, cat), cat)) <= 0) ecarts.push(`${id} › ${offre.id} : ${JSON.stringify(refus)}`);
+        const { sexe: _, ...sansSexe } = h.fiche;
+        const anonyme = refus ? undefined : herosDeLEngagement({ fiche: sansSexe }, idsDeTest, makeRNG(1), cat);
+        if (!recrue || !anonyme || nomDe(recrue) === nomDe(anonyme) || toBrass(gagesHebdo(statutTenu(recrue, cat), cat)) <= 0) ecarts.push(`${id} › ${offre.id} : ${JSON.stringify(refus)}`);
       });
     }
   }

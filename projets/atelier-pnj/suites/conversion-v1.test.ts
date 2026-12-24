@@ -12,7 +12,8 @@ import { caracteristiqueDeLaCompetence, libelleDe, profilsDuBestiaire } from '..
 import { RENFORTS } from '../aides';
 import { convertirLExportV1 } from '../conversion-v1';
 import { REFUS_DE_LA_VERSION_1 } from '../mesPnj';
-import { cat, ficheDuNoyau, gardes, page, presser } from './page.testkit';
+import { campDe, membresDe } from '../rencontres';
+import { cat, ficheDuNoyau, gardes, page, rencontresGardees } from './page.testkit';
 
 /** Un passif de profil du catalogue : un modificateur de Caractéristique, plancher compris, ou de Mouvement. */
 type Passif = { op: string; characteristic?: CharKey; mod: number; min?: number };
@@ -105,39 +106,40 @@ describe('convertisseur v1', () => {
     expect(lu.pnj[0].entite.statblock!.talents).toEqual([{ id: talent }, ...(renfort.talents ?? []).map((id) => ({ id }))]);
     expect(lu.pnj[0]).toMatchObject({
       entite: { label: PNJ_V1.nom, mutations: [mutation], appearance: { sex: 'F' }, inventaire: { [ids('trappings')[0]]: true, bourse: { money: { gold: 1, silver: 2, brass: 3 } } }, objetsLibres: [{ text: 'Objet de test' }] },
-      rencontre: PNJ_V1.renc, notes: PNJ_V1.notes,
+      notes: PNJ_V1.notes,
     });
+    expect(lu.rencontres.map((r) => [r.nom, membresDe(r).map((m) => [m.entite.label, campDe(m)])])).toEqual([[PNJ_V1.renc, [[PNJ_V1.nom, 'ennemi']]]]);
     expect(lu.pnj[0].bourseDansLEncadre).toBe(true);
     expect(lu.pnj[0]).toMatchObject({ sousTitre: PNJ_V1.sous, description: PNJ_V1.desc, apparence: PNJ_V1.appV, apparenceDansLEncadre: true, notesDansLEncadre: true });
   });
 
   it('retire et nomme au rapport, par son libellé v1, chaque id hors du catalogue, et le parcours de carrière perdu', () => {
     const lu = converti([PNJ_V1]);
-    expect(lu.rapport).toHaveLength(1);
-    expect(lu.rapport[0]).toContain('Trait « Guide trait hors du catalogue » hors du catalogue, retiré');
-    expect(lu.rapport[0]).toContain('Sort « Guide sort hors du catalogue » hors du catalogue, retiré');
-    expect(lu.rapport[0]).toContain(`parcours de carrière perdu (${libelleDe('careers', PNJ_V1.career)} 2)`);
+    expect(lu.refus).toHaveLength(1);
+    expect(lu.refus[0]).toContain('Trait « Guide trait hors du catalogue » hors du catalogue, retiré');
+    expect(lu.refus[0]).toContain('Sort « Guide sort hors du catalogue » hors du catalogue, retiré');
+    expect(lu.refus[0]).toContain(`parcours de carrière perdu (${libelleDe('careers', PNJ_V1.career)} 2)`);
     expect(lu.pnj[0].entite.combat).toBeUndefined();
   });
 
   it('apparie au catalogue le sort du guide homonyme d’une entrée officielle, que le rapport ne nomme plus', () => {
     const lu = converti([{ ...NU, sp: ['guide-tremor', 'guide-mystic-mist'] }]);
     expect(lu.pnj[0].entite.combat).toEqual({ spells: ['tremblement', 'brume-mystique-magie-du-marais'] });
-    expect(lu.rapport).toEqual([]);
+    expect(lu.refus).toEqual([]);
   });
 
   /** LRCC 23 l.51, l.71, l.109, l.187, l.351. MyEdO/game#5924 */
   it('apparie au catalogue les sorts skavens du guide entrés depuis le Compagnon du Rat Cornu', () => {
     const lu = converti([{ ...NU, sp: ['guide-favour-of-the-horned-rat', 'guide-mark-of-the-horned-rat', 'guide-skitterleap', 'guide-crack-s-call', 'guide-poisonous-pustule'] }]);
     expect(lu.pnj[0].entite.combat).toEqual({ spells: ['faveur-du-rat-cornu', 'marque-du-rat-cornu', 'bond-sournois', 'appel-fissurant', 'pustule-toxique'] });
-    expect(lu.rapport).toEqual([]);
+    expect(lu.refus).toEqual([]);
   });
 
   /** PDTC 27 l.53, l.103, l.198 ; PDTC 35 l.13 ; PDTC 76 l.27. MyEdO/game#5924 */
   it('apparie au catalogue les sorts du guide entrés depuis le Pouvoir derrière le trône Compagnon', () => {
     const lu = converti([{ ...NU, sp: ['guide-crush-the-weak', 'guide-snitch', 'guide-leer', 'guide-cursed-caress', 'guide-chaos-spawn'] }]);
     expect(lu.pnj[0].entite.combat).toEqual({ spells: ['aneantissement-des-faibles', 'mouchard', 'regard-lubrique', 'caresse-maudite', 'engeance-du-chaos'] });
-    expect(lu.rapport).toEqual([]);
+    expect(lu.refus).toEqual([]);
   });
 
   it('résout par la porte la spécialisation ou l’argument écrit en libellé ou en id, et retire seul ce qui ne se résout pas ni ne se désigne, le PNJ restant', () => {
@@ -153,7 +155,7 @@ describe('convertisseur v1', () => {
       { id: aSpecs, value: valeur(3) }, { id: aSpecs, value: valeur(2) },
     ]);
     expect(lu.pnj[0].entite.statblock!.traits).toEqual([{ id: 'taille', arg: 'grande' }, { id: 'taille', arg: 'grande' }, { id: 'taille' }]);
-    expect(lu.rapport).toEqual([[
+    expect(lu.refus).toEqual([[
       'Nu : Trait Taille : argument « Petite - Enorme » hors du catalogue, retiré',
       `Compétence ${libelleDe('skills', aSpecs)} : spécialisation au choix non désignée, retirée`,
       `Compétence ${libelleDe('skills', aSpecs)} : spécialisation « Spécialité inconnue » hors du catalogue, retirée`,
@@ -176,7 +178,7 @@ describe('convertisseur v1', () => {
     expect(lu.pnj.map((x) => x.entite.appearance?.species)).toEqual([espece, undefined]);
     expect(lu.pnj[0].entite).toMatchObject({ inventaire: { [possession]: { porte: true, nombre: 3 } }, objetsLibres: [{ text: 'Objet de test', count: { fixed: 2 } }] });
     expect(lu.pnj[0].bourseDansLEncadre).toBeUndefined();
-    expect(lu.rapport).toEqual(['Autre : espèce « Espece hors du catalogue » hors du catalogue, perdue']);
+    expect(lu.refus).toEqual(['Autre : espèce « Espece hors du catalogue » hors du catalogue, perdue']);
   });
 
   it('donne à chaque PNJ converti un id que ni les PNJ gardés ni la conversion ne tiennent', () => {
@@ -185,7 +187,6 @@ describe('convertisseur v1', () => {
 
   it('l’import refuse un export v1 ; « Convertir un export v1 » l’accepte, affiche son rapport, et deux conversions gardent deux PNJ', async () => {
     const racine = page();
-    presser(racine, 'voirMesPnj');
     const envoyer = async (a: string, texte: string) => {
       const avant = racine.querySelector('.message[role="status"]')!.textContent;
       const input = racine.querySelector<HTMLInputElement>(`[data-a="${a}"]`)!;
@@ -196,8 +197,8 @@ describe('convertisseur v1', () => {
     };
     expect(await envoyer('importer', EXPORT_V1)).toBe(REFUS_DE_LA_VERSION_1);
     const lu = converti([PNJ_V1]);
-    expect(await envoyer('convertir', EXPORT_V1)).toBe(['1 PNJ converti(s).', ...lu.rapport].join('\n'));
-    expect(gardes()).toEqual(lu.pnj);
+    expect(await envoyer('convertir', EXPORT_V1)).toBe(['1 personnage et 1 rencontre convertis.', ...lu.refus].join('\n'));
+    expect([gardes(), rencontresGardees()]).toEqual([lu.pnj, lu.rencontres]);
     await envoyer('convertir', exportV1(NU));
     expect(gardes().map((x) => x.entite.id)).toEqual(['v1-1', 'v1-2']);
   });

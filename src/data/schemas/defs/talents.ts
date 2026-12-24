@@ -9,15 +9,16 @@ import {
   termeBonusDe,
   difficultySchema,
   enumNomme,
+  maxiDuBonusParSpecialisation,
   maxiParSpecialisation,
   maxiSortsDuDomaine,
 } from '../grammaire/valeurs';
 import type { ContexteDeTest } from '../../../engine/types';
 import { document } from '../grammaire/document';
 import {
-  champsDuTestVise,
+  champsDAura,
   chefDeGuerreSchema,
-  conditionSchema,
+  conditionDe,
   controlerLeTestVise,
   exigerLeRenduDuGeste,
   mecaniqueDe,
@@ -26,8 +27,11 @@ import {
   porteLaCondition,
   REGIMES_DES_EFFETS_DECLENCHES,
   type EntreeAGeste,
+  champsDuTestVise,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
+import { passifsDUneSpecSchema } from '../grammaire/passifsDUneSpec';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { ref, refs } from '../grammaire/ref';
 import { surincantationDuDomaineSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -52,7 +56,7 @@ const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer'] as const sat
 const testMatchSchema = nommerChamps(z.strictObject({
   ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
-  when: conditionSchema.optional(),
+  when: conditionDe({ 'condition.enEspaceClos': 'admis' }).optional(),
   manual: z.boolean().optional(),
   /** CRB 021 l.514 */
   menaceDeLInstance: z.literal(true).optional(),
@@ -102,13 +106,13 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'passiveParSpec', 'confereTrait', 'identite'] as const;
 
 const doc = document(
   'talents',
   famille,
   {
-    max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiParSpecialisation, maxiSortsDuDomaine]).nullable(),
+    max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiParSpecialisation, maxiDuBonusParSpecialisation, maxiSortsDuDomaine]).nullable(),
     test: talentTestSchema.nullable(),
     editionExclusive: z.literal(true).optional(),
     specs: specsSchema.optional(),
@@ -128,6 +132,10 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    /** HEPG 19 l.25, l.27 ; HEPG 20 l.24-26 */
+    passiveParSpec: listeSansCle(z.array(passifsDUneSpecSchema).min(1)).optional(),
+    /** ADE3 71 l.11 */
+    aura: champsDAura(passifsDe()).optional(),
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
@@ -157,8 +165,10 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     passive: {
       label: 'Effets passifs',
-      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent' } },
+      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent', ouvrirDesTalents: 'talent' } },
     },
+    passiveParSpec: { label: 'Effets passifs par spécialisation', hint: 'Joués par le seul porteur de l’une de ces spécialisations' },
+    aura: { label: 'Aura', hint: 'Effets passifs que le Talent projette autour de son porteur' },
     combat: {
       label: 'Fonction de combat',
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',

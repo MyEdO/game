@@ -123,6 +123,10 @@
                 {
                   "op": "narrative",
                   "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+                },
+                {
+                  "op": "piecesMaintenues",
+                  "enc": 2
                 }
               ]
             }
@@ -753,143 +757,6 @@
     }
   },
   {
-    "id": "forme-bestiale",
-    "avant": "f82992b32b56c2b0",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
-                },
-                {
-                  "op": "castPenalty",
-                  "skill": {
-                    "id": "langue"
-                  },
-                  "blocked": true,
-                  "minutes": {
-                    "bonusOf": "force-mentale"
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Forme bestiale : Quand vous incantez, choisissez une nouvelle forme parmi les Bêtes du Reikland présentées dans le Bestiaire (voir page 314)."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "polymorph",
-                  "creature": {
-                    "id": "ours"
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "variants": [
-        {
-          "when": {
-            "rule": "magie-vdm-incantation"
-          },
-          "desc": "Vous imprégnez vos os et votre chair de *Ghur*, transformant votre corps en celui d'une créature. Quand vous incantez, choisissez une nouvelle forme parmi les **Bêtes du Reikland**  présentées dans le Bestiaire (**WFJDR**, page 314). Vous gagnez tous les Traits standards de la créature sauf *Bestial*. De plus, remplacez votre Mouvement, Force, Endurance, Agilité et Dextérité par celles de la créature, puis recalculez vos Points de Blessure. Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature.\n\nSous *Forme bestiale*, vous ressemblez à la version normale de la créature, avec des reflets brun et ambre. Vous ne pouvez pas parler, ce qui signifie que vous ne pouvez pas lancer de Sorts ou tenter de les dissiper. Lorsque le Sort s'achève et que vous reprenez votre vraie forme, les Points de Blessure éventuellement perdus le demeurent, avec un minimum de 0.",
-          "duration": {
-            "kind": "clock",
-            "value": {
-              "charOf": "force-mentale"
-            },
-            "unit": "minutes"
-          },
-          "source": {
-            "book": "vents-de-la-magie",
-            "page": 147
-          },
-          "effects": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
-                    },
-                    {
-                      "op": "castPenalty",
-                      "skill": {
-                        "id": "langue"
-                      },
-                      "blocked": true,
-                      "minutes": {
-                        "charOf": "force-mentale"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Forme bestiale : Quand vous incantez, choisissez une nouvelle forme parmi les **Bêtes du Reikland**  présentées dans le Bestiaire (**WFJDR**, page 314)."
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "ours"
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        }
-      ]
-    }
-  },
-  {
     "id": "incarnation-de-wyssan",
     "avant": "785737278d4d062a",
     "apres": {
@@ -995,7 +862,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "La lance d'Ambre : Elle frappe la première créature sur la trajectoire, ignorant les PA des armures faites de cuir et de fourrure. Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
+                  "text": "La lance d'Ambre : Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
                 }
               ]
             }
@@ -1278,6 +1145,92 @@
               }
             ]
           }
+        },
+        {
+          "when": {
+            "coeur": "5e"
+          },
+          "descRef": {
+            "book": "core-rulebook-5e",
+            "ch": "071",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "amber-talons",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "307db54317740358"
+              }
+            ]
+          },
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 245,
+            "note": "CRB 071 l.13"
+          },
+          "effects": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "grantWeapon",
+                      "label": "Amber Talons",
+                      "damage": 4,
+                      "plusBF": true,
+                      "subType": {
+                        "id": "bagarre"
+                      },
+                      "qualities": [
+                        "magique"
+                      ],
+                      "onHitEffects": [
+                        {
+                          "trigger": "onHit",
+                          "on": "victime",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "woundsDealt",
+                              "op": ">",
+                              "value": 0
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "hemorragique"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "grimpeur"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cn": 3
         }
       ]
     }
@@ -1362,10 +1315,6 @@
                   "id": {
                     "id": "a-terre"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Comète de Cassandora : À la fin du prochain Round, effectuez un Test de Perception Accessible (+20). Pour chaque +DR que vous obtenez, vous pouvez déplacer le point cible d'un nombre de mètres égal à votre Bonus d'Initiative."
                 }
               ]
             }
@@ -1707,10 +1656,6 @@
                   "id": {
                     "id": "a-terre"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Grands feux d'U'Zhul : Quiconque situé dans la Zone d'Effet autour de cette cible subit +5 Dégâts qui ignorent les PA, et doit réussir un Test d'Esquive ou gagner également un État En flammes."
                 }
               ]
             }
@@ -1827,12 +1772,50 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "trigger": "onAttackResolved",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "all",
+                          "of": [
+                            {
+                              "kind": "maladresse"
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "talent",
+                                "ref": {
+                                  "id": "magie-des-arcanes",
+                                  "spec": "feu"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "L'Épée ardente de Rhuin : Si les porteurs ne possèdent pas le Talent Magie des Arcanes (Feu), et obtiennent une maladresse lors d'une attaque avec l'Épée ardente, ils gagnent +1 État En flammes."
                 }
               ]
             }
@@ -2513,136 +2496,6 @@
     }
   },
   {
-    "id": "lumiere-de-guerison",
-    "avant": "5509ddfb03aa5172",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "heal",
-                  "amount": {
-                    "bonusOf": "intelligence"
-                  }
-                },
-                {
-                  "op": "heal",
-                  "amount": {
-                    "bonusOf": "force-mentale"
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "difficile"
-            },
-            "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "corruption",
-                    "amount": -1
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Lumière de guérison : Si la cible réussit un Test de Résistance Difficile (-20), elle perd également 1 Point de Corruption gagné dans l'heure précédente."
-                  }
-                ]
-              }
-            },
-            "echec": {
-              "kind": "sequence",
-              "etapes": []
-            }
-          }
-        ]
-      },
-      "variants": [
-        {
-          "when": {
-            "rule": "magie-vdm-incantation"
-          },
-          "desc": "Votre cible brille d'une vive lueur purifiante évoquant celle d'un feu de camp. Elle récupère un nombre de Blessures égales à votre Bonus d'Intelligence + votre Bonus de Force Mentale. Si la cible réussit un Test de **Résistance Très Difficile (−30)**, elle perd également 1 Point de Corruption obtenu au cours de la dernière heure.",
-          "effects": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "heal",
-                      "amount": {
-                        "bonusOf": "intelligence"
-                      }
-                    },
-                    {
-                      "op": "heal",
-                      "amount": {
-                        "bonusOf": "force-mentale"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "test",
-                "test": {
-                  "skill": {
-                    "id": "resistance"
-                  },
-                  "difficulty": "tresDifficile"
-                },
-                "reussite": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "corruption",
-                        "amount": -1
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Lumière de guérison : Si la cible réussit un Test de **Résistance Très Difficile (−30)**, elle perd également 1 Point de Corruption obtenu au cours de la dernière heure."
-                      }
-                    ]
-                  }
-                },
-                "echec": {
-                  "kind": "sequence",
-                  "etapes": []
-                }
-              }
-            ]
-          },
-          "source": {
-            "book": "vents-de-la-magie",
-            "page": 65
-          }
-        }
-      ]
-    }
-  },
-  {
     "id": "arme-enchantee",
     "avant": "3fca2e54729c0266",
     "apres": {
@@ -2691,7 +2544,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Creuset de Chamon : S'il est tenu, l'objet est lâché. S'il est porté, le porteur subit une frappe équivalente à celle d'un Projectile magique, avec un nombre de Dégâts égal à votre Bonus de Force Mentale qui ignore le Bonus d'Endurance. Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
+                  "text": "Creuset de Chamon : Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
                 }
               ]
             }
@@ -2907,30 +2760,6 @@
     }
   },
   {
-    "id": "mort-rapide",
-    "avant": "f133cbc9322fb969",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Mort rapide : Si vous touchez avec succès une cible avec 0 Blessure et au moins 2 Blessures Critiques, elle décède rapidement. De plus, la cible ne peut pas être ranimée en mort-vivant."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "sanctifier",
     "avant": "6b13880bf8b671b1",
     "apres": {
@@ -2972,10 +2801,6 @@
                   "id": {
                     "id": "brise"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vortex d'âmes : Contre des cibles possédant le Trait de créature Mort-vivant, Vortex d'âmes est un Projectile magique avec Dégâts +10 qui ignore le Bonus d'Endurance et les PA."
                 }
               ]
             }
@@ -3033,7 +2858,7 @@
                       "value": 1
                     }
                   ],
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -3093,6 +2918,62 @@
               }
             ]
           }
+        },
+        {
+          "when": {
+            "coeur": "5e"
+          },
+          "descRef": {
+            "book": "core-rulebook-5e",
+            "ch": "071",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "illusion",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "d0f166ef775b23dc"
+              }
+            ]
+          },
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 254,
+            "note": "CRB 071 l.527"
+          },
+          "effects": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "You automatically fool anyone without the *Second Sight* Talent. Those with that Talent must win an **Opposed Difficult (-1 SL) Intuition** Test against the Casting Test to notice the illusion."
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "target": {
+            "kind": "area",
+            "span": "diameter",
+            "meters": {
+              "bonusOf": "intelligence"
+            }
+          },
+          "duration": {
+            "kind": "clock",
+            "value": {
+              "charOf": "intelligence"
+            },
+            "unit": "minutes"
+          }
         }
       ]
     }
@@ -3141,6 +3022,48 @@
                     {
                       "op": "narrative",
                       "text": "Jumeau maléfique : Votre apparence trompe quiconque ne possède pas le Talent *Seconde vue*, bien que certains puissent la remarquer si votre comportement n'est pas adapté. Ceux possédant ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer le subterfuge."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "coeur": "5e"
+          },
+          "descRef": {
+            "book": "core-rulebook-5e",
+            "ch": "071",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "doppelganger",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "d48bf88497a6fb7b"
+              }
+            ]
+          },
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 254,
+            "note": "CRB 071 l.519"
+          },
+          "effects": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "Those with Second Sight must win an **Opposed Difficult (-1 SL) Intuition** Test against the Casting Test to notice the disguise."
                     }
                   ]
                 }
@@ -3300,45 +3223,6 @@
     }
   },
   {
-    "id": "portail-d-ombre",
-    "avant": "c27a081ad3af6a6c",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Portail d'Ombre : Tous les ennemis Engagés avec vous au moment de votre disparition ou réapparition gagnent l'État Surpris."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "teleport",
-                  "meters": {
-                    "charOf": "force-mentale"
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "configuration-du-terrain",
     "avant": "138353adb640a573",
     "apres": {
@@ -3384,61 +3268,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "id": "eau-de-la-terre",
-    "avant": "52827648ce84bc89",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "teleport",
-                  "meters": {
-                    "charOf": "force-mentale"
-                  },
-                  "perSL": {
-                    "every": 2,
-                    "metersFormula": {
-                      "charOf": "force-mentale"
-                    },
-                    "de": "option"
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Eau de la terre : Vous apparaissez au début du prochain Round à n'importe quel endroit situé à une distance en mètres égale à votre Force Mentale, faisant violemment irruption de la terre."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Eau de la terre : Tous les ennemis que vous avez *Engagés* lors de votre apparition gagnent l'État *Surpris*."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Eau de la terre : Ce Sort ne vous permettra pas de vous déplacer à travers la pierre, mais vous permettra de vous déplacer à travers l'eau."
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "desc": "En lançant ce Sort, vous disparaissez immédiatement dans le sol, dans un torrent sauvage de *Ghyran*. Vous apparaissez au début du prochain Round à n'importe quel endroit situé à une distance en mètres égale à votre Force Mentale, faisant violemment irruption de la terre. Pour chaque +2 DR, vous pouvez augmenter la distance parcourue d'un nombre de mètres égal à votre Force Mentale. Tous les ennemis que vous avez *Engagés* lors de votre apparition gagnent l'État *Surpris*. Ce Sort ne vous permettra pas de vous déplacer à travers la pierre, mais vous permettra de vous déplacer à travers l'eau."
     }
   },
   {
@@ -3825,7 +3654,8 @@
         "etapes": [
           {
             "kind": "choix",
-            "invite": "Tête : la cible gagne 1 État Sonné, et doit réussir un Test Accessible (+20) de Résistance ou subir un État Inconscient qui dure le temps de la durée du Sort (sinon : Corps, Bras ou Jambe)",
+            "invite": "Choisissez quel endroit vous poignardez",
+            "alternative": true,
             "oui": {
               "kind": "sequence",
               "etapes": [
@@ -3880,7 +3710,8 @@
             },
             "non": {
               "kind": "choix",
-              "invite": "Corps : la cible souffre d'agonie, subit +1 État Exténué, et doit réussir un Test Difficile (-20) de Résistance ou subir l'État À Terre (sinon : Bras ou Jambe)",
+              "invite": "Choisissez quel endroit vous poignardez",
+              "alternative": true,
               "oui": {
                 "kind": "sequence",
                 "etapes": [
@@ -3932,7 +3763,8 @@
               },
               "non": {
                 "kind": "choix",
-                "invite": "Bras : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement (sinon : Jambe)",
+                "invite": "Choisissez quel endroit vous poignardez",
+                "alternative": true,
                 "oui": {
                   "kind": "effet",
                   "effet": {
@@ -4055,7 +3887,8 @@
           },
           {
             "kind": "choix",
-            "invite": "Une nuée de rats géants (sinon : araignées géantes ou serpents)",
+            "invite": "Une nuée de rats géants, d’araignées géantes ou de serpents",
+            "alternative": true,
             "oui": {
               "kind": "effet",
               "effet": {
@@ -4073,14 +3906,15 @@
                         "id": "nuee"
                       }
                     ],
-                    "allyOfCaster": true
+                    "camp": "lanceur"
                   }
                 ]
               }
             },
             "non": {
               "kind": "choix",
-              "invite": "Une nuée d'araignées géantes (sinon : serpents)",
+              "invite": "Une nuée de rats géants, d’araignées géantes ou de serpents",
+              "alternative": true,
               "oui": {
                 "kind": "effet",
                 "effet": {
@@ -4098,7 +3932,7 @@
                           "id": "nuee"
                         }
                       ],
-                      "allyOfCaster": true
+                      "camp": "lanceur"
                     }
                   ]
                 }
@@ -4120,7 +3954,7 @@
                           "id": "nuee"
                         }
                       ],
-                      "allyOfCaster": true
+                      "camp": "lanceur"
                     }
                   ]
                 }
@@ -4187,27 +4021,11 @@
                 },
                 {
                   "kind": "choix",
-                  "invite": "Augmenter votre Force Mentale de +10 (sinon : Capacité de Combat, Capacité de Tir, Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                  "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
                   "oui": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "charMod",
-                          "characteristic": "force-mentale",
-                          "mod": 10,
-                          "durationRounds": {
-                            "bonusOf": "force-mentale"
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  "non": {
                     "kind": "choix",
-                    "invite": "Augmenter votre Capacité de Combat de +10 (sinon : Capacité de Tir, Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                    "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                    "alternative": true,
                     "oui": {
                       "kind": "effet",
                       "effet": {
@@ -4216,7 +4034,7 @@
                         "ops": [
                           {
                             "op": "charMod",
-                            "characteristic": "capacite-de-combat",
+                            "characteristic": "force-mentale",
                             "mod": 10,
                             "durationRounds": {
                               "bonusOf": "force-mentale"
@@ -4227,7 +4045,8 @@
                     },
                     "non": {
                       "kind": "choix",
-                      "invite": "Augmenter votre Capacité de Tir de +10 (sinon : Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                      "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                      "alternative": true,
                       "oui": {
                         "kind": "effet",
                         "effet": {
@@ -4236,7 +4055,7 @@
                           "ops": [
                             {
                               "op": "charMod",
-                              "characteristic": "capacite-de-tir",
+                              "characteristic": "capacite-de-combat",
                               "mod": 10,
                               "durationRounds": {
                                 "bonusOf": "force-mentale"
@@ -4247,7 +4066,8 @@
                       },
                       "non": {
                         "kind": "choix",
-                        "invite": "Augmenter votre Force de +10 (sinon : Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                        "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                        "alternative": true,
                         "oui": {
                           "kind": "effet",
                           "effet": {
@@ -4256,7 +4076,7 @@
                             "ops": [
                               {
                                 "op": "charMod",
-                                "characteristic": "force",
+                                "characteristic": "capacite-de-tir",
                                 "mod": 10,
                                 "durationRounds": {
                                   "bonusOf": "force-mentale"
@@ -4267,7 +4087,8 @@
                         },
                         "non": {
                           "kind": "choix",
-                          "invite": "Augmenter votre Endurance de +10 (sinon : Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                          "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                          "alternative": true,
                           "oui": {
                             "kind": "effet",
                             "effet": {
@@ -4276,7 +4097,7 @@
                               "ops": [
                                 {
                                   "op": "charMod",
-                                  "characteristic": "endurance",
+                                  "characteristic": "force",
                                   "mod": 10,
                                   "durationRounds": {
                                     "bonusOf": "force-mentale"
@@ -4287,7 +4108,8 @@
                           },
                           "non": {
                             "kind": "choix",
-                            "invite": "Augmenter votre Initiative de +10 (sinon : Agilité, Dextérité, Intelligence ou Sociabilité)",
+                            "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                            "alternative": true,
                             "oui": {
                               "kind": "effet",
                               "effet": {
@@ -4296,7 +4118,7 @@
                                 "ops": [
                                   {
                                     "op": "charMod",
-                                    "characteristic": "initiative",
+                                    "characteristic": "endurance",
                                     "mod": 10,
                                     "durationRounds": {
                                       "bonusOf": "force-mentale"
@@ -4307,7 +4129,8 @@
                             },
                             "non": {
                               "kind": "choix",
-                              "invite": "Augmenter votre Agilité de +10 (sinon : Dextérité, Intelligence ou Sociabilité)",
+                              "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                              "alternative": true,
                               "oui": {
                                 "kind": "effet",
                                 "effet": {
@@ -4316,7 +4139,7 @@
                                   "ops": [
                                     {
                                       "op": "charMod",
-                                      "characteristic": "agilite",
+                                      "characteristic": "initiative",
                                       "mod": 10,
                                       "durationRounds": {
                                         "bonusOf": "force-mentale"
@@ -4327,7 +4150,8 @@
                               },
                               "non": {
                                 "kind": "choix",
-                                "invite": "Augmenter votre Dextérité de +10 (sinon : Intelligence ou Sociabilité)",
+                                "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                                "alternative": true,
                                 "oui": {
                                   "kind": "effet",
                                   "effet": {
@@ -4336,7 +4160,7 @@
                                     "ops": [
                                       {
                                         "op": "charMod",
-                                        "characteristic": "dexterite",
+                                        "characteristic": "agilite",
                                         "mod": 10,
                                         "durationRounds": {
                                           "bonusOf": "force-mentale"
@@ -4347,7 +4171,8 @@
                                 },
                                 "non": {
                                   "kind": "choix",
-                                  "invite": "Augmenter votre Intelligence de +10 (sinon : Sociabilité)",
+                                  "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                                  "alternative": true,
                                   "oui": {
                                     "kind": "effet",
                                     "effet": {
@@ -4356,7 +4181,7 @@
                                       "ops": [
                                         {
                                           "op": "charMod",
-                                          "characteristic": "intelligence",
+                                          "characteristic": "dexterite",
                                           "mod": 10,
                                           "durationRounds": {
                                             "bonusOf": "force-mentale"
@@ -4366,20 +4191,42 @@
                                     }
                                   },
                                   "non": {
-                                    "kind": "effet",
-                                    "effet": {
-                                      "type": "ops",
-                                      "on": "caster",
-                                      "ops": [
-                                        {
-                                          "op": "charMod",
-                                          "characteristic": "sociabilite",
-                                          "mod": 10,
-                                          "durationRounds": {
-                                            "bonusOf": "force-mentale"
+                                    "kind": "choix",
+                                    "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                                    "alternative": true,
+                                    "oui": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "caster",
+                                        "ops": [
+                                          {
+                                            "op": "charMod",
+                                            "characteristic": "intelligence",
+                                            "mod": 10,
+                                            "durationRounds": {
+                                              "bonusOf": "force-mentale"
+                                            }
                                           }
-                                        }
-                                      ]
+                                        ]
+                                      }
+                                    },
+                                    "non": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "caster",
+                                        "ops": [
+                                          {
+                                            "op": "charMod",
+                                            "characteristic": "sociabilite",
+                                            "mod": 10,
+                                            "durationRounds": {
+                                              "bonusOf": "force-mentale"
+                                            }
+                                          }
+                                        ]
+                                      }
                                     }
                                   }
                                 }
@@ -4454,7 +4301,7 @@
                     "id": "sanguinaire-de-khorne"
                   },
                   "count": 1,
-                  "allyOfCaster": true,
+                  "camp": "lanceur",
                   "despawnIfCasterDown": true
                 }
               ]
@@ -4586,110 +4433,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "id": "reanimation",
-    "avant": "a97c4a84c96002b7",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Réanimation : Ils entrent en jeu avec l'État À Terre."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Réanimation : Pour chaque +2 DR obtenu, vous pouvez réanimer Bonus de Force Mentale + DR squelettes ou zombies supplémentaires."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "summon",
-                  "creature": {
-                    "id": "zombie"
-                  },
-                  "count": {
-                    "bonusOf": "force-mentale"
-                  },
-                  "countPerSL": {
-                    "every": 1,
-                    "amount": 1
-                  },
-                  "allyOfCaster": true,
-                  "despawnIfCasterDown": true
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "maison": "Valeur maison : les corps réanimés le sont en zombies, la première des deux formes que le texte offre (zombies ou squelettes) (LDB 50 l.94), #5332."
-    }
-  },
-  {
-    "id": "relever-les-morts",
-    "avant": "cfca60d5d8587d57",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Relever les morts : Ils entrent tous en jeu avec l'État *À Terre*."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Relever les morts : Pour chaque DR+2 que vous obtenez, vous pouvez invoquer DR Squelettes supplémentaires."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "summon",
-                  "creature": {
-                    "id": "squelette"
-                  },
-                  "count": 1,
-                  "countPerSL": {
-                    "every": 1,
-                    "amount": 1
-                  },
-                  "allyOfCaster": true,
-                  "despawnIfCasterDown": true
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "desc": "Vous focalisez un important flux de *Dhar* directement vers le sol, faisant se rassembler et sortir de vieux os. DR+1 Squelettes sortiront ainsi du sol dans la zone d'effet que vous aurez choisie avant la fin du Round. Ils entrent tous en jeu avec l'État *À Terre*. Ces morts-vivants sont sous votre contrôle et sont capables d'exécuter les ordres simples que vous leur donnerez. Si vous êtes tué où que vous subissez l'État *Inconscient*, le Sort s'achève et les morts-vivants s'écroulent. Pour chaque DR+2 que vous obtenez, vous pouvez invoquer DR Squelettes supplémentaires."
     }
   },
   {
@@ -5400,41 +5143,6 @@
     }
   },
   {
-    "id": "transformation-de-tzeentch",
-    "avant": "f3faade18481f4d2",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "a-terre"
-                  },
-                  "carried": true
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Tzeentch : Les Cibles affectées gagnent l'État *À Terre* et sont considérées comme impuissantes pour toute la durée du Sort."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Tzeentch : Lorsque la Transformation de Tzeentch prend fin, la Cible doit faire un Test de **Résistance Intermédiaire (+0),** auquel vous opposez votre Compétence Langue (Magick). Si elle perd, elle gagne +1 Point de Corruption, +1 Point supplémentaire pour chaque DR d'écart."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "encalmine",
     "avant": "95d206f44e0dddc0",
     "apres": {
@@ -5643,55 +5351,6 @@
     }
   },
   {
-    "id": "aneantir-les-morts-vivants",
-    "avant": "c5317ad7e38c71e3",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "ignoreTB": true,
-                  "ignoreAP": true,
-                  "amount": {
-                    "dice": {
-                      "n": 1,
-                      "sides": 10
-                    }
-                  },
-                  "onlyGroups": [
-                    "mort-vivant"
-                  ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Anéantir les morts-vivants : Tout mort-vivant détruit par ce Miracle ne peut jamais être relevé par Nécromancie dans des conditions normales."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Anéantir les morts-vivants : Pour chaque +2 DR, vous pouvez augmenter la zone d'effet de +(Bonus de Sociabilité) mètres."
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "target": {
-        "kind": "area",
-        "span": "radius",
-        "meters": {
-          "bonusOf": "sociabilite"
-        }
-      }
-    }
-  },
-  {
     "id": "condamne",
     "avant": "782d8469469c90e4",
     "apres": {
@@ -5707,134 +5366,6 @@
                 {
                   "op": "narrative",
                   "text": "Condamné : Ce Miracle ne peut être pratiqué qu'une seule fois par Personnage, après quoi le Talent Destinée peut être acheté par des PX comme s'il faisait partie de la Carrière de la cible."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "main-de-morr",
-    "avant": "8babf831fdb1557e",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "compare",
-              "subject": {
-                "who": "target",
-                "field": "woundsCurrent"
-              },
-              "op": "==",
-              "value": 0
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "inconscient"
-                    },
-                    "durationHours": {
-                      "bonusOf": "sociabilite"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Main de Morr : la cible gagne l'État Inconscient et ne se dégradera pas jusqu'à la fin du Miracle, repoussant la maladie, ignorant les Blessures Critiques, les poisons ou autre."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Main de Morr : Le Miracle prend fin si une guérison appropriée est apportée, ou si vous pratiquez les rites funéraires. Si vous le faites, ce qui prend environ une minute, l'âme de la cible passera par le Portail vers la mort, et le cadavre ne pourra jamais être utilisé par la Nécromancie."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "rites-funeraires",
-    "avant": "392842c5ea3b5ea4",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "relation",
-                  "who": "target",
-                  "is": "adversaire"
-                },
-                {
-                  "kind": "any",
-                  "of": [
-                    {
-                      "kind": "has",
-                      "who": "target",
-                      "what": "trait",
-                      "ref": {
-                        "id": "mort-vivant"
-                      }
-                    },
-                    {
-                      "kind": "has",
-                      "who": "target",
-                      "what": "trait",
-                      "ref": {
-                        "id": "fabrique"
-                      }
-                    }
-                  ]
-                }
-              ]
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "kill"
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Rites funéraires : Ce Miracle assure que l'âme soit envoyée par le Portail vers le Royaume de Morr, et garantit que le cadavre ne puisse pas être ciblé par les Sorts de Nécromancie."
                 }
               ]
             }
@@ -7025,7 +6556,7 @@
                     "id": "loup"
                   },
                   "count": 1,
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -7133,7 +6664,7 @@
                     }
                   ],
                   "size": "grande",
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -10443,7 +9974,8 @@
         "etapes": [
           {
             "kind": "choix",
-            "invite": "Connaître le moment le plus opportun pour une action future (sinon : localiser un objet ou modifier un prochain lancer de dés)",
+            "invite": "Choisissez l’un des 3 effets suivants",
+            "alternative": true,
             "oui": {
               "kind": "effet",
               "effet": {
@@ -10459,7 +9991,8 @@
             },
             "non": {
               "kind": "choix",
-              "invite": "Localiser un objet perdu ou volé (sinon : modifier un prochain lancer de dés de + ou − 10)",
+              "invite": "Choisissez l’un des 3 effets suivants",
+              "alternative": true,
               "oui": {
                 "kind": "effet",
                 "effet": {
@@ -10692,7 +10225,8 @@
         "etapes": [
           {
             "kind": "choix",
-            "invite": "Aucun son ne s'échappe de la Zone d'Effet (sinon : aucun son n'entre dans la zone, ou aucun son n'y est produit)",
+            "invite": "Le Sort prend trois formes, choisissez-en une au moment de l’incantation",
+            "alternative": true,
             "oui": {
               "kind": "effet",
               "effet": {
@@ -10708,7 +10242,8 @@
             },
             "non": {
               "kind": "choix",
-              "invite": "Aucun son n'entre dans la Zone d'Effet (sinon : aucun son n'est produit à l'intérieur)",
+              "invite": "Le Sort prend trois formes, choisissez-en une au moment de l’incantation",
+              "alternative": true,
               "oui": {
                 "kind": "effet",
                 "effet": {
@@ -11662,7 +11197,7 @@
                       "every": 1,
                       "amount": 1
                     },
-                    "allyOfCaster": false
+                    "camp": "adverse"
                   },
                   {
                     "op": "narrative",
@@ -13143,7 +12678,7 @@
                     "id": "sanglier"
                   },
                   "count": 1,
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 },
                 {
                   "op": "narrative",
@@ -13599,40 +13134,6 @@
         ]
       },
       "maison": "Valeur maison : seule une cible adversaire du lanceur tente le Test de Calme Difficile (−20) pour résister ; le lanceur et ses alliés sont des cibles volontaires (VDM 11 l.446-448), #5332."
-    }
-  },
-  {
-    "id": "transformation-de-kadon",
-    "avant": "ba80bec21b7c4376",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "polymorph",
-                  "creature": {
-                    "id": "griffon"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez :"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Kadon : Choisir 1 Trait de créature optionnel ;"
-                }
-              ]
-            }
-          }
-        ]
-      }
     }
   },
   {

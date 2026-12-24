@@ -14,12 +14,20 @@ import {
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
 import {
-  resolveCasting, resolveFocus, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
-  focalisationAboutie, niSansFocalisation, reserveDeFocalisation, rederiveCastSL,
+  castTestDRModsInconditionnels,
+  resolveCasting,
+  castLandProbability,
+  castTestDRModsSurReussite,
+  castingNumberOf,
+  focalisationAboutie,
+  niSansFocalisation,
+  reserveDeFocalisation,
+  rederiveCastSL,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG } from './dice';
-import { GRIMOIRE_NI_MODS } from './grimoire';
+import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -349,10 +357,10 @@ describe('sites arcaniques nommés (folios 200-204)', () => {
 });
 
 /**
- * CÂBLAGE réel : le delta ne vaut que s'il atteint `resolveCasting` / `resolveFocus`. Le jet est
+ * CÂBLAGE réel : le delta ne vaut que s'il atteint les Tests. Le jet est
  * figé (RNG déterministe), seul le contexte de lieu change — la preuve est le DELTA de DR.
  */
-describe('câblage — resolveCasting / castLandProbability / resolveFocus lisent le lieu', () => {
+describe('câblage — l’Incantation, son estimation et la Focalisation lisent le lieu', () => {
 
   const mk = (p: Partial<Combatant> = {}): Combatant =>
     (blessuresSurLeProfil({
@@ -384,6 +392,11 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
   it('castLandProbability reste le MIROIR de resolveCasting : elle lit le même lieu', () => {
     const spellNI = { ...feu, cn: 2 };
     expect(castLandProbability(mk(), spellNI, { env: lieu }, ON)).toBeGreaterThan(castLandProbability(mk(), spellNI, { env: {} }, ON));
+  });
+
+  it('le lieu entre dans le DR du Test de Focalisation', () => {
+    const dr = (env = {}, cat = ON) => castTestDRModsInconditionnels(mk(), 'focalisation', { spell: feu, env }, cat);
+    expect([dr(), dr(lieu), dr(lieu, OFF)]).toEqual([0, 1, 0]);
   });
 
   it('resolveFocus : le lieu entre dans le DR de Focalisation', () => {
@@ -463,7 +476,7 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
       talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never,
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }] as never,
     });
-    const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, GRIMOIRE_NI_MODS) };
+    const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, politiqueDIncantation('niDuGrimoire', cat)) };
     expect([niSansFocalisation(sortAuNi4, lecteur, au('ni-allege'), cat), castingNumberOf(double, au('ni-allege'), [], lecteur, cat)]).toEqual([6, 6]);
   });
 

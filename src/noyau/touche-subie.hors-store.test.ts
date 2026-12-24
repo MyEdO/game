@@ -9,7 +9,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combatFlow';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { resolveWeaponArea, areaTargets } from './combatArea';
-import { makeRNG } from '../engine/dice';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { hasCondition, COND } from '../engine/conditions';
@@ -148,7 +147,7 @@ describe('#6026 — une cible secondaire d’une aire est touchée', () => {
   it('l’Explosion qui touche le porteur déclenche son effet, sur l’attaquant', () => {
     const { H, E } = combatAvecPorteur();
     const arme = epee({ label: 'Grenade de fixture', type: 'distance', qualities: [{ id: 'a-explosion', value: 4 }] } as Partial<Weapon>);
-    resolveWeaponArea(banc.getState, banc.setState, { attacker: E, weapon: arme, damage: 1, location: 'corps', distanceTiles: 3, center: H.pos }, areaTargets(null, [E, H], 2), makeRNG(1));
+    resolveWeaponArea(banc.getState, banc.setState, { attacker: E, weapon: arme, damage: 1, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 3, center: H.pos }, areaTargets(null, [E, H], 2));
     expect(hasCondition(enCombat(E), COND.empetre)).toBe(true);
   });
 });

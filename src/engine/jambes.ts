@@ -16,9 +16,13 @@ function membresInferieurs(c: Combatant, aspect: 'movement' | 'all'): Trauma[] {
   return [...distinctes.values()].sort((a, b) => Number(piedPerdu(b)) - Number(piedPerdu(a)));
 }
 
-/** Une jambe inutilisable sans compensation fait échouer l’Esquive. */
+/** Un passif projeté ferme-t-il l’Esquive de `c` (op `esquiveInterdite`) ? LSS 38 l.17 */
+export const esquiveInterdite = (c: Combatant): boolean => !!c.passifsProjetes?.some((m) => m.op.op === 'esquiveInterdite');
+
+/** L’Esquive de `c` échoue : une jambe inutilisable sans compensation, ou un passif projeté qui la ferme
+ * (`esquiveInterdite`). */
 export function sansEsquive(c: Combatant): boolean {
-  return !!c.traumas?.some((t) => t.crb && (t.location === 'jambeG' || t.location === 'jambeD')
+  return esquiveInterdite(c) || !!c.traumas?.some((t) => t.crb && (t.location === 'jambeG' || t.location === 'jambeD')
     && (t.partieDeJambe === 'jambe' || t.kind === 'fracture' || t.membreInutilisable === 'jambe') && !prosthesisCancels(c, t, 'all'));
 }
 

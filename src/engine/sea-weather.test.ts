@@ -1,5 +1,5 @@
 import { elanFixe } from './elan.testkit';
-import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   meteoDeMer, windAspect, windEffect, windAdjustedM,
@@ -26,8 +26,9 @@ const force = (id: string, standard: EffetsDuVent, clinfoc = effet) => ({
 });
 const modPhysique = (mod: number) => ({ mod, skills: [{ id: 'athletisme' }, { id: 'escalade' }, { id: 'projectiles', spec: 'poudre-noire' }] });
 const modManoeuvre = (mod: number) => ({ mod, skills: ['commandement', 'orientation', 'perception', 'ramer', 'voile'].map((id) => ({ id })) });
-const navigation = navigationDeTest(source, 8);
+const navigation = navigationDeTest(source);
 const catMeteo = catalogueDeTest({
+  ...NAVIGATION_DE_TEST,
   'books.json': [{ id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
   'sea-navigation.json': navigation,
   'trappings.json': [...navigation.longsVoyages.vivresDeCale, navigation.longsVoyages.tonneauDeCale].map(({ id }) => ({
@@ -85,7 +86,7 @@ const catMeteo = catalogueDeTest({
       { min: 10, max: 10, direction: 'est', source },
     ] },
     effetDuVentGreementDelta: { arriere: 10, lateral: 10, face: 5 },
-    affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
+    affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
     encalmine: { currentM: 0, towM: 0, towManDR: 0 },
   },
 });
@@ -124,16 +125,17 @@ describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.276-286 ; Clinf
   it('vent modéré arrière : +25 % voiles / +0 % autres ; de face : −50 % / −10 %', () => {
     expect(windEffect('vent-modere', 'arriere', 'none', catMeteo)).toMatchObject({ pctSail: 25, pctOther: 0 });
     expect(windEffect('vent-modere', 'face', 'none', catMeteo)).toMatchObject({ pctSail: -50, pctOther: -10 });
-    expect(windAdjustedM(6, windEffect('vent-modere', 'arriere', 'none', catMeteo), true)).toBe(8); // 6 × 1,25 = 7,5 → 8
-    expect(windAdjustedM(6, windEffect('vent-modere', 'face', 'none', catMeteo), true)).toBe(3);
-    expect(windAdjustedM(6, windEffect('vent-modere', 'face', 'none', catMeteo), false)).toBe(5); // autres : −10 %
+    expect(windAdjustedM(6, windEffect('vent-modere', 'arriere', 'none', catMeteo), 'voiles')).toBe(8); // 6 × 1,25 = 7,5 → 8
+    expect(windAdjustedM(6, windEffect('vent-modere', 'face', 'none', catMeteo), 'voiles')).toBe(3);
+    expect(windAdjustedM(6, windEffect('vent-modere', 'face', 'none', catMeteo), 'autres')).toBe(5); // autres : −10 %
+    expect(windAdjustedM(6, windEffect('vent-modere', 'face', 'none', catMeteo), undefined)).toBe(6);
   });
 
   it('calme plat → Encalminé (voiles) ; vent violent latéral → Affaler les voiles (null pour un voilier)', () => {
-    expect(windAdjustedM(6, windEffect('calme-plat', 'arriere', 'none', catMeteo), true)).toBeNull();
+    expect(windAdjustedM(6, windEffect('calme-plat', 'arriere', 'none', catMeteo), 'voiles')).toBeNull();
     expect(windEffect('vent-violent', 'lateral', 'none', catMeteo).affaler).toBe(true);
-    expect(windAdjustedM(6, windEffect('vent-violent', 'lateral', 'none', catMeteo), true)).toBeNull();
-    expect(windAdjustedM(6, windEffect('vent-violent', 'lateral', 'none', catMeteo), false)).toBe(6); // autres : −5 % → 5,7 → 6
+    expect(windAdjustedM(6, windEffect('vent-violent', 'lateral', 'none', catMeteo), 'voiles')).toBeNull();
+    expect(windAdjustedM(6, windEffect('vent-violent', 'lateral', 'none', catMeteo), 'autres')).toBe(6); // autres : −5 % → 5,7 → 6
   });
 
   it('brise fraîche latérale : Virement de bord + 10 % (le bonus exige un Test réussi, l.302-304)', () => {
@@ -241,9 +243,9 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
     expect(seaExposureTestsPerDay('glaciale', catMeteo)).toBe(4); // 8 ÷ 2
     expect(seaExposureTestsPerDay('chaude', catMeteo)).toBe(2); // 8 ÷ 4
     expect(seaExposureTestsPerDay('froide', catMeteo)).toBe(2); // 8 ÷ 4
-    const sansNavigation = catalogueDeTest({ 'books.json': catMeteo['books.json'], 'weather.json': catMeteo['weather.json'], 'sea-weather.json': catMeteo['sea-weather.json'] });
-    expect(seaExposureTestsPerDay('mediane', sansNavigation)).toBe(0);
-    expect(() => seaExposureTestsPerDay('caniculaire', sansNavigation)).toThrow('document sea-navigation.json');
+    expect(seaExposureTestsPerDay('mediane', catMeteo)).toBe(0);
+    const quartsDeDouze = catalogueDeTest({ ...livreDe(catMeteo), 'propulsions.json': catMeteo['propulsions.json'].map((p) => ({ ...p, periodeDeTravail: 12 })) });
+    expect(seaExposureTestsPerDay('chaude', quartsDeDouze)).toBe(3); // 12 ÷ 4
   });
 });
 

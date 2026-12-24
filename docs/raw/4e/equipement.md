@@ -620,9 +620,6 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 - **Prothèses** : Crochet (réduction pénalité par PX) et Fausse jambe (récupération Mouvement + Esquive)
   non suivis dans `src/engine/`. Le `Combatant` n'a pas de champ `prosthetics` — à implémenter si les
   Blessures Critiques permanentes sont jouées (LDB 18).
-- **Bésicles** (`LDB 67 l.7`) : portées, elles donnent +20 à tout Test de Perception (`besicles.passive`), sans
-  distinguer la recherche de détails précis ; le +20 à Lire/Écrire pour déchiffrer une écriture minuscule ou
-  inintelligible reste narratif, aucun Test du jeu n'étant désigné comme un déchiffrage.
 
 ---
 
@@ -835,6 +832,74 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 **Voir aussi :** [`catalogue-equipement.md`](catalogue-equipement.md) § [MDG 12] (tables *Pièces d'artillerie* et *Munitions pour pièces d'artillerie*) · [`combat.md`](combat.md) (armes à distance, Atouts/Défauts, Portée) · § Améliorations de navire (MDG) (Sabords).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eequipementpieces-d-artillerie-navale-mdg)
+
+## Parchemins, bâtons et baguettes — ADE II 04
+
+**Source :** ADE II 04 l.398-452. Les objets qu'un lanceur lit ou tient pour incanter.
+
+> « De nombreuses autres espèces ou cultures pourraient néanmoins produire un travail de qualité similaire. » — `ADE II 04 l.15`
+
+### Tableau des parchemins
+
+> « Le premier jet indique de quel Domaine provient le sort, tandis que le second détermine le Niveau d'Incantation maximum du sort. » — `ADE II 04 l.402`
+
+> « Si les NI d'un Domaine sont trop bas, prenez le sort avec le NI le plus bas. » — `ADE II 04 l.402`
+
+| d100 | Domaine | NI max |
+|---|---|---|
+| 01–03 | Magie Mineure | 0 |
+| 04–25 | Arcane | 1 |
+| 26–33 | Bête | 2 |
+| 34–41 | Mort | 3 |
+| 42–49 | Feu | 4 |
+| 50–57 | Cieux | 5 |
+| 58–65 | Métal | 5 |
+| 66–73 | Vie | 6 |
+| 74–81 | Lumière | 7 |
+| 82–89 | Ombres | 8 |
+| 90 | Magie naturelle | 9 |
+| 91–93 | Sorcellerie | 9 |
+| 94–96 | Démonologie | 10 |
+| 97–99 | Nécromancie | 11 |
+| 00 | Chaos (n'importe quel dieu du Chaos) | 12 |
+
+### Lire un parchemin
+
+> « Utiliser un parchemin qui produit un sort du Domaine de la Magie naturelle compte comme une source de Corruption mineure. Utiliser un parchemin qui produit un sort des Domaines de la Démonologie, Nécromancie, Sorcellerie ou Chaos compte comme une source de Corruption modérée. » — `ADE II 04 l.418`
+
+> « Pour lancer le sort, l'utilisateur doit brandir le parchemin et lire les mots de commande, puis réussir un Test de **Langue (Magick) Intermédiaire (+0)**. Si le parchemin est destiné à un non-sorcier, l'utilisateur doit réussir un Test de **Langue Difficile (–20)** dans la langue employée sur le parchemin. » — `ADE II 04 l.420`
+
+> « Effectuer ce Test est une Action. Si l'utilisateur réussit le Test, il lance le sort et le parchemin est détruit. S'il échoue, rien ne se passe et il peut réessayer lors des Rounds suivants. » — `ADE II 04 l.422`
+
+> « Lancer un sort à partir d'un parchemin peut entraîner des Incantations Imparfaites, mais les parchemins sont conçus dans des conditions contrôlées de telle sorte que les sorts contenus à l'intérieur agissent toujours comme s'ils étaient lancés avec des composants » — `ADE II 04 l.424`
+
+### Bâtons
+
+> « Si un lanceur de sorts utilise un bâton fait pour attirer un Vent de Magie, les sorts du Domaine correspondant ont leur NI réduit de 1 (jusqu'à un minimum de 0). Si le lanceur de sorts a été formé par un Collège de Magie, ce bénéfice s'applique également à tous les sorts d'Arcane qu'il lance. » — `ADE II 04 l.430`
+
+> « Ces artefacts puisent de façon égale dans tous les Vents de Magie pour renforcer ces Domaines moins connus. » — `ADE II 04 l.432`
+
+> « Si les Personnages trouvent un bâton, effectuez un lancer sur le *Tableau Domaines* de la section des parchemins (page 64) pour découvrir à quelle tradition magique il est associé (en relançant les résultats Magie Mineure ou Arcane). » — `ADE II 04 l.434`
+
+> « Lancer le dé sur le *Tableau Particularités et Malédictions* uniquement si le bâton possède une affinité avec l'un des Domaines suivants : Démonologie, Chaos, Magie naturelle, Nécromancie ou Sorcellerie. Ajoutez également +40 au résultat du lancer. » — `ADE II 04 l.436`
+
+> « Relancez le dé pour tout résultat indiquant que le bâton a été fabriqué par un maître des runes nain, car ces derniers n'ont pas le temps de façonner des artefacts aussi délicats. » — `ADE II 04 l.438`
+
+### Tableau des baguettes
+
+> « Pour bénéficier des pouvoirs d'une baguette, le sorcier doit la tenir dans sa main principale lorsqu'il effectue un Test d'**Incantation** ou de **Focalisation**. » — `ADE II 04 l.442`
+
+- **01–32** — « Baguette de jade : cette baguette augmente la portée des sorts. Doublez la portée des sorts lancés en tenant la baguette de jade. » — `ADE II 04 l.448`
+- **33–52** — « Baguette de jais : cette baguette est utilisée par les lanceurs de sorts pour augmenter la durée de leurs sorts. La durée d'un sort lancé avec une baguette de jais est doublée. » — `ADE II 04 l.449`
+- **53–74** — « Baguette tellurique : cette baguette aide à contrôler la dispersion des énergies magiques. Lorsqu'un lanceur de sorts l'utilise, il peut ignorer une Incantation Imparfaite Mineure lors d'un Test d'Incantation ou de Focalisation. La magie non maîtrisée est piégée dans la baguette et lentement évacuée dans la terre au cours des 24 prochaines heures. Pendant ce temps, la baguette ne peut pas être utilisée pour ignorer une autre Incantation Imparfaite Mineure. » — `ADE II 04 l.450`
+- **75–95** — « Baguette des vents : la baguette est fabriquée de façon à compenser les moments où le souffle des Vents de Magie est faible. Si un lanceur de sorts se trouve dans une situation où les Vents Tourbillonnants lui infligent des modificateurs négatifs (WFJDR, page 238), il peut ignorer ces modificateurs pendant 1d10 Rounds. Après ce délai, la baguette est déchargée. 24 heures sont nécessaires pour qu'elle régénère ses réserves d'énergie magique. » — `ADE II 04 l.451`
+- **96–00** — « Bâton interdit : cet artefact magique dangereux aide à focaliser les Vents de Magie en aspirant la vitalité du porteur. Si un lanceur de sorts tente de lancer un sort et échoue, il peut décider de perdre jusqu'à trois Blessures, en ajoutant +1 DR au Test d'Incantation pour chaque Blessure. Après avoir utilisé cette capacité, le Bâton interdit ne peut plus être utilisé pendant 24 heures. » — `ADE II 04 l.452`
+
+**Sources RAW :** `ADE II 04 l.3-16` (cadre), `ADE II 04 l.398-452` (parchemins l.398-424, bâtons l.426-438, baguettes l.440-452).
+
+**Voir aussi :** [`magie.md`](magie.md) (Sorts de Contact — bâton enchanté) · [`activites.md`](activites.md) § Identifier un artefact magique — ADE II 04 · [`corruption.md`](corruption.md)
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementtableau-des-baguettes)
 
 ## Anneaux, talismans et objets insolites — ADE II 04
 

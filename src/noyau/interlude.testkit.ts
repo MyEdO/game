@@ -6,6 +6,8 @@
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert
  * (`bancDeLInterlude`) et celui d'un mercenaire de scène qui sert l'interlude suivant (`auMercenaire`).
  */
+import { type ExpertConnu } from '../data/schemas/grammaire/mecanique';
+import { lesDesA } from './battleRng.testkit';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
@@ -29,7 +31,8 @@ import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interludeFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ItemInstance } from '../engine/types';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../engine/items';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -166,6 +169,19 @@ export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, 
   banc.actions.jetValider('test');
 }
 
+/** Un expert connu de fixture (`Combatant.expertConnu`), `pour` par-dessus. */
+export const expertDeTest = (pour: Partial<ExpertConnu> = {}): ExpertConnu =>
+  ({ profil: { id: 'humain' }, carriere: { id: 'erudit' }, niveau: 3, nom: 'Ilse Kessler', sexe: 'F', ...pour });
+
+/** Le héros `heroId` cherche un expert par l'Activité `activite`, son Test secret réussi (d100 à 1) ou raté (99), le dé de la
+ *  table des experts posé à `de` ; rend les étapes jouées. */
+export function chercherUnExpert(banc: Banc, heroId: string, activite: string, reussi: boolean, de = 1): string[] {
+  lesDesA(1, reussi ? 1 : 99, () => pratiquer(banc.getState, heroId, activite));
+  let etapes: string[] = [];
+  sousDesFixes(() => { etapes = draineCascade(banc.getState, 20, poseSurDeNonTombe(de)); });
+  return etapes;
+}
+
 /** L'entrée d'offre `a` joue-t-elle l'op `op` dans son Flow ? Une entrée se lit par sa FORME, jamais par son id. */
 export function offreALOp(a: Pick<ActivityDef, 'flow'>, op: GameOp['op']): boolean {
   return !!a.flow && !walkFlow(a.flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === op) ? 'stop' : undefined));
@@ -178,6 +194,22 @@ export function clore(banc: Banc, choisir?: ChoisitCle): string[] {
   const etapes = draineCascade(banc.getState, 200, poseSansEffet, choisir);
   if (banc.getState().interlude) throw new Error('interlude non clos');
   return etapes;
+}
+
+/** Les pièces de créature que porte le héros `id`. */
+export const piecesDe = (get: Banc['getState'], id: string): ItemInstance[] =>
+  (get().party.find((h) => h.id === id)?.items ?? []).filter((i) => entreeDe('trappings', i.trappingId, get().catalogue)?.specsSource === 'creatures');
+
+/** Le héros `pour` reçoit les pièces fraîches de `creature`, dépecée à l'écran de victoire. */
+export function depecer(banc: Banc, creature: string, pour: string): void {
+  banc.setState({ screen: 'campaign', pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: creature, count: 1, creatureId: creature, enVue: true }], harvested: [] } } as never);
+  banc.actions.fenetreChoisir('victoire', 'depecer', creature);
+  banc.actions.jetLancer('test');
+  if (!banc.getState().pendingTest?.success) throw new Error(`Dépeçage de ${creature} raté`);
+  banc.actions.jetValider('test');
+  const [ligne] = banc.getState().pendingLoot!.gear!;
+  banc.actions.fenetreChoisir('butin', 'ligne', ligne.uid, pour);
+  banc.setState({ pendingVictory: null, pendingLoot: null });
 }
 
 /** Le mercenaire de scène de `auMercenaire`, son prix et la bourse de chaque héros, en sous. */

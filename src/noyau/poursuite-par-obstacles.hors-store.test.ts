@@ -32,9 +32,10 @@ const catalogue = catalogueDeTest({
   'talents.json': [
     coureurAPied('fuyard-ne', { role: 'fleeing', dr: 1 }), coureurAPied('traqueur-ne', { role: 'pursuing', dr: 1 }),
     coureurAPied('nageur-ne', { mouvementPar: { id: 'natation' }, dr: 2 }), coureurAPied('cavalier-ne', { mouvementPar: { id: 'chevaucher' }, mouvement: 1 }),
-    coureurAPied('marcheur-ne', { surSonTerrain: true, dr: 2 }, { specs: [{ id: 'bois', label: 'Bois', milieux: ['foret'] }, { id: 'plaines', label: 'Plaines', milieux: ['plaine'] }] }),
+    coureurAPied('marcheur-ne', { surSonTerrain: true, dr: 2 }, { specsSource: 'terrainsDElection' }),
   ] as never,
   'trappings.json': [{ type: 'trapping', id: 'corde', label: 'Corde', trappingType: 'trapping', source }] as never,
+  'terrains-d-election.json': [{ id: 'bois', milieux: ['foret'] }, { id: 'plaines', milieux: ['plaine'] }].map((t) => ({ type: 'terrains-d-election', label: t.id, source, ...t })) as never,
   'milieux.json': [
     { type: 'milieux', id: 'foret', label: 'Forêt', source, couvert: 'dense' }, { type: 'milieux', id: 'plaine', label: 'Plaine', source, couvert: 'ouvert' },
   ] as never,

@@ -23,7 +23,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'seDesengager', voie: 'plusPetits' }, { verbe: 'seDesengager', voie: 'couvert' }, { verbe: 'seDesengager', voie: 'fuite', cible: F },
   { verbe: 'seDesengager', voie: 'esquive', cible: F, reussi: true }, { verbe: 'seDesengager', voie: 'esquive', cible: F, reussi: false },
   { verbe: 'insulter', cible: F }, { verbe: 'toiser', cible: F },
-  { verbe: 'repousserAuBouclier', cible: F }, { verbe: 'entrainer', cible: F }, { verbe: 'surgir', cible: F }, { verbe: 'briserLEmpoignade', cible: F },
+  { verbe: 'repousserAuBouclier', cible: F }, { verbe: 'entrainer', cible: F }, { verbe: 'poursuivre', cible: F }, { verbe: 'surgir', cible: F }, { verbe: 'briserLEmpoignade', cible: F },
   { verbe: 'percuter', cible: F }, { verbe: 'percuter', cible: F, deFront: true },
   { verbe: 'placerUnCritique', cible: F, circonstance: 'enDefense' }, { verbe: 'placerUnCritique', cible: F, circonstance: 'malgreLaDefaite' },
   { verbe: 'placerUnCritique', cible: F, circonstance: 'enDefense', piege: { parade: P, lame: O } },

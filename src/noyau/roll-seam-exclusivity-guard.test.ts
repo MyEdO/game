@@ -23,6 +23,7 @@ import {
 import {
   RACINE_DU_SEAM,
   rollSeamExcluded,
+  ROLL_SEAM_CORE,
   ROLL_SEAM_PHASE2_STOCK,
   WORLD_DIE_SUBTRACTED_STOCK,
   PENDING_JET_FABRICATION_STOCK,
@@ -163,9 +164,9 @@ describe('garde-fou « seam de jet » — exclusivité de rollTest/d100/TestOutc
     expect(battleRngEngineLeakExcluded('scripts/ops/table-des.mts')).toBe(true);
   });
 
-  it('le noyau du seam (rollSeam.ts, hors scan) porte bien TestOutcome.seal( — sinon le foyer a bougé', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/rollSeam.ts'), 'utf8');
-    expect(scanRollSeamExclusivity('src/noyau/rollSeam.ts', src).length).toBeGreaterThan(0);
+  it('la porte sans fenêtre (testSansFenetre.ts, hors scan) porte bien rollTest( — sinon le foyer a bougé', () => {
+    const src = readFileSync(join(ROOT, 'src/noyau/testSansFenetre.ts'), 'utf8');
+    expect(scanRollSeamExclusivity('src/noyau/testSansFenetre.ts', src).length).toBeGreaterThan(0);
   });
 
   it('lignes EXACTES : un JSDoc de 10 lignes avant le site ne décale pas la ligne rapportée', () => {
@@ -497,7 +498,7 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
   });
 });
 
-/**
+/*
  * REGISTRE DES CHEMINS DE JET (#1066) — deux familles de plus, MÊME module de gardes (mécanique dans
  * `rollSeamExclusivity.mjs`, policy dans `rollSeamWhitelist.mjs`), jamais un scanner parallèle : deux
  * comptes divergents du même stock sont le défaut classique. Les deux populations que les gardes
@@ -508,10 +509,6 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
  * Ce lot FIGE la population avant que #1064 la fasse bouger : une entrée sans justification, un site
  * de plus, ou une entrée devenue vide sont rouges.
  */
-const SEAM_CORE = new Set([
-  'src/noyau/rollSeam.ts', 'src/noyau/rollFlowFactory.ts', 'src/noyau/cascade.ts',
-  'src/noyau/rollFlowSpecs.ts', 'src/noyau/combat/triggeredTest.ts',
-]);
 
 /** Fichiers de PRODUCTION scannables (hors tests), en chemin relatif POSIX — vue du `corpus()`. */
 function prodFiles(...dirs: string[]): Pick<CorpusFile, 'rel' | 'text'>[] {
@@ -629,7 +626,7 @@ describe('REGISTRE des chemins de jet (#1657) — la section « NON routés » s
 describe('REGISTRE des chemins de jet (#1066) — (F) fabrication d’un pending de jet', () => {
   const mesure = () => {
     const m = new Map<string, string[]>();
-    for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(prodFiles('src').filter(({ rel }) => !SEAM_CORE.has(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(prodFiles('src').filter(({ rel }) => !ROLL_SEAM_CORE.has(rel)))) {
       const sites = scanPendingJetFabrication(rel, text, sourceFile!);
       if (sites.length) m.set(rel, sites.map(({ line }) => `l.${line}`));
     }
@@ -678,7 +675,7 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
 
   const mesure = (table: Readonly<Record<string, readonly string[]>>) => {
     const m = new Map<string, string[]>();
-    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src/state', 'src/noyau', 'src/ui').filter(({ rel }) => !SEAM_CORE.has(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src/state', 'src/noyau', 'src/ui').filter(({ rel }) => !ROLL_SEAM_CORE.has(rel)))) {
       const noms = scanEngineDelegatedRoll(rel, text, table, sourceFile!, checker).map(({ name }) => name);
       if (noms.length) m.set(rel, noms);
     }
@@ -764,9 +761,7 @@ describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS so
   });
 
   it('angle mort : un dé qui n’est ni `rollTest` ni `d100` (ex. `rollDice`) n’est vu par AUCUN des trois scanners', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/combatEffects.ts'), 'utf8');
-    const differe = /function scheduleDelayedOps[\s\S]*?\n}/.exec(src)?.[0] ?? '';
-    expect(differe, 'scheduleDelayedOps a bougé — l’exemple d’angle mort cité par la doc doit rester mesurable').toContain('rollDice(spec, battleRng())');
+    const differe = 'function tirer(spec: DiceSpec): number {\n  return rollDice(spec, battleRng());\n}';
     expect(scanRollSeamExclusivity('src/noyau/combatEffects.ts', differe)).toEqual([]);
     expect(scanPendingJetFabrication('src/noyau/combatEffects.ts', differe)).toEqual([]);
     expect(scanEngineDelegatedRoll('src/noyau/combatEffects.ts', differe, delegues())).toEqual([]);
@@ -894,7 +889,6 @@ const HORS_PERIMETRE_COMBAT = [
 ];
 const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   // TYPES (aucun montage) — `kind` + `target` en position de DÉCLARATION
-  'src/data/schemas/defs/spells.ts': 1,
   'src/data/schemas/defs-scenes/effets.ts': 2, // schémas `inflictPsychology` et `exposureNight`
   'src/noyau/interludeFlow.ts': 2, // PendingActivity (type) + `target: 0` sentinelle d'ouverture
   // RELAIS d'une ligne DÉJÀ montée par le monteur (rien à recalculer ici) — EXEMPTION AU SITE
@@ -1118,7 +1112,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   /** Mesure du corpus de PRODUCTION hors moteur et hors noyau du seam. */
   const mesureDesHorsPorte = detenteur((): Map<string, string[]> => {
     const m = new Map<string, string[]>();
-    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src').filter(({ rel }) => !rel.startsWith('src/engine/') && !SEAM_CORE.has(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src').filter(({ rel }) => !rel.startsWith('src/engine/') && !ROLL_SEAM_CORE.has(rel)))) {
       const noms = scanDesHorsPorte(rel, text, desRollers(), sourceFile!, checker).map(({ name }) => name);
       if (noms.length) m.set(rel, noms);
     }
@@ -1131,14 +1125,14 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
       ['d100', "import { d100 } from '../engine/dice';\nexport function f(rng) { return d100(rng); }\n"],
       ['d10', "import { d10 } from '../engine/dice';\nexport function f(rng) { return d10(rng); }\n"],
       ['rollDice', "import { rollDice } from '../engine/dice';\nexport function f(rng) { return rollDice({ n: 2, sides: 10 }, rng); }\n"],
-      ['tirer', "import { tirer } from '../engine/dice';\nexport function f(rng) { return tirer({ dice: { n: 2, sides: 10, plus: 3 } }, rng); }\n"],
+      ['tirerUn', "import { tirerUn } from '../engine/dice';\nexport function f(rng) { return tirerUn(['a', 'b'], rng); }\n"],
     ];
     const vus = cas.map(([nom, src]) => [nom, scanDesHorsPorte('src/state/faux.ts', src, desRollers()).length] as const);
-    expect(vus, 'chaque primitive de dé compte pour UN site').toEqual([['d100', 1], ['d10', 1], ['rollDice', 1], ['tirer', 1]]);
+    expect(vus, 'chaque primitive de dé compte pour UN site').toEqual([['d100', 1], ['d10', 1], ['rollDice', 1], ['tirerUn', 1]]);
     // Le garde d'exclusivité, lui, est aveugle à trois des quatre (et blanchit même le `d100` nu, qui
     // n'est ni consommé en seuil ni en table ici : il le compte comme forgeage de Test).
     const exclusivite = cas.map(([nom, src]) => [nom, scanRollSeamExclusivity('src/state/faux.ts', src).length] as const);
-    expect(exclusivite).toEqual([['d100', 1], ['d10', 0], ['rollDice', 0], ['tirer', 0]]);
+    expect(exclusivite).toEqual([['d100', 1], ['d10', 0], ['rollDice', 0], ['tirerUn', 0]]);
   });
 
   it('AMORCE COMPLÈTE : tout export de `src/engine/dice.ts` qui tire un dé est une primitive de `AMORCE_DES`', () => {
@@ -1170,9 +1164,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 
   /**
    * MORSURE DE LA COMPOSITION — le dé ne tombe pas dans le corps de l'export appelé, mais derrière un
-   * helper MODULE-LOCAL (`merchantFlow.rollStock` → `fullStock` → `rollDice`) ou derrière un AUTRE
-   * export du moteur (`creation.tirerLesDetails` → `rollAge`, `pnjDeCarriere.argentDuPnj` →
-   * `statusIncome`, d'un module à l'autre). Le moteur n'est pas scanné : l'appel consommateur de
+   * helper MODULE-LOCAL ou derrière un AUTRE export du moteur (`creation.tirerLesDetails` → `rollAge`). Le moteur n'est pas scanné : l'appel consommateur de
    * l'export composé est le seul site où ce dé se voit (#3725).
    */
   it('MORSURE : un export qui compose un export tireur entre dans la clôture, et son appelant consommateur est compté', () => {
@@ -1205,15 +1197,6 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     expect(scanDesHorsPorte('src/state/x.ts', appelant, rouleurs).map((s) => s.name), 'chaque appel consommateur d’un export tireur est un site').toEqual(['composeLesTirages', 'magnitudeCachee']);
   });
 
-  it('un export qui tire SOUS `RNG_FERME` n’a pas de dé derrière lui, son frère au RNG reçu si', () => {
-    const moteur = [{ rel: 'src/engine/ops.ts', text: [
-      'export function jouer(c, ctx) { return ctx.rng.int(1, 6); }',
-      'export function jouerSansDe(c, ctx) { return jouer(c, { ...ctx, rng: RNG_FERME }); }',
-      'export function composer(c, ctx) { return jouer(c, { ...ctx }); }',
-    ].join('\n') }];
-    expect(engineDiceRollers(moteur)['src/engine/ops.ts']).toEqual(['jouer', 'composer']);
-  });
-
   it('ALIAS résolu : `import { roll as rollDice }` compte sous son nom D’ORIGINE, et un alias inconnu ne se perd plus', () => {
     const alias = "import { roll as rollDice } from '../engine/dice';\nexport function f(rng) { return rollDice(2, 10, rng); }\n";
     expect(scanDesHorsPorte('src/state/x.ts', alias, desRollers()).map((s) => s.name)).toEqual(['roll']);
@@ -1227,9 +1210,8 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 
   /**
    * CRITÈRE DU `.int(` — un dé porte SA PLAGE (`RNG.int(min, max)`, `src/engine/dice.ts`), un
-   * `.int()` de schéma zod ne porte rien et ne tire rien. Les deux formes réelles du dépôt sont
-   * reprises à l'octet : `rollInitiative` (`src/noyau/combatSetup.ts`, `rng.int(1, 10)` d'Initiative) et
-   * `lotEnregistreur` (`src/noyau/monde/etalLot.ts`, `base.int(min, max)` de peuplement d'étal) restent VUS ;
+   * `.int()` de schéma zod ne porte rien et ne tire rien. `rollInitiative` (`src/noyau/combatSetup.ts`,
+   * `rng.int(1, 10)` d'Initiative) et un RNG sous un autre nom restent VUS ;
    * la forme zod de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs.ts`) ne compte pas.
    */
   it('CRITÈRE : un `.int()` de schéma zod n’est pas un dé, un `.int(min, max)` de RNG en est un', () => {
@@ -1238,7 +1220,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     const initiative = 'export function ordre(c, rng) { return rng.int(1, 10) + bonus(c); }\n';
     expect(scanDesHorsPorte('src/state/x.ts', initiative, desRollers()).map((s) => s.name), 'forme de `rollInitiative` (combatSetup.ts)').toEqual(['rng.int']);
     const etal = 'export function lot(base, min, max) { return base.int(min, max); }\n';
-    expect(scanDesHorsPorte('src/state/x.ts', etal, desRollers()).map((s) => s.name), 'forme d’etalLot.ts:60').toEqual(['rng.int']);
+    expect(scanDesHorsPorte('src/state/x.ts', etal, desRollers()).map((s) => s.name), 'un RNG sous un autre nom').toEqual(['rng.int']);
     const battle = 'export function victime(crowd) { return crowd[battleRng().int(0, crowd.length - 1)]; }\n';
     expect(scanDesHorsPorte('src/state/x.ts', battle, desRollers()).map((s) => s.name), 'forme de combatFlow.ts:797').toEqual(['rng.int']);
   });

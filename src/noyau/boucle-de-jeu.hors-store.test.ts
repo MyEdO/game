@@ -50,7 +50,6 @@ import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow }
 import { humanizeRefus } from './codex/refus';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -412,7 +411,7 @@ describe('Boucle de jeu (store)', () => {
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
     h.wounds.current = 10;
-    applyOups(banc.getState, banc.setState, h, h.weapons[0], 'oups');
+    applyOups(banc.getState, banc.setState, h, h.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 11);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(after.wounds.current).toBe(9); // -1, ignore BE+PA
@@ -428,7 +427,7 @@ describe('Boucle de jeu (store)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
-    applyOups(banc.getState, banc.setState, h, h.weapons[0], 'oups');
+    applyOups(banc.getState, banc.setState, h, h.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 85);
     draineCascade(banc.getState);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
@@ -493,7 +492,7 @@ describe('Boucle de jeu (store)', () => {
     const cur = st.pendingCascade?.participants[st.pendingCascade!.cursor];
     expect(cur?.kind).toBe('jetDeMaladresse');
     expect(cur?.actorId).toBe(h.id);
-    expect(cur?.casse?.reprise).toMatchObject({ mode: 'oups', actorId: h.id, maladresse: 'oups' });
+    expect(cur?.casse?.reprise).toMatchObject({ mode: 'oups', actorId: h.id, maladresse: { tableau: 'oups' } });
     // Identité de l'étape poussée = compteur `seq` de la séquence (#1508) : une fixture sans `seq` donne `…-undefined`.
     expect(cur?.id).toBe(`casse-${h.id}-tirage-1`);
     expect(st.pendingCascade!.seq).toBe(2);
@@ -575,7 +574,7 @@ describe('Boucle de jeu (store)', () => {
     const witem = h.items!.find((i) => (i.kind === 'melee' || i.kind === 'distance') && h.weapons.some((w) => w.uid === i.uid))!;
     const weapon = h.weapons.find((w) => w.uid === witem.uid) ?? h.weapons[0];
     // (1) Maladresse 21-40 → 1 Dégât d'arme, écrit sur l'ItemInstance source.
-    applyOups(banc.getState, banc.setState, h, weapon, 'oups');
+    applyOups(banc.getState, banc.setState, h, weapon, { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 25);
     const hMid = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(hMid.items!.find((i) => i.label === witem.label)!.damageTaken).toBe(1);
@@ -998,7 +997,7 @@ describe('Boucle de jeu (store)', () => {
     cliquerSurLeCombattant(banc.getState, mount.id, { confirm: true, intentionId: 'charge' });
     st = banc.getState();
     // L'intention du clic voyage DANS le pending : le choix `cibleDeMonture.cible` relance le clic, l'intention est déjà dissoute.
-    expect(st.pendingMountTarget).toEqual({ riderId: rider.id, mountId: mount.id, intentionId: 'charge' });
+    expect(st.pendingMountTarget).toEqual({ ids: [rider.id, mount.id], intentionId: 'charge' });
     expect(st.pendingAttack).toBeNull();
     // Choisir la monture → modale fermée + attaque ciblée sur la monture.
     banc.getState().fenetreChoisir('cibleDeMonture', 'cible', mount.id);
@@ -2203,7 +2202,7 @@ describe('Chance interdite aux Tests sociaux pendant la prochaine aventure (CRB 
   function rate(sujet: TestDesigne): Combatant {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     hero.fortune = 2;
-    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Rumeurs' });
+    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Rumeurs' });
     banc.setState({
       party: [hero],
       pendingTest: { sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',

@@ -118,7 +118,7 @@ export const ANGLES_MORTS: readonly string[] = [
   'SPREADS (`...X.shape` d’un schéma, `...X` d’un objet de shapes) : un littéral de def s’apparie et se classe sur ses seules clés PROPRES, une clé venue d’un spread étant composée, jamais re-tapée ; la grammaire, elle, les résout récursivement pour signer ses schémas communs (`jetSchema` = `characteristic,difficulty,skill`), et un spread qu’elle ne sait pas résoudre (`.pick(...)`, fabrique, paramètre) rend son littéral PARTIEL, exclu des communs. Angle mort : un re-tapage RÉPARTI entre spread et clés propres (`{ ...sujetDuJetSchema.shape, difficulty }` qui recompose `jetSchema`) n’est pas vu. Mesuré 2026-11-06 : 54 littéraux de def à spread, 7 littéraux de grammaire partiels ; le compte courant est au § 4 du doc (`angleMortDesSpreads`).',
   '`schemasCommuns` recommande le PREMIER candidat COMPATIBLE (racines avant niches). Plusieurs schémas compatibles peuvent porter la même forme. La recommandation dépend alors de leur ordre, même si le def est identique.',
   'Les portes MOTEUR (`src/engine`, `src/noyau`) et les JSON hors documents (outillage, `public/qc/*`, baselines de gardes) ne sont pas mesurés : ce contrat parle de la DONNÉE authorée et de ses schémas.',
-  'Le concept `test` reconnaît un Test à son SUJET (`coPresence` : `skill` ou `characteristic`, les clés de `sujetDuJetSchema`, ou le type de Test d’équipage `crewTestType` qui les exclut), l’invariant de `flowTestSchema` (#1657 B3-3, #1652), et CÈDE tout objet qui DÉSIGNE une entité (clause `horsDesignation`) : un porteur de `difficulty` sans sujet n’est pas un Test. Angle mort déclaré : la Difficulté d’un Test dont la RÈGLE fixe le sujet au code (`land-cargo › gossip`, `weather › resistanceTest`…) n’est pas classée `test` ; ces paramètres restent comptés en L à `STRUCTURES_LOCALES`, et le lecteur qui en fait un Test (`landMarketFlow.ts`, `travelPostes.ts`) échappe à la mesure, qui ne lit pas le code.',
+  'Le concept `test` reconnaît un Test à son SUJET (`coPresence` : `skill` ou `characteristic`, les clés de `sujetDuJetSchema`, ou le type de Test d’équipage `crewTestType` qui les exclut), l’invariant de `flowTestSchema` (#1657 B3-3, #1652), et CÈDE tout objet qui DÉSIGNE une entité (clause `horsDesignation`) : un porteur de `difficulty` sans sujet n’est pas un Test. Angle mort déclaré : la Difficulté d’un Test dont la RÈGLE fixe le sujet au code (`land-cargo › gossip`…) n’est pas classée `test` ; ces paramètres restent comptés en L à `STRUCTURES_LOCALES`, et le lecteur qui en fait un Test (`landMarketFlow.ts`, `travelPostes.ts`) échappe à la mesure, qui ne lit pas le code.',
   'Une ÉTIQUETTE (`clé: z.literal(v)`) nomme une VARIANTE : un littéral n’entre dans un concept POSÉ que si chacune de ses étiquettes est admise par un nœud posé du concept qu’atteignent les schémas du registre (`etiquettesDesPoses` : valeurs admises du nœud posé, ou d’un produit de la classe posée, plus tout type d’entité de `TYPES` pour un produit `refTypee`) — `{id, type: setObjective}` n’est pas une référence typée, `{indiceId, type: discreditClue}` n’est pas un effet narratif posé. Un concept SANS pose n’a pour nœuds que des littéraux : il n’est REdéclaré que s’il est déclaré PLUS D’UNE FOIS, grammaire et modules réunis — son littéral unique est sa DÉFINITION (`formeNarratif`, `src/data/schemas/defs-scenes/narratif.ts`, que la grammaire ne peut importer ; mesuré 2026-11-05, #3012, seul littéral de module d’un concept sans pose), et un concept sans pose qu’un seul module déclare n’est pas vu.',
   'Le lexique FERMÉ est le PLAFOND de détection des redéclarations : un littéral dont le concept n’est pas au lexique n’est compté que s’il a un schéma commun de même FORME à `kind` compatible. Deux defs divergents sur un champ d’un concept absent restent invisibles aux occurrences, et seul le compte GLOBAL des littéraux (`totalLitteraux`) bouge.',
 ];
@@ -136,7 +136,7 @@ export const MANDAT_SLOTS =
  */
 export const ANGLES_MORTS_SLOTS: readonly string[] = [
   'Une occurrence de référence dont AUCUNE case ne porte de chaîne (`{random:N}`, `{pick:N,of:[{…}]}`) n’ouvre aucune case (`inscrireReference`, `structures-scan.mts`) : un couple ne compte que ses occurrences à case, et les feuilles d’un choix comptent sous le couple du champ qui porte le choix (`careerLevels.json | trappings`, `parcourir`).',
-  'Une référence portée par une CLÉ de record (`z.record(idDe(…), …)`) est un slot `{}` du §6.1, jamais une case du scan, qui n’observe que des valeurs : mesuré le 2026-09-23, 6 slots `ship-criticals.json › tablesDeChute[].bandes[].hauteurs{}` (`shipStation`), sans couple touché.',
+  'Une référence portée par une CLÉ de record (`z.record(idDe(…), …)`) est un slot `{}` du §6.1, jamais une case du scan, qui n’observe que des valeurs : mesuré le 2026-09-23, 6 slots `tables-de-coque.json › [].tablesDeChute[].bandes[].hauteurs{}` (`station`), sans couple touché.',
 ];
 
 /**
@@ -410,12 +410,12 @@ export const CONCEPTS: readonly Concept[] = [
   },
   {
     id: 'profil-de-propulsion',
-    label: 'profil de propulsion d’un navire (Mouvement, équipage, Spécialisation de Voile)',
+    label: 'profil de propulsion d’un navire (sa propulsion, son Mouvement, son équipage, la Spécialisation de sa Compétence)',
     strate: 'Valeur',
-    // Porte : `vehicles.ts › ship.sail`/`ship.oars` ; MDG 12 l.131 ; MDG 13 l.18.
+    // Porte : `vehicles.ts › propulsions` et `ship-construction.ts › standard[].propulsions` ; MDG 12 l.131 ; MDG 13 l.18.
     signatures: [
-      { sig: 'crew,m', statut: 'cible', note: 'avirons, ou voile d’un plan de construction (`ship-construction.json`)' },
-      { sig: 'crew,m,spec', statut: 'cible', note: 'voile d’un navire : `spec` = sa Spécialisation de Voile (MDG 13 l.18 ; LDB 09 l.571)' },
+      { sig: 'crew,m,propulsion', statut: 'cible', note: 'propulsion à Compétence sans Spécialisation, ou d’un plan de construction (`ship-construction.json`)' },
+      { sig: 'crew,m,propulsion,spec', statut: 'cible', note: 'propulsion d’un navire à Compétence spécialisée : `spec` = sa Spécialisation (MDG 13 l.18 ; LDB 09 l.571)' },
     ],
   },
   {
@@ -472,7 +472,7 @@ export const CONCEPTS: readonly Concept[] = [
     signatures: [
       { sig: 'sum', statut: 'cible' },
       { sig: 'sinPoints', statut: 'cible', note: 'terme « (Points de Péché) » — LDB 40 l.58/62/63/65/68/71/72/73/75/77' },
-      { sig: 'minimum,of', statut: 'cible', note: 'borne basse d’un terme — « (minimum de 1) », AA 07 l.113 / LDB 18 l.88' },
+      { sig: 'minimum,of', statut: 'cible', note: 'borne basse d’un terme — « (minimum de 1) », AA 07 l.113 / LDB 18 l.110' },
       { sig: 'of,parTranche', statut: 'cible', note: 'tranches entières d’un terme — « pour chaque tranche de 5 Blessures subies », LDB 85 l.324' },
     ],
     noyau: ['sum', 'sinPoints', 'minimum', 'parTranche'],
@@ -850,7 +850,6 @@ export const CONCEPT_DE_LA_POSE: Readonly<Record<IdConceptPose, string>> = {
   monnaie: 'monnaie',
   'monnaie-partielle': 'monnaie',
   'profil-de-propulsion': 'profil-de-propulsion',
-  'profil-de-voile': 'profil-de-propulsion',
   de: 'de',
   adresse: 'adresse',
   'fragment-blocs': 'fragment',

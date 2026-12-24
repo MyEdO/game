@@ -13,7 +13,7 @@ type RangeeNommee = { table: EffectTable; rangee: EffectTableRow & { id: string 
 type EffectTableLue = Omit<EffectTable, 'entries'> & { entries: (EffectTableRow & { min: number; max: number })[] };
 
 const projeterTable = (table: EffectTable): EffectTableLue => {
-  const entries = table.borneHauteOuverte
+  const entries = table.borneHauteOuverte || table.borneBasseOuverte
     ? tableOuverte(table.entries)
     : table.entries.map((rangee, i) => ({
       ...rangee,
@@ -85,7 +85,6 @@ export function effectTableDie(id: string, cat: Catalogue): DeDeTable {
   return deDeTirageDe<typeof tablesDEffets>(collectionDuCatalogue('effectTables', cat), id);
 }
 
-export function rangeesNommees(cat: Catalogue): RangeeNommee[] {
-  return collectionDuCatalogue('effectTables', cat).flatMap((table) =>
-    table.entries.flatMap((rangee) => rangee.id !== undefined ? [{ table, rangee: { ...rangee, id: rangee.id } }] : []));
-}
+export const rangeesNommees = memoParIdentite((cat: Catalogue): readonly RangeeNommee[] =>
+  collectionDuCatalogue('effectTables', cat).flatMap((table) =>
+    table.entries.flatMap((rangee) => rangee.id !== undefined ? [{ table, rangee: { ...rangee, id: rangee.id } }] : [])));

@@ -15,7 +15,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import type { CharKey, Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { draineEtapes, parLaVoie } from './cascade.testkit';
 import { carnetEnVue } from './campagne';
 import { refusDuChoix } from './choixDeFenetre';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
@@ -79,16 +79,9 @@ const dePour = (etape: CascadeStep, dr: number): number => Math.max(1, Math.min(
 
 /** Joue la séquence ouverte ; rend le genre de chaque étape. */
 function jouerLaSuite({ voie, dr = {}, des = {}, choix = {} }: Partie = {}): string[] {
-  const genres: string[] = [];
-  for (let i = 0; i < 40 && s().pendingCascade; i++) {
-    const p = s().pendingCascade!;
-    const etape = p.participants[p.cursor];
-    if (etape?.voies && voie) s().jetRegler('cascade', 'voie', Object.keys(etape.voies).find((v) => v.includes(voie))!, etape.id);
-    const genre = avanceEtapeCascade(banc.getState, (e) => (e.target === undefined ? des[e.kind] : dePour(e, dr[e.kind] ?? 0)), (e) => choix[e.kind]);
-    if (genre) genres.push(genre);
-  }
+  const jouees = draineEtapes(banc.getState, 40, (e) => (e.target === undefined ? des[e.kind] : dePour(e, dr[e.kind] ?? 0)), (e) => parLaVoie(voie)(e) ?? choix[e.kind]);
   relire();
-  return genres;
+  return jouees.map((e) => e.kind);
 }
 /** L'acte choisi au dialogue, joué. */
 function jouer(acte: string, partie: Partie = {}): string[] {
@@ -328,6 +321,22 @@ describe.each([['4e', 'emissaire', 'soldat', 'revenus', 0], ['5e', 'emissaire-5e
     expect([revenusFermes(INTRIGANT), fermee(REDORER)?.motif]).toEqual([null, 'accesReserve']);
     pratiquer(banc.getState, INTRIGANT, revenus);
     expect(s().pendingActivity?.heroId).toBe(INTRIGANT);
+  });
+
+  it('redorée une fois, une réputation entachée de nouveau ne se redore qu’à l’interlude suivant', () => {
+    poser('pacte');
+    jouer('observer', { dr: { acteDIntrigue: -4 }, choix: { choixDIntrigant: INTRIGANT } });
+    poser('ligue');
+    entrer();
+    redorer(true);
+    mener(INTRIGANT, OBSERVER, { dr: { acteDIntrigue: -4 } });
+    expect([entache(INTRIGANT), reste(INTRIGANT)]).toEqual([1, 1]);
+    expect(fermee(REDORER)).toMatchObject({ motif: 'accesReserve', texte: expect.stringMatching(/^Vous avez déjà redoré/) });
+    clore(banc);
+    entrer();
+    expect(fermee(REDORER)).toBeNull();
+    redorer(true);
+    expect([entache(INTRIGANT), revenusFermes(INTRIGANT)]).toEqual([0, null]);
   });
 
   it('un camp menacé ferme les Revenus à tous, et dit sa propre raison', () => {

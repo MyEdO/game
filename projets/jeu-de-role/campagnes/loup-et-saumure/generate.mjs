@@ -411,6 +411,7 @@ scenes.push(scene({
   encounters: [
     {
       id: 'enc-cogue',
+      butinDesVaincus: true,
       // Surprise NAVALE → avantage de POSITION (couche Mer : pas d'État Surpris sur une coque) : si la vigie n'a
       // pas repéré la voile (Perception ratée → `noSurprise:false`), la Dent de Manann surgit plus PRÈS, bordée
       // déjà alignée (`applyNavalSurprisePosition`). Repérée → placement authoré (~150 m, aucun avantage).
@@ -589,6 +590,7 @@ scenes.push(scene({
   encounters: [
     {
       id: 'enc-olg',
+      butinDesVaincus: true,
       // Surprise navale = avantage de POSITION (couche Mer, cf. scène 1) : Perception ratée → le langskip surgit
       // plus près, bordée alignée ; repéré → ~150 m sans avantage.
       surprise: 'groupe',
@@ -729,7 +731,7 @@ const worldMap = {
       // Route de l'ALLER, À SENS UNIQUE (`from` Salzenmund) : elle n'est offerte au clic QUE depuis
       // Salzenmund (`routesFrom`) — le joueur y rencontre DÉTERMINISTEMENT la Dent de Manann, jamais Olg.
       id: 'route-salzenmund-erengrad-aller', from: { id: 'salzenmund' },
-      a: { id: 'salzenmund' }, b: { id: 'erengrad' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'nord',
+      a: { id: 'salzenmund' }, b: { id: 'erengrad' }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'nord',
       ambush: { scene: { id: 'ls-abordage-cogue' }, encounter: 'enc-cogue' },
     },
     {
@@ -737,7 +739,7 @@ const worldMap = {
       // DÉTERMINISTEMENT l'embuscade d'Olg. Deux routes entre les mêmes ports, mais discernables par le SENS :
       // depuis chaque port, une seule est cliquable, donc l'embuscade tirée ne dépend plus du hasard du clic.
       id: 'route-salzenmund-erengrad-retour', from: { id: 'erengrad' },
-      a: { id: 'salzenmund' }, b: { id: 'erengrad' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'sud',
+      a: { id: 'salzenmund' }, b: { id: 'erengrad' }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'sud',
       ambush: { scene: { id: 'ls-abordage-olg' }, encounter: 'enc-olg' },
     },
   ],

@@ -5,15 +5,17 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { enumNomme, genreDArmeSchema, matiereDArmureSchema, palierSchema } from '../grammaire/valeurs';
+import { coucheDArmureSchema, enumNomme, essaiDArmureSchema, genreDArmeSchema, matiereDArmureSchema, palierSchema } from '../grammaire/valeurs';
 import { consequenceDeManiementSchema, manieAussiSchema, penaliteDePortSchema, qualityRefSchema } from '../grammaire/reference';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
+import { reparationDArmureSchema } from '../grammaire/reparation';
 import { variantesPiecesSchema, varierSesPieces } from './garde-robe';
+import { entreeDe } from '../catalogue/catalogue';
 import { varianteDePiece } from '../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort', 'couvertSansSpecialisation', 'rangDePort', 'dessousAdmis'] as const;
 
 const KINDS = { weapon: 'Groupe d’arme', ammo: 'Munitions', armour: 'Armure', inventory: 'Inventaire' } as const;
 
@@ -21,16 +23,16 @@ type Kind = keyof typeof KINDS;
 
 /** CHARGE par `kind` (`espace.chargeParDiscriminant`) : seul le `kind` qui la déclare porte une clé. #3076 */
 const chargeParDiscriminant = {
-  weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees'],
+  weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees', 'couvertSansSpecialisation'],
   ammo: ['poudre'],
-  armour: ['matiere', 'couche', 'sousToute', 'seuil', 'teinte', 'variantesPieces', 'penalitesDePort'],
+  armour: ['matiere', 'couche', 'rangDePort', 'dessousAdmis', 'seuil', 'teinte', 'variantesPieces', 'penalitesDePort', 'reparation', 'essayage'],
   inventory: [],
 } as const satisfies Record<Kind, readonly string[]>;
 /** Clés EXIGÉES de la charge (`espace.requisesParDiscriminant`). */
 const requisesParDiscriminant = {
   weapon: [],
   ammo: [],
-  armour: ['matiere', 'couche'],
+  armour: ['couche'],
   inventory: [],
 } as const satisfies { readonly [K in Kind]: readonly (typeof chargeParDiscriminant)[K][number][] };
 /** Rangs d'un Groupe d'armure UNIQUES parmi les Groupes d'armure : deux couches égales laisseraient l'ordre
@@ -48,8 +50,10 @@ const doc = document(
     qualities: z.array(qualityRefSchema).optional(),
     /** Rang de couche d'un Groupe d'armure : la pièce de rang le plus haut s'affiche par-dessus. */
     couche: z.number().int().min(0).optional(),
-    /** LDB 63 l.60 ; CRB 087 l.83 */
-    sousToute: z.literal(true).optional(),
+    /** LDB 63 l.60 ; CRB 087 l.83 ; ADE3 25 l.56-64 */
+    rangDePort: coucheDArmureSchema.optional(),
+    /** ADE3 25 l.58-64 */
+    dessousAdmis: z.array(coucheDArmureSchema).min(1).optional(),
     /** PALIER (`palierSchema`) de PA d'une armure de statbloc portée : à partir de `seuil` PA, elle est de la matière du
      *  Groupe ; absent, aucune armure de statbloc n'en est (#2948, #3456). */
     ...palierSchema.partial().shape,
@@ -59,6 +63,10 @@ const doc = document(
     variantesPieces: variantesPiecesSchema.optional(),
     /** LDB 63 l.92 ; CRB 087 l.85 */
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
+    /** LDB 63 l.66 ; ADE3 24 l.11-24 */
+    reparation: reparationDArmureSchema.optional(),
+    /** ADE3 22 l.11-19 */
+    essayage: ref('table', undefined, 'tiree').optional(),
     /** #3771 */
     rendu: ref('rendu').optional(),
     /** LDB 62 l.99 ; LDB 62 l.129 */
@@ -81,6 +89,8 @@ const doc = document(
     uneMainMonte: z.literal(true).optional(),
     /** CRB 086 l.23 */
     improviseeAPied: z.literal(true).optional(),
+    /** CRB 115 l.260 */
+    couvertSansSpecialisation: z.literal(true).optional(),
     /** LDB 62 l.74 ; LDB 62 l.101 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
   },
@@ -99,10 +109,13 @@ const doc = document(
     },
     qualities: { label: 'Qualités communes', hint: 'Qualités communes à toute la famille, fusionnées à celles de l’objet' },
     couche: { label: 'Rang de couche (armure)', hint: 'Deux armures portées qui revêtent une même pièce : celle de rang le plus haut la donne' },
-    sousToute: { label: 'Se porte sous toute armure', hint: 'Une pièce du type se porte sous n’importe quelle autre armure, sans conflit de couche' },
+    rangDePort: { label: 'Rang de port (armure)', hint: 'Couche où se porte toute pièce du type ; vide : flexible si la pièce a la Qualité Flexible, rigide sinon' },
+    dessousAdmis: { label: 'Couches admises dessous (armure)', hint: 'Seules couches qui se portent sous une pièce du type, sauf capacité « Se porte par-dessus » ; vide : toute couche inférieure' },
     seuil: { label: 'Palier de PA (armure)', hint: 'PA à partir desquels une armure de statbloc portée est de cette matière, et en prend la teinte — vide : jamais' },
     teinte: { label: 'Teinte (armure)', hint: 'Teinte d’objet que prend une pièce d’armure du Groupe, à défaut de la sienne' },
     penalitesDePort: { label: 'Pénalités de port du type (armure)', hint: 'Pénalités que donne le port de toute pièce du type, en plus de celles de la pièce' },
+    reparation: { label: 'Réparation par un héros (armure)', hint: 'Ce qu’il faut à un héros pour réparer lui-même une pièce du type ; vide : aucun héros ne la répare' },
+    essayage: { label: 'Table d’essayage (armure)', hint: 'Table que tire un héros qui essaie une pièce du type faite pour un autre ; vide : toute pièce va à tout porteur' },
     variantesPieces: { label: 'Variantes des pièces (armure)', hint: 'Apparence que prend une pièce de l’armure du Groupe, à défaut de celle que choisit sa tenue ou sa composition' },
     rendu: { label: 'Rendu du coup (arme)', hint: 'Rendu visuel et sonore d’une arme du Groupe (`rendus.json`), à défaut du sien' },
     poudre: { label: 'À poudre', hint: 'Arme ou munition à Poudre noire et d’Ingénierie' },
@@ -115,6 +128,7 @@ const doc = document(
     opposeSansMainSecondaire: { label: 'Oppose sans malus de main secondaire', hint: 'Sa Spécialisation oppose une attaque sans la pénalité de main secondaire' },
     uneMainMonte: { label: 'Tenue à une main monté', hint: 'Une arme à deux mains du Groupe se tient à une main quand son porteur est monté' },
     improviseeAPied: { label: 'Improvisée à pied', hint: 'Une arme à une main du Groupe compte comme une arme improvisée quand son porteur n’est pas monté, sauf maniement à pied' },
+    couvertSansSpecialisation: { label: 'Couvert sans Spécialisation', hint: 'Une Compétence de combat imprimée sans Spécialisation vaut pour les armes du Groupe' },
     reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas aux armes du Groupe, à défaut des leurs' },
   },
   {
@@ -134,14 +148,27 @@ const doc = document(
     affinerEntree: (entree) => affinerAvecCatalogues(
       entree
         .refine((g: { seuil?: number }) => g.seuil === undefined || g.seuil >= 0, { path: ['seuil'], message: 'le palier de PA d’un Groupe d’armure est ≥ 0' })
+        // ADE3 25 l.56
+        .superRefine((entree, ctx) => {
+          const g = entree as { id: string; kind?: Kind; matiere?: unknown; rangDePort?: string };
+          if (g.kind === 'armour' && g.matiere === undefined && g.rangDePort !== 'souple')
+            ctx.addIssue({ code: 'custom', path: ['matiere'], message: `« ${g.id} » (kind « armour ») exige « matiere », sauf au rang de port souple` });
+        })
         .refine(
           (g: { kind?: Kind; variants?: readonly { qualities?: unknown; manieAussi?: unknown; sansAugmentation?: unknown; luComme?: unknown }[] }) =>
             g.kind === 'weapon' || !g.variants?.some((v) => v.qualities !== undefined || v.manieAussi !== undefined || v.sansAugmentation !== undefined || v.luComme !== undefined),
           { path: ['variants'], message: 'seul un Groupe d’arme peut porter une variante de Qualités, de maniement ou de lecture' },
         ),
       (lire) => {
-        const cat = lire.catalogueLu('gardeRobe');
-        return (g, ctx) => varierSesPieces((g as { variantesPieces?: Readonly<Partial<Record<string, { id: string }>>> }).variantesPieces, (id) => varianteDePiece(id, cat())?.piece.id, ctx);
+        const cat = lire.catalogueLu('gardeRobe', 'table');
+        return (g, ctx) => {
+          varierSesPieces((g as { variantesPieces?: Readonly<Partial<Record<string, { id: string }>>> }).variantesPieces, (id) => varianteDePiece(id, cat())?.piece.id, ctx);
+          // ADE3 22 l.13-19
+          const essayage = (g as { essayage?: { id: string } }).essayage;
+          const table = essayage && entreeDe('effectTables', essayage.id, cat());
+          if (table?.entries.some((r) => !essaiDArmureSchema.safeParse(r.id).success))
+            ctx.addIssue({ code: 'custom', path: ['essayage'], message: `une rangée de « ${table.id} » n’est pas une issue d’essayage (${essaiDArmureSchema.options.join(', ')})` });
+        };
       },
     ),
     affinerDataset: (dataset) =>

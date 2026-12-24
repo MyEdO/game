@@ -20,7 +20,7 @@ import {
   rangeeDuSigneAuJet,
   signeAuJet,
   signesAuChoix,
-  applyStarOps,
+  appliquerLesOpsDeNaissance,
   XP_SPECIES_ACCEPTED,
   XP_CAREER_FIRST,
   XP_CAREER_TOP3,
@@ -31,6 +31,7 @@ import {
 import { careersForSpecies, offreDuJet } from '../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 import { libelleDeCouleur } from '../data/schemas/catalogue/creation';
+import { garanti } from '../lib/garanti';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDeCreation, LIVRE_DE_CREATION, REGLE_DE_L_OGRE, REGLE_DU_GNOME } from './creationDeTest.testkit';
 
@@ -109,7 +110,10 @@ describe('signeAuJet — signe astral au jet donné (ADE II, table d100)', () =>
   });
 });
 
-describe('applyStarOps — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 l.38)', () => {
+/** Les ops du signe `id`. */
+const opsDuSigne = (id: string) => garanti(entreeDe('stars', id, cat), id, 'signe').ops ?? [];
+
+describe('appliquerLesOpsDeNaissance — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 l.38)', () => {
   const baseChars = () => tableTotale(CHAR_KEYS, () => 30);
 
   it('XP_STAR_ROLLED = 25 (l.36)', () => {
@@ -119,7 +123,7 @@ describe('applyStarOps — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 
   it('applique les charMod (±carac) du signe', () => {
     const chars = baseChars();
     const talents: RefASpecialisation[] = [];
-    applyStarOps('signe-a-caracteristiques', chars, CHAR_KEYS, (t) => talents.push(t), cat);
+    appliquerLesOpsDeNaissance(opsDuSigne('signe-a-caracteristiques'), chars, CHAR_KEYS, (t) => talents.push(t));
     expect(chars.sociabilite).toBe(32);
     expect(chars.intelligence).toBe(27);
     expect(talents).toEqual([]);
@@ -128,28 +132,22 @@ describe('applyStarOps — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 
   it('octroie le Talent + applique la pénalité', () => {
     const chars = baseChars();
     const talents: RefASpecialisation[] = [];
-    applyStarOps('signe-a-talent', chars, CHAR_KEYS, (t) => talents.push(t), cat);
+    appliquerLesOpsDeNaissance(opsDuSigne('signe-a-talent'), chars, CHAR_KEYS, (t) => talents.push(t));
     expect(chars['force-mentale']).toBe(27);
     expect(talents).toEqual([{ id: 'chanceux' }]);
   });
 
   it('un charMod hors des Caractéristiques de l’espèce est ignoré (LDB 77 l.108)', () => {
     const chars = baseChars();
-    applyStarOps('signe-a-caracteristiques', chars, ['sociabilite'], () => undefined, cat);
+    appliquerLesOpsDeNaissance(opsDuSigne('signe-a-caracteristiques'), chars, ['sociabilite'], () => undefined);
     expect(chars.sociabilite).toBe(32);
     expect(chars.intelligence).toBe(30);
   });
 
   it('un Talent octroyé « Au choix » est un emplacement `choix`, à l\'adresse de son op', () => {
     const recus: [RefASpecialisation, number][] = [];
-    applyStarOps('signe-variante-b', baseChars(), CHAR_KEYS, (t, k) => recus.push([t, k]), cat);
+    appliquerLesOpsDeNaissance(opsDuSigne('signe-variante-b'), baseChars(), CHAR_KEYS, (t, k) => recus.push([t, k]));
     expect(recus).toEqual([[{ id: 'maitre-artisan', choix: true }, 0]]);
-  });
-
-  it('signe inconnu = aucun effet (pas d\'appel à addTalent)', () => {
-    const chars = baseChars();
-    applyStarOps('Inexistant', chars, CHAR_KEYS, () => { throw new Error('addTalent ne doit pas être appelé'); }, cat);
-    expect(CHAR_KEYS.every((k) => chars[k] === 30)).toBe(true);
   });
 });
 

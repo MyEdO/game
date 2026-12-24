@@ -11,7 +11,8 @@ import { catalogueSpecs, estSpecialisable, idsDe, idsDeLaSousListe } from '../ca
 import { entreeOuverte } from '../catalogue/marqueurs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
-import { conditionSchema, famillesConstruites, gameOpSchema, hasConditionSchema, hasWhatSchema, tablesDeCiblesSchema } from './mecanique';
+import { conditionSchema, famillesConstruites, gameOpSchema, hasConditionSchema, hasWhatSchema } from './mecanique';
+import { tablesDeCiblesSchema } from './valeurs';
 import { descendre, ouverts, pasDeDonnee } from './descente';
 import { valeursDe } from './meta';
 import { DEFS_DE_DOCUMENT } from '../validate';
@@ -96,7 +97,7 @@ describe('Sans Peur (Ennemi) — sa source est la sous-liste d’appartenance (L
 });
 
 describe('Condition `has` — `ref.id` résout dans le registre de son `what`', () => {
-  const REGISTRE: Record<string, TypeEntite> = { group: 'groupe', talent: 'talent', trait: 'trait', psych: 'psychology', immunity: 'damageType', objet: 'trapping' };
+  const REGISTRE: Record<string, TypeEntite> = { group: 'groupe', talent: 'talent', trait: 'trait', psych: 'psychology', immunity: 'damageType', skill: 'skill', arme: 'trapping', objet: 'trapping' };
   const WHATS = Object.keys(valeursDe(hasWhatSchema) ?? {});
   const branche = (what: string) => {
     const formes = ouverts([hasConditionSchema], { what });

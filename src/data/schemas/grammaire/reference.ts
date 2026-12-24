@@ -253,7 +253,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     if (t.alignement !== undefined && !entreeDe('traits', t.id, cat())?.capabilities?.mutationAtSpawn)
       ctx.addIssue({ code: 'custom', path: ['alignement'], message: `Trait « ${t.id} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.` });
     if (t.profilDArme !== undefined) {
-      if (!armant)
+      if (!armant && !entreeDe('traits', t.id, cat())?.attaque)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
       else if (source === 'weaponsRanged') {
         if (t.profilDArme.allonge !== undefined)
@@ -342,6 +342,13 @@ const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
 /** Le Trait posé d'un document du CATALOGUE : la Cible d'un Trait psy y est un Groupe. */
 export const traitInstanceSchema = nommerNoeud(poseDeTrait('catalogue'), { label: 'Trait' });
 
+/** Refuse la fourchette d'un Trait qu'une op accorde, à lui ou à un Trait qu'il confère : l'op ne la tire pas
+ *  (`traitsSansTirage`). #7587 */
+export function refuserLaFourchette(t: TraitPose, ctx: z.RefinementCtx, chemin: readonly (string | number)[]): void {
+  if (t.plage) ctx.addIssue({ code: 'custom', path: [...chemin, 'plage'], message: `Trait « ${t.id} » : une op accorde un Indice écrit, jamais une fourchette à tirer.` });
+  t.confere?.forEach((c, i) => refuserLaFourchette(c, ctx, [...chemin, 'confere', i]));
+}
+
 /** Un octroi d'une note « swap » (`OptionalSwap['grant']`, `engine/statEntry.ts`) : un bonus sur une Caractéristique, ou une
  *  Compétence à la valeur de Test imprimée. */
 const swapGrantSchema = z.union([
@@ -362,9 +369,11 @@ export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
   remove: traitsRetiresSchema,
   /** Un ou plusieurs octrois (Vouivre ZI : 4 — 3 caractéristiques + 1 compétence). */
   grant: listeSansCle(z.array(swapGrantSchema)),
+  /** Les Traits que la note pose à la place des retirés. TNP 23 l.31-33 */
+  ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
   size: sizeCategorySchema.optional(),
   wounds: z.number().optional(),
-}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
+}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
 
 /** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
  *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */

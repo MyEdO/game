@@ -1,25 +1,33 @@
 /** L'accueil du groupe dans l'établissement de sa scène, et ce que refusent ses gens à qui ils haïssent. GMB 33 l.19-43 ;
  *  LDB 21 l.39 ; #7489 */
 import type { Combatant } from '../engine/types';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { refLabel, sourceRefLabel } from '../data/schemas/catalogue/libelles';
 import type { RaisonDuRefus } from '../engine/journal';
 import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition } from '../engine/flowCore';
+import { groupesDe } from '../engine/groups';
 import { nomDe } from '../engine/nom';
+import { maxBy } from '../engine/pick';
+import { libelleDePsy } from '../engine/psych/ciblage';
 import { sourceCombattant } from '../engine/psychology';
 import { TALENT_D_ETIQUETTE } from '../engine/ruleRefs';
 import { psychologieQuiInterdit } from '../engine/skills';
+import { identitesDEmprunt } from '../engine/social';
 import { effectiveTalents } from '../engine/talentsPossedes';
+import type { PlayerText } from '../i18n/playerText';
 import { ccDuTesteur, conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { entiteInterlocutrice } from './dialogue';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { tableDAccueil, type AccueilDuGroupe } from './monde/accueil';
+import { accueilDuVisiteur, estDesGensDuLieu, tableDAccueil, type AccueilDuGroupe } from './monde/accueil';
 import { ficheDuPnjDeScene, type EtatDesFichesDePnj } from './monde/sceneNpc';
-import { etablissementDeLaScene } from './worldMap';
+import { sceneOuLOnEntre } from './monde/registreDesScenes';
+import { etablissementDeLaScene, regionsDe, type PlaceService } from './worldMap';
 
 /** L'accueil du groupe dans l'établissement de la scène lue : chaque héros vivant qu'on n'y connaît pas
  *  (`PlaceService.habitue`, jugée sur lui seul). `null` quand la scène n'est pas celle du groupe, ou d'un établissement à
- *  Échelon. PUR. GMB 33 l.23-25, l.35 */
+ *  Échelon. PUR. GMB 33 l.23-25, l.35 ; LDB 10 l.570 */
 export function accueilDuGroupe(s: EtatDesConditions): AccueilDuGroupe | null {
   const lieu = etablissementDeLaScene(s.worldMap, s.scene?.id);
   if (!lieu?.echelon) return null;
@@ -27,14 +35,47 @@ export function accueilDuGroupe(s: EtatDesConditions): AccueilDuGroupe | null {
   if (cc.monde?.echelonDuLieu === undefined) return null;
   const cat = catalogueDu(s);
   const { echelon, habitue, savoirVivre } = lieu;
+  const ici = regionsDe(s.worldMap, cc.monde.positionDuGroupe ?? undefined);
   return {
     echelon,
     table: tableDAccueil(lieu),
     visiteurs: s.party.filter((h) => !h.dead && !(habitue && evalCondition(habitue, ccDuTesteur(cc, h, cat), cat))).map((heros) => ({
       heros,
       sansEtiquette: savoirVivre !== undefined && !effectiveTalents(heros, cat).some((x) => x.talentId === TALENT_D_ETIQUETTE && x.spec === savoirVivre),
+      emprunts: identitesDEmprunt(heros, ici, cat),
     })),
   };
+}
+
+/** L'accueil que l'établissement réserve au héros `id` : son nom, les Traits qu'il y vaut, son écart, l'étiquette du lieu
+ *  quand son absence change ces Traits (`null` sinon), et la source de la table d'accueil, si elle en a une. MyEdO/game#7489 */
+export interface VisiteurEnVue { id: string; nom: PlayerText; traits: PlayerText[]; ecart: number; etiquette: PlayerText | null; source: PlayerText | null }
+
+/** Ce que l'établissement `lieu` du lieu du groupe réserve à chaque héros vivant avant qu'il n'entre : l'accueil de sa scène
+ *  (`accueilDuGroupe`, `sceneOuLOnEntre`), au plus grand écart devant ses gens (`estDesGensDuLieu`) ; rien de qui n'y vaut
+ *  aucun Trait. PUR. GMB 33 l.19-43 */
+export function visiteursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, lieu: PlaceService): VisiteurEnVue[] {
+  const scene = lieu.echelon && lieu.scene && (s.scene?.id === lieu.scene.id ? s.scene : sceneOuLOnEntre(s, lieu.scene.id));
+  const sur = scene && { ...s, scene };
+  const accueil = sur && accueilDuGroupe(sur);
+  if (!accueil) return [];
+  const cat = catalogueDu(s);
+  const { source } = findEffectTableById(accueil.table, cat);
+  const publics = scene.entities.flatMap((e) => {
+    const c = ficheDuPnjDeScene(sur, e.id, null);
+    return c && estDesGensDuLieu(c, accueil.echelon, cat) ? [groupesDe(c, cat)] : [];
+  });
+  return accueil.visiteurs.flatMap((v) => {
+    const pire = maxBy(publics, (devant) => accueilDuVisiteur(accueil, v, devant, cat).ecart);
+    if (!pire) return [];
+    const traitsDe = (sansEtiquette: boolean) => accueilDuVisiteur(accueil, { ...v, sansEtiquette }, pire.item, cat).traits.map((p) => libelleDePsy(p.type, undefined, undefined, cat));
+    const traits = traitsDe(v.sansEtiquette);
+    return traits.length ? [{
+      id: v.heros.id, nom: nomDe(v.heros), traits, ecart: pire.value,
+      etiquette: traitsDe(false).join() === traits.join() ? null : refLabel('talents', { id: TALENT_D_ETIQUETTE, spec: lieu.savoirVivre }, undefined, cat),
+      source: source ? sourceRefLabel(source, cat) : null,
+    }] : [];
+  });
 }
 
 /** Ce que lit le verdict d'un personnage de la scène sur les héros présents. */

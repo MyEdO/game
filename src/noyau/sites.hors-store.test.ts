@@ -15,6 +15,8 @@ import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { refusDeDepart } from './travelFlow';
+import type { CascadeRoll } from './pendings';
+import { cibleDe, evaluateTest } from '../engine/tests';
 import { siteDuLieuEnVue, siteEnVue } from './sites';
 import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, REGLE_DU_SITE, poserLaTableDesSites } from './sites.testkit';
 
@@ -124,7 +126,11 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     b.setState((s) => ({ party: s.party.map((h) => (h.id === HEROS ? { ...h, activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'perception' }, bonus: 2 }] }] as never } : h)) }));
     b.actions.entrerAuSite(RANGEES.ensevelie);
     b.actions.fouillerLeSite(HEROS, FOUILLES.aTest);
-    expect(b.getState().pendingCascade?.participants[0]?.bonusSlOnSuccess).toBe(2);
+    const etape = () => b.getState().pendingCascade!.participants[0];
+    b.actions.jetLancer('cascade', etape().id);
+    b.actions.jetImposerLeResultat('cascade', 1, etape().id);
+    const { result, ...ligne } = etape();
+    expect((result as CascadeRoll).sl - evaluateTest(1, cibleDe({ ...ligne, target: ligne.target! })).sl).toBe(2);
   });
 
   it('à Test, répétable : chaque réussite, derrière sa défense franchie, rapporte et dit la conséquence de sa prise, la fouille reste ouverte', () => {
@@ -153,7 +159,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(b.getState().site?.closes).toEqual([FOUILLES.dePiste]);
   });
 
-  it('refus : hors site, fouille absente de la rangée, héros hors du groupe, héros mort', () => {
+  it('refus : hors site, fouille absente de la rangée, héros hors du groupe, héros mort ou Inconscient', () => {
     const b = banc();
     b.actions.fouillerLeSite(HEROS, FOUILLES.aTestRepetable);
     expect(dernierRefus(b)).toEqual({ motif: 'horsSite' });
@@ -162,9 +168,12 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(dernierRefus(b)).toEqual({ motif: 'fouilleAbsente', rangee: 'Vivante' });
     b.actions.fouillerLeSite('inconnu', FOUILLES.defense);
     expect(dernierRefus(b)).toEqual({ motif: 'herosAbsentDuGroupe' });
-    b.setState({ party: b.getState().party.map((h) => (h.id === HEROS ? { ...h, dead: true } : h)) });
-    b.actions.fouillerLeSite(HEROS, FOUILLES.defense);
-    expect(dernierRefus(b)).toEqual({ motif: 'horsDEtat', qui: 'A' });
+    const groupe = b.getState().party;
+    for (const etat of [{ conditions: [{ id: 'inconscient', value: 1 }] }, { dead: true }]) {
+      b.setState({ party: groupe.map((h) => (h.id === HEROS ? { ...h, ...etat } : h)) });
+      b.actions.fouillerLeSite(HEROS, FOUILLES.defense);
+      expect(dernierRefus(b)).toEqual({ motif: 'horsDEtat', qui: 'A' });
+    }
     expect(siteEnVue(b.getState())?.fouilles[0].gestes.map((g) => g.refus)).toEqual([{ motif: 'horsDEtat', qui: 'A' }, null]);
   });
 

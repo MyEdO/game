@@ -3,8 +3,8 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * EFFETS DE SCÈNE — les variantes de l'union `Effect` en zod, plus le `Flow` de scène (`Flow<Effect>`).
  * Avec la feuille `ops` (`EffectOp`, possédée par le moteur), l'union porte le compte de membres
  * du doc généré `docs/campagne-effects.md`. C'est la DÉFINITION : l'union `Effect`
- * ci-dessous compose ses variantes par `z.infer` ; seules les quatre variantes qui portent un `Flow`
- * (`delayedEffect`, `petitePriere`, `setObjective`, `confierUneActivite`) gardent un corps manuscrit, parce qu'`Effect` et `Flow<Effect>` sont MUTUELLEMENT récursifs et
+ * ci-dessous compose ses variantes par `z.infer` ; seules les cinq variantes qui portent un `Flow`
+ * (`delayedEffect`, `petitePriere`, `setObjective`, `confierUneActivite`, `seFaireAider`) gardent un corps manuscrit, parce qu'`Effect` et `Flow<Effect>` sont MUTUELLEMENT récursifs et
  * qu'une récursion mutuelle en deux `discriminatedUnion` inférés ne compile pas (TS7022) : le
  * montage qui tient est `z.ZodType<T> = z.lazy(…)`, où le type manuscrit est l'ANNOTATION.
  *
@@ -50,6 +50,7 @@ import {
   controleDesMethodesDIntrigue,
   rangeeDeMethodeSchema,
   controleDuVivreDeCale,
+  coutChiffreSchema,
   effectOpDeSceneSchema,
   executantSchema,
   executeesDe,
@@ -213,7 +214,9 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   appraiseTriedDay: z.number().optional(),
   /** Valeur de marché propre posée sur l'instance (ex. pièces de monstre récoltées, `ZI`). */
   price: moneyPartialSchema.optional(),
-})), { type: { label: "type"  }, objet: { label: "objet" }, qty: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, apparence: { label: "apparence" }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" } });
+  /** ZI 13 l.388-394 */
+  recolte: enumNomme({ fraiche: 'Fraîche', conservee: 'Conservée' }).optional(),
+})), { type: { label: "type"  }, objet: { label: "objet" }, qty: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, apparence: { label: "apparence" }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" }, recolte: { label: "récoltée sur une dépouille", hint: "Son âge court du don" } });
 
 /** La chance, en pour cent, que décide un d100 d'un don (`givePossession`). ADE3 69 l.7-11 */
 const chanceDuDonSchema = z.number().int().min(1).max(99);
@@ -246,13 +249,13 @@ export const givePossessionSchema = nommerChamps(z.strictObject({
   if (v.fretEnRabais !== undefined && (v.parmi === undefined || v.auHasard || v.nature !== 'navire')) ctx.addIssue({ code: 'custom', message: 'givePossession : `fretEnRabais` réduit le prix du navire que choisit la composition (`parmi`)', path: ['fretEnRabais'] });
 }), { type: { label: "type"  }, nature: { label: "nature"  }, ref: { label: "référence" }, parmi: { label: "au choix parmi" }, auHasard: { label: "tirée au hasard" }, chance: { label: "chance, en pour cent" }, jeune: { label: "jeune" }, heroId: { label: "héros" , texte: { regime: "technique"} }, auLieu: { label: "au lieu du groupe" }, fretEnRabais: { label: "fret en rabais" } });
 
-/** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant sa
- *  compagnie. #5252 */
+/** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant son
+ *  camp adverse. #5252 */
 const rencontreDeStartCombat = controlerSousPortee(ref(RENCONTRES_DE_LA_SCENE), RENCONTRES_DE_LA_SCENE, (valeur, entree) => {
   const id = typeof valeur.id === 'string' ? valeur.id : undefined;
   const rencontre = id === undefined ? undefined : entree(id);
   return estObjet(rencontre) && rencontre.adversaire !== undefined
-    ? [{ path: ['id'], message: `la rencontre « ${id} » oppose une compagnie de héros (adversaire) : elle s’ouvre à l’entrée en scène, qui nomme la compagnie, jamais par un effet « startCombat ».` }]
+    ? [{ path: ['id'], message: `la rencontre « ${id} » attend un camp adverse (adversaire) : elle s’ouvre à l’entrée en scène, qui le nomme, jamais par un effet « startCombat ».` }]
     : [];
 });
 
@@ -626,16 +629,17 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
-/** Engage à gages la personne `personne` dans la compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa
- *  carrière sous l'édition de la partie, un nom de son espèce ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
+/** Engage à gages la personne `personne`, ou l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`), dans la
+ *  compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
+ *  de son espèce ou celui de l'expert ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
  *  établissement l'écrit sans `lieu` ni `compagnie`, que sa prise remplit (`avecLEtablissement`). LDB 75 l.5-7 ;
  *  CRB 101 l.13 ; MyEdO/game#7489 */
 export const engagerAGagesSchema = nommerChamps(z.strictObject({
   type: z.literal('engagerAGages'),
-  personne: executantSchema,
+  personne: z.union([executantSchema, nommerNoeud(z.literal('expert'), { label: 'expert connu' })]),
   lieu: refDeLieuSchema.optional(),
   compagnie: compagnieDeLaPartieSchema.optional(),
-}), { type: { label: "type" }, personne: { label: "personne" }, lieu: { label: "lieu", hint: "L’établissement que la personne quitte" }, compagnie: { label: "compagnie" } });
+}), { type: { label: "type" }, personne: { label: "personne", hint: "« expert » : celui que connaît le héros qui joue l’effet" }, lieu: { label: "lieu", hint: "L’établissement que la personne quitte" }, compagnie: { label: "compagnie" } });
 
 /** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
 export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
@@ -797,7 +801,7 @@ export const petitePriereSchema = z.strictObject({
 });
 
 /** Activité d'interlude menée pour le héros employeur, le porteur du Flow sinon le meneur : `executant` en jette le Test, ses
- *  conséquences vont à l'employeur, qui n'y dépense aucune Activité (`ouvrirLActiviteConfiee`). `revers`, joué après elles
+ *  conséquences vont à l'employeur, qui n'y dépense aucune Activité (`jouerLActiviteConfiee`). `revers`, joué après elles
  *  au même jet : ses Conditions en lisent le DR (`slThreshold`) et la Maladresse (`maladresse`). HOW 02 l.17 ;
  *  HOW 09 l.7-11 ; MyEdO/game#7489 */
 export const confierUneActiviteSchema = z.strictObject({
@@ -809,7 +813,18 @@ export const confierUneActiviteSchema = z.strictObject({
   },
 });
 
-/** Effet PROGRAMMÉ (Lot 0, étendu #668) — l'une des QUATRE variantes dont le corps reste manuscrit :
+/** Aide payée à l'interlude : l'employé de la carrière `carriere` aide le héros employeur, le porteur du Flow sinon le
+ *  meneur, qui joue `aide` selon la Conscience professionnelle de l'employé (`ouvrirLeTravailPaye`). HOW 02 l.17 ;
+ *  AA 09 l.450-471 ; MyEdO/game#7472 */
+export const seFaireAiderSchema = z.strictObject({
+  type: z.literal('seFaireAider'),
+  carriere: ref('career'),
+  get aide() {
+    return sceneFlowSchema;
+  },
+});
+
+/** Effet PROGRAMMÉ (Lot 0, étendu #668) — l'une des CINQ variantes dont le corps reste manuscrit :
  *  elle porte un `Flow`, donc elle est MUTUELLEMENT récursive avec l'union `Effect`, et ce
  *  corps est l'ANNOTATION de `delayedEffectSchema`. */
 export type DelayedEffect = { type: 'delayedEffect'; flow: FlowDeScene; cancelFlag?: string; auProchainInterlude?: true } & ScheduleSpec;
@@ -836,6 +851,9 @@ export type SetObjective = {
 /** Activité confiée — quatrième variante récursive (son `revers` est un `Flow`) ; ANNOTE `confierUneActiviteSchema`. */
 export type ConfierUneActivite = { type: 'confierUneActivite'; activite: { id: string }; executant: z.output<typeof executantSchema>; revers?: FlowDeScene };
 
+/** Aide payée — cinquième variante récursive (son `aide` est un `Flow`) ; ANNOTE `seFaireAiderSchema`. */
+export type SeFaireAider = { type: 'seFaireAider'; carriere: { id: string }; aide: FlowDeScene };
+
 /** Flow JOUABLE de la couche monde : feuille `Effect` complète, Test et coût du moteur (`FlowTest`, enjeu de
  *  catalogue ; `$indice`). Un `FlowDeScene` en est une instance ; l'inverse n'est pas vrai. */
 export type Flow = CoreFlow<Effect>;
@@ -851,7 +869,7 @@ export type TestEtendu = z.infer<typeof extendedTestSchema>;
 
 /**
  * Union des variantes d'effet de scène + la feuille `ops`. Chaque variante est le
- * `z.infer` de son schéma ci-dessus, hors `DelayedEffect`/`PetitePriere`/`SetObjective`/`ConfierUneActivite` (manuscrites). `EffectOp` (`type:'ops'`) est le membre POSSÉDÉ par le moteur
+ * `z.infer` de son schéma ci-dessus, hors `DelayedEffect`/`PetitePriere`/`SetObjective`/`ConfierUneActivite`/`SeFaireAider` (manuscrites). `EffectOp` (`type:'ops'`) est le membre POSSÉDÉ par le moteur
  * (feuille par défaut du `Flow<E>` générique).
  */
 export type Effect =
@@ -911,6 +929,7 @@ export type Effect =
   | z.infer<typeof openCharacterCreatorSchema>
   | z.infer<typeof interludeSchema>
   | ConfierUneActivite
+  | SeFaireAider
   | z.infer<typeof grantFavorSchema>
   | z.infer<typeof leverLaRuineSchema>
   | z.infer<typeof leverLeBlocusSchema>
@@ -992,6 +1011,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openCharacterCreatorSchema,
     interludeSchema,
     confierUneActiviteSchema,
+    seFaireAiderSchema,
     grantFavorSchema,
     leverLaRuineSchema,
     leverLeBlocusSchema,
@@ -1011,7 +1031,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
 /** L'arbre `arbreDeFlow` (`grammaire/mecanique.ts`) de feuille l'union `Effect`, de Test `testDeSceneSchema`
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est
  *  `FlowDeScene`. */
-export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, z.number(), testDeSceneSchema).superRefine((flow, ctx) => {
+export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutChiffreSchema, testDeSceneSchema).superRefine((flow, ctx) => {
   for (const chemin of participantsHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
 });
 
@@ -1104,6 +1124,7 @@ nommerEffet(waterExposureSchema, "Exposition à l’eau souillée");
 nommerEffet(restSchema, "Repos");
 nommerEffet(interludeSchema, "Entre deux aventures");
 nommerEffet(confierUneActiviteSchema, "Confier une Activité");
+nommerEffet(seFaireAiderSchema, "Se faire aider à une Activité");
 nommerEffet(setTimeSchema, "Régler l’heure");
 nommerEffet(delayedEffectSchema, "Effet différé");
 nommerEffet(transitionSchema, "Transition de scène");
@@ -1133,5 +1154,6 @@ export function libelleEffet(type: Effect['type']): PlayerText {
 }
 
 nommerChamps(confierUneActiviteSchema, { type: { label: "type" }, activite: { label: "Activité" }, executant: { label: "exécutant" }, revers: { label: "revers" } });
+nommerChamps(seFaireAiderSchema, { type: { label: "type" }, carriere: { label: "carrière" }, aide: { label: "aide" } });
 nommerChamps(delayedEffectSchema, { type: { label: "type"  }, flow: { label: "enchaînement", transparent: true }, cancelFlag: { label: "drapeau d’annulation" , texte: { regime: "technique"} }, auProchainInterlude: { label: "à l’ouverture de l’interlude suivant" }, ...scheduleMeta });
 nommerChamps(petitePriereSchema, { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, reward: { label: "récompense" } });

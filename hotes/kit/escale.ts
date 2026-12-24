@@ -14,7 +14,7 @@ import { cadre, esc, ouvrir, picto, plaque, retour } from './kit';
 import { auxSeparateurs } from './listes';
 import { defile } from './pages';
 import { recitDeLaScene } from './scene';
-import { nom } from './textes';
+import { nom, rubrique } from './textes';
 
 /** Le gabarit de l'escale. */
 export const ESCALE = {
@@ -25,6 +25,9 @@ export const ESCALE = {
   ],
   socle: ['groupe.heros'], geste: 'fenetre.gestes', classe: 'lieu',
 } as const satisfies Gabarit;
+
+/** Ce que le trajet a laissé, sous les départs quand le lieu en a. */
+const RECIT = 'Récit de voyage';
 
 /** La carte de l'escale : son dessin (HTML), le titre de son ruban quand elle en porte un. */
 export interface CarteDeLEscale { dessin: string; ruban?: string }
@@ -52,12 +55,12 @@ export function escale(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, { avis = ''
     nom: lieu.nom, classe: ESCALE.classe, decor,
     cadres: [
       cartoucheAuTitre({ icone: d.icone(lieu.icone ?? ESCALE.titre.icone), nom: esc(lieu.nom), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
-        sous: [auxSeparateurs(ligneDe(lieu, 'sous')?.texte ?? ''), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, '#c9b995') : ''} ${esc(ciel.libelle)}`] : [])] }),
+        sous: [auxSeparateurs(ligneDe(lieu, 'sous')?.texte ?? ''), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, 'var(--creme-2)') : ''} ${esc(ciel.libelle)}`] : [])] }),
       recitDeLaScene({ avis, ...(recit ? { sur: recit.detail ?? '', textes: [recit.texte], lieu: !!recit.detail } : {}) }),
       services.length ? `<div id="scene-du-commerce"${serre === 'hotes' ? '' : ' class="en-deux"'} data-piece="${serre}" ${place(CADRES[serre])}>${defile(services.map((e) => hoteDuLieu(e, d)).join(''), { liste: true })}</div>` : '',
       carte ? cadre(carte.dessin, { fond: 'parchemin', ...(carte.ruban ? { ruban: esc(carte.ruban) } : {}), attrs: `id="carte-du-lieu" data-piece="vignette" ${place(CADRES.vignette)}` }) : '',
       laCarte ? ouvrir(esc(laCarte.libelle), d.icone(laCarte.icone ?? 'interface/rechercher'), `data-piece="ouvrir-1" ${place(CADRES['ouvrir-1'])} ${gesteDuBouton(laCarte)}`) : '',
-      departs.length || reste.length ? cadre(colonneAuxPlaces('colonne-droite-basse', { corps: dessinerLesElements(reste, d) + departs.map((e) => depart(e, d)).join('') }), { fond: 'bois', ruban: esc(ligneDe(lieu, 'departs')?.texte ?? ESCALE.cadres[1].ruban), attrs: `id="partir" data-piece="colonne-droite-basse" ${place(CADRES['colonne-droite-basse'])}` }) : '',
+      departs.length || reste.length ? cadre(colonneAuxPlaces('colonne-droite-basse', { corps: departs.map((e) => depart(e, d)).join('') + (departs.length && reste.length ? rubrique({ texte: RECIT }) : '') + dessinerLesElements(reste, d) }), { fond: 'bois', ruban: esc(departs.length ? ligneDe(lieu, 'departs')?.texte ?? ESCALE.cadres[1].ruban : RECIT), attrs: `id="partir" data-piece="colonne-droite-basse" ${place(CADRES['colonne-droite-basse'])}` }) : '',
       bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuHeros(lieu, h, d)),
       sortie ? retour(esc(sortie.libelle), d.icone(sortie.icone ?? 'interface/sortir'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(sortie)}`) : '',
     ].join(''),

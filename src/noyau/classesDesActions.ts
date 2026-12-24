@@ -51,14 +51,14 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   armerLeMode: 'invité', armerLAttaque: 'invité', lancerLAttaqueDeZone: 'invité', prendreLaVisee: 'invité',
   rechargerLArme: 'invité', mettreFinALEntrave: 'invité', approvisionnerLArme: 'invité', basculerLeModeDeTouche: 'invité', basculerLaPosture: 'invité',
   aspergerDEau: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
-  seRelever: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité',
-  entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité',
+  seRelever: 'invité', seMettreATerre: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité',
+  entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité', calmerLaMonture: 'invité', dirigerLaMonture: 'invité', prendreLaStation: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
   ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', chanterLaChanson: 'invité',
   annulerLeDeplacement: 'invité', terminerLeTour: 'invité', desarmerLeMode: 'invité',
   // Les gestes d'un lanceur et d'un porteur, en combat comme hors combat : `netOwnership.ROUTES`.
   incanterLeSort: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', seRemettre: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
-  prendreLaPanoplie: 'invité', depenserLaDetermination: 'invité',
+  prendreLaPanoplie: 'invité', basculerLaVisiere: 'invité', depenserLaDetermination: 'invité',
   // Le franchissement d'une arête (escalade, chute volontaire, enjambement d'une croisée #700) : la possession de l'actif
   // (repli universel) ; la DÉCLARATION de rangée d'une chute est routée par le siège du tombant (`netOwnership`).
   franchirLArete: 'invité',
@@ -101,20 +101,21 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ═══ invité : ce que possède un héros — sa progression (PX), son historique, ses faveurs, ses panoplies (1ᵉʳ argument),
   // ses objets (le porteur de l'objet, lu dans l'état) et ses possessions (leur propriétaire, `siegeDe`) : le siège de
   // son propriétaire, `netOwnership.ROUTES` (#5287). ═══
-  acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', acheterLeSort: 'invité', entrainerLaMainSecondaire: 'invité',
+  acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', acheterLeTrait: 'invité', donnerDesPx: 'invité', acheterLeSort: 'invité', entrainerLaMainSecondaire: 'invité',
   fixerLAmbition: 'invité',
   changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', prendreDansSesPoches: 'invité', ecrireLHistorique: 'invité',
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
-  equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeParchemin: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
-  designerLeComposant: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité',
+  equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeParchemin: 'invité', nourrirLObjet: 'invité', libererLOccupant: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
+  designerLeComposant: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité', reparerParLeMetier: 'invité',
+  reparerLeMecanisme: 'invité', forcerLeMecanisme: 'invité',
   cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',
   remiserLaPossession: 'invité', embarquer: 'invité', debarquer: 'invité', monterLaBete: 'invité', quitterLaSelle: 'invité',
   // L'approvisionnement d'une pièce, geste de combat comme `approvisionnerLArme` : la possession de l'actif (repli
   // universel).
   approvisionnerLaPiece: 'invité',
-  // L'ordre d'une compagnie au tour de campagne : le siège qui la tient (`siegeDeLaCompagnie`, MyEdO/game#5221).
-  ordonner: 'invité',
+  // L'ordre d'une compagnie au tour de campagne, ses hommes, leur solde, l'indemnité des habitants et le poste d'un de ses héros : le siège qui la tient (`siegeDeLaCompagnie`, MyEdO/game#5221).
+  ordonner: 'invité', affecterDesHommes: 'invité', fixerLaSolde: 'invité', indemniserLesHabitants: 'invité', prendreLePoste: 'invité', quitterLeCommandement: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
   // (LDB 12 l.137), le pas, le pivot du regard et le meneur commun.

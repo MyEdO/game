@@ -36,11 +36,13 @@ import {
   type ModLine,
   type ModificateursDuTest,
   type TestIds,
+  type ActiveEffect,
+  type TransmetteurDeMaladie,
 } from './types';
 import type { Duration } from './duration';
 import { formatDice, type DiceSpec } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
-import { evalCondition, flattenFlow, isEffectOp, spellOps, type Condition, type FlowTestNode } from './flowCore';
+import { avecLeContexteDEtat, evalCondition, flattenFlow, isEffectOp, spellOps, type Condition, type FlowTestNode } from './flowCore';
 import type { IssueDeTest } from './issueDeTest';
 import { localisationDeLaZone } from './localisations';
 import { buildActorView } from './actorView';
@@ -58,7 +60,9 @@ import type { PlayerText } from '../i18n/playerText';
 import { causeDuDecesDe, fateSaveOrDie } from './fortune';
 import { loseWounds, poserLEtat } from './conditions';
 import { campOf } from './relations';
+import { groupMatch } from './groups';
 import { suspendSource, effetsAgissants } from './suspension';
+import { traitCapability } from './traits/dispatch';
 import {
   activeSymptoms,
   diseasePassiveOps,
@@ -145,6 +149,8 @@ export interface Disease {
   symptoms: (DiseaseSymptom & { deLaLocalisation?: true; incise?: true })[];
   /** `sequelle` : guérie, elle garde ses seuls symptômes `jusquALaPerte`, sans Durée. LDB 20 l.176 */
   phase: 'incubation' | 'active' | 'sequelle';
+  /** La créature qui l'a transmise (`DiseaseExposure.transmetteur`). MSRC 04 l.227 */
+  transmetteur?: TransmetteurDeMaladie;
   /** MINUTES restantes dans la phase courante (incubation, puis durée active). Base = la minute
    *  (`clock.ts`) → une incubation/durée sous-journalière (heures/minutes) est décomptée fidèlement. */
   minutesLeft: number;
@@ -298,13 +304,21 @@ const ouvrirLeTempsDu = (p: PorteurDeMaladies, dz: Disease, ouvrir: OuvreurDeTem
 export function suspendSymptom(c: Combatant, symptomId: string, duration: Duration, label: string, effectId?: string): void {
   suspendSource(c, srcSymptome(symptomId), duration, label, effectId);
 }
+/** `par`, s'il est connu, est-il du Groupe et porte-t-il le Trait que `transmise` nomme ? MSRC 04 l.227 */
+const transmisePar = (transmise: NonNullable<NonNullable<ActiveEffect['diseaseTestMod']>['transmise']>, par: TransmetteurDeMaladie | undefined, cat: Catalogue): boolean =>
+  !!par && (!transmise.groupe || groupMatch(transmise.groupe.id, par.groupes, cat)) && (!transmise.trait || par.traits.includes(transmise.trait.id));
+
 /** Ce qui modifie un Test contre la maladie `diseaseName` : bonus d'effet, Infection, résidu, et l'Avantage du survivant
- *  qui ne la porte pas (Test de Contraction). LDB 72 l.28 ; MSRC 16 l.138 ; CRB 039 l.29 ; CRB 024 l.50-54 */
-export function diseaseTestModLines(c: Combatant, diseaseName: string, cat: Catalogue = catalogueDuProcessus()): ModificateursDuTest {
+ *  qui ne la porte pas (Test de Contraction) ; `transmetteur`, la créature qui la transmet, sinon celle que garde la
+ *  maladie portée. MSRC 04 l.227 ; LDB 72 l.28 ; MSRC 16 l.138 ; CRB 039 l.29 ; CRB 024 l.50-54 */
+export function diseaseTestModLines(
+  c: Combatant, diseaseName: string, cat: Catalogue = catalogueDuProcessus(),
+  transmetteur: TransmetteurDeMaladie | undefined = c.diseases?.find((d) => d.id === diseaseName)?.transmetteur,
+): ModificateursDuTest {
   const lignes: ModLine[] = [];
   for (const e of effetsAgissants(c)) {
     const m = e.diseaseTestMod;
-    if (!m || (m.diseases && !m.diseases.includes(diseaseName)) || !m.amount) continue;
+    if (!m || (m.diseases && !m.diseases.includes(diseaseName)) || (m.transmise && !transmisePar(m.transmise, transmetteur, cat)) || !m.amount) continue;
     // Renvoi Codex : l'entité SOURCE de l'effet quand elle est propagée, sinon la MALADIE que ce
     // modificateur vise — jamais une chip nue.
     lignes.push({ label: e.label, famille: 'jet', value: m.amount, ref: effectRef(e) ?? { category: 'maladies', id: diseaseName } });
@@ -388,7 +402,10 @@ const TEST_RESISTANCE: TestIds = Object.freeze({ skill: { id: 'resistance' } });
 /** Ce que le nœud NOMME comme testé — la forme que le producteur DIT à la porte (`UpkeepDeferTest.test`),
  *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE,
  *  LDB 20 l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
-export const idsDuNoeud = (node: FlowTestNode): TestIds => idsDuSujet(node.test);
+export function idsDuNoeud(node: FlowTestNode): TestIds {
+  const { contexte } = avecLeContexteDEtat(node).test;
+  return { ...idsDuSujet(node.test), ...(contexte ? { contexte } : {}) };
+}
 
 function idsDuSujet({ skill, characteristic }: SujetDuJet): TestIds {
   if (skill) return { skill, ...(characteristic ? { characteristic } : {}) };
@@ -522,11 +539,13 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
 
 /** Pourquoi un Test de Contraction de `diseaseName` ne tomberait pas pour `c` : il la porte déjà, il en est immunisé, ou
  *  il ne répond pas à la Condition `neToucheQue` de la maladie ou répond à `epargne`, que le porteur sans fiche (équipage collectif) ne remplit
- *  jamais ; `null` s'il tombe. Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ;
+ *  jamais ; `null` s'il tombe. `magique` : la source l'est, ou elle est déjà jugée ; toute autre laisse indemne un porteur
+ *  d'`etatsDeSourceMagique` (VDM 13 l.518). Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ;
  *  Lustria 79 l.101, l.111, l.134 */
-export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
+export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue, magique = false): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
   if ((c.diseases ?? []).some((d) => d.id === diseaseName && d.phase !== 'sequelle')) return sans('porteur');
+  if (!magique && 'traits' in c && traitCapability((c as Combatant).traits, 'etatsDeSourceMagique', cat)) return sans('immunise');
   const suite = entreeDe('maladies', diseaseName, cat)?.apresGuerison;
   if (survecue(c, diseaseName) && (suite === 'immunite' || suite === 'accoutumance')) return sans('immunise');
   const { neToucheQue, epargne } = entreeDe('maladies', diseaseName, cat) ?? {};
@@ -541,13 +560,15 @@ function repond(c: PorteurDeMaladies, condition: Condition, cat: Catalogue): boo
 }
 
 /** Un Test de Contraction de `diseaseName` tomberait-il pour `c` (`contractionSansObjet`) ? */
-export const contractionDue = (c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): boolean =>
-  contractionSansObjet(c, diseaseName, cat) === null;
+export const contractionDue = (c: PorteurDeMaladies, diseaseName: string, cat: Catalogue, magique = false): boolean =>
+  contractionSansObjet(c, diseaseName, cat, magique) === null;
 
 /** Pourquoi une EXPOSITION à `diseaseName` le jour `jour` ne demanderait pas de Test à `c` : l'état du porteur
- *  (`contractionSansObjet`), ou une protection de ce jour (`protegerDeLaMaladie`). CRB 039 l.29, l.201 ; LDB 09 l.265 */
+ *  (`contractionSansObjet`), ou une protection de ce jour (`protegerDeLaMaladie`). Un porteur d'`etatsDeSourceMagique` ne
+ *  retient d'exposition que magique (op `exposeDisease`). CRB 039 l.29, l.201 ; LDB 09 l.265 ; VDM 13 l.518 */
 export function expositionSansObjet(c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
-  const etat = contractionSansObjet(c, diseaseName, cat);
+  const retenue = 'diseaseExposure' in c && !!(c as Combatant).diseaseExposure?.some((e) => e.disease === diseaseName);
+  const etat = contractionSansObjet(c, diseaseName, cat, retenue);
   if (etat) return etat;
   return (c.protectionsDeMaladie ?? []).some((p) => p.maladie === diseaseName && p.jour === jour)
     ? { op: 'contractDisease', maladie: diseaseName, cause: 'protege' }
@@ -579,11 +600,12 @@ export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: 
   entreeDeFait(p, { genre: 'dureeDeMaladie', cible: p.id, camp: campOf(p), id, valeur: jours });
 
 /** LA contraction de la maladie `id` par `p`, seule pose d'une maladie neuve : refusée à un porteur ou à un immunisé
- *  (`contractionDue`), à l'incubation de sa donnée, ou instantanée (`incubation` 0). LDB 20 l.10-14, l.27, l.127-129 */
-function contracter(p: PorteurDeMaladies, id: string, ouvrir: OuvreurDeTemps, incubation: 0 | undefined, cat: Catalogue): Applique {
-  if (!contractionDue(p, id, cat)) return [];
+ *  (`contractionDue`), à l'incubation de sa donnée, ou instantanée (`incubation` 0) ; `transmetteur`, la créature qui l'a transmise. LDB 20 l.10-14, l.27, l.127-129 */
+function contracter(p: PorteurDeMaladies, id: string, ouvrir: OuvreurDeTemps, incubation: 0 | undefined, cat: Catalogue, transmetteur?: TransmetteurDeMaladie): Applique {
+  if (!contractionDue(p, id, cat, true)) return [];
   const dz = contractDisease(id, { porteur: p, ...(incubation === 0 ? { incubation } : {}) }, cat);
   if (!dz) return [];
+  if (transmetteur) dz.transmetteur = transmetteur;
   p.diseases = [...(p.diseases ?? []), dz];
   ouvrirLeTempsDu(p, dz, ouvrir);
   return [entreeDeMaladie(p, dz.id, { issue: 'contractee', valeur: 1 })];
@@ -597,10 +619,10 @@ export function applyContraction(
   success: boolean,
   ouvrir: OuvreurDeTemps,
   jour: number,
-  opts: { instant?: boolean } | undefined = undefined,
+  opts: { instant?: boolean; transmetteur?: TransmetteurDeMaladie } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Applique {
-  if (!success) return contracter(c, diseaseName, ouvrir, opts?.instant ? 0 : undefined, cat);
+  if (!success) return contracter(c, diseaseName, ouvrir, opts?.instant ? 0 : undefined, cat, opts?.transmetteur);
   if (survivantAvecAvantage(c, diseaseName, cat)) protegerDeLaMaladie(c, [diseaseName], jour);
   accoutumer(c, diseaseName, cat);
   return [];
@@ -618,17 +640,21 @@ export function contagiousDiseases(c: PorteurDeMaladies, cat: Catalogue = catalo
 }
 
 /** Les `expositions` après l'op `exposeDisease` `o` : entrée neuve, ou fusion avec celle de la même maladie
- *  qui garde la plus dure (cran le plus bas, `instant` si l'une l'impose). PUR. LDB 20 l.25/51 ; EDO App.2 l.228-230 */
-export function exposerALaMaladie(expositions: readonly DiseaseExposure[] | undefined, o: Extract<GameOp, { op: 'exposeDisease' }>): DiseaseExposure[] {
+ *  qui garde la plus dure (cran le plus bas, `instant` si l'une l'impose) et ce que les deux sources ont en commun ;
+ *  `transmetteur`, la créature qui expose. PUR. LDB 20 l.25/51 ; EDO App.2 l.228-230 ; MSRC 04 l.227 */
+export function exposerALaMaladie(expositions: readonly DiseaseExposure[] | undefined, o: Extract<GameOp, { op: 'exposeDisease' }>, transmetteur?: TransmetteurDeMaladie): DiseaseExposure[] {
   const maladie = o.disease.id;
-  const entry: DiseaseExposure = { disease: maladie, ...(o.difficultyShift ? { difficultyShift: o.difficultyShift } : {}), ...(o.incubation === 'instant' ? { instant: true } : {}) };
+  const entry: DiseaseExposure = { disease: maladie, ...(o.difficultyShift ? { difficultyShift: o.difficultyShift } : {}), ...(o.incubation === 'instant' ? { instant: true } : {}), ...(transmetteur ? { transmetteur } : {}) };
   const prev = (expositions ?? []).find((e) => e.disease === maladie);
   if (!prev) return [...(expositions ?? []), entry];
   const shift = Math.min(prev.difficultyShift ?? 0, entry.difficultyShift ?? 0);
+  const [a, b] = [prev.transmetteur, entry.transmetteur];
+  const commun = a && b && { groupes: a.groupes.filter((g) => b.groupes.includes(g)), traits: a.traits.filter((x) => b.traits.includes(x)) };
   return (expositions ?? []).map((e) => e !== prev ? e : {
     disease: e.disease,
     ...(shift !== 0 ? { difficultyShift: shift } : {}),
     ...(e.instant || entry.instant ? { instant: true } : {}),
+    ...(commun ? { transmetteur: commun } : {}),
   });
 }
 
@@ -927,7 +953,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
   const contracted: Disease[] = [];
   const enPhaseNeuve: Disease[] = [];
   const contractOnce = (name: string) => {
-    if (!contractionDue(p, name, cat) || contracted.some((d) => d.id === name)) return false;
+    if (!contractionDue(p, name, cat, true) || contracted.some((d) => d.id === name)) return false;
     const dz = contractDisease(name, { incubation: 0, porteur: p }, cat); // LDB 20 l.27, l.127-129
     if (dz) {
       contracted.push(dz);

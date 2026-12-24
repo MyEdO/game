@@ -65,8 +65,8 @@
 .mesure b { font-size: 19px; line-height: 23px; color: var(--encre); white-space: nowrap; }
 .mesure.mot b { font-size: 14.5px; }
 .mesure i { font-style: normal; font-size: 12px; white-space: nowrap; color: var(--encre-2); }
-.mesure.hausse :is(b, i) { color: var(--vert); }
-.mesure.baisse :is(b, i) { color: var(--sang); }
+.mesure.hausse :is(b, i) { color: var(--encre-verte-5); }
+.mesure.baisse :is(b, i) { color: var(--encre-rouge); }
 .mesure[data-bulle] { cursor: help; }
 .emplacement .mesure b { font-size: 15px; line-height: 18px; }
 .article { align-items: stretch; gap: 5px; padding: 7px 9px; text-align: left; }
@@ -111,9 +111,16 @@
 .chronique li { break-inside: avoid; margin-bottom: 10px; padding-left: 12px; border-left: 1px solid var(--filet-encre); color: var(--encre-2); }
 .chronique li:first-child { color: var(--encre); }
 
+.rail-etablissements { flex: none; display: flex; gap: 6px; padding: 8px 0 6px; border-bottom: 1px solid var(--filet-encre); }
+.rail-etablissements .plaque { flex: 1 1 0; min-width: 0; }
+.rail-etablissements .plaque span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 899px) {
-  .tete-service { flex-wrap: wrap; }
+  .tete-service { position: relative; flex-wrap: wrap; }
+  .tete-service > .croix { position: absolute; top: 0; right: 0; }
   .tete-service .paliers { flex-basis: 100%; order: 2; }
+  .rail-etablissements { flex-wrap: wrap; }
+  .rail-etablissements .plaque { flex-basis: 40%; height: auto; }
+  .rail-etablissements .plaque span { white-space: normal; }
   .corps-service.rangee { flex-wrap: wrap; }
   .corps-service:is(.forge, .chapelle, .salle) { grid-template-columns: minmax(0, 1fr); overflow: visible; }  .porteur { padding-right: 0; border-right: 0; }
   .etal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -123,9 +130,6 @@
 .emporte.libre { display: grid; place-content: center; justify-items: center; gap: 8px; }
 .portrait-vide { width: 74px; height: 92px; border-radius: 3px; border: 1.5px dashed var(--trait-encre); background: rgba(60,40,20,.06); }
 .place-libre { font: 16px "Fell SC", serif; letter-spacing: 1px; color: var(--encre-2); opacity: .7; }
-.rail-etablissements { flex: none; display: flex; gap: 6px; padding: 8px 0 6px; border-bottom: 1px solid var(--filet-encre); }
-.rail-etablissements .plaque { flex: 1 1 0; min-width: 0; }
-.rail-etablissements .plaque span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tete-service .effet-actuel { margin: 0; font-size: 17px; line-height: 23px; color: var(--encre); }
 .enseigne-service[data-apercu], .effet-actuel[data-apercu] { cursor: help; }
 .tete-service .effet-actuel { justify-self: start; }

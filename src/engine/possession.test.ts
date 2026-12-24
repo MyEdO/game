@@ -11,8 +11,7 @@ import {
 } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { randomizeChars } from './statblock';
-import { CHAR_KEYS, type Characteristics, type SkillInstance } from './types';
+import type { SkillInstance } from './types';
 import {
   sizeShipboardEnc,
   type SizeCategory,
@@ -45,8 +44,8 @@ const cat = catalogueDeTest({
   ],
   'montures.json': [{ id: 'profil-de-bat', type: 'montures', label: 'Profil de bât', creatureIds: [BAT], m: 4, e: 45, trot: false, encPortee: 14, source }],
   'vehicles.json': [
-    { id: CHARRETTE, type: 'vehicles', label: 'Charrette de test', enc: 10, chargement: 25, source },
-    { id: BARGE, type: 'vehicles', label: 'Barge de test', ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 300, oars: { m: 3, crew: 4 }, traits: [] }, source },
+    { id: CHARRETTE, type: 'vehicles', label: 'Charrette de test', enc: 10, chargement: 25, voies: [{ voie: { id: 'terrestre' } }], source },
+    { id: BARGE, type: 'vehicles', label: 'Barge de test', voies: [{ voie: { id: 'fluvial' } }], ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 300, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source },
   ],
   'siege-engines.json': [{
     id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, vide) },
@@ -72,12 +71,6 @@ const cat = catalogueDeTest({
     footprintSide: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
   },
 });
-
-function baseChars(v = 30): Characteristics {
-  const out = {} as Characteristics;
-  for (const k of CHAR_KEYS) out[k] = v;
-  return out;
-}
 
 function bete(overrides: Partial<Possession & { nature: 'bete' }> = {}): Possession {
   return {
@@ -309,34 +302,6 @@ describe('canEmbark — bornes de chaîne par nature (§5)', () => {
   });
 });
 
-describe('randomizeChars (engine/statblock) — tirage LDB 77 l.108, seedé sur l’uid de possession', () => {
-  it('3 mules d’un même lot (uids distincts) → 3 tirages DISTINCTS', () => {
-    const chars = baseChars(30);
-    const a = randomizeChars(chars, 'pos-11');
-    const b = randomizeChars(chars, 'pos-12');
-    const c = randomizeChars(chars, 'pos-13');
-    expect(a).not.toEqual(b);
-    expect(b).not.toEqual(c);
-    expect(a).not.toEqual(c);
-  });
-
-  it('même uid → même tirage (déterministe, rejouable)', () => {
-    const chars = baseChars(30);
-    expect(randomizeChars(chars, 'pos-11')).toEqual(randomizeChars(chars, 'pos-11'));
-  });
-
-  it('figé dans charsRolled : une 2e « projection » ne relance rien (simple recopie)', () => {
-    const chars = baseChars(30);
-    const rolled = randomizeChars(chars, 'pos-11');
-    // Une possession fige son tirage une fois pour toutes (Possession.charsRolled) : toute projection
-    // ultérieure RECOPIE cette valeur, elle ne rappelle jamais randomizeChars.
-    const projection1 = { ...rolled };
-    const projection2 = { ...rolled };
-    expect(projection1).toEqual(projection2);
-    expect(projection1).toEqual(rolled);
-  });
-});
-
 describe('accepteUnCavalier — LDB 85 l.112 ; AA 09 l.23 ; arbitrages du 2026-11-23 (Taille #4804, Dressé (Monture) #4816)', () => {
   const cavalier = (size: SizeCategory, chevaucher?: { spec: string; advances: number }) => {
     const skills: SkillInstance[] = chevaucher ? [{ id: 'chevaucher', spec: chevaucher.spec, characteristic: 'agilite', advances: chevaucher.advances }] : [];
@@ -355,6 +320,11 @@ describe('accepteUnCavalier — LDB 85 l.112 ; AA 09 l.23 ; arbitrages du 2026-1
     expect(accepteUnCavalier(monture('bete-petite', ['dresse-monture']), cavalier('petite'), cat)).toBe(true);
     expect(accepteUnCavalier(monture('monture-moyenne'), cavalier('grande'), cat)).toBe(false);
     expect(accepteUnCavalier(monture('monture-grande'), cavalier('grande'), cat)).toBe(true);
+  });
+  it('une monture léguée par son dompteur n’accepte que lui (AA 09 l.157)', () => {
+    const leguee = { ...monture('monture-moyenne'), dompteurId: 'dompteur' };
+    expect(accepteUnCavalier(leguee, { ...cavalier('moyenne'), id: 'heritier' }, cat)).toBe(false);
+    expect(accepteUnCavalier(leguee, { ...cavalier('moyenne'), id: 'dompteur' }, cat)).toBe(true);
   });
   it('une monture à `competenceDuCavalier` exige cette Spécialisation de Chevaucher, pas une autre', () => {
     const exigeante = monture('monture-exigeante', ['dresse-monture']);

@@ -14,11 +14,17 @@ import {
 import { overcastBudget, overcastSourceOf } from './overcast';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';
+import { catalogueDesVents, DOMAINE_A, DOMAINE_B, SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import type { TestResult } from './tests';
 import type { CastingNumberMod } from './castingNumber';
 import { drFixe, verdictFixe } from './tests.testkit';
+import { applyOps } from './ops';
+import { createHero } from './character';
+import { loadoutSetSlot, recomputeLoadout } from './items';
+import { arcaneDomainOf } from './combatFeatures/dispatch';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { idsDeTest } from './idsDeTest.testkit';
 
 const RULE = 'magie-vdm-incantation';
 const LU_AU_GRIMOIRE: CastingNumberMod[] = [{ multiply: 2, source: { book: 'VDM', page: 162 }, desc: 'grimoire' }];
@@ -56,8 +62,9 @@ describe('option désactivée — LDB 46 l.132, inchangé', () => {
     expect(castingNumberOf(PETIT, {}, [], wiz({ spell: PETIT.id, dr: 3 }), LDB)).toBe(4);
   });
 
-  it('NI 0 même quand un modificateur porté le relève (grimoire ×2)', () => {
-    expect(castingNumberOf(PETIT, {}, LU_AU_GRIMOIRE, wiz({ spell: PETIT.id, dr: 4 }), LDB)).toBe(0);
+  it('un modificateur du lancement relève aussi le NI à atteindre (grimoire ×2)', () => {
+    expect(castingNumberOf(PETIT, {}, LU_AU_GRIMOIRE, wiz({ spell: PETIT.id, dr: 4 }), LDB)).toBe(8);
+    expect(castingNumberOf(PETIT, {}, LU_AU_GRIMOIRE, wiz({ spell: PETIT.id, dr: 8 }), LDB)).toBe(0);
   });
 
   it('échec du jet → perte ; réussite sous un DR abaissé → pas de perte', () => {
@@ -93,13 +100,13 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 3 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(5);
     expect(res.sl).toBe(7);
-    expect(castOvercastBudget(GRAND, res, undefined, VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7 - 5, VDM));
+    expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7 - 5, VDM));
   });
 
   it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (l.133, l.137)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 12 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(0);
-    expect(castOvercastBudget(GRAND, res, undefined, VDM)).toBe(7);
+    expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(7);
   });
 
   it('échec du jet, puis réussite au DR sous le NI réduit : perte et Imparfaite Mineure (l.48, l.135)', () => {
@@ -182,9 +189,93 @@ describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.13
     const c = lanceur(2);
     expect(reserveAEvacuer(c, cat)).toBe(true);
     expect(focalisationRompueParLeTour(c, true, undefined, cat)).toBe(true);
-    expect(focalisationRompueParLeTour(c, true, true, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(c, true, 'focalisation', cat)).toBe(false);
     expect(focalisationRompueParLeTour(c, false, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(lanceur(0), true, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(wiz(), true, undefined, cat)).toBe(false);
+  });
+});
+
+const RUBRIQUES = { type: 'Domaine de test', xp: 200, components: '', conditions: '', sacrifices: '', consequences: '' };
+/** Un Rituel que deux Domaines ouvrent, de NI 35, et un Rituel ouvert à tout Domaine, de NI 50 (25 au Domaine B). */
+const RITUEL = { ...SORT_COMMUN, id: 'rituel-de-reserve', commun: undefined, cn: 35, isRitual: true, ritual: { ...RUBRIQUES, domains: [DOMAINE_A.id, DOMAINE_B.id] as never[], reduced: undefined } };
+const RITUEL_REDUIT = { ...RITUEL, id: 'rituel-reduit-de-reserve', cn: 50, ritual: { ...RUBRIQUES, domains: [], reduced: { cn: 25, xp: 100, domains: [DOMAINE_B.id] as never[] } } };
+
+describe('NI d’un Rituel : grimoire ×4, puis moitié en Activité (VDM 02 l.369, l.777), aux deux régimes', () => {
+  const ACTIVITE: CastingNumberMod[] = [{ divide: 2, round: 'superieur', source: { book: 'vents-de-la-magie', page: 34 } }];
+  const avecRituels = (option: boolean) => catalogueDesVents(catalogueDuProcessus(), { [RULE]: option }, RITUEL, RITUEL_REDUIT);
+  const ETEINTE = avecRituels(false);
+  const mage = (domaine: string, focus?: Combatant['focus'], plus: Partial<Combatant> = {}): Combatant =>
+    ({ ...wiz(focus, {}), talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }], spells: [RITUEL.id, RITUEL_REDUIT.id], ...plus });
+  const auGrimoire = { spells: [], items: [{ uid: 'g', label: 'Grimoire', kind: 'item', capabilities: { isGrimoire: true } }] } as unknown as Partial<Combatant>;
+
+  it('la moitié s’arrondit au supérieur, sur la valeur réduite du Domaine', () => {
+    expect(niSansFocalisation(RITUEL, mage(DOMAINE_A.id), {}, ETEINTE, ACTIVITE)).toBe(18);
+    expect(niSansFocalisation(RITUEL_REDUIT, mage(DOMAINE_B.id), {}, ETEINTE, ACTIVITE)).toBe(13);
+    expect(niSansFocalisation(RITUEL_REDUIT, mage(DOMAINE_A.id), {}, ETEINTE, ACTIVITE)).toBe(25);
+  });
+
+  it('lu au grimoire : quatre fois, puis la moitié', () => {
+    expect(niSansFocalisation(RITUEL, mage(DOMAINE_A.id, undefined, auGrimoire), {}, ETEINTE)).toBe(140);
+    expect(niSansFocalisation(RITUEL, mage(DOMAINE_A.id, undefined, auGrimoire), {}, ETEINTE, ACTIVITE)).toBe(70);
+    expect(niSansFocalisation(RITUEL_REDUIT, mage(DOMAINE_B.id, undefined, auGrimoire), {}, ETEINTE, ACTIVITE)).toBe(50);
+  });
+
+  it('règle éteinte : la réserve, aboutie au NI de l’Activité, sert en tout ou rien', () => {
+    const c = (dr: number) => mage(DOMAINE_A.id, { spell: RITUEL.id, dr });
+    expect(castingNumberOf(RITUEL, {}, ACTIVITE, c(17), ETEINTE)).toBe(18);
+    expect(castingNumberOf(RITUEL, {}, ACTIVITE, c(18), ETEINTE)).toBe(0);
+    expect(castingNumberOf(RITUEL, {}, [], c(18), ETEINTE)).toBe(35);
+  });
+
+  it('règle allumée : la réserve se retranche du NI de l’Activité', () => {
+    expect(castingNumberOf(RITUEL, {}, ACTIVITE, mage(DOMAINE_A.id, { spell: RITUEL.id, dr: 7 }), avecRituels(true))).toBe(11);
+  });
+});
+
+describe('bâton enchanté tenu : −1 au NI (VDM 12 l.48)', () => {
+  const au4e = catalogueDesVents(catalogueDuProcessus(), {}, GRAND, AUTRE_VENT, RITUEL);
+  const au5e = catalogueDeTest({ ...livreDe(au4e), coeur: '5e' });
+  /** Un mage du Domaine A, un bâton du Domaine `spec` en main, ou au sac. */
+  const muni = (spec: string, cat = au4e, enMain = true) => {
+    const c = wiz();
+    c.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
+    const baton = c.items![0];
+    baton.spec = spec;
+    c.loadouts = [enMain ? { main: baton.uid } : {}] as Combatant['loadouts'];
+    recomputeLoadout(c, cat);
+    return c;
+  };
+  const ni = (sort: { id: string }, spec: string, cat = au4e, enMain = true) => castingNumberOf(entreeDe('spells', sort.id, cat)!, {}, [], muni(spec, cat, enMain), cat);
+
+  it('les Sorts de son Domaine et les Sorts d’Arcane communs, aucun autre, tant qu’il est tenu', () => {
+    expect([ni(GRAND, DOMAINE_A.id), ni(SORT_COMMUN, DOMAINE_A.id), ni(AUTRE_VENT, DOMAINE_A.id), ni(GRAND, DOMAINE_A.id, au4e, false)]).toEqual([7, 1, 8, 8]);
+  });
+  it('la cible de la Focalisation le lit', () => {
+    expect(niSansFocalisation(GRAND, muni(DOMAINE_A.id), {}, au4e)).toBe(7);
+  });
+  it('au cœur 5e, un Sort d’Arcane commun ne le lit que du Domaine que pratique le lanceur (CRB 070 l.397 ; CRB 099 l.9)', () => {
+    expect([ni(SORT_COMMUN, DOMAINE_A.id), ni(SORT_COMMUN, DOMAINE_B.id)], 'cœur 4e : n’importe quel Sort d’Arcane').toEqual([1, 1]);
+    expect([ni(SORT_COMMUN, DOMAINE_A.id, au5e), ni(SORT_COMMUN, DOMAINE_B.id, au5e)], 'cœur 5e').toEqual([1, 2]);
+    expect([ni(RITUEL, DOMAINE_A.id), ni(RITUEL, DOMAINE_B.id)], 'cœur 4e : un Rituel des deux Domaines').toEqual([34, 34]);
+    expect([ni(RITUEL, DOMAINE_A.id, au5e), ni(RITUEL, DOMAINE_B.id, au5e)], 'cœur 5e : un Rituel des deux Domaines').toEqual([34, 35]);
+  });
+  it('né avec un héros créé, il est lié au Domaine de son Talent', () => {
+    const cat = catalogueDuProcessus();
+    const cauteriser = entreeDe('spells', 'cauteriser', cat)!;
+    const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier-5e', careerLevel: 3, label: 'x', seed: 17 });
+    const [baton, ...autres] = c.items!.filter((i) => i.trappingId === 'baton-enchante');
+    expect([autres.length, baton.spec, arcaneDomainOf(c)]).toEqual([0, 'feu', 'feu']);
+    expect(castingNumberOf(cauteriser, {}, [], c), 'au sac').toBe(4);
+    loadoutSetSlot(c, c.loadouts![0].id, 'main', baton.uid);
+    recomputeLoadout(c);
+    expect(castingNumberOf(cauteriser, {}, [], c), 'en main').toBe(3);
+  });
+  it('donné à un lanceur, il naît lié au Domaine qu’il pratique', () => {
+    const c = wiz();
+    c.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: au4e });
+    expect(c.items?.map((i) => [i.trappingId, i.spec])).toEqual([['baton-enchante', DOMAINE_A.id]]);
   });
 });

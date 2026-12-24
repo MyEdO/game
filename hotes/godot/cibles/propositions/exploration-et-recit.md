@@ -149,7 +149,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   `outils`) ; la page commence à 76 sous la croix, et non à 60 (`../dispositions.md`, gabarit 2) ; les lectures
   défilent dans la page ; un indice caché ne se lit pas ; « Nouveau » levé à l'affichage.
 
-## carnet-intrigue (proposée, 2026-12-23, #7489)
+## carnet-intrigue (2026-12-23, #7489)
 - Un objectif et l'intrigue que l'on mène auprès de sa cible, sous ses trois blocs : la cible (complexité, adhésion,
   réponse attendue et ce qu'on en devine), les leviers connus (tactique et contrecoup dessous, DR au bout), ce qui pèse
   (modificateurs, rivaux), les actes. Un levier sourd et un acte refusé pâlissent et disent leur raison sous leur nom.
@@ -157,7 +157,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   (`intrigueEnElement`, `src/hote/ecran.ts`) ; démonstration tirée de `src/data/methodes-d-intrigue.json`.
 - Référence : le journal de Rogue Trader et du genre garde l'objectif sur sa page, son récit puis ses étapes en liste, et
   grise ce qui ne se peut pas encore ; mêmes formes que l'Ambition.
-- À valider : l'état entier.
+- État validé le 2026-12-24 (https://github.com/MyEdO/game/issues/7489#issuecomment-8027601976, `../validees.json`).
 
 ## carte-du-monde-depart-de-nuit (2026-11-17, #4411)
 - « À pied » choisi de nuit, et la porte « Départ de nuit » en fenêtre du bas, à la place du bandeau : sa consigne,

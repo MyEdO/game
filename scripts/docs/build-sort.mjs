@@ -177,7 +177,8 @@ function rendu() {
   const SANS_PORTEE = SORTS.filter((s) => s.range == null).length
   const MISSILES = SORTS.filter((s) => s.missile === true).length
   const SOUFFLES = SORTS.filter((s) => s.breathAttack != null).length
-  const OPPOSES = compte((s) => s.opposed?.kind)
+  const OPPOSES = SORTS.filter((s) => s.opposed != null).length
+  const CONTACTS_A_LA_MAIN = SORTS.filter((s) => s.contactALaMain || s.variants?.some((v) => v.contactALaMain)).length
   const AVEC_EFFETS = SORTS.filter((s) => s.effects != null).length
 
   /** Chaque forme déclarée au schéma doit être RETROUVABLE dans la donnée, ou nommée « aucune » —
@@ -316,14 +317,16 @@ traits/mutations/talents/consommables. **Ne jamais réinventer un widget de list
 
 Cas particuliers, mesurés sur la donnée :
 
-- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damagePerSL\`, \`ignorePA\`,
+- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damagePerSL\`, \`bypass\`,
   \`ignoreBE\`, lus par \`missileDamage\`/\`isMagicMissile\` (\`src/engine/magic.ts\`) et résolus comme
   une attaque. ${MISSILES} entrées aujourd'hui.
 - **Souffle** — \`breathAttack\`, délégué à l'attaque de zone du Trait Souffle, pas un \`GameOp\`.
   ${SOUFFLES} entrées.
-- **Opposition** — \`opposed\` : ${OPPOSES.length ? OPPOSES.map(([k, n]) => `\`${k}\` ${n}`).join(' · ') : 'aucune entrée'}.
+- **Opposition** — \`opposed\` : ${OPPOSES} sort(s) auquel la cible résiste par un Test.
+- **Contact** — la Portée \`touch\` demande en combat le Test de la règle \`sort-de-contact\` ; \`contactALaMain\` (aucune
+  arme tenue ne l'établit) : ${CONTACTS_A_LA_MAIN}.
 - ⚠ **Deux vocabulaires de mitigation à ne pas confondre** : l'op \`wounds\` porte \`ignoreTB\`/
-  \`ignoreAP\`, tandis que les champs de Projectile de l'entrée portent \`ignorePA\`/\`ignoreBE\`.
+  \`ignoreAP\`, tandis que les champs de Projectile de l'entrée portent \`bypass\`/\`ignoreBE\`.
 - Toute référence vers un autre dataset (invocation, sort de créature, liste d'un culte) se fait par
   **id stable**, jamais par libellé.
 

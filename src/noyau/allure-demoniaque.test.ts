@@ -2,13 +2,16 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from '../engine/types';
-import { evalCondition, spellFlowFor } from '../engine/flowCore';
-import type { ConditionCtx } from '../engine/flowCore';
+import { evalCondition, executerFlow, spellFlowFor } from '../engine/flowCore';
+import type { ConditionCtx, EffectOp } from '../engine/flowCore';
 import { chaosDomainOf } from '../engine/combatFeatures/dispatch';
-import { runPureFlowLines } from './combat/flowEval';
+import { combatConditionCtx } from './combat/flowEval';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Applique } from '../engine/faits';
+import type { OpsCtx } from '../engine/ops';
+import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
 import { buildActorView } from '../engine/actorView';
 import { findSpellById } from '../data';
-import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 
@@ -16,7 +19,7 @@ import { issueDeMarge } from '../engine/issueDeTest';
  * Dé-stub d'« Allure démoniaque » (EDOC 13 l.270-280) : le Flow du sort sélectionne la colonne du Tableau
  * des aspects démoniaques (l.234-247) selon le Domaine du Chaos du lanceur (Condition `casterChaosDomain`),
  * tire sur la table `tables.json` (op `rollTable` `tableId`), octroie le Trait à la durée du Sort, et une
- * rangée « Mutation » attache une mutation pour la durée du Sort. RNG figé, sans store.
+ * rangée « Mutation » attache une mutation pour la durée du Sort. Dés posés, sans store.
  */
 const caster = (spec?: string): Combatant =>
   (blessuresSurLeProfil({
@@ -27,8 +30,18 @@ const caster = (spec?: string): Combatant =>
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   }) as unknown as Combatant);
 
-const fixed = deFixe;
-const spellFlow = () => spellFlowFor(findSpellById('allure-demoniaque')!.effects, 'target');
+/** Joue le Flow du sort sur son lanceur `c`, chaque dé demandé tombé sur `face` ; rend ce que ses ops ont dit. */
+function jouer(c: Combatant, face: number, ctx: Pick<OpsCtx, 'defaultDurationRounds' | 'overcastDurationSteps' | 'issue'>): Applique {
+  const complet = { auteurId: c.id, idNeuf: idsDeTest, caster: c, label: 'Allure démoniaque', ...ctx };
+  const sorti: Applique = [];
+  return executerFlow<EffectOp, Applique>(spellFlowFor(findSpellById('allure-demoniaque')!.effects, 'target')!, {
+    conditions: () => combatConditionCtx(c, complet),
+    feuille: (f) => { sorti.push(...opsAuxFaces(c, f.effet.ops, complet, () => face)); return undefined; },
+    test: () => { throw new Error('Allure démoniaque ne porte aucun Test'); },
+    choix: () => undefined,
+    fin: () => sorti,
+  }, catalogueDuProcessus());
+}
 
 describe('chaosDomainOf — Domaine du Chaos du lanceur (spec du Talent Magie du Chaos)', () => {
   it('retourne la spec du Talent castingKind:chaos', () => {
@@ -57,14 +70,14 @@ describe('Condition casterChaosDomain — 4 branches', () => {
   });
 });
 
-describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
+describe('Allure démoniaque — Flow end-to-end (dés posés)', () => {
   it('durée = (Bonus de Sociabilité) Rounds + (donnée du sort, marqueur « + » LDB 47 l.311/#543)', () => {
     expect(findSpellById('allure-demoniaque')!.duration).toEqual({ kind: 'rounds', value: { bonusOf: 'sociabilite' }, plus: true });
   });
 
   it('Nurgle : sélectionne la colonne Nurgle, octroie le Trait AVEC Indice pour la durée du Sort', () => {
     const c = caster('nurgle');
-    runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(3), caster: c, defaultDurationRounds: 3, label: 'Allure démoniaque' });
+    jouer(c, 3, { defaultDurationRounds: 3 });
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedTrait);
     expect(eff).toHaveLength(1); // die=3 → Nurgle 3 = Démoniaque (7)
     expect(eff[0].grantedTrait!.id).toBe('demoniaque');
@@ -74,7 +87,7 @@ describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
 
   it('Tzeentch : colonne différente (die=1 → Souffle +9 (Feu))', () => {
     const c = caster('tzeentch');
-    runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(1), caster: c, defaultDurationRounds: 3, label: 'Allure démoniaque' });
+    jouer(c, 1, { defaultDurationRounds: 3 });
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedTrait);
     expect(eff[0].grantedTrait!.id).toBe('souffle');
     expect(eff[0].grantedTrait!.value).toBe(9);
@@ -83,7 +96,7 @@ describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
 
   it('Indivisible : un 1 confère Démoniaque (8), EDOC 13 l.236', () => {
     const c = caster('indivisible');
-    runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(1), caster: c, defaultDurationRounds: 3, label: 'Allure démoniaque' });
+    jouer(c, 1, { defaultDurationRounds: 3 });
     const traits = (c.activeEffects ?? []).flatMap((effet) => effet.grantedTrait ? [effet.grantedTrait] : []);
     expect(traits).toEqual([expect.objectContaining({ id: 'demoniaque', value: 8 })]);
   });
@@ -92,7 +105,7 @@ describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
     // Un DR ≠ NI positif (ici SL=4) ne suffit PAS à multiplier les jets : le RAW couple « refaire un
     // jet » au pas de Surincantation ALLOUÉ à la Durée (choix du joueur), jamais au DR brut du Test.
     const c = caster('nurgle');
-    runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(3), caster: c, issue: issueDeMarge(4), defaultDurationRounds: 3, label: 'Allure démoniaque' });
+    jouer(c, 3, { issue: issueDeMarge(4), defaultDurationRounds: 3 });
     expect((c.activeEffects ?? []).filter((e) => e.grantedTrait)).toHaveLength(1);
   });
 
@@ -100,7 +113,7 @@ describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
     const c = caster('nurgle');
     // `defaultDurationRounds` porte ici la durée DÉJÀ prolongée par l'allocation (calculée par `overcastDurationParts`
     // côté `applyCast`, hors périmètre de ce Flow pur) — seule la multiplicité des jets est sous test.
-    runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(3), caster: c, overcastDurationSteps: 2, defaultDurationRounds: 9, label: 'Allure démoniaque' });
+    jouer(c, 3, { overcastDurationSteps: 2, defaultDurationRounds: 9 });
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedTrait);
     expect(eff).toHaveLength(3); // 1 + 2 pas
     expect(eff.every((e) => e.duration)).toBe(true);
@@ -109,7 +122,7 @@ describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
 
   it('rangée Mutation (Nurgle 8) → mutation attachée POUR LA DURÉE DU SORT (EDOC 13 l.276)', () => {
     const c = caster('nurgle');
-    runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(8), caster: c, defaultDurationRounds: 3, label: 'Allure démoniaque' });
+    jouer(c, 8, { defaultDurationRounds: 3 });
     expect((c.mutations ?? []).length).toBe(1); // die=8 → Nurgle 8 = Mutation → rollMutation edoc-phys-nurgle
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedMutation);
     expect(eff).toHaveLength(1); // porteur temporisé (≠ Corruption permanente)
@@ -118,7 +131,7 @@ describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
 
   it('lanceur sans Domaine du Chaos → aucun effet (no-op propre, jamais un mauvais Trait)', () => {
     const c = caster();
-    const lines = runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(3), caster: c, defaultDurationRounds: 3, label: 'Allure démoniaque' });
+    const lines = jouer(c, 3, { defaultDurationRounds: 3 });
     expect(lines).toEqual([]);
     expect((c.activeEffects ?? []).filter((e) => e.grantedTrait)).toHaveLength(0);
     expect((c.mutations ?? []).length).toBe(0);

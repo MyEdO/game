@@ -74,9 +74,14 @@ export function individuDeRace(ent: Pick<SceneEntity, 'kind' | 'creature' | 'her
   return race === undefined ? undefined : { race, sexe: sexeDuPorteur({ appearanceOverride: ent.appearance, creatureId: creature?.id }, cat) ?? 'M' };
 }
 
+/** Le nom de l'individu de race `individu`, à la banque de sa race (`generateName`, #3712), sur la graine `graine` ; `null`
+ *  sans banque. */
+export const nomSurLaGraine = (individu: NonNullable<ReturnType<typeof individuDeRace>>, graine: string, cat: Catalogue): string | null =>
+  generateName(individu.race, individu.sexe, makeRNG(hashSeed(`nom:${graine}`)), cat);
+
 /**
  * Le NOM d'une entité de scène (#1463 S3, #1882) : celui que l'auteur écrit (`label`), sinon celui que l'individu
- * de race (`individuDeRace`) tire sur la graine de son id (`generateName`, #3712), sinon celui de sa fiche, dans l'ordre de
+ * de race (`individuDeRace`) tire sur la graine de son id (`nomSurLaGraine`), sinon celui de sa fiche, dans l'ordre de
  * `porteurDeFiche` (preset, statbloc, réf). `presetDe` résout un preset : le narratif de la partie en jeu, celui du
  * projet édité dans l'éditeur (`presetDuNarratif`).
  */
@@ -86,7 +91,7 @@ export function nomDEntite(
   if (ent.label) return ent.label;
   if (ent.kind !== 'personnage') return undefined;
   const individu = individuDeRace(ent, cat);
-  const tire = individu && generateName(individu.race, individu.sexe, makeRNG(hashSeed(`nom:${ent.id}`)), cat);
+  const tire = individu && nomSurLaGraine(individu, ent.id, cat);
   if (tire) return tire;
   if (ent.presetId) {
     const preset = presetDe(ent.presetId);
@@ -110,7 +115,7 @@ export function nomDIndividu(etat: EtatDesIndividus): NomDIndividu {
   };
 }
 
-/** La fiche sous le NOM de l'entité (`nomDEntite`), sa faction (`SceneEntity.faction`) et son importance (`SceneEntity.important`) : la fiche donne les valeurs,
+/** La fiche sous le NOM de l'entité (`nomDEntite`), sa faction (`SceneEntity.faction`), sa station (`SceneEntity.station`) et son importance (`SceneEntity.important`) : la fiche donne les valeurs,
  *  l'entité le nom, l'appartenance et l'importance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
  *  graine de son id (`tirerLesDetails`, #3712). */
 function fiche(
@@ -131,6 +136,7 @@ function fiche(
   const nom = nomDEntite(ent, presetDe, cat);
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
+  if (ent.station) c.station = ent.station.id;
   if (ent.important) c.important = true; // LDB 18 l.46
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {

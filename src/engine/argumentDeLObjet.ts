@@ -5,17 +5,19 @@
 import type { Combatant, ItemInstance } from './types';
 import type { ArgumentDInstance } from './flowCore';
 import type { TrappingData } from '../data/schemas/trappings.types';
+import { difficultySchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { arcaneDomainIdOf, chaosDomainOf } from './combatFeatures/dispatch';
 import { domaineAssocie, domaineDeLaFamille } from './grimoire';
 import { sujetDeLObjet } from './remedesDuCommerce';
 
 /** L'argument de l'objet `item` de la fiche `fiche`, porté par `porteur`. Un objet lié à un Domaine sans spécialisation
- *  prend le Domaine de son porteur (VDM 12 l.46). CRB 097 l.37 ; CRB 039 l.207-215 */
+ *  prend le Domaine de son porteur (VDM 12 l.46). CRB 097 l.37 ; CRB 039 l.207-215 ;
+ *  LSS 42 l.50 */
 export function argumentDeLObjet(
   item: Pick<ItemInstance, 'spec'>, fiche: Pick<TrappingData, 'specsSource'> | undefined, cat: Catalogue, porteur?: Combatant,
 ): ArgumentDInstance {
-  const difficulte = sujetDeLObjet(fiche, item.spec, cat)?.difficulte;
+  const difficulte = fiche?.specsSource === 'difficulties' ? difficultySchema.safeParse(item.spec).data : sujetDeLObjet(fiche, item.spec, cat)?.difficulte;
   const arg = item.spec ?? (fiche?.specsSource === 'arcaneDomains' && porteur ? domaineDuPorteur(porteur, cat) : undefined);
   return { ...(arg !== undefined ? { arg } : {}), ...(difficulte ? { difficulte } : {}), ...domaineDesigne(fiche, arg, cat) };
 }

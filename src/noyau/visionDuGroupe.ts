@@ -6,22 +6,27 @@
  */
 import type { Combatant } from '../engine/types';
 import type { Visibility } from '../data/schemas/ambiance.types';
+import { accueilDuGroupe } from './accueil';
+import { nomDeLAidant } from './entreprises';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hash32AuMillieme } from '../lib/hash';
+import { possessionLabel } from '../engine/possession';
 import { isInanimate, isStructure, structureFaceCells } from '../engine/structures';
 import { enBase64 } from '../lib/base64';
 import { t } from '../i18n';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { EtatDeJeu, Jeu } from './etat';
 import { combatGeomOfList } from './mount';
-import { inBattleId, porteurParId } from './monde/combatants';
+import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { pointsDuCorps } from './monde/footprint';
 import { abordsDeLaPart, discTiles, type PartDeZone } from './monde/zones';
 import { dansLaZoneJouable, wallOnSight, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { nomDEntite } from './monde/sceneNpc';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { nomDEntite, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { caseDansGrille } from './monde/opacite';
 import { spaceCellKey } from './monde/volume/architectureVisibility';
@@ -97,7 +102,7 @@ export function porteurEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance
 }
 
 /** Le lecteur des cases de zone que le groupe voit sur `etat` : une case vue (`caseEnVue`), ou d'une zone qui coupe la
- *  vue (`blocksLoS`, en `x,y` comme `rayBlocked`) montrée entière dès que le groupe en voit le bord : l'une de ses cases,
+ *  vue (`blocksLoS`, en `x,y` comme `fumeeSurLeRayon`) montrée entière dès que le groupe en voit le bord : l'une de ses cases,
  *  ou l'une des huit voisines de même couche (`discTiles`) de l'une d'elles qu'aucune arête opaque n'en sépare
  *  (`wallOnSight`). Au déplacement libre, une forme se montre dès que le groupe en voit les abords (`abordsDeLaPart`). */
 export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance): (c: PartDeZone) => boolean {
@@ -138,13 +143,31 @@ export function nomObserve(c: Combatant): NomDeDonnee {
   return c.label as NomDeDonnee;
 }
 
+/** L'entité `id` de la scène que le groupe connaît (`entiteConnue`). */
+const entiteEnVue = (etat: Jeu, id: string): SceneEntity | undefined =>
+  etat.scene?.entities.find((e) => e.id === id && entiteConnue(etat, e));
+
+/** Le PNJ de la scène `id` hors rencontre (`pnjDeSceneHorsRencontre`) que le groupe connaît (`entiteEnVue`), sous l'accueil fait au groupe. */
+export function pnjDeSceneEnVue(etat: Jeu, id: string): Combatant | undefined {
+  return entiteEnVue(etat, id) && pnjDeSceneHorsRencontre(etat, id, accueilDuGroupe(etat));
+}
+
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
- *  neutre `vision.horsDeVue` ; `null` sans porteur. */
-export function nomEnVue(etat: Jeu, id: string): NomDeDonnee | null {
+ *  neutre `vision.horsDeVue` ; sans porteur, celui de l'employé d'une Entreprise (`nomDeLAidant`) ou de l'entité de la scène qu'il connaît (`nomDEntite`), sinon `null`.
+ *  Une bête possédée se nomme par le registre (`possessionLabel`), jamais par sa projection : `projeterLaBete` nomme sa
+ *  bête en la projetant. Le nommeur du jeu le lit pendant qu'une fiche se bâtit : aucune fiche ne s'y bâtit. #7465 */
+export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): NomDeDonnee | null {
   // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — le nom neutre de qui est hors de vue.
   if (!porteurEnVue(etat, id)) return t('vision.horsDeVue') as NomDeDonnee;
+  const p = possessionEnJeu(etat, id);
+  if (p?.nature === 'bete') return dataLabel(possessionLabel(p, catalogueDu(etat)));
   const c = porteurParId(etat, id);
-  return c ? nomObserve(c) : null;
+  if (c) return nomObserve(c);
+  const employe = nomDeLAidant(etat, id);
+  if (employe) return employe;
+  const entite = entiteEnVue(etat, id);
+  // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — l'entité de la scène que le groupe connaît.
+  return (entite && nomDEntite(entite, presetDuNarratif(etat.campaignNarratif), catalogueDu(etat)) as NomDeDonnee) || null;
 }
 
 /** Le nom du membre `h` de la compagnie du groupe : `nomEnVue`, sinon, en réserve, son nom (`nomObserve`).

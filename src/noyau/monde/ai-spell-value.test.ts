@@ -8,9 +8,16 @@ import { describe, it, expect } from 'vitest';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
 import { attackModifiers } from '../../engine/combat';
 import { bibliothequeDe, composer, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  catalogueDeTest,
+  idDeFixtureSousCatalogue,
+  livreDe,
+  REGLES_DE_MAGIE,
+  TABLES_DE_SURINCANTATION,
+} from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   cloneSousLesOps,
+  expectedSpellOutput,
   opValue,
   oppositionDiscount,
   hitProbability,
@@ -20,6 +27,7 @@ import {
 } from './aiSpellValue';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
+import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
 import type { GameOp } from '../../engine/ops';
 import { t } from '../../i18n';
 import type { Combatant, Weapon } from '../../engine/types';
@@ -40,7 +48,7 @@ const CAT = catalogueDeTest({
     id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du score',
     cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES,
   },
-  'reglesOptionnelles.json': REGLES_DU_COMBAT,
+  'reglesOptionnelles.json': [...REGLES_DU_COMBAT, ...REGLES_D_INCANTATION],
   'etats.json': [
     ...ETATS_DU_COMBAT,
     { ...ETAT, id: CONTROLE, label: 'Contrôle de test', aiThreat: 6 },
@@ -48,7 +56,8 @@ const CAT = catalogueDeTest({
     { ...ETAT, id: 'munition-logee', label: 'Munition logée' },
     { ...ETAT, id: 'extenue', label: 'Exténué de test', perStack: true, passive: [{ op: 'testMod', amount: -10 }] },
   ],
-  'regles.json': [{
+  'surincantation.json': TABLES_DE_SURINCANTATION,
+  'regles.json': [...REGLES_DE_MAGIE, {
     id: 'main-secondaire', type: 'regles', label: 'Main secondaire de test', desc: '', source: { book: 'core-rulebook-5e', page: 166 },
     rangees: [
       { id: 'main-secondaire', label: 'Main du test', dr: -2, famille: 'circonstance' },
@@ -122,13 +131,13 @@ describe('opValue — CONTRÔLE (condition) = aiThreat de etats.json', () => {
 
 describe('opValue — INVOCATION', () => {
   it('summon ALLIÉ → > 0 (vaut la créature invoquée)', () => {
-    expect(opValue(op({ op: 'summon', creature: { id: PERSONNAGE_DE_SCENE }, count: 1, allyOfCaster: true }), combatant(), combatant(), ctxOf())).toBeGreaterThan(6);
+    expect(opValue(op({ op: 'summon', creature: { id: PERSONNAGE_DE_SCENE }, count: 1, camp: 'lanceur' }), combatant(), combatant(), ctxOf())).toBeGreaterThan(6);
   });
-  it('summon HORS DE CONTRÔLE (allyOfCaster:false, démon non lié) → 0 pour le lanceur', () => {
-    expect(opValue(op({ op: 'summon', creature: { id: 'hors-de-controle-du-score' }, count: 1, allyOfCaster: false }), combatant(), combatant(), ctxOf())).toBe(0);
+  it('summon HORS DE CONTRÔLE (camp adverse, démon non lié) → 0 pour le lanceur', () => {
+    expect(opValue(op({ op: 'summon', creature: { id: 'hors-de-controle-du-score' }, count: 1, camp: 'adverse' }), combatant(), combatant(), ctxOf())).toBe(0);
   });
   it('summon à réf IRRÉSOLUBLE → le proxy borné (6 par créature), sans lever (#2097)', () => {
-    expect(opValue(op({ op: 'summon', creature: { id: 'creature-absente' }, count: 2, allyOfCaster: true }), combatant(), combatant(), ctxOf())).toBe(12);
+    expect(opValue(op({ op: 'summon', creature: { id: 'creature-absente' }, count: 2, camp: 'lanceur' }), combatant(), combatant(), ctxOf())).toBe(12);
   });
 });
 
@@ -149,11 +158,14 @@ describe('oppositionDiscount — Sorts de Contact / résistés (LDB 46 l.103-105
   const target = () => combatant({ id: 'h', characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 } });
   const spell = (opposed?: SpellData['opposed']): SpellData => ({ id: idDeFixtureSousCatalogue('spell', 'opposition-du-score', undefined, CAT), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', opposed, source: SOURCE });
 
-  it('Sort de Contact (opposé) → escompte < 1', () => {
-    expect(oppositionDiscount(spell({ kind: 'contact' }), caster(), target(), CAT)).toBeLessThan(1);
+  const contact = (opposed?: SpellData['opposed']): SpellData => ({ ...spell(opposed), range: { kind: 'touch' } });
+  it('Sort de Contact sur un adversaire → une chance sur deux à valeurs égales, et moitié moins s’il résiste aussi', () => {
+    const adverse = { ...target(), kind: 'ennemi' as const };
+    expect(oppositionDiscount(contact(), { ...caster(), kind: 'heros' }, adverse, CAT)).toBe(0.5);
+    expect(oppositionDiscount(contact({ characteristic: 'force-mentale' }), { ...caster(), kind: 'heros' }, adverse, CAT)).toBe(0.25);
   });
   it('Sort résisté → 0.5', () => {
-    expect(oppositionDiscount(spell({ kind: 'resist', characteristic: 'force-mentale' }), caster(), target(), CAT)).toBe(0.5);
+    expect(oppositionDiscount(spell({ characteristic: 'force-mentale' }), caster(), target(), CAT)).toBe(0.5);
   });
   it('Sort NON opposé → ×1 (passe à coup sûr)', () => {
     expect(oppositionDiscount(spell(undefined), caster(), target(), CAT)).toBe(1);
@@ -244,4 +256,13 @@ it('le clone conserve la limite de pions de son propre catalogue', () => {
   } finally {
     brancherLeCatalogue(avant ? () => avant : null);
   }
+});
+
+describe('expectedSpellOutput — Projectile magique (LDB 46 l.101 ; CRB 070 l.31, l.77)', () => {
+  it('le DR moyen pèse sur l’espérance au Livre de base, jamais au cœur 5e, faute de DR versé', () => {
+    const projectile = { id: idDeFixtureSousCatalogue('spell', 'projectile-du-score', undefined, CAT), type: 'spells', label: 'Projectile', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE, missile: true, damage: 5 } satisfies SpellData;
+    const L = combatant(); // BFM 4
+    expect(expectedSpellOutput(L, null, projectile, CAT_5E)).toBe(5 + 4);
+    expect(expectedSpellOutput(L, null, projectile, CAT)).toBeGreaterThan(5 + 4);
+  });
 });

@@ -20,7 +20,7 @@
  * ORDRE (encodé par `order`, figé par `hitSaves.golden.hors-store.test`) :
  *   5 Réveil d'un dormeur → 8 Bouclier anti-flèches (le projectile est détruit AVANT d'être un coup
  *   reçu) → 10 sauvegarde (Sort que déjoue un objet, traits propres, Trait octroyé par un Dôme) → 20 Destin
- *   avant les Dégâts → 30 absorption d'un objet porté → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
+ *   avant les Dégâts → 30 absorption d'un objet porté → 35 premier coup amorti → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
@@ -30,18 +30,23 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon, HitLocation, ItemInstance } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
-import { armeDeLaParadeOuDeLaMain, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
+import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
-import { attackHasKeyword } from '../../engine/ops';
+import { vientDeMagie } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
-import { canPushback, estMagique } from '../../engine/qualities/dispatch';
+import {
+  canPushback,
+} from '../../engine/qualities/dispatch';
 import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
-import type { Applique } from '../../engine/faits';
+import { entreeDeFait, type Applique } from '../../engine/faits';
+import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
+import { campOf } from '../../engine/relations';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { DiceSpec } from '../../engine/dice';
 import type { SpellData } from '../../data';
 import { isDispellableSpell } from '../../engine/magic';
@@ -52,11 +57,11 @@ import { pouvoirDeLObjet } from '../../engine/consumables';
 import { estCharge } from '../../engine/recharge';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
-import { isUnarmed } from '../../engine/items';
+import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
-import { distanceDeCombat } from '../monde/footprint';
-import { casesDansLaPorteeSansPlancher, porteeEnCases } from '../../engine/grid';
-import { reculPerturbant, poserLeRecul } from '../combatPlacement';
+import { distanceDeCombat } from '../monde/lineOfSight';
+import { porteeEnCases } from '../../engine/grid';
+import { reculPerturbant } from '../combatPlacement';
 import { type Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { actorIn } from '../monde/combatants';
@@ -64,7 +69,6 @@ import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { emitCombatEvent } from '../combatEvents';
-import { battleRng } from '../battleRng';
 import { effetsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
@@ -202,6 +206,24 @@ export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu
   else set({ pendingFateSave: p });
 }
 
+/** La fenêtre de Destin que `porteurId` attend de trancher, au slot ou dans la file ; aucune sinon. LDB 17 l.29 */
+export function destinEnAttente(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'>, porteurId: string): Jeu['pendingFateSave'] {
+  return [s.pendingFateSave, ...s.fateSaveQueue].find((p) => p?.heroId === porteurId) ?? null;
+}
+
+/** Les étapes d'une Blessure critique qui reste à subir. LDB 18 l.53 ; LDB 63 l.30 */
+const CRITIQUE_A_SUBIR: ReadonlySet<string> = new Set(['localisationDuCritiqueSansTouche', 'deviation']);
+
+/** `porteurId` tel qu'avant le coup que son Destin peut encore éviter : sa mort attend son choix, ou il lui reste une
+ *  Blessure critique de ce coup à subir ; aucun sinon. LDB 17 l.29-32 */
+export function avantLeCoupEnSuspens(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue' | 'critiquesSuspendus' | 'pendingCascade' | 'suspendedCascades'>, porteurId: string): Combatant | undefined {
+  const destin = destinEnAttente(s, porteurId);
+  if (destin?.source === 'hit') return destin.avantLeCoup;
+  const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
+  return s.critiquesSuspendus.find((c) => c.porteurId === porteurId && (c.avantLeCoup.fate ?? 0) > 0
+    && etapes.some((e) => e.id === c.etapeId && CRITIQUE_A_SUBIR.has(e.kind)))?.avantLeCoup;
+}
+
 /** Projectile « constitué de matière organique » (Bouclier anti-flèches, LDB 47) — flag maison
  *  éditable, keyé par id (`Weapon.organicProjectile`). */
 export function organicProjectile(w: Weapon): boolean {
@@ -246,15 +268,13 @@ function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
   return pousseeAuBouclierPayable(l.etat.battle, attacker, l.target, weapon, l.res, l.differe, cat) ? () => repousseAuBouclier(l) : null;
 }
 
-/** Perturbante : l'adversaire recule d'1 m par DR du Test opposé, en cases à l'échelle de la scène. LDB 62 l.272-274 ;
- *  LDB 15 l.12 */
+/** Perturbante : la prévision du recul (`reculPerturbant`), que l'après-coup joue (`SUITES_DU_MODE`). LDB 62 l.272-274 */
 function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   const meters = Math.max(0, res.netSL);
-  const wanted = casesDansLaPorteeSansPlancher(meters, echelleDe(etat.scene));
-  const recul = reculPerturbant(etat, attacker, target, wanted, catalogueDu(etat));
+  const recul = reculPerturbant(etat, attacker, target, meters, catalogueDu(etat));
   return {
-    issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: (recul?.moved ?? 0) < wanted },
-    ecrire: () => { if (recul && etat.scene && etat.battle) poserLeRecul(etat.battle, etat.scene, target, recul.pos); return []; },
+    issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: recul?.bloque ?? meters > 0 },
+    ecrire: () => [], suite: 'repoussePerturbante',
   };
 }
 
@@ -287,8 +307,8 @@ function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnTy
 /** Dirty Fighting : la frappe à mains nues au corps qui inflige une Blessure renonce à ses Dégâts, et son après-coup
  *  inflige la Blessure critique du mode ; une cible sans tableau de Critiques de Personnage garde les Dégâts.
  *  CRB 021 l.191 */
-function coupBas({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (res.location !== 'corps' || !(res.woundsLost ?? 0) || porteurDeCritique(target, catalogueDu(etat)) !== 'personnage') return null;
+function coupBas({ attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
+  if (res.location !== 'corps' || !(res.woundsLost ?? 0) || porteurDeCritique(target) !== 'personnage') return null;
   return { issue: { id: 'coupBas', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'coupBas' };
 }
 
@@ -408,15 +428,14 @@ function enchainer(
 /** L'APPLICATION de la chaîne : chaque modifier écrit ce qu'il a réécrit, avant que le suivant lise.
  *
  *  UN DÉ DÉCLARÉ ARRÊTE LA CHAÎNE (#1508) : tant que la sauvegarde n'est pas tombée, la touche n'est
- *  pas connue — un modifier d'ordre supérieur qui muterait l'état (Martyr `loseWounds`, Perturbante
- *  `poserLeRecul`) le ferait AVANT le dé, puis une SECONDE fois à la ré-entrée. L'arrêt vit ICI, dans
+ *  pas connue — un modifier d'ordre supérieur qui muterait l'état (Martyr
+ *  `loseWounds`) le ferait AVANT le dé, puis une SECONDE fois à la ré-entrée. L'arrêt vit ICI, dans
  *  le socle : aucun appelant ne peut l'oublier.
  *  À la ré-entrée (`res.sauvegarde` posée), `ward-saves` est TRAVERSANT et la chaîne tourne UNE fois. */
 export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
   const consequences: EntreeDuJournal[] = [];
   const fin = enchainer(ctx.get, ctx, (issue) => {
     consequences.push(...(issue.ecrire?.(ctx) ?? []));
-    if (issue.encaisse) ctx.encaisse?.(issue.encaisse.porteur, issue.encaisse.pb);
     return issue.res;
   });
   if (fin.seuils) ctx.ouvrirSauvegarde(fin.seuils, fin.res);
@@ -458,7 +477,7 @@ export const TABLES = {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
           ecrire: ({ get, set }) => {
             const lignes = retirerLEtat(target, COND.inconscient, 1, catalogueDu(etat));
-            emitCombatEvent('onReveilDuDormeur', { get, set, battle: get().battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: attacker, rng: battleRng() } });
+            emitCombatEvent('onReveilDuDormeur', { get, set, battle: get().battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: attacker } });
             return lignes;
           },
         };
@@ -479,7 +498,7 @@ export const TABLES = {
         // critique » (LDB 85 l.98) — le dé, lui, se lit à sa rangée ou à sa trace (`unwitnessedTraceLines`).
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
-        const coupMagique = attaque === 'magique' || estMagique(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);
+        const coupMagique = attaque === 'magique' || vientDeMagie(target, { weapon, caster: attacker }, cat);
         const seuils = [...seuilsDuSort, ...seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, res.location ?? 'corps', cat)];
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le
         // suivant n'existe que si le précédent a raté, aucun dé n'est minté d'avance.
@@ -529,6 +548,24 @@ export const TABLES = {
       },
     },
     {
+      // LSS 42 l.65 : le premier coup qui inflige des Blessures à la cible ; l'amorti ne se consomme que sur la touche que
+      // Martyr et le mode de touche laissent passer.
+      id: 'premier-coup-amorti',
+      order: 35,
+      toucher: (l) => {
+        const { etat, target, res } = l;
+        if (res.amorti !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes || !hasActiveFlag(target, 'premierCoupAmorti')) return { res };
+        if (martyrGuardOf(etat, target) || modeDeLaTouche(l)?.()) return { res };
+        return {
+          res: { ...res, amorti: bonus(effectiveChar(target, 'endurance', catalogueDu(etat))) },
+          ecrire: () => {
+            const libelle = consumeActiveFlag(target, 'premierCoupAmorti');
+            return libelle === null ? [] : [entreeDeFait(target, { genre: 'effet', cible: target.id, camp: campOf(target), op: { op: 'premierCoupAmorti' }, valeur: -1 }, { libelle: dataLabel(libelle) })];
+          },
+        };
+      },
+    },
+    {
       // Martyr : LDB 43 l.107 ; le Critique reste sur la cible (LDB 14 l.3, LDB 13 l.159).
       id: 'martyr',
       order: 40,
@@ -537,13 +574,15 @@ export const TABLES = {
         const priest = res.hit && !res.degatsTransferes && raw ? martyrGuardOf(etat, target) : null;
         if (!priest || !raw) return { res };
         // LDB 13 l.159, LDB 43 l.107.
-        const taken = woundsFromHit(weapon, priest, res.location ?? 'corps', raw - bonus(effectiveChar(priest, 'endurance')), 0, 1, attacker, catalogueDu(etat));
+        const lieu = res.location ?? 'corps';
+        const cat = catalogueDu(etat);
+        const taken = woundsFromHit(weapon, priest, lieu, raw - bonus(effectiveChar(priest, 'endurance', cat)), -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker, cat);
         return {
           res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },
           ecrire: () => {
             const consequences: Applique = [];
-            loseWounds(priest, taken, attacker.id, consequences, null, catalogueDu(etat));
+            loseWounds(priest, taken, attacker.id, consequences, null, cat);
             return consequences;
           },
         };

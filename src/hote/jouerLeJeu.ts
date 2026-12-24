@@ -21,6 +21,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
+import type { Stockage } from '../lib/stockage';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
 import { lignesDuJournal } from './ecran';
@@ -29,6 +30,8 @@ import { graineDEntropie, idDEntropie } from './entropie';
 import { jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
 import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
+import { jouerUnReglage } from './reglages';
+import { reglesDuStockage } from './reglesMaison';
 import { chargerLeRoster, engagerLeHeros, type RosterDuJeu } from './roster';
 
 /** La partie que tient un hôte : la partie au groupe, le rang de la prochaine ligne du journal et le jour de la
@@ -175,6 +178,12 @@ export function lignesSuivantes(o: PartieDeLHote, journal: ResultatDeLAppel['jou
   return lignes;
 }
 
+/** Le journal que la partie `o`, relue d'une sauvegarde, a gardé, en ses premières lignes, chaque jour à sa date. */
+export function journalRelu(o: PartieDeLHote): Ligne[] {
+  const { journal, reperesDuJournal } = o.partie.etat();
+  return lignesSuivantes(o, journal.map((entree, i) => ({ de: 'journal', entree, heure: reperesDuJournal[i].heure })));
+}
+
 /** Ce que l'hôte sans stockage dont l'horloge se vide après chaque appel (`horlogeVirtuelle`) laisse des appels que
  *  `jouer` remet à son `apresLAppel` sur `o` : le panneau que `jouer` rend, rouvert sur la création quand un événement
  *  la demande (`panneauDesEvenements`), les lignes du journal de chaque résultat et ces résultats, reprises de
@@ -220,3 +229,11 @@ export const jouerLeResultat = (o: PartieDeLHote, r: ResultatDeLAppel, panneau: 
   hote.apresLAppel(r);
   return panneau;
 }, ecouter);
+
+/** Joue sur la partie `o` le réglage `reglage` pressé aux options, persisté à `stockage` (`jouerUnReglage`), et la reprise
+ *  de sa cadence quand il la change : un jeton qu'elle programme et que nul ne reprend tient l'automate arrêté
+ *  (`planifierLeTickAuto`) ; `null` quand rien ne se joue. */
+export function jouerLeReglage(o: PartieDeLHote, stockage: Stockage | null, reglage: Appel, panneau: PanneauDeLHote): CoupJoue | null {
+  const { reprise } = jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, o.partie);
+  return reprise && jouerLeResultat(o, reprise, panneau);
+}

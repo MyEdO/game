@@ -186,6 +186,8 @@ Un État peut être annulé en dépensant un Point de Détermination.
 
 **Retrait** : Test opposé de **Force** contre la source de l'empêtrement (Action) ; chaque DR retire 1 État Empêtré supplémentaire.
 
+**Lecture maison révisable** (#7629). Le livre parle d'une seule source (`LDB 16 l.66`) et ne dit pas quoi opposer quand plusieurs tiennent la même victime. Le Test affronte la plus dure de celles qui tiennent encore : le DR exigé d'un filet (`ZI 2 l.176`) avant toute Force, puis le plus grand DR exigé ou la plus grande Force, et à égalité la dernière posée. Les États Empêtré retirés sont d'abord ceux de cette source, puis ceux des autres. Une source hors de combat n'oppose rien, sauf la Force que sa pose a fixée. Les Dégâts d'un filet barbelé (`ZI 2 l.178`) tombent à toute tentative tant qu'un de ses États tient ; l'échec n'ajoute un État que face au filet.
+
 **Cumul** : oui.
 
 **Sources RAW** :
@@ -541,7 +543,7 @@ Les tableaux de Blessures Critiques (LDB 18) génèrent des États dont le **ret
 
 - **En plein front** (46-50 Tête) : État Aveuglé qui ne peut pas être retiré tant que tous les États Hémorragique n'ont pas été éliminés.
 - **Blessure majeure à l'œil** (56-60 Tête) : **État Aveuglé** qui ne peut être soigné **que lorsqu'on applique Aide Médicale** (retrait conditionnel médical, pas par Test propre). `LDB 18 l.70`
-- **Commotion cérébrale** (76-80 Tête) : **État Exténué** qui dure **1d10 jours** (durée calendaire — non pas en Rounds ni en heures). Si une autre Blessure critique à la tête est reçue pendant cet État Exténué : Test de Résistance Accessible (+20) ou État Inconscient. `LDB 18 l.74-75`
+- **Commotion cérébrale** (76-80 Tête) : **État Exténué** qui dure **1d10 jours** (durée calendaire — non pas en Rounds ni en heures). Si une autre Blessure critique à la tête est reçue pendant cet État Exténué : Test de Résistance Accessible (+20) ou État Inconscient. `LDB 18 l.74`
 - **Épaule luxée** (76-80 Bras) : **État Sonné** qui persiste **jusqu'à Aide Médicale** (non retirable par Test de Résistance standard) ; après Aide Médicale : bras utilisable mais nécessite Test étendu de Guérison Accessible (+20) DR 6 pour récupérer l'usage complet. `LDB 18 l.120`
 - **Cage thoracique perforée** (91-93 Torse) : État Sonné qui ne peut être retiré que par Aide Médicale.
 - **Clavicule cassée** (94-96 Torse) : État Inconscient jusqu'à Aide Médicale.

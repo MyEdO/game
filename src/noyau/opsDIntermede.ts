@@ -5,7 +5,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
-import type { ActivityDef } from '../engine/activities';
+import { objetDeLOuvrage, type ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe, rangeeDuModificateur } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -19,8 +19,6 @@ import {
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import {
-  contexteDeNaissanceDObjet,
-  itemFromTrappingRef,
   objetLePlusPrecieux,
   objetTenu,
   prisesEntieres,
@@ -32,6 +30,8 @@ import type { CommandeDOuvrage, ObjetEnJeu } from './pendings';
 import { degatsSubis, isRepairable, remettreEnEtat } from '../engine/repair';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { dataLabel } from '../data';
+import { possessionLabel } from '../engine/possession';
+import { animauxDuHeros } from './dressageDInterlude';
 import { actorStatus } from '../engine/social';
 import { fromBrass, toBrass, toMoney } from '../engine/money';
 import { genreDArtefactDe } from '../engine/qualities/craftEconomy';
@@ -161,6 +161,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     return heroIds.flatMap((id) => reprendreLOuvrage(get, set, id, enJeu, o, sourceDuLot({ label })));
   }
   if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
+  if (o.op === 'activiteOfferte' && o.auFamilier) return heroIds.map((id) => offrirAuFamilier(get, set, id, source));
   if (o.op === 'revenusInterdits' && o.auLieu) {
     interdireLesRevenusIci(get, set, heroIds);
     return [];
@@ -184,6 +185,21 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   return [];
 }
 
+/** Offre au familier que vise la composition du héros `heroId` une des Activités de son espèce (`activitesDuFamilier`), sans
+ *  budget, jusqu'à la clôture ; rend l'entrée du journal qui le dit. VDM 02 l.783-790 */
+function offrirAuFamilier(get: Get, set: Set, heroId: string, source: string | undefined): EntreeDuJournal {
+  const s = get();
+  const itl = garanti(s.interlude, heroId, 'interlude ouvert');
+  const uid = garanti(itl.perHero[heroId]?.composition?.cibles.animalUid, heroId, 'familier visé par la composition');
+  const familier = garanti(animauxDuHeros(s, { id: heroId }, { auFamilier: true }).find((p) => p.uid === uid), uid, 'familier du héros');
+  const espece = garanti(entreeDe('species', familier.corps?.species, s.catalogue), uid, 'espèce du familier');
+  const activites = garanti(espece.activitesDuFamilier, uid, 'Activités de l’espèce');
+  const st = itl.perHero[uid] ?? { left: 0, granted: 0, revenueBrass: 0 };
+  const offre: ModificateurDIntermede = { op: 'activiteOfferte', activites: [...activites], ...(source ? { source } : {}) };
+  set({ interlude: { ...itl, perHero: { ...itl.perHero, [uid]: { ...st, modificateurs: [...(st.modificateurs ?? []), offre] } } } });
+  return entreeDeDonnee({ category: 'species', id: espece.id }, { nature: 'activiteOfferteAuFamilier', nom: dataLabel(possessionLabel(familier, s.catalogue)), activites: [...activites] });
+}
+
 /** Interdit à chaque héros `heroIds` ses Revenus dans la ville du lieu où se tient le groupe
  *  (`Combatant.revenusInterditsAux`) ; sans objet hors d'un lieu. Salzenmund 71 l.96 */
 function interdireLesRevenusIci(get: Get, set: Set, heroIds: readonly string[]): void {
@@ -203,11 +219,12 @@ function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op
  *  (`pendingOrders`) `facteurDeDelai` fois le temps de création de son genre. ADE II 04 l.79, l.83 */
 function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'commanderUnOuvrage' }>, heroIds: readonly string[]): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
-  const { id, qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
+  const { id: vise, spec, qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
+  const { id } = garanti(entreeDe('trappings', vise, catalogue), vise, 'Possession commandée');
   const semaines = semainesDeCreation(id, catalogue) * o.facteurDeDelai;
   return heroIds.map((heroId) => {
     const h = garanti(membreParId(get(), heroId), heroId, 'héros qui commande');
-    const objet = garanti(itemFromTrappingRef({ id, qualities: qualites }, forgerUnId, undefined, contexteDeNaissanceDObjet(h, catalogue), catalogue), id, 'ouvrage commandé');
+    const objet = garanti(objetDeLOuvrage({ id, ...(spec === undefined ? {} : { spec }), qualities: qualites }, h, forgerUnId, catalogue), id, 'ouvrage commandé');
     mettreAuTravail(get, set, heroId, objet, semaines, { semaines, artisans: o.artisans });
     return entreeDeDonnee({ category: 'trappings', id }, { nature: 'ouvrageAuTravail', etat: 'commande', nom: nomDe(h), semaines });
   });
@@ -229,7 +246,7 @@ function reprendreLOuvrage(get: Get, set: Set, heroId: string, { uid, commande }
   const { catalogue } = get();
   const h = structuredClone(garanti(membreParId(get(), heroId), heroId, 'héros de l’ouvrage'));
   const porte = garanti(h.items?.find((i) => i.uid === uid), uid, 'objet en jeu');
-  const { inside: _, ...objet } = porte;
+  const { inside: _, tenuDepuis: _tenue, ...objet } = porte;
   const ouvrage = { category: 'trappings', id: garanti(objet.trappingId, uid, 'Possession de l’ouvrage') } as const;
   const faits: EntreeDuJournal[] = [];
   retirerLesUnites(h, prisesEntieres(h, [porte]), faits, source, catalogue);
@@ -358,7 +375,7 @@ export function appliquerLeChoixDUnObjet(get: Get, set: Set, step: CascadeStep, 
   set((s) => ecrireActeur(s, heros.id, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = garanti(clone.items?.find((i) => i.uid === objet.uid), objet.uid, 'objet choisi');
-    if (abime) remettreEnEtat(it);
+    if (abime) remettreEnEtat(it, cat);
     else {
       const portee = it.qualities.find((q) => q.id === qualite.id);
       if (!portee) it.qualities.push(structuredClone(qualite));
@@ -422,9 +439,9 @@ function varierLesActivites(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
   const lignes = (o.groupe ? Object.keys(perHero) : heroIds).flatMap((id): EntreeDuJournal[] => {
     const st = perHero[id];
     const heros = membreParId(get(), id);
-    const valeur = st && Math.max(-st.left, o.delta);
+    const valeur = st && Math.max(-st.left, Math.min(o.delta, Math.max(0, (st.plafond ?? Infinity) - st.granted)));
     if (!heros || !valeur) return [];
-    perHero[id] = { ...st, left: st.left + valeur };
+    perHero[id] = { ...st, left: st.left + valeur, ...(st.plafond !== undefined && valeur > 0 && { granted: st.granted + valeur }) };
     return [entreeDeFait(heros, { genre: 'activites', cible: id, camp: campOf(heros), valeur }, sourceDuLot({ label }))];
   });
   set((s) => (s.interlude ? { interlude: { ...s.interlude, perHero } } : {}));

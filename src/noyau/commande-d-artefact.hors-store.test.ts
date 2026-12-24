@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { clore, pratiquer, tirerSansEffet, type Composee, expertDeTest } from './interlude.testkit';
 import { draineCascade, type ChoisitCle } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avecLaPosition } from './compagnies';
@@ -30,7 +30,7 @@ const COEURS: Coeur[] = [QUATRE, { coeur: '5e', activite: 'equipement-sur-mesure
 
 function client(id: string, coeur: Coeur['coeur'], or = 5000): Combatant {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 738 }), { gold: or, silver: 0, brass: 0 }, idsDeTest);
-  return { ...h, id, expertConnu: true, ...(coeur === '5e' ? { progression: coeur } : {}) };
+  return { ...h, id, expertConnu: expertDeTest(), ...(coeur === '5e' ? { progression: coeur } : {}) };
 }
 const catalogueDe = (coeur: Coeur['coeur']) => (coeur === '5e' ? { catalogue: catalogueDuJeu5e() } : {});
 
@@ -132,6 +132,44 @@ describe('ce qui se compose', () => {
     const avant = bourse(banc);
     commander(banc, QUATRE, { qualites: [PLAIES, 'magique'] });
     expect(avant - bourse(banc)).toBe(QUATRE.prix * 2);
+  });
+});
+
+describe('un artefact entier par lui-même', () => {
+  const commande = (ouvrage: string, c: Composee = {}) => {
+    const banc = interludeDe('4e', client('A', '4e', 20000));
+    const avant = bourse(banc);
+    commander(banc, QUATRE, { ouvrage, qualites: [], ...c });
+    const [o] = banc.getState().pendingOrders;
+    return { banc, paye: avant - bourse(banc), objet: o?.genre === 'ouvrage' ? o.objet : undefined, semaines: o?.genre === 'ouvrage' ? o.commande?.semaines : undefined };
+  };
+
+  it.each<[string, Composee, number, number, object]>([
+    ['parchemin-de-sort', { spellId: 'flechette' }, 10, 2, { spec: 'flechette' }],
+    ['anneau-de-protection', { groupId: 'dragons' }, 5 * 200, 8, { spec: 'dragons' }],
+    ['cape-elfique', {}, 5 * 200, 16, {}],
+    ['amulette-d-opale', {}, 5 * 200, 16, {}],
+    ['sable-de-projection', {}, 5 * 200, 16, { qty: 4 }],
+  ])('%s, au Sort ou au Groupe choisi, à son prix Raffiné et Solide et à deux fois son délai (l.25-36, l.71, l.79)', (id, c, or, semaines, attendu) => {
+    const o = commande(id, c);
+    expect([o.paye, o.semaines]).toEqual([or * 240 * 4, semaines]);
+    expect(o.objet).toMatchObject({ trappingId: id, ...attendu });
+  });
+
+  it('six flèches par création (l.28)', () => {
+    expect(commande('fleche', { qualites: ['fleche-magique'] }).objet).toMatchObject({ trappingId: 'fleche', qty: 6 });
+  });
+
+  it('sans Sort, il n’a pas de prix et ne se commande pas ; un Sort de Nécromancie ne se commande à aucun artisan', () => {
+    const banc = interludeDe('4e', client('A', '4e'));
+    const { fenetreChoisir } = banc.actions;
+    fenetreChoisir('interlude', 'activite', QUATRE.activite, 'A');
+    expect(COUTS_DE_L_INTERLUDE.ouvrage!(banc.getState(), 'A').get('parchemin-de-sort')).toBeUndefined();
+    fenetreChoisir('interlude', 'ouvrage', 'parchemin-de-sort', 'A');
+    expect(refusDePratiquer(banc)).toEqual({ motif: 'choixAFaire', choix: 'sort' });
+    expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'sort', 'A').valeurs!.map((v) => v.valeur)).not.toContain('reanimation');
+    expect(refusDeLaComposition(banc.getState(), 'A', { activite: QUATRE.activite, cibles: { spellId: 'reanimation' }, ouvrage: 'parchemin-de-sort', atouts: [], defauts: [] }))
+      .toEqual({ motif: 'sortHorsCommande', sort: { id: 'reanimation' } });
   });
 });
 

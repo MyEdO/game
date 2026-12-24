@@ -16,6 +16,7 @@ import {
   candidatsDuSlot,
   freeSlotFor,
   inCareerStatus,
+  interditALEspece,
   parseRefKey,
   prisParLesAutres,
   refKey,
@@ -189,9 +190,12 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
 /** Le PNJ `c`, profil de base en main, porté au parcours `p` (EDO 11 l.19) : pour chaque Niveau atteint de chaque
  *  carrière, +5 à chaque Caractéristique (gardé à `charAdvances`) et Compétence disponible (R1, R2), celles que la carrière prolonge comprises, au moins un Talent du Niveau ; puis la
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux atteints ajoutées à ce qu'il porte (R3,
- *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Mute `c`. */
+ *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Rien de ce que
+ *  s'interdit l'espèce de naissance de sa fiche (`interditALEspece`, VDM 13 l.440, l.532 ; VDM 02 l.788). Mute `c`. */
 export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catalogue = catalogueDuProcessus()): void {
   const carrieres = Object.entries(p.carrieres);
+  const species = entreeDe('creatures', c.creatureId, cat)?.especeDeNaissance?.id ?? c.species;
+  const permis = (quoi: 'skill' | 'talent') => (r: RefDesignee): boolean => !interditALEspece({ species }, quoi, r, cat);
   for (const [id, niveau] of carrieres) {
     const levels = levelsForCareer(id, cat);
     for (const { level: n } of levels.filter((l) => l.level <= niveau)) {
@@ -203,14 +207,15 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
   }
   // Compétences ajoutées par un Talent : `rang` de la carrière où il est pris (-1 : tenu avant le parcours), `niveau`.
   const rngAjouts = fluxDuPnj(c.id, '', 'ajouts');
-  const ajoutee = (ref: RefASpecialisation) => tirerUn(deplierAjouts([ref], 'skill', cat), rngAjouts);
+  const ajoutee = (ref: RefASpecialisation) => tirerUn(deplierAjouts([ref], 'skill', cat).filter(permis('skill')), rngAjouts);
   const ajouts = c.talents.flatMap((t) => competencesAjouteesPar(t, cat)).flatMap((ref) => ajoutee(ref) ?? []).map((ref) => ({ ref, rang: -1, niveau: 1 }));
   const { niveaux } = talentsDuParcours(p, cat);
   for (const [rang, [id]] of carrieres.entries()) {
     const levels = levelsForCareer(id, cat);
     const rngTalents = fluxDuPnj(c.id, id, 'talents');
-    for (const { niveau, choisis } of niveaux[id]) {
-      const tire = choisis.length ? undefined : talentTire(c, talentSlots(levels, niveau, cat), talentsAjoutesALaCarriere(c, cat), rngTalents, cat);
+    for (const { niveau, choisis: designes } of niveaux[id]) {
+      const choisis = designes.filter(permis('talent'));
+      const tire = choisis.length ? undefined : talentTire({ ...c, species }, talentSlots(levels, niveau, cat), talentsAjoutesALaCarriere(c, cat), rngTalents, cat);
       for (const t of tire ? [tire] : choisis) {
         const tenus = c.talents.length;
         if (!acquerirTalent(c, t, cat)) continue;
@@ -228,7 +233,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
     for (const s of slots) {
       if (!s.needsChoice || designations[s.key]) continue;
       const pris = prisParLesAutres(s, slots, designations);
-      const k = tirerUn(candidatsDuSlot(s, cat).filter((x) => !pris.has(x)), rngCompetences);
+      const k = tirerUn(candidatsDuSlot(s, cat).filter((x) => !pris.has(x) && permis('skill')(parseRefKey(x))), rngCompetences);
       if (k) designations[s.key] = k;
     }
     const premier = levels[0].level;
@@ -236,7 +241,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
     const prolongees = prolongee ? tenues[prolongee].filter((x) => x.niveau < premier).map((x) => ({ ...x, niveau: premier })) : [];
     const siennes = slots.flatMap((s) => {
       const cle = s.needsChoice ? designations[s.key] : candidatsDuSlot(s, cat)[0];
-      return cle ? [{ cle, niveau: s.level }] : [];
+      return cle && permis('skill')(parseRefKey(cle)) ? [{ cle, niveau: s.level }] : [];
     });
     tenues[id] = [...prolongees, ...siennes];
     const depuisLeNiveau = new Map<string, number>();
@@ -266,5 +271,5 @@ export function argentDuPnj(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (toBrass(bourseOf(c)) > 0) return;
   const bourse = ensureBourseInstance(c, () => `${c.id}-bourse`, cat);
   const { tier, standing } = actorStatus(c, cat);
-  if (bourse) bourse.money = statusIncome(tier, standing, makeRNG(hashSeed(`argent:${c.id}`)));
+  if (bourse) bourse.money = statusIncome(tier, standing, (de) => rollDice(de, makeRNG(hashSeed(`argent:${c.id}`))));
 }

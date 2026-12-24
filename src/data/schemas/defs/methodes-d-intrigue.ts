@@ -5,6 +5,7 @@
 import type { z } from 'zod';
 import { cleDuTeste, type TestDesigne } from '../../../engine/skills';
 import { estDansLaBande } from '../../../engine/tables';
+import { avecSigne } from '../../../lib/avecSigne';
 import { ouvrirPortees } from '../grammaire/collection-cle';
 import { document } from '../grammaire/document';
 import {
@@ -42,7 +43,7 @@ function issuesDUnSeulTenant(acte: Acte, chemin: (string | number)[], { complexi
         const n = acte.issues.filter((i) => estDansLaBande(i, jet) && (!i.complexite || i.complexite.id === complexite)
           && (!i.tactiques || (tactique !== undefined && i.tactiques.includes(tactique)))).length;
         if (n === 1) continue;
-        const dr = jet.sl ? `DR ${jet.sl > 0 ? '+' : '−'}${Math.abs(jet.sl)}` : `DR ${jet.reussi ? '+' : '−'}0`;
+        const dr = `DR ${jet.sl || jet.reussi ? avecSigne(jet.sl) : '−0'}`;
         dire([...chemin, 'issues'], `${n ? `${n} issues` : 'aucune issue'} au ${dr}, complexité « ${complexite} »${tactique ? `, tactique « ${tactique} »` : ''} : chaque DR en a une seule`);
         return;
       }

@@ -4,7 +4,7 @@
  * comparaison se fait sur les cinq crans du CRB (CRB 115 l.206-216). « Moyenne » = standard implicite des espèces
  * jouables (LDB 14 l.128), sans Trait. Cf. analyse : docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
  *
- * Données règles (cranCRB, shipboardEnc) : document `sizes.json` du catalogue.
+ * Données règles (cranCRB, shipboardEnc, degatsDeTaille) : document `sizes.json` du catalogue.
  */
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type * as sizesDef from '../data/schemas/defs/sizes';
@@ -12,9 +12,11 @@ import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';
 import type { TraitsDesignes } from './statEntry';
+import type { OpposedResult } from './tests';
 import type { ActiveEffect, CharKey } from './types';
 import type { Coeur } from './modeleDeProgression';
 import { replier } from '../lib/ordre.mjs';
+import { maxBy } from './pick';
 
 export type SizeCategory =
   | 'minuscule'
@@ -210,18 +212,32 @@ export function parseSizeLabel(raw: string): SizeCategory | null {
   return best;
 }
 
-/** LDB 85 l.361 */
-export function sizeDamageMultiplier(attacker: SizeCategory | undefined, target: SizeCategory | undefined, cat: Catalogue): number {
-  const gap = sizeGap(attacker, target, cat);
-  return gap >= 2 ? gap : 1;
+/** Ce que la Taille ajoute aux Dégâts d'un coup : un multiplicateur, un ajout et des Atouts, en ids. */
+export interface PartDeTaille { multiplicateur: number; ajout: number; atouts: readonly QualityId[] }
+
+/** La part d'un coup auquel la Taille n'ajoute rien. */
+export const SANS_PART_DE_TAILLE: PartDeTaille = { multiplicateur: 1, ajout: 0, atouts: [] };
+
+/** Les Dégâts de Taille du barème, au catalogue `cat` ; rien quand il n'en porte pas. LDB 85 l.358-362 ; CRB 115 l.218-226 */
+const degatsDeTailleDe = (cat: Catalogue) => (cat['sizes.json'] ? taillesDe(cat).degatsDeTaille : undefined);
+
+/** Ce que la Taille ajoute aux Dégâts d'un coup de `attaquant` sur `cible`, au Bonus de Force `bf` du coup : selon l'écart,
+ *  ou en Bonus de Force au seul coup `normal`, de mêlée, ni gratuit ni supplémentaire (`sizes.json`, `degatsDeTaille`).
+ *  LDB 85 l.360-361 ; CRB 115 l.218-226 */
+export function partDeTaille(attaquant: SizeCategory | undefined, cible: SizeCategory | undefined, { bf, normal }: { bf: number; normal: boolean }, cat: Catalogue): PartDeTaille {
+  const d = degatsDeTailleDe(cat);
+  if (!d) return SANS_PART_DE_TAILLE;
+  if ('enBonusDeForce' in d) return { multiplicateur: 1, ajout: normal ? bf * (d.enBonusDeForce[effectiveSize(attaquant)] ?? 0) : 0, atouts: [] };
+  const ecart = sizeGap(attaquant, cible, cat);
+  const palier = maxBy(d.parEcart.filter((p) => p.ecart <= ecart), (p) => p.ecart)?.item;
+  return { multiplicateur: Math.max(1, ecart), ajout: 0, atouts: palier?.atouts ?? [] };
 }
 
-/** Les Atouts que l'écart de Taille confère, en ids (`qualityDamageStep`). LDB 85 l.360 */
-export function sizeGrantedQualities(attacker: SizeCategory | undefined, target: SizeCategory | undefined, cat: Catalogue): QualityId[] {
-  const gap = sizeGap(attacker, target, cat);
-  if (gap >= 2) return ['devastatrice', 'percutante'];
-  if (gap >= 1) return ['devastatrice'];
-  return [];
+/** Une touche de `attaquant` sur `cible` active-t-elle la Frappe mortelle par sa Taille, ou par sa Nuée ?
+ *  LDB 85 l.253, l.362 ; CRB 115 l.218-226, l.308 */
+export function frappeMortelleDeTaille(attaquant: { size?: SizeCategory; swarm?: boolean }, cible: SizeCategory | undefined, cat: Catalogue): boolean {
+  const d = degatsDeTailleDe(cat);
+  return !!d && 'frappeMortelle' in d && (!!attaquant.swarm || sizeGap(attaquant.size, cible, cat) >= d.frappeMortelle);
 }
 
 /** Issue d'un Test de Force opposé selon la Taille, du point de vue de `a`. LDB 85 l.378 ; CRB 115 l.242 */
@@ -230,6 +246,19 @@ export function forceOpposedOutcome(a: SizeCategory | undefined, b: SizeCategory
   if (gap >= 2) return 'autoWin';
   if (gap <= -1) return 'needCrit';
   return 'normal';
+}
+
+/** Ce que la Taille impose à chaque camp d'un Test opposé de Force. LDB 85 l.378 ; CRB 115 l.242 */
+export type IssuesSelonLaTaille = Readonly<Record<'attaquant' | 'defenseur', ReturnType<typeof forceOpposedOutcome>>>;
+
+/** L'issue `o` d'un Test opposé de Force sous les `issues` de la Taille : le plus grand l'emporte d'office, ou faute d'un
+ *  Critique du plus petit. LDB 85 l.378 ; CRB 115 l.242 */
+export function trancherParLaTaille(o: OpposedResult, issues: IssuesSelonLaTaille): OpposedResult {
+  const camp = { attaquant: o.attacker, defenseur: o.defender };
+  const cede = (c: keyof typeof camp): boolean => issues[c] === 'needCrit' && !(camp[c].success && camp[c].isDouble);
+  const gagnant = (['attaquant', 'defenseur'] as const).find((c) => issues[c] === 'autoWin' || cede(c === 'attaquant' ? 'defenseur' : 'attaquant'));
+  if (!gagnant || o.winner === gagnant) return o;
+  return { ...o, winner: gagnant, attackerWins: gagnant === 'attaquant', netSL: 0, decidedBy: 'force' };
 }
 
 /** Un terme des Blessures de base : `n` fois le Bonus de la Caractéristique `bonus`, ou `n` seul. */
@@ -250,7 +279,7 @@ export const BLESSURES_PAR_TAILLE: Readonly<Record<SizeCategory, { readonly term
 };
 
 /** Points de Blessure de base à la Taille `size` (`BLESSURES_PAR_TAILLE`). bf/be/bfm = Bonus de F/E/FM ; `avantTaille`
- *  s'ajoute avant le facteur de Taille (Endurant, LDB 85 l.130). */
+ *  s'ajoute avant le facteur de Taille (Endurant, LDB 85 l.130 ; `bonusWoundsBFM`, ADE3 68 l.9). */
 export function woundsForSize(bf: number, be: number, bfm: number, size: SizeCategory = 'moyenne', avantTaille = 0): number {
   const bonus = { force: bf, endurance: be, 'force-mentale': bfm };
   const { termes, facteur } = BLESSURES_PAR_TAILLE[size];

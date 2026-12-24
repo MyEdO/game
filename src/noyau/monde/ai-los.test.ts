@@ -1,7 +1,7 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type CastableSpell } from './ai';
-import { Scene } from './scene';
+import { emptyScene, Scene } from './scene';
 import { Combatant } from '../../engine/types';
 import type { SpellData } from '../../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -86,5 +86,34 @@ describe('IA — une arme sans fourchette de portée ne vise que jusqu’à sa P
 
   it('Arc : tire à 2× sa Portée', () => {
     expect(action('arc', 10)).toBe('tir');
+  });
+});
+
+describe('IA de mêlée — son approche se couvre des tireurs, sans jamais s’éloigner de sa cible (#6932)', () => {
+  const ARC = { name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] };
+  const EPEE = { name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
+  /** Un plateau de 12 × 5 cases, un mur en (x, 1) : la case (x + 1, 1) est hors de vue du héros posé en (0, 2). */
+  const plateau = (x: number): Scene => {
+    const s = emptyScene('scene-test', 12, 5);
+    s.layers[0].tiles[12 + x] = 'mur';
+    return s;
+  };
+  /** La case que gagne le bretteur posé en (8, 2), le mur en (x, 1), le héros portant `arme`. */
+  const arrivee = (x: number, arme: object) => {
+    const action = chooseEnemyAction({
+      enemy: enemy({ weapons: [EPEE] as never, pos: { x: 8, y: 2 } }), heroes: [enemy({ id: 'H', kind: 'heros', pos: { x: 0, y: 2 }, weapons: [arme] as never })],
+      scene: plateau(x), env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [],
+    });
+    return action.kind === 'deplacement' ? { x: action.to.x, y: action.to.y } : action.kind;
+  };
+
+  it('l’abri derrière lui, plus loin du tireur, ne le retient pas : il avance de tout son Mouvement', () => {
+    expect(arrivee(9, ARC)).toMatchObject({ x: 4 });
+  });
+  it('l’abri sur son chemin le couvre d’un tireur : de deux abris à la même distance du héros, il gagne le plus proche', () => {
+    expect(arrivee(4, ARC)).toEqual({ x: 6, y: 0 });
+  });
+  it('le même abri ne vaut rien face à un héros sans arme de tir : il avance de tout son Mouvement', () => {
+    expect(arrivee(4, EPEE)).toMatchObject({ x: 4 });
   });
 });

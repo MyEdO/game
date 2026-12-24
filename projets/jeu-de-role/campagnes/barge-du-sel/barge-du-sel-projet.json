@@ -1122,7 +1122,8 @@
        "id": "cogue-pirate"
       },
       "atOrBelowPercent": 40
-     }
+     },
+     "butinDesVaincus": true
     }
    ],
    "flags": {},
@@ -1365,7 +1366,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "nord",
     "ambush": {
      "scene": {

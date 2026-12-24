@@ -25,11 +25,14 @@
  */
 import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
-import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
+import { INDICE_TEMPLATE } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
   ArbreDeFlow,
+  CoutDuChoix,
   EffetDeclencheMoteur,
+  FormesDeFlow,
+  NoeudsCommuns,
   EcartDeStatut,
   JetDecidable,
   Opposition,
@@ -49,12 +52,15 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
-import { rangDuMois, toDate } from './clock';
+import { isNight, rangDuMois, toDate } from './clock';
 import type { Status } from './money';
-import type { CharKey, Combatant, Difficulty, EffectSource, HitLocation } from './types';
+import type { CharKey, Combatant, ContexteDeTest, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
+import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estOpAChoix } from './opAChoix';
+import { presenceDuGuet } from './effectifs';
+import { cibleDeRef } from './psych/ciblage';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { drLu, valeurNonLiee, type DrsDuCtx } from './formule';
 import { trouveDans } from './milieux';
@@ -88,14 +94,16 @@ import {
   etablissementsDeLAdhesion,
   etablissementsDesSiens,
   memeVille,
+  rivalDe,
 } from './factions';
 import { rangDeLaNature } from './contrebande';
 import {
+  aDesGens,
   croissanceDuLieu,
   etablissementsBatis,
+  compteDeLaMarque,
   marquesActives,
   niveauDeLEtablissement,
-  niveauEnVue,
   niveauPour,
   ravitaillementDuLieu,
   structuresVacantes,
@@ -180,20 +188,21 @@ const brassValue = (m: Purse): number => (m.gold ?? 0) * 240 + (m.silver ?? 0) *
 const applyCompareOp = (a: number, op: CompareOp, b: number): boolean =>
   op === '>=' ? a >= b : op === '<=' ? a <= b : op === '==' ? a === b : op === '<' ? a < b : a > b;
 
-/** Acteur d'un Flow visé par une comparaison : la CIBLE (l'unité affectée) ou le LANCEUR/porteur. */
-export type ActorRef = 'target' | 'caster';
+/** Acteur d'un Flow visé par une Condition : la CIBLE (l'unité affectée), le LANCEUR/porteur, ou la VICTIME de l'événement
+ *  qui a déclenché le Flow (`OpsCtx.victime`). */
+export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'age';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
 export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean };
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
- *  État nommé, une Caractéristique, son écart de Statut avec l'autre acteur ou avec le lieu, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
+ *  État nommé, une Caractéristique, les doses d'un objet prises ce jour, son écart de Statut avec l'autre acteur ou avec le lieu, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
  *  `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; dosesDuJour: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -206,6 +215,8 @@ export interface ActorView {
   /** Types de Dégâts dont l'acteur est immunisé (`immunityTypes` — Immunité (Type), LDB 85 l.174), lus par
    *  `has what:'immunity'`. Absent → aucune Immunité. */
   immunities?: string[];
+  /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
+  armes?: string[];
   /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.675 */
   objetsAgissants?: string[];
   conditions: Record<string, number>;
@@ -242,10 +253,18 @@ export interface ActorView {
   meilleureArme?: number;
   /** Nombre d'armes à poudre portées (`armeAPoudre`). LDB 14 l.34 */
   armesAPoudre?: number;
+  /** Valeur d'Initiative qui range l'acteur dans le combat (`Combatant.initiative`). SWC 05 */
+  initiativeDeCombat?: number;
   /** Jours consécutifs sans manger (`HungerState.days`), 0 nourri. CRB 039 l.191 */
   joursSansManger?: number;
+  /** Doses prises ce jour, par objet (`Combatant.dosesDuJour`), lues par `compare` via `{who, dosesDuJour}`. MSRC 04 l.148 */
+  dosesDuJour?: Readonly<Record<string, number>>;
+  /** Blessures critiques portées (`Combatant.criticalWounds`). LDB 48 l.546 */
+  blessuresCritiques?: number;
   /** Âge en années (`HeroDetails.age`), absent d'une fiche qui n'en dit pas. LDB 05 l.711 */
   age?: number;
+  /** Points de Destin (`Combatant.fate`), absents d'un porteur qui n'en a pas. LDB 17 l.9 */
+  destin?: number;
   /** Score de chaque jauge de personnage (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
   /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
@@ -263,6 +282,17 @@ export type PartySelector = Quantificateur | { etat: string };
 
 export type { Condition } from '../data/schemas/grammaire/mecanique';
 
+/** Ce que lisent d'un objet et de son porteur les Conditions de sa magie. ADE II 04 l.159-167 */
+export interface MagieEnLecture {
+  /** L'argument de la Qualité qui porte la Condition. */
+  arg?: string;
+  /** Le porteur est hors de tout intérieur. */
+  pleinAir: boolean;
+  /** L'objet est identifié et son porteur peut parler. */
+  motPrononce: boolean;
+  /** Les jours pleins de respect des exigences du dieu `dieu`. */
+  joursDeRespect: (dieu: string) => number;
+}
 /** L'Activité dont un Test est celui, le gibier qu'il vise, un id d'objet, petit gibier sans, et les milieux du site où elle
  *  se joue. DSLF 118 l.17 ; DSLF 121 l.13-15 */
 export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[] }
@@ -292,16 +322,20 @@ export interface ConditionCtx {
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
    *  `mouvementDuGroupe` et `groupeEnSelle`, et l'Étape ouverte (`TravelPlan.stage`, posée par `conditionCtxDe`), dont la
-   *  saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`. Absents → elles sont fausses. EDOC 08 l.25, l.50,
-   *  l.92 ; MyEdO/game#6498 */
-  enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id'] } };
+   *  saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`, et dont `auxAguets` dit si un guet y veille, lu par
+   *  `groupeAuxAguets`. Absents → elles sont fausses. EDOC 08 l.25, l.50, l.92, l.157 ; LSS 36 l.21 ; MyEdO/game#6498 */
+  enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; auxAguets: boolean } };
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
   caster?: ActorView;
+  victime?: ActorView;
   /** L'interlocuteur du Test, que ses champs `vsGroups` et `vsStatus` décrivent ; lu par les Conditions `interlocuteur` et
    *  `ecartAvecLInterlocuteur`, celle-ci depuis la cible, le testeur. LDB 08 l.57-83 */
   interlocuteur?: { groups: readonly string[]; statut?: Status };
+  /** Les abattus du combat en cours (`abattusParLeGroupe`), et chaque personnage que le groupe a abattu depuis le début de la
+   *  partie (`Jeu.abattus`), sans Groupe — lus par la Condition `abattu`. Absents → elle est fausse. DPG 22 l.11, l.53 */
+  abattus?: readonly (readonly Abattu[])[];
   /** L'issue du Test dont ce Flow est la branche, ou la marge du contexte (jet d'incantation, opposition de manœuvre) : son
    *  DR est lu par `slThreshold`, sa Maladresse par la Condition `maladresse`. LDB 12 l.127 */
   issue?: IssueDeTest;
@@ -336,6 +370,8 @@ export interface ConditionCtx {
   hiddenFromFoes?: boolean;
   /** Le porteur se tient-il sur une case en pleine lumière — lu par `enPleineLumiere`. Précalculé par l'appelant. */
   enPleineLumiere?: boolean;
+  /** Le porteur du Test se tient-il sur une case d'espace clos — lu par `enEspaceClos`. */
+  readonly enEspaceClos?: boolean;
   /** L'acteur est-il Engagé avec un adversaire — lu par `engaged` (gate de récupération du Brisé). */
   engaged?: boolean;
   /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
@@ -348,10 +384,10 @@ export interface ConditionCtx {
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
    *  Précalculés sur la `battle` par l'appelant. */
   alliesAuContact?: ActorView[];
-  /** Le Test courant est-il un TEST D'ÉQUIPAGE à bord (MDG 14) — lu par la Condition `crewTest`
-   *  (Commandant émérite : « à bord de votre bateau ou impliquant votre équipage », MDG 09 l.54). */
-  crewTest?: boolean;
   actionDuTest?: string;
+  /** L'objet dont on juge la magie et son porteur (`synchroniserLaMagieDesObjets`) : lu par `astreVisible`,
+   *  `objetIdentifie` et `respectDesExigences`. */
+  magie?: MagieEnLecture;
   /** L'Activité dont le Test courant est celui — lue par la Condition `testDActivite`. */
   activiteDuTest?: ActiviteDuTest;
   /** Le Test courant se joue-t-il pendant un Round de combat — lu par la Condition `roundDeCombat`. */
@@ -424,11 +460,12 @@ function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?
 /** Un côté d'une comparaison lu sur son acteur : valeur d'un État (par nom), Caractéristique (+Bonus), Compétence ou champ
  *  fixe ; `undefined` sans l'acteur. */
 function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined {
-  const a = sel.who === 'caster' ? ctx.caster : ctx.target;
+  const a = ctx[sel.who];
   if (!a) return undefined;
   if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
   if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
   if ('skill' in sel) return a.competences?.[sel.skill.id];
+  if ('dosesDuJour' in sel) return a.dosesDuJour?.[sel.dosesDuJour.id] ?? 0;
   if ('jauge' in sel) return a.jauges?.[sel.jauge.id];
   if ('ecartAvecLeLieu' in sel) {
     const lieu = ctx.monde?.echelonDuLieu;
@@ -447,6 +484,9 @@ function valeurComparee(v: number | (CompareSubject & { factor?: number }), ctx:
   const lue = lireLeSujet(v, ctx);
   return lue == null ? lue : lue * (v.factor ?? 1);
 }
+
+/** L'id que désigne `r` : l'argument de l'objet jugé, ou le sien. */
+const designation = (r: { readonly id: string }, magie: MagieEnLecture): string | undefined => (designeLArgument(r) ? magie.arg : r.id);
 
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
@@ -519,7 +559,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
           && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
           && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
-          && (!cond.marque || marquesActives(s).some((m) => m.id === cond.marque?.id && (m.compte ?? 0) >= (cond.marque.min ?? 0))));
+          && (!cond.marque || compteDeLaMarque(marquesActives(s), cond.marque.id) >= (cond.marque.min ?? 1)));
       }).length >= cond.min;
     }
     case 'croissance': {
@@ -543,6 +583,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'mouvementDuGroupe': return !!ctx.enRoute?.groupe && applyCompareOp(ctx.enRoute.groupe.mouvementMin, cond.op, cond.value);
     case 'groupeEnSelle': return ctx.enRoute?.groupe?.enSelle === true;
+    case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.cible), cat).length >= (cond.min ?? 1));
     case 'faveurDue': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       return !!ctx.monde && faveursDuesDe(ctx.monde, heros, cond.niveaux, cond.continent).length > 0;
@@ -552,7 +593,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (!ctx.monde) return false;
       const ref = entrepriseGeree(ctx.monde, heros);
       const geree = ref && etablissementDe(ctx.monde.worldMap, ref);
-      return !!ref && geree !== undefined && (!cond.expansee || (niveauEnVue(ctx.monde, ref.lieu, geree) ?? 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
+      const enFace = cond.rival && ref && rivalDe(ctx.monde, ref);
+      const rival = enFace && etablissementDe(ctx.monde.worldMap, enFace);
+      if (cond.rival && (!rival || (cond.rival === 'peuple' && (!geree?.niveau || !aDesGens(rival, ctx.monde.cat))))) return false;
+      return !!ref && geree !== undefined && (!cond.employes || aDesGens(geree, ctx.monde.cat)) && (!cond.expansee || (geree.niveau ?? 0) - (ctx.monde.entreprises[cleDuNoeud(ref)]?.dette?.niveauSuspendu ? 1 : 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
     }
     case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
@@ -564,7 +608,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
     }
-    case 'presenceDuGuet': return lieuDeLaCondition(cond.lieu, ctx.monde)?.presenceDuGuet !== undefined;
+    case 'presenceDuGuet': return presenceDuGuet(lieuDeLaCondition(cond.lieu, ctx.monde)) !== undefined;
     case 'lotsIllicites': {
       if (!ctx.monde || (cond.couverts && !ctx.monde.cargaisonCouverte())) return false;
       const seuil = cond.nature ? rangDeLaNature(cond.nature.id, ctx.monde.cat) : 0;
@@ -617,11 +661,22 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'cibleEnVue': return !!(cond.hostiles ? ctx.cibleEnVue?.hostile : ctx.cibleEnVue?.present);
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
     case 'enPleineLumiere': return !!ctx.enPleineLumiere;
+    case 'enEspaceClos': return !!ctx.enEspaceClos;
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
+    case 'astreVisible': {
+      const astre = ctx.magie && entreeDe('astres', designation(cond.astre, ctx.magie), cat);
+      return !!astre && ctx.magie!.pleinAir && astre.deNuit === isNight(ctx.gameTime);
+    }
+    case 'objetIdentifie': return ctx.magie?.motPrononce === true;
+    case 'respectDesExigences': {
+      const dieu = ctx.magie && designation(cond.dieu, ctx.magie);
+      return dieu !== undefined && ctx.magie!.joursDeRespect(dieu) >= cond.jours;
+    }
     case 'environnement': return ctx.monde?.environnement === cond.est;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
+    case 'groupeAuxAguets': return ctx.enRoute?.etape?.auxAguets === true;
     case 'etapeEnSaisonFroide': {
       const saison = ctx.enRoute?.etape?.saison;
       return !!saison && entreeDe('weather', saison, cat)?.froide === true;
@@ -634,37 +689,38 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'testDActivite': return ctx.activiteDuTest?.id === cond.activite.id
       && (cond.gibier === undefined || ctx.activiteDuTest.gibier === cond.gibier?.id)
       && (cond.milieux === undefined || trouveDans(ctx.activiteDuTest.milieux, cond.milieux, cat));
-    case 'crewTest': return !!ctx.crewTest;
     case 'roundDeCombat': return !!ctx.roundDeCombat;
     case 'nearestFoe': return applyCompareOp(ctx.nearestFoeDist ?? Infinity, cond.op, cond.value);
     case 'capability': {
-      const a = cond.who === 'caster' ? ctx.caster : ctx.target;
+      const a = ctx[cond.who];
       return a ? applyCompareOp(a.capabilities?.[cond.id] ?? 0, cond.op ?? '>=', cond.value ?? 1) : false;
     }
     case 'relation': {
-      const a = cond.who === 'caster' ? ctx.caster : ctx.target;
+      const a = ctx[cond.who];
       if (!a) return false;
       if (cond.is === 'groupe' || cond.is === 'neutre' || cond.is === 'hostile') return a.camp === cond.is; // camp ABSOLU
       const other = cond.who === 'caster' ? ctx.target : ctx.caster; // RELATIF à l'autre acteur
       return !!other && relationBetween(a, other) === cond.is;
     }
     case 'has': {
-      const a = cond.who === 'caster' ? ctx.caster : ctx.target;
+      const a = ctx[cond.who];
       if (!a) return false;
       if (cond.what === 'group') return groupMatch(cond.ref.id, a.groups, cat);
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
+      if (cond.what === 'arme') return (a.armes ?? []).includes(cond.ref.id);
+      if (cond.what === 'skill') return (a.competences?.[cond.ref.id] ?? 0) > 0;
       if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       return a.traits.includes(cond.ref.id);
     }
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
     // Résolue par `avecLArgument` ; hors d'un objet, fausse.
     case 'domaineDeLObjet': return false;
-    case 'visiblePassive': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.visiblePassive === true;
-    case 'navire': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.navire === true;
-    case 'personnageJoueur': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.personnageJoueur === true;
-    case 'immunitePsychologique': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.immunitePsychologique === true;
+    case 'visiblePassive': return ctx[cond.who]?.visiblePassive === true;
+    case 'personnageJoueur': return ctx[cond.who]?.personnageJoueur === true;
+    case 'navire': return ctx[cond.who]?.navire === true;
+    case 'immunitePsychologique': return ctx[cond.who]?.immunitePsychologique === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));
@@ -691,7 +747,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
           : !!niveau?.avocat && !!m.casier?.gravite && rangDeGravite(m.casier.gravite) <= rangDeGravite(niveau.avocat);
       }));
     }
-    case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
+    case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu !== undefined && (!cond.trompeur || !!m.expertConnu.trompeur));
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (m.spells ?? []).filter((id) => cond.sorts.some((x) => x === id)).length >= cond.min);
@@ -744,6 +800,10 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
    *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
+  /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; #7491 */
+  jeteur?: 'auteur';
+  /** Tiré par le noyau sans fenêtre ni influence. LDB 23 l.118 ; CRB 048 l.90 */
+  secret?: z.output<typeof testDeSceneSchema>['secret'];
   /** Les cases que le Test examine à la vue, dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
   regarde?: z.output<typeof testDeSceneSchema>['regarde'];
   /** Le Trait Psychologique auquel le Test résiste sous le contexte `psych`, et les Groupes de sa source : le moteur les
@@ -773,12 +833,15 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *  - `si`       : évalue `condition` (PUR) → `alors` / `sinon` ;
  *  - `test`     : jet ALÉATOIRE interactif → `reussite` / `echec` (forme Flow d'`Effect.test`) ;
  *  - `choix`    : DÉCISION du joueur opt-in (≠ `test` aléatoire, ≠ `si` état) → `oui` / `non`. Coût
- *    d'Avantage optionnel dépensé sur `oui`. Primitive FONDAMENTALE des réactions de combat
+ *    optionnel (`CoutDuChoix`) dépensé sur `oui`. Primitive FONDAMENTALE des réactions de combat
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` oui/non + applier unique) — il n'invente pas de mécanisme.
  */
-export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
+export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
+
+/** Un nœud `choix` à ce coût se prend-il d'office ? La Chance ne se paie que par le joueur qui la choisit. #7491 */
+export const seChoisitDOffice = (cout: CoutDuChoix | undefined): boolean => cout?.en !== 'fortune';
 
 /** TEMPLATE d'instance d'un champ d'op : l'ARGUMENT de l'entité PORTEUSE (trait Maladie « (peste) » →
  *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
@@ -793,7 +856,7 @@ export function litLArgumentDeLInstance(donnee: unknown): boolean {
 
 /** Le NŒUD `test` seul — la forme UNIQUE du jet en donnée (jet + conséquence des deux branches), telle
  *  qu'un porteur l'épingle hors d'un Flow complet (rangée de Critique, cycle de maladie). */
-export type FlowTestNode<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'test' }>;
+export type FlowTestNode<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'test' }>;
 
 /** Flow vide (séquence sans étape) — neutre, sûr comme valeur par défaut d'un consommateur. Partagé
  *  par la donnée comme par l'état : gelé à sa définition (#2097). */
@@ -810,9 +873,13 @@ export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUIT
 /** Les déclencheurs de l'issue d'un Test du porteur (`jouerLIssueDuTest`), les seuls à porter le Test joué. */
 export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestPassed'] as const satisfies readonly EffectTrigger[];
 
-/** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), et l'issue d'un Test
- *  (`jouerLIssueDuTest`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST] as const satisfies readonly EffectTrigger[];
+/** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), le gain de Corruption
+ *  (`jouerLeGainDeCorruption`), et l'issue d'un Test (`jouerLIssueDuTest`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onGainDeCorruption', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST] as const satisfies readonly EffectTrigger[];
+
+/** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
+ *  clôture `echeancesDHorloge`). #7587 */
+export const DECLENCHEURS_SANS_DE = ['onWake', 'onOwnTestFailed'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
 
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
@@ -835,7 +902,7 @@ export interface ActeReconnu { cle: string; test?: TestVise; uneFoisPar: Periode
 /** Enveloppe une liste d'effets-feuilles (`Effect[]`) en un Flow `sequence` de `effet` — pont de
  *  migration des consommateurs (`Trigger.effects`, `DialogueChoice.effects`) vers le Flow, sans réécrire
  *  la donnée. GÉNÉRIQUE sur la feuille (défaut `EffectOp`). */
-export function flowFromEffects<E = EffectOp, T = FlowTest, C = number | IndiceTemplate>(effects: E[] | undefined): Flow<E, T, C, never> {
+export function flowFromEffects<E = EffectOp, T = FlowTest, C = CoutDuChoix>(effects: E[] | undefined): ArbreDeFlow<E, T, C, never, NoeudsCommuns> {
   return { kind: 'sequence', etapes: (effects ?? []).map((effet) => ({ kind: 'effet', effet })) };
 }
 
@@ -855,6 +922,8 @@ export function flattenFlow<E = EffectOp>(flow: Flow<E>, ctx: ConditionCtx, cat:
       throw new Error('flattenFlow: un nœud `test` est interactif — utiliser runFlow (store).');
     case 'choix':
       throw new Error('flattenFlow: un nœud `choice` est interactif — utiliser runFlow (store).');
+    case 'pourChaque':
+      throw new Error('flattenFlow: un nœud `pourChaque` lit la grille du combat — utiliser runCombatFlow.');
   }
 }
 
@@ -886,11 +955,22 @@ export function spellOpsVisees<E = EffectOp>(flow: Flow<E> | undefined, on: 'tar
   return opsDuSort(flow, on, true);
 }
 
+/** La Condition refuse-t-elle tout adversaire du lanceur. */
+const refuseLAdversaire = (c: Condition): boolean =>
+  c.kind === 'relation' ? c.who === 'target' && (c.is === 'allie' || c.is === 'soi')
+    : c.kind === 'not' ? c.of.kind === 'relation' && c.of.who === 'target' && c.of.is === 'adversaire'
+      : c.kind === 'all' && c.of.some(refuseLAdversaire);
+
+/** Celles de `spellOpsVisees` à la cible, hors des branches qu'aucun adversaire n'ouvre : une op hostile n'y rend pas le
+ *  sort offensif. LDB 42 l.94 ; CRB 067 l.107 */
+export const opsContreUnAdversaire = (flow: Flow | undefined): GameOp[] =>
+  flow ? spellOpsVisees(reecrireFlow(flow, (n) => (n.kind === 'si' && refuseLAdversaire(n.condition) ? n.sinon ?? EMPTY_FLOW : n)), 'target') : [];
+
 function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster', visees: boolean): GameOp[] {
   const out: GameOp[] = [];
   const visiter = (f: Flow<E>): void => {
     walkFlow(f, (n) => {
-      if (visees && n.kind === 'test' && passeDuNoeud(n) === 'target') {
+      if (visees && n.kind === 'test' && n.test.jeteur === undefined && passeDuNoeud(n) === 'target') {
         visiter(n.echec);
         return 'ignorer';
       }
@@ -935,6 +1015,7 @@ export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
       case 'si':
       case 'test':
       case 'choix':
+      case 'pourChaque':
         return 'stop';
       default:
         noeud satisfies never;
@@ -961,6 +1042,7 @@ export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'targe
       case 'si': return { kind: 'si', condition: f.condition, alors: keep(f.alors), ...(f.sinon ? { sinon: keep(f.sinon) } : {}) };
       case 'test':
       case 'choix':
+      case 'pourChaque':
         return passeDuNoeud(f) === on ? f : vide;
     }
   };
@@ -1004,6 +1086,37 @@ export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition[
   return lu;
 }
 
+/** Un nœud à branches d'un Flow, et une branche qu'on en ouvre, à son poids. `defavorable` : celle qui dessert l'auteur. */
+export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' | 'pourChaque' }>;
+export interface BrancheOuverte { flow: Flow | undefined; poids: number; defavorable?: boolean }
+/** Une issue d'un Flow : son poids et les feuilles d'ops qu'elle joue, dans l'ordre. */
+export interface IssueDeFlow { poids: number; feuilles: readonly { effet: EffectOp; defavorable: boolean }[] }
+
+/** Les issues de `flow`, chaque nœud à branches ouvrant celles que `ouvrir` lui rend (au moins une) : sans contexte, tous
+ *  ses chemins ; à la chance d'un combat, ce que l'IA en attend. PURE. #7491 */
+export function issuesDuFlow(flow: Flow | undefined, ouvrir: (noeud: NoeudABranches) => readonly BrancheOuverte[], defavorable = false): IssueDeFlow[] {
+  if (!flow) return [{ poids: 1, feuilles: [] }];
+  if (flow.kind === 'effet') return [{ poids: 1, feuilles: isEffectOp(flow.effet) ? [{ effet: flow.effet, defavorable }] : [] }];
+  if (flow.kind === 'sequence') {
+    return flow.etapes.reduce<IssueDeFlow[]>((debuts, etape) => {
+      const suites = issuesDuFlow(etape, ouvrir, defavorable);
+      return debuts.flatMap((d) => suites.map((s) => ({ poids: d.poids * s.poids, feuilles: [...d.feuilles, ...s.feuilles] })));
+    }, [{ poids: 1, feuilles: [] }]);
+  }
+  return ouvrir(flow).filter((b) => b.poids > 0)
+    .flatMap((b) => issuesDuFlow(b.flow, ouvrir, b.defavorable ?? defavorable).map((i) => ({ ...i, poids: i.poids * b.poids })));
+}
+
+/** Le premier Test de `flow` que jette son auteur (`FlowTest.jeteur`). #7491 */
+export function testDeLAuteur<E = EffectOp>(flow: Flow<E>): FlowTest | undefined {
+  let test: FlowTest | undefined;
+  walkFlow(flow, (n) => (n.kind === 'test' && n.test.jeteur ? (test = n.test, 'stop') : undefined));
+  return test;
+}
+
+/** Le Flow porte-t-il un Test que jette son auteur ? #7491 */
+export const flowJeteParLAuteur = <E = EffectOp>(flow: Flow<E>): boolean => !!testDeLAuteur(flow);
+
 /** Le Flow contient-il un nœud INTERACTIF — `test` (jet) ou `choix` (décision joueur) ? Si oui, son
  *  exécution doit passer par l'exécuteur interactif (`runFlow`/`runCombatFlow`), pas un aplatissage. */
 export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
@@ -1013,7 +1126,18 @@ export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
     case 'si': return flowHasTest(flow.alors) || (flow.sinon ? flowHasTest(flow.sinon) : false);
     case 'test': return true;
     case 'choix': return true;
+    case 'pourChaque': return flowHasTest(flow.faire);
   }
+}
+
+/** Les branches d'un `choix`, chacune à la clé d'option qui la choisit : `oui`, `non`, et sous un `non` qui est un choix
+ *  dû (`alternative`) d'un choix dû, les siennes (`non.oui`, `non.non`). */
+export function branchesDuChoix<E = EffectOp>(noeud: Extract<Flow<E>, { kind: 'choix' }>): { cle: string; flow: Flow<E> }[] {
+  const { oui, non } = noeud;
+  const suite = non?.kind === 'choix' && noeud.alternative && non.alternative
+    ? branchesDuChoix(non).map((b) => ({ ...b, cle: `non.${b.cle}` }))
+    : [{ cle: 'non', flow: non ?? EMPTY_FLOW }];
+  return [{ cle: 'oui', flow: oui }, ...suite];
 }
 
 /** Le Flow porte-t-il, à quelque profondeur, une op qui satisfait `pred` ? */
@@ -1024,13 +1148,20 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
     case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
     case 'choix': return flowPorteUneOp(flow.oui, pred) || (flow.non ? flowPorteUneOp(flow.non, pred) : false);
+    case 'pourChaque': return flowPorteUneOp(flow.faire, pred);
   }
 }
 
 /** Le Flow porte-t-il une op À CROCHET (`estNomDOpACrochet`, `engine/faitsDOp.ts`) ? Si oui, son exécution ne passe
  *  jamais par `runPureFlowLines`, qui l'avalerait : seul le walker de combat (`runCombatFlow` → `applyLeafOps`) a les
  *  crochets. Une famille n'admet ces ops qu'au régime de leur classe (`data/schemas/grammaire/mecanique.ts`). #5676 */
-export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => estNomDOpACrochet(o.op));
+export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowViseLesEngages(flow) || flowPorteUneOp(flow, (o) => estNomDOpACrochet(o.op));
+
+/** Le Flow se rejoue-t-il, à quelque profondeur, contre chaque adversaire Engagé ? Seul le walker de combat a la grille
+ *  qui les dit. #7491 */
+function flowViseLesEngages<E>(flow: Flow<E>): boolean {
+  return !walkFlow(flow, (n) => (n.kind === 'pourChaque' ? 'stop' : undefined));
+}
 
 /** Le Flow porte-t-il une op qui laisse un choix à sa cible (`estOpAChoix`), que seul un crochet du combat lui confie ? */
 export const flowOffreUnChoixDOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, estOpAChoix);
@@ -1042,16 +1173,20 @@ export const flowOffreUnChoixDOp = <E = EffectOp>(flow: Flow<E>): boolean => flo
  * (`runPureFlowLines` → `applyOps`), qui tirerait ses dés en silence — elle passe par le walker de
  * combat, dont le point d'application ANNONCE ses dés (`applyLeafOps`).
  */
-export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>, cat: Catalogue = catalogueDuProcessus()): boolean => flowPorteUneOp(flow, (o) => opDemandeUnDe(o, cat));
+export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => opDemandeUnDe(o));
 
 /** Le Flow accorde-t-il une ATTAQUE GRATUITE (op `grantFreeAttack`, à quelque profondeur) ? Un tel Flow
  *  cible un TIERS (le chargeur/la victime) et exige le contexte `freeAttack` → il est joué par le
- *  résolveur d'attaques gratuites (`resolveFreeAttacks`), seul à l'émettre ; le dispatcher générique le saute. */
-export const flowHasFreeAttack = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => estNomDAttaqueGratuite(o.op));
+ *  résolveur d'attaques gratuites (`resolveFreeAttacks`), ou par la manœuvre qui l'accorde ; le dispatcher générique le
+ *  saute sinon. `horsDeLaBrique` : ne lit que les frappes hors de tout `pourChaque`, contre la cible de l'effet. #7491 */
+export function flowHasFreeAttack<E = EffectOp>(flow: Flow<E>, horsDeLaBrique = false): boolean {
+  return !walkFlow(flow, (n) => (horsDeLaBrique && n.kind === 'pourChaque' ? 'ignorer'
+    : n.kind === 'effet' && flowPorteUneOp(n, (o) => estNomDAttaqueGratuite(o.op)) ? 'stop' : undefined));
+}
 
 /** Constructeur d'un nœud `test` (jet → réussite/échec). Sucre pour les PRODUCTEURS de Flow (récolte,
  *  saut…) : un jet se POSE en nœud de Flow, jamais poussé dans une liste d'effets. */
-export function testFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition>(
+export function testFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition>(
   test: T, success: Flow<E, T, C, D>, fail: Flow<E, T, C, D>,
 ): FlowTestNode<E, T, C, D> {
   return { kind: 'test', test, reussite: success, echec: fail };
@@ -1060,7 +1195,7 @@ export function testFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate
 /** Champ COMPAGNON obligatoire de chaque forme de nœud (`Flow`) — le second critère de reconnaissance :
  *  un `kind` seul ne suffit pas (l'algèbre des `Condition` en porte un aussi, et rien n'interdit à une
  *  donnée future de nommer un champ `kind`). Un objet qui a LES DEUX est un nœud de Flow. */
-const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'oui' };
+const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'oui', pourChaque: 'faire' };
 
 /** Cette valeur EST-elle un nœud de Flow ? Reconnaissance par la FORME (kind + champ compagnon), jamais
  *  par l'endroit où on l'a trouvée. PURE. */
@@ -1147,6 +1282,7 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
     case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
     case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
     case 'choix': return { ...flow, oui: avecLesParticipants(flow.oui, participants), ...(flow.non ? { non: avecLesParticipants(flow.non, participants) } : {}) };
+    case 'pourChaque': return { ...flow, faire: avecLesParticipants(flow.faire, participants) };
     case 'test': return flow;
     case 'effet': {
       const { effet } = flow;
@@ -1171,6 +1307,7 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'sequence': return flow.etapes.flatMap((s, i) => participantsHorsDeLeurTest(s, [...chemin, 'etapes', i], sousSonTest));
     case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
     case 'choix': return [...dans(flow.oui, 'oui'), ...dans(flow.non, 'non')];
+    case 'pourChaque': return dans(flow.faire, 'faire');
     case 'test': {
       const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
       return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
@@ -1181,6 +1318,10 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
 
 /** RÉÉCRITURE d'un Flow, des feuilles vers la racine : `f` reçoit chaque nœud, ses branches déjà réécrites.
  *  Immuable (copie). */
+export function reecrireFlow<E, T, C, D, N extends FormesDeFlow>(
+  flow: ArbreDeFlow<E, T, C, D, N>,
+  f: (node: ArbreDeFlow<E, T, C, D, N>) => ArbreDeFlow<E, T, C, D, N>,
+): ArbreDeFlow<E, T, C, D, N>;
 export function reecrireFlow<E, T, C, D>(
   flow: ArbreDeFlow<E, T, C, D>,
   f: (node: ArbreDeFlow<E, T, C, D>) => ArbreDeFlow<E, T, C, D>,
@@ -1190,6 +1331,7 @@ export function reecrireFlow<E, T, C, D>(
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
     case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
     case 'choix': return f({ ...flow, oui: reecrireFlow(flow.oui, f), ...(flow.non ? { non: reecrireFlow(flow.non, f) } : {}) });
+    case 'pourChaque': return f({ ...flow, faire: reecrireFlow(flow.faire, f) });
     case 'effet': return f(flow);
   }
 }
@@ -1213,7 +1355,7 @@ export interface ArgumentDInstance {
 }
 
 /** La référence `r` porte-t-elle le gabarit d'argument au lieu d'une entrée ? */
-const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
+export const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
 
 /** L'op `op` paramétrée par l'instance : chaque gabarit reçoit l'argument ou l'Indice, un État `argDifficulty` la
  *  Difficulté résolue ; `null` quand un gabarit requis reste sans valeur. Immuable. LDB 85 l.423-425 ; VDM 12 l.48 */
@@ -1274,7 +1416,7 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDIn
       const parGroupe = f.test.argGroup && arg !== undefined ? { onlyGroups: [arg as Id<'groupe'>] } : undefined;
       return parDifficulte || parGroupe ? { ...f, test: { ...f.test, ...parDifficulte, ...parGroupe } } : f;
     }
-    if (f.kind === 'choix') return f.coutEnAvantage === INDICE_TEMPLATE && valeur !== undefined ? { ...f, coutEnAvantage: valeur } : f;
+    if (f.kind === 'choix') return f.cout?.points === INDICE_TEMPLATE && valeur !== undefined ? { ...f, cout: { ...f.cout, points: valeur } } : f;
     if (f.kind === 'si') return { ...f, condition: conditionAvecLeDomaine(f.condition, domaine) };
     return f;
   };
@@ -1330,12 +1472,25 @@ export function* opsRetenues(noeud: unknown, retenue: (n: Record<string, unknown
   for (const v of Object.values(n)) yield* opsRetenues(v, retenue, ferme);
 }
 
+/** Une feuille d'ops de `branche`, Tests imbriqués exclus, porte-t-elle l'op `op` sur le testeur ? */
+function branchePorteSurLeTesteur(branche: unknown, op: 'condition' | 'removeCondition', horsDe: 'caster' | undefined): boolean {
+  return !opsRetenues(branche, (n) => n.op === op, (n) => n.kind === 'test' || (horsDe !== undefined && n.type === 'ops' && n.on === horsDe)).next().done;
+}
+
+/** Le nœud `test` à son contexte : celui que sa donnée déclare, sinon `etat` quand son échec pose un État au testeur ou que sa
+ *  réussite en retire un. DPG 19 l.103 */
+export function avecLeContexteDEtat<N extends { test: { contexte?: ContexteDeTest }; reussite: unknown; echec: unknown }>(noeud: N): N {
+  if (noeud.test.contexte !== undefined) return noeud;
+  const vise = branchePorteSurLeTesteur(noeud.echec, 'condition', 'caster') || branchePorteSurLeTesteur(noeud.reussite, 'removeCondition', undefined);
+  return vise ? { ...noeud, test: { ...noeud.test, contexte: 'etat' } } : noeud;
+}
+
 /** Visite RÉCURSIVE de tous les nœuds d'un Flow (branches `si`/`test` comprises) — pour la validation
  *  (effets référencés, bornes des conditions horaires) sur l'arbre ENTIER, pas seulement le 1er niveau.
  *  `visit` reçoit aussi le CHEMIN du nœud depuis `flow`, pour qui doit nommer un nœud fautif.
  *  Le visiteur peut ignorer les enfants, arrêter tout le parcours, ou retenir une branche d'un `si`.
  *  Le résultat dit si le parcours est allé au bout. */
-export function walkFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition>(
+export function walkFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition>(
   flow: ArbreDeFlow<E, T, C, D>,
   visit: (node: ArbreDeFlow<E, T, C, D>, chemin: CheminDeFlow) => void | 'ignorer' | 'stop' | 'alors' | 'sinon',
   chemin: CheminDeFlow = [],
@@ -1356,6 +1511,8 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate
       return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
     case 'choix':
       return walkFlow(flow.oui, visit, [...chemin, 'oui']) && (!flow.non || walkFlow(flow.non, visit, [...chemin, 'non']));
+    case 'pourChaque':
+      return walkFlow(flow.faire, visit, [...chemin, 'faire']);
     case 'effet': return true;
     default:
       flow satisfies never;
@@ -1379,6 +1536,8 @@ export interface HoteDeFlow<E, R> {
   feuille(noeud: Extract<Flow<E>, { kind: 'effet' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   test(noeud: FlowTestNode<E>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   choix(noeud: Extract<Flow<E>, { kind: 'choix' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
+  /** Contre chaque adversaire Engagé : le seul combat le joue ; ailleurs, le nœud lève. #7491 */
+  pourChaque?(noeud: Extract<Flow<E>, { kind: 'pourChaque' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   /** Avant chaque DÉCISION (`si`, `test`, `choix`) ; le nœud, non consommé, n'est pas dans `reste()`. */
   avantDecision?(noeud: Flow<E>, reste: ResteDuFlow<E>): ArretDeFlow<R> | undefined;
   /** Valeur rendue quand la pile est épuisée. */
@@ -1395,8 +1554,12 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: C
       case 'sequence': pile.unshift(...noeud.etapes); continue;
       case 'effet': pas = hote.feuille(noeud, reste); break;
       case 'si': pas = hote.avantDecision?.(noeud, reste) ?? (evalCondition(noeud.condition, hote.conditions(), cat) ? noeud.alors : noeud.sinon); break;
-      case 'test': pas = hote.avantDecision?.(noeud, reste) ?? hote.test(noeud, reste); break;
+      case 'test': pas = hote.avantDecision?.(noeud, reste) ?? hote.test(avecLeContexteDEtat(noeud), reste); break;
       case 'choix': pas = hote.avantDecision?.(noeud, reste) ?? hote.choix(noeud, reste); break;
+      case 'pourChaque':
+        if (!hote.pourChaque) throw new Error('executerFlow : « pourChaque » ne se joue qu’en combat.');
+        pas = hote.pourChaque(noeud, reste);
+        break;
       default: return noeud satisfies never;
     }
     if (pas && 'arret' in pas) return pas.arret;

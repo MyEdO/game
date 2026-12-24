@@ -113,7 +113,7 @@ export function ouvrirLeProprietaire(
     brancherLeCatalogue(() => etat.catalogue);
     signalerLesRegles(etat.catalogue.composition.regles);
   };
-  // L'équipement se projette sous les règles des entrées (`armuresRapides`).
+  // L'équipement se projette sous les règles des entrées (`armuresSousLesRegles`).
   brancherSonCatalogue();
   etat = stabiliserAvantPublication({ ...etat, ...patchDeLEquipement(etatInitial) });
 
@@ -162,6 +162,8 @@ export function ouvrirLeProprietaire(
   setDesFixes(entrees.desFixes);
   poser();
   reposerPaquetDeCampagne(etatInitial.campaignDoc, etat.catalogue);
+  // Une save ne porte pas les auras reçues (`snapshotSave`) : l'état ouvert les projette de ses possessions.
+  etat = { ...etat, ...transitionDuJeu({ ...etat, possessions: [] }, etat) };
 
   return {
     get,

@@ -1945,7 +1945,8 @@
        "id": "cogue"
       },
       "atOrBelowPercent": 50
-     }
+     },
+     "butinDesVaincus": true
     }
    ],
    "flags": {},
@@ -3300,7 +3301,8 @@
        "id": "serpent-de-sel"
       },
       "atOrBelowPercent": 50
-     }
+     },
+     "butinDesVaincus": true
     }
    ],
    "flags": {},
@@ -3842,7 +3844,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "nord",
     "ambush": {
      "scene": {
@@ -3866,7 +3870,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "sud",
     "ambush": {
      "scene": {

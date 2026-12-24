@@ -168,7 +168,7 @@ Ce qui modifie le nombre ou le coût :
 
 > « Because of this need to maintain a sense of spiritual and psychological balance, an elf Character must spend one of their Endeavours ensuring that they keep control of their psyches, using at least some of their time away from adventuring to meditate, pray, and attain a state of harmonious *yenlui*. » — `CRB 048 l.35`
 
-Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à dépenser cette Endeavour (`CRB 048 l.37`).
+Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à dépenser cette Endeavour (`CRB 048 l.37`). Ces règles : [`../4e/psychologie.md`](../4e/psychologie.md#yenlui), sous la règle optionnelle `yenlui`.
 
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitesduties-responsibilities-burdens-of-power-elves-and-yenlui)
 
@@ -246,6 +246,8 @@ Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unu
 > « If you use this Endeavour to gain knowledge, rather than support another Endeavour, you also gain an Expert Reroll (record this on your Character Sheet). You may use this reroll once on a Test directly related to the knowledge you gained before the end of your next adventure. » — `CRB 048 l.96`
 
 **[au MJ]** « the quality of their advice is up to the GM » (`l.90`) ; « The GM determines what, if anything, the expert demands. » (`l.92`).
+
+**Lecture du jeu.** Le Test, la table des experts et la relance trompeuse sont ceux de la 4e ([`../4e/activites.md`](../4e/activites.md#consulter-un-expert)). Vrai ou faux, l'expert demande une Minor Favour à chaque consultation, et le consulter coûte 1 Endeavour même quand on le connaît. Un beau parleur consulté de nouveau trompe encore, sans que rien le dise (`CRB 048 l.90`). En chercher un autre redemande le Test ; « Engager votre expert » le fait entrer au groupe à ses gages de la semaine, sans Endeavour (`CRB 101 l.5`, `l.13`).
 
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitesconsult-an-expert)
 
@@ -379,6 +381,6 @@ Refuser une Favour due : « No-one trusts oath breakers, meaning your Status is 
 - [`avancement.md`](avancement.md) — dépense de PX, *Advance Career*, *Change Career*, perte de niveau, *Training*, *Unusual Learning*
 - [`tests.md`](tests.md) — Fortune (Character Events qui modifient le maximum ou interdisent la dépense), Reroll, Advantage
 - [`carrieres.md`](carrieres.md) — Classes, Status, Standing, Earning Skill
-- aire `maladies` (fiche à extraire) — Bloody Flux (`CRB 046 l.93`)
+- fiche [`maladies`](maladies.md) — Bloody Flux (`CRB 046 l.93`)
 - aire `talents` (fiche à extraire) — *Doomed* (`CRB 047 l.53`)
 - aire `economie` (fiche à extraire) — Availability, Herbs and Draughts, Poisons

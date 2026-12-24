@@ -15,6 +15,7 @@ import { effectSchema, refuserLesParticipantsHorsDuTest, sceneFlowSchema, waterE
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { echelonDeStatutSchema, emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
+import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../grammaire/effectif';
 import { siteDuLieuSchema } from '../grammaire/sites';
 import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
@@ -271,6 +272,11 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   tenant: tenantDeFactionSchema.optional(),
   presences: refs('faction').optional(),
   compagnies: z.array(compagnieDeDepartSchema).optional(),
+  /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas
+   *  comptés. MSRC 13 l.276-282 ; MyEdO/game#7672 */
+  effectif: effectifDuLieuSchema.optional(),
+  /** Qui commande chaque poste du lieu : son chef, que la partie peut perdre et remplacer (`noyau/chefsDePoste.ts`). MyEdO/game#7672 */
+  chefs: chefsDuLieuSchema.optional(),
   /** La région la plus interne où se tient le lieu (`regionDe`). MyEdO/game#5490 */
   region: ref(REGIONS_DE_LA_CARTE).optional(),
   /** La croissance du lieu (`croissanceDuLieu`), dont les paliers atteints relèvent sa Taille et sa Richesse. Lustria 86 l.64 */
@@ -279,6 +285,9 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** Ce que le lieu ajoute à la présence du Guet : sa ville, son quartier, son mauvais renom ; absent : aucun Guet n'y
    *  veille. DSLF 082 l.9 ; DSLF 084 l.13-22 */
   presenceDuGuet: z.number().int().min(-5).max(3).optional(),
+  /** Le Guet compté du lieu : de qui sont ses hommes (`effectif.guet`), et combien le mettent au complet ; absent : sa présence
+   *  est le seul trait écrit. MyEdO/game#7672 */
+  guet: guetDuLieuSchema.optional(),
   /** La table tirée sur le porteur d'une cargaison illicite à l'entrée du lieu (`noyau/controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle: ref('table', undefined, 'tiree').optional(),
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour de campagne (`rapporterLeLieu`,
@@ -287,7 +296,18 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
     const cat = lire.catalogueLu('trait', 'groupe');
     return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());
   }), PORTEES_DE_LA_SCENE, 'vide').optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+  const { guet: hommesDuGuet, ...duTenant } = lieu.effectif ?? {};
+  if (lieu.tenant === undefined && (Object.keys(duTenant).length > 0 || (lieu.guet && lieu.guet.faction === undefined)))
+    ctx.addIssue({ code: 'custom', path: ['effectif'], message: 'des hommes en armes servent le tenant du lieu : posez « tenant », ou la faction du Guet.' });
+  if ((lieu.guet === undefined) !== (hommesDuGuet === undefined))
+    ctx.addIssue({ code: 'custom', path: ['guet'], message: 'un Guet compté se pose avec ses hommes : « guet » et « effectif.guet » vont ensemble.' });
+  for (const poste of posteDuLieuSchema.options) {
+    if (lieu.chefs?.[poste] !== undefined && lieu.effectif?.[poste] === undefined)
+      ctx.addIssue({ code: 'custom', path: ['chefs', poste], message: 'un chef commande un poste compté : posez ses hommes à « effectif », ou un poste vide.' });
+  }
+  if (lieu.guet !== undefined && lieu.presenceDuGuet === undefined)
+    ctx.addIssue({ code: 'custom', path: ['guet'], message: 'un Guet compté veille au lieu : posez « presenceDuGuet ».' });
   if (lieu.taille !== undefined && lieu.port !== undefined)
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un lieu à port tient sa taille de son port : « taille » ne s’y pose pas.' });
   if (lieu.market !== undefined && lieu.taille === undefined && lieu.port === undefined)
@@ -346,7 +366,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   a: ref(LIEUX_DE_LA_CARTE),
   b: ref(LIEUX_DE_LA_CARTE),
   from: ref(LIEUX_DE_LA_CARTE).optional(),
-  /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une route `sea`. */
+  /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une voie de procédure `mer`. */
   km: z.number(),
   /** Nombre d'Étapes de base du trajet (`EDOC 8 l.23`, `l.40`), valeur de scénario ; absent, la règle `voyage-etapes-km-par-etape`. */
   etapes: z.number().int().min(1).optional(),
@@ -366,11 +386,9 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   inns: z.boolean().optional(),
   /** La région la plus interne que traverse la route : celle de ses haltes et de sa météo (`regionDe`). MyEdO/game#5490 */
   region: ref(REGIONS_DE_LA_CARTE).optional(),
-  /** Route MARITIME (`MDG 13-15`) : se voyage sur le navire de campagne, `km` en MILLES. */
-  sea: z.boolean().optional(),
+  /** La voie de la route ; sans elle, la route se voyage à la procédure `route`. MSRC 07 l.11-17 ; MDG 13 l.9 */
+  voie: ref('voieDeDeplacement').optional(),
   seaHeading: windDirectionSchema.optional(),
-  /** Route FLUVIALE JOUÉE (`MSRC 7`) : la descente se joue jour par jour en mode `barge`. */
-  river: z.boolean().optional(),
   /** Route HORS-PISTE : à travers champs, plus lente (`WorldMapParams.offRoadSpeedFactor`), jamais tracée sur la carte mais
    *  offerte parmi les trajets. Décision de l'utilisateur, 2026-12-03, MyEdO/game#5702 (commentaire 7374605946) : « Chaque lieu
    *  est relié au plus proche à travers champs, plus lentement ; la carte ne dessine rien, le trajet apparaît quand on choisit
@@ -403,7 +421,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     for (const [mode, billet] of Object.entries(route.billets ?? {}))
       for (const message of fautesDuBillet(route, mode, billet, cat())) ctx.addIssue({ code: 'custom', path: ['billets', mode], message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, sea: { label: "mer" }, seaHeading: { label: "cap en mer"  }, river: { label: "fleuve" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, voie: { label: "voie" }, seaHeading: { label: "cap en mer"  }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
 
 /** `WorldMapParams` — réglages RAW de voyage au niveau CARTE, tous paramétrables. */
 export const worldMapParamsSchema = nommerChamps(z.strictObject({

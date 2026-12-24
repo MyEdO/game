@@ -1,4 +1,5 @@
 import { fortuneMax, varierLaReserve } from './talentEffects';
+import { effetsAgissants } from './suspension';
 import { hasActiveFlag } from './activeFlags';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -17,10 +18,15 @@ import { applyHealWounds } from './healing';
  * copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
  * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (combatEffects), que l'action
  * `restaurerLaFortune()` (LDB 17 l.47) et la fin de séance (`terminerLaSeance`, paieDesAmbitions) jouent.
+ *  Un regain plafonné (`ActiveEffect.regainDeFortune` au `prochainRegain`) ne rend que son plafond et s'y consomme. CRB 065 l.67
  */
 export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant; fait: FaitDeReserve | null } {
   const heros: Combatant = { ...h, usagesDeSeance: undefined };
-  return { heros, fait: h.kind === 'heros' && h.fate != null ? varierLaReserve(heros, 'fortune', fortuneMax(h, cat) - (h.fortune ?? 0)) : null };
+  if (h.kind !== 'heros' || h.fate == null) return { heros, fait: null };
+  const manque = fortuneMax(h, cat) - (h.fortune ?? 0);
+  const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? [e.regainDeFortune.plafond] : []));
+  if (plafonds.length) heros.activeEffects = h.activeEffects!.filter((e) => e.regainDeFortune?.jusqua !== 'prochainRegain');
+  return { heros, fait: varierLaReserve(heros, 'fortune', Math.min(manque, ...plafonds)) };
 }
 
 /** Moment du Sauvetage par le Destin (`momentDuDestinSchema`). LDB 17 l.29 ; CRB 025 l.25-27 */
@@ -45,9 +51,9 @@ export function fateSaveOptions(source: FateSaveSource, cat: Catalogue): readonl
     .flatMap((o) => (o.moments?.includes(source) ? [optionDuDestin(o.id)] : []));
 }
 
-/** L'entité que la cause d'une mort désigne : la maladie, ou la source de l'effet. */
+/** L'entité que la cause d'une mort désigne : la maladie nommée, ou la source de l'effet. */
 export const entiteDeLaCause = (cause: CauseDuDeces): EffectSource | undefined =>
-  (cause.genre === 'maladie' ? { kind: 'maladie', id: cause.maladieId } : cause.genre === 'effet' ? cause.source : undefined);
+  (cause.genre === 'maladie' && cause.maladieId ? { kind: 'maladie', id: cause.maladieId } : cause.genre === 'effet' ? cause.source : undefined);
 
 /** LDB 18 l.34 ; CRB 038 l.92 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347 ; le fait de la
  *  mort est émis dans `a`. */

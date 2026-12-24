@@ -242,6 +242,7 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, TitreInve
   spells: { creatures: 'Créatures la lançant', gods: { titre: 'Cultes', note: 'Bénédictions / Miracles' } },
   qualities: { trappings: 'Équipements ayant cette qualité', siegeEngines: 'Équipements ayant cette qualité' },
   artefacts: { qualities: 'Capacités magiques qu’il peut recevoir' },
+  astres: { qualities: 'Qualités qui en dépendent' },
   weaponGroups: { trappings: 'Objets du groupe', siegeEngines: 'Objets du groupe' },
   maneuvers: { traits: 'Traits l’accordant' },
   domains: { spells: 'Sorts du domaine' },
@@ -254,10 +255,10 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, TitreInve
 };
 
 const GENERIC_PLURAL: Record<string, string> = {
-  especes: 'Races', especesCrb: 'Espèces', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
+  especes: 'Races', especesCrb: 'Races du livre de base 5e', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
   trappings: 'Équipements', siegeEngines: 'Engins de siège', qualities: 'Qualités', creatures: 'Créatures', traits: 'Traits',
   mutations: 'Mutations', spells: 'Sorts', domains: 'Domaines', gods: 'Cultes', maneuvers: 'Manœuvres',
-  weaponGroups: 'Groupes d’objet', artefacts: 'Genres d’artefact', characteristics: 'Caractéristiques', etats: 'États',
+  optionsDeCreation: 'Options de création', weaponGroups: 'Groupes d’objet', artefacts: 'Genres d’artefact', astres: 'Astres', characteristics: 'Caractéristiques', etats: 'États',
 };
 const reverseTitle = (targetCat: string, refCat: string): { titre: string; note?: string } => {
   const titre = TITRES_INVERSES[targetCat]?.[refCat] ?? GENERIC_PLURAL[refCat] ?? refCat;

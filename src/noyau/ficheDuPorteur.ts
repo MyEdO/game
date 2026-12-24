@@ -2,30 +2,36 @@
  * LA FICHE D'UN PORTEUR EN DONNÉES (#3328, #3678) — ce que la fiche d'un combattant montre en statbloc, lu de l'état :
  * son espèce et sa carrière, ses Blessures, ses Points de Destin, de Chance, de Résilience et de Détermination, ses
  * États, son Mouvement et ses Caractéristiques effectifs, ses armes à la valeur de leur Test, ses Points d'Armure
- * effectifs, ses Traits, ses Mutations, ses Compétences à la valeur de leur Test, ses Talents effectifs, ses sorts et
+ * effectifs, ses Traits, les psychologiques en vigueur compris, ses Mutations, ses Compétences à la valeur de leur Test, ses Talents effectifs, ses sorts et
  * ses prières, leur description sous les règles actives, ses possessions, et la source du profil dont il est
  * l'instance ; l'entrée du Codex que nomme chacun de ces termes qui en désigne une (`Renvoyable`). Lecteur PUR, pour
  * tout hôte qui montre la partie.
  */
 import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
+import { estLeMJ } from './sieges';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
+import { bibliothequeDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature } from '../data/schemas/catalogue/objets';
-import { jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
+import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
+import type { OpPassive } from '../engine/ops';
 import {
   entiteConnue,
   nomEnVue,
   nomObserve,
 } from './visionDuGroupe';
-import type { NomDIndividu } from '../engine/psych/ciblage';
+import { identiteDeCiblage, libelleDePsy, type NomDIndividu } from '../engine/psych/ciblage';
+import { parsePsychTraits } from '../engine/psych/registry';
+import { effectivePsychTraits, type PsychTrait } from '../engine/psychology';
+import { traitsPortes } from '../engine/talentsPossedes';
 import type { ChampDeReserve } from '../engine/faits';
 import {
   CHAR_KEYS,
@@ -37,6 +43,7 @@ import {
   type Destinee,
   type HitLocation,
   type ItemInstance,
+  type Weapon,
 } from '../engine/types';
 import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
@@ -48,10 +55,11 @@ import { effectiveTalents } from '../engine/talentEffects';
 import { activeLoadout, formeResolue, isWearable, itemLabel, unitesDeLObjet, type SourceDeForme } from '../engine/items';
 import { itemCapability } from '../engine/capabilities';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import { isHeld, isWeaponActive } from '../engine/weaponLoad';
+import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
-import { resolveQualities } from '../engine/qualities/dispatch';
+import { qualitesDeLArmeEtDeSonObjet, raisonDuSommeil, resolveQualities } from '../engine/qualities/dispatch';
+import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
 import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
@@ -69,6 +77,7 @@ import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
 import { armesDuCombattant } from './equipementDessine';
 import type { PlayerText } from '../i18n/playerText';
+import { t } from '../i18n';
 
 /** Ce qui change une valeur de la fiche, nommé : la charge, un effet, un État. */
 export interface ModificateurDeLaFiche { libelle: string; valeur: number }
@@ -119,6 +128,8 @@ export interface PossessionDeLaFiche extends Renvoyable {
   nombre: number;
   argent: Money | null;
   contenant: { uid: string; nom: string } | null;
+  /** Sa magie dort (`magieEndormie`), et la Particularité connue qui l'endort (`particularite`) ; `null` : éveillée. ADE II 04 l.159-172 */
+  dort: { particularite: string | null } | null;
 }
 
 /** La possession `p` est équipée : tenue par le set actif ou portée. */
@@ -145,13 +156,16 @@ export interface FicheDuPorteur {
   nom: PlayerText;
   espece: Renvoyable | null;
   carriere: Renvoyable | null;
+  /** La rangée de sa Conscience professionnelle (`conscienceDuPorteur`), que seul le siège MJ lit. AA 09 l.450-471 */
+  conscience?: Renvoyable;
   blessures: [courant: number, max: number];
   /** Ses réserves de Points, par le champ qu'elles écrivent, et le modèle qui les lit ; absente, une réserve qu'il n'a
    *  pas (une créature). LDB 17 ; CRB 116 l.35 */
   reserves: Pick<Combatant, 'progression' | ChampDeReserve>;
   etats: { id: string; valeur: number }[];
-  /** Les jauges qu'il tient (`Combatant.jauges`), leur palier au score, `null` sans palier. */
-  jauges: { id: string; libelle: string; score: number; palier: string | null }[];
+  /** Les jauges qu'il tient (`jaugesTenues`), dès leur base quand elles sont réservées à des Groupes, une fois posées sinon ;
+   *  leur palier au score, `null` sans palier, et les effets passifs qu'il lui donne (`passifsDuPalier`). */
+  jauges: { id: string; libelle: string; score: number; palier: string | null; effets: readonly OpPassive[] }[];
   /** Sa bourse (`bourseOf`). */
   bourse: Money;
   mouvement: number;
@@ -232,6 +246,13 @@ function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<De
   };
 }
 
+/** La Conscience professionnelle de l'employé `c`, sous sa règle optionnelle, pour le siège MJ de `s` (`estLeMJ`). AA 09 l.450-471 */
+function conscienceDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Renvoyable | undefined {
+  const cat = catalogueDu(s);
+  if (c.conscience === undefined || !estLeMJ(s) || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return undefined;
+  return renvoyable('effectTableRows', c.conscience, refLabel('effectTableRows', { id: c.conscience }, undefined, cat), cat);
+}
+
 /** La fiche du porteur `id`, `null` sans porteur ou pour une coque (`ficheDuCombattant`). PUR. */
 export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
@@ -239,14 +260,17 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat);
   if (!c || !fiche) return null;
   const gestes = gestesDeLaDestinee(s, id);
-  if (!c.destinee && !gestes) return fiche;
+  const conscience = conscienceDuPorteur(s, c);
   return {
     ...fiche,
-    destinee: {
-      prediction: c.destinee ? predictionDeLaFiche(c.destinee, cat) : null,
-      proposer: gestes?.proposer ?? null,
-      decision: gestes?.decision ?? null,
-    },
+    ...(conscience ? { conscience } : {}),
+    ...(c.destinee || gestes ? {
+      destinee: {
+        prediction: c.destinee ? predictionDeLaFiche(c.destinee, cat) : null,
+        proposer: gestes?.proposer ?? null,
+        decision: gestes?.decision ?? null,
+      },
+    } : {}),
   };
 }
 
@@ -254,6 +278,21 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
 export function enTeteDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): EnTeteDeFiche | null {
   const c = porteurDeLaFiche(s, id);
   return aUneFiche(c) ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
+}
+
+/** Le nom de la Particularité connue qui endort l'objet `it`, `null` sans elle. */
+const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
+  const raison = raisonDuSommeil(it);
+  return raison && refLabel('qualities', raison, undefined, cat);
+};
+
+/** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 04 l.159-172 */
+function qualitesDeLaFiche(c: Combatant, w: Weapon, cat: Catalogue) {
+  const agissent = new Set(resolveQualities(w, cat).map((q) => refKey(q.id, q.instance.arg)));
+  return qualitesDeLArmeEtDeSonObjet(w, objetSourceDeLArme(c, w), cat).map((q) => {
+    const nom = qualityRefLabel(q.instance, cat);
+    return instance('qualities', q.id, agissent.has(refKey(q.id, q.instance.arg)) ? nom : t('ecran.objet.qualiteEndormie', { qualite: nom }), cat);
+  });
 }
 
 /** Où est chaque possession de `c` (`PossessionDeLaFiche.etat`). */
@@ -280,6 +319,12 @@ export function possessionsAvecCle(c: Combatant, cat: Catalogue): { it: ItemInst
   });
 }
 
+/** Les Traits psychologiques en vigueur de `c` (`effectivePsychTraits`) que ni ses Traits ni ses Talents ne disent déjà. */
+function psychologiesAcquises(c: Combatant, cat: Catalogue): PsychTrait[] {
+  const dits = new Set((parsePsychTraits(traitsPortes(c, cat), cat).psychTraits ?? []).map((p) => identiteDeCiblage(p.type, p.cible)));
+  return effectivePsychTraits(c, cat).filter((p) => !dits.has(identiteDeCiblage(p.type, p.cible)));
+}
+
 /** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour une coque (`aUneFiche`). PUR. */
 export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus()): FicheDuPorteur | null {
   if (!aUneFiche(c)) return null;
@@ -297,6 +342,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it, cat), cat), accord: entreeDe('trappings', it.trappingId, cat)?.accord ?? 'masculin',
       icone: iconeDeLObjet(it, cat), etat, nombre: unitesDeLObjet(it),
       argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac, cat) } : null,
+      dort: it.magieEndormie === undefined ? null : { particularite: nomDuSommeil(it, cat) },
     };
     possessions.push(possession);
     if (cle !== null) empilables.set(cle, possession);
@@ -309,9 +355,10 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
   return {
     ...enTeteDuCombattant(c, nomDe(c), cat),
     espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
-    jauges: jaugesDuPorteur('personnage', cat).flatMap((j) => {
-      const etat = c.jauges?.[j.id];
-      return etat ? [{ id: j.id, libelle: j.label, score: etat.score, palier: palierDeLaJauge(j, etat.score)?.label ?? null }] : [];
+    jauges: jaugesTenues(c, cat).filter((j) => j.onlyGroups || c.jauges?.[j.id]).map((j) => {
+      const { score } = etatDeLaJauge(c.jauges, j);
+      const palier = palierDeLaJauge(j, score);
+      return { id: j.id, libelle: j.label, score, palier: palier?.label ?? null, effets: palier ? passifsDuPalier(palier, c.details?.age) : [] };
     }),
     reserves: { progression: c.progression, fate: c.fate, fortune: c.fortune, resilience: c.resilience, resolve: c.resolve, fortuneDeBase: c.fortuneDeBase },
     bourse: bourseOf(c),
@@ -325,14 +372,17 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),
-      qualites: resolveQualities(w, cat).map((q) => instance('qualities', q.id, qualityRefLabel(q.instance, cat), cat)),
+      qualites: qualitesDeLaFiche(c, w, cat),
       icone: iconeDeLObjet(w, cat),
     })),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {
       const pa = effectiveArmourAt(c, l, cat);
       return pa > 0 ? [{ localisation: { id: l, nom: locationLabel(l, c.bodyShape) }, pa }] : [];
     }),
-    traits: (c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),
+    traits: [
+      ...(c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),
+      ...psychologiesAcquises(c, cat).map((p) => ({ ...instance('psychologies', p.type, libelleDePsy(p.type, p.cible, nom, cat), cat), desc: entreeDe('psychologies', p.type, cat)?.desc ?? null })),
+    ],
     mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, m.label, cat), desc: m.desc ?? null })),
     competences: c.skills.map((sk) => ({
       ...instance('skills', sk.id, skillInstanceLabel(sk, cat), cat), id: sk.id, ...(sk.spec === undefined ? {} : { spec: sk.spec }), valeur: testValue(c, { skill: sk }, undefined, cat),

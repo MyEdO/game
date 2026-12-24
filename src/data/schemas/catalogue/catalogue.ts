@@ -155,10 +155,10 @@ export function regleActive(id: RegleOptionnelleId, cat: Catalogue): RuleValue |
   return def && !regleOffertePour(def, coeurDeLaPartie(cat)) ? undefined : regle(id, cat);
 }
 
-/** Entrée OUVERTE sous `cat` (carrière, espèce, objet, température, palier de Saturation, phénomène arcanique) : sans `gatedByRule`, ou sa règle optionnelle active.
+/** Entrée OUVERTE sous `cat` (carrière, espèce, objet, Activité, température, jauge, option de création, palier de Saturation, phénomène arcanique) : sans `gatedByRule`, ou sa règle optionnelle active.
  *  ADE I 07 l.9 ; NADJ 14 l.5 ; ADE II 02 l.110 ; EDOC 08 l.90 ; VDM 14 l.26 ; #4208 ; #7422 */
 export const ouvertParSaRegle = (
-  entree: Pick<EntreeDuDataset<'careers'> | EntreeDuDataset<'species'> | EntreeDuDataset<'trappings'> | EntreeDuDataset<'weatherTemperatures'>, 'gatedByRule'>,
+  entree: Pick<EntreeDuDataset<'careers'> | EntreeDuDataset<'species'> | EntreeDuDataset<'trappings'> | EntreeDuDataset<'activities'> | EntreeDuDataset<'weatherTemperatures'> | EntreeDuDataset<'jauges'> | EntreeDuDataset<'optionsDeCreation'>, 'gatedByRule'>,
   cat: Catalogue,
 ): boolean =>
   !entree.gatedByRule || !!regleActive(entree.gatedByRule.id, cat);
@@ -274,12 +274,17 @@ const modificationsParFichier = (modifications: ModificationsJugees | undefined)
     new Map(Object.entries(parId as Readonly<Record<string, Champs>>)),
   ]));
 
+/** La copie d'un document : ses sous-objets et ses listes, neufs, que l'édition de la base réécrit en place
+ *  (`setObjectDataset`, `src/data/overrides.ts`) ; les entrées de ses listes, partagées, que rien ne réécrit. */
+const copie = (v: unknown): unknown =>
+  Array.isArray(v) ? [...v] : estObjet(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copie(x)])) : v;
+
 /**
  * Le CATALOGUE de `composition` sur `bibliotheque` (fichier → racine) : une valeur neuve, dont l'identité tient lieu de
- * version. Les entrées du livre de la composition s'ajoutent à la bibliothèque (`avecLeLivre`) ; chaque entrée à
- * variantes d'une liste de racine, et un document de racine à variantes, y est EFFECTIF (`entreeEffective`) sous les règles
- * et le cœur de la composition, puis chaque
- * entrée modifiée reçoit sa modification (`remplacerLesChamps`) et perd ses `variants` ; aucune entrée n'est retirée.
+ * version, et qui ne partage aucune collection avec la bibliothèque. Les entrées du livre de la composition s'ajoutent à
+ * la bibliothèque (`avecLeLivre`) ; chaque entrée à variantes d'une liste de racine, et un document de racine à variantes,
+ * y est EFFECTIF (`entreeEffective`) sous les règles et le cœur de la composition, puis chaque entrée modifiée reçoit sa
+ * modification (`remplacerLesChamps`) et perd ses `variants` ; aucune entrée n'est retirée.
  * `bibliothequeDe` rend `bibliotheque`, sans le livre.
  */
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
@@ -306,9 +311,7 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
       const modifications = modificationsDu.get(fichier);
       return [
         fichier,
-        Array.isArray(racine)
-          ? (modifications || racine.some(aDesVariantes) ? racine.map((e) => projeter(e, modifications)) : racine)
-          : aDesVariantes(racine) ? projeter(racine, undefined) : racine,
+        Array.isArray(racine) ? racine.map((e) => projeter(e, modifications)) : projeter(copie(racine), undefined),
       ];
     }),
   );

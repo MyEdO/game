@@ -9,7 +9,7 @@
  * (`objectif/<id>`), l'objectif `chasse-au-butin`, l'Ambition `trouver-une-carte` et son étape à franchir (`ambition/<id>`,
  * `etape/<id>`), que l'état `ambition` ouvre, aux formes de `zonesDuCarnet` ; `choisir` et `choisir-groupe`, le choix
  * d'une Ambition par un héros et par le groupe (`choix/<emplacement>`), `ambition-tenue`, celle qui avance et ne se
- * change plus, `ambition-accomplie` (MyEdO/game#7315) ; `intrigue`, proposé : un objectif et l'intrigue
+ * change plus, `ambition-accomplie` (MyEdO/game#7315) ; `intrigue`, un objectif et l'intrigue
  * que l'on mène auprès de sa cible (`intrigueEnElement`), leviers, complications et actes de la méthode livrée
  * (`src/data/methodes-d-intrigue.json`) (MyEdO/game#7489).
  */

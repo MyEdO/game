@@ -128,7 +128,7 @@ function objectif(o: Entite): string {
   const geste = prendre ? plaque(esc(prendre.libelle), gesteDuBouton(prendre), { taille: 'petite', armee: !prendre.refus, fermee: prendre.refus !== null, titre: esc(prendre.refus ?? '') }) : '';
   const blocs = `<div class="blocs">${[
     recit ? `<section class="bloc recit">${prose([recit], 'récit de l’objectif')}</section>` : '',
-    termes.length || etat ? `<section class="bloc contrat">${rubrique({ texte: MOTS.contrat, fin: etat ? etiquette({ texte: esc(etat.libelle), teinte: TEINTE[etat.ton] }) : '' })}${enLignes(termes)}</section>` : '',
+    termes.length || etat ? `<section class="bloc contrat">${etat || termes.length > 1 ? rubrique({ texte: MOTS.contrat, fin: etat ? etiquette({ texte: esc(etat.libelle), teinte: TEINTE[etat.ton] }) : '' }) : ''}${enLignes(termes)}</section>` : '',
     lieu ? `<section class="bloc lieu">${rubrique({ texte: esc(lieu.libelle) })}${nom({ texte: esc(lieu.valeur ?? ''), cle: 'lieu' })}</section>` : '',
   ].join('')}</div>`;
   return `<div class="entree"><div class="tete">${titre({ texte: esc(o.nom), cle: 'affaire' })}${geste}</div>${filet()}${prendre?.refus ? glose({ texte: esc(prendre.refus) }) : ''}${menee ? defile(blocs + intrigue(menee), { liste: true }) : blocs}</div>`;

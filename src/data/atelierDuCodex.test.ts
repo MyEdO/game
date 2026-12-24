@@ -28,7 +28,7 @@ import { findTableEntry } from '../engine/tables';
 import { miscastDie, miscastRowAt, miscastTableId } from '../engine/miscast';
 import { deDuVoyageRapide, paliersDeVoyageRapide } from '../engine/seaVoyage';
 import type { DiceSpec } from '../engine/dice';
-import { deSelonLaPlage } from '../engine/dice.testkit';
+import { auxDes, deSelonLaPlage } from '../engine/dice.testkit';
 import { deDeDispersion, scatter } from '../engine/scatter';
 import { sizeShipboardEnc } from '../engine/size';
 import { tirerLaReactionAuStatut, tirerLeCapricieux } from '../engine/social';
@@ -114,14 +114,14 @@ describe('enregistrerEntree — transaction d’une entrée éditée', () => {
     const tailles = datasetObject('sizes');
     const vueMoteur = sizeShipboardEnc(catalogueDuProcessus());
     const etatInitial = structuredClone(tailles);
-    expect(tailles.shipboardEnc).toBe(vueMoteur);
+    expect(tailles.shipboardEnc).toEqual(vueMoteur);
 
     const { shipboardEnc: _modificateurs, ...incomplet } = etatInitial;
     const refus = enregistrer('sizes', incomplet, 0);
     expect(refus.ok).toBe(false);
     expect(datasetObject('sizes')).toBe(tailles);
     expect(tailles).toEqual(etatInitial);
-    expect(tailles.shipboardEnc).toBe(vueMoteur);
+    expect(sizeShipboardEnc(catalogueDuProcessus())).toBe(vueMoteur);
 
     const minuscule = etatInitial.shipboardEnc.minuscule + 1;
     const valide = enregistrer('sizes', { ...etatInitial, shipboardEnc: { ...etatInitial.shipboardEnc, minuscule } }, 0);
@@ -130,12 +130,11 @@ describe('enregistrerEntree — transaction d’une entrée éditée', () => {
     expect(vueMoteur.minuscule).toBe(etatInitial.shipboardEnc.minuscule);
     valide.poserALaBaseVivante();
     try {
-      expect(tailles.shipboardEnc).toBe(vueMoteur);
-      expect(vueMoteur.minuscule).toBe(minuscule);
+      expect([sizeShipboardEnc(catalogueDuProcessus()).minuscule, vueMoteur.minuscule], 'le catalogue neuf la lit, celui d’avant garde la sienne').toEqual([minuscule, minuscule - 1]);
     } finally {
       resetData();
     }
-    expect(tailles.shipboardEnc).toBe(vueMoteur);
+    expect(sizeShipboardEnc(catalogueDuProcessus())).toEqual(vueMoteur);
     expect(tailles).toEqual(etatInitial);
   });
 
@@ -209,7 +208,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     const especes = datasetArray('species');
     const index = especes.findIndex((e) => e.id === 'gnomes');
     const gnomes = especes[index];
-    const racesDuLdb = new Set(especes.filter((e) => e.gatedByRule === undefined).map((e) => e.refChar));
+    const racesDuLdb = new Set(especes.filter((e) => e.gatedByRule === undefined && !e.horsDeLaCreation).map((e) => e.refChar));
     const table = tableDesRacesAleatoires(racesDuLdb);
     expect(table.id).toBe('races-ldb');
 
@@ -303,7 +302,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     const index = cargaisons.findIndex((c) => c.id === 'cereales');
     const cereales = cargaisons[index];
     const de = deSelonLaPlage((min) => min);
-    expect(rollSeasonalCargo('mer', 'printemps', de)).toBe(cereales);
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(de))).toBe(cereales);
 
     const issue = enregistrer('cargoes', modifier(cereales), index);
 
@@ -315,7 +314,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
       ]),
     });
     expect(cargaisons[index]).toBe(cereales);
-    expect(rollSeasonalCargo('mer', 'printemps', de)).toBe(cereales);
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(de))).toBe(cereales);
   });
 
   it('accepte la Carrière valide avec ses Niveaux, que la pose publie', () => {

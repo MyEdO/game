@@ -111,7 +111,7 @@ describe('les offres de la taverne', () => {
     expect(usage.map((e) => [e.jet, e.actorId])).toEqual([['test', SOLDAT]]);
   });
 
-  it.each([[1, ['maladieDeFinDeCombat']], [2, []]])('le repas douteux se paie, et son d10 à %i ouvre %j', (d10, attendu) => {
+  it.each([[1, ['operationsDe', 'maladieDeFinDeCombat']], [2, ['operationsDe']]])('le repas douteux se paie, et son d10 à %i ouvre %j', (d10, attendu) => {
     const { paye, usage } = consommer('manger-repas-mauvais', 'repas-mauvais', d10, 5);
     expect(paye).toBe(prix('manger-repas-mauvais'));
     expect(usage.map((e) => e.kind)).toEqual(attendu);
@@ -175,7 +175,7 @@ describe('les offres de la taverne', () => {
   });
 });
 
-it('anti-grind : tout le chemin nominal tient en dix-sept gestes et sept étapes', () => {
+it('anti-grind : tout le chemin nominal tient en dix-sept gestes et neuf étapes', () => {
   tirerLaTaverne();
   consommer('boire-biere', 'biere-pinte');
   consommer('manger-repas-mauvais', 'repas-mauvais');
@@ -187,5 +187,5 @@ it('anti-grind : tout le chemin nominal tient en dix-sept gestes et sept étapes
   prendre('dormir');
   jouer(() => s().fenetreValider('repos'));
   expect(s().gameTime).toBeGreaterThan(soir);
-  expect([gestes, etapes]).toEqual([17, 7]);
+  expect([gestes, etapes]).toEqual([17, 9]);
 });

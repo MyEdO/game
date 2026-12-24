@@ -1,32 +1,14 @@
-import { nommerChamps } from '../grammaire/meta';
-/** VDM 02 l.205-215 ; VDM 02 l.198 */
-import { z } from 'zod';
+/** VDM 02 l.198, l.205-215 ; CRB 070 l.77-91 */
 import { document } from '../grammaire/document';
-import { palierSchema } from '../grammaire/valeurs';
+import { suiteDesEntrees } from '../grammaire/cle-d-espace';
+import { rangeeDeSurincantationSchema } from '../grammaire/incantation';
 
 export const file = 'surincantation.json';
-export const famille = 'config';
+export const famille = 'entite';
+export const rangee = rangeeDeSurincantationSchema;
 
-/** Un palier (`palierSchema`) : `seuil` = DR dépensés sur UNE colonne. */
-export const rangee = nommerChamps(z.strictObject({
-  id: z.string().min(1),
-  label: z.string().min(1),
-  ...palierSchema.shape,
-  targets: z.number().int().min(0),
-  damage: z.number().int().min(0),
-  range: z.number().int().min(1),
-  zone: z.number().int().min(1),
-  duration: z.number().int().min(1),
-}).refine((r) => r.seuil >= 1, { path: ['seuil'], message: 'un palier de Surincantation coûte au moins 1 DR' }), {
-  id: { label: 'Identifiant' },
-  label: { label: 'Libellé' },
-  seuil: { label: 'Degrés de Réussite' },
-  targets: { label: 'Cibles' },
-  damage: { label: 'Dégâts' },
-  range: { label: 'Portée' },
-  zone: { label: 'Zone' },
-  duration: { label: 'Durée' },
-});
+/** Catégorie Codex de chaque table → son id, dans l'ordre de la donnée. */
+const CATEGORIES = { surincantation: 'surincantation', surincantationCrb: 'surincantation-crb' } as const;
 
 const doc = document(
   'surincantation',
@@ -34,7 +16,7 @@ const doc = document(
   {},
   {},
   {
-    edit: { niche: { categories: { surincantation: 'entries' } } },
+    edit: { niche: { categories: Object.fromEntries(Object.entries(CATEGORIES).map(([categorie, id]) => [categorie, suiteDesEntrees(id)])) } },
   },
   { rangee },
 );

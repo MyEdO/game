@@ -63,7 +63,58 @@
     },
     "rendu": {
       "id": "course"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.37 ; CRB 036 l.239"
+        },
+        "maison": "Une seule Course gratuite par Tour : le livre ne borne pas les Free Actions et laisse le bon sens au MJ (CRB 034 l.39 ; CRB 036 l.239).",
+        "coutDuCavalier": "gratuit"
+      }
+    ]
+  },
+  {
+    "id": "saut",
+    "type": "actions",
+    "label": "Saut",
+    "icon": "ressource/mouvement",
+    "surface": "situation",
+    "gate": [
+      "gouffre-a-sauter",
+      "saut-possible"
+    ],
+    "run": "armerLIntention",
+    "intent": "portee-saut",
+    "coutAction": "action",
+    "rule": {
+      "id": "saut",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 166,
+      "note": "LDB 15 l.76"
+    },
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 162,
+          "note": "CRB 034 l.17 ; CRB 036 l.239"
+        },
+        "coutDuCavalier": "gratuit"
+      }
+    ]
   },
   {
     "id": "mouvement",
@@ -91,7 +142,8 @@
     "gate": [
       "tireur",
       "action-libre-hors-frenesie",
-      "pas-deja-en-joue"
+      "pas-deja-en-joue",
+      "cible-a-viser"
     ],
     "run": "prendreLaVisee",
     "coutAction": "action",
@@ -107,6 +159,29 @@
     "rendu": null,
     "marqueCouleur": "#d8c060",
     "marqueVisuel": "mire"
+  },
+  {
+    "id": "visiere",
+    "type": "actions",
+    "label": "Ouvrir ou fermer la visière",
+    "icon": "objet/armure",
+    "surface": "situation",
+    "gate": [
+      "casque-a-visiere",
+      "action-libre-hors-frenesie"
+    ],
+    "run": "basculerLaVisiere",
+    "coutAction": "action",
+    "rule": {
+      "id": "visiere",
+      "type": "quality"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.34"
+    },
+    "rendu": null
   },
   {
     "id": "rechargement",
@@ -629,6 +704,26 @@
     "rendu": null
   },
   {
+    "id": "mise-a-terre",
+    "type": "actions",
+    "label": "Se mettre à terre",
+    "icon": "etat/a-terre",
+    "surface": "situation",
+    "gate": "passage-a-ramper",
+    "run": "seMettreATerre",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "boyau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15, l.25"
+    },
+    "rendu": null
+  },
+  {
     "id": "roulade",
     "type": "actions",
     "label": "Se rouler au sol",
@@ -787,7 +882,10 @@
     "label": "Manœuvre sur soi",
     "icon": "drapeau/frenesie",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "manoeuvre-ouverte"
+    ],
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi",
     "coutAction": "action",
@@ -802,7 +900,8 @@
     "surface": "gestes",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir"
+      "peut-agir",
+      "manoeuvre-ouverte"
     ],
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi-gratuites",
@@ -817,7 +916,8 @@
     "surface": "action",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir-hors-empoignade"
+      "peut-agir-hors-empoignade",
+      "manoeuvre-ouverte"
     ],
     "run": "armerLAttaque",
     "candidates": "attaques-de-trait",
@@ -833,7 +933,8 @@
     "surface": "action",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir"
+      "peut-agir",
+      "manoeuvre-ouverte"
     ],
     "run": "lancerLAttaqueDeZone",
     "candidates": "attaques-de-zone",
@@ -957,6 +1058,108 @@
     "rule": {
       "id": "combat-monte",
       "type": "regle"
+    },
+    "rendu": null
+  },
+  {
+    "id": "diriger-la-monture",
+    "type": "actions",
+    "label": "Faire attaquer sa monture",
+    "icon": "action/attaquer",
+    "surface": "situation",
+    "gate": [
+      "monte",
+      "monture-a-diriger",
+      "action-libre"
+    ],
+    "run": "dirigerLaMonture",
+    "candidates": "cibles-de-la-monture",
+    "coutAction": "action",
+    "maison": "Une monture dressée pour la guerre frappe l’adversaire que choisit son cavalier ; une autre, celui qui l’a attaquée, sinon, sans Nerveux, l’un de ceux qu’elle touche.",
+    "rule": {
+      "id": "diriger-la-monture",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 105,
+      "note": "AA 09 l.27-30"
+    },
+    "rendu": null
+  },
+  {
+    "id": "diriger-la-monture-gratuite",
+    "type": "actions",
+    "label": "Faire attaquer sa monture sans Action",
+    "icon": "action/attaquer",
+    "surface": "situation",
+    "gate": [
+      "monte",
+      "monture-a-diriger",
+      "peut-agir"
+    ],
+    "run": "dirigerLaMonture",
+    "candidates": "cibles-de-la-monture",
+    "coutAction": "gratuit",
+    "maison": "Une monture dressée pour la guerre frappe l’adversaire que choisit son cavalier ; une autre, celui qui l’a attaquée, sinon, sans Nerveux, l’un de ceux qu’elle touche.",
+    "rule": {
+      "id": "diriger-la-monture",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.30"
+    },
+    "rendu": null
+  },
+  {
+    "id": "calmer-la-monture",
+    "type": "actions",
+    "label": "Calmer sa monture",
+    "icon": "action/monter-en-selle",
+    "surface": "gestes",
+    "gate": [
+      "monte",
+      "monture-dans-l-etat",
+      "action-libre"
+    ],
+    "run": "calmerLaMonture",
+    "coutAction": "action",
+    "maison": "Le livre ne dit pas ce que coûte le Test ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
+    "rule": {
+      "id": "brise",
+      "type": "etat"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.63"
+    },
+    "rendu": null
+  },
+  {
+    "id": "prise-de-station",
+    "type": "actions",
+    "label": "Prendre une station",
+    "icon": "nautique/equipage",
+    "surface": "pastille-entite",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "prendreLaStation",
+    "candidates": "stations-a-prendre",
+    "coutAction": "mouvement",
+    "maison": "prendre une station n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ».",
+    "rule": {
+      "id": "combat-monte",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 118,
+      "note": "MDG 13 l.714"
     },
     "rendu": null
   },

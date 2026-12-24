@@ -7,3 +7,10 @@
 #soins .qui-paie { color: var(--encre); }
 #soins .qui-paie .rubrique { color: var(--rouille); }
 #soins .glose { text-align: center; }
+
+/* sur une colonne : la liste des actes défile dans sa page, ce qui se paie et le groupe restent sous le pouce */
+@media (max-width:899px){
+  #soins [data-place^="page/corps"]>.defile{height:auto;max-height:44vh;overflow-y:auto}
+  #soins .paie{flex-wrap:wrap;height:auto;gap:4px 16px}
+  #soins .paie>:is(.compte,.qui-paie){flex:1 0 100%}
+}

@@ -17,7 +17,7 @@ import { etatDeTourNeuf } from './combatFlow';
 import { emptyScene } from './monde/scene';
 
 const JETE = 'groupe-fx', AUTRE = 'autre-groupe-fx';
-const qualite = (id: string, champs: object) => ({ ...qualiteDeFixture(id, {}), subType: 'particularite', auFourreau: true, ...champs });
+const qualite = (id: string, champs: object) => ({ ...qualiteDeFixture(id, {}), subType: 'particularite', agit: 'fourreau', ...champs });
 const haine = (test: object) => [{ trigger: 'onCombatStart', on: 'temoins', flow: { kind: 'test',
   test: { skill: { id: 'savoir', spec: 'histoire' }, difficulty: 'difficile', label: 'Reconnaître', ...test },
   reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, envers: 'porteur' }] } },
@@ -50,7 +50,7 @@ function reactions(cat: Catalogue, temoin: Partial<Combatant>, { d100 = 5, range
   banc.setState({ battle: battle as never, mode: 'battle', scene: scene as never, party: [h] });
   poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? d100 : min))));
   for (let i = 0; i < combats; i++) emitCombatEvent('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {},
-    audience: banc.getState().battle!.combatants, triggerCtx: { rng: battleRng() } } as never);
+    audience: banc.getState().battle!.combatants } as never);
   return (banc.getState().battle!.combatants.find((c) => c.id === 't')!.psychTraits ?? []).map((p) => [p.type, p.cible]);
 }
 const HAINE = ['haine', ciblePsy.individu('h')];

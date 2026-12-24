@@ -14,7 +14,8 @@ import { describe, it, expect } from 'vitest';
 import { spells, domains } from './index';
 import { schema as spellsSchema } from './schemas/defs/spells';
 import { versDisque } from './schemas/grammaire/prose';
-import { arcaneDomainsOf, eligibleTalent, learnableSpells, spellCost } from '../engine/grimoire';
+import { arcaneDomainsOf, eligibleTalent, learnableSpells, rituelJouable, spellCost } from '../engine/grimoire';
+import rawManifest from './raw.manifest.json';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -44,8 +45,8 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
       expect(r.ritual, r.id).toBeTruthy();
       expect(r.ritual!.type.length, r.id).toBeGreaterThan(0);
       expect(r.ritual!.xp, r.id).toBeGreaterThanOrEqual(0); // 0 : LSS 55 l.33
-      for (const k of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {
-        expect(r.ritual![k].length, `${r.id}.${k}`).toBeGreaterThan(0);
+      for (const k of r.descRef ? [] : (['components', 'conditions', 'sacrifices', 'consequences'] as const)) {
+        expect(r.ritual![k]?.length, `${r.id}.${k}`).toBeGreaterThan(0);
       }
       // Rubrique NI (`l.379`) : un nombre, ou son texte imprimé quand elle porte une formule sur la cible.
       expect(r.cn != null || !!r.ritual!.cnFrom, r.id).toBe(true);
@@ -60,6 +61,15 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
   });
 });
 
+describe('Rituel jouable : ses effets et ses conséquences déclarés', () => {
+  it('« Créer un familier », « Imprégner un bâton » et « Lien spirituel » ; les autres sont nommés au manifeste', () => {
+    expect(RITUELS.filter(rituelJouable).map((r) => r.id)).toEqual(['creer-un-familier', 'impregner-un-baton', 'lien-spirituel']);
+    const dette = rawManifest.find((e) => e.id === '4e/magie#rituels-liste-vdm')?.bloque ?? '';
+    const plat = (texte: string) => texte.replace(/’/g, "'");
+    expect(RITUELS.filter((r) => !rituelJouable(r) && !plat(dette).includes(plat(r.label))).map((r) => r.id)).toEqual([]);
+  });
+});
+
 describe('NI — la nature Rituel mord sur les modificateurs de la donnée committée', () => {
   it('aucun Rituel curé n’est routé en Test de Prière (la `family` seule en décide)', async () => {
     const { castInfo } = await import('../engine/magic');
@@ -68,10 +78,11 @@ describe('NI — la nature Rituel mord sur les modificateurs de la donnée commi
 
   it('le grimoire quadruple le NI d’un Rituel là où il double celui d’un Sort', async () => {
     const { castingNumberOf } = await import('../engine/magic');
-    const { GRIMOIRE_NI_MODS } = await import('../engine/grimoire');
+    const { politiqueDIncantation } = await import('../engine/politiqueDIncantation');
+    const auGrimoire = politiqueDIncantation('niDuGrimoire', catalogueDuProcessus());
     const r = spells.find((s) => s.id === 'creer-une-pierre-de-pouvoir')!;
-    expect(castingNumberOf(r, {}, GRIMOIRE_NI_MODS)).toBe(r.cn! * 4);
-    expect(castingNumberOf({ ...r, isRitual: false }, {}, GRIMOIRE_NI_MODS)).toBe(r.cn! * 2);
+    expect(castingNumberOf(r, {}, auGrimoire)).toBe(r.cn! * 4);
+    expect(castingNumberOf({ ...r, isRitual: false }, {}, auGrimoire)).toBe(r.cn! * 2);
   });
 });
 

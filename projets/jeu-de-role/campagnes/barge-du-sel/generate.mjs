@@ -186,6 +186,7 @@ scenes.push(scene({
   encounters: [
     {
       id: 'enc-embuscade-sel',
+      butinDesVaincus: true,
       // Surprise navale = avantage de POSITION (couche Mer : pas d'État Surpris sur une coque) : Perception
       // ratée → la cogue surgit plus près, bordée alignée ; repérée → ~150 m sans avantage (`applyNavalSurprisePosition`).
       surprise: 'groupe',
@@ -260,7 +261,7 @@ const worldMap = {
   ],
   routes: [
     {
-      id: 'route-quai-ilot', a: { id: 'quai-du-sel' }, b: { id: 'ilot-du-sel' }, km: 30, modes: ['mer'], sea: true, seaHeading: 'nord',
+      id: 'route-quai-ilot', a: { id: 'quai-du-sel' }, b: { id: 'ilot-du-sel' }, km: 30, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'nord',
       ambush: { scene: { id: 'barge-du-sel-embuscade' }, encounter: 'enc-embuscade-sel', at: 0.5 },
       when: flagWhen(FLAG_CAP),
       refus: { texte: "Aucun cap n'est donné : la Louve grise ne sait pas encore où porter le sel." },

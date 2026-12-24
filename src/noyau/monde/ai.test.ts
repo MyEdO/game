@@ -191,6 +191,12 @@ describe('IA — vision réciproque (perceived)', () => {
     const h = mk('h', 'heros', { x: 6, y: 5 }, { engagedWith: ['e'] });
     expect(chooseEnemyAction(input(e, [h], { perceived: new Set() }))).toMatchObject({ kind: 'melee', targetId: 'h' });
   });
+  it('au contact d’un adversaire non perçu, sans autre cible → le frappe à l’aveugle, l’Action prise → passe la main (LDB 14 l.79 ; CRB 024 l.31)', () => {
+    const e = mk('e', 'ennemi', { x: 5, y: 5 });
+    const h = mk('h', 'heros', { x: 6, y: 5 });
+    expect(chooseEnemyAction(input(e, [h], { perceived: new Set() }))).toMatchObject({ kind: 'melee', targetId: 'h' });
+    expect(chooseEnemyAction(input(e, [h], { perceived: new Set(), sansAction: true })).kind).toBe('fin');
+  });
   it('aucun héros perçu mais des adversaires EXISTENT → avance vers le plus proche non perçu (anti-immobilisme), sans tirer/lancer dessus', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { movement: 3 });
     const h = mk('h', 'heros', { x: 5, y: 10 });
@@ -234,6 +240,24 @@ describe("IA — départ où l'empreinte ne tient pas (`walkReachableFrom`)", ()
       }
     });
   }
+});
+
+describe('IA — contact plein : celui qui n’a pas de place attend derrière les siens (MyEdO/game#7721)', () => {
+  it('il avance au plus près, puis se tient à sa place', () => {
+    const h = mk('h', 'heros', { x: 5, y: 0 });
+    const siens = [4, 5, 6].map((x) => mk(`a${x}`, 'ennemi', { x, y: 1 }));
+    const blocked = new Set(['4,0', '5,0', '6,0', ...siens.map((c) => `${c.pos!.x},${c.pos!.y}`)]);
+    let pos = { x: 5, y: 9 };
+    const places: number[][] = [];
+    for (let tour = 0; tour < 12; tour++) {
+      const e = mk('e', 'ennemi', pos);
+      const a = chooseEnemyAction(input(e, [h], { squad: siens, combatants: [e, h, ...siens], env: { blocked } }));
+      if (a.kind === 'deplacement') pos = { x: a.to.x, y: a.to.y };
+      places.push([pos.x, pos.y]);
+    }
+    expect(Math.max(Math.abs(pos.x - 5), pos.y), 'au second rang').toBe(2);
+    expect(new Set(places.slice(2).map(String)).size, places.join(' ')).toBe(1);
+  });
 });
 
 describe('IA — chaque arme de tir tenue a sa charge (#4835)', () => {

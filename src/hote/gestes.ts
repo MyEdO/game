@@ -38,6 +38,7 @@ import {
   libelleDuGeste,
   libelleDuParametre,
   libelleDuReglage,
+  porteurParId,
   lieuEnVue,
   voyageEnVue,
   verbeDeJetDe,
@@ -60,6 +61,8 @@ import {
   REGLAGES_DES_SOINS_DU_ROUND,
 } from '../noyau/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { proprietaireDeLaFenetre, type EtatPourLaProjection, type ProprietaireDeLaFenetre } from './projection';
 import { CHOIX_EN_BOUTONS, type Valeur } from './elements';
@@ -134,8 +137,8 @@ export interface GesteDeLaFenetre {
 const DISPOSITION_DU_VOYAGE = 'voyage';
 
 /** La fenêtre qui tient la main, prête à dessiner : sa disposition (la clé de la fenêtre, `<clé>/<jet>` pour l'étape
- *  d'un jet, `voyage` pour une autre étape d'une séquence jouée en route), son titre, son étape de séquence, qui tient
- *  la main, ses gestes. */
+ *  d'un jet, `voyage` pour une autre étape d'une séquence jouée en route), son titre (celui de la séquence, la naissance du familier à
+ *  chacun de ses choix), son étape de séquence, qui tient la main, ses gestes. */
 export interface FenetreADessiner {
   disposition: string;
   titre: string;
@@ -296,7 +299,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
       const pose = poses[p.nom];
       if (pose !== undefined) return { nom: p.nom, optionnel: p.optionnel, saisie: 'fixe', libelle: null, valeur: pose, valeurs: null, bornes: null, note: null, champs: null };
       const nomme = duVerbe.find((r) => r.parametre === p.nom);
-      const a = argument(etat, verbe, p, nomme ?? libre, valeurRegle);
+      const a = argument(etat, verbe, { ...p, optionnel: p.optionnel && !(nomme && verbe === VERBE_DE_CHOIX) }, nomme ?? libre, valeurRegle);
       if (!nomme) libre = undefined;
       return a;
     });
@@ -313,5 +316,6 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
   // Le geste que joue Entrée reste aussi le premier à l’écran, sans déplacer les autres entre eux.
   if (gestes.some((g) => verbeDeJetDe(g.verbe))) gestes.sort((a, b) => Number(b.attendu) - Number(a.attendu));
   const doc = documentEnVue(etat);
-  return { disposition, titre: pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre'), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
+  const ne = fenetre.etape?.meta?.naissance && porteurParId(etat, fenetre.etape.meta.naissance.bete);
+  return { disposition, titre: ne ? t('step.naissanceDuFamilier', { animal: dataLabel(ne.label) }) : pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre'), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
 }

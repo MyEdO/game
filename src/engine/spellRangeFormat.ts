@@ -4,6 +4,7 @@
  * de le stocker) rend l'i18n possible : changer `CHAR_LABELS` ou ces gabarits propage partout.
  */
 import type { Formula } from './ops';
+import { formatDice } from './dice';
 import { CHAR_LABELS } from './types';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
@@ -45,11 +46,12 @@ function formatZdE(zde: Extract<SpellTarget, { kind: 'area' }>): string {
 export function formatSpellTarget(t2: SpellTarget): string {
   switch (t2.kind) {
     case 'self': return t('spellFmt.self');
-    case 'count': return typeof t2.n === 'number'
-      ? (t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: t2.n }))
-      : t('spellFmt.targets', { n: fmtMeasure(t2.n) });
+    case 'count': {
+      const cibles = t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: fmtMeasure(t2.n) });
+      return t2.maximum ? t('spellFmt.maximum', { cibles }) : cibles;
+    }
     case 'area': return formatZdE(t2);
-    case 'special': return t2.text;
+    case 'bete': case 'special': return t2.text;
   }
 }
 
@@ -64,11 +66,17 @@ function clockUnit(unit: 'minutes' | 'hours' | 'days', plural: boolean): string 
 /** Le fragment « + » de fin de Durée. LDB 47 l.311 */
 const fragmentPlus = (plus: true | undefined): string => (plus ? t('spellFmt.fragPlus') : '');
 
+/** La mesure d'une durée d'horloge, son dé compris. */
+function mesureDeLaDuree({ value, de }: Extract<SpellDuration, { kind: 'clock' }>): string {
+  if (!de) return fmtMeasure(value);
+  return value === 1 ? formatDice(de) : t('spellFmt.parPoint', { n: fmtMeasure(value), de: formatDice(de) });
+}
+
 export function formatSpellDuration(d: SpellDuration): string {
   switch (d.kind) {
     case 'instant': return t('spellFmt.instant');
     case 'rounds': return t('spellFmt.rounds', { n: fmtMeasure(d.value), unit: d.value === 1 ? t('spellFmt.round') : t('spellFmt.roundsUnit'), plus: fragmentPlus(d.plus) });
-    case 'clock': return t('spellFmt.clock', { n: fmtMeasure(d.value), unit: clockUnit(d.unit, d.value !== 1), plus: fragmentPlus(d.plus) });
+    case 'clock': return t('spellFmt.clock', { n: mesureDeLaDuree(d), unit: clockUnit(d.unit, d.value !== 1 || !!d.de), plus: fragmentPlus(d.plus) });
     case 'untilDawn': return t('spellFmt.untilDawn');
     case 'special': return d.text;
   }

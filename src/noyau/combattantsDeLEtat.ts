@@ -37,14 +37,14 @@ function auBoutDuChemin(valeur: unknown, avant: unknown, chemin: readonly string
  *  position dans `avant`. */
 export function combattantsReecrits<E extends Readonly<Record<ChampAuxCombattants, unknown>>>(
   etat: E,
-  f: (c: Combatant) => Combatant,
+  f: (c: Combatant, champ: ChampAuxCombattants) => Combatant,
   avant?: E,
 ): Partial<E> {
   const ecriture: Partial<Record<ChampAuxCombattants, unknown>> = {};
   for (const [champ, ...chemin] of CHEMINS_DES_COMBATTANTS) {
     const courant = champ in ecriture ? ecriture[champ] : etat[champ];
     if (avant && courant === avant[champ]) continue;
-    const suivi = auBoutDuChemin(courant, avant?.[champ], chemin, f);
+    const suivi = auBoutDuChemin(courant, avant?.[champ], chemin, (c) => f(c, champ));
     if (suivi !== courant) ecriture[champ] = suivi;
   }
   return ecriture as Partial<E>;

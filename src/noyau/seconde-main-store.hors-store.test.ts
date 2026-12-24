@@ -2,6 +2,7 @@
  * LA VALEUR DE LA 2ᵉ FRAPPE DU MANIEMENT DE DEUX ARMES, jouée par le noyau (`jetValider('attaque')` → `jouerLaSuiteDuCoup`).
  * LDB 10 l.773 ; LDB 18 l.53 ; LDB 13 l.183 ; LDB 41 l.170 ; MDG 13 l.656, l.724 ; AA 10 l.114 ; #1595 c.6229354257, c.6229550544.
  */
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -15,10 +16,8 @@ import { rederivePassiveAttack, resolveMelee, type AttackResult } from '../engin
 import { makeRNG } from '../engine/dice';
 import { recomputeLoadout } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
-import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import type { CascadeStep } from './pendings';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
-import { desDuTest } from '../engine/dice.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
@@ -64,7 +63,7 @@ interface Frappe {
 /** La 1ʳᵉ frappe d'un Maniement de deux armes, confirmée par `jetValider('attaque')`. */
 function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, retenu = false, tenu = false, resoudre, opsDuHeros = [] }: Frappe) {
   const heros = mk('heros', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.767-773
-  applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+  applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest });
   const cible = mk('ennemi', 'cible', { pos: { x: 1, y: 0 }, ...over } as never);
   const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773
   if (pieces.length) { cible.items = structuredClone(pieces); recomputeLoadout(cible); }
@@ -182,7 +181,7 @@ describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvageri
     expect(res.critical).toBe(true);
     expect(vivant('cible').criticalWounds).toBe(1);
     const rangees = critiquesDeNavireDe(banc.getState().battle!.log.map((l) => l.entree)).flatMap((c) => ('rangee' in c ? [c.rangee] : []));
-    expect(rangees, 'la table de coque a tiré ce d10').toContainEqual(lireCritiqueDeNavire('coque', D10_DE_COQUE).critique.rangee);
+    expect(rangees, 'la table de coque a tiré ce d10').toContainEqual(critiqueLu('navire', 'coque', D10_DE_COQUE).critique.rangee);
     expect(jet()).toBe(D100_NAVIRE);
     expect(jet()).not.toBe(D10_DE_COQUE);
     expect(jet()).not.toBe(33);

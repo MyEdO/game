@@ -1,7 +1,14 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  AUX_ARMES_DE_TEST,
+  catalogueDeTest,
+  REGLES_DES_FLUX,
+  type LivreDeTest,
+  REGLES_DE_MAGIE,
+  TABLES_DE_SURINCANTATION,
+} from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
@@ -18,6 +25,7 @@ import { nomDe } from '../../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { TABLES } from './roundHooks';
+import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
 import * as tests from '../../engine/tests';
 
 const source = { book: 'livre-de-base', page: 168 } as const;
@@ -34,7 +42,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
   }, {
     type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-190',
     group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
-  }],
+  }, ...REGLES_D_INCANTATION],
   'etats.json': [{ id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#779966', source }],
   'skills.json': [
     { id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source },
@@ -45,7 +53,8 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     commun: true, subType: null, cn: null, range: null, target: null, source, desc: 'Sort du témoin.',
     duration: { kind: 'rounds', value: 1, plus: true },
   }],
-  'regles.json': [{
+  'surincantation.json': TABLES_DE_SURINCANTATION,
+  'regles.json': [...REGLES_DE_MAGIE, {
     id: 'superiorite-numerique', type: 'regles', label: 'Supériorité numérique', desc: '', source,
     rangees: [
       { id: 'deux-contre-un', label: 'Deux contre un', palier: 'accessible', famille: 'circonstance', seuil: 2 },
@@ -177,7 +186,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
   });
 });
 
-describe('Vents Tourbillonnants : le jet de Seconde vue de chaque héros, un seul corps aux deux grains (LDB 46 l.179-190)', () => {
+describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.179-190)', () => {
   const voyant = (id: string, initiative: number): Combatant => combatant({
     id, label: id.toUpperCase(), kind: 'heros', characteristics: { initiative },
     talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }],
@@ -198,13 +207,20 @@ describe('Vents Tourbillonnants : le jet de Seconde vue de chaque héros, un seu
     windsOfMagicAtCombatStart(() => ({ ...banc.getState(), catalogue }), banc.setState);
     const attendus = [jet(a, 10, 90, 8), jet(b, 90, 50, -4)];
     const ouvert = banc.getState().battle!;
-    expect([ouvert.log.map((l) => l.entree), ouvert.windsOfMagic?.revealed]).toEqual([attendus, true]);
+    expect([ouvert.log.map((l) => l.entree), ouvert.windsOfMagic?.connusDe]).toEqual([attendus, ['groupe']]);
 
     des();
     const dits: EntreeDuJournal[] = [];
     const round = ctx([voyant('a', 50), voyant('b', 10)], catalogueDeRound({ 'vents-tourbillonnants': 'round' }), dits);
     runCombatHooks('onRoundEnd', round);
-    expect([dits.filter((e) => e.sorte === 'jet'), round.battle.windsOfMagic?.revealed]).toEqual([attendus, true]);
+    expect([dits.filter((e) => e.sorte === 'jet'), round.battle.windsOfMagic?.connusDe]).toEqual([attendus, ['groupe']]);
+  });
+
+  it('chaque camp ne les connaît que par ses propres voyants', () => {
+    des();
+    const adversaire = ctx([{ ...voyant('a', 50), kind: 'ennemi' }, voyant('b', 10)], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
+    windsOfMagicAtCombatStart(adversaire.get, adversaire.set);
+    expect(adversaire.battle.windsOfMagic?.connusDe).toEqual(['hostile']);
   });
 });
 
@@ -311,7 +327,7 @@ it('passe au Test de Seconde Vue le catalogue du crochet des Vents', () => {
     TABLES.crochetsDeCombat.find(({ id }) => id === 'winds-of-magic-round')!.run(cadre);
     expect(espion).toHaveBeenCalledOnce();
     expect(espion.mock.calls[0][6]).toBe(catalogue);
-    expect(cadre.battle.windsOfMagic).toMatchObject({ mod: 47, revealed: true });
+    expect(cadre.battle.windsOfMagic).toMatchObject({ mod: 47, connusDe: ['groupe'] });
   } finally {
     espion.mockRestore();
   }

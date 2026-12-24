@@ -7,6 +7,7 @@
 
 - [Vue d'ensemble](#vue-densemble)
 - [Test de Psychologie — principe général](#test-de-psychologie--principe-général)
+- [L'accueil d'un lieu selon le Statut (We Don't Serve Your Kind)](#laccueil-dun-lieu-selon-le-statut-we-dont-serve-your-kind)
 - [Traits Psychologiques courants](#traits-psychologiques-courants)
   - [Animosité (Cible)](#animosité-cible)
   - [Peur (Indice)](#peur-indice)
@@ -19,6 +20,7 @@
   - [Camaraderie](#camaraderie)
   - [Phobie](#phobie)
   - [Trauma](#trauma)
+  - [Yenlui](#yenlui)
 - [Traits de créature psychologiques](#traits-de-créature-psychologiques)
   - [Animosité (Cible) — créature](#animosité-cible--créature)
   - [Belliqueux](#belliqueux)
@@ -99,6 +101,49 @@ Règle optionnelle `mort-heroique`, inactive par défaut. Le livre laisse au men
 
 **Voir aussi** : Destin (`destin.md`)
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologiemort-heroique-option)
+
+---
+
+## L'accueil d'un lieu selon le Statut (We Don't Serve Your Kind)
+
+Un lieu a un Statut, et parfois l'étiquette d'un Groupe social. Ses gens du même Statut portent une Psychologie envers le visiteur qui n'est pas des leurs.
+
+> « *In this way, places and situations can have a Status as well, and even have an Etiquette Social Group attached to them (**WFRP**, page 137), though these are only reserved for special scenes. When present, any NPCs who match the location**'**s Status count as being subject to a Psychology (**WFRP**, page 190) against non-members.* » — `GMB 33 l.23`
+
+> « *If the space includes an Etiquette that the Character lacks, count their Status as one step removed, in either direction, for the purposes of the above. If this would make a Status three steps removed (e.g. a Gold Status Character moving into a Brass Status space with the Criminal Etiquette), then the occupants of that space gain Hatred instead.* » — `GMB 33 l.25`
+
+| Statut du lieu | Visiteur Bronze | Visiteur Argent | Visiteur Or |
+|---|---|---|---|
+| Bronze | – | Préjugé | Animosité |
+| Argent | Préjugé | – | Préjugé |
+| Or | Animosité | Préjugé | – |
+
+(`GMB 33 l.39-45`)
+
+> « *Characters who comport themselves well, and strive to fit into the new crowd, may eventually develop a reputation with a specific space, and forgo these penalties, but this is rare and unlikely. Additionally, if members of the Character**'**s Status discover these transgressions, there may be negative effects within one**'**s own community.* » — `GMB 33 l.35`
+
+> « *Also note that people of lower Status are unlikely to publicly attack people of higher Status, as this brings with it a lot of dangerous complications.* » — `GMB 33 l.37`
+
+Le lieu est un établissement de la carte (`PlaceService.echelon`, `savoirVivre`, `habitue`, `accueil`), sa table est au catalogue (`accueil-selon-le-statut`). Valeurs maison, révisables (#7489) :
+- Groupe aux Statuts mêlés : chaque personnage a son accueil.
+- Étiquette manquante à écart nul : un cran, donc Préjugé.
+- Un Statut montré par un déguisement, ou une identité d'emprunt établie dans la région (`LDB 10 l.570`), compte au plus petit écart.
+- Un cran d'écart en 5e, qui n'a pas de Préjugé : sans effet, et rien n'est annoncé.
+- PNJ sans carrière, donc sans Statut : il ne réagit pas.
+- Réputation gagnée dans un lieu (l.35) : une Condition que l'auteur écrit (`habitue`).
+- Gens modestes face à un puissant (l.37) : aucune agression ne naît de l'accueil seul.
+- Statut changé pendant un combat : sans effet jusqu'à sa fin.
+
+Omissions : le Statut d'une « situation » (l.23), dont rien en jeu ne porte la durée ; le tort dans sa propre communauté (l.35), que le livre ne chiffre pas.
+
+**Sources RAW** :
+- `GMB 33 l.19-25` — le Statut d'un lieu, l'étiquette, la Haine à trois crans
+- `GMB 33 l.35-37` — la réputation, les gens modestes face aux puissants
+- `GMB 33 l.39-45` — table du visiteur
+- `LDB 21 l.9, l.19-21, l.39, l.45-50` — les trois Traits et leur Calme
+
+**Voir aussi** : [Animosité](#animosité-cible), [Haine](#haine-cible), [Préjugé](#préjugé-cible), Statut ([`carrieres.md`](carrieres.md#statut))
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiel-accueil-d-un-lieu-selon-le-statut-we-don-t-serve-your-kind)
 
 ---
 
@@ -367,6 +412,52 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 
 **Voir aussi** : `src/data/traumatisme.md` (`traumatisme.md` pour les Blessures Critiques)
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologietrauma)
+
+---
+
+### Yenlui
+
+Équilibre spirituel des elfes entre l'ombre et la lumière (règle optionnelle `yenlui`, aux deux éditions). Trois états : Sombre, Équilibré, Clair.
+
+> « Yenlui is tracked as a Psychology Trait. If an Elf behaves with moderation or balances the light and dark sides of their nature, there is no need to note Yenlui. » — `HEPG 16 l.13`
+
+> « The GM may decide that Yenlui is altered as the result of a dramatic act. They may also review an Elf 's general behaviour at the end of each month or at the commencement of any downtime period and adjust Yenlui accordingly. » — `HEPG 16 l.15`
+
+**Ce qui déplace l'état** (`HEPG 16 l.17-26`) :
+
+| Vers le Sombre | Vers le Clair |
+|---|---|
+| Acte de cruauté | Acte de bonté exceptionnelle |
+| Excès de plaisirs | S'abstenir des plaisirs |
+| Gain d'un Point de Corruption | Méditation profonde avec un éclat de pierre gardienne, ou au sanctuaire d'un dieu Cadai |
+
+**Effets, en DR, selon l'âge** (`HEPG 16 l.42-46`, `l.56-64`, `l.66-74`) ; l'état Équilibré ne change rien. Le modificateur d'Incantation et celui des autres Tests sont deux colonnes : le second ne touche pas l'Incantation.
+
+| État | Âge | Incantation | Autres Tests |
+|---|---|---|---|
+| Sombre | jusqu'à 350 ans | Haute Magie −2 | Endurance et Force Mentale −1 |
+| Sombre | plus de 350 ans | Haute Magie −3 | Endurance et Force Mentale −2 ; Sociabilité −1 |
+| Sombre | plus de 870 ans | Haute Magie −4 | Endurance, Force Mentale et Sociabilité −3 ; Agilité, Dextérité et Intelligence −2 |
+| Clair | jusqu'à 350 ans | Magie noire −2 | Endurance et Initiative −1 |
+| Clair | plus de 350 ans | Magie noire −3 | Endurance et Initiative −2 ; Sociabilité −1 |
+| Clair | plus de 870 ans | Magie noire −4 | Endurance, Initiative et Sociabilité −3 ; Capacité de Combat, Capacité de Tir et Force −2 |
+
+**Éclat de pierre gardienne** (700 CO, Enc 0, Rare, `HEPG 09 l.174`) :
+
+> « A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — `HEPG 09 l.188`
+
+**Jeu sans meneur** (valeurs maison, `src/data/jauges.json`) : chaque conduite se note et toutes jouent ensemble, d'un pas chacune, à la fin du mois ou à l'ouverture de l'interlude. Le joueur choisit l'excès, l'abstinence et la méditation comme des Activités ; une scène note la cruauté, la bonté et le sanctuaire. « Dark Magic » couvre le Dhar, la Nécromancie et la Démonologie.
+
+**Voir aussi** : l'Activité que doit un elfe hors de cette règle, [`../5e/activites.md`](../5e/activites.md#duties--responsibilities--burdens-of-power-elves-and-yenlui)
+
+**Sources RAW** :
+- `HEPG 16 l.5-9` — origine et sens
+- `HEPG 16 l.11-26` — suivi et facteurs
+- `HEPG 16 l.28-46` — états et effets
+- `HEPG 16 l.48-52` — interprétation, sans règle
+- `HEPG 16 l.54-74` — elfes âgés
+
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologieyenlui)
 
 ---
 

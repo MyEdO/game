@@ -1047,5 +1047,769 @@
       "page": 124,
       "note": "ch.14 « Navigation à bord de grands vaisseaux » — MORAL, score de départ (l.141)."
     }
+  },
+  {
+    "id": "yenlui",
+    "type": "jauges",
+    "label": "Yenlui",
+    "porteur": "personnage",
+    "base": 0,
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "onlyGroups": [
+      "elfe"
+    ],
+    "cadence": {
+      "mois": 1
+    },
+    "revueA": "aventure",
+    "facteurs": [
+      {
+        "id": "acte-de-cruaute",
+        "label": "Commettre un acte de cruauté",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 46,
+          "note": "HEPG 16 l.17-26"
+        }
+      },
+      {
+        "id": "exces-de-plaisirs",
+        "label": "S’abandonner aux plaisirs sans mesure",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 46,
+          "note": "HEPG 16 l.17-26"
+        }
+      },
+      {
+        "id": "gain-de-corruption",
+        "label": "Gagner un Point de Corruption",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 46,
+          "note": "HEPG 16 l.17-26"
+        }
+      },
+      {
+        "id": "bonte-exceptionnelle",
+        "label": "Faire preuve d’une bonté exceptionnelle",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 46,
+          "note": "HEPG 16 l.17-26"
+        }
+      },
+      {
+        "id": "abstinence",
+        "label": "S’abstenir des plaisirs",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 46,
+          "note": "HEPG 16 l.17-26"
+        }
+      },
+      {
+        "id": "meditation",
+        "label": "Méditer profondément avec un éclat de pierre gardienne ou au sanctuaire d’un dieu Cadai",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 46,
+          "note": "HEPG 16 l.17-26"
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": -1,
+        "max": -1,
+        "id": "sombre",
+        "label": "Yenlui (sombre)",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "yenlui-dark",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "954067aab995cadd"
+            }
+          ]
+        },
+        "parAge": [
+          {
+            "min": null,
+            "max": 350,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -2,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "haute-magie"
+                ]
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "characteristic": "endurance",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "characteristic": "force-mentale",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              }
+            ]
+          },
+          {
+            "min": 351,
+            "max": 870,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -3,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "haute-magie"
+                ]
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "endurance",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "force-mentale",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "characteristic": "sociabilite",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              }
+            ]
+          },
+          {
+            "min": 871,
+            "max": null,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -4,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "haute-magie"
+                ]
+              },
+              {
+                "op": "testMod",
+                "amount": -3,
+                "characteristic": "endurance",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -3,
+                "characteristic": "force-mentale",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -3,
+                "characteristic": "sociabilite",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "agilite",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "dexterite",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "intelligence",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 47,
+          "note": "HEPG 16 l.38-74"
+        }
+      },
+      {
+        "min": 0,
+        "max": 0,
+        "id": "equilibre",
+        "label": "Yenlui (équilibré)",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tracking-yenlui",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "42c46621e7ba76de"
+            }
+          ]
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 46,
+          "note": "HEPG 16 l.13"
+        }
+      },
+      {
+        "min": 1,
+        "max": 1,
+        "id": "clair",
+        "label": "Yenlui (clair)",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "yenlui-light",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "44ea86666513f5d3"
+            }
+          ]
+        },
+        "parAge": [
+          {
+            "min": null,
+            "max": 350,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -2,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "dhar",
+                  "necromancie",
+                  "demonologie"
+                ]
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "characteristic": "endurance",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "characteristic": "initiative",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              }
+            ]
+          },
+          {
+            "min": 351,
+            "max": 870,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -3,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "dhar",
+                  "necromancie",
+                  "demonologie"
+                ]
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "endurance",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "initiative",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "characteristic": "sociabilite",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              }
+            ]
+          },
+          {
+            "min": 871,
+            "max": null,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -4,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "dhar",
+                  "necromancie",
+                  "demonologie"
+                ]
+              },
+              {
+                "op": "testMod",
+                "amount": -3,
+                "characteristic": "endurance",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -3,
+                "characteristic": "initiative",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -3,
+                "characteristic": "sociabilite",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "capacite-de-combat",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "capacite-de-tir",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "characteristic": "force",
+                "unite": "dr",
+                "saufContexte": "incantation"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 47,
+          "note": "HEPG 16 l.34-74"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onGainDeCorruption",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "yenlui"
+                },
+                "facteur": {
+                  "id": "gain-de-corruption"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "« The GM may decide that Yenlui is altered as the result of a dramatic act. They may also review an Elf ’s general behaviour at the end of each month or at the commencement of any downtime period » (HEPG 16 l.15) : chaque conduite se note, et toutes jouent ensemble au terme du mois ou à l’ouverture de l’interlude, chacune d’un pas, l’état ne passant jamais Sombre ni Clair. Un acte de cruauté ou de bonté exceptionnelle se note par la scène qui le porte, comme la méditation à un sanctuaire Cadai. « Dark Magic » (l.46) couvre le Dhar, la Nécromancie et la Démonologie (LDB 50). Un elfe sans âge écrit suit la première tranche. Valeurs maison révisables.",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 46,
+      "note": "HEPG 16 l.5-74"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "yenlui",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "effects-of-yenlui",
+          "finSecOcc": 3,
+          "b1": 0,
+          "sum": "c6a605601a41f911"
+        }
+      ]
+    }
+  },
+  {
+    "id": "popularite",
+    "type": "jauges",
+    "label": "Popularité",
+    "porteur": "lieu",
+    "base": 75,
+    "cadence": {
+      "semaines": 1
+    },
+    "facteurs": [
+      {
+        "id": "corvee-des-habitants",
+        "label": "Des habitants sont mis aux travaux de défense",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "groupe": "corvee",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 92,
+          "note": "EERC 103 l.13"
+        }
+      },
+      {
+        "id": "sans-corvee",
+        "label": "Une semaine sans corvée",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "groupe": "corvee",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "id": "faubourgs-rases",
+        "label": "Les faubourgs sont rasés",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 93,
+          "note": "EERC 103 l.41"
+        }
+      },
+      {
+        "id": "rues-tenues",
+        "label": "Le Guet tient les rues",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.17"
+        }
+      },
+      {
+        "id": "rues-degarnies",
+        "label": "Trop peu d’hommes du Guet dans les rues",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.17"
+        }
+      },
+      {
+        "id": "indemnisation",
+        "label": "Les habitants lésés sont indemnisés",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.13"
+        }
+      }
+    ],
+    "circonstances": [
+      {
+        "fait": "corvee",
+        "facteur": {
+          "id": "corvee-des-habitants"
+        }
+      },
+      {
+        "fait": "sansCorvee",
+        "facteur": {
+          "id": "sans-corvee"
+        }
+      },
+      {
+        "fait": "guetAuComplet",
+        "facteur": {
+          "id": "rues-tenues"
+        }
+      },
+      {
+        "fait": "guetDegarni",
+        "facteur": {
+          "id": "rues-degarnies"
+        }
+      },
+      {
+        "fait": "indemnise",
+        "facteur": {
+          "id": "indemnisation"
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": 51,
+        "max": 100,
+        "id": "calme",
+        "label": "Le calme",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "108",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "popularite",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5d2e631fe9d49d38"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "min": 26,
+        "max": 50,
+        "id": "manifestations",
+        "label": "Des manifestations",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "108",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "les-manifestations-contre-le-conseil",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6237b78715c91f5e"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.9"
+        }
+      },
+      {
+        "min": 11,
+        "max": 25,
+        "id": "emeutes",
+        "label": "Des émeutes",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "108",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "les-emeutes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "9f16c6b19cf4536e"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "refusDeServir",
+            "postes": [
+              "milice"
+            ]
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.17-23 ; EERC 104 l.7-9"
+        }
+      },
+      {
+        "min": 0,
+        "max": 10,
+        "id": "pillages",
+        "label": "Des pillages",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "108",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "les-pillages",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "7eac4c90b5496529"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "refusDeServir",
+            "postes": [
+              "milice",
+              "guet"
+            ]
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.27-29 ; EERC 104 l.7-9"
+        }
+      }
+    ],
+    "maison": "Le livre dit ce qui fâche les habitants et ce qui les apaise, sans le chiffrer (EERC 108 l.5-39) : le score, ses dés, ses paliers et la semaine de son recalcul suivent le Moral d’équipage (MDG 14 l.141-202). Un lieu tient sa popularité tant que ses habitants sont mécontents : revenue à sa base, elle ne se compte plus. Aux émeutes, la milice ne contraint plus ses voisins ; aux pillages, le Guet garde les entrepôts et ne marche plus. Valeurs maison révisables.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 98,
+      "note": "EERC 108 l.5-39"
+    }
   }
 ]

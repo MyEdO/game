@@ -20,6 +20,7 @@ import {
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RaisonDuRefus } from './journal';
+import type { GameOp } from './ops';
 import { bonus, caracDeProfil } from './characteristics';
 
 // Bonus de PX des choix aléatoires acceptés.
@@ -40,7 +41,7 @@ export function randomSpeciesTable(
   ouvertes: readonly EntreeDuDataset<'species'>[] | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): { die: DeDeTable; entries: RangeeDeRaces[] } {
-  const especes = ouvertes ?? collectionDuCatalogue('species', cat).filter((e) => ouvertParSaRegle(e, cat));
+  const especes = ouvertes ?? collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
   const table = tableDesRacesAleatoires(new Set(especes.map((s) => s.refChar)), cat);
   return {
     die: deDeLaTableTiree(table),
@@ -222,12 +223,12 @@ export function signeAuJet(jet: number, sousJet: number | undefined, cat: Catalo
 export const signesAuChoix = (cat: Catalogue = catalogueDuProcessus()) =>
   collectionDuCatalogue('stars', cat).filter((s) => s.sub || !variantesDuSigneAuJet(s.min, cat).length);
 
-/** Applique les `ops` ADE II d'un signe astral AUX ATTRIBUTS DE DÉPART (ch.03 l.38) : `charMod` ajuste
+/** Applique AUX ATTRIBUTS DE DÉPART les `ops` de naissance d'un signe astral ou d'une option de création : `charMod` ajuste
  *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.108), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
- *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans le signe
- *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. */
-export function applyStarOps(starId: string, chars: Characteristics, caracs: readonly CharKey[], addTalent: (ref: RefASpecialisation, k: number) => void, cat: Catalogue = catalogueDuProcessus()): void {
-  (entreeDe('stars', starId, cat)?.ops ?? []).forEach((op, k) => {
+ *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans son porteur
+ *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. ADE II 03 l.38 ; HEPG 19 l.23 */
+export function appliquerLesOpsDeNaissance(ops: readonly GameOp[], chars: Characteristics, caracs: readonly CharKey[], addTalent: (ref: RefASpecialisation, k: number) => void): void {
+  ops.forEach((op, k) => {
     if (op.op === 'charMod' && caracs.includes(op.characteristic)) chars[op.characteristic] += op.mod;
     else if (op.op === 'grantTalent') addTalent(op.talent, k);
   });

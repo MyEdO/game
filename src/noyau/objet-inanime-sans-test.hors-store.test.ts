@@ -36,7 +36,7 @@ const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 
 const RIEN: Flow = { kind: 'sequence', etapes: [] };
 /** Déstabilisante (AA 08 l.83) : 2 Avantages, puis un Test opposé Force/Athlétisme lancé par la victime. */
 const RENVERSER: Flow = {
-  kind: 'choix', invite: 'Renverser', coutEnAvantage: 2,
+  kind: 'choix', invite: 'Renverser', cout: { en: 'avantage', points: 2 },
   oui: { kind: 'test', test: { characteristic: 'force', skill: { id: 'athletisme' }, opposed: { attacker: 'force', attackerSkill: 'athletisme', attackerLabel: 'Force/Athlétisme' } }, reussite: RIEN, echec: poser('a-terre') },
 };
 /** Un Test de Résistance subi par la victime (lotus noir, LDB 71 l.31). */
@@ -49,7 +49,7 @@ const SORT_OPPOSE = 'sort-oppose-de-test';
 const SORT: NonNullable<LivreDeTest['spells.json']>[number] = {
   id: SORT_OPPOSE, type: 'spells', label: SORT_OPPOSE, family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
   cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 1 },
-  desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 }, opposed: { kind: 'resist', characteristic: 'force-mentale' },
+  desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 }, opposed: { characteristic: 'force-mentale' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: -10 }] } },
 };
 
