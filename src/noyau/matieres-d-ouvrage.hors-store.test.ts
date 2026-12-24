@@ -18,7 +18,16 @@ import type { Combatant } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reglageDuChoixDeFenetre, refusDuChoix } from './choixDeFenetre';
-import { depecer, outiller, piecesDe, pratiquer, tirerSansEffet, ouvrageDe, approcherLesOuvrages } from './interlude.testkit';
+import {
+  depecer,
+  outiller,
+  piecesDe,
+  pratiquer,
+  tirerSansEffet,
+  ouvrageDe,
+  approcherLesOuvrages,
+  expertDeTest,
+} from './interlude.testkit';
 
 const ARTISANAT = 'craft';
 const TREMPE = 'trempe-au-sang-de-dragon';
@@ -28,7 +37,7 @@ function forgeron(): Combatant {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 738 }), { gold: 5000, silver: 0, brass: 0 }, idsDeTest);
   const appris = (id: string, spec: string, characteristic: 'intelligence' | 'dexterite') => ({ id, spec, characteristic, advances: 129 - h.characteristics[characteristic] });
   return outiller({
-    ...h, id: 'A', expertConnu: true, items: (h.items ?? []).filter((i) => i.kind !== 'armor'),
+    ...h, id: 'A', expertConnu: expertDeTest(), items: (h.items ?? []).filter((i) => i.kind !== 'armor'),
     skills: [...h.skills.filter((s) => s.id !== 'metier' && s.id !== 'savoir'), appris('savoir', 'magie', 'intelligence'), appris('savoir', 'betes-sauvages', 'intelligence'), appris('metier', 'forgeron', 'dexterite')],
     talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
   });

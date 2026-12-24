@@ -7,6 +7,7 @@
 
 - [Vue d'ensemble](#vue-densemble)
 - [Test de Psychologie — principe général](#test-de-psychologie--principe-général)
+- [L'accueil d'un lieu selon le Statut (We Don't Serve Your Kind)](#laccueil-dun-lieu-selon-le-statut-we-dont-serve-your-kind)
 - [Traits Psychologiques courants](#traits-psychologiques-courants)
   - [Animosité (Cible)](#animosité-cible)
   - [Peur (Indice)](#peur-indice)
@@ -20,6 +21,8 @@
   - [Phobie](#phobie)
   - [Trauma](#trauma)
   - [Yenlui](#yenlui)
+  - [Obsessions](#obsessions)
+  - [Rêves](#rêves)
 - [Traits de créature psychologiques](#traits-de-créature-psychologiques)
   - [Animosité (Cible) — créature](#animosité-cible--créature)
   - [Belliqueux](#belliqueux)
@@ -100,6 +103,49 @@ Règle optionnelle `mort-heroique`, inactive par défaut. Le livre laisse au men
 
 **Voir aussi** : Destin (`destin.md`)
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologiemort-heroique-option)
+
+---
+
+## L'accueil d'un lieu selon le Statut (We Don't Serve Your Kind)
+
+Un lieu a un Statut, et parfois l'étiquette d'un Groupe social. Ses gens du même Statut portent une Psychologie envers le visiteur qui n'est pas des leurs.
+
+> « *In this way, places and situations can have a Status as well, and even have an Etiquette Social Group attached to them (**WFRP**, page 137), though these are only reserved for special scenes. When present, any NPCs who match the location**'**s Status count as being subject to a Psychology (**WFRP**, page 190) against non-members.* » — `GMB 33 l.23`
+
+> « *If the space includes an Etiquette that the Character lacks, count their Status as one step removed, in either direction, for the purposes of the above. If this would make a Status three steps removed (e.g. a Gold Status Character moving into a Brass Status space with the Criminal Etiquette), then the occupants of that space gain Hatred instead.* » — `GMB 33 l.25`
+
+| Statut du lieu | Visiteur Bronze | Visiteur Argent | Visiteur Or |
+|---|---|---|---|
+| Bronze | – | Préjugé | Animosité |
+| Argent | Préjugé | – | Préjugé |
+| Or | Animosité | Préjugé | – |
+
+(`GMB 33 l.39-45`)
+
+> « *Characters who comport themselves well, and strive to fit into the new crowd, may eventually develop a reputation with a specific space, and forgo these penalties, but this is rare and unlikely. Additionally, if members of the Character**'**s Status discover these transgressions, there may be negative effects within one**'**s own community.* » — `GMB 33 l.35`
+
+> « *Also note that people of lower Status are unlikely to publicly attack people of higher Status, as this brings with it a lot of dangerous complications.* » — `GMB 33 l.37`
+
+Le lieu est un établissement de la carte (`PlaceService.echelon`, `savoirVivre`, `habitue`, `accueil`), sa table est au catalogue (`accueil-selon-le-statut`). Valeurs maison, révisables (#7489) :
+- Groupe aux Statuts mêlés : chaque personnage a son accueil.
+- Étiquette manquante à écart nul : un cran, donc Préjugé.
+- Un Statut montré par un déguisement, ou une identité d'emprunt établie dans la région (`LDB 10 l.570`), compte au plus petit écart.
+- Un cran d'écart en 5e, qui n'a pas de Préjugé : sans effet, et rien n'est annoncé.
+- PNJ sans carrière, donc sans Statut : il ne réagit pas.
+- Réputation gagnée dans un lieu (l.35) : une Condition que l'auteur écrit (`habitue`).
+- Gens modestes face à un puissant (l.37) : aucune agression ne naît de l'accueil seul.
+- Statut changé pendant un combat : sans effet jusqu'à sa fin.
+
+Omissions : le Statut d'une « situation » (l.23), dont rien en jeu ne porte la durée ; le tort dans sa propre communauté (l.35), que le livre ne chiffre pas.
+
+**Sources RAW** :
+- `GMB 33 l.19-25` — le Statut d'un lieu, l'étiquette, la Haine à trois crans
+- `GMB 33 l.35-37` — la réputation, les gens modestes face aux puissants
+- `GMB 33 l.39-45` — table du visiteur
+- `LDB 21 l.9, l.19-21, l.39, l.45-50` — les trois Traits et leur Calme
+
+**Voir aussi** : [Animosité](#animosité-cible), [Haine](#haine-cible), [Préjugé](#préjugé-cible), Statut ([`carrieres.md`](carrieres.md#statut))
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiel-accueil-d-un-lieu-selon-le-statut-we-don-t-serve-your-kind)
 
 ---
 
@@ -414,6 +460,59 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 - `HEPG 16 l.54-74` — elfes âgés
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologieyenlui)
+
+---
+
+### Obsessions
+
+Une Ambition à long terme prise comme une fixation (même règle optionnelle `yenlui`) : elle rapporte ce que rapporte l'Ambition à long terme, donne un bénéfice une fois par séance, et a son revers.
+
+> « When selecting a Long-term Ambition, you may, with the GM's approval, make it an Obsession instead. » — `HEPG 17 l.9`
+
+> « Once per session, a player may point out that passing or failing a Psychology Test would go against the spirit of their Obsession. Provided the GM agrees, the player may decide on the result of that Psychology Test without needing to roll. » — `HEPG 17 l.21`
+
+> « The GM may impose a penalty of –2 SL on any Test a Character takes that they feel ought to be compromised by the Obsession. » — `HEPG 17 l.42`
+
+| État de Yenlui (`HEPG 17 l.15-17`) | Bénéfice | Revers |
+|---|---|---|
+| Clair | oui | aucun |
+| Équilibré | oui | un pour chaque bénéfice pris |
+| Sombre | oui | possible même sans bénéfice pris |
+
+> « Unlike a Long-term Ambition, an Obsession cannot be freely discarded once a character has one. » — `HEPG 17 l.48`
+
+**Jeu sans meneur** (valeurs maison, `src/data/traits.json`, `src/data/sortesDAmbition.json`, `src/data/activities.json`) : tout Test de Psychologie se décide ainsi une fois par séance ; le Test compromis est le suivant du héros ; en Yenlui sombre, un de plus par semaine. S'en défaire coûte une Activité et un Test de **Calme Complexe (-10)** réussi.
+
+**Voir aussi** : Ambition à long terme, [`creation.md`](creation.md#ambitions)
+
+**Sources RAW** :
+- `HEPG 17 l.3-9` — nature, prise à la place d'une Ambition à long terme
+- `HEPG 17 l.11-21` — états et bénéfice
+- `HEPG 17 l.23-36` — dix exemples
+- `HEPG 17 l.40-44` — revers
+- `HEPG 17 l.46-48` — abandon
+
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologieobsessions)
+
+---
+
+### Rêves
+
+Le rêve prémonitoire d'un haut-elfe (même règle optionnelle `yenlui`) prend la place de son Ambition à court terme.
+
+> « If the Character chooses, they can replace their current Short-term Ambition with the Dream. Otherwise, it is forgotten. » — `HEPG 18 l.7`
+
+> « During the foretold events, any successful Tests made by the Character benefit from an additional +1 SL. The length of time this period lasts should be no shorter than an encounter and no longer than a day. » — `HEPG 18 l.9`
+
+> « After a Character's Dream comes true, they may choose a new Short-term Ambition at the end of the session. » — `HEPG 18 l.11`
+
+**Jeu sans meneur** (valeurs maison, `src/data/sortesDAmbition.json`) : le rêve s'offre au carnet, le joueur le prend ou non et dit quand il se réalise ; le bénéfice dure un jour. En 5e, qui n'a pas d'Ambition à court terme, il prend la place de l'Ambition à long terme.
+
+**Sources RAW** :
+- `HEPG 18 l.3-13` — règle
+- `HEPG 18 l.15-28` — dix exemples
+
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiereves)
 
 ---
 

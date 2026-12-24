@@ -17,9 +17,15 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
 import { peutLancerLeTest } from './structures';
 import { dosageDe, dosesALaTaille } from './size';
+import { garanti } from '../lib/garanti';
+
+/** Qui jette le Test `ft` d'un Flow joué sur `cible` : l'auteur du Flow quand le Test le désigne (`jeteur`), sinon la cible.
+ *  #7491 */
+export const jeteurDuTest = (ft: Pick<FlowTest, 'jeteur'>, cible: Combatant, auteur: Combatant | undefined): Combatant =>
+  (ft.jeteur === 'auteur' ? garanti(auteur, cible.id, 'auteur du Test') : cible);
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
-type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'psychGroups'>;
+type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'opposed' | 'psychGroups'>;
 
 /** Ce que la décision lit hors du Test. */
 export interface ContexteDuTest {
@@ -62,7 +68,7 @@ function causeDAllegement(ft: TestAResoudre, ctx: ContexteDuTest, cat: Catalogue
   const e = ft.easierIf;
   if (!e) return undefined;
   const pool = allegeurs(ft, ctx);
-  if (e.hasSkill && pool.some((c) => actorHasSkill(c, e.hasSkill!))) return { skill: { id: e.hasSkill.id, ...(e.hasSkill.spec ? { spec: e.hasSkill.spec } : {}) } };
+  if (e.hasSkill && pool.some((c) => actorHasSkill(c, e.hasSkill!, cat))) return { skill: { id: e.hasSkill.id, ...(e.hasSkill.spec ? { spec: e.hasSkill.spec } : {}) } };
   if (e.hasTalent && pool.some((c) => hasTalent(c, e.hasTalent!, cat))) return { talent: e.hasTalent };
   return undefined;
 }
@@ -96,6 +102,6 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),
-    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...contexteDuJet(ft), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
+    sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...contexteDuJet({ ...ft, contexte: ft.contexte ?? (ft.opposed ? 'oppose' : undefined) }), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
   };
 }

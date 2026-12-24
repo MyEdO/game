@@ -51,7 +51,7 @@ import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { BAREME_DE_TEST } from './ouvrages.testkit';
-import { desEnSuite } from './dice.testkit';
+import { auxDes, desEnSuite } from './dice.testkit';
 import { issueDeTest } from './issueDeTest';
 import { issue } from './tests.testkit';
 
@@ -164,16 +164,16 @@ describe('seuilDePerteBancaire — le seuil affiché est celui du jet (LDB 23 l.
 
 describe('statusIncome — « Gagner de l’argent grâce au Statut » (LDB 08 l.105-120)', () => {
   it('Bronze N : N × 2d10 sous de cuivre', () => {
-    const m = statusIncome('bronze', 2, seq([3, 4, 5, 6])); // (3+4)+(5+6) = 18 sc
+    const m = statusIncome('bronze', 2, auxDes(seq([3, 4, 5, 6]))); // (3+4)+(5+6) = 18 sc
     expect(toBrass(m)).toBe(18);
   });
   it('Argent N : N × 1d10 pistoles ; Or N : N couronnes', () => {
-    expect(toBrass(statusIncome('argent', 2, seq([1, 2])))).toBe(3 * 12);
-    expect(toBrass(statusIncome('or', 3, seq([])))).toBe(3 * 240);
+    expect(toBrass(statusIncome('argent', 2, auxDes(seq([1, 2]))))).toBe(3 * 12);
+    expect(toBrass(statusIncome('or', 3, auxDes(seq([]))))).toBe(3 * 240);
   });
   it('la part de la bande, arrondie à l’inférieur : la moitié (échec), rien (Échec Stupéfiant du LDB)', () => {
-    expect(toBrass(statusIncome('argent', 1, seq([10]), 50))).toBe(Math.floor((10 * 12) / 2));
-    expect(toBrass(statusIncome('or', 5, seq([]), 0))).toBe(0);
+    expect(toBrass(statusIncome('argent', 1, auxDes(seq([10])), 50))).toBe(Math.floor((10 * 12) / 2));
+    expect(toBrass(statusIncome('or', 5, auxDes(seq([])), 0))).toBe(0);
   });
 });
 

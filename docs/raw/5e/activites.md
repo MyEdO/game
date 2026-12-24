@@ -247,6 +247,8 @@ Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unu
 
 **[au MJ]** « the quality of their advice is up to the GM » (`l.90`) ; « The GM determines what, if anything, the expert demands. » (`l.92`).
 
+**Lecture du jeu.** Le Test, la table des experts et la relance trompeuse sont ceux de la 4e ([`../4e/activites.md`](../4e/activites.md#consulter-un-expert)). Vrai ou faux, l'expert demande une Minor Favour à chaque consultation, et le consulter coûte 1 Endeavour même quand on le connaît. Un beau parleur consulté de nouveau trompe encore, sans que rien le dise (`CRB 048 l.90`). En chercher un autre redemande le Test ; « Engager votre expert » le fait entrer au groupe à ses gages de la semaine, sans Endeavour (`CRB 101 l.5`, `l.13`).
+
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitesconsult-an-expert)
 
 ### Crafting
@@ -276,6 +278,18 @@ Le travail inachevé se garde (`CRB 048 l.127`). Les lignes `CRB 048 l.125-127`,
 
 **[au MJ]** « (or anything else the GM allows) » (`l.100`) ; « with a Difficulty set by the GM, typically using the Trapping's Availability as a loose guide » (`l.102`) ; « The number of SL required to succeed at the Test is also set by the GM » (`l.125`).
 
+**Talents qui changent l'ouvrage**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Concoct* | « You may make a free *Crafting* Endeavour each session to use Trade (Apothecary, Herbalist, or Poisoner) without the need for a Workshop. Trade Tools and raw materials are still required. Due to the rushed nature of the creation, it expires at the start of the next Downtime, regardless of whether the item has been completed or not. » | `CRB 021 l.149` |
+| *Pharmacist* | « When creating an alchemical remedy (see page 154), you produce an additional dose. » | `CRB 021 l.482` |
+
+**Arbitrages maison** (révisables, #7376) :
+
+- *Concoct* : l'ouvrage est un objet du groupe des herbes et potions ou des drogues et poisons ; l'Endeavour offert se prend à l'engagement, une fois par séance ; s'il ne suffit pas, le reste exige un atelier. L'ouvrage, achevé ou non, se perd à l'ouverture de l'intermède suivant.
+- *Pharmacist* : l'« alchemical remedy » est un objet du groupe des herbes et potions fait par *Trade (Apothecary)*.
+
 ### Foment Dissent
 
 Coût : **2 Endeavours** (`CRB 048 l.131`). Compte comme *Income* pour un Agitator. Power Vacuum le réduit à 1 (`CRB 046 l.65`) ; Travelling Players ajoute +1 (`CRB 046 l.53`). D'abord un Test **Average (+2 SL) Gossip**, puis un Test de Charm dont la Difficulté suit l'impopularité de la cible : de Easy (+4 SL) à Hard (-2 SL) dans les exemples. Si l'un des deux échoue, l'Endeavour échoue (`CRB 048 l.133`). Réussite : pendant la prochaine aventure, un Test de Charm pour soulever une foule (`CRB 048 l.135`). Pour retourner la foule contre une autre cible dans la même aventure, le Test est plus dur de deux niveaux (`CRB 048 l.137`). Riots donne Advantage sur les Tests liés (`CRB 046 l.97`).
@@ -302,7 +316,23 @@ Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau d
 
 Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`). Exemple du livre : Brass 3, 6d10, 34 divisé par deux = 17 (`CRB 048 l.157`). Modificateurs d'Events : `CRB 046 l.33`, `l.37`, `l.41`, `l.49`, `l.69`, `l.73`, `l.77`, `l.81`, `l.89`, `l.97`, `l.101` ; `CRB 047 l.25`. Sans *Income* : **HARDLY WORKING** ; au dernier niveau : **Burdens of Power**.
 
-**Sous une identité d'emprunt** — le Talent *Secret Identity* vaut aussi pour *Banking* et *Income* : « you can even adopt this persona for the purpose of carrying out *Banking* and *Income* Endeavours, however, in the case of an *Income* Endeavour, you must take a **Challenging (+0 SL) Earning** Test with either Entertain (Acting) or the chosen Career's normal Earning Skill » (`CRB 021 l.576`). Le gain se compte au **Status** de la Carrière choisie, au Niveau que le Personnage tient dans la sienne (valeur maison, MyEdO/game#7628). **[au MJ]** « If the Earning Test fails, the ruse is exposed, with consequences determined by the GM. » : l'échec n'ôte que la moitié du gain, comme à tout *Income* (valeur maison, MyEdO/game#7628). *Bribery* ou *Evaluate* sous le Talent *Embezzle* (`CRB 021 l.576`) ne s'y jouent pas : ce Talent n'a pas d'effet en jeu. « treated as having the Class and Status » (`CRB 021 l.574`) : les événements d'interlude visent la Classe du Personnage lui-même, non celle de son masque (valeur maison, MyEdO/game#7628).
+**Sous une identité d'emprunt** — le Talent *Secret Identity* vaut aussi pour *Banking* et *Income* : « you can even adopt this persona for the purpose of carrying out *Banking* and *Income* Endeavours, however, in the case of an *Income* Endeavour, you must take a **Challenging (+0 SL) Earning** Test with either Entertain (Acting) or the chosen Career's normal Earning Skill » (`CRB 021 l.576`). Le gain se compte au **Status** de la Carrière choisie, au Niveau que le Personnage tient dans la sienne (valeur maison, MyEdO/game#7628). **[au MJ]** « If the Earning Test fails, the ruse is exposed, with consequences determined by the GM. » : l'échec n'ôte que la moitié du gain, comme à tout *Income* (valeur maison, MyEdO/game#7628). « If you have the *Embezzle* Talent, you can use Bribery or Evaluate instead if you are embezzling. » (`CRB 021 l.576`). « during this period you are treated as having the Class and Status of the chosen Career » (`CRB 021 l.574`) : les événements régionaux qui visent *Banking* ou *Income* se lisent à la Classe de la Carrière choisie.
+
+**Talents qui changent ce que rapporte la Carrière**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Criminal* | « When you successfully use the *Income* Endeavour to earn coin from a criminal enterprise of any kind, double the resulting coin. » | `CRB 021 l.169` |
+| *Embezzle* | « When Earning during play or performing an *Income* Endeavour, you can embezzle funds, by using Bribery or Evaluate in place of your normal Earning Skill. » | `CRB 021 l.236` |
+| *Embezzle* | « If you do this, a successful Test indicates that you have doubled your money. On a failure, irregularities are discovered and you have to spend time and resources covering up your misdeeds: you earn no money whatsoever. » | `CRB 021 l.238` |
+| *Panhandle* | « You gain Advantage on Charm Tests while begging, including those made during an *Income* Endeavour. » | `CRB 021 l.460` |
+| *Wealthy* | « For the purpose of securing money through your Career, either during play or performing an *Income* Endeavour, you obtain 1 additional gold crown. You may take this Talent a second time, allowing you to secure 3 additional gold crowns instead. » | `CRB 021 l.736` |
+
+**Arbitrages maison** (révisables, #7376) :
+
+- *Criminal* : la « criminal enterprise » est une Carrière dont le parcours donne ce Talent, celle de l'identité d'emprunt comprise.
+- Les multiplications se composent, puis les couronnes s'ajoutent ; un gain nul le reste. Le gain d'une Source d'Entreprise ou d'une Activité au Statut propre n'est pas celui de la Carrière.
+- *Panhandle* : mendie la Carrière de mendiant, à son Test de gain.
 
 ### Invent!
 

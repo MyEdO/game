@@ -3,6 +3,20 @@
     "id": "wellentag",
     "type": "calendarWeekdays",
     "label": "Wellentag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7596dfc80466cf5b"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -13,6 +27,20 @@
     "id": "aubentag",
     "type": "calendarWeekdays",
     "label": "Aubentag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7596dfc80466cf5b"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -23,6 +51,20 @@
     "id": "marktag",
     "type": "calendarWeekdays",
     "label": "Marktag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7596dfc80466cf5b"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -33,6 +75,20 @@
     "id": "backertag",
     "type": "calendarWeekdays",
     "label": "Backertag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7596dfc80466cf5b"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -43,6 +99,20 @@
     "id": "bezahltag",
     "type": "calendarWeekdays",
     "label": "Bezahltag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7596dfc80466cf5b"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -53,6 +123,20 @@
     "id": "konistag",
     "type": "calendarWeekdays",
     "label": "Konistag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7596dfc80466cf5b"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -63,6 +147,20 @@
     "id": "angestag",
     "type": "calendarWeekdays",
     "label": "Angestag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7596dfc80466cf5b"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -73,6 +171,20 @@
     "id": "festag",
     "type": "calendarWeekdays",
     "label": "Festag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7596dfc80466cf5b"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,

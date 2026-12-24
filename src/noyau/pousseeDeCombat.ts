@@ -7,7 +7,11 @@ import { entiteDAction, evDuGeste, evLines, prolonger } from './combatLog';
 import { applyOps } from '../engine/ops';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
-import { mountMovement, segmentJoue } from './mount';
+import {
+  mountMovement,
+  segmentJoue,
+  mouvementDonne,
+} from './mount';
 import { gacherLaVisee } from './visee';
 import { captureMoveSnapshot } from './monde/combatGeometry';
 import { inBattleId } from './monde/combatants';
@@ -28,7 +32,7 @@ export function preparerPoussee(battle: BattleState, scene: Scene, active: Comba
   const hull = posteDeLaBataille(poste.item.uid, battle.combatants)?.porteur;
   const arme = mannedPosteWeapon(active, poste);
   if (!hull?.pos || !arme || !pushCrewOk(poste, arme, battle.combatants)) return null;
-  return { origin, poste, hull, movement, reachable: pushReachable(battle, scene, active, hull) };
+  return { origin, poste, hull, reachable: pushReachable(battle, scene, active, hull) };
 }
 
 /** L'action `poussee` (`actions.json`), cause du Mouvement que la poussée ôte aux servants de l'engin. */
@@ -42,7 +46,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   if (!plan || !plan.reachable.has(tileKey(to.x, to.y, to.z))) return false;
   const snapshot = segmentJoue(battle) ? battle.moveSnapshot ?? null : captureMoveSnapshot(battle, get().facing);
   const delta = { x: to.x - plan.origin.x, y: to.y - plan.origin.y };
-  const deplaces = translaterFormation(battle.combatants, scene, [plan.hull.id, ...plan.poste.crewIds ?? []], decalage(delta.x, delta.y));
+  const deplaces = translaterFormation(battle.combatants, scene, [plan.hull.id, ...plan.hull.crewIds ?? [], ...plan.poste.crewIds ?? []], decalage(delta.x, delta.y));
   if (!deplaces) return false;
   emettreLaFormation(deplaces, plan.hull.id);
   const servants = (plan.poste.crewIds ?? []).flatMap((id) => {
@@ -56,7 +60,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   set({
     battle: {
       ...get().battle!,
-      moveSnapshot: snapshot && { ...snapshot, poussee: engin }, movementUsed: plan.movement, movedPreAction: battle.movedPreAction || !battle.acted, action: null, reachable: new Map(), preview: null, log,
+      moveSnapshot: snapshot && { ...snapshot, poussee: engin }, ...mouvementDonne(scene, battle, active, get().catalogue), movedPreAction: battle.movedPreAction || !battle.acted, action: null, reachable: new Map(), preview: null, log,
     },
   });
   bus.emit(EVT.SCENE_DIRTY);

@@ -6,6 +6,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { LOCALISATIONS_DE_COUP } from './localisations';
+import { sauveDe, type CoupASauver } from './traits/dispatch';
 import { resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
 import {
   estAuFourreau,
@@ -103,9 +104,9 @@ export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = cata
 /** Les sauvegardes qu'offrent à `c` les objets qu'il porte contre un coup à `loc` : une pièce d'armure là où elle est
  *  portée, un autre objet partout ; chacune une fois par Qualité. ADE II 04 l.353, l.368, l.370, l.395 */
 export function sauvegardesDesObjets(
-  c: Porteur, loc: HitLocation, projectileMagique: boolean, cat: Catalogue = catalogueDuProcessus(),
+  c: Porteur, loc: HitLocation, coup: CoupASauver, cat: Catalogue = catalogueDuProcessus(),
 ): { id: string; sauvegarde: NonNullable<QualityCapabilities['sauvegarde']> }[] {
   const offertes = new Map([...piecesPorteesA(c, loc, cat), ...objetsTenus(c)].flatMap((i) => qualitesEnVigueur(c, i, cat).flatMap(({ id, caps }) =>
-    (caps?.sauvegarde && (!caps.sauvegarde.contre || projectileMagique) ? [[id, caps.sauvegarde] as const] : []))));
+    (caps?.sauvegarde && sauveDe(caps.sauvegarde, coup) ? [[id, caps.sauvegarde] as const] : []))));
   return [...offertes].map(([id, sauvegarde]) => ({ id, sauvegarde }));
 }

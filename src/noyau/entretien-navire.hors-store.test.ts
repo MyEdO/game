@@ -6,7 +6,12 @@ import type { ActivityDef } from '../engine/activities';
 import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { stacks } from '../engine/conditions';
-import { avarieDeVoile, reparationDeVoile } from '../engine/shipCritical';
+import {
+  avarieDeLaPropulsion,
+  reparationDeVoile,
+  noteDuCritiqueDeNavire,
+} from '../engine/shipCritical';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { TIME_COST } from '../engine/timeCost';
 import { customTrapping, encDeLaCapacite } from '../engine/items';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -96,8 +101,8 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
     'regles.json': [...fond['regles.json'].filter((r) => r.id !== REGLE_DU_LIEU), REGLE_D_ESSAI],
     'vehicles.json': [...fond['vehicles.json'], {
       id: NAVIRE, type: 'vehicles', label: 'Navire d’essai', source: SOURCE_D_ESSAI,
-      hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', propulsion: 'maritime' },
-      ship: { crew: 15, manoeuvre: 0, lengthM: 25, capacity: 120, sail: { m: 5, crew: 8, spec: 'cogue' }, traits: [] },
+      hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule' }, voies: [{ voie: { id: 'maritime' } }],
+      ship: { crew: 15, manoeuvre: 0, lengthM: 25, capacity: 120, traits: [] }, propulsions: [{ propulsion: { id: 'voile' }, m: 5, crew: 8, spec: 'cogue' }],
     }],
     'naval-ports.json': [...fond['naval-ports.json'], {
       id: PORT, type: 'naval-ports', label: 'Port d’essai', source: SOURCE_D_ESSAI,
@@ -115,7 +120,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
       },
       { id: lieuDeTest('B'), label: 'Destination', pos: { x: 10, y: 0 }, scene: { id: 'destination' } },
     ],
-    routes: [{ id: 'route', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+    routes: [{ id: 'route', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
   };
   const banc = ouvrirLeBanc({
     catalogue, graine: 3, cadence: 'manuel', desFixes: true, etat: {
@@ -125,7 +130,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
       vessel: {
         uid: 'navire-essai', vehicleId: NAVIRE, escale: lieuDeTest('A'), jauges: moralDeTest(),
         wounds: { current: 42, max: 50 }, usure: 4,
-        criticals: ['Avarie du gréement', 'Avarie du gréement', 'Fêlure de coque'],
+        criticals: ['cordages-rompus', 'cordages-rompus', 'coque-abimee'],
         cargo: [lot(PIECES, 35), lot(BOIS, 30)], ...navire,
       },
     },
@@ -270,10 +275,10 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     choisir(get, '1');
     saisir(get, 8);
     tester(get, 1);
-    expect(get().vessel!.criticals).toEqual(['Avarie du gréement', 'Fêlure de coque']);
+    expect(get().vessel!.criticals).toEqual(['cordages-rompus', 'coque-abimee']);
     const [soigneur] = get().party;
     expect(get().journal, 'le Critique réparé est un geste du réparateur, jamais un refus').toContainEqual({
-      sorte: 'geste', acteur: { id: soigneur.id, nom: soigneur.label }, geste: { verbe: 'reparerLeCritique', critique: 'Avarie du gréement', pieces: 8, bois: 17 },
+      sorte: 'geste', acteur: { id: soigneur.id, nom: soigneur.label }, geste: { verbe: 'reparerLeCritique', critique: noteDuCritiqueDeNavire('cordages-rompus'), pieces: 8, bois: 17 },
     });
     expect(get().journal.filter((e) => e.sorte === 'refus')).toEqual([]);
     expect(stock(get, PIECES)).toBe(27);
@@ -285,18 +290,18 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     saisir(get, 12);
     expect(courant(get).difficulty).toBe('difficile');
     tester(get, 1);
-    expect(get().vessel!.criticals).toEqual(['Fêlure de coque']);
+    expect(get().vessel!.criticals).toEqual(['coque-abimee']);
     expect(stock(get, PIECES)).toBe(15);
     expect(stock(get, BOIS)).toBe(0);
     expect(courant(get).options?.find((o) => o.key === '0')?.refus).toEqual({ motif: 'entretienSansMateriaux', enc: 25 });
     choisir(get, 'terminer');
   });
 
-  it('retire le seul effet de propulsion réparé par l’Entretien à bord et conserve les anciennes notes', () => {
-    const ancienneNote = 'Avarie du gréement';
-    const { getState: get, setState: set } = fixture('mer', { criticals: [ancienneNote] });
-    subirLesCritiques({ getState: get, setState: set }, { file: ['greement'], equipageEpargne: true }, { critique: 2 });
-    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'], equipageEpargne: true }, { critique: 8 });
+  it('retire le seul effet de propulsion réparé par l’Entretien à bord et conserve les autres Critiques', () => {
+    const autre = 'cordages-rompus';
+    const { getState: get, setState: set } = fixture('mer', { criticals: [autre] });
+    subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'greement' }], equipageEpargne: true }, { critique: 2 });
+    subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'coque' }], equipageEpargne: true }, { critique: 8 });
     expect(mDeCroisiere(get().vessel!)).toBe(4);
     expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);
 
@@ -314,8 +319,8 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const coque = get().travelPlan!.vehicle!;
     expect(faitsDe(entrees).flatMap((f) => (f.genre === 'etat' ? [f] : [])), 'la Voie d’eau colmatée, dite sur la coque (MDG 15 l.306)')
       .toEqual([{ genre: 'etat', cible: coque.id, camp: campOf(coque), id: 'voie-d-eau', valeur: -1 }]);
-    expect(get().vessel!.criticals).toEqual([ancienneNote]);
-    expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual([ancienneNote]);
+    expect(get().vessel!.criticals).toEqual([autre]);
+    expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual([autre]);
     expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(0);
     choisir(get, 'terminer');
   });
@@ -328,7 +333,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const { getState: get, setState: set } = fixture('mer', {
       criticals: [], crew: [{ roleId: 'mousse', count: 15 }],
     }, [mousse]);
-    subirLesCritiques({ getState: get, setState: set }, { file: ['greement', 'greement'], equipageEpargne: true }, { critique: 10 });
+    subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'greement' }, { id: 'greement' }], equipageEpargne: true }, { critique: 10 });
     const debut = get().gameTime;
     expect(mDeCroisiere(get().vessel!)).toBe(0);
     entretien(get);
@@ -349,7 +354,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques.map((cle) => reparationDeVoile(cle)?.improvisee)).toEqual([true, true]);
     expect(courant(get).options?.some((o) => o.label === 'Installer une voile improvisée')).toBe(false);
-    expect(avarieDeVoile(critiques).facteur).toBe(0.25);
+    expect(avarieDeLaPropulsion(entreeDe('propulsions', 'voile', get().catalogue)!, critiques).facteur).toBe(0.25);
     expect(mDeCroisiere(get().vessel!)).toBe(1.25);
     expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual(critiques);
     expect(get().gameTime - debut).toBe(rounds * TIME_COST.combatRound);

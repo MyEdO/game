@@ -8,7 +8,7 @@ import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Jauge, Ligne, Puce } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cartoucheAuTitre, ecran, fenetreDuBas, place } from './ecran';
-import { bouton, designe, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { bouton, designe, dessinerLesElements, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { apercu, apercuDe, cadre, esc, jauge, ouvrir, picto, plaque, retour, rond } from './kit';
 import { filet, separateur } from './listes';
@@ -79,7 +79,7 @@ const cartoucheDuRegard = ({ choix, touche: t }: RegardSurLaScene): string => {
 /** Le journal du lieu, la ligne neuve en dernier ; la borne d'un moment (`alerte`) à part. */
 const journalDuLieu = (lignes: readonly Ligne[]): string => (lignes.length
   ? `<div id="fil" data-piece="journal" ${place(CADRES.journal)}>${rubrique({ texte: EXPLORATION.cadres[1].ruban })}${defile(lignes.map((l, k) =>
-    `<p class="${l.ton === 'alerte' ? 'moment ' : k === lignes.length - 1 ? '' : 'vieux '}ombre">${esc(l.texte)}</p>`).join(''), { classe: 'au-pied', liste: true })}</div>` : '');
+    `<p class="${l.ton === 'alerte' ? 'moment ' : k === lignes.length - 1 ? '' : 'vieux '}ombre">${texteSurvole(l)}</p>`).join(''), { classe: 'au-pied', liste: true })}</div>` : '');
 
 /** Le document remis (`lecture`, ce qu'il est à sa `page`) : son titre, sa `provenance`, son texte paginé, sa
  *  `signature` ; au pied, où il se relit (`consigne`, une puce à son dessin), les gestes, et son sceau. */

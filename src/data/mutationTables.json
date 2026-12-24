@@ -414,7 +414,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70,
-      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-246"
+      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-239"
     }
   },
   {
@@ -565,7 +565,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70,
-      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-246"
+      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-239"
     }
   },
   {
@@ -721,7 +721,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70,
-      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-246"
+      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-239"
     }
   },
   {
@@ -887,7 +887,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70,
-      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-246"
+      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-239"
     }
   },
   {
@@ -1043,7 +1043,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70,
-      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-246"
+      "note": "Mutations Mentales par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.200-239"
     }
   },
   {
@@ -2464,7 +2464,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-168"
+      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-163"
     }
   },
   {
@@ -2520,7 +2520,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-168"
+      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-163"
     }
   },
   {
@@ -2576,7 +2576,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-168"
+      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-163"
     }
   },
   {
@@ -2632,7 +2632,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-168"
+      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-163"
     }
   },
   {
@@ -2698,7 +2698,53 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-168"
+      "note": "Tête Bestiale par panthéon (Toute-Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), EDOC 12 l.150-163"
     }
+  },
+  {
+    "id": "folie-de-khaine",
+    "type": "mutationTables",
+    "label": "La folie de Khaine",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51,
+      "note": "HEPG 19 l.29-38"
+    },
+    "entries": [
+      {
+        "id": "coeur-desseche",
+        "min": 1,
+        "max": 20
+      },
+      {
+        "id": "urgence-profanatoire",
+        "min": 21,
+        "max": 40
+      },
+      {
+        "id": "accro-a-l-adrenaline",
+        "min": 41,
+        "max": 60
+      },
+      {
+        "id": "visions-torturees",
+        "min": 61,
+        "max": 74
+      },
+      {
+        "id": "infinie-malveillance",
+        "min": 75,
+        "max": 89
+      },
+      {
+        "id": "colere-impie",
+        "min": 90,
+        "max": 100
+      }
+    ]
   }
 ]

@@ -86,7 +86,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('chute : le fait de la chute, puis la perte réelle, puis les faits de ses États, une fois chacun (LDB 15 l.80, l.84 ; MDG 13 l.684)', () => {
     const g = gobelinSaignant();
-    g.shipStation = 'greement' as never;
+    g.station = 'greement' as never;
     const coque = combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
     expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { auteurId: null, idNeuf: idsDeTest, hull: coque, des }).map(donneeDe))
@@ -132,6 +132,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const h = combattant({ id: 'h1', label: 'Hardi', kind: 'heros', wounds: blessuresDeBase(15, 2), advantage: elanFixe(2), weapons: [PISTOLET] });
     combat([h, combattant({ id: 'e1', label: 'Brigand', kind: 'ennemi', pos: { x: 5, y: 0 } } as Partial<Combatant>)]);
     applyOups(banc.getState, banc.setState, h, PISTOLET, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 88, kind: 'misfire', label: 'Incident de Tir', explosion: { dr: 8 } }, new Map([['sauvegarde', 1], ['casse', 1]]));
+    draineCascade(banc.getState);
     const journal = banc.getState().battle!.log.map((l) => l.entree);
     const iPerte = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures');
     expect(faitsDe(journal).filter((f) => f.genre === 'blessures'), 'la perte réelle, une fois').toEqual([{ genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -2 }]);

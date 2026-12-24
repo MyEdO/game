@@ -6,11 +6,12 @@ import {
   cibleEtendueSchema,
   difficultySchema,
   ecartsDeCouverture,
-  enumNomme,
+  issueDuTestSchema,
   plageOuverteSchema,
   prixDuLivreSchema,
   sourceRefSchema,
 } from '../grammaire/valeurs';
+import { baremeDeSurchargeSchema } from '../grammaire/deplacement';
 import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
 
 export const file = 'sea-cargo.json';
@@ -34,9 +35,6 @@ const prixDOffreSchema = z
       });
     }
   });
-
-/** MDG 15 l.274-286 */
-export const issueDuTestSchema = enumNomme({ reussite: 'Succès', echec: 'Échec' });
 
 const champs = {
   /** MDG 15 l.436 */
@@ -84,23 +82,7 @@ const champs = {
     pctDeBradage: { label: 'Prix de liquidation (% du prix de base)' },
     source: { label: 'Source' },
   }),
-  surcharge: nommerChamps(z.strictObject({
-    pctPlafond: z.number(),
-    paliers: z.array(
-      nommerChamps(z.strictObject({ id: z.string(), pctDepuis: z.number(), label: z.string(), mMod: z.number(), drDeManoeuvre: z.number() }), {
-        id: { label: 'Identifiant' },
-        pctDepuis: { label: 'À partir de (%)' },
-        label: { label: 'Libellé' },
-        mMod: { label: 'Modificateur de Mouvement' },
-        drDeManoeuvre: { label: 'DR de manœuvre' },
-      }),
-    ),
-    source: sourceRefSchema,
-  }), {
-    pctPlafond: { label: 'Limite absolue (%)' },
-    paliers: { label: 'Paliers' },
-    source: { label: 'Source' },
-  }),
+  surcharge: baremeDeSurchargeSchema,
   opportunite: nommerChamps(porteurDeTestFixe(z.strictObject({
     encInvestiMax: z.boolean(),
     test: testFixeSchema,

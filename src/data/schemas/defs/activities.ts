@@ -47,7 +47,7 @@ import { voieDeGroupeSchema } from '../grammaire/dressage';
 import { campDEtapeSchema } from '../grammaire/campDEtape';
 import { ouvrageDActiviteSchema } from '../grammaire/ouvrage';
 import type { SLTier } from '../../../engine/tests';
-import type { ConditionCondCtx } from '../grammaire/campagne';
+import { CONDITION_KINDS_CARTE, conditionAuxKinds, type ConditionCondCtx } from '../grammaire/campagne';
 
 type TestFixe = z.output<typeof testFixeSchema>;
 /** Un Test au choix d'une Activité, FIXE : sa Compétence OU sa Caractéristique (#1657 B3-3). */
@@ -283,6 +283,8 @@ const doc = document(
     flow: sceneFlowSchema.optional(),
     temps: tempsDActiviteSchema.optional(),
     ...champsDuPrixEtDeLAcces,
+    /** Jugée sur le héros qui prend l'Activité (`ccDuHeros`) : ce qu'il a (`has`) s'y lit aussi. HEPG 17 l.48 */
+    when: conditionAuxKinds(new Set([...CONDITION_KINDS_CARTE, 'has']), (hors) => `Condition : « ${hors.join(' », « ')} » n’est pas évaluable sur le héros qui prend l’Activité : elle serait FAUSSE en silence.`).optional(),
     prix: prixDActiviteSchema.optional(),
   },
   {
@@ -397,7 +399,7 @@ const doc = document(
   {
     exiges: ['source', 'icon'],
     espace: { marqueurs: ['sceneKind'] },
-    variantes: ['tests', 'stake', 'descRef', 'source'],
+    variantes: ['tests', 'stake', 'flow', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; outcomes?: { ops?: GameOp[] }[] };

@@ -220,7 +220,7 @@ export function sourceHeritee(p: PointDeDonnee): Record<string | number, unknown
  * prose vit en rangée, AU MOMENT de sa migration (`defs/criticals.ts`, Lot C).
  */
 export function proseAdressable<S extends z.ZodRawShape, C extends z.core.$ZodObjectConfig>(schema: z.ZodObject<S, C>, ctx: ContexteProse) {
-  return marquerProduit(schema.extend(champsProse()), 'proseAdressable', ctx.type, schema.shape).check(refineProse(ctx));
+  return marquerProduit(schema.safeExtend<ReturnType<typeof champsProse>>(champsProse() as never), 'proseAdressable', ctx.type, schema.shape).check(refineProse(ctx));
 }
 
 /**

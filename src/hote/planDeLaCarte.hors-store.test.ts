@@ -17,7 +17,8 @@ import {
 import { emptyScene } from '../noyau/monde/scene';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { carteEcrite, emptyWorldMap } from '../noyau/worldMap';
-import { planDeLEdition, zonesDeLEditeur } from './editeur';
+import { planDeLEdition, reperesDuPlan, zonesDeLEditeur } from './editeur';
+import { planDeLaCarte } from './ecran';
 import type { Bouton, Plan } from './elements';
 
 /** Une carte dont chaque lieu tient son symbole d'une source : sa Taille (un village, une ville), le sien (une capitale,
@@ -127,6 +128,22 @@ describe('un cadre de la carte (`planDuCadre`) : la partie et l’éditeur le pr
   });
 });
 
+describe('la route en vol sur la carte (#7421)', () => {
+  it('la partie, l’élément de l’hôte et l’éditeur la disent aérienne, en ligne droite et en km ; la route sans voie ne dit rien', () => {
+    const [bourg, palais, docks] = ['bourg', 'palais', 'docks'].map((id) => ({ id }));
+    const carte = carteEcrite({ ...CARTE_A_VILLE, regions: [], places: CARTE_A_VILLE.places.map(({ region: _r, ...p }) => p), routes: [
+      { id: 'vol', a: bourg, b: docks, km: 80, modes: ['dirigeable-moyen'], voie: { id: 'aerien' } }, { id: 'piste', a: bourg, b: palais, km: 20, modes: ['pied'] },
+    ] } as Parameters<typeof carteEcrite>[0]);
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: carte });
+    const monde = mondeEnVue(banc.getState())!;
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: carte } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    const vues = [monde.routes, planDeLEdition(session).routes, planDeLaCarte('carte', monde).traits];
+    expect(vues.map((routes) => routes.map((r) => [r.voie, r.trace.length]))).toEqual(Array(3).fill([['air', 2], [undefined, 2]]));
+    expect(reperesDuPlan(session).routes).toMatchObject([{ id: 'vol', km: 80, mer: false }, { id: 'piste', mer: false }]);
+  });
+});
+
 describe('le symbole d’une région à plan dit ce qu’elle est : le motif de son plan, sinon celui d’une ville (MyEdO/game#7024)', () => {
   it('au cadre du monde, la ville sans motif a le symbole et le cartouche d’une ville, la côte à motif de contrée le sien sans cartouche, en partie et à l’éditeur', () => {
     const carte = carteEcrite({
@@ -170,7 +187,7 @@ describe('le surlignage du lieu sélectionné sur chaque nœud qui le désigne (
       ],
       routes: [
         { id: 'chemin', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('docks') }, km: 20, modes: ['pied'] },
-        { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], sea: true },
+        { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], voie: { id: 'maritime' } },
       ],
     };
     const enVille = ([{ geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: altdorf }, { geste: 'outil', outil: { mode: 'selection' } }] as GesteDEdition[])

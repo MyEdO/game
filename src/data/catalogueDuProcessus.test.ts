@@ -4,11 +4,28 @@ import { entreeDe } from './schemas/catalogue/catalogue';
 import { datasetArray, setDataset } from './overrides';
 import { idDeFixture } from './idDeFixture.testkit';
 import { bumperDataset } from './versionDataset';
+import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
+import { estObjet } from '../lib/objet.mjs';
 import { memoByRef, memoByRefDeps } from '../noyau/monde/sceneMemo';
 
 const GROUPE = 'groupe-ecrit-au-seam';
 const SECOND = 'groupe-de-la-seconde-ecriture';
 const groupe = (id: string) => ({ id, type: 'weaponGroups' as const, label: id, kind: 'inventory' as const, source: { book: idDeFixture('book', 'livre-de-test'), page: 1 } });
+
+/** Ce que l'écriture de la base réécrit en place sous `racine` : elle-même, ses sous-objets et leurs listes, sans les
+ *  entrées des listes. */
+function* conteneurs(racine: unknown): Generator<object> {
+  if (Array.isArray(racine)) yield racine;
+  else if (estObjet(racine)) { yield racine; for (const v of Object.values(racine)) yield* conteneurs(v); }
+}
+
+it('le catalogue ne partage aucune collection avec la base, que son écriture réécrit en place (MyEdO/game#7212)', () => {
+  const cat = catalogueDuProcessus() as unknown as Readonly<Record<string, unknown>>;
+  const deLaBase = new Set(Object.values(BIBLIOTHEQUE).flatMap((r) => [...conteneurs(r)]));
+  const partages = Object.keys(BIBLIOTHEQUE).filter((f) => [...conteneurs(cat[f])].some((c) => deLaBase.has(c)));
+  expect(Object.keys(BIBLIOTHEQUE).length).toBeGreaterThan(100);
+  expect(partages).toEqual([]);
+});
 
 describe('catalogueDuProcessus — le fossile 1 voit le seam d’écriture', () => {
   it('une entrée posée par `setDataset` se lit dans le catalogue recomposé, puis disparaît au rétablissement', () => {

@@ -31,6 +31,7 @@ import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { etapesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, incubationPendantLeVoyage } from './expositionAMaladie';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { porteursABord, porteursDesBetes } from './shipCrew';
 
 /** Id du protocole de reprise TERRESTRE (effets DIFFÉRÉS dans `travelPlan.land.interrupt`). */
@@ -46,6 +47,7 @@ import { betesHorsRencontre } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import {
   cadreDuGroupe,
+  accosteEnToutLieu,
   estBateauFluvial,
   lieuDuGroupe,
   modeDesservi,
@@ -81,7 +83,12 @@ import { bonus } from '../engine/characteristics';
 import { joursDeVivres, vivresAssuresParmi } from '../engine/provisions';
 import { nourrisAuSite } from './milieuxDeLaCarte';
 import { mountIncidentEffects } from '../engine/travelTables';
-import { jouerFlowEntier, applyEffectsLoot, revealPurpose } from './combatEffects';
+import {
+  jouerFlowEntier,
+  applyEffectsLoot,
+  MAIN_RENDUE,
+  revealPurpose,
+} from './combatEffects';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -104,7 +111,7 @@ import {
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
-import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
+import { monoStep, coutureStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, enPartance, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
@@ -132,6 +139,8 @@ import {
   coqueDuNavireDeCampagne,
 } from './seaVoyageFlow';
 import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente, type RiverVoyageState } from './riverVoyageFlow';
+import { estUnAeronef } from '../engine/airNavigation';
+import { buildAirPlan, devisDeVol, refusDePrendreLAir, runAirDays, volDeNuit } from './airVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
 import { sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 
@@ -182,6 +191,8 @@ export interface TravelRecapDay {
   sea?: import('./seaVoyageFlow').SeaRecapChrome;
   /** FLEUVE : l'instantané du jour clos. */
   river?: import('./riverVoyageFlow').RiverRecapChrome;
+  /** VOL : l'instantané du jour clos. */
+  air?: import('./airVoyageFlow').AirRecapChrome;
   /** MÉTÉO d'Étape (EDOC 8 l.50) = CONTEXTE DU JOUR (arbitrage user 2026-07-11 : « elle doit juste
    *  s'afficher dans un écart lié à la journée », plus de pas de cascade). `id` = la météo de l'Étape en cours, publiée
    *  (`journeeEnVue`) ; `roll` = d100 INTERNE, jamais publié (« y'a que le MJ qui voit le jet de météo »). */
@@ -263,12 +274,14 @@ export interface TravelPlan {
    *  Problèmes de véhicule (`vehicleOps`). Présente seulement si le trajet utilise un véhicule à coque.
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
   vehicle?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
-  /** État NAVAL du trajet (route `sea` — MDG 13/15) : météo/vent, événements, crises, étape du jour.
+  /** État NAVAL du trajet (voie de procédure `mer` — MDG 13/15) : météo/vent, événements, crises, étape du jour.
    *  Présent = la résolution du jour est déléguée à `seaVoyageFlow.runSeaDay` (cascade-jour). */
   sea?: import('./seaVoyageFlow').SeaVoyageState;
-  /** État FLUVIAL du trajet (route `river` — MSRC 7) : vent, dérive/chavirage, jours à flot.
+  /** État FLUVIAL du trajet (voie de procédure `fleuve` — MSRC 7) : vent, dérive/chavirage, jours à flot.
    *  Présent = la résolution du jour est déléguée à `riverVoyageFlow.runRiverDays`. */
   river?: RiverVoyageState;
+  /** État AÉRIEN du trajet (voie de procédure `air`). EER 014 l.7-45 */
+  air?: import('./airVoyageFlow').AirVoyageState;
   /** L'Étape EDOC en cours (météo/saison/postes accumulés) — posée par `buildStageSteps` à son ouverture, lue par les
    *  appliers de poste/exposition et par chaque jour de l'Étape, remplacée par l'Étape suivante. EDOC 08 l.9, l.90 */
   stage?: StageContext;
@@ -445,6 +458,8 @@ export interface DevisDeTrajet {
   kmh: number;
   /** Coque de la descente jouée (MSRC 07 l.11-17). */
   coqueFluviale: Combatant | null;
+  /** Coque du vol joué (EER 014 l.35). */
+  coqueAerienne: Combatant | null;
   /** Budget d'heures qu'il reste aujourd'hui (LDB 51 l.195), et sa route déjà faite. */
   premierJour: number;
   aLAube: boolean;
@@ -463,12 +478,12 @@ export interface DevisDeTrajet {
 }
 
 /** La part de place, en pour cent, que paie chaque passager de `passagers` d'un passage en `mode` : sur un bateau
- *  fluvial (fiche à `ship`, passage au milieu `fluvial`), sous la règle `passage-contre-travail`, la part
+ *  fluvial (fiche à `ship`, première voie de procédure `fleuve`), sous la règle `passage-contre-travail`, la part
  *  `passage-contre-travail-part` pour qui a augmenté une Compétence de pilote du bateau (`competencesDuPilote`,
  *  `aAugmente`) ; 100 pour les autres. LDB 51 l.172 ; PUR. */
 function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: Catalogue): number[] {
   const fiche = entreeDe('vehicles', mode, cat);
-  const pilotes = fiche?.ship && fiche.travel?.medium === 'fluvial' && regle('passage-contre-travail', cat) ? competencesDuPilote(mode, undefined, cat) : [];
+  const pilotes = fiche?.ship && procedureDeLaVoie(premiereVoie(mode, cat), cat) === 'fleuve' && regle('passage-contre-travail', cat) ? competencesDuPilote(mode, undefined, cat) : [];
   const part = regle('passage-contre-travail-part', cat);
   return passagers.map((h) => (pilotes.some((c) => aAugmente(h, c, cat)) ? part : 100));
 }
@@ -489,23 +504,24 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const prior = groupe ? hoursTravelledToday(s) : AUCUNE_MARCHE;
   const map = garanti(s.worldMap, route.id, 'carte du monde du trajet');
   const base = baseHoursPerDay(map);
-  const hours = mode === 'pied'
+  const cat = catalogueDu(s);
+  const vol = groupe ? devisDeVol(s, route, mode) : null;
+  const hours = vol ? vol.heures : mode === 'pied'
     ? Math.min(Math.max(opts.hoursPerDay ?? base, 1), maxHoursPerDay(map))
     : mode === 'monture'
       ? Math.min(Math.max(opts.hoursPerDay ?? base, 1), MOUNT_MAX_HOURS)
       : base; // transport : cadence quotidienne du véhicule — LDB 51 silence, valeur maison (heures de route standard)
-  const cat = catalogueDu(s);
   const allure: Allure | undefined = mode === 'monture'
     ? (opts.allure ?? 'pas')
     : opts.allure === 'galop' && regle('voyage-allures', cat) && vehicleTravel(mode, cat)?.draft ? 'galop' : undefined;
   const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat) : null;
   const etapes = regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km: route.km, mode }, marcheurs) : undefined;
-  const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
+  const kmh = vol ? vol.kmh : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
     : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
   const premierJour = travelDayBudget(mode, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const passagers = (groupe ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
-  const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale;
+  const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale && !vol;
   const offre = !passagePayant ? undefined
     : groupe ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : offreDePassage(map, route, mode, fromId, null, {});
   const achat = offre && !offre.couvert ? offre : null;
@@ -516,14 +532,15 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const vivres = Math.min(...sansVivres.filter((h) => !nourris.has(h.id)).map((h) => joursDeVivres(h, cat)));
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   return {
-    hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, vivres: Number.isFinite(vivres) ? vivres : null, ...(etapes === undefined ? {} : { etapes }),
+    hours, allure, kmh, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, vivres: Number.isFinite(vivres) ? vivres : null, ...(etapes === undefined ? {} : { etapes }),
     passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, cost, cotisation) === null },
   };
 }
 
 /** Verdict UNIQUE d'un trajet des `voyageurs` sur `route` depuis `fromId` en `mode` : la selle sans la règle des allures
  *  (EDOC 07 l.140) ou avec un marcheur sans monture (`partyFullyMounted`), un mode que la route ne dessert pas
- *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse ; hors mer, un devis (`devisDeTrajet`) sans vitesse, un
+ *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse, de même l'air, que seul le groupe prend, sur son
+ *  aéronef (`refusDePrendreLAir`) ; hors mer et hors air, un devis (`devisDeTrajet`) sans vitesse, un
  *  passage sans tarif, ou que la cotisation des voyageurs ne paie pas, montant nommé ; `null` : le trajet est admis. Lu par
  *  le départ du groupe (`refusDeDepart`) et par l'offre, l'ordre et la résolution du tour de campagne. PUR. */
 export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): RaisonDuRefus | null {
@@ -531,8 +548,11 @@ export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const cat = catalogueDu(s);
   if (mode === 'monture' && !regle('voyage-allures', cat)) return { motif: 'modeNonDesservi' };
   if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
-  if (!modeDesservi(route, mode) || (mode === 'mer') !== !!route.sea) return { motif: 'modeNonDesservi' };
+  if (!modeDesservi(route, mode) || (mode === 'mer') !== (procedureDeLaVoie(route.voie?.id, cat) === 'mer')) return { motif: 'modeNonDesservi' };
   if (mode === 'mer') return null;
+  const parLesAirs = procedureDeLaVoie(route.voie?.id, cat) === 'air';
+  if (parLesAirs !== estUnAeronef(mode, cat) || (parLesAirs && voyageurs !== 'groupe')) return { motif: 'modeNonDesservi' };
+  if (parLesAirs) return refusDePrendreLAir(s, route, fromId, mode);
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts, aPied);
   if (!devis.coqueFluviale && devis.kmh <= 0) return { motif: marcheursDe(s, voyageurs).length ? 'groupeTropCharge' : 'sansMembreDebout' };
   if (devis.passage && !devis.passage.offre) return { motif: 'passageSansTarif' };
@@ -575,7 +595,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (s.blocus[from.id]) return { motif: 'portBloque' };
   const { vessel } = s;
   if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return { motif: 'pasAQuai' };
-  return refusDuDepartEnMer(() => s);
+  return refusDuDepartEnMer(() => s, route.voie?.id);
 }
 
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
@@ -589,6 +609,10 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // JOUÉ ne s'ébranlent que de l'aube au crépuscule. La MER est exemptée (voguer de nuit = équipage +
   // installations, MDG 15 l.76). De nuit → on mémorise le trajet et on propose « Attendre l'aube ».
   if (mode !== 'mer' && (mode === 'pied' || mode === 'monture' || devis.coqueFluviale) && departureGated(get)) {
+    differerALAube(get, set, { mode, cause: 'nuit' });
+    return;
+  }
+  if (devis.coqueAerienne && !volDeNuit(get()) && !isTravelDaylight(get().gameTime, catalogue)) {
     differerALAube(get, set, { mode, cause: 'nuit' });
     return;
   }
@@ -608,7 +632,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     const seaOpts = { pace: opts.seaPace, cadence: opts.cadence };
     const billetEnMain = billetApresDepart(get().billetEnMain, routeId, mode);
     // Le navire appareille : il n'est plus à quai (`escale`, posé à l'accostage), le constructeur de navires, les
-    // rations et les altérations du marché de l'escale sont levés. MDG 15 l.253, l.255, l.256, l.262, l.263
+    // rations et les altérations du marché de l'escale sont levés. MDG 15 l.252, l.254, l.255, l.261, l.262
     const vessel = get().vessel;
     if (vessel?.escale !== undefined) {
       const { escale: _quai, constructeurDEscale: _c, rationsDEscale: _r, ...enMer } = vessel;
@@ -623,8 +647,8 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
     set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu(get()) });
     log(get, set, [entreeDeJalon({
-      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
-      moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'maritime' },
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
+      moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'mer' },
     })]);
     runSeaDay(get, set);
     return;
@@ -633,24 +657,27 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // Route FLUVIALE JOUÉE (MSRC 7 « Navigation fluviale ») : sur une embarcation (barge…), la descente
   // se JOUE jour par jour (Test de Navigation, table des vents, périls, chavirage) au lieu d'un transport
   // payant. Repli sur le transport payant (« on paie un passeur ») si aucun batelier/embarcation.
-  if (devis.coqueFluviale) {
-    const riverPlan = garanti(buildRiverPlan(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence }),
-      routeId, 'plan de descente fluviale');
+  // EER 014 l.7-45 : un vol part de même, sans passage à payer.
+  if (devis.coqueFluviale || devis.coqueAerienne) {
+    const eaux = devis.coqueAerienne ? 'air' : 'fleuve';
+    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence }),
+      routeId, 'plan de descente ou de vol');
     const { vessel, billetEnMain } = get();
     const appareillage: Partial<Pick<Jeu, 'vessel'>> = {};
-    if (vessel?.escale !== undefined && estBateauFluvial(vessel, get().catalogue) && estLeNavireDeCampagne(riverPlan.vehicle, vessel)) {
+    if (vessel?.escale !== undefined && accosteEnToutLieu(vessel, get().catalogue) && estLeNavireDeCampagne(navirePlan.vehicle, vessel)) {
       const { escale: _quai, ...enNavigation } = vessel;
       appareillage.vessel = enNavigation;
     }
     set({
-      travelPlan: riverPlan, worldMapOpen: false, travelRecap: null,
+      travelPlan: navirePlan, worldMapOpen: false, travelRecap: null,
       billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu(get()), ...appareillage,
     });
     log(get, set, [entreeDeJalon({
-      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
-      moyen: { navire: { id: riverPlan.vehicle!.id, nom: nomDe(riverPlan.vehicle!) }, eaux: 'fluvial' },
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
+      moyen: { navire: { id: navirePlan.vehicle!.id, nom: nomDe(navirePlan.vehicle!) }, eaux },
     })]);
-    runRiverDays(get, set);
+    if (eaux === 'air') runAirDays(get, set);
+    else runRiverDays(get, set);
     return;
   }
 
@@ -690,7 +717,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
   log(get, set, [entreeDeJalon({
-    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
+    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
     moyen: allure ? { mode, allure } : { mode },
   })]);
   runTravelDays(get, set);
@@ -710,7 +737,7 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   const coque = coqueDuNavireDeCampagne(plan, vessel);
   if (coque && vessel) {
     vehicle = { ...coque };
-    if (plan.sea) synchroniserAvariesDuNavire(vehicle, vessel, get().catalogue);
+    if (plan.sea || plan.air) synchroniserAvariesDuNavire(vehicle, vessel, get().catalogue);
     else syncHullWoundsFromVessel(vehicle, vessel, get().catalogue);
   }
   // Le jour INTERROMPU, resté sur `plan.recap` (l'embuscade a lu sa météo), est un jour FINI : il entre
@@ -724,6 +751,7 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   // (l'arbitre la remontre) ; sinon elle enchaîne le jour suivant (`buildSeaDayCascade`).
   if (plan.sea) { runSeaDay(get, set); return; }
   if (plan.river) { runRiverDays(get, set); return; } // descente fluviale : résolution fluviale
+  if (plan.air) { runAirDays(get, set); return; }
   runTravelDays(get, set);
 }
 
@@ -832,7 +860,7 @@ function runTravelDays(get: Get, set: Set): void {
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
     const hoursToday = Math.min(budget, kmLeft / kmh);
-    const sante = avancerLeTrajet(get, set, Math.round(hoursToday * 60));
+    const sante = avancerLeTrajet(get, Math.round(hoursToday * 60));
     if (plan.mode === 'pied' || plan.mode === 'monture') addTravelHoursToday(get, set, today0, plan.mode, hoursToday);
     // La halte n’avance pas le temps de sommeil ici. Son repas précède l’entretien de la nuit.
     const kmDone = Math.min(plan.km, plan.kmDone + hoursToday * kmh);
@@ -899,6 +927,7 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
   if (!plan || plan.interrupted || get().battle) return;
   if (plan.sea) { runSeaDay(get, set); return; } // traversée maritime : la journée suivante est navale
   if (plan.river) { runRiverDays(get, set); return; } // descente fluviale : la journée suivante est fluviale
+  if (plan.air) { runAirDays(get, set); return; }
   runTravelDays(get, set);
 }
 
@@ -913,7 +942,7 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
  * décalage de la région de la route quand ce profil l'admet (`decalageMeteoDeLaRoute`, EDOC 08 l.62-66) et celui d'un
  * événement (`TravelPlan.prochaineMeteo`, EDOC 08 l.230), borné à la table (`clamp: 'plage'`, MyEdO/game#5490) ; la
  * dernière rangée de chaque saison, ouverte en haut, lit le résultat au-delà de la dernière face (EDOC 08 l.230 ;
- * LDB 40 l.89 ; MDG 15 l.235).
+ * LDB 40 l.89 ; MDG 15 l.175).
  */
 const STAGE_WEATHER_KIND = 'etape-meteo';
 
@@ -944,9 +973,13 @@ const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableS
  *  (k+1)·km/N. EDOC 08 l.9 */
 export const seuilDEtape = (plan: TrajetDEtape, index: number): number => (index * plan.km) / garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
 
+/** La distance `faite` passe-t-elle `seuil`, à l'arrondi du calcul près ? La seule comparaison d'un seuil de route : ce qui
+ *  ouvre un pas et ce qui le joue la lisent toutes deux. */
+export const seuilPasse = (seuil: number, faite: number): boolean => faite - seuil > 1e-9;
+
 /** L'Étape de rang `index + 1` du trajet `plan` s'ouvre-t-elle avant `kmFin` km parcourus ? EDOC 08 l.9 */
 const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
-  index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilDEtape(plan, index + 1) < kmFin;
+  index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilPasse(seuilDEtape(plan, index + 1), kmFin);
 
 /** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
  *  la dernière ? EDOC 08 l.9, l.90 */
@@ -1039,7 +1072,7 @@ function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
 function buildTravelDayCascade(
   get: Get, set: Set, route: MapRoute, marchHeroes: string[], kmFin: number | undefined, sante: BuiltCascadeStep[] = [],
 ): CascadeStep[] {
-  const steps = kmFin === undefined ? [] : ordreDuTrajet(get, etapesDuJour(get, 'groupe', kmFin), sante);
+  const steps = kmFin === undefined ? [] : [...sante, ...etapesDuJour(get, 'groupe', kmFin)];
 
   // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis le dé de la rencontre du jour (`deDeRencontreDuJour`) :
   // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
@@ -1253,38 +1286,38 @@ function buildForcedPaceStep(party: Combatant[], conducteur: Combatant | undefin
   }, catalogue);
 }
 
-// CRB 038 l.13. Un franchissement en route précède les choix du camp du soir.
-function ordreDuTrajet(get: Get, etapes: BuiltCascadeStep[], sante: BuiltCascadeStep[]): BuiltCascadeStep[] {
-  return momentDeLaRecuperation(get().catalogue) === 'finDuJour'
-    ? [...sante, ...etapes] : [...etapes, ...sante];
-}
+const TRAJETS = ['terrestre', 'fleuve', 'air', 'naufrage'] as const;
+type Trajet = (typeof TRAJETS)[number];
 
-type Trajet = 'terrestre' | 'fleuve' | 'naufrage';
-
-/** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. Récupération en fin de jour : les Tests du jour
- *  se jouent avant le reliquat de trajet. L’étape de reprise reste dans la
- *  séquence du voyage, y compris si la table est sauvée à minuit. */
-export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Trajet = 'terrestre'): BuiltCascadeStep[] {
+/** Les Rounds du trajet, puis son horloge ; un franchissement en route précède les choix du camp du soir. Récupération
+ *  en fin de jour : les Tests du jour se jouent avant le reliquat de trajet, dont l’étape de reprise reste dans la
+ *  séquence du voyage, y compris si la table est sauvée à minuit. LDB 16 l.76, l.105 ; LDB 20 l.206 ; EDOC 09 l.21 ;
+ *  CRB 038 l.13+31 ; #4855 */
+export function avancerLeTrajet(get: Get, minutes: number, trajet: Trajet = 'terrestre'): BuiltCascadeStep[] {
   const { catalogue, gameTime } = get();
-  if (momentDeLaRecuperation(catalogue) !== 'finDuJour') return avancerAvecExposition(get, set, minutes, trajet);
+  const finDuJour = momentDeLaRecuperation(catalogue) === 'finDuJour';
   if (minutes <= 0) return [];
   const minuit = minutesUntilNext(gameTime, 0) || MINUTES_PER_DAY;
-  const duree = Math.min(minutes, minuit);
+  const duree = finDuJour ? Math.min(minutes, minuit) : minutes;
   // Chaque étape peut rendre la main. Le pilote conserve les suivantes sous le jet
   // de l'effet programmé ou sous la reprise de l'entretien des Rounds.
-  const phase = (phaseDuTrajet: 'horloge' | 'rounds' | 'jour' | 'reprise', temps = duree) => displayStep({
-    id: `${phaseDuTrajet}-trajet-${gameTime + duree}`, kind: 'suiteDuTrajet', worldOwner: true,
-    label: t('tf.titreDuJour'), meta: { trajet, minutes: temps, phaseDuTrajet },
-  });
-  const etapes = [phase('horloge'), phase('rounds')];
-  if (duree === minuit) etapes.push(phase('jour'));
+  const phase = (phaseDuTrajet: 'rounds' | 'jour' | 'reprise', temps = duree) => phaseDeTrajet(phaseDuTrajet, trajet, temps, gameTime + duree);
+  const etapes = [phase('rounds')];
+  if (finDuJour && duree === minuit) etapes.push(phase('jour'));
   if (minutes > duree) etapes.push(phase('reprise', minutes - duree));
   return etapes;
 }
 
+function phaseDeTrajet(phaseDuTrajet: 'rounds' | 'horloge' | 'jour' | 'reprise', trajet: Trajet, minutes: number, fin: number): BuiltCascadeStep {
+  return coutureStep({
+    id: `${phaseDuTrajet}-trajet-${fin}`, kind: 'suiteDuTrajet',
+    label: t('tf.titreDuJour'), meta: { trajet, minutes, phaseDuTrajet },
+  });
+}
+
 function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet): BuiltCascadeStep[] {
   const { travelPlan, vessel } = get();
-  const equipage = trajet === 'fleuve' && estLeNavireDeCampagne(travelPlan?.vehicle, vessel);
+  const equipage = (trajet === 'fleuve' || trajet === 'air') && estLeNavireDeCampagne(travelPlan?.vehicle, vessel);
   const voyageurs = trajet === 'naufrage' ? [] : [
     ...porteursABord(get, set).filter(({ id }) => equipage || id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set),
   ];
@@ -1302,8 +1335,8 @@ function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayConte
   if (!plan || !land) return { applique };
   set({ travelPlan: { ...plan, land: { ...land, forcedPaceResult: result } } });
   const etapes = etapesDuJour(get, 'groupe', Math.min(plan.km, plan.kmDone + result.km));
-  const sante = avancerLeTrajet(get, set, Math.round(result.hours * 60));
-  return { applique, insert: ordreDuTrajet(get, etapes, sante) };
+  const sante = avancerLeTrajet(get, Math.round(result.hours * 60));
+  return { applique, insert: [...sante, ...etapes] };
 }
 
 /**
@@ -1350,7 +1383,7 @@ export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTraj
 /** Le trajet terrestre en cours prend un jour de retard : un jour de route de plus à l'horloge, dont les Tests
  *  d'Exposition et de contagion s'ouvrent dans la séquence en cours avec l'entretien dû à minuit en 5e. LDB 51 l.215, CRB 038 l.13 */
 export function prendreUnJourDeRetard(get: Get, set: Set): EntreeDuJournal[] {
-  for (const st of avancerLeTrajet(get, set, MINUTES_PER_DAY)) pushStep(set, st, purposeDeLaCascadeEnCours);
+  for (const st of avancerLeTrajet(get, MINUTES_PER_DAY)) pushStep(set, st, purposeDeLaCascadeEnCours);
   return [entreeDeJalon({ flux: 'voyage', moment: 'retard' })];
 }
 
@@ -1420,17 +1453,20 @@ export const INTERRUPTIONS_DE_PERIL = [LAND_PERIL_INTERRUPT] as const;
 export const TABLES = {
   appliers: {
     suiteDuTrajet: (get, set, step) => {
-      const trajet = step.meta?.trajet;
+      const trajet = TRAJETS.find((tr) => tr === step.meta?.trajet);
       const minutes = step.meta?.minutes;
-      if ((trajet !== 'terrestre' && trajet !== 'fleuve' && trajet !== 'naufrage') || typeof minutes !== 'number') return;
+      if (!trajet || typeof minutes !== 'number') return;
       switch (step.meta?.phaseDuTrajet) {
-        case 'horloge': return { insert: avancerAvecExposition(get, set, minutes, trajet) };
-        case 'rounds':
-          // Le pilote suspend la journée si l'entretien confie sa suite à un jet.
-          jouerLEntretienDesRoundsEcoules(get, set, minutes, get().gameTime);
+        case 'rounds': {
+          const fin = get().gameTime + minutes;
+          if (jouerLEntretienDesRoundsEcoules(get, set, minutes, fin) !== MAIN_RENDUE) return { insert: avancerAvecExposition(get, set, minutes, trajet) };
+          // L'horloge attend derrière l'étape à qui l'entretien a confié sa suite.
+          pushStep(set, phaseDeTrajet('horloge', trajet, minutes, fin), purposeDeLaCascadeEnCours);
           return;
+        }
+        case 'horloge': return { insert: avancerAvecExposition(get, set, minutes, trajet) };
         case 'jour': return { insert: preparerLEntretienQuotidien(get, set, minutes).steps };
-        default: return { insert: avancerLeTrajet(get, set, minutes, trajet) };
+        default: return { insert: avancerLeTrajet(get, minutes, trajet) };
       }
     },
     [STAGE_WEATHER_KIND]: (get, set, step) => {

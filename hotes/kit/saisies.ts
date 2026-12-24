@@ -93,6 +93,12 @@ const RESULTATS = 600;
 /** La largeur sous laquelle la liste montre une colonne à la fois, sans fiche. */
 const ETROIT = '(max-width: 700px)';
 
+/** La hauteur du panneau déroulé au plus, les largeurs de ses colonnes (`aPlat` : les résultats d'un filtre) et de sa fiche :
+ *  pleines, et serrées quand la place manque ; en px de la page. */
+const HAUTEUR = 400;
+const COLONNE = { etroite: 200, pleine: 270, aPlat: 380 };
+const FICHE = { etroite: 220, pleine: 380 };
+
 let deroulee: Deroulee | undefined;
 let ficheDe: ((liste: HTMLElement, cle: string) => string) | undefined;
 
@@ -104,6 +110,8 @@ function branches(d: Deroulee): Branche[] {
   for (const i of d.ouverts) cols.push(cols[cols.length - 1].groupes![i]);
   return cols;
 }
+/** Les colonnes qu'ouvre le plus long chemin de `b`, la sienne comprise. */
+const profondeur = (b: Branche): number => 1 + Math.max(0, ...(b.groupes ?? []).map(profondeur));
 /** Les entrées de `b` dont le texte, chemin compris, contient chaque mot du filtre, chacune à son `rang` : 0 si son nom
  *  commence par la saisie, 1 s'il en contient chaque mot, 2 sinon. Chaque groupe les range par rang, et ses groupes par
  *  leur meilleure entrée, l'ordre de l'arbre départageant ; les entrées de la racine, sans en-tête, restent en tête.
@@ -146,7 +154,7 @@ function dessiner(d: Deroulee, montrer = false): void {
   let colonnes: string;
   if (d.filtre) {
     const resultats = lignes(d, 0);
-    colonnes = `<div class="colonne a-plat">${resultats.map((l, rang) => {
+    colonnes = `<div class="colonne">${resultats.map((l, rang) => {
       const chemin = 'chemin' in l ? l.chemin : '';
       const avant = resultats[rang - 1];
       return `${chemin && (!avant || !('chemin' in avant) || avant.chemin !== chemin) ? `<div class="en-tete">${esc(chemin)}</div>` : ''}${ligne(l, 0, rang)}`;
@@ -155,7 +163,7 @@ function dessiner(d: Deroulee, montrer = false): void {
     const colonne = (col: number) => lignes(d, col).map((l, rang) => ligne(l, col, rang)).join('');
     const parent = (branches(d)[d.colonne] as Groupe).nom;
     colonnes = etroit()
-      ? `<div class="colonne">${d.colonne ? `<div class="ligne-groupe retour" data-retour><span>‹ ${esc(parent)}</span></div>` : ''}${colonne(d.colonne)}</div>`
+      ? `<div class="colonne">${d.colonne ? `<div class="ligne-groupe remontee" data-retour><span>‹ ${esc(parent)}</span></div>` : ''}${colonne(d.colonne)}</div>`
       : branches(d).map((_, col) => `<div class="colonne">${colonne(col)}</div>`).join('');
   }
   const entree = tenue(d);
@@ -165,22 +173,39 @@ function dessiner(d: Deroulee, montrer = false): void {
   panneau.innerHTML = `<div class="colonnes">${colonnes}</div>${fiche}`;
   if (!etroit()) panneau.querySelectorAll('.colonne').forEach((c, i) => { c.scrollTop = defilements[i] ?? 0; });
   panneau.hidden = false;
-  poserLePanneau(liste, panneau);
+  poserLePanneau(d, panneau);
   champDe(liste).setAttribute('aria-expanded', 'true');
   if (montrer) panneau.querySelector('.tenue')?.scrollIntoView?.({ block: 'nearest' });
 }
 
-/** Pose le panneau déroulé `panneau` de `liste` sous sa tête, hors de ce qui défile autour d'elle : en position fixe,
- *  dans le repère de ce qui le contient (une scène mise à l'échelle comprise) ; au-dessus de la tête s'il ne tient pas
- *  dessous dans la vue, et rentré à 8 px de ses bords. */
-function poserLePanneau(liste: HTMLElement, panneau: HTMLElement): void {
+/** Pose le panneau déroulé `panneau` sous la tête de sa liste, hors de ce qui défile autour d'elle : en position fixe, dans
+ *  le repère de ce qui le contient (une scène mise à l'échelle comprise) ; au-dessus de la tête si la place y est plus
+ *  grande et qu'il ne tient pas dessous, et rentré à 8 px des bords de la vue. Sa place et la largeur de ses colonnes se
+ *  prennent pour l'arbre entier, sa fiche au bord droit : une colonne ou une fiche qui s'ouvre ne déplace aucune ligne sous le pointeur. */
+function poserLePanneau({ liste, arbre, filtre }: Deroulee, panneau: HTMLElement): void {
   panneau.style.left = panneau.style.top = '0px';
+  panneau.style.height = panneau.style.minWidth = '';
   const origine = panneau.getBoundingClientRect();
   const echelle = origine.width / panneau.offsetWidth || 1;
   const tete = liste.querySelector('.tete')!.getBoundingClientRect();
-  const x = Math.max(8, Math.min(tete.left, innerWidth - 8 - origine.width));
-  const dessous = tete.bottom + 4 + origine.height <= innerHeight - 8 || tete.top - 4 - origine.height < 8;
-  const y = dessous ? tete.bottom + 4 : tete.top - 4 - origine.height;
+  const colonnes = filtre || etroit() ? 1 : profondeur(arbre);
+  const pleine = filtre ? COLONNE.aPlat : COLONNE.pleine;
+  const aDroite = (innerWidth - 8 - tete.left) / echelle;
+  const fiche = ficheDe && !etroit() ? Math.max(FICHE.etroite, Math.min(FICHE.pleine, aDroite - colonnes * pleine)) : 0;
+  const colonne = Math.min(pleine, Math.max(COLONNE.etroite, (aDroite - fiche) / colonnes), ((innerWidth - 16) / echelle - fiche) / colonnes);
+  panneau.style.setProperty('--colonne', `${colonne}px`);
+  panneau.style.setProperty('--fiche', `${fiche}px`);
+  const largeur = etroit() ? origine.width : (colonnes * colonne + fiche) * echelle;
+  panneau.style.minWidth = `${largeur / echelle}px`;
+  const x = Math.max(8, Math.min(tete.left, innerWidth - 8 - largeur));
+  const change = !!panneau.querySelector('.ligne-groupe, .fiche-de-liste');
+  const voulue = change ? HAUTEUR * echelle : Math.min(HAUTEUR * echelle, panneau.getBoundingClientRect().height);
+  const [dessous, dessus] = [innerHeight - 12 - tete.bottom, tete.top - 12];
+  const enBas = voulue <= dessous || dessous >= dessus;
+  const plafond = Math.min(HAUTEUR * echelle, enBas ? dessous : dessus);
+  const y = enBas ? tete.bottom + 4 : tete.top - 4 - Math.min(voulue, plafond);
+  panneau.style.maxHeight = `${plafond / echelle}px`;
+  if (change && !enBas) panneau.style.height = panneau.style.maxHeight;
   panneau.style.left = `${(x - origine.left) / echelle}px`;
   panneau.style.top = `${(y - origine.top) / echelle}px`;
 }

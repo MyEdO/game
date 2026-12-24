@@ -30,8 +30,10 @@ import {
   type MentionDuPorteur,
   montantDe,
 } from './types';
-import { bonus, bonusDeForce, caracDeProfil } from './characteristics';
-import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
+import { bonusDeForce, caracDeProfil } from './characteristics';
+import { lectureDuProfil } from './formule';
+import { traitEncumbranceFactor } from './combatFeatures/dispatch';
+import { talentFormule } from './combatFeatures/talents';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
@@ -77,6 +79,7 @@ import {
   referenceDApparenceDObjet,
 } from '../data/schemas/catalogue/apparences';
 import type { EntityAppearance } from './authoringAppearance';
+import { SANS_ATOUT } from './atoutsOptionnels';
 import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -151,6 +154,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { classesDeCarriere } from './groups';
+import { carriereSansProtection } from './advancement';
 import { cocherLaDotation } from './casesDeCarriere';
 import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
 
@@ -305,6 +309,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   matiere: true,
   onHitEffects: true,
   passifDArme: true,
+  removedQualities: true,
   minRangeBand: true,
   sizeFor: true,
   requiresMastery: true,
@@ -766,6 +771,23 @@ export function objetDuTrapping(c: Pick<Combatant, 'items'>, trappingId: string)
   return c.items?.find((i) => i.trappingId === trappingId);
 }
 
+/** L'objet `it` se lie-t-il à un Domaine, que porte sa Spécialisation (`trappings.specsSource`) ; sans Spécialisation, il n'est
+ *  encore lié à aucun. VDM 12 l.23, l.48 */
+export function estLieAUnDomaine(it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return entreeDe('trappings', it.trappingId, cat)?.specsSource === 'arcaneDomains';
+}
+
+/** Les Vents, en Spécialisations de Focalisation, qui canalisent le Domaine `domaine` (`domains.focalisation`), le sien à
+ *  défaut ; aucun sans Domaine. LDB 09 l.44 ; LDB 50 l.43 */
+export function canauxDuDomaine(domaine: string | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return domaine === undefined ? [] : entreeDe('domains', domaine, cat)?.focalisation ?? [domaine];
+}
+
+/** L'objet lié au Domaine `lie` sert-il le Domaine `domaine` : le sien, ou un que son Vent canalise. VDM 12 l.23, l.48 ;
+ *  LDB 50 l.43 */
+export const sertLeDomaine = (lie: string, domaine: string | undefined, cat: Catalogue): boolean =>
+  lie === domaine || canauxDuDomaine(domaine, cat).includes(lie);
+
 /** Unités que compte l'objet `it` : la quantité d'un paquet, sinon une. */
 export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty ?? 1;
 
@@ -970,10 +992,11 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
   return it.ebauche ? t('objet.ebauche', { objet: nom }) : nom;
 }
 
-/** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
+/** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 · CRB 021 l.644, l.660 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const factor = traitEncumbranceFactor(c, cat);
-  return (bonus(caracDeProfil(c, 'force', cat)) + bonus(caracDeProfil(c, 'endurance', cat))) * factor + talentEncumbranceBonus(c, cat);
+  const profil = lectureDuProfil((k) => caracDeProfil(c, k, cat));
+  return (profil.bonusDe('force') + profil.bonusDe('endurance')) * factor + talentFormule(c, 'encumbranceBonus', cat, profil);
 }
 
 /** La table d'essayage de l'armure `it` (`weaponGroups.essayage`), hors barde ; sans la règle `armure-recuperee`, aucune.
@@ -1670,8 +1693,12 @@ function projeterLArmeDeLObjet(
  *  (`requiresCrewedPoste`, ADE II 8 l.233). Lu par l'amorce des sets (`ensureDefaultLoadout`), leur auto-élagage,
  *  les mains du set actif (`recomputeLoadout`) et les armes RANGÉES d'un combattant (`armesRangees`). */
 export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
-  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat));
+  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !protectionInterdite(c, i, cat));
 }
+
+/** La Carrière qui interdit à `c` de porter ou de tenir `it`, armure ou bouclier (`carriereSansProtection`). DPG 20 l.231-237 */
+export const protectionInterdite = (c: Combatant, it: ItemInstance, cat: Catalogue): string | undefined =>
+  (estUneArmureDuPorteur(it) || isShieldItem(it) ? carriereSansProtection(c, cat) : undefined);
 
 /** Les armes RANGÉES de `c` : les objets de ses sets (`objetDeSlot`) qu'il ne tient pas (`isWeaponActive`). Un objet
  *  porté au fourreau n'est pas manié : aucun veto de maniement. */
@@ -1819,6 +1846,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
       return !uid || portees.has(uid);
     });
   }
+  for (const i of items) if (i.equipped && protectionInterdite(c, i, cat)) i.equipped = false;
   const armesDeFiche = armesDeFicheDe(c);
   const profilDe = (it: ItemInstance): ProfilDArmePorte | undefined => {
     const t = armesDeFiche.get(it.uid);
@@ -2763,8 +2791,18 @@ export function chargeLArme(
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   const munitions = munitionsDeLArme(resolveTrapping, arme, cat);
-  if (typeof munitions !== 'string') return munition.trappingId !== undefined && munitions.includes(munition.trappingId);
-  return munitions !== '' && ammoFamily(munition.subType, cat) === munitions && !munitionsReservees(cat).has(munition.trappingId ?? '');
+  if (typeof munitions !== 'string' && (!munitions.length || munitions.some((id) => id === munition.trappingId))) return munitions.length > 0;
+  const famille = ammoFamily(arme.subType, cat);
+  if (!famille || ammoFamily(munition.subType, cat) !== famille) return false;
+  if (entreeDe('trappings', munition.trappingId, cat)?.qualitesHorsArme) return true; // ADE I 08 l.99
+  return typeof munitions === 'string' && !munitionsReservees(cat).has(munition.trappingId ?? '');
+}
+
+/** Ce que la munition donne à une arme de sa famille qui ne la nomme pas (`TrappingData.qualitesHorsArme`). ADE I 08 l.99 */
+function qualitesHorsArme(munition: { trappingId?: string }, arme: ArmePourMunitions, cat: Catalogue): QualityInstance[] {
+  const qualites = entreeDe('trappings', munition.trappingId, cat)?.qualitesHorsArme;
+  if (!qualites || arme.defaultAmmo === munition.trappingId) return [];
+  return entreeDe('trappings', arme.trappingId, cat)?.munitions?.some((id) => id === munition.trappingId) ? [] : qualites.map(qualityInstance);
 }
 
 /** Munitions disponibles : le coffre de la pièce servie, puis l'inventaire du porteur. MDG 12 l.410-424 */
@@ -2785,7 +2823,7 @@ export function compatibleAmmo(resolveTrapping: TrappingResolver, c: Combatant, 
 
 /** Munition CHOISIE pour le PROCHAIN chargement de CETTE arme : le choix porté par l'arme (`weapon.ammoUid`,
  *  hotbar) s'il est compatible, sinon la sélection PERSISTANTE du poste servi (`poste.ammoUid`, fiche du
- *  navire — MDG 12 : boulet/mitraille), sinon la 1re compatible. PUR (inventaire/famille). Ce qui part au
+ *  navire — MDG 12 : boulet/mitraille), sinon la 1re compatible qui ne lui donne rien d'étranger (`qualitesHorsArme`). PUR (inventaire/famille). Ce qui part au
  *  coup suivant, ce n'est PAS ce choix mais la munition CAPTURÉE (`loadedAmmo`). `undefined` = pas de munition. */
 export function selectedAmmo(
   resolveTrapping: TrappingResolver,
@@ -2797,7 +2835,7 @@ export function selectedAmmo(
   const reg = loadRegister(c, weapon);
   const poste = c.mannedPoste;
   const posteUid = poste && poste.item.uid === weapon.uid ? poste.ammoUid : undefined;
-  return compat.find((a) => a.uid === reg.ammoUid) ?? compat.find((a) => a.uid === posteUid) ?? compat[0];
+  return compat.find((a) => a.uid === reg.ammoUid) ?? compat.find((a) => a.uid === posteUid) ?? compat.find((a) => !qualitesHorsArme(a, weapon, cat).length);
 }
 
 /** Munition RÉELLEMENT dans l'arme — celle que le tir consomme et qui augmente le coup (`weaponWithAmmo`,
@@ -2839,8 +2877,27 @@ export function loadWeapon(
   const reg: WeaponLoadState = poste ?? loadRegister(c, weapon!, 'ecriture');
   reg.loaded = true;
   reg.reloadProgress = 0;
+  reg.degagement = undefined;
   reg.loadedAmmoUid = captured;
   if (weapon) reg.chambered = magazineSize(weapon, cat); // LDB 62 l.229, l.231
+}
+
+/** Un coup resté en chambre : `weapon` de `c` garde sa charge, un tir de plus que son chargeur entamé, et la `munition` qu'il
+ *  a décomptée revient là où elle vivait, tirée au coup suivant. Mute en place. DPG 27 l.17 */
+export function garderLeCoup(
+  resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, munition: ItemInstance | undefined, cat: Catalogue = catalogueDuProcessus(),
+): void {
+  const restants = loadRegister(c, weapon).chambered ?? 0;
+  if (munition) {
+    const pile = munitionsDisponibles(c, weapon).find((i) => i.uid === munition.uid);
+    if (pile) pile.qty = (pile.qty ?? 0) + (munition.qty ?? 1);
+    else if (c.mannedPoste?.item.uid === weapon.uid) c.mannedPoste!.ammo = [...(c.mannedPoste!.ammo ?? []), { ...munition }];
+    else c.items = [...(c.items ?? []), { ...munition }];
+  }
+  loadWeapon(resolveTrapping, c, weapon, undefined, cat);
+  const reg = loadRegister(c, weapon, 'ecriture');
+  if (munition) reg.loadedAmmoUid = munition.uid;
+  if (reg.chambered !== undefined) reg.chambered = restants + 1;
 }
 
 /** Entrée en rencontre : CHARGE chaque arme à distance de `c`, tenue ou rangée (`armesRangees`). Une arme servie en
@@ -2858,8 +2915,9 @@ export function chargerLesArmesDuCombattant(
 /** DÉCHARGE une arme : efface ENSEMBLE, DANS SON REGISTRE, l'état de charge et la munition capturée.
  *  PROPRIÉTAIRE UNIQUE de l'effacement : coup parti, bordée, bascule de munition sur une arme chargée
  *  (`docs/plans/2026-08-16-hud-combat.md` §1). `poste` fourni SANS arme = décharge de la seule pièce (bordée).
- *  Aucune munition n'est détruite : le décompte du stock n'a lieu qu'au tir (`consumeAmmo`). Mute en place. */
-export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste): void {
+ *  Aucune munition n'est détruite : le décompte du stock n'a lieu qu'au tir (`consumeAmmo`). `degagement` : les Actions qui
+ *  la rechargent à la place de sa Recharge (DPG 27 l.16). Mute en place. */
+export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste, degagement?: number): void {
   const regs: WeaponLoadState[] = [];
   if (poste) regs.push(poste);
   if (c && weapon) {
@@ -2869,6 +2927,7 @@ export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste):
   for (const reg of regs) {
     reg.loaded = false;
     reg.reloadProgress = 0;
+    reg.degagement = degagement;
     reg.loadedAmmoUid = undefined;
     reg.chambered = undefined; // LDB 62 l.229, l.231
   }
@@ -2910,14 +2969,14 @@ export function spendChamberedRound(c: Combatant, weapon: Weapon, cat: Catalogue
   return (reg.chambered ?? 0) > 0;
 }
 
-/** CONSOMME une munition tirée LÀ OÙ ELLE VIT : le stock du poste servi (`mannedPoste.ammo`), décrémenté et vidé à 0, ou
+/** CONSOMME les `unites` tirées d'une munition LÀ OÙ ELLE VIT : le stock du poste servi (`mannedPoste.ammo`), décrémenté et vidé à 0, ou
  *  l'inventaire du tireur, par `retirerLesUnites`, son fait dit dans `a` sous `source` — source unique du décrément (tir
  *  individuel ET bordée). */
-export function consumeAmmo(c: Combatant, used: ItemInstance, a: Applique, source: SourceDuFait, cat: Catalogue): void {
+export function consumeAmmo(c: Combatant, used: ItemInstance, a: Applique, source: SourceDuFait, cat: Catalogue, unites = 1): void {
   if ((used.qty ?? 0) <= 0) return;
   const poste = c.mannedPoste;
-  if (!poste?.ammo?.some((i) => i.uid === used.uid)) return void retirerLesUnites(c, { [used.uid]: 1 }, a, source, cat);
-  used.qty = (used.qty ?? 0) - 1;
+  if (!poste?.ammo?.some((i) => i.uid === used.uid)) return void retirerLesUnites(c, { [used.uid]: unites }, a, source, cat);
+  used.qty = (used.qty ?? 0) - unites;
   if (used.qty <= 0) poste.ammo = poste.ammo.filter((i) => i.uid !== used.uid);
 }
 
@@ -2925,13 +2984,18 @@ export function consumeAmmo(c: Combatant, used: ItemInstance, a: Applique, sourc
  *  l'utilise ; arme à Dégâts « – » : ceux de la munition, AA 10 l.192) et Atouts fusionnés (ex. Empaleuse
  *  de la Flèche). Qualité de la munition : majorée, l'Indice de l'arme + `majoration` (`majoration` si l'arme ne
  *  l'a pas) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
- *  `reload` se redérive de la Recharge fusionnée. LDB 62 l.123, l.335 ; AA 08 l.496-497 */
-export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Weapon {
+ *  `reload` se redérive de la Recharge fusionnée. Les retraits de la munition (`removedQualities`) s'ajoutent à ceux de
+ *  l'arme ; un Atout payant ne vaut que choisi (`atoutChoisi`). LDB 62 l.123, l.335 ; AA 08 l.496-497 ; ADE I 08 l.80,
+ *  l.99 ; DPG 25 l.64 */
+export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Catalogue = catalogueDuProcessus(), atoutChoisi: string | undefined = undefined): Weapon {
   const ammo = sansMagieEndormie(objetAuProfilEffectif(munition, cat), cat);
+  const payants = ammo.qualities.filter((q) => entreeDe('trappings', munition.trappingId, cat)?.atoutsPayants?.some((id) => id === q.id));
+  const retenu = payants.find((q) => q.id === atoutChoisi);
   const w = weapon.damage;
   const a = ammo.damage;
   const qualities: QualityInstance[] = weapon.qualities.map((q) => ({ ...q }));
-  for (const q of ammo.qualities) {
+  for (const q of [...ammo.qualities, ...qualitesHorsArme(munition, weapon, cat)]) {
+    if (payants.includes(q) && q !== retenu) continue;
     const i = qualities.findIndex((x) => x.id === q.id && x.arg === q.arg);
     const deLArme = i < 0 ? undefined : qualities[i];
     const fusionnee: QualityInstance = q.majoration != null ? { id: q.id, value: (deLArme?.value ?? 0) + q.majoration }
@@ -2943,6 +3007,11 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
   const damage: WeaponDamageSpec = 'flat' in w
     ? { plusBF: w.plusBF || (a != null && 'plusBF' in a && a.plusBF), flat: w.flat + (a != null && 'flat' in a ? a.flat : 0) }
     : 'aucun' in w ? (a ?? w) : w; // arme « Spécial » (literal) → inchangée
-  const fusionnee: Weapon = { ...weapon, damage, qualities };
+  const fusionnee: Weapon = {
+    ...weapon, damage, qualities,
+    ...(ammo.removedQualities ? { removedQualities: [...new Set([...(weapon.removedQualities ?? []), ...ammo.removedQualities])] } : {}),
+    ...(ammo.onHitEffects ? { onHitEffects: [...(weapon.onHitEffects ?? []), ...ammo.onHitEffects] } : {}),
+    ...(payants.length ? { atoutsPayants: payants, atoutOptionnel: retenu?.id ?? SANS_ATOUT } : {}),
+  };
   return { ...fusionnee, reload: qualityIndice(fusionnee, 'recharge', cat) ?? 0 };
 }
