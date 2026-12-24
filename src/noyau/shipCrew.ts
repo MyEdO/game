@@ -355,7 +355,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   const { crew, troupe } = shipboardSouls(s);
   if (!s.vessel || !(crew + troupe)) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
-  const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
+  const rangee: BandPorteur = { monde: t('crew.lEquipage'), ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
   return [...pjs, {
     id: WORLD_STEP_OWNER,
     porteur: equipage,

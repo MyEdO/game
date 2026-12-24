@@ -212,6 +212,8 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     } as unknown as Extract<Flow, { kind: 'test' }>;
     expect(ouvrirLeTestDEquipage(get, set, noeud, 'Manœuvre')).toBe(true);
     expect(get().pendingCascade!.participants.map((s) => s.kind)).toEqual(['testDEquipage', 'mer-reparation-temporaire']);
+    const { participants } = get().pendingCascade!;
+    expect(participants[1]!.porteurDuMonde, 'le navire qui passe le Test est nommé').toBe(get().travelPlan!.vehicle!.label);
   });
 });
 

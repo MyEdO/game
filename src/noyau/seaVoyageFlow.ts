@@ -976,7 +976,7 @@ function buildOverspeedStep(get: Get, index: number): BuiltCascadeStep | undefin
   const row = overspeedRow(baseM, sea.effMToday, cat);
   if (!row) return undefined;
   return monoStep({
-    id: `mer-survitesse-${index}`, kind: 'mer-survitesse', monde: true, icon: 'voyage/navire-a-voile',
+    id: `mer-survitesse-${index}`, kind: 'mer-survitesse', monde: nomDe(hull), icon: 'voyage/navire-a-voile',
     label: composeRollLabel(hull, t('sv.overspeed'), { characteristic: 'endurance' }, cat),
     difficulty: row.difficulty,
     ligne: ligneDuVaisseau(hull, cat),
@@ -1016,7 +1016,7 @@ function buildFoulingStep(get: Get): BuiltCascadeStep | undefined {
   const plan = get().travelPlan!;
   const hull = garanti(plan.vehicle, plan.routeId, 'navire du voyage');
   return monoStep({
-    id: 'mer-salissures', kind: 'mer-salissures', monde: true, icon: 'voyage/navire-a-voile',
+    id: 'mer-salissures', kind: 'mer-salissures', monde: nomDe(hull), icon: 'voyage/navire-a-voile',
     label: composeRollLabel(hull, t('sv.foulingTest'), { characteristic: 'endurance' }, cat),
     difficulty: regle('mer-salissures-difficulte', cat),
     ligne: ligneDuVaisseau(hull, cat),
@@ -1072,7 +1072,7 @@ export function etapeDeLaReparationTemporaire(
   const { catalogue: cat } = get();
   if (!reparationTemporaireTient(hull, cat)) return undefined;
   return monoStep({
-    id, kind, monde: true, icon: 'voyage/reparer',
+    id, kind, monde: nomDe(hull), icon: 'voyage/reparer',
     label: composeRollLabel(hull, t('sv.reparationTemporaire'), { characteristic: 'endurance' }, cat),
     difficulty,
     ligne: ligneDuVaisseau(hull, cat),
@@ -2891,8 +2891,8 @@ export function reparerAuPort(get: Get, set: Set): void {
 const REPARATIONS_AU_PORT = (): PlayerText => t('codex.fiche.reparationsAuPort');
 
 /** Le constructeur naval qui répare `vessel` au port. MDG 13 l.643 ; MDG 15 l.255 */
-const constructeurDuPort = (vessel: CampaignVessel, cat: Catalogue): Extract<PorteurDeReparation, { monde: true }> => ({
-  monde: true, ligne: { test: METIER_DU_CONSTRUCTEUR_DE_NAVIRES, valeur: vessel.constructeurDEscale?.competence ?? reparationMaritime(cat).constructeurLocal },
+const constructeurDuPort = (vessel: CampaignVessel, cat: Catalogue): Extract<PorteurDeReparation, { monde: string }> => ({
+  monde: t('ecran.commerce.constructeur'), ligne: { test: METIER_DU_CONSTRUCTEUR_DE_NAVIRES, valeur: vessel.constructeurDEscale?.competence ?? reparationMaritime(cat).constructeurLocal },
 });
 
 /** MDG 13 l.643 ; MDG 15 l.255 */
@@ -3004,7 +3004,7 @@ type ReparationDuGroupe = { groupe: GroupeDuTest; test: VoieDuTest[]; monde?: ne
 
 type PorteurDeReparation =
   | ReparationDuGroupe
-  | { monde: true; groupe?: never; ligne: { test: RollRequest['test']; valeur: number } };
+  | { monde: string; groupe?: never; ligne: { test: RollRequest['test']; valeur: number } };
 
 /** Le Test de réparation `id`, de genre `kind`, tenu par `porteur`, sous le titre `titre` de son chantier. */
 function etapeDeReparation(
@@ -3107,7 +3107,7 @@ function devisDeReparationFluviale(
     : limite;
   const valeur = cale.constructeur;
   const porteur: PorteurDeReparation | null = voie === 'constructeur'
-    ? valeur === undefined ? null : { monde: true, ligne: { test: { skill: { id: 'metier', spec: CONSTRUCTION_DE_BATEAUX } }, valeur } }
+    ? valeur === undefined ? null : { monde: t('ecran.commerce.constructeur'), ligne: { test: { skill: { id: 'metier', spec: CONSTRUCTION_DE_BATEAUX } }, valeur } }
     : cale.materiauxPourLeGroupe ? reparateurDuGroupe(s.party, true, cat) : null;
   const refus: RaisonDuRefus | null = !porteur
     ? { motif: voie === 'constructeur' ? 'sansConstructeur' : cale.materiauxPourLeGroupe ? 'sansReparateur' : 'sansMateriaux' }

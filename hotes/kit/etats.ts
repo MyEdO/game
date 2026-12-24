@@ -687,3 +687,17 @@ export function ecarterLesNoms(porteurs: readonly { hote: HTMLElement; origine: 
     noms.style.marginTop = `${-(montees[i] ?? 0) / k}px`;
   });
 }
+
+/** La part d'une pile de noms que le champ montre, en deçà de laquelle elle est coupée. */
+const PILE_ENTIERE = 0.98;
+const GUETS = new WeakMap<HTMLElement, IntersectionObserver>();
+/** Voile (`coupee`) les noms des marques posées dans `champ`, un élément qui défile, tant que son bord les coupe : une pile s'y lit
+ *  entière ou pas du tout, sauf au survol de son porteur ou à son tour. Les piles déjà guettées le restent. */
+export function voilerLesNomsCoupes(champ: HTMLElement): void {
+  if (typeof IntersectionObserver === 'undefined') return;
+  const guet = GUETS.get(champ) ?? new IntersectionObserver((vues) => {
+    for (const v of vues) v.target.classList.toggle('coupee', v.intersectionRatio < PILE_ENTIERE);
+  }, { root: champ, threshold: PILE_ENTIERE });
+  GUETS.set(champ, guet);
+  champ.querySelectorAll('.marques-d-etat').forEach((noms) => guet.observe(noms));
+}
