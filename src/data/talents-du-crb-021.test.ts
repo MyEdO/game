@@ -22,6 +22,11 @@ describe('les Talents du CRB 021', () => {
     expect(lus.filter((t) => t.test?.matches.some((m) => !m.donne && !m.manual)).map((t) => t.id)).toEqual([]);
   });
 
+  it('hors du CRB, seul le Talent dont le texte même imprime le DR par Niveau le garde (MDG 09 l.54)', () => {
+    const autres = collectionDuCatalogue('talents', catalogueDuJeu5e()).filter((t) => t.source.book !== 'core-rulebook-5e');
+    expect(autres.filter((t) => t.test?.matches.some((m) => !m.donne && !m.manual)).map((t) => t.id)).toEqual(['commandant-emerite']);
+  });
+
   it('au cœur 4e, aucun Talent du LDB ne donne l’Avantage', () => {
     const ldb = collectionDuCatalogue('talents', catalogueDuBanc()).filter((t) => t.source.book !== 'core-rulebook-5e');
     expect(ldb.filter((t) => t.test?.matches.some((m) => m.donne)).map((t) => t.id)).toEqual([]);

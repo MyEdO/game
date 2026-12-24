@@ -28,6 +28,10 @@ import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles, sortsOuverts } from './sortsDuPnj';
 import { activeLoadout, canauxDuDomaine, deuxMainsUtilisables } from './items';
 import type { RaisonDuRefus } from './journal';
+import { carrieresAtteintes } from './advancement';
+import { slotCovers, talentSlotsUpTo } from './careerSlots';
+import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';
+import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { nomDe } from './nom';
 import { competencesDeBase } from './skills';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -50,6 +54,22 @@ export interface CasterTalent {
   niveau: number;
   /** Ce que coûtent ses Sorts ; absent : rien. */
   apprentissage?: Apprentissage;
+  /** Les seuls Sorts que ses Carrières lui laissent de ce Talent (`sortsDuTalentBorne`) ; absent : tous. */
+  sortsAdmis?: readonly string[];
+}
+
+/** Les seuls Sorts du Talent `talent` que les Carrières de `c` lui laissent (`talentBorne`) ; `undefined` si aucune ne le
+ *  borne, ou si une autre qu'il a prise l'offre à l'un de ses Niveaux. CRB 071 l.289 */
+function sortsDuTalentBorne(c: Combatant, talent: RefDesignee, cat: Catalogue): readonly string[] | undefined {
+  const siennes = Object.keys(carrieresAtteintes(c)).map((id) => {
+    const borne = entreeDe('careers', id, cat)?.talentBorne;
+    return { id, borne: borne && borne.talent.id === talent.id && memeSpecialisation(borne.talent.spec, talent.spec) ? borne : undefined };
+  });
+  const bornes = siennes.flatMap(({ borne }) => borne?.sorts ?? []);
+  if (!bornes.length) return undefined;
+  const ouverte = siennes.some(({ id, borne }) => !borne
+    && talentSlotsUpTo(entreesDeNiveau(id, cat), Infinity, cat).some((s) => slotCovers(s, talent.id, talent.spec, cat)));
+  return ouverte ? undefined : bornes;
 }
 
 /** Talents de lanceur du porteur — lus du REGISTRE de talents (castingKind), specs = `spec` de l'instance
@@ -59,7 +79,11 @@ export function casterTalents(c: Combatant, cat: Catalogue = catalogueDuProcessu
   for (const t of effectiveTalents(c, cat)) {
     const combat = entreeDe('talents', t.talentId, cat)?.combat;
     if (!combat?.castingKind) continue;
-    out.push({ kind: combat.castingKind, spec: t.spec || undefined, talentId: t.talentId, niveau: t.times ?? 1, ...(combat.apprentissage ? { apprentissage: combat.apprentissage } : {}) });
+    const sortsAdmis = sortsDuTalentBorne(c, { id: t.talentId, spec: t.spec }, cat);
+    out.push({
+      kind: combat.castingKind, spec: t.spec || undefined, talentId: t.talentId, niveau: t.times ?? 1,
+      ...(combat.apprentissage ? { apprentissage: combat.apprentissage } : {}), ...(sortsAdmis ? { sortsAdmis } : {}),
+    });
   }
   return out;
 }
@@ -176,8 +200,9 @@ function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
   return spell.family === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
 }
 
-/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 ; VDM 02 l.381, l.499 ; CRB 021 l.744 ; CRB 070 l.397 */
-export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'apprentissage'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 ; VDM 02 l.381, l.499 ; CRB 021 l.744 ; CRB 070 l.397 ; CRB 071 l.289 */
+export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'apprentissage' | 'sortsAdmis'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (t.sortsAdmis && !t.sortsAdmis.includes(spell.id)) return false;
   const fam = familyOf(spell);
   if (t.kind === 'chaos') {
     if (fam === 'arcane') return arcaneDomainsOf(spell, cat) === null;

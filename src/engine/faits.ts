@@ -410,7 +410,7 @@ export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
   | { objet: ObjetTenu; issue: IssueDObjet; valeur: -1 | 0 }
   /** La pièce d'uid `objet.uid` qu'un dé menace d'un PA perdu à `lieu`. ADE3 27 l.21 */
   | { objet: ObjetTenu & { uid: string }; lieu: HitLocation; issue: 'menacee'; valeur: 0 }
-  /** L'objet remis en état chez un artisan ; `pa`, les PA que sa cible lui a rendus elle-même. ADE3 24 l.11-24 */
+  /** L'objet remis en état chez un artisan ; `pa`, les points que sa cible lui a rendus elle-même. ADE3 24 l.11-24 ; CRB 031 l.17 */
   | { objet: ObjetTenu; issue: 'reparee'; valeur: 1; pa?: number }
   /** L'armure ajustée à la cible chez un artisan ; `pa`, les PA d'ouvrage que la cible a faits elle-même, `reste`, ceux qui
    *  restent à faire, et `pour`, le compagnon à qui elle l'ajuste. ADE3 22 l.27 */
@@ -637,7 +637,7 @@ export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession |
 }
 
 /** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
- *  `objet`, à qui elle a rendu `pa` PA ; une pièce d'armure ne se lâche pas. */
+ *  `objet`, à qui elle a rendu `pa` points ; une pièce d'armure ne se lâche pas. */
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee' | 'epargnee'): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: 'reparee', pa?: number): FaitDObjet;

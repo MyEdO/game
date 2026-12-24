@@ -2343,6 +2343,8 @@ Certaines Maladresses (voir LDB 14, p. 160) ou Sorts peuvent endommager une arme
 - **Réparation** : « Les armes peuvent être réparées par des artisans appropriés pour **10 % du coût de l'arme par point de Dégâts subi**. Les armes réduites à l'état d'Armes improvisées **ne peuvent pas être réparées**. »
 - **Auto-réparation** : « Vous pouvez aussi rafistoler vos propres armes si vous possédez la **Compétence Métier**, les **Outils de Profession** et un **Atelier approprié** (pour plus qu'un simple point de Dégât). »
 
+**Arbitrage maison** (révisable, #7376) : le livre ne dit ni quel Métier ni en combien de temps ; le jeu demande Métier (Forgeron) et 5 DR de travail par point de Dégâts, comptés en heures sans Test par la règle optionnelle `reparation-dr-par-heure`.
+
 > *L'Atout **Incassable** (LDB 62 l.260-262) exempte une arme de tout dégât/corrosion/destruction. L'Atout **Solide(N)** (LDB 60) absorbe les N premiers Points de Dégâts sans pénalité.*
 
 ### Annexe — règles connexes de groupes d'armes (au contexte d'Allonge/Portée)

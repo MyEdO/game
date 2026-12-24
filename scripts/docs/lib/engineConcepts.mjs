@@ -181,6 +181,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/relations.ts', 'Relations entre entités'],
   ['src/engine/remedesDuCommerce.ts', 'Remèdes du commerce : groupe de symptômes, prix et Difficulté'],
   ['src/engine/recharge.ts', 'Recharge d’un pouvoir d’objet : usages par période'],
+  ['src/engine/regeneration.ts', 'Régénération d’une Blessure critique entière'],
   ['src/engine/repair.ts', 'Réparation'],
   ['src/engine/rest.ts', 'Repos'],
   ['src/engine/reverseToken.ts', "Jeton d'inversion (test)"],

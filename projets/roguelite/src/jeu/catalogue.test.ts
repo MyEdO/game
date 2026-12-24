@@ -70,13 +70,13 @@ describe('le catalogue', () => {
       const sorts = sortsDeLaVoieAuPlan(v);
       expect(sorts.length, v.spec).toBeGreaterThan(0);
       if (v.talent === 'magie-des-arcanes') expect(sorts.length, v.spec).toBeLessThanOrEqual(6);
-      const ouverts = sortsDeLaVoie(v.talent, v.spec);
+      const ouverts = sortsDeLaVoie(v.talent, v.spec, JEU);
       const auPlan = sortsDuPlanDe(v.carriere).filter((p) => ouverts.includes(p.id));
       const niveauDuTalent = pasDuPlan(planDe({ career: v.carriere })!).find((p) => p.achat.genre === 'talent' && p.achat.ref.id === v.talent)?.niveau;
       expect(sorts, v.spec).toEqual(auPlan.length ? auPlan : ouverts.map((id) => ({ id, niveau: niveauDuTalent })));
     }
     const carrieres = [...new Set(VOIES.map((v) => v.carriere))];
-    const ouverts = VOIES.flatMap((v) => sortsDeLaVoie(v.talent, v.spec));
+    const ouverts = VOIES.flatMap((v) => sortsDeLaVoie(v.talent, v.spec, JEU));
     expect(carrieres.flatMap((c) => sortsDuPlanDe(c).filter((s) => !ouverts.includes(s.id)).map((s) => `${c} : ${s.id}`))).toEqual([]);
     for (const id of SORTS_MINEURS) expect(refLabel('spells', { id })).not.toBe(id);
   });
@@ -97,7 +97,7 @@ describe('la Salle d’armes et les sorts de la voie', () => {
     const niveau2 = voie.filter((s) => s.niveau <= 2).map((s) => s.id);
     expect(niveau2.length).toBeGreaterThan(0);
     expect(sortsProposes(e, e.heros(h.c.id)!)).toEqual(niveau2);
-    const horsSelection = sortsDeLaVoie('magie-des-arcanes', 'feu').find((id) => !voie.some((s) => s.id === id))!;
+    const horsSelection = sortsDeLaVoie('magie-des-arcanes', 'feu', e.etat.catalogue).find((id) => !voie.some((s) => s.id === id))!;
     expect(acheter(e, h.c.id, { genre: 'sort', id: horsSelection })).toBe('La salle d’armes n’enseigne pas ce sort à ce héros.');
     expect(acheter(e, h.c.id, { genre: 'sort', id: niveau2[0] })).toBeNull();
     expect(e.heros(h.c.id)!.c.spells).toContain(niveau2[0]);

@@ -1,7 +1,7 @@
 /**
  * La réparation d'une armure par un héros (#7468) : son Métier, ses outils, l'atelier de la plate, ses heures, son Test
- * étendu d'une heure par Test et son Activité. LDB 63 l.66 ; ADE3 24 l.5-30 ; CRB 031 l.21 ;
- * CRB 021 l.688
+ * étendu d'une heure par Test et son Activité ; la même voie pour une arme. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 24 l.5-30 ;
+ * CRB 031 l.17, l.21 ; CRB 021 l.688
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -141,13 +141,81 @@ describe('sans la règle des armures d’ADE3 : à ses heures, sans Test (LDB 63
     expect(banc.getState().lastUpkeepDay).toBe(dayIndex(tard) + 1);
   });
 
-  it('le geste s’offre à toute armure abîmée, jamais à l’intacte, à l’Armure du Chaos ni au cœur 5e', () => {
+  it('le geste s’offre à toute armure abîmée, jamais à l’intacte ni à l’Armure du Chaos', () => {
     const chaos = { ...plastron(), uid: 'chaos', subType: 'armure-du-chaos' };
     const h = heros('Forgeron', [plastron(), objet('heaume'), chaos, outils()], 'forgeron');
     const s = aBourg([h], { forgeron: true }).getState();
-    const offre = (etat: Jeu, uid: string) => gestesDeLObjet(etat, h.id, uid)!.reparer;
-    expect([offre(s, 'plastron'), offre(s, 'heaume'), offre(s, 'chaos')]).toEqual([{ geste: { verbe: 'reparerParLeMetier', args: ['plastron'] }, refus: null }, null, null]);
-    expect(offre({ ...s, catalogue: catalogueDuJeu5e() } as Jeu, 'plastron')).toBeNull();
+    const offre = (uid: string) => gestesDeLObjet(s, h.id, uid)!.reparer;
+    expect([offre('plastron'), offre('heaume'), offre('chaos')]).toEqual([{ geste: { verbe: 'reparerParLeMetier', args: ['plastron'] }, refus: null }, null, null]);
+  });
+});
+
+const epee = (degats: number) => objet('epee', { damageTaken: degats });
+const degatsDe = (banc: Banc) => banc.getState().party.flatMap((h) => h.items ?? []).find((i) => i.uid === 'epee')?.damageTaken;
+/** Pose le Round courant à `dr` DR et le valide. */
+function jouerLeRound(banc: Banc, dr: number): void {
+  const p = banc.getState().pendingExtendedTest!;
+  banc.setState({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...p.rounds[p.rounds.length - 1], result: { target: 50, roll: 13, sl: drFixe(dr), success: verdictFixe(dr >= 0) } }] } });
+  banc.actions.jetValider('testEtendu');
+}
+
+describe('une arme au cœur 4e : à ses heures, sans Test (LDB 62 l.135)', () => {
+  const forgeron = (degats: number, plus: ItemInstance[] = [objet('outils-professionnels')]) => [heros('Forgeron', [epee(degats), ...plus], 'forgeron')];
+
+  it('un point de Dégâts se répare sans atelier, en une heure', () => {
+    const banc = aBourg(forgeron(1));
+    banc.actions.reparerParLeMetier('epee');
+    expect([refusDit(banc), degatsDe(banc), banc.getState().gameTime - SOIR]).toEqual([undefined, undefined, HEURE]);
+    expect(reparees(banc.getState())).toEqual([1]);
+  });
+
+  it('au-delà d’un point, l’atelier ; sans outils ni Métier, rien ; l’arme improvisée ne se répare plus', () => {
+    const textes = entreeDe('regles', 'reparer-une-arme-par-le-metier', catalogueDuBanc())!.reparation!;
+    const refus = (party: Combatant[], forge = false) => refusDeReparerParLeMetier(aBourg(party, { forgeron: forge }).getState(), 'epee');
+    expect(refus(forgeron(2))).toEqual({ motif: 'accesReserve', texte: textes.atelier!.refus!.texte });
+    expect(refus(forgeron(2), true)).toBeNull();
+    expect(refus(forgeron(2, []), true)).toEqual({ motif: 'accesReserve', texte: textes.refus!.texte });
+    expect(refus([heros('Tailleur', [epee(1), objet('outils-professionnels')], 'tailleur')])).toMatchObject({ motif: 'nonTentable' });
+    expect(refus(forgeron(4), true)).toMatchObject({ motif: 'irreparable' });
+  });
+
+  it('sous la règle des armures d’ADE3, l’arme garde ses heures sans Test', () => {
+    const banc = aBourg(forgeron(2), { forgeron: true, catalogue: catADE3 });
+    banc.actions.reparerParLeMetier('epee');
+    expect([banc.getState().pendingExtendedTest, degatsDe(banc), banc.getState().gameTime - SOIR]).toEqual([null, undefined, 2 * HEURE]);
+  });
+});
+
+describe('au cœur 5e : un Test étendu Accessible de Métier (Forgeron), 5 DR par point, une heure par Test (CRB 031 l.17, l.21)', () => {
+  const a5e = (items: ItemInstance[], { metier = 'forgeron', forgeron = true } = {}) => aBourg([heros('Artisan', [...items, objet('outils-professionnels')], metier)], { forgeron, catalogue: catalogueDuJeu5e() });
+
+  it('l’arme : arrêté à 6 DR sur 10, il en répare un point et compte ses heures', () => {
+    const banc = a5e([epee(2)]);
+    banc.actions.reparerParLeMetier('epee');
+    expect(banc.getState().pendingExtendedTest).toMatchObject({ drCible: 10, drComptes: 2, skill: { id: 'metier', spec: 'forgeron' } });
+    jouerLeRound(banc, 3);
+    jouerLeRound(banc, 3);
+    banc.actions.jetAnnuler('testEtendu');
+    expect([degatsDe(banc), banc.getState().gameTime - SOIR]).toEqual([1, 2 * HEURE]);
+    expect(reparees(banc.getState())).toEqual([1]);
+  });
+
+  it('l’atelier au-delà d’un point de Dégâts d’une arme, et pour la plate', () => {
+    const refus = (item: ItemInstance, options = {}) => refusDeReparerParLeMetier(a5e([item], options).getState(), item.uid);
+    const sansForge = { forgeron: false };
+    const [plate, mailles] = ['plastron', 'cotte-de-mailles'].map((id) => objet(id, { usure: { corps: 1 } }));
+    expect([epee(1), epee(2), mailles, plate].map((item) => refus(item, sansForge)?.motif ?? null)).toEqual([null, 'accesReserve', null, 'accesReserve']);
+    expect([epee(2), plate].map((item) => refus(item))).toEqual([null, null]);
+  });
+
+  it('l’armure, de cuir comprise, au Métier (Forgeron) : 5 DR par PA', () => {
+    const veste = () => objet('veste-de-cuir', { usure: { corps: 1, brasG: 1 } });
+    expect(refusDeReparerParLeMetier(a5e([veste()], { metier: 'tailleur' }).getState(), 'veste-de-cuir')).toMatchObject({ motif: 'nonTentable' });
+    const banc = a5e([veste()]);
+    banc.actions.reparerParLeMetier('veste-de-cuir');
+    expect(banc.getState().pendingExtendedTest).toMatchObject({ drCible: 10, drComptes: 2 });
+    jouerLeRound(banc, 10);
+    expect([banc.getState().pendingExtendedTest, usureDe(banc.getState(), 'veste-de-cuir'), banc.getState().gameTime - SOIR]).toEqual([null, undefined, HEURE]);
   });
 });
 

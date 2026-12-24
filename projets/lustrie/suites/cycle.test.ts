@@ -263,7 +263,7 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 
 it.each([
   ['terres-des-cendres', 'victoire', 2, 40],
-  ['bassins-de-jade', 'fuite', 4, 0],
+  ['bassins-de-jade', 'fuite', 4, -30],
 ])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, graine, renfort) => {
   const o = ouvrir(graine);
   const etat = o.partie.etat;
@@ -274,8 +274,8 @@ it.each([
     choisir(lieu);
     choisir('entrerAuSite');
     passer();
-    if (renfort) agir(o.partie.jouerLeFlowDeScene({
-      label: 'Un groupe aguerri',
+    agir(o.partie.jouerLeFlowDeScene({
+      label: 'Le groupe à la force que l’issue demande',
       flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: (['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance'] as const)
         .map((characteristic) => ({ op: 'charMod' as const, characteristic, mod: renfort, durationHours: 24 })) }]),
     }));
