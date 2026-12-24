@@ -9,6 +9,9 @@
       "note": "LDB 51 l.178-189"
     },
     "procedure": "route",
+    "tableDeCoque": {
+      "id": "vehicule-a-quatre-roues"
+    },
     "decor": {
       "relief": [
         "relief-montagnes",

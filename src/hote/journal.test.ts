@@ -660,12 +660,12 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   const rangeesMaritimes = rangeesDeCritiqueDeCoque(catalogueDuProcessus()).flatMap(({ document, rangee }) => (document.tables.includes('navire') ? [{ loc: document.localisation.id, rangee }] : []));
 
   it('chaque forme dit sa Localisation, sa rangée et l’Indice d’Éclats qui s’applique, ponctuée une fois (MDG 13 l.664/696)', () => {
-    expect(redigerLEntree(critique())).toBe('Critique navire (coque) : rangee-de-test.');
-    expect(redigerLEntree(critique({ eclats: 4 }))).toBe('Critique navire (coque) : rangee-de-test — Éclats 4.');
-    expect(redigerLEntree(critique({ rangee: { category: RANGEES, id: 'rangee !' } }))).toBe('Critique navire (coque) : rangee !');
+    expect(redigerLEntree(critique())).toBe('Critique de véhicule (coque) : rangee-de-test.');
+    expect(redigerLEntree(critique({ eclats: 4 }))).toBe('Critique de véhicule (coque) : rangee-de-test — Éclats 4.');
+    expect(redigerLEntree(critique({ rangee: { category: RANGEES, id: 'rangee !' } }))).toBe('Critique de véhicule (coque) : rangee !');
     const { loc, rangee } = garanti(rangeesMaritimes.find((r) => r.loc !== 'coque' && !/[!?…]$/.test(r.rangee.label)), 'maritime', 'rangée hors coque sans ponctuation forte');
     expect(redigerLEntree(critique({ localisation: loc, rangee: { category: RANGEES, id: rangee.id } })))
-      .toBe(`Critique navire (${refLabel('localisationsDeCoque', { id: loc })}) : ${rangee.label}.`);
+      .toBe(`Critique de véhicule (${refLabel('localisationsDeCoque', { id: loc })}) : ${rangee.label}.`);
     expect(tonDeLEntree(critique())).toBe('neutre');
   });
 
@@ -677,7 +677,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
       const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, makeRNG(1), idsDeTest, null, { shrapnelHit: [], ...(equipageEpargne ? { equipageEpargne } : {}) });
       expect(faitsDe(out.lines).filter((f) => f.genre === 'blessures'), `${cas} : personne n’est touché`).toEqual([]);
       expect(critiquesDeNavireDe(out.lines), cas).toEqual([{ ...tire.critique, eclats: rangee.shrapnel }]);
-      expect(lignes(out.lines), cas).toContain(`Critique navire (${refLabel('localisationsDeCoque', { id: loc })}) : ${rangee.label} — Éclats ${rangee.shrapnel}.`);
+      expect(lignes(out.lines), cas).toContain(`Critique de véhicule (${refLabel('localisationsDeCoque', { id: loc })}) : ${rangee.label} — Éclats ${rangee.shrapnel}.`);
     }
   });
 
@@ -693,7 +693,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: { localisation: 'equipage', marin: fixtureText('Marin') } })).toBe('Équipage touché : Marin encaisse le coup.');
     expect(redigerLEntree(critique({ repliSansExpose: true }))).toBe(`Coup à l'Équipage qui n'atteint aucun marin : il porte sur coque. ${tete}`);
     expect(redigerLEntree(critique({ stationsFermees: ['cale'] })))
-      .toBe(`${tete} Coup à l'Équipage sur ${refLabel('stations', { id: 'cale' })}, que ce bateau n'a pas : personne n'est touché.`);
+      .toBe(`${tete} Coup à l'Équipage sur ${refLabel('stations', { id: 'cale' })}, que ce véhicule n'a pas : personne n'est touché.`);
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
@@ -705,7 +705,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     // @ts-expect-error une rangée se désigne dans sa catégorie Codex, jamais par son seul id
     const rangee: CritiqueDuNavire = { localisation: 'coque', rangee: 'rangee-de-test' };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critiqueDeNavire`
-    const phrase: EntreeDuJournal = { sorte: 'critiqueDeNavire', critique: 'Critique navire (coque) : Coque abîmée.' };
+    const phrase: EntreeDuJournal = { sorte: 'critiqueDeNavire', critique: 'Critique de véhicule (coque) : Coque abîmée.' };
     expect([rangee, phrase]).toHaveLength(2);
   });
 });

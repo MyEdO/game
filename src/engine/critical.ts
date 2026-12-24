@@ -271,7 +271,7 @@ export function regimeDePorteur(
 ): RegimeDePorteur {
   const porteur = porteurDeCritique(c);
   const regime = REGIMES_DE_PORTEUR[porteur];
-  const critiqueAZero = porteur === 'coque' ? tableDeLaCoque(c, undefined, cat)?.critiqueAZero : undefined;
+  const critiqueAZero = porteur === 'coque' ? tableDeLaCoque(c, cat)?.critiqueAZero : undefined;
   return critiqueAZero ? { ...regime, aZeroToutCoup: critiqueAZero === 'toutCoup', depassement: critiqueAZero === 'depassement' } : regime;
 }
 

@@ -1800,6 +1800,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ stacks: z.literal('self') }), { stacks: { label: "cumuls" } }), 'optionsDeFormule', 'stacks'),
       marquerProduit(nommerChamps(z.strictObject({ engagedAdvantageGap: z.literal(true) }), { engagedAdvantageGap: { label: "écart d’Avantage au contact" } }), 'optionsDeFormule', 'engagedAdvantageGap'),
       marquerProduit(nommerChamps(z.strictObject({ woundsDealt: z.literal(true) }), { woundsDealt: { label: "Blessures infligées" } }), 'optionsDeFormule', 'woundsDealt'),
+      // EDOC 07 l.347.
+      marquerProduit(nommerChamps(z.strictObject({ degatsDuCoup: z.literal(true) }), { degatsDuCoup: { label: "Dégâts du coup" } }), 'optionsDeFormule', 'degatsDuCoup'),
       // MDG 15 l.33.
       marquerProduit(nommerChamps(z.strictObject({ blessuresMax: z.literal(true) }), { blessuresMax: { label: "Blessures maximales" } }), 'optionsDeFormule', 'blessuresMax'),
       // #5347.
@@ -1812,7 +1814,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
     ),
     // LDB 09 l.97 ; LRCC 23 l.197.
-    ...(dialecte === 'tirage' || dialecte === 'auDR' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation'), z.literal('auteur')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation'), z.literal('auteur')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+    ...(dialecte === 'auDR' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
     // MDG 15 l.245.
     ...(dialecte !== 'tirage' && dialecte !== 'lie' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
     // #6215 ; ISS 09 l.49.

@@ -772,7 +772,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...marche(p, cat),
     ...(cle === 'port' ? escale(etat) : []),
     ...(cle === 'marcheDeTerre' && etat.vessel && avitaillementEnVue(etat, etat.vessel).carburants.length ? avitaillement(etat) : []),
-    ...voyage(p, cat, navire),
+    ...voyage(p, navire, cat),
     ...incidentDeNavigation(etat, cle),
     ...annoncesDeLEtape(etat, cle, jets),
     ...ecartDePoursuite(etat, cle),
@@ -1556,7 +1556,7 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
  *  (`scene` : son paysage, le ciel du moment, le jour de route, la météo et le moment du jour, un jour de route par
  *  nuit passée en route) ; puis le titre de sa carte et sa carte (`carteDuVoyage`), la distance qui reste avant l'arrivée dans son unité,
  *  le choix de sa cadence, celle qu'il joue pressée, et sa frise (`friseDuVoyage`). */
-function voyage(p: Projection, cat: Catalogue, navire: Plan['navire']): Element[] {
+function voyage(p: Projection, navire: Plan['navire'], cat: Catalogue): Element[] {
   const v = p.voyage;
   if (!v) return [];
   const dernier = v.journees[v.journees.length - 1];

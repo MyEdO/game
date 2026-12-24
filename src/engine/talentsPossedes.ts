@@ -1,13 +1,10 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
-import type { TraitPose } from '../data/schemas/grammaire/reference';
 import type { Disease } from './disease';
 import { usagesDeSeancePris, type PorteurDUsages } from './usagesDeSeance';
 import type { PassiveMod } from './ops';
-import { resoudreTrait, type PorteurDeTraits, type PoseTiree, type TraitInstance } from './statEntry';
-import { caracDeProfil } from './characteristics';
-import { indiceSurLeProfil } from './formule';
+import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { passifsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
 import { sourceSuspended, effetsAgissants } from './suspension';
@@ -16,7 +13,6 @@ import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
 import { DIFFICULTY_LADDER } from './tests';
 import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, Difficulty, ItemInstance, TalentInstance, Weapon, WeaponLoadout } from './types';
-import { isHeld } from './weaponLoad';
 
 /** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
 export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
@@ -193,22 +189,11 @@ function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): 
   });
 }
 
-/** La pose d'un Trait qu'un objet tenu confère, son Indice formulé lu par `indice` : elle n'a pas de fourchette
- *  (`trappings.passive`), sa lecture ne tire aucun dé. #7491 */
-const poseSansFourchette = ({ plage: _plage, value, confere, ...pose }: TraitPose, indice: PorteurDeTraits['indice']): PoseTiree => ({
-  ...pose,
-  ...(value === undefined ? {} : { value: indice(value) }),
-  ...(confere ? { confere: confere.map((t) => poseSansFourchette(t, indice)) } : {}),
-});
-
-/** Traits de créature que `c` porte : les siens, puis ceux que confèrent ses Talents (`traitsConferes`) et le `passive`
- *  de ses objets tenus (`isHeld`), dérivés à la lecture ; un Trait dérivé que `c` porte déjà n'est pas répété. L'Indice
- *  formulé d'un objet se lit sur le profil nu (`caracDeProfil`). LDB 10 l.506, l.548 ; #7491 */
+/** Traits de créature que `c` porte : les siens, dont ceux de ses objets (`synchroniserLesTraitsDesObjets`), puis ceux que
+ *  confèrent ses Talents (`traitsConferes`), dérivés à la lecture ; un Trait dérivé que `c` porte déjà n'est pas répété.
+ *  LDB 10 l.506, l.548 */
 export function traitsPortes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
-  const indice = indiceSurLeProfil((k) => caracDeProfil(c, k, cat), cat);
-  const desObjets = (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((it) =>
-    (it.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? resoudreTrait(poseSansFourchette(op.trait, indice), {}, cat) : [])));
-  return [...traitsConferes(c, cat), ...desObjets].reduce<TraitInstance[]>((portes, t) => (
+  return traitsConferes(c, cat).reduce<TraitInstance[]>((portes, t) => (
     portes.some((p) => p.id === t.id && memeSpecialisation(p.arg, t.arg) && p.value === t.value) ? portes : [...portes, t]), [...(c.traits ?? [])]);
 }
 

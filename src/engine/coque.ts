@@ -30,8 +30,9 @@ export type ProcedureDeVoie = EntreeDuDataset<'voiesDeDeplacement'>['procedure']
 export const procedureDeLaVoie = (voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): ProcedureDeVoie =>
   entreeDe('voiesDeDeplacement', voie, cat)?.procedure ?? 'route';
 
-/** La voie `voie` se fait-elle par la route (`procedureDeLaVoie`) ? */
-export const estParLaRoute = (voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => procedureDeLaVoie(voie, cat) === 'route';
+/** La voie `voie` se fait-elle par la route ; sans voie, oui. */
+export const estVoieTerrestre = (voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  procedureDeLaVoie(voie, cat) === 'route';
 
 /** La voie d'un trajet sans véhicule : la première que joue la route. LDB 51 l.178-189 */
 export const voieSansVehicule = (cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'voiesDeDeplacement'> | undefined =>

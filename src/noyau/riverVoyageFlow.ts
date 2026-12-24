@@ -41,7 +41,7 @@ import {
   appliquerLaReparationTemporaire,
   poserLaReparationTemporaire,
   VOIE_D_EAU,
-  synchroniserAvariesDuNavire,
+  rechargerLesAvariesDuNavire,
 } from './seaVoyageFlow';
 import { estUnAeronef } from '../engine/airNavigation';
 import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
@@ -202,7 +202,7 @@ function riverHull(vessel: Jeu['vessel'], ficheDeRoute: VehicleData, voie: strin
   if (navire) {
     lierLaCoqueDeCampagne(coque, navire);
     coque.label = nomDuNavire(navire, cat);
-    synchroniserAvariesDuNavire(coque, navire, cat);
+    rechargerLesAvariesDuNavire(coque, navire, cat);
     coque.upgrades = navire.upgrades ? [...navire.upgrades] : undefined;
   }
   return coque;

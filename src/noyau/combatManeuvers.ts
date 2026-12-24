@@ -125,11 +125,11 @@ import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } f
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet, type GameOp } from '../engine/ops';
 import {
+  evalCondition,
   flowHasFreeAttack,
   issuesDuFlow,
   type BrancheOuverte,
   type NoeudABranches,
-  evalCondition,
 } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { groupAdvantage } from '../engine/advantagePool';
@@ -698,11 +698,11 @@ export function resolveManeuver(
     if (!atk || !def.defense || def.defense === 'resist') { lines.push(...toucher()); return; }
     const reaction = reactionDe(tgt, def.defense, cat);
     lines.push(...(reaction
-      ? reagirSansFenetre(get, set, tgt, reaction, atk, rng, (jet, opposition) => [
-        entreeDOppositionFigee({ aT: atk, attackerName: nomDe(attacker), attackerLabel: dataLabel(def.label) },
-          campDuJet(nomDe(tgt), { teste: reaction.teste, difficulte: 'intermediaire' }, jet), opposition.winner, cat),
-        ...(opposition.attackerWins ? toucher(opposition.netSL) : manquer()),
-      ])
+      ? reagirSansFenetre(get, set, tgt, reaction, atk, rng, (jet, opposition) => {
+        lines.push(entreeDOppositionFigee({ aT: atk, attackerName: nomDe(attacker), attackerLabel: dataLabel(def.label) },
+          campDuJet(nomDe(tgt), { teste: reaction.teste, difficulte: 'intermediaire' }, jet), opposition.winner, cat));
+        return opposition.attackerWins ? toucher(opposition.netSL) : manquer();
+      })
       : atk.success ? toucher(atk.sl) : manquer()));
   };
 

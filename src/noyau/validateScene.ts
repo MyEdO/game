@@ -1,3 +1,4 @@
+import { estVoieTerrestre, procedureDeLaVoie } from '../engine/coque';
 import {
   dansLaZoneJouable,
   heightAt,
@@ -69,7 +70,6 @@ import { memoByRefDeps } from './monde/sceneMemo';
 import { sceneEnJeu } from './lisiere';
 import { dangersDeLaRoute, placeDeLAdversaire } from './bandeDeRencontre';
 import { perilDuJour } from './rencontresDeVoyage';
-import { estParLaRoute, procedureDeLaVoie } from '../engine/coque';
 import { MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { allMusicDefs } from '../data/schemas/sons/musique';
 
@@ -333,7 +333,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
           addWm(r.id, `Route « ${r.id} » → la rencontre d'embuscade « ${amb.encounter} » attend un adversaire, que la mer ne tire pas : nomme ses participants`);
         else if (dangers && !dangers.candidats.length && placeDeLAdversaire(target, rencontre))
           addWm(r.id, `Route « ${r.id} » → aucun agresseur de ses milieux ne tient sous la valeur des rencontres de sa région (${dangers.valeur}) : l'embuscade « ${amb.encounter} » serait vide`);
-      } else if (dangers && estParLaRoute(r.voie?.id, cat) && peutTomberDansUneEmbuscade(worldMap, r, cat))
+      } else if (dangers && estVoieTerrestre(r.voie?.id, cat) && peutTomberDansUneEmbuscade(worldMap, r, cat))
         addWm(r.id, `Route « ${r.id} » → sa région dit la valeur de ses rencontres et ses tables peuvent tendre une embuscade, mais la route n'en déclare aucune : pose-lui sa scène d'embuscade`);
     }
     // DÉPART DU GROUPE d'une scène-DESTINATION. Le runtime replie toujours (`noyau/entreeEnScene.ts` : `lancerLaScene`
