@@ -44,7 +44,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { inanimateCombatant } from '../engine/inanimate';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Equipe } from '../engine/relations';
@@ -123,7 +123,7 @@ function makeArmy(name: string, startMight: number, cat: Catalogue): MassBattleA
 function armyWithMightDelta(a: MassBattleArmy, delta: number, idNeuf: FabriqueDId, cat: Catalogue): MassBattleArmy {
   if (delta === 0) return a;
   const combatant = cloneArmyCombatant(a.combatant);
-  appliquerLesOps(combatant, [delta > 0 ? { op: 'heal', amount: delta } : { op: 'wounds', amount: -delta }], { idNeuf, auteurId: null, catalogue: cat });
+  applyOps(combatant, [delta > 0 ? { op: 'heal', amount: delta } : { op: 'wounds', amount: -delta }], { idNeuf, auteurId: null, catalogue: cat });
   return { ...a, combatant };
 }
 
@@ -848,7 +848,7 @@ function appliquerLeRassemblement(get: Get, set: Set, step: CascadeStep & { resu
   if (heal > 0) {
     // HÉROS (pas la coque) : `applyOps` sur une copie entière, réveil et États compris.
     const healed = structuredClone(hero);
-    lines.push(...appliquerLesOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat }));
+    lines.push(...applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat }));
     set((s) => ecrireActeur(s, hero.id, () => healed));
   }
   set({ massBattle: { ...mb, ralliedHeroes: uniq([...mb.ralliedHeroes, hero.id]) } });

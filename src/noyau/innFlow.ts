@@ -4,7 +4,7 @@ import { battleRng } from './battleRng';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { activityById } from '../engine/activities';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
-import { appliquerLesOps, type GameOp } from '../engine/ops';
+import { applyOps, type GameOp } from '../engine/ops';
 import { openPartyTest } from './rollSeam';
 import { generateTradeRumour } from './landMarketFlow';
 import { lieuDuGroupe } from './worldMap';
@@ -62,7 +62,7 @@ export const TABLES = {
       const applique: Applique = [];
       if (def?.failExtenue && hero) {
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 08 l.133
-        applique.push(...appliquerLesOps(hero, [op], {
+        applique.push(...applyOps(hero, [op], {
           idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
         }));
         set({ party: [...get().party] });

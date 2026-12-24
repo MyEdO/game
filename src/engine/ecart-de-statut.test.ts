@@ -11,7 +11,6 @@ import { testValue, testValueParts } from './skills';
 import type { Combatant } from './types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import { desDuTest } from './dice.testkit';
 import { gagesHebdo } from './gages';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
@@ -103,7 +102,7 @@ describe('les refus au parse', () => {
 describe('un Statut devant un seul public (DPG 19 l.101)', () => {
   const nain = (c: Combatant): Combatant => ({ ...c, groups: ['nain'] });
   const poses: [string, (c: Combatant) => Combatant][] = [
-    ['posé par une op', (c) => { applyOps(c, [structuredClone(DEVANT_LES_NAINS) as never], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Longue Barbe', catalogue: cat }); return c; }],
+    ['posé par une op', (c) => { applyOps(c, [structuredClone(DEVANT_LES_NAINS) as never], { auteurId: null, idNeuf: idsDeTest, label: 'Longue Barbe', catalogue: cat }); return c; }],
     ['passif d’un Talent', (c) => ({ ...c, talents: [{ talentId: BARBE, times: 1 }] })],
   ];
 

@@ -1498,7 +1498,7 @@
                       "sides": 10
                     }
                   },
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }

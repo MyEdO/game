@@ -11,7 +11,7 @@
 import { type Combatant } from '../../engine/types';
 import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { appliquerLesOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
+import { applyOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type ConditionCtx } from '../../engine/flowCore';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
@@ -58,7 +58,7 @@ function vueDeLaCible(vue: ActorView | undefined, blessuresRecues: number | unde
  * PROUVÉS sans nœud `test` au 1ᵉʳ niveau (un trigger `test` top-level est routé en amont par `routeTriggeredTest`,
  * une branche de Test n'en contient pas) ; si un `test` enfoui apparaît un jour (Lot 4), l'erreur le rend
  * détectable au lieu de redevenir un jet silencieux. MÊME doctrine pour une op qui DEMANDE UN DÉ
- * (#1508) : sa magnitude s'ouvre à la porte (`applyLeafOps`/`ouvrirChute`), et `appliquerLesOps` la tirerait
+ * (#1508) : sa magnitude s'ouvre à la porte (`applyLeafOps`/`ouvrirChute`), et `applyOps` la tirerait
  * ici en silence — un `fall` authoré sur un passif/trait y perdait ses deux dés. */
 export function runPureFlowLines(target: Combatant, caster: Combatant | undefined, flow: Flow, ctx: OpsCtx, monde?: () => ConditionCtx['monde']): EntreeDuJournal[] {
   const catalogue = catalogueDu(ctx);
@@ -75,7 +75,7 @@ export function runPureFlowLines(target: Combatant, caster: Combatant | undefine
         const unit = f.effet.on === 'caster' ? caster : target;
         // Contexte de FEUILLE (`leafOpsCtx`) : untilTime/label bakés (consommable) priment sur le ctx
         // appelant. Les ops IMPURES (`delayed`…) sont routées en amont vers runCombatFlow (flowHasImpureOp).
-        if (unit) lines.push(...appliquerLesOps(unit, f.effet.ops, leafOpsCtx(contexte, f.effet)));
+        if (unit) lines.push(...applyOps(unit, f.effet.ops, leafOpsCtx(contexte, f.effet)));
       }
       return undefined;
     },

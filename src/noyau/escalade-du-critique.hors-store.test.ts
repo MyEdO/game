@@ -11,6 +11,7 @@ import { poserLesSequelles, receiveMedicalAid, removeSurgicalTrauma, surgeryTrau
 import { TIME_COST } from '../engine/timeCost';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 const base = bibliothequeDe(catalogueDuJeu5e());
 const fiches = collectionDuCatalogue('traumas', catalogueDesCritiquesHauts('5e'));
@@ -36,7 +37,7 @@ function mainOuverte() {
   } }, 'brasG', c, [], undefined, catalogue);
   const critiqueId = ouvrirLeCritique(c, 'main-ouverte', 'crb')!;
   poserLesSequelles(c, poses, critiqueId);
-  applyOps(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites: 4, loc: 'brasG' }], { rng, catalogue, auteurId: null, idNeuf: idsDeTest, critiqueId });
+  opsAuxDes(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites: 4, loc: 'brasG' }], { catalogue, auteurId: null, idNeuf: idsDeTest, critiqueId }, rng);
   cloreLeCritique(c, critiqueId, catalogue);
   set({ party: [c], battle: null, scene: null, gameTime: 540 });
   return { get, set, recomposer, critiqueId, porteur: () => get().party[0] };
@@ -94,7 +95,7 @@ it.each([true, false])('sous AA, le seuil de perte de la main suit la rangée CR
   const cat = composer(bibliothequeDe(catalogue), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
   const c = combattantDeTest({ kind: 'heros' });
   const critiqueId = ouvrirLeCritique(c, 'rang', crb ? 'crb' : 'aa');
-  const contexte = { rng: makeRNG(12), catalogue: cat, auteurId: null, idNeuf: idsDeTest, critiqueId };
+  const contexte = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, critiqueId };
   const perdre = (unites: number) => applyOps(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites, loc: 'brasG' }], contexte);
   perdre(2);
   perdre(2);

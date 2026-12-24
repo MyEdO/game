@@ -135,7 +135,7 @@ export const RANGEES_DE_REGLE = {
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'monture-non-dressee'],
   'esquive-montee': ['esquive-montee'],
   'possession-pas-a-sa-taille': ['possession-pas-a-sa-taille'],
-  'cible-dissimulee': ['penombre', 'noir', 'combat-rapproche-dans-le-noir', 'obscurite'],
+  'cible-dissimulee': ['penombre', 'noir', 'combat-rapproche-dans-le-noir', 'regard-dans-le-noir', 'obscurite'],
   'climat-extreme': ['climat-extreme'],
   'tir-sous-la-pluie': ['pluie'],
   'tir-sous-la-pluie-diluvienne': ['pluie-diluvienne'],

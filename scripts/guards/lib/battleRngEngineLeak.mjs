@@ -29,7 +29,6 @@
 import * as tsModule from 'typescript/ast';
 import { analyserCorpus, avecAnalyse } from './dialecte.mjs';
 import { contexteImports, estAppelDeclare, tableDesExports } from './canonUnique.mjs';
-import { recoitLeRngFerme } from './rollSeamExclusivity.mjs';
 import { readCorpus } from './sourceCorpus.mjs';
 // Vue CODE SEUL du texte (primitive PARTAGÉE) : la ligne rapportée ne porte que du code, lignes
 // préservées, donc les numéros rapportés restent ceux de la source.
@@ -97,8 +96,7 @@ function resolveursARng(ctx) {
  * violation, dédupliquée par ligne et nom — la coexistence des deux capacités dans le même fichier
  * est le signal, pas leur ligne commune (le hoisting `const rng = battleRng(); resolveX(rng)`
  * contourne sinon la détection). Un résolveur importé dont la signature ne prend PAS de `RNG`
- * (`resolveOpposed`, `resolveTavernRound`) ne produit AUCUNE violation, ni un appel sous `RNG_FERME`
- * (`recoitLeRngFerme`).
+ * (`resolveOpposed`, `resolveTavernRound`) ne produit AUCUNE violation.
  *
  * CONTRAT (#1788) : un appel écrit DANS une chaîne ou un commentaire n'est pas un nœud d'appel, le scan
  * ne le voit pas ; `detail` est la ligne de la vue CODE SEUL (`codeSeul.mjs`). Ce que ce contrat
@@ -119,7 +117,7 @@ export function scanBattleRngEngineLeak(relPath, contenu, ctx = contexteDeScanRn
       if (ts.isCallExpression(node)) {
         if (estAppelDeclare(node, sf, RNG_VIVANT, contexte)) vivant = true;
         const name = estAppelDeclare(node, sf, table, contexte);
-        if (name && !recoitLeRngFerme(node)) appels.push({ line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1, name });
+        if (name) appels.push({ line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1, name });
       }
       node.forEachChild(visit);
     };

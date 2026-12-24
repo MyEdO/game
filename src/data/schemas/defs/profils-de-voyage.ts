@@ -1,25 +1,48 @@
 /**
- * Schéma de `profils-de-voyage.json` — les profils du voyage par Étapes (EDOC 08 ; Lustria 83), que désigne une région
- * de la carte (`Region.profilDeVoyage`). Un profil porte les modificateurs du nombre d'Étapes, appliqués dans l'ordre sur
- * le total courant (`stageCount`), le Test au départ qui le change encore (`orientation`), les saisons dont l'Étape tire
- * sa météo (`saisons`), et les tables de rencontre que tire chaque Étape (`tablesDEtape`, `tables.json`). Exactement un
- * profil est `parDefaut` : celui d'une route sans profil déclaré. MyEdO/game#6498 ; MyEdO/game#6551
+ * Schéma de `profils-de-voyage.json` — les profils du voyage par Étapes (EDOC 08 ; Lustria 83 ; LSS 34-37), que désigne une région
+ * de la carte (`Region.profilDeVoyage`). Un profil porte la longueur et la durée d'une Étape (`kmParEtape`, `etapesMax`,
+ * `joursParEtape`), les modificateurs de leur nombre, appliqués dans l'ordre sur le total courant (`stageCount`), le Test au
+ * départ qui le change encore (`orientation`), les saisons dont l'Étape tire sa météo (`saisons`), les Activités qu'on y
+ * tient (`activites`), et les tables de rencontre que tire chaque Étape (`tablesDEtape`, `tables.json`), au dé qui en décide
+ * s'il en a un (`cadence`). Exactement un profil est `parDefaut` : celui d'une route sans profil déclaré.
+ * MyEdO/game#6498 ; MyEdO/game#6551 ; MyEdO/game#7490
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { modificateurDEtapesSchema } from '../grammaire/profilDeVoyage';
-import { ref, refs } from '../grammaire/ref';
+import { cadenceDeRencontreSchema, modificateurDEtapesSchema } from '../grammaire/profilDeVoyage';
+import {
+  raffinementDeCatalogue,
+  refs,
+  ref,
+} from '../grammaire/ref';
+import { entreeDe } from '../catalogue/catalogue';
+import { formuleSansActeurSchema, idDeCoucheSchema } from '../grammaire/valeurs';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
-import { mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
+import { mecaniqueDe, passifsDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
 
 export const file = 'profils-de-voyage.json';
 export const famille = 'entite';
+
+/** Un profil a une saison sans lieu : celle d'une route qui ne passe par aucun lieu des autres (`saisonDuProfil`). LSS 35 l.13 */
+const verifierLesSaisons = raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu('saisonDeMeteo');
+  return (v, ctx) => {
+    for (const [i, { id, saisons }] of (v as readonly { id: string; saisons: readonly string[] }[]).entries())
+      if (saisons.every((s) => entreeDe('weather', s, cat())?.lieu)) ctx.addIssue({ code: 'custom', path: [i, 'saisons'], message: `${file} › ${id} : chaque saison nomme un lieu, aucune ne vaut hors d’eux.` });
+  };
+});
 
 const doc = document(
   'profils-de-voyage',
   famille,
   {
     parDefaut: z.literal(true).optional(),
+    /** EDOC 08 l.40 ; LSS 34 l.7 */
+    kmParEtape: formuleSansActeurSchema,
+    /** EDOC 08 l.23 */
+    etapesMax: z.number().int().min(1).optional(),
+    /** Les jours de marche d'une Étape (`vitesseSurLaRoute`) : une Étape de plus les ajoute au trajet. LSS 34 l.5-7 */
+    joursParEtape: z.number().int().min(1).optional(),
     modificateurs: z.array(modificateurDEtapesSchema),
     /** Le Test au départ du trajet qui change son nombre d'Étapes, un Flow de la famille de scène joué par `runFlow`
      *  (`etapeOrientation`, `src/noyau/travelPostes.ts`). EDOC 08 l.27 ; Lustria 83 l.17 */
@@ -29,7 +52,15 @@ const doc = document(
     saisons: refs('saisonDeMeteo', { min: 1 }),
     /** Le jet de météo d'Étape admet le décalage de la région (`decalageMeteoDeLaRoute`). EDOC 08 l.62-66 */
     decalageDeLatitude: z.literal(true).optional(),
-    // EDOC 08 l.182-186 ; Lustria 83 l.108, l.131
+    /** La couche qui tient lieu de ciel et de relief au paysage du voyage (`paysageDuVoyage`, `src/hote/ecran.ts`). */
+    relief: idDeCoucheSchema.optional(),
+    /** EDOC 08 l.131 ; LSS 36 l.7 */
+    activites: refs('activity', { min: 1 }).optional(),
+    /** Les passifs de chaque voyageur du départ à l'arrivée (`passifsDuVoyage`). LSS 36 l.9 */
+    passive: passifsDe().optional(),
+    /** Le dé de l'Étape qui décide de sa rencontre, à la place du dé du jour (`deDeRencontreDuJour`). LSS 37 l.5-7 */
+    cadence: cadenceDeRencontreSchema.optional(),
+    // EDOC 08 l.182-186 ; Lustria 83 l.108, l.131 ; LSS 37
     tablesDEtape: refs('table', { min: 1 }),
     /** Le Groupe de ceux qui attaquent un groupe en route (`dangersDeLaRoute`). LDB 51 l.221 ; EDOC 08 l.227 ;
      *  MyEdO/game#7502 */
@@ -39,10 +70,17 @@ const doc = document(
   },
   {
     parDefaut: { label: 'Profil par défaut', hint: 'Le profil d’une route dont aucune région ne déclare de profil de voyage' },
+    kmParEtape: { label: 'Kilomètres par Étape', hint: 'La longueur d’une Étape, d’où vient le nombre d’Étapes d’une route qui ne le fixe pas' },
+    etapesMax: { label: 'Étapes au plus', hint: 'Le nombre d’Étapes que la longueur seule ne dépasse pas ; absent, sans plafond' },
+    joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape : le trajet dure ce que durent ses Étapes ; absent, il dure ses kilomètres' },
     modificateurs: { label: 'Modificateurs d’Étapes', hint: 'Appliqués dans l’ordre sur le nombre d’Étapes du trajet, chacun quand sa Condition sur le groupe en route est vraie' },
     orientation: { label: 'Orientation au départ', hint: 'Le Test que le groupe tente avant le départ pour changer le nombre d’Étapes du trajet' },
     saisons: { label: 'Saisons de météo', hint: 'Les saisons dont l’Étape tire sa météo, celle dont le début est le plus récent à la date' },
     decalageDeLatitude: { label: 'Décalage de latitude', hint: 'Le jet de météo d’Étape admet le décalage de météo de la région' },
+    relief: { label: 'Relief du paysage', hint: 'La couche qui remplace le ciel et le relief à l’écran du voyage ; absente, le paysage du plein air' },
+    activites: { label: 'Activités de voyage', hint: 'Les Activités qu’on peut tenir à l’Étape ; absentes : toute Activité de voyage' },
+    passive: { label: 'Effets passifs', hint: 'Ce que subit chaque voyageur du départ à l’arrivée' },
+    cadence: { label: 'Dé de rencontre de l’Étape', hint: 'Le dé qui décide si l’Étape tire une rencontre, à la place du dé de rencontre du jour ; absent, chaque Étape en tire une' },
     tablesDEtape: { label: 'Tables de rencontre d’Étape', hint: 'Les tables de rencontre que tire chaque Étape : celles du lieu de l’Étape, à la catégorie que tirent ses Activités quand elles en portent une' },
     agresseurs: { label: 'Agresseurs', hint: 'Le Groupe de ceux qui attaquent un groupe en route, là où l’embuscade de la route ne nomme pas ses participants' },
     milieuxDesRoutes: { label: 'Milieux des routes', hint: 'Les milieux de toute route, où ses agresseurs se trouvent en plus de ceux du site qu’elle traverse' },
@@ -58,7 +96,7 @@ const doc = document(
       const parDefaut = profils.filter((p) => p.parDefaut);
       if (parDefaut.length !== 1)
         ctx.addIssue({ code: 'custom', path: parDefaut.length ? [profils.indexOf(parDefaut[1]!), 'parDefaut'] : [], message: `profils de voyage : exactement un profil est par défaut, pas ${parDefaut.length ? parDefaut.map((p) => `« ${p.id} »`).join(', ') : 'aucun'}.` });
-    }),
+    }).check(verifierLesSaisons),
   },
 );
 

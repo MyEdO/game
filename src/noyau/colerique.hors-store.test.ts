@@ -24,7 +24,6 @@ import { castOvercastSurplus } from '../engine/magic';
 import { cransDOption } from '../engine/overcast';
 import { findSpellById } from '../data/index';
 import { resolveFormula } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
@@ -67,7 +66,7 @@ function reussirEtJouer(banc: Banc, dr: number, gestes: Gestes = {}): CascadeSte
 }
 
 const genres = (vues: CascadeStep[]) => vues.map((v) => v.kind);
-const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur, desDuTest);
+const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur);
 /** Les Traits accordés par Colérique, et l'échéance de leur effet porteur. */
 const accordes = (c: Combatant) => ({
   traits: (c.psychTraits ?? []).filter((p) => p.src?.id === SOURCE.id),

@@ -71,6 +71,7 @@ const LIVRE: Required<TableDuCoeur> = {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },
     noir: { mod: -30, ref: 'LDB 14 l.85' },
     'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
+    'regard-dans-le-noir': { mod: -30, ref: 'LSS 38 l.43' },
   },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
   'neige-eau-terrain-difficile': {

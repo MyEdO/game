@@ -28,23 +28,46 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import type { Combatant } from '../engine/types';
 import {
-  competenceDe, enCourse, FIN_DE_POURSUITE, milieuxDeLaCourse, mouvementPar, porteurs, rangeeDeCourse, roleDansLaPoursuite, tenuParUnSiege,
-  type CampsDePoursuite, type CoureurDePoursuite, type CoureurEnCourse, type JeuLu,
+  enCourse,
+  FIN_DE_POURSUITE,
+  porteurs,
+  rangeeDeCourse,
+  roleDansLaPoursuite,
+  tenuParUnSiege,
+  type CampsDePoursuite,
+  type CoureurDePoursuite,
+  type CoureurEnCourse,
+  type SuiteDePoursuite,
+  competenceDe,
+  milieuxDeLaCourse,
+  mouvementPar,
+  type JeuLu,
 } from './coureurs';
+import { jouerLesClotures } from './combatEffects';
 import { ouvrirLaPoursuiteComplexe, regleDeLaCourse, type DepartDuPlateau } from './poursuiteComplexe';
 import { ouvrirLaCourseDObstacles } from './poursuiteParObstacles';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { spawnEnemy } from './monde/spawn';
 import type { LivingRef } from '../engine/possession';
 import { jetSurfaced } from './sieges';
 import { bandStep, bandRowOfStep, choiceStep, dieStep, makeBandFactory } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import {
-  adversaireAGener, DR_DE_LA_GENE, meneurDeLaManche, pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
-  PURSUIT_ESCAPE_DISTANCE, type PursuitPolicy, type PursuitRunner,
+  pursuitOutcome,
+  pursuitMoveBonus,
+  pursuitLaggard,
+  npcSacrificeChoice,
+  npcPursuerChoice,
+  PURSUIT_ESCAPE_DISTANCE,
+  type PursuitPolicy,
+  type PursuitRunner,
+  poursuivisRejoints,
+  adversaireAGener,
+  DR_DE_LA_GENE,
+  meneurDeLaManche,
 } from '../engine/pursuit';
 import type { EpreuveDePoursuite } from '../data/schemas/grammaire/poursuite';
 import { trouveDans } from '../engine/milieux';
@@ -56,8 +79,7 @@ import { avecSigne } from '../lib/avecSigne';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
 import type { GameOp } from '../engine/ops';
-import type { CascadeStep, Cloture } from './pendings';
-import { applyEffects, jouerFlowEntier } from './combatEffects';
+import type { CascadeStep } from './pendings';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -82,6 +104,8 @@ export interface PursuitSpec {
   foes: LivingRef[];
   /** Rencontre ouverte au RATTRAPAGE (Distance ≤ 0) — combat. Absente : la poursuite se dénoue au récit. */
   encounter?: string;
+  /** Ce que joue le dénouement à la place de `encounter`. LSS 35 l.77 */
+  suite?: SuiteDePoursuite;
   /** Les ops que subit chaque héros rejoint, sans rencontre. Salzenmund 65 l.66 */
   rattrapes?: GameOp[];
   /** Politique du camp PNJ pour les trois décisions de l.94 — valeurs maison, éditables par scène. */
@@ -216,33 +240,26 @@ function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undef
 const resolvePursuitFoe = (ref: LivingRef, index: number, cat: Catalogue): Combatant =>
   spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, `foe-${index + 1}`, undefined, undefined, cat);
 
-/** Les héros du groupe qui peuvent courir. */
-const herosDuGroupe = (s: Pick<Jeu, 'party'>): Combatant[] => s.party.filter((h) => !h.dead && !h.outOfRencontre);
+/** Le héros `h` peut-il courir ? */
+const peutCourir = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 
 /** Pourquoi la poursuite ne démarre pas : aucun adversaire ou aucun coureur ; `null` sinon. PUR. */
-export const refusDeLaPoursuite = (s: Pick<Jeu, 'party'>, foes: readonly unknown[]): RaisonDuRefus | null =>
-  (foes.length && herosDuGroupe(s).length ? null : { motif: 'poursuiteSansParticipant' });
+export const refusDeLaPoursuite = (heros: readonly Combatant[], foes: readonly unknown[]): RaisonDuRefus | null =>
+  (foes.length && heros.some(peutCourir) ? null : { motif: 'poursuiteSansParticipant' });
 
-/** Démarre une poursuite terrestre (Effet `startPursuit`) entre le groupe et les adversaires de `spec`. */
-export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec): void {
+/** Démarre une poursuite terrestre (Effet `startPursuit`, op `poursuiteDeRoute`) entre les `heros` et les figurants de `spec`. */
+export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec, heros: readonly Combatant[] = get().party): void {
   const s = get();
-  const refus = refusDeLaPoursuite(s, spec.foes);
+  const refus = refusDeLaPoursuite(heros, spec.foes);
   if (refus) return void s.ecrireAuJournal(entreeDeRefus(refus));
-  const groupe = herosDuGroupe(s).map((h) => ({ id: h.id }));
+  const groupe = heros.filter(peutCourir).map((h) => ({ id: h.id }));
   const fiches = spec.foes.map((f, i) => resolvePursuitFoe(f, i, s.catalogue));
   const adversaires = fiches.map(({ id }) => ({ id }));
   const [fuyards, poursuivants] = spec.partyRole === 'pursuing' ? [adversaires, groupe] : [groupe, adversaires];
   ouvrirLaPoursuite(get, set, {
     fuyards, poursuivants, fiches, distance: spec.distance, escapeAt: spec.escapeAt, skill: spec.skill, policy: spec.policy,
-    ...(spec.encounter ? { suite: { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } } : spec.rattrapes ? { suite: { verbe: 'subirLeRattrapage', ops: spec.rattrapes } } : {}),
+    suite: spec.suite ?? (spec.encounter ? { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } : spec.rattrapes ? { verbe: 'subirLeRattrapage', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: spec.rattrapes } }, label: refLabel('regles', { id: 'poursuite' }, undefined, s.catalogue) } : undefined),
   });
-}
-
-/** Fait subir `ops` à chaque héros que ses poursuivants rejoignent : les poursuivis rejoints, et ceux qu'un poursuivant
- *  s'est arrêté pour affronter. LDB 15 l.94 ; CRB 032 l.118-126 */
-function subirLeRattrapage(get: Get, set: Set, { ops, verdict }: Extract<Cloture, { verbe: 'subirLeRattrapage' }>): void {
-  const pris = [...(verdict.rejoints ? verdict.fuyards : []), ...verdict.abandonnes.filter((a) => a.face !== undefined).map((a) => a.id)];
-  for (const heroId of pris) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId, ops }], undefined, undefined, { heroId }));
 }
 
 /** Ouvre la poursuite entre deux camps de coureurs : par ses Obstacles sous la règle qui en porte la table
@@ -581,8 +598,8 @@ export const TABLES = {
     [DE_DU_TERRAIN]: () => ({}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
-    ouvrirLaRencontre: (get, _set, { encounter, verdict }) => { if (verdict.rejoints || verdict.abandonnes.some((x) => x.face !== undefined)) get().lancerLeCombat(encounter, undefined, { poursuite: verdict, ...(verdict.rejoints ? {} : { noSurprise: true }) }); },
-    subirLeRattrapage,
+    subirLeRattrapage: (get, set, { flow, label, verdict }) => jouerLesClotures(get, set, poursuivisRejoints(verdict).map((heroId) => ({ verbe: 'reprendreFlow', flow, label, porteur: { heroId } }))),
+    ouvrirLaRencontre: (get, _set, { encounter, verdict }) => { if (poursuivisRejoints(verdict).length) get().lancerLeCombat(encounter, undefined, { poursuite: verdict, ...(verdict.rejoints ? {} : { noSurprise: true }) }); },
   },
   sequences: {
     [PURSUIT_SEQUENCE]: {
