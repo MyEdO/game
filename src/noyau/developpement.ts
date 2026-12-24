@@ -34,7 +34,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
-import { ouiOuNon } from './choixDeFlow';
+import { ouiOuNon } from './noeudDeChoix';
 import { refusDesSejoursDus } from './lieuDeLaReserve';
 import { avecLaPosition, avecLaReserve, effectifDeLaCompagnie } from './compagnies';
 import { carteQuittee } from './adhesions';

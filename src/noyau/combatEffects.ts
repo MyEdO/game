@@ -396,7 +396,7 @@ import {
   type OptionDuNoeud,
   type OptionOuverte,
   type OptionPortee,
-} from './choixDeFlow';
+} from './noeudDeChoix';
 import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { flowStakeRef } from '../data';

@@ -13,7 +13,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
 import { runFlow } from './combatEffects';
 import { meilleureOption, spellActionValue } from './monde/aiSpellValue';
-import type { NoeudDeChoix, OptionDuNoeud } from './choixDeFlow';
+import type { NoeudDeChoix, OptionDuNoeud } from './noeudDeChoix';
 
 const poser = (id: string, cible: object = { on: 'target' }): Flow => ({ kind: 'effet', effet: { type: 'ops', ...cible, ops: [{ op: 'condition', id: { id }, value: 1 }] } } as Flow);
 const FERMEE = { quand: { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 } } as const;

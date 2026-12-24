@@ -133,7 +133,7 @@ import {
   pousseSi,
   type BandLigne,
 } from '../rollSeam';
-import { choixDeploye, choixDu, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type NoeudDeChoix, type OptionOuverte } from '../choixDeFlow';
+import { choixDeploye, choixDu, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type NoeudDeChoix, type OptionOuverte } from '../noeudDeChoix';
 import { HORIZON_DE_BENEFICE, meilleureCible, meilleureOption, nombreDeDesignations } from '../monde/aiSpellValue';
 import { meilleurGroupe } from '../monde/vortex';
 import { designeGaranti, malusDeLaLigne, rollLine, type RollLineParts, type RollLineSpec } from '../ligneDeJet';

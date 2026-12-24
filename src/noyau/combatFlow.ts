@@ -442,7 +442,7 @@ import {
   type FlowTest,
 } from '../engine/flowCore';
 import { combatConditionCtx, optionsAdmises } from './combat/flowEval';
-import { ouiOuNon } from './choixDeFlow';
+import { ouiOuNon } from './noeudDeChoix';
 import {
   appliquerLesOps,
   applyOps,

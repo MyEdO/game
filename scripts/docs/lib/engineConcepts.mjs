@@ -19,6 +19,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/activeFlags.ts', "Drapeaux d'effet actif : consommation, relance gratuite"],
   ['src/engine/activities.ts', 'Activités hors combat : contexte, issues, bandes de résultat'],
   ['src/engine/advancement.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],
+  ['src/engine/competencesTenues.ts', 'Les Compétences que tient un combattant sous une forme qui remplace la sienne'],
   ['src/engine/etatsAAuteur.generated.ts', 'États à auteur : dérivés des effets des États (généré)'],
   ['src/engine/etatsHorsDeCombat.ts', 'États qui mettent hors de combat'],
   ['src/engine/modeleDeProgression.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],

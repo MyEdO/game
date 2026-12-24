@@ -1934,7 +1934,7 @@ export interface CascadeStepMeta {
     | number
     | OpposedFreeze
     | OpsCtxPorte
-    | readonly import('./choixDeFlow').OptionPortee[]
+    | readonly import('./noeudDeChoix').OptionPortee[]
     | PendingCast
     | PendingHeal
     | PendingSurgery
@@ -2144,8 +2144,8 @@ export interface CascadeStepMeta {
    *  (`mer-fuite-de-vapeur`), appliquées à plat par `applyOps` dans l'applier de leur genre. */
   opsEchec?: GameOp[];
   /** Les options d'une étape `choixDeclenche`, `choixDeFlux` ou `volontaireDeFlux`, par la clé de `options` : leurs effets,
-   *  leur coût d'Avantage et leur prix, débités avant eux (`offreDesOptions`, `noyau/choixDeFlow.ts`). */
-  optionsDuChoix?: readonly import('./choixDeFlow').OptionPortee[];
+   *  leur coût d'Avantage et leur prix, débités avant eux (`offreDesOptions`, `noyau/noeudDeChoix.ts`). */
+  optionsDuChoix?: readonly import('./noeudDeChoix').OptionPortee[];
   /** Libellé et issue du Test du Flow de SCÈNE qu'une étape `choixDeFlux` reprend (`combatEffects.ouvrirLeChoixDuFlow`). */
   flowLabel?: string;
   issue?: IssueDeTest;

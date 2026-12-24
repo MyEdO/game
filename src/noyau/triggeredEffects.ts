@@ -84,7 +84,7 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import { viseLeTest } from '../engine/talentsPossedes';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
-import { ouiOuNon } from './choixDeFlow';
+import { ouiOuNon } from './noeudDeChoix';
 import { battleRng } from './battleRng';
 import {
   crochetDeLOccupant,

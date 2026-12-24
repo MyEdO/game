@@ -3373,6 +3373,10 @@
         "min": 1,
         "max": 1,
         "label": "Disparition du vortex",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 21
+        },
         "ops": [],
         "mouvement": "disparition"
       },
@@ -3447,6 +3451,10 @@
         "min": 5,
         "max": 5,
         "label": "Le vortex ne bouge pas",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 21
+        },
         "ops": [],
         "mouvement": "immobile"
       },
