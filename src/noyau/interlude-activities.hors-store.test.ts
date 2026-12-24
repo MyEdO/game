@@ -25,7 +25,7 @@ import { setDesFixes } from '../engine/fixedDie';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
-import { outiller, pratiquer } from './interlude.testkit';
+import { outiller, pratiquer, expertDeTest } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -353,7 +353,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
-    hero().expertConnu = true; // LDB 23 l.184
+    hero().expertConnu = expertDeTest(); // LDB 23 l.184
     banc.getState().commanderLObjet(h.id, 'dague'); // Commune → refus
     expect(banc.getState().pendingOrders).toHaveLength(0);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'orderInShops', objet: findTrappingById('dague')!.label, disponibilite: 'commune' });
@@ -379,7 +379,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
-    hero().expertConnu = true; // LDB 23 l.184
+    hero().expertConnu = expertDeTest(); // LDB 23 l.184
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().commanderLObjet(h.id, 'baton-enchante');
     expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, articleId: 'baton-enchante' }]);

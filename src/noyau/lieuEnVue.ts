@@ -45,10 +45,8 @@ import { nomEnVue } from './visionDuGroupe';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { montantAuSoldeDeLObjectif } from './combatEffects';
-import { carriereDeLEngagement, engagementDeLaPersonne } from './creation/engagement';
-import { gagesHebdo } from '../engine/gages';
+import { gagesDeLaPersonne } from './creation/engagement';
 import { toBrass } from '../engine/money';
-import { statutTenu } from '../engine/social';
 import { referentDeScene } from './navireOps';
 import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
@@ -140,10 +138,7 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
   walkFlow(flow, (n) => {
     if (engage || n.kind !== 'effet') return;
     const e = n.effet;
-    if (e.type === 'engagerAGages') {
-      const cat = catalogueDu(s);
-      engage = { gages: toBrass(gagesHebdo(statutTenu(carriereDeLEngagement(engagementDeLaPersonne(e.personne, cat), cat), cat), cat)) };
-    }
+    if (e.type === 'engagerAGages' && e.personne !== 'expert') engage = { gages: toBrass(gagesDeLaPersonne(e.personne, catalogueDu(s))) };
     if (e.type === 'setObjective') {
       const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
       engage = {

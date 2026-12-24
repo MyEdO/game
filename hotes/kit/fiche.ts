@@ -183,6 +183,8 @@ const contactDu = (b: Bouton, d: DessinsDeLHote) => {
   const dits = absence ? [`${absence.libelle} ${absence.valeur ?? ''}`] : ['service', 'relation'].map((id) => puceDe(els, id)?.valeur ?? '');
   return relationDu(b, d, b.libelle, dits);
 };
+/** L'expert que connaît le porteur : son nom et son métier. */
+const expertDu = (b: Bouton, d: DessinsDeLHote) => relationDu(b, d, b.libelle, [puceDe(b.page?.elements ?? [], 'metier')?.valeur ?? '']);
 /** Un geste de la chose ouverte en plaque : un bouton, armé quand il a le focus ; une liste, vers sa première valeur. */
 const gesteDObjet = (e: Element) => {
   if (e.type === 'bouton') return plaque(esc(e.libelle), gesteOuRefus(e), { armee: e.focus, fermee: e.refus !== null, taille: 'petite' });
@@ -285,7 +287,7 @@ const armureDu = (e: Entite) => {
 };
 
 /** La page des possessions ouverte : l'armure portée par localisation (`armure`), sous elle la liste qui défile, ce
- *  qui est porté (`porte`), en vrac ou rangé (`vrac`), les Faveurs dues (`faveurs`), les Contacts (`contacts`) ; en tête de la colonne du volet,
+ *  qui est porté (`porte`), en vrac ou rangé (`vrac`), les Faveurs dues (`faveurs`), les Contacts (`contacts`), l'expert (`experts`) ; en tête de la colonne du volet,
  *  les panoplies (`panoplies`) l'une sous l'autre, ce à quoi elles servent au survol de leur titre, et le geste qui en
  *  crée une. */
 function pageDesPossessions(page: Entite, d: DessinsDeLHote): { page: string; tete: string } {
@@ -299,7 +301,8 @@ function pageDesPossessions(page: Entite, d: DessinsDeLHote): { page: string; te
         ${defile(`${lignes(entiteDe(page.elements, 'porte'), objetDu)}
           ${lignes(entiteDe(page.elements, 'vrac'), objetDu)}
           ${lignes(entiteDe(page.elements, 'faveurs'), faveurDu)}
-          ${lignes(entiteDe(page.elements, 'contacts'), contactDu)}`, { classe: 'liste', liste: true })}</div>`,
+          ${lignes(entiteDe(page.elements, 'contacts'), contactDu)}
+          ${lignes(entiteDe(page.elements, 'experts'), expertDu)}`, { classe: 'liste', liste: true })}</div>`,
     tete: panoplies ? `<div class="tenue"><div class="aide"${apercuDe({ nom: esc(panoplies.nom), texte: MOTS.aide })}>${rubrique({ texte: esc(panoplies.nom), note: MOTS.panoplies })}</div>
           <div class="sets">${sets.map((s) => setDu(s, d)).join('')}<div class="set neuf"${creer ? ` ${gesteDuBouton(creer)} data-bulle="${esc(creer.libelle)}"` : ''}>${picto(d.icone('interface/ajouter'), 16, '', 1.8)}</div></div></div>` : '',
   };

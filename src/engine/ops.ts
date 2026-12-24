@@ -344,6 +344,7 @@ export {
   type NomDOpDuWalkerDeCombat,
   type OpABord,
   type OpDuTrajet,
+  estOpDeLExpert,
   estOpDesContacts,
 } from './faitsDOp';
 
@@ -2501,8 +2502,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           freeReroll: true,
           ...(o.competences ? { competencesDeRelance: [...o.competences] } : {}),
           ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
+          ...(o.trompeuse ? { relanceTrompeuse: true } : {}),
         });
-        appliquer(o, duree);
+        const { trompeuse: _, ...montree } = o;
+        appliquer(montree, duree);
         break;
       }
       case 'critTwice': {
@@ -2989,6 +2992,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'leverDesCompagnies':
       case 'etablirUnContact':
       case 'contactEvolue':
+      case 'expertTrouve':
       case 'attaquesSubies':
       case 'reparerUnObjet':
       case 'perteDeBourse':
@@ -3228,13 +3232,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.ambitionsDePlus = (target.ambitionsDePlus ?? 0) + 1;
         appliquer(o);
         break;
-      // LDB 23 l.126 ; CRB 048 l.88
-      case 'expertTrouve': {
-        if (target.expertConnu) break;
-        target.expertConnu = true;
-        appliquer(o);
-        break;
-      }
       // CRB 047 l.21
       case 'maladresseIgnoree': {
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);

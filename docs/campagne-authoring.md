@@ -441,11 +441,13 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   s’il est absent, hébergé (`pnjsHeberges`) ou si une rencontre est engagée. Sortie « établissement » : `lieu` désigne
   celui qui se réécrit, ou le lieu qui en reçoit un neuf, par défaut celui du groupe. `relance`, une liste d’étapes, garde le
   tirage de l’établissement et ne rejette que leurs dés ; l’offre d’un établissement l’écrit sans `lieu`, que sa prise remplit.
-- `engagerAGages { personne: { profil, carriere, niveau } }` — engage la personne dans la compagnie qui prend l’offre, une
+- `engagerAGages { personne: { profil, carriere, niveau } | 'expert' }` — engage la personne dans la compagnie qui prend l’offre, une
   semaine de gages d’avance (`recruterLeHeros`, MyEdO/game#7489), à la carrière de l’édition de la partie, sous un nom tiré de
   sa race. L’offre montre ses gages et se refuse avec la raison du recrutement : groupe plein, bourse trop courte. Prise à un
   établissement, qui remplit `lieu` et `compagnie`, elle fait partir la personne : l’étape de générateur qui l’amenait
   n’apporte plus rien (`tirage.parties`) jusqu’à sa relance.
+  `personne: 'expert'` engage l’expert que connaît le héros qui joue l’Effet (`Combatant.expertConnu`), sous son nom et le même
+  id d’un engagement à l’autre ; l’Effet se refuse s’il n’en connaît aucun, ou si l’expert est déjà placé.
 
 La relecture (`relireLesConditionsDEtat`) suit chaque verbe : atteint, puis échéance passée ou porteur absent (échoué).
 La pile TRAVERSE les scènes (persistée hors `stateFields`, comme `flags`) et n'est vidée qu'en nouvelle partie
@@ -478,7 +480,7 @@ Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis l'op `mod
 L'Activité que le mercenaire mène à la place du héros s'écrit de même : une offre à prix, ce `delayedEffect`, puis
 `confierUneActivite { activite, executant: { profil, carriere, niveau }, revers? }`. L'exécutant jette le Test de l'Activité,
 sa Difficulté jugée sur lui ; les conséquences vont au héros qui a payé, sans qu'il dépense d'Activité. `revers` se joue après
-elles au même jet, ses Conditions `maladresse` et `slThreshold` le lisent, et il ne porte aucun Test. L'Activité doit porter un
+elles au même jet, ses Conditions `maladresse` et `slThreshold` le lisent, il ne porte aucun Test et ne suit pas un Test secret. L'Activité doit porter un
 `flow` d'un seul Test, sans choix à la composition, et être de l'édition du héros : l'offre se refuse sinon avant le paiement.
 
 ## 10ter. Bloc narratif (`narratif`, paquet auto-suffisant #765)

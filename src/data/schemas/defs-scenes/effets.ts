@@ -626,16 +626,17 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
-/** Engage à gages la personne `personne` dans la compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa
- *  carrière sous l'édition de la partie, un nom de son espèce ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
+/** Engage à gages la personne `personne`, ou l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`), dans la
+ *  compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
+ *  de son espèce ou celui de l'expert ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
  *  établissement l'écrit sans `lieu` ni `compagnie`, que sa prise remplit (`avecLEtablissement`). LDB 75 l.5-7 ;
  *  CRB 101 l.13 ; MyEdO/game#7489 */
 export const engagerAGagesSchema = nommerChamps(z.strictObject({
   type: z.literal('engagerAGages'),
-  personne: executantSchema,
+  personne: z.union([executantSchema, nommerNoeud(z.literal('expert'), { label: 'expert connu' })]),
   lieu: refDeLieuSchema.optional(),
   compagnie: compagnieDeLaPartieSchema.optional(),
-}), { type: { label: "type" }, personne: { label: "personne" }, lieu: { label: "lieu", hint: "L’établissement que la personne quitte" }, compagnie: { label: "compagnie" } });
+}), { type: { label: "type" }, personne: { label: "personne", hint: "« expert » : celui que connaît le héros qui joue l’effet" }, lieu: { label: "lieu", hint: "L’établissement que la personne quitte" }, compagnie: { label: "compagnie" } });
 
 /** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
 export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });

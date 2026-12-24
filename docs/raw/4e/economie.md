@@ -442,7 +442,7 @@ On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ
 
 **Sources RAW** : `LDB 75 l.5`, `l.7`, `l.15-22`. En 5e : [`../5e/avancement.md`](../5e/avancement.md#hirelings--paie).
 
-**Voir aussi** : Hommes de main → [`avancement.md`](avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur) ; où en trouver un → [Taverne engendrée](#taverne-engendrée-tav).
+**Voir aussi** : Hommes de main → [`avancement.md`](avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur) ; où en trouver un → [Taverne engendrée](#taverne-engendrée-tav) ; engager l'expert que l'on connaît → [`activites.md`](activites.md#consulter-un-expert).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-paie-au-statut-et-paie-double-du-danger)
 
