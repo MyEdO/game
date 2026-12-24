@@ -10,7 +10,6 @@ import { applyOups } from './combatFlow';
 import { frapper } from './coupHorsBataille.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { resolveWeaponArea, type AreaHit } from './combatArea';
-import { battleRng } from './battleRng';
 import { fireTriggers } from './triggeredEffects';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -147,7 +146,7 @@ describe('les autres touches du même jet', () => {
       const [lanceur, nu, coiffee] = [coiffe('lanceur', 4, null, QUATRE), coiffe('nu', 5, null, QUATRE), coiffe('coiffee', 5, 'coiffe-de-mailles', QUATRE)];
       monter(lanceur, nu, coiffee);
       const bombe = { ...ARC, onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 10, ignoreTB: false, ignoreAP: false, weaponHit: true }] } } }] } as unknown as Weapon;
-      for (const victim of [nu, coiffee]) fireTriggers(banc.getState, lanceur, 'onHit', { victim, weapon: bombe, jet: jetPourToucherDe({ attackerRoll: roll, critical: false }), location: 'tete', attackType: 'distance', rng: battleRng() });
+      for (const victim of [nu, coiffee]) fireTriggers(banc.getState, lanceur, 'onHit', { victim, weapon: bombe, jet: jetPourToucherDe({ attackerRoll: roll, critical: false }), location: 'tete', attackType: 'distance' });
       return comptes('nu', 'coiffee');
     };
     expect([pris(32), pris(33)]).toEqual([0, 2]);

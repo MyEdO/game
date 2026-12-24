@@ -94,7 +94,7 @@ describe('Plaies ouvertes', () => {
     const h = heros();
     const critique = resolveCritique('crb', h, 'corps', aucunDe, { forcedRoll: 86 }, cat);
     applyOps(h, critique.ops.filter((op) => op.op === 'contractDisease'), {
-      catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, onTempsDeMaladie: auxDes(deFixe(3), cat),
+      catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0, onTempsDeMaladie: auxDes(deFixe(3), cat),
     });
     expect(h.diseases).toMatchObject([{ id: 'blessure-purulente', phase: 'incubation', minutesLeft: 3 * MINUTES_PER_DAY }]);
     h.infectionsDePlaie = 1;

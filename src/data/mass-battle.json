@@ -152,13 +152,14 @@
         ]
       },
       "who": "any",
+      "part": 10,
       "example": "Armure Lourde (Armure 3), Armes à Poudre noire, Arme +10 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
       },
-      "maison": "Lecture maison : Armure portée au corps de 3 ou plus, OU une arme à poudre, OU une arme +10 ou plus, chez un membre au moins : à l'exemple de l.48, les Chevaliers seuls rendent Bien équipée l'armée qu'ils partagent avec une milice."
+      "maison": "Lecture maison : Armure portée au corps de 3 ou plus, OU une arme à poudre, OU une arme +10 ou plus, chez un membre au moins : à l'exemple de l.48, les Chevaliers seuls rendent Bien équipée l'armée qu'ils partagent avec une milice. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
     },
     {
       "id": "lanceurs-de-sorts",
@@ -266,13 +267,14 @@
         ]
       },
       "who": "any",
+      "part": 10,
       "example": "Compétence Corps à corps ou Projectiles de 45 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
       },
-      "maison": "Lecture maison : Corps à corps ou Projectiles de 45 à 59, et non « de 45 ou plus » : Vétérans et Élites sont deux paliers, cumulables dans une armée qui a les deux. Une Compétence vaut sa meilleure spécialisation possédée."
+      "maison": "Lecture maison : Corps à corps ou Projectiles de 45 à 59, et non « de 45 ou plus » : Vétérans et Élites sont deux paliers, cumulables dans une armée qui a les deux. Une Compétence vaut sa meilleure spécialisation possédée. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
     },
     {
       "id": "unites-elites",
@@ -306,13 +308,14 @@
         ]
       },
       "who": "any",
+      "part": 10,
       "example": "Compétence Corps à corps ou Projectiles de 60 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
       },
-      "maison": "Lecture maison : une Compétence vaut sa meilleure spécialisation possédée."
+      "maison": "Lecture maison : une Compétence vaut sa meilleure spécialisation possédée. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
     },
     {
       "id": "taille-petite",
@@ -475,6 +478,53 @@
         "page": 88,
         "note": "ch.8 « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES (l.280-288)."
       }
+    }
+  ],
+  "travaux": [
+    {
+      "id": "condamner-les-portes",
+      "label": "Condamner des portes",
+      "journees": 300,
+      "parJour": 100,
+      "puissance": 10,
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 92,
+        "note": "EERC 103 l.13"
+      },
+      "maison": "Un Point de Victoire de Diesdorf (EERC 109 l.41-45) vaut un point de Puissance au siège."
+    },
+    {
+      "id": "raser-les-faubourgs",
+      "label": "Raser les faubourgs",
+      "journees": 1000,
+      "puissance": 5,
+      "mecontente": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "faubourgs-rases"
+        }
+      },
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 93,
+        "note": "EERC 103 l.39-41"
+      },
+      "maison": "Un Point de Victoire de Diesdorf (EERC 109 l.41-45) vaut un point de Puissance au siège."
+    },
+    {
+      "id": "remplir-les-douves",
+      "label": "Remplir les douves",
+      "journees": 150,
+      "puissance": 4,
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 94,
+        "note": "EERC 104 l.25"
+      },
+      "maison": "Un Point de Victoire de Diesdorf (EERC 109 l.41-45) vaut un point de Puissance au siège."
     }
   ],
   "hazards": {

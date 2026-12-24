@@ -12,9 +12,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { porteurParId } from './monde/combatants';
 import { attendSonDestin } from './combat/hitModifiers';
 import { reserveSoumiseALEntretien } from './compagnies';
-import { battleRng } from './battleRng';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
-import type { RNG } from '../engine/dice';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { EXPOSURE_LADDER } from '../engine/corruption';
 import type { OpsCtx, SourceDExposition } from '../engine/ops';
@@ -95,7 +93,7 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
     else if (EXPOSURE_LADDER.indexOf(source.niveau) > EXPOSURE_LADDER.indexOf(retenues[i].source.niveau)) retenues[i] = { cible: cible.id, source, nature, difficulty };
     return [];
   };
-  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, rng: battleRng(), now: minute, stacks, affliction, onCorruptionExposure });
+  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, now: minute, stacks, affliction, onCorruptionExposure });
 }
 
 /** Un Test d'Exposition par cible des Influences `retenues`. ADE II 04 l.166, l.183 */
@@ -113,13 +111,13 @@ export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly Exp
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `jouerLIssueDuTest`).
  * Renvoie les lignes produites, que l'appelant range dans le bilan du jour.
  */
-export function fireWakeTriggers(get: Get, ctx: { rng: RNG }, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
+export function fireWakeTriggers(get: Get, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
     if (h.dead || attendSonDestin(get(), h)) continue;
     if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
-    lines.push(...fireTriggers(get, h, 'onWake', ctx).map((entree) => ({ entree, actorId: h.id })));
+    lines.push(...fireTriggers(get, h, 'onWake', {}).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;
 }

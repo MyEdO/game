@@ -1,6 +1,6 @@
 import { groupeDeScenario } from './_heros';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { appliquerLesOps } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
@@ -85,7 +85,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
 /** Quatre pré-tirés que l'armée nourrit. */
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const party = groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur');
-  appliquerLesOps(party[0], [{ op: 'vivresAssures' }], { auteurId: null, idNeuf, catalogue: cat, label: 'Ordinaire de l’armée', source: { kind: 'activite', id: 'rationnement' } });
+  applyOps(party[0], [{ op: 'vivresAssures' }], { auteurId: null, idNeuf, catalogue: cat, label: 'Ordinaire de l’armée', source: { kind: 'activite', id: 'rationnement' } });
   return party;
 }
 

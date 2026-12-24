@@ -499,7 +499,7 @@ const victoireSurLaGarde = (retour: Pick<Scene, 'id'>, def: ActivityDef): FlowDe
 
 /** La scène `lieu` où les adversaires de `def` tiennent leur place (`placeDeLaGarde`, `sceneAuxAdversaires`). */
 const sceneDeLaGarde = (get: Get, lieu: Scene, def: ActivityDef): Scene =>
-  sceneAuxAdversaires({ ...lieu, id: get().forgerUnId('scene') }, garanti(placeDeLaGarde(lieu), lieu.id, 'place de la garde'), def.adversaires ?? [], { id: RENCONTRE_DE_LA_GARDE }, get().catalogue);
+  sceneAuxAdversaires({ ...lieu, id: get().forgerUnId('scene') }, garanti(placeDeLaGarde(lieu), lieu.id, 'place de la garde'), [{ id: RENCONTRE_DE_LA_GARDE, adversaires: def.adversaires ?? [] }], get().catalogue);
 
 export function creerActionsDesSites(get: Get, set: Set) {
   return {

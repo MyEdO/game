@@ -34,7 +34,7 @@ describe('émissions du coup encaissé hors bataille (#3984)', () => {
   it('l’Empêtré posé par le Fouet a l’assaillant pour source : le Test opposé pour se libérer la nomme : LDB 16 l.66 ; #5347', () => {
     const { banc, H, E } = horsBataille(testScene());
     frapper(banc, E, H, [23, 95], armeDeTest('fouet'));
-    expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(E.id);
+    expect(H.conditions.find((c) => c.id === 'empetre')?.pionsLies?.[0].entrave?.sourceId).toBe(E.id);
     expect(resolveRecoverTest(H, 'empetre', { combatants: [E] })?.opposition?.label).toBe(nomDe(E));
   });
 

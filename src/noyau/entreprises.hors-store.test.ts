@@ -52,7 +52,7 @@ import { validateDataset } from '../data/schemas/validate';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { customTrapping } from '../engine/items';
-import { draineEtapes, type ChoisitCle, type PoseDe, jetSansEffet } from './cascade.testkit';
+import { draineEtapes, type ChoisitCle, type PoseDe, jetSansEffet, tomberLesDes } from './cascade.testkit';
 import type { CascadeStep } from './pendings';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { activiteDuVerbe, devisDeCloture, offreDe } from './verdictsDInterlude';
@@ -309,6 +309,7 @@ function gagner(banc: Banc, sourceId?: string, id = MENEUR) {
   banc.getState().jetLancer('activite');
   banc.getState().jetImposerLeResultat('activite', 5);
   banc.getState().jetValider('activite');
+  tomberLesDes(banc.getState);
   return { test, st: banc.getState().interlude!.perHero[id] };
 }
 const competence = (banc: Banc, id: string) => refLabel('skills', { id }, undefined, banc.getState().catalogue);

@@ -1,5 +1,5 @@
 /** LDB 59 l.15-34, l.50, l.60-76 */
-import { d100, tirer, type QuantiteTiree, type RNG } from './dice';
+import { DE_CENT, tirer, type DiceSpec, type LancerUnDe, type QuantiteTiree } from './dice';
 import { AVAILABILITIES, type Availability, type TestedAvailability } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -58,8 +58,8 @@ export function quantiteEnStock(av: Availability | null, base: number): number {
   return Math.max(1, classQty(av, base));
 }
 
-function tirerLaQuantiteEnStock(av: Availability | null, settlement: Settlement, rng: RNG, cat: Catalogue): number {
-  return quantiteEnStock(av, tirer(baseDuStock(settlement, cat), rng));
+function tirerLaQuantiteEnStock(av: Availability | null, settlement: Settlement, lancer: LancerUnDe, cat: Catalogue): number {
+  return quantiteEnStock(av, tirer(baseDuStock(settlement, cat), lancer));
 }
 
 /** LDB 59 l.15 ; LDB 62 l.28, l.31 ; LDB 68 l.11 */
@@ -76,14 +76,20 @@ export function outOfTradeReason(label: string): RaisonDuRefus {
   return { motif: 'outOfTrade', objet: dataLabel(label) };
 }
 
-export function rollAvailability(av: Availability, settlement: Settlement, rng: RNG, pctBonus = 0, cat: Catalogue = catalogueDuProcessus()): { inStock: boolean; qty: number; test?: JetDeDisponibilite } {
-  if (av === 'commune') return { inStock: true, qty: tirerLaQuantiteEnStock(av, settlement, rng, cat) };
+/** Ce que décide un dé du stock d'un article : sa présence au rayon, ou sa quantité. LDB 59 l.25-34 */
+export type DeDuStock = 'disponibilite' | 'quantite';
+/** Le dé `de` qui décide `quoi` de l'article `article` du stock. */
+export type LancerDuStock = (de: DiceSpec, article: Pick<CatalogItem, 'id' | 'label'>, quoi: DeDuStock) => number;
+
+export function rollAvailability(av: Availability, settlement: Settlement, lancer: (de: DiceSpec, quoi: DeDuStock) => number, pctBonus = 0, cat: Catalogue = catalogueDuProcessus()): { inStock: boolean; qty: number; test?: JetDeDisponibilite } {
+  const enStock = () => tirerLaQuantiteEnStock(av, settlement, (de) => lancer(de, 'quantite'), cat);
+  if (av === 'commune') return { inStock: true, qty: enStock() };
   if (av === 'exotique') return { inStock: false, qty: 0 };
   // LDB 59 l.50
   const target = Math.min(99, dispoPct(cat)[av][settlement] + Math.max(0, pctBonus));
-  const roll = d100(rng);
+  const roll = lancer(DE_CENT, 'disponibilite');
   if (roll > target) return { inStock: false, qty: 0, test: { roll, target } };
-  return { inStock: true, qty: tirerLaQuantiteEnStock(av, settlement, rng, cat), test: { roll, target } };
+  return { inStock: true, qty: enStock(), test: { roll, target } };
 }
 
 /** LDB 59 l.50 */
@@ -121,32 +127,32 @@ export function barterRatio(give: Availability, get: Availability, cat: Catalogu
 }
 
 /** LDB 59 l.15-34 */
-export function fullStock(catalog: CatalogItem[], settlement: Settlement, rng: RNG, curated: string[] = [], cat: Catalogue = catalogueDuProcessus()): StockLine[] {
+export function fullStock(catalog: CatalogItem[], settlement: Settlement, lancer: LancerDuStock, curated: string[] = [], cat: Catalogue = catalogueDuProcessus()): StockLine[] {
   const out: StockLine[] = [];
   for (const it of catalog) {
     const av = it.availability;
     if (curated.includes(it.id)) {
-      out.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, rng, cat) });
+      out.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, (de) => lancer(de, it, 'quantite'), cat) });
       continue;
     }
     if (!isTradable(av) || av === 'exotique') continue;
-    out.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, rng, cat) });
+    out.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, (de) => lancer(de, it, 'quantite'), cat) });
   }
   return out;
 }
 
 /** LDB 59 l.15-34 */
-export function rollStock(catalog: CatalogItem[], settlement: Settlement, rng: RNG, curated: string[] = [], pctBonus = 0, cat: Catalogue = catalogueDuProcessus()): TirageDuStock {
+export function rollStock(catalog: CatalogItem[], settlement: Settlement, lancer: LancerDuStock, curated: string[] = [], pctBonus = 0, cat: Catalogue = catalogueDuProcessus()): TirageDuStock {
   const stock: StockLine[] = [];
   const echecs: EchecDeDisponibilite[] = [];
   for (const it of catalog) {
     const av = it.availability;
     if (curated.includes(it.id)) {
-      stock.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, rng, cat) });
+      stock.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, (de) => lancer(de, it, 'quantite'), cat) });
       continue;
     }
     if (!isTradable(av)) continue;
-    const r = rollAvailability(av, settlement, rng, pctBonus, cat); // LDB 59 l.50
+    const r = rollAvailability(av, settlement, (de, quoi) => lancer(de, it, quoi), pctBonus, cat); // LDB 59 l.50
     if (r.inStock) stock.push({ id: it.id, label: it.label, qty: r.qty, test: r.test });
     else if (r.test && estDisponibiliteTestee(av)) echecs.push({ id: it.id, availability: av, ...r.test });
   }

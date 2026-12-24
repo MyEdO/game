@@ -11,7 +11,7 @@ import { campDuJet } from './journal';
 import { nomDe } from './nom';
 import { t } from '../i18n';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { deFixe, desDuTest } from './dice.testkit';
+import { deFixe } from './dice.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Applique } from './faits';
 import type { Combatant } from './types';
@@ -28,7 +28,7 @@ function mourant(): Combatant {
 
 /** `c` sous l'op `deathWard` d'un sort de 3 Rounds. */
 function sousLeSort(c: Combatant): Combatant {
-  applyOps(c, [{ op: 'deathWard' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort de fixture', defaultDurationRounds: 3 });
+  applyOps(c, [{ op: 'deathWard' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Sort de fixture', defaultDurationRounds: 3 });
   return c;
 }
 
@@ -70,7 +70,7 @@ describe('mort suspendue — les sources des morts sans nouveaux Dégâts', () =
 
   it('op `kill` sous le sort : le porteur vit', () => {
     const c = sousLeSort(mourant());
-    applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Fin' });
+    applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Fin' });
     expect([c.dead ?? false, c.fate]).toEqual([false, 1]);
   });
 });

@@ -44,6 +44,13 @@ export function tableOuverte<T extends BandeOuverte>(bandes: readonly T[]): (T &
   return bandes.map((b) => ({ ...b, min: b.min ?? Number.NEGATIVE_INFINITY, max: b.max ?? Number.POSITIVE_INFINITY }));
 }
 
+/** L'issue `{ reussi, sl }` tombe-t-elle dans la bande de DR `bande`, bornes incluses, au verdict `on` si elle en exige un ?
+ *  PUR. */
+export function estDansLaBande(bande: { readonly on?: string; readonly minSL?: number; readonly maxSL?: number }, { reussi, sl }: { readonly reussi: boolean; readonly sl: number }): boolean {
+  return (bande.on === undefined || bande.on === (reussi ? 'reussite' : 'echec'))
+    && (bande.minSL === undefined || sl >= bande.minSL) && (bande.maxSL === undefined || sl <= bande.maxSL);
+}
+
 /** GRAPHIE UNIQUE d'une bande, telle qu'elle se lit sur le tableau imprimé : bornes cadrées sur les
  *  faces du dé quand la table se tire au dé (d100 → « 01–50 », sa face 100 en « 00 » ; d10 → « 1–5 »), « 96+ » pour la bande
  *  ouverte en haut, « ≤50 » pour la bande ouverte en bas (`null` ou `tableOuverte`). Une ligne à

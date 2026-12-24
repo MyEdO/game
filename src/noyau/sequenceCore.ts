@@ -301,7 +301,7 @@ export function sequenceRoundOps<P>(
     if (!ops?.length) return;
     for (const id of ids ?? []) {
       const c = porteur(id);
-      if (c) lines.push(...jouerDesOps(get, set, c, ops, { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...campAdvantageHooks(get) }));
+      if (c) lines.push(...jouerDesOps(get, set, c, ops, { idNeuf: get().forgerUnId, caster: c, auteurId: c.id, source: seq.parametres.source, ...campAdvantageHooks(get) }));
     }
   };
   appliquer(decl.winner, targets.vainqueurs);
@@ -317,10 +317,10 @@ export function sequenceRoundOps<P>(
   // fiche reste à la charge utile du domaine (`TavernPayload.advantage`). #2333
   if (decl.attrition?.length && !conclut) {
     for (const id of targets.tous ?? []) {
-      const c = acteurOuPnjDeScene(get(), id);
+      const c = acteurOuPnjDeScene(get(), id, null);
       const every = c ? sequenceAttritionEvery(seq.parametres, c) : 0;
       if (!c || every <= 0 || round % every !== 0) continue;
-      lines.push(...jouerDesOps(get, set, c, decl.attrition, { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source }));
+      lines.push(...jouerDesOps(get, set, c, decl.attrition, { idNeuf: get().forgerUnId, caster: c, auteurId: c.id, source: seq.parametres.source }));
       if (!actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
     }
   }

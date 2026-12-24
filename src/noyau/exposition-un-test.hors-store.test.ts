@@ -13,7 +13,6 @@ import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { dePoseDe, donneeDe } from '../engine/journal.testkit';
 import type { FaitApplique } from '../engine/faits';
@@ -137,7 +136,7 @@ describe('la nuit dehors : volet et Difficulté de la température du temps du l
 
   it('un héros sous protection magique de la météo n’a aucun Test, et le journal le dit', () => {
     const abrite = heros('b');
-    applyOps(abrite, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Peau de loup d’hiver', defaultDurationRounds: 9999 });
+    applyOps(abrite, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, label: 'Peau de loup d’hiver', defaultDurationRounds: 9999 });
     banc.setState({ party: [heros('a'), abrite], journal: [] });
     const bandes = nuitDehors(GIVRE, () => true);
     expect(bandes.map((b) => b.participants!.map((r) => r.id))).toEqual([['a'], ['a']]);

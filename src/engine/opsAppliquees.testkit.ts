@@ -4,7 +4,7 @@
  * la pose. Partagée par le contrat du moteur (`fait-d-effet.test.ts`) et celui de la rédaction de l'hôte
  * (`src/hote/effet-nomme-a-l-ecran.hors-store.test.ts`).
  */
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { type GameOp, type OpsCtx } from './ops';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { deitySkills, priestCult } from './magic';
@@ -15,6 +15,7 @@ import type { TriggeredEffect } from './flowCore';
 import type { Combatant, ItemInstance } from './types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { issueDeMarge } from './issueDeTest';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 /** Un fait `effet` attendu : son op appliquée, son sens, sa durée et l'arme qu'elle vise. */
 interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait; arme?: ObjetTenu }
@@ -37,9 +38,9 @@ export const porteurDeLaMatrice = (over: SurchargeDeCombattant = {}): Combatant 
 /** Joue le cas `cas` sur un porteur neuf : le porteur après la pose, et ce que l'application a rendu. */
 export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Applique } {
   const porteur = porteurDeLaMatrice(structuredClone(cas.porteur));
-  const sortie = applyOps(porteur, cas.ops, {
-    rng: desEnSuite([1], { boucle: true }), idNeuf: () => 'neuf', auteurId: null, label: 'Sort de test', source: SOURCE, now: 0, ...cas.ctx,
-  });
+  const sortie = opsAuxDes(porteur, cas.ops, {
+    idNeuf: () => 'neuf', auteurId: null, label: 'Sort de test', source: SOURCE, now: 0, ...cas.ctx,
+  }, desEnSuite([1], { boucle: true }));
   return { porteur, sortie };
 }
 
@@ -98,8 +99,10 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'suppressTalents', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 }], attendus: () => unique({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }] }, { minutes: 3 * 24 * 60 }) },
   { nom: 'prayerForAction', ops: [{ op: 'prayerForAction', durationRounds: 5 }], attendus: () => unique({ op: 'prayerForAction' }, { rounds: 5 }) },
   { nom: 'forbidFlee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'forbidFlee' }], attendus: () => unique({ op: 'forbidFlee' }, { rounds: 3 }) },
+  { nom: 'frappeEnDernier', porteur: { conditions: [{ id: 'extenue', value: 1 }] }, ops: [{ op: 'frappeEnDernier', tantQue: { id: 'extenue' }, drAdverse: 1 }], attendus: () => unique({ op: 'frappeEnDernier', tantQue: { id: 'extenue' }, drAdverse: 1 }) },
   { nom: 'ignoreStatePenalties', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'ignoreStatePenalties', count: 1 }], attendus: () => unique({ op: 'ignoreStatePenalties', count: 1 }, { rounds: 3 }) },
   { nom: 'freeReroll', ops: [{ op: 'freeReroll', competences: ['calme'], pourLaProchaineAventure: 'pendant' }], attendus: () => unique({ op: 'freeReroll', competences: ['calme'], pourLaProchaineAventure: 'pendant' }) },
+  { nom: 'freeReroll trompeuse, qui se tait', ops: [{ op: 'freeReroll', trompeuse: true }], attendus: () => unique({ op: 'freeReroll' }) },
   { nom: 'critTwice', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'critTwice' }], attendus: () => unique({ op: 'critTwice' }, { rounds: 3 }) },
   { nom: 'suppressPsych', ctx: PENDANT_3_ROUNDS, porteur: { psychTraits: [{ type: 'animosite', cible: cibleDeRef({ id: 'tout' }) }] }, ops: [{ op: 'suppressPsych' }], attendus: () => unique({ op: 'suppressPsych' }, { rounds: 3 }) },
   { nom: 'suffocate', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'suffocate' }], attendus: () => unique({ op: 'suffocate' }, { rounds: 3 }) },
@@ -108,6 +111,9 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'attrMod', ops: [{ op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'attrMod', attr: 'wounds', mod: 4 }) },
   { nom: 'diseaseTestMod', ops: [{ op: 'diseaseTestMod', amount: 30 }], attendus: () => unique({ op: 'diseaseTestMod', amount: 30 }) },
   { nom: 'diseaseTestMod ciblé', ops: [{ op: 'diseaseTestMod', amount: -10, diseases: ['peste-noire'] }], attendus: () => unique({ op: 'diseaseTestMod', amount: -10, diseases: ['peste-noire'] }) },
+  { nom: 'diseaseTestMod d’une source nommée', ops: [{ op: 'diseaseTestMod', amount: 20, transmise: { groupe: { id: 'mort-vivant' } } }], attendus: () => unique({ op: 'diseaseTestMod', amount: 20, transmise: { groupe: { id: 'mort-vivant' } } }) },
+  { nom: 'testMod contre une menace', ops: [{ op: 'testMod', amount: 10, menace: 'magie' }], attendus: () => unique({ op: 'testMod', amount: 10, menace: 'magie' }) },
+  { nom: 'guerisonDuJour', ops: [{ op: 'guerisonDuJour', difficulte: 'tresFacile' }], attendus: () => unique({ op: 'guerisonDuJour', difficulte: 'tresFacile' }) },
   { nom: 'suppressSymptom', ctx: { defaultUntilTime: 90 }, ops: [{ op: 'suppressSymptom', symptom: { id: 'bubons' } }], attendus: () => unique({ op: 'suppressSymptom', symptom: { id: 'bubons' } }, { minutes: 90 }) },
   { nom: 'suspendreLObjet', ctx: { defaultUntilTime: 90 }, ops: [{ op: 'suspendreLObjet', origine: { id: 'epee' } }], attendus: () => unique({ op: 'suspendreLObjet', origine: { id: 'epee' } }, { minutes: 90 }) },
   { nom: 'testDAgir', ops: [{ op: 'testDAgir', characteristic: 'force-mentale' }], attendus: () => unique({ op: 'testDAgir', characteristic: 'force-mentale' }) },
@@ -164,7 +170,6 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   },
   { nom: 'premierCoupAmorti', ops: [{ op: 'premierCoupAmorti', durationHours: 2 }], attendus: () => unique({ op: 'premierCoupAmorti' }, { minutes: 120 }) },
   { nom: 'maladresseIgnoree', ops: [{ op: 'maladresseIgnoree' }], attendus: () => unique({ op: 'maladresseIgnoree' }) },
-  { nom: 'expertTrouve', ops: [{ op: 'expertTrouve' }], attendus: () => unique({ op: 'expertTrouve' }) },
   {
     nom: 'poserDesQualites', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }],
     attendus: () => unique({ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }, undefined, objetTenu(EPEE)),
@@ -187,7 +192,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => unique({ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 5, damagePlus: 1, qualities: ['magique'] }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel(ARME_DE_LA_MATRICE) }),
   },
   {
-    nom: 'grantWeapon d’une forme choisie', ctx: { ...PENDANT_3_ROUNDS, conjureForm: FORME, resolveTrapping: (id) => (id === FORME.weapon ? RAPIERE : undefined) },
+    nom: 'grantWeapon d’une forme choisie', ctx: { ...PENDANT_3_ROUNDS, formeChoisie: FORME.weapon, resolveTrapping: (id) => (id === FORME.weapon ? RAPIERE : undefined) },
     ops: [{ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }],
     attendus: () => unique({ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel(ARME_EN_RAPIERE) }),
   },

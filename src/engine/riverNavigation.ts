@@ -56,7 +56,7 @@ const VOIES_FLUVIALES = { id: 'savoir', spec: 'voies-fluviales' } as const;
 
 /** Le DR que Savoir (Voies fluviales) donne aux Tests de Navigation de `c`. MSRC 07 l.13 */
 export function drDuSavoirFluvial(c: Combatant, cat: Catalogue): LigneDeDR[] {
-  if (!hasSkillAdvance(c, VOIES_FLUVIALES)) return [];
+  if (!hasSkillAdvance(c, VOIES_FLUVIALES, cat)) return [];
   return [{ label: refLabel('skills', VOIES_FLUVIALES, undefined, cat), famille: 'jet', dr: navigationFluviale(cat).savoirVoiesFluvialesDR, ref: { category: 'skills', id: VOIES_FLUVIALES.id } }];
 }
 

@@ -99,7 +99,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
     ...livreAugmente(fond, { ...LIVRE_DE_LA_BETE, 'montures.json': LIVRE_DE_LA_BETE['montures.json']!.map((m) => ({ ...m, m: 8 })) }),
     ...(variante.sansActivite ? { 'activities.json': fond['activities.json'].filter((a) => !a.contexts.includes('voyage')) } : {}),
-    'vehicles.json': [...fond['vehicles.json'], { id: COCHE, type: 'vehicles', label: 'Coche de fixture', source: SOURCE, travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 1 }] } }],
+    'vehicles.json': [...fond['vehicles.json'], { id: COCHE, type: 'vehicles', label: 'Coche de fixture', source: SOURCE, travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 1 }] }, voies: [{ voie: { id: 'terrestre' } }] }],
     'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
     'weather.json': {
       ...fond['weather.json'],
@@ -490,7 +490,7 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
   function donnerLaCarte(naissance: { trajet?: string; spec?: string }): void {
     const h = garanti(get().party[0], 'h', 'Hilda');
     applyOps(h, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE, ...(naissance.spec ? { spec: naissance.spec } : {}) } }], {
-      rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, ...(naissance.trajet ? { trajet: { route: naissance.trajet, jour: 0 } } : {}),
+      idNeuf: get().forgerUnId, auteurId: null, ...(naissance.trajet ? { trajet: { route: naissance.trajet, jour: 0 } } : {}),
     });
     banc.setState({ party: [...get().party] });
   }
@@ -627,7 +627,7 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   it('la carte du trajet rend Accessible le Test de chaque voie', () => {
     poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, 'reikland');
     const savant = voyageur('savant', { reikland: 40, orientation: 5 });
-    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, trajet: { route: 'r1', jour: 0 } });
+    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { idNeuf: get().forgerUnId, auteurId: null, trajet: { route: 'r1', jour: 0 } });
     banc.setState({ party: [savant, voyageur('guide', { orientation: 30 })] });
     partir();
     jusquAuTestDOrientation();

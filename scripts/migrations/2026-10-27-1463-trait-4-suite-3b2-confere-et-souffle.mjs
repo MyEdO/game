@@ -74,11 +74,11 @@ const SOURCE_LDB = { book: 'livre-de-base', page: 341 };
 const SOURCE_EDOC = { book: 'ennemi-dans-l-ombre-compagnon', page: 78 };
 const aLaTouche = (ops) => ({ trigger: 'onHit', on: 'victime', flow: { kind: 'do', effect: { type: 'ops', on: 'target', ops } } });
 const REGLES = {
-  feu: { ignoreAP: true, etat: 'en-flammes' },
+  feu: { bypass: 'all', etat: 'en-flammes' },
   froid: { etat: 'sonne' },
   corrosif: { endommageLEquipement: true },
-  electrique: { ignoreAP: true, etat: 'sonne' },
-  poison: { ignoreAP: true, etat: 'empoisonne' },
+  electrique: { bypass: 'all', etat: 'sonne' },
+  poison: { bypass: 'all', etat: 'empoisonne' },
   fumee: { fumee: true },
 };
 /** Les six manœuvres `souffle-<Type>` d'avant, à l'empreinte de leur forme d'avant. */

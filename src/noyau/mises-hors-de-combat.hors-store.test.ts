@@ -100,7 +100,7 @@ function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
 const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
-  applyOps(cible, ops, { rng: battleRng(), idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });
+  applyOps(cible, ops, { idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });
 
 describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait', () => {
   it('le coup de mêlée qui met E hors de combat', () => {
@@ -365,11 +365,11 @@ describe('#5347 — la source d’un État', () => {
     const { H, E, T } = duel('ennemi');
     const empetrer: GameOp[] = [{ op: 'condition', id: { id: 'empetre' } } as GameOp];
     sortDe(E, H, empetrer);
-    expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(E.id);
+    expect(sourceDeLEtat(H, COND.empetre)).toBe(E.id);
     sortDe(T, H, empetrer);
-    expect(H.conditions.find((c) => c.id === 'empetre')).toMatchObject({ value: 2, sourceId: T.id });
-    applyOps(H, empetrer, { auteurId: null, rng: battleRng(), idNeuf: g().forgerUnId, catalogue: cat() });
-    expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(T.id);
+    expect(H.conditions.find((c) => c.id === 'empetre')).toMatchObject({ value: 2, pionsLies: [{ entrave: { sourceId: E.id } }, { entrave: { sourceId: T.id } }] });
+    applyOps(H, empetrer, { auteurId: null, idNeuf: g().forgerUnId, catalogue: cat() });
+    expect(sourceDeLEtat(H, COND.empetre)).toBe(T.id);
     // LDB 16 l.66 : sans Force d'évasion figée, se libérer s'oppose à la Force de la source vivante.
     expect(resolveRecoverTest(H, 'empetre', g().battle!, cat())?.opposition?.jet).toMatchObject({ porteur: T.id });
   });

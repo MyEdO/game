@@ -6,7 +6,7 @@ import { fireTriggers } from './triggeredEffects';
 import { hydratePoste, mannedPosteWeapon } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import type { Combatant, Weapon } from '../engine/types';
 import type { BattleState } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -96,7 +96,7 @@ describe('Canon à flammes nain — 2 + DR En flammes (ADE II 8 l.243)', () => {
     const atk = foe('tireur', 0); (atk as { kind: string }).kind = 'heros';
     const tgt = foe('cible', 5);
     mountBattle([atk, tgt]);
-    fireTriggers(() => banc.getState(), atk, 'onHit', { victim: tgt, weapon: flameCannon(), woundsDealt: 0, margin: 3, rng: battleRng() } as never);
+    fireTriggers(() => banc.getState(), atk, 'onHit', { victim: tgt, weapon: flameCannon(), woundsDealt: 0, margin: 3 } as never);
     expect(enFlammes(tgt)).toBe(5);
   });
 

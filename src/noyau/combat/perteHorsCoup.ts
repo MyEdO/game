@@ -9,7 +9,6 @@ import { dispellableSpellsOn, dissipateSpell } from '../../engine/dispel';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
-import { battleRng } from '../battleRng';
 import { ouvrirAuSlotLibre } from '../cascade';
 import type { Get, Set } from '../flowTypes';
 import { instantaneAvantLeCoup, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from '../combatFlow';
@@ -36,7 +35,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
         for (const { porteur, echus } of dissipateSpell([cible], spellId, casterId, sortie, cat)) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus));
       }
     },
-    onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source }),
+    onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),
     ...crochetDeMaladie(get, set),
     onChute: (cible, metres) => rattraperLaChute(get, set, cible, metres),

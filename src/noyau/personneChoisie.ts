@@ -56,7 +56,7 @@ function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Per
     if (e.kind !== 'personnage') continue;
     const enVue = entiteConnue(s, e);
     if (!retenirEntite(e, enVue)) continue;
-    const c = ficheDuPnjDeScene(s, e.id);
+    const c = ficheDuPnjDeScene(s, e.id, null);
     if (c) retenir(c, enVue);
   }
   return retenues;
@@ -104,7 +104,7 @@ export function groupesDesPresents(s: EtatDesPersonnes & Pick<EtatDeJeu, 'interl
   const presents = auCombat ?? [
     ...s.party.filter((c) => !c.dead),
     ...(s.interlude || s.travelPlan ? [] : s.scene?.entities ?? []).flatMap((e) =>
-      (e.kind === 'personnage' && !enEmbuscade(e) ? ficheDuPnjDeScene(s, e.id) ?? [] : [])),
+      (e.kind === 'personnage' && !enEmbuscade(e) ? ficheDuPnjDeScene(s, e.id, null) ?? [] : [])),
   ];
   return presents.filter((c) => c.id !== porteur.id && !isInanimate(c)).map((c) => groupesDe(c, cat));
 }

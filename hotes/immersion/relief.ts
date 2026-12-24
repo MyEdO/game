@@ -2,7 +2,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, DataUtils, HalfFloatType, LinearFilter, RedFormat, ShapeUtils, Vector2, Vector4 } from 'three';
 import { aireOrientee, coupeSelonLEcart, resteSansConvexes, type SommetAAttributs } from '../../src/geometry/contour';
 import { boiteDe, indexDeBoites } from '../../src/geometry/indexDeBoites';
-import type { AltitudeDeLaScene } from '../../src/noyau/index';
+import type { AltitudeDeLaScene, SolBati } from '../../src/noyau/index';
 
 /** Le côté (m) d'une cellule d'index. */
 const CELLULE_M = 8;
@@ -39,9 +39,10 @@ export function reliefDuSol(altitude: AltitudeDeLaScene, origine: { x: number; z
   const { etendue } = altitude;
   const i0 = Math.floor(etendue.x0 - origine.x) - 1, j0 = Math.floor(etendue.y0 - origine.z) - 1;
   const colonnes = Math.ceil(etendue.x1 - origine.x) + 2 - i0, rangs = Math.ceil(etendue.y1 - origine.z) + 2 - j0;
-  const hauteurs = Float32Array.from({ length: colonnes * rangs }, (_, k) => altitude.rue(i0 + k % colonnes + origine.x, j0 + Math.floor(k / colonnes) + origine.z));
+  const relever = (lire: (x: number, z: number) => number) => Float32Array.from({ length: colonnes * rangs }, (_, k) => lire(i0 + k % colonnes + origine.x, j0 + Math.floor(k / colonnes) + origine.z));
+  const hauteurs = relever(altitude.nue);
   const hauteur: Hauteur = (i, j) => (i < i0 || j < j0 || i >= i0 + colonnes || j >= j0 + rangs ? 0 : hauteurs[(j - j0) * colonnes + i - i0]);
-  const carte = new DataTexture(Uint16Array.from(hauteurs, DataUtils.toHalfFloat), colonnes, rangs, RedFormat, HalfFloatType);
+  const carte = new DataTexture(Uint16Array.from(relever(altitude.rue), DataUtils.toHalfFloat), colonnes, rangs, RedFormat, HalfFloatType);
   carte.minFilter = carte.magFilter = LinearFilter;
   carte.needsUpdate = true;
   return {
@@ -51,8 +52,15 @@ export function reliefDuSol(altitude: AltitudeDeLaScene, origine: { x: number; z
   };
 }
 
+/** Le plan de trois points du sol, non alignés, `h` leur altitude. */
+function planDe([a, b, c]: readonly { x: number; y: number; h: number }[]): (s: SommetAAttributs) => Pose {
+  const d = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+  const u = ((b.h - a.h) * (c.y - a.y) - (c.h - a.h) * (b.y - a.y)) / d, v = ((c.h - a.h) * (b.x - a.x) - (b.h - a.h) * (c.x - a.x)) / d, l = Math.hypot(u, 1, v);
+  return (s) => [a.h + u * (s[0] - a.x) + v * (s[1] - a.y), -u / l, 1 / l, -v / l];
+}
+
 /** Les triangles à plat de `geometrie` refendus en mailles d'un mètre et levés à l'altitude du sol, au niveau d'une maison
- *  sous elle ; un triangle debout se lève par ses sommets. */
+ *  sous elle, sur le plan d'une terrasse ou d'une montée ailleurs ; un triangle debout se lève par ses sommets. */
 function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene, origine: { x: number; z: number }, hauteur: Hauteur): BufferGeometry {
   const source = geometrie.index ? geometrie.toNonIndexed() : geometrie;
   const position = source.getAttribute('position'), normale = source.getAttribute('normal');
@@ -68,14 +76,17 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
     }
     return n;
   };
-  const maisons = altitude.maisons.flatMap((m) => {
-    const contour = m.contour.map((p) => ({ x: p.x - origine.x, y: p.y - origine.z }));
+  /** Les sols bâtis en triangles, chacun sur son plan, une couche couvrant celles qui la suivent. */
+  const triangles = (sols: readonly Pick<SolBati, 'contour' | 'altitude' | 'marches'>[]) => sols.flatMap((s) => {
+    const contour = s.contour.map((p) => ({ x: p.x - origine.x, y: p.y - origine.z }));
     return ShapeUtils.triangulateShape(contour.map((p) => new Vector2(p.x, p.y)), []).map((t) => {
-      const convexe = t.map((k) => contour[k]);
-      return { convexe: aireOrientee(convexe) < 0 ? convexe.reverse() : convexe, altitude: m.altitude };
+      const convexe = t.map((k) => contour[k]), direct = aireOrientee(convexe) < 0 ? convexe.reverse() : convexe;
+      return { convexe: direct, plan: s.marches ? undefined : planDe(direct.map(({ x, y }) => ({ x, y, h: s.altitude(x + origine.x, y + origine.z) }))) };
     });
   });
-  const autour = indexDeBoites(maisons.map((m) => [boiteDe(m.convexe), m] as const), CELLULE_M);
+  type Triangle = ReturnType<typeof triangles>[number];
+  const couches = [altitude.maisons.map((m) => ({ contour: m.contour, altitude: () => m.altitude })), ...altitude.solsBatis.map((s) => [s])]
+    .map((sols) => indexDeBoites(triangles(sols).map((t) => [boiteDe(t.convexe), t] as const), CELLULE_M));
 
   const positions: number[] = [], normales: number[] = [], attributs = noms.map((): number[] => []);
   const tailles = noms.map((nom) => source.getAttribute(nom).itemSize);
@@ -95,18 +106,24 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
       const u = axe ? s[1] - j : s[0] - i, v = axe ? s[0] - i : s[1] - j;
       return [0, 1, 2, 3].map((k) => a[k] + u * (b[k] - a[k]) + v * (c[k] - b[k])) as unknown as Pose;
     };
-    const dessus: typeof maisons = [], [x0, x1] = etendue(p, 0), [z0, z1] = etendue(p, 1);
-    autour({ x: x0, y: z0 }, { x: x1, y: z1 }, (m) => { dessus.push(m); return false; });
-    if (!dessus.length) return emettre(p, y, pose);
-    for (const reste of resteSansConvexes(p, dessus.map((m) => m.convexe))) emettre(reste, y, pose);
-    for (const { convexe, altitude: h } of dessus) {
-      let dedans = p;
-      for (let k = 0; k < 3 && dedans.length > 2; k++) {
-        const u = convexe[k], v = convexe[(k + 1) % 3];
-        [dedans] = part(dedans, (s) => (v.x - u.x) * (s[1] - u.y) - (v.y - u.y) * (s[0] - u.x));
+    const [x0, x1] = etendue(p, 0), [z0, z1] = etendue(p, 1);
+    let restes = [p];
+    for (const autour of couches) {
+      const dessus: Triangle[] = [];
+      autour({ x: x0, y: z0 }, { x: x1, y: z1 }, (t) => { dessus.push(t); return false; });
+      if (!dessus.length) continue;
+      for (const reste of restes) for (const { convexe, plan } of dessus) {
+        let dedans = reste;
+        for (let k = 0; k < 3 && dedans.length > 2; k++) {
+          const u = convexe[k], v = convexe[(k + 1) % 3];
+          [dedans] = part(dedans, (s) => (v.x - u.x) * (s[1] - u.y) - (v.y - u.y) * (s[0] - u.x));
+        }
+        // Un escalier a ses marches pour sol.
+        if (plan) emettre(dedans, y, plan);
       }
-      emettre(dedans, y, () => [h, 0, 1, 0]);
+      restes = restes.flatMap((reste) => resteSansConvexes(reste, dessus.map((t) => t.convexe)));
     }
+    for (const reste of restes) emettre(reste, y, pose);
   };
 
   const groupes: { start: number; count: number; materialIndex?: number }[] = [];

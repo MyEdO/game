@@ -20,7 +20,7 @@ import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
 import { jetDuSoin, type CloturesDuJet } from './rollFlowSpecs';
 import { valeurLiee } from '../engine/formule';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { CascadeApplier } from './cascade';
 import type { Cloture } from './pendings';
@@ -39,7 +39,7 @@ import {
   IDS_DU_TEST_DE_SOIN, retraitParSoins, type ActeDEtat, type HealMode,
 } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
-import { removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid, treatTrauma } from '../engine/trauma';
+import { MARQUE_DE_CONVALESCENCE, removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid, treatTrauma } from '../engine/trauma';
 import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
@@ -292,9 +292,9 @@ function poursuivreLOperation(get: Get, set: Set): void {
 function poserLaPeineDeReeducation(get: Get, set: Set, { heroId, ops, critiqueId, duree }: Extract<Cloture, { verbe: 'poserLaPeineDeReeducation' }>): void {
   const patient = garanti(porteurParId(get(), heroId), heroId, 'membre rééduqué');
   const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
-  const log = appliquerLesOps(patient, ops, {
+  const log = applyOps(patient, ops, {
     idNeuf, auteurId: null, critiqueId, now, defaultUntilTime: now + valeurLiee(duree, patient), catalogue,
-    source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
+    effectId: MARQUE_DE_CONVALESCENCE.luxation, source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
   });
   log.push(...solderLesCritiques(patient, catalogue));
   finishPlayerAction(get, set, { auteur: null }, log, 'soin');

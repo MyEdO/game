@@ -10,7 +10,6 @@ import type { Combatant, Main } from './types';
 import { applyOps } from './ops';
 import { attackHandGate } from './combat';
 import { poserLEtat, retirerLEtat } from './conditions';
-import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
@@ -28,24 +27,24 @@ function hero(p: Partial<Combatant> = {}): Combatant {
 describe("op:'handGate' — marqueur PAR-MAIN keyé par la Localisation du coup (convention DROITIER)", () => {
   it('brasD → main, brasG → off (comme `disarm`)', () => {
     const cd = hero();
-    applyOps(cd, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
+    applyOps(cd, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
     expect(cd.handGates).toEqual(['main']);
     const cg = hero();
-    applyOps(cg, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasG' });
+    applyOps(cg, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasG' });
     expect(cg.handGates).toEqual(['secondaire']);
   });
 
   it('idempotent : un 2ᵉ Critique sur la MÊME main ne duplique pas le marqueur', () => {
     const c = hero();
-    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
-    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
+    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
+    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
     expect(c.handGates).toEqual(['main']);
   });
 
   it('les deux mains peuvent être gatées (deux Critiques distincts)', () => {
     const c = hero();
-    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
-    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasG' });
+    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
+    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasG' });
     expect(new Set(c.handGates)).toEqual(new Set(['main', 'secondaire']));
   });
 });

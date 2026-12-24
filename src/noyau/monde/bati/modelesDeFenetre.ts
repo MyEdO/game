@@ -5,8 +5,9 @@
 import type { ModeleDeFenetre } from '../../../data/schemas/grammaire/bati';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poseDesBardeaux } from './garnitures';
+import { menuiserieDeVantail } from './modelesDePorte';
 
-const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, OR = 0xc28b46, ARDOISE = 0x4c6a68;
+const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, BLONDE = 0xe8dcc0, OR = 0xc28b46, ARDOISE = 0x4c6a68;
 const COTES = [-1, 1];
 const { PI, sin, cos } = Math;
 
@@ -25,7 +26,7 @@ export type PoseDeFenetre = (x: number, y: number, z: number, w: number, h: numb
 
 export function poseDesFenetres(atelier: AtelierDeBati) {
   const { box, face, panel } = atelier;
-  const bardeaux = poseDesBardeaux(atelier);
+  const bardeaux = poseDesBardeaux(atelier), { bloc } = menuiserieDeVantail(atelier);
   const rod = (a: PointDeBati, b: PointDeBati, w: number, d: number, color = BOIS, mat = 'ash') => atelier.rod(a, b, w, d, color, mat);
 
   /** Ce que chaque modèle bâtit autour de sa fenêtre ; rend le plan où elle se pose. */
@@ -83,6 +84,18 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
       box(x, main, plan, 2 * demi + 0.12, 0.08, 0.12, 'ash', clair);
       const n = Math.max(4, Math.round((2 * demi) / 0.17));
       for (let i = 1; i < n; i++) box(x - demi + (2 * demi * i) / n, (sol + main) / 2, plan, 0.05, main - sol, 0.05, 'ash', bois);
+      return z;
+    },
+    fronton(x, y, z, w, h, _paint, seed) {
+      const haut = y + h / 2 + 0.12, demi = w / 2 + 0.2, pierre = patine(BLONDE, 0.96 + 0.06 * sin(seed)), moulure = patine(BLONDE, 1.06);
+      for (const s of COTES) box(x + s * (w / 2 + 0.17), y, z + 0.07, 0.16, h + 0.24, 0.16, 'ashlar', pierre);
+      box(x, haut + 0.07, z + 0.09, 2 * demi + 0.06, 0.14, 0.2, 'ashlar', pierre);
+      box(x, haut + 0.17, z + 0.12, 2 * demi + 0.2, 0.06, 0.28, 'ashlar', moulure);
+      // Le fronton, triangulaire ou en segment d'arc.
+      const pied = haut + 0.2, L = demi + 0.08, fleche = 0.26, n = seed % 2 ? 6 : 2;
+      const dos = Array.from({ length: n + 1 }, (_, i): [number, number] => { const t = 1 - (2 * i) / n; return [x + t * L, pied + fleche * (n === 2 ? 1 - Math.abs(t) : 1 - t * t)]; });
+      bloc(dos, z, z + 0.12, 'ashlar', pierre);
+      for (let i = 0; i < n; i++) rod([dos[i][0], dos[i][1] + 0.03, z + 0.11], [dos[i + 1][0], dos[i + 1][1] + 0.03, z + 0.11], 0.07, 0.26, moulure, 'ashlar');
       return z;
     },
   };

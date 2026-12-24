@@ -15,7 +15,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { findTrappingById } from '../data';
 import type { JetDePiece } from '../engine/combat';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant, Weapon } from '../engine/types';
@@ -68,7 +68,7 @@ const FAMILLES: { nom: string; jouer: (b: Banc) => EntreeDuJournal[] }[] = [
     nom: 'op `weaponHit` d’un effet de touche (EERC 036 l.27)',
     jouer: (b) => {
       const weapon = { ...ARC, onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 12, weaponHit: true }] } } }] } as unknown as Weapon;
-      return fireTriggers(b.getState, relu(b, 'auteur'), 'onHit', { victim: relu(b, 'v'), weapon, jet: { roll: 31, critical: false }, location: 'corps', rng: battleRng(), set: b.setState });
+      return fireTriggers(b.getState, relu(b, 'auteur'), 'onHit', { victim: relu(b, 'v'), weapon, jet: { roll: 31, critical: false }, location: 'corps', set: b.setState });
     },
   },
   {
@@ -176,7 +176,7 @@ describe('le figurant et l’auteur', () => {
     recomputeLoadout(v, cat);
     expect(effectiveArmourAt(v, 'corps', cat)).toBeGreaterThan(0);
     const b = monter(cat, [v]);
-    appliquerLesOps(relu(b, 'v'), [{ op: 'wounds', amount: 20, weaponHit: true }], { idNeuf: idsDeTest, auteurId: null, weapon: { ...ARC, qualities: [] }, location: 'corps', catalogue: cat, ...crochetsDeBlessure(b.getState, b.setState) });
+    applyOps(relu(b, 'v'), [{ op: 'wounds', amount: 20, weaponHit: true }], { idNeuf: idsDeTest, auteurId: null, weapon: { ...ARC, qualities: [] }, location: 'corps', catalogue: cat, ...crochetsDeBlessure(b.getState, b.setState) });
     drainer(b, voie);
     expect([relu(b, 'v').wounds.current, critiques(relu(b, 'v'))]).toEqual([0, attendu]);
   });

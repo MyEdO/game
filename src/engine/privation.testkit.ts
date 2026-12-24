@@ -3,7 +3,7 @@
  * demande (`deDuProchainEchec`), tirés sur le `rng` du test. LDB 18 l.338-342 ; CRB 037 l.63-67
  */
 import type { Combatant, UpkeepDeferTest } from './types';
-import { makeRNG, rollDice, type RNG } from './dice';
+import { rollDice, type RNG } from './dice';
 import { perteSansCritique } from './conditions';
 import { rollTest } from './tests';
 import {
@@ -20,7 +20,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 /** `c`, ses vivres et son eau assurés sans fin, comme ceux de son groupe : un banc qui laisse passer des semaines n'y joue
  *  aucune privation. Lustria 88 l.62-68 */
 export function nourri(c: Combatant): Combatant {
-  applyOps(c, [{ op: 'vivresAssures' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+  applyOps(c, [{ op: 'vivresAssures' }], { auteurId: null, idNeuf: idsDeTest });
   return c;
 }
 

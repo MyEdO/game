@@ -59,7 +59,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e
 }, { regles, coeur });
 const cat = sous();
 const auCrb = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => sous(regles, '5e');
-const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat };
+const ctx = { auteurId: null, idNeuf: idsDeTest, catalogue: cat };
 import { entreeDeFait, faitsDe, type Applique } from './faits';
 import { campOf } from './relations';
 
@@ -274,7 +274,7 @@ describe('engine/healing — mutateurs', () => {
 
   it('op heal : la ligne du soin porte l’entité qui applique le lot (cartouche de geste)', () => {
     const t = hero({ id: 't', wounds: blessuresDeBase(12, 5) });
-    const lignes = applyOps(t, [{ op: 'heal', amount: 4 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, source: { kind: 'trait', id: 'regeneration' } });
+    const lignes = applyOps(t, [{ op: 'heal', amount: 4 }], { auteurId: null, idNeuf: idsDeTest, source: { kind: 'trait', id: 'regeneration' } });
     expect(lignes.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [e.source?.entite] : []))).toEqual([{ kind: 'trait', id: 'regeneration' }]);
   });
 
@@ -288,7 +288,7 @@ describe('engine/healing — mutateurs', () => {
 
 describe('engine/healing — healDifficulty (mode → Difficulté, variante combat-aa-blessures, AA 07 l.9)', () => {
   it('la Difficulté posée par la source de l’État prime sur celle de la donnée (LDB 16 l.70)', () => {
-    const patient = hero({ conditions: [{ id: 'empoisonne', value: 2, difficulte: 'difficile' }] });
+    const patient = hero({ conditions: [{ id: 'empoisonne', value: 2, pionsLies: [{ rang: 1, difficulte: 'difficile' }, { rang: 2, difficulte: 'difficile' }] }] });
     expect(healDifficulty('empoisonne', cat)).toBe('intermediaire');
     expect(healDifficulty('empoisonne', cat, patient)).toBe('difficile');
   });

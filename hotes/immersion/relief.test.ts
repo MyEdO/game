@@ -9,7 +9,7 @@ const dedans = (x: number, z: number) => x > 104.5 && x < 107.5 && z > 204.5 && 
 /** Une pente d'un mètre pour dix vers l'est, et une maison à 3 m. */
 const rue = (x: number) => (x - 100) / 10;
 const altitude: AltitudeDeLaScene = {
-  rue, a: (x, z) => (dedans(x, z) ? 3 : rue(x)), deLEmprise: () => undefined,
+  rue, nue: rue, solsBatis: [], soutenements: [], a: (x, z) => (dedans(x, z) ? 3 : rue(x)), deLEmprise: () => undefined,
   maisons: [{ id: 'm', contour, altitude: 3 }], etendue: { x0: 100, y0: 200, x1: 112, y1: 212 },
 };
 /** Un sol plat de `cote` m, de coin 0, 0. */
@@ -55,6 +55,18 @@ describe('reliefDuSol', () => {
   it('lève une face debout par ses sommets', () => {
     const quai = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array([2, 0, 1, 9, 0, 1, 9, -2, 1]), 3)).setAttribute('normal', new BufferAttribute(new Float32Array(9), 3));
     expect(triangles(epouser(quai))[0].s.map((p) => p.y)).toEqual([0.2, 0.9, -1.1].map((y) => expect.closeTo(y, 5)));
+  });
+
+  it('pose le sol à plat sur une terrasse, en pente sur une rampe, et n’en pose aucun sous un escalier', () => {
+    const rectangle = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+    const bas = triangles(reliefDuSol({ ...altitude, solsBatis: [
+      { contour: rectangle(101, 201, 103, 203), altitude: (x) => x - 100 }, { contour: rectangle(109, 201, 111, 202), altitude: () => 2, marches: true }, { contour: rectangle(101, 201, 111, 204), altitude: () => 4 },
+    ] }, ORIGINE).epouser(sol(12))).filter((t) => t.aire > 1e-6);
+    const sur = (x0: number, z0: number, x1: number, z1: number) => bas.filter((t) => t.x > x0 && t.x < x1 && t.z > z0 && t.z < z1);
+    for (const { s } of sur(1, 1, 3, 3)) for (const p of s) expect(p.y).toBeCloseTo(p.x, 4);
+    for (const { s } of [...sur(3, 1, 9, 4), ...sur(9, 2, 11, 4)]) for (const p of s) expect(p.y).toBeCloseTo(4, 4);
+    expect(sur(9, 1, 11, 2)).toEqual([]);
+    expect(bas.reduce((somme, { aire }) => somme + aire, 0)).toBeCloseTo(144 - 2, 2);
   });
 
   it('donne aux matières l’altitude de chaque mètre du relevé', () => {

@@ -16,7 +16,7 @@ import { creditBourse } from './bourseFlow';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { draineEtapes } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { projeterLaBete } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -516,7 +516,7 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
 
   it('une bête achetée domptée ne doit aucune semaine de dressage (ADE3 69 l.13)', () => {
     const { banc, h } = unMaitreEtSaBete({ talents: [SORCIER.talentId], semaines: 1 });
-    banc.setState((s) => ({ possessions: [], party: s.party.map((x) => (x.id === h.id ? withBourseMoney({ ...x, expertConnu: true }, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : x)) }));
+    banc.setState((s) => ({ possessions: [], party: s.party.map((x) => (x.id === h.id ? withBourseMoney({ ...x, expertConnu: expertDeTest() }, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : x)) }));
     banc.actions.commanderLObjet(h.id, FELIN);
     clore(banc);
     banc.actions.ouvrirLInterlude(1);
@@ -551,7 +551,7 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
     const douee: Bete = { uid: 'pos-bete', nature: 'bete', ownerId: 'maitre', items: [], location: { kind: 'avec-son-proprietaire' }, ref: { id: 'chat-doue' }, learnedTraits: ['dresse-dompte', 'dresse-magie'] };
     const brise = (p: Bete, startleCause: 'noise' | 'magic') => {
       const c = projeterLaBete(p, { x: 0, y: 0 }, catalogue);
-      fireTriggers(ouvrirLeBanc({ graine: 7, catalogue }).getState, c, 'onStartled', { rng: makeRNG(1), startleCause });
+      fireTriggers(ouvrirLeBanc({ graine: 7, catalogue }).getState, c, 'onStartled', { startleCause });
       return stacks(c, COND.brise);
     };
     const cheval: Bete = { ...douee, ref: { id: 'cheval' } };

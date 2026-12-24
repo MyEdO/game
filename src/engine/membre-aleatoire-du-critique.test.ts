@@ -3,18 +3,18 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { LOCALISATION_DU_COMBAT } from './armesDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { resolveCritique } from './critical';
-import { RNG_FERME } from './dice';
 import { brasVise, demandesDeDes } from './faitsDOp';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, type OpsCtx } from './ops';
 import type { Combatant } from './types';
+import { desDuTest } from './dice.testkit';
 
 const source = { book: 'livre-des-temoins' };
 const cat = catalogueDeTest({
-  'localisation.json': { ...LOCALISATION_DU_COMBAT, personnage: { shapes: {
+  'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: {
     humanoide: [{ min: 1, max: 10, loc: 'brasG' }, { min: 11, max: 20, loc: 'brasD' }, { min: 21, max: 100, loc: 'corps' }],
     serpent: [{ min: 1, max: 100, loc: 'corps' }],
-  } } },
+  } },
   'stakes.json': [{ id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure',
     template: 'Résoudre le Critique.', form: 'descripteur', entryFromSource: true, source }],
   'criticals.json': [{
@@ -26,8 +26,8 @@ const cat = catalogueDeTest({
 
 const situation = (over: Partial<Combatant> = {}) => {
   const cible = combattantDeTest(over);
-  const crit = resolveCritique('ldb', cible, 'corps', RNG_FERME, { forcedRoll: 1 }, cat);
-  const ctx = (des?: OpsCtx['des']): OpsCtx => ({ rng: RNG_FERME, idNeuf: idsDeTest, auteurId: null, catalogue: cat, location: 'corps', membreAleatoire: crit.membreAleatoire, des });
+  const crit = resolveCritique('ldb', cible, 'corps', desDuTest, { forcedRoll: 1 }, cat);
+  const ctx = (des?: OpsCtx['des']): OpsCtx => ({ idNeuf: idsDeTest, auteurId: null, catalogue: cat, location: 'corps', membreAleatoire: crit.membreAleatoire, des });
   return { cible, crit, ctx, demandes: () => demandesDeDes(crit.ops, cible, ctx()) };
 };
 const perdu = { uid: 'a', label: 'Bras perdu', location: 'brasD', partieDuBras: 'bras' } as const;

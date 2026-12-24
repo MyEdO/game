@@ -28,7 +28,7 @@ const pose = (type: string, cible?: string) => [{ trigger: 'onHit', on: 'soi', f
   { op: 'beginPsych', type: { id: type }, ...(cible ? { cible: { id: cible } } : {}) },
 ] } } }];
 const manoeuvre = (id: string, label: string, cout: number, effects: unknown) => ({
-  id, type: 'maneuvers', label, kind: 'hurlement', activation: 'free', coutEnAvantage: cout, ciblage: 'soi', modeDAvantage: 'tout', effects,
+  id, type: 'maneuvers', label, kind: 'technique', activation: 'free', coutEnAvantage: cout, ciblage: 'soi', modeDAvantage: 'tout', effects,
   source: { book: 'LDB', page: 0 },
 }) as never;
 const HAINE = 'haine-de-test';

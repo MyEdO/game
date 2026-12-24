@@ -8,12 +8,11 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { isOutOfAction } from '../engine/conditions';
 import { findCritEntrySuffered } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { appliquerLesOps, type GameOp } from '../engine/ops';
+import { applyOps, type GameOp } from '../engine/ops';
 import { issue } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
@@ -55,12 +54,12 @@ const FAMILLES: Famille[] = [
     jouer: (b) => jouer(b, { type: 'inflictThirst', days: 1, target: 'groupe' }),
   },
   { nom: 'chute (LDB 15 l.88)', jouer: (b) => jouer(b, { type: 'fall', target: 'groupe', metres: 2 }) },
-  { nom: 'op `wounds` d’un sort', jouer: (b) => { applyLeafOps(b.getState, b.setState, soi(b), { type: 'ops', on: 'target', ops: [BLESSE] }, { idNeuf: idsDeTest, rng: battleRng(), auteurId: null, sourceSpellId: 'sort-de-test' }); } },
+  { nom: 'op `wounds` d’un sort', jouer: (b) => { applyLeafOps(b.getState, b.setState, soi(b), { type: 'ops', on: 'target', ops: [BLESSE] }, { idNeuf: idsDeTest, auteurId: null, sourceSpellId: 'sort-de-test' }); } },
   {
     nom: 'effet déclenché', combat: true,
-    jouer: (b) => { applyTriggeredEffects(b.getState, soi(b), [{ trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [BLESSE] } } }], 'onRoundEnd', { rng: battleRng(), set: b.setState }); },
+    jouer: (b) => { applyTriggeredEffects(b.getState, soi(b), [{ trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [BLESSE] } } }], 'onRoundEnd', { set: b.setState }); },
   },
-  { nom: 'opération récurrente hors combat', jouer: (b) => { applyLeafOps(b.getState, b.setState, soi(b), { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'empoisonne' }, value: PERTE }] }, { idNeuf: idsDeTest, rng: battleRng(), auteurId: null }); b.getState().avancerLeTemps(1); } },
+  { nom: 'opération récurrente hors combat', jouer: (b) => { applyLeafOps(b.getState, b.setState, soi(b), { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'empoisonne' }, value: PERTE }] }, { idNeuf: idsDeTest, auteurId: null }); b.getState().avancerLeTemps(1); } },
   { nom: 'souffle de scène', jouer: (b) => jouer(b, { type: 'zoneBlast', center: b.getState().partyPos, radius: 1, ops: [BLESSE] }) },
   {
     nom: 'traversée d’une zone', combat: true,
@@ -151,7 +150,7 @@ describe('au cœur 5e, l’op `wounds` (CRB 038 l.9)', () => {
     const banc = ouvrirLeBanc({ catalogue });
     const h = blesseDeTest(2, { id: 'h', kind: 'heros', fate: 0 });
     banc.setState({ scene: testScene(), party: [h] });
-    appliquerLesOps(h, [BLESSE], { idNeuf: idsDeTest, auteurId: null, catalogue, ...(crochets ? crochetsDeBlessure(banc.getState, banc.setState) : {}) });
+    applyOps(h, [BLESSE], { idNeuf: idsDeTest, auteurId: null, catalogue, ...(crochets ? crochetsDeBlessure(banc.getState, banc.setState) : {}) });
     expect([h.wounds.current, critiques(h)]).toEqual([0, attendu]);
   });
 });

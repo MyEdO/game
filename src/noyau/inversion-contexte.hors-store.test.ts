@@ -18,7 +18,6 @@ import { retenuParLaPeur } from './combatFlow';
 import { applyOps, type GameOp } from '../engine/ops';
 import { activityById, travelActivitySpec } from '../engine/activities';
 import { unarmedWeapon } from '../engine/items';
-import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings';
@@ -36,7 +35,7 @@ const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessure
 }) as unknown as Combatant;
 
 const jeton = (c: Combatant, op: Omit<Extract<GameOp, { op: 'grantReverseToken' }>, 'op'>, label = 'Source'): Combatant => {
-  applyOps(c, [{ op: 'grantReverseToken', ...op }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label });
+  applyOps(c, [{ op: 'grantReverseToken', ...op }], { auteurId: null, idNeuf: idsDeTest, label });
   return c;
 };
 /** Un effet qui ajoute 1 DR aux Tests de Calme réussis. */

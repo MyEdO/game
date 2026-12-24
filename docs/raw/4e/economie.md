@@ -443,7 +443,7 @@ On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ
 
 **Sources RAW** : `LDB 75 l.5`, `l.7`, `l.15-22`. En 5e : [`../5e/avancement.md`](../5e/avancement.md#hirelings--paie).
 
-**Voir aussi** : Hommes de main → [`avancement.md`](avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur).
+**Voir aussi** : Hommes de main → [`avancement.md`](avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur) ; où en trouver un → [Taverne engendrée](#taverne-engendrée-tav) ; engager l'expert que l'on connaît → [`activites.md`](activites.md#consulter-un-expert).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-paie-au-statut-et-paie-double-du-danger)
 
@@ -488,7 +488,7 @@ Un mercenaire peut aider à une Activité, ou la mener à la place du Personnage
 
 ## Mercenaires — Conscience professionnelle
 
-Tout employé engagé peut tirer au d100 sa façon de travailler (`AA 09 l.450-471`). Une mine tire la même table pour son personnel (`Salzenmund 65 l.72`).
+Tout employé engagé peut tirer au d100 sa façon de travailler (`AA 09 l.450-471`). Une mine tire la même table pour son personnel (`Salzenmund 65 l.72`), une Entreprise pour ses salariés (`ADE3 06 l.42`).
 
 > « Faites un jet dans le tableau Conscience professionnelle pour voir comment le mercenaire aborde son métier. » — AA 09 l.456
 
@@ -496,21 +496,21 @@ Tout employé engagé peut tirer au d100 sa façon de travailler (`AA 09 l.450-4
 |---|---|---|
 | 01-25 | Travail honnête, paie honnête | Rien ne change |
 | 26-30 | Ne travaille que dans sa région, ne voyage pas | Un membre à gages quitte sa compagnie quand elle prend la route |
-| 31-36 | En veut à qui cesse de l'employer, ternit sa réputation | Renvoyé, il coûte 1 Standing à l'employeur jusqu'à l'ouverture du prochain interlude (maison) ; à la mine, rien (maison) |
+| 31-36 | En veut à qui cesse de l'employer, ternit sa réputation | Renvoyé, il coûte 1 Standing à l'employeur jusqu'à l'ouverture du prochain interlude (maison) ; d'une Entreprise, à chacun de ses investisseurs (maison) |
 | 37-40 | Ambitieux et diligent | Rien ne change |
 | 41-55 | Payé double les Marktags et les Festags | Un quart de paie en plus par semaine, 2 jours sur 8 (maison) |
-| 56-60 | Escroc payé d'avance, absent au travail | Un membre à gages part aussitôt avec son avance, le travail payé à l'interlude ne se fait pas, l'employé de la mine ne vient pas |
+| 56-60 | Escroc payé d'avance, absent au travail | Un membre à gages part aussitôt avec son avance, le travail payé à l'interlude ne se fait pas, l'employé d'une mine ou d'une Entreprise ne vient pas, sauf tenu par un contremaître |
 | 61-72 | 10 % de plus que le prix habituel | 10 % de paie en plus |
 | 73-85 | En fait le moins possible : Commandement Difficile (−20) en donnant les instructions, sinon il bâcle | Le Test à l'ouverture d'une rencontre, ou du travail payé à l'interlude ; raté, −20 à ses Tests, ou son aide perdue (maison) |
 | 86-89 | Tatillon, veut tout par écrit | Rien ne change, le contrat se tient pour écrit (maison) |
 | 90-95 | Peut abandonner son poste s'il est distrait | Sans son employeur auprès de lui, −20 à ses Tests (maison) |
 | 96-00 | Arrête de travailler dès que l'employeur a le dos tourné | De même (maison) |
 
-**Lecture du jeu.** La règle optionnelle `conscience-professionnelle`, allumée par défaut, la tire à l'embauche d'un membre à gages, au recrutement d'une compagnie que mène l'ordinateur, à l'ouverture d'un travail payé à l'interlude, Activité menée ou aide, et pour chaque employé d'une mine. Ce que change chaque rangée est en donnée, au champ `conscience` de la table. Le tirage est au MJ, puisque la table étoffe un PNJ (`AA 09 l.266`) dont il donne ou non des indices (`AA 09 l.360`) : lui seul voit le dé, la rangée au journal, l'état de la mine et la fiche de l'employé ; sans MJ à la table, le dé tombe en silence, et le joueur apprend le caractère à ce qu'il fait (maison). L'avance de la première semaine et le prix d'un travail à l'interlude sont convenus avant le tirage : aucune rangée ne les change (maison). Un combattant la tire une seule fois et la garde quand il change d'employeur (maison). Une compagnie que mène l'ordinateur ne verse pas de gages : son premier membre la mène et ne tire rien, chaque recrue suivante tire la sienne, sauf les créatures sans carrière ni règles de Personnage (maison) ; seuls la paie et la rancune au renvoi y restent sans effet. Un membre détaché d'une autre compagnie du groupe ne tire rien. Au mineur, bâcler vaut ne rien extraire, et un contremaître tient les mineurs au travail (`Salzenmund 65 l.77`). Le contremaître, l'ingénieur, l'alchimiste et l'avocat n'extraient rien : seuls leur salaire et leur venue suivent leur Conscience (maison).
+**Lecture du jeu.** La règle optionnelle `conscience-professionnelle`, allumée par défaut, la tire à l'embauche d'un membre à gages, au recrutement d'une compagnie que mène l'ordinateur, à l'ouverture d'un travail payé à l'interlude, Activité menée ou aide, et pour chaque employé d'une mine ou d'une Entreprise. Ce que change chaque rangée est en donnée, au champ `conscience` de la table. Le tirage est au MJ, puisque la table étoffe un PNJ (`AA 09 l.266`) dont il donne ou non des indices (`AA 09 l.360`) : lui seul voit le dé, la rangée au journal, l'état de l'établissement et la fiche de l'employé ; sans MJ à la table, le dé tombe en silence, et le joueur apprend le caractère à ce qu'il fait (maison). L'avance de la première semaine et le prix d'un travail à l'interlude sont convenus avant le tirage : aucune rangée ne les change (maison). Un combattant la tire une seule fois et la garde quand il change d'employeur (maison). Une compagnie que mène l'ordinateur ne verse pas de gages : son premier membre la mène et ne tire rien, chaque recrue suivante tire la sienne, sauf les créatures sans carrière ni règles de Personnage (maison) ; seuls la paie et la rancune au renvoi y restent sans effet. Un membre détaché d'une autre compagnie du groupe ne tire rien. À l'employé d'un établissement, bâcler vaut ne rien rapporter et n'aider personne : le tire-au-flanc se met au travail sur un ordre de son patron, un Test de Commandement Difficile sur place, qui vaut jusqu'à la clôture de l'interlude ; le distrait et celui qui s'arrête travaillent tant que leur patron est là (maison). Un contremaître tient les mineurs au travail (`Salzenmund 65 l.77`). Une Entreprise ne verse pas de gages : le prix de son niveau les couvre (`ADE3 06 l.24`), et la paie que change une Conscience n'y pèse pas (maison). Les gens d'un Gang, les chevaliers, les prêtres, les voisins et les serfs ne sont pas des salariés et ne tirent rien (maison).
 
 **Hors de cette table.** L'équipage d'un navire suit son propre système de solde et de moral (`MDG 14`).
 
-**Sources RAW** : `AA 09 l.450-471`, `Salzenmund 65 l.72-77`.
+**Sources RAW** : `AA 09 l.450-471`, `Salzenmund 65 l.72-77`, `ADE3 06 l.24, l.42`.
 
 **Voir aussi** : personnel de la mine → [`mine.md`](mine.md#personnel-de-la-mine-staff) ; paie au Statut → [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger).
 
@@ -555,6 +555,22 @@ Une taverne se tire table par table : son rang, son nom, son ambiance, une parti
 - Personnel, boissons, nourriture et couchage se jettent chacun à part, puisque le relais n'ajoute +3 qu'au couchage.
 - `TAV 10 l.23` « CR (12), R (2) (Poor) » : la mauvaise qualité porte sur les chambres seules.
 - `TAV 08 l.28-29` imprime « 20–21 » puis « 21 » : 20 vaut pour les plats de mauvaise qualité, 21 pour les rats.
+
+**Clients qui se louent.** Un ogre de passage voyage dans l'espoir de se louer comme mercenaire (`TAV 09 l.7`). On l'engage depuis l'écran du lieu, à [gages](#mercenaires--paie-au-statut-et-paie-double-du-danger) : une semaine d'avance, montrée sur l'offre. Il entre au groupe et quitte la taverne. Par valeur maison se louent aussi les clients seuls que rien n'attache :
+
+| Client | Carrière, Niveau | Source |
+|---|---|---|
+| Ogre | Mangeur d'hommes, 2 | `TAV 09 l.7` |
+| Braconnier | Braconnier, 1 | `TAV 22 l.11` |
+| Coupe-bourse, sous le métier qu'il se donne | Voleur, 1 | `TAV 22 l.15` |
+| Guérisseur | Médecin, 2 | `TAV 23 l.17` |
+| Baladin | Saltimbanque, 1 | `TAV 21 l.32` |
+
+Le Niveau, maison, vaut 1 pour un métier de Bronze, 2 sinon. En 5e, la carrière est sa jumelle quand le livre de base 5e la republie. Attendre quatre heures, valeur maison, fait venir d'autres clients ; la particularité, donc l'ogre, ne se retire pas.
+
+> « He may be a guest, journeying the land in the hope of finding employment as a mercenary. » — TAV 09 l.7
+
+**Omissions documentées.** L'ogre « cost a fortune in fresh meat by way of payment » et déserte sans prévenir (`TAV 09 l.7`) : il touche les gages de son Statut et ne déserte pas. Le sorcier patenté (`TAV 23 l.19`) ne se loue pas : ses sorts ne se tirent pas.
 
 **Valeurs maison** : la situation (ville, campagne, relais) se tire à chances égales quand l'auteur ne l'impose pas ; tous les relais sont de rang Argent ; les prix gonflés le sont de 25 %.
 

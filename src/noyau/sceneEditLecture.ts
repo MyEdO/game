@@ -30,6 +30,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { empriseSchema, pontonLibreSchema } from '../data/schemas/grammaire/bati';
+import { GENRES_DU_TERRAIN, LISTES_DU_TERRAIN, TRACES_DU_TERRAIN } from '../data/schemas/grammaire/terrain';
 import {
   dialogueSchema,
   encounterDefSchema,
@@ -109,6 +110,9 @@ import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDu
 import { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
 import { chargeLArme, gabaritDObjet } from '../engine/items';
+import { hullNavalTraits } from '../engine/navalTraits';
+import { stationOuverte } from '../engine/shipCritical';
+import { shipOfCrew } from './monde/shipPostes';
 import { travelModeLabels, vehicleTravel } from '../engine/travel';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
@@ -159,6 +163,7 @@ import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '
 import { garanti } from '../lib/garanti';
 import { traitLisible } from '../engine/traits/dispatch';
 import { mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations';
+import { optionsOffertes, sujetDesOptions, tableDeMutation } from '../engine/optionsDeCreation';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
 import { desDesEtapesSchema, entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
@@ -753,7 +758,7 @@ function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: Ca
  *  (`dialoguesDeLaScene`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
  *  (`objetDAuteurSchema`, MyEdO/game#5816) ; ses sorts choisis s'il en porte, ou si sa fiche (`ficheEditee`)
  *  ouvre une liste de sorts (`listesDeSorts`) sans imprimer les siens (`sortsImprimes`) ; d'une coque, son véhicule,
- *  ses Améliorations et ses postes (MDG 12) ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
+ *  ses Améliorations et ses postes (MDG 12) ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
  *  (`HORS_DU_FORMULAIRE_DU_HEROS`) ; d'un PNJ de carrière (`parcoursDe`), aucun de ses profils d'auteur (`PROFILS_D_AUTEUR`),
  *  et son apparence sans tenue (`APPARENCE_DU_PNJ_DE_CARRIERE`). */
 function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, catalogue }: CadreDuPorteur): CheminsOfferts {
@@ -762,8 +767,9 @@ function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, cat
   const fiche = ent.combat?.spells?.length ? undefined : ficheEditee(ent, narratif, catalogue);
   const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche, catalogue) && listesDeSorts(fiche, catalogue).length) ? [SORTS_CHOISIS] : [];
   const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes']] : [];
+  const bord = ent.station || shipOfCrew(scene.entities, ent.id) ? [['station']] : [];
   const tenus = Object.keys(ent.inventaire ?? {}).map((id) => ['inventaire', id]);
-  const champs = [...preset, ...dialogue, ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque];
+  const champs = [...preset, ...dialogue, ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque, ...bord];
   if (ent.heros) return champs.filter((c) => !HORS_DU_FORMULAIRE_DU_HEROS.some((h) => memeJsonCanonique(h, c)));
   if (!parcoursDe(ent)) return champs;
   return champs.flatMap((c) => (PROFILS_D_AUTEUR.includes(c[0]) ? [] : c[0] === 'appearance' ? APPARENCE_DU_PNJ_DE_CARRIERE : [c]));
@@ -937,6 +943,35 @@ function choixDeLaVariante(heros: FicheDeHerosEcrite, reste: readonly Segment[],
   });
 }
 
+/** Une option de création prise par la fiche de héros (`ficheDeHerosSchema.options`). */
+type OptionDeLaFiche = NonNullable<FicheDeHerosEcrite['options']>[number];
+
+/** Les choix que la fiche de héros `heros` d'un personnage pose à ses options de création (`ficheDeHerosSchema.options`),
+ *  sous `cat`, au rang `reste` : chaque rangée des options offertes (`optionsOffertes`) que la fiche ne prend pas à un autre
+ *  rang, celle qui tire une mutation à chaque feuille de son Tableau (`tableDeMutation`) ; sous une clé de l'option prise à
+ *  ce rang, la valeur qu'y porte chacun de ces choix égal à elle à toute autre clé ; chacun refusé de la faute qui refuse la
+ *  fiche qui le porte (`refusDeLaFiche`). #7492 */
+function choixDesOptionsDeLaFiche(heros: FicheDeHerosEcrite, reste: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
+  const [rang, cle, ...plus] = reste;
+  const prises = heros.options ?? [];
+  if (typeof rang !== 'number' || rang > prises.length || plus.length) return undefined;
+  const fiche = partDeLaFiche(heros);
+  const sujet = sujetDesOptions({ speciesId: fiche.speciesId, careerId: Object.keys(fiche.parcours.carrieres)[0] }, cat);
+  const choix = optionsOffertes(sujet, cat).filter((o) => !prises.some((p, i) => p.id === o.id && i !== rang)).flatMap((option) => option.rangees.flatMap((rangee) => {
+    const table = tableDeMutation({ option, rangee });
+    return (table ? mutationsFeuillesDeLaTable(table, cat).map((id) => garanti(entreeDe('mutations', id, cat), id, 'mutation de la table')) : [undefined]).map((mutation) => {
+      const valeur: OptionDeLaFiche = { id: option.id, rangee: rangee.id, ...(mutation && { mutation: mutation.id }) };
+      const libelle = [option.label, rangee.label, ...(mutation ? [mutation.label] : [])].filter((l, i, tous) => tous.indexOf(l) === i).join(' : ');
+      return { valeur, libelle, refus: humanizeRefus(refusDeLaFiche({ ...fiche, options: [...prises.slice(0, rang), valeur, ...prises.slice(rang + 1)] }, cat) ?? null, cat) };
+    });
+  }));
+  if (cle === undefined) return choix;
+  const prise = prises[rang];
+  if (!prise || (cle !== 'id' && cle !== 'rangee' && cle !== 'mutation')) return undefined;
+  const autresCles = (['id', 'rangee', 'mutation'] as const).filter((k) => k !== cle);
+  return choix.filter(({ valeur }) => valeur[cle] !== undefined && autresCles.every((k) => valeur[k] === prise[k])).map((c) => ({ ...c, valeur: c.valeur[cle] }));
+}
+
 /** L'apparence des objets d'un personnage, par objet (`EntityAppearance.apparencesObjets`). */
 const APPARENCES_D_OBJETS = ['appearance', 'apparencesObjets'] as const;
 
@@ -990,8 +1025,18 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
     .map((e) => ({ valeur: e.id, libelle: nomDEntite(e, presetDuNarratif(narratif), catalogue) ?? t('ecran.editeur.entite.personnage'), refus: null }));
 }
 
+/** Les stations que le personnage `ent` peut tenir : celles qu'ouvre la coque de `cadre` dont il est membre d'équipage
+ *  (`stationOuverte`), chacune posée entière ou par son identifiant (`entiere`). #7491 */
+function choixDeLaStation(ent: SceneEntity, entiere: boolean, { scene, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] {
+  const coque = shipOfCrew(scene.entities, ent.id);
+  const traits = hullNavalTraits({ creatureId: coque?.vehicule?.id, upgrades: coque?.upgrades }, catalogue);
+  return collectionDuCatalogue('stations', catalogue)
+    .filter((st) => stationOuverte(coque?.vehicule?.id, traits, st.id, catalogue))
+    .map((st) => ({ valeur: entiere ? { id: st.id } : st.id, libelle: st.label, refus: null }));
+}
+
 /** Les choix que le contexte d'un personnage pose au chemin `chemin` de sa donnée, dans le cadre `cadre` : ceux de son
- *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`) et de sa variante (`choixDeLaVariante`), de ses postes (`choixDesPostes`), de l'apparence de ses objets
+ *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`) et de sa variante (`choixDeLaVariante`), de ses options de création (`choixDesOptionsDeLaFiche`), de ses postes (`choixDesPostes`), de sa station (`choixDeLaStation`), de l'apparence de ses objets
  *  (`APPARENCES_D_OBJETS`, `choixDesApparencesDObjets`), les armes de ce qu'il déclare dans sa scène
  *  (`armesDEntite`, `equipementDAuteurDe`), de ses Caractéristiques aléatoires (`choixDuTirage`), d'un sort choisi
  *  (`choixDesSorts`), de ses options (`choixDesOptions`). */
@@ -1000,7 +1045,9 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
   if (chemin.length === 1 && chemin[0] === 'statblock') return choixDuProfil(ent, presetDuNarratif(narratif), cadre.catalogue);
   if (chemin.length === 1 && chemin[0] === 'heros') return choixDeLaFicheDeHeros(cadre.catalogue);
   if (chemin[0] === 'heros' && chemin[1] === 'variante' && ent.heros) return choixDeLaVariante(ent.heros, chemin.slice(2), cadre.catalogue);
+  if (chemin[0] === 'heros' && chemin[1] === 'options' && ent.heros) return choixDesOptionsDeLaFiche(ent.heros, chemin.slice(2), cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
+  if (chemin[0] === 'station') return choixDeLaStation(ent, chemin.length === 1, cadre);
   if (memeJsonCanonique(chemin, CARACTERISTIQUES_ALEATOIRES)) return choixDuTirage(ent, cadre);
   if (APPARENCES_D_OBJETS.every((cle, i) => chemin[i] === cle)) {
     const objet = objetDuNarratif(narratif, cadre.catalogue);
@@ -1072,7 +1119,7 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
 
 /** Les champs qu'offre le formulaire d'un lieu : chacun de son schéma, hors de son identifiant, de sa position sur la
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
- *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, sa réserve au bien d'un héros, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
+ *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, sa réserve au bien d'un héros, ses factions présentes, sa scène, ses offres et, s'il est tiré, ses étapes parties (`tirageDEtablissementSchema`), son type et son identifiant posés à sa création
  *  (`etablissementAjoute`), son niveau si sa sorte se développe, son ravitaillement en plus si son niveau en apporte
  *  (`apportDuNiveau`, Lustria 87 l.127), sa Bénédiction si sa sorte la lit (`litLaBenediction`, Lustria 86 l.82), les
  *  issues de son évasion si sa sorte est une prison (DSLF 095 l.19-27), et, s'il héberge
@@ -1101,7 +1148,9 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'presences'],
     ['services', i, 'scene'],
     ['services', i, 'echelon'],
+    ...(sv.echelon ? [['services', i, 'savoirVivre'], ['services', i, 'habitue'], ['services', i, 'accueil']] : []),
     ['services', i, 'offres'],
+    ...(sv.tirage ? [['services', i, 'tirage', 'parties']] : []),
     ...(niveauxDeLaSorte(sv, catalogue).length ? [['services', i, 'niveau']] : []),
     ...(apportDuNiveau(sv, catalogue) > 0 ? [['services', i, 'ravitaillementEnPlus']] : []),
     ...(litLaBenediction(sv.kind.id, catalogue) ? [['services', i, 'benediction'], ['services', i, 'dieu']] : []),
@@ -1309,11 +1358,11 @@ const EMPRISES = ['emprises'] as const;
 /** Le choix que le contexte de la scène `scene`, dans le cadre `cadre`, pose au rang qui suit sa dernière emprise :
  *  l'emprise neuve, de valeur neuve tirée de son schéma (`valeurNeuveDe`), d'identifiant frais (`idFrais`), son contour le
  *  carré d'une case au coin du plan, que le formulaire déplace ; au rang qui suit son dernier quai ou son dernier ponton, le
- *  sien, d'identifiant frais parmi les deux, sa géométrie à l'origine du plan relevé ; au rang qui suit sa dernière courbe de
- *  niveau, la sienne, à zéro, du même carré ; au rang qui suit son dernier bâtiment,
+ *  sien, d'identifiant frais parmi les deux, sa géométrie à l'origine du plan relevé ; au rang qui suit son dernier
+ *  tracé d'un genre du terrain (`LISTES_DU_TERRAIN`), le sien, du même carré ; au rang qui suit son dernier bâtiment,
  *  un bâtiment neuf fait de la première emprise libre, et sous l'un d'eux ses éléments neufs (`choixDuBatiment`). */
 function choixDeLaScene(scene: Scene, chemin: readonly Segment[], { catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
-  const { emprises = [], batiments = [], quais = [], pontons = [], courbesDeNiveau = [] } = scene;
+  const { emprises = [], batiments = [], quais = [], pontons = [] } = scene;
   if (auRangNeuf(chemin, ['batiments'], batiments.length)) {
     const libre = emprises.find((e) => !batiments.some((b) => b.emprises.includes(e.id)));
     return libre ? poseNeuf<NonNullable<Scene['batiments']>[number]>({ id: idFrais('batiment', batiments), emprises: [libre.id] }) : [];
@@ -1322,7 +1371,10 @@ function choixDeLaScene(scene: Scene, chemin: readonly Segment[], { catalogue }:
   if (auRangNeuf(chemin, ['quais'], quais.length)) return poseNeuf<NonNullable<Scene['quais']>[number]>({ id: idFrais('quai', quais, pontons), bord: [{ x: 0, z: 0 }, { x: 4, z: 0 }], arriere: [{ x: 0, z: 2 }, { x: 4, z: 2 }] });
   if (auRangNeuf(chemin, ['pontons'], pontons.length)) return poseNeuf<NonNullable<Scene['pontons']>[number]>({ ...(valeurNeuveDe(pontonLibreSchema, catalogue) as NonNullable<Scene['pontons']>[number]), id: idFrais('ponton', pontons, quais), passerelle: [{ x: 0, z: 0 }, { x: 4, z: 0 }] });
   const contour = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
-  if (auRangNeuf(chemin, ['courbesDeNiveau'], courbesDeNiveau.length)) return poseNeuf<NonNullable<Scene['courbesDeNiveau']>[number]>({ id: idFrais('courbe', courbesDeNiveau), altitudeM: 0, contour });
+  for (const liste of LISTES_DU_TERRAIN) {
+    const traces = scene[liste] ?? [];
+    if (auRangNeuf(chemin, [liste], traces.length)) return poseNeuf({ ...(valeurNeuveDe(TRACES_DU_TERRAIN[liste], catalogue) as (typeof traces)[number]), id: idFrais(GENRES_DU_TERRAIN[liste], traces), contour });
+  }
   if (!auRangNeuf(chemin, EMPRISES, emprises.length)) return undefined;
   return poseNeuf<Emprise>({ ...(valeurNeuveDe(empriseSchema, catalogue) as Emprise), id: idFrais('emprise', emprises), contour });
 }
@@ -1464,7 +1516,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   },
   dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['nodes'], ['couvre']], choix: choixDuDialogue },
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
-  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['origineDuReleve'], ['fleuve'], ['quais'], ['pontons'], ['courbesDeNiveau'], ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
+  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['milieux'], ['provenanceDesMilieux'], ['origineDuReleve'], ['fleuve'], ['quais'], ['pontons'], ...LISTES_DU_TERRAIN.map((liste) => [liste]), ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
   lieu: {
     acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu,
     exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),

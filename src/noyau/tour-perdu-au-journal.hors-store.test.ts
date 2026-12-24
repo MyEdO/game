@@ -10,7 +10,7 @@ import { initialFields } from './stateFields';
 import { initialNet } from './etat';
 import { advanceTurn, applyOups } from './combatFlow';
 import { mountMovement } from './mount';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { applyOps } from '../engine/ops';
 import { faitsDe } from '../engine/faits';
@@ -64,7 +64,7 @@ const deLActeur = (log: readonly CombatEvent[], id: string) => log.filter((e) =>
 describe('la pose d’un tour perdu parle', () => {
   it('l’op `loseTurn` rend exactement le fait de sa pose', () => {
     const c = combattantDeTest();
-    const applique = applyOps(c, [{ op: 'loseTurn' }], { source: { kind: 'trait', id: 'stupide' }, auteurId: null, idNeuf: g().forgerUnId, rng: battleRng() });
+    const applique = applyOps(c, [{ op: 'loseTurn' }], { source: { kind: 'trait', id: 'stupide' }, auteurId: null, idNeuf: g().forgerUnId });
     expect(faitsDe(applique)).toEqual([{ genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn' }, valeur: 1 }]);
   });
 

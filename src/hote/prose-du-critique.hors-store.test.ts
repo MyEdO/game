@@ -35,9 +35,9 @@ function catalogueDesCritiques() {
   remplacer(criticals.find((d) => d.id === 'criticals-ldb-tete')!.entries, 63, 'fixture-combattant', { desc: PROSE.combattant });
   const structure = structuredClone(livre['structure-criticals.json']!);
   remplacer(structure.entries, 40, 'fixture-structure', { note: PROSE.structure, wounds: 0 });
-  const navires = structuredClone(livre['ship-criticals.json']!);
-  remplacer(navires.tables.coque, 5, 'fixture-navire', { note: PROSE.navire, shrapnel: 1 });
-  return catalogueDeTest({ ...livre, 'criticals.json': criticals, 'structure-criticals.json': structure, 'ship-criticals.json': navires });
+  const navires = structuredClone(livre['critiques-de-coque.json']!);
+  remplacer(navires.find((d) => d.id === 'navire-coque')!.entries, 5, 'fixture-navire', { note: PROSE.navire, shrapnel: 1 });
+  return catalogueDeTest({ ...livre, 'criticals.json': criticals, 'structure-criticals.json': structure, 'critiques-de-coque.json': navires });
 }
 
 let banc: Banc;
@@ -85,7 +85,7 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     const coque = { ...garanti(vehicleCombatant(findVehicleById('cogue')!), 'cogue', 'coque'), crewIds: [H.id], pos: H.pos };
     const { battle } = banc.getState();
     banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, coque] } });
-    ouvrirLesCritiques(banc.getState, banc.setState, { coqueId: coque.id, file: ['coque'] });
+    ouvrirLesCritiques(banc.getState, banc.setState, { coqueId: coque.id, file: [{ id: 'coque' }] });
     const { participants, cursor } = banc.getState().pendingCascade!;
     banc.getState().jetImposerLeResultat('cascadeTirage', 5, participants[cursor].id);
     const corps = zonesDeLEtat(banc.getState())['fenetre.corps'];
@@ -108,11 +108,11 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     enPlace();
     banc.setState({ battle: null, vessel: { uid: 'cogue-de-campagne', vehicleId: 'cogue', criticals: [] } as never });
     const avant = banc.getState().journal.length;
-    subirLesCritiques(banc, { file: ['coque'], equipageEpargne: true }, { critique: 5 });
+    subirLesCritiques(banc, { file: [{ id: 'coque' }], equipageEpargne: true }, { critique: 5 });
     const lignes = banc.getState().journal.slice(avant).map((entree): LigneDuJournal => ({ de: 'journal', entree, heure: 0 }));
     expect(lignesDuJournal(banc.getState(), 0, lignes, 0).lignes.map((l) => [l.texte, l.detail])).toEqual([
       ['d10 à 5. (dé fixé)', null],
-      ['Critique navire (coque) : Fixture fixture-navire — Éclats 1. (dé fixé)', PROSE.navire],
+      ['Critique de véhicule (coque) : Fixture fixture-navire — Éclats 1. (dé fixé)', PROSE.navire],
     ]);
   });
 });

@@ -2,14 +2,14 @@
  * Garde structurel ANTI-RÉGRESSION « z-aveugle » (#807) — verrouille que la SÉPARATION D'ÉTAGE tient
  * PARTOUT où deux entités/zones peuvent partager le même (x,y) sur des couches différentes. Racine
  * commune : `tileKey(x,y,z)` (path.ts, z=0 omis / z>0 suffixé) pour les grilles de blocage, et
- * `distanceDeCombat` (footprint.ts, `verticalTiles` sur la hauteur RÉELLE `pos.h`) pour le
+ * `distanceDeCombat` (lineOfSight.ts, `verticalTiles` sur la hauteur RÉELLE `pos.h`) pour le
  * mono-cible/aura. Chaque site est verrouillé en DEUX sens : POSITIF (même étage → actif, inchangé)
  * et NÉGATIF (autre étage, même (x,y) → inerte).
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { entityBlockedAt } from './sceneRules';
-import { distanceDeCombat } from './footprint';
+import { distanceDeCombat } from './lineOfSight';
 import { combatantsWithinRadius, combatantAtTile, occupied } from './combatGeometry';
 import { zoneCovers, sceneZonesToBattle, type BattleZone } from './zones';
 import { applyTriggeredEffects } from '../triggeredEffects';
@@ -182,14 +182,14 @@ describe('z-blindness #807 — aura (`TriggeredEffect.on:{near}`, effet déclenc
     const center = mk('ctr', 5, 5, 0, 0);
     const near = mk('near', 6, 5, 0, 0); // 1 case, même étage
     const get = () => ({ battle: { combatants: [center, near] } }) as never;
-    applyTriggeredEffects(get, center, [auraEffect], 'onHit', { rng: makeRNG(2) });
+    applyTriggeredEffects(get, center, [auraEffect], 'onHit', {});
     expect(near.wounds.current).toBe(14); // 20 − 6
   });
   it("NÉGATIF — même (x,y) mais à l'étage supérieur (hauteur réelle) : hors de portée de l'aura", () => {
     const center = mk('ctr', 5, 5, 0, 0);
     const farAbove = mk('farAbove', 5, 5, 1, 20); // même (x,y), vertical largement > rayon
     const get = () => ({ battle: { combatants: [center, farAbove] } }) as never;
-    applyTriggeredEffects(get, center, [auraEffect], 'onHit', { rng: makeRNG(2) });
+    applyTriggeredEffects(get, center, [auraEffect], 'onHit', {});
     expect(farAbove.wounds.current).toBe(20); // intact — hors rayon vertical
   });
 });

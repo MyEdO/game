@@ -176,7 +176,7 @@ export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): 
       if (!out?.dejaDites) for (const l of lines) get().ecrireAuJournal(l.entree, row.id);
       if (out?.insert?.length) insert.push(...out.insert);
     }
-    set(touchActors(get()));
+    set(touchActors(get(), step.participants.map((r) => r.id)));
     const bandeEnCours = get().pendingCascade?.participants === ctx.steps;
     return { insert: bandFn ? bandFn(get, set, step, ctx, insert) : nightBands(insert, bandeEnCours ? get : undefined) };
   };
@@ -298,7 +298,7 @@ export function exposureWaveBand(
       difficulty: equipement ? easeDifficulty(difficulte, -manquantes * equipement.cransParPieceManquante) : difficulte,
       stake, ...(volet === 'froid' ? { contexte: 'froid' as const } : {}),
       ligne: {
-        test: { skill: { id: 'resistance' } }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
+        test: { skill: { id: 'resistance' }, ...(volet === 'chaleur' ? { contexte: 'etat' as const } : {}) }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
         surLeDR: drDExposition(h, volet, cat, auRepos), pont, sources: surcharge ? [surcharge] : [],
       },
       meta: { kind: volet },

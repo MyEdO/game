@@ -28,10 +28,12 @@ import {
 } from '../data/schemas/catalogue/porteurs';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { prixRemise } from './talentEffects';
 import type { RaisonDuRefus } from './journal';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
+import { prixDuTalentOuvert } from './talentEffects';
 
 /** La Caractéristique `char` est-elle de la carrière (`careerChars`, cumul des niveaux ≤ courant) ? LDB 07 l.41-43,
  *  l.91 ; CRB 018 l.43 */
@@ -98,10 +100,10 @@ export function prixDeLAugmentation(hero: Pick<Combatant, 'progression'>, kind: 
   return kind === 'caracteristique' ? table[i].coutCarac : table[i].coutCompetence;
 }
 
-/** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` (`talentAcquisitions`). LDB 07 l.105,
- *  l.156 ; CRB 045 l.60 */
+/** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` : celui de la liste qui le lui vend
+ *  (`prixDuTalentOuvert`), sinon selon ses prises (`talentAcquisitions`). LDB 07 l.105, l.156 ; CRB 045 l.60 */
 export function coutDuTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return prixDuTalent(hero, talentAcquisitions(hero, talentId, spec, cat));
+  return prixDuTalentOuvert(hero, { id: talentId, spec }, cat) ?? prixRemise(hero, prixDuTalent(hero, talentAcquisitions(hero, talentId, spec, cat)), (o) => !!o.talents?.some((id) => id === talentId), cat);
 }
 
 /** Le prix en PX d'une prise de Talent quand `prises` sont déjà faites, au modèle de `hero`. LDB 07 l.105 ; CRB 045 l.60 */

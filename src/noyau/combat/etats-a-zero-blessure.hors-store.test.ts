@@ -8,7 +8,7 @@ import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { applyOps, cleDeDe } from '../../engine/ops';
 import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { deDeLaPartie, desDuTest, deSelonLaPlage } from '../../engine/dice.testkit';
+import { deDeLaPartie, deSelonLaPlage } from '../../engine/dice.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
@@ -86,10 +86,10 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('chute : le fait de la chute, puis la perte réelle, puis les faits de ses États, une fois chacun (LDB 15 l.80, l.84 ; MDG 13 l.684)', () => {
     const g = gobelinSaignant();
-    g.shipStation = 'greement' as never;
+    g.station = 'greement' as never;
     const coque = combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
-    expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque, des }).map(donneeDe))
+    expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { auteurId: null, idNeuf: idsDeTest, hull: coque, des }).map(donneeDe))
       .toEqual([
         { genre: 'chute', cible: g.id, camp: 'hostile', valeur: 6, table: { id: 'tomberDuGreement' } },
         faitDePerte(g.id, 3, { pa: 'ignores', be: 'deduit' }),

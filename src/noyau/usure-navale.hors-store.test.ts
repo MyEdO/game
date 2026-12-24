@@ -9,7 +9,7 @@ import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { healVesselHull, runSeaDay, setVesselHull } from './seaVoyageFlow';
 import { appliquerAuNavire } from './navireOps';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
@@ -21,11 +21,11 @@ const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
   label: 'Voilier d’essai',
   icon: 'voyage/navire-a-voile',
   source: { book: 'mer-des-griffes', page: 93 },
-  hull: { char: { endurance: 45, B: 50 }, bodyShape: 'vehicule', propulsion: 'maritime', footprint: 3 },
+  hull: { char: { endurance: 45, B: 50 }, bodyShape: 'vehicule', footprint: 3 }, voies: [{ voie: { id: 'maritime' } }],
   ship: {
     crew: 15, manoeuvre: 0, lengthM: 25, capacity: 300,
-    sail: { m: 5, crew: 8, spec: 'cogue' }, traits: [],
-  },
+    traits: [],
+  }, propulsions: [{ propulsion: { id: 'voile' }, m: 5, crew: 8, spec: 'cogue' }],
 };
 
 const USURE: SeaEventDef = {
@@ -92,7 +92,7 @@ describe('Usure du voyage (MDG 15 l.200)', () => {
     expect(get().vessel!.wounds).toEqual({ current: 50, max: 50 });
     expect(get().vessel!.usure).toBeUndefined();
     appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] }, {
-      idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: 'Écueil',
+      idNeuf: get().forgerUnId, auteurId: null, label: 'Écueil',
     });
     expect(get().vessel!.wounds).toEqual({ current: 45, max: 50 });
     expect(get().vessel!.usure).toBeUndefined();

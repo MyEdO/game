@@ -17,6 +17,7 @@
  *  - Effets d'éditeur : `corruptionExposure` joue l'op `corruptionExposure` (`crochetsDeCorruption`) ; gain direct
  *    via l'Effet générique `ops` (op `corruption` + champ `align` optionnel).
  */
+import { effetsAgissants } from '../engine/suspension';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -64,7 +65,7 @@ import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMuta
 import { testValue } from '../engine/skills';
 import type { OpsCtx, SourceDExposition } from '../engine/ops';
 import { partageLaCorruption } from '../engine/possession';
-import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
+import { type Applique, type FaitDeCorruption, type FaitDeReserve, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { pushReveal } from './combatEffects';
@@ -252,6 +253,13 @@ export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: C
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };
 }
 
+/** La Chance que `depense` retire à `hero` sous l'effet `fortuneCorruptrice` lui donne autant de Points de Corruption, au
+ *  journal. Appelée après chaque dépense. CRB 070 l.203 */
+export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depense: FaitDeReserve | null): void {
+  if (!depense || depense.champ !== 'fortune' || depense.valeur >= 0 || !effetsAgissants(hero).some((e) => e.fortuneCorruptrice)) return;
+  journaliser(get, set, gainCorruption(get, set, hero, -depense.valeur), 'information', { actorId: hero.id });
+}
+
 /**
  * Ajoute `n` Points de Corruption à `hero`, applique seuil → mutation → limites.
  * Mute le héros EN PLACE (l'appelant pousse le patch de re-rendu) et renvoie les
@@ -264,12 +272,11 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   const cat = s.catalogue;
   const fait = faitDuGainDeCorruption(s, hero, n, cat);
   if (!fait) return sortie;
-  const rng = battleRng();
   const lines = sortie;
   sortie.push(entreeDeFait(hero, fait));
   if ('contre' in fait) return sortie;
   hero.corruption = fait.total;
-  sortie.push(...jouerLeGainDeCorruption(get, set, hero, rng));
+  sortie.push(...jouerLeGainDeCorruption(get, set, hero));
 
   // Seuil « Corrompu » (LDB 19 l.70) : à CHAQUE gain au-delà de BFM+BE (+ Âme pure), le Test de la fiche
   // `corrompu` ; succès = contenu « pour cette fois », échec = mutation.
@@ -292,7 +299,7 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   // REPLI AUTO-RÉSOLU — atteint SEULEMENT quand AUCUN siège humain ne tient le porteur (le `return`
   // ci-dessus a déjà emporté tous les autres) : l'automate ne tient aucune modale, ni de seuil, ni de
   // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
-  lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, rng, (tst) => [
+  lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success },
     ...(tst.success ? [] : applyMutation(get, set, hero, align)),
   ]));
@@ -393,10 +400,10 @@ function natureStep(get: Get, table: ReturnType<typeof natureDeMutationDe>, hero
 }
 
 /** La spec de l'étape à table du Tableau de Corruption `tableId` pour le porteur `porteurId`, de genre `kind` : celle de
- *  la mutation d'un héros (`mutationTable`, sa charge `mutation`) comme celle de la mutation d'une variante d'espèce
- *  (`creationEnCours.ts`, #6048), que leurs appliers lisent par la ligne tirée (`mutationOfRow`, `mutationSubTableFor`). */
+ *  la mutation d'un héros (`mutationTable`, sa charge `mutation`) comme celle de la mutation d'une variante d'espèce ou
+ *  d'une option de création (`meta`, `creationEnCours.ts`, #6048), que leurs appliers lisent par la ligne tirée (`mutationOfRow`, `mutationSubTableFor`). */
 function mutationTableSpec(
-  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue, meta?: TableSpec['meta'],
 ): TableSpec {
   return {
     id: `mutation-table-${tableId}-${porteurId}`,
@@ -404,15 +411,16 @@ function mutationTableSpec(
     label: stepDetail(t('step.mutation'), mutationTablePlayerLabel(tableId, cat)),
     table: { tableId },
     ...(mutation ? { mutation: { ...mutation, tableId } } : {}),
+    ...(meta ? { meta } : {}),
     stake: combatStakeRef('mutation-tableau', undefined, cat),
   };
 }
 
 /** L'étape à table de `mutationTableSpec`, tirée une fois. */
 export function mutationTableStep(
-  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue, meta?: TableSpec['meta'],
 ): BuiltCascadeStep | undefined {
-  return tableStep(mutationTableSpec(kind, porteurId, tableId, mutation, cat));
+  return tableStep(mutationTableSpec(kind, porteurId, tableId, mutation, cat, meta));
 }
 
 /** L'étape à table de la mutation du héros, par `etapeDeMutation`. */

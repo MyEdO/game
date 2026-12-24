@@ -96,6 +96,10 @@ function deDeLaTable(etat: Partie): string {
   return die ? formatDice(die).replace(/^1d/, 'd') : 'd100';
 }
 
+/** Un autre jet de la même étape, sous le premier : qui le jette, son nom s'il en diffère, son dé, et ce qu'il lit s'il en dit plus. */
+const autreJet = (premier: Jet, e: Jet): string =>
+  [e.qui, e.libelle === premier.libelle ? null : e.libelle, e.resultat, e.verdict === e.resultat ? null : e.verdict].filter(Boolean).join(t('ecran.separateur'));
+
 /** Un tirage sans seuil : qui tire à gauche ; au large, son dé et ce qu'il lit, ou la table qu'il tire, sous son
  *  nom, son dé et ce que sa rangée fait, son porteur menacé, le double raté d'une Maladresse sous son nom. Une table que
  *  nul ne tire tient tout au large, sans nom quand le `titre` de la fenêtre le dit. */
@@ -106,7 +110,7 @@ function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[], t
   const rate = doubleRate(etat);
   const cause = rate ? [ligne('motif', t('ecran.maladresse.cause', { jet: rate.resultat }))] : [];
   const issue = rate ? [ligne('issue/table', e.libelle, 'alerte')] : [];
-  const texte = ligne('texte', [...(lu ? [lu] : []), ...dits].join(' '));
+  const texte = ligne('texte', [...(lu ? [lu] : []), ...dits].join('\n'));
   if (e.qui === null && !rate) {
     return [entite('table', e.libelle === titre ? '' : e.libelle, [{ ...e, id: 'tirage', libelle: '', verdict: null }, ligne('tirage/dit', t(e.resultat ? 'ecran.tirage.tire' : 'ecran.tirage.aTirer', { de: deDeLaTable(etat) })), texte])];
   }
@@ -133,7 +137,7 @@ function defense(etat: Partie, p: Projection, corps: readonly Element[]): Elemen
   const issue = places(corps).get('defense/issue');
   return [
     ligne('arme', d.arme), ligne('cible', t('ecran.attaque.cible', { cible: nomEnVue(etat, d.defenseurId) ?? '' })),
-    ...(d.jete ? [] : [ligne('sorte', t('ecran.sorte.oppose'))]),
+    ...(d.jete || d.renonce ? [] : [ligne('sorte', t('ecran.sorte.oppose'))]),
     ...(d.reaction?.choisie === 'social' ? [puce('sociale', t('ecran.defense.sociale'), t('ecran.defense.peur', { attaquant: nomEnVue(etat, d.attaquantId) ?? '', defenseur: nomEnVue(etat, d.defenseurId) ?? '' }))] : []),
     ...(tenu ? [jetSous(tenu, 'defense/jet', false)] : []), ...(coup ? [jetSous(coup, 'attaque', rangees.get('attaquant')?.etat === 'masque')] : []),
     ...consequences(etat, p),
@@ -215,7 +219,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
   if (premier.cible === null && !masque(premier)) {
     const faits = consequences(etat, p);
     const table = ligneDe(premier)?.genre === 'table';
-    return tirage(etat, premier, table, [...autres.map((e) => [e.libelle, e.resultat].filter(Boolean).join(' · ')), ...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])], titre);
+    return tirage(etat, premier, table, [...autres.map((e) => autreJet(premier, e)), ...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])], titre);
   }
   const enjeux = premier.poste?.enjeux ?? [];
   const tombe = premier.resultat !== null && !masque(premier), marche = p.jets[0]?.marchandage;

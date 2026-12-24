@@ -12,7 +12,6 @@ import { appliquerLeTestDePrivation } from '../engine/provisions';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
-import { battleRng } from './battleRng';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
@@ -56,7 +55,7 @@ const CAUSES: { nom: string; genre: string; fiche: Partial<Combatant>; coeur5e?:
       passer(banc, 3);
     } },
   { nom: 'maladie', genre: 'maladie', fiche: {},
-    mourir: (banc, h) => { applyOps(h, [{ op: 'kill' }], { rng: battleRng(), idNeuf: banc.getState().forgerUnId, auteurId: null, source: { kind: 'maladie', id: 'peste-noire' }, label: 'Peste', catalogue: banc.getState().catalogue }); } },
+    mourir: (banc, h) => { applyOps(h, [{ op: 'kill' }], { idNeuf: banc.getState().forgerUnId, auteurId: null, source: { kind: 'maladie', id: 'peste-noire' }, label: 'Peste', catalogue: banc.getState().catalogue }); } },
   { nom: 'agonie', genre: 'agonie', fiche: { conditions: [{ id: 'inconscient', value: 1 }], criticalWounds: 9 }, mourir: (banc) => passer(banc, 5) },
   { nom: 'suffocation', genre: 'suffocation', fiche: { suffocationCountdown: 0, conditions: [{ id: 'inconscient', value: 1 }], activeEffects: [etouffe] }, mourir: (banc) => passer(banc, 5) },
   { nom: 'suffocation au cœur 5e', genre: 'suffocation', coeur5e: true, fiche: { suffocationCountdown: 0, conditions: [{ id: 'inconscient', value: 1 }], activeEffects: [etouffe] }, mourir: (banc) => passer(banc, 5) },
@@ -195,7 +194,7 @@ describe('la sauvegarde et le combat', () => {
     const banc = ouvrirLeBanc();
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.fate = 1;
-    applyOps(H, [{ op: 'kill' }, { op: 'condition', id: { id: 'assourdi' } }], { rng: battleRng(), idNeuf: banc.getState().forgerUnId, auteurId: null, round: 1, label: 'Mort', catalogue: banc.getState().catalogue });
+    applyOps(H, [{ op: 'kill' }, { op: 'condition', id: { id: 'assourdi' } }], { idNeuf: banc.getState().forgerUnId, auteurId: null, round: 1, label: 'Mort', catalogue: banc.getState().catalogue });
     expect([H.fate, hasCondition(H, 'assourdi'), isOutOfAction(H)]).toEqual([1, false, true]);
     expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
     expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'immediate' });

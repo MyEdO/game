@@ -44,7 +44,7 @@ function auDepart(h: Combatant, trace: Partial<MapRouteTrace>, programme: Progra
   const scene = (id: string): Scene => avecRencontres({ ...emptyScene('scene-test', 8, 8), id }, [
     { id: 'enc-guet-apens', enemies: [{ creature: { id: 'mutant' }, pos: { x: 6, y: 6 } }] },
   ]);
-  const { river: _river, sea: _sea, ...route } = carteDeMer.routes[0];
+  const { voie: _voie, ...route } = carteDeMer.routes[0];
   banc.setState({ party: [batelier, h] });
   banc.getState().chargerLeProjet({
     scenes: [scene('port-a'), scene('port-b')], entryId: 'port-a', projet: null,
@@ -57,7 +57,7 @@ function auDepart(h: Combatant, trace: Partial<MapRouteTrace>, programme: Progra
 
 /** La clôture d'une journée de descente qui atteint B, sa navigation jouée ; `naufrage` : la coque a coulé. */
 function clotureFluviale(h: Combatant, programme: Programme, naufrage: boolean): Banc {
-  const banc = auDepart(h, { km: 45, modes: ['barge-fluviale'], river: true }, programme);
+  const banc = auDepart(h, { km: 45, modes: ['barge-fluviale'], voie: { id: 'fluvial' } }, programme);
   const { getState: get, setState: set } = banc;
   const plan = planDeDescente(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'jourParJour' })!;
   const jour = { kmFrom: 0, kmTo: plan.km, hours: 24, lines: [] };
@@ -106,7 +106,7 @@ const CHEMINS: Chemin[] = [
   {
     nom: 'pas en mer détaillé',
     lancer: (h, programme = []) => {
-      const banc = auDepart(h, { km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }, programme);
+      const banc = auDepart(h, { km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }, programme);
       const { getState: get, setState: set } = banc;
       set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] } });
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'jourParJour' })!;

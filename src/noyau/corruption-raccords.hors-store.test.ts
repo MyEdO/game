@@ -14,7 +14,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, ctxRepris, porterOpsCtx } from './combatEffects';
 import { releaseCorruptionSlot } from './corruptionFlow';
 import { tableStepDef } from './cascade';
-import { battleRng } from './battleRng';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testScene } from '../scenes/test-fixture';
@@ -43,7 +42,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
   }
 
   function reprendreLaCorruption(c: Combatant) {
-    const contexte = porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
+    const contexte = porterOpsCtx({ auteurId: null, idNeuf: idsDeTest });
     const repris = ctxRepris(banc.getState, banc.setState, structuredClone(contexte))!;
     return applyOps(c, [{ op: 'corruptionExposure', level: 'mineure' }, { op: 'corruption', amount: 1 }], repris);
   }
@@ -79,7 +78,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
     expect(membre.traits?.map((t) => t.id)).toContain('corruption');
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: membre.id }]);
     expect(reprendreLaCorruption(membre).map((e) => texteRedige(e))).toEqual([]);
-    expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: battleRng() }).map((e) => texteRedige(e))).toEqual([]);
+    expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { auteurId: null, idNeuf: idsDeTest }).map((e) => texteRedige(e))).toEqual([]);
     expect(banc.getState().pendingCorruption).toBeNull();
     expect(banc.getState().corruptionQueue).toEqual([]);
     expect(banc.getState().pendingCascade?.participants.some((p) => p.kind === 'mutationNature') ?? false).toBe(false);
@@ -112,6 +111,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
     const originales = [...mutationNature];
     setDataset('mutationNature', [table]);
     onTestFinished(() => setDataset('mutationNature', originales));
+    banc.recomposerSurLaBase();
 
     const { membre } = commencerUneRencontre({
       statblock: { type: 'statblock', char: { endurance: 20, 'force-mentale': 20 }, label: 'PNJ nain', followsCharacterRules: true },

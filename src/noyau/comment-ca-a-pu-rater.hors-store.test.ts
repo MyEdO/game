@@ -19,7 +19,6 @@ import { faitsDuJournal } from './combatLog.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
-import { battleRng } from './battleRng';
 import { fireTriggers } from './triggeredEffects';
 import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
@@ -364,7 +363,7 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     const cas: [string, (H: Combatant, E: Combatant) => [Combatant, Combatant, number[], Weapon], ((E: Combatant) => Partial<Combatant>)?][] = [
       ['parade à 99', (H, E) => [E, H, [10, 99], MELEE]],
       ['parade à 99, un Test de l’Atout en attente', (H, E) => [E, H, [10, 99], ASSOMMANTE]],
-      ['attaque à 99, le Critique de la défense adverse', (H, E) => [H, E, [99, 11, 100], H.weapons[0]!], (E) => ({ aiming: false, attackedThisRound: [E.id] })],
+      ['attaque à 99, le Critique de la défense adverse', (H, E) => [H, E, [99, 11, 100], H.weapons[0]!], (E) => ({ attackedThisRound: [E.id] })],
     ];
     for (const de of [5, 25, 45, 65, 75, 95]) it.each(cas)(`%s, Oups à ${de}`, (_cas, coup, duRound) => {
       const { banc, H, E } = casque(1);
@@ -404,7 +403,7 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     // La mort-auto d'un Inconscient se joue sans étape : le coup létal devance le Test en attente.
     const { banc, H, E } = casque(0, catalogueDeCibleInconsciente('mort-auto', REGLES));
     const { getState: get, setState: set } = banc;
-    fireTriggers(get, E, 'onHit', { victim: H, weapon: { ...MELEE, qualities: [{ id: 'assommante' }] }, location: 'tete', rng: battleRng(), set });
+    fireTriggers(get, E, 'onHit', { victim: H, weapon: { ...MELEE, qualities: [{ id: 'assommante' }] }, location: 'tete', set });
     const [ancien] = enAttente(banc, H.id);
     poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     frapper(banc, E, H, [30]);

@@ -7,7 +7,6 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { sourcesDAvantage } from './conditions';
-import { talentTestSLBonus } from './magic';
 import { talentQuiDispense } from './talentsPossedes';
 import {
   avecSource, bumpSL, cibleBrute, cibleDuTest, evaluateTest, jetPose, moduleParLeSolde, probabiliteDeReussite, reussiteForcee, type Cible,
@@ -15,6 +14,7 @@ import {
 import { getTestPolicy } from './testPolicy';
 import { JET_DE_TEST } from './tests.testkit';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty, type LigneDeSource } from './types';
+import { talentTestSLBonus } from './drDuPorteur.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Match = NonNullable<Talent['test']>['matches'][number];
