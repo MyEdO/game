@@ -221,7 +221,7 @@ export function agressifEnvers(
  *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »
  *  LDB 85 l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
  *  `self` déclaré `targetCauses` (Phobie, LDB 21 l.87). Elles DIFFÈRENT : le Trait de statbloc ne connaît ni
- *  camp ni condition, la Taille passe par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
+ *  camp ni condition, la Taille et le Talent Effrayant (LDB 10 l.398 ; CRB 021 l.290) passent par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
  *  Groupe de `s`. Terreur prime ; sinon le plus haut Indice. Pur. Sans Peur se lit au Test (`sansPeurVs`). LDB 10 l.1051 */
 export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
   const cands: { kind: string; indice: number }[] = [];
@@ -229,11 +229,12 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
   if (s.genre === 'combattant') {
     const foe = s.c;
     // AA 13 l.25
-    const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
+    const agressif = agressifEnvers(foe, self);
+    const size = agressif ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
     if (inspire.causesTerreur) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
-    const peur = Math.max(inspire.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
+    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87

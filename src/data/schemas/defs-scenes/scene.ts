@@ -104,6 +104,7 @@ import { exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { porteurDuProfil } from '../../../engine/trappingChoices';
 import { refusDesGabarits } from '../../../engine/gabaritsDeCreature';
+import { barreSchema } from '../grammaire/barreDeCombat';
 import { gabaritAppliqueSchema, type GabaritApplique } from '../grammaire/gabaritDeCreature';
 import { chargeLArme } from '../../../engine/items';
 import { capDecorAdmis } from '../props.types';
@@ -338,9 +339,11 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
       charAdvances: z.partialRecord(charKeySchema, z.number().int().min(1)).optional(),
       /** Gabarits de créature appliqués au profil, et leurs choix (`refusDesGabarits`). CRB 113 ; MyEdO/game#6005 */
       gabarits: listeSansCle(z.array(gabaritAppliqueSchema)).optional(),
+      /** Ses emplacements rapides au début du combat (`Combatant.barre`). MyEdO/game#7796 */
+      barre: barreSchema.optional(),
       /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. */
       hiddenUntilCombat: z.boolean().optional(),
-    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
+    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, barre: { label: "raccourcis de combat" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
     .optional(),
   couvre: couvreSchema.optional(),
 }), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, tirage: { label: "tirage du générateur" }, light: { label: "lumière" }, merchant: { label: "marchand" }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });

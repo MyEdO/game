@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { careersForSpecies, entreeDe, especesOffertes, levelsForCareer, newDraft, type SceneEntity } from '../../../src/noyau';
 import { t } from '../../../src/i18n';
-import { entreesDuCodex, profilsDuBestiaire } from '../atelier';
+import { entreesDuCodex, personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { faitsDuCodex } from '../listes';
 import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, garder, gardes, montreLaFiche, ouvrir, page, presser } from './page.testkit';
 
@@ -50,6 +50,25 @@ describe('Possessions', () => {
     choisir(racine, 'ajouterPossession', arme.id);
     expect(ecrite(racine).inventaire).toEqual({ [arme.id]: { porte: true, nombre: 3 } });
     montreLaFiche(racine, ecrite(racine));
+  });
+
+  /** Un profil du bestiaire qui tient une arme du catalogue, et cette arme. */
+  const [armeDeProfil, armeTenue] = profils.flatMap(({ id }) => (entreeDe('creatures', id, cat)!.trappings.length ? ficheDuNoyau(personnageDuProfil(id)).possessions : [])
+    .filter((p) => p.renvoi?.categorie === 'trappings' && entreeDe('trappings', p.renvoi.id, cat)?.categorie === 'melee').map((p) => [id, p.renvoi!.id] as const))[0];
+
+  it('l’objet que la fiche tient sans son auteur se retire aussi, son arme avec lui, et se remet par la liste (MyEdO/game#7800)', () => {
+    const racine = page();
+    choisir(racine, 'profil', armeDeProfil);
+    const tenue = () => ficheDuNoyau(ecrite(racine)).possessions.some((p) => p.renvoi?.id === armeTenue);
+    const attaques = () => ficheDuNoyau(ecrite(racine)).armes.length;
+    const avant = attaques();
+    expect(tenue()).toBe(true);
+    presser(racine, 'retirerPossession', `id:${armeTenue}`);
+    expect([tenue(), ecrite(racine).inventaire, attaques() <= avant]).toEqual([false, { [armeTenue]: { nombre: 0 } }, true]);
+    choisir(racine, 'ajouterPossession', armeTenue);
+    expect([tenue(), attaques()]).toEqual([true, avant]);
+    saisir(racine, 'qte', `id:${armeTenue}`, '0');
+    expect(tenue(), 'une Qté à 0 le retire').toBe(false);
   });
 
   it('un objet d’équipement à Qté 2 se montre « ×2 » dans l’encadré', () => {

@@ -2657,7 +2657,7 @@ Le **cuir souple** est la seule armure que l'on peut superposer **sans pénalit�
 
 ### Pénalité de Discrétion pour maille et plate (LDB 63 l.92, note \*\*)
 
-**Porter n'importe quelle maille OU plate confère chaque fois une pénalité de -10 en Discrétion.** Cette pénalité est globale (s'applique au seul fait d'en porter), et **s'ajoute** aux pénalités de port spécifiques listées dans la colonne *Pénalité* (p.ex. les Jambières d'acier ont déjà « -10 en Discrétion » en propre, et les heaumes / coiffe ont des pénalités de Perception). Le cuir souple et le cuir bouilli n'imposent pas cette pénalité de Discrétion.
+**Porter n'importe quelle maille OU plate confère chaque fois une pénalité de -10 en Discrétion.** Cette pénalité est globale (s'applique au seul fait d'en porter, une fois pour les mailles et une fois pour la plate, quel que soit le nombre de pièces : l'armure lourde des règles rapides, `LDB 63 l.103`, totalise -20), et **s'ajoute** aux pénalités de port spécifiques listées dans la colonne *Pénalité* (p.ex. les Jambières d'acier ont déjà « -10 en Discrétion » en propre, et les heaumes / coiffe ont des pénalités de Perception). Le cuir souple et le cuir bouilli n'imposent pas cette pénalité de Discrétion.
 
 ### Dégâts d'Armure (LDB 63 l.18-27)
 

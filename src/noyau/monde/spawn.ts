@@ -29,7 +29,7 @@ import {
   type OptionalEntry,
   type OptionalSwap,
 } from '../../engine/statEntry';
-import type { TraitPose } from '../../data/schemas/grammaire/reference';
+import { choixDeLArg, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -374,13 +374,20 @@ export interface SpawnExtras {
   mouvement?: number;
 }
 
-/** Les Traits imprimés `imprimes` que les Traits des gabarits de `extras` ne posent pas, et ceux-ci, chacun complétant
+/** L'auteur de `extras` tranche-t-il par ses options tout le choix que le Trait imprimé `t` laisse (`choixDeLArg`) ? #7800 */
+function choixTranche(t: TraitPose, extras: SpawnExtras | undefined): boolean {
+  const choix = choixDeLArg(t.arg);
+  const precises = (extras?.optionals ?? []).filter((e) => !isOptionalNote(e) && e.id === t.id && e.arg !== undefined && !choixDeLArg(e.arg));
+  return choix > 0 && precises.length >= choix;
+}
+
+/** Les Traits imprimés `imprimes`, hors ceux dont l'auteur a tranché le choix, que les Traits des gabarits de `extras` ne posent pas, et ceux-ci, chacun complétant
  *  le même Trait imprimé (`memePose`, `completerLaPose`) ; un Indice imprimé qu'un gabarit réduit l'est (`traitsAMoitie`).
  *  TT 10 l.117-227 ; TNP 14 l.5 ; MyEdO/game#6016 */
 function traitsSousLesGabarits<T extends TraitPose>(imprimes: readonly T[], extras: SpawnExtras | undefined, cat: Catalogue): { gardes: T[]; poses: (T | TraitPose)[] } {
   const desGabarits = extras?.traitsDesGabarits ?? [];
   const moitie = (t: T): T => (typeof t.value === 'number' && extras?.traitsAMoitie?.includes(t.id) ? { ...t, value: Math.floor(t.value / 2) } : t);
-  const gardes = imprimes.filter((t) => !desGabarits.some((x) => memePose(x, t, cat))).map(moitie);
+  const gardes = imprimes.filter((t) => !choixTranche(t, extras) && !desGabarits.some((x) => memePose(x, t, cat))).map(moitie);
   const completes = desGabarits.map((pose) => {
     const imprime = extras?.traitsRemplaces?.includes(pose.id) ? undefined : imprimes.find((t) => memePose(t, pose, cat));
     return imprime ? completerLaPose(imprime, pose) : pose;
@@ -792,19 +799,24 @@ function equiperDeLInventaire(
   const rng = makeRNG(hashSeed(`dotations-de-fiche:${c.id}`));
   const fiche = doterLePorteur(resoudreLesDotations(refs, (de) => rollDice(de, rng)), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
-  const carriere = c.items ?? [];
   const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat), resolveTrapping, contexte, cat)
     .filter((o) => !armureDecriteParLeTrait.has(o.trappingId ?? ''));
-  if (!carriere.length && !fiche.items.length && !auteur.length) return;
+  if (!c.items?.length && !fiche.items.length && !auteur.length) return;
 
-  for (const o of fiche.items) {
-    if (itemCapability(o, 'armureDeMonture')) o.equipped = !equipConflicts({ items: fiche.items }, o, cat).length;
+  const retire = (o: ItemInstance): boolean => {
+    const v = inventaire[o.trappingId ?? ''];
+    return typeof v === 'object' && v.nombre === 0;
+  };
+  const carriere = (c.items ?? []).filter((o) => !retire(o));
+  const duProfil = fiche.items.filter((o) => !retire(o));
+  for (const o of duProfil) {
+    if (itemCapability(o, 'armureDeMonture')) o.equipped = !equipConflicts({ items: duProfil }, o, cat).length;
     if (o.equipped && equipConflicts({ items: carriere }, o, cat).length) o.equipped = false;
   }
   const auteurSeul = [];
   const redefinis: ItemInstance[] = [];
   for (const o of auteur) {
-    const tenus = [carriere, fiche.items].find((l) => l.some((i) => i.trappingId === o.trappingId && !redefinis.includes(i)));
+    const tenus = [carriere, duProfil].find((l) => l.some((i) => i.trappingId === o.trappingId && !redefinis.includes(i)));
     const index = tenus?.findIndex((i) => i.trappingId === o.trappingId && !redefinis.includes(i)) ?? -1;
     if (!tenus || index < 0) auteurSeul.push(o);
     else {
@@ -814,14 +826,14 @@ function equiperDeLInventaire(
       redefinis.push(redefini);
     }
   }
-  const dotations = [...carriere, ...fiche.items];
+  const dotations = [...carriere, ...duProfil];
   for (const o of [...auteurSeul, ...redefinis]) {
     if (o.equipped) for (const x of equipConflicts({ items: dotations }, o, cat)) x.equipped = false;
   }
   c.items = armuresSousLesRegles([...dotations, ...auteurSeul], cat);
-  const deLaFiche = new Set(fiche.items.map((o) => o.uid));
-  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes }, cat);
-  const armeDEquipe = fiche.items.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
+  const deLaFiche = new Set(duProfil.map((o) => o.uid));
+  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: fiche.items.filter(retire) }, cat);
+  const armeDEquipe = duProfil.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
     ensureDefaultLoadout(c, cat);
     // ZI 13 l.193.

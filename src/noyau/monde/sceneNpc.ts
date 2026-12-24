@@ -139,6 +139,7 @@ function fiche(
   if (ent.tirage) c.tirages = [ent.tirage];
   if (ent.station) c.station = ent.station.id;
   if (ent.important) c.important = true; // LDB 18 l.46
+  if (ent.combat?.barre) c.barre = structuredClone(ent.combat.barre);
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {
     c.details = tirerLesDetails(individu.race, makeRNG(hashSeed(`details:${ent.id}`)), cat).details;

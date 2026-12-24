@@ -13,6 +13,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { forceDuPorteur } from '../../engine/characteristics';
 import { listesDeSorts, refusDesSortsChoisis } from '../../engine/sortsDuPnj';
 import { libelleDeLOption, quotasDesGabarits } from '../../engine/gabaritsDeCreature';
@@ -237,8 +238,7 @@ describe('gabarit de créature — preuve d’instance TT 03 l.345-359 (Night Go
     expect(c.wounds.max).toBe(16);
     expect(['esquive', 'intimidation', 'intuition', 'commandement', 'perception'].map((id) => valeur(c, id))).toEqual([70, 60, 70, 45, 65]);
     expect([valeur(c, 'savoir', 'guerre'), valeur(c, 'calme'), valeur(c, 'corps-a-corps', 'base')]).toEqual([45, 58, 65]);
-    expect(c.traits!.some((t) => t.id === 'armure')).toBe(false);
-    expect(c.armour.corps).toBe(3);
+    expect([armourPhysiqueAt(c, 'corps', cat), armourPhysiqueAt(c, 'jambeG', cat)]).toEqual([3, 1]);
   });
 });
 
@@ -249,10 +249,9 @@ describe('gabarit de créature — Traits, dotations, refus', () => {
     expect(c.traits!.map((t) => t.id)).toEqual(['arme']);
   });
 
-  it('une armure dotée remplace le Trait Armure, sans double compte (LDB 85 l.39)', () => {
+  it('une armure dotée remplace le Trait Armure là où elle couvre, sans double compte (LDB 85 l.39 ; #7798)', () => {
     const c = spawn(GOBELIN.id, [{ id: 'soldat-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }] } }]);
-    expect(c.traits!.some((t) => t.id === 'armure')).toBe(false);
-    expect(c.armour.corps).toBe(1);
+    expect([armourPhysiqueAt(c, 'corps', cat), armourPhysiqueAt(c, 'jambeG', cat)]).toEqual([1, 1]);
     expect((c.items ?? []).map((o) => o.trappingId)).toEqual(expect.arrayContaining(['arme-simple', 'veste-de-cuir', 'bouclier', 'lance']));
   });
 

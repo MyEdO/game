@@ -637,7 +637,7 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 | `LDB 61 l.21` | `src/engine/items.ts` : `totalEncumbrance` l.205 | Objet porté : Enc −1 (armure/vêtement) |
 | `LDB 60 l.18/62` | `src/engine/items.ts` : `itemsEncumbrance` | Léger −1 / Volumineux +1 via `craftEncDelta` ; Volumineux porté = Enc 1 (capacité `encPorteeUn`) |
 | `LDB 60 l.62` | `src/engine/travel.ts` : `applyTravelFatigue` | Volumineux porté : *Exténué* de voyage doublé (capacité `fatigueDuVoyageDoublee`) |
-| `LDB 63 l.12`, `l.92` | `src/engine/wearPenalty.ts` : `penalitesEnVigueur` | Pénalité de port de chaque pièce (`penalitesDePort`) et de son type d'armure (`weaponGroups`, mailles et plate, par pièce), modulée par Pratique puis Peu fiable (`LDB 60 l.22`, `l.58`) |
+| `LDB 63 l.12`, `l.92` | `src/engine/wearPenalty.ts` : `penalitesEnVigueur` | Pénalité de port de chaque pièce (`penalitesDePort`) et de son type d'armure (`weaponGroups`, mailles et plate, une fois par type porté), modulée par Pratique puis Peu fiable (`LDB 60 l.22`, `l.58`) |
 | `LDB 61 l.33-43` | `src/engine/encumbrance.ts` : `encumbrancePenalties` | Table seuils 0/1/2/3× → paliers Mouvement/Agilité/Fatigue |
 | `LDB 61 l.43-43` | `src/engine/encumbrance.ts` : commentaires | Mouvement immédiat ; Fatigue = échelle voyage (fin de journée) |
 | `LDB 62 l.28` | `src/engine/items.ts` l.269 | Mains nues : +BF+0, Personnelle, Inoffensive |

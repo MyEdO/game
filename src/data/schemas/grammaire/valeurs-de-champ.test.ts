@@ -311,6 +311,8 @@ const NOMMES = [
   '1|2|3|4',
   // `capabilities.incidentDeTir` d’une Qualité : les jets qui causent son Incident de Tir (DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99).
   'doublePair|doubleZero|chaqueTir|auLoin',
+  // Les rangs des emplacements rapides d'une entité de scène (`barreSchema`, #7796).
+  '0|1|2|3|4|5',
   // Le cœur de `reglesOptionnelles.json` › `coeur` (#6161).
   '4e|5e',
   'complet|sans-disponibilite|sans-marchandage|simplifie',

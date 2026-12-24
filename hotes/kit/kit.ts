@@ -57,7 +57,7 @@ export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = 
  *  survol, que la planche montre) ; `taille` `geste` : la rangée des gestes de la fenêtre du bas, sur trois lignes au
  *  plus ; `gauche` : son contenu à gauche ; `aLaLigne` : son libellé trop long passe à la ligne, la plaque à sa hauteur ; `icone`, son pictogramme (`picto`) ; `numero`, sa touche, en tête ; `prix`,
  *  un nombre à droite du libellé, seul au centre sans libellé ; `titre`, sa bulle ; `bulle` : la bulle de son survol,
- *  montrée ouverte (HTML de l'hôte) ; `vide` : fermée à l'œil, elle se presse pour se garnir. */
+ *  montrée ouverte (HTML de l'hôte) ; `vide` : fermée à l'œil, elle se presse quand même. */
 export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, gauche = false, aLaLigne = false, icone = undefined as DessinDIcone | undefined, numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '', bulle = '', vide = false } = {}): string =>
   `<button type="button" class="plaque ${fermee || vide ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}${gauche ? ' gauche' : ''}${aLaLigne ? ' a-la-ligne' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19, '', 1.7) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}${bulle}</div></button>`;
 

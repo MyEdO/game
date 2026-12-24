@@ -28,16 +28,17 @@ const SORTIE = { ...SORTIE_DE_VITE, target: 'es2022', minify: true };
 /** Les feuilles dans l'ordre de la cascade. Seul l'hôte choisit leurs chemins. */
 const page = 'page.css';
 const pions = '../pions/pions.css';
-const cadres = [page, 'ecran.css', pions, 'tour.css'];
+const menuDeLaPartie = ['ouverture.css', 'options.css'];
+const cadres = [page, 'ecran.css', pions, 'tour.css', ...menuDeLaPartie];
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
-const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'bord.css', 'bataille.css', 'dossier.css', 'compagnie.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'chapitre.css', 'ouverture.css', 'options.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
+const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'bord.css', 'bataille.css', 'dossier.css', 'compagnie.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'chapitre.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
 const THEMES = {
   edition: [...cadres, ...edition],
   campagne: [...gestion, '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'],
   gestion,
   atelier: [...cadres, 'heros.css', 'parcours.css', 'atelier.css', ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
   'atelier-de-ville': [page, '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
-  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'ouverture.css', 'options.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
+  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', ...menuDeLaPartie, 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],
 };
 

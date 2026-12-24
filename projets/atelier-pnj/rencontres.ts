@@ -9,16 +9,18 @@ import {
   auNomFixe,
   editionDeLaRencontre,
   libelleDe,
+  mesurerLaRencontre,
   nomme,
   personnageDuProfil,
   sceneEditee,
   sousTitreDOffice,
   type Equipe,
+  type IssueDuCombat,
   type MesureDeLaRencontre,
   type Scene,
   type SceneEntity,
 } from './atelier';
-import type { RencontreGardee } from './mesPnj';
+import type { PnjGarde, RencontreGardee } from './mesPnj';
 import { faceALAutreCamp, poser, type Ancrage, type APoser } from './pose';
 import { candidatsDuMilieu, valeurDuCamp, valeurDUnGroupeNeuf } from './tirage';
 
@@ -44,9 +46,23 @@ export function membresDe({ scene, combat }: RencontreGardee): Enrole[] {
 /** Le nom `nom` sans le numéro que `numerote` lui donne. */
 export const sansNumero = (nom: string): string => nom.replace(/ \d+$/, '');
 
-/** Ce que deux exemplaires d'un PNJ ont d'égal : l'entité hors son id, sa case, son étage et son numéro. */
-function pnjDe({ id: _i, pos: _p, z: _z, label, ...entite }: SceneEntity) {
-  return { entite, nom: label && sansNumero(label) };
+/** Ce que deux exemplaires d'un PNJ ont d'égal : l'entité hors son id, sa case, son étage, son numéro et la disposition de
+ *  ses raccourcis. */
+function pnjDe({ id: _i, pos: _p, z: _z, label, combat: { barre: _b, ...combat } = {}, ...entite }: SceneEntity) {
+  return { entite: Object.keys(combat).length ? { ...entite, combat } : entite, nom: label && sansNumero(label) };
+}
+type Barre = NonNullable<NonNullable<SceneEntity['combat']>['barre']>;
+const aLaBarre = (ent: SceneEntity, barre: Barre | undefined): SceneEntity => (barre ? { ...ent, combat: { ...ent.combat, barre } } : ent);
+
+/** La rencontre `r` et les PNJ gardés `mes`, chacun aux raccourcis que lui laissent les `combattants` d'un combat : l'exemplaire
+ *  aux siens, le PNJ gardé à ceux de son exemplaire (`pnjDe`). MyEdO/game#7796 */
+export function auxBarresDuCombat(r: RencontreGardee, mes: readonly PnjGarde[], combattants: IssueDuCombat['combattants']): { rencontre: RencontreGardee; mes: PnjGarde[] } {
+  const barres = new Map(combattants.flatMap((c) => (c.kind === 'heros' && c.barre ? [[c.id, c.barre] as const] : [])));
+  const parPnj = new Map(r.scene.entities.flatMap((x) => (barres.has(x.id) ? [[jsonCanonique(pnjDe(x)), barres.get(x.id)] as const] : [])));
+  return {
+    rencontre: { ...r, scene: { ...r.scene, entities: r.scene.entities.map((x) => aLaBarre(x, barres.get(x.id))) } },
+    mes: mes.map((p) => ({ ...p, entite: aLaBarre(p.entite, parPnj.get(jsonCanonique(pnjDe(p.entite)))) })),
+  };
 }
 /** Ce que deux exemplaires d'une ligne ont d'égal : le PNJ (`pnjDe`) et son appartenance, pilotage compris. */
 function cleDe(x: Enrole): string {
@@ -163,13 +179,13 @@ export function changerDeTerrain(r: RencontreGardee, terrain: Omit<RencontreGard
   return { rencontre, refus };
 }
 
-/** Les dangers d'une rencontre : la part de la valeur des alliés que vise une bande tirée, et la part des combats
- *  gagnés par les alliés à partir de laquelle une mesure se lit ainsi. Valeurs d'adaptation de l'atelier, calées par
- *  `mesurerLaRencontre`. MyEdO/game#7507 */
+/** Les dangers d'une rencontre : la part de la valeur des alliés par où commence un tirage, et la part des combats gagnés
+ *  par les alliés à partir de laquelle une mesure se lit ainsi. Valeurs d'adaptation de l'atelier. MyEdO/game#7507,
+ *  MyEdO/game#7799 */
 export const DANGERS = [
-  { id: 'facile', libelle: 'Facile', part: 0.4, seuil: 0.7 },
-  { id: 'equilibree', libelle: 'Équilibrée', part: 0.7, seuil: 0.5 },
-  { id: 'difficile', libelle: 'Difficile', part: 1, seuil: 0.3 },
+  { id: 'facile', libelle: 'Facile', part: 0.4, seuil: 0.9 },
+  { id: 'equilibree', libelle: 'Équilibrée', part: 0.7, seuil: 0.65 },
+  { id: 'difficile', libelle: 'Difficile', part: 1, seuil: 0.35 },
   { id: 'mortelle', libelle: 'Mortelle', part: 1.5, seuil: 0 },
 ] as const;
 export type Danger = (typeof DANGERS)[number]['id'];
@@ -193,11 +209,16 @@ export function viseeDuTirage(r: RencontreGardee, danger: Danger, graine: number
 /** Ce qu'un tirage a visé (`viseeDuTirage`) et tiré : la bande, chaque profil et son effectif, et sa valeur. */
 export interface Tirage extends Resultat { visee: ReturnType<typeof viseeDuTirage>; bande: Bande; valeur: number; memoire: MemoireDuTirage }
 
+/** Le lieu, le danger et la graine d'un tirage. */
+interface Ordre { lieu: string; danger: Danger; graine: number }
+
 /** `r` où une bande tirée au milieu `lieu` entre chez les ennemis (`tirerUneBande`), à la place des exemplaires de
- *  `precedent` que personne n'a touchés ; sans bande, ou sans place pour elle, `r` et `precedent` tels quels. */
-export function tirer(r: RencontreGardee, { lieu, danger, graine }: { lieu: string; danger: Danger; graine: number }, precedent: MemoireDuTirage = []): Tirage {
-  const visee = viseeDuTirage(r, danger, graine);
-  const candidats = candidatsDuMilieu(lieu);
+ *  `precedent` que personne n'a touchés ; sans bande, ou sans place pour elle, `r` et `precedent` tels quels. Elle vise
+ *  `valeur`, d'office celle du danger, et ne prend que les profils `parmi` s'ils sont dits. */
+export function tirer(r: RencontreGardee, { lieu, danger, graine }: Ordre, precedent: MemoireDuTirage = [], { valeur: exacte, parmi }: { valeur?: number; parmi?: ReadonlySet<string> } = {}): Tirage {
+  const duDanger = viseeDuTirage(r, danger, graine);
+  const visee = { ...duDanger, valeur: exacte ?? duDanger.valeur };
+  const candidats = candidatsDuMilieu(lieu).filter((c) => !parmi || parmi.has(c.profil));
   const bande = tirerUneBande(makeRNG(graine), candidats, { valeur: visee.valeur, effectifMax: EFFECTIF_MAX });
   const valeur = bande.reduce((s, b) => s + b.effectif * candidats.find((c) => c.profil === b.profil)!.valeur, 0);
   if (!bande.length) return { rencontre: r, refus: [`Aucun profil de ce lieu ne vaut ${Math.floor(visee.valeur)} ou moins.`], visee, bande, valeur, memoire: precedent };
@@ -206,11 +227,83 @@ export function tirer(r: RencontreGardee, { lieu, danger, graine }: { lieu: stri
   return { rencontre, refus, visee, bande, valeur, memoire: membresDe(rencontre).filter((m) => ids.includes(m.entite.id)) };
 }
 
+/** Combien de combats « Mesurer » joue d'une rencontre, et combien disent si une bande tirée est à retirer ; combien de
+ *  bandes un tirage essaie au plus. Valeurs d'adaptation de l'atelier. MyEdO/game#7799 */
+export const COMBATS_MESURES = 20;
+const COMBATS_D_ESSAI = 10;
+const ESSAIS_DU_TIRAGE = 8;
+/** De combien une part lue sur `COMBATS_D_ESSAI` combats peut s'écarter du danger demandé sans que la bande se retire. */
+const MARGE = 0.1;
+/** Le pas d'un essai au suivant tant que l'autre borne manque, en rapport de valeurs. */
+const PAS = 1.5;
+
+const dangerDe = (m: MesureDeLaRencontre) => findTierEntry(DANGERS, m.victoires / m.combats)!;
+/** La plus petite et la plus grande part de combats gagnés qui se lisent `danger`. */
+function partsDuDanger(danger: Danger): [bas: number, haut: number] {
+  const rang = DANGERS.findIndex((d) => d.id === danger);
+  return [DANGERS[rang].seuil, rang ? DANGERS[rang - 1].seuil : 1];
+}
+/** Vrai si `m`, menée jusqu'à `COMBATS_D_ESSAI` combats, reste à plus de `MARGE` des parts de `danger`. */
+function horsDePortee({ combats, victoires }: MesureDeLaRencontre, danger: Danger): boolean {
+  const [bas, haut] = partsDuDanger(danger);
+  const reste = COMBATS_D_ESSAI - combats;
+  return reste >= 0 && (victoires + reste < (bas - MARGE) * COMBATS_D_ESSAI || victoires > (haut + MARGE) * COMBATS_D_ESSAI);
+}
+
+/** Où en est un tirage vérifié : la bande posée, sa mesure, l'essai en cours. */
+export interface EssaiDuTirage { tirage: Tirage; mesure?: MesureDeLaRencontre; essai: number }
+
+/** Tire une bande (`tirer`) face aux alliés de `r`, la mesure, et la corrige jusqu'à ce que ses combats se lisent au danger
+ *  demandé : les mêmes profils en plus ou moins grand nombre, d'autres quand le nombre n'y suffit plus. Rend chaque combat
+ *  joué, un par appel, puis la bande la plus proche. Sans allié ou sans bande, le seul tirage. MyEdO/game#7799 */
+export function* tirerAuDanger(r: RencontreGardee, ordre: Ordre, precedent: MemoireDuTirage = []): Generator<EssaiDuTirage, void> {
+  let tirage = tirer(r, ordre, precedent);
+  yield { tirage, essai: 1 };
+  if (tirage.rencontre === r || tirage.visee.source === 'groupeNeuf') return;
+  let proche: { pas: EssaiDuTirage; ecart: number } | undefined;
+  const milieu = partsDuDanger(ordre.danger).reduce((a, b) => a + b) / 2;
+  /** Les valeurs entre lesquelles ces profils se cherchent. */
+  let entre = { bas: 0, haut: Infinity };
+  for (let essai = 1; essai <= ESSAIS_DU_TIRAGE; essai++) {
+    const { scene, combat } = tirage.rencontre;
+    let mesure: MesureDeLaRencontre | undefined;
+    for (mesure of mesurerLaRencontre(scene, combat!, ordre.graine + essai * COMBATS_MESURES, COMBATS_MESURES)) {
+      yield { tirage, mesure, essai };
+      if (horsDePortee(mesure, ordre.danger)) break;
+    }
+    const ecart = mesure!.victoires / mesure!.combats - milieu;
+    if (!proche || Math.abs(ecart) < Math.abs(proche.ecart)) proche = { pas: { tirage, mesure, essai }, ecart };
+    if (dangerDe(mesure!).id === ordre.danger) break;
+    entre = ecart > 0 ? { ...entre, bas: tirage.valeur } : { ...entre, haut: tirage.valeur };
+    const { bas, haut } = entre;
+    const valeur = haut === Infinity ? bas * PAS : bas ? Math.sqrt(bas * haut) : haut / PAS;
+    const [graine, profils] = [ordre.graine + essai, new Set(tirage.bande.map((b) => b.profil))];
+    const memes = tirer(r, { ...ordre, graine }, precedent, { valeur, parmi: profils });
+    if (memes.bande.length && memes.valeur > bas && memes.valeur < haut) { tirage = memes; continue; }
+    const autres = tirer(r, { ...ordre, graine }, precedent, { valeur });
+    if (!autres.bande.length) break;
+    entre = { bas: 0, haut: Infinity };
+    tirage = autres;
+  }
+  if (proche) yield proche.pas;
+}
+
+const virgule = (n: number): string => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+
 /** La mesure `m` d'une rencontre sur l'échelle des dangers (`DANGERS`), par la part de ses combats que les alliés
- *  gagnent : son danger, le nom qu'il porte, et une phrase. */
+ *  gagnent : son danger, le nom qu'il porte, les deux noms que l'erreur type de cette part n'écarte pas, et ce que les
+ *  combats donnent, alliés tombés compris. */
 export function lireLaMesure(m: MesureDeLaRencontre): { danger: Danger; libelle: string; phrase: string } {
-  const { id, libelle } = findTierEntry(DANGERS, m.victoires / m.combats)!;
-  return { danger: id, libelle, phrase: `Sur ${m.combats} combat${m.combats > 1 ? 's' : ''}, vos alliés ${m.victoires ? `en gagnent ${m.victoires}` : 'n’en gagnent aucun'}.` };
+  const part = m.victoires / m.combats;
+  const erreur = Math.sqrt((part * (1 - part)) / m.combats);
+  const [doux, dur] = [part + erreur, part - erreur].map((x) => findTierEntry(DANGERS, Math.max(0, x))!.libelle);
+  const { engages, horsDeCombat, morts } = m.parCamp.allie;
+  const [tombes, sur] = [(horsDeCombat + morts) / m.combats, engages / m.combats];
+  return {
+    danger: dangerDe(m).id,
+    libelle: doux === dur ? doux : `${doux} à ${dur.toLowerCase()}`,
+    phrase: `Sur ${m.combats} combat${m.combats > 1 ? 's' : ''}, vos alliés ${m.victoires ? `en gagnent ${m.victoires}` : 'n’en gagnent aucun'}. En moyenne, ${tombes ? `${virgule(tombes)} allié${tombes >= 2 ? 's' : ''} sur ${virgule(sur)} ${tombes >= 2 ? 'tombent' : 'tombe'}` : 'aucun allié ne tombe'}.`,
+  };
 }
 
 /** Le refus du nom `nom` pour une rencontre à côté de `autres` : vide, ou déjà pris ; `undefined` s'il convient. */
