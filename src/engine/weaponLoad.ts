@@ -13,6 +13,9 @@ export interface WeaponLoadState {
   loaded?: boolean;
   reloadProgress?: number;
   chambered?: number;
+  /** Les Rounds qui restent avant que l'arme soit dégagée et rechargée ; `retard`, le coup resté dans l'arme et la chance
+   *  (%) qu'il parte au début du Round `round`, sous la Qualité `source`. DPG 27 l.16-17 */
+  indisponible?: { rounds: number; retard?: { chance: number; round: number; source?: string; tireurId: string; cibleId: string; arme: Weapon } };
 }
 
 /** L'OBJET SOURCE de l'arme tenue : l'objet PORTÉ d'une arme dérivée (`derivedFromItem`), la pièce du poste
@@ -51,16 +54,17 @@ export function loadRegister(c: Combatant, weapon: Weapon, mode: 'lecture' | 'ec
 }
 
 /** CETTE arme est-elle prête à tirer : une PIÈCE non renseignée est réputée amorcée (`loaded !== false`), une arme
- *  personnelle chargée (`loaded === true`). LDB 62 l.335 */
+ *  personnelle chargée (`loaded === true`) ; aucune n'est prête `indisponible`. LDB 62 l.335 ; DPG 27 l.16 */
 export function weaponLoaded(c: Combatant, weapon: Weapon): boolean {
-  if ((weapon.reload ?? 0) <= 0) return true;
   const reg = loadRegister(c, weapon);
+  if (reg.indisponible) return false;
+  if ((weapon.reload ?? 0) <= 0) return true;
   return reg === c.mannedPoste ? reg.loaded !== false : reg.loaded === true;
 }
 
-/** CETTE arme à distance a-t-elle un cycle de charge à faire (`weaponLoaded` faux). LDB 62 l.335 */
+/** CETTE arme à distance a-t-elle un cycle de charge à faire (`weaponLoaded` faux, hors `indisponible`). LDB 62 l.335 ; DPG 27 l.16 */
 export function aRecharger(c: Combatant, weapon: Weapon): boolean {
-  return weapon.type === 'distance' && (weapon.reload ?? 0) > 0 && !weaponLoaded(c, weapon);
+  return weapon.type === 'distance' && (weapon.reload ?? 0) > 0 && !weaponLoaded(c, weapon) && !loadRegister(c, weapon).indisponible;
 }
 
 /** La chambre de CETTE arme est-elle pleine (`weaponLoaded`). LDB 62 l.335 */

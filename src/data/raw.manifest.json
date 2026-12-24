@@ -395,6 +395,41 @@
     "bloque": "Restent le Test du conducteur à la mort d’une bête et sa table (SWC 05 l.163-174) : le véhicule s’arrête, sans Test ni Dégâts."
   },
   {
+    "id": "4e/artillerie-naine#equipe-et-competence-d-une-piece-naine",
+    "type": "raw.manifest",
+    "label": "Équipe et Compétence d’une pièce naine",
+    "ticket": "#7491",
+    "bloque": "Reste le −10 par servant présent sans la Compétence (DPG 27 l.7) : seul le servant qui manque pèse, par « Arme d’équipe »."
+  },
+  {
+    "id": "4e/artillerie-naine#canon-de-campagne-et-canon-tempest",
+    "type": "raw.manifest",
+    "label": "Canon de campagne et canon Tempest",
+    "ticket": "#7491",
+    "bloque": "Restent au catalogue le canon de campagne et le Tempest (DPG 27 l.26, l.103) ; l’incident sur le seul double pair est joué par le canon des Barbe-de-Bronze."
+  },
+  {
+    "id": "4e/artillerie-naine#pieces-de-campagne-profils-et-regles-propres",
+    "type": "raw.manifest",
+    "label": "Pièces de campagne : profils et règles propres",
+    "ticket": "#7491",
+    "bloque": "Restent les pièces de la table (DPG 27 l.23-36), le tir indirect et son repéreur (l.38, l.54), le tir forcé du canon à flammes (l.42) et la recharge doublée d’un servant seul (l.50, l.80)."
+  },
+  {
+    "id": "4e/artillerie-naine#armes-installees-a-bord-ou-en-fortification",
+    "type": "raw.manifest",
+    "label": "Armes installées à bord ou en fortification",
+    "ticket": "#7491",
+    "bloque": "Restent les armes de la table hors Breaker (DPG 27 l.101-111), le pointage du Thunder (l.133) et les bombes larguées et leur rebond (l.115, l.117)."
+  },
+  {
+    "id": "4e/artillerie-naine#torpille-et-ses-incidents",
+    "type": "raw.manifest",
+    "label": "Torpille et ses incidents",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : ni la torpille ni son tube ne sont au catalogue ; sa table (DPG 30 l.165-167) demande un nouvel essai sans recharge, un coup qui touche sans exploser et une minuterie de 2d3 Rounds à désamorcer."
+  },
+  {
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",
     "type": "raw.manifest",
     "label": "Suivre la réputation (Tracking Reputation)",

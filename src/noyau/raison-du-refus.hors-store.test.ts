@@ -283,6 +283,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   reserveInsuffisante: [{ qui: HILDA, reserve: 'determination', n: 1, stock: 0 }],
   bordeeNoArc: [{ navire: MULE, cote: 'babord' }],
   tirHorsArc: [{ arme: DAGUE, cote: 'babord' }],
+  armeIndisponible: [{ qui: HILDA, arme: DAGUE, rounds: 1 }, { qui: HILDA, arme: DAGUE, rounds: 2 }],
   enCombat: [{ effet: 'startMassBattle' }],
   regleEteinte: [{ regle: { id: 'interlude-actif' } }],
   leveeAuPlafond: [{ faction: { id: 'main-pourpre' } }],

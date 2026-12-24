@@ -61,7 +61,7 @@ import { cibleDegagee, couvertDuTir, makeLosMemo, pointVise, type LosMemo } from
 import { COVER_ORDER } from '../../engine/cover';
 import { rangeBandId, canFireWhileEngaged } from '../../engine/combat';
 import { porteeDeTir, type TrappingResolver } from '../../engine/items';
-import { weaponLoaded } from '../../engine/weaponLoad';
+import { loadRegister, weaponLoaded } from '../../engine/weaponLoad';
 import { structureImmune } from '../../engine/structures';
 import { effectiveChar } from '../../engine/characteristics';
 import {
@@ -744,11 +744,12 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
   const hasAnyOffensiveSpell = aUnSortOffensif(spells, input.catalogue);
   // #537 : `banRanged` (duel judiciaire, NADJ 06 l.181) ne vise QUE les armes, jamais les sorts offensifs.
-  const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && enemy.weapons.some((w) => w.type === 'distance');
+  // Une arme indisponible ne tire ni ne se recharge. DPG 27 l.16
+  const armesDeTir = hasAnyOffensiveSpell || input.banRanged ? [] : enemy.weapons.filter((w) => w.type === 'distance' && !loadRegister(enemy, w).indisponible);
+  const hasRanged = armesDeTir.length > 0;
   const hasMeleeWeapon = enemy.weapons.some((w) => w.type === 'melee');
   // Chaque arme de tir TENUE (main principale ET secondaire) a sa charge : seules les armes prêtes tirent, et
   // l'IA ne recharge que si aucune ne l'est. LDB 62 l.335 ; #4835
-  const armesDeTir = hasRanged ? enemy.weapons.filter((w) => w.type === 'distance') : [];
   const armesPretes = armesDeTir.filter((w) => weaponLoaded(enemy, w));
   const reloadNeeded = armesDeTir.length > 0 && armesPretes.length === 0;
 

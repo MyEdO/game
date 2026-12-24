@@ -973,6 +973,8 @@ export interface SuiteDeCoup {
   /** Ce coup est la 2ᵉ frappe du Maniement de deux armes, qui n'existe que si la 1ʳᵉ a touché : sa touche
    *  donne l'Avantage des deux frappes (`applyAttackResult`). LDB 10 l.773 */
   secondeFrappe?: true;
+  /** Ce coup est celui d'un long feu : sa munition est déjà brûlée. DPG 27 l.17 */
+  enRetard?: true;
   /** Réaction de Porte-Bouclier DÉCLARÉE par le défenseur qui a paré (variante `AA 13 l.84`) : jouée
    *  au temps `reaction` de l'après-coup, APRÈS l'application — suspendue ou non. */
   reaction?: ReactionDeBouclier;
@@ -1694,12 +1696,13 @@ export interface SouffleDeSort extends Pick<ManeuverDefenseFreeze, 'def' | 'indi
 }
 /** Le coup qu'un Test joué avant lui retient (étapes `protection` et `mainEnsanglantee`), par site de reprise : l'attaque
  *  déclarée `pa` ; une attaque de la série subie, les Tests `franchis` à sa reprise ; un Tir rapide de l'IA, les tireurs
- *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ.
+ *  `faits`, ou le coup d'un long feu avant eux ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ.
  *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
   | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId }
   | { mode: 'serie'; franchis: ('protection' | 'main')[] }
   | { mode: 'tirRapide'; cibleId: string; faits: string[] }
+  | { mode: 'enRetard'; faits: string[] }
   | { mode: 'secondeFrappe'; offWeaponUid: string; jet: number; premiere: QueueDuCoup };
 /** Contexte SÉRIALISABLE d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) porté par une étape de
  *  cascade : la CIBLE de la frappe (`targetId` — un TIERS : le chargeur pour Frappe réactive), le plafond

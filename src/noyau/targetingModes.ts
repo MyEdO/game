@@ -18,7 +18,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
 import type { ActionDeClasse } from './classesDesActions';
-import type { Combatant, ModLine } from '../engine/types';
+import type { Combatant, FireArc, ModLine, ShipPoste } from '../engine/types';
 import { memeSource } from '../engine/suspension';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
@@ -37,8 +37,7 @@ import {
   attaqueSaCible,
 } from '../engine/magic';
 import { overcastSourceOf } from '../engine/overcast';
-import { bonusDeForce } from '../engine/characteristics';
-import { effectiveRange } from '../engine/weaponDamage';
+import { porteeDeLaPiece } from '../engine/volley';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
@@ -59,6 +58,7 @@ import {
   occupiesTile,
 } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
+import { isMerScene } from './monde/scene';
 import { targetArc } from './monde/fireArc';
 import type { routeVers } from './conduiteDeCoque';
 import { capEnCombat } from './planDeNavire';
@@ -146,10 +146,9 @@ export type HoverTargeting =
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
-   *  (`AttackPreview.blocked` à `'temps'`). */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
-  /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`ouvertureDuSoin`). */
-  | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
+   *  (`AttackPreview.blocked` à `'temps'`) ; `sans-soin-de-combat` = mode Soin armé : allié soignable à portée, mais
+   *  aucun soin de combat ne s'offre (`ouvertureDuSoin`). */
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' | 'sans-soin-de-combat' }
   | {
       kind: 'ok';
       /** Style de la ligne de visée : pointillée (tir/sort) ou pleine (mêlée, déplacement compris). */
@@ -285,25 +284,27 @@ function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
 // ───────────────────────────────────────────────────────────────────────────
 
 /**
- * BORDÉE — ce qui EMPÊCHE la volée sur cette cible, ou `null`. MESURE UNIQUE : le survol en tire son
- * `invalid` (rien ne s'affiche) et le commit (`ouvrirLaBordee`) en tire son refus DIT — sans elle, le
- * clic tirait hors de portée (aucun gate au commit) et l'arc ne se disait qu'au journal.
+ * BORDÉE — les pièces du bord `side` (à défaut, celui qui porte) qui tirent sur cette cible, ou ce qui EMPÊCHE la volée.
+ * MESURE UNIQUE du survol, du commit (`ouvrirLaBordee`, `tirerLaBordee`), de la volée et de l'IA de coque : chaque pièce
+ * chargée du bord à sa portée (`porteeDeLaPiece`), dans les bandes de `portee-d-une-arme`. LDB 62 l.198-206 ; MDG 14 l.128
  */
-export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { reason: 'arc' | 'range'; refus: RaisonDuRefus } | null {
+export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side: FireArc = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos!, target.pos!)):
+  { postes: ShipPoste[] } | { reason: 'arc' | 'range' | 'armeIndisponible'; refus: RaisonDuRefus } {
   const s = get();
   const cat = catalogueDu(s);
-  const side = targetArc(capEnCombat(s, ship.id) ?? 'N', ship.pos!, target.pos!);
-  const postes = bearingPostes(ship, side); // sur ce bord ET chargées (pas en cours de recharge, ch.12)
-  if (!postes.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
-  // PORTÉE : les BANDES du socle (`rangeBandId`, rangées de `portee-d-une-arme`, LDB 62 l.198-206).
-  // En deçà, le tir passe AVEC son modificateur de bande ; au-delà seulement, refus. Jamais
-  // un seuil écrit ici : la pièce la plus longue du bord donne la Portée moyenne, le socle fait le reste.
-  const mpt = sceneMetresPerTile(s.scene);
-  const gbf = () => bonusDeForce(ship, cat); // paresseux : la portée navale est fixe (number) → BF jamais évalué
-  const maxRange = Math.max(...postes.map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
-  if (maxRange && rangeBandId(distanceDeCombat(s.scene, ship, target, cat), maxRange, mpt, cat) == null)
-    return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
-  return null;
+  const chargees = bearingPostes(ship, side);
+  if (!chargees.length) {
+    const piece = ship.postes?.find((p) => p.side === side && p.indisponible); // DPG 27 l.16
+    return piece ? { reason: 'armeIndisponible', refus: { motif: 'armeIndisponible', qui: nomDe(ship), arme: dataLabel(piece.item.label), rounds: piece.indisponible!.rounds } }
+      : { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
+  }
+  const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
+  const distance = distanceDeCombat(s.scene, ship, target, cat);
+  const postes = chargees.filter((p) => {
+    const portee = porteeDeLaPiece(ship, p, crew, { merScale: isMerScene(s.scene) }, cat);
+    return !portee || rangeBandId(distance, portee, sceneMetresPerTile(s.scene), cat) != null;
+  });
+  return postes.length ? { postes } : { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
 }
 
 /** Mode BORDÉE (navire) : le bord qui porte est dérivé de la cible (`targetArc`) ; réticule si une pièce
@@ -311,7 +312,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
 function batteryAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   if (campOf(target) === campOf(active) || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
   const block = batteryBlock(get, active, target);
-  if (block) return { kind: 'invalid', reason: block.reason };
+  if ('refus' in block) return { kind: 'invalid', reason: block.reason };
   const side = targetArc(capEnCombat(get(), active.id) ?? 'N', active.pos!, target.pos!);
   return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
 }

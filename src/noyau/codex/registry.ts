@@ -138,6 +138,7 @@ import type { Formula } from '../../engine/ops';
 import { libelleDesPAIgnores } from '../../engine/armourBypass';
 import { HEAL_SKILL } from '../../engine/healing';
 import { oupsDie, tableDIncidentDeTir } from '../../data/schemas/catalogue/oups';
+import { incidentDeTirSchema } from '../../data/schemas/grammaire/incidentDeTir';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
 import { file as fichierDetails } from '../../data/schemas/defs/details';
 import { deDuTableauDeCouleur, documentDeRace, documentDuTableau, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
@@ -425,6 +426,28 @@ const testDuTalent = (test: EntreeDuDataset<'talents'>['test'], cat: Catalogue):
 const troupeEnClair = (t: z.output<typeof troupeSchema>): string => `${t.effectif} (${libelleDeValeur(troupeSchema.shape.qualite, t.qualite)})`;
 
 const facts = (...xs: (CodexFact | null)[]): CodexFact[] => xs.filter((x): x is CodexFact => x != null);
+
+type IncidentDUneQualite = NonNullable<NonNullable<EntreeDuDataset<'qualities'>['capabilities']>['incidentDeTir']>;
+
+/** Les jets ratés qui font un Incident de Tir. CRB 036 l.102 ; DPG 27 l.11, l.58 */
+const jetsDeLIncident = (jets: IncidentDUneQualite['jets']): string =>
+  tr('codex.fiche.incident.jets', { jets: typeof jets === 'string' ? libelleDeValeur(incidentDeTirSchema.shape.jets.options[0], jets) : jets.join(', ') });
+
+/** Ce que fait une issue d'Incident de Tir. CRB 036 l.108-113 ; DPG 27 l.13-18 */
+const faitsDeLIncident = ({ explosion, indisponible, retard }: NonNullable<IncidentDUneQualite['table']>['entries'][number]): CodexFact[] => facts(
+  fact(tr('codex.fiche.incident.explosion'), explosion ? join(
+    explosion.dr === 'maximum' ? tr('codex.fiche.incident.maximum') : tr('codex.fiche.incident.dr', { dr: avecSigne(explosion.dr) }),
+    explosion.touche ? tr('codex.fiche.incident.equipe') : '',
+  ) : null),
+  fact(tr('codex.fiche.incident.indisponible'), indisponible ? formatDice(indisponible) : null),
+  fact(tr('codex.fiche.incident.retard'), retard ? tr('codex.fiche.incident.chance', { n: retard }) : null),
+);
+
+/** La table de l'Incident de Tir d'une Qualité, ses rangées et ce qu'elles font. DPG 27 l.13-18 */
+const incidentDeTirSection = (table: IncidentDUneQualite['table']): CodexSection | null => table ? {
+  title: tr('codex.fiche.incident.table', { die: formatDice(table.die) }), layout: 'list',
+  rows: table.entries.map((o) => ({ t: 'text' as const, text: [`${bandeAuDe(deDeLaTableTiree(table), o.min, o.max)} : ${o.label}`, ...faitsDeLIncident(o).map((f) => `${f.label} : ${f.value}`)].join(' · ') })),
+} : null;
 
 /** Valeur d'un champ de charge rendue LISIBLE sans rien inventer : un booléen se lit « oui », une
  *  valeur simple s'imprime telle quelle. Un champ COMPOSITE (recette de détail) n'a PAS de fait :
@@ -2048,6 +2071,7 @@ const CODEX_SPECS = {
             creatures: q.matiere.creatures.map((id) => refLabelAuCatalogue('creatures', { id }, undefined, cat)).join(', '),
             prix: q.matiere.prixParEnc ? ` (${formatMoney(q.matiere.prixParEnc)})` : '',
           }) : null),
+          fact(tr('step.incidentDeTir'), q.capabilities?.incidentDeTir ? jetsDeLIncident(q.capabilities.incidentDeTir.jets) : null),
           fact(tr('codex.fiche.entretien'), q.entretien ? tr('codex.fiche.entretien.blessures', { n: q.entretien.blessures, reprise: q.entretien.reprise }) : null),
           fact(tr('codex.fiche.grief'), q.grief ? tr(q.grief.sauf ? 'codex.fiche.grief.sauf' : 'codex.fiche.grief.peuple', { peuple: refLabelAuCatalogue('groups', q.grief.peuple, undefined, cat), visite: refLabelAuCatalogue('effectTables', q.grief.visite, undefined, cat), sauf: (q.grief.sauf ?? []).map((s) => refLabelAuCatalogue('qualities', { id: s }, undefined, cat)).join(', ') }) : null),
         ),
@@ -2064,6 +2088,7 @@ const CODEX_SPECS = {
             ];
           }),
           effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
+          incidentDeTirSection(q.capabilities?.incidentDeTir?.table),
           ...reverseSections('qualities', q.id, bibliotheque, cat),
         ),
       }, cat);
@@ -2635,11 +2660,12 @@ const CODEX_SPECS = {
       if (!cat[fichierOups]) return [];
       const de = oupsDie(cat);
       const incidentTire = tableDIncidentDeTir(cat);
-      // CRB 036 l.108-113
-      const issuesDIncident = incidentTire ? incidentTire.entries.map((o) => depuisEnveloppe(o, {
-        sub: bandeAuDe(deDeLaTableTiree(incidentTire), o.min, o.max),
-        meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', 'misfire'))),
-      }, cat)) : [];
+      // CRB 036 l.108-113 ; DPG 27 l.13-18
+      const tables = [{ table: incidentTire, de: '' }, ...collectionDuCatalogue('qualities', cat).map((q) => ({ table: q.capabilities?.incidentDeTir?.table, de: q.label }))];
+      const issuesDIncident = tables.flatMap(({ table, de: qualite }) => (table?.entries ?? []).map((o) => depuisEnveloppe(o, {
+        sub: join(bandeAuDe(deDeLaTableTiree(table!), o.min, o.max), qualite),
+        meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', 'misfire')), ...faitsDeLIncident(o)),
+      }, cat)));
       const lignes = collectionDuCatalogue('oups', cat).filter((o) => !incidentTire || o.kind !== 'misfire');
       return [...lignes.map((o) => {
         const range = o.kind !== 'misfire' ? bandeAuDe(de, o.min, o.max) : tr('codex.fiche.horsTableArmeAPoudreNoire');

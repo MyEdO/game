@@ -2842,6 +2842,7 @@ export function loadWeapon(
   reg.loaded = true;
   reg.reloadProgress = 0;
   reg.loadedAmmoUid = captured;
+  reg.indisponible = undefined;
   if (weapon) reg.chambered = magazineSize(weapon, cat); // LDB 62 l.229, l.231
 }
 
@@ -2882,6 +2883,13 @@ export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste):
 export function setReloadProgress(c: Combatant | undefined, weapon: Weapon | undefined, dr: number, poste?: ShipPoste): void {
   const reg: WeaponLoadState | undefined = poste ?? (c && weapon ? loadRegister(c, weapon, 'ecriture') : undefined);
   if (reg) reg.reloadProgress = Math.max(0, dr);
+}
+
+/** Écrivain UNIQUE de l'indisponibilité de CETTE arme (`WeaponLoadState.indisponible`), DANS son registre (`setReloadProgress`) ;
+ *  `loadWeapon` la lève. Mute en place. DPG 27 l.16-17 */
+export function setIndisponibilite(c: Combatant | undefined, weapon: Weapon | undefined, indisponible: WeaponLoadState['indisponible'], poste?: ShipPoste): void {
+  const reg: WeaponLoadState | undefined = poste ?? (c && weapon ? loadRegister(c, weapon, 'ecriture') : undefined);
+  if (reg) reg.indisponible = indisponible;
 }
 
 /** Choisit `uid` pour munition de `weapon` (ou de la pièce `poste`) ; rend vrai quand le coup chargé n'est plus celui

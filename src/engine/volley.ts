@@ -10,7 +10,7 @@ import { d100, type RNG } from './dice';
 import type { JetDePiece } from './combat';
 import { issueAgregee } from './tests';
 import { attackDRAdjust, crewedTeamIndice } from './qualities/dispatch';
-import { mannedPosteWeapon, loadedAmmo, weaponWithAmmo } from './items';
+import { mannedPosteWeapon, loadedAmmo, porteeDeTir, weaponWithAmmo } from './items';
 import { crewedFireWeapon } from './crewedWeapon';
 import { armeSousLaConsequence, sansEquipe } from './weaponDamage';
 import { exposedCrew } from './shipCritical';
@@ -31,6 +31,22 @@ export interface VolleyShot {
   reload: number;
 }
 
+/** Qui sert `poste` : ses servants exposés, à défaut l'équipage abstrait à l'échelle de la mer, et celui qui tire. */
+function serviceDeLaPiece(poste: ShipPoste, crew: Combatant[], merScale: boolean | undefined): { tireur: Combatant; servants: Combatant[]; abstract: boolean } | undefined {
+  const servants = exposedCrew((poste.crewIds ?? []).map((id) => crew.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
+  const abstract = !!merScale && !servants.length; // MDG 14 l.39
+  const tireur = servants[0] ?? (abstract ? exposedCrew(crew)[0] : undefined);
+  return tireur && { tireur, servants, abstract };
+}
+
+/** La portée (m) de la pièce `poste` de `ship` : celle de la munition qu'elle porte (`porteeDeTir`), aux mains de qui la
+ *  sert (`serviceDeLaPiece`), à défaut du navire. `null` pour une pièce sans portée. LDB 62 l.198-206 ; MDG 12 l.410-424 */
+export function porteeDeLaPiece(ship: Combatant, poste: ShipPoste, crew: Combatant[], opts: { merScale?: boolean }, cat: Catalogue): number | null {
+  const weapon = mannedPosteWeapon(ship, poste, cat);
+  const tireur: Combatant = { ...(serviceDeLaPiece(poste, crew, opts.merScale)?.tireur ?? ship), mannedPoste: poste };
+  return weapon ? porteeDeTir((id) => entreeDe('trappings', id, cat), tireur, weapon, cat) : null;
+}
+
 /**
  * Résout la volée d'une bordée. `firingShip` = navire tireur ; `postes` = pièces du bord qui porte ;
  * `dr` = DR partagé du Test d'équipage ; `success` = ce Test est-il réussi (`crewTestSuccess`, MDG 14 l.13) ;
@@ -44,16 +60,13 @@ export function resolveVolley(
   opts: { merScale?: boolean } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): VolleyShot[] {
-  const byId = new Map(crew.map((c) => [c.id, c] as const));
-  const shipCrew = exposedCrew(crew);
   const shots: VolleyShot[] = [];
   for (const poste of postes) {
-    const servants = exposedCrew((poste.crewIds ?? []).map((id) => byId.get(id)).filter((c): c is Combatant => !!c));
-    const abstract = !!opts.merScale && !servants.length && shipCrew.length > 0; // MDG 14 l.39
-    if (!servants.length && !abstract) continue;
+    const service = serviceDeLaPiece(poste, crew, opts.merScale);
+    if (!service) continue;
+    const { tireur, servants, abstract } = service;
     let weapon = mannedPosteWeapon(firingShip, poste, cat);
     if (!weapon) continue;
-    const tireur = byId.get((poste.crewIds ?? [])[0]) ?? (abstract ? shipCrew[0] : servants[0]);
     const ammo = loadedAmmo((id) => entreeDe('trappings', id, cat), tireur, weapon, cat);
     if (ammo) weapon = weaponWithAmmo(weapon, ammo, cat);
     const presents = abstract ? crewedTeamIndice(weapon, cat) : servants.length;

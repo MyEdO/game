@@ -86,6 +86,10 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `incidentDeTirSchema.jets`, et `explosionSchema` : ses Dégâts et qui elle touche. CRB 036 l.102 ; DPG 27 l.11, l.18, l.58
+  'pairs|doubles|doublesPairs',
+  'maximum',
+  'equipe',
   // `lesionEnConvalescenceSchema` : les lésions dont l'op `convalescenceAbregee` raccourcit la convalescence. MSRC 04 l.116
   'fracture|dechirure|luxation',
   // `champsDAura.affects` : qui l'aura touche. LDB 85 l.262 ; ADE3 71 l.15

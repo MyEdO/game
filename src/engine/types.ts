@@ -450,6 +450,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   reloadProgress?: number;
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
+  /** Son indisponibilité après un Incident de Tir (`WeaponLoadState`). DPG 27 l.16-17 */
+  indisponible?: import('./weaponLoad').WeaponLoadState['indisponible'];
 }
 
 /** Enchantement d'ARME (op `augmentWeapon` — B. de Droiture, Marteau ardent, Épée de justice ;
@@ -1284,6 +1286,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   reloadProgress?: number;
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
+  /** Son indisponibilité après un Incident de Tir (`WeaponLoadState`). DPG 27 l.16-17 */
+  indisponible?: import('./weaponLoad').WeaponLoadState['indisponible'];
   /** `id` du trapping de catalogue dont l'objet dérive (`TrappingData.id`) — réf STABLE posée par
    *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`).
    *  Source de re-dérivation (arme dérivée de prothèse, prix de revente, réparation) — ≠ name-match. */
@@ -1477,6 +1481,8 @@ export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'ammo' | 's
    *  recharge, consommée au tir. La munition se fixe AU CHARGEMENT : changer la sélection d'une pièce chargée la
    *  DÉCHARGE (arbitrage utilisateur 2026-08-16, AskUserQuestion). */
   loadedAmmoUid?: string;
+  /** Son indisponibilité après un Incident de Tir (`WeaponLoadState`). DPG 27 l.16-17 */
+  indisponible?: import('./weaponLoad').WeaponLoadState['indisponible'];
 }
 
 /** Set d'armes nommé (les 2 mains). `secondaire` ignoré si l'arme `main` est à 2 mains. uids → ItemInstance. */

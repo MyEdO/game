@@ -5185,9 +5185,97 @@
       "note": "DPG 27 l.58"
     },
     "capabilities": {
-      "incidentSurDoublePair": true
+      "incidentDeTir": {
+        "jets": "doublesPairs"
+      }
     },
     "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.58) : le nom est maison."
+  },
+  {
+    "id": "artillerie-naine",
+    "type": "qualities",
+    "label": "Artillerie naine",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "misfires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e3073efc1c292fe7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 98,
+      "note": "DPG 27 l.9-18"
+    },
+    "capabilities": {
+      "incidentDeTir": {
+        "jets": "doubles",
+        "table": {
+          "die": {
+            "n": 1,
+            "sides": 100
+          },
+          "entries": [
+            {
+              "id": "tir-qui-ne-part-pas",
+              "min": 1,
+              "max": 45,
+              "label": "The weapon fails to fire. The weapon can be cleared and reloaded in 1d3 rounds.",
+              "indisponible": {
+                "n": 1,
+                "sides": 3
+              },
+              "source": {
+                "book": "guide-des-nains",
+                "page": 98,
+                "note": "DPG 27 l.16"
+              }
+            },
+            {
+              "id": "long-feu",
+              "min": 46,
+              "max": 85,
+              "label": "Hang fire. The weapon fails to fire as above, but there is a 50% chance it will fire in the next round.",
+              "indisponible": {
+                "n": 1,
+                "sides": 3
+              },
+              "retard": 50,
+              "source": {
+                "book": "guide-des-nains",
+                "page": 98,
+                "note": "DPG 27 l.17"
+              }
+            },
+            {
+              "id": "explosion-sur-l-equipe",
+              "min": 86,
+              "max": 100,
+              "label": "Catastrophe! The weapon explodes, dealing its maximum damage to the crew.",
+              "explosion": {
+                "dr": "maximum",
+                "touche": "equipe"
+              },
+              "source": {
+                "book": "guide-des-nains",
+                "page": 98,
+                "note": "DPG 27 l.18"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "maison": "Le livre donne la règle à toute l’artillerie naine sans la nommer (DPG 27 l.11) : le nom est maison."
   },
   {
     "id": "sans-penalite-de-portee",

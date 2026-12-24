@@ -11,7 +11,7 @@ import { groupeAPoudre } from './weaponGroup';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { oupsTable, oupsMisfire, incidentDeTirDuCoeur, tableDIncidentDeTir, type OupsKind } from '../data/schemas/catalogue/oups';
-import { resolveQualities, hasQuality, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
+import { resolveQualities, hasQuality, isUnbreakable } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './ops';
@@ -29,12 +29,19 @@ export interface OupsResolved {
   mod?: number;
   /** Le jet du Test qui a causé cette Maladresse, quand `roll` est celui de sa table. LDB 14 l.30 ; CRB 036 l.92, l.102 */
   jetDuTest?: number;
-  /** L'arme de cet Incident de Tir explose, touchant à ce DR ; absent, elle ne part pas. LDB 14 l.34 ; CRB 036 l.108-113 */
-  explosion?: { dr: number };
+  /** L'arme de cet Incident de Tir explose ; absent, elle ne part pas. LDB 14 l.34 ; CRB 036 l.108-113 ; DPG 27 l.18 */
+  explosion?: IssueDIncident['explosion'];
+  /** Les Rounds où l'arme ne tire ni ne se recharge. DPG 27 l.16 */
+  indisponible?: DiceSpec;
+  /** La chance (%) que le coup parte au Round suivant. DPG 27 l.17 */
+  retard?: number;
 }
 
-/** La table que tire une Maladresse : le Tableau des Oups !, ou celle de l'Incident de Tir. CRB 036 l.102 */
-export type TableauDeMaladresse = 'oups' | 'incidentDeTir';
+type IssueDIncident = NonNullable<ReturnType<typeof tableDIncidentDeTir>>['entries'][number];
+
+/** La table que tire une Maladresse : le Tableau des Oups !, celle de l'Incident de Tir du cœur, ou celle d'une Qualité
+ *  d'arme, nommée par son id. CRB 036 l.102 ; DPG 27 l.11 */
+export type TableauDeMaladresse = 'oups' | 'incidentDeTir' | `incidentDeTir:${string}`;
 
 /** Une Maladresse encore à tirer sur sa table, au jet du Test qui l'a causée. LDB 14 l.21-30 ; CRB 036 l.102 */
 export interface MaladresseATirer { tableau: TableauDeMaladresse; jetDuTest: number }
@@ -59,27 +66,29 @@ export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()):
   return groupeAPoudre(groupe, cat) || groupe === 'explosifs' || resolveQualities(w, cat).some((r) => r.caps?.firearm);
 }
 
-/** L'Incident de Tir que cause ce jet de Maladresse sous le cœur de `cat` : résolu par le jet même, ou à tirer sur sa
- *  table (`desDOups`) ; `null` hors incident, ou hors d'un double pair sous `incidentSurDoublePair`. LDB 14 l.19, l.34 ;
- *  CRB 036 l.102 ; DPG 27 l.58 */
+/** L'Incident de Tir que cause ce jet de Maladresse, selon la Qualité de l'arme qui le dit (la dernière : celle de la
+ *  munition) ou le cœur de `cat` : résolu par le jet même, ou à tirer sur sa table (`desDOups`) ; `null` hors incident.
+ *  LDB 14 l.19, l.34 ; CRB 036 l.102 ; DPG 27 l.11, l.58 */
 export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): Maladresse | null {
-  if (!armeAPoudre(arme, cat)) return null;
-  const { jets } = incidentDeTirDuCoeur(cat);
+  const propre = resolveQualities(arme, cat).filter((q) => q.caps?.incidentDeTir).pop();
+  if (!propre && !armeAPoudre(arme, cat)) return null;
+  const { jets } = propre?.caps?.incidentDeTir ?? incidentDeTirDuCoeur(cat);
   const pair = jetDeMaladresse % 2 === 0;
-  const incident = qualiteACapacite(arme, 'incidentSurDoublePair', cat) ? pair && isDoubleRoll(jetDeMaladresse)
-    : jets === 'pairs' ? pair : jets.includes(jetDeMaladresse);
+  const double = isDoubleRoll(jetDeMaladresse);
+  const incident = jets === 'pairs' ? pair : jets === 'doubles' ? double : jets === 'doublesPairs' ? pair && double : jets.includes(jetDeMaladresse);
   if (!incident) return null;
-  if (tableDIncidentDeTir(cat)) return { tableau: 'incidentDeTir', jetDuTest: jetDeMaladresse };
+  const tableau: TableauDeMaladresse = propre?.caps?.incidentDeTir?.table ? `incidentDeTir:${propre.id}` : 'incidentDeTir';
+  if (tableDIncidentDeTir(cat, tableau)) return { tableau, jetDuTest: jetDeMaladresse };
   const { id, label } = oupsMisfire(cat);
   return { id, roll: jetDeMaladresse, kind: 'misfire', label, explosion: { dr: jetDeMaladresse % 10 } };
 }
 
 /** Ce que lit le dé `die` tombé sur `tableau`. LDB 14 l.21-30 ; CRB 036 l.108-113 */
 export function lireLesOups(die: number, tableau: TableauDeMaladresse, cat: Catalogue): OupsResolved {
-  if (tableau === 'incidentDeTir') {
-    const table = garanti(tableDIncidentDeTir(cat), 'oups.json', 'table de l’Incident de Tir');
-    const { id, label, explosion } = findTableEntry(table.entries, die);
-    return { id, roll: die, kind: 'misfire', label, ...(explosion ? { explosion } : {}) };
+  if (tableau !== 'oups') {
+    const table = garanti(tableDIncidentDeTir(cat, tableau), tableau, 'table de l’Incident de Tir');
+    const { id, label, explosion, indisponible, retard } = findTableEntry(table.entries, die);
+    return { id, roll: die, kind: 'misfire', label, ...(explosion && { explosion }), ...(indisponible && { indisponible }), ...(retard && { retard }) };
   }
   const entry = findTableEntry(oupsTable(cat), die);
   return { id: entry.id, roll: die, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
