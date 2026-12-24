@@ -96,12 +96,14 @@ describe('Les soins du soir d’une compagnie que personne ne tient (MyEdO/game#
     expect([lu('a').infectionsDePlaie ?? 0, unitesDuTrapping([lu('b')], BANDAGES)]).toEqual([0, 0]);
   });
 
-  it('un soin maladroit s’applique avant la clôture du jour : la déchirure qui guérit cette nuit-là ne l’attend plus (MyEdO/game#7770)', () => {
+  it.each([['d’une compagnie que personne ne tient', false], ['d’un joueur, détaché aux gages de la compagnie', true]] as const)('le soin maladroit du héros %s s’applique avant la clôture du jour : la déchirure qui guérit cette nuit-là ne l’attend plus (MyEdO/game#7770)', (_, detache) => {
     const dechirure = { uid: 'd1', kind: 'dechirure', label: 'Déchirure', location: 'brasD', severity: 'mineur', recoveryTotal: 30, recoveryDays: 1, crb: true } as const;
-    deRoute(heros('a', { traumas: [dechirure] }), heros('b', MEDECIN));
+    const gages = detache ? { gages: { payeeJusqua: 0, detacheDe: banc.getState().compagnieDuGroupe } } : {};
+    deRoute(heros('a', { traumas: [dechirure], ...gages }), heros('b', MEDECIN));
+    expect(tenuParUnHumain(banc.getState(), 'a')).toBe(detache);
     const avant = lu('a').wounds.current;
     lesDesA(3, 99, () => banc.getState().avancerLeTemps(MINUTES_PER_DAY));
-    expect([banc.getState().pendingCascade, lu('a').traumas?.length ?? 0, avant - lu('a').wounds.current]).toEqual([null, 0, 3]);
+    expect([banc.getState().pendingCascade?.participants.some((e) => e.meta?.soinEnAttente) ?? false, lu('a').traumas?.length ?? 0, avant - lu('a').wounds.current]).toEqual([false, 0, 3]);
   });
 
   it('une Hémorragie se panse d’autant de Bandages qu’elle a de pions, sans Test (CRB 042 l.57)', () => {

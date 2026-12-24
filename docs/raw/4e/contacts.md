@@ -104,7 +104,7 @@ Le lien entre section et profil tient à l'ordre du livre, où chaque profil sui
 
 > « Cette information coûte 10 pistoles. » — LRC 036 l.53
 
-> « Cet avis erroné peut être acheté pour 3 pistoles. » — PDTC 41 l.89
+> « Alfric en sait peu sur Allavandrel, mais pense qu'il a aidé Rallane à manigancer la création de l'impôt nain. Cet avis erroné peut être acheté pour 3 pistoles. » — PDTC 41 l.89
 
 - *Muscle* (DSLF 046 l.21-25) : l'intimidation d'abord.
 

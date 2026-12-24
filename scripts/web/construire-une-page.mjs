@@ -37,7 +37,7 @@ const THEMES = {
   campagne: [...gestion, '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'],
   gestion,
   atelier: [...cadres, 'heros.css', 'parcours.css', 'atelier.css', ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
-  'atelier-de-ville': [page, '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
+  'atelier-de-ville': [page, 'ecran.css', 'signalement.css', '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
   aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'signalement.css', 'ouverture.css', 'options.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],
 };

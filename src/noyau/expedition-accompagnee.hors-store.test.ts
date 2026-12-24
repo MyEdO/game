@@ -148,6 +148,29 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     }
   }, 120_000);
 
+  it('d1 parti pendant la visite, impayé : le rapport se rend sans lui, il quitte sa compagnie au monde ; un inconnu ou un membre en double se refuse (LDB 75 l.5)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      const c = defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, () => null);
+      const rapport = rapportDeLaRencontre(derivee.partie.etat());
+      derivee.partie.fermer();
+      const [d1, r1] = rapport.party;
+      expect([d1.id, r1.id]).toEqual(['d1', 'r1']);
+      for (const party of [[r1, { ...d1, id: 'inconnu' }], [r1, r1]]) {
+        expect(o.partie.rendreLaRencontre({ ...rapport, party }).refus).toEqual({ motif: 'autresMembres' });
+      }
+      expect(effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id), 'un refus n’écrit rien').toEqual(['d1', 'r1']);
+      expect(o.partie.rendreLaRencontre({ ...rapport, party: [r1] }).issue).toBe('appliquee');
+      expect(effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id)).toEqual(['r1']);
+      expect(placeDuHeros(o.partie.etat(), 'd1')).toBeUndefined();
+      expect(o.partie.etat().tourDeCampagne!.rencontres, 'la visite rendue').toEqual([]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
   it('sans détaché, l’expédition se tire aux dés du monde comme aujourd’hui : la visite à l’arrivée, la rencontre résumée (témoin S2)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuAccompagne({ ...REGLAGE, rencontres: 'resumees' }));
     try {

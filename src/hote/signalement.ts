@@ -33,7 +33,12 @@ export interface Signalement {
   erreurs: readonly ErreurDePage[];
   console: readonly LigneDeConsole[];
   parties: readonly PartieRetenue[];
+  /** Le fichier de l'ouvrage qu'un atelier tient, tel qu'il l'enregistre ou l'exporte ; `null` sur une page de jeu. */
+  ouvrage: OuvrageTenu | null;
 }
+
+/** Un fichier d'atelier : son nom, sans extension, et son contenu en JSON. */
+export interface OuvrageTenu { nom: string; contenu: string }
 
 /** Ce qu'un fil de la page retient : ses parties, les erreurs qu'il n'a pas rattrapées et ce que sa console a dit. */
 export type Retenu = Pick<Signalement, 'erreurs' | 'console' | 'parties'>;

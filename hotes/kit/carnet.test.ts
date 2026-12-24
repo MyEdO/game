@@ -134,7 +134,7 @@ it('une Ambition tenue qui se change ouvre son choix, le rail restant sur elle ;
 });
 
 it('les rumeurs se rangent sous leur rubrique ; l’ouverte dit ce qu’on raconte, où et quand on l’a entendue, sans contrat (MyEdO/game#7128)', () => {
-  const rumeur = entite('rumeur/ruines', 'Les Ruines', [puce('genre', 'Rumeur', null), ligne('recit', 'Des ruines y attendraient.'), puce('neeA', 'Entendue à', 'Le Poste'), puce('jour', 'Nouvelle du', '23 Pflugzeit 2512 CI')]);
+  const rumeur = entite('rumeur/ruines', 'Les Ruines', [puce('genre', 'Rumeur', null), ligne('recit', 'Des ruines y attendraient.'), puce('neeA', 'Source', 'Le Poste'), puce('jour', 'Nouvelle du', '23 Pflugzeit 2512 CI')]);
   const page = monter('rumeur/ruines', seules(...zones['carnet.affaires'], rumeur));
   const rubriques = [...page.querySelectorAll('#rail .rubrique-du-rail')];
   expect(rubriques.map((r) => r.querySelector('.rub')!.textContent)).toEqual(['Objectifs', 'Ambitions', 'Rumeurs']);

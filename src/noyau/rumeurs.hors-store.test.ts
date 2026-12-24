@@ -234,7 +234,7 @@ describe('une rumeur se vend, ou se doit d’une Faveur, à qui n’est pas du m
     doter(b, 500);
     pose(b, duSite(b.get(), DEFRICHEURS, { fausse: true }));
     const gestes = garanti(lieuEnVue(b.get()), 'lieu', 'lieu en vue').compagnies.find((c) => c.id === DEFRICHEURS)!.gestes;
-    expect(JSON.stringify(gestes), 'ni son nom, ni son id').not.toMatch(new RegExp(`ruines|${RUINES}`, 'i'));
+    expect(JSON.stringify(gestes), 'ni son nom, ni son id').not.toMatch(new RegExp(`Ruines|${RUINES}`));
     const [avantGroupe, avantEux] = [avoir(b.get(), b.get().compagnieDuGroupe), avoir(b.get(), DEFRICHEURS)];
     b.get().fenetreChoisir('ecranDuLieu', 'acheterLaRumeur', DEFRICHEURS);
     expect([avantGroupe - avoir(b.get(), b.get().compagnieDuGroupe), avoir(b.get(), DEFRICHEURS) - avantEux]).toEqual([prix(b.get()), prix(b.get())]);

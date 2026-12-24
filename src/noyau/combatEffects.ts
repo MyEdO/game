@@ -343,6 +343,7 @@ import {
   type ResteDuFlow,
   reecrireFlow,
 } from '../engine/flowCore';
+import { blessuresAttendues } from './monde/aiSpellValue';
 import { entreDansLaZone, combatantsWithinRadius } from './monde/combatGeometry';
 import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
 import { engendrer, refusDEngendrer } from './engendrer';
@@ -2311,6 +2312,10 @@ export const optionsDuChoixDu = (node: Extract<Flow, { kind: 'choix' }>, decideu
   return { options, defaultChoice: options.find((o) => !o.refus)?.key ?? 'non' };
 };
 
+/** La branche `f` coûte-t-elle à `decideur`, en moyenne, toutes les Blessures qui lui restent ? */
+const lAbat = (f: Flow | undefined, decideur: Combatant, cat: Catalogue): boolean =>
+  blessuresAttendues((f ? flowEffects(f) : []).flatMap((e) => (e.type === 'ops' ? e.ops : [])), decideur, cat) >= decideur.wounds.current;
+
 /** Ce que joue une étape de choix de Flow : la branche que choisit sa clé `chosen` (`branchesDuChoix`), `undefined` sans clé
  *  connue. Un choix dû dont cette branche ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se
  *  repose tant qu'une autre se paie. VDM 02 l.612 */
@@ -2327,7 +2332,7 @@ export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | '
  * au PORTEUR du Flow (le héros qui a tiré la rangée, donc le siège qui le tient, résolu par `membreParId`), sinon au MENEUR du groupe, oui / renoncer,
  * porteuse de la suite (`differeLaSuite`), dont l'applier joue la branche. Un porteur qu'aucun siège ne tient
  * (`tenuParUnHumain`) se résout d'office et prend « oui » (`defaultChoice`), comme la décision automatique d'un choix de
- * combat (`resolveFlowChoice`). `false` quand le nœud n'est pas offert : un coût (`cout`) hors combat (LDB 14 l.219), un
+ * combat (`resolveFlowChoice`), sauf un « oui » qui l'abat (`lAbat`) quand il peut payer un « non » qui le laisse debout. `false` quand le nœud n'est pas offert : un coût (`cout`) hors combat (LDB 14 l.219), un
  * `prix` que ses payeurs ne couvrent pas (`refusDuPrix` ; le décideur paie un prix `heros`), ou personne pour décider —
  * la branche « non » se joue alors. Un nœud `unanime` se vote (`demanderLesVolontaires`, `flowUnanime`) : la question va
  * à chaque investisseur vivant de l'Entreprise du porteur, héros placé (`herosPlaces`), qui participe à l'interlude
@@ -2348,17 +2353,18 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { 
   if (node.cout || !decideur) return false;
   const prix = node.prix && resoudreLePrix(get(), node.prix, decideur.id);
   if (prix && refusDuPrix(get(), prix)) return false;
-  const refusDuNon = refusDeLaBranche(node.non, decideur, get().catalogue);
+  const cat = get().catalogue;
+  const refusDuNon = refusDeLaBranche(node.non, decideur, cat);
   const [oui, non] = ouiOuNon(prix && formatMoney(prix.montant));
   openChoice(get, set, {
     title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
     id: idDansLaSequence(get, 'choixDeFlux', 'test'), kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
     options: [
-      { ...oui, ...detailDeBranche(node.oui, get().catalogue) },
-      { ...non, ...detailDeBranche(node.non, get().catalogue), ...(refusDuNon ? { refus: refusDuNon } : {}) },
+      { ...oui, ...detailDeBranche(node.oui, cat) },
+      { ...non, ...detailDeBranche(node.non, cat), ...(refusDuNon ? { refus: refusDuNon } : {}) },
     ],
-    defaultChoice: 'oui',
-    ...(node.alternative ? optionsDuChoixDu(node, decideur, get().catalogue) : {}),
+    defaultChoice: !refusDuNon && lAbat(node.oui, decideur, cat) && !lAbat(node.non, decideur, cat) ? 'non' : 'oui',
+    ...(node.alternative ? optionsDuChoixDu(node, decideur, cat) : {}),
     meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, ...(node.alternative ? { alternative: true } : {}), flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(issue !== undefined ? { issue } : {}), ...(porteur !== undefined ? { flowPorteur: porteur } : {}) },
   });
   return true;

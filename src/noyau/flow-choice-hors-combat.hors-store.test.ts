@@ -137,6 +137,28 @@ describe('choix dû (`alternative`) : une branche se paie, sans renoncer (VDM 02
   });
 });
 
+describe('le choix de scène que personne ne tranche', () => {
+  const blesser = (amount: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }] } });
+  const perdre: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'objetPerdu', tirage: 'plusPrecieux' }] } };
+  /** L'option que prend d'office un héros à cinq Blessures, `avecUnBien` de prix ou sans, devant `oui` ou `non`. */
+  const prise = (oui: Flow, non: Flow, avecUnBien = true) => {
+    const [h] = groupeDeScenario(idsDeTest, 'soldat');
+    const banc = ouvrirLeBanc({ graine: 7, etat: { party: [{ ...h, wounds: { ...h.wounds, current: 5 }, ...(avecUnBien ? {} : { items: [], weapons: [] }) }] } });
+    runFlow(banc.getState, banc.setState, { kind: 'choix', invite: 'Choisir', oui, non }, 'Fixture', { heroId: h.id });
+    const c = banc.getState().pendingCascade!;
+    return c.participants[c.cursor].defaultChoice;
+  };
+
+  it.each<[string, Flow, Flow, boolean, 'oui' | 'non']>([
+    ['encaisse ce qui le laisse debout', blesser(4), perdre, true, 'oui'],
+    ['laisse son bien plutôt que ses dernières Blessures', blesser(5), perdre, true, 'non'],
+    ['encaisse, faute d’un bien à laisser', blesser(5), perdre, false, 'oui'],
+    ['encaisse quand l’autre voie l’abat aussi', blesser(5), blesser(6), true, 'oui'],
+  ])('%s', (_, oui, non, avecUnBien, attendue) => {
+    expect(prise(oui, non, avecUnBien)).toBe(attendue);
+  });
+});
+
 describe('le choix qu’un Sort impose n’offre pas « Renoncer »', () => {
   const premierChoix = (f: Flow): Flow | undefined => (f.kind === 'choix' ? f
     : f.kind === 'sequence' ? f.etapes.map(premierChoix).find(Boolean) : f.kind === 'si' ? premierChoix(f.alors) : undefined);

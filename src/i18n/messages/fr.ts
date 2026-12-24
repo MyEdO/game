@@ -2854,7 +2854,7 @@ export const fr = {
   'carnet.montant': 'Montant',
   'carnet.restant': 'Reste',
   'carnet.lieu': 'Lieu',
-  'carnet.rumeur.neeA': 'Entendue à',
+  'carnet.rumeur.neeA': 'Source',
   'carnet.rumeur.jour': 'Nouvelle du',
   'carnet.rumeur.biens': 'Biens',
   'carnet.rumeur.site': 'Des ruines y attendraient.',
