@@ -19,7 +19,7 @@ import {
 } from './worldMap';
 import {
   BORNES_DE_CARTE, ajouterLieu, retirerDuDecor, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
-  siegeRenomme,
+  siegeNeuf, siegeRenomme,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { FORET } from '../engine/milieuxDeTest.testkit';
@@ -345,6 +345,11 @@ describe('régions de la carte (MyEdO/game#5490)', () => {
 describe('le conseil d’un lieu (#7769)', () => {
   const conseil = { label: 'Conseil', habitants: 100, sieges: [{ id: 'maire', label: 'Le maire' }, { id: 'greffe', label: 'Le greffier', sansVote: true as const }], departage: { id: 'greffe' } };
   const ville: MapPlace = { ...lieu('a', 10), gouvernement: conseil };
+
+  it('un siège neuf prend le premier identifiant que le conseil laisse libre', () => {
+    expect(siegeNeuf([])).toEqual({ id: 'siege', label: 'Siège' });
+    expect(siegeNeuf([siegeNeuf([])]).id).toBe('siege-2');
+  });
 
   it('un siège renommé garde son départage ; un identifiant vide, pris, ou la voix du seigneur ne change rien', () => {
     expect(siegeRenomme(ville, 'greffe', ' notaire ')).toEqual({ gouvernement: { ...conseil, sieges: [conseil.sieges[0], { ...conseil.sieges[1], id: 'notaire' }], departage: { id: 'notaire' } } });

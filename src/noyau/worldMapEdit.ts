@@ -42,7 +42,7 @@ import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, TraceDeCarte, ZoneDe
 import { hash32 } from '../lib/hash';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { offresRenommees } from './monde/usable';
-import { SEIGNEUR } from '../data/schemas/grammaire/gouvernement';
+import { SEIGNEUR, type Siege } from '../data/schemas/grammaire/gouvernement';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
 
@@ -202,6 +202,11 @@ export function offreRenommee(lieu: MapPlace, service: string, de: string, vers:
   const offres = sv?.offres && offresRenommees(sv.offres, de, vers);
   return !offres || offres === sv.offres ? undefined : etablissementEcrit(lieu, { ...sv, offres });
 }
+
+/** Le siège neuf d'un gouvernement qui porte déjà `sieges` : sous le premier identifiant `siege`, `siege-2`… qu'ils laissent
+ *  libre (`uniqueSlugId`), libellé. #7769 */
+export const siegeNeuf = (sieges: readonly Siege[]): Siege =>
+  ({ id: uniqueSlugId('siege', new Set(sieges.map((s) => s.id))), label: t('ecran.editeur.siege.neuf') });
 
 /** Le patch du lieu `lieu` où le siège `de` de son gouvernement prend l'identifiant `vers`, trimé, son départage avec lui ;
  *  `undefined` quand rien ne change : un identifiant vide, déjà pris, ou celui de la voix du seigneur (`SEIGNEUR`). #7769 */
