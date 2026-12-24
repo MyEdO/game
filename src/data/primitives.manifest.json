@@ -641,9 +641,9 @@
   {
     "id": "paDuTrait",
     "type": "primitives.manifest",
-    "label": "armureDuTrait/sourceDuTraitA/sourcesDArmureA/armourPhysiqueAt/userLePADuTrait",
+    "label": "estUnTraitDArmure/sourcesDuTraitA/sourcesDArmureA/armourPhysiqueAt/userLePADuTrait",
     "fichier": "src/engine/armourBypass.ts",
-    "concept": "les PA de l’Armure de Trait à une Localisation sont l’Indice net de l’usure portée par l’instance ; le lecteur donne aussi la matière et la nature portée, le total physique les ajoute aux autres PA, et l’usure suit la même instance",
+    "concept": "les PA des Traits Armure à une Localisation, une couche par matière, la plus haute, à l’Indice net de l’usure de son instance ; chaque source donne sa matière et sa nature portée, le total physique les somme aux autres PA, et l’usure frappe la couche extérieure avant la peau",
     "perimetre": "mitigation, contournement selon la matière, Déviation et autres dégâts d’armure, pénalité d’incantation, IA, fiche de combattant et armure de statbloc dessinée",
     "verrou": "src/engine/armourBypass.test.ts, src/noyau/self-maneuver-transform.hors-store.test.ts"
   },

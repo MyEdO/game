@@ -130,7 +130,7 @@ import { tableTotale } from '../lib/tableTotale';
 import type { FabriqueDId } from './fabriqueDId';
 import { type TraitInstance, type TraitsDesignes } from './statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creatureEquip';
-import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
+import { armourPhysiqueAt, sourcesDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
 import { synchroniserLesTraitsDesObjets } from './traitsDesObjets';
 import { passifsDesObjetsPortes } from './passifsDObjet';
@@ -2364,7 +2364,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   const derivee = armureDerivee(c);
   let mutationUsee = false;
   for (const { loc, pieces: aCetteLoc } of portees) {
-    const traitPorteUse = sourceDuTraitA(c, loc, cat)?.portee && userLePADuTrait(c, loc, cat);
+    const traitPorteUse = sourcesDuTraitA(c, loc, cat).some((s) => s.portee && s.pa > 0) && userLePADuTrait(c, loc, cat);
     if (traitPorteUse) faits.push(faitDObjet(c, { armure: loc }, 'usee'));
     else if (aCetteLoc.length) continue;
     else if (derivee && userLePADeMutation(c, loc)) {
@@ -2416,7 +2416,7 @@ export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus())
     const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l, cat) && paNette(piece, l, cat) > 0);
     if (loc) return { loc, piece };
   }
-  const loc = LOCALISATIONS_DE_COUP.find((l) => { const s = sourceDuTraitA(c, l, cat); return s?.matiere === 'leather' && s.pa > 0; });
+  const loc = LOCALISATIONS_DE_COUP.find((l) => sourcesDuTraitA(c, l, cat).some((s) => s.matiere === 'leather' && s.pa > 0));
   return loc ? { loc } : undefined;
 }
 
@@ -2463,7 +2463,7 @@ export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuPr
   if (!cuir) return null;
   const { piece, loc } = cuir;
   if (!piece) {
-    userLePADuTrait(c, loc, cat);
+    userLePADuTrait(c, loc, cat, 'leather');
     return faitDObjet(c, { armure: loc }, 'usee');
   }
   const fait = subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat);

@@ -111,7 +111,7 @@ import type { MagicEnvironment } from './magicEnvironment';
 import { issueDeMarge } from './issueDeTest';
 import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
-import { bypassedAP, sourceDuTraitA, type ArmourBypass } from './armourBypass';
+import { bypassedAP, sommeDesPA, sourcesDuTraitA, type ArmourBypass } from './armourBypass';
 import { itemLabel, paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -496,8 +496,7 @@ export function armourCastDRPenalty(
   const exemptee = (m: MatiereDArmure | undefined): boolean => m !== undefined && ignorees.has(m);
   const pieces = wornArmourPoints(items, (i, loc) => paParMatiereA(i, loc, cat).reduce((n, p) => n + (exemptee(p.matiere) ? 0 : p.pa), 0), cat);
   return Math.max(0, ...LOCALISATIONS_DE_COUP.map((loc) => {
-    const trait = sourceDuTraitA(c, loc, cat);
-    return pieces[loc] + (trait?.portee && !exemptee(trait.matiere) ? trait.pa : 0);
+    return pieces[loc] + sommeDesPA(sourcesDuTraitA(c, loc, cat).filter((s) => s.portee && !exemptee(s.matiere)));
   }));
 }
 

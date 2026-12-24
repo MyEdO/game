@@ -20,7 +20,7 @@ import { spellOps } from '../engine/flowCore';
 import { applyOps, cleDeDe } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildWeapon, emptyArmour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { armourPhysiqueAt, sourceDuTraitA } from '../engine/armourBypass';
+import { armourPhysiqueAt, sourcesDuTraitA } from '../engine/armourBypass';
 import type { Combatant } from '../engine/types';
 import type { ManeuverDef } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -157,7 +157,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     applyTriggeredEffects(get, mk({ id: 'a' }), souffle('ronge-fixture').effects ?? [], 'onHit',
       { victim: e, indice: 15 });
     expect(cotte.usure).toEqual({ corps: 1 });
-    expect(sourceDuTraitA(e, 'corps')?.pa).toBe(1);
+    expect(sourcesDuTraitA(e, 'corps').map((s) => s.pa)).toEqual([1]);
     recomputeLoadout(e);
     expect(armourPhysiqueAt(e, 'corps')).toBe(2);
   });
