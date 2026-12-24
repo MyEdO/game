@@ -202,6 +202,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/dettes.ts', "Dettes d'un personnage : ce qu'il doit, réclamé à la clôture de l'intermède"],
   ['src/engine/spellDuration.ts', 'Durée de sort'],
   ['src/engine/spellRange.ts', 'Portée de sort'],
+  ['src/engine/formesAuChoix.ts', "Formes qu'un Sort laisse au choix : arme invoquée, bête d'une métamorphose"],
   ['src/engine/spellRangeFormat.ts', 'Formatage de portée de sort'],
   ['src/engine/spellspec.ts', 'Spécification de sort'],
   ['src/engine/statEntry.ts', 'Entrée de statistique'],
