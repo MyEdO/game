@@ -165,7 +165,6 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/combatFlow.ts', { n: 18, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'] } }],
   ['src/noyau/combatSetup.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['initiativeOrder', 'rng.int'] } }],
   ['src/noyau/combatSlice.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'resolveCrewTestByRoles', 'resolveVolley'] } }],
-  ['src/noyau/defautsDeRune.ts', { n: 1, kind: 'dette', porteurs: { '#7464': ['rollDice'] } }],
   ['src/noyau/outOfCombatUpkeep.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll'] } }],
   ['src/noyau/restFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['restRecovery'] } }],
   ['src/noyau/seaVoyageFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],

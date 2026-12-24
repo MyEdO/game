@@ -1,5 +1,5 @@
 /** Le Forgeron des runes : sa création, l'achat de ses runes et le Maxi de Magie des runes. DPG 20 l.741-769 ;
- *  DPG 21 l.147-173 ; MyEdO/game#7464 */
+ *  DPG 21 l.147-173 ; DPG 32 l.17 ; MyEdO/game#7464 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -13,6 +13,7 @@ import { humanizeRefus } from './codex/refus';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { buildAdvancementView } from './monde/advancement';
 import { HORS_COMBAT } from './monde/planDuNiveau';
+import { refusDApprentissage } from './verdictsDInterlude';
 
 /** Le catalogue du jeu, une rune de chaque sorte sans `dr` : elle ne se trouve que sur un objet. */
 const SANS_DR = ['rune-de-decoupe', 'rune-maitresse-de-gromril'];
@@ -23,6 +24,7 @@ const cat = catalogueDeTest({
 });
 const MAGIE = 'magie-des-runes';
 const MAITRESSES = 'magie-des-runes-maitresses';
+const FORGE = 'forgeage-de-runes';
 const runes = collectionDuCatalogue('qualities', cat).filter((q) => q.rune);
 const gravables = (majeure: boolean) => runes.filter((q) => q.rune!.dr !== undefined && !!q.rune!.majeure === majeure).map((q) => q.id).sort();
 
@@ -33,6 +35,7 @@ const apprenti = (over: Partial<Combatant> = {}, careerTalent: { id: string; spe
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'forgeron-des-runes', label: 'Kragg', seed: 7464, careerTalent }, cat);
   return { ...h, xp: 5000, characteristics: { ...h.characteristics, intelligence: 21, 'force-mentale': 39 }, ...over };
 };
+const soldat = (speciesId: string) => createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: speciesId, seed: 7464 }, cat);
 const heros = () => banc.getState().party[0];
 const connues = (talent: string) => heros().talents.filter((t) => t.talentId === talent).map((t) => t.spec);
 const acheter = (id: string, spec: string) => banc.getState().acheterLeTalent(heros().id, { id, spec });
@@ -90,35 +93,54 @@ describe('le Forgeron des runes (DPG 20 l.741-769)', () => {
     expect(connues(MAITRESSES)).toEqual([gravables(true)[0]]);
   });
 
-  it('hors de la Carrière, un tuteur enseigne à un nain chaque rune gravable, une par une, et aucune à un humain (LDB 23 l.68 ; DPG 21 l.147-173)', () => {
-    const enseignees = (speciesId: string, talent: string) => learnableTalents(createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: speciesId, seed: 7464 }, cat), cat)
-      .filter((o) => o.id === talent).map((o) => o.spec).sort();
-    expect([enseignees('nains', MAGIE), enseignees('nains', MAITRESSES)]).toEqual([gravables(false), gravables(true)]);
-    expect([enseignees('humains-reiklander', MAGIE), enseignees('humains-reiklander', MAITRESSES)]).toEqual([[], []]);
+  it('un tuteur n’enseigne les runes et leur forge qu’aux apprentis du métier : le Forgeron des runes, présent ou passé (DPG 32 l.17 ; LDB 23 l.68)', () => {
+    const enseignees = (h: Combatant, talent: string) => learnableTalents(h, cat).filter((o) => o.id === talent).map((o) => o.spec).sort();
+    const secrets = (h: Combatant) => [enseignees(h, MAGIE), enseignees(h, MAITRESSES), entrainementOptions(h, cat).some((o) => o.id === FORGE)];
+    expect(secrets(soldat('nains'))).toEqual([[], [], false]);
+    expect(secrets(soldat('humains-reiklander'))).toEqual([[], [], false]);
+
+    banc.setState({ party: [apprenti()] });
+    const deSaCarriere = ['rune-de-pierre'];
+    expect(secrets(heros())).toEqual([gravables(false).filter((r) => !deSaCarriere.includes(r)), gravables(true), false]);
+    banc.getState().changerDeCarriere(heros().id, 'soldat', 1);
+    expect(heros().career).toBe('soldat');
+    expect(secrets(heros())).toEqual([gravables(false), gravables(true), true]);
   });
 
-  it('la Compétence et les Talents des nains se ferment aux autres races, sans retirer ce qui est tenu (DPG 21 l.5, l.37)', () => {
-    const reserves = ['defi-a-la-magie', 'feu-de-la-forge', 'inepuisable', 'longue-memoire'];
-    const soldat = (speciesId: string) => createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: speciesId, seed: 7464 }, cat);
-    const appris = (h: Combatant) => learnableTalents(h, cat).map((o) => o.id).filter((id) => reserves.includes(id)).sort();
-    const forge = (h: Combatant) => entrainementOptions(h, cat).some((o) => o.id === 'forgeage-de-runes');
-    const [nain, humain] = [soldat('nains'), soldat('humains-reiklander')];
-    expect([appris(nain), forge(nain)]).toEqual([reserves, true]);
-    expect([appris(humain), forge(humain)]).toEqual([[], false]);
+  it('le refus dit que le secret ne se transmet qu’aux apprentis', () => {
+    const forge = { id: FORGE, characteristic: 'dexterite' as const, advances: 5 };
+    banc.setState({ party: [{ ...soldat('nains'), xp: 5000, skills: [...soldat('nains').skills, forge] }] });
+    banc.getState().acheterLaCompetence(heros().id, { id: FORGE });
+    expect(heros()).toMatchObject({ xp: 5000, skills: expect.arrayContaining([forge]) });
+    const refus = [
+      refusDApprentissage(banc.getState(), heros().id, 'learn', refKey(MAGIE, 'rune-de-fer')),
+      buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros()).skills.find((x) => x.skill.id === FORGE)!.refus,
+    ];
+    for (const r of refus) {
+      expect(r).toMatchObject({ motif: 'progressionRefusee', raison: { motif: 'secretDuMetier' } });
+      expect(humanizeRefus(r!, cat)).toContain('le secret ne s’en transmet qu’aux apprentis du métier');
+    }
+  });
 
-    const tenant = { ...humain, career: 'forgeron-des-runes', careerLevel: 2, xp: 5000, talents: [...humain.talents, { talentId: MAGIE, spec: 'rune-de-fer', times: 1 }], skills: [...humain.skills, { id: 'forgeage-de-runes', characteristic: 'dexterite' as const, advances: 5 }] };
+  it('les Talents des nains se ferment aux autres races, et la Compétence tenue ne s’y augmente plus, sans retirer ce qui est tenu (DPG 21 l.5, l.37)', () => {
+    const reserves = ['defi-a-la-magie', 'feu-de-la-forge', 'inepuisable', 'longue-memoire'];
+    const appris = (h: Combatant) => learnableTalents(h, cat).map((o) => o.id).filter((id) => reserves.includes(id)).sort();
+    const [nain, humain] = [soldat('nains'), soldat('humains-reiklander')];
+    expect([appris(nain), appris(humain)]).toEqual([reserves, []]);
+
+    const tenant = { ...humain, career: 'forgeron-des-runes', careerLevel: 2, xp: 5000, talents: [...humain.talents, { talentId: MAGIE, spec: 'rune-de-fer', times: 1 }], skills: [...humain.skills, { id: FORGE, characteristic: 'dexterite' as const, advances: 5 }] };
     banc.setState({ party: [tenant] });
     acheter(MAGIE, 'rune-de-pierre');
-    banc.getState().acheterLaCompetence(heros().id, { id: 'forgeage-de-runes' });
+    banc.getState().acheterLaCompetence(heros().id, { id: FORGE });
     expect(heros()).toMatchObject({ xp: 5000, talents: tenant.talents, skills: tenant.skills });
     const vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros());
-    const refus = [vue.talents.find((x) => x.talentId === 'feu-de-la-forge')!.refus, vue.skills.find((x) => x.skill.id === 'forgeage-de-runes')!.refus];
+    const refus = [vue.talents.find((x) => x.talentId === 'feu-de-la-forge')!.refus, vue.skills.find((x) => x.skill.id === FORGE)!.refus];
     expect(refus.map((x) => x && humanizeRefus(x, cat))).toEqual([expect.stringContaining('son espèce ne l’apprend jamais'), expect.stringContaining('son espèce ne l’apprend jamais')]);
   });
 
   it('un humain Forgeron, restrictions levées, naît sans la Compétence ni les Talents des nains', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'forgeron-des-runes', label: 'Hans', seed: 7464, careerTalent: { id: MAGIE, spec: 'rune-de-pierre' } }, cat);
-    expect(h.skills.map((x) => x.id)).not.toContain('forgeage-de-runes');
+    expect(h.skills.map((x) => x.id)).not.toContain(FORGE);
     expect(h.talents.some((x) => x.talentId === MAGIE)).toBe(false);
   });
 

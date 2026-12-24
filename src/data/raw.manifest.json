@@ -339,13 +339,6 @@
     "bloque": "L’Activité `graver-une-rune` se joue. L’atelier y est le sien ou celui, bâti, de la ville : ni mentor ni échange d’une Faveur mineure contre un atelier (DPG 33 l.7) n’existent au jeu. Un engin (forme `rune-d-ingenierie`) possédé (`Possession.exemplaire`) ne s’offre pas encore à la gravure (#7788)."
   },
   {
-    "id": "4e/runes-naines#defauts-runiques-flawed-creations",
-    "type": "raw.manifest",
-    "label": "Défauts runiques (Flawed Creations)",
-    "ticket": "#7464",
-    "bloque": "Le défaut se choisit, se tire et se joue (DPG 33 l.49-60), sauf la rune capricieuse (9-10) : son issue s’écrit et se dit, mais l’usage ne coûte aucun point de Chance."
-  },
-  {
     "id": "4e/runes-naines#carriere-de-maitre-des-runes-runesmith",
     "type": "raw.manifest",
     "label": "Carrière de maître des runes (Runesmith)",

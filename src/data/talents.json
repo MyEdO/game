@@ -15581,7 +15581,8 @@
     },
     "races": [
       "nain"
-    ]
+    ],
+    "secretDuMetier": true
   },
   {
     "id": "magie-des-runes-maitresses",
@@ -15627,7 +15628,8 @@
     },
     "races": [
       "nain"
-    ]
+    ],
+    "secretDuMetier": true
   },
   {
     "id": "feu-de-la-forge",

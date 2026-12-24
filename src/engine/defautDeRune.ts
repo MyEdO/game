@@ -7,7 +7,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { degatSansRempart, itemLabel } from './items';
 import { entreeDeDonnee, type EntreeDuJournal, type MomentDuDefaut } from './journal';
-import type { IssueDeDefaut, ItemInstance, QualityInstance } from './types';
+import { usagesEnCours, type PouvoirRechargeable } from './recharge';
+import type { IssueDeDefaut, ItemInstance, QualityInstance, SommeilDeRune } from './types';
 
 /** La minute que laissent les deux pires issues, un Round de combat. DPG 33 l.57-58 */
 const DERNIERE_MINUTE = 1;
@@ -24,6 +25,53 @@ export const runesALEveil = (it: ItemInstance, eveil: EveilDeRune, cat: Catalogu
   const q = garanti(entreeDe('qualities', id, cat), id, 'rune');
   return (q.recharge ? 'usage' : (q.artefacts ?? []).flatMap((genre) => entreeDe('artefacts', genre, cat)?.runique?.eveil ?? [])[0]) === eveil ? [id] : [];
 });
+
+/** Une rune capricieuse `rune` de l'objet `objet` éveillée dans ce combat, une entrée par exemplaire : jusqu'à sa fin quand son
+ *  porteur l'a payée, sinon jusqu'au bout de l'Action `action` qui en a révélé le défaut. DPG 33 l.51, l.60 */
+export interface RuneReveillee { objet: string; rune: string; action?: string }
+
+type MomentDuCombat = { round: number; turn: number; actionsDePlus?: number; runesReveillees?: readonly RuneReveillee[] };
+
+/** L'Action en cours : son Round, son Tour et son rang dans le Tour. ADE II 04 l.238 */
+export const actionEnCours = ({ round, turn, actionsDePlus = 0 }: MomentDuCombat): string => `${round}/${turn}/${actionsDePlus}`;
+
+/** Les runes capricieuses éveillées à ce moment du combat ; aucune hors combat. DPG 33 l.60 */
+export const runesReveilleesDe = (combat: MomentDuCombat | null): readonly RuneReveillee[] =>
+  (combat?.runesReveillees ?? []).filter(({ action }) => action === undefined || action === actionEnCours(combat!));
+
+/** La rune `q` est-elle une rune capricieuse qui agit sans qu'on en use ? DPG 33 l.60 */
+export const estCapricieusePassive = (q: QualityInstance, cat: Catalogue): boolean =>
+  defautRevele(q) === 'capricieuse' && entreeDe('qualities', q.id, cat)?.recharge === undefined;
+
+/** Ce qui endort chaque Qualité de `it` par son défaut capricieux, dans leur ordre : une rune à usage dont le porteur n'a pas
+ *  de `chance`, une autre tant qu'elle n'est pas des `reveillees`. DPG 33 l.60 */
+export function capricesDe(it: ItemInstance, chance: number, reveillees: readonly RuneReveillee[], cat: Catalogue): (SommeilDeRune | undefined)[] {
+  const eveils = reveillees.filter((r) => r.objet === it.uid).map((r) => r.rune);
+  return it.qualities.map((q) => {
+    if (defautRevele(q) !== 'capricieuse') return undefined;
+    if (!estCapricieusePassive(q, cat)) return chance > 0 ? undefined : { motif: 'capricieuse', aUsage: true };
+    const paye = eveils.indexOf(q.id);
+    if (paye < 0) return { motif: 'capricieuse' };
+    eveils.splice(paye, 1);
+    return undefined;
+  });
+}
+
+/** Les runes de `it` que 1 point de Chance réveille, une entrée par exemplaire : celles que leur seul défaut endort. DPG 33 l.60 */
+export const runesAReveiller = (it: ItemInstance): string[] =>
+  it.qualities.flatMap(({ id, rune }) => (rune?.dort?.motif === 'capricieuse' && !rune.dort.aUsage ? [id] : []));
+
+/** L'usage de `pouvoir` à l'heure `maintenant` prend-il une rune capricieuse : tous les usages de ses exemplaires sans ce défaut
+ *  sont pris ? DPG 33 l.60 ; DPG 34 l.219 */
+export function usageCapricieux(it: ItemInstance, pouvoir: PouvoirRechargeable, maintenant: number): boolean {
+  if (pouvoir.src.kind !== 'qualite') return false;
+  const veillent = it.qualities.filter((q) => q.id === pouvoir.src.id && !q.rune?.dort);
+  const saines = veillent.filter((q) => defautRevele(q) !== 'capricieuse');
+  return saines.length < veillent.length && usagesEnCours(it, pouvoir, maintenant).length >= (saines.length * (pouvoir.recharge.usages ?? 1)) / veillent.length;
+}
+
+/** Ce que dit le réveil de la rune `id` de `it`. DPG 33 l.60 */
+export const direLeReveil = (it: ItemInstance, id: string, cat: Catalogue): EntreeDuJournal => dire(it, id, 'capricieuse', { moment: 'reveil' }, cat);
 
 /** Ce qui arrive à `it` par le défaut de sa rune `id`, au journal ; d'un objet non identifié, la rune ne se nomme pas. ADE II 04 l.154 */
 const dire = (it: ItemInstance, id: string, issue: IssueDeDefaut, moment: MomentDuDefaut, cat: Catalogue): EntreeDuJournal =>

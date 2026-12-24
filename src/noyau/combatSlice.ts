@@ -40,7 +40,6 @@ import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './r
 import { continueAirDayAfterCascade, continueAirDayAfterHealth } from './airVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc, type RangRapide } from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
-import { depenserLaChance } from './rollFlowFactory';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
 import {
@@ -209,7 +208,8 @@ import {
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
-import { corrompreParLaChance } from './corruptionFlow';
+import { corrompreParLaChance, depenserLaChance } from './corruptionFlow';
+import { fermetureDuReveil, objetsEnMain, reveiller, runesDormantesDe } from './defautsDeRune';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../engine/fortune';
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
@@ -547,6 +547,19 @@ export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, 
   }
   const it = objetsDuPorteur(garanti(resolveCarrier(s, porteurId), porteurId, 'porteur')).find((i) => i.uid === uid);
   return it && qualiteACapacite(it, 'visiere', cat) ? refusDuMecanisme(it, cat) : { motif: 'noVisor' };
+}
+
+/** Refus de réveiller la rune `rune` de l'objet `uid` que `porteurId` porte ou sert : hors d'un combat ou éveillée, aucune ne dort de
+ *  son caprice ; la pause du premier Round passée, le tour (`refusDuTourDe`) ; la Chance (`fermetureDuReveil`). Verdict UNIQUE de
+ *  `reveillerLaRune` et de son offre (`gestesDeLObjet`). DPG 33 l.60 */
+export function refusDeReveillerLaRune(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string, uid: string, rune: string): RaisonDuRefus | null {
+  const porteur = inBattleId(s.battle, porteurId);
+  if (!s.battle || !porteur || !runesDormantesDe(porteur).some((d) => d.item.uid === uid && d.rune === rune)) return { motif: 'runeEveillee' };
+  const ouverture = !!s.pendingRoundStart && s.battle.round === 1;
+  const tour = ouverture ? null : refusDuTourDe(s, porteurId, { motif: 'horsDuTour', qui: nomDe(porteur) });
+  if (tour) return tour;
+  const fermeture = fermetureDuReveil(porteur, catalogueDu(s));
+  return fermeture && { motif: 'jetFerme', fermeture };
 }
 
 /** Refus d'incanter `spell` de `lanceur`, lu sur l'objet `supportUid` s'il en désigne un. En combat : le tour (`refusDuTourDe`),
@@ -2086,6 +2099,16 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active) return;
       active.aiming = false; // une autre action que le tir gâche la visée
       set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visiere' } })]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, jusqu'à la fin du combat. DPG 33 l.60 */
+    reveillerLaRune: (porteurId: string, uid: string, rune: string) => {
+      const s = get();
+      const refus = refusDeReveillerLaRune(s, porteurId, uid, rune);
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      const porteur = garanti(inBattleId(s.battle, porteurId), porteurId, 'porteur de la rune');
+      reveiller(get, set, porteur, garanti(objetsEnMain(porteur).find((i) => i.uid === uid), uid, 'objet runique'), rune);
       bus.emit(EVT.SCENE_DIRTY);
     },
 

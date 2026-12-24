@@ -32,7 +32,7 @@ const cleDuPouvoir = ({ src, recharge }: PouvoirRechargeable): string => `${'ave
 const enMinutes = ({ recharge }: PouvoirRechargeable): number => ('aventure' in recharge ? Infinity : recharge.heures * 60);
 
 /** Les usages de `pouvoir` dont la période court à l'heure `maintenant`, du plus ancien au plus récent. */
-const usagesEnCours = (it: Exemplaire, pouvoir: PouvoirRechargeable, maintenant: number): number[] =>
+export const usagesEnCours = (it: Exemplaire, pouvoir: PouvoirRechargeable, maintenant: number): number[] =>
   (it.usagesDePouvoir?.[cleDuPouvoir(pouvoir)] ?? []).filter((debut) => debut + enMinutes(pouvoir) > maintenant).sort((a, b) => a - b);
 
 /** L'heure de jeu où l'exemplaire pourra de nouveau user de `pouvoir`, `Infinity` avant la prochaine aventure, `null` s'il est

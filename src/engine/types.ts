@@ -316,8 +316,9 @@ export type IssueDeDefaut = import('zod').z.output<typeof import('../data/schema
 /** Le défaut d'une rune. DPG 33 l.49-60 */
 export type DefautDeRune = import('zod').z.output<typeof import('../data/schemas/grammaire/fabrication').defautDeRuneSchema>;
 
-/** Pourquoi une rune dort : la règle, puis l'objet plus ancien qui l'éteint et son porteur, par leurs noms. DPG 33 l.37, l.43 */
-export interface SommeilDeRune { motif: 'orgueil' | 'jalousie'; objet: string; porteur?: string }
+/** Pourquoi une rune dort : la règle, puis l'objet plus ancien qui l'éteint et son porteur, par leurs noms ; ou son défaut
+ *  (`capricieuse`), `aUsage` quand son porteur n'a plus la Chance de l'user. DPG 33 l.37, l.43, l.60 */
+export type SommeilDeRune = { motif: 'orgueil' | 'jalousie'; objet: string; porteur?: string } | { motif: 'capricieuse'; aUsage?: true };
 
 /** Le graveur d'une rune (id), et la phrase qu'il lui a fait retenir. DPG 34 l.271 */
 export interface GravureDeRune { par: string; phrase?: string }

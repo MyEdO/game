@@ -1,6 +1,6 @@
 /** Graver une rune naine en intermède, sous le catalogue du jeu : du Talent appris au coup porté, et ce qui ferme la gravure
  *  avant qu'une Activité se dépense. DPG 33 l.7-49 ; DPG 34 l.15, l.53 ; DPG 21 l.5 ; DPG 26 l.43 ; MyEdO/game#7464 */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -12,14 +12,17 @@ import { resolveMelee } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { avecLaPosition } from './compagnies';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { ficheDuPorteur } from './ficheDuPorteur';
+import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene, type Scene } from './monde/scene';
 import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -193,9 +196,23 @@ describe('l’Enclume du Destin aide la gravure', () => {
     pratiquer(banc.getState, A, GRAVER);
     return banc.getState().pendingActivity!.ligne!.mods.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
   };
-  const posee = (banc: Banc) => banc.setState({ scene: { ...emptyScene('forge', 6, 4), entities: [{ id: 'enclume', kind: 'prop', decor: { id: 'enclume-du-destin' }, pos: { x: 1, y: 0 } } as unknown as Scene['entities'][number]] } });
+  const decoree = (id: string, decor: string): Scene => ({ ...emptyScene(id, 6, 4), entities: [{ id: 'decor-1', kind: 'prop', decor: { id: decor }, pos: { x: 1, y: 0 } } as unknown as Scene['entities'][number]] });
+  const posee = (banc: Banc) => banc.setState({ scene: decoree('forge', 'enclume-du-destin') });
+  /** Le groupe au karak, dont la scène montre `decor`, sa scène jouée étant `jouee` ; une Enclume au sol du décor `decor-1`. */
+  const auKarak = (decor: string, jouee: string) => (banc: Banc) => {
+    registerScene(decoree('karak', decor), cat);
+    banc.setState((s) => ({
+      worldMap: { id: 'w', label: 'W', routes: [], places: [{ id: 'karak', label: 'Karak', pos: { x: 0, y: 0 }, scene: { id: 'karak' } }] } as never,
+      ...avecLaPosition(s, { lieu: lieuDeTest('karak') }), scene: decoree(jouee, 'bourse'),
+      ...(decor === 'bourse' ? { objetsAuSol: { 'decor-1': [objet('enclume-du-destin')] } } : {}),
+    }));
+  };
+  afterEach(resetSceneRegistry);
   it('au sac ou posée dans la scène du groupe, +20 ; absente, rien (DPG 26 l.43)', () => {
     expect([mods(() => {}, true), mods(posee), mods(() => {})]).toEqual([[20], [20], []]);
+  });
+  it('posée dans la scène du lieu où se tient le graveur, +20, la scène jouée étant une autre ; au sol, dans la seule scène jouée (DPG 26 l.43)', () => {
+    expect([mods(auKarak('enclume-du-destin', 'marche')), mods(auKarak('tonneau', 'marche')), mods(auKarak('bourse', 'marche')), mods(auKarak('bourse', 'karak'))]).toEqual([[20], [], [], [20]]);
   });
 });
 

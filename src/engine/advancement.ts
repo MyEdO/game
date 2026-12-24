@@ -23,9 +23,11 @@ import { retirerTalent } from './acquisitionTalents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
+  entreesDeNiveau,
   ligneDuHeros,
   niveauVise,
   niveauxDeCompetence,
+  niveauxProlonges,
   premierNiveau,
   type NiveauDeCarriere,
 } from '../data/schemas/catalogue/porteurs';
@@ -86,14 +88,15 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
  *  d'une table fermée, d'une Caractéristique inexistante (`caracteristiqueInexistante`) ou d'une Compétence interdite à
- *  l'espèce (`interditALEspece`) ou que le héros ne peut apprendre (`incompatibiliteDe`), l'Augmentation est refusée ; le
- *  prix fixe d'un Talent (`prixFixeDUneAugmentation`) vaut partout.
+ *  l'espèce (`interditALEspece`) ou que le héros ne peut apprendre (`incompatibiliteDe`), ou hors carrière d'un secret du métier
+ *  (`secretFerme`), l'Augmentation est refusée ; le prix fixe d'un Talent (`prixFixeDUneAugmentation`) vaut partout.
  *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 ; CRB 021 l.382, l.394 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
   const avec = cible.kind === 'competence' ? incompatibiliteDe(hero, { type: 'skill', id: cible.competence.id }, cat) : null;
   if (avec) return { ok: false, raison: { motif: 'incompatible', avec } };
+  if (!inCareer && cible.kind === 'competence' && secretFerme(hero, 'skill', cible.competence.id, cat)) return { ok: false, raison: { motif: 'secretDuMetier' } };
   const base = prixDeLAugmentation(hero, cible.kind, augmentationsAchetees(hero, cible), cat);
   if (base === undefined) return { ok: false, raison: { motif: 'tableEpuisee' } };
   const fixe = cible.kind === 'competence' ? prixFixeDUneAugmentation(hero, cible.competence, cat) : undefined;
@@ -407,6 +410,15 @@ export function carrieresAtteintes(hero: Pick<Combatant, 'career' | 'careerLevel
 /** La Carrière, présente ou passée, qui interdit à `hero` toute armure et tout bouclier, sous sa règle. DPG 20 l.231-237 */
 export const carriereSansProtection = (hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, cat: Catalogue): string | undefined =>
   Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
+
+/** La Compétence ou le Talent `id` est-il un secret du métier (`secretDuMetier`) fermé à `hero` : aucun emplacement, à aucun Niveau, d'une
+ *  Carrière qu'il a un jour portée (`carrieresAtteintes`) ne l'ouvre, quelle qu'en soit la spécialisation ? DPG 32 l.17 */
+export function secretFerme(hero: Combatant, quoi: 'skill' | 'talent', id: string, cat: Catalogue): boolean {
+  if (!entreeDe(quoi === 'skill' ? 'skills' : 'talents', id, cat)?.secretDuMetier) return false;
+  const emplacements = quoi === 'skill' ? skillSlots : talentSlotsUpTo;
+  return !Object.keys(carrieresAtteintes(hero)).some((career) =>
+    emplacements([...niveauxProlonges(hero, career, cat), ...entreesDeNiveau(career, cat)], Infinity, cat).some((s) => s.options.some((o) => o.optionId === id)));
+}
 
 /** Le Niveau `level` de `career` est-il atteint par `hero` pour la première fois ? EDOC 13 l.143 */
 export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, career: string, level: number): boolean {

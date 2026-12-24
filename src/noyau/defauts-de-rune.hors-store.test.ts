@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resolveMelee, resolveRanged } from '../engine/combat';
 import { objetChargeDe } from '../engine/consumables';
+import { resolveQualities } from '../engine/qualities/dispatch';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { runesALEveil } from '../engine/defautDeRune';
 import { makeRNG } from '../engine/dice';
@@ -13,11 +14,13 @@ import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant, HitLocation, ItemInstance, QualityInstance } from '../engine/types';
 import { redigerLEntree } from '../hote/journal';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { offresDeLActif } from './actionRegistry';
+import { ditParLeGeste, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { gestesDeLObjet } from './gestesDeLObjet';
 import { poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { emitCombatEvent } from './combatEvents';
-import { applyAttackResult } from './combatFlow';
+import { activeCombatant, applyAttackResult } from './combatFlow';
 import type { BattleState } from './etat';
 import type { Possession } from '../engine/possession';
 import { payerLaCharge } from './consumableFlow';
@@ -58,6 +61,8 @@ const enJeu = (banc: Banc, id = 'h'): Combatant => banc.getState().battle!.comba
 const porte = (banc: Banc, uid: string, id = 'h'): ItemInstance => enJeu(banc, id).items!.find((i) => i.uid === uid)!;
 /** L'état du défaut de chaque rune de `it`. */
 const defauts = (it: ItemInstance) => it.qualities.flatMap((q) => (q.rune ? [[q.id, q.rune.defaut]] : []));
+/** Le défaut de la première rune de `it`. */
+const etat = (it: ItemInstance) => defauts(it)[0][1];
 const issues = (lignes: readonly EntreeDuJournal[]) => lignes.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'defautDeRune' ? [e] : []));
 const dites = (banc: Banc) => issues([...banc.getState().battle!.log, ...banc.getState().journal].map((l) => ('entree' in l ? l.entree : l))).map((e) => String(redigerLEntree(e)));
 
@@ -147,7 +152,6 @@ describe('les issues d’un défaut (DPG 33 l.57-60)', () => {
 });
 
 describe('la première activation, par genre de rune (DPG 33 l.51)', () => {
-  const etat = (it: ItemInstance) => defauts(it)[0][1];
   it('arme : la première attaque, touchée ou non ; ni l’ouverture du combat, ni un coup reçu', () => {
     const banc = auCombat([combattant('h', [objet('epee', [latente(DECOUPE)])]), ennemi([objet('epee', [])])]);
     commencer(banc, CAPRICIEUSE);
@@ -197,6 +201,33 @@ describe('la première activation, par genre de rune (DPG 33 l.51)', () => {
   });
 });
 
+describe('le MJ à la table jette le dé du défaut (DPG 33 l.51)', () => {
+  const des = (banc: Banc) => (banc.getState().pendingCascade?.participants ?? []).filter((e) => e.kind === 'defautDeRune');
+  it('une étape par rune ; rien ne s’écrit avant le dé, puis chaque issue s’écrit et se dit une fois', () => {
+    const banc = auCombat([combattant('h', [objet('amulette', [latente(CHANCE), latente(BRAVOURE)])]), ennemi()]);
+    mettreLeMJ(banc);
+    commencer(banc, CONSUMEE);
+    expect(des(banc).map((e) => [e.worldOwner, e.de?.auMJ])).toEqual([[true, true], [true, true]]);
+    expect([defauts(porte(banc, 'amulette')), dites(banc)]).toEqual([[[CHANCE, 'latent'], [BRAVOURE, 'latent']], []]);
+    draineEtapes(banc.getState, 50, () => CAPRICIEUSE);
+    expect(defauts(porte(banc, 'amulette'))).toEqual([[CHANCE, 'capricieuse'], [BRAVOURE, 'capricieuse']]);
+    expect(dites(banc)).toHaveLength(2);
+  });
+  it('la pièce servie : l’issue s’écrit au poste de la coque, la rune révélée agit jusqu’au bout de l’Action', () => {
+    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat);
+    const servi = { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, latente(PRECISION)] } };
+    const coque = combattantDeTest({ id: 'coque', kind: 'pnj', bodyShape: 'vehicule', crewIds: ['h'], postes: [structuredClone(servi)], pos: { x: 0, y: 2 }, wounds: blessuresDeBase(60) });
+    const banc = auCombat([combattant('h', [], { mannedPoste: servi }), ennemi([], { pos: { x: 4, y: 0 } }), coque]);
+    mettreLeMJ(banc);
+    attaquer(banc, 'h', 'e', CAPRICIEUSE);
+    const rune = () => [enJeu(banc).mannedPoste!.item, enJeu(banc, 'coque').postes![0].item].map((it) => it.qualities.find((q) => q.id === PRECISION)!.rune);
+    expect(rune()).toEqual([{ le: 1, defaut: 'capricieuse' }, { le: 1, defaut: 'capricieuse' }]);
+    expect(dites(banc)).toHaveLength(1);
+    banc.actions.terminerLeTour();
+    expect(rune()[0]).toMatchObject({ dort: { motif: 'capricieuse' } });
+  });
+});
+
 describe('où que soit l’objet', () => {
   it('l’ennemi révèle les siennes', () => {
     const banc = auCombat([combattant('h', []), ennemi([objet('epee', [latente(DECOUPE)]), objet('relique', [latente(BRAVOURE)])])]);
@@ -219,6 +250,98 @@ describe('où que soit l’objet', () => {
     finirLAventure(banc);
     const [etendard, amulette] = banc.getState().possessions[0].items;
     expect([etendard.qualities, amulette.damageTaken]).toEqual([[{ id: BRAVOURE }], 1]);
+  });
+});
+
+describe('la rune capricieuse (DPG 33 l.60)', () => {
+  const capricieuse = (id: string, le = 1): QualityInstance => ({ id, rune: { le, defaut: 'capricieuse' } });
+  const agit = (banc: Banc, id = 'h'): boolean => resolveQualities(enJeu(banc, id).weapons[0], cat).some((q) => q.id === DECOUPE);
+  const motif = (banc: Banc, uid: string, id = 'h') => porte(banc, uid, id).qualities.find((q) => q.rune)!.rune!.dort?.motif;
+  const reveiller = (banc: Banc, uid = 'epee', rune = DECOUPE) => ditParLeGeste(banc, () => banc.actions.reveillerLaRune('h', uid, rune)).refus;
+  const arme = (chance: number, epee = [capricieuse(DECOUPE)], e = ennemi()) => auCombat([combattant('h', [objet('epee', epee)], { fortune: chance }), e]);
+  const lignesDuJournal = (banc: Banc): string[] => [...banc.getState().battle!.log, ...banc.getState().journal].map((l) => String(redigerLEntree('entree' in l ? l.entree : l)));
+  const offerte = (banc: Banc) => offresDeLActif({ active: activeCombatant(banc.getState().battle!)!, battle: banc.getState().battle!, scene: banc.getState().scene, state: banc.getState(), gameTime: HEURE, catalogue: cat }).some((o) => o.def.id === 'reveil-de-rune' && o.gate.ok);
+
+  it('révélée, elle agit jusqu’au bout de l’Action, puis dort ; la fiche et le journal le disent', () => {
+    const banc = auCombat([combattant('h', [objet('epee', [latente(DECOUPE)])], { fortune: 1 }), ennemi()]);
+    attaquer(banc, 'h', 'e', CAPRICIEUSE);
+    expect([etat(porte(banc, 'epee')), agit(banc), offerte(banc)]).toEqual(['capricieuse', true, false]);
+    banc.actions.terminerLeTour();
+    expect([motif(banc, 'epee'), agit(banc), enJeu(banc).fortune]).toEqual(['capricieuse', false, 1]);
+    expect(ficheDuPorteur(banc.getState(), 'h')!.possessions[0].dort!.cause).toBe('Rune capricieuse : 1 point de Chance la réveille jusqu’à la fin du combat.');
+    expect(lignesDuJournal(banc)).toContain('La rune s’endort : Épée. Rune capricieuse : 1 point de Chance la réveille jusqu’à la fin du combat.');
+  });
+  it('à son Tour, 1 point de Chance la réveille jusqu’à la fin du combat, sans Action', () => {
+    const banc = arme(2);
+    expect([agit(banc), offerte(banc)]).toEqual([false, true]);
+    expect(reveiller(banc)).toBeNull();
+    expect([agit(banc), enJeu(banc).fortune, banc.getState().battle!.acted, offerte(banc)]).toEqual([true, 1, false, false]);
+    expect(lignesDuJournal(banc)).toContain('Rune de découpe se réveille sur Épée.');
+    expect(reveiller(banc)).toEqual({ motif: 'runeEveillee' });
+    banc.actions.terminerLeTour();
+    expect([agit(banc), enJeu(banc).fortune]).toEqual([true, 1]);
+    banc.setState((s) => ({ battle: null, mode: 'exploration', party: s.battle!.combatants.filter((c) => c.kind === 'heros') }));
+    expect(auRepos(banc, 'epee').qualities.find((q) => q.id === DECOUPE)!.rune!.dort).toEqual({ motif: 'capricieuse' });
+  });
+  it('à la pause du premier Round, hors de tout Tour ; à celle du second, non', () => {
+    const enPause = (round: number) => {
+      const banc = arme(1);
+      banc.setState((s) => ({ battle: { ...s.battle!, turn: -1, round }, pendingRoundStart: { round } }));
+      return [reveiller(banc) === null, agit(banc)];
+    };
+    expect([enPause(1), enPause(2)]).toEqual([[true, true], [false, false]]);
+  });
+  it('sans Chance, elle dort et ne s’offre pas ; hors de son Tour, elle se refuse', () => {
+    const pauvre = arme(0);
+    expect([reveiller(pauvre), offerte(pauvre), agit(pauvre)]).toEqual([{ motif: 'jetFerme', fermeture: 'sansChance' }, false, false]);
+    const attend = arme(1);
+    attend.setState((s) => ({ battle: { ...s.battle!, turn: 1 } }));
+    expect([reveiller(attend) !== null, agit(attend), enJeu(attend).fortune]).toEqual([true, false, 1]);
+  });
+  it('chaque exemplaire se paie', () => {
+    const banc = arme(2, [capricieuse(DECOUPE), capricieuse(DECOUPE)]);
+    const dorment = () => porte(banc, 'epee').qualities.filter((q) => q.rune?.dort).length;
+    reveiller(banc);
+    expect([dorment(), enJeu(banc).fortune]).toEqual([1, 1]);
+    reveiller(banc);
+    expect([dorment(), enJeu(banc).fortune]).toEqual([0, 0]);
+  });
+  it('à usage : 1 point de Chance à chaque usage, après ceux des exemplaires sans défaut ; sans Chance, elle dort', () => {
+    const banc = auCombat([combattant('h', [objet('amulette', [capricieuse(RUPTURE), { id: RUPTURE, rune: { le: 1 } }])], { fortune: 1 }), ennemi()]);
+    const charge = () => objetChargeDe(enJeu(banc), 'imposeLeDe', () => undefined, banc.getState().gameTime, cat);
+    const user = () => { payerLaCharge(banc.getState, banc.setState, enJeu(banc), charge()!); return enJeu(banc).fortune; };
+    expect([motif(banc, 'amulette'), user(), user()]).toEqual([undefined, 1, 0]);
+    banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === 'h' ? { ...c, items: [objet('amulette', [capricieuse(RUPTURE)])] } : c)) } }));
+    expect([motif(banc, 'amulette'), charge(), reveiller(banc, 'amulette', RUPTURE)]).toEqual(['capricieuse', undefined, { motif: 'runeEveillee' }]);
+    expect(ficheDuPorteur(banc.getState(), 'h')!.possessions[0].dort!.cause).toBe('Rune capricieuse : chaque usage coûte 1 point de Chance, et son porteur n’en a plus.');
+  });
+  it('l’ennemi qui a de la Chance réveille la sienne à l’ouverture, celui qui n’en a pas jamais ; le héros choisit', () => {
+    const ouvert = (fortune: number) => {
+      const banc = arme(1, undefined, ennemi([{ ...objet('epee', [capricieuse(DECOUPE, 9)]), uid: 'sabre' }], { fortune }));
+      commencer(banc, CAPRICIEUSE);
+      return [porte(banc, 'sabre', 'e').qualities.find((q) => q.id === DECOUPE)!.rune!.dort?.motif, enJeu(banc, 'e').fortune, motif(banc, 'epee')];
+    };
+    expect([ouvert(1), ouvert(0)]).toEqual([[undefined, 0, 'capricieuse'], ['capricieuse', 0, 'capricieuse']]);
+  });
+  it('endormie, elle n’endort pas sa voisine plus récente ; réveillée, si ; celle que l’Orgueil endort ne se réveille pas (DPG 33 l.37)', () => {
+    const jeune = ennemi([{ ...objet('epee', [{ id: DECOUPE, rune: { le: 5 } }]), uid: 'sabre' }]);
+    const banc = arme(1, undefined, jeune);
+    expect([motif(banc, 'epee'), motif(banc, 'sabre', 'e')]).toEqual(['capricieuse', undefined]);
+    reveiller(banc);
+    expect([motif(banc, 'epee'), motif(banc, 'sabre', 'e')]).toEqual([undefined, 'orgueil']);
+    const imitatrice = arme(1, [capricieuse(DECOUPE, 9)], ennemi([{ ...objet('epee', [{ id: DECOUPE, rune: { le: 5 } }]), uid: 'sabre' }]));
+    expect([motif(imitatrice, 'epee'), reveiller(imitatrice), enJeu(imitatrice).fortune]).toEqual(['orgueil', { motif: 'runeEveillee' }, 1]);
+  });
+  it('le chef de pièce réveille celle de l’engin qu’il sert, et la fiche offre le geste sur l’objet', () => {
+    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat);
+    const piece = { ...poste.item, qualities: [...poste.item.qualities, capricieuse(PRECISION)] };
+    const chef = combattant('h', [], { fortune: 1, mannedPoste: { ...poste, item: piece } });
+    const banc = auCombat([chef, ennemi()]);
+    const dort = () => enJeu(banc).mannedPoste!.item.qualities.find((q) => q.id === PRECISION)!.rune!.dort?.motif;
+    expect([dort(), offerte(banc)]).toEqual(['capricieuse', true]);
+    expect([reveiller(banc, piece.uid, PRECISION), dort(), enJeu(banc).fortune]).toEqual([null, undefined, 0]);
+    const porteur = arme(1);
+    expect(gestesDeLObjet(porteur.getState(), 'h', 'epee')!.reveiller!.choix).toEqual([expect.objectContaining({ geste: { verbe: 'reveillerLaRune', args: ['h', 'epee', DECOUPE] }, refus: null })]);
   });
 });
 

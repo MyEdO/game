@@ -4,13 +4,17 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
 import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';
-import { entiteConnue, entreeDe, lancementDuProjet, paquetDuJeu } from '../../../src/noyau';
+import { activityById } from '../../../src/engine/activities';
+import { entiteConnue, entreeDe, interludeEnVue, lancementDuProjet, paquetDuJeu } from '../../../src/noyau';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
+import { outiller } from '../../../src/noyau/interlude.testkit';
+import { metierDeLOuvrage } from '../../../src/noyau/verdictsDInterlude';
 import { colons } from '../colons';
 import { COTE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from '../cote';
 import { cycle } from '../cycle';
-import { JEU } from '../partie';
+import { JEU, ouvrir } from '../partie';
 import { DEFI_DU_MAITRE, pillage } from '../pillage';
+import { pilote } from '../pilote.testkit';
 
 describe('la côte de Lustrie', () => {
   it('le maître d’un site reste inconnu à l’exploration et se montre au défi, sur le plan du lieu', () => {
@@ -72,4 +76,23 @@ describe('la côte de Lustrie', () => {
       ]);
     }
   });
+
+  it('la forge bâtie ouvre son atelier au forgeron de la colonie, que nul autre lieu ne lui ouvre (LDB 23 l.76 ; MyEdO/game#7464)', () => {
+    const o = ouvrir(7);
+    const { passer, agir } = pilote(o);
+    try {
+      passer(() => o.partie.etat().interlude?.phase === 'activities');
+      const { id } = interludeEnVue(o.partie.etat())!.heros.find((h) => h.restantes > 0)!;
+      const forger = () => {
+        const s = o.partie.etat();
+        const heros = s.party.find((h) => h.id === id)!;
+        const forgeron = outiller({ ...heros, skills: [...heros.skills, { id: 'metier', spec: 'forgeron', characteristic: 'dexterite' as const, advances: 5 }] }, 'outils', 'forgeron');
+        const lu = metierDeLOuvrage(s, forgeron, activityById('craft', s.catalogue) as never, 'epee');
+        return 'refus' in lu ? lu.refus.motif : lu.metier;
+      };
+      expect(forger()).toBe('sansAtelier');
+      for (const args of [['activite', 'batir-au-comptoir'], ['batiment', 'forge-du-comptoir'], ['pratiquer', true]] as const) agir({ type: 'fenetreChoisir', args: ['interlude', ...args, id] } as never);
+      expect(forger()).toEqual({ id: 'metier', spec: 'forgeron' });
+    } finally { o.partie.fermer(); }
+  }, 60_000);
 });
