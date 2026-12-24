@@ -41,7 +41,7 @@ import type { Dir8 } from '../geometry/dir8';
 import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
+import type { GameOp, OpsCtx, OpsCtxGele, PairedSense, SortDeLIllusion } from '../engine/ops';
 import type { IssuesSelonLaTaille } from '../engine/size';
 import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste, JetDeTest } from '../engine/tests';
 import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, NouvelleLocalisation, RollMask } from '../engine/combat';
@@ -123,7 +123,7 @@ export interface PendingLoot {
  *  défunt — les seuls champs lus par `applySummon` (id/name/kind/pos). */
 export interface ScheduledRespawn {
   caster: { id: string; label: string; kind: Combatant['kind']; pos: Pt };
-  summon: { porteur: PorteurDeFiche; count: number; allyOfCaster?: boolean };
+  summon: { porteur: PorteurDeFiche; count: number; camp?: Extract<GameOp, { op: 'summon' }>['camp'] };
 }
 /** L'événement de port `id` de l'escale à `placeId`, sous la permission `relache` de faire relâche à terre.
  *  MDG 15 l.129, l.245 */
@@ -644,6 +644,12 @@ export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
    *  `CritiqueSuspendu.avantLeCoup` ; absent, elle n'est due à aucun coup. LDB 17 l.32 */
   avantLeCoup?: Combatant;
 }
+/** L'illusion d'une Blessure critique, son Sort compris. RM 48 l.403-405 */
+export type IllusionDeCritique = NonNullable<Extract<GameOp, { op: 'blessureCritique' }>['illusoire']> & { sort: SortDeLIllusion };
+
+/** Ce que la règle qui impose une Blessure critique en dit. AA 12 l.57 ; AA 10 l.397 ; RM 48 l.403-405 */
+export type CritiqueVoulu = Pick<DeviationCtx, 'severite' | 'entree'> & { illusion?: IllusionDeCritique };
+
 /** Contexte d'un Critique (qui l'inflige + l'arme/sort en libellé) — modale enrichie + garde de sa sévérité.
  *  Forme identique au `ctx` d'`applyCriticalToTarget` : source UNIQUE du type. */
 export interface DeviationCtx {
@@ -1936,6 +1942,7 @@ export interface CascadeStepMeta {
     | OpsCtxPorte
     | PendingCast
     | PendingHeal
+    | IllusionDeCritique
     | PendingSurgery
     | PorteurDuFlow
     | QueueDuCoup
@@ -1959,6 +1966,8 @@ export interface CascadeStepMeta {
   severite?: number;
   /** La Blessure critique que la règle nomme, sans jet. AA 10 l.397 */
   entree?: string;
+  /** La Blessure critique n'est qu'une illusion. RM 48 l.403-405 */
+  illusion?: IllusionDeCritique;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
   mises?: Readonly<Record<string, number>>;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,

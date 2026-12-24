@@ -148,7 +148,7 @@ import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { aDessouler } from '../engine/drunkenness';
-import { nourrirLesObjets } from '../engine/magieDesObjets';
+import { matinDe, nourrirLesObjets } from '../engine/magieDesObjets';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -324,13 +324,17 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
   );
 }
 
-/** Au changement de jour, le premier État ou la première Blessure Critique du jour s'évite de nouveau (`eviterLePremier`).
- *  ADE II 04 l.485, l.503 */
+/** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).
+ *  ADE II 04 l.485, l.503 ; RM 48 l.153 */
 function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
-  const { gameTime: now } = get();
-  const porteurs = herosPlaces(get()).filter((h) => h.premiersDuJour);
-  if (dayIndex(now) === dayIndex(now - minutes) || !porteurs.length) return;
-  for (const h of porteurs) delete h.premiersDuJour;
+  const { gameTime: now, catalogue: cat } = get();
+  const echus = [
+    ...(dayIndex(now) === dayIndex(now - minutes) ? [] : ['premiersDuJour'] as const),
+    ...(matinDe(now, cat) === matinDe(now - minutes, cat) ? [] : ['premiersDeLAube'] as const),
+  ];
+  const porteurs = herosPlaces(get()).filter((h) => echus.some((champ) => h[champ]));
+  if (!porteurs.length) return;
+  for (const h of porteurs) for (const champ of echus) delete h[champ];
   set(touchActors(get()));
 }
 

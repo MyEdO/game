@@ -6180,7 +6180,7 @@
                       "table": {
                         "id": "vdm-catastrophes-de-brassage"
                       },
-                      "addNegativeSL": true
+                      "drAjoute": "negatif"
                     }
                   ]
                 }
@@ -6231,7 +6231,7 @@
                       "table": {
                         "id": "vdm-catastrophes-de-brassage"
                       },
-                      "addNegativeSL": true
+                      "drAjoute": "negatif"
                     }
                   ]
                 }
@@ -6608,7 +6608,7 @@
                     "table": {
                       "id": "vdm-catastrophes-de-brassage"
                     },
-                    "addNegativeSL": true
+                    "drAjoute": "negatif"
                   }
                 ]
               }
@@ -6707,7 +6707,7 @@
                       "id": "vdm-catastrophes-de-brassage"
                     },
                     "mod": 3,
-                    "addNegativeSL": true
+                    "drAjoute": "negatif"
                   }
                 ]
               }

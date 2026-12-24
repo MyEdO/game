@@ -178,6 +178,7 @@ export const contexteDeTestSchema = enumNomme({
   contraction: 'pour éviter de contracter une maladie',
   document: 'face à un document présenté',
   contact: 'pour toucher un adversaire',
+  froid: 'pour résister au froid',
 } satisfies Record<ContexteDeTest, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */
@@ -273,6 +274,9 @@ export const specsSourceDObjetSchema = enumNomme(LIBELLES_DES_SOURCES_D_OBJET);
  *  catalogue), `exposureLevels` (Degré de Corruption — vocabulaire `ExposureLevel`), `difficulties`
  *  (Difficulté du Venin — vocabulaire `Difficulty`). Absent = specs inline (`SpecEntry[]`). */
 export type SpecsSource = z.output<typeof specsSourceSchema>;
+
+/** LDB 18 l.192-224 ; RM 48 l.273 */
+export const graviteDeFractureSchema = enumNomme({ mineur: 'mineure', majeur: 'majeure' });
 
 /**
  * Sévérité d'un symptôme de Maladie (`SymptomSeverity`, `src/data/index.ts`) — UNE déclaration pour
@@ -1727,6 +1731,9 @@ export const issueDUsureSchema = z.enum(['usee', 'intacte', 'bloquee']);
  *  (`groupeAPoudre`), lancée (`groupeLance`). CRB 086 l.232-234 */
 export const marqueurDeGroupeSchema = enumNomme({ poudre: 'à poudre', lancee: 'lancée' });
 
+/** L'arme qu'admet un enchantement (`augmentWeapon.magie`). RM 48 l.103 */
+export const magieDeLArmeSchema = enumNomme({ requise: 'arme déjà magique', absente: 'arme sans magie' });
+
 /** Ce qui touche le porteur, testé par la Condition `armeAdverse` : le contact du corps (mains nues, arme naturelle) ou la
  *  matière de l'arme adverse. LRCC 23 l.245 ; LDB 62 l.28 */
 export const armeAdverseSchema = enumNomme({ corps: 'contact du corps', ...LIBELLES_DES_MATIERES });
@@ -1901,7 +1908,10 @@ export const periodeDeDoseSchema = enumNomme({
 });
 
 /** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
-export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour' });
+export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', aube: 'jusqu’à l’aube, l’effet dissipé' });
+
+/** Le camp d'une créature invoquée, vu du lanceur ; absent, le sien. LDB 46 l.93 ; RM 48 l.443 */
+export const campDeLInvocationSchema = enumNomme({ lanceur: 'celui du lanceur', neutre: 'neutre', adverse: 'adverse' });
 
 /** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 */
 export const rechargeSchema = nommerChamps(z.strictObject({

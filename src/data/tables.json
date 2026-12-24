@@ -16671,7 +16671,7 @@
                                   "id": "chasseur-de-primes-dslf"
                                 },
                                 "count": 1,
-                                "allyOfCaster": false
+                                "camp": "adverse"
                               },
                               {
                                 "op": "leverLEffetDurable",
@@ -19646,7 +19646,7 @@
                           "id": "hors-la-loi-dslf"
                         },
                         "count": 2,
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       },
                       {
                         "op": "leverLEffetDurable",
@@ -19698,7 +19698,7 @@
                           "id": "chef-de-hors-la-loi-dslf"
                         },
                         "count": 1,
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       },
                       {
                         "op": "summon",
@@ -19706,7 +19706,7 @@
                           "id": "hors-la-loi-dslf"
                         },
                         "count": 4,
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       },
                       {
                         "op": "leverLEffetDurable",
@@ -45979,6 +45979,512 @@
             "op": "rollTable",
             "table": {
               "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "invocations-sans-nom",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Invocations sans nom",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nameless-summons-table",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a467a65c746b9171"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.437-445"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "borneHauteOuverte": true,
+    "borneBasseOuverte": true,
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "invocations-sans-nom"
+      }
+    },
+    "entries": [
+      {
+        "id": "invocation-membre-de-demon",
+        "min": null,
+        "max": -5,
+        "label": "Membre d’un Démon majeur",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "–5 or worse",
+              "col": "Entity",
+              "sum": "24269a9787b68f3e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "kill"
+          }
+        ]
+      },
+      {
+        "id": "invocation-hostile",
+        "min": -4,
+        "max": 0,
+        "label": "Entité hostile",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "–4 to –0",
+              "col": "Entity",
+              "sum": "41f8bc30f0080279"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "entite-sans-nom"
+            }
+          }
+        ]
+      },
+      {
+        "id": "invocation-neutre",
+        "min": 1,
+        "max": 4,
+        "label": "Entité neutre",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "+0 to +4",
+              "col": "Suitable Gift",
+              "sum": "fbd59f7c6945b953"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "entite-sans-nom-neutre"
+            }
+          }
+        ],
+        "maison": "Un total nul vient toujours d’un DR négatif : il se lit « –0 »."
+      },
+      {
+        "id": "invocation-favorable",
+        "min": 5,
+        "max": 9,
+        "label": "Entité favorable",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "+5 to +9",
+              "col": "Suitable Gift",
+              "sum": "39060d9950ebe12a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "entite-sans-nom-favorable"
+            }
+          }
+        ]
+      },
+      {
+        "id": "invocation-demon-majeur",
+        "min": 10,
+        "max": null,
+        "label": "Démon majeur",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "+10 or better",
+              "col": "Entity",
+              "sum": "1d6e27dc2729fde3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demons-majeurs-profil-generique"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ],
+        "maison": "Le Démon majeur vient parler : il arrive neutre, et la scène le rend hostile si son exigence est refusée."
+      }
+    ]
+  },
+  {
+    "id": "entite-sans-nom",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Entité sans nom",
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.442-444"
+    },
+    "maison": "Démon mineur ou esprit : tiré au sort entre les quatre que le livre nomme ou que le bestiaire porte.",
+    "die": {
+      "n": 1,
+      "sides": 4
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": 1,
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": 1,
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "spectre-de-cairn"
+            },
+            "count": 1,
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "banshee"
+            },
+            "count": 1,
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entite-sans-nom-neutre",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Entité sans nom, neutre",
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.442-444"
+    },
+    "maison": "Démon mineur ou esprit : tiré au sort entre les quatre que le livre nomme ou que le bestiaire porte.",
+    "die": {
+      "n": 1,
+      "sides": 4
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "spectre-de-cairn"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "banshee"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entite-sans-nom-favorable",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Entité sans nom favorable",
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.442-444"
+    },
+    "maison": "Démon mineur ou esprit : tiré au sort entre les quatre que le livre nomme ou que le bestiaire porte.",
+    "die": {
+      "n": 1,
+      "sides": 4
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "spectre-de-cairn"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "banshee"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
             }
           }
         ]

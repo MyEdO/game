@@ -24,7 +24,9 @@ import type {
   CoupDeTouche,
   CoupDuMarin,
   DecisionDeCritique,
+  CritiqueVoulu,
   DeviationCtx,
+  IllusionDeCritique,
   PendingBladeTrap,
   FreeAttackFreeze,
   BladeTrapFreeze,
@@ -445,7 +447,9 @@ import {
   type PerteHorsCoup,
   opSansObjet,
   difficulteDeLaGardeParFM,
+  durationFromCtx,
   incomingAttackLines,
+  type SortDeLIllusion,
 } from '../engine/ops';
 import { applySummon } from './summonFlow';
 import { payerLUsage, runConsumable } from './consumableFlow';
@@ -693,7 +697,7 @@ import {
   porteurDeCritique,
   regimeDePorteur,
   type OrigineCritique,
-  REGIMES_DE_CRITIQUE,
+  severiteDuPorteur,
   type OptionsCritique,
   critiqueTriviale,
   type CompteDesCritiques,
@@ -703,6 +707,7 @@ import {
   critTableRows,
   type CriticalResolved,
   type CritTableKey,
+  opsIllusoires,
 } from '../engine/critical';
 import { deDeLaTableTiree, facesDuDe, findTableEntry } from '../engine/tables';
 import {
@@ -729,6 +734,7 @@ import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire'
 import {
   traumaAvecConvalescence,
   dechirureFractureFicheId,
+  poserDesSequellesPassageres,
   poserLesSequelles,
   maxFingersLostForWeapon,
   plaiesDuCoup,
@@ -892,7 +898,7 @@ import {
   sourceCombattant,
 } from '../engine/psychology';
 import { ouvrirLeTrauma, subirLaTerreur } from './cibleAcquise';
-import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
+import { appliquerLaBrancheDePsychologie, reussirLePremierTest } from './encounterPsychFlow';
 import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
 import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
@@ -3081,7 +3087,7 @@ export function critSeverityDecl(
   }
   return {
     tableId: tableDeSeverite(jeu, critTableKeyFor(location), cat),
-    mod: REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat) + severite, clamp: 'minimum',
+    mod: severiteDuPorteur(jeu, target, overkill, cat) + severite, clamp: 'minimum',
   };
 }
 
@@ -3458,7 +3464,7 @@ export function applyStructureCriticalToTarget(
   // AA 10 l.114 ; AA 07 l.36 ; LDB 18 l.17.
   const table: CascadeTableDecl = {
     tableId: STRUCTURE_CRIT_TABLE, forcedRoll,
-    mod: REGIMES_DE_CRITIQUE[jeuDeCritique(false, catalogue)].severite(target, overkill, catalogue), clamp: 'minimum',
+    mod: severiteDuPorteur(jeuDeCritique(false, catalogue), target, overkill, catalogue), clamp: 'minimum',
   };
   const rolled = rollTableStep(table, battleRng(), { get });
   const outcome = lireCritiqueDeStructure(rolled.die, catalogue);
@@ -4270,10 +4276,32 @@ export function recompterLeCoupDevie(get: Get, set: SetFn, porteur: Combatant, l
   });
 }
 
+/** La Blessure critique illusoire que le Sort `sort` fait croire à `porteur` à `lieu` : tirée à son tableau, ses États et ses
+ *  séquelles partent avec lui. RM 48 l.403-405 */
+function croireLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLocation, { sauf, mortelle, sort }: IllusionDeCritique, log: EntreeDuJournal[]): void {
+  const cat = get().catalogue;
+  const { crit } = resolveCritSeverity(porteur, lieu, 0, undefined, undefined, { get });
+  const ctx: Omit<OpsCtx, 'rng'> = {
+    ...sort, idNeuf: get().forgerUnId, now: get().gameTime, location: lieu, auteurId: null, catalogue: cat,
+    ...(crit.membreAleatoire ? { membreAleatoire: crit.membreAleatoire } : {}),
+  };
+  const rounds = sort.defaultDurationRounds;
+  const { immediates, auxDes } = partagerLesOpsDuCritique(porteur, crit.critique.mortelle
+    ? [{ op: 'condition', id: mortelle, carried: true, sansSuite: true }]
+    : opsIllusoires(crit.ops, sauf, rounds), ctx);
+  log.push({ sorte: 'critique', critique: crit.critique }, ...appliquerLesOps(porteur, immediates, ctx));
+  if (crit.critique.mortelle) return;
+  log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx)));
+  if (porteur.items?.length) recomputeLoadout(porteur, cat);
+  if (auxDes.length) ouvrirLesDes(get, set, porteur, auxDes, { ...ctx, rng: RNG_FERME });
+  if (crit.testFlow) routeTriggeredTest(get, set, porteur, porteur, reecrireLesOps(crit.testFlow, (o) => opsIllusoires([o], sauf, rounds)), { ...ctx, rng: battleRng() });
+}
+
 /** La Blessure critique que `voulu` impose à `porteur` à `lieu`, nommée ou tirée à son tableau modifié, sauf si l'armure
  *  l'ignore. ADE II 04 l.343 ; AA 12 l.57 ; AA 10 l.397 */
-function imposerLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLocation, voulu: Pick<DeviationCtx, 'severite' | 'entree'>, log: EntreeDuJournal[]): void {
+function imposerLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLocation, { illusion, ...voulu }: CritiqueVoulu, log: EntreeDuJournal[]): void {
   const cat = get().catalogue;
+  if (illusion) return croireLeCritique(get, set, porteur, lieu, illusion, log);
   if (critiqueIgnore({ origine: 'imposee', relance: false }, 0, porteur, lieu, cat)) ecarterLeCritique(porteur, lieu, log, cat);
   else applyCritAndFinalize(get, set, porteur, lieu, 0, 'imposee', log, voulu, undefined, instantaneAvantLeCoup(porteur));
 }
@@ -4283,15 +4311,16 @@ function imposerLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLo
  *  combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). CRB 037 l.45 ; DSLF 090 l.11,
  *  l.31 ; LDB 63 l.30 ; AA 12 l.57 */
 export function subirUneBlessureCritique(
-  get: Get, set: SetFn, porteur: Combatant, { lieu, severite, entree }: Extract<GameOp, { op: 'blessureCritique' }>, log: EntreeDuJournal[],
+  get: Get, set: SetFn, porteur: Combatant, { lieu, severite, entree, illusoire }: Extract<GameOp, { op: 'blessureCritique' }>, log: EntreeDuJournal[], sort: SortDeLIllusion,
 ): void {
   if (porteur.dead) return;
   if (severite === 'prixDeLObjet') throw new Error(`Blessure critique de « ${porteur.label} » au prix d’un objet qu’aucune composition n’a figé (flowDeLActivite).`);
+  const voulu: CritiqueVoulu = { ...(severite === undefined ? {} : { severite }), ...(entree === undefined ? {} : { entree }), ...(illusoire ? { illusion: { ...illusoire, sort } } : {}) };
   if (lieu === 'corps') {
-    imposerLeCritique(get, set, porteur, lieu, { severite, entree }, log);
+    imposerLeCritique(get, set, porteur, lieu, voulu, log);
     return;
   }
-  ouvrirAuSlotLibre(get, set, () => pousserLaNouvelleLocalisation(get, set, porteur, 'localisationDeCritique', { ...(severite === undefined ? {} : { severite }), ...(entree === undefined ? {} : { entree }) }, lieu === 'aleatoire' ? undefined : TABLES_DE_MEMBRE[lieu]));
+  ouvrirAuSlotLibre(get, set, () => pousserLaNouvelleLocalisation(get, set, porteur, 'localisationDeCritique', voulu, lieu === 'aleatoire' ? undefined : TABLES_DE_MEMBRE[lieu]));
 }
 
 /** Coup finalisé : Premier sang (#471), 0 PB → À Terre (LDB 18 l.15), puis levée des liens d'une cible hors
@@ -8043,7 +8072,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // la zone ne se résout pas, tour gâché). En 'self', le chemin `cast` normal déclenche le summon (`applyCast`)
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La `target.kind='area'` d'un
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
-    const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
+    const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && (o.camp ?? 'lanceur') === 'lanceur');
     const rounds = !ready && !hasAllySummon && supportUid === undefined && !refusDeFocalisation(enemy, data, get().catalogue)
       ? roundsDeFocalisationAttendus(enemy, data, { ...jetNaturelDeFocalisation(get(), enemy, data, get().catalogue), soutien: soutienDeLaFocalisation(get(), enemy, data, get().catalogue) }, get().catalogue) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
@@ -9638,7 +9667,7 @@ function programmerLaReconstitution(
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
   const respawn: ScheduledRespawn = {
     caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
-    summon: { porteur, count: nombre, allyOfCaster: op.allyOfCaster },
+    summon: { porteur, count: nombre, camp: op.camp },
   };
   set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
   const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: campOf(actor), raison: 'reconstitution', valeur: 1 };
@@ -12158,6 +12187,8 @@ function passeDePsy(get: Get, set: SetFn, collect: (get: Get, c: Combatant, roun
     if (isOutOfAction(c, get().catalogue)) continue;
     for (const t of collect(get, c, round)) {
       const due = psychDueFor(get, c, t, round);
+      const reussi = reussirLePremierTest(get, c, due.decl, round);
+      if (reussi) { journaliserPsy(get, set, c, t.kind, reussi); continue; }
       const row = surfaceRow(get, c.id, due.row);
       if (row.interactive) surfacees.push({ ...due, row });
       else resoudreEnLigne(get, set, c, due.decl, row);
@@ -13300,7 +13331,7 @@ export const TABLES = {
       if (!porteur || porteur.dead) return {};
       const lieu = localisationTiree(step.table?.result?.id);
       const applique: Applique = [];
-      imposerLeCritique(get, set, porteur, lieu, { severite: step.meta?.severite, entree: step.meta?.entree }, applique);
+      imposerLeCritique(get, set, porteur, lieu, { severite: step.meta?.severite, entree: step.meta?.entree, illusion: step.meta?.illusion }, applique);
       return { applique };
     },
     /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la

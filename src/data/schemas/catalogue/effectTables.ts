@@ -13,7 +13,7 @@ type RangeeNommee = { table: EffectTable; rangee: EffectTableRow & { id: string 
 type EffectTableLue = Omit<EffectTable, 'entries'> & { entries: (EffectTableRow & { min: number; max: number })[] };
 
 const projeterTable = (table: EffectTable): EffectTableLue => {
-  const entries = table.borneHauteOuverte
+  const entries = table.borneHauteOuverte || table.borneBasseOuverte
     ? tableOuverte(table.entries)
     : table.entries.map((rangee, i) => ({
       ...rangee,

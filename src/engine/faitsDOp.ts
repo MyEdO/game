@@ -4,6 +4,9 @@ import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
+import { slBonus } from './formule';
+import { dechirureFractureFicheId, traumaAvecConvalescence, type SequelleNeuve } from './trauma';
+import { bonus, effectiveChar } from './characteristics';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { deDivise, findTableEntry } from './tables';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
@@ -310,6 +313,8 @@ interface ChampsDOp {
   rollThreshold: 'jet';
   intoxicate: 'ivresse';
   reduceDiseaseDays: 'jours';
+  abregerLaFracture: 'jours';
+  fracturer: 'convalescence';
   wounds: 'localisation';
   removeShipPoste: 'poste';
   disarm: 'main';
@@ -374,9 +379,9 @@ function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
   return 1 + (o.extraRollsPerStep ? choisis * o.extraRollsPerStep : 0);
 }
 
-/** Modificateur fixe du tirage, augmenté de l’ampleur des DR négatifs si l’op le demande. */
+/** Modificateur fixe du tirage, augmenté du DR, ou de l’ampleur d’un DR négatif, si l’op le demande. */
 const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
-  (o.mod ?? 0) + (o.addNegativeSL ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
+  (o.mod ?? 0) + (o.drAjoute === 'signe' ? ctx.issue?.sl ?? 0 : o.drAjoute === 'negatif' ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
 
 /** Le diviseur du dé de l’op, s’il en est un (`deDivise`). ADE II 04 l.293 */
 const diviseurDeTirage = (o: OpDeTirage): number | undefined => ('diviseur' in o ? o.diviseur : undefined);
@@ -511,6 +516,12 @@ function enJeuApres(avant: readonly GameOp[], target: Combatant, ctx: OpsCtx): {
   return { objets, target: { ...target, items: [...(target.items ?? []).filter((it) => !uids.includes(it.uid)), ...objets] }, ctx: { ...ctx, objet: uids } };
 }
 
+/** La fracture que pose l'op, son dé de convalescence encore dû. RM 48 l.273 */
+export function fractureDeLOp(o: Extract<GameOp, { op: 'fracturer' }>, target: Combatant, ctx: OpsCtx): SequelleNeuve {
+  const [lieu, cat] = [ctx.location ?? 'corps', catalogueDu(ctx)];
+  return traumaAvecConvalescence(dechirureFractureFicheId('fracture', o.gravite, lieu), bonus(effectiveChar(target, 'endurance', cat)), lieu, cat);
+}
+
 /** Les dés qu'une op déclare en propre, hors ceux de ses formules (`desDesFormules`) : `demandesDeDes` les annonce à la porte,
  *  `de(…)` d'`applyOps` les relit une fois tombés. #1508 */
 const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, target: Combatant, ctx: OpsCtx, avant: readonly GameOp[], rang: number) => DeDeclare<ChampsDOp[K]>[] } = {
@@ -529,6 +540,14 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   reduceDiseaseDays: (o): DeDeclare<ChampsDOp['reduceDiseaseDays']>[] => (o.dice
     ? [{ champ: 'jours' as const, spec: o.dice, libelle: t('op.maladieRaccourcie.de'), unite: 'jours' }]
     : []),
+  // RM 48 l.35
+  abregerLaFracture: (o, _target, ctx): DeDeclare<ChampsDOp['abregerLaFracture']>[] =>
+    [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.dicePerSL) }, libelle: t('op.fractureAbregee.de'), unite: 'jours' }],
+  // LDB 18 l.202
+  fracturer: (o, target, ctx): DeDeclare<ChampsDOp['fracturer']>[] => {
+    const { joursDus } = fractureDeLOp(o, target, ctx);
+    return joursDus ? [{ champ: 'convalescence', spec: joursDus.de, libelle: t('op.fracture.deConvalescence'), unite: 'jours' }] : [];
+  },
   rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
   // MDG 13 l.765
   removeShipPoste: (o, target, ctx): DeDeclare<ChampsDOp['removeShipPoste']>[] => {
