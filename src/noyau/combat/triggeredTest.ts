@@ -1141,6 +1141,16 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
   }
 }
 
+/** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures par quelque voie que ce soit
+ *  (`setWoundsLostHook`). LDB 85 l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.74 */
+export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number): void {
+  const { battle } = get();
+  if (porteurParId(get(), c.id) !== c) return;
+  const lines: EntreeDuJournal[] = [];
+  emitCombatEvent('onWoundLoss', { get, set, battle: inBattleId(battle, c.id) ? battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { woundsDealt, rng: battleRng() } });
+  enfilerAuJournal(get, set, lines, c.id);
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['testDeclencheEnBande', 'testDeclenche', 'choixDeclenche', 'personneChoisie', 'cibleAcquise', 'traitDeTraumatisme', 'ciblesDeLEffet'] as const;
 

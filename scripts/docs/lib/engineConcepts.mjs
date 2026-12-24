@@ -143,6 +143,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/navalTraits.ts', 'Traits navals'],
   ['src/engine/ops.ts', "GameOp : vocabulaire d'effet unifié"],
   ['src/engine/opsDuCycleCertain.ts', 'Ops de conséquence certaine d’un cycle de symptôme'],
+  ['src/engine/formesAuChoix.ts', 'Formes au choix d’un Sort : ce que le lanceur choisit au lancement'],
   ['src/engine/optionsDuLancement.ts', 'Options de Surincantation offertes à un lancement'],
   ['src/engine/oups.ts', 'Maladresses, Colère des Dieux'],
   ['src/engine/opAChoix.ts', 'Op au choix du porteur : ses options et sa décision'],

@@ -11,11 +11,16 @@
 import { type Combatant } from '../../engine/types';
 import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { appliquerLesOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
+import {
+  appliquerLesOps,
+  type ContexteDOps,
+  type OpsCtx,
+  durationFromCtx,
+} from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { evalCondition, executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type ConditionCtx } from '../../engine/flowCore';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 
 
 /** SOURCE UNIQUE du `ConditionCtx` de combat : vues des acteurs + l'`OpsCtx` de la touche/du Round (géométrie
@@ -31,6 +36,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, enPleineLumiere: ctx.enPleineLumiere, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
     alliesAuContact: ctx.alliesAuContact,
+    ...(ctx.sourceSpellId ? { sortEnJeu: { durable: durationFromCtx(ctx).scale !== 'permanent', protecteur: entreeDe('spells', ctx.sourceSpellId, cat)?.protection === true } } : {}),
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
     target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat), victime: buildActorView(ctx.victime, cat),
     get monde() { return monde?.(); },

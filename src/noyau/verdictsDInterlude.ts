@@ -179,7 +179,7 @@ import {
   canCastFromGrimoire,
   learnableSpells,
   rituelJouable,
-  ouvertAuxGroupes,
+  sortAccessible,
 } from '../engine/grimoire';
 import { refusDuRituel } from './rituelFlow';
 import { sortDeLaFiche, sortsLiables } from '../engine/lecture';
@@ -1559,9 +1559,9 @@ const acheveSansCapacite = (t: Pick<TrappingData, 'artefact' | 'specsSource'>): 
   !!t.artefact && (!t.specsSource || porteUnSort(t) || viseUnGroupe(t));
 
 /** Les Sorts qu'un artisan lie à un ouvrage commandé : la Magie mineure, les Arcanes et les Domaines des Vents, hors des
- *  Rituels et des Sorts réservés à un Groupe (`ouvertAuxGroupes`). ADE II 04 l.65, l.402-416 */
+ *  Rituels et des Sorts réservés à un Groupe (`sortAccessible`). ADE II 04 l.65, l.402-416 */
 export const sortsEnCommande = (cat: Catalogue): EntreeDuDataset<'spells'>[] =>
-  collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && !s.isRitual && ouvertAuxGroupes([], s, cat)
+  collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && !s.isRitual && sortAccessible([], s, cat)
     && (s.domainId ? !!entreeDe('domains', s.domainId.id, cat)?.windModifiers : s.family === 'mineure' || !!s.commun));
 
 /** L'ouvrage `t` au Sort ou au Groupe et aux capacités que choisit `c`. ADE II 04 l.79 */
