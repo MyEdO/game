@@ -5,6 +5,7 @@
  */
 import {
   butsAuSol,
+  campDuGroupe,
   campOf,
   catalogueDu,
   itemLabel,
@@ -22,12 +23,16 @@ import { ligne, type Ligne } from './elements';
 
 type EtatEnBataille = Jeu & { readonly catalogue?: Catalogue };
 
+/** Les comptes `comptes` de chaque camp de la rencontre, dits au camp du groupe (`campDuGroupe`) : les siens, et ceux d'en face. */
+const nousEtEux = (etat: Jeu, { groupe, ennemis }: ButAuSol['debout']): { nous: number; eux: number } =>
+  (campDuGroupe(etat) === 'groupe' ? { nous: groupe, eux: ennemis } : { nous: ennemis, eux: groupe });
+
 /** Un compte de lieux, à l'accord de son nombre. */
 const lieux = (n: number): string => t(n > 1 ? 'ecran.objectif.lieux' : 'ecran.objectif.lieu', { n });
 
 /** L'état des objets du scénario de la bataille : les lieux qui restent à fouiller, l'objet seul au sol ou chez son porteur,
  *  ou le compte de ceux au sol et de chaque camp. */
-function etatDesObjets(battle: NonNullable<Jeu['battle']>, buts: readonly ButAuSol[], cat: Catalogue): string[] {
+function etatDesObjets(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readonly ButAuSol[], cat: Catalogue): string[] {
   const aFouiller = buts.filter((b) => b.aFouiller);
   if (aFouiller.length) return [t('ecran.objectif.aFouiller', { lieux: aFouiller.map((b) => b.nom!).join(', ') })];
   const auSol = buts.filter((b) => b.objet);
@@ -38,56 +43,58 @@ function etatDesObjets(battle: NonNullable<Jeu['battle']>, buts: readonly ButAuS
       ? t('ecran.objectif.objetPorte', { objet: dataLabel(itemLabel(seul.objet, cat)), qui: dataLabel(seul.c.label) })
       : t('ecran.objectif.objetAuSol', { objet: auSol[0].nom! })];
   }
-  const nous = portes.filter(({ c }) => campOf(c) === 'groupe').length;
+  const nous = portes.filter(({ c }) => campOf(c) === campDuGroupe(etat)).length;
   return battle.scenario?.objets.length ? [t('ecran.objectif.objets', { sol: auSol.length, nous, eux: portes.length - nous })] : [];
 }
 
 /** L'état des buts de la bataille : chaque arrivée et son compte, le lieu seul et ses deux comptes, ou les lieux tenus par
  *  chaque camp, et le dernier Round ; puis ses objets (`etatDesObjets`), dont l'arrivée se dit par leur porteur. */
-function etatDesButs(battle: NonNullable<Jeu['battle']>, buts: readonly ButAuSol[], cat: Catalogue): string[] {
+function etatDesButs(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readonly ButAuSol[], cat: Catalogue): string[] {
   const vc = battle.victoryCondition;
   if (vc?.type === 'tenirLesZones') {
-    const { groupe, ennemis } = lieuxTenus(buts);
     const [seul] = buts;
+    const { nous, eux } = nousEtEux(etat, buts.length === 1 ? seul.debout : lieuxTenus(buts));
     return [
       buts.length === 1
-        ? t('ecran.objectif.lieuDispute', { lieu: seul.nom!, nous: seul.debout.groupe, eux: seul.debout.ennemis })
-        : t('ecran.objectif.lieuxTenus', { nous: lieux(groupe), eux: ennemis }),
+        ? t('ecran.objectif.lieuDispute', { lieu: seul.nom!, nous, eux })
+        : t('ecran.objectif.lieuxTenus', { nous: lieux(nous), eux }),
       t('ecran.objectif.fin', { round: vc.auRound }),
     ];
   }
   return [
     ...buts.flatMap(({ arrivee, debout }) => (arrivee && !arrivee.avecLObjet
-      ? [t(arrivee.camp === 'groupe' ? 'ecran.objectif.arriveeDuGroupe' : 'ecran.objectif.arriveeDesEnnemis', { n: debout[arrivee.camp], nombre: arrivee.nombre })]
+      ? [t((arrivee.camp === 'groupe') === (campDuGroupe(etat) === 'groupe') ? 'ecran.objectif.arriveeDuGroupe' : 'ecran.objectif.arriveeDesEnnemis', { n: debout[arrivee.camp], nombre: arrivee.nombre })]
       : [])),
-    ...etatDesObjets(battle, buts, cat),
+    ...etatDesObjets(etat, battle, buts, cat),
   ];
 }
 
-/** La ligne de l'objectif de la bataille de `etat` : le nom de son scénario, puis la phrase du rôle du groupe tant que
+/** La ligne de l'objectif de la bataille de `etat` : le nom de son scénario, puis la phrase de son camp (`campDuGroupe`) tant que
  *  personne n'est à un de ses buts au Round 1, ou qu'il n'en a aucun ; sinon l'état de ses buts (`etatDesButs`). */
 export function ligneDeLObjectif(etat: EtatEnBataille): Ligne[] {
   const { battle } = etat;
   if (!battle) return [];
   const cat = catalogueDu(etat);
   const buts = butsAuSol(etat, battle.victoryCondition, battle, etat.scene, cat);
-  const dit = etatDesButs(battle, buts, cat).join(' ');
+  const dit = etatDesButs(etat, battle, buts, cat).join(' ');
   const { scenario } = battle;
   if (!scenario) return dit ? [ligne('objectif', dit)] : [];
   const aLOuverture = battle.round === 1 && buts.every(({ arrivee, debout }) => (arrivee ? !debout[arrivee.camp] : !debout.groupe && !debout.ennemis));
-  return [ligne('objectif', t('ecran.objectif.scenario', { nom: scenario.label, etat: aLOuverture || !dit ? scenario.consigne : dit }))];
+  return [ligne('objectif', t('ecran.objectif.scenario', { nom: scenario.label, etat: aLOuverture || !dit ? scenario.annonce[campDuGroupe(etat) === 'groupe' ? 'groupe' : 'ennemis'] : dit }))];
 }
 
 /** Ce qui a fini la bataille de `etat` (`BattleState.raison`) ; `null` sans but au sol, avant la fin,
  *  ou à la fuite, que son titre dit. */
-function raisonDeLIssue({ battle }: Jeu): string | null {
+function raisonDeLIssue(etat: Jeu): string | null {
+  const { battle } = etat;
   if (!battle?.over || battle.over === 'fuite' || !battle.raison) return null;
   const { over, raison } = battle;
   if (raison.genre !== 'lieux') return t(`ecran.objectif.raison.${over}.${raison.genre}`);
-  const { round, tenus: { groupe, ennemis } } = raison;
-  return groupe === ennemis
+  const { round, tenus } = raison;
+  const { nous, eux } = nousEtEux(etat, tenus);
+  return nous === eux
     ? t(`ecran.objectif.raison.${over}.egalite`, { round })
-    : t('ecran.objectif.raison.lieux', { round, nous: lieux(groupe), eux: ennemis });
+    : t('ecran.objectif.raison.lieux', { round, nous: lieux(nous), eux });
 }
 
 /** Les libellés de `objets`, chacun une fois, suivi de son compte. */
@@ -101,7 +108,7 @@ function comptes(objets: readonly ItemInstance[], cat: Catalogue): string {
 function gainDuScenario(etat: EtatEnBataille): string | null {
   const { battle } = etat;
   if (!battle?.over) return null;
-  const lots = battle.combatants.filter((c) => campOf(c) === 'groupe')
+  const lots = battle.combatants.filter((c) => campOf(c) === campDuGroupe(etat))
     .flatMap((c) => objetsDuScenarioPortes(battle, c).flatMap(({ uid }) => lotDeLObjet(c.items!, uid)));
   return lots.length ? t('ecran.objectif.gain', { objets: comptes(lots, catalogueDu(etat)) }) : null;
 }

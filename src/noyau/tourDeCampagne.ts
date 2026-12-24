@@ -52,6 +52,8 @@ import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from '.
 import { dayIndex, dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
 import {
+  compagniesDuParticipant,
+  participantDeLaCompagnie,
   avecLaCompagnie,
   avecLaReserve,
   bandeSortie,
@@ -78,7 +80,16 @@ import {
   leveeAuPlafond,
 } from './compagnies';
 import { checkPartyWiped } from './partyWipe';
-import { bandesDesJoueurs, estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
+import {
+  bandesDesJoueurs,
+  estTenueParUnSiege,
+  joueursDeLaRencontre,
+  nomDuSiege,
+  siegeDeLaCompagnie,
+  siegesDeLaRencontre,
+  tenuParUnHumain,
+  worldSeat,
+} from './sieges';
 import {
   arcsDesRoutes,
   cadreDe,
@@ -94,8 +105,17 @@ import {
   type OuSurLaCarte,
   villeDuLieu,
 } from './worldMap';
-import { avecLaBande, bandeRendue, type BandeRendue } from './partDesCles';
-import { journalAvec } from './journal';
+import {
+  avecLaBande,
+  bandeRendue,
+  memoireAvec,
+  memoireDeLaCompagnie,
+  minuteriesNeuves,
+  parParticipant,
+  type BandeRendue,
+} from './partDesCles';
+import { pourLeLecteur, sansLesNoms } from './visionDuGroupe';
+import { journalAvec, type JournalTenu } from './journal';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail } from './travailDesCompagnies';
 import { estUneAgglomeration, type MarquePosee } from '../engine/croissances';
@@ -169,7 +189,8 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { termeDUneBande } from './chapitreRecap';
 import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
-import { WORLD_STEP_OWNER, type Cloture, type Suite } from './pendings';
+import { WORLD_STEP_OWNER, type Cloture, type ScheduledEffect, type Suite } from './pendings';
+import { marquesDuMonde } from './monde/usable';
 import { listeEt, t } from '../i18n';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { fluxDerive, makeRNG, tirerUn } from '../engine/dice';
@@ -238,9 +259,10 @@ export type OuDeLaRencontre = { lieu: RefDeLieu } | { route: IdDeRoute };
  *  `rencontre` (`fait`, `EtatDeJeu.faitsDuTour`), origine de son issue (MyEdO/game#7008) ; ou la visite de son site par la
  *  compagnie en expédition `visite`, tenue par un siège (`rencontreAuxDesDuMonde`) ou aux dés du monde derrière une
  *  séquence qui attend (`visiterOuAttendre`), à son lieu, et le rang de son fait `arrivee` ou `expedition-partie`
- *  (MyEdO/game#7015, MyEdO/game#7201). Une rencontre jouée garde ceux qui l'ont fuie (`enfuis`, `finalizeBattle`).
+ *  (MyEdO/game#7015, MyEdO/game#7201). Une rencontre jouée garde ceux qui l'ont fuie (`enfuis`, `finalizeBattle`), et ce que
+ *  chaque camp a lu de son scénario (`introductions`, `introductionAdverse`).
  *  MyEdO/game#7467 */
-export type RencontreDuTour = (({ lieu: RefDeLieu } | { route: IdDeRoute; minute: number }) & { camps: readonly [IdDeCompagnie[], IdDeCompagnie[]]; fait: number; enfuis?: readonly string[] })
+export type RencontreDuTour = (({ lieu: RefDeLieu } | { route: IdDeRoute; minute: number }) & { camps: readonly [IdDeCompagnie[], IdDeCompagnie[]]; fait: number; enfuis?: readonly string[]; introductions?: readonly [string, string] })
   | { visite: IdDeCompagnie; lieu: RefDeLieu; fait: number };
 
 /** Ce qui a fait choisir à l'IA l'ordre d'une compagnie : son but et le lieu qu'il vise. MyEdO/game#5956 */
@@ -683,9 +705,10 @@ export function gesteDeGuetter(s: Jeu, compagnie: IdDeCompagnie, route: MapRoute
   return { geste: { verbe: 'ordonner', args: [compagnie, ordre] }, refus: refusDOrdonner(s, compagnie, ordre), donne };
 }
 
-/** Les compagnies que tient le siège `siege` (`siegeDeLaCompagnie`), hors de celles qu'aucun siège ne mène (`compagnieTenante`). */
+/** Les compagnies que tient le siège `siege` (`siegeDeLaCompagnie`), hors de celles qu'aucun siège ne mène (`compagnieTenante`) et
+ *  de celles sans membre, la bande d'un autre joueur dans une partie dérivée (`partieDeLaBande`) comprise. */
 const compagniesDuSiege = (s: Jeu, siege: number): Compagnie[] =>
-  s.compagnies.filter((c) => siegeDeLaCompagnie(s, c.id) === siege && !compagnieTenante(s, c.id));
+  s.compagnies.filter((c) => siegeDeLaCompagnie(s, c.id) === siege && !compagnieTenante(s, c.id) && effectifDeLaCompagnie(s, c.id).length > 0);
 
 /** Une compagnie du siège `siege` attend-elle son ordre : chez son joueur (`bandeSortie`), ou une offre d'ordres
  *  (`offreDOrdres`) et aucun ordre donné. PUR. */
@@ -1081,18 +1104,18 @@ function seBattent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Pick<Compagnie, '
 /** Les deux camps des compagnies `presentes`, dans leur ordre, parmi celles qui se battent avec une autre (`battent`,
  *  `seBattent` lié à l'endroit) : au premier, la première et chaque suivante qui ne se bat avec aucune du premier ; au
  *  second, chaque suivante qui se bat avec toutes celles du premier et avec aucune du second ; celle que ni l'un ni l'autre n'admet attend une rencontre suivante (N camps,
- *  MyEdO/game#5210). Une compagnie tenue par un siège (`estTenueParUnSiege`) passe avant les autres et n'entre qu'au
- *  premier (MyEdO/game#5221, plan du lot B § « Choix de G2 »). `null` quand le second est vide. Partage d'un lieu et
+ *  MyEdO/game#5210). La compagnie du groupe passe la première, puis celles que tient un siège (`estTenueParUnSiege`), avant
+ *  les autres (MyEdO/game#5221, plan du lot B § « Choix de G2 » ; MyEdO/game#6358). `null` quand le second est vide. Partage d'un lieu et
  *  d'une route. Puis chaque présente restée hors des deux camps entre à la fin de celui qui la rallie (`seRallie`) contre
  *  l'autre, l'un et l'autre tels que les a formés le partage. PUR. MyEdO/game#6081 ; MyEdO/game#7129 ; MyEdO/game#7191 */
 function campsDe(s: Jeu, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): Extract<RencontreDuTour, { camps: unknown }>['camps'] | null {
   const combattantes = presentes.filter((c) => presentes.some((d) => battent(c, d)));
-  const tenue = (c: Compagnie): boolean => estTenueParUnSiege(s, c.id);
+  const passage = (c: Compagnie): number => (c.id === s.compagnieDuGroupe ? 0 : estTenueParUnSiege(s, c.id) ? 1 : 2);
   const premier: Compagnie[] = [];
   const second: Compagnie[] = [];
-  for (const c of [...combattantes.filter(tenue), ...combattantes.filter((d) => !tenue(d))]) {
+  for (const c of [...combattantes].sort((a, b) => passage(a) - passage(b))) {
     if (!premier.some((d) => battent(c, d))) premier.push(c);
-    else if (!tenue(c) && premier.every((d) => battent(c, d)) && !second.some((d) => battent(c, d))) second.push(c);
+    else if (premier.every((d) => battent(c, d)) && !second.some((d) => battent(c, d))) second.push(c);
   }
   if (!second.length) return null;
   const rallie = seRallie(s, battent);
@@ -2058,7 +2081,17 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   /** Ce que rend la compagnie du groupe de la partie dérivée, ceux qu'on y a abattus compris ; absent quand elle n'est
    *  pas de l'affaire. MyEdO/game#5325 */
   bande?: BandeRendue;
-} & ({ issue: IssueDuGroupe | 'impasse'; compagnies: Compagnie[]; enfuis: readonly string[] } | { site: EtatDuSite });
+} & ({
+  issue: IssueDuGroupe | 'impasse';
+  compagnies: Compagnie[];
+  enfuis: readonly string[];
+  /** Les minuteries de la partie, hors de celles du groupe rendu. MyEdO/game#6358 */
+  minuteries: ScheduledEffect[];
+  /** Ce que chaque camp a lu de son scénario (`introductionAdverse`). MyEdO/game#6358 */
+  introductions?: readonly [string, string];
+  /** Les drapeaux de la partie. MyEdO/game#6358 */
+  drapeaux: Jeu['flags'];
+} | { site: EtatDuSite });
 
 /** Les compagnies de l'affaire `r` : celles de ses deux camps, ou la compagnie en visite. */
 export const compagniesDe = (r: RencontreDuTour): IdDeCompagnie[] => ('visite' in r ? [r.visite] : [...r.camps[0], ...r.camps[1]]);
@@ -2147,12 +2180,15 @@ type PartieDeLAffaire = Parameters<typeof bandeRendue>[0] & Pick<Jeu, 'tourDeCam
  *  les unes se jugent avec les membres du rapport, les autres sont restés au monde. PUR. */
 function bandeDeLAffaire(partie: PartieDeLAffaire): BandeRendue {
   const { possessions: _possessions, detenus: _detenus, journal: _journal, ...bande } = bandeRendue(partie, (id) => id === partie.compagnieDuGroupe);
-  return bande;
+  return { ...bande, scheduledEffects: bande.scheduledEffects.filter((e) => e.participant === undefined || estDuGroupeRendu(partie, e)) };
 }
 
 /** Les biens que tiennent les héros de `party` et leurs gens, tels que la partie dérivée `partie` les laisse. PUR. MyEdO/game#7728 */
 const biensRendus = (partie: PartieDeLAffaire, party: readonly Combatant[]): RapportDeRencontre['biens'] =>
   biensTenus(partie).filter(({ heroId }) => party.some((h) => h.id === heroId)).map(({ ref, service }) => ({ ref, marques: [...service.marques ?? []] }));
+/** La minuterie `effet` est-elle au participant qui tient le groupe de `partie` ? */
+const estDuGroupeRendu = (partie: PartieDeLAffaire, effet: ScheduledEffect): boolean =>
+  effet.participant === participantDeLaCompagnie(partie, partie.compagnieDuGroupe);
 
 /** Le rapport de l'affaire jouée dans la partie dérivée `partie` (`partieDeLaRencontre`) : d'une rencontre, d'issue
  *  `issue`, où elle se tient et son tour, les compagnies de ses camps, le groupe engagé quand la compagnie du groupe en
@@ -2180,7 +2216,8 @@ export function rapportDeLaRencontre(partie: PartieDeLAffaire, issue?: Extract<R
   const duGroupe = ids.includes(partie.compagnieDuGroupe);
   const party = duGroupe ? [...partie.party] : [];
   return {
-    ...ouDeLaRencontre(rencontre), numero: tour.numero, issue, compagnies, ...(duGroupe ? { bande: bandeDeLAffaire(partie) } : {}), enfuis: ('camps' in rencontre ? rencontre.enfuis : undefined) ?? [],
+    ...ouDeLaRencontre(rencontre), numero: tour.numero, issue, compagnies, ...(duGroupe ? { bande: bandeDeLAffaire(partie) } : {}), drapeaux: partie.flags,
+    minuteries: partie.scheduledEffects.filter((e) => !duGroupe || (e.participant !== undefined && !estDuGroupeRendu(partie, e))), enfuis: ('camps' in rencontre ? rencontre.enfuis : undefined) ?? [], ...('camps' in rencontre && { introductions: rencontre.introductions }),
     party, possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), biens: biensRendus(partie, party), journal: [...partie.journal],
   };
 }
@@ -2191,13 +2228,14 @@ export function rapportDeLaRencontre(partie: PartieDeLAffaire, issue?: Extract<R
 export const rencontreAuxDesDuMonde = (s: Jeu, compagnies: readonly IdDeCompagnie[] = compagniesDe(s.tourDeCampagne!.rencontres[0])): boolean =>
   !compagnies.some((id) => tenuParUnHumain(s, id));
 
-/** Refus d'ouvrir la première affaire de la file de `s` : à une table à room (`net.roomCode`), un siège présent autre que
- *  celui du monde qui la tient (`siegesDeLaRencontre`) et que le siège 0 local ; `null` sinon. PUR. MyEdO/game#5221,
- *  plan du lot B § « Siège distant (G6) » ; MyEdO/game#7015 */
+/** Refus d'ouvrir au monde la première affaire de la file de `s` : à une table à room (`net.roomCode`), un siège présent autre
+ *  que celui du monde la tient seul (`siegesDeLaRencontre`), et la joue chez lui ; `null` sinon, une rencontre de bandes de
+ *  plusieurs joueurs présents (`joueursDeLaRencontre`) comprise. PUR. MyEdO/game#5221,
+ *  plan du lot B § « Siège distant (G6) » ; MyEdO/game#7015 ; MyEdO/game#6358 */
 export function refusDeLaRencontreDistante(s: Jeu): RaisonDuRefus | null {
   const rencontre = garanti(s.tourDeCampagne?.rencontres[0], 'rencontres', 'rencontre en attente du tour');
   const distants = s.net.roomCode === null ? [] : siegesDeLaRencontre(s, compagniesDe(rencontre)).filter((siege) => siege !== 0);
-  return distants.length ? { motif: 'siegeDistant', sieges: distants.map((siege) => nomDuSiege(s.net, siege)) } : null;
+  return distants.length && joueursDeLaRencontre(s).length < 2 ? { motif: 'siegeDistant', sieges: distants.map((siege) => nomDuSiege(s.net, siege)) } : null;
 }
 
 /** `a` et `b` désignent-ils le même endroit : le même lieu, ou la même route. */
@@ -2677,23 +2715,68 @@ function resumerLaRencontre(get: Get, set: Set): void {
   ouvrirLeRound(get, set, rencontre, 1, [allie, ennemi]);
 }
 
-/** Le rapport `rapport` est-il celui de la bande d'un autre joueur que celui du groupe de `s` ? PUR. */
-const dUnAutreJoueur = (s: Jeu, { bande }: RapportDeRencontre): boolean =>
-  bande !== undefined && bande.compagnieDuGroupe !== s.compagnieDuGroupe && bandesDesJoueurs(s).some((b) => b.compagnie === bande.compagnieDuGroupe);
-
-/** Le monde `s` aux compagnies et au groupe `rendus` de l'affaire du rapport `rapport`, où sa bande rend ce qu'elle porte
- *  (`avecLaBande`), son journal ajouté au sien (`Compagnie.memoire`) quand elle est à un autre joueur (`dUnAutreJoueur`) ;
- *  `joue`, les héros de l'affaire. PUR. MyEdO/game#5325 */
-function rendreLaBandeDeLAffaire(s: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, rapport: RapportDeRencontre, joue: (heros: string) => boolean): PatchDeFlux {
-  const { bande } = rapport;
-  if (!bande) return rendus;
-  const tenu = dUnAutreJoueur(s, rapport) ? journalAvec(compagnieParId(s, bande.compagnieDuGroupe)?.memoire ?? { journal: [], reperesDuJournal: [] }, rapport.journal, s) : {};
-  return avecLaBande(s, rendus, { ...bande, ...tenu }, (id) => id === bande.compagnieDuGroupe, joue);
+/** Les compagnies du rapport `rapport`, telles qu'il les rend, de chaque bande d'un autre joueur que celui du groupe de `s` :
+ *  la compagnie de sa bande (`bandesDesJoueurs`), et les siennes. PUR. MyEdO/game#6358 */
+function bandesDuRapport(s: Jeu, rapport: RapportDeRencontre): { compagnie: IdDeCompagnie; siennes: Compagnie[] }[] {
+  const engagees = 'compagnies' in rapport ? rapport.compagnies : s.compagnies.filter((c) => c.id === rapport.bande?.compagnieDuGroupe);
+  return bandesDesJoueurs(s).filter((b) => b.compagnie !== s.compagnieDuGroupe).flatMap(({ participant, compagnie }) => {
+    const ids = new Set(compagniesDuParticipant(s, participant).map((c) => c.id));
+    const siennes = engagees.filter((c) => ids.has(c.id));
+    return siennes.length ? [{ compagnie, siennes }] : [];
+  });
 }
 
-/** Écrit au journal du monde celui du rapport `rapport`, sauf d'un autre joueur (`dUnAutreJoueur`). */
+/** Le journal du rapport `rapport` que garde la bande de compagnie `compagnie`, qui a vu `personnesVues` : sans ce qu'un membre
+ *  d'un autre joueur y prend ou perd, ni le nom de ceux qu'elle n'a jamais vus (`sansLesNoms`), l'introduction du scénario
+ *  à son rôle. PUR. MyEdO/game#6358 */
+function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCompagnie, personnesVues: Jeu['personnesVues']): EntreeDuJournal[] {
+  if (!('compagnies' in rapport)) return rapport.journal;
+  const etat = { party: rapport.party, compagnies: rapport.compagnies, compagnieDuGroupe: s.compagnieDuGroupe };
+  const participant = participantDeLaCompagnie(s, compagnie);
+  const autres = bandesDesJoueurs(s).filter((b) => b.participant !== participant)
+    .flatMap((b) => compagniesDuParticipant(s, b.participant)).flatMap((c) => effectifDeLaCompagnie(etat, c.id));
+  const vues = new Set(Object.values(personnesVues).flatMap((noms) => Object.keys(noms)));
+  const inconnus = new Set(autres.filter((h) => !vues.has(h.id)).map((h) => h.id));
+  const connus = new Set(rapport.compagnies.flatMap((c) => effectifDeLaCompagnie(etat, c.id)).filter((h) => !inconnus.has(h.id)).map((h) => h.label));
+  const noms = new Set(autres.filter((h) => inconnus.has(h.id) && !connus.has(h.label)).map((h) => h.label));
+  const aUnAutre = (e: EntreeDuJournal): boolean =>
+    e.sorte === 'fait' && (e.fait.genre === 'possession' || e.fait.genre === 'argent') && autres.some((h) => h.id === (e.fait as { cible: string }).cible);
+  const { rencontres: [rencontre] } = garanti(s.tourDeCampagne, compagnie, 'tour de l’affaire');
+  const enFace = 'camps' in rencontre && rencontre.camps[1].some((id) => participantDeLaCompagnie(s, id) === participant);
+  return pourLeLecteur(rapport.journal.filter((e) => !aUnAutre(e)), sansLesNoms(noms, enFace && rapport.introductions ? [rapport.introductions] : []));
+}
+
+/** Le monde `s` aux compagnies et au groupe `rendus` de l'affaire du rapport `rapport`, où sa bande rend ce qu'elle porte
+ *  (`avecLaBande`), et chaque bande d'un autre joueur (`bandesDuRapport`) garde à sa mémoire (`Compagnie.memoire`) le journal
+ *  de l'affaire (`journalDeLaBande`), ce qu'elle y a vu, ses minuteries, et les drapeaux posés pendant l'affaire ;
+ *  `joue`, les héros de l'affaire. PUR. MyEdO/game#5325 ; MyEdO/game#6358 */
+function rendreLaBandeDeLAffaire(s: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, rapport: RapportDeRencontre, joue: (heros: string) => boolean): PatchDeFlux {
+  const { bande } = rapport;
+  const bandes = bandesDuRapport(s, rapport);
+  const { minuteries: rendues, drapeaux } = 'issue' in rapport ? rapport : { minuteries: [], drapeaux: {} };
+  const minuteries = minuteriesNeuves(s.scheduledEffects.map(({ participant: _sien, ...effet }) => effet), rendues);
+  const journalDe = (id: IdDeCompagnie, vues: Jeu['personnesVues']): Partial<JournalTenu> =>
+    (bandes.some((b) => b.compagnie === id) ? journalAvec(memoireDeLaCompagnie(s, id), journalDeLaBande(s, rapport, id, vues), s) : {});
+  const patch: PatchDeFlux = bande
+    ? avecLaBande(s, rendus, { ...bande, ...journalDe(bande.compagnieDuGroupe, bande.personnesVues) }, (id) => id === bande.compagnieDuGroupe, joue) : rendus;
+  const autres = bandes.filter((b) => b.compagnie !== bande?.compagnieDuGroupe);
+  const poses = Object.fromEntries(Object.entries(drapeaux).filter(([flag, valeur]) => valeur !== s.flags[flag]));
+  return {
+    ...patch,
+    flags: { ...(patch.flags ?? s.flags), ...marquesDuMonde(poses) },
+    ...(minuteries.length ? { scheduledEffects: [...(patch.scheduledEffects ?? s.scheduledEffects), ...minuteries].sort(parParticipant) } : {}),
+    compagnies: autres.reduce((compagnies, { compagnie, siennes }) => avecLaCompagnie(compagnies, compagnie, (c) => {
+      const memoire = siennes.reduce((vecue, x) => memoireAvec(vecue, x.memoire), memoireDeLaCompagnie(s, compagnie));
+      return { ...c, flags: { ...c.flags, ...poses }, memoire: { ...memoire, ...journalDe(compagnie, memoire.personnesVues) } };
+    }), patch.compagnies ?? s.compagnies),
+  };
+}
+
+/** Écrit au journal du monde celui du rapport `rapport` (`journalDeLaBande`), quand le groupe est de l'affaire, ou aucune bande d'un joueur
+ *  (`bandesDuRapport`). */
 function ecrireLeJournalDuRapport(get: Get, rapport: RapportDeRencontre): void {
-  if (rapport.journal.length && !dUnAutreJoueur(get(), rapport)) get().ecrireAuJournal(rapport.journal);
+  const s = get();
+  if (rapport.journal.length && (rapport.bande?.compagnieDuGroupe === s.compagnieDuGroupe || !bandesDuRapport(s, rapport).length)) s.ecrireAuJournal(journalDeLaBande(s, rapport, s.compagnieDuGroupe, s.personnesVues));
 }
 
 /** Rend au monde de `get` le rapport `rapport` de sa première affaire en attente, jouée dans sa partie dérivée. D'une

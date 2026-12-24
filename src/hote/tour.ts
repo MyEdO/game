@@ -11,7 +11,7 @@
  */
 import {
   humanizeRefus,
-  desFixes, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLAffaire, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante,
+  desFixes, fermerLeSiege, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLAffaire, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante,
   rencontreAuxDesDuMonde, sceneAuteurDuRegistre, sceneDuScenario, scenarioDeLaRencontre,
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
 } from '../noyau/index';
@@ -58,12 +58,17 @@ function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[]
 const engagees = (s: Jeu, camp: readonly string[]): AdversaireDuCombat[] =>
   camp.map((compagnie) => ({ compagnie, membres: membresDebout(s, compagnie).map((h) => h.id) }));
 
+/** Le réseau `net`, le siège de chaque absent fermé (`fermerLeSiege`) : une rencontre aux dés du monde n'attend le retour de
+ *  personne. PUR. MyEdO/game#6358 */
+const sansLesAbsents = (net: Jeu['net']): Jeu['net'] =>
+  Object.entries(net.presence).reduce((n, [siege, presence]) => (presence === 'absent' ? fermerLeSiege(n, Number(siege)) : n), net);
+
 /** Ouvre dans sa partie dérivée (`partieDeLAffaire`) la première affaire qui attend au monde `o`, du jeu `jeu`, et
  *  l'y fait entrer sur son plateau (`plateauDeLaRencontre`) : une rencontre, ses camps engagés de tous leurs membres debout
  *  (`engagees`), son plateau au scénario tiré (`scenarioDeLaRencontre`, `sceneDuScenario`, `poseDuScenario`, MyEdO/game#5215) ;
  *  une visite, à la scène de son lieu, sans combat (MyEdO/game#7015) : la partie dérivée, branchée, et le résultat de cette
- *  entrée (`PartieOuverte.lancement`). Elle porte le réseau du monde, sièges et compagnies attribuées compris, et se joue en `auto` aux dés du monde quand
- *  `rencontreAuxDesDuMonde`, sinon à la cadence de la table. Lève une erreur de règle quand la rencontre attend un siège
+ *  entrée (`PartieOuverte.lancement`). Elle porte le réseau du monde, sièges et compagnies attribuées compris, et se joue en `auto` aux dés du monde, sans
+ *  siège d'absent (`sansLesAbsents`), quand `rencontreAuxDesDuMonde`, sinon à la cadence de la table. Lève une erreur de règle quand la rencontre attend un siège
  *  distant (`refusDeLaRencontreDistante`). MyEdO/game#5221, plan du lot B § « Hôte du tour », § « Siège distant (G6) » */
 export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): PartieOuverte {
   const monde = o.partie.etat();
@@ -72,7 +77,7 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
   const pilotage = rencontreAuxDesDuMonde(monde) ? { cadence: 'auto', desFixes: desFixes() } as const : undefined;
   const derivee = rouvrirLaSauvegarde(partieDeLAffaire(monde), jeu, () => {}, o.jetons.suivant(), pilotage);
   try {
-    derivee.partie.etat().poserLeReseau(monde.net);
+    derivee.partie.etat().poserLeReseau(pilotage ? sansLesAbsents(monde.net) : monde.net);
     const s = derivee.partie.etat();
     const rencontre = s.tourDeCampagne!.rencontres[0];
     const plateau = plateauDeLaRencontre(s, rencontre);

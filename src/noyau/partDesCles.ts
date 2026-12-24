@@ -2,10 +2,11 @@
  * LA PART D'UNE BANDE (`BandeDUnJoueur`) DANS LE MONDE : ce qui part dans la partie de son joueur, ce qui en revient, clé par
  * clé (`PART_DES_CLES`), et la fusion au monde de ce qu'elle rend (`avecLaBande`). MyEdO/game#5325
  */
-import type { EtatDeJeu, Jeu, MemoireDeCompagnie, Objective, PorteurDObjectif } from './etat';
+import { etatInitialDuJeu, type EtatDeJeu, type Jeu, type MemoireDeCompagnie, type Objective, type PorteurDObjectif } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { PatchDeFlux } from './flowTypes';
 import type { DonneesDeSave } from './persistance/save';
+import type { ScheduledEffect } from './pendings';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { avecLaCompagnie, compagnieDeLaPlace, compagnieParId, participantDeLaCompagnie, placeDuHeros, type EtatDesCompagniesEtPlaces } from './compagnies';
 import { bandesDesJoueurs } from './sieges';
@@ -84,6 +85,21 @@ type EtatDesPorteurs = EtatDesCompagniesEtPlaces & Destinee & Pick<EtatDeJeu, Cl
 /** La mémoire de la partie `s` que la compagnie du groupe reprend à sa sortie (`Compagnie.memoire`). PUR. */
 export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees }: MemoireDeCompagnie): MemoireDeCompagnie =>
   ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees });
+
+/** La mémoire de la compagnie `id` de `s` (`Compagnie.memoire`), vide sans elle. PUR. */
+export const memoireDeLaCompagnie = (s: Pick<Jeu, 'compagnies' | 'gameTime'>, id: IdDeCompagnie): MemoireDeCompagnie =>
+  compagnieParId(s, id)?.memoire ?? memoireDuGroupe(etatInitialDuJeu(s.gameTime));
+
+/** La mémoire `memoire`, ce que `vue` a exploré et les personnes qu'elle a vues joints aux siens. PUR. MyEdO/game#6358 */
+export function memoireAvec(memoire: MemoireDeCompagnie, vue: Pick<MemoireDeCompagnie, 'explored' | 'personnesVues'> | undefined): MemoireDeCompagnie {
+  if (!vue) return memoire;
+  const { explored, personnesVues } = memoire;
+  return {
+    ...memoire,
+    explored: { ...explored, ...Object.fromEntries(Object.entries(vue.explored).map(([scene, cases]) => [scene, [...new Set([...(explored[scene] ?? []), ...cases])]])) },
+    personnesVues: { ...personnesVues, ...Object.fromEntries(Object.entries(vue.personnesVues).map(([scene, noms]) => [scene, { ...personnesVues[scene], ...noms }])) },
+  };
+}
 
 /** La compagnie de `s` qui porte ce que porte `porteur`, celle du groupe sans lui. PUR. */
 export const compagnieDuPorteur = (s: EtatDesCompagniesEtPlaces, porteur: PorteurDObjectif | undefined): IdDeCompagnie | undefined => {
@@ -177,6 +193,19 @@ const estSaMinuterie = (s: Jeu, participant: IdParticipantDeCampagne) => {
   return (effet: EtatDeJeu['scheduledEffects'][number]): boolean => seule || effet.participant === participant;
 };
 
+/** L'ordre des minuteries de la partie : les communes, puis celles de chaque participant. */
+export const parParticipant = (a: ScheduledEffect, b: ScheduledEffect): number => (a.participant ?? -1) - (b.participant ?? -1);
+
+/** Les minuteries d'`apres` que `avant` n'avait pas : une minuterie se reconnaît à ce qu'elle porte, `avant` traverse la save. PUR. */
+export function minuteriesNeuves(avant: readonly ScheduledEffect[], apres: readonly ScheduledEffect[]): ScheduledEffect[] {
+  const connues = avant.map((effet) => JSON.stringify(effet));
+  return apres.filter((effet) => {
+    const rang = connues.indexOf(JSON.stringify(effet));
+    if (rang >= 0) connues.splice(rang, 1);
+    return rang < 0;
+  });
+}
+
 /** Ce qu'une partie dérivée rend au monde de la bande qui y tient le groupe (`avecLaBande`). */
 export type BandeRendue = Omit<EtatDesPorteurs, 'party' | 'compagnies' | HorsDeLAffaire> & Partial<Pick<EtatDeJeu, HorsDeLAffaire>>;
 
@@ -235,7 +264,7 @@ export function avecLaBande(s: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, r
     ...(auGroupe ? souvenirs : {}),
     flags: { ...s.flags, ...(auGroupe ? rendue.flags : marquesDuMonde(rendue.flags)) },
     scheduledEffects: [...autresMinuteries, ...rendue.scheduledEffects.map((effet) => (plusieurs ? { ...effet, participant } : effet))]
-      .sort((a, b) => (a.participant ?? -1) - (b.participant ?? -1)),
+      .sort(parParticipant),
     succession: {
       titulaireParHeros: { ...horsDesSiens(s.succession.titulaireParHeros), ...titulaireParHeros },
       droits: [...s.succession.droits.filter((d) => !sien(d.sortantId)), ...droits].sort((a, b) => a.participantId - b.participantId),

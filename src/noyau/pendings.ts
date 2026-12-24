@@ -1848,7 +1848,7 @@ export type Cloture =
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
    *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les bornes AVANT (PX de chaque héros, bourse), pas un total. */
-  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold' | 'destinataires'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
+  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
   /** Dénouement d'une séquence allée au bout sous un geste hors cascade ouvert (`dispatchCascadeDone`), joué à sa
    *  fermeture. #5640 */
   | { verbe: 'denouerLaSequence'; done: PendingCascade }

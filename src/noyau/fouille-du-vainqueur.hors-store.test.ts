@@ -112,8 +112,8 @@ function tourTenu(o: PartieAuGroupe, ...ids: string[]): void {
 }
 
 describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', () => {
-  const face = (reglage?: ReglageDuTour, site: Parameters<typeof carteAuSite>[0] = PROFANEE) => {
-    const o = lancer(carteAuSite(site), conquete(reglage));
+  const face = (reglage?: ReglageDuTour, site: Parameters<typeof carteAuSite>[0] = PROFANEE, graine?: number) => {
+    const o = lancer(carteAuSite(site), conquete(reglage), {}, { graine });
     const g = poserSous(o, 'Guilde', ['g1'], RUINES, GUILDE, 'conquerants');
     const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'conquerants');
     resoudreLeTour(o);
@@ -159,7 +159,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
 
   it('le dé de la table reçoit le modificateur du réglage à la fouille du vainqueur seul ; à l’impasse, personne ne le reçoit', () => {
     const rangees = (issue: 'g' | 'l' | 'impasse', vainqueur: number) => {
-      const { o, ...ids } = face({ ...APRES_BATAILLE, fouille: { vainqueur } }, {});
+      const { o, ...ids } = face({ ...APRES_BATAILLE, fouille: { vainqueur } }, {}, 2);
       let lues: string[] = [];
       avec(o, () => {
         if (issue === 'impasse') rendreLIssue(o, 'impasse');
@@ -169,7 +169,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       return lues;
     };
     const nues = rangees('g', 0);
-    expect(nues.filter((r) => r === RANGEES.vivante), 'prémisse : sans modificateur, aucune ne tombe sur la dernière rangée').toEqual([]);
+    expect(nues.filter((r) => r === RANGEES.vivante), 'prémisse de la graine 2 : sans modificateur, aucune ne tombe sur la dernière rangée').toEqual([]);
     expect(rangees('g', 100)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
     expect(rangees('l', 100)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
     expect(rangees('impasse', 100)).toEqual(rangees('impasse', 0));

@@ -11,7 +11,7 @@ import { hash32, seedStream, tirerAuPoids } from '../lib/hash';
 import { compagnieParId, membresDebout, tenantDeLaCompagnie } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
-import { nombreDArrivees, type CampDeLaRencontre } from './objectifDeBataille';
+import { introductionDuScenario, nombreDArrivees, type CampDeLaRencontre } from './objectifDeBataille';
 import { tientDebout } from './monde/combatGeometry';
 import type { Pt } from './monde/path';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
@@ -45,8 +45,8 @@ export interface ObjetsDeScenario {
   exposition?: ExposureLevel;
 }
 
-/** Un scénario de bataille du jeu : son nom, la phrase dite au camp du groupe selon qu'il attaque ou défend (`{nombre}` : le nombre des
- *  arrivées, `ScenarioTire.nombre`), ses situations,
+/** Un scénario de bataille du jeu : son nom, la phrase dite à chaque camp selon qu'il attaque ou défend (`{nombre}` : le nombre des
+ *  arrivées, `ScenarioTire.nombres`), ses situations,
  *  son poids au tirage, et sa fin propre ; absente, la bataille garde l'objectif de sa rencontre. Ses objets, et le Round
  *  où entre la moitié du défenseur, tirée au sort et laissée hors du plateau (`reserve`). */
 export interface ScenarioDeBataille {
@@ -65,14 +65,14 @@ export interface ObjetTire { objet: string; contenu: string[]; ou: { case: Pt } 
 
 /** Le scénario d'une rencontre, le camp qui défend (son rang dans `RencontreDuTour.camps`), les lieux du plateau qu'il
  *  dispute ou fait fouiller, ses objets, les membres de la réserve du défenseur, et pour une fin aux bords le nombre
- *  d'arrivées que dit sa phrase (`nombreDArrivees`) : celui de l'attaquant, ou quand les deux camps y visent celui du groupe. */
-export interface ScenarioTire { scenario: ScenarioDeBataille; defenseur: 0 | 1; lieux: SceneEffectZone[]; objets: ObjetTire[]; reserve: string[]; nombre?: number }
+ *  d'arrivées que dit la phrase de chaque camp (`nombreDArrivees`) : celui de l'attaquant, ou quand les deux y visent le sien. */
+export interface ScenarioTire { scenario: ScenarioDeBataille; defenseur: 0 | 1; lieux: SceneEffectZone[]; objets: ObjetTire[]; reserve: string[]; nombres?: [number, number] }
 
-/** Le scénario qu'ouvre le combat (`lancerLeCombat`) : son nom, la phrase du rôle du groupe, ses objets, l'exposition de
+/** Le scénario qu'ouvre le combat (`lancerLeCombat`) : son nom, la phrase de chaque camp, ses objets, l'exposition de
  *  leurs porteurs, les lieux à fouiller, et la réserve d'un camp, ses membres et le Round où elle entre. */
 export interface PoseDuScenario {
   label: string;
-  consigne: string;
+  annonce: Record<CampDeLaRencontre, string>;
   objets: ObjetTire[];
   exposition?: ExposureLevel;
   aFouiller: string[];
@@ -174,7 +174,7 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
       objet: objets.objet, ou,
       contenu: (objets.contenu ?? []).flatMap((c) => Array.from({ length: nombreTire(c.nombre, tirage) }, () => c.objet)),
     })) : [],
-    ...(fin?.genre === 'bords' ? { nombre: nombreDArrivees(fin.nombre, membres(fin.pour === 'tous' || defend === 1 ? 0 : 1).length) } : {}),
+    ...(fin?.genre === 'bords' ? { nombres: [0, 1].map((camp) => nombreDArrivees(fin.nombre, membres(fin.pour === 'tous' ? camp as 0 | 1 : defend === 1 ? 0 : 1).length)) as [number, number] } : {}),
     reserve: reserve ? tirerDistincts(membres(defend), Math.floor(membres(defend).length / 2), tirage) : [],
   };
 }
@@ -191,15 +191,17 @@ function objectifDuScenario({ scenario: { fin }, defenseur, lieux }: ScenarioTir
   };
 }
 
-/** La phrase du scénario `tire` au rôle du groupe, son premier camp. */
-const consigneDe = ({ scenario: { annonce }, defenseur, nombre }: ScenarioTire): string =>
-  interpolate(defenseur === 0 ? annonce.defense : annonce.attaque, nombre === undefined ? undefined : { nombre });
+/** La phrase du scénario `tire` à chaque camp de la rencontre, à son rôle. */
+function annonceDe({ scenario: { annonce }, defenseur, nombres }: ScenarioTire): PoseDuScenario['annonce'] {
+  const [groupe, ennemis] = ([0, 1] as const).map((camp) => interpolate(defenseur === camp ? annonce.defense : annonce.attaque, nombres && { nombre: nombres[camp] }));
+  return { groupe, ennemis };
+}
 
 /** Ce que le combat de la rencontre reçoit du scénario `tire`. PUR. */
 export function poseDuScenario(tire: ScenarioTire): PoseDuScenario {
   const { scenario: { label, objets, reserve }, defenseur } = tire;
   return {
-    label, consigne: consigneDe(tire), objets: tire.objets,
+    label, annonce: annonceDe(tire), objets: tire.objets,
     ...(objets?.exposition ? { exposition: objets.exposition } : {}),
     aFouiller: objets?.ou === 'cache' ? tire.lieux.map(({ id }) => id) : [],
     ...(reserve ? { reserve: { camp: CAMPS[defenseur], membres: tire.reserve, auRound: reserve.auRound } } : {}),
@@ -211,7 +213,7 @@ export function poseDuScenario(tire: ScenarioTire): PoseDuScenario {
 export function sceneDuScenario(scene: Scene, rencontre: string, tire: ScenarioTire): Scene {
   return {
     ...scene,
-    startMessage: { texte: `${tire.scenario.label}. ${consigneDe(tire)}` },
+    startMessage: { texte: introductionDuScenario({ label: tire.scenario.label, annonce: annonceDe(tire) }, 'groupe') },
     encounters: scene.encounters.map((e) => (e.id === rencontre ? { ...e, victoryCondition: objectifDuScenario(tire, scene, e) } : e)),
   };
 }

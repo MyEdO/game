@@ -18,7 +18,7 @@ import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat } from './monde/auras';
 import { passifsDesPassages } from './monde/passages';
 import { passifsDuSeulPorteur } from './tenebres';
-import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
+import { avecLaCompagnie, herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { groupesDe, groupMatch } from '../engine/groups';
 import { estUnAnimal } from '../engine/healing';
 import { isMindless, isStupid } from '../engine/traits/dispatch';
@@ -29,7 +29,9 @@ import { testValue } from '../engine/skills';
 import { estLieeAuMaitre } from '../engine/possession';
 import { apresLeReport, ecrireActeur } from './monde/combatants';
 import { tablesPosees } from './tablesPosees';
-import { siegeDuHeros } from './sieges';
+import { bandeDuCombattant, siegeDuHeros } from './sieges';
+import { memoireDeLaCompagnie } from './partDesCles';
+import type { IdDeCompagnie } from './designations';
 import { passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
@@ -270,11 +272,32 @@ const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'party
  * entrée en scène, un chargement, un instantané coop. La vision ne se calcule que si une de ses entrées
  * (`ENTREES_DE_LA_VISION`) a changé de RÉFÉRENCE, et par le calcul mémoïsé que le rendu lit aussi
  * (`computeStateVisibleAndLight`). La mémoire des personnes vues relève de la même transition (#4017).
- * L'écriture des deux mémoires ne change aucune entrée de la vision.
+ * L'écriture des deux mémoires ne change aucune entrée de la vision. En bataille, chaque bande qu'un joueur mène hors du
+ * groupe (`bandeDuCombattant`) garde de même les siennes (`Compagnie.memoire`), sauf chez un invité, qui les reçoit. MyEdO/game#6358
  */
 function memoireDeLaVue(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
   if (ENTREES_DE_LA_VISION.every((k) => s[k] === prev[k])) return {};
+  const compagnies = bandesHorsDuGroupe(s).reduce((toutes, [id, party]) => {
+    const memoire = memoireDeLaCompagnie(s, id);
+    const vues = souvenirsDe({ ...s, ...memoire, party });
+    return vues ? avecLaCompagnie(toutes, id, (c) => ({ ...c, memoire: { ...memoire, ...vues } })) : toutes;
+  }, s.compagnies);
+  return { ...souvenirsDe(s), ...(compagnies === s.compagnies ? {} : { compagnies }) };
+}
+
+/** Les deux mémoires de la vue de `s` que cette vue change ; `null` : aucune. */
+function souvenirsDe(s: EtatDeJeu): Partial<Pick<EtatDeJeu, 'explored' | 'personnesVues'>> | null {
   const explored = exploreAvec(s, computeStateVisible(s));
   const personnesVues = memoriserLesPersonnesVues(s);
-  return { ...(explored ? { explored } : {}), ...(personnesVues ? { personnesVues } : {}) };
+  return explored || personnesVues ? { ...(explored ? { explored } : {}), ...(personnesVues ? { personnesVues } : {}) } : null;
+}
+
+/** Les combattants de chaque bande de la bataille de `s` qu'un joueur mène hors du groupe (`bandeDuCombattant`), par compagnie. */
+function bandesHorsDuGroupe(s: EtatDeJeu): [IdDeCompagnie, Combatant[]][] {
+  const bandes = new Map<IdDeCompagnie, Combatant[]>();
+  if (s.net.mode !== 'invite') for (const c of s.battle?.combatants ?? []) {
+    const bande = bandeDuCombattant(s, c);
+    if (bande) bandes.set(bande.id, [...(bandes.get(bande.id) ?? []), c]);
+  }
+  return [...bandes];
 }

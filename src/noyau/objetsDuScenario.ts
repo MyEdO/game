@@ -31,7 +31,7 @@ export function poserLeScenario(get: Get, set: Set, pose: PoseDuScenario, reserv
   });
   const caches = lots.flatMap(({ ou, lot }) => ('cache' in ou ? [{ lieu: ou.cache, lot }] : []));
   set((s) => ({ battle: { ...s.battle!, scenario: {
-    label: pose.label, consigne: pose.consigne, objets: lots.map(({ lot: [tete] }) => tete.uid), exposes: [],
+    label: pose.label, annonce: pose.annonce, objets: lots.map(({ lot: [tete] }) => tete.uid), exposes: [],
     ...(pose.exposition ? { exposition: pose.exposition } : {}),
     ...(caches.length ? { cache: { lots: caches, aFouiller: pose.aFouiller } } : {}),
     ...(reserve ? { reserve } : {}),

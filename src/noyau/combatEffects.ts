@@ -392,7 +392,7 @@ import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
 import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, seRetire } from '../engine/waterExposure';
 import { causeDeLaMortLente, inDeathCondition, isOutOfAction, hasCondition, COND, sortirDeLaRencontre } from '../engine/conditions';
-import { campOf } from '../engine/relations';
+import { campOf, type Camp } from '../engine/relations';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { touchActors } from './combatOrParty';
 import {
@@ -432,7 +432,7 @@ import { ajouterLaPossession } from './possessionsFlow';
 import { estNeeEnPersonnage, possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents, valeurDeLaReserve } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
-import { bandesDesJoueurs, drapeauxDeLaBande, estTenueParUnSiege, tenuParUnHumain } from './sieges';
+import { bandesDesJoueurs, drapeauxDeLaBande, tenuParUnHumain } from './sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
 import { composerLeJet, ouiOuNon, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
@@ -663,13 +663,13 @@ export function gearFromEffects(
 /** Une ligne de butin qui donne un objet neuf (`gearFromEffects`). */
 type LigneDeDon = Extract<LootGear, { effect: object }>;
 
-/** Les lignes de butin des possessions des vaincus de `combattants` : chaque adversaire hors de combat sans `exitReason`
+/** Les lignes de butin des possessions des vaincus de `combattants` : chaque combattant du camp `vaincu` hors de combat sans `exitReason`
  *  laisse un lot (`lotDeLObjet`) par objet qu'aucun de ses contenants ne tient, que la ligne `transfert` fige, son armure faite pour lui
  *  (`quitterSonPorteur`). #5201 § 7 ; ADE3 22 l.11 */
 export function butinDesVaincus(
-  combattants: readonly Combatant[], idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(),
+  combattants: readonly Combatant[], vaincu: Camp, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(),
 ): LootGear[] {
-  return combattants.filter((c) => campOf(c) === 'hostile' && !c.exitReason && isOutOfAction(c, cat)).flatMap((c) => {
+  return combattants.filter((c) => campOf(c) === vaincu && !c.exitReason && isOutOfAction(c, cat)).flatMap((c) => {
     const items = c.items ?? [];
     const uids = new Set(items.map((i) => i.uid));
     return items.filter((i) => !i.inside || !uids.has(i.inside)).map((objet) => ({
@@ -689,12 +689,12 @@ export const avantLesPertes = (heros: readonly Combatant[]): AvantLesPertes =>
 
 /** Les pertes du combat des héros réécrits `heros` (`PertesDuMembre`), depuis leur instantané `avant` et leurs
  *  combattants de la bataille `combattants` : la tranche neuve de `critEntriesSuffered`, répétitions comprises, et les
- *  séquelles dont l'`uid` est neuf. Un héros sans perte n'a pas d'entrée, ni celui d'une bande adverse, qui compte aux
+ *  séquelles dont l'`uid` est neuf. Un héros sans perte n'a pas d'entrée, ni celui de l'autre camp que `camp`, qui compte aux
  *  vaincus. #5742, #7160 */
-export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[], combattants: readonly Combatant[], cat: Catalogue): PertesDuMembre[] {
+export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[], combattants: readonly Combatant[], camp: Exclude<Camp, 'neutre'>, cat: Catalogue): PertesDuMembre[] {
   return heros.flatMap((h) => {
     const c = combattants.find((x) => x.id === h.id);
-    if (c && campOf(c) === 'hostile') return [];
+    if ((!!c && campOf(c) === 'hostile') !== (camp === 'hostile')) return [];
     const deja = avant.get(h.id);
     const pertes: Perte[] = [
       ...(h.dead ? [{ genre: 'mort' } as const] : []),
@@ -2869,7 +2869,7 @@ export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) =
 /** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous les camps de compagnies `camps` : la scène n'a
  *  pas cette rencontre ; la rencontre à `adversaire` sans camps, ou l'inverse ; un camp sans compagnie ; un camp du groupe
  *  nommé avec un groupe engagé (`party`) sans la compagnie du groupe ; sans camp du groupe, un camp adverse de plus que `tailleDuGroupe` membres ; une
- *  compagnie inconnue ou nommée deux fois ; une compagnie tenue par un siège (`estTenueParUnSiege`) au camp adverse ; sans
+ *  compagnie inconnue ou nommée deux fois (sans camp du groupe, celle du groupe comprise) ; sans
  *  camp du groupe, une compagnie en route, ou qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au
  *  lieu de la première nommée ; une compagnie qui n'engage aucun membre ; un membre hors de son effectif
  *  (`effectifDeLaCompagnie`, `party` compris pour la compagnie du groupe), en double ou mort.
@@ -2890,7 +2890,7 @@ export function refusDeLancerLeCombat(
   const nombre = adverses.reduce((n, a) => n + a.membres.length, 0);
   if (!groupe && nombre > s.tailleDuGroupe) return { motif: 'adversaireTropNombreux', engages: nombre, max: s.tailleDuGroupe };
   const nommees = [...(groupe ?? []), ...adverses];
-  const vues = new Set<string>();
+  const vues = new Set<string>(groupe ? [] : [s.compagnieDuGroupe]);
   const vus = new Set<string>();
   for (const engagee of nommees) {
     const compagnie = compagnieParId(s, engagee.compagnie);
@@ -2898,7 +2898,6 @@ export function refusDeLancerLeCombat(
     const qui = dataLabel(compagnie.label);
     if (vues.has(compagnie.id)) return { motif: 'compagnieEnDouble', qui };
     vues.add(compagnie.id);
-    if (adverses.includes(engagee) && estTenueParUnSiege(s, compagnie.id)) return { motif: 'compagnieTenueParUnSiege', qui };
     const ailleurs = groupe ? refusAutreLieu(s, nommees[0].compagnie, compagnie.id) : refusEnRoute(s) ?? refusAutreLieu(s, s.compagnieDuGroupe, compagnie.id);
     if (ailleurs) return ailleurs;
     if (!engagee.membres.length) return { motif: 'compagnieSansMembre', qui };

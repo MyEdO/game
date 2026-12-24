@@ -101,6 +101,7 @@ import {
   jouerLaManoeuvre,
   spellSightOf,
   castZoneSpell,
+  centreDeLIA,
   castCommitZone,
   resoudreLeSortDeZone,
   contreSortAttendu,
@@ -409,6 +410,7 @@ import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier } f
 import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
+import { agitEnHeros } from './sieges';
 import { batteryBlock, currentTargetingMode, lancerLaManoeuvre, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
 import { etapeDeRecuperation } from './combat/recover';
 import { fireRoundStartTriggers } from './combat/roundHooks';
@@ -1170,7 +1172,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // Tir IMMOBILE (LDB 14 l.70) : le héros a renoncé à bouger pour annuler le −10 → on consomme son
     // Mouvement du Tour. Seule CETTE posture tombe : elle a un PRIX (le Mouvement). « Dans le tas » ne
     // coûte rien (`LDB 14 l.106`). HÉROS SEUL — parité stricte avec `attackEnv` et `heldGroundStanceBlock`.
-    if (pa.tirImmobile && weapon.type === 'distance' && attacker.kind === 'heros') {
+    if (pa.tirImmobile && weapon.type === 'distance' && agitEnHeros(get(), attacker)) {
       const b2 = get().battle;
       if (b2) {
         const { tirImmobile: _depensee, ...restantes } = b2.stances?.[attacker.id] ?? {};
@@ -3431,11 +3433,12 @@ export function cloturesDuCombat(get: Get, set: Set) {
         const castable = castAfterCrit(lance, pc.critChoice);
         // Sort qui n'aboutit PAS (raté / DISSIPÉ par Contre-sort, LDB 46 l.156) : aucune zone à poser, aucune
         // cible (LDB 47 l.28) — la tentative se résout sans cible.
-        if (!castable) {
+        const ia = aiDriven(get(), caster);
+        const centre = ancreDeLaZdE(spell) === 'caster' ? caster.pos : ia ? pc.zone.autoCenter ?? centreDeLIA(get, pc, caster, spell, lance) : undefined;
+        if (!castable || (ia && !centre)) {
           resoudreLeSortDeZone(get, set, pc, caster, spell, lance, []);
           return;
         }
-        const centre = ancreDeLaZdE(spell) === 'caster' ? caster.pos : aiDriven(get(), caster) ? pc.zone.autoCenter : undefined;
         if (centre && get().battle) castCommitZone(get, set, centre);
         else get().jetRegler('incantation', 'carte', 'zone');
         return;

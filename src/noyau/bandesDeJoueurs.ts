@@ -3,11 +3,11 @@
  * lit, ses minuteries, et son départ de la partie. MyEdO/game#5325 ; MyEdO/game#6355
  */
 import type { Get, Set } from './flowTypes';
-import { etatInitialDuJeu, type EtatDeJeu, type Jeu, type Objective } from './etat';
+import type { EtatDeJeu, Jeu, Objective } from './etat';
 import type { IdDeCompagnie } from './designations';
 import { avecLaCompagnie, compagnieParId, compagniesDuParticipant, effectifDeLaCompagnie, participantDeLaCompagnie, positionDuGroupe } from './compagnies';
 import { cleDuContrat, contratsOuverts, lieuxDesContrats } from './lieuFlow';
-import { memoireDuGroupe } from './partDesCles';
+import { memoireDeLaCompagnie, memoireDuGroupe, minuteriesNeuves } from './partDesCles';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
@@ -47,21 +47,16 @@ export function porteurDeLaBande(s: Jeu, { compagnie }: BandeDUnJoueur): string 
 }
 
 /** Donne à toute la partie ce qu'une échéance commune a posé depuis `avant` : les drapeaux du groupe, écrits chez chaque
- *  autre bande (`bandesDesJoueurs`), et les minuteries, sans participant. Une minuterie d'`avant` se reconnaît à ce qu'elle
- *  porte : `avant` traverse la save avec sa clôture. MyEdO/game#5325 */
+ *  autre bande (`bandesDesJoueurs`), et les minuteries (`minuteriesNeuves`), sans participant. MyEdO/game#5325 */
 export function donnerAuxAutresBandes(set: Set, avant: AvantLEcheance): void {
   set((s: Jeu) => {
     const poses = Object.fromEntries(Object.entries(s.flags).filter(([flag, valeur]) => valeur !== avant.flags[flag]));
     const autres = Object.keys(poses).length ? bandesDesJoueurs(s).filter((b) => b.compagnie !== s.compagnieDuGroupe) : [];
-    const connues = avant.scheduledEffects.map((effet) => JSON.stringify(effet));
+    const neuves = new Set(minuteriesNeuves(avant.scheduledEffects, s.scheduledEffects));
     return {
       compagnies: autres.reduce((compagnies, b) => avecLaCompagnie(compagnies, b.compagnie, (c) => ({ ...c, flags: { ...c.flags, ...poses } })), s.compagnies),
       scheduledEffects: s.scheduledEffects.map((effet) => {
-        const rang = connues.indexOf(JSON.stringify(effet));
-        if (rang >= 0) {
-          connues.splice(rang, 1);
-          return effet;
-        }
+        if (!neuves.has(effet)) return effet;
         const { participant: _main, ...commune } = effet;
         return commune;
       }),
@@ -95,13 +90,13 @@ function groupeRentre(s: Jeu): Jeu {
  *  la taille du groupe ; ses drapeaux, sa mémoire et ses objectifs, à la partie ; les marques d'épuisement du monde (`marquesDuMonde`),
  *  communes à toutes les bandes ; et les contrats qui lui sont ouverts. PUR. */
 function groupeEngage(s: Jeu, entrante: IdDeCompagnie): Jeu {
-  const { reserve, flags, memoire = memoireDuGroupe(etatInitialDuJeu(s.gameTime)) } = garanti(compagnieParId(s, entrante), entrante, 'compagnie qui prend le groupe');
+  const { reserve, flags } = garanti(compagnieParId(s, entrante), entrante, 'compagnie qui prend le groupe');
   const presents = reserve.filter((m) => m.lieu === null).map((m) => m.heros);
   const vivants = presents.filter((h) => !h.dead);
   const party = (vivants.length ? vivants : presents).slice(0, s.tailleDuGroupe);
   const ids = new Set(party.map((h) => h.id));
   const engagee: Jeu = {
-    ...s, party, flags: { ...flags, ...marquesDuMonde(s.flags) }, compagnieDuGroupe: entrante, ...memoire, travelDayHours: { day: dayIndex(s.gameTime), foot: 0, mount: 0, marched: false },
+    ...s, party, flags: { ...flags, ...marquesDuMonde(s.flags) }, compagnieDuGroupe: entrante, ...memoireDeLaCompagnie(s, entrante), travelDayHours: { day: dayIndex(s.gameTime), foot: 0, mount: 0, marched: false },
     ...objectifsPortes(s, (porteur) => (porteur && 'compagnie' in porteur && porteur.compagnie === entrante ? undefined : porteur)),
     compagnies: avecLaCompagnie(s.compagnies, entrante, ({ flags: _siens, memoire: _sienne, ...c }) => ({ ...c, reserve: c.reserve.filter((m) => !ids.has(m.heros.id)) })),
   };

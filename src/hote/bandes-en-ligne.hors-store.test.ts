@@ -39,14 +39,23 @@ import { jouerLaCompagnie } from '../noyau/partyFlow';
 import { redigerLEntree } from './journal';
 import { preferenceDef } from '../noyau/preferences';
 import { jouerLesGestesAttendus } from './rencontre';
-import { compagnieParId, compagniesDuParticipant, effectifDeLaCompagnie, membreParId } from '../noyau/compagnies';
+import {
+  compagnieParId,
+  compagniesDuParticipant,
+  effectifDeLaCompagnie,
+  lieuJoueAilleurs,
+  membreParId,
+  participantDeLaCompagnie,
+  sansSurvivant,
+} from '../noyau/compagnies';
 import { checkPartyWiped } from '../noyau/partyWipe';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bandesDesJoueurs, emplacementsDuGroupe, siegeDe, siegeDeLaCompagnie } from '../noyau/sieges';
 import { lireSave, snapshotSave, type SaveGame } from '../noyau/persistance/save';
 import { sceneAuteurDuRegistre } from '../noyau/monde/registreDesScenes';
 import { PLAGE_D_IDS } from '../noyau/idsDuMonde';
-import { quitterLaPartie } from '../noyau/bandesDeJoueurs';
+import { quitterLaPartie, vuDeLaBande } from '../noyau/bandesDeJoueurs';
+import { PARTICIPANT_LOCAL } from '../noyau/participantsDeCampagne';
 import { partieDeLAffaire } from '../noyau/partieDeLaBande';
 import { ordresDuSiege, rapportDeLaRencontre, refusDeLaRencontreDistante, siegesEnAttente } from '../noyau/tourDeCampagne';
 import {
@@ -785,11 +794,35 @@ describe('la partie d’une bande chez son joueur', () => {
     const texte = JSON.stringify(save);
     for (const sien of ['"meneur"', '"second"', 'secret-de-Marc', 'but-de-Marc', 'minuterie-de-Marc']) expect(texte, sien).not.toContain(sien);
     const s = chez.partie.etat();
-    expect(s.compagnies.find((c) => c.id === groupe)).toEqual({ id: groupe, label: marc.label, faction: marc.faction, position: marc.position, reserve: [] });
+    expect(s.compagnies.find((c) => c.id === groupe)).toEqual({ id: groupe, label: marc.label, faction: marc.faction, position: marc.position, reserve: [], participant: 1 });
     expect([s.compagnieDuGroupe, engages(chez), s.flags, s.objectives.map((x) => [x.id, x.porteur]), bandesDesJoueurs(s)])
-      .toEqual([bande, ['anna', 'garde'], { 'secret-d-Anna': true }, [['but-d-Anna', undefined]], [{ participant: 0, siege: 0, compagnie: bande }]]);
+      .toEqual([bande, ['anna', 'garde'], { 'secret-d-Anna': true }, [['but-d-Anna', undefined]], [{ participant: 0, siege: 0, compagnie: bande }, { participant: 1, siege: 0, compagnie: groupe }]]);
     expect(s.compagnies.filter((c) => c.pilotage).map((c) => effectifDeLaCompagnie(s, c.id).length), 'la compagnie de l’IA, entière').toEqual([2]);
     expect(ordresDuSiege(s, 0).filter((x) => x.offre.length).map((x) => x.compagnie)).toEqual([bande]);
+  });
+
+  it('à trois joueurs, chaque lecteur du participant n’y lit au joueur que sa bande, celles des autres ailleurs ; le monde relit chacune au sien', () => {
+    const { o, bande, carl, groupe } = sessionDeTrois();
+    duMonde({ op: 'deplacerCompagnie', compagnie: { id: carl }, vers: { lieu: { id: A } } });
+    expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+    const tenues = () => [groupe, bande, carl].map((id) => participantDeLaCompagnie(o.partie.etat(), id));
+    const avant = tenues();
+    for (const [sienne, autres] of [[bande, [groupe, carl]], [carl, [groupe, bande]]] as const) {
+      const { save, chez } = chezElle(o, sienne);
+      const s = chez.partie.etat();
+      expect(JSON.stringify(save), 'aucun membre d’une autre bande').not.toContain('"meneur"');
+      expect(compagniesDuParticipant(s, PARTICIPANT_LOCAL).map((c) => c.id)).toEqual([sienne]);
+      expect(ordresDuSiege(s, 0).map((x) => x.compagnie), 'ses ordres, à la carte').toEqual([sienne]);
+      const bandes = bandesDesJoueurs(s);
+      expect(new Set(bandes.map((b) => b.participant)).size, 'un participant par bande').toBe(3);
+      expect(bandes.filter((b) => b.participant !== PARTICIPANT_LOCAL).map((b) => b.compagnie).sort(), 'ses rivales').toEqual([...autres].sort());
+      expect(sansSurvivant(s, PARTICIPANT_LOCAL)).toBe(false);
+      expect(vuDeLaBande(s, sienne).party.map((h) => h.id), 'ses fins se lisent sur ses héros').toEqual(engages(chez));
+      expect(lieuJoueAilleurs(s, compagnieParId(s, sienne)!.position!.lieu, PARTICIPANT_LOCAL)).toBe(false);
+      expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+      expect(tenues()).toEqual(avant);
+    }
+    expect(avant).toEqual([0, 1, 2]);
   });
 
   it('les candidats de son lieu y vont entiers, d’un autre lieu sans aucun nom ; la graine de son tour n’est ni celle du monde ni celle d’une autre bande ; un contrat offert à l’hôte n’y est pas dit', () => {

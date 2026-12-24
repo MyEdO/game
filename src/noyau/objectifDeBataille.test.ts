@@ -72,7 +72,7 @@ describe('le but que l’IA donne à chacun (`butDeLIA`, MyEdO/game#5215)', () =
   });
 
   const porteur = (id: string, kind: 'heros' | 'ennemi', x: number) => mk(id, kind, x, 5, { items: [{ uid: 'u1', trappingId: 'coffre' }] } as never);
-  const scenario = (o: object = {}) => ({ label: 'S', consigne: 'c', objets: ['u1'], exposes: [], ...o });
+  const scenario = (o: object = {}) => ({ label: 'S', annonce: { groupe: 'c', ennemis: 'd' }, objets: ['u1'], exposes: [], ...o });
 
   it('un objet du scénario au sol prend le plus proche de chaque camp, à une case de lui ; les autres se battent', () => {
     const decor = { ...scene, entities: [{ id: 'sac', kind: 'prop' as const, pos: { x: 9, y: 2 } }] };

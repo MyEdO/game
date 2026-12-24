@@ -592,7 +592,7 @@ import {
 import { ecrireLeCorpsDeLaBete, estLieeAuMaitre, partageLaVie } from '../engine/possession';
 import { detruireLaPossession } from './possessionsFlow';
 import { checkPartyWiped } from './partyWipe';
-import { auSeuilDeBlessures, butDeLIA, campAuCombat, issueDeLObjectif, sortieDuGroupe, type FinDeLObjectif } from './objectifDeBataille';
+import { auSeuilDeBlessures, butDeLIA, campAuCombat, introductionAdverse, issueDeLObjectif, sortieDuGroupe, type FinDeLObjectif } from './objectifDeBataille';
 import { remettreAuVainqueur, tenirLesObjetsDuScenario } from './objetsDuScenario';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort, sortInscrit } from './reglagesDIncantation';
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
@@ -601,7 +601,7 @@ import { garanti } from '../lib/garanti';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge, roundsDeFocalisationAttendus } from './progresEtendu';
 import { exposeAuxVents, touchActors, ventsDuLancement, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
-import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions } from '../engine/relations';
+import { campOf, type Camp, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions } from '../engine/relations';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
   recomputeLoadout,
@@ -1146,7 +1146,7 @@ import {
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep, tirerLesVents } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
-import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
+import { agitEnHeros, bandeTenue, jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
 import { issueDeLaRecuperation } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
 import {
@@ -1334,7 +1334,7 @@ import {
 } from './maladiesALaPorte';
 import { revealToStep } from './revealStep';
 import { ouvrirLeCritique, cloreLeCritique } from '../engine/suiviDesCritiques';
-import type { Cloture, PendingCascade } from './pendings';
+import type { Cloture, LootGear, PendingCascade } from './pendings';
 import { poursuivreLaChargeDeChoc } from './combat/chargeDeChoc';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, zoneNonPosee, type ZoneEnPose } from './targetingHolder';
@@ -1351,7 +1351,7 @@ import {
   type RaisonDuRefus,
 } from '../engine/journal';
 import { recapDe } from './recapLine';
-import { herosPlaces } from './compagnies';
+import { herosPlaces, porteurDuFlow } from './compagnies';
 import { avecLaMinuterie } from './bandesDeJoueurs';
 import { effetsAgissants } from '../engine/suspension';
 import { chancesDuJet, conditionsTenues, modulationDuJet, partieDuPorteur, soldeAttendu } from './soldeDuJet';
@@ -1885,13 +1885,13 @@ export function attackEnv(
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant
-    // DÉCOMPOSABLE (on peut bouger APRÈS le tir), un HÉROS qui garde sa mobilité encaisse la pénalité par défaut ;
+    // DÉCOMPOSABLE (on peut bouger APRÈS le tir), qui agit en héros (`agitEnHeros`) et garde sa mobilité encaisse la pénalité par défaut ;
     // il ne l'évite qu'en décidant de tirer IMMOBILE (tirImmobile → consomme son Mouvement, cf. jetValider('attaque'))
     // — ou s'il NE PEUT PAS bouger (Mouvement effectif 0 : Empêtré/Surpris…), il est immobile d'office.
     // L'IA/ennemi (pas d'option) : seulement s'il a effectivement bougé ce Tour. À bord d'un véhicule sans ponts, on ne
     // tire pas en bougeant.
     const mobileShot = !vehiculeDeBord(battle.combatants, attacker, cat) && (tourne || (entreeDe('regles', 'tir-en-mouvement', cat)?.avantLeTir ? battle.movedPreAction && tientLeTour(battle, attacker.id)
-      : attacker.kind === 'heros'
+      : agitEnHeros(get(), attacker)
       ? (battle.movementUsed > 0 || (mountMovement(battle, attacker, echelleDe(scene), cat) > 0 && !opts?.tirImmobile))
       : battle.movementUsed > 0));
     if (mobileShot) poser(ligneDeRegle('tir-en-mouvement', 'tir-en-mouvement', undefined, cat));
@@ -2014,7 +2014,7 @@ const coupGratuit = (suite: SuiteDeCoup | undefined): boolean =>
 /** L'attaque en attente `pa` est-elle le coup PRINCIPAL de `attacker` : ni balayage, ni 2ᵉ frappe, ni manœuvre
  *  gratuite. LDB 10 l.773 ; LDB 14 l.9 ; LDB 85 l.41-43 */
 export const coupPrincipal = (s: JeuAvecCatalogue, attacker: Combatant, pa: PendingAttack): boolean =>
-  (attacker.kind === 'heros' || aiDriven(s, attacker)) && !pa.cleave && !pa.dualSecond && !pa.freeManeuverId;
+  (agitEnHeros(s, attacker) || aiDriven(s, attacker)) && !pa.cleave && !pa.dualSecond && !pa.freeManeuverId;
 
 /** Le coup principal `pa` se joue-t-il sur l'attaque gratuite d'Arme de `attacker` (Frénésie) ? LDB 21 l.33 */
 export const coupDeFrenesie = (s: JeuAvecCatalogue, attacker: Combatant, pa: PendingAttack): boolean =>
@@ -6324,7 +6324,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
  * `weapon` = l'arme d'UN tir précis (fenêtre de jet) ; absente, la question est celle de l'ARSENAL
  * (la console arme la posture avant toute cible). */
 export function heldGroundStanceBlock(battle: BattleState, c: Combatant, echelle: Echelle, weapon?: Weapon, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (c.kind !== 'heros') return { motif: 'stanceHeroOnlyHold' };
+  if (!tireSesMunitions(c)) return { motif: 'stanceHeroOnlyHold' };
   const tir = weapon ? weapon.type === 'distance' : c.weapons.some((w) => w.type === 'distance');
   if (!tir) return { motif: weapon ? 'stanceNotAShot' : 'noRangedWeapon' };
   if (entreeDe('regles', 'tir-en-mouvement', cat)?.avantLeTir) return { motif: 'stanceSansObjet' };
@@ -6338,7 +6338,7 @@ export function heldGroundStanceBlock(battle: BattleState, c: Combatant, echelle
  * (`engagesDuTirDansLaMelee` non vide). `target` absente = question de contexte (la console arme avant toute cible) :
  * une telle cible suffit. LDB 14 l.106 ; LDB 14 l.116 ; CRB 036 l.199 ; CRB 036 l.205 */
 export function intoCrowdStanceBlock(scene: Scene | null, battle: BattleState, c: Combatant, weapon: Weapon | undefined = undefined, target: Combatant | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (c.kind !== 'heros') return { motif: 'stanceHeroOnlyCrowd' };
+  if (!tireSesMunitions(c)) return { motif: 'stanceHeroOnlyCrowd' };
   const tir = weapon ? weapon.type === 'distance' : c.weapons.some((w) => w.type === 'distance');
   if (!tir) return { motif: weapon ? 'stanceNotAShot' : 'noRangedWeapon' };
   const serre = (t: Combatant) => !!crowdMod(crowdEligible(scene, battle, c, t, cat).length, cat) || engagesDuTirDansLaMelee(battle, c, t, cat).length > 0;
@@ -7723,7 +7723,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   // « Un jet = une modale » : le héros voit la conséquence (Colère/Imparfaite) INLINE dans la séquence
   // partagée (étape d'affichage). `suppressReveal` est un paramètre d'appel qu'AUCUN appelant ne pose
   // aujourd'hui (Focalisation interrompue comprise) — cf. #942, ticket de suite.
-  const affichee = caster.kind === 'heros' && !ctx.suppressReveal;
+  const affichee = agitEnHeros(get(), caster) && !ctx.suppressReveal;
   if (affichee) {
     const colere = severity === 'colere';
     const title = tr(colere ? 'step.colereDesDieux' : 'step.incantationImparfaite');
@@ -8344,10 +8344,10 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
 }
 
 /** L'étape-hôte d'incantation de `caster`, d'id `id` : celle qu'ouvre `openCastCascade` et celle qui reprend le jet
- *  figé derrière le Contre-sort (`jetValider('incantation')`). Lanceur ENNEMI en combat → `groupOwner:true` (l'arbitre
+ *  figé derrière le Contre-sort (`jetValider('incantation')`). Lanceur ENNEMI en combat qui n'agit pas en héros (`agitEnHeros`) → `groupOwner:true` (l'arbitre
  *  `cascade` met l'owner à '*' : moment partagé en coop) ; sinon owner dérivé de `actorId` (le lanceur). */
 export function hoteDIncantation(get: Get, caster: Combatant, id: string): HostSpec {
-  return { id, kind: 'incantation', jet: 'incantation', actorId: caster.id, ...(caster.kind === 'ennemi' && get().battle ? { groupOwner: true } : {}) };
+  return { id, kind: 'incantation', jet: 'incantation', actorId: caster.id, ...(caster.kind === 'ennemi' && get().battle && !agitEnHeros(get(), caster) ? { groupOwner: true } : {}) };
 }
 
 /** « Une situation = une modale » (pattern wrapper-fold) : OUVRE une cascade `combat` à UNE étape
@@ -8443,7 +8443,7 @@ export function zoneSousLeCurseur(get: Get<JeuAvecCatalogue>, hover: Pt): { case
     return origine && pz.forme ? { cases: casesDeLaZdE(pz.forme, origine, hover, hover.z, echelleDe(s.scene)), valide: placedZoneValidAt(get, pz, hover) } : null;
   }
   const active = s.mode === 'battle' ? activeCombatant(battle) : undefined;
-  if (battle.action !== 'incantation' || !battle.selectedSpellId || active?.kind !== 'heros' || s.pendingCast || !active.pos) return null;
+  if (battle.action !== 'incantation' || !battle.selectedSpellId || !active || !agitEnHeros(s, active) || s.pendingCast || !active.pos) return null;
   const spell = resolveSpell(battle.selectedSpellId, cat);
   if (!spell || ancreDeLaZdE(spell) !== 'point') return null;
   const echelle = echelleDe(s.scene);
@@ -8464,6 +8464,22 @@ export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
     case 'siege': get().poserLePointDImpact(pt); return; // pilonnage indirect → ouvre la modale de tir sur la case
     default: pz.source satisfies never;
   }
+}
+
+/** Le centre que l'IA donne à la zone de `pc` quand son tour ne l'a pas décidé (`zone.autoCenter`), l'incantation d'un joueur
+ *  reprise en route : la case valide d'un adversaire où la zone prend le plus d'adversaires en sus des siens ;
+ *  `undefined` : aucune. LDB 47 l.28 */
+export function centreDeLIA(get: Get, pc: PendingCast, caster: Combatant, spell: SortJoue, res: CastResult): Pt | undefined {
+  const s = get();
+  const { battle, catalogue: cat } = s;
+  const forme = formeDuLancer(s, pc, spell, caster, cat);
+  if (!battle || !forme || !caster.pos) return undefined;
+  const rangeTiles = porteeDeLaVisee(forme, spell, caster, pc.overcast?.range ?? 0, sceneMetresPerTile(s.scene), cat);
+  const gain = (centre: Pt): number => occupantsVises(s.scene, battle.combatants, caster, spell, casesDeLaZdE(forme, caster.pos!, centre, centre.z, echelleDe(s.scene)), pc.choixDeCibles, { now: s.gameTime, sl: res.sl, resistance: res.resistance }, cat)
+    .reduce((n, c) => n + (campOf(c) === campOf(caster) ? -1 : 1), 0);
+  const cases = battle.combatants.flatMap((c) => (campOf(c) !== campOf(caster) && !isOutOfAction(c, cat) && c.pos && placedZoneValidAt(get, { casterId: caster.id, rangeTiles }, c.pos) ? [c.pos] : []));
+  const meilleure = maxBy(cases, gain);
+  return meilleure && meilleure.value > 0 ? meilleure.item : undefined;
 }
 
 /** POSE de la zone d'un SORT (après le jet et la Surincantation) : gates portée (LDB 47) + Ligne
@@ -10635,7 +10651,7 @@ function programmerLaReconstitution(
     caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
     summon: { porteur, count: nombre, camp: op.camp },
   };
-  set((s: Jeu) => avecLaMinuterie(s, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }));
+  set((s: Jeu) => avecLaMinuterie(s, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }, porteurDuFlow(s, actor.id)?.compagnie));
   const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: campOf(actor), raison: 'reconstitution', valeur: 1 };
   return [{ sorte: 'differe', echeance: { jours }, fait, nom: nomDe(actor) }];
 }
@@ -11208,7 +11224,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // DSLF 104 l.17-19 ; #7467
   const tour = get().tourDeCampagne;
   const [jouee, ...suivantes] = tour?.rencontres ?? [];
-  if (tour && jouee && 'camps' in jouee) set({ tourDeCampagne: { ...tour, rencontres: [{ ...jouee, enfuis: battle.combatants.filter(partiDebout).map((c) => c.id) }, ...suivantes] } });
+  if (tour && jouee && 'camps' in jouee) set({ tourDeCampagne: { ...tour, rencontres: [{ ...jouee, enfuis: battle.combatants.filter(partiDebout).map((c) => c.id), ...(battle.scenario ? { introductions: introductionAdverse(battle.scenario) } : {}) }, ...suivantes] } });
   endLines.push(...sortieDuReport);
   if (endLines.length) get().ecrireAuJournal(endLines);
   // #30/#296 — Blessures de COQUE persistantes : si une coque du combat EST le navire de campagne
@@ -11395,8 +11411,9 @@ function deciderLIssue(get: Get, set: SetFn, { issue, raison }: FinDeLObjectif):
 /** Pose l'issue `issue` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à
  *  celui de la partie, sauf d'une rencontre de compagnies, dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
  *  bus. MyEdO/game#7558 */
-function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe, pertes: PertesDuMembre[]): void {
-  set({ battle: { ...get().battle!, over: issue, pertes } });
+function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe, bilan: Pick<BattleState, 'pertesAdverses'> & { pertes: PertesDuMembre[] }): void {
+  const { pertes } = bilan;
+  set({ battle: { ...get().battle!, over: issue, ...bilan } });
   journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue })], 'information');
   const touches = (genre: Perte['genre']): Designe[] => pertes.filter((p) => p.pertes.some((x) => x.genre === genre))
     .map((p) => garanti(herosPlaces(get()).find((h) => h.id === p.heroId), p.heroId, 'héros touché')).map((h) => ({ id: h.id, nom: nomDe(h) }));
@@ -11437,16 +11454,11 @@ export function finishVictory(get: Get, set: SetFn): void {
   // conservées) au lieu d'aller d'office au 1er héros — même brique que la fenêtre de loot
   // (gearFromEffects). Un giveTrapping ciblé (heroId d'auteur) s'applique directement.
   const { gear: dons, rest: immediate } = gearFromEffects(all.filter((e) => !differe(e)), objetDuNarratif(get().campaignNarratif, get().catalogue), get().forgerUnId, get().catalogue);
-  const gear = battle.butinDesVaincus ? [...dons, ...butinDesVaincus(get().battle!.combatants, get().forgerUnId, get().catalogue)] : dons;
+  const receveur = get().party.length ? undefined : receveurDeLaBande(get(), 'groupe');
+  const depouilles = battle.butinDesVaincus && (receveur || get().party.length) ? butinDesVaincus(get().battle!.combatants, 'hostile', get().forgerUnId, get().catalogue) : [];
+  const gear = [...dons, ...depouilles];
   payerLesVictoires(get, set);
   const issue = immediate.length ? applyEffects(get, set, immediate, undefined, tr('fenetre.victoire')) : undefined;
-  const counts = new Map<string, PendingVictory['defeated'][number]>();
-  for (const c of battle.combatants) if (campOf(c) === 'hostile' && isOutOfAction(c, get().catalogue)) {
-    const enVue = porteurEnVue(get(), c.id);
-    const key = `${c.creatureId ?? c.id}/${enVue}`;
-    const e = counts.get(key);
-    if (e) e.count++; else counts.set(key, { nom: nomDe(c), count: 1, creatureId: c.creatureId, enVue });
-  }
   // L'écran de victoire est la CLÔTURE de ce verbe (#1508) : un Effet `onVictory` qui ouvre un dé à la
   // porte le ferait s'afficher DEVANT sa conséquence, et ses deltas de PX/bourse se liraient sur l'état
   // d'AVANT le dé. D'où les deux bornes de départ, relues à la pose de l'écran.
@@ -11456,27 +11468,59 @@ export function finishVictory(get: Get, set: SetFn): void {
     laitonAvant: brassBefore,
     ecran: {
       gear: gear.length ? gear : undefined,
-      defeated: [...counts.values()],
+      defeated: vaincusDuCombat(get(), battle, 'hostile'),
+      destinataires: destinees(gear, receveur),
       onContinue: deferred.length ? deferred : undefined,
     },
   }]);
 }
 
-/** Reporte la bataille au monde (`finalizeBattle`) et en rend les pertes (`pertesDuCombat`). #5742 */
-function reporterLaBataille(get: Get, set: SetFn): PertesDuMembre[] {
+/** Les vaincus du camp `camp` de la bataille `battle`, comptés par fiche et par vue du groupe (`porteurEnVue`). */
+function vaincusDuCombat(s: Jeu & CatalogueDeLaPartie, battle: BattleState, camp: Camp): PendingVictory['defeated'] {
+  const counts = new Map<string, PendingVictory['defeated'][number]>();
+  for (const c of battle.combatants) if (campOf(c) === camp && isOutOfAction(c, s.catalogue)) {
+    const enVue = porteurEnVue(s, c.id);
+    const key = `${c.creatureId ?? c.id}/${enVue}`;
+    const e = counts.get(key);
+    if (e) e.count++; else counts.set(key, { nom: nomDe(c), count: 1, creatureId: c.creatureId, enVue });
+  }
+  return [...counts.values()];
+}
+
+/** Reporte la bataille au monde (`finalizeBattle`) et en rend les pertes (`pertesDuCombat`), celles du groupe et, quand un joueur
+ *  y a une bande (`bandeTenue`), celles du camp adverse. #5742 ; MyEdO/game#6358 */
+function reporterLaBataille(get: Get, set: SetFn): Pick<BattleState, 'pertesAdverses'> & { pertes: PertesDuMembre[] } {
   const avant = avantLesPertes(herosPlaces(get()));
   finalizeBattle(get, set);
-  return pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue);
+  const { combatants } = get().battle!;
+  const pertesDe = (camp: 'groupe' | 'hostile') => pertesDuCombat(avant, herosPlaces(get()), combatants, camp, get().catalogue);
+  return { pertes: pertesDe('groupe'), ...(combatants.some((c) => campOf(c) === 'hostile' && bandeTenue(get(), c)) ? { pertesAdverses: pertesDe('hostile') } : {}) };
 }
+
+/** Qui reçoit le butin de la bataille de `s` pour le camp `camp`, sans le groupe : le premier membre debout, à défaut le premier,
+ *  d'une bande que tient un joueur (`bandeTenue`), à la table ou non ; `undefined` : le camp n'en a pas. PUR. MyEdO/game#6358 */
+function receveurDeLaBande(s: Jeu & CatalogueDeLaPartie, camp: Camp): Combatant | undefined {
+  const siens = s.battle!.combatants.filter((c) => campOf(c) === camp && bandeTenue(s, c) && herosPlaces(s).some((h) => h.id === c.id));
+  return siens.find((c) => !isOutOfAction(c, s.catalogue)) ?? siens[0];
+}
+
+/** Les destinataires (`PendingVictory.destinataires`) des lignes `lignes`, toutes à `receveur` ; aucun sans lui. */
+const destinees = (lignes: readonly LootGear[], receveur: Combatant | undefined): Record<string, string> =>
+  (receveur ? Object.fromEntries(lignes.map((g) => [g.uid, receveur.id])) : {});
 
 /** Clôt la bataille sur l'issue `issue`, sans cascade de fin ou à sa FERMETURE, qui la porte (`combatEndBoundary`). Les
  *  fenêtres de fin encore ouvertes (seuil de Corruption, renoncement, mutation) se résolvent après ce report, sur `party`
- *  (#4860). MyEdO/game#5215 */
+ *  (#4860). Un groupe battu par la bande d'un joueur (`receveurDeLaBande`) lui ouvre l'écran de la victoire et son butin,
+ *  MyEdO/game#6358. MyEdO/game#5215 */
 export function finishCombatEnd(get: Get, set: SetFn, issue: IssueDuGroupe): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
   if (issue === 'victoire') return finishVictory(get, set);
   poserLIssueDuCombat(get, set, issue, reporterLaBataille(get, set));
+  const receveur = receveurDeLaBande(get(), 'hostile');
+  if (!receveur) return;
+  const gear = battle.butinDesVaincus ? butinDesVaincus(get().battle!.combatants, 'groupe', get().forgerUnId, get().catalogue) : [];
+  set({ pendingVictory: { xp: {}, gold: fromBrass(0), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, 'groupe'), destinataires: destinees(gear, receveur) } });
 }
 
 /** Clôt SANS ISSUE la bataille que le groupe quitte (`quitterLaScene`) : sa fin de rencontre, sans borne ni écran
@@ -11754,7 +11798,7 @@ export function jouerLaFinDuRound(get: Get, set: SetFn, { round, lignes: dites, 
       sink: (entree, c) => {
         const b = get().battle;
         if (b) b.log = prolonger(get(), b.log, [ev('etat', entree, c?.id)]);
-        if (c?.kind === 'heros') lignes.push(entree);
+        if (c && agitEnHeros(get(), c)) lignes.push(entree);
       },
     });
   }
@@ -14888,7 +14932,6 @@ export const TABLES = {
       set({
         pendingVictory: {
           ...c.ecran,
-          destinataires: {},
           xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {
             const avant = c.xpAvant[h.id];
             const gain = avant === undefined ? 0 : (h.xp ?? 0) - avant;

@@ -2944,7 +2944,6 @@ export const fr = {
   'refus.sansCommerce': '{qui} ne commerce pas avec l’extérieur.',
   'refus.etablissementAcheve': '{qui} est à son plus haut niveau.',
   'refus.compagnieEnDouble': 'La compagnie « {qui} » est nommée deux fois.',
-  'refus.compagnieTenueParUnSiege': 'La compagnie « {qui} » est tenue par un siège : elle ne tient pas le camp adverse.',
   'refus.compagnieSansMembre': 'La compagnie « {qui} » n’engage aucun membre.',
   'refus.membreEnDouble': '{qui} est engagé deux fois.',
   'refus.marqueQuiInterdit': 'Interdit pendant : {marque}.',

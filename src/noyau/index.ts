@@ -768,6 +768,7 @@ export {
   visionDuMonde,
   type VisionDuMonde,
 } from './visionDuGroupe';
+export { campDuGroupe } from './visionState';
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { fxDuLieu, meteoDuRegard, meteoSurLesBandes, voilesDuLieu, type FxDuLieu, type MeteoDuRegard } from './monde/meteo';
@@ -1069,7 +1070,7 @@ export {
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';
-export { partieDeLAffaire } from './partieDeLaBande';
+export { partieDeLAffaire, partieVueDuSiege } from './partieDeLaBande';
 export { lotDeLObjet } from './monde/carrier';
 export { butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';

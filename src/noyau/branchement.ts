@@ -27,10 +27,11 @@ import {
   type ModulateurDesJets,
 } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, inBattleId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
-import { nomEnVue } from './visionDuGroupe';
+import { joueursDeLaRencontre } from './sieges';
+import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
@@ -50,7 +51,8 @@ export interface Branchement {
 
 let branche: Branchement | null = null;
 
-/** Branche le jeu sur son propriétaire `b`, avec ses `tables`. */
+/** Branche le jeu sur son propriétaire `b`, avec ses `tables`. Chaque nom se dit tel que le groupe le connaît (`nomEnVue`) ; dans la
+ *  bataille de plusieurs joueurs, tel qu'il est, que chaque siège reçoit par ses yeux (`partieVueDuSiege`, MyEdO/game#6358). */
 export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   if (branche) throw new Error('[noyau] jeu déjà branché : `debrancherLeJeu` avant une seconde pose');
   branche = b;
@@ -61,7 +63,11 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
     interrompreParUnePerte(get, set, c);
     handleWoundsLost(get, set, c, perdues);
   });
-  poserLeNommeur((id) => nomEnVue(get(), id));
+  poserLeNommeur((id) => {
+    const s = get();
+    const c = s.battle && s.net.mode === 'hote' && joueursDeLaRencontre(s).length > 1 ? inBattleId(s.battle, id) : undefined;
+    return c ? nomObserve(c) : nomEnVue(s, id);
+  });
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
   poserLeLecteurDElanEnSelle((c) => (c.mountId || c.riderId ? elanEnSelle(get().battle, c, get().catalogue) : undefined));

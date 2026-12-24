@@ -12,6 +12,8 @@
 import {
   ACTIONS,
   CHAR_LABELS,
+  campDuGroupe,
+  campOf,
   fragmentDeRecuperation,
   formatDice,
   CADRE,
@@ -647,13 +649,19 @@ export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number;
   }))).map(({ fait, ton }, i) => ({ rang: depuis + i, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
 }
 
+/** Le porteur `id` est-il du camp du groupe de `etat` (`campDuGroupe`) ? */
+const estDuGroupe = (etat: Jeu, id: string): boolean => {
+  const porteur = porteurParId(etat, id);
+  return !!porteur && campOf(porteur) === campDuGroupe(etat);
+};
+
 /** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
  * sa place et le verdict restent ceux du groupe, sans permuter les rangées du noyau. */
 function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
   const id = `jets/${i}`;
   const duel = j.flux === 'cascade' && j.sorte === 'oppose' && j.lignes.length === 2;
-  const heros = (l: LigneDeJet) => l.qui !== null && porteurParId(etat, l.qui)?.kind === 'heros';
-  const gauche = duel && heros(j.lignes[0]) && !heros(j.lignes[1]) ? 0 : 1;
+  const duGroupe = (l: LigneDeJet) => l.qui !== null && estDuGroupe(etat, l.qui);
+  const gauche = duel && duGroupe(j.lignes[0]) && !duGroupe(j.lignes[1]) ? 0 : 1;
   const jets = j.lignes.map((l, k) => j.flux === 'defense' && l.genre === 'test' && l.id === 'defenseur' && l.etat === 'aJouer'
     ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
@@ -2166,7 +2174,7 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
     const x = porteurParId(etat, id);
     if (!x) return [];
     const presse = ouverte?.porteur === id;
-    const ton: Ton = famille === 'ordre' && id === c.actif?.id ? 'alerte' : x.kind === 'ennemi' ? 'echec' : 'neutre';
+    const ton: Ton = famille === 'ordre' && id === c.actif?.id ? 'alerte' : campOf(x) !== 'neutre' && !estDuGroupe(etat, id) ? 'echec' : 'neutre';
     return [{
       type: 'entite', id: `${famille}/${id}`, ton, nom: garanti(nomEnVue(etat, id), id, 'nom du rang de l’ordre'),
       elements: [
@@ -2534,12 +2542,12 @@ export interface ZonesDeLaSuite {
 }
 
 /** Le ton d'un événement du journal de combat : le début d'un round en alerte ; un coup grave (Critique, mort) dit le
- *  camp qu'il frappe, un héros en échec, un adversaire en réussite. */
+ *  camp qu'il frappe, celui du groupe en échec, l'autre en réussite. */
 const tonDeLEvenement = (etat: Jeu, e: CombatEvent): Ton => {
   if (e.kind === 'round') return 'alerte';
   if (toneOf(e.kind) !== 'grave') return 'neutre';
   const frappe = e.targetId ?? e.actorId;
-  return frappe && porteurParId(etat, frappe)?.kind === 'heros' ? 'echec' : 'reussite';
+  return frappe && estDuGroupe(etat, frappe) ? 'echec' : 'reussite';
 };
 
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son

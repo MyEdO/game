@@ -153,6 +153,19 @@ export function jouerLAppel(partie: Partie, appel: { type: unknown; args?: unkno
   return resultat;
 }
 
+/** Joue sur `partie` l'intention `action(...args)` reçue du siège distant `siege`, ses arguments lus à la forme du verbe
+ *  (`gesteDuVerbe`) avant tout effet ; rend le texte du refus qui lui revient, sans dire ce que l'état désigne. */
+export function jouerLIntentionRecue(partie: Pick<Partie, 'etat' | 'envoyer'>, action: string, args: unknown[], siege: number): string | undefined {
+  let geste: Geste;
+  try {
+    geste = gesteDuVerbe(partie.etat(), { type: action, args, siege }, SANS_PISTE);
+  } catch (erreur) {
+    if (erreur instanceof ErreurDeGeste) return t('refus.jetFerme.horsSiege');
+    throw erreur;
+  }
+  return humanizeRefus(partie.envoyer(geste as Intention).refus ?? null, partie.etat().catalogue) ?? undefined;
+}
+
 /** Envoie l'intention à la partie. L'issue de la partie fait foi : `hors-allowlist` est une erreur de validation,
  *  `refusee` une erreur de permission, un refus de règle du siège une erreur de règle ; un verbe qui lève est une erreur de validation. */
 export function envoyerLIntention(partie: Partie, intention: Intention): ResultatDeLAppel {

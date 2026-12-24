@@ -20,7 +20,7 @@ import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
   surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv, refusDeLApercu,
 } from './combatFlow';
-import { tenuParUnHumain } from './sieges';
+import { agitEnHeros, tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
@@ -235,7 +235,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat) : null;
   // AA 10 l.169, l.171
   const faits = res && !(pa.siege && pa.center) ? faitsAuJet(s, res, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
-  const heros = attaquant.kind === 'heros';
+  const heros = agitEnHeros(s, attaquant);
   // LDB 10 l.767-773
   const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDesDeuxArmes(get, attaquant)
     && !pa.cleave && !pa.dualSecond;

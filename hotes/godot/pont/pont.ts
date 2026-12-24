@@ -113,7 +113,6 @@ import {
   type LigneDuJournal,
   type LumiereDeLaScene,
   type ProjectDoc,
-  type Intention,
   type Partie,
   type Programme,
   type ResultatDeLAppel,
@@ -155,7 +154,7 @@ import {
   type PartieAuGroupe,
 } from '../../../src/hote/partie';
 import { nouvelEntete, ouvrirLaPartie } from '../../../src/hote/partieDeTest';
-import { envoyerLIntention } from '../../../src/hote/geste';
+import { envoyerLIntention, jouerLIntentionRecue } from '../../../src/hote/geste';
 import {
   casesAtteignables,
   casesDesCiblesDe,
@@ -2100,7 +2099,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const enCours: OuvertureDuSalon = { enCours: 'heberger' };
         poserLOuverture(enCours);
         void leSalon.heberger(
-          o.partie.etat, (action, args, siege) => humanizeRefus(o.partie.envoyer({ type: action, args, siege } as Intention).refus ?? null, o.partie.etat().catalogue) ?? undefined, geste.nom,
+          o.partie.etat, (action, args, siege) => jouerLIntentionRecue(o.partie, action, args, siege), geste.nom,
           aviserA(o),
         ).then((issue) => {
           if (ouverture === enCours) poserLOuverture(issue === null ? null : { echec: issue });

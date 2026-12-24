@@ -131,7 +131,7 @@ describe('les objets et la réserve du scénario tiré (MyEdO/game#5215)', () =>
     const tires = GRAINES.map((graine) => tire(reserve, graine, { tenant: FA }).reserve);
     expect(tires.every((ids) => ids.length === 2 && ids.every((id) => id.startsWith('a')) && ids[0] !== ids[1])).toBe(true);
     expect(new Set(tires.flat()).size, 'tirés au sort').toBe(5);
-    expect(poseDuScenario(tire(reserve, 1, { tenant: FB }))).toMatchObject({ label: 'Nom de x', consigne: 'x, à l’attaque.', aFouiller: [], reserve: { camp: 'ennemis', auRound: 2 } });
+    expect(poseDuScenario(tire(reserve, 1, { tenant: FB }))).toMatchObject({ label: 'Nom de x', annonce: { groupe: 'x, à l’attaque.', ennemis: 'x, en défense.' }, aFouiller: [], reserve: { camp: 'ennemis', auRound: 2 } });
     const seul = { scenarios: [scenario('x', reserve)], reserves: [membres('a1'), membres('b1', 'b2')] as [Combatant[], Combatant[]] };
     expect(scenarioDeLaRencontre(monde({ ...seul, tenant: FA }), AU_LIEU, scene())).toBeNull();
     expect(scenarioDeLaRencontre(monde({ ...seul, tenant: FB }), AU_LIEU, scene())).not.toBeNull();
@@ -144,16 +144,16 @@ describe('la phrase du scénario dit le nombre qu’il faut à cet effectif (MyE
     const bande = (id: string, n: number) => membres(...Array.from({ length: n }, (_, i) => `${id}${i}`));
     const s = monde({ tenant, reserves: [bande('a', a), bande('b', b)], scenarios: [scenario('x', { annonce: PHRASE, fin: { genre: 'bords', pour, nombre: 2 } })] });
     const tire = scenarioDeLaRencontre(s, AU_LIEU, scene())!;
-    const { consigne } = poseDuScenario(tire);
-    expect(sceneDuScenario(scene(), 'rencontre', tire).startMessage?.texte, 'l’annonce et la ligne disent la même').toBe(`Nom de x. ${consigne}`);
-    return consigne;
+    const { groupe, ennemis } = poseDuScenario(tire).annonce;
+    expect(sceneDuScenario(scene(), 'rencontre', tire).startMessage?.texte, 'l’annonce et la ligne disent la même').toBe(`Nom de x. ${groupe}`);
+    return [groupe, ennemis];
   };
 
   it('l’attaquant à lui, le défenseur celui de l’attaquant ; pour les deux, chacun le sien', () => {
-    expect(dite('attaquant', FB, 1, 5)).toBe('Il vous en faut 1.');
-    expect(dite('attaquant', FB, 5, 1)).toBe('Il vous en faut 2.');
-    expect(dite('attaquant', FA, 5, 2)).toBe('Il leur en faut 1.');
-    expect(dite('tous', FA, 1, 5)).toBe('Il leur en faut 1.');
+    expect(dite('attaquant', FB, 1, 5)).toEqual(['Il vous en faut 1.', 'Il leur en faut 1.']);
+    expect(dite('attaquant', FB, 5, 1)).toEqual(['Il vous en faut 2.', 'Il leur en faut 2.']);
+    expect(dite('attaquant', FA, 5, 2)).toEqual(['Il leur en faut 1.', 'Il vous en faut 1.']);
+    expect(dite('tous', FA, 1, 5)).toEqual(['Il leur en faut 1.', 'Il vous en faut 2.']);
   });
 });
 

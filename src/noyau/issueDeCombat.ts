@@ -20,6 +20,7 @@ import type { Applique } from '../engine/faits';
 import { bandesDesJoueurs } from './sieges';
 import { quitterLaPartie } from './bandesDeJoueurs';
 import type { IssueDuGroupe } from '../engine/combat';
+import { garanti } from '../lib/garanti';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -74,6 +75,13 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
   return {
     /** Ferme l'écran de victoire, au quorum (`sortie: 'quorum'`), et revient à l'exploration. */
     victoire: () => {
+      const over = get().battle?.over;
+      if (over && over !== 'victoire') { // l'adversaire l'emporte, un joueur : son butin, puis le groupe quitte le terrain (MyEdO/game#6358)
+        const { gear = [], destinataires } = garanti(get().pendingVictory, over, 'victoire de l’adversaire');
+        set({ pendingVictory: null });
+        livrerLeButin(get, set, gear, destinataires);
+        return quitterLeTerrain(get, set, over);
+      }
       get().denouerLeVol('victoire'); // combat gagné = le convoi est sauf (0 %), le flag s'éteint (#327)
       const pv = get().pendingVictory;
       const gear = pv?.gear ?? []; // chaque ligne à son destinataire, sinon au 1er héros (`livrerLeButin`)

@@ -27,7 +27,7 @@ import type { Jeton, Plateforme } from './plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
 import { rattraperLesInstructionsDeDestinee } from './instructionDeDestinee';
 import { appliquerLInstantane, type InstantaneApplique } from './coop';
-import { appliquerLIntentionDUnSiege, refusDeLIntention, type IssueDIntention } from './intentionsDeSiege';
+import { appliquerLIntentionDUnSiege, intentionAuJeu, refusDeLIntention, type IssueDIntention } from './intentionsDeSiege';
 import { refuserGeste } from './refusVisible';
 import { entrerDansLaSceneConstruite, lancerLeScenario, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 import { bus, EVT, type ChargesDuBus, type TestJete } from './bus';
@@ -390,7 +390,8 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       if (get() === avant) set({});
       return 'appliquee';
     }),
-    envoyer: (intention) => {
+    envoyer: (recue) => {
+      const intention = intentionAuJeu(get(), recue);
       let refusDuSiege: RaisonDuRefus | undefined;
       const resultat = appeler('envoyer', () => {
         if (get().recapAjourne) set({ recapAjourne: false });

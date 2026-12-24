@@ -38,7 +38,7 @@ import { weatherCondition, type Weather } from '../engine/travelStages';
 import { visibilityDef } from '../engine/seaWeather';
 import { FLAME_LIFT_M } from './monde/vision';
 import { discTiles, semisDeLaPart, type BattleZone } from './monde/zones';
-import { campOf } from '../engine/relations';
+import { duCampDuGroupe } from './visionState';
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie';
 
@@ -564,7 +564,7 @@ function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
     case 'deplacement': {
       if (!enVue(e.qui)) return [];
       const qui = inBattleId(etat.battle, e.qui);
-      if (!qui || campOf(qui) === 'groupe') return [e];
+      if (!qui || duCampDuGroupe(etat, qui)) return [e];
       let debut = e.cases.length;
       while (debut > 0 && corpsEnVue(etat, qui, e.cases[debut - 1])) debut--;
       const fin = e.cases.slice(debut);

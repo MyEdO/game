@@ -222,12 +222,12 @@ export interface ReserveDeScenario {
   cible: Pt;
 }
 
-/** Le scénario de la bataille (`PoseDuScenario`) : son nom et la phrase du rôle du groupe ; ses objets, par uid, portés ou
+/** Le scénario de la bataille (`PoseDuScenario`) : son nom et la phrase de chaque camp, à son rôle ; ses objets, par uid, portés ou
  *  au sol ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
  *  avec son lieu, et les lieux qui restent à fouiller ; la réserve qui n'est pas entrée. MyEdO/game#5215 */
 export interface ScenarioEnBataille {
   label: string;
-  consigne: string;
+  annonce: Record<import('./objectifDeBataille').CampDeLaRencontre, string>;
   objets: string[];
   exposition?: import('../engine/corruption').ExposureLevel;
   exposes: string[];
@@ -305,6 +305,13 @@ export interface BattleState {
   over: null | IssueDuGroupe;
   /** Les pertes du combat reporté, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
   pertes?: PertesDuMembre[];
+  /** Les pertes des membres d'un joueur au camp adverse (`pertesDuCombat`), comme `pertes`. MyEdO/game#6358 */
+  pertesAdverses?: PertesDuMembre[];
+  /** Chez le joueur battu par un autre joueur (`partieVueDuSiege`) : le porteur au siège de qui l'écran de son issue se ferme,
+   *  et si c'est fait. Absent : le siège du monde le ferme. MyEdO/game#6358 */
+  sortie?: { porteur: string; faite: boolean };
+  /** Les lumières portées par des combattants que le joueur ne voit pas, sans porteur (`partieVueDuSiege`). MyEdO/game#6358 */
+  lumieres?: import('./monde/vision').LightSource[];
   /** Ce qui finit la bataille à but au sol (`issueDeLObjectif`), posé avec son issue décidée (`checkBattleOver`). MyEdO/game#5215 */
   raison?: RaisonDeLIssue;
   onVictory?: Flow;

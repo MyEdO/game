@@ -13,7 +13,7 @@ import { isInanimate } from '../engine/structures';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { herosPlaces } from './compagnies';
-import type { BattleState, Jeu, ReserveDeScenario } from './etat';
+import type { BattleState, Jeu, ReserveDeScenario, ScenarioEnBataille } from './etat';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { inRect } from './monde/combatGeometry';
 import { pointDeCase, type Pt } from './monde/path';
@@ -27,6 +27,13 @@ export type CampDeLaRencontre = Extract<VictoryCondition, { type: 'reachZone' }>
 export const CAMPS: Readonly<Record<CampDeLaRencontre, { camp: Camp; issue: IssueDuGroupe }>> = {
   groupe: { camp: 'groupe', issue: 'victoire' }, ennemis: { camp: 'hostile', issue: 'defaite' },
 };
+
+/** Le message d'introduction du scénario `scenario` au camp `camp` : son nom et la phrase de son rôle. PUR. */
+export const introductionDuScenario = ({ label, annonce }: Pick<ScenarioEnBataille, 'label' | 'annonce'>, camp: CampDeLaRencontre): string => `${label}. ${annonce[camp]}`;
+
+/** L'introduction que lit le camp du groupe, et celle que lit l'autre camp à sa place (`pourLeLecteur`). PUR. */
+export const introductionAdverse = (scenario: Pick<ScenarioEnBataille, 'label' | 'annonce'>): readonly [string, string] =>
+  [introductionDuScenario(scenario, 'groupe'), introductionDuScenario(scenario, 'ennemis')];
 
 /** `c` est-il un combattant engagé de `camp` : ni objet inanimé (`isInanimate`), ni possession en jeu
  *  (`possessionEnJeu`, #4804). */

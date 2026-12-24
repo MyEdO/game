@@ -438,7 +438,7 @@ describe('le mécanisme bloqué (ADE3 27 l.28)', () => {
   it('pris sur un vaincu, il ne se porte pas avant sa réparation', () => {
     const f = place([]);
     const e = combattantDeTest({ id: 'e', kind: 'ennemi', items: [bloque()], dead: true });
-    livrerLeButin(f.banc.getState, f.banc.setState, butinDesVaincus([e], idsDeTest, ADE3));
+    livrerLeButin(f.banc.getState, f.banc.setState, butinDesVaincus([e], 'hostile', idsDeTest, ADE3));
     const lu = () => garanti(f.s().party[0].items!.find((i) => i.trappingId === 'armet'), 'armet', 'butin');
     const { uid } = lu();
     const gestes = () => gestesDeLObjet(f.s(), 'h', uid)!;

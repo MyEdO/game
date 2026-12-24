@@ -188,7 +188,7 @@ describe('#5204 — le butin des vaincus', () => {
     debout.items = [objet('dague')];
     const allie = combattantDeTest({ id: 'allie', kind: 'heros', dead: true });
     allie.items = [objet('dague')];
-    const lignes = butinDesVaincus([tombe, enFuite, debout, allie], idsDeTest);
+    const lignes = butinDesVaincus([tombe, enFuite, debout, allie], 'hostile', idsDeTest);
     expect(lignes.map((g) => [g.transfert?.porteur, g.transfert?.lot.map((i) => i.uid)])).toEqual([['tombe', [sac.uid, dague.uid]], ['tombe', [epee.uid]]]);
   });
 

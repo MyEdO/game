@@ -62,8 +62,11 @@ export function sanitizeIntentArgs(args: unknown[]): unknown[] {
 
 export function creerActionsDuReseau(get: Get, set: Set) {
   let originaux: PatchDeFlux | null = null;
+  /** Pose le réseau `net` et relance la bataille en cours (`reprendreLaCadence`) : qui y mène quoi a pu changer. */
   const poserLeReseau = (net: NetState) => {
-    if (net !== get().net) set({ net });
+    if (net === get().net) return;
+    set({ net });
+    get().reprendreLaCadence();
   };
   /** Pose le réseau `apres(net)`, sauf si `refus` tombe : il se dit alors au siège qui décide (`refuserGesteDuSiege`)
    *  et `net` reste inchangé. */

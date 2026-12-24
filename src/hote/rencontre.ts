@@ -140,7 +140,7 @@ export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | nu
     }
     if (!e.battle?.over) return null;
     issue = e.battle.over;
-    sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.exitReason ? [[c.id, c.exitReason]] : [])));
+    sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.exitReason && engages.some((h) => h.id === c.id) ? [[c.id, c.exitReason]] : [])));
     return null;
   };
 }

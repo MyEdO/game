@@ -6,7 +6,6 @@ import { describe, it, expect } from 'vitest';
 import {
   intentAllowedFor,
   seatSlotsRemaining,
-  controlsActive,
   controlsCombatant,
   pilotedByHuman,
   aiDriven,
@@ -265,31 +264,6 @@ describe('les verbes de la barre (#3610) : la route du combattant actif', () => 
   });
 });
 
-describe('controlsActive — gating d’affichage : le tour d’un héros distant est inerte (comme un tour ennemi)', () => {
-  const withSeat = (s: Jeu, mySeat: number): Jeu =>
-    ({ ...s, net: { ...s.net, mode: 'invite', mySeat } }) as Jeu;
-
-  it('mode local / hors combat : toujours vrai', () => {
-    expect(controlsActive(base({ net: { ...base({}).net, mode: 'local' } } as unknown as Partial<Jeu>))).toBe(true);
-    expect(controlsActive(base({ battle: null } as unknown as Partial<Jeu>))).toBe(true);
-  });
-
-  it('tour du héros d’un AUTRE joueur : faux — pour l’hôte aussi', () => {
-    const s = base({ battle: { ...base({}).battle!, turn: 1 } }); // actif = h2 (siège 1), vu de l'hôte
-    expect(controlsActive(s)).toBe(false); // l'hôte ne pilote PAS le héros de l'invité
-    expect(controlsActive(withSeat(s, 1))).toBe(true); // son propriétaire, si
-  });
-
-  it('tour de SON héros : vrai ; tour ennemi : vrai pour tous (l’IA est déjà inerte)', () => {
-    const s = base({}); // actif = h1 (non attribué → hôte)
-    expect(controlsActive(s)).toBe(true);
-    expect(controlsActive(withSeat(s, 1))).toBe(false);
-    const enemyTurn = base({ battle: { ...base({}).battle!, order: ['e1', 'h1', 'h2'], turn: 0 } });
-    expect(controlsActive(enemyTurn)).toBe(true);
-    expect(controlsActive(withSeat(enemyTurn, 1))).toBe(true);
-  });
-});
-
 describe('controlsCombatant / rôle MJ (bac-à-sable) — un ennemi conduit par le siège MJ', () => {
   const enemyTurn = (gmSeat?: number, mySeat = 0): Jeu => {
     const s = base({ battle: { ...base({}).battle!, order: ['e1', 'h1'], turn: 0 } });
@@ -302,7 +276,6 @@ describe('controlsCombatant / rôle MJ (bac-à-sable) — un ennemi conduit par 
     expect(aiDriven(s, cid(s, 'e1'))).toBe(true);
     expect(pilotedByHuman(s, cid(s, 'e1'))).toBe(false);
     expect(controlsCombatant(s, cid(s, 'e1'))).toBe(false);
-    expect(controlsActive(s)).toBe(true); // tour IA → UI inerte par ses propres verrous (inchangé)
   });
 
   it('rôle MJ posé sur MON siège : l’ennemi devient contrôlable, son tour est à moi', () => {
@@ -310,14 +283,12 @@ describe('controlsCombatant / rôle MJ (bac-à-sable) — un ennemi conduit par 
     expect(aiDriven(s, cid(s, 'e1'))).toBe(false);
     expect(pilotedByHuman(s, cid(s, 'e1'))).toBe(true);
     expect(controlsCombatant(s, cid(s, 'e1'))).toBe(true);
-    expect(controlsActive(s)).toBe(true);
   });
 
   it('rôle MJ sur un AUTRE siège (coop) : je ne conduis pas les ennemis', () => {
     const s = enemyTurn(1, 0); // le MJ = siège 1 ; moi = siège 0
     expect(pilotedByHuman(s, cid(s, 'e1'))).toBe(true); // les jets du monde remontent au MJ (n'importe quel siège)
     expect(controlsCombatant(s, cid(s, 'e1'))).toBe(false); // …mais seul le siège MJ le PILOTE
-    expect(controlsActive(s)).toBe(false);
   });
 
   it('les héros restent inchangés quel que soit le MJ', () => {

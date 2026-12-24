@@ -192,6 +192,19 @@ export function nomDejaVu(etat: Pick<EtatDesPersonnesVues, 'scene' | 'personnesV
   return personneDejaVue(etat, id) ? memoireDesPersonnes(etat)![id] : undefined;
 }
 
+/** Les textes que lit qui ne connaît pas `noms` : le nom neutre `vision.horsDeVue` pour chacun, et ceux de `autres`. PUR. */
+export const sansLesNoms = (noms: Iterable<string>, autres: Iterable<readonly [string, string]> = []): ReadonlyMap<string, string> =>
+  new Map([...[...noms].map((nom) => [nom, t('vision.horsDeVue')] as const), ...autres]);
+
+/** `valeur` pour un lecteur, dans ses listes et ses objets : chaque chaîne remplacée par celle que lui donne `textes`, et les
+ *  entrées dont la clé est un des ids `tus` retirées. PUR. MyEdO/game#6358 */
+export function pourLeLecteur<T>(valeur: T, textes: ReadonlyMap<string, string>, tus: ReadonlySet<string> = new Set()): T {
+  if (typeof valeur === 'string') return (textes.get(valeur) ?? valeur) as T;
+  if (Array.isArray(valeur)) return valeur.map((v: unknown) => pourLeLecteur(v, textes, tus)) as T;
+  if (valeur === null || typeof valeur !== 'object' || Object.getPrototypeOf(valeur) !== Object.prototype) return valeur;
+  return Object.fromEntries(Object.entries(valeur).flatMap(([cle, v]) => (tus.has(cle) ? [] : [[cle, pourLeLecteur(v, textes, tus)]]))) as T;
+}
+
 /** Les personnes vues sur cette écriture, jointes à la mémoire de la scène (#4017). */
 export function memoriserLesPersonnesVues(etat: EtatDesPersonnesVues): EtatDeJeu['personnesVues'] | undefined {
   const { scene, battle, personnesVues } = etat;

@@ -350,6 +350,11 @@ export interface SurfaceHorsPendingDef<K extends string = string> {
 /** Un combat fini en `issue` tient l'écran. */
 const combatFini = (s: ArbiterState, ...issues: IssueDuGroupe[]): boolean => s.mode === 'battle' && !!s.battle?.over && issues.includes(s.battle.over);
 
+/** Qui ferme l'écran d'une issue sans victoire : son joueur dans une bataille entre joueurs (`BattleState.sortie`), sinon le siège
+ *  du monde. MyEdO/game#6358 */
+const porteurDeLaSortie = (s: ArbiterState): string => s.battle?.sortie?.porteur ?? WORLD_STEP_OWNER;
+const sortieFaite = (s: ArbiterState): FermetureDuJet | null => (s.battle?.sortie?.faite ? 'quorumAttendu' : null);
+
 export const SURFACES_HORS_PENDING = [
   // L'anéantissement du groupe hors combat (`partyWiped`) passe devant toute autre : rien d'autre ne se joue plus. MyEdO/game#7404
   { key: 'aneantissement', tientLaMain: (s) => !!s.partyWiped, sortie: 'monde' },
@@ -374,8 +379,8 @@ export const SURFACES_HORS_PENDING = [
   { key: 'dialogue', tientLaMain: () => false, ouverte: (s) => !!s.dialogue, owner: () => WORLD_STEP_OWNER },
   // La défaite ou la fuite d'un combat, repli dans le combat d'une bataille de masse (ADE II 08).
   { key: 'repli', tientLaMain: (s) => combatFini(s, 'defaite', 'fuite') && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
-  { key: 'defaite', tientLaMain: (s) => combatFini(s, 'defaite') && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
-  { key: 'fuite', tientLaMain: (s) => combatFini(s, 'fuite') && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
+  { key: 'defaite', tientLaMain: (s) => combatFini(s, 'defaite') && !s.massBattle?.combatScene, owner: porteurDeLaSortie, sortie: 'proprietaire', sortieFermee: sortieFaite, drive: 'sortie' },
+  { key: 'fuite', tientLaMain: (s) => combatFini(s, 'fuite') && !s.massBattle?.combatScene, owner: porteurDeLaSortie, sortie: 'proprietaire', sortieFermee: sortieFaite, drive: 'sortie' },
   // La bataille de masse tient la main sur son écran ; elle est ouverte aussi pendant sa préparation, que joue l'interlude
   // (ADE II 08 l.65), et ne s'y termine pas, ni sur une étape en cours, dont l'applier lit la bataille.
   {

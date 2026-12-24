@@ -5,8 +5,17 @@
  */
 import { fluxDerive } from '../engine/dice';
 import type { RaisonDuRefus } from '../engine/journal';
+import { ELAN_NUL } from '../engine/elan';
+import type { AttackResult, IssueDuGroupe, RollBreakdown } from '../engine/combat';
+import { partiDebout } from '../engine/conditions';
+import { campOf } from '../engine/relations';
+import type { TestResult } from '../engine/tests';
+import { blessuresPosees } from '../engine/characteristics';
+import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ArmourPoints, type Characteristics, type Combatant } from '../engine/types';
+import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { SceneEntity } from './monde/scene';
 import { vuDeLaBande } from './bandesDeJoueurs';
@@ -26,24 +35,34 @@ import {
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import { instancesALaSortie } from './entreeEnScene';
-import { etatInitialDuJeu, type Compagnie, type EtatDeJeu, type Jeu, type MembreDeLaReserve } from './etat';
+import { fenetreDuJeu } from './combatAuto';
+import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
+import { etatInitialDuJeu, type BattleState, type Compagnie, type EtatDeJeu, type Jeu, type MembreDeLaReserve, type ScenarioEnBataille } from './etat';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PLAGE_D_IDS, plusGrandRangPorte } from './idsDuMonde';
 import { objectifsExclusifs } from './lieuFlow';
+import { introductionAdverse } from './objectifDeBataille';
+import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { surfaceTientLaMain } from './modalArbiter';
 import { avecLaBande, bandeRendue, clesFiltrees, compagnieDuPorteur, PART_DES_CLES } from './partDesCles';
 import { releaseHeroSeats } from './partyFlow';
 import { chargerLaSave, lireSave, snapshotSave, type DonneesDeSave, type SaveGame } from './persistance/save';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
-import { bandesDesJoueurs } from './sieges';
+import { inBattleId } from './monde/combatants';
+import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
+import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
+import { campDuGroupe, lumieresDe } from './visionState';
 import { compagniesDe, partieDeLaRencontre, refusSansTour } from './tourDeCampagne';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
 
+/** Ce qu'un joueur connaît d'une compagnie qui n'est pas la sienne : son nom, sa place et sa faction, sans membre. PUR. */
+const compagnieAuLoin = ({ id, label, position, faction }: Compagnie): Compagnie => ({ id, label, position, reserve: [], ...(faction === undefined ? {} : { faction }) });
+
 type Monde = Jeu & CatalogueDeLaPartie & Pick<MachinerieDuNoyau, 'reserverDesIds'>;
 
-/** La sauvegarde de la partie où la compagnie `compagnie` du monde `monde` est au groupe (`vuDeLaBande`), son participant au
- *  siège local, chaque clé selon sa part (`PART_DES_CLES`), ses dés, la graine de son tour et sa suite de brouillons au flux dérivé de `segments`.
+/** La sauvegarde de la partie où la compagnie `compagnie` du monde `monde` est au groupe (`vuDeLaBande`), ses compagnies seules au
+ *  participant local, celles que tenait ce dernier au sien, chaque clé selon sa part (`PART_DES_CLES`), ses dés, la graine de son tour et sa suite de brouillons au flux dérivé de `segments`.
  *  D'une compagnie que `portee` refuse, un autre joueur ne montre que son nom, sa faction et sa place, et des candidats que
  *  leur place ; d'un contrat `exclusif` qu'il tient, que sa prise (`Jeu.exclusifsTenus`), comme d'un personnage nommé (`Jeu.personnagesTenus`). PUR. */
 function partieDerivee(monde: Monde, compagnie: IdDeCompagnie, portee: (c: Compagnie) => boolean, segments: readonly (string | number)[]): SaveGame {
@@ -55,9 +74,10 @@ function partieDerivee(monde: Monde, compagnie: IdDeCompagnie, portee: (c: Compa
     if (c.candidats && !entieres.has(c.id)) return { ...c, reserve: [] };
     if (compagniesDuParticipant(monde, participant).some((x) => x.id === c.id)) return locale;
     if (c.pilotage || c.candidats) return c;
-    const { flags: _flags, memoire: _memoire, ...sansSecret } = c;
-    return entieres.has(c.id) ? { ...sansSecret, ...(sien === undefined ? {} : { participant: sien }) }
-      : { id: c.id, label: c.label, position: c.position, reserve: [], ...(c.faction === undefined ? {} : { faction: c.faction }) };
+    const { flags: _flags, memoire: _memoire, ...sansSecret } = locale;
+    const autre = { participant: sien || participant };
+    return entieres.has(c.id) ? { ...sansSecret, ...autre }
+      : { ...compagnieAuLoin(c), ...autre };
   });
   const neuf = etatInitialDuJeu(monde.gameTime);
   const etat = { ...vue, ...clesFiltrees(monde, vue, participant, (id) => entieres.has(id)), compagnies, lieuOuvert: positionDuGroupe(vue) !== null };
@@ -69,6 +89,147 @@ function partieDerivee(monde: Monde, compagnie: IdDeCompagnie, portee: (c: Compa
   return {
     ...snapshotSave({ ...etat, ...deLaPartie, exclusifsTenus, personnagesTenus, tourDeCampagne: etat.tourDeCampagne && { ...etat.tourDeCampagne, graine: fluxDerive(graine, numero, ...segments, 'tour').graine() }, suiteDesBrouillons: { graine: fluxDerive(graine, numero, ...segments, 'brouillons').graine(), rang: 0 } }, new Date(0).toISOString()),
     tirage: fluxDerive(graine, numero, ...segments).graine(),
+  };
+}
+
+/** Le combattant `c` tel que le connaît un joueur qui ne le voit pas : son id, son camp, son nom s'il l'a déjà vu, et s'il est
+ *  mort ou sorti de la rencontre ; ni sa case ni sa fiche. PUR. MyEdO/game#6358 */
+function horsDeVue(vue: Jeu, c: Combatant): Combatant {
+  const nu: Omit<Combatant, 'wounds'> = {
+    id: c.id, kind: c.kind, label: nomDejaVu(vue, c.id) ?? t('vision.horsDeVue'), ...(c.dead ? { dead: true } : {}), ...(c.outOfRencontre ? { outOfRencontre: true } : {}),
+    characteristics: tableTotale(CHAR_KEYS, () => 0) as Characteristics, armour: tableTotale(LOCALISATIONS_DE_COUP, () => 0) as ArmourPoints,
+    weapons: [], skills: [], talents: [], movement: 0, advantage: ELAN_NUL, conditions: [],
+  };
+  return { ...nu, wounds: blessuresPosees(nu, 1) };
+}
+
+/** Le scénario `scenario` pour qui tient les compagnies `siennes` : de ce qu'il cache, les lieux qui restent à fouiller ; de la
+ *  réserve, la sienne. PUR. MyEdO/game#6358 */
+function scenarioEnVue({ label, annonce, objets, exposition, exposes, cache, reserve }: ScenarioEnBataille, siennes: ReadonlySet<IdDeCompagnie>): ScenarioEnBataille {
+  const sienne = reserve?.compagnies.filter((c) => siennes.has(c.compagnie)) ?? [];
+  return {
+    label, annonce, objets, exposes, ...(exposition ? { exposition } : {}), ...(cache ? { cache: { lots: [], aFouiller: cache.aFouiller } } : {}),
+    ...(reserve && sienne.length ? { reserve: { ...reserve, compagnies: sienne } } : {}),
+  };
+}
+
+/** La bataille `battle` réduite à ce que `vue` en voit, sans `caches`, les combattants hors de sa vue : chacun à `horsDeVue`, sa
+ *  lumière sans porteur (`lumieresDe`), les cases des zones qu'elle ne voit pas retirées (`caseDeZoneEnVue`), son scénario à ce
+ *  qu'en savent les compagnies `siennes` (`scenarioEnVue`), et des bandes, nul membre d'une réserve tue ; d'un actif caché, ni
+ *  geste armé ni tour en cours. PUR. */
+function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string>, siennes: ReadonlySet<IdDeCompagnie>): BattleState {
+  const { zones, scenario, bandes } = battle;
+  const tus = new Set(scenario?.reserve?.compagnies.flatMap((c) => (siennes.has(c.compagnie) ? [] : c.membres)));
+  const lumieres = lumieresDe(vue, battle.combatants.filter((c) => caches.has(c.id)));
+  return {
+    ...battle,
+    combatants: battle.combatants.map((c) => (caches.has(c.id) ? horsDeVue(vue, c) : c)),
+    ...(caches.has(battle.order[battle.turn])
+      ? { reachable: new Map(), preview: null, moveSnapshot: null, action: null, selectedSpellId: null, selectedAttack: undefined, tourEnCours: undefined }
+      : {}),
+    ...(scenario ? { scenario: scenarioEnVue(scenario, siennes) } : {}),
+    ...(bandes && tus.size ? { bandes: Object.fromEntries(Object.entries(bandes).map(([camp, b]) => [camp, { ...b, effectif: b.effectif.filter((id) => !tus.has(id)) }])) } : {}),
+    ...(zones ? { zones: zones.map((z) => ({ ...z, tiles: z.tiles.filter(caseDeZoneEnVue(vue)) })) } : {}),
+    ...(lumieres.length ? { lumieres } : {}),
+  };
+}
+
+/** La séquence `pc` pour qui ne voit pas `caches` : de l'étape d'un caché, qui joue et sa sorte seuls, hors d'une étape
+ *  partagée (`groupOwner`) ; de sa rangée, ce qu'elle teste, tant qu'elle est due. PUR. MyEdO/game#6358 */
+function sequenceEnVue(pc: PendingCascade, caches: ReadonlySet<string>): PendingCascade {
+  const rangee = ({ id, interactive, label, teste, difficulty }: BatchParticipant) => ({ id, interactive, label, teste, difficulty, result: null }) as BatchParticipant;
+  const etape = (e: CascadeStep): CascadeStep => {
+    if (e.actorId !== undefined && caches.has(e.actorId) && !e.groupOwner) return { id: e.id, kind: e.kind, label: e.label, actorId: e.actorId };
+    return e.participants ? { ...e, participants: e.participants.flatMap((p) => (!caches.has(p.id) ? [p] : p.interactive && !p.result ? [rangee(p)] : [])) } : e;
+  };
+  return { ...pc, participants: pc.participants.map(etape) };
+}
+
+/** L'issue `issue` du groupe, lue par le camp adverse : sa victoire, ou sa fuite si l'un des siens est parti debout. PUR. */
+function issueAdverse(issue: IssueDuGroupe, battle: BattleState): IssueDuGroupe {
+  if (issue !== 'victoire') return 'victoire';
+  return battle.combatants.some((c) => campOf(c) === 'hostile' && partiDebout(c)) ? 'fuite' : 'defaite';
+}
+
+/** La fin de la bataille `battle` de `partie`, lue par le siège `siege` du camp de `vue` : son issue, ses pertes, le butin du seul
+ *  vainqueur, et chez l'autre la sortie de son propre écran (`BattleState.sortie`). PUR. MyEdO/game#6358 */
+function finEnVue(partie: Jeu, vue: Jeu, battle: BattleState, siege: number): Pick<Jeu, 'battle' | 'pendingVictory'> {
+  const { pendingVictory } = partie;
+  if (!battle.over) return { battle, pendingVictory };
+  const { pertesAdverses, ...lue } = battle;
+  const over = campDuGroupe(vue) === 'groupe' ? battle.over : issueAdverse(battle.over, partie.battle!);
+  const sortie = pendingVictory && over !== 'victoire' ? { porteur: garanti(vue.party[0], siege, 'membre de la bande').id, faite: !!pendingVictory.readyBySeat?.[siege] } : undefined;
+  return {
+    battle: { ...lue, over, ...(over === battle.over ? {} : { pertes: pertesAdverses }), ...(sortie ? { sortie } : {}) },
+    pendingVictory: over === 'victoire' ? pendingVictory : null,
+  };
+}
+
+/** Le résultat de Test `r` sans son dé : son DR et son issue se lisent, son dé est masqué (`RollMask`). */
+const sansLeDe = <R extends TestResult | RollBreakdown>({ roll: _roll, ...tu }: R): R => tu as unknown as R;
+/** L'attaque `pa` dont le dé de l'attaquant est masqué. PUR. */
+const attaqueSansLeDe = <A extends { result: AttackResult | null }>(pa: A): A => {
+  if (!pa.result) return pa;
+  const { attackerRoll: _roll, attackerDetail, ...tu } = pa.result;
+  return { ...pa, result: { ...tu, ...(attackerDetail ? { attackerDetail: sansLeDe(attackerDetail) } : {}) } };
+};
+
+/** L'attaque et la Défense en attente de `partie`, pour le siège `siege` de `vue` : sans le dé de l'attaquant tant que la
+ *  réponse est due (`jetFigeRevele`). PUR. MyEdO/game#6358 */
+function jetFigeEnVue(partie: Jeu, vue: Jeu, siege: number): Partial<Pick<Jeu, 'pendingAttack' | 'pendingDefense'>> {
+  const { pendingDefense: pd, pendingAttack: pa, battle } = partie;
+  if (!pd || jetFigeRevele({ ...vue, battle, net: { ...vue.net, mySeat: siege } }, JET_FIGE.defense(pd))) return {};
+  return {
+    pendingAttack: pa && attaqueSansLeDe(pa),
+    pendingDefense: { ...pd, atk: sansLeDe(pd.atk), suite: 'pa' in pd.suite ? { ...pd.suite, pa: attaqueSansLeDe(pd.suite.pa) } : pd.suite },
+  };
+}
+
+/** La bataille partagée `partie` (`partieDeLAffaire`) telle que la reçoit le siège `siege`, dont une bande s'y bat : sa bande
+ *  au groupe (`vuDeLaBande`), ses seules clés (`clesFiltrees`), sans graine ; d'une autre compagnie, ce qu'il en connaît au loin
+ *  (`compagnieAuLoin`), son pilotage ou son joueur, et ses combattants en vue ; la bataille par les yeux de son camp
+ *  (`batailleEnVue`, `sequenceEnVue`, `finEnVue`), l'introduction du scénario à son rôle (`introductionAdverse`), aucune
+ *  fenêtre d'un combattant caché ni table à son id (`pourLeLecteur`), aucun dé que l'écran lui masque (`jetFigeEnVue`). Chaque combattant garde son siège
+ *  (`net.ownership`), et chaque participant l'id que `net` attribue au sien. PUR. MyEdO/game#6358 */
+export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P, siege: number): P {
+  const sienne = garanti(bandesDeLaRencontre(partie).find((b) => b.siege === siege), siege, 'bande du siège').compagnie;
+  const participant = participantDeLaCompagnie(partie, sienne);
+  const siennes = new Set(compagniesDuParticipant(partie, participant).map((c) => c.id));
+  const lue = vuDeLaBande(partie, sienne);
+  const { battle, pendingCascade, actorMove } = partie;
+  const combattants = battle?.combatants ?? [];
+  const vue: Jeu = {
+    ...lue, party: lue.party.map((h) => inBattleId(battle, h.id) ?? h), journal: partie.journal,
+    net: { ...lue.net, slots: lue.net.slots.map(() => siege), ownership: Object.fromEntries([...combattants.map((c) => [c.id, siegeDe(partie, c.id)]), ...effectifDeLaCompagnie(lue, sienne).map((h) => [h.id, siege])]) },
+  };
+  const caches = new Set(combattants.filter((c) => !combattantEnVue(vue, c)).map((c) => c.id));
+  const enVue = new Set(combattants.filter((c) => !caches.has(c.id)).map((c) => c.id));
+  const cache = (id: string | null | undefined): boolean => !!id && caches.has(id);
+  const lisible = <V,>(valeur: V | null, porteur: string | null | undefined): V | null => (cache(porteur) ? null : valeur);
+  const compagnies = vue.compagnies.map((c): Compagnie => (siennes.has(c.id) ? c : {
+    ...compagnieAuLoin(c), reserve: c.reserve.filter((m) => enVue.has(m.heros.id)).map(({ heros }) => ({ heros, lieu: null })),
+    ...(c.pilotage ? { pilotage: { profil: c.pilotage.profil, dernierTour: c.pilotage.dernierTour } } : c.candidats ? { candidats: true } : { participant: c.participant ?? PARTICIPANT_LOCAL }),
+  }));
+  const neuf = etatInitialDuJeu(partie.gameTime);
+  const deLaPartie = (Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => PART_DES_CLES[cle] === 'partie' && cle !== 'scene' && cle !== 'net');
+  const fenetresCachees = cache(fenetreDuJeu(partie)?.proprietaire) ? Object.fromEntries(deLaPartie.filter((cle) => cle.startsWith('pending')).map((cle) => [cle, neuf[cle]])) : {};
+  const adverse = actorMove && !vue.party.some((h) => h.id === actorMove.id);
+  const jouee = {
+    ...vue, ...jetFigeEnVue(partie, vue, siege), ...(battle ? finEnVue(partie, vue, batailleEnVue(vue, battle, caches, siennes), siege) : {}), ...fenetresCachees,
+    facing: partie.facing,
+    pendingCascade: pendingCascade && sequenceEnVue(pendingCascade, caches),
+    suspendedCascades: partie.suspendedCascades.map((pc) => sequenceEnVue(pc, caches)),
+    actorMove: lisible(adverse ? { ...actorMove, path: actorMove.path.filter((c) => caseEnVue(vue, c)) } : actorMove, actorMove?.id),
+    actorAim: cache(partie.actorAim?.fromId) || cache(partie.actorAim?.toId) ? null : partie.actorAim, actorAoe: lisible(partie.actorAoe, partie.actorAoe?.casterId), preemptAiming: lisible(partie.preemptAiming, partie.preemptAiming),
+  };
+  const montres = new Set(jouee.battle?.combatants.map((c) => c.label));
+  const noms = new Set(combattants.filter((c) => caches.has(c.id) && !montres.has(c.label)).map((c) => c.label));
+  const scenario = campDuGroupe(vue) === 'groupe' ? undefined : battle?.scenario;
+  const textes = sansLesNoms(noms, scenario ? [introductionAdverse(scenario)] : []);
+  const cles = clesFiltrees(partie, vue, participant, (id) => siennes.has(id));
+  return {
+    ...partie, ...jouee, ...cles, compagnies, tourDeCampagne: { ...cles.tourDeCampagne!, graine: neuf.suiteDesBrouillons.graine }, suiteDesBrouillons: neuf.suiteDesBrouillons,
+    ...Object.fromEntries([...deLaPartie, 'journal' as const].map((cle) => [cle, pourLeLecteur(jouee[cle], textes, caches)])),
   };
 }
 
