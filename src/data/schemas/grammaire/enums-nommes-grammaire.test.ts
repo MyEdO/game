@@ -81,7 +81,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onHit: 'À la touche', onCrit: 'Sur un Critique', onCritSubi: 'En subissant un Critique', onWoundLoss: 'En perdant des PB',
     onZeroWounds: 'À 0 Blessure', onSlain: 'À sa mise hors de combat', onDeath: 'À sa mort', onMortDuMaitre: 'À la mort de son propriétaire', onRoundStart: 'Au début du Round',
     onStartled: 'Surpris (magie / bruit)', onKill: 'En tuant un adversaire',
-    onCorpseFound: 'En tombant sur un cadavre récent', onCharged: 'Quand Chargé', onHitTaken: 'Quand touché', onAttacked: 'Quand attaqué',
+    onCorpseFound: 'En tombant sur un cadavre récent', onCharged: 'Quand Chargé', onHeurt: 'En heurtant une créature', onHitTaken: 'Quand touché', onAttacked: 'Quand attaqué',
     onGainCondition: 'En gagnant un État', onCombatStart: 'Au début du combat', onDegaine: 'En dégainant',
     onCombatEnd: 'À la fin du combat', onRoundEnd: 'À la fin du Round', onTurnStart: 'Au début de son tour',
     onTurnEnd: 'À la fin de son tour', onHorloge: 'À intervalle régulier', onWake: 'Au réveil', onReveilDuDormeur: 'Réveillé de force',

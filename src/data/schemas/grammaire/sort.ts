@@ -174,7 +174,7 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
 }).superRefine((v, ctx) => {
   if (!v.dr && !v.remplace) ctx.addIssue({ code: 'custom', path: ['dr'], message: 'une option à 0 DR est une autre forme du sort : elle en remplace l’effet (« remplace »).' });
   if (!v.sort && !v.epreuve && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), lui ajoute des effets (« effects »), ou les deux.' });
-  if (!opsRetenues([v.effects, v.epreuve?.effects], (n) => n.op === 'push' && n.direction === 'auChoix').next().done)
+  if (!opsRetenues([v.effects, v.epreuve?.effects], (n) => n.op === 'push' && n.direction === 'auChoix', (n) => n.op === 'effetsDeclenches').next().done)
     ctx.addIssue({ code: 'custom', path: ['effects'], message: 'une option ne demande aucun cap au lanceur : écrire la direction de la poussée à la place de « auChoix ».' });
 }), {
   id: { label: 'Identifiant' },

@@ -1246,7 +1246,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
     retirerLIvresse: [[{ op: 'retirerLIvresse' }, 'Cobaye n’est pas sous les effets de l’alcool.']],
-    consacrerLeCorps: [[{ op: 'consacrerLeCorps' }, 'Le corps de Cobaye est déjà consacré.']],
+    consacrerLeCorps: [[{ op: 'consacrerLeCorps' }, 'Le corps de Cobaye est déjà soustrait aux Sorts.']],
   } as const satisfies { [O in Extract<RaisonSansObjet, { op: string }>['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
   const sort = (id: string) => refLabel('spells', { id });
   const MOTIFS = {

@@ -67,6 +67,10 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
   a.push(entreeDeFait(c, { genre: 'mort', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: -1 }, entite && { entite }));
 }
 
+/** Les minutes de jeu pendant lesquelles le corps de `c` reste perdu (`corpsPerdu`), `Infinity` à jamais, 0 quand il ne l'est pas. */
+export const minutesDuCorpsPerdu = (c: Pick<Combatant, 'corpsPerdu'>, now: number): number =>
+  (c.corpsPerdu ? Math.max(0, (c.corpsPerdu.jusqua ?? Infinity) - now) : 0);
+
 /** Le retour de `c` à la vie, l'inverse de `constaterDeces` : au combat, sans État. HEPG 42 l.17 */
 export function releverDesMorts(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   c.dead = false;

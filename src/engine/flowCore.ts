@@ -54,7 +54,7 @@ import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import { isNight, rangDuMois, toDate } from './clock';
 import type { Status } from './money';
-import type { CharKey, Combatant, ContexteDeTest, Difficulty, EffectSource, HitLocation } from './types';
+import type { BodyShape, CharKey, Combatant, ContexteDeTest, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -251,6 +251,8 @@ export interface ActorView {
   immunitePsychologique?: boolean;
   /** L'acteur est-il hors de son terrain d'élection (`Combatant.offTerrain`) ? Lu par la Condition `horsDeSonTerrain`. */
   horsDeSonTerrain?: boolean;
+  /** La forme de l'acteur, structure ou engin compris. Lue par la Condition `ouvrage`. */
+  forme?: BodyShape;
   /** Valeur de chaque Compétence du catalogue (`skillBaseValue`, meilleure spécialisation possédée au sens de
    *  `possesses`, 0 sinon), lue par `compare` via `{who, skill}`. LDB 09 l.17, l.25, l.30 */
   competences?: Record<string, number>;
@@ -378,6 +380,8 @@ export interface ConditionCtx {
   hiddenFromFoes?: boolean;
   /** Le porteur se tient-il sur une case en pleine lumière — lu par `enPleineLumiere`. Précalculé par l'appelant. */
   enPleineLumiere?: boolean;
+  /** Le terrain sous le porteur, lu par `surLeTerrain`. Précalculé par l'appelant. */
+  terrain?: string;
   /** Le porteur du Test se tient-il sur une case d'espace clos — lu par `enEspaceClos`. */
   readonly enEspaceClos?: boolean;
   /** L'acteur est-il Engagé avec un adversaire — lu par `engaged` (gate de récupération du Brisé). */
@@ -683,6 +687,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'cibleEnVue': return !!(cond.hostiles ? ctx.cibleEnVue?.hostile : ctx.cibleEnVue?.present);
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
     case 'enPleineLumiere': return !!ctx.enPleineLumiere;
+    case 'surLeTerrain': return cond.terrains.some((id) => id === ctx.terrain);
     case 'enEspaceClos': return !!ctx.enEspaceClos;
     case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
@@ -748,6 +753,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'visiblePassive': return ctx[cond.who]?.visiblePassive === true;
     case 'personnageJoueur': return ctx[cond.who]?.personnageJoueur === true;
     case 'navire': return ctx[cond.who]?.navire === true;
+    case 'ouvrage': return cond.sortes.some((s) => s === ctx[cond.who]?.forme);
     case 'immunitePsychologique': return ctx[cond.who]?.immunitePsychologique === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
@@ -898,7 +904,7 @@ export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 
 /** Les déclencheurs où `resolveFreeAttacks` (`noyau/combatFlow.ts`) joue l'attaque gratuite d'un effet déclenché, dont le
  *  `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
-export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition'] as const satisfies readonly EffectTrigger[];
+export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition', 'onHeurt'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
 /** Les déclencheurs de l'issue d'un Test du porteur (`jouerLIssueDuTest`), les seuls à porter le Test joué. */
@@ -924,6 +930,8 @@ export type TriggeredEffect = EffetDeclencheMoteur & {
   source?: EffectSource;
   /** L'acte où le jeu reconnaît la Motivation du porteur (`effectSourcesOf`). LDB 17 l.81-83 */
   acte?: ActeReconnu;
+  /** Le lanceur du Sort dont l'effet actif porte celui-ci (`sourcesDesEffetsActifs`). */
+  lanceurId?: string;
 };
 
 /** Un acte reconnu : sa clé dans `Combatant.actesReconnus`, le Test qu'il exige, la période où il ne paie qu'une fois, et

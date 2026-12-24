@@ -135,6 +135,7 @@ export const REPORT_DE_COMBATTANT = {
   misHorsDeCombat: { sort: true, entree: [] }, // #5347
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
   corpsConsacre: PERSISTE, // LDB 42 l.110 ; CRB 067 l.93
+  corpsPerdu: PERSISTE, // HEPG 42 l.151, l.213
   outOfRencontre: rencontre(REGLE), // LDB 17 l.31
   exitReason: rencontre(REGLE), // LDB 17 l.31
   summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),

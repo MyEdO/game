@@ -757,6 +757,7 @@ import {
   constaterDeces,
   survivreParLeDestin,
   peutDepenserLaChance,
+  minutesDuCorpsPerdu,
 } from '../engine/fortune';
 import {
   varierLaReserve,
@@ -1118,7 +1119,7 @@ import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
 import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
-  arriveeOccupee, moveEnv, inRect, occupied, seChevauchent,
+  arriveeOccupee, enPas, moveEnv, inRect, occupied, premierHeurt, seChevauchent,
   combatantsWithinRadius, isFlankOrRear, smokeOf,
 } from './monde/combatGeometry';
 import { maladresseDuPassage, passageARamper, terrainsFermesA } from './monde/passages';
@@ -3394,6 +3395,12 @@ function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; 
   return parActeur;
 }
 
+/** L'auteur `id` d'une mise hors de combat ou d'une mort, l'autre partie de l'événement. */
+function auteurEnVictime(get: Get, id: string | null | undefined): Partial<TriggerCtx> {
+  const victim = id ? porteurParId(get(), id) : undefined;
+  return victim ? { victim } : {};
+}
+
 /** Émet `onZeroWounds` UNE fois quand les Blessures de `c` tombent à 0 (garde `zeroNotifie`, réarmée quand elles
  *  remontent) ; ce que l'événement met hors de combat l'est par l'auteur de la chute (LDB 85 l.98 ; #5578). Puis
  *  `onSlain` UNE seule fois pour un combattant mis HORS DE COMBAT — effets de DONNÉE
@@ -3415,18 +3422,18 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
     emitCombatEvent('onZeroWounds', { get, set, battle: get().battle, self: c, sink, triggerCtx: {} });
     if (enAction && isOutOfAction(c, get().catalogue)) c.misHorsDeCombatPar = auteur;
   }
-  if (!isOutOfAction(c, get().catalogue)) delete c.slainNotified;
+  if (!isOutOfAction(c, get().catalogue)) { delete c.slainNotified; delete c.corpsPerdu; }
   else if (!c.slainNotified) {
     c.slainNotified = true;
     releaseSeatsOfDowned(get, set); // un corps mis hors d'action ne tient plus sa chaise
     crediterLAuteur(get, set, c, c.misHorsDeCombatPar, parActeur);
-    emitCombatEvent('onSlain', { get, set, battle: get().battle, self: c, sink });
+    emitCombatEvent('onSlain', { get, set, battle: get().battle, self: c, sink, triggerCtx: auteurEnVictime(get, c.misHorsDeCombatPar) });
   }
   if (c.dead && !c.mortNotifiee) {
     c.mortNotifiee = true;
     const tueur = c.deces ? auteurDeLaCause(c.deces) : null;
     if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, c, tueur, parActeur);
-    emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink });
+    emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink, triggerCtx: auteurEnVictime(get, tueur) });
     if (c.summon?.poste) lines.push(...perdreUnHomme(get, set, c.summon.poste.bien, c.summon.poste.id));
     parActeur.push(...eprouverLeLien(get, set, c));
   }
@@ -8170,7 +8177,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     && (!s.battle || !target.pos || isOutOfAction(target, cat) || campOf(target) === 'neutre' || !effectivelyHostile(caster, target))) {
     return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
   }
-  if (target.dead && spell.domainId && target.corpsConsacre?.includes(spell.domainId.id)) {
+  if (target.dead && (minutesDuCorpsPerdu(target, s.gameTime) > 0 || (spell.domainId && target.corpsConsacre?.includes(spell.domainId.id)))) {
     return { reason: 'cible-invalide', refus: { motif: 'corpsConsacre', qui: nomDe(target), sort: { id: spell.id } } };
   }
   if (caster.id !== target.id && estDisparu(s.battle, target.id)) return { reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: spell.id } } };
@@ -8835,6 +8842,8 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   const pc = get().pendingCast;
   const battle = get().battle;
   if (!pc?.zone || !pc.result || !battle) return;
+  const { zone } = pc;
+  const poser = (ou: { center?: Pt } = {}): void => set({ pendingCast: { ...pc, zone: { ...zone, ...ou, placing: false } } });
   const caster = inBattleId(battle, pc.casterId);
   const spell = effectiveSpellOf(pc, caster, get().catalogue);
   if (!caster?.pos || !spell) return;
@@ -8843,7 +8852,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   if (ancrage === 'target' || !castAfterCrit(res, pc.critChoice)) return;
   // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163
   if (epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue)) {
-    set({ pendingCast: { ...pc, zone: { ...pc.zone, placing: false } } });
+    poser();
     get().jetValider('incantation');
     return;
   }
@@ -8860,7 +8869,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   const cases = casesDeLaZdE(forme, caster.pos, centre, centre.z, echelleDe(get().scene));
   const inZone = occupantsVises(get().scene, battle.combatants, caster, spell, cases, pc.choixDeCibles, { now: get().gameTime, sl: res.sl, resistance: res.resistance }, get().catalogue);
   const pose = { centre: { ...centre }, cases };
-  set({ pendingCast: { ...pc, zone: { ...pc.zone, center: { ...centre }, placing: false } } });
+  poser({ center: { ...centre } });
   if (!zoneDuSort(spell)) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id, ...domaineDe(spell) });
   resoudreLeSortDeZone(get, set, pc, caster, spell, res, inZone, pose);
 }
@@ -11004,6 +11013,17 @@ export function crochetDeLaTerreur(get: Get, set: SetFn): Required<Pick<OpsCtx, 
   };
 }
 
+/** `pousse`, que porte `corps`, arrêté au cap `sens` par qui occupe la case suivante, joue ses effets `onHeurt`. VDM 11 l.276 */
+function heurterLOccupant(get: Get, set: SetFn, pousse: Combatant, corps: Combatant, sens: { gx: number; gy: number }): void {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene || !corps.pos) return;
+  const chemin = enPas(scene, [corps.pos, { ...corps.pos, x: corps.pos.x + sens.gx, y: corps.pos.y + sens.gy }]);
+  const victim = premierHeurt(scene, corps, chemin, battle.combatants.filter((o) => o.id !== corps.id && o.id !== pousse.id && !isOutOfAction(o, cat)), cat)?.corps;
+  if (!victim) return;
+  emitCombatEvent('onHeurt', { get, set, battle, self: pousse, sink: (entree) => enfilerAuJournal(get, set, [entree], pousse.id), triggerCtx: { victim } });
+  resolveFreeAttacks(get, set, pousse, 'onHeurt', victim);
+}
+
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, ou
  *  vers le cap que l'op fixe (`pushAway`, `poserLeRecul`). Hors grille, ou porté par la scène (`porteParLaScene`), rien ne
  *  bouge ni n'est heurté. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 */
@@ -11020,6 +11040,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       if (!sens) return immobile;
       const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, echelleDe(scene)), moveEnv(scene, battle, corps, get().catalogue), get().catalogue);
       const bouge = r.pushed > 0 && poserLeRecul(get, set, cible, r).bouge;
+      if (r.heurte === 'occupant') heurterLOccupant(get, set, cible, corps, sens);
       return { parcourus: bouge ? r.pushed * sceneMetresPerTile(scene) : 0, heurte: r.heurte };
     },
   };
@@ -11208,7 +11229,7 @@ function arriveeDuMoteur(get: Get, lanceur: Combatant): Pt {
 function programmerLaReconstitution(
   set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>, { jours, nombre }: { jours: number; nombre: number },
 ): EntreeDuJournal[] {
-  if (!actor.pos) return [];
+  if (!actor.pos || actor.corpsPerdu && actor.corpsPerdu.jusqua === undefined) return [];
   // LDB 76 l.11 ; #1882
   const porteur = op.creature.id === SELF_REF ? actor.porteurDeFiche : { ref: op.creature.id };
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
@@ -11216,7 +11237,7 @@ function programmerLaReconstitution(
     caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
     summon: { porteur, count: nombre, camp: op.camp },
   };
-  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
+  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: Math.max(s.gameTime + jours * MINUTES_PER_DAY, actor.corpsPerdu?.jusqua ?? 0), cancelFlag: op.cancelFlag, respawn }] }));
   const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: campOf(actor), raison: 'reconstitution', valeur: 1 };
   return [{ sorte: 'differe', echeance: { jours }, fait, nom: nomDe(actor) }];
 }
