@@ -8,7 +8,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { featuresOf } from '../engine/combatFeatures/talents';
-import { availableResistance, type ReussiteDOffice } from '../engine/menace';
+import { availableResistance, type ReussiteDeMenace } from '../engine/menace';
 import { testValueParts } from '../engine/skills';
 import { soldeDuTest } from '../engine/reverseToken';
 import { cibleDuTest, type Cible, type JetDeTest, type MalusDuJet } from '../engine/tests';
@@ -82,7 +82,7 @@ export const entreeDUsage = (c: Combatant, de: RefDesignee): EntreeDuJournal => 
 /** Ce qu'un porteur qu'aucun siège humain ne tient engage sur son jet neuf : la réussite d'office qui se prend avant le jet,
  *  au premier Test contre sa menace ; sinon la levée des modificateurs négatifs, au premier Test qui en subit un. Politique
  *  maison. CRB 021 l.514, l.652 */
-export function usageDeLIA(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant, jet: JetDeTest, cible: Cible): { reussite: ReussiteDOffice } | { levee: LigneDeSource; id: string } | null {
+export function usageDeLIA(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant, jet: JetDeTest, cible: Cible): { reussite: ReussiteDeMenace } | { levee: LigneDeSource; id: string } | null {
   if (tenuParUnHumain(s, c.id)) return null;
   const cat = catalogueDu(s);
   const reussite = jet.menace && availableResistance(c, jet.menace, cat);

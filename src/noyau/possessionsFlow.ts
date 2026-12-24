@@ -51,7 +51,7 @@ export function seedStartingPossessions(get: Get, set: Set): void {
     // `battleRng()` : le semis n'est pas du combat (#370 exclusivité seam ; #663, duel-naval — un
     // tirage de semis ne doit PAS consommer le RNG de combat partagé).
     const rng = makeRNG(hashSeed(`possession-seed:${hero.id}`));
-    for (const grant of possessionGrantsFromRefs(refs, hero.id, rng)) ajouterLaPossession(get, set, grant);
+    for (const grant of possessionGrantsFromRefs(refs, hero.id, rng, get().gameTime, catalogue)) ajouterLaPossession(get, set, grant);
   }
 }
 

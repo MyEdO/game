@@ -17,6 +17,7 @@
  */
 import { effectRef, type Combatant, type ActiveEffect } from './types';
 import type { Duration } from './duration';
+import type { GameOp } from './ops';
 import type { CodexTarget } from './ruleRefs';
 
 /** Deux identités Codex désignent-elles la MÊME entité ? (comparaison par ids STABLES). */
@@ -69,3 +70,8 @@ export function suspendSource(c: Combatant, src: CodexTarget, duration: Duration
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];
 }
+
+/** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
+ *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */
+export const passifsPosesSur = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): GameOp[] =>
+  [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...(c.passifsProjetes ?? []).map((m) => m.op)];

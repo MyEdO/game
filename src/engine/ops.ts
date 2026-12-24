@@ -3206,6 +3206,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'niveauPerdu':
       case 'detteReduite':
       case 'entrepriseRachetee':
+      case 'bienDeLEntreprise':
+      case 'graceDuCulte':
+      case 'competenceAuChoix':
       case 'creancierChange':
       case 'evenementDeLaSorte':
       case 'statutDeSource':
@@ -3371,7 +3374,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       // CRB 047 l.89
       case 'effetDurable': {
-        const duration = dureeDeclaree(o, ctx, sujets, { scale: 'permanent' });
+        const duration: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, { scale: 'permanent' });
         const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
         const pose = (target.activeEffects ?? []).filter((e) => e.effectId === o.effet && memeFin(e.duration));
         if (duration.scale === 'permanent' && pose.length) break;
@@ -3609,6 +3612,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'jetDeTraitDivise':
       case 'traitSuspendu':
       case 'statutAuxTests':
+      case 'statutDouble':
+      case 'disponibilite':
+      case 'reussiteDOffice':
       case 'desertionALaRelache':
       case 'visionNocturne':
       case 'assistance':
@@ -3624,6 +3630,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
         // `etatTenace` : lu par le retrait au repos (`pionsRetirables`) et le verrou d'État (`raisonVerrouEtat`).
         // `marcheSousEtat` : lu par `partSousLesEtats` ; `esquiveInterdite` : lu par `sansEsquive`.
+        // `statutDouble` : lu par `modificateursDeStatut` (`engine/skills.ts`) ; `disponibilite` : par `noyau/merchantFlow.ts`.
+        // `reussiteDOffice` : lu par `reussiteDOffice` (`engine/menace.ts`).
         // `statutAuxTests` : lu par `statutAuTest` (`engine/social.ts`).
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
         // `traitSuspendu` : lu par `traitSuspendu` (`engine/suspension.ts`).

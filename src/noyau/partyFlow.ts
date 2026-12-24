@@ -240,6 +240,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf, followsCharacterRules } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { subirUnConge, tirerLaConscienceDuMembre } from './conscience';
+import { remettreLesBiens } from './biensDEntreprise';
 
 /** Les clés des emplacements de carrière du héros, Compétences puis Talents (`contexteDeCarriere`), que `designerLeCreneau`
  *  désigne. */
@@ -1612,6 +1613,7 @@ export function releaseHeroSeats<S extends Scene | null>(scene: S): S {
  *  restent SUR LUI (il quitte le groupe avec son bien, aucun héritier vivant à défausser dessus). */
 export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   if (compositionRefusee(get, set, refusDeRenvoyer(get(), heroId))) return;
+  remettreLesBiens(get, set, [heroId]);
   const s = get();
   const place = placeDuHeros(s, heroId);
   if (!place) return;
@@ -1633,7 +1635,7 @@ export type PorteeDeSuccession = PorteeDeCotisation | 'groupe';
 export function renvoyerLesHeros(
   get: Get, set: SetDesClesReservees, ids: readonly string[], portee: PorteeDeSuccession,
 ): RaisonDuRefus | null {
-  const s = get();
+  let s = get();
   const places: PlaceDuHeros[] = [];
   let compagnie: IdDeCompagnie | undefined;
   for (const id of new Set(ids)) {
@@ -1647,6 +1649,8 @@ export function renvoyerLesHeros(
     places.push(place);
   }
   if (compagnie !== undefined) {
+    remettreLesBiens(get, set, places.map((place) => place.heros.id));
+    s = get();
     set(patchAvecIdsNeufs(s, (idNeuf) => patchDuRenvoi(s, idNeuf, places, compagnie, portee)));
     subirLesConges(get, set, places, compagnie);
   }
@@ -1707,6 +1711,7 @@ function patchDuRetrait(s: Jeu, places: readonly PlaceDuHeros[], apres: Pick<Jeu
 /** Le héros `heroId` quitte la partie sans succession ni refus de siège, avec sa bourse et ses possessions. LDB 75 l.5 ;
  *  LDB 05 l.800 ; MyEdO/game#5222 */
 export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
+  remettreLesBiens(get, set, [heroId]);
   const s = get();
   const place = placeDuHeros(s, heroId);
   if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });

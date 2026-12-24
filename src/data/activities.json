@@ -10646,6 +10646,52 @@
     }
   },
   {
+    "id": "nouveau-numero",
+    "type": "activities",
+    "label": "Créer un nouveau numéro",
+    "icon": "scenario/opera",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 27,
+      "note": "ADE3 18 l.19"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "fois": 3,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "gereUneEntreprise",
+      "sorte": {
+        "id": "entreprise-troupe"
+      }
+    },
+    "refus": {
+      "texte": "Seul un héros d’une Troupe de spectacle lui crée un numéro.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 27
+      }
+    }
+  },
+  {
     "id": "debaucher-chez-un-concurrent",
     "type": "activities",
     "label": "Débaucher chez un concurrent",

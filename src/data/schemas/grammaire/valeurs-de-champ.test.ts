@@ -113,7 +113,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|travail-bacle|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poudre-de-veine|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits',
+  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|travail-bacle|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poudre-de-veine|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -128,6 +128,7 @@ const NOMMES = [
   'personneChoisie|porteur',
   // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.
   'destinee',
+  'dieu|benediction|miracle',
   // `idDIconeSchema` : les ids du registre d'icônes (`ICON_DEFS`), libellés par leur propre `label`.
   Object.keys(LIBELLES_DES_ICONES).join('|'),
   // `idDeCoucheSchema` : les ids du registre des paysages, libellés par leur propre `label`.
@@ -291,6 +292,7 @@ const NOMMES = [
   'creature|vehicle',
   // `typeDeDotationDePossessionSchema` (#4143) : le `type` d'une dotation de POSSESSION, bête, véhicule ou engin de siège.
   'creature|vehicle|engin',
+  'creature|vehicle|trapping',
   'cru|infusion|cataplasme|potion|onguent',
   // `grandeurSchema` (#5599) : les grandeurs du cœur discrétionnaire de l'IA de combat, clés des poids d'une doctrine.
   'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion',
@@ -614,6 +616,10 @@ const NOMMES = [
   // `modeleDePorteSchema`, `modeleDePortailSchema` (#7260) : les dessins des portes et des grandes portes du bâti.
   'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune',
   'lames|croix|panneaux|ferree',
+  // Op `bienDeLEntreprise` : le geste d'un Événement sur un bien. ADE3 09 l.19, l.27, l.91, l.131
+  'voler|degrader|ameliorer|acquerir',
+  // `etendueDeRegionSchema` : l'étendue d'une région de carte. ADE3 10 l.21, l.27
+  'localite|province|grande-province',
 ].sort();
 
 /**

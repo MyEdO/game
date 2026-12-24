@@ -57,7 +57,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsPosesSur } from './suspension';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -328,8 +328,8 @@ function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean 
 }
 
 /** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
-export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: string): boolean {
-  return effetsAgissants(c).some((e) => e.competenceDeBase === skill);
+export function deBaseParEffet(c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>, skill: string): boolean {
+  return effetsAgissants(c).some((e) => e.competenceDeBase === skill) || passifsPosesSur(c).some((o) => o.op === 'competenceDeBase' && o.skill.id === skill);
 }
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
@@ -424,7 +424,8 @@ export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut
     return ligne && { ...ligne, label: t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(statut(test.vsGroups ?? []), vis) }) };
   });
   const ligne = lignes.reduce((a, b) => (faveurDe(b) > faveurDe(a) ? b : a));
-  if (ligne) verser(m, hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(ligne) : ligne);
+  const portee = ligne && passifsPosesSur(testeur).some((o) => o.op === 'statutDouble') ? doublee(ligne) : ligne;
+  if (portee) verser(m, hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(portee) : portee);
   return m;
 }
 
@@ -439,6 +440,12 @@ function sousUneOpinionExtreme(ligne: LigneDeModificateur | null, test: TestFace
   const avis = { favorable: 1, hostile: -1, 'non-renseigne': 0 }[test.avisSurLeStatut ?? regleActive('social-opinions-extremes-avis-par-defaut', cat) ?? 'non-renseigne'];
   const value = viseLaCompetence(opinionsExtremes.inverse, test) ? -base : base + avis * opinionsExtremes.avis;
   return value ? { label: libelleDeValeur(issueDeReactionSchema, 'opinions-extremes'), famille: 'jet', ref: refDeRegle(REGLE_DU_STATUT), value } : null;
+}
+
+/** ADE3 17 l.19 */
+function doublee(ligne: LigneDeModificateur): LigneDeModificateur {
+  if ('value' in ligne) return { ...ligne, value: 2 * ligne.value };
+  return 'dr' in ligne ? { ...ligne, dr: 2 * ligne.dr } : ligne;
 }
 
 /** ADE3 17 l.33 */

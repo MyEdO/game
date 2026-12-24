@@ -24,7 +24,9 @@ import {
   type Money,
   type Status,
 } from '../../engine/money';
+import { evalCondition } from '../../engine/flowCore';
 import { refusDeLEntrepriseDeDepart } from '../entreprises';
+import { niveauQuiSuit } from '../worldMap';
 import {
   rangeesAdmissibles,
   randomSpeciesTable,
@@ -1060,9 +1062,12 @@ export function richesseDeDepart(d: CreatorDraft, niveau = 1, cat: Catalogue = c
   return d.entrepriseDeDepart ? fromBrass(toBrass(montant) - d.entrepriseDeDepart.apport) : montant;
 }
 
-/** Refus de l'Entreprise de départ `e` du brouillon `d` : un apport que sa bourse tirée ne couvre pas, puis le refus de
- *  l'Entreprise (`refusDeLEntrepriseDeDepart`). ADE3 06 l.20, l.24 */
+/** Refus de l'Entreprise de départ `e` du brouillon `d` : un apport que sa bourse tirée ne couvre pas, le prérequis de son
+ *  premier niveau que ne remplit pas son héros, puis le refus de l'Entreprise (`refusDeLEntrepriseDeDepart`). ADE3 06 l.20, l.24 ;
+ *  ADE3 17 l.49 */
 function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, cat: Catalogue): RaisonDuRefus | null {
+  const prerequis = niveauQuiSuit({}, entreeDe('lieuxServices', e.sorte, cat)?.niveaux)?.prerequis;
+  if (prerequis && !evalCondition(prerequis, { flags: {}, gameTime: 0, party: [probeHero(d, false, true, cat)] }, cat)) return { motif: 'prerequisNonRempli' };
   return e.apport > toBrass(garanti(draftWealth(d, 1, cat), d.careerId, 'bourse tombée').montant)
     ? { motif: 'apportHorsRichesse', cout: fromBrass(e.apport) }
     : refusDeLEntrepriseDeDepart(e, cat);

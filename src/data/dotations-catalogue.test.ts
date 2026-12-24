@@ -16,6 +16,7 @@
  * que le 5e offre (`entreeDeLEdition`).
  */
 import { describe, expect, it } from 'vitest';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import {
   careerLevels,
   careers,
@@ -188,7 +189,7 @@ describe('choix de dotation dans le corpus', () => {
     const octroyes = valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((index) => {
       const resolues = resolveTrappingChoices(dotations, { [piece.adresse]: index }, cat).map(({ ref }) => ref);
       expect(resolues).toContainEqual({ label: 'Affût', nature: 'vehicule' });
-      const possessions = possessionGrantsFromRefs(resolues, 'artilleur', desDuTest).filter((p) => p.nature === 'engin');
+      const possessions = possessionGrantsFromRefs(resolues, 'artilleur', desDuTest, 0, catalogueDuBanc()).filter((p) => p.nature === 'engin');
       expect(possessions).toHaveLength(1);
       const [p] = possessions;
       expect(p).toMatchObject({ ownerId: 'artilleur', items: [] });

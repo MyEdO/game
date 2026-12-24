@@ -8,6 +8,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { refusDAcces } from '../engine/flowCore';
 import {
   effectifsEnPlace,
+  amenagementSert,
   marqueDeLaSorte,
   niveauEnVue,
   ravitaillementDuLieu,
@@ -48,13 +49,13 @@ function entreprise(s: Etat, ref: RefDeLieu) {
   };
 }
 
-/** Les marques agissantes de l'établissement `bati`, et ses gens absents jusqu'à l'interlude suivant, comptés par marque ; au
+/** Les marques agissantes de l'établissement `bati` au niveau `niveau`, ses aménagements qui servent (`amenagementSert`), et ses gens absents jusqu'à l'interlude suivant, comptés par marque ; au
  *  MJ, les gens d'un poste à part sous chaque Conscience professionnelle. AA 09 l.450-471 ; ADE3 09 l.27 */
-function marquesEnVue(s: Etat, bati: PlaceService) {
+function marquesEnVue(s: Etat, bati: PlaceService, niveau: number) {
   const cat = catalogueDu(s);
   const mj = estLeMJ(s);
   const vues = new Map<string, { nom: string; conscience?: string; compte?: number; reste?: number; borne?: NonNullable<MarqueDeSorte['duree']>['borne']; absents?: true }>();
-  for (const { id, compte, reste, conscience, attente } of bati.marques ?? []) {
+  for (const { id, compte, reste, conscience, attente } of (bati.marques ?? []).filter((m) => !m.origine || amenagementSert(bati, m, niveau))) {
     const declaree = garanti(marqueDeLaSorte(bati.kind.id, id, cat), id, 'marque de la sorte');
     if (attente && !declaree.poste) continue;
     const sue = mj ? conscience : undefined;
@@ -101,7 +102,7 @@ export function domainesEnVue(s: Etat) {
           id: service.id, nom: service.label, icone: serviceIcon(service), sorte: sorte?.label ?? service.label,
           tenue: ref && tenue(s, ref), niveau: bati?.niveau, effectif: bati && niveauEnVue(vue, id, bati),
           places: bati && effectifsEnPlace(bati, cat).libres,
-          marques: bati ? marquesEnVue(s, bati) : [],
+          marques: bati ? marquesEnVue(s, bati, niveauEnVue(vue, id, bati) ?? 0) : [],
           vacant, refus, duGroupe: !!ref && duGroupe.has(cleDuNoeud(ref)), desc: service.desc, entreprise: ref && entreprise(s, ref),
           offres: vacant || refus || sorte?.bienDeHeros ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
             .map((o) => ({ sens: o.negoce, nom: libelleDAction(o) })),

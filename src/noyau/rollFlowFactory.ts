@@ -37,7 +37,7 @@ import { lireLePorteur } from './soldeDuJet';
 import { entreeDUsage, leveeDuJet, levierSansMalus, subitUnMalus } from './usagesDeSeanceDuJet';
 import { malusDeLaLigne, type RollLineParts } from './ligneDeJet';
 import { prendreLUsageDeSeance } from '../engine/usagesDeSeance';
-import { availableResistance, resistanceImproves, type MenaceId } from '../engine/menace';
+import { reussiteDOffice, resistanceImproves, type ReussiteDOffice, type MenaceId } from '../engine/menace';
 import { consommerLaRelance, freeRerollOf } from '../engine/activeFlags';
 import { finDEffet } from '../engine/conditions';
 import type { DiceSpec } from '../engine/dice';
@@ -589,13 +589,12 @@ const sourceDeLAvantageAchete = (cat: Catalogue): LigneDeSource => {
 /** Lancer : le slot n'est pas encore lancé. Fenêtre de `opRoll`. */
 const fermetureDuLancer = (rolled: boolean): FermetureDuJet | null => (rolled ? 'jetLance' : null);
 
-/** Un slot tagué `menace`, une réussite d'office encore disponible cette séance (`availableResistance`), prise à son moment
+/** Une réussite d'office encore disponible (`reussiteDOffice`) au Test de `teste` contre `menace`, prise à son moment
  *  et qui change l'issue posée (`resistanceImproves`), `parts`, les DR que le porteur ajoute à sa réussite, comptés des
  *  deux côtés. Fenêtre de `opResist`. LDB 10 l.19, l.1016-1020 ; CRB 021 l.514 */
-function fermetureDeLaResistance(actor: Combatant, menace: string | undefined, rolled: boolean, outcome: TestOutcome, parts: () => number, cat: Catalogue): FermetureDuJet | null {
-  if (!menace) return 'sansMenace';
-  const reussite = availableResistance(actor, menace, cat);
-  if (!reussite) return 'sansResistance';
+function fermetureDeLaResistance(actor: Combatant, menace: string | undefined, teste: CeQueTeste | undefined, rolled: boolean, outcome: TestOutcome, parts: () => number, cat: Catalogue): FermetureDuJet | null {
+  const reussite = reussiteDOffice(actor, { menace, skill: competenceDuTest(teste) }, cat);
+  if (!reussite) return menace ? 'sansResistance' : 'sansMenace';
   if (!rolled) return null;
   if (reussite.avantLeJet) return 'jetLance';
   return resistanceImproves(reussite.sl + parts(), outcome) ? null : 'jetReussi';
@@ -664,17 +663,18 @@ function opForceSuccess<P extends PendingBase>(
   return commis;
 }
 
-/** Prend la réussite d'office contre la menace du slot : le résolveur reçoit le DR de `availableResistance`, l'usage se
+/** Prend la réussite d'office contre la menace du slot : le résolveur reçoit ce que rend `reussiteDOffice`, l'usage se
  *  compte au registre de séance (`usagesDeSeance`). Fenêtre : `fermetureDeLaResistance`. LDB 10 l.1020 ; CRB 021 l.514 */
 function opResist<P extends PendingBase>(
-  slot: P, actor: Combatant | undefined, rolled: boolean, outcome: TestOutcome, parts: () => number,
-  resolveResist: (sl: number) => Partial<P> | null, commit: Commit<P>, cat: Catalogue,
+  slot: P, actor: Combatant | undefined, teste: CeQueTeste | undefined, rolled: boolean, outcome: TestOutcome, parts: () => number,
+  resolveResist: (r: ReussiteDOffice) => Partial<P> | null, commit: Commit<P>, cat: Catalogue,
 ): void {
-  if (!actor || fermetureDeLaResistance(actor, slot.menace, rolled, outcome, parts, cat)) return;
-  const { usage, sl } = availableResistance(actor, slot.menace!, cat)!;
-  const patch = resolveResist(sl);
+  if (!actor || fermetureDeLaResistance(actor, slot.menace, teste, rolled, outcome, parts, cat)) return;
+  const reussite = reussiteDOffice(actor, { menace: slot.menace, skill: competenceDuTest(teste) }, cat)!;
+  const { usage } = reussite;
+  const patch = resolveResist(reussite);
   if (!patch) return; // précondition manquante → pas de dépense
-  commit(patch, { touch: true, depense: () => prendreLUsageDeSeance(actor, usage) });
+  commit(patch, { touch: true, ...(usage ? { depense: () => prendreLUsageDeSeance(actor, usage) } : {}) });
 }
 
 /**
@@ -1023,7 +1023,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         forcerLaReussite: fige(fermetureDuForcage(s, get, p, slot, actor)),
         // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
         imposerLeResultat: fige(fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !spec.die?.auChoix?.(s, p) && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
-        resister: !spec.caps?.resister ? 'nonOffert' : temoin ? 'rangeeTemoin' : parActeur((a) => fermetureDeLaResistance(a, menace, rolled, spec.outcome(slot, s), () => partsDuPorteur(s, slot, a, p), cat)),
+        resister: !spec.caps?.resister ? 'nonOffert' : temoin ? 'rangeeTemoin' : parActeur((a) => fermetureDeLaResistance(a, menace, jetDuDe(s, slot, actor, p)?.teste, rolled, spec.outcome(slot, s), () => partsDuPorteur(s, slot, a, p), cat)),
         annuler: fige(fermetureDeLAnnulation(s, p)),
         inverser: fige(typeof voie === 'string' ? voie : null),
         valider: fenetre || !spec.multi ? valider : spec.clotures?.valider === 'toujours' || rolled ? null : 'jetNonLance',
@@ -1185,9 +1185,9 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // CIBLE : `lensDieTarget` (le jet POSÉ fait foi) — `dieTarget` seul s'éteint sur un Test déjà réussi,
       // et l'auto-succès du talent, offert APRÈS une réussite, se serait forcé contre une cible 0.
       const resolveResist = L
-        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(s, actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), 1, tgt, { impose: sl }, cur?.base), p); }
-        : (sl: number) => spec.resolve(s, loc.slot, actor, get, { sl }, p);
-      opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), () => partsDuPorteur(s, loc.slot, actor!, p), (sl) => auChefDeGuerre(get, loc.slot, actor, () => resolveResist(sl)), loc.commit, get().catalogue);
+        ? ({ sl }: ReussiteDOffice) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(s, actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), 1, tgt, { impose: sl }, cur?.base), p); }
+        : ({ sl }: ReussiteDOffice) => spec.resolve(s, loc.slot, actor, get, { sl }, p);
+      opResist(slot, actor, jetDuDe(s, loc.slot, actor, p)?.teste, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), () => partsDuPorteur(s, loc.slot, actor!, p), (r) => auChefDeGuerre(get, loc.slot, actor, () => resolveResist(r)), loc.commit, get().catalogue);
     },
     annuler(get, set) {
       const p = pendingInfluencable(get, set, true);

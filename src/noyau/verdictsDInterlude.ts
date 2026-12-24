@@ -110,19 +110,22 @@ import type {
   IdDeGroupe,
 } from './designations';
 import {
-  atelierDuHeros,
+  ateliersDuHeros,
   entrepriseDe,
   entrepriseDuHeros,
   etablissementsDEntreprise,
   interetDu,
   modDeLAtelier,
+  modDeLaPiece,
   modificateursDeLEntreprise,
+  modificateursDesAvantages,
   niveauACredit,
   refusDeLaCompetence,
   refusDesApports,
   sourceDuHeros,
   sourceInterditeDe,
   sourcesARelever,
+  sourcesEnRepos,
   sourcesOuvertes,
   viseLesRevenus,
   type ApportsDEntreprise,
@@ -354,7 +357,8 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
   const parSource = obliges.some((m) => m.parLEntreprise);
   const toutes = obliges.some((m) => m.toutes);
   if (!toutes && (parSource ? (st.sourcesDeRevenus ?? []).length > 0 : st.didRevenus)) return undefined;
-  const voies: (IdDeSource | undefined)[] = parSource ? sourcesOuvertes(s, heroId).map((x) => x.id) : [undefined, ...sourcesOuvertes(s, heroId).map((x) => x.id)];
+  const sources = sourcesOuvertes(s, heroId, sourcesDesAutres(s, heroId)).map((x) => x.id);
+  const voies: (IdDeSource | undefined)[] = parSource ? sources : [undefined, ...sources];
   const couts = voies.filter((id) => refusDeRevenus(s, heroId, def, id) === null).map((id) => coutDeLActivite(s, heroId, def, id));
   if (!couts.length || (toutes && st.left <= 0)) return undefined;
   return toutes ? st.left : Math.min(...couts);
@@ -691,12 +695,12 @@ export function gainDesRevenus(s: EtatDInterlude & Partial<EtatDesEntreprises>, 
   return { brass: effets.length ? Math.max(0, Math.floor((brass * (100 + pct)) / 100)) : brass, effets };
 }
 
-/** Les modificateurs de la période sur l'Activité `activiteId` du héros pour sa Classe, celui qui n'ôte que le malus de
- *  Classe seulement où il le subit. CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 */
+/** Les modificateurs de la période et des avantages de son Entreprise (`modificateursDesAvantages`) sur l'Activité `activiteId` du héros pour sa Classe, celui qui n'ôte que le malus de
+ *  Classe seulement où il le subit. CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 ; ADE3 19 l.19 */
 export function modificateursDeLActivite(s: EtatDInterlude, heroId: string, activiteId: string): Extract<ModificateurDIntermede, { op: 'modificateurDActivite' }>[] {
   const h = herosDe(s, heroId);
   const def = activityById(activiteId, catalogueDu(s));
-  return h && def ? modificateursDuGenre(s, heroId, 'modificateurDActivite').filter((m) => (!m.activites || m.activites.some((a) => a === activiteId))
+  return h && def ? [...modificateursDuGenre(s, heroId, 'modificateurDActivite'), ...modificateursDesAvantages(s, heroId)].filter((m) => (!m.activites || m.activites.some((a) => a === activiteId))
     && viseLaClasse(m, h, catalogueDu(s)) && (!m.sansMalusDeClasse || subitLeMalusDeClasse(def, h, catalogueDu(s)))) : [];
 }
 
@@ -823,12 +827,16 @@ export function refusDeRevenus(s: EtatDInterlude, heroId: string, def?: Pick<Act
   const refus = refusDeLaGeole(s, heroId) ?? refusDActivite(s, heroId, def?.id, def ? coutDeLActivite(s, heroId, def, sourceId) : 1, true) ?? blocageDeRevenus(s, heroId, def?.id);
   if (refus || !h || def?.tests?.length) return refus;
   if (sourceId !== undefined) return refusDeLaSource(s, h, sourceId);
-  return voiesDeGain(h, catalogueDu(s)).length || sourcesOuvertes(s, heroId).length || identitesDuTalent(h, catalogueDu(s), true).length ? null : { motif: 'sansCompetenceDeGain', qui: nomDe(h) };
+  return voiesDeGain(h, catalogueDu(s)).length || sourcesOuvertes(s, heroId, sourcesDesAutres(s, heroId)).length || identitesDuTalent(h, catalogueDu(s), true).length ? null : { motif: 'sansCompetenceDeGain', qui: nomDe(h) };
 }
+
+/** Les Sources que les autres héros ont prises cet interlude, chacune autant de fois. ADE3 06 l.40 */
+const sourcesDesAutres = (s: EtatDInterlude, heroId: string): IdDeSource[] =>
+  Object.entries(s.interlude?.perHero ?? {}).flatMap(([id, st]) => (id === heroId ? [] : st.sourcesDeRevenus ?? []));
 
 /** Refus des Revenus de `h` par la Source `sourceId` : une Source que n'a pas l'Entreprise qu'il gère (`sourceDuHeros`),
  *  qu'un modificateur de la période interdit (`sourceInterditeDe`, au compte des Revenus qu'il a pris par ses Sources
- *  cet interlude), qui se repose cet interlude (`sourcesOuvertes`), ou
+ *  cet interlude), qui se repose cet interlude (`sourcesEnRepos`), dont nulle pièce n'est libre (`sourcesOuvertes`), ou
  *  sans aucune voie (`voiesDeLaSource`). ADE3 06 l.40 ; ADE3 09 l.15, l.35, l.47, l.67 ; ADE3 18 l.27 ;
  *  ADE3 19 l.25 */
 function refusDeLaSource(s: EtatDInterlude, h: Combatant, sourceId: IdDeSource): RaisonDuRefus | null {
@@ -836,7 +844,9 @@ function refusDeLaSource(s: EtatDInterlude, h: Combatant, sourceId: IdDeSource):
   if (!source) return { motif: 'sourceInconnue', qui: nomDe(h) };
   const interdite = sourceInterditeDe(modificateursDe(s, h.id), sourceId, (s.interlude?.perHero[h.id]?.sourcesDeRevenus ?? []).length);
   if (interdite) return { motif: 'sourceInterdite', source: dataLabel(source.label), ...evenementDe(interdite) };
-  if (!sourcesOuvertes(s, h.id).some((x) => x.id === sourceId)) return { motif: 'sourceEnRepos', source: dataLabel(source.label) };
+  if (sourcesEnRepos(s, garanti(entrepriseDuHeros(s, h.id), h.id, 'Entreprise du héros')).includes(sourceId)) return { motif: 'sourceEnRepos', source: dataLabel(source.label) };
+  if (!sourcesOuvertes(s, h.id, sourcesDesAutres(s, h.id)).some((x) => x.id === sourceId)) return { motif: 'sourceSansPiece', source: dataLabel(source.label) };
+
   return activiteDuVerbe(h, 'income', catalogueDu(s)) && voiesDeLaSource(h, source, catalogueDu(s)).length ? null : { motif: 'sourceSansCompetenceDeGain', qui: nomDe(h) };
 }
 
@@ -917,14 +927,14 @@ export interface MetierDeLOuvrage { metier: RefDesignee; mods: ModLine[]; materi
 
 /** Le Métier où `h` fait par `def` l'ouvrage `ouvrage` : des Compétences apprises que couvre l'Activité (`metiersAppris`) et,
  *  d'une préparation, que nomment ses formes, à leur modificateur (`metiersDeLaPreparation`), la meilleure
- *  (`meilleureVoie`) dont il a les outils, siens ou de l'atelier de son Entreprise (`atelierDuHeros`), et un atelier
+ *  (`meilleureVoie`) dont il a les outils, siens ou d'un atelier de son Entreprise (`ateliersDuHeros`), et un atelier
  *  (celui-là, ou `atelierAccessible`) ; sinon le refus, qui nomme le meilleur Métier que l'atelier, puis les outils, lui
  *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 048 l.98-104 ;
  *  CRB 093 l.5-34 ; ADE3 11 l.19 ; ZI 13 l.447, l.457, l.468 */
 export function metierDeLOuvrage(s: EtatDInterlude, h: Combatant, def: Pick<ActivityDef, 'tests'>, ouvrage: string | undefined): MetierDeLOuvrage | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
-  const siens = atelierDuHeros(s, h.id);
-  const deLEntreprise = (metier: RefDesignee) => siens !== undefined && refCouvre(siens.competence, metier);
+  const siens = ateliersDuHeros(s, h.id);
+  const deLEntreprise = (metier: RefDesignee) => siens.some((x) => refCouvre(x.competence, metier));
   const connus = metiersAppris(h, def).map(({ id, spec }) => ({ skill: spec === undefined ? { id } : { id, spec } }));
   const admis = metiersDeLaPreparation(entreeDe('trappings', ouvrage, cat), cat);
   const appris = admis ? connus.flatMap(({ skill }) => {
@@ -933,7 +943,7 @@ export function metierDeLOuvrage(s: EtatDInterlude, h: Combatant, def: Pick<Acti
   }) : connus;
   const outilles = appris.filter(({ skill }) => deLEntreprise(skill) || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', skill, cat)));
   const retenu = meilleureVoie(s, h, outilles.filter(({ skill }) => deLEntreprise(skill) || atelierAccessible(s, h, skill)));
-  if (retenu) return { metier: retenu.test.skill, mods: retenu.mods, materiauxOfferts: siens?.materiauxOfferts === true && deLEntreprise(retenu.test.skill) };
+  if (retenu) return { metier: retenu.test.skill, mods: retenu.mods, materiauxOfferts: siens.some((x) => x.materiauxOfferts && refCouvre(x.competence, retenu.test.skill)) };
   const sansAtelier = meilleureVoie(s, h, outilles);
   if (sansAtelier) return { refus: { motif: 'sansAtelier', qui: nomDe(h), metier: sansAtelier.test.skill } };
   const sansOutils = meilleureVoie(s, h, appris);
@@ -1032,7 +1042,7 @@ export function difficulteDuSavoir(h: Pick<Combatant, 'items'>, ingredient: stri
 
 /** L'atelier de l'Entreprise de `h` offre-t-il les matériaux de l'ouvrage `ouvrage` de `def` (`metierDeLOuvrage`) ? ADE3 11 l.19 */
 export function materiauxOfferts(s: EtatDInterlude, h: Combatant, def: Pick<ActivityDef, 'tests'>, ouvrage: string | undefined): boolean {
-  if (!atelierDuHeros(s, h.id)?.materiauxOfferts) return false;
+  if (!ateliersDuHeros(s, h.id).some((x) => x.materiauxOfferts)) return false;
   const lu = metierDeLOuvrage(s, h, def, ouvrage);
   return !('refus' in lu) && lu.materiauxOfferts;
 }
@@ -1658,7 +1668,7 @@ function refusDuPrixDeLaComposition(s: EtatDInterlude, heroId: string, def: Acti
  *  Lustria 88 l.39-41 ; ADE3 06 l.24 */
 function refusDuBatiment(s: EtatDInterlude, heroId: string, def: ActivityDef, c: CompositionDActivite, conclue: boolean): RaisonDuRefus | null {
   if (c.batiment === undefined) return conclue ? { motif: 'choixAFaire', choix: 'batiment' } : null;
-  return refusDeBatir(s, c.batiment) ?? refusDuPrixDeLaComposition(s, heroId, def, c) ?? refusDuFinancement(s, heroId, def, c, conclue) ?? refusDeLaBenediction(s, c, conclue);
+  return refusDeBatir(s, c.batiment, [heroId, ...Object.keys(apportsDeLaComposition(heroId, c))]) ?? refusDuPrixDeLaComposition(s, heroId, def, c) ?? refusDuFinancement(s, heroId, def, c, conclue) ?? refusDeLaBenediction(s, c, conclue);
 }
 
 /** Refus du Contact `contact` qu'établit l'entrée composée `c` de `def` : un héros hors de tout lieu, un Contact à choisir
@@ -1817,14 +1827,14 @@ export function laisseLaBenedictionALEtablissement(def: Pick<ActivityDef, 'flow'
   return laisse;
 }
 
-/** Les établissements bâtis en fonction du lieu du groupe qui portent une Bénédiction (`PlaceService.benediction`), que
+/** Les établissements bâtis en fonction du lieu du groupe dont la sorte lit la Bénédiction qu'ils portent (`litLaBenediction`), que
  *  choisit la composition d'une Activité qui la lit (`laisseLaBenedictionALEtablissement`). Lustria 88 l.27 */
 export function etablissementsBenis(s: EtatDInterlude): PlaceService[] {
   const ici = lieuDuGroupe(s);
   const monde = conditionCtxDe(s).monde;
   if (!ici || !monde) return [];
   const vacants = structuresVacantes(ici, monde);
-  return etablissementsBatis(ici, (ici.services ?? []).map((sv) => sv.kind.id), monde.cat).filter((sv) => sv.benediction && !vacants.has(sv.id));
+  return etablissementsBatis(ici, (ici.services ?? []).map((sv) => sv.kind.id), monde.cat).filter((sv) => sv.benediction && litLaBenediction(sv.kind.id, monde.cat) && !vacants.has(sv.id));
 }
 
 /** La sorte d'établissement que l'Activité `def` fait rejoindre à son preneur (op `adherer`). DSLF 061 l.11 */
@@ -2113,7 +2123,7 @@ export function attendusEnCommun(s: EtatDInterlude, heroId: string, def: Activit
  *  ADE3 09 l.119 */
 function voieAvantLaSource(s: EtatDInterlude, heroId: string, def: ActivityDef): IdDeSource | undefined {
   if (refusDeRevenus(s, heroId, def) === null) return undefined;
-  return sourcesOuvertes(s, heroId).find((x) => refusDeRevenus(s, heroId, def, x.id) === null)?.id;
+  return sourcesOuvertes(s, heroId, sourcesDesAutres(s, heroId)).find((x) => refusDeRevenus(s, heroId, def, x.id) === null)?.id;
 }
 
 /** Refus d'ouvrir l'Activité `def` du catalogue : celui de l'Activité (`refusDeLActivite`), et de l'Apprentissage, la
@@ -2382,16 +2392,17 @@ function voiesDeLaSource(h: Combatant, source: Pick<SourceAtteinte, 'tests'>, ca
 /** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDeLEdition`), sa meilleure voie de gain, celle de la
  *  Source de revenu `source` quand il la prend (`voiesDeLaSource`), sinon de sa carrière (`voiesDeGain`), par `testValue`,
  *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et ses modificateurs : par une Source, le sien (`mod`), lié
- *  à la rangée qui l'a posé, et celui de l'atelier de l'Entreprise, compté dans le choix de la voie (`meilleureVoie`) ;
+ *  à la rangée qui l'a posé, celui de la pièce qui la sert (`modDeLaPiece`), et celui de l'atelier de l'Entreprise, compté dans le choix de la voie (`meilleureVoie`) ;
  *  `undefined` sans voie. SEUL déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ;
  *  CRB 048 l.143 ; ADE3 06 l.40 ; ADE3 09 l.67 ; ADE3 11 l.19 */
-export function testDeGain(s: EtatDeLAtelier, h: Combatant, source?: Pick<SourceAtteinte, 'tests' | 'mod'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty; mods: ModLine[] } | undefined {
+export function testDeGain(s: EtatDeLAtelier, h: Combatant, source?: Pick<SourceAtteinte, 'tests' | 'mod' | 'exige'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty; mods: ModLine[] } | undefined {
   const cat = catalogueDu(s);
   const revenus = activiteDeLEdition(h, 'income', cat);
   const voie = source ? meilleureVoie(s, h, voiesDeLaSource(h, source, cat)) : undefined;
   const test = source ? voie?.test : maxBy(voiesDeGain(h, cat), (v) => testValue(h, v, undefined, cat))?.item;
   const mod: ModLine | undefined = source?.mod && { label: t('entreprise.modDeGain'), value: source.mod.mod, famille: 'jet', ref: { category: 'effectTableRows', id: source.mod.rangee } };
-  return test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), mods: [...(mod ? [mod] : []), ...(voie?.mods ?? [])] } : undefined;
+  const piece = source && modDeLaPiece(s, h.id, source);
+  return test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), mods: [...(mod ? [mod] : []), ...(piece ? [piece] : []), ...(voie?.mods ?? [])] } : undefined;
 }
 
 /** Pré-jet d'une Activité d'interlude : la spec de Test de `travelActivitySpec`. */

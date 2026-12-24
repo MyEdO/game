@@ -21607,6 +21607,10 @@
       "note": "Lignes 9 à 17"
      }
     },
+    "etendue": "grande-province",
+    "provenanceDeLEtendue": {
+     "maison": "tout un continent"
+    },
     "contour": [
      {
       "x": 24.4,
@@ -21647,6 +21651,10 @@
     "label": "Settler’s Coast",
     "parent": {
      "id": "lustrie"
+    },
+    "etendue": "province",
+    "provenanceDeLEtendue": {
+     "maison": "la côte des colons, valeur d’adaptation"
     },
     "plan": {
      "pos": {

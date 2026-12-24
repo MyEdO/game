@@ -26,7 +26,8 @@ import { cloturer, MAIN_RENDUE } from './combatEffects';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { battleRng } from './battleRng';
 import { activityById, matchOutcomes } from '../engine/activities';
-import { sourceDeGain, sourceDuHeros } from './entreprises';
+import { jouerLesSuitesDuGain } from './gainsDEntreprise';
+import { sourceDeGain, sourceDuHeros, type IdDeSource } from './entreprises';
 import { semaineCourante } from '../engine/gages';
 import { fromBrass } from '../engine/money';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
@@ -86,7 +87,7 @@ export function quitterLeTravail(get: Get, set: Set, id: IdDeCompagnie): void {
 /** La première semaine due de la compagnie au travail `id` (`travail.semaine`, avant la semaine courante), hors combat et
  *  le groupe debout (`partyWiped`), est payée : `travail.semaine` passe à la suivante, puis chaque membre vivant qui y travaille (`travail.depuis`), hors un membre à gages, que ses gages paient
  *  (`Combatant.gages`, `reglerLesGages`), fait son Test de gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut
- *  (`sourceDeGain`) s'il en a une, aux modificateurs de ses Tests de gain sur la cible, chacun une étape mono (`monoStep`,
+ *  (`sourceDeGain`) et dont les autres n'occupent pas toutes les pièces, s'il en a une, aux modificateurs de ses Tests de gain sur la cible, chacun une étape mono (`monoStep`,
  *  résolue à l'applier `revenusDuTravail`), toutes dans une séquence (`openSequence`) ; puis la paie se poursuit
  *  (`poursuivreLaPaie`), à la clôture de la séquence quand elle tient la main (`cloturer`). LDB 08 l.107-118 ; LDB 75 l.5 ;
  *  CRB 021 l.236, l.736 ; CRB 048 l.143-153 ; ADE3 06 l.40 ; MyEdO/game#7060 ; MyEdO/game#7129 */
@@ -96,11 +97,13 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
   const w = travail.semaine;
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), semaine: w + 1 } })) }));
   const cat = get().catalogue;
+  const prises: IdDeSource[] = [];
   const etapes = effectifDeLaCompagnie(get(), id).flatMap((h) => {
     const depuis = travail.depuis[h.id];
     if (h.dead || h.gages || depuis === undefined || depuis > w) return [];
-    const source = sourceDeGain(get(), h);
+    const source = sourceDeGain(get(), h, prises);
     const gain = testDeGain(get(), h, source);
+    if (gain && source) prises.push(source.id);
     const step = gain && monoStep({
       id: `${idDansLaSequence(get, REVENUS_DU_TRAVAIL, 'test')}-${h.id}`, kind: REVENUS_DU_TRAVAIL, actor: h, label: composeRollLabel(h, gain.revenus.label, gain.test, cat), difficulty: gain.difficulty,
       stake: stakeRef('activite', gain.revenus.id, undefined, cat),
@@ -143,9 +146,10 @@ export const TABLES = {
       const bande = garanti(matchOutcomes(def, { issue: issueDeTest(step.result, { requis: 0 }, cat), roll: step.result.roll ?? null }, cat).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
       const { brass: gain } = gainDesRevenus(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'), battleRng(), source?.statut, source?.id);
-      if (gain === 0) return {};
+      const suites = source ? jouerLesSuitesDuGain(get, set, hero, source.id) : [];
+      if (gain === 0) return { applique: suites };
       creditBourse(get, set, hero.id, fromBrass(gain));
-      return { applique: [entreeDeFait(hero, faitDArgent(hero, gain))] };
+      return { applique: [entreeDeFait(hero, faitDArgent(hero, gain)), ...suites] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
