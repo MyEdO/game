@@ -31,10 +31,9 @@ import type { RaisonDuRefus } from './journal';
 import { carrieresAtteintes } from './advancement';
 import { slotCovers, talentSlotsUpTo } from './careerSlots';
 import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { nomDe } from './nom';
 import { competencesDeBase } from './skills';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 
 type SpellData = EntreeDuDataset<'spells'>;
