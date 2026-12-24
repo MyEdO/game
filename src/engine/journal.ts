@@ -427,6 +427,7 @@ type RefusPourLAuteur =
       | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu'
       | 'carriereInconnue' | 'especeInconnue' | 'enginInconnu'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
+  | { motif: 'gabaritsRefuses'; id: string; fautes: readonly string[] }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string }
   | { motif: 'autreEtape'; vise: string; etape: PlayerText; id: string; attendu: AttenteDEtape }
   | { motif: 'pasCetteInteraction'; etape: PlayerText; id: string; attendu: AttenteDEtape; sert: AttenteDEtape }

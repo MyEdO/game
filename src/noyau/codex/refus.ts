@@ -253,6 +253,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'baremePosteFixe': case 'baremeHorsFourchette': case 'ordresPoids':
       return r;
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
+    case 'gabaritsRefuses': return { id: r.id, fautes: r.fautes.join(' ') };
     case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };
     case 'autreEtape': return { vise: r.vise, etape: r.etape, id: r.id, attendu: t(`cascade.attend.${r.attendu}`) };
     case 'pasCetteInteraction': return { etape: r.etape, id: r.id, attendu: t(`cascade.attend.${r.attendu}`), sert: t(`cascade.attend.${r.sert}`) };

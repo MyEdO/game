@@ -327,6 +327,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   manoeuvreEnDelai: [{ manoeuvre: DAGUE, minute: 720 }],
   regleOptionnelleInconnue: [{ id: 'absent' }],
   ficheInconnue: [{ id: 'absent' }],
+  gabaritsRefuses: [{ id: 'gobelin', fautes: ['Le gabarit « a » exclut la créature « gobelin ».'] }],
   pretireInconnu: [{ id: 'absent' }],
   jeuInconnu: [{ id: 'absent' }],
   actionInconnue: [{ id: 'absent' }],

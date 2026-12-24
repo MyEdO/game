@@ -33,6 +33,7 @@
 - Trait Redoutable — variante de formulation (MDG, clause Avantage de groupe AA) — `MDG 16 l.9-13`
 - [Traits de créature de *L'Empire en Ruine* (EER, EERC)](#traits-de-créature-de-lempire-en-ruine-eer-eerc) — `EER 103 l.141-145`, `EERC 078 l.29`, `EERC 079 l.21`, `EERC 080 l.25-27`
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
+- [Où vivent les morts sans repos (LDB, LRC, ADE I, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-ew-tnp) — `LDB 56 l.24`, `ADE I 05 l.166`, `EW 05 l.31`, `TNP 03 l.9`
 
 ---
 
@@ -604,6 +605,36 @@ Les profils et les exemples nommés sont au [catalogue](catalogue-creatures.md).
 **Voir aussi** : [Créez le vôtre — PNJ de carrière (EDO)](#créez-le-vôtre--pnj-de-carrière-edo) ; [Index des Traits de créature](#index-des-traits-de-créature).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-de-morts-vivants-et-du-chaos-tnp-wbm)
+
+## Où vivent les morts sans repos (LDB, LRC, ADE I, EW, TNP)
+
+**Source RAW** : `LDB 56 l.24`, `LRC 079 l.58`, `ADE I 05 l.166`, `ADE I 05 l.454-460`, `EW 05 l.31`, `TNP 03 l.9`, `TNP 04 l.43`
+
+Les livres situent ces morts-vivants au Reikland ; aucun ne chiffre leur nombre.
+
+- **Helspire**, au-dessus du Défilé de la Hache :
+
+> « Alors l'Helspire se révèle être une citadelle de morts sans repos et de chevaliers squelettes, parcourant la montagne, terrorisant à la fois les Reiklanders et les Bretonniens. » — `LDB 56 l.24`
+
+- **Fort du Sang**, dans les Montagnes Grises, « ce nid de nécromanciens » (`LRC 079 l.58`) :
+
+> « Le roi Zaladrin assiège le Fort du Sang et tue le Chevalier de Sang à la tête des morts-vivants. » — `ADE I 05 l.166`
+
+- **Tertre de Krell**, sur les flancs du Frugelhorn (`ADE I 05 l.454-460`) :
+
+> « La dépouille mort-vivante de Krell fut placée dans une tombe restaurée, protégée par la magie et scellée par des prêtres de Morr et Verena. » — `ADE I 05 l.458`
+
+- **Furdienst**, marais des deux rives du Reik entre Carroburg et les Plaines d'Altdorf :
+
+> « Gastwirt warns that the Furdienst is haunted by Bog Mummies, long-dead creatures animated by pooling dark magic, who are utterly inimical to the living. » — `EW 05 l.31`
+
+- **La Parade nocturne**, bande errante du Vorbergland, vue vers Amchensee (`TNP 04 l.43`) :
+
+> « Setting out from the Grey Mountains when both moons shine as crescents, he leads his charges through the Vorbergland, calling the dead to him wherever they go. » — `TNP 03 l.9`
+
+**Voir aussi** : [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiaireoù-vivent-les-morts-sans-repos-ldb-lrc-ade-i-ew-tnp)
 
 ## Bilan de fidélité
 
