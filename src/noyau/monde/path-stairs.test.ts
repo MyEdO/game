@@ -157,7 +157,7 @@ describe('#4106 — un plancher coupe le pas, la poussée et la traction', () =>
 
   it('opera : sous le balcon, la poussée et la traction vers (2,13,0) s’arrêtent au plancher', () => {
     const s = scene('opera');
-    expect(pushAway(s, { gx: -1, gy: 0 }, { x: 3, y: 13 }, 2, libre, CAT)).toEqual({ dest: { x: 3, y: 13 }, pushed: 0, heurte: 'obstacle' });
-    expect(pullToward(s, { x: 0, y: 13 }, { x: 3, y: 13 }, 2, libre, CAT)).toEqual({ dest: { x: 3, y: 13 }, pulled: 0 });
+    expect(pushAway(s, { gx: -1, gy: 0 }, { x: 3, y: 13 }, 2, libre, CAT)).toEqual({ dest: { x: 3, y: 13 }, pushed: 0, heurte: 'obstacle', chemin: [] });
+    expect(pullToward(s, { x: 0, y: 13 }, { x: 3, y: 13 }, 2, libre, CAT)).toEqual({ dest: { x: 3, y: 13 }, pulled: 0, chemin: [] });
   });
 });

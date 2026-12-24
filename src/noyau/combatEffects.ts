@@ -1312,8 +1312,8 @@ export function rattraperLaChute(get: Get, set: SetFn, cible: Combatant, metres:
   return true;
 }
 
-/** La chute subie d'une hauteur CONNUE (effondrement d'une passerelle, chute de selle, Effet d'auteur) : rattrapée par
- *  qui la fait compter comme délibérée (`rattraperLaChute`), sinon entière. CRB 021 l.109 */
+/** La chute subie d'une hauteur CONNUE (effondrement d'une passerelle, chute de selle, projection (`poserLeRecul`), Effet
+ *  d'auteur) : rattrapée par qui la fait compter comme délibérée (`rattraperLaChute`), sinon entière. CRB 021 l.109 */
 export function ouvrirChute(get: Get, set: SetFn, cible: Combatant, metres: number): void {
   if (!rattraperLaChute(get, set, cible, metres)) ouvrirLesDegatsDeChute(get, set, cible, metres);
 }
