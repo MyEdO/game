@@ -217,6 +217,7 @@ import {
   type JetPourToucher,
   type TrappingResolver,
   chargeLArme,
+  talentAltereLesArmes,
 } from './items';
 import { degatsAttenues, etatEcarteParLArmure, paContreLesTypes, typeAttenueA, typesDuSort } from './typesDeDegats';
 import { bourseBrass, setBourseBrass } from './bourse';
@@ -292,7 +293,7 @@ import {
   seRelance,
 } from './faitsDOp';
 import { nomDe } from './nom';
-import { varierLaReserve } from './talentEffects';
+import { ecrireLaReserve, POINTS_ACCORDES, varierLaReserve } from './talentEffects';
 import type { Echelle } from '../geometry/grid';
 
 export { applyActiveEffect } from './effetsActifs';
@@ -1564,7 +1565,7 @@ function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }
   const lo = activeLoadout(c);
   const admises = [lo?.main, lo?.secondaire]
     .map((u) => objetDeSlot(c, u, cat))
-    .filter((i): i is ItemInstance => !!i && isWeaponActive(c, i.uid) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id)));
+    .filter((i): i is ItemInstance => !!i && isWeaponActive(c, i.uid) && (!o.arme || o.arme.id === i.trappingId) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id)));
   return (source?.kind === 'qualite' ? admises.find((i) => resolveQualities(i, cat).some((q) => q.id === source.id)) : undefined) ?? admises[0];
 }
 
@@ -2180,17 +2181,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `amount` négatif = RETRAIT (VDM 12 l.833). Seul le COMPTEUR porte un plancher (0) ; l'argument
         // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
         const n = o.amount + slBonus(ctx, o.perSL);
-        const fait = varierLaReserve(target, o.resource, n, cat);
+        const accorde = n > 0 && !!(o.finDeRencontre || o.temporary);
+        const fait = accorde ? ecrireLaReserve(target, o.resource, n) : varierLaReserve(target, o.resource, n, cat);
         if (!fait) break;
-        const duree = o.temporary && n > 0 ? durationFromCtx(ctx) : undefined;
+        const duree: Duration | undefined = !accorde ? undefined : o.finDeRencontre ? { scale: 'permanent' } : durationFromCtx(ctx);
         if (duree) {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
-            label: nomDeSource(ctx), bonus: 0, duration: duree,
-            ...(o.resource === 'fate' ? { grantedFate: n } : { grantedFortune: n }),
+            label: nomDeSource(ctx), bonus: 0, duration: duree, [POINTS_ACCORDES[o.resource]]: n,
+            ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
           });
         }
-        emettre(target, { ...fait, ...dureeDuFait(duree) });
+        emettre(target, { ...fait, ...dureeDuFait(o.finDeRencontre ? undefined : duree) });
         break;
       }
       case 'castPenalty': {
@@ -2379,7 +2381,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, sujets, ctx)) : undefined;
         const item = armeAEnchanter(target, o, ctx.source, cat)!; // `opSansObjet` : une arme tenue l'admet
-        const { damageBonus: _bonus, ...enchant } = sansDuree(o);
+        const { damageBonus: _bonus, arme: _arme, ...enchant } = sansDuree(o);
         const dosee = ajouterUneDose(item, effectRef(ctx), cat);
         if (dosee) {
           recomputeLoadout(target, cat);
@@ -2487,6 +2489,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const acquis = acquerirTalent(target, o.talent, cat);
           if (acquis) appliquer(o);
           else lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
+          if (acquis && talentAltereLesArmes(o.talent.id, cat)) recomputeLoadout(target, cat);
           break;
         }
         const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(o.enPlus ? { enPlus: o.enPlus } : {}) };
@@ -2500,6 +2503,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: dur,
           grantedTalent: accorde,
         });
+        if (talentAltereLesArmes(accorde.talentId, cat)) recomputeLoadout(target, cat);
         appliquer(o, dur.scale === 'permanent' ? undefined : dur);
         break;
       }

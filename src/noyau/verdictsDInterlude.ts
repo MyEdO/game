@@ -2394,7 +2394,7 @@ function voiesDuTest(
       const talent = cle === undefined ? undefined : entreeDe('talents', parseRefKey(cle).id, cat);
       if (cle === undefined || !talent) return undefined;
       const tMax = talent.max;
-      const char: CharKey = tMax && typeof tMax === 'object' && 'bonusOf' in tMax ? tMax.bonusOf : 'intelligence';
+      const char: CharKey = (tMax && typeof tMax === 'object' ? tMax.bonusOf : undefined) ?? 'intelligence';
       const tentatives = fails[cle] ?? 0;
       return {
         voies: [{ test: { characteristic: char } }],

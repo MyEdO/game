@@ -14884,7 +14884,8 @@
     "type": "talents",
     "label": "Arts martiaux",
     "max": {
-      "bonusOf": "capacite-de-combat"
+      "bonusOf": "capacite-de-combat",
+      "parSpecialisation": 1
     },
     "test": null,
     "descRef": {
@@ -14901,11 +14902,1646 @@
         }
       ]
     },
-    "specs": [],
+    "specs": [
+      {
+        "id": "devastatrice",
+        "label": "Dévastatrice"
+      },
+      {
+        "id": "defensive",
+        "label": "Défensive"
+      },
+      {
+        "id": "perturbante",
+        "label": "Perturbante"
+      },
+      {
+        "id": "rapide",
+        "label": "Rapide"
+      },
+      {
+        "id": "perforante",
+        "label": "Perforante"
+      },
+      {
+        "id": "precise",
+        "label": "Précise"
+      },
+      {
+        "id": "assommante",
+        "label": "Assommante"
+      }
+    ],
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 68,
       "note": "HEPG 29 l.11-15"
-    }
+    },
+    "passive": [
+      {
+        "op": "augmentWeapon",
+        "arme": {
+          "id": "mains-nues"
+        },
+        "removeQualities": [
+          "inoffensive"
+        ]
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "devastatrice"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "defensive"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "perturbante"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "rapide"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "perforante"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "precise"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "arts-martiaux",
+          "spec": "assommante"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "style-de-combat"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "devastatrice"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "defensive"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perturbante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Dévastatrice jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "devastatrice"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "devastatrice"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "defensive"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perturbante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Défensive jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "defensive"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "defensive"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "perturbante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Perturbante jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "perturbante"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "perturbante"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "rapide"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Rapide jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "rapide"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "rapide"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "perforante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Perforante jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "perforante"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "perforante"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "precise"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "arts-martiaux",
+                    "spec": "assommante"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Précise jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "precise"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "precise"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "assommante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "style-de-combat",
+                      "finDeRencontre": true,
+                      "passive": [
+                        {
+                          "op": "augmentWeapon",
+                          "arme": {
+                            "id": "mains-nues"
+                          },
+                          "addQualities": [
+                            "assommante"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "style-de-combat"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "devastatrice"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "defensive"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perturbante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Dévastatrice jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "devastatrice"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "devastatrice"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "defensive"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perturbante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Défensive jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "defensive"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "defensive"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "perturbante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "rapide"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Perturbante jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "perturbante"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "perturbante"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "rapide"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "perforante"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Rapide jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "rapide"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "rapide"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "perforante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "precise"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "arts-martiaux",
+                        "spec": "assommante"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Perforante jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "perforante"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "perforante"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "precise"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "arts-martiaux",
+                    "spec": "assommante"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Arts martiaux : frapper à mains nues avec l’Atout Précise jusqu’à votre prochain Tour ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "style-de-combat",
+                          "finDeRencontre": true,
+                          "passive": [
+                            {
+                              "op": "augmentWeapon",
+                              "arme": {
+                                "id": "mains-nues"
+                              },
+                              "addQualities": [
+                                "precise"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "style-de-combat",
+                        "finDeRencontre": true,
+                        "passive": [
+                          {
+                            "op": "augmentWeapon",
+                            "arme": {
+                              "id": "mains-nues"
+                            },
+                            "addQualities": [
+                              "precise"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "style-de-combat"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "arts-martiaux",
+                      "spec": "assommante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "style-de-combat",
+                      "finDeRencontre": true,
+                      "passive": [
+                        {
+                          "op": "augmentWeapon",
+                          "arme": {
+                            "id": "mains-nues"
+                          },
+                          "addQualities": [
+                            "assommante"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "« Each subsequent level, you can use one of the following Qualities » : chaque prise après la première apprend une Qualité de plus, sa spécialisation, une fois chacune. La première prise ouvre ces spécialisations dans toute Carrière.",
+    "rendu": null
   }
 ]

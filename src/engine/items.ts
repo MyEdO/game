@@ -36,8 +36,10 @@ import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
+import { caracDuCombattant, evaluer } from './formule';
+import type { OpPassive } from './ops';
 import { partieDuBrasInutilisable } from './bras';
-import { cannotWieldTwoHanded, handAmputated } from './trauma';
+import { cannotWieldTwoHanded, handAmputated, passiveMods } from './trauma';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, tablesDeCiblesDe, userLePADeMutation, type Mutation } from './corruption';
 import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1438,8 +1440,31 @@ export function tientUneArme(weapons: Weapon[]): boolean {
 
 /** Mains nues (`LDB 62 l.28`) du combattant qui PERD son arme (`lacherLArme`) ou dont le set n'en tient
  *  aucune (`recomputeLoadout`). `tenue` : le prédicat, évalué par l'appelant sur les armes TENUES. */
-export function mainsNuesSiDesarme(weapons: Weapon[], tenue: boolean = tientUneArme(weapons), cat: Catalogue = catalogueDuProcessus()): void {
-  if (!tenue && !weapons.some(isUnarmed)) weapons.push(unarmedWeapon(undefined, cat));
+export function mainsNuesSiDesarme(c: Combatant, weapons: Weapon[], tenue: boolean = tientUneArme(weapons), cat: Catalogue = catalogueDuProcessus()): void {
+  if (!tenue && !weapons.some(isUnarmed)) weapons.push(mainsNuesDe(c, cat));
+}
+
+/** Les Mains nues de `c`, sous les altérations qu'il porte (`armesAlterees`). LDB 62 l.28 ; HEPG 29 l.15 */
+export const mainsNuesDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon => armesAlterees(c, [unarmedWeapon(undefined, cat)], cat)[0];
+
+/** Une de ces ops passives altère-t-elle les armes du porteur (`armesAlterees`) ? */
+const altereLesArmes = (ops: readonly OpPassive[] | undefined): boolean => !!ops?.some((o) => o.op === 'augmentWeapon');
+
+/** Le Talent `talentId` altère-t-il les armes de qui le possède ? */
+export const talentAltereLesArmes = (talentId: string, cat: Catalogue): boolean => altereLesArmes(entreeDe('talents', talentId, cat)?.passive);
+
+/** Poser ou retirer l'effet `e` change-t-il les armes du porteur, à re-dériver (`recomputeLoadout`) ? */
+export const effetChangeLesArmes = (e: Pick<ActiveEffect, 'naturalWeapon' | 'passive' | 'grantedTalent'>, cat: Catalogue): boolean =>
+  !!e.naturalWeapon || altereLesArmes(e.passive) || (!!e.grantedTalent && talentAltereLesArmes(e.grantedTalent.talentId, cat));
+
+/** Les armes `armes` de `c` sous les `augmentWeapon` passifs qu'il porte (`passiveMods`) : chacun altère l'arme qu'il
+ *  nomme (`arme`) ou de la forme qu'il exige (`requiresWeapon`), toute arme sans l'un ni l'autre. HEPG 29 l.15 */
+function armesAlterees(c: Combatant, armes: Weapon[], cat: Catalogue): Weapon[] {
+  const ops = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'augmentWeapon' ? [op] : []));
+  if (!ops.length) return armes;
+  return armes.map((w) => applyEnchants(w, ops
+    .filter((o) => (!o.arme || o.arme.id === weaponIdentity(w)) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === w.shape?.id)))
+    .map(({ damageBonus, ...o }) => ({ ...o, ...(damageBonus != null ? { damageBonus: evaluer<unknown>(damageBonus, caracDuCombattant(c, cat), () => 0, undefined, undefined, undefined, undefined, cat) } : {}) }))));
 }
 
 /** RE-DÉRIVE l'arme TENUE depuis son OBJET SOURCE (`objetSourceDeLArme`) après une mutation de cet objet —
@@ -1471,7 +1496,7 @@ export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catal
   const trait = !it ? traitSourceDeLArme(c, weapon) : undefined;
   if (trait) modifierEtatDArmeDuTrait(c, trait).lachee = true;
   c.weapons = c.weapons.filter((w) => w !== weapon && (weapon.uid == null || w.uid !== weapon.uid));
-  mainsNuesSiDesarme(c.weapons, undefined, cat);
+  mainsNuesSiDesarme(c, c.weapons, undefined, cat);
 }
 
 /**
@@ -1725,7 +1750,7 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: App
   else {
     const armes: Weapon[] = [];
     ajouterLesArmesSansObjet(c, armes, armesDuProfil(c.traits ?? [], c.size, cat), cat);
-    c.weapons = armes.length ? armes : [unarmedWeapon(undefined, cat)];
+    c.weapons = armes.length ? armesAlterees(c, armes, cat) : [mainsNuesDe(c, cat)];
     LOCALISATIONS_DE_COUP.forEach((loc, i) => {
       c.armour[loc] = Math.max(0, (c.armour[loc] ?? 0) + mutationArmourBonus(c, loc) - paAvant[i]);
     });
@@ -1858,8 +1883,9 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
   deciderApparencesDesArmes(trappingDuCatalogue(cat), profil, c.appearanceOverride, c.creatureId, undefined, cat);
   ajouterLesArmesSansObjet(c, weapons, profil, cat);
 
+  weapons.splice(0, weapons.length, ...armesAlterees(c, weapons, cat));
   // LDB 62 l.28 · LDB 85 l.31 · #1348
-  mainsNuesSiDesarme(weapons, setHoldsWeapon || tientUneArme(profil), cat);
+  mainsNuesSiDesarme(c, weapons, setHoldsWeapon || tientUneArme(profil), cat);
 
   const armour = wornArmourPoints(items, undefined, cat);
   // LDB 19

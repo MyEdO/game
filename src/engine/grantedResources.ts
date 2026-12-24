@@ -1,14 +1,14 @@
-/** Le retrait des Points de Chance et de Destin qu'un effet actif accordait (`gainResource.temporary`), à son retrait
+/** Le retrait des points de réserve qu'un effet actif accordait (`gainResource.temporary`, `finDeRencontre`), à son retrait
  *  (`removeActiveEffects`). LDB 48 l.165, l.175 */
 import { entreeDeFait, type Applique } from './faits';
-import { varierLaReserve } from './talentEffects';
-import type { Combatant } from './types';
+import { ecrireLaReserve, POINTS_ACCORDES } from './talentEffects';
+import type { ActiveEffect, Combatant } from './types';
 
-/** Retire de `c` les Points de Chance et de Destin que les effets `expired` accordaient, jamais sous 0 : les faits du
- *  retrait réel, aucun s'il ne retire rien. */
-export function dropExpiredGrantedResources(c: Combatant, expired: { grantedFortune?: number; grantedFate?: number }[]): Applique {
-  return expired.flatMap((e) => [
-    e.grantedFortune ? varierLaReserve(c, 'fortune', -e.grantedFortune) : null,
-    e.grantedFate ? varierLaReserve(c, 'fate', -e.grantedFate) : null,
-  ]).flatMap((f) => (f ? [entreeDeFait(c, f)] : []));
+/** Retire de `c` les points non dépensés que les effets `expired` accordaient (`POINTS_ACCORDES`), jamais sous 0 : les faits
+ *  du retrait réel, aucun s'il ne retire rien. */
+export function dropExpiredGrantedResources(c: Combatant, expired: Pick<ActiveEffect, (typeof POINTS_ACCORDES)[keyof typeof POINTS_ACCORDES]>[]): Applique {
+  return expired.flatMap((e) => (Object.keys(POINTS_ACCORDES) as (keyof typeof POINTS_ACCORDES)[]).flatMap((reserve) => {
+    const fait = ecrireLaReserve(c, reserve, -(e[POINTS_ACCORDES[reserve]] ?? 0));
+    return fait ? [entreeDeFait(c, fait)] : [];
+  }));
 }

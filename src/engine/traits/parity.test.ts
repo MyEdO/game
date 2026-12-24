@@ -18,6 +18,7 @@ import type { TraitInstance } from '../statEntry';
 
 // Traits dont la mécanique vit AILLEURS que dans les helpers de `dispatch` (la raison est documentée).
 const COUVERT_AILLEURS = new Map<string, string>([
+  ['harmonise-a-la-magie', 'SWC 06 l.79 : ses effets sont rangés avec les Vents tourbillonnants, que tire `tirerLesVents`'],
   // Environnement aquatique (MSRC 15 l.137-139 / MDG 16 l.14-19 / LDB 85 l.19-21) — op passive `offTerrainMod` (terrain d’election `eau`) :
   // (1) le drapeau positionnel `Combatant.offTerrain`, re-derive par `placeCombatant` selon la tuile, module le M
   // (encumbrance) et le DR de TOUS les Tests (combat/magic/rollFlowSpecs) hors de l’eau ; (2) `eau` est TRAVERSABLE en
@@ -142,6 +143,7 @@ const JOURNAL_MJ = new Map<string, string>([
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
   ['impregne-de-mort', 'EERC 64 — aucun op ne porte +DR ou un malus à l’incantation d’un Domaine nommé dans un rayon en mètres : `aura` porte au Bonus d’une Caractéristique, `castWard` vise tout Sort'],
   ['fontaine-de-flammes', 'EERC 21 — aucun op n’ouvre une manœuvre sans son coût en Avantage : `gainAdvantage` donnerait l’Avantage lui-même'],
+  ['renaissance-du-phenix', 'SWC 83 — aucun op ne rend à la vie un combattant tué, N Rounds plus tard, hors de tout Test'],
   ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
 
@@ -211,6 +213,11 @@ const DISPATCH = new Set<string>([
   // exemption dissipation STRUCTURELLE), `grantCareerTalent` ×10 (achats hors-Carrière au tarif normal
   // — `talentEffects.careerTalentAdditions`, étendu aux Traits).
   'marque-de-khorne',
+  // HEPG 49 l.23 : `capabilities.frenzyCapable` et `charMod` passifs.
+  'aeskhaine',
+  // Bêtes d'Ulthuan (SWC 06 l.79-111 ; TOS 15 l.251) : `testMod` sous contexte d'Exposition, manœuvre et `effects`,
+  // capacités `monture` et `tetesMultiples`.
+  'vulnerable-au-froid', 'vulnerable-a-la-chaleur', 'sillage-de-feu', 'aura-de-gel', 'porteur-sans-dressage', 'tetes-multiples',
   // Marque de Tzeentch (EDOC 13 l.522-524) : `capabilities.psychType:'animosite'`+`psychCible:'nurgle'`
   // (Animosité fixe, parsePsychTraits — la réciproque Nurgle→porteur est le MÊME canal `targetedTrigger`,
   // posée côté statblocs Nurgle) + `grantGroups:['tzeentch']` + `passive` : `grantTalent` (Savoir-vivre

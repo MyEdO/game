@@ -6,10 +6,10 @@
  * réutilise donc entièrement la base d'armes (`itemFromTrapping`) et le loadout : seuls les Dégâts
  * (= BFM…) et l'Atout Magique sont surchargés par le Sort.
  */
-import { Combatant, ItemInstance, type EffectSource } from './types';
+import { type ActiveEffect, Combatant, ItemInstance, type EffectSource } from './types';
 import type { GameOp } from './ops';
 import type { TrappingResolver, WeaponSpec } from './items';
-import { recomputeLoadout, gabaritDObjet, ensureDefaultLoadout, newLoadoutId, isUnarmed, isShieldItem } from './items';
+import { recomputeLoadout, effetChangeLesArmes, gabaritDObjet, ensureDefaultLoadout, newLoadoutId, isUnarmed, isShieldItem } from './items';
 import { weaponPassiveOps } from './qualities/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -72,7 +72,7 @@ export function equipConjuredWeapon(
  *  (l'effet porteur a déjà été retiré). Recompose le loadout si besoin. Pur ; mute `c`. */
 export function dropExpiredGrantedWeapons(
   c: Combatant,
-  expired: { conjuredSet?: ConjuredSet; naturalWeapon?: unknown; enchantRef?: { itemUid: string; enchantId: string } }[],
+  expired: Pick<ActiveEffect, 'conjuredSet' | 'enchantRef' | 'naturalWeapon' | 'passive' | 'grantedTalent'>[],
   cat: Catalogue = catalogueDuProcessus(),
 ): void {
   const sets = expired.map((e) => e.conjuredSet).filter((s): s is ConjuredSet => !!s);
@@ -92,7 +92,7 @@ export function dropExpiredGrantedWeapons(
       enchantCleared = true;
     }
   }
-  if (sets.length || enchantCleared || expired.some((e) => e.naturalWeapon)) recomputeLoadout(c, cat);
+  if (sets.length || enchantCleared || expired.some((e) => effetChangeLesArmes(e, cat))) recomputeLoadout(c, cat);
 }
 
 /** FORME d'arme invoquée à forme libre (Arme aethyrique : « n'importe quelle forme, n'importe quelle

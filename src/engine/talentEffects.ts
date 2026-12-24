@@ -26,7 +26,7 @@
  * par l'espèce. Les autres talents (combat, social…) sont hors périmètre.
  */
 import type { z } from 'zod';
-import type { Combatant, CharKey, TalentInstance } from './types';
+import type { ActiveEffect, Combatant, CharKey, TalentInstance } from './types';
 import type { OpPassive } from './ops';
 import type { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
 import type { ChampDeReserve, FaitDeReserve } from './faits';
@@ -140,13 +140,40 @@ const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
 /** Ce que porte la réserve `reserve` de `hero`, lu sur le champ que `varierLaReserve` fait varier. CRB 116 l.35 ; #6017 */
 export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): number => hero[champVarie(hero, reserve)] ?? 0;
 
-/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, la Détermination regagnée au plus à son maximum
- *  (`resolveMax`) ; le fait de la variation RÉELLE, `null` sans variation. LDB 17 l.81 ; CRB 116 l.35 */
+/** Le champ d'effet actif qui compte les points que l'effet accorde le temps qu'il dure et qui ne sont pas encore
+ *  dépensés, par réserve. LDB 48 l.165, l.175 ; HEPG 49 l.45 */
+export const POINTS_ACCORDES = { fortune: 'grantedFortune', fate: 'grantedFate', determination: 'grantedDetermination', resilience: 'grantedResilience' } as const satisfies Partial<Record<ReserveVariee, keyof ActiveEffect>>;
+
+/** `n` points dépensés du champ `champ` de `hero` se prennent d'abord sur ceux que ses effets accordent. */
+function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: number): void {
+  let reste = n;
+  hero.activeEffects = hero.activeEffects?.map((e) => {
+    let suivant = e;
+    for (const [reserve, cle] of Object.entries(POINTS_ACCORDES) as [keyof typeof POINTS_ACCORDES, (typeof POINTS_ACCORDES)[keyof typeof POINTS_ACCORDES]][]) {
+      const pris = champVarie(hero, reserve) === champ ? Math.min(reste, suivant[cle] ?? 0) : 0;
+      if (pris <= 0) continue;
+      suivant = { ...suivant, [cle]: (suivant[cle] ?? 0) - pris };
+      reste -= pris;
+    }
+    return suivant;
+  });
+}
+
+/** Variation `delta` de la réserve `reserve` de `hero` (`ecrireLaReserve`), la Détermination regagnée au plus à son maximum
+ *  (`resolveMax`) ; une perte entame d'abord les points que ses effets accordent. LDB 17 l.81 ; CRB 116 l.35 ; HEPG 49 l.45 */
 export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
+  const regagnee = reserve === 'determination' && delta > 0;
+  const fait = ecrireLaReserve(hero, reserve, regagnee ? Math.min(delta, Math.max(0, resolveMax(hero, cat) - valeurDeLaReserve(hero, reserve))) : delta);
+  if (fait && fait.valeur < 0) entamerLesPointsAccordes(hero, champVarie(hero, reserve), -fait.valeur);
+  return fait;
+}
+
+/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0 ; le fait de la variation RÉELLE, `null` sans
+ *  variation. LDB 17 ; CRB 116 l.35 */
+export function ecrireLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number): FaitDeReserve | null {
   const champ = champVarie(hero, reserve);
   const avant = hero[champ] ?? 0;
-  const plafond = reserve === 'determination' && delta > 0 ? Math.max(avant, resolveMax(hero, cat)) : Infinity;
-  const total = Math.min(plafond, Math.max(0, avant + delta));
+  const total = Math.max(0, avant + delta);
   if (total === avant) return null;
   hero[champ] = total;
   return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };
