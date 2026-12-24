@@ -228,6 +228,8 @@ export const TYPES = {
   // Lustria 86 l.64 ; MyEdO/game#5480
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
   jauge: { espace: 'jauges.json', catalogue: 'jauges' },
+  // EERC 103 l.11-41 ; EERC 104 l.25
+  travail: { espace: 'mass-battle.json#travaux', catalogue: 'travaux de défense' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },
 } as const satisfies Record<string, DeclarationDeType>;

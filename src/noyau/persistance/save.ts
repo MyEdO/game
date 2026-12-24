@@ -54,7 +54,7 @@ import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { nommerNoeud } from '../../data/schemas/grammaire/meta';
-import { ref, refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
+import { recordDIds, ref, refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
 import { coeurSchema, essaiDArmureSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve, expertConnuSchema } from '../../data/schemas/grammaire/mecanique';
@@ -361,7 +361,12 @@ const routesFiniesSchema = z.array(z.strictObject({ route: z.string(), jour: z.i
  *  présentes, jugés sous le catalogue de la partie. MyEdO/game#5587 */
 const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), presences: refs('faction').optional() });
 
-/** Les postes d'un lieu (`EtatDeJeu.postesDesLieux`) à la frontière de la save : leurs chefs, ses morts à remplacer. MyEdO/game#7672 */
+/** L'état d'une jauge (`EtatDeJauge`, `engine/jauges.ts`) à la frontière de la save. */
+const etatDeJaugeSchema = z.strictObject({
+  score: z.int(), appliques: z.record(z.string(), z.int()).optional(), notes: z.array(z.string()).optional(), depuis: z.number().optional(),
+});
+
+/** Les postes d'un lieu (`EtatDeJeu.postesDesLieux`) à la frontière de la save : leurs chefs, ses morts à remplacer, ses travaux de défense, ses jauges. MyEdO/game#7672 */
 const etatDesPostesSchema = z.strictObject({
   chefs: z.partialRecord(posteDuLieuSchema, ref('creature', {
     nom: nommerNoeud(z.string().min(1).optional(), { nom: 'nom du chef' }),
@@ -369,6 +374,8 @@ const etatDesPostesSchema = z.strictObject({
     vacantDepuis: nommerNoeud(z.number().optional(), { nom: 'vacant depuis' }),
   })).optional(),
   manquants: effectifDuLieuSchema.optional(),
+  travaux: recordDIds('travail', z.strictObject({ journees: z.int().nonnegative(), equipe: effectifDuLieuSchema.optional() })).optional(),
+  jauges: recordDIds('jauge', etatDeJaugeSchema, 'lieu').optional(),
 });
 
 /** La solde des hommes d'une compagnie (`Compagnie.solde`) à la frontière de la save. ADE II 08 l.55-56 */
@@ -714,7 +721,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', solde: 'solde', 'troupe-partie': 'troupe-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', solde: 'solde', 'troupe-partie': 'troupe-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),

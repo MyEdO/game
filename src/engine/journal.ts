@@ -385,6 +385,10 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'poste-pris'; lieu: Designe; poste: PosteDuLieu; heros?: Designe }
   /** Le lieu `lieu` remplace `hommes` de ses morts (`remplacerLesMorts`). MyEdO/game#7672 */
   | { genre: 'releve'; lieu: Designe; hommes: number }
+  /** Le lieu `lieu` a fini le travail de défense `travail` (`avancerLesTravaux`). EERC 103 l.11-41 */
+  | { genre: 'travail-fini'; lieu: Designe; travail: Designe }
+  /** Les habitants du lieu `lieu` passent au palier `palier` d'une jauge du lieu (`compterLHumeur`). EERC 108 l.5-29 */
+  | { genre: 'humeur-du-lieu'; lieu: Designe; palier: Designe }
   /** Les hommes en nombre de la compagnie `compagnie` ne sont plus payés depuis `jours` jours, ou, retenus par leur
    *  commandant, tiennent `jours` jours de plus. ADE II 08 l.55-56 */
   | { genre: 'solde'; compagnie: Designe; etat: 'impayee' | 'retenue'; jours: number }
@@ -799,7 +803,10 @@ export type RaisonDuRefus =
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
       | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
-  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' }
+  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'habitantsCalmes' | 'dejaIndemnises' }
+  | { motif: 'travailFini'; travail: { id: string } }
+  | { motif: 'equipeComplete'; travail: { id: string }; places: number }
+  | { motif: 'posteRefuseDeServir'; poste: PosteDuLieu }
   | { motif: 'hommesManquants'; hommes: number }
   | { motif: 'compagnieDUnSiege'; compagnie: NomDeDonnee; siege: NomDeDonnee }
   | { motif: 'allureRefusee'; heures: number; max: number }

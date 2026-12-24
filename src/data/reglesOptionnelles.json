@@ -1302,6 +1302,20 @@
     "hint": "Part de ses hommes au complet qu’un poste de garnison ou de Guet retrouve par semaine après des morts. À 0, les morts ne sont jamais remplacés. Par défaut : 5 %."
   },
   {
+    "id": "indemnite-des-habitants-pistoles",
+    "type": "reglesOptionnelles",
+    "label": "Indemnité des habitants (pistoles par homme)",
+    "ref": "EERC 108 l.13",
+    "maison": "Le livre dit que les personnes lésées par les travaux d’un siège demandent une compensation, sans la chiffrer. Elle vaut ce nombre de pistoles d’argent par homme que le lieu compte.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Ce que coûte l’indemnisation des habitants d’un lieu mécontents, en pistoles d’argent par homme en armes que le lieu compte. Par défaut : 1."
+  },
+  {
     "id": "deroute-seuil-premier-test",
     "type": "reglesOptionnelles",
     "label": "Déroute : pertes du premier Test (%)",

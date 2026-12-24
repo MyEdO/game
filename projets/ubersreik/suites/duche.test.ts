@@ -29,7 +29,9 @@ import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { toBrass } from '../../../src/engine/money';
 import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
+import { tientSonPoste, type EmploiEnArmes } from '../../../src/noyau/gardeEnVue';
 import { contenu, ubersreik } from '../contenu';
+import habitants from '../releve/habitants.json';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
 import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
@@ -188,6 +190,19 @@ describe('les vies du duché', () => {
     expect(['bastion', 'neufaljung', 'graustadt', 'graumarkschlosse', 'karstadt', 'tour-hohewacht', 'aschaffen', 'schluesselschloss', 'manoir-steirlich', 'hugeldal'].map(garnison))
       .toEqual([1000, 1000, 1000, 400, 300, 200, 150, 150, 150, 50]);
     expect(CARTE.places.flatMap((p) => p.compagnies ?? []).map((c) => c.profil)).not.toEqual(expect.arrayContaining([expect.stringMatching(/troupe/)]));
+  });
+
+  it('chaque habitant en armes de la ville sert un poste que son quartier compte, et s’y rencontre au départ (MyEdO/game#7672)', () => {
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: CARTE });
+    const rangs = new Map<string, number>();
+    const enArmes = (habitants as { id: string; emploi?: EmploiEnArmes }[]).flatMap(({ id, emploi }) => (emploi ? [{ id, emploi }] : []));
+    expect(enArmes.length).toBeGreaterThan(0);
+    for (const { id, emploi } of enArmes) {
+      const cle = `${emploi.lieu}/${emploi.poste}`, rang = rangs.get(cle) ?? 0;
+      if (!emploi.chef) rangs.set(cle, rang + 1);
+      expect(tientSonPoste(banc.getState(), emploi, rang), id).toBe(true);
+    }
   });
 
   /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine 2, avec ses machines ou sans. */
