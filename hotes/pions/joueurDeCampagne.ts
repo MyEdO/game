@@ -12,7 +12,7 @@ import { gainsDuGroupe } from '../../src/hote/ecran';
 import { coeurARouvrir } from '../../src/hote/groupe';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte } from '../../src/hote/joueurDeCampagne';
 import { recitDeLaFenetre } from '../../src/hote/recit';
-import { affaireEnAttente } from '../../src/hote/tour';
+import { affaireEnAttente, refusDeRendreLaVisite, visiteFinie } from '../../src/hote/tour';
 import { AUTO_SLOT, avisDesRetraits, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { avecLaMemoire, type Stockage } from '../../src/lib/stockage';
@@ -119,10 +119,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     };
     const observer = () => plaque(sortie.libelle, 'data-observer', { taille: 'petite', fermee: calculDu || !!visite || !joueur.sauvegardable() });
     /** Pourquoi la visite ne se quitte pas : le site ouvert, ou dont la rangée ne se connaît qu'à l'entrée. */
-    const refusDeRepartir = (): string | null => {
-      const s = etat();
-      return visite && !s.site && s.sitesVisites[visite.visite] ? null : 'Explorez le site, puis quittez-le.';
-    };
+    const refusDeRepartir = (): string | null => (visite ? refusDeRendreLaVisite(etat(), visite.visite) : null);
     const rendre = () => {
       const s = etat();
       const { lieu, disposition, monde, commerce, zones: vue } = vueDeGestion(table(), panneau, () => null);
@@ -234,7 +231,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const jouer = (agir: () => void) => {
       try {
         agir();
-        if (visite && (etat().screen === 'menu' || etat().partyWiped)) return jouer(repartir);
+        if (visite && visiteFinie(etat())) return jouer(repartir);
         if (commencee && etat().screen === 'menu') return quitter();
         poserLeCoup(joueur.sansJoueur(panneau, table()));
         if (etat().battle) {

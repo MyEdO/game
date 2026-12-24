@@ -2621,6 +2621,8 @@ export const fr = {
   'cs.secondeArme': 'Frapper de l’autre main',
   'cs.cursorInvalidTile': 'Case non valide pour cette action.',
   'hote.refus.aucuneOffre': 'aucune offre : {raison}{pistes}',
+  'hote.refus.aucuneVisite': 'aucune visite du tour en cours',
+  'hote.refus.visiteEnCours': 'Explorez le site, puis quittez-le.',
   // Le texte de chaque motif de `RaisonDuRefus` (`humanizeRefus`) : `refus.<motif>`, ses trous au nom des champs du motif ;
   // `refus.<motif>.<valeur>` quand une valeur du motif choisit son texte ; puis les fragments de `nonTentable`. #6853
   'refus.nonTentable.personne': 'Personne dans le groupe ne peut tenter {quoi}.',
