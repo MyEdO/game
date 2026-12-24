@@ -73,6 +73,11 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), text: z.string() }), {
     kind: { label: 'Type' }, traits: { label: 'Traits admis' }, text: { label: 'Texte' },
   }, { label: 'Bête du lanceur' }),
+  /** MDG 10 l.262 ; LDB 42 l.19 */
+  nommerChamps(z.strictObject({ kind: z.literal('navire'), affects: conditionSchema.optional() })
+    .superRefine((t, ctx) => refuserLesLecturesDuDR(ctx, 'affects', t.affects, true)), {
+    kind: { label: 'Type' }, affects: { label: 'Navires affectés' },
+  }, { label: 'Un navire' }),
 ]);
 
 /** Marqueur « + » de fin de Durée. LDB 47 l.311 ; LRCC 23 l.107 */
@@ -115,7 +120,7 @@ function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.Refineme
 
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
  *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
- *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
+ *  des autres crochets du walker ; l'op de navire vit dans une feuille `on: navire`, que joue la passe du lanceur ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
   'grantPsychTrait.resistanceSiAmis': 'admis',
@@ -130,6 +135,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   jeteurDuTest: 'admis',
   dureeDeLaSource: 'admis',
   'condition.incantationCritique': 'admis',
+  opsDuNavire: 'admis',
 }).flow
   .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
 

@@ -2010,6 +2010,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ paPortes: z.literal(true) }), { paPortes: { label: "PA portés" } }), 'optionsDeFormule', 'paPortes'),
       // CRB 021 l.592.
       marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
+      // MDG 11 l.215.
+      marquerProduit(nommerChamps(z.strictObject({ condition: idDe('etat') }), { condition: { label: "pions d’un État", texte: { regime: "technique" } } }), 'optionsDeFormule', 'condition'),
       // MSRC 04 l.171.
       marquerProduit(nommerChamps(z.strictObject({ dosesDuJour: ref('trapping') }), { dosesDuJour: { label: "doses prises ce jour" } }), 'optionsDeFormule', 'dosesDuJour'),
       // HEP 30.

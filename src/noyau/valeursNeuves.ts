@@ -64,14 +64,14 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
   | 'blessuresInfligees' | 'degatsDuCoup' | 'blessuresMax' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
-  | 'corruption' | 'dosesDuJour' | 'paPortes' | 'paDuBouclier' | 'mouvement' | 'cransDeTaille' | 'tailleDuLieu' | 'mise' | 'standing' | 'surLaCible';
+  | 'corruption' | 'dosesDuJour' | 'paPortes' | 'paDuBouclier' | 'mouvement' | 'cransDeTaille' | 'tailleDuLieu' | 'mise' | 'standing' | 'etat' | 'surLaCible';
 
 /** Forme d'une `Formula` objet, par la clé qui la porte. */
 export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
   bonusOf: 'bonus', charOf: 'char', dice: 'dice', times: 'times', rolled: 'rolled', indiceOf: 'indice',
   stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', degatsDuCoup: 'degatsDuCoup', blessuresMax: 'blessuresMax', misHorsDeCombat: 'misHorsDeCombat',
   tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', bareme: 'bareme', sl: 'dr', tire: 'tire',
-  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', dosesDuJour: 'dosesDuJour', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', mouvement: 'mouvement', cransSousLaTaille: 'cransDeTaille', tailleDuLieu: 'tailleDuLieu', mise: 'mise', standing: 'standing', surLaCible: 'surLaCible',
+  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', dosesDuJour: 'dosesDuJour', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', mouvement: 'mouvement', cransSousLaTaille: 'cransDeTaille', tailleDuLieu: 'tailleDuLieu', mise: 'mise', standing: 'standing', condition: 'etat', surLaCible: 'surLaCible',
 };
 
 /** Termes CONSTANTS : leur forme est leur valeur, sans champ à saisir. */
@@ -230,6 +230,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'inapercu': return { op: 'inapercu', forme: 'invisible' };
     case 'percer': return { op: 'percer', quoi: ['invisible'] };
     case 'revele': return { op: 'revele' };
+    case 'vent': return { op: 'vent', cran: 1 };
     case 'tantQue': return { op: 'tantQue', si: { kind: 'pleinAir' }, passive: [] };
     case 'arrowWard': return { op: 'arrowWard' };
     // L'Indice naît à 1 : le 6 du Dôme est la valeur RAW de CE sort (`LDB 47 l.410`), pas un défaut de

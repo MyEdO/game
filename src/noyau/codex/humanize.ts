@@ -315,6 +315,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('tailleDuLieu' in f) return t('codex.f.tailleDuLieu');
   if ('mise' in f) return t('codex.f.mise');
   if ('standing' in f) return t('codex.f.standing');
+  if ('condition' in f) return t('codex.f.condition', { etat: refLabel('etats', { id: f.condition }, undefined, cat) });
   if ('surLaCible' in f) return t('codex.f.surLaCible', { valeur: formuleEnMots(f.surLaCible, regles, cat) });
   if ('misHorsDeCombat' in f) return f.victime === undefined ? t('codex.f.misHorsDeCombat') : t('codex.f.misHorsDeCombat.victime', { victime: f.victime });
   if ('tailleDuNavire' in f) return t('codex.f.tailleDuNavire');
@@ -1313,6 +1314,11 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       + (o.groupes ? t('codex.op.percer.groupes', { noms: o.groupes.map((g) => refLabel('groups', { id: g }, undefined, cat)).join(', ') }) : '')
       + (o.test ? t('codex.op.percer.test', { test: testDeReperageLisible(o.test, cat) }) : '');
     case 'revele': return t('codex.op.revele');
+    case 'vent': return [
+      ...(o.force ? [t('codex.op.vent.force', { force: seaWeatherLabel({ vent: o.force.id }, cat) })] : []),
+      ...(o.cran ? [t('codex.op.vent.cran', { n: avecSigne(o.cran) })] : []),
+      ...(o.favorable ? [t('codex.op.vent.favorable')] : []),
+    ].join(', ');
     case 'premierEvite': {
       const periode = libelleDeValeur(periodeDuPremierEviteSchema, o.periode);
       if (o.quoi === 'etat') return t('codex.op.premierEvite.etat', { etat: refLabel('etats', o.etat, undefined, cat), periode });

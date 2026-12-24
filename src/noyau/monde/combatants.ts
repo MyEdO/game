@@ -44,11 +44,14 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
  *  (`apresLeReport`), les héros placés (`herosPlaces`, #5252) et les combattants de la
  *  file hors d'eux (par id), une bête possédée par sa projection (`acteurApresLeReport`, #7465) ; hors combat, le groupe,
  *  les combattants de la série d'attaques subies (`combattantsDeLaSerie`), les fiches d'une course, les PNJ de scène
- *  hébergés (`pnjsHeberges`) et les bêtes qui y agissent (`betesActrices`). Le groupe seul se lit par `groupeEnJeu` ;
+ *  hébergés (`pnjsHeberges`), les bêtes qui y agissent (`betesActrices`) et la coque du trajet que vise l'Incantation en cours. Le groupe seul se lit par `groupeEnJeu` ;
  *  `porteurParId` y ajoute les héros hors de la file. #4860 #7465 */
-export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'serieSubie' | 'sequence' | 'pnjsHeberges' | 'pendingCast' | 'possessions'> & CatalogueDeLaPartie>): readonly Combatant[] {
+export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'serieSubie' | 'sequence' | 'pnjsHeberges' | 'pendingCast' | 'possessions' | 'travelPlan'> & CatalogueDeLaPartie>): readonly Combatant[] {
   const party = s.party ?? [];
-  if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...fichesDeLaCourse(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s)];
+  if (!s.battle) {
+    const coque = s.travelPlan?.vehicle;
+    return [...party, ...combattantsDeLaSerie(s), ...fichesDeLaCourse(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s), ...(coque && coque.id === s.pendingCast?.targetId ? [coque] : [])];
+  }
   if (!s.battle.over) {
     const deLaCourse = fichesDeLaCourse(s);
     return deLaCourse.length ? [...s.battle.combatants, ...deLaCourse] : s.battle.combatants;

@@ -69,7 +69,7 @@ import {
   openSurfacedDefense,
   castSpell,
   refusDuLancer,
-  viseSaBete,
+  refusDeLaCibleNommee,
   effectiveSpellOf,
   finishPlayerAction,
   checkBattleOver,
@@ -349,6 +349,7 @@ import {
   crewTestContributors,
   navigationDuNavire,
   propulsionEnJeu,
+  ventSurLaCoque,
   shipCrewAssignments,
   drPlatsDEquipage,
   shipUndercrew,
@@ -552,11 +553,12 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 }
 
 /** La cible hors combat de `spell` : le héros `cibleId` ou le lanceur, lui par défaut ; pour un Sort qui vise une bête du lanceur,
- *  la bête `cibleId`, la première admise par défaut (`viseSaBete`). VDM 02 l.336 */
+ *  la bête `cibleId`, la première admise par défaut ; pour un Sort qui vise un navire, la coque du trajet (`refusDeLaCibleNommee`).
+ *  VDM 02 l.336 ; MDG 10 l.262 */
 function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): Combatant | undefined {
-  const vivants = spell.target?.kind === 'bete' ? [...autresDuLien(s, lanceur).filter((b) => viseSaBete(s, lanceur, spell, b)), ...s.party, lanceur] : [...s.party, lanceur];
-  if (cibleId !== undefined) return vivants.find((c) => c.id === cibleId);
-  return spell.target?.kind === 'bete' ? vivants.find((c) => viseSaBete(s, lanceur, spell, c)) ?? lanceur : lanceur;
+  const nommees = spell.target?.kind === 'bete' ? autresDuLien(s, lanceur) : spell.target?.kind === 'navire' && s.travelPlan?.vehicle ? [s.travelPlan.vehicle] : [];
+  const admises = nommees.filter((c) => !refusDeLaCibleNommee(s, lanceur, spell, c));
+  return cibleId === undefined ? admises[0] ?? lanceur : [...admises, ...s.party, lanceur].find((c) => c.id === cibleId);
 }
 
 /** Refus de tout geste de magie hors combat (incanter, focaliser, évacuer) du lanceur `lanceur` tant qu'une étape à venir,
@@ -3385,7 +3387,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const ship = inBattleId(battle, p.shipId);
       if (!ship) return;
       const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR); // Σ DR (essentiel ×2) + Manque de bras + DR plats du navire
-      const result = deriveManeuverFromCrew(ship, total, voieEnVigueur(ship, get().travelPlan, get().catalogue), get().catalogue, propulsionEnJeu(get, ship).propulsion.id); // virage si le Test d'équipage est réussi (MDG 14 l.13)
+      const result = deriveManeuverFromCrew(ship, total, voieEnVigueur(ship, get().travelPlan, get().catalogue), get().catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)); // virage si le Test d'équipage est réussi (MDG 14 l.13)
       set({ pendingShipManeuver: null, battle: { ...battle, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'joue', entite: { kind: 'action', id: 'manoeuvre-du-navire' } })]) } });
       journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('actions', { id: 'manoeuvre-du-navire' }, undefined, get().catalogue), dr: result.dr, reussi: result.success }], 'information', { actorId: ship.id });
       applyShipManeuver(get, set, p.shipId, result, p.turnSteps);

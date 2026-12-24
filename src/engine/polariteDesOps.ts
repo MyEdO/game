@@ -64,6 +64,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
     case 'charMod': return op.mod > 0;
     case 'tailleEnForceOpposee': return op.crans > 0;
+    case 'vent': return op.favorable === true;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
     case 'testMod': case 'diseaseTestMod': return op.amount > 0;
     case 'gainResource': return montantSigne(op, cat) > 0;
@@ -91,6 +92,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'tantQue': return op.passive.some((o) => opIsHostileControl(o, cat));
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;
+    case 'vent': return op.force !== undefined;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
     case 'charMod': return op.mod < 0;

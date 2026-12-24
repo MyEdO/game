@@ -54,6 +54,7 @@ export function formatSpellTarget(t2: SpellTarget): string {
       return t2.maximum ? t('spellFmt.maximum', { cibles }) : cibles;
     }
     case 'area': return formatZdE(t2);
+    case 'navire': return t('spellFmt.navire');
     case 'bete': case 'special': return t2.text;
   }
 }
