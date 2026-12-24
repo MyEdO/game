@@ -16,11 +16,12 @@ import { carriereOuverteA, careersForSpecies } from '../data/schemas/catalogue/c
 import { ligneDuHeros, niveauVise, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
+  interditALEspece,
   talentMaxReached,
   arcaneDomainGate,
+  refusDeLaPrise,
   parseRefKey,
   refKey,
-  interditALEspece,
 } from '../engine/careerSlots';
 import {
   eligibleTalent,
@@ -39,15 +40,15 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refusDepensePx } from './verrousDeFiche';
-import { estLigneDeDR, type Combatant } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { perteDeLaMainPrincipale } from '../engine/bras';
 import { penaliteDeMainSecondaire } from '../engine/combat';
-import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { nomDe } from '../engine/nom';
 import { buildActorView } from '../engine/actorView';
 import { conditionsManquantes } from '../engine/flowCore';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
+import { carriereDeSaClasse, parcoursManquant } from '../engine/combatFeatures/dispatch';
 
 
 /** La règle optionnelle de progression `id` vaut-elle pour `hero` : active, et applicable à son modèle
@@ -69,13 +70,14 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
   return fermee ? { motif: 'advancedSkillOutOfCareer', qui: nomDe(hero), competence } : null;
 }
 
-/** Refus d'acquérir le Talent (id, spec) propre au Talent : interdit à l'espèce (`interditALEspece`), Maxi atteint (LDB 10), puis Domaine
+/** Refus d'acquérir le Talent (id, spec) propre au Talent : interdit à l'espèce (`interditALEspece`), prise fermée (`refusDeLaPrise`, LDB 10 ; CRB 021 l.394), puis Domaine
  *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
   if (interditALEspece(hero, 'talent', quoi.talent, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'interditALEspece' } };
-  if (talentMaxReached(hero, talentId, spec, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'talentMax' } };
+  const prise = refusDeLaPrise(hero, { id: talentId, spec }, cat);
+  if (prise) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: prise };
   const { when, refus, grantsArcaneDomain } = entreeDe('talents', talentId, cat) ?? {};
   const porteur = when && buildActorView(hero, cat);
   const manque = when ? conditionsManquantes(when, { flags: {}, gameTime: 0, party: [hero], caster: porteur }, cat) : [];
@@ -91,15 +93,20 @@ export function refusDePx(hero: Combatant, cost: number): RaisonDuRefus | null {
   return (hero.xp ?? 0) < cost ? { motif: 'pxInsuffisantsDuHeros', qui: nomDe(hero), cout: cost } : null;
 }
 
-/** Le prochain DR que le héros peut racheter en mêlée. Le talent peut déjà
- * avoir entièrement levé la pénalité. CRB 021 l.25 ; CRB 038 l.260+280 */
+/** Les Talents dont `hero` peut se défaire (`rachat`), à leur prix, et le refus de ses PX. CRB 021 l.171 */
+export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id: string; spec?: string }; cout: number; refus: RaisonDuRefus | null }[] =>
+  (hero.kind === 'heros' ? hero.talents : []).flatMap(({ talentId, spec }) => {
+    const cout = entreeDe('talents', talentId, cat)?.rachat;
+    return cout === undefined ? [] : [{ talent: { id: talentId, ...(spec === undefined ? {} : { spec }) }, cout, refus: refusDePx(hero, cout) }];
+  });
+
+/** Le prochain rang que le héros peut racheter. Le talent peut déjà avoir entièrement
+ * levé la pénalité. LDB 10 l.50 ; LDB 18 l.263 ; CRB 021 l.25 ; CRB 038 l.260+280 */
 export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
-  const perte = perteDeLaMainPrincipale(heros);
-  if (!perte || heros.kind !== 'heros' || perte.reeducationMainSecondaire === 2 || regimeDesBlessures(cat).regime !== 'crb') return null;
-  const malus = penaliteDeMainSecondaire(heros, cat);
-  if (!malus || !estLigneDeDR(malus) || malus.dr >= 0) return null;
+  const perte = perteDeLaMainPrincipale(heros, cat);
+  if (!perte || heros.kind !== 'heros' || perte.reeducationMainSecondaire === 4 || !penaliteDeMainSecondaire(heros, cat)) return null;
   const cout = 100;
-  const rang: 1 | 2 = perte.reeducationMainSecondaire ? 2 : 1;
+  const rang = ([1, 2, 3, 4] as const)[perte.reeducationMainSecondaire ?? 0];
   return { perte, rang, cout, refus: refusDePx(heros, cout) };
 }
 
@@ -170,14 +177,21 @@ export function niveauFerme(hero: Combatant, niveau: NiveauDeCarriere, cat: Cata
   return niveau.races !== undefined && !(espece && niveau.races.some((race) => race === espece.refChar));
 }
 
+/** La Carrière `careerId` est-elle de la Classe de celle de `hero`, ou en compte-t-elle pour lui (`carriereDeSaClasse`) ?
+ *  LDB 07 l.144 ; CRB 021 l.440 */
+export const memeClasse = (hero: Combatant, careerId: string, cat: Catalogue): boolean =>
+  entreeDe('careers', hero.career, cat)?.class.id === entreeDe('careers', careerId, cat)?.class.id || carriereDeSaClasse(hero, careerId, cat);
+
 /** Contexte d'un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : niveau courant validé (fourni par
  *  l'appelant), même Classe, entrée visée (`alternatif` : son id, absent pour le niveau d'origine) existante et ouverte, carrière
- *  prolongée à son rang, Saut de Niveau (`regleDeProgression`). LDB 07 l.137-148 ; #7492 */
+ *  prolongée à son rang, Talent que son parcours devrait donner, Saut de Niveau (`regleDeProgression`). LDB 07 l.137-148 ;
+ *  CRB 021 l.171 ; #7492 */
 export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): CareerChangeContext {
   const cible = niveauVise(newCareer, newLevel, alternatif, cat);
   return {
     completed,
-    sameClass: entreeDe('careers', hero.career, cat)?.class.id === entreeDe('careers', newCareer, cat)?.class.id,
+    sameClass: memeClasse(hero, newCareer, cat),
+    parcours: parcoursManquant(hero, newCareer, cat),
     targetLevelExists: cible !== undefined,
     premierNiveau: premierNiveau(newCareer, cat)?.level,
     prolongement: prolongementManquant(hero, newCareer, cat),

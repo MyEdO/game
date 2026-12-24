@@ -23,7 +23,10 @@ import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
 import { resolveCasting } from '../engine/magic';
-import { drDuCritiqueDeNavire, propulsionAvarieeDuNavire } from '../engine/shipCritical';
+import {
+  drDuCritiqueDeNavire,
+  propulsionAvarieeDuNavire,
+} from '../engine/shipCritical';
 import { applyOps, type GameOp } from '../engine/ops';
 import { cibleDuTest, type CadreDuTest } from '../engine/tests';
 import { JET_DE_TEST, jete } from '../engine/tests.testkit';

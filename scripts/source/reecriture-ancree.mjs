@@ -8,7 +8,7 @@
 // Consommateurs : les migrations `scripts/migrations/2026-09-05-1389-psychology-desc-vers-descref.mjs`
 // et `scripts/migrations/2026-09-28-1887-regles-desc-vers-descref.mjs` (`"desc"` → `"descRef"`) et
 // `scripts/source/reparer-adresses.mjs` (`"descRef"` recalée). Discipline
-// commune : une ancre vue 0 ou 2+ fois n'est PAS remplacée — elle est nommée ; le compte TEXTUEL des
+// commune : une ancre vue moins ou plus de fois qu'attendu n'est PAS remplacée — elle est nommée ; le compte TEXTUEL des
 // remplacements se confronte au compte STRUCTUREL des gestes décidés, et rien n'est écrit si les deux
 // divergent.
 
@@ -18,28 +18,30 @@ export function compterAncre(texte, ancre) {
 }
 
 /**
- * Remplace l'ancre — qui doit être UNIQUE — par son remplacement, à sa place exacte.
+ * Remplace l'ancre — qui doit être vue `fois` fois, UNIQUE par défaut — par son remplacement, à chaque place exacte.
  *
  * `remplacement` peut être une fonction : elle reçoit l'INDENTATION du site — le BLANC DE TÊTE de la
  * ligne porteuse, et lui seul —, de quoi ré-indenter un objet sérialisé sans re-sérialiser le
  * document. Le blanc de tête, jamais le préfixe entier : sur un document COMPACT l'ancre vit en
  * milieu de ligne (`[ { "id": "x", "descRef": {…} } ]`) et ré-indenter sur `  { "id": "x", ` poserait
- * des accolades dans une chaîne, donc un JSON invalide (mesuré). Rend `{ erreur }` quand l'ancre
- * n'est pas unique — jamais une écriture au jugé.
+ * des accolades dans une chaîne, donc un JSON invalide (mesuré). Rend `{ erreur }` quand le compte
+ * n'est pas celui attendu — jamais une écriture au jugé.
  * @param {string} texte @param {string} ancre
  * @param {string | ((site: { indentation: string }) => string)} remplacement
+ * @param {number} [fois]
  * @returns {{ texte: string, erreur?: undefined } | { texte?: undefined, erreur: string }}
  */
-export function remplacerAncre(texte, ancre, remplacement) {
+export function remplacerAncre(texte, ancre, remplacement, fois = 1) {
   const vues = compterAncre(texte, ancre)
-  if (vues !== 1) {
+  if (vues !== fois) {
     return { erreur: `ancre textuelle ${vues === 0 ? 'introuvable' : `vue ${vues} fois`}` }
   }
-  const debut = texte.indexOf(ancre)
-  const ligne = texte.lastIndexOf('\n', debut) + 1
-  const indentation = /^[ \t]*/.exec(texte.slice(ligne, debut))[0]
-  const pose = typeof remplacement === 'function' ? remplacement({ indentation }) : remplacement
-  return { texte: `${texte.slice(0, debut)}${pose}${texte.slice(debut + ancre.length)}` }
+  return {
+    texte: texte.split(ancre).reduce((avant, apres) => {
+      const indentation = /^[ \t]*/.exec(avant.slice(avant.lastIndexOf('\n') + 1))[0]
+      return `${avant}${typeof remplacement === 'function' ? remplacement({ indentation }) : remplacement}${apres}`
+    }),
+  }
 }
 
 /** Valeur sérialisée en JSON, ré-indentée pour être posée à `indentation` du fichier d'accueil.

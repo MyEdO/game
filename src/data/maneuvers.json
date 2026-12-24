@@ -2847,7 +2847,7 @@
                   "max": {
                     "bonusOf": "force-mentale"
                   },
-                  "surPlace": true
+                  "aPorteeDeBras": true
                 }
               ]
             }
@@ -6095,5 +6095,50 @@
         "stake": "1 point de Chance : +2 DR en Corps à corps pendant 1 Round."
       }
     ]
+  },
+  {
+    "id": "s-essuyer-les-yeux",
+    "type": "maneuvers",
+    "label": "S’essuyer les yeux",
+    "kind": "arme",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "suppressSymptom",
+                "symptom": {
+                  "id": "ecoulement-oculaire"
+                },
+                "durationRounds": 3,
+                "retourParPalier": true
+              },
+              {
+                "op": "loseTurn",
+                "what": "action",
+                "cause": "prise"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.21-23"
+    },
+    "stake": "Sur soi : les États Aveuglé de l’Écoulement oculaire cessent trois Rounds, puis reviennent un par Round, au prix de l’Action du tour.",
+    "stakeForm": "descripteur",
+    "rendu": null
   }
 ]

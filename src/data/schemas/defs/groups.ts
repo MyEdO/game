@@ -44,7 +44,7 @@ const doc = document(
     /** Ce Groupe est une tribu ou un clan d'un peuple, et non le peuple entier : la victoire sur lui rapporte plus
      *  (`talentDAmbitionSchema`, `victoire`). DPG 21 l.49 */
     tribu: z.literal(true).optional(),
-    /** Magie mineure PROPRE du Groupe : ses seuls membres l'apprennent (`ouvertAuxGroupes`, `engine/grimoire.ts`).
+    /** Magie mineure PROPRE du Groupe : ses seuls membres l'apprennent (`sortAccessible`, `engine/grimoire.ts`).
      *  LRCC 23 l.15, l.37 ; MyEdO/game#5888 */
     pettySpells: refs('spell', { min: 1 }).optional(),
     /** La raison pour laquelle ses membres ne se récoltent pas (`rareteDeLaCreature`). MyEdO/game#738 */

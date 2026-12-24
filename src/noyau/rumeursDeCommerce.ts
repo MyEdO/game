@@ -95,7 +95,7 @@ const tablesDesRumeurs = memoParIdentite((cat: Catalogue) => new Map<string, Tab
     label: t('lm.rumeurEntendue'),
     die: deDeLaTableTiree(rumeurs),
     rows: rumeurs.entries.map(({ id, min, max }) => ({ id, min, max, label: biens(id) })),
-    lines: (die) => rumeurs.entries.filter((e) => die >= e.min && die <= e.max).map((e) => ('desc' in e ? e.desc : e.label)),
+    lines: (die) => rumeurs.entries.filter((e) => die >= e.min && die <= e.max).map((e) => ('label' in e ? e.label : garanti(e.desc, e.id, 'texte de la rumeur matérialisé'))),
   }]];
 })));
 

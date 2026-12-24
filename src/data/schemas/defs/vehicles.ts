@@ -5,9 +5,9 @@ import { nommerChamps } from '../grammaire/meta';
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema } from '../grammaire/valeurs';
+import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import { profilDePropulsionSchema, savoirDuPiloteSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { tractionSchema } from '../grammaire/route';
@@ -117,7 +117,9 @@ const doc = document(
       footprint: z.number().int().positive().optional(),
       /** AA 10 l.23 ; AA 10 l.28-39 */
       couvertPenalty: couvertDifficultySchema.optional(),
-    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, couvertPenalty: { label: 'Pénalité de Couvert' } }).optional(),
+      /** L'État qu'un Coup Critique laisse à la coque d'un véhicule routier. DPG 28 l.49, l.61 */
+      critique: ref('etat').optional(),
+    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, couvertPenalty: { label: 'Pénalité de Couvert' }, critique: { label: 'État d’un Coup Critique' } }).optional(),
     /** Facette NAVIRE (profil naval MDG 12). */
     ship: nommerChamps(z.strictObject({
       crew: z.number(),
@@ -130,7 +132,9 @@ const doc = document(
       lengthM: z.number().int().min(1),
       capacity: z.number(),
       traits: z.array(navalTraitRefSchema),
-    }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" } }).optional(),
+      /** EER 014 l.7 */
+      savoirDuPilote: savoirDuPiloteSchema.optional(),
+    }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du
      *  plan des scènes (`sceneMetresPerTile`), la proue à gauche, tribord en haut (`MOTS_DES_PONTS`,
      *  `grammaire/carte-ascii.ts`). La seule source de la forme des ponts : le plan de jeu

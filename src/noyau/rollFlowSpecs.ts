@@ -82,8 +82,7 @@ import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100, plageNaturelle } from '../engine/dice';
-import { seaMagicContext, touchActors } from './combatOrParty';
-import { magieDuLieu } from './magieDuLieu';
+import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { arreterLeTestEtendu } from './testsDeScene';
 import { garanti } from '../lib/garanti';
@@ -119,6 +118,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import {
   REDERIVATIONS,
   attackTestOf,
+  paireTenue,
   rederivePassiveAttack,
   attaqueSansOpposition,
   resolveBackstabAttack,
@@ -880,7 +880,8 @@ export function incantationAvecDR(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pend
   const spell = sortDuJet(s, p);
   const courant = p.result;
   if (!target || !spell || !courant || courant.target <= 0) return null;
-  const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, cat).missile, n, magieDuLieu(s), cat, p.rituel?.niMods);
+  const { missile, env } = jetNaturelDIncantation(s, p, actor, target, spell, cat);
+  const result = rederiveCastSL(actor, target, spell, courant, missile, n, env, cat, p.rituel?.niMods);
   return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + n });
 }
 
@@ -1059,7 +1060,8 @@ export const FLOWS = paresseux({
     reverse: {
       skillOf: (s, p, actor) => {
         const target = actorIn(s, p.targetId); if (!target) return null;
-        return testeDeLAttaque(s, p, actor, target); // la COMPÉTENCE réellement lancée, LDB 23 l.209
+        // la COMPÉTENCE réellement lancée, LDB 23 l.209 ; DPG 21 l.205
+        return { ...testeDeLAttaque(s, p, actor, target), ...(p.tourbillon && paireTenue(actor, catalogueDu(s)) ? { contexte: 'tourbillonADeuxArmes' as const } : {}) };
       },
       current: (p, _p, s) => (p.result?.attackerDetail ? hydrateAttackTR(p.result.attackerDetail, catalogueDu(s)) : null),
       evaluate: (s: Jeu & Partial<CatalogueDeLaPartie>, p, actor, _get, tr) => {
@@ -1213,7 +1215,8 @@ export const FLOWS = paresseux({
       const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, actor, cat);
       if (!actor || !target || !spell) return undefined;
       const { mods } = previewCast(s, p, actor, target, spell, null, cat);
-      return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, cat)) };
+      const { sea, env } = jetNaturelDIncantation(s, p, actor, target, spell, cat);
+      return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea, env }, cat)) };
     },
     onRoll: (get, set) => {
       lancerLIncantation(get, set);
@@ -1920,7 +1923,7 @@ export const FLOWS = paresseux({
       // fenêtre rend.
       const effTarget = p.ligne.target;
       const cible = cibleDe(p.ligne);
-      const jet: JetDeTest = { porteur: p.heroId, teste: p.teste };
+      const jet: JetDeTest = { porteur: p.heroId, teste: p.teste, ...contexteDuJet(p) };
       if (forced) {
         if (p.success) return null; // rien à forcer si DÉJÀ réussie
         // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`) → DR MAXIMUM.

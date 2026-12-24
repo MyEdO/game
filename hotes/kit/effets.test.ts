@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { calqueDEffets, densiteDeLEcran, PROJECTILES, TRAINEES, vignetteDuGeste, VISUELS, type Dessin } from './effets';
-import { ecarterLesNoms, MARQUES, poserLesMarques, type MarqueAPeindre } from './etats';
+import { ecarterLesNoms, MARQUES, poserLesMarques, voilerLesNomsCoupes, type MarqueAPeindre } from './etats';
 import { toileEnregistree } from './toileEnregistree.testkit';
 
 /** Les appels de peinture du dessin `d` à `ms`. */
@@ -287,6 +287,23 @@ describe('les marques posées sur un porteur', () => {
     expect(montees([0, 0], [20, 2])).toEqual([10, 0]);
     expect(montees([0, 0], [40, 2])).toEqual([0, 0]);
     expect(montees([0, 100], [10, 95], [20, 90], [200, 95])).toEqual(['repliés', 'repliés', 0, 0]);
+  });
+
+  it('les noms que le bord du champ coupe se voilent, et reviennent entiers (MyEdO/game#7160)', () => {
+    ecran(true);
+    let voir: (vues: { target: Element; intersectionRatio: number }[]) => void = () => {};
+    const guettes = new Set<Element>();
+    let racine: unknown;
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(f: typeof voir, { root }: { root: unknown }) { voir = f; racine = root; }
+      observe(e: Element) { guettes.add(e); }
+    });
+    poserLesMarques(hote, [sonne], porteur);
+    voilerLesNomsCoupes(hote);
+    const pile = hote.querySelector('.marques-d-etat')!;
+    expect([racine, [...guettes]]).toEqual([hote, [pile]]);
+    const coupee = (part: number) => { voir([{ target: pile, intersectionRatio: part }]); return pile.classList.contains('coupee'); };
+    expect([coupee(0.4), coupee(1)]).toEqual([true, false]);
   });
 });
 

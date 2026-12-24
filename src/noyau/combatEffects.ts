@@ -906,7 +906,7 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
  *  MAINTENANT contre la cible. `forMinutes/Hours/Days` :
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
- *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). MDG 15 l.258 */
+ *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). MDG 15 l.257 */
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<import('../engine/ops').GameOp, { op: 'delayed' }>,
@@ -1723,7 +1723,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | null {
   return reste.length ? { ...e, ops: reste } : null;
 }
 /** La feuille `e`, sa durée `pendantJours` de `jours` bakée en échéance d'horloge sous la source du Flow ; sa durée se dit par
- *  la `duree` des faits de ses poses. MDG 15 l.211-212, l.233-234 */
+ *  la `duree` des faits de ses poses. MDG 15 l.164, l.174 */
 function avecSaDuree(env: EffectEnv, e: EffectOp, jours: number): EffectOp {
   const { pendantJours: _tiree, ...reste } = e;
   const label = e.label ?? env.label;
@@ -1731,14 +1731,14 @@ function avecSaDuree(env: EffectEnv, e: EffectOp, jours: number): EffectOp {
 }
 
 /** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : les héros vivants, l'effectif PNJ, puis la
- *  troupe du groupe. MDG 15 l.161, l.176 ; MDG 14 l.15 */
+ *  troupe du groupe. MDG 15 l.145, l.149 ; MDG 14 l.15 */
 function amesDuBord(s: Jeu): number {
   const { crew, troupe } = shipboardSouls(s);
   return effectTargets(s, 'groupe').length + crew + troupe;
 }
 
 /** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou un membre sans fiche à son
- *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 15 l.161, l.176 ; MDG 14 l.15 */
+ *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 15 l.145, l.149 ; MDG 14 l.15 */
 function membreTire(get: Get, set: SetFn, face: number): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
   const heros = effectTargets(get(), 'groupe');
   return face <= heros.length ? { heros: heros[face - 1] }
@@ -1750,7 +1750,7 @@ const equipageABord = (get: Get, set: SetFn): PorteurABord =>
   garanti(porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER), WORLD_STEP_OWNER, 'équipage collectif à bord');
 
 /** La feuille `e` tirée sur l'équipage collectif `equipage` : les maladies de ses ops `ops`, tables dépliées
- *  (`tablesDepliees`) ; toute autre op est écartée et dite. Hors combat seulement. MDG 15 l.161, l.176 ; LDB 20 l.25/51 */
+ *  (`tablesDepliees`) ; toute autre op est écartée et dite. Hors combat seulement. MDG 15 l.145, l.149 ; LDB 20 l.25/51 */
 function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp, ops: readonly GameOp[]): void {
   let expositions: DiseaseExposure[] = [];
   let ecartees = 0;
@@ -1787,7 +1787,7 @@ function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'navire' |
 
 /** Joue la feuille `e` sur ses cibles de scène, ses ops du monde jouées, aux dés tombés `des` ; le premier dé qui manque (op
  *  du navire, membre du bord, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
- *  (`effetDe`). MDG 15 l.161-164, l.176-178, l.211-212 ; #7587 */
+ *  (`effetDe`). MDG 15 l.145, l.149, l.164 ; #7587 */
 function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, number> = new Map(), groupe?: string): void {
   const on = cibleJouable(e);
   const ouvrirPour = (demande: DemandeDe, feuille: EffectOp, grappe: string | undefined): void => {
@@ -1858,7 +1858,7 @@ function jouerSurLesCibles(env: EffectEnv, cibles: readonly Combatant[], feuille
   if (!env.get().battle) ouvrirLesContagions(env.get, env.set, cibles.map((c) => c.id));
 }
 
-/** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.161 */
+/** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.145 */
 function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositions: readonly DiseaseExposure[]): void {
   const cat = get().catalogue;
   const { tests, aTirer } = contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), cat);
@@ -1872,7 +1872,7 @@ function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositi
 /** Le `membre` de l'équipage à son `poste` sort de la série d'attaques subies : mort, ou en condition de mort
  *  (`inDeathCondition`) et sa mort alors constatée, il quitte l'effectif et son registre (`perdreUnMembreDuBord`) ; sinon
  *  il revient à l'équipage, qui reçoit ses expositions. Ses Blessures, Critiques et États ne persistent pas. LDB 18 l.34 ;
- *  LDB 20 l.25/51 ; MDG 15 l.161-164 */
+ *  LDB 20 l.25/51 ; MDG 15 l.145 */
 export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste: PosteDuBord): void {
   const cat = get().catalogue;
   if (membre.dead || inDeathCondition(membre, cat)) {
@@ -1979,7 +1979,7 @@ function preparerLeTestDeScene(
   const admis = (c: Combatant): boolean => (!parmi || parmi.includes(c.id)) && !interdit(c);
   if (imposed && !admis(imposed)) return undefined;
   // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
-  // MDG 15 l.197 ; LDB 23 l.197
+  // MDG 15 l.157 ; LDB 23 l.197
   const parTesteur = !!parmi || !!imposed;
   const decisionDe = (acteur: Combatant, voie: FlowTest = spec) => resoudreFlowTest(voie, parTesteur
     ? { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe, catalogue: cat }
@@ -2503,9 +2503,9 @@ export function jouerLaBranche(get: Get, set: SetFn, meta: Pick<CascadeStepMeta,
   jouerFlowEntier(runFlow(get, set, (issue.reussi ? meta?.onSuccess : meta?.onFail) ?? EMPTY_FLOW, meta?.flowLabel, meta?.flowPorteur, issue));
 }
 
-/** Les héros vivants de `heros` qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
+/** Les héros vivants de `heros` qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.157, l.173 */
 function testeursAdmis(heros: readonly Combatant[], test: FlowTest, cc: ConditionCtx, cat: Catalogue): string[] | undefined {
-  // lecture déclarée : la `gate` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.197)
+  // lecture déclarée : la `gate` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.157)
   if (!test.gate && !test.testeur) return undefined;
   return heros.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
     && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h, cat), catalogue: cat }).joue).map((h) => h.id);
@@ -2524,7 +2524,7 @@ export function ccDuHeros(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, place: Pl
  * Pose la question `question` à chacun des `votants`, en série, à son siège (étapes `volontaireDeFlux`, « non » par
  * défaut : l'auto-pilote renonce) ; l'applier de la dernière, porteuse de la suite (`differeLaSuite`) et de `suite`, en
  * joue l'agrégat : la feuille `choiceYes` sur ceux qui ont dit oui, ou, au vote unanime (`flowUnanime`), la branche
- * `choiceYes` si tous l'ont dit, `choiceNo` sinon. `false` sans votant. MDG 15 l.196 ; ADE3 09 l.139
+ * `choiceYes` si tous l'ont dit, `choiceNo` sinon. `false` sans votant. MDG 15 l.155 ; ADE3 09 l.139
  */
 function demanderLesVolontaires(
   get: Get, set: SetFn, votants: readonly Combatant[], question: string,
@@ -3078,7 +3078,7 @@ function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: EffectE
 /** Les échecs de Faim ou de Soif que l'aventure impose, un par jour, leurs dés à la porte (`appliquerLEchecDePrivation`).
  *  LDB 18 l.340-342 ; CRB 037 l.65-67 */
 const infligerLaPrivation = (besoin: Besoin) => (e: Extract<Effect, { type: 'inflictHunger' | 'inflictThirst' }>, env: EffectEnv): void => {
-  const sorties = env.targets(e.target ?? 'groupe', e.heroId).map((c) => appliquerLEchecDePrivation(env.get, c, besoin, Math.max(1, e.days ?? 1)));
+  const sorties = env.targets(e.target ?? 'groupe', e.heroId).map((c) => appliquerLEchecDePrivation(env.get, env.set, c, besoin, Math.max(1, e.days ?? 1)));
   if (!sorties.length) return;
   env.set(touchActors(env.get()));
   for (const l of sorties.flatMap((s) => s.applique)) env.get().ecrireAuJournal(l, env.porteurId);
@@ -4658,7 +4658,7 @@ export const TABLES = {
       }), flowLabel, flowPorteur));
       return { applique: [] };
     },
-    /** APPLIER d'un dé d'une feuille de scène (`jouerLaFeuille`) : la feuille rejouée avec les dés de sa grappe. MDG 15 l.161, l.211-212 */
+    /** APPLIER d'un dé d'une feuille de scène (`jouerLaFeuille`) : la feuille rejouée avec les dés de sa grappe. MDG 15 l.145, l.164 */
     effetDe: (get, set, step, _hero, sctx) => {
       const { effetATirer, flowLabel, flowPorteur, issue } = step.meta ?? {};
       if (!effetATirer || !step.de?.result) return;
@@ -4713,7 +4713,7 @@ export const TABLES = {
     },
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
      *  sur chaque héros qui a dit oui, ou, au vote unanime (`flowUnanime`), la branche « oui » si tous l'ont dit, « non »
-     *  sinon ; la continuation est la suite confiée à l'étape. MDG 15 l.196 ; ADE3 09 l.139 */
+     *  sinon ; la continuation est la suite confiée à l'étape. MDG 15 l.155 ; ADE3 09 l.139 */
     volontaireDeFlux: (get, set, step, _hero, sctx) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const meta = step.meta;
@@ -4732,7 +4732,7 @@ export const TABLES = {
       jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta.flowLabel, porteur, meta.issue));
       return { applique: [] };
     },
-    /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.161 */
+    /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.145 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
       applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), { instant: !!step.meta?.instant })),
     }),

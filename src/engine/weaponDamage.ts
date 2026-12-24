@@ -132,7 +132,7 @@ export function improvisedProfile(
     onHitEffects: undefined,
     damage: { ...t.damage },
     qualities: (t.qualities ?? []).map(qualityInstance),
-    ...(w.atoutOptionnel !== undefined ? { atoutOptionnel: undefined } : {}),
+    ...(w.atoutOptionnel !== undefined ? { atoutOptionnel: undefined, atoutsPayants: undefined } : {}),
     reach: t.reach ?? undefined,
     damageTaken: 0,
     noFamilyQualities: true,
@@ -165,6 +165,8 @@ export interface WeaponContext {
   atoutsDesImprovisees?: readonly QualityRef['id'][];
   /** Les Défauts de l'arme que le porteur ignore. CRB 021 l.302 */
   defautsIgnores?: readonly string[];
+  /** Les Atouts de l'arme dont le porteur relève l'Indice. DPG 21 l.179 */
+  atoutsReleves?: readonly QualityRef[];
 }
 
 /** AA 10 l.148 ; ZI 13 l.193 */
@@ -218,12 +220,12 @@ function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Cata
 
 /** L'arme employée `arme` dans le contexte `ctx`, et ce que son porteur en change. LDB 62 l.58/135/139/147/176/184/188 ;
  *  AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ; AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
- *  CRB 021 l.302, l.640 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
+ *  CRB 021 l.302, l.640 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 ; DPG 21 l.179 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const employee = armeEmployee(arme, ctx, cat);
   const improvisee = !!ctx?.atoutsDesImprovisees?.length && (employee.improvisee || !!entreeDe('trappings', arme.trappingId, cat)?.improvised);
   return armeSousLaConsequence(employee.arme, {
-    ...(improvisee ? { qualites: ctx.atoutsDesImprovisees!.map((id) => ({ id })) } : {}),
+    qualites: [...(improvisee ? ctx.atoutsDesImprovisees!.map((id) => ({ id })) : []), ...(ctx?.atoutsReleves ?? [])],
     ...(ctx?.defautsIgnores?.length ? { removeQualities: [...ctx.defautsIgnores] } : {}),
   });
 }

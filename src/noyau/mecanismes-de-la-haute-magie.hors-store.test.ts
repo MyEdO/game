@@ -190,7 +190,7 @@ describe('Errance (HEPG 42 l.137 ; VDM 08 l.111)', () => {
 
 describe('Relances gardées pour un Domaine (HEPG 40)', () => {
   poserLesSorts(...SORTS);
-  const RUNE = { op: 'freeReroll', domaines: [HAUTE], max: { bonusOf: 'force-mentale' }, surPlace: true } as GameOp;
+  const RUNE = { op: 'freeReroll', domaines: [HAUTE], max: { bonusOf: 'force-mentale' }, aPorteeDeBras: true } as GameOp;
   const tracer = (c: Combatant, n: number) => { for (let k = 0; k < n; k++) applyOps(c, [RUNE], { auteurId: c.id, idNeuf: idsDeTest, source: { kind: 'domaine', id: HAUTE } }); };
   const runes = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.freeReroll).length;
 

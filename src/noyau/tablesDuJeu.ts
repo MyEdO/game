@@ -21,6 +21,7 @@ import { TABLES as travelPostes } from './travelPostes';
 import { TABLES as triggeredTest } from './combat/triggeredTest';
 import { TABLES as possessionsFlow } from './possessionsFlow';
 import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
+import { TABLES as airVoyageFlow } from './airVoyageFlow';
 import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
 import { TABLES as travelFlow } from './travelFlow';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
@@ -28,6 +29,7 @@ import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as seaVoyageFlow } from './seaVoyageFlow';
+import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
@@ -95,7 +97,7 @@ import { TABLES as gesteDArete } from './gesteDArete';
 import { TABLES as partyFlow } from './partyFlow';
 import { TABLES as usureDArmure } from './usureDArmure';
 
-type Fusion<T extends readonly object[], Lu = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Lu & A> : Lu;
+type Fusion<T extends readonly object[], Acquis = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Acquis & A> : Acquis;
 
 /** Fusionne des tables à clés DISJOINTES : une entrée déclarée deux fois lève (H3, jamais deux
  *  implémentations d'une même règle). */
@@ -123,8 +125,10 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 
 function assembler() {
   const appliers = disjointes('appliers',
+    airVoyageFlow.appliers,
     authorPerils.appliers,
     chargeDeChoc.appliers,
+    combatArea.appliers,
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
@@ -224,6 +228,7 @@ function assembler() {
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
+      ...airVoyageFlow.famillesTirables,
       ...combatEffects.famillesTirables,
       ...combatFlow.famillesTirables,
       ...corruptionFlow.famillesTirables,

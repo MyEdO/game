@@ -137,7 +137,7 @@ describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () 
   const qualitesMagiques = (id: string): string[] =>
     (findTrappingById(id)?.qualities ?? []).filter((r) => findQualityById(r.id)?.capabilities?.objetMagique).map((r) => r.id);
   const jokers = careers
-    .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros(c.id), ...dotationsDuPnj(c.id, 4)]))
+    .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros({}, c.id), ...dotationsDuPnj(c.id, 4)]))
     .filter((e) => e.sorte === 'joker');
 
   it('`armesChoisissables` n’offre aucune arme à qualité `capabilities.objetMagique`', () => {
@@ -202,7 +202,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
 
 describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l.751 ; ADE II 2 l.753 ; arbitrage #4110 ; #4091)', () => {
   const jokers = careers
-    .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros(c.id), ...dotationsDuPnj(c.id, 4)]))
+    .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros({}, c.id), ...dotationsDuPnj(c.id, 4)]))
     .filter((e) => e.sorte === 'joker');
   const armesDOgre = trappingsInstanciables().filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.sizeFor === 'grande');
 
@@ -228,7 +228,7 @@ describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l
 
 describe('arme au choix — réservée à un peuple (arbitrage #4110, 2026-11-16)', () => {
   const jokers = careers
-    .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros(c.id), ...dotationsDuPnj(c.id, 4)]))
+    .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros({}, c.id), ...dotationsDuPnj(c.id, 4)]))
     .filter((e) => e.sorte === 'joker');
   const reservees = (ids: readonly (number | string)[]) => ids.filter((v) => findTrappingById(String(v))!.reserveeA !== undefined);
 

@@ -11,6 +11,7 @@ export type OpDuCycleCertain =
   | (Pick<OpDe<'contractDisease'>, 'op'> & { disease: NonNullable<OpDe<'contractDisease'>['disease']> })
   | OpDe<'kill'>
   | (Pick<OpDe<'wounds'>, 'op'> & { amount: number; ignoreTB: true; ignoreAP: true })
+  | (Pick<OpDe<'charDamage'>, 'op' | 'characteristic'> & { amount: number })
   | (Pick<OpDe<'condition'>, 'op' | 'id'> & { value?: number });
 
 /** Les champs que l'applieur lit de chaque op : tout autre champ serait ignoré, donc refusé. */
@@ -20,6 +21,7 @@ const CHAMPS_LUS: { readonly [K in OpDuCycleCertain['op']]: readonly string[] } 
   contractDisease: ['op', 'disease'],
   kill: ['op'],
   wounds: ['op', 'amount', 'ignoreTB', 'ignoreAP'],
+  charDamage: ['op', 'characteristic', 'amount'],
   condition: ['op', 'id', 'value'],
 };
 
@@ -33,6 +35,7 @@ export function estOpDuCycleCertain(op: GameOp): op is OpDuCycleCertain {
     case 'contractDisease': return op.disease !== undefined;
     case 'kill': return true;
     case 'wounds': return typeof op.amount === 'number' && op.ignoreTB === true && op.ignoreAP === true;
+    case 'charDamage': return typeof op.amount === 'number';
     case 'condition': return op.value === undefined || typeof op.value === 'number';
     default: return false;
   }

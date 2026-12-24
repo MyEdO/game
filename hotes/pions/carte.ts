@@ -101,7 +101,7 @@ export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; 
 export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet, vue?: VueDeLaCarte): string {
   const { w: L, h: H } = monde.cadre;
   const ref = refDesMotifs(monde.decor.poses.map((p) => p.symbole), 'sol-');
-  const routes = monde.routes.map((r) => `<polyline class="route" data-route="${esc(r.route)}" fill="none" points="${pointsAuCadre(r.trace, L, H)}"/>`);
+  const routes = monde.routes.map((r) => `<polyline class="route" data-route="${esc(r.route)}"${r.voie ? ` data-voie="${r.voie}"` : ''} fill="none" points="${pointsAuCadre(r.trace, L, H)}"/>`);
   return `<svg class="sol-de-la-carte" preserveAspectRatio="xMidYMid slice"${vue ? ` viewBox="${viewBoxDeLaVue(monde, vue)}"` : ''} aria-hidden="true"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g></svg>`;
 }
 

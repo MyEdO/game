@@ -8,8 +8,8 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { acquerirTalent, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
+import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
+import { acquerirTalent, refusDeLaPrise, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
 import {
   assemblerLeHeros,
   augmenterLaCompetence,
@@ -71,8 +71,8 @@ function designationsDeLaFiche(fiche: FicheDeHeros, cat: Catalogue): Combatant['
   const { niveaux } = talentsDuParcours({ carrieres, talentsDeCarriere: tableTotale(Object.keys(carrieres), () => talents) }, cat);
   const out: NonNullable<Combatant['careerSlotChoices']> = {};
   for (const [carriere, niveau] of Object.entries(carrieres)) {
-    const levels = levelsForCareer(carriere, cat);
-    const { designations } = designationsDeCarriere(carriere, niveau, fiche.skills, cat);
+    const levels = ligneDuHeros({ species: fiche.speciesId }, carriere, cat);
+    const { designations } = designationsDeCarriere(levels, niveau, fiche.skills, cat);
     const tous = [...skillSlots(levels, niveau, cat), ...talentSlotsUpTo(levels, niveau, cat)];
     niveaux[carriere].forEach(({ niveau: n, choisis }) => {
       for (const r of choisis) {
@@ -105,7 +105,7 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, porteur: Parameters<typeof con
 export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId'>, cat: Catalogue) => especeDuModele(cleDeProgression({}), fiche.speciesId, cat);
 
 /** Ce que `heroDeFiche` juge de la fiche : son espèce, sa variante offerte (`poseDeLaVariante`), son parcours
- *  (`refusDuParcours`) et ses options offertes (`priseDeLOption`), puis ses Talents, chacun sous son Maxi (`acquerirTalent`). */
+ *  (`refusDuParcours`) et ses options offertes (`priseDeLOption`), puis ses Talents, chacun jugé par `refusDeLaPrise`. */
 type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante' | 'options'>;
 
 /** Les Caractéristiques stockées et les Talents acquis de `fiche`, ou la faute qui la refuse. */
@@ -135,7 +135,11 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));
   for (const t of charModEnTete) {
-    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t, cat)) return { refus: { motif: 'ficheTalentAuDelaDuMaxi', ref: refKey(t.id, t.spec) } }; // LDB 10 l.18
+    for (let i = 0; i < t.times; i++) {
+      const refus = refusDeLaPrise(porteur, t, cat);
+      if (refus) return { refus: { motif: refus.motif === 'talentMax' ? 'ficheTalentAuDelaDuMaxi' : 'ficheTalentIncompatible', ref: refKey(t.id, t.spec) } }; // LDB 10 l.18 ; CRB 021 l.394
+      acquerirTalent(porteur, t, cat);
+    }
   }
   return { characteristics, prises, talents: [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec)) };
 }

@@ -115,6 +115,7 @@ import { faveursDuesDe } from './favor';
 import { intrigueRepond } from './intrigues';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetAgit } from './suspension';
@@ -156,16 +157,16 @@ export interface EffectOp {
   /** Entité SOURCE des ActiveEffect posés (le consommable, l'origine d'une op `delayed`), bakée avec `label` (même raison). */
   source?: EffectSource;
   /** DURÉE en jours des effets durables, TIRÉE une fois à l'application de la feuille puis bakée en
-   *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 15 l.211-212, l.233-234 */
+   *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 15 l.164, l.174 */
   pendantJours?: Formula;
 }
 
 /** Cible d'une feuille de SCÈNE : le ou les marins ÉPINGLÉS au rôle d'équipage `role` (`Combatant.shipRole`),
- *  forme de `crewTargetSchema`. MDG 15 l.233 */
+ *  forme de `crewTargetSchema`. MDG 15 l.174 */
 export interface CibleDeRole { role: { id: Id<'crewRole'> } }
 
 /** Cible d'une feuille de SCÈNE : les héros qui choisissent d'en être, chacun à son siège, sous `volontaires`
- *  (la question posée). MDG 15 l.196 */
+ *  (la question posée). MDG 15 l.155 */
 export interface CibleDeVolontaires { volontaires: string }
 
 /** OpsCtx d'une FEUILLE EffectOp : le contexte de l'appelant SURCHARGÉ par les champs bakés de la feuille
@@ -337,8 +338,9 @@ export interface ConditionCtx {
   caster?: ActorView;
   victime?: ActorView;
   /** L'interlocuteur du Test, que ses champs `vsGroups` et `vsStatus` décrivent ; lu par les Conditions `interlocuteur` et
-   *  `ecartAvecLInterlocuteur`, celle-ci depuis la cible, le testeur. LDB 08 l.57-83 */
-  interlocuteur?: { groups: readonly string[]; statut?: Status };
+   *  `ecartAvecLInterlocuteur`, celle-ci depuis la cible, le testeur ; `prete`, le Statut que le testeur se donne devant ces
+   *  Groupes. LDB 08 l.57-83 ; CRB 021 l.440 */
+  interlocuteur?: { groups: readonly string[]; statut?: Status; prete?: (devant: readonly string[]) => Status };
   /** Les abattus du combat en cours (`abattusParLeGroupe`), et chaque personnage que le groupe a abattu depuis le début de la
    *  partie (`Jeu.abattus`), sans Groupe — lus par la Condition `abattu`. Absents → elle est fausse. DPG 22 l.11, l.53 */
   abattus?: readonly (readonly Abattu[])[];
@@ -387,6 +389,8 @@ export interface ConditionCtx {
   /** L'événement met-il en jeu l'élan du porteur : la pose de l'État qu'il gagne (`FaitsDeLaPose`), la touche malgré sa
    *  défense réussie — lu par `elanEnJeu`. */
   elanEnJeu?: boolean;
+  /** Le Sort dont l'effet se joue : à durée, de protection — lu par `sortEnJeu`. */
+  sortEnJeu?: { durable: boolean; protecteur: boolean };
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
   nearestFoeDist?: number;
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
@@ -400,6 +404,9 @@ export interface ConditionCtx {
   activiteDuTest?: ActiviteDuTest;
   /** Le Test courant se joue-t-il pendant un Round de combat — lu par la Condition `roundDeCombat`. */
   roundDeCombat?: boolean;
+  /** La voie d'eau où navigue le porteur du Test, et s'il en a le Savoir — lues par la Condition `surLesEaux` ; `undefined` :
+   *  il n'est sur aucune. */
+  eaux?: () => { voie: string; connues: boolean } | undefined;
 }
 
 /** Évalue une Condition — SOURCE UNIQUE de l'évaluation des conditions (triggers, choix de dialogue,
@@ -667,7 +674,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;
     case 'armeAdverse': return cond.is === 'corps' ? ctx.contactDuCorps === true : ctx.matiereAdverse === cond.is;
-    case 'armeDuGroupe': return ctx.groupeAdverse != null && porteLeMarqueur('weaponGroup', cond.marqueur, ctx.groupeAdverse, cat);
+    case 'armeDuGroupe': return ctx.groupeAdverse != null && (cond.marqueur === undefined ? cond.groupe?.id === ctx.groupeAdverse : porteLeMarqueur('weaponGroup', cond.marqueur, ctx.groupeAdverse, cat));
     case 'startleCause': return ctx.startleCause != null && ctx.startleCause === cond.is;
     case 'woundsDealt': return applyCompareOp(ctx.woundsDealt ?? 0, cond.op, cond.value);
     case 'engagedAdvantageGap': return applyCompareOp(ctx.engagedAdvantageGap ?? 0, cond.op, cond.value);
@@ -680,6 +687,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
+    case 'sortEnJeu': return ctx.sortEnJeu?.[cond.est] === true;
     case 'astreVisible': {
       const astre = ctx.magie && entreeDe('astres', designation(cond.astre, ctx.magie), cat);
       return !!astre && ctx.magie!.pleinAir && astre.deNuit === isNight(ctx.gameTime);
@@ -705,6 +713,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       && (cond.gibier === undefined || ctx.activiteDuTest.gibier === cond.gibier?.id)
       && (cond.milieux === undefined || trouveDans(ctx.activiteDuTest.milieux, cond.milieux, cat));
     case 'roundDeCombat': return !!ctx.roundDeCombat;
+    case 'surLesEaux': {
+      const eaux = ctx.eaux?.();
+      return !!eaux && (!cond.voie || eaux.voie === cond.voie.id) && (!cond.connues || eaux.connues);
+    }
     case 'nearestFoe': return applyCompareOp(ctx.nearestFoeDist ?? Infinity, cond.op, cond.value);
     case 'capability': {
       const a = ctx[cond.who];
@@ -739,7 +751,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'immunitePsychologique': return ctx[cond.who]?.immunitePsychologique === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
-        refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));
+        competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)));
     case 'career': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.acheve === undefined ? m.career === cond.id : rangAcheve(m, cond.id, cond.acheve, cat)));
     case 'classeDeCarriere': return matchParty(ctx, 'any', (m) => {
       const siennes = classesDeCarriere(m, cond.depuis, cat);
@@ -770,7 +782,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar === cond.id);
     case 'motivation': return matchParty(ctx, cond.who ?? 'any', (m) => m.motivation === cond.id);
-    case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(cond.carriere === 'entree' ? statutTenu({ career: m.career }, cat) : actorStatus(m, cat, ctx.interlocuteur?.groups), cond.atLeast));
+    case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(cond.carriere === 'entree' ? statutTenu({ career: m.career }, cat) : ctx.interlocuteur?.prete?.(ctx.interlocuteur.groups) ?? actorStatus(m, cat, ctx.interlocuteur?.groups), cond.atLeast));
     case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));
     case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
     case 'not': return !evalCondition(cond.of, ctx, cat);
@@ -886,7 +898,7 @@ export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 
 /** Les déclencheurs où `resolveFreeAttacks` (`noyau/combatFlow.ts`) joue l'attaque gratuite d'un effet déclenché, dont le
  *  `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
-export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged'] as const satisfies readonly EffectTrigger[];
+export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
 /** Les déclencheurs de l'issue d'un Test du porteur (`jouerLIssueDuTest`), les seuls à porter le Test joué. */
@@ -1390,6 +1402,11 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     const pose = { ...op };
     delete pose.argDifficulty;
     return difficulte ? { ...pose, difficulte } : pose;
+  }
+  if (op.op === 'grantTrait' && op.indice) {
+    if (valeur === undefined) return null;
+    const { indice: _gabarit, ...octroi } = op;
+    return { ...octroi, trait: { ...op.trait, value: valeur } };
   }
   if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
     return arg === undefined ? null : { ...op, disease: { id: arg } };

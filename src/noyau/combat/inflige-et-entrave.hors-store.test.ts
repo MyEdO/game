@@ -164,7 +164,7 @@ describe('L’arme qui entrave ne frappe pas tant que dure l’entrave (LDB 62 l
     const refus = (w: Weapon) => firedAttackBlock(banc.getState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w.uid);
     frapper(banc, lacet);
     const pendant = { lacet: refus(lacet), dague: refus(dague) };
-    appliquerLaRecuperation(banc.getState, vivant(banc, 'victime'), 'empetre', { success: true, netSL: 6 }, undefined);
+    appliquerLaRecuperation(banc.getState, banc.setState, vivant(banc, 'victime'), 'empetre', { success: true, netSL: 6 }, undefined);
     expect({ pendant, apres: refus(lacet) }).toEqual({ pendant: { lacet: entrave(banc, lacet), dague: null }, apres: null });
   });
   it('5e : deux armes tiennent chacune leur pion ; l’évasion d’un pion libère sa seule arme (CRB 042 l.79)', () => {
@@ -175,9 +175,9 @@ describe('L’arme qui entrave ne frappe pas tant que dure l’entrave (LDB 62 l
     frapper(banc, lacet);
     frapper(banc, filet);
     const tenus = refus();
-    appliquerLaRecuperation(banc.getState, vivant(banc, 'victime'), 'empetre', { success: true, netSL: 1 }, undefined);
+    appliquerLaRecuperation(banc.getState, banc.setState, vivant(banc, 'victime'), 'empetre', { success: true, netSL: 1 }, undefined);
     const unPion = { pions: empetre(banc)?.value, refus: refus() };
-    appliquerLaRecuperation(banc.getState, vivant(banc, 'victime'), 'empetre', { success: true, netSL: 1 }, undefined);
+    appliquerLaRecuperation(banc.getState, banc.setState, vivant(banc, 'victime'), 'empetre', { success: true, netSL: 1 }, undefined);
     expect({ tenus, unPion, aucun: refus() }).toEqual({
       tenus: { lacet: entrave(banc, lacet), filet: entrave(banc, filet) },
       unPion: { pions: 1, refus: { lacet: null, filet: entrave(banc, filet) } },
@@ -243,12 +243,12 @@ describe('Un Empêtré minuté s’évade pareil, seul ou à côté d’un pion 
     const minute = (banc: Banc) => poserLEtat(vivant(banc, 'victime'), 'empetre', 1, CAT['5e'], { pose: { escapeStrength: 30 }, duree: { roundsLeft: 3 } });
     const seule = combat('5e', [lacet]);
     minute(seule);
-    appliquerLaRecuperation(seule.getState, vivant(seule, 'victime'), 'empetre', { success: true, netSL: 1 }, undefined);
+    appliquerLaRecuperation(seule.getState, seule.setState, vivant(seule, 'victime'), 'empetre', { success: true, netSL: 1 }, undefined);
     const lie = combat('5e', [lacet]);
     frapper(lie, lacet);
     minute(lie);
     const pions = empetre(lie)?.value;
-    appliquerLaRecuperation(lie.getState, vivant(lie, 'victime'), 'empetre', { success: true, netSL: 2 }, undefined);
+    appliquerLaRecuperation(lie.getState, lie.setState, vivant(lie, 'victime'), 'empetre', { success: true, netSL: 2 }, undefined);
     expect({ instance: empetre(seule) ?? null, pions, lie: empetre(lie) ?? null }).toEqual({ instance: null, pions: 2, lie: null });
   });
 });

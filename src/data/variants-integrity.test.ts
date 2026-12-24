@@ -38,7 +38,11 @@ import * as symptomsDef from './schemas/defs/symptoms';
 import * as drunkennessDef from './schemas/defs/drunkenness';
 import * as oupsDef from './schemas/defs/oups';
 import * as domainsDef from './schemas/defs/domains';
+import * as godsDef from './schemas/defs/gods';
 import * as activitiesDef from './schemas/defs/activities';
+import * as careerLevelsDef from './schemas/defs/careerLevels';
+import * as careersDef from './schemas/defs/careers';
+import * as speciesDef from './schemas/defs/species';
 import * as breathTypesDef from './schemas/defs/breath-types';
 import * as sizesDef from './schemas/defs/sizes';
 import * as carrieresAleatoiresDef from './schemas/defs/carrieres-aleatoires';
@@ -95,7 +99,11 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [drunkennessDef.file, [...drunkennessDef.cles]],
   [oupsDef.file, [...oupsDef.cles]],
   [domainsDef.file, [...domainsDef.cles]],
+  [godsDef.file, [...godsDef.cles]],
   [activitiesDef.file, [...activitiesDef.cles]],
+  [careerLevelsDef.file, [...careerLevelsDef.cles]],
+  [careersDef.file, [...careersDef.cles]],
+  [speciesDef.file, [...speciesDef.cles]],
   [breathTypesDef.file, [...breathTypesDef.cles]],
   [sizesDef.file, [...sizesDef.cles]],
   [carrieresAleatoiresDef.file, [...carrieresAleatoiresDef.cles]],
@@ -301,6 +309,9 @@ describe('couverture du « Maxi » d’Aux Armes Annexe III (#564) — la forme 
  *  Un dataset absent d'ici n'admet aucune variante (son schéma ne porte pas le champ `variants`). */
 const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [talentsDef.file, talentsDef.VARIANT_RESOLVED_FIELDS],
+  [careerLevelsDef.file, careerLevelsDef.VARIANT_RESOLVED_FIELDS],
+  [careersDef.file, careersDef.VARIANT_RESOLVED_FIELDS],
+  [speciesDef.file, speciesDef.VARIANT_RESOLVED_FIELDS],
   [traitsDef.file, traitsDef.VARIANT_RESOLVED_FIELDS],
   [spellsDef.file, spellsDef.VARIANT_RESOLVED_FIELDS],
   [trappingsDef.file, trappingsDef.VARIANT_RESOLVED_FIELDS],
@@ -323,6 +334,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
   [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
   [domainsDef.file, domainsDef.VARIANT_RESOLVED_FIELDS],
+  [godsDef.file, godsDef.VARIANT_RESOLVED_FIELDS],
   [activitiesDef.file, activitiesDef.VARIANT_RESOLVED_FIELDS],
   [breathTypesDef.file, breathTypesDef.VARIANT_RESOLVED_FIELDS],
   [sizesDef.file, sizesDef.VARIANT_RESOLVED_FIELDS],
@@ -492,7 +504,7 @@ const A_TRAITER_880 = [
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file, godsDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

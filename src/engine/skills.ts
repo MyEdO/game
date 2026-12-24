@@ -2,6 +2,7 @@
  * Valeur d'une Compétence/Caractéristique pour les Tests « dans le monde »
  * (hors combat) : Caractéristique + Augmentations de la compétence.
  */
+import { competenceCouverte, specIsolee } from '../data/schemas/catalogue/ids';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import {
@@ -63,7 +64,8 @@ import {
 import { valeurSansTirage } from './formule';
 import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
-import { coteDesStatuts, statutPourLInterlocuteur, type IssueDeReaction } from './social';
+import { coteDesStatuts, ecartDeStatuts, statutPourLInterlocuteur, type IssueDeReaction } from './social';
+import { introduitAupres } from './combatFeatures/dispatch';
 import { hasActiveFlag } from './activeFlags';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
@@ -110,7 +112,7 @@ export function effectiveSkillCharKey(
 ): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
   if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
-  const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
+  const sk = ref ? c.skills.find((s) => competenceCouverte(ref, s, cat)) : undefined;
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat, c.species) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
   return caracteristiqueSubstituee(c.traits, ck, cat);
@@ -148,7 +150,7 @@ export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undef
 export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; passif: PassiveMod } | undefined {
   const { skill, characteristic, psych, adversaire } = sujet;
   const offertes = remplacementsOuverts(c, adversaire, cat).flatMap(({ op, passif }) => (hasSkillAdvance(c, op.skill, cat)
-    && op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.skill ? !!skill && refCouvre(x.skill, skill) : !skill && x.characteristic === characteristic))
+    && op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.skill ? !!skill && competenceCouverte(x.skill, skill, cat) : !skill && x.characteristic === characteristic))
     ? [{ skill: op.skill, passif }] : []));
   if (!offertes.length) return undefined;
   const contexte = contexteDuNiveau(c, sujet, undefined, cat);
@@ -200,7 +202,7 @@ function contexteDuTesteur(c: Combatant, sujet: Pick<SujetContextualise, 'vsGrou
   if (statut && vue.statut) vue.statut = statut;
   return {
     flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde,
-    interlocuteur: { groups: sujet.vsGroups ?? [], statut: sujet.vsStatus },
+    interlocuteur: { groups: sujet.vsGroups ?? [], statut: sujet.vsStatus, ...(statut ? { prete: statut } : {}) },
   };
 }
 
@@ -328,8 +330,8 @@ export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
  *  ex. Projectiles (Poudre noire)) ? Par id STABLE. Sert aux modulateurs (ex. `easierIf`). */
-export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): boolean {
-  return c.skills.some((s) => refCouvre(ref, s));
+export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return c.skills.some((s) => competenceCouverte(ref, s, cat));
 }
 
 /** Le personnage peut-il user de la Compétence : il la tient en propre (`tientEnPropre`), ou en emploie une autre à sa place
@@ -341,26 +343,29 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
- *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. Une op `competenceDeBase` la rend de Base au
+ *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
+ *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Une op `competenceDeBase` la rend de Base au
  *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
 function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
-  const inst = c.skills?.find((s) => refCouvre(ref, s));
-  const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || (inst?.advances ?? 0) > 0 || soeurAugmentee || competencesDeBase(c, ref, cat).length > 0;
+  const augmentee = (c.skills?.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0) > 0;
+  if (augmentee || competencesDeBase(c, ref, cat).length > 0) return true;
+  if (specIsolee(ref.id, ref.spec, cat)) return false;
+  const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
+  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
 }
 
 /** Les ops `competenceDeBase` du porteur, Trait ou effet, qui lui donnent la Compétence `ref`. Lustria 86 l.82 ;
  *  CRB 115 l.33, l.280, l.288 */
 export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue): Extract<GameOp, { op: 'competenceDeBase' }>[] {
-  return passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === 'competenceDeBase' && (refCouvre(op.skill, ref) || refCouvre(ref, op.skill)) ? [op] : []));
+  return passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === 'competenceDeBase' && (competenceCouverte(op.skill, ref, cat) || competenceCouverte(ref, op.skill, cat)) ? [op] : []));
 }
 
 /** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
  *  lui donne une op `competenceDeBase`. LDB 09 l.17 ; CRB 115 l.33, l.182 */
 export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
-  const inst = c.skills.find((s) => refCouvre(ref, s));
+  const inst = c.skills.find((s) => competenceCouverte(ref, s, cat));
   return inst ? inst.advances : Math.max(0, ...competencesDeBase(c, ref, cat).map((o) => o.augmentations ?? 0));
 }
 
@@ -387,7 +392,7 @@ export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTenta
 /** Le personnage a-t-il au moins `min` Augmentations, une par défaut, dans `ref` (spécialisation ciblée si `spec`) ?
  *  Prédicat d'éligibilité au SOUTIEN — LDB 12 l.195. Plus strict que `actorHasSkill` (simple présence). */
 export function hasSkillAdvance(c: Combatant, ref: RefDesignee, cat: Catalogue, min = 1): boolean {
-  return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= min) || augmentationsDe(c, ref, cat) >= min;
+  return c.skills.some((s) => competenceCouverte(ref, s, cat) && (s.advances ?? 0) >= min) || augmentationsDe(c, ref, cat) >= min;
 }
 
 /** La Psychologie de `tester` à `aucunTestSocialEnvers` dont la Cible vise la source `envers` : il ne mène ni ne soutient
@@ -438,32 +443,40 @@ const viseLaCompetence = (skills: readonly string[] | undefined, { skill }: Pick
 
 /** Un Test face à un interlocuteur, dans la situation où il se joue : son monde, le combat engagé ou non, et l'issue du
  *  tirage de Réaction au Statut. */
-type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'begging' | 'avisSurLeStatut'>
+type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'contexte' | 'avisSurLeStatut'>
   & Pick<ConditionCtx, 'monde'> & { readonly roundDeCombat: boolean; readonly reaction: IssueDeReaction | undefined };
 
 /** La ligne du Statut de `testeur` face à celui de son interlocuteur, rangée par unité : la première rangée vraie de la
- *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0 ; la
- *  plus favorable de celle de son Statut et de celles de ses identités `emprunts` (`identitesDEmprunt`).
- *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 ; LDB 10 l.570 */
+ *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0, et
+ *  la source de qui l'introduit auprès d'un Échelon supérieur (`introduitAupres`) ; les plus favorables de celles de son
+ *  Statut et de celles de ses identités `emprunts` (`identitesDEmprunt`).
+ *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 ; LDB 10 l.570 ; CRB 021 l.672 */
 export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue, emprunts: readonly Status[] = []): ModificateursDuTest {
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   const vis = test.vsStatus;
   if (!vis || !seMesureAuStatut(test, cat) || test.reaction === 'braver-le-statut') return m;
-  const sien = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, garanti(test.skill, 'vsStatus', 'Compétence du Test').id, vis, cat, devant);
-  const lignes = [sien, ...emprunts.map((statut) => () => statut)].map((statut) => {
+  const competence = garanti(test.skill, 'vsStatus', 'Compétence du Test').id;
+  const sien = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, competence, vis, cat, devant);
+  const introduit = introduitAupres(testeur, competence, cat);
+  const ignoree = hasActiveFlag(testeur, 'penalitesDeStatutIgnorees');
+  const parStatut = [sien, ...emprunts.map((statut) => () => statut)].map((statut) => {
     const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat, statut), roundDeCombat: test.roundDeCombat };
     const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
-      && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
+      && (!r.mendicite || test.contexte === 'mendicite') && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
     const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
-    return ligne && { ...ligne, label: t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(statut(test.vsGroups ?? []), vis) }) };
+    const compare = statut(test.vsGroups ?? []);
+    const nommee = ligne && { ...ligne, label: t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(compare, vis) }) };
+    const source = ecartDeStatuts('echelon', compare, vis) < 0 ? introduit : undefined;
+    return { lignes: [...(nommee ? [source ? sansPenalite(nommee) : nommee] : []), ...(source ? [source] : [])] };
   });
-  const ligne = lignes.reduce((a, b) => (faveurDe(b) > faveurDe(a) ? b : a));
-  if (ligne) verser(m, hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(ligne) : ligne);
+  const { lignes } = parStatut.reduce((a, b) => (faveurDe(b.lignes) > faveurDe(a.lignes) ? b : a));
+  verser(m, ...lignes.map((l) => (ignoree ? sansPenalite(l) : l)));
   return m;
 }
 
-/** Ce que vaut la ligne `l` à qui jette, pour la comparer à une autre de la même règle : son montant, ou ±1 d'une source. */
-const faveurDe = (l: LigneDeModificateur | null): number => (!l ? 0 : 'sens' in l ? (l.sens === 'avantage' ? 1 : -1) : montantDe(l));
+/** Ce que valent les lignes `lignes` à qui jette, pour les comparer à d'autres de la même règle : leurs montants, et ±1
+ *  d'une source. */
+const faveurDe = (lignes: readonly LigneDeModificateur[]): number => lignes.reduce((n, l) => n + ('sens' in l ? (l.sens === 'avantage' ? 1 : -1) : montantDe(l)), 0);
 
 /** LDB 08 l.46, l.59 */
 function sousUneOpinionExtreme(ligne: LigneDeModificateur | null, test: TestFaceAuStatut, cat: Catalogue): LigneDeModificateur | null {

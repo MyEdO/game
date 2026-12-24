@@ -143,9 +143,9 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
   const z = pose.z ?? 0;
   c.pos = positionPosee(scene, pose, cat);
   // HEPG 40 l.15
-  if (c.activeEffects?.some((e) => e.surPlace)) {
+  if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {
     const echelle = echelleDe(scene);
-    c.activeEffects = c.activeEffects.filter((e) => !e.surPlace || (e.surPlace.z ?? 0) === z && distanceEntre(echelle, e.surPlace, pose) <= reachTiles(null, echelle));
+    c.activeEffects = c.activeEffects.filter((e) => !e.aPorteeDeBras || (e.aPorteeDeBras.z ?? 0) === z && distanceEntre(echelle, e.aPorteeDeBras, pose) <= reachTiles(null, echelle));
   }
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.139) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur

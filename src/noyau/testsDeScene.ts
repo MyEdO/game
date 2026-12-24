@@ -118,7 +118,7 @@ function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total,
 /** L'arrêt du Test étendu `p` (verbe `annuler`) : d'un Test dont chaque Round prend du temps (`minutesParRound`), dès un
  *  Round jeté, son issue et son temps, le Round jeté compris ; sinon il se ferme sans issue. ADE3 24 l.17-24 */
 export function arreterLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest): void {
-  const issue = progresDuRound(p, get().catalogue);
+  const issue = progresDuRound(p, (id) => porteurParId(get(), id), get().catalogue);
   const rounds = roundsOuverts(p) - (issue ? 0 : 1);
   if (!p.minutesParRound || !rounds) return sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {});
   fermerLeTestEtendu(get, set, p, { total: issue?.total ?? p.total, done: issue?.done ?? false, rounds, echoue: false });
@@ -151,7 +151,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
     testEtendu: () => {
       const p = get().pendingExtendedTest;
       if (!p) return;
-      const issue = progresDuRound(p, get().catalogue);
+      const issue = progresDuRound(p, (id) => porteurParId(get(), id), get().catalogue);
       if (!issue) return; // le Round courant doit avoir été lancé, chacune de ses rangées
       const { total, done } = issue;
       // MDG 15 l.274-286 ; CRB 076 l.113
