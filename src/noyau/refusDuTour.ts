@@ -2,12 +2,12 @@
  * Les REFUS ÉLÉMENTAIRES du tour, purs : chacun rend `null` (ouvert) ou sa raison. Les gates du registre
  * (`actionRegistry.ts`) et les verdicts de geste (`refusDeCourse`, `combat/desengagement.ts`) les composent :
  * chaque condition n'a qu'un site. Purs, ils ne lisent que l'acteur, son combat et sa scène ; imports du noyau :
- * `mount.ts` (`mountMovement`, `isControlledMount`), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
+ * `mount.ts` (`mountMovement`, `mountOf`, `isControlledMount`), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
  * (`bouclierDuBinome`).
  */
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
@@ -17,11 +17,22 @@ import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
 import { prayerForActionBy } from '../engine/magic';
-import { isControlledMount, mountMovement } from './mount';
+import { isControlledMount, mountMovement, mountOf } from './mount';
 import { inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
 import type { RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
+
+/** Ce que l'action `def` prend à `c` dans l'économie du Tour : `coutDuCavalier` à qui est monté, sinon `coutAction`.
+ *  SOURCE UNIQUE de ce coût, du verdict comme de l'affichage. CRB 036 l.239 */
+export const coutDeLAction = (def: Pick<EntreeDuDataset<'actions'>, 'coutAction' | 'coutDuCavalier'>, c: Pick<Combatant, 'mountId'>): EntreeDuDataset<'actions'>['coutAction'] =>
+  (c.mountId ? def.coutDuCavalier : undefined) ?? def.coutAction;
+
+/** La Course de `c` ne lui prend-elle rien du Tour (`coutDeLAction` de l'action `course`) ? CRB 036 l.239 */
+export function courseGratuite(c: Combatant, cat: Catalogue): boolean {
+  const def = entreeDe('actions', 'course', cat);
+  return !!def && coutDeLAction(def, c) === 'gratuit';
+}
 
 /** L'Action du Tour est dépensée. */
 export function refusActionDepensee(battle: Pick<BattleState, 'acted'>): RaisonDuRefus | null {
@@ -91,8 +102,8 @@ export function refusEngage(roster: readonly Combatant[], c: Combatant): RaisonD
 
 /** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier), ou la monture l'emporte
  *  (`refusDeLaMontureEmportee`). */
-export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant): RaisonDuRefus | null {
-  return mountMovement(battle, c, echelleDe(scene)) <= 0 ? { motif: 'cannotMove' } : refusDeLaMontureEmportee(battle, c);
+export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  return mountMovement(battle, c, echelleDe(scene), cat) <= 0 ? { motif: 'cannotMove' } : refusDeLaMontureEmportee(battle, c, cat);
 }
 
 /** La monture du cavalier `c`, qui joue son propre tour (`isControlledMount`), est sous un État qui lui impose de fuir
@@ -130,19 +141,25 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
   return { motif: 'binomeAuBouclier', bouclier: dataLabel(bouclier.label), tientLeBouclier: c.weapons.includes(bouclier) };
 }
 
-/** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), hors de l'économie du Tour. */
-function refusDeCourseDuPorteur(roster: readonly Combatant[], c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(c, cat);
+/** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), et du corps qui court, sa monture s'il est
+ *  monté, hors de l'économie du Tour ; `gratuite` : elle ne prend pas l'Action qu'une Prière imposée retient. */
+function refusDeCourseDuPorteur(battle: BattleState, c: Combatant, gratuite: boolean, cat: Catalogue): RaisonDuRefus | null {
+  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSansCourse(mountOf(battle, c) ?? c, cat);
 }
 
-/** Verdict de la Course (LDB 15 l.41), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
+/** Une Course gratuite a déjà été courue ce Tour : une seule par Tour (`maison`, action `course`). CRB 034 l.39 */
+const refusCourseCourue = (battle: Pick<BattleState, 'reserveDeMouvement'>): RaisonDuRefus | null =>
+  battle.reserveDeMouvement ? { motif: 'courseDejaCourue' } : null;
+
+/** Verdict de la Course (LDB 15 l.41 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusActionDepensee(battle) ?? refusDeCourseDuPorteur(battle.combatants, c, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c);
+  const gratuite = courseGratuite(c, cat);
+  return (gratuite ? null : refusActionDepensee(battle)) ?? refusCourseCourue(battle) ?? refusDeCourseDuPorteur(battle, c, gratuite, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c, cat);
 }
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
+  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c, cat) ?? refusMouvementEntame(battle);
 }
 
 /** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les

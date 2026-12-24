@@ -95,11 +95,12 @@ describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / 
   });
 
   // Matrice croisée : chaque verrou n’est levé QUE par le bon acte (et magie ⊇ Aide Médicale).
-  const ACTS: ConditionUnlock[] = ['medicalAid', 'surgery', 'magic'];
+  const ACTS: ConditionUnlock[] = ['medicalAid', 'surgery', 'magic', 'priere'];
   const lifts: Record<ConditionUnlock, ConditionUnlock[]> = {
     medicalAid: ['medicalAid', 'magic'], // magie compte comme Aide Médicale (LDB 18 l.311)
     surgery: ['surgery'],
     magic: ['magic'],
+    priere: ['priere'], // CRB 065 l.56
   };
   for (const lock of ACTS) {
     for (const act of ACTS) {
@@ -186,9 +187,10 @@ describe('Données — verrous & escapeStrength câblés (RAW)', () => {
       const c = mk();
       applyOps(c, structuredClone(ops), { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Tenue indisciplinée' });
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
-      expect(inst.escapeStrength! % 5).toBe(0);
-      expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);
-      expect(inst.escapeStrength).toBeLessThanOrEqual(50);
+      const force = inst.pionsLies![0].entrave!.escapeStrength!;
+      expect(force % 5).toBe(0);
+      expect(force).toBeGreaterThanOrEqual(5);
+      expect(force).toBeLessThanOrEqual(50);
     }
   });
 });

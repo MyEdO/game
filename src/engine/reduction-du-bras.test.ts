@@ -24,8 +24,8 @@ describe('Réduction directe du bras (CRB 038 l.142)', () => {
     applyOps(c, penalty, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, now: 20, defaultUntilTime: 1460 });
     expect(c.activeEffects?.[c.activeEffects.length - 1]?.duration).toEqual({ scale: 'clock', until: 1460 });
     expect(activeCharTestDRParts(c, 'dexterite')).toHaveLength(0);
-    expect(activeDRDuBras(c, { weaponHand: 'main' })).toBe(0);
-    expect(activeDRDuBras(c, { deuxMains: true })).toBe(-1);
+    expect(activeDRDuBras(c, { weaponHand: 'main' })).toHaveLength(0);
+    expect(activeDRDuBras(c, { deuxMains: true })).toMatchObject([{ dr: -1 }]);
     expect(activeCharTestDRParts(c, 'dexterite', { weaponHand: 'secondaire' })).toMatchObject([{ dr: -1 }]);
     expect(activeCharTestDRParts(c, 'capacite-de-tir', { weaponHand: 'main' })).toHaveLength(0);
     expect(activeCharTestDRParts(c, 'capacite-de-tir', { weaponHand: 'main', deuxMains: true })).toMatchObject([{ dr: -1 }]);

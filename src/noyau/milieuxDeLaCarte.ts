@@ -19,7 +19,7 @@ import type { ActiviteDuTest } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estUneAgglomeration } from '../engine/croissances';
 import { porteurDuFlow } from './compagnies';
-import { isIndoor } from './monde/scene';
+import { isIndoor, tileAt } from './monde/scene';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
@@ -120,23 +120,39 @@ function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undef
 export const milieuxAuSite = (carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] =>
   [...new Set([...terresDuSite(carte, ou, cat), ...eauxDuSite(carte, ou, cat)])];
 
-/** Les milieux où `acteur` fait le Test `test` sous l'état `s` : ceux de l'Activité `activite` dont il est le Test, sinon
- *  ceux du site où se tient sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`). Aucun dans une
- *  agglomération (`estUneAgglomeration`), sauf à la Spécialisation qui se joue hors d'elle (`horsDesMurs`) ; aucun dans la
- *  scène d'intérieur (`isIndoor`) où le groupe se bat ou séjourne. LDB 85 l.29 ; DSLF 125 l.16 */
-export function milieuxDuTest(
-  s: Pick<Jeu, 'scene' | 'worldMap' | 'interlude' | 'battle'> & Parameters<typeof ouSeTient>[0] & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>,
-  acteur: string, test: SujetDuJet, activite?: ActiviteDuTest,
-): readonly string[] {
-  if (activite) return activite.milieux;
-  const cat = catalogueDu(s);
+type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'partyPos' | 'worldMap' | 'interlude' | 'battle'> & Parameters<typeof ouSeTient>[0] & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
+
+/** Où se tient `acteur` sous l'état `s` : le site de sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`),
+ *  et la scène où le groupe se bat ou séjourne, avec les milieux du sol de sa case. CRB 115 l.292 */
+function placeDe(s: OuSeTientUnActeur, acteur: string | undefined, cat: Catalogue) {
   const ailleurs = porteurDuFlow(s, acteur)?.compagnie;
   const ou = ouSeTient(s, ailleurs);
   const lieu = ou && 'lieu' in ou ? s.worldMap && placeById(s.worldMap, ou.lieu) : undefined;
-  const dansLaScene = !ailleurs && !s.interlude && (s.battle || lieu);
-  if (dansLaScene && s.scene && isIndoor(s.scene)) return [];
+  const scene = !ailleurs && !s.interlude && (s.battle || !ou || 'lieu' in ou) ? s.scene : undefined;
+  const pos = s.battle ? s.battle.combatants.find((c) => c.id === acteur)?.pos : s.partyPos;
+  const sol = scene && pos ? entreeDe('terrains', tileAt(scene, pos.x, pos.y, pos.z, cat), cat)?.milieux ?? [] : [];
+  return { ou, lieu, scene, sol };
+}
+
+/** Les milieux où se tient `acteur` sous l'état `s` : ceux que déclare sa scène, sinon ceux de son site (`milieuxAuSite`), et
+ *  ceux du sol de sa case. CRB 115 l.292 */
+export function milieuxDuPorteur(s: OuSeTientUnActeur, acteur: string | undefined): readonly string[] {
+  const cat = catalogueDu(s);
+  const { ou, scene, sol } = placeDe(s, acteur, cat);
+  return [...(scene?.milieux ?? milieuxAuSite(s.worldMap, ou, cat)), ...sol];
+}
+
+/** Les milieux où `acteur` fait le Test `test` sous l'état `s` : ceux de l'Activité `activite` dont il est le Test, sinon
+ *  ceux où il se tient (`milieuxDuPorteur`). Le site n'en a aucun dans une agglomération (`estUneAgglomeration`), sauf à la
+ *  Spécialisation qui se joue hors d'elle (`horsDesMurs`), ni dans une scène d'intérieur (`isIndoor`).
+ *  LDB 85 l.29 ; DSLF 125 l.16 */
+export function milieuxDuTest(s: OuSeTientUnActeur, acteur: string, test: SujetDuJet, activite?: ActiviteDuTest): readonly string[] {
+  if (activite) return activite.milieux;
+  const cat = catalogueDu(s);
+  const { ou, lieu, scene, sol } = placeDe(s, acteur, cat);
   const horsDesMurs = test.skill && entreeDe('skills', test.skill.id, cat)?.specs?.find((x) => x.id === test.skill?.spec)?.horsDesMurs;
-  return lieu && estUneAgglomeration(lieu) && !horsDesMurs ? [] : milieuxAuSite(s.worldMap, ou, cat);
+  const sansSite = (scene && isIndoor(scene)) || (lieu && estUneAgglomeration(lieu) && !horsDesMurs);
+  return [...(scene?.milieux ?? (sansSite ? [] : milieuxAuSite(s.worldMap, ou, cat))), ...sol];
 }
 
 /** Ceux de `bouches`, tous les `membres` par défaut, que nourrit le Talent d'un des `membres` (`nourrisParLesSiens`) à l'un

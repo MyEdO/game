@@ -59,7 +59,7 @@ const cat = catalogueDeTest({
     { ...etat, id: 'a-terre', label: 'À Terre', nonCumulable: true, passive: [{ op: 'testMod', amount: -20, movementOnly: true }] },
     { ...etat, id: 'aveugle', label: 'Aveuglé' },
     { ...etat, id: 'brise', label: 'Brisé' },
-    { ...etat, id: 'empetre', label: 'Empêtré' },
+    { ...etat, id: 'empetre', label: 'Empêtré', recover: { characteristic: 'force', opposedBy: 'source', enjeu: 'Se libérer.', form: 'descripteur' } },
     { ...etat, id: 'hemorragique', label: 'Hémorragique' },
     { ...etat, id: 'inconscient', label: 'Inconscient', nonCumulable: true },
     { ...etat, id: 'munition-logee', label: 'Munition logée' },
@@ -230,7 +230,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const prey = mk({ id: 'pr' });
     fireTriggers(noBattle(), spider, 'onHit', { rng: desDuTest, victim: prey });
     expect(empetre(prey)?.value).toBe(1);
-    expect(empetre(prey)?.escapeStrength).toBe(40);
+    expect(empetre(prey)?.pionsLies?.[0].entrave?.escapeStrength).toBe(40);
   });
 
   it('ATOUT Immobilisante : l’arme qui touche pose Empêtré — MÊME chemin que le trait', () => {
@@ -239,7 +239,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const weapon: Weapon = { label: 'Fléau à chaîne', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'immobilisante' }] } as Weapon;
     fireTriggers(noBattle(), knight, 'onHit', { rng: desDuTest, victim: foe, weapon });
     expect(empetre(foe)?.value).toBe(1);
-    expect(empetre(foe)?.escapeStrength).toBe(knight.characteristics.force);
+    expect(empetre(foe)?.pionsLies?.[0].entrave?.escapeStrength).toBe(knight.characteristics.force);
   });
 
   it('ATOUT Taillade : effet sur CRITIQUE (déclencheur onCrit générique) → Hémorragique ; PAS à la touche simple', () => {
@@ -610,7 +610,7 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
 });
 
 // ── Correction 1 : cadence-aware (héros → cascade influençable, PNJ → inline) + ré-entrance en cascade ──
-import { hasCondition, projeterLesEtats } from '../engine/conditions';
+import { difficulteDeLEtat, hasCondition, projeterLesEtats } from '../engine/conditions';
 
 const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }]; };
 
@@ -728,14 +728,15 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   it('l’op `condition` fige sa Difficulté sur l’État posé', () => {
     const cible = mk({ id: 'ci' });
     applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-    expect(cible.conditions.find((x) => x.id === 'empoisonne')?.difficulte).toBe('difficile');
+    expect(cible.conditions.find((x) => x.id === 'empoisonne')?.pionsLies?.[0].difficulte).toBe('difficile');
   });
   // (#3060 ; LDB 16 l.70) Difficulté la plus dure des poisons cumulés.
   it('des poisons de Difficultés différentes laissent à l’État la plus dure, dans les deux ordres', () => {
     for (const ordre of [['facile', 'difficile'], ['difficile', 'facile']] as const) {
       const cible = mk({ id: 'ci' });
       for (const difficulte of ordre) applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-      expect(cible.conditions.find((x) => x.id === 'empoisonne'), ordre.join(' puis ')).toMatchObject({ value: 2, difficulte: 'difficile' });
+      const poison = cible.conditions.find((x) => x.id === 'empoisonne')!;
+      expect([poison.value, difficulteDeLEtat(poison, cat)], ordre.join(' puis ')).toEqual([2, 'difficile']);
     }
   });
   it('l’État `argDifficulty` d’un Trait prend la Difficulté de l’arg, et reste posé sans arg (LDB 85 l.423, l.425)', () => {
@@ -747,7 +748,7 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   it('le Test qui élimine Empoisonné prend la Difficulté que l’État porte', () => {
     const difficulteDuTest = (c: Combatant) => effectSourcesOf(c, objetDuTest, undefined, cat).find((s) => s.key === 'cond:empoisonne')!.effects
       .map((e) => e.flow).find((f): f is Extract<Flow, { kind: 'test' }> => f.kind === 'test')!.test.difficulty;
-    expect(difficulteDuTest(mk({ conditions: [{ id: 'empoisonne', value: 1, difficulte: 'tresDifficile' }] }))).toBe('tresDifficile');
+    expect(difficulteDuTest(mk({ conditions: [{ id: 'empoisonne', value: 1, pionsLies: [{ rang: 1, difficulte: 'tresDifficile' }] }] }))).toBe('tresDifficile');
     const sansDifficulte = mk({ conditions: [{ id: 'empoisonne', value: 1 }] });
     const auteur = entreeDe('etats', 'empoisonne', cat)!.effects!.map((e) => e.flow).find((f) => f.kind === 'test')!.test.difficulty;
     expect(difficulteDuTest(sansDifficulte)).toBe(auteur);

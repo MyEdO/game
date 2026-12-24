@@ -608,12 +608,13 @@ function journeeDuHeros(
   return [...r.vivres.map((entree) => ({ entree, actorId: h.id, repas: true as const })), ...lignesDEntretien(lignes, h.id)];
 }
 
-/** La journée `d` du corps de `c`, héros, bête, détenu ou PNJ gardé : ses protections des jours passés levées, ses
+/** La journée `d` du corps de `c`, héros, bête, détenu ou PNJ gardé : ses protections des jours passés levées, ses doses de la veille oubliées, ses
  *  maladies, sa convalescence et le recalcul de ses jauges à cadence. LDB 20 l.10-14 ;
  *  LDB 18 ; CRB 039 l.29, l.201 */
 function journeeDuCorps(
   c: Combatant, d: number, defer: UpkeepDeferTest, soin: boolean, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
 ): EntreeDuJournal[] {
+  delete c.dosesDuJour;
   if (c.protectionsDeMaladie) c.protectionsDeMaladie = c.protectionsDeMaladie.filter((p) => p.jour >= d - 1);
   const lignes = [
     ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, tempsALEntretien(defer, cat), defer, soin, peutDeclarer, cat) : []),
@@ -682,7 +683,7 @@ export function runDailyUpkeep(
     if (!quotidien || recuperations.has(cle) || !needsRecoveryRoll(c, cat)) return;
     recuperations.add(cle);
     (c.recuperationsEnAttente ??= []).push({ jour: d, manque: c.wounds.max - c.wounds.current });
-    defer({ ...testDeRecuperation(), meta: { journee: { jour: d - 1, reposDepuis } } });
+    defer({ ...testDeRecuperation(c, d - 1), meta: { journee: { jour: d - 1, reposDepuis } } });
   };
   // LDB 09 l.265 ; CRB 039 l.201
   const traitement = entreeDe('regles', 'traitement-des-maladies', cat);
@@ -1001,7 +1002,7 @@ export function runDailyUpkeep(
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);
       reposDesGardes.push(...journeeDuCorps(fiche, d, defer, false, undefined, cat));
       if (quotidien) recuperer(fiche, d, defer, undefined);
-      else if (horsBataille && needsRecoveryRoll(fiche, cat)) defer({ ...testDeRecuperation(), meta: { journee: { jour: d - 1 } } });
+      else if (horsBataille && needsRecoveryRoll(fiche, cat)) defer({ ...testDeRecuperation(fiche, d - 1), meta: { journee: { jour: d - 1 } } });
       else applyRecoveryDay(fiche, null, reposDesGardes, cat);
     }
   }

@@ -122,7 +122,7 @@ describe('schéma des options d’un Sort', () => {
     it('les Dégâts, à un Projectile magique hors Souffle', () => {
       const PROJECTILE = 'ceux d’un Projectile magique';
       refuse(change({ damage: 4 }), PROJECTILE);
-      refuse(change({ damage: 4 }), PROJECTILE, { missile: true, breathAttack: true });
+      refuse(change({ damage: 4 }), PROJECTILE, { missile: true, breathAttack: { indice: 0 } });
       expect(lire(change({ damage: 4 }), { missile: true })).toEqual([]);
     });
 

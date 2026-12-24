@@ -61,12 +61,13 @@ function catalogue(variante: boolean, ambiant = false): Catalogue {
       { id: mordant, type: 'traits', label: 'Mordant', source, capabilities: { psychType: variante ? 'terreur' : 'peur' } },
       { id: ciblePrivee, type: 'traits', label: 'Cible', source, capabilities: { psychType: variante ? 'animosite' : 'haine' } },
       { id: 'signe-frenesie', type: 'traits', label: 'Signe de frénésie', source, capabilities: { frenzyCapable: variante } },
-      { id: intransmissible, type: 'traits', label: 'Non transférable', source, nonTransferable: true },
+      { id: intransmissible, type: 'traits', label: 'Non transférable', source },
     ],
     'creatures.json': [ambiant ? forme(formeEtrangere, 70) : forme(formePrivee, variante ? 61 : 51)],
   });
 }
 
+const metamorphose = (forme: Extract<GameOp, { op: 'polymorph' }>['creatures'][number]): GameOp => ({ op: 'polymorph', creatures: [forme], remplace: ['force', 'endurance', 'agilite', 'dexterite'], sansTraits: [{ id: intransmissible }] });
 const a = catalogue(false);
 const b = catalogue(true);
 const c = catalogue(false, true);
@@ -173,7 +174,7 @@ describe('opérations sous le catalogue de leur partie', () => {
   it('applique le profil privé de la forme puis rétablit les caractéristiques et les Traits', () => {
     const resultats = catalogues.map((cat) => {
       const cible = porteurDuProfil(cat);
-      applyOps(cible, [{ op: 'polymorph', creature: { id: formePrivee } }], contexte(cat));
+      applyOps(cible, [metamorphose(formePrivee)], contexte(cat));
       expect(liveMorphRef(cible)).toBe(formePrivee);
       expect(cible.traits?.map((t) => t.id)).toEqual([profil.id, mordant]);
 
@@ -190,7 +191,7 @@ describe('opérations sous le catalogue de leur partie', () => {
   it('refuse la forme absente de la partie même quand le catalogue ambiant la connaît', () => {
     for (const cat of catalogues) {
       const cible = combattantDeTest();
-      expect(() => applyOps(cible, [{ op: 'polymorph', creature: { id: formeEtrangere } }], contexte(cat)))
+      expect(() => applyOps(cible, [metamorphose(formeEtrangere)], contexte(cat)))
         .toThrow(`[créature de la métamorphose] « ${formeEtrangere} » introuvable`);
       expect(cible.traits).toEqual([]);
       expect(liveMorphRef(cible)).toBeUndefined();

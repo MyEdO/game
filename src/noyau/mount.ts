@@ -8,12 +8,13 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
-import { armeTientUnPion, isOutOfAction } from '../engine/conditions';
+import { armeTientUnPion, conditionGating, isOutOfAction } from '../engine/conditions';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
-import { fearSizeAsMount, reglesIgnorees, runMovementBonus } from '../engine/combatFeatures/dispatch';
+import { fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
@@ -21,19 +22,23 @@ import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
-import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
+import { gacherLaVisee } from './visee';
+import { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { auContact, EN_DECA_M, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
 import { corpsEnPlace, placesEnCercles } from './monde/combatGeometry';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
-import { accepteUnCavalier, isSkittishMount } from '../engine/traits/dispatch';
+import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
 import { structureImmune } from '../engine/structures';
-import { approcheUtile, type Pt } from './monde/path';
+import {
+  approcheUtile,
+  type Pt,
+  nApprochePas,
+} from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
-import { distanceDeCourse } from '../engine/movement';
+import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
 import { nomDe } from '../engine/nom';
@@ -73,6 +78,13 @@ export const chargeDmgProxy = (combatants: Combatant[] | undefined, rider: Comba
   return entreeDe('regles', 'combat-monte', cat)?.chargeAvecLaTailleDeLaMonture
     ? { sb: bonusDeForce(m, cat), size: m.size }
     : { sb: Math.max(bonusDeForce(rider, cat), bonusDeForce(m, cat)), size: rider.size };
+};
+
+/** Ce qui change les Dégâts d'un coup de `attacker` sans toucher à son jet : la Charge montée (`chargeDmgProxy`), et la
+ *  marque d'une attaque gratuite ou supplémentaire. LDB 14 l.183 ; CRB 115 l.220 */
+export const dmgProxyDuCoup = (combatants: Combatant[] | undefined, attacker: Combatant, coup: { fromCharge?: boolean; gratuite?: boolean }, cat: Catalogue): AttackOptions['dmgProxy'] => {
+  const charge = chargeDmgProxy(combatants, attacker, coup.fromCharge, cat);
+  return coup.gratuite ? { ...charge, gratuite: true } : charge;
 };
 
 /** Géométrie de COMBAT d'un combattant, à partir d'une liste brute de combattants (utilisable hors
@@ -290,61 +302,171 @@ export function sweepDismountDeaths(battle: BattleState, scene: Scene): EntreeDu
 // ── Combat monté : Mouvement & modificateurs de combat (LDB 14 l.179-184) ──────────────────────────
 /** Le Mouvement (caractéristique) effectif d'un combattant : celui de sa MONTURE s'il est cavalier (LDB 14 l.179),
  *  sinon le sien. Celui que lisent la Course et la Charge (LDB 15 l.18-31). */
-export function mouvementDeMarche(battle: BattleState, c: Combatant): number {
-  return effectiveMovement(mountOf(battle, c) ?? c);
+export function mouvementDeMarche(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return effectiveMovement(mountOf(battle, c) ?? c, cat);
 }
 
-/** Le budget de Déplacement du Tour en CASES à l'échelle `echelle` : la Marche `2·M` mètres
- *  (`mouvementDeMarche`), ou le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; LDB 85 l.433.
+/** Combien de fois sa Marche le corps `geom` parcourt-il de son Mouvement du tour ? 1, ou la Course de la table, Foulée
+ *  comprise, quand la fiche `mouvement` porte `allure: 'course'` et que rien ne le retient à la Marche : ni Trait
+ *  `noRun`, ni statut qui ne laisse que ramper. CRB 035 l.9 ; CRB 115 l.284 ; CRB 042 l.109 */
+function allureDuMouvement(geom: Combatant, cat: Catalogue): number {
+  const court = entreeDe('regles', 'mouvement', cat)?.allure === 'course' && !hasNoRun(geom.traits, cat) && conditionGating(geom, cat).movement !== 'crawl';
+  return court ? (METRES_PAR_POINT.course / METRES_PAR_POINT.marche) * multiplicateurDeFoulee(geom.traits, cat) : 1;
+}
+
+/** Les mètres que couvre à pied le Mouvement du tour de `c`, à son allure (`allureDuMouvement`). LDB 15 l.18-31 ; CRB 035 l.9-25 */
+export function metresDuMouvement(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return METRES_PAR_POINT.marche * mouvementDeMarche(battle, c, cat) * allureDuMouvement(mountOf(battle, c) ?? c, cat);
+}
+
+/** L'échelle des coûts à demi-vitesse (`climbMovementCost`) dans le budget de Mouvement de `c` : celle de la scène à la
+ *  Marche, sa part quand le Mouvement se court. LDB 15 l.55 ; CRB 032 l.13 */
+export function echelleDeMarche(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): Echelle {
+  const allure = allureDuMouvement(mountOf(battle, c) ?? c, cat);
+  return estContinue(echelle) ? { metresParUnite: echelle.metresParUnite / allure } : echelle / allure;
+}
+
+/** Les mètres que couvre la Fuite de `c`, son Mouvement augmenté de `fleeMovementBonus` : le Mouvement du tour quand il se
+ *  court (`allure`, fiche `mouvement`), sinon la Course de la table et ses Traits (`runMultiplier`), Rampant n'interdisant
+ *  que l'Action de Course (MSRC 15 l.171). LDB 15 l.68 ; CRB 035 l.55 */
+export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue): number {
+  const geom = mountOf(battle, c) ?? c;
+  const m = mouvementDeMarche(battle, c, cat) + fleeMovementBonus(c, cat);
+  return entreeDe('regles', 'mouvement', cat)?.allure === 'course'
+    ? METRES_PAR_POINT.marche * m * allureDuMouvement(geom, cat)
+    : METRES_PAR_POINT.course * m * (runMultiplier(geom.traits, cat) || 1);
+}
+
+/** Le budget de Déplacement du Tour en CASES à l'échelle `echelle` : le Mouvement à pied (`metresDuMouvement`), ou
+ *  le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; CRB 035 l.9 ; LDB 85 l.433.
  *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
  *  2 m), #4127. */
-export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle): number {
-  const vol = mouvementDeVol(mountOf(battle, c) ?? c) ?? 0;
-  return Math.max(casesDansLaPortee(2 * mouvementDeMarche(battle, c), echelle), casesDansLaPortee(vol, echelle));
+export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
+  const vol = mouvementDeVol(mountOf(battle, c) ?? c, cat) ?? 0;
+  return Math.max(casesDansLaPortee(metresDuMouvement(battle, c, cat), echelle), casesDansLaPortee(vol, echelle));
 }
 
 /** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
- *  celui qui agit (LDB 11 l.41-47). Lu par `budgetDuTourDeCourse`. */
-export function mouvementDeCourse(battle: BattleState, c: Combatant): number {
-  return mouvementDeMarche(battle, c) + runMovementBonus(c);
+ *  celui qui agit (LDB 11 l.41-47). Lu par `courseEnCases`. */
+export function mouvementDeCourse(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return mouvementDeMarche(battle, c, cat) + runMovementBonus(c, cat);
 }
 
-/** Le budget du Tour de Course en CASES, le parcouru compris : le Déplacement du Tour (`mountMovement`) ou la Marche
- *  plus la Course jouée (`distanceDeCourse` du DR `dr`) s'ils portent plus loin. LDB 15 l.41. SOURCE UNIQUE du budget
+/** La Course de `c` au DR `dr` en CASES, en plus des `metresDuTour` du Mouvement du tour, aux Traits du corps qui court
+ *  (`runMultiplier`). LDB 15 l.41 ; LDB 85 l.63, l.146 ; CRB 035 l.37 ; CRB 115 l.37, l.284 */
+function courseEnCases(battle: BattleState, c: Combatant, metresDuTour: number, dr: number, echelle: Echelle, cat: Catalogue): number {
+  return distanceDeCourse(metresDuTour, mouvementDeCourse(battle, c, cat), runMultiplier((mountOf(battle, c) ?? c).traits, cat), dr, echelle);
+}
+
+/** Le budget du Tour de Course en CASES, le parcouru compris : le Déplacement du Tour (`mountMovement`) ou le Mouvement
+ *  plus la Course jouée (`courseEnCases` au DR `dr`) s'ils portent plus loin. LDB 15 l.41. SOURCE UNIQUE du budget
  *  joué (`battle.runBudget`) et de la zone nominale (`budgetDeCourse`, `dr` 0). */
-export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: number, echelle: Echelle): number {
-  return Math.max(mountMovement(battle, c, echelle), distanceDeCourse(mouvementDeMarche(battle, c), mouvementDeCourse(battle, c), dr, echelle));
+export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: number, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.max(mountMovement(battle, c, echelle, cat), courseEnCases(battle, c, metresDuMouvement(battle, c, cat), dr, echelle, cat));
+}
+
+/** La réserve de déplacement que verse la Course de `c` qui n'a pas coûté l'Action, au DR `dr` : sa distance seule, au
+ *  corps qui court. CRB 035 l.37 ; CRB 036 l.239 */
+export function reserveDeCourse(battle: BattleState, c: Combatant, dr: number, echelle: Echelle, cat: Catalogue): NonNullable<BattleState['reserveDeMouvement']> {
+  const total = courseEnCases(battle, c, 0, dr, echelle, cat);
+  return { corps: (mountOf(battle, c) ?? c).id, total, reste: total };
+}
+
+/** Le Move de plus que le Désengagement réussi verse à `c`, un Mouvement entier du corps qui se déplace, loin de `devant` ;
+ *  aucun sans le Talent (`verseUnMoveDeFuite`) ni adversaire. CRB 021 l.278 ; CRB 036 l.239 */
+export function moveDeFuiteDe(battle: BattleState, c: Combatant, devant: Combatant | undefined, echelle: Echelle, cat: Catalogue): BattleState['moveDeFuite'] {
+  if (!devant || !verseUnMoveDeFuite(c, cat)) return null;
+  const total = mountMovement(battle, c, echelle, cat);
+  return { corps: (mountOf(battle, c) ?? c).id, total, reste: total, devant: devant.id };
+}
+
+/** Le pas de `c` vers `vers` n'approche-t-il pas l'adversaire de son Move de fuite (`BattleState.moveDeFuite`), seul pas qui
+ *  le dépense ? CRB 021 l.278 */
+export function fuitSonAdversaire(battle: BattleState, c: Combatant, vers: Pt, echelle: Echelle): boolean {
+  const devant = inBattleId(battle, battle.moveDeFuite?.devant)?.pos;
+  return !!devant && !!c.pos && nApprochePas(echelle, c.pos, vers, devant);
+}
+
+type ReserveDeCases = 'reserveDeMouvement' | 'moveDeFuite';
+
+/** Les cases de la réserve `laquelle` que `c` peut encore dépenser : celles du corps qui le porte. */
+const resteDeLaReserve = (battle: BattleState, c: Combatant, laquelle: ReserveDeCases): number =>
+  battle[laquelle]?.corps === (c.mountId ?? c.id) ? battle[laquelle]!.reste : 0;
+
+const parcouruSurLaReserve = (battle: BattleState, laquelle: ReserveDeCases): number =>
+  battle[laquelle] ? battle[laquelle]!.total - battle[laquelle]!.reste : 0;
+
+/** Le Mouvement du Tour, entamé avant l'Action prise, est clos (règle maison, `refusDuMouvement`) ; ce qu'a porté la seule
+ *  réserve ne l'entame pas. */
+const mouvementClos = (battle: BattleState): boolean =>
+  battle.acted && battle.movedPreAction && !((battle.reserveDeMouvement || battle.moveDeFuite) && (battle.movementUsed ?? 0) === 0);
+
+/** Les cases parcourues ce Tour, celles des réserves comprises. */
+export const casesParcourues = (battle: BattleState): number =>
+  (battle.movementUsed ?? 0) + parcouruSurLaReserve(battle, 'reserveDeMouvement') + parcouruSurLaReserve(battle, 'moveDeFuite');
+
+/** Un segment du Tour a-t-il dépensé du Mouvement ou du Move de fuite ? Le premier capture l'instantané
+ *  d'`annulerLeDeplacement` ; lu par lui, sa porte et les gestes qui posent un segment. */
+export const segmentJoue = (battle: BattleState): boolean =>
+  (battle.movementUsed ?? 0) > 0 || parcouruSurLaReserve(battle, 'moveDeFuite') > 0;
+
+/** L'état du tour une fois `cases` parcourues par `c` : le Move de fuite d'abord, si le pas `fuit` (`fuitSonAdversaire`, lu
+ *  avant le déplacement), puis la réserve, le Mouvement du Tour pour le reste. SOURCE UNIQUE de la dépense d'un segment de
+ *  déplacement, qui gâche la visée de l'actif (`gacherLaVisee`). */
+export function depenserLeMouvement(battle: BattleState, c: Combatant, cases: number, cat: Catalogue, fuit = false): Pick<BattleState, 'movementUsed' | 'movedPreAction' | 'reserveDeMouvement' | 'moveDeFuite'> {
+  gacherLaVisee(battle, inBattleId(battle, battle.order[battle.turn]), 'mouvement', cat);
+  const enFuite = fuit ? Math.min(resteDeLaReserve(battle, c, 'moveDeFuite'), cases) : 0;
+  const surLaReserve = Math.min(resteDeLaReserve(battle, c, 'reserveDeMouvement'), cases - enFuite);
+  return {
+    movementUsed: (battle.movementUsed ?? 0) + cases - enFuite - surLaReserve, movedPreAction: battle.movedPreAction || !battle.acted,
+    ...(battle.reserveDeMouvement ? { reserveDeMouvement: { ...battle.reserveDeMouvement, reste: battle.reserveDeMouvement.reste - surLaReserve } } : {}),
+    ...(battle.moveDeFuite ? { moveDeFuite: { ...battle.moveDeFuite, reste: battle.moveDeFuite.reste - enFuite } } : {}),
+  };
+}
+
+/** L'état du tour une fois que le geste de l'actif `c` prend tout son Mouvement (`mountMovement`) : SOURCE UNIQUE de cette
+ *  dépense, qui gâche sa visée (`gacherLaVisee`). Un Mouvement que `c` perd sans rien faire n'en est pas une. */
+export function prendreToutLeMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue): Pick<BattleState, 'movementUsed'> {
+  gacherLaVisee(battle, c, 'mouvement', cat);
+  return { movementUsed: mountMovement(battle, c, echelle, cat) };
 }
 
 /** Cases de Mouvement encore disponibles ce Tour : budget du Tour moins le Mouvement déjà parcouru
  *  (déplacement DÉCOMPOSABLE — règle maison, cf. `BattleState.movementUsed`). Le budget est la Marche
- *  (de la monture si cavalier), ÉTENDU par la Course (`battle.runBudget` = Marche + Course + DR, LDB 15 l.41). Le
- *  reliquat ne se dépense que si `refusDuMouvement` l'admet (aucune Marche avant l'Action). */
-export function movementRemaining(battle: BattleState, c: Combatant, echelle: Echelle): number {
-  return resteDuBudget(battle, Math.max(battle.runBudget ?? 0, mountMovement(battle, c, echelle)), echelle);
+ *  (de la monture si cavalier), ÉTENDU par la Course (`battle.runBudget` = Marche + Course + DR, LDB 15 l.41), plus la
+ *  réserve (`resteDeLaReserve`), le Move de fuite compris pour un pas qui `fuit` (`fuitSonAdversaire`) ; elles seules quand
+ *  le Mouvement est clos. Le reliquat ne se dépense que si `refusDuMouvement` l'admet (aucune Marche avant l'Action). */
+export function movementRemaining(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus(), fuit = false): number {
+  const enFuite = resteDeLaReserve(battle, c, 'moveDeFuite');
+  const reserve = resteUtile(resteDeLaReserve(battle, c, 'reserveDeMouvement') + (fuit ? enFuite : 0), echelle);
+  if ((reserve || enFuite) && mouvementClos(battle)) return reserve;
+  return resteDuBudget(battle, Math.max(battle.runBudget ?? 0, mountMovement(battle, c, echelle, cat)), echelle) + reserve;
 }
 
-/** Ce que le Mouvement déjà parcouru laisse de `budget`, nul quand il ne vaut plus un pas au-delà de l'en-deçà d'un arrêt
- *  (`approcheUtile`, `EN_DECA_M`). */
-export function resteDuBudget(battle: Pick<BattleState, 'movementUsed'>, budget: number, echelle: Echelle): number {
-  const reste = budget - (battle.movementUsed ?? 0);
+/** Ce que le Mouvement déjà parcouru laisse de `budget`. */
+export const resteDuBudget = (battle: Pick<BattleState, 'movementUsed'>, budget: number, echelle: Echelle): number =>
+  resteUtile(budget - (battle.movementUsed ?? 0), echelle);
+
+/** Le reste `reste` d'un déplacement, nul quand il ne vaut plus un pas au-delà de l'en-deçà d'un arrêt (`approcheUtile`,
+ *  `EN_DECA_M`). */
+function resteUtile(reste: number, echelle: Echelle): number {
   return approcheUtile(echelle, reste, porteeEnCases(EN_DECA_M, echelle)) ? Math.max(0, reste) : 0;
 }
 
 /** Le Mouvement du Tour EN COURS, tel que la jauge le montre (#2898) : ce qui reste (`movementRemaining`) et le
  *  budget du Tour, le parcouru compris. Lu par la console et par l'hôte texte. */
-export function mouvementDuTour(battle: BattleState, c: Combatant, echelle: Echelle): { restant: number; total: number } {
-  const restant = movementRemaining(battle, c, echelle);
-  return { restant, total: restant + (battle.movementUsed ?? 0) };
+export function mouvementDuTour(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): { restant: number; total: number } {
+  const restant = movementRemaining(battle, c, echelle, cat, true);
+  return { restant, total: restant + casesParcourues(battle) };
 }
 
 /** Ce qui interdit à ce combattant de (encore) se déplacer librement ce Tour, sinon `null`. Mouvement décomposable,
  *  mais NON entrelacé avec l'Action (règle maison) : `mouvementEntrelace` une fois l'Action prise SI du Mouvement a
- *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement ») ; `mouvementEpuise` sans Mouvement
- *  restant. Faire « Action puis Mouvement » reste permis. */
-export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle): 'mouvementEpuise' | 'mouvementEntrelace' | null {
-  if (battle.acted && battle.movedPreAction) return 'mouvementEntrelace';
-  return movementRemaining(battle, c, echelle) > 0 ? null : 'mouvementEpuise';
+ *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement »), sauf les réserves, qui ne sont pas le
+ *  Mouvement du Tour ; `mouvementEpuise` sans Mouvement restant. Faire « Action puis Mouvement » reste permis. */
+export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): 'mouvementEpuise' | 'mouvementEntrelace' | null {
+  if (mouvementClos(battle) && !resteDeLaReserve(battle, c, 'reserveDeMouvement') && !resteDeLaReserve(battle, c, 'moveDeFuite')) return 'mouvementEntrelace';
+  return movementRemaining(battle, c, echelle, cat, true) > 0 ? null : 'mouvementEpuise';
 }
 
 /** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus
@@ -382,14 +504,13 @@ export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeMo
 /** `monture` n'a pas la capacité `montureDeGuerre`. CRB 032 l.55 ; CRB 115 l.354 */
 export const montureNonDressee = (monture: Combatant, cat: Catalogue): boolean => !hasCapability(monture, 'montureDeGuerre', cat);
 
-/** Les sources du Test que fait `c` en bataille sous `s`, monture chevauchée ou cavalier, quand cette monture n'a pas la
+/** Les sources du Test que fait `c` parmi les combattants d'une bataille, monture chevauchée ou cavalier, quand cette monture n'a pas la
  *  capacité `montureDeGuerre` : la rangée `monture-non-dressee` de `combat-monte` en vigueur sous `cat` ; aucune hors
  *  bataille, à pied ou sous une monture de guerre ; un Test qui les vise n'en reçoit aucune, lecture maison de #6163.
  *  CRB 032 l.55 ; CRB 115 l.354 ; CRB 036 l.242 */
-export function sourcesDeMonture(s: Pick<Jeu, 'battle'>, c: Combatant, cat: Catalogue): LigneDeSource[] {
-  const battle = s.battle;
-  if (!battle || !inBattleId(battle, c.id)) return [];
-  const monture = c.riderId ? c : mountOf(battle, c);
+export function sourcesDeMonture(combattants: readonly Combatant[] | undefined, c: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeSource[] {
+  if (!combattants?.some((x) => x.id === c.id)) return [];
+  const monture = c.riderId ? c : combattants.find((x) => x.id === c.mountId);
   if (!monture || !monture.riderId || !montureNonDressee(monture, cat)) return [];
   const l = ligneDeRegle('combat-monte', 'monture-non-dressee', undefined, cat);
   if (l && !('sens' in l)) throw new Error('Règle « combat-monte » : la rangée « monture-non-dressee » en vigueur n’est pas une source de Désavantage.');

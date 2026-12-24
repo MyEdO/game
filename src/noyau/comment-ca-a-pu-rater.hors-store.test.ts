@@ -364,7 +364,7 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     const cas: [string, (H: Combatant, E: Combatant) => [Combatant, Combatant, number[], Weapon], ((E: Combatant) => Partial<Combatant>)?][] = [
       ['parade à 99', (H, E) => [E, H, [10, 99], MELEE]],
       ['parade à 99, un Test de l’Atout en attente', (H, E) => [E, H, [10, 99], ASSOMMANTE]],
-      ['attaque à 99, le Critique de la défense adverse', (H, E) => [H, E, [99, 11, 100], H.weapons[0]!], (E) => ({ aiming: false, attackedThisRound: [E.id] })],
+      ['attaque à 99, le Critique de la défense adverse', (H, E) => [H, E, [99, 11, 100], H.weapons[0]!], (E) => ({ attackedThisRound: [E.id] })],
     ];
     for (const de of [5, 25, 45, 65, 75, 95]) it.each(cas)(`%s, Oups à ${de}`, (_cas, coup, duRound) => {
       const { banc, H, E } = casque(1);

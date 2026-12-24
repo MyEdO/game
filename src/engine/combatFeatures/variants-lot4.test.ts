@@ -26,10 +26,10 @@ import {
 } from './dispatch';
 import type { CombatFeature } from './types';
 import { talentMaxById, talentMaxReached } from '../careerSlots';
-import { talentTestSLBonus } from '../magic';
 import { bonus } from '../characteristics';
 import type { CharKey, Combatant, Weapon } from '../types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
+import { talentTestSLBonus } from '../drDuPorteur.testkit';
 
 afterEach(() => { for (const id of PORTEURS_DE_VARIANTE_REGLEE) resetRule(ruleOf(id)); });
 

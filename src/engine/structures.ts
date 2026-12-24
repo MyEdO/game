@@ -22,6 +22,7 @@ import { tirerLaFourchette, traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { resolveQualities, type QualityCarrier } from './qualities/dispatch';
 import { hasCapability } from './capabilities';
+import { traitCapability } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { CARACTERISTIQUE_D_OBJET, inanimateCombatant } from './inanimate';
@@ -71,6 +72,12 @@ export function isDoorEdgeStructure(s: StructureData): boolean {
  *  aux véhicules) → garder `isStructure`/`isVehicle` à ces sites-là. */
 export function isInanimate(c: Pick<Combatant, 'bodyShape' | 'inert'>): boolean {
   return isStructure(c) || isVehicle(c) || isObjet(c) || !!c.inert;
+}
+
+/** `c` est-il une créature vivante : ni Mort-vivant (le Trait, pas le Groupe du bestiaire), ni objet inanimé ?
+ *  LDB 85 l.170 ; Middenheim 04 l.11 ; CRB 115 l.96, l.198 */
+export function vivante(c: Pick<Combatant, 'bodyShape' | 'inert' | 'traits'>, cat: Catalogue): boolean {
+  return !isInanimate(c) && !traitCapability(c.traits, 'undead', cat);
 }
 
 /** Ce porteur peut-il lancer un Test de ce sujet ? Un objet inanimé ne lance que le Test de sa Caractéristique

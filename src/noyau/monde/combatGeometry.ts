@@ -126,7 +126,8 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
  * Contraintes de déplacement de `mover` assemblées en UN point (le seul) : transit (`occupied`),
  * empreinte (`footprintN`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
  * combattant passe ce `MoveEnv` aux fonctions de `path.ts` → l'invariant « on ne finit pas sur une
- * autre créature » ne peut plus être oublié par un appelant. (`jump` non fixé : le combat ne saute pas.)
+ * autre créature » ne peut plus être oublié par un appelant. `jump` n'y est pas : le saut est un geste à part
+ * (`sautsDuTour`, `noyau/saut.ts`).
  * Au déplacement libre s'y ajoutent les corps des autres (`corpsEnPlace`), son couple excepté, son rayon, et les
  * barrières, dont le disque arrête son centre.
  */
@@ -152,6 +153,16 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
     ...(swim.length ? { swim: new Set(swim) } : {}),
     ...(traverse ? { traverse } : {}),
   };
+}
+
+/** La case d'arrivée d'un franchissement est-elle interdite à `mover` : transit bloqué OU arrêt interdit, les deux
+ *  ensembles de son `MoveEnv` (on ne finit jamais sur une autre créature, `cannotStopOn`) ? Au déplacement libre, son
+ *  corps y tient-il parmi les autres ? */
+export function arriveeOccupee(scene: Scene, battle: BattleState, mover: Combatant, to: Pt, cat: Catalogue): boolean {
+  const env = moveEnv(scene, battle, mover, cat);
+  if (scene.deplacement === 'libre') return !espaceDeLaScene(scene, cat).pour(rayonDuCorps(mover, sceneMetresPerTile(scene), cat)).tient(to, [...env.corps ?? [], ...env.corpsTraverses ?? []]);
+  const k = tileKey(to.x, to.y, to.z ?? 0);
+  return env.blocked.has(k) || !!env.noStop?.has(k);
 }
 
 /**
@@ -423,12 +434,16 @@ export function isFlankOrRear(targetFacing: Dir8, dirToAttacker: Dir8 | GridPt):
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de
  *  poussée d'engin, `pushCommitTile`) du Tour, pour tout défaire tant qu'aucune Action n'a été prise —
  *  positions de TOUS les combattants (un grand/une poussée a pu en déplacer d'autres), orientation,
- *  `movedPreAction` et le `loseNextMovement` que la poussée pose sur les servants (siegePush.ts). */
+ *  `movedPreAction`, les deux réserves de déplacement, la visée de chacun et le `loseNextMovement` que la poussée pose sur les servants (siegePush.ts). */
 export interface MoveSnapshot {
   pos: Record<string, Pt>;
   facing: Record<string, Dir8>;
   movedPreAction: boolean;
+  reserveDeMouvement: BattleState['reserveDeMouvement'];
+  moveDeFuite: BattleState['moveDeFuite'];
   loseNextMovement: Record<string, EffectSource | undefined>;
+  /** La visée que le Mouvement gâche, retirée d'ici quand un autre geste la gâche aussi (`gacherLaVisee`). CRB 036 l.175 */
+  visee: Record<string, Combatant['aiming']>;
   /** L'engin que le segment a poussé. */
   poussee?: Designe;
 }
@@ -440,6 +455,9 @@ export function captureMoveSnapshot(battle: BattleState, facing: Record<string, 
     pos: Object.fromEntries(battle.combatants.filter((c) => c.pos).map((c) => [c.id, { ...c.pos! }])),
     facing: { ...facing },
     movedPreAction: battle.movedPreAction,
+    reserveDeMouvement: battle.reserveDeMouvement,
+    moveDeFuite: battle.moveDeFuite,
     loseNextMovement: Object.fromEntries(battle.combatants.map((c) => [c.id, c.loseNextMovement])),
+    visee: Object.fromEntries(battle.combatants.map((c) => [c.id, c.aiming])),
   };
 }

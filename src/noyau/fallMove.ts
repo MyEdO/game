@@ -102,7 +102,8 @@ export function defautDeSuspension(scene: Scene, from: Pt, to: Pt, cat: Catalogu
   return analyser(scene, from, to, cat).defaut;
 }
 
-/** Mouvement (cases) que coûte l'allège `allege` (m) de l'arête franchie — LDB 15 l.55.
+/** Mouvement (cases) que coûte l'allège `allege` (m) de l'arête franchie, à l'échelle `echelleDeMarche` du mobile
+ *  (`mount.ts`). LDB 15 l.55 ; CRB 032 l.13
  *  Lu par l'enjambée (`mouvementDeLEnjambee`), l'escalade (`mouvementDEscalade`) et la chute (`mouvementDeLaChute`). */
 export function mouvementDeLAllege(allege: number, echelle: Echelle): number {
   return climbMovementCost(allege, echelle);

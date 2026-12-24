@@ -26,6 +26,7 @@ import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs'
 import type { Combatant } from '../../../engine/types';
 import { desDuTest } from '../../../engine/dice.testkit';
 import { conditionIds } from '../../index';
+import { versDisque } from './prose';
 import { validateDataset } from '../validate';
 import type { Catalogue } from '../catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
@@ -103,6 +104,13 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   /** La combinaison que `applyOps` lève en plein combat (récurrence comptée en Rounds vs durée d'HORLOGE)
    *  se refuse déjà AU PARSE, du MÊME message. */
+  it('`condition` : `pionDistinct` sans verrou est refusé, sa durée ne le motive pas', () => {
+    const juger = (extra: object) => parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'extenue' }, ...extra }, catalogueDuProcessus());
+    const refus = juger({ pionDistinct: true, durationHours: 5 });
+    expect(refus.error?.issues.map((i) => i.path.join('.'))).toEqual(['pionDistinct']);
+    for (const permis of [{ durationHours: 5 }, { pionDistinct: true, unlockBy: 'surgery' }, { pionDistinct: true, lockedUntil: { kind: 'always' } }]) expect(juger(permis).success).toBe(true);
+  });
+
   it('`condition` à `perRound` + durée d’horloge est refusée au PARSE', () => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'inconscient' }, perRound: true, durationRounds: 3 }, catalogueDuProcessus()).success).toBe(true);
     for (const duree of [{ durationHours: 1 }, { durationMinutes: 30 }]) {
@@ -155,9 +163,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('ops de miscast : un État hors du registre est refusé au chargement, par la référence d’État de l’op `condition` (#1473)', () => {
     const cat = catalogueDuProcessus();
-    expect(validateDataset('miscast.json', cat['miscast.json'], cat)).toBeNull();
+    expect(validateDataset('miscast.json', versDisque(cat['miscast.json']), cat)).toBeNull();
     for (const op of ['condition', 'removeCondition']) {
-      const doc = structuredClone(cat['miscast.json']);
+      const doc = structuredClone(versDisque(cat['miscast.json']));
       Object.assign(premiereCondition(doc), { op, id: { id: 'etat-fantome' } });
       expect(validateDataset('miscast.json', doc, cat), op).toContain('« etat-fantome » est absent du catalogue des états (etats.json).');
     }
@@ -165,7 +173,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('ops de miscast : une op `condition` sans État est refusée au chargement, par son payload canonique', () => {
     const cat = catalogueDuProcessus();
-    const doc = structuredClone(cat['miscast.json']);
+    const doc = structuredClone(versDisque(cat['miscast.json']));
     Reflect.deleteProperty(premiereCondition(doc), 'id');
     expect(validateDataset('miscast.json', doc, cat)).toMatch(/GameOp « condition » .*id/s);
   });

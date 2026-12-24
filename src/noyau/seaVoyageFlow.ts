@@ -780,7 +780,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
       interactive: true,
       essential: a.roleId === essentialRoleId,
       difficulty,
-      cadreDuTest: { equipage: true }, // MDG 09 l.54
+      contexte: 'equipage', // MDG 09 l.54
       ...(modificateurDR ? { meta: { modificateurDR } } : {}),
       result: null,
       // La Compétence RÉELLEMENT tenue par le rôle (`crewRoleValue().used`) est celle qui se décompose ;
@@ -793,7 +793,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
         ? { actor: a.crew, test: { skill: rv.used, sense: opts.sense }, difficulty, refus: rv.refus }
         : rv?.used
           ? {
-            actor: a.crew, test: { skill: rv.used, sense: opts.sense },
+            actor: a.crew, test: { skill: rv.used, sense: opts.sense, contexte: 'equipage' },
             valeur: rv.value, difficulty,
             ...(crewTestModParts(a.crew).length ? { dansLaValeur: crewTestModParts(a.crew) } : {}),
             ...(navDir.length && rv.used.id === navigation.id ? { surLaCible: navDir } : {}),

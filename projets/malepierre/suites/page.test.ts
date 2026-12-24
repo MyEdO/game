@@ -305,8 +305,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
 
   it('la bataille contre une bande adverse levée se joue dans l’écran de combat et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
     let mort = '';
-    // La graine 2 : le chef, qui prend le butin, survit à la bataille.
-    const stockage = stockageDUneBande(2, MEMBRES_POUR_LIVRER + 1, (o) => {
+    // La graine 1 : le chef, qui prend le butin, survit à la bataille.
+    const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER + 1, (o) => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
@@ -344,7 +344,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(3, 5);
+    // La graine 9 : les cinq membres survivent à la première bataille.
+    const stockage = stockageDUneBande(9, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);

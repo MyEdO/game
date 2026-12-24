@@ -407,7 +407,7 @@ function etapeDePuissance(
  *  l.102, l.116-118, l.122 */
 function etapeDeBataille(
   get: Get, mb: MassBattleState, kind: typeof BATTLE_PREP_KIND | typeof BATTLE_SCENE_KIND | typeof BATTLE_HOLD_KIND | typeof BATTLE_RALLY_KIND, def: ActivityDef, surLaCible: ModLine[], meta: CascadeStepMeta,
-  jeteur: { membres: readonly Combatant[] } | { actor: Combatant; test: TestDesigne; difficulty: Difficulty; second?: CascadeSecondRead },
+  jeteur: { membres: readonly Combatant[] } | { actor: Combatant; test: TestDesigne; difficulty: Difficulty } & { second?: CascadeSecondRead },
 ): BuiltCascadeStep {
   const cat = get().catalogue;
   const tests = testsDeLActivite(def);
@@ -420,7 +420,8 @@ function etapeDeBataille(
       difficulty: (actor) => battleActivityDifficulty(def, mb, tests, meilleurTestDe(actor, tests, undefined, cat)?.test ?? tests[0]),
     }, cat)
     : monoStep({
-      ...base, actor: jeteur.actor, ligne: { test: jeteur.test, surLaCible }, difficulty: jeteur.difficulty, ...(jeteur.second ? { second: jeteur.second } : {}),
+      ...base, actor: jeteur.actor, ligne: { test: jeteur.test, surLaCible }, difficulty: jeteur.difficulty,
+      ...(jeteur.second ? { second: jeteur.second } : {}),
     }, cat);
   return garanti(step, def.id, 'étape de la bataille');
 }
@@ -567,7 +568,8 @@ function preJetDePreparation(get: Get, mb: MassBattleState, hero: Combatant, def
     const [t1, t2] = tests;
     if (!peutTenter(hero, t1, cat) || !peutTenter(hero, t2, cat)) return null;
     const ligne2 = rollStep({ actor: hero, test: t2, difficulty: difficulte(t2), surLaCible }, cat);
-    return etape({ actor: hero, test: t1, difficulty: difficulte(t1), second: { label: libelleDuTeste(t2, cat), teste: structuredClone(t2), base: ligne2.base, difficulty: difficulte(t2), ...cibleMesuree(ligne2) } });
+    const second = { label: libelleDuTeste(t2, cat), teste: structuredClone(t2), base: ligne2.base, difficulty: difficulte(t2), ...cibleMesuree(ligne2) };
+    return etape({ actor: hero, test: t1, difficulty: difficulte(t1), second });
   }
   if (def.assisted) return etape({ membres: [hero, ...assignedHeroesFor(mb, budgetedParty(s), def.id).filter((h) => h.id !== hero.id)] });
   // ADE II 08 l.75, l.102, l.106

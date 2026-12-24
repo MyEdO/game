@@ -112,7 +112,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     H.engagedWith = [];
     Object.assign(E, { pos: { x: H.pos!.x, y: H.pos!.y + 6 }, engagedWith: [], weapons: [], spells: [SORT_DE_VOIE] });
     E.characteristics['force-mentale'] = 40;
-    E.skills = [...E.skills.filter((s) => s.id !== 'focalisation' && s.id !== 'langue'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }];
+    E.skills = [...E.skills.filter((s) => s.id !== 'focalisation' && s.id !== 'langue'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }];
     imposerLesD100(23);
     jouerLeTourDeLIA(banc, H.id, E.id);
     expect(banc.getState().battle!.log.map((l) => l.entree), 'l’étape de Focalisation s’est jouée au tour de l’IA')

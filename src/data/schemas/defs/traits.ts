@@ -235,7 +235,7 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
 
 /** Champs qu'une variante de `traits.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive', 'aura'] as const;
 
 /** MyEdO/game#6609 */
 const provenancesExigees = exigerLesProvenances([['valeur', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
@@ -259,8 +259,6 @@ const doc = document(
     /** LDB 79 l.67 ; LDB 50 l.9 ; #3045 */
     grantSpecGroups: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
-    /** LDB 48 l.23 */
-    nonTransferable: z.boolean().optional(),
     /** LDB 85 l.9, l.33, l.39 ; #6003 */
     horsDeLaCreation: z.boolean().optional(),
     /** `allieAuContact` (Stupide, LDB 85 l.335) n'y est admise qu'au début du Round, `aBougeOuAgi` (TT 10 l.181) qu'à la
@@ -268,7 +266,7 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', 'condition.aBougeOuAgi': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** Désignateur : `careerTalentAdditions` (`engine/talentEffects.ts`), déplié à l'avancement (`noyau/monde/advancement.ts`). */
-    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs', 'competenceDeBase.skill': 'specOuChoixFacultatifs', 'testMod.terrain': 'admis' }).gameOp).optional(),
     capabilities: traitCapabilitiesSchema.optional(),
     /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
     disciplineDeDressage: z.literal(true).optional(),
@@ -329,7 +327,6 @@ const doc = document(
       label: 'Spécialisation ouverte',
       hint: 'La liste de spécialisations accepte de nouvelles entrées à l’authoring (fermé sinon)',
     },
-    nonTransferable: { label: 'Non transférable', hint: 'Exclu d’un octroi en masse de Traits de créature' },
     horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offert en variante d’espèce à la création d’un héros (règle `facultatifs-a-la-creation`)' },
     effects: { label: 'Effets déclenchés' },
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },

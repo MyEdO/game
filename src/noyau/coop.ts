@@ -64,7 +64,7 @@ function porteeRecue(battle: BattleState, { entrees, range, fuiDevant }: PorteeE
   const actif = activeCombatant(battle);
   if (!entrees.length || !scene || scene.deplacement !== 'libre' || !actif?.pos) return new Map(entrees);
   if (battle.action === 'teleportation') return teleportationEnTete(scene, battle, cat).reachable;
-  if (battle.action === 'poussee') return preparerPoussee(battle, scene, actif)?.reachable ?? new Map();
+  if (battle.action === 'poussee') return preparerPoussee(battle, scene, actif, cat)?.reachable ?? new Map();
   if (range === undefined) return new Map(entrees);
   const corps = mountOf(battle, actif) ?? actif, env = moveEnv(scene, battle, corps, cat);
   return fuiDevant ? fleeReachable(scene, actif.pos, fuiDevant, range, env, cat) : moveReachFor(corps, scene, actif.pos, range, env, cat);

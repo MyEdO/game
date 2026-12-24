@@ -188,7 +188,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/monde/sceneNpc.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['generateName', 'tirerLesDetails'] } }],
   ['src/noyau/tavernFlow.ts', { n: 6, kind: 'dette', porteurs: { '#1474': ['avantageDeCampSansFiche', 'rollTavernTest'], '#7588': ['rng.int'] } }],
   ['src/noyau/travelFlow.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['forcedPaceBeastCheck'], '#5859': ['forcedMarchTest'] } }],
-  ['src/noyau/triggeredEffects.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
+  ['src/noyau/triggeredEffects.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['rollTest'], '#7587': ['resolveFormula'] } }],
   ['src/noyau/upkeep.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['reglerLesJauges'] } }],
   ['src/noyau/verdictsDInterlude.ts', { n: 1, kind: 'dette', porteurs: { '#7588': ['statusIncome'] } }],
   ['src/noyau/creation/engagement.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['rollInitialWealth'] } }],

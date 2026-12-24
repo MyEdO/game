@@ -9,11 +9,7 @@
  * qui garantit la pose, ici.
  */
 import type { Get, Set } from './flowTypes';
-import {
-  setConditionGainedHook,
-  finDEffet,
-  removeActiveEffects,
-} from '../engine/conditions';
+import { setConditionGainedHook, setWoundsLostHook, finDEffet, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
@@ -37,8 +33,10 @@ import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained } from './combat/triggeredTest';
+import { interrompreParUnePerte } from './combatFlow';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
+import { estUneDefense, gacherLaVisee } from './visee';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
 
 /** Un propriétaire branché : son état, et ce qui garde et retire les singletons qu'il a posés hors du branchement. */
@@ -57,10 +55,12 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   const { get, set } = b;
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
+  setWoundsLostHook((c) => interrompreParUnePerte(get, set, c));
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
   poserLObservateurDesJets((jet, r, origine) => {
+    if (estUneDefense(jet)) gacherLaVisee(get().battle, porteurDuJet(get(), jet), 'autre', get().catalogue); // CRB 036 l.175
     if (jet.porteur !== null && r.success && !('puissance' in jet.teste)) marquerLeChefDeGuerre(get, set, jet.porteur, jet.teste);
     bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine));
   });
@@ -108,6 +108,7 @@ export function debrancherLeJeu(): void {
   branche = null;
   retirerLesTables();
   setConditionGainedHook(undefined);
+  setWoundsLostHook(undefined);
   poserLeNommeur(undefined);
   poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);

@@ -101,13 +101,13 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 3 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(5);
     expect(res.sl).toBe(7);
-    expect(castOvercastBudget(GRAND, res, undefined, VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7 - 5, VDM));
+    expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7 - 5, VDM));
   });
 
   it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (l.133, l.137)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 12 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(0);
-    expect(castOvercastBudget(GRAND, res, undefined, VDM)).toBe(7);
+    expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(7);
   });
 
   it('échec du jet, puis réussite au DR sous le NI réduit : perte et Imparfaite Mineure (l.48, l.135)', () => {
@@ -190,7 +190,7 @@ describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.13
     const c = lanceur(2);
     expect(reserveAEvacuer(c, cat)).toBe(true);
     expect(focalisationRompueParLeTour(c, true, undefined, cat)).toBe(true);
-    expect(focalisationRompueParLeTour(c, true, true, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(c, true, 'focalisation', cat)).toBe(false);
     expect(focalisationRompueParLeTour(c, false, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(lanceur(0), true, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(wiz(), true, undefined, cat)).toBe(false);

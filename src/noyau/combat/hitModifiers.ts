@@ -439,7 +439,6 @@ export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
   const consequences: EntreeDuJournal[] = [];
   const fin = enchainer(ctx.get, ctx, (issue) => {
     consequences.push(...(issue.ecrire?.(ctx) ?? []));
-    if (issue.encaisse) ctx.encaisse?.(issue.encaisse.porteur, issue.encaisse.pb);
     return issue.res;
   });
   if (fin.seuils) ctx.ouvrirSauvegarde(fin.seuils, fin.res);

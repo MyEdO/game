@@ -105,14 +105,14 @@ describe('moteur pur', () => {
     const { catalogue } = banc.getState();
     const m = dormeur({ nightmares: true });
     banc.setState({ party: [m] });
-    const journal = restRecovery(m, deFixe(99), issueSansFenetre(banc.getState), [false], undefined, catalogue);
+    const journal = restRecovery(m, deFixe(99), issueSansFenetre(banc.getState), [{ jour: 0 }], undefined, catalogue);
     expect(sonnes(journal)).toHaveLength(2);
   });
 
   it('la nuit ratée à −6 DR laisse Inconscient : l’issue suit le réveil', () => {
     const { catalogue } = banc.getState();
     const m = dormeur(); banc.setState({ party: [m] });
-    restRecovery(m, deFixe(99), issueSansFenetre(banc.getState), [false], undefined, catalogue);
+    restRecovery(m, deFixe(99), issueSansFenetre(banc.getState), [{ jour: 0 }], undefined, catalogue);
     expect(hasCondition(m, 'inconscient', catalogue)).toBe(true);
   });
 
@@ -120,7 +120,7 @@ describe('moteur pur', () => {
     const { catalogue } = banc.getState();
     const m = dormeur(); banc.setState({ party: [m] });
     const bilan = { jets: [] as RestRoll[], constats: [] };
-    restRecovery(m, deFixe(99), issueSansFenetre(banc.getState), [false, false], bilan, catalogue);
+    restRecovery(m, deFixe(99), issueSansFenetre(banc.getState), [{ jour: 0 }, { jour: 1 }], bilan, catalogue);
     expect(stacks(m, 'sonne', catalogue)).toBe(1);
     expect(bilan.jets.map((j) => j.target)).toEqual([bilan.jets[0].target, bilan.jets[0].target]);
   });

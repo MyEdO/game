@@ -43,7 +43,7 @@ import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouer
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { ouvrirLesTestsDuRound } from './turnHooks';
-import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { elanDe, perdreLElan } from '../../engine/elan';
@@ -355,7 +355,7 @@ export const TABLES = {
       order: 21,
       run: ({ get, set, battle, sink }) => {
         const { catalogue } = get();
-        if (regle('vents-tourbillonnants', catalogue) !== 'round') return;
+        if (regleActive('vents-tourbillonnants', catalogue) !== 'round') return;
         for (const { entree, porteur, issue } of tirerLesVents(battle, catalogue)) {
           sink(entree, porteur);
           for (const e of jouerLIssueDuTest(get, porteur, { ...issue, rng: battleRng(), set })) sink(e, porteur);

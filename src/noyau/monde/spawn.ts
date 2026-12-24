@@ -474,9 +474,10 @@ function auteurAvecLesGabarits(
   };
 }
 
-/** Les poses `poses` dont l'Indice de Dégâts imprimé inclut le BF (`bfInclus`), portées au Bonus de Force `force` que les
- *  Augmentations d'auteur `augmentation` ont changé. LDB 85 l.35 ; LDB 05 l.463 */
-function posesALaForceAugmentee(poses: readonly TraitPose[], force: number, augmentation: number | undefined, cat: Catalogue): TraitPose[] {
+/** Les poses `poses` dont l'Indice de Dégâts imprimé inclut le BF (`bfInclus`), portées au Bonus de Force `force` que
+ *  l'auteur a changé de `augmentation` : ses Augmentations et la Taille facultative. LDB 85 l.35, l.340 ; LDB 05 l.463 ;
+ *  CRB 115 l.294-300 */
+function posesALaForceAugmentee(poses: readonly TraitPose[], force: number, augmentation: number, cat: Catalogue): TraitPose[] {
   const ecart = augmentation ? bonus(force) - bonus(force - augmentation) : 0;
   if (!ecart) return [...poses];
   return poses.map((t) => (typeof t.value === 'number' && entreeDe('traits', t.id, cat)?.bfInclus ? { ...t, value: t.value + ecart } : t));
@@ -501,6 +502,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
   let chars = profilDeLIndividu(avantTirage, imprimes, extras?.graineDuTirage === undefined ? id : `${id}#${extras.graineDuTirage}`, extras?.charsRolled, extras?.randomChars, cat);
   const optSize = sizeFromTraits(optPoses) ?? swaps.map((s) => s.size).find((x): x is SizeCategory => !!x) ?? null;
   const resize = optSize != null && optSize !== tailleDeBase;
+  const forceDorigine = chars.force;
   if (resize) chars = resizeBySteps(chars, SIZE_ORDER[optSize] - SIZE_ORDER[tailleDeBase]);
   const surLeProfil = surLImprime(chars);
   const augmentations = Object.fromEntries(Object.entries(extras?.charAdvances ?? {}).map(([k, n]) => [k, Math.max(n, -Math.max(0, surLeProfil[k as CharKey]))])) as Partial<Record<CharKey, number>>;
@@ -512,6 +514,8 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
     /** LDB 77 l.91-95 ; ZI 02 l.138-140 */
     profilChange: !!extras?.randomChars || !!extras?.charsRolled || resize,
     augmentations,
+    /** Ce que la Taille facultative et les Augmentations ajoutent à la Force. LDB 85 l.340 ; LDB 05 l.463 */
+    forceAjoutee: chars.force - forceDorigine,
     retires: new Set(swaps.flatMap((s) => s.remove)),
     blessuresImposees: swaps.map((s) => s.wounds).find((w): w is number => w != null),
     competences: [...competencesDAuteur, ...skillsFromBook(swapSkillRefs, surLImprime(chars), `spec:swap:${id}`, cat)],
@@ -524,7 +528,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
 function aLaValeurFixee(
   auteur: ReturnType<typeof profilDAuteur>, fixees: Partial<Record<CharKey, number>> | undefined,
   enDirect: TraitsDesignes, talents: readonly TalentRef[], dejaComptes: Partial<Record<CharKey, number>>, cat: Catalogue,
-): { chars: Characteristics; augmentations: Partial<Record<CharKey, number>> } {
+): Pick<ReturnType<typeof profilDAuteur>, 'chars' | 'augmentations' | 'forceAjoutee'> {
   const chars = { ...auteur.chars };
   const augmentations = { ...auteur.augmentations };
   const mods = modsDuProfilImprime(enDirect.filter((t) => !auteur.retires.has(t.id)), talents, cat);
@@ -534,7 +538,7 @@ function aLaValeurFixee(
     chars[k] += ecart;
     augmentations[k] = (augmentations[k] ?? 0) + ecart;
   }
-  return { chars, augmentations };
+  return { chars, augmentations, forceAjoutee: auteur.forceAjoutee + chars.force - auteur.chars.force };
 }
 
 /** Les Augmentations `augmentations` de l'individu, gardées à `Combatant.charAdvances`. LDB 05 l.463 ; LDB 07 l.45 */
@@ -557,10 +561,10 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   const apports = apportsDesTalents(talentsImprimes, cat);
   const dejaComptes = extras?.neEnPersonnage ? {} : apports.caracteristiques;
   const fixe = aLaValeurFixee(auteur, avecGabarits?.caracteristiquesFixees, [...posees.slice(sousLesGabarits.gardes.length), ...gagnes], talentsPortes, dejaComptes, cat);
-  const { augmentations } = fixe;
+  const { augmentations, forceAjoutee } = fixe;
   let { chars } = fixe;
   const talents = talentsFromBook(talentsPortes, cat);
-  const poses = posesALaForceAugmentee(posees, chars.force, augmentations.force, cat);
+  const poses = posesALaForceAugmentee(posees, chars.force, forceAjoutee, cat);
   const charsEff = withTraitChars(chars, [...optPoses, ...gagnes], cat);
   // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.40). Variante « swap »
   // (ZI) : RETIRE les Traits qu'elle nomme (Bestial/Dressé/Territorial) — en échange d'un bonus (appliqué
@@ -659,9 +663,9 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   const posees = [...sousLesGabarits.poses, ...auteur.optPoses];
   const gagnes = posesGagnees(posees, avecGabarits, auteur.retires, cat);
   const fixe = aLaValeurFixee(auteur, avecGabarits?.caracteristiquesFixees, [...posees, ...gagnes], talentsPortes, {}, cat);
-  const { augmentations } = fixe;
+  const { augmentations, forceAjoutee } = fixe;
   let { chars } = fixe;
-  const poses = posesALaForceAugmentee(posees, chars.force + (imprimesSurLeProfil.force ?? 0), augmentations.force, cat);
+  const poses = posesALaForceAugmentee(posees, chars.force + (imprimesSurLeProfil.force ?? 0), forceAjoutee, cat);
   const designes = [...poses, ...gagnes];
   const skills = parDessus(skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`, cat), auteur.competences, memeEntree);
   const talents = talentsFromBook(talentsPortes, cat);

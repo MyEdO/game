@@ -16,6 +16,7 @@ import { varierLaReserve } from './talentEffects';
 import { dechirureFractureFicheId } from './trauma';
 import { traumaAuxDes } from './trauma.testkit';
 import type { Combatant } from './types';
+import type { MenaceId } from './menace';
 import { effectiveWeapon } from './weaponDamage';
 
 const source = { book: 'livre-du-banc', page: 1 };
@@ -130,7 +131,7 @@ it('psychDevient : le Préjugé se joue comme une Haine de la même cible (RM 48
 it('testMod à menace : seul le Test qui résiste à cette menace en est changé (RM 48 l.183)', () => {
   const c = combattantDeTest();
   jouer(c, [{ op: 'testMod', amount: -10, menace: 'magie' }]);
-  const malus = (menace?: string) => testStatePenalty(c, undefined, { characteristic: 'force-mentale', ...(menace ? { menace } : {}) }, cat);
+  const malus = (menace?: MenaceId) => testStatePenalty(c, undefined, { characteristic: 'force-mentale', ...(menace ? { menace } : {}) }, cat);
   expect([malus('magie'), malus('poison'), malus()]).toEqual([-10, 0, 0]);
 });
 

@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { mutationById } from '../data/schemas/catalogue/mutations';
 import type { CreatureData } from '../data/schemas/creatures.types';
 import type { TraitInstance } from './statEntry';
@@ -31,6 +31,7 @@ const reglesDIncantation = [
     ref: 'VDM 02 l.5-7', kind: 'flag', default: false,
   },
 ] as const;
+const livreDIncantation = { 'reglesOptionnelles.json': reglesDIncantation, 'regles.json': REGLES_DE_MAGIE, 'surincantation.json': TABLES_DE_SURINCANTATION } satisfies LivreDeTest;
 const cat = catalogueDeTest({
   'traits.json': [
     {
@@ -47,7 +48,7 @@ const cat = catalogueDeTest({
       max: 1, test: null, source: { ...source, page: 140 }, combat: { castingKind: 'arcane' }, specsSource: 'arcaneDomains',
     },
   ],
-  'reglesOptionnelles.json': reglesDIncantation,
+  ...livreDIncantation,
   'mutations.json': [
     {
       id: 'ecailles-epineuses', type: 'mutations', label: 'Écailles épineuses', desc: 'Mutation de la fixture.',
@@ -221,14 +222,13 @@ it('résout la matière de la pièce et le Trait Armure dans le catalogue reçu'
     id: 'trait-armure-prive', type: 'traits', label: 'Trait privé', desc: 'Trait de la fixture.',
     source, indice: { label: 'Indice' },
   } as const;
-  const livreCommun = { 'reglesOptionnelles.json': reglesDIncantation };
   const a = catalogueDeTest({
-    ...livreCommun,
+    ...livreDIncantation,
     'weaponGroups.json': [{ ...groupe, matiere: 'metal' }],
     'traits.json': [{ ...trait, parLocalisation: true }],
   });
   const b = catalogueDeTest({
-    ...livreCommun,
+    ...livreDIncantation,
     'weaponGroups.json': [{ ...groupe, matiere: 'leather' }],
     'traits.json': [trait],
   });
@@ -271,7 +271,7 @@ it('calcule la pénalité d’Incantation selon les couches du catalogue reçu',
     kind: 'armour', matiere: 'metal', couche: 2, source,
   } as const;
   const catalogueAvecCouche = (interieure: NonNullable<LivreDeTest['weaponGroups.json']>[number]) => catalogueDeTest({
-    'reglesOptionnelles.json': reglesDIncantation,
+    ...livreDIncantation,
     'qualities.json': [{
       id: 'flexible', type: 'qualities', label: 'Flexible', desc: 'Atout de la fixture.',
       polarite: 'atout', subType: 'armure', source: { ...source, page: 300 }, capabilities: { layerable: true },

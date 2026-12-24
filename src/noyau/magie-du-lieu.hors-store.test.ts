@@ -209,7 +209,7 @@ const jetEnVue = () => {
 describe('les DR propres au Test se lisent à l’écran', () => {
   /** CRB 024 l.43-48 */
   const STUPEFIANT = 5;
-  const TOUJOURS = [['Armure', -2], ['Château Reiksguard', -3]];
+  const DU_LIEU = [['Armure', -2], ['Château Reiksguard', -3]];
 
   it.each(['4e', '5e'] as const)('%s : en armure au Château, une ligne chacun, et le DR affiché est celui du dé plus ses lignes, à chaque dé', (coeur) => {
     /** Le jet affiché du mage à chaque dé, dans le lieu `magie`. */
@@ -227,13 +227,16 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     };
     const nus = aChaqueDe(NUE, mage('m'));
     const jets = aChaqueDe(CHATEAU_DE_GHUR, mageEnArmure());
-    expect(jets[0].avant).toEqual([...TOUJOURS, ['Diction instinctive, si le Test réussit', 1], ['Empreint de *Ghur*, si le Test réussit', 1]]);
+    /** Au 5e, le DR d'un Talent entre dans la cible, à la réussite comme à l'échec. CRB 024 l.61 */
+    const DU_PORTEUR = coeur === '5e' ? [['Diction instinctive', 1]] : [];
+    const A_LA_REUSSITE: [string, number][] = [...(coeur === '4e' ? [['Diction instinctive', 1] as [string, number]] : []), ['Empreint de *Ghur*', 1]];
+    expect(jets[0].avant).toEqual([...DU_PORTEUR, ...DU_LIEU, ...A_LA_REUSSITE.map(([nom, dr]) => [`${nom}, si le Test réussit`, dr])]);
     expect(nus.every((n) => n.avant.length === 0 && n.apres.length === 0), 'prémisse : sans armure ni lieu, aucune ligne').toBe(true);
     for (const [i, { apres, somme, jet }] of jets.entries()) {
       // Au 5e, un double borne le DR au palier Stupéfiant, lignes comptées. CRB 024 l.43-48
       if (coeur === '4e' || !isDoubleRoll(i + 1)) expect(jet.dr, `dé ${i + 1}`).toBe(garanti(nus[i].jet.dr, 'm', 'DR du dé') + somme);
       else expect(Math.abs(garanti(jet.dr, 'm', 'DR affiché')), `double ${i + 1}`).toBeGreaterThanOrEqual(STUPEFIANT);
-      expect(apres, `dé ${i + 1}`).toEqual(jet.reussi ? [...TOUJOURS, ['Diction instinctive', 1], ['Empreint de *Ghur*', 1]] : TOUJOURS);
+      expect(apres, `dé ${i + 1}`).toEqual([...DU_PORTEUR, ...DU_LIEU, ...(jet.reussi ? A_LA_REUSSITE : [])]);
     }
     expect(new Set(jets.map(({ jet }) => jet.reussi)), 'prémisse : réussites et échecs').toEqual(new Set([true, false]));
   }, 60_000);
@@ -263,7 +266,7 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     expect([cache.jet, cache.mods, cache.modsDR, cache.cible]).toEqual([null, undefined, undefined, null]);
     vivant('m').dispelledThisRound = true;
     banc.setState({ battle: { ...g().battle! } });
-    expect(lues(jetEnVue().modsDR)).toEqual([...TOUJOURS, ['Diction instinctive', 1], ['Empreint de *Ghur*', 1]]);
+    expect(lues(jetEnVue().modsDR)).toEqual([...DU_LIEU, ['Diction instinctive', 1], ['Empreint de *Ghur*', 1]]);
   });
 });
 

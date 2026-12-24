@@ -276,7 +276,7 @@ describe('les Obstacles (AA 10 l.355-406)', () => {
     vers('sables-mouvants');
     round({ dr: (e) => (e.kind === 'courseRound' ? 0 : -1), adverse: () => -3 });
     expect(course().enlises).toEqual({ a: { rangee: 'sables-mouvants', rounds: 0 } });
-    const force = () => acteur('a').conditions.find((c) => c.id === COND.empetre)?.escapeStrength ?? 0;
+    const force = () => acteur('a').conditions.find((c) => c.id === COND.empetre)?.pionsLies?.[0]?.entrave?.escapeStrength ?? 0;
     const avant = force();
     expect(avant).toBeGreaterThanOrEqual(21);
     resserrerLEtreinte(acteur('a'), COND.empetre, 80);

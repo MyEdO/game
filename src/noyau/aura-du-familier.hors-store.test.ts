@@ -11,7 +11,6 @@ import { COND, poserLEtat, retirerLEtat } from '../engine/conditions';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { talentTestSLBonus } from '../engine/magic';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { applyOps } from '../engine/ops';
 import type { Possession } from '../engine/possession';
@@ -27,6 +26,7 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { transitionDuJeu } from './transitionDuJeu';
+import { talentTestSLBonus } from '../engine/drDuPorteur.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Etat = ReturnType<Banc['getState']>;

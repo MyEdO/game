@@ -3695,6 +3695,182 @@
     ]
   },
   {
+    "id": "crb-projection-au-hasard",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Projection au hasard",
+    "maison": "Le livre laisse la direction au hasard sans dé (CRB 070 l.192) : huit cases voisines au d10, 9 et 10 relancés.",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 239,
+      "note": "CRB 070 l.192"
+    },
+    "entries": [
+      {
+        "id": "nord",
+        "min": 1,
+        "max": 1,
+        "label": "Nord",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "id": "nord-est",
+        "min": 2,
+        "max": 2,
+        "label": "Nord-est",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "NE"
+          }
+        ]
+      },
+      {
+        "id": "est",
+        "min": 3,
+        "max": 3,
+        "label": "Est",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "E"
+          }
+        ]
+      },
+      {
+        "id": "sud-est",
+        "min": 4,
+        "max": 4,
+        "label": "Sud-est",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "SE"
+          }
+        ]
+      },
+      {
+        "id": "sud",
+        "min": 5,
+        "max": 5,
+        "label": "Sud",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "S"
+          }
+        ]
+      },
+      {
+        "id": "sud-ouest",
+        "min": 6,
+        "max": 6,
+        "label": "Sud-ouest",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "SO"
+          }
+        ]
+      },
+      {
+        "id": "ouest",
+        "min": 7,
+        "max": 7,
+        "label": "Ouest",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "O"
+          }
+        ]
+      },
+      {
+        "id": "nord-ouest",
+        "min": 8,
+        "max": 8,
+        "label": "Nord-ouest",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "NO"
+          }
+        ]
+      },
+      {
+        "id": "relance",
+        "min": 9,
+        "max": 10,
+        "label": "Relance",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "crb-projection-au-hasard"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "tableau-des-evenements",
     "type": "tables",
     "kind": "tiree",

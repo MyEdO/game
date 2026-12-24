@@ -23,7 +23,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { routeTriggeredTest } from './combat/triggeredTest';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { aiOvercastPlan } from './combatFlow';
+import { aiOvercastPlan, castCommitZone } from './combatFlow';
 import { runFlow, jouerFlowEntier } from './combatEffects';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
@@ -234,6 +234,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     jeter(banc, MUR);
     if (dr) allouer(banc, dr);
     banc.getState().jetValider('incantation');
+    castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     expect(banc.getState().battle!.zones?.[0].tiles).toHaveLength(cases);
   });
 

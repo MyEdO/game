@@ -56,7 +56,7 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
     const foe = mk({ id: 'f' });
     applyFreeAttackEffects(get, banc.setState, kraken, foe, 'tentacules', hit);
     expect(empetre(foe)?.value).toBe(1);
-    expect(empetre(foe)?.escapeStrength).toBe(kraken.characteristics.force);
+    expect(empetre(foe)?.pionsLies?.[0].entrave?.escapeStrength).toBe(kraken.characteristics.force);
   });
 
   // LDB 85 l.47
@@ -85,7 +85,7 @@ describe('effets onHit des manœuvres de zone/action (data) — appliqués par l
     const jab = mk({ traits: [{ id: 'langue-prehensile', value: 6 }] }); const foe = mk({ id: 'f' });
     fire('langue', jab, foe);
     expect(empetre(foe)?.value).toBe(1);
-    expect(empetre(foe)?.escapeStrength).toBe(jab.characteristics.force);
+    expect(empetre(foe)?.pionsLies?.[0].entrave?.escapeStrength).toBe(jab.characteristics.force);
   });
 
   it('Regard pétrifiant → Sonné échelonné sur la marge (1 par 2 DR, via valuePerSL ← ctx.issue)', () => {

@@ -11,7 +11,7 @@ import type { Combatant } from './types';
 import type { CodexTarget } from './ruleRefs';
 import { applyOps, type Formula } from './ops';
 import { makeRNG } from './dice';
-import { passiveMods, traumaMovementHalved, passiveMoveMod, cannotWieldTwoHanded, traumaSkillPenalty } from './trauma';
+import { passiveMods, traumaMovementHalved, passiveMoveMod, cannotWieldTwoHanded, skillModSum } from './trauma';
 import { suspendSource } from './suspension';
 import { removeActiveEffects } from './conditions';
 import { effectiveMovement } from './encumbrance';
@@ -76,7 +76,7 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
     expect(passiveMoveMod(c)).toBe(-2);
     expect(effectiveMovement(c)).toBe(1); // (4 − 2) ÷ 2
     expect(cannotWieldTwoHanded(c)).toBe(true);
-    expect(traumaSkillPenalty(c, 'marchandage')).toBe(-20);
+    expect(skillModSum(c, { id: 'marchandage' })).toBe(-20);
   });
 
   it('source SUSPENDUE → plus aucun passif ni aucun effet numérique ; la suspension levée, tout revient', () => {
@@ -87,13 +87,13 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
     expect(passiveMoveMod(c)).toBe(0);
     expect(effectiveMovement(c)).toBe(4);
     expect(cannotWieldTwoHanded(c)).toBe(false);
-    expect(traumaSkillPenalty(c, 'marchandage')).toBe(0);
+    expect(skillModSum(c, { id: 'marchandage' })).toBe(0);
 
     removeActiveEffects(c, (e) => e.effectId === 'determination', []);
     expect(modsDuLot(c)).toHaveLength(4);
     expect(effectiveMovement(c)).toBe(1);
     expect(cannotWieldTwoHanded(c)).toBe(true);
-    expect(traumaSkillPenalty(c, 'marchandage')).toBe(-20);
+    expect(skillModSum(c, { id: 'marchandage' })).toBe(-20);
   });
 
   it('durée : intrinsèque à l’op quand elle en porte une (`durationRounds`), sinon celle du contexte', () => {
@@ -145,6 +145,6 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
     expect(modsDuLot(c)).toHaveLength(0);
     expect(effectiveMovement(c)).toBe(4);
     expect(cannotWieldTwoHanded(c)).toBe(false);
-    expect(traumaSkillPenalty(c, 'marchandage')).toBe(0);
+    expect(skillModSum(c, { id: 'marchandage' })).toBe(0);
   });
 });
