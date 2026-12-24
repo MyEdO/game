@@ -108,7 +108,7 @@ import { directionVers, facingToward, DELTA_DIR8, DIR8_DELTA, DIR8_ORDER, type D
 import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
 import { vapeursPercees } from '../engine/vapeurs';
-import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+import { estLeNavireDeCampagne, rendreLesPieces } from './monde/coqueDeCampagne';
 import {
   resolveMelee,
   substitutionJetee,
@@ -11251,7 +11251,8 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
   // voyage, `travelFlow.ts`) ; une bête, vive ou morte, garde son état de corps tel qu'il sort de la rencontre pour un
-  // héros (`carryOverState`, `ecrireLeCorpsDeLaBete`), et sa Focalisation et sa Dissipation d'avant la rencontre ; une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
+  // héros (`carryOverState`, `ecrireLeCorpsDeLaBete`), et sa Focalisation et sa Dissipation d'avant la rencontre ; un engin reprend sa pièce telle que son poste la rend (MyEdO/game#7464) ;
+  // une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
   const possessions = get().possessions;
   if (possessions.length) {
     let changed = false;
@@ -11262,6 +11263,11 @@ export function finalizeBattle(get: Get, set: SetFn): void {
         const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat), focus: p.corps?.focus, dispel: p.corps?.dispel }, cat);
         if (suivante !== p) changed = true;
         return suivante;
+      }
+      if (p.nature === 'engin') {
+        changed = true;
+        const piece = c.postes?.find(({ item }) => item.uid === p.exemplaire.uid)?.item;
+        return { ...p, ...(piece ? { exemplaire: piece } : {}), ...(c.dead || piece?.destroyed ? { destroyed: true } : {}) };
       }
       if (c.dead) { changed = true; return { ...p, destroyed: true }; }
       if ('wounds' in p && p.wounds) {
@@ -11286,6 +11292,8 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   const hull = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   if (vessel && hull) {
     setVesselHull(get, set, hull.wounds.current, hull.wounds.max);
+    const postes = scene?.entities.find((e) => e.id === hull.id)?.postes;
+    if (postes?.length) set((s) => ({ vessel: s.vessel && { ...s.vessel, pieces: rendreLesPieces(hull, s.vessel, postes, cat) } }));
     const coqueDeTrajet = coqueDuNavireDeCampagne(get().travelPlan, vessel);
     if (coqueDeTrajet) synchroniserLesEtatsNavals(coqueDeTrajet, hull, cat);
   }

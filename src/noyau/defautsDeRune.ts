@@ -8,6 +8,7 @@ import { rollDice } from '../engine/dice';
 import { demandesDeDes } from '../engine/faitsDOp';
 import { recomputeLoadout, rederiverLArmeTenue } from '../engine/items';
 import type { EntreeDuJournal } from '../engine/journal';
+import { exemplairesDeLaPossession } from '../engine/possession';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -46,7 +47,7 @@ export function revelerLesDefauts(get: Get, porteur: Combatant, it: ItemInstance
 }
 
 /** Joue `f` une fois sur chaque objet de l'état, celui-ci et ceux portés avec lui : ce que porte ou sert un combattant, ce
- *  que porte une Possession, ce qui est posé au sol. Un objet dont `f` dit quelque chose a changé. Rend ce qui s'est dit. */
+ *  que porte ou est une Possession (`exemplairesDeLaPossession`), les pièces du navire de campagne, ce qui est posé au sol. Un objet dont `f` dit quelque chose a changé. Rend ce qui s'est dit. */
 function surLesObjets(get: Get, set: SetFn, f: (it: ItemInstance, items: readonly ItemInstance[]) => EntreeDuJournal[]): EntreeDuJournal[] {
   const s = get();
   const joues = new Map<ItemInstance, boolean>();
@@ -65,9 +66,13 @@ function surLesObjets(get: Get, set: SetFn, f: (it: ItemInstance, items: readonl
     for (const it of changes) rederiver(c, it, get);
     return changes.length > 0;
   });
-  const possessions = s.possessions.map((p) => (p.items.filter((it) => jouer(it, p.items)).length ? { ...p } : p));
+  const possessions = s.possessions.map((p) => {
+    if (!exemplairesDeLaPossession(p).filter((it) => jouer(it, p.items.includes(it) ? p.items : [it])).length) return p;
+    return p.nature === 'engin' && p.exemplaire.destroyed ? { ...p, destroyed: true } : { ...p };
+  });
+  const pieces = (s.vessel?.pieces ?? []).filter(({ item }) => jouer(item, [item]));
   const objetsAuSol = tableTotale(Object.keys(s.objetsAuSol), (id) => (s.objetsAuSol[id].filter((it) => jouer(it, [it])).length ? [...s.objetsAuSol[id]] : s.objetsAuSol[id]));
-  if (dites.size) set({ ...combattants, possessions, objetsAuSol });
+  if (dites.size) set({ ...combattants, possessions, objetsAuSol, ...(s.vessel && pieces.length ? { vessel: { ...s.vessel, pieces: [...(s.vessel.pieces ?? [])] } } : {}) });
   return [...dites.values()].flat();
 }
 

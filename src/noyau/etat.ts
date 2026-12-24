@@ -474,6 +474,9 @@ export interface CampaignVessel {
   wounds?: { current: number; max: number };
   /** MDG 15 l.200 */
   usure?: number;
+  /** Ses pièces telles que son dernier combat les a rendues (`rendreLesPieces`), la pièce perdue `destroyed` ; absent, celles
+   *  des postes de la scène. MyEdO/game#7464 */
+  pieces?: Pick<import('../engine/types').ShipPoste, 'item' | 'ammo' | 'ammoUid'>[];
   /** Améliorations d'INSTANCE posées au chantier (MDG 12 — Clinfoc, Blindage, Ancre…), recopiées
    *  sur la coque au départ (`voyageShip`). */
   upgrades?: import('../engine/types').NavalTraitRef[];

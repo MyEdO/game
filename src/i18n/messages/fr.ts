@@ -877,6 +877,7 @@ export const fr = {
   'ecran.bien.vivres': 'Vivres (rations)',
   'ecran.bien.salissures': 'Salissures',
   'ecran.bien.avaries': 'Avaries',
+  'ecran.bien.degatsSubis': 'Dégâts subis',
   'ecran.bien.longueur': '{n} mètres',
   'ecran.bien.prix': 'Prix',
   'ecran.bien.place': 'Place à bord (Enc.)',

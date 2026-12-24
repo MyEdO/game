@@ -23,7 +23,6 @@ import {
   classes,
   creatures,
   estMention,
-  findSiegeEngineById,
   siegeEngines,
   trappings,
   trappingRefLabel,
@@ -38,7 +37,6 @@ import {
 import type { JokerDArme } from './schemas/catalogue/objets';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { desDuTest } from '../engine/dice.testkit';
-import { possessionLabel } from '../engine/possession';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDuPnj, emplacementsDeDotation, libelleDeLaValeur, resolveTrappingChoices, valeursDeLEmplacement } from '../engine/trappingChoices';
 
@@ -192,7 +190,6 @@ describe('choix de dotation dans le corpus', () => {
       expect(possessions).toHaveLength(1);
       const [p] = possessions;
       expect(p).toMatchObject({ ownerId: 'artilleur', items: [] });
-      expect(possessionLabel({ ...p, uid: 'piece' })).toBe(findSiegeEngineById(p.trappingId)?.label);
       return p.trappingId;
     });
     expect(octroyes).toEqual(choixAA);

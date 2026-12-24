@@ -29,7 +29,7 @@ import {
   fichesDeLaCourse,
 } from './combatants';
 import { crewPosteOf } from './shipPostes';
-import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros } from '../compagnies';
+import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros, possessionLaOuEstLeGroupe } from '../compagnies';
 import { faitsDesGriefs, type GriefDetenu } from '../griefs';
 import { tableTotale } from '../../lib/tableTotale';
 
@@ -53,6 +53,31 @@ export function porteurDeLObjet(s: EtatDesPorteurs, uid: string): string | undef
   const porte = (items: readonly { uid: string }[] | undefined) => (items ?? []).some((i) => i.uid === uid);
   return [...(s.battle?.combatants ?? []), ...herosPlaces(s)].find((c) => porte(c.items))?.id
     ?? s.possessions.find((p) => porte(p.items))?.uid;
+}
+
+/** Les exemplaires de `h`, en propre : ce que porte son sac, et chacun de ses engins de siège présent là où est sa compagnie
+ *  (`possessionLaOuEstLeGroupe`). Lecture UNIQUE de ce qu'un ouvrage (réparation, gravure) peut viser. DPG 33 l.7 ;
+ *  MyEdO/game#7464 */
+export function exemplairesDuHeros(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, h: Combatant): ItemInstance[] {
+  const place = placeDuHeros(s, h.id);
+  const compagnie = place && compagnieDeLaPlace(s, place);
+  const engins = compagnie === undefined ? [] : s.possessions.flatMap((p) =>
+    (p.nature === 'engin' && p.ownerId === h.id && possessionLaOuEstLeGroupe(s, p, compagnie) ? [p.exemplaire] : []));
+  return [...(h.items ?? []), ...engins];
+}
+
+/** Le patch d'état où `ouvrer` a travaillé l'exemplaire `uid` du héros `heroId` (`exemplairesDuHeros`) : l'engin dans sa
+ *  possession, l'objet dans le sac, ses armes re-dérivées. MyEdO/game#7464 */
+export function ecrireLExemplaire(s: Pick<Jeu, 'party' | 'battle' | 'compagnies' | 'detenus' | 'possessions'>, heroId: string, uid: string, ouvrer: (it: ItemInstance) => void, cat: Catalogue) {
+  const travaille = (it: ItemInstance): ItemInstance => { const ouvre = structuredClone(it); ouvrer(ouvre); return ouvre; };
+  if (s.possessions.some((p) => p.nature === 'engin' && p.exemplaire.uid === uid)) {
+    return { possessions: s.possessions.map((p) => (p.nature === 'engin' && p.exemplaire.uid === uid ? { ...p, exemplaire: travaille(p.exemplaire) } : p)) };
+  }
+  return ecrireActeur(s, heroId, (h) => {
+    const c: Combatant = { ...structuredClone(h), items: h.items?.map((it) => (it.uid === uid ? travaille(it) : structuredClone(it))) };
+    recomputeLoadout(c, cat);
+    return c;
+  });
 }
 
 /** L'id de qui se sert de l'objet `uid` : son porteur (`porteurDeLObjet`), ou le combattant du Tour en cours quand il en sert la

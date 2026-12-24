@@ -22,6 +22,7 @@ import { testValue } from '../engine/skills';
 import {
   estLieeAuMaitre,
   possessionLabel,
+  exemplairesDeLaPossession,
 } from '../engine/possession';
 import {
   apresLeReport,
@@ -109,7 +110,7 @@ function objetsPresents(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): ObjetPrese
     ...s.possessions.flatMap((p) => {
       const proprietaire = enJeu(p.ownerId);
       const suit = possessionLaOuEstLeGroupe(s, p) || (!p.destroyed && !!proprietaire && p.location.kind === 'avec-son-proprietaire');
-      return de(p.items, enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), possessionLabel(p, cat));
+      return de(exemplairesDeLaPossession(p), enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), possessionLabel(p, cat));
     }),
     ...objetsPoses(scene, objetsAuSol, cat).filter(({ objet }) => auSol.includes(objet)).map(({ objet, pos }) => ({ objet, ou: { pos, footprint: 1 } })),
     ...de(auSol, null),
