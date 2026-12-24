@@ -121,6 +121,8 @@ it('une bande qui mêle plusieurs Tests dit sous chaque portrait ce que joue sa 
   };
   expect(dits(['Plaie ouverte', 'Infection'])).toEqual(['Plaie ouverte', 'Infection']);
   expect(dits([undefined, undefined])).toEqual([jet.dr, jet.dr]);
+  dits(['Changements du vent : à l’aube, à midi', 'Infection']);
+  expect([...page.querySelectorAll('#jet .lanceur > span > i .suite')].map((i) => i.textContent)).toEqual([' : à l’aube, à midi']);
 });
 
 it('une ligne d’un héros que son nom dit déjà ne se répète pas (MyEdO/game#7160)', () => {

@@ -588,6 +588,9 @@ const jetEnLigne = (e: Jet, d: DessinsDeLHote): string => ligneDeListe({
   fin: `${e.cible === null ? '' : `<span class="seuil">${esc(e.cible)}</span>`}${e.resultat === null ? '' : e.cible === null ? d10(esc(e.resultat)) : sceau(esc(e.resultat), 'menu', { etat: e.ton === 'reussite' ? 'reussite' : '' })}`,
 });
 
+/** Le nom de ce qu'une case joue, ce qui suit ses deux-points à part (`suite`). */
+const nomEtSuite = (dit: string): string => dit.replace(/ : .*/, (suite) => `<span class="suite">${suite}</span>`);
+
 /** Une bande de Tests au large : son nom et ce qui la joue (`sous`), une case par lanceur (une entité : son jet, sa fiche au
  *  clic), celui qui joue (`alerte`) en lumière : son portrait ou, sans visage, son nom, son seuil, ses DR ou ce qu'il attend, ce que joue son Test (`objet`, sinon son poste et lui) quand la bande en mêle plusieurs ; qui, son poste, son
  *  Test et son dé au survol. Sous elles, ce que ses lignes disent et ce que décide chaque issue (`enjeu/<k>`). */
@@ -605,7 +608,7 @@ const bande = (e: Entite, d: DessinsDeLHote): string => {
     const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'menu' }) : '';
     const seuil = `<b class="gothique">${esc(j.cible ?? '')}</b>`;
     const dits = [l.nom, j.objet, [eprouve(j).join(' · '), j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
-    return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant && !divers ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${j.combattant ? teste(j) : esc(l.nom || j.libelle)}</i>`}</span></${balise}>`];
+    return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant && !divers ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${nomEtSuite(j.combattant ? teste(j) : esc(l.nom || j.libelle))}</i>`}</span></${balise}>`];
   });
   const lignes = e.elements.map((x) => (x.type === 'ligne' && x !== sous ? regle({ libelle: esc(x.texte), valeur: '', variante: 'tabulaire' })
     : x.type === 'puce' ? regle({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), variante: 'tabulaire' }) : ''));

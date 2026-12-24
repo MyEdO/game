@@ -158,7 +158,10 @@
   #ordre .rang .etats { flex-wrap: nowrap; gap: 3px; max-width: 100%; }
   #ordre .rang .etats > * { flex: 0 1 auto; min-width: 0; gap: 2px; overflow: clip; }
   :is(#ordre .rang.actif, #actif-portrait) .portrait { width: 48px; height: 58px; padding: 3px; }
+  /* du journal, son seul rond ; le nom du geste de fin, lisible sur le plateau */
   #journal .defile { display: none; }
+  #journal > .rub { font-size: 0; }
+  .scene-fixe:has(> #barre) > #fin > .rubrique { padding: 2px 8px; border-radius: 3px; background: var(--ombre-forte); }
   /* le journal entier prend la place du round et de l'ordre */
   .scene-fixe:has(> #journal-entier) > :is(#round, #ordre) { display: none; }
   #ordre [data-place], #barre :is(#etat, #gestes, #rapides, #tour-outils, .place), :is(#apercu-sort, #apercu-cible) .apercu {
