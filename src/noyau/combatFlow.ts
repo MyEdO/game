@@ -2592,14 +2592,25 @@ function corpsAPortee(get: Get, frappeur: Combatant, f: FileDeFrappes['frappes']
   }).sort((x, y) => y.attendu - x.attendu).map(({ c }) => c);
 }
 
-/** Le genre d'étape où un frappeur choisit, entre plusieurs corps à sa portée, celui qu'il frappe. SWC 05 */
+/** Le genre d'étape où un frappeur choisit le corps qu'il frappe, ou renonce à la frappe qui prendrait son Action. SWC 05 l.141 */
 const CORPS_A_FRAPPER_KIND = 'corpsAFrapper';
+const RENONCER_A_LA_FRAPPE = 'renoncer';
+
+/** Ce que gèle la frappe `f` de `frappeur` sur `cibleId`, au rang de sa clé (`freeAttacksThisRound`). */
+const gelDeLaFrappe = (frappeur: Combatant, f: FileDeFrappes['frappes'][number], cibleId: string): FreeAttackFreeze =>
+  ({ targetId: cibleId, cap: (frappeur.freeAttacksThisRound?.[f.cle] ?? 0) + 1, key: f.cle });
+
+/** `frappeur` porte la frappe accordée `f` à `cibleId`, son Action payée quand elle la prend (`prendLAction`). SWC 05 l.141 */
+function porterLaFrappe(get: Get, set: SetFn, frappeur: Combatant, f: FileDeFrappes['frappes'][number], cibleId: string): void {
+  if (f.prendLAction) journaliser(get, set, payerLesActions(get, set, [frappeur.id], f.prendLAction), 'information', { actorId: frappeur.id });
+  runCombatFlow({ get, set, target: frappeur, caster: frappeur, label: f.label, freeAttack: gelDeLaFrappe(frappeur, f, cibleId), ...(f.jetDeLAuteur ? { opsCtx: { jetDeLAuteur: f.jetDeLAuteur } } : {}) }, f.flow);
+}
 
 /**
- * UNE FILE DE FRAPPES ACCORDÉES (`FileDeFrappes`), chacune une attaque par le chemin canonique (`accorderLAttaqueGratuite`),
- * puis sa suite. Une frappe à plusieurs corps se choisit : le siège du frappeur à l'étape `corpsAFrapper`, l'automate au plus
- * grand coup espéré. Une frappe qui tient la main (choix du joueur, fenêtre de défense, Critique) confie le reste, repris à
- * sa fermeture. CRB 035 l.57 ; #7491
+ * UNE FILE DE FRAPPES ACCORDÉES (`FileDeFrappes`), chacune une attaque par le chemin canonique (`porterLaFrappe`), puis sa
+ * suite. Le siège du frappeur choisit entre plusieurs corps, ou de garder son Action (`corpsAFrapper`) ; l'automate prend le
+ * plus grand coup espéré. Qui n'a plus d'Action à donner n'a pas la frappe qui la prend. Une frappe qui tient la main (choix du
+ * joueur, fenêtre de défense, Critique) confie le reste, repris à sa fermeture. CRB 035 l.57 ; SWC 05 l.141 ; #7491
  */
 export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes): void {
   const confier = (frappes: FileDeFrappes['frappes']): void => {
@@ -2614,19 +2625,18 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
     if (!enJeu.length) { if (f.arretSansCible) return; continue; }
     const frappeur = inBattleId(battle, f.frappeurId);
     if (!frappeur || isOutOfAction(frappeur, cat)) continue;
-    const corps = f.cibles.length > 1 ? corpsAPortee(get, frappeur, f, enJeu) : enJeu;
+    if (f.prendLAction && ((battle.acted && activeCombatant(battle)?.id === frappeur.id) || !aUneActionADonner(battle, frappeur))) continue;
+    const corps = (f.cibles.length > 1 ? corpsAPortee(get, frappeur, f, enJeu) : enJeu)
+      .filter((c) => flowOffreUneAttaqueGratuite(get, frappeur, f.flow, gelDeLaFrappe(frappeur, f, c.id)));
     if (!corps.length) continue;
     const avant = comptePorteursDeSuite(get());
-    if (corps.length > 1 && surfaceOf(get, frappeur.id)) {
+    if ((corps.length > 1 || f.prendLAction) && surfaceOf(get, frappeur.id)) {
       pushChoice(set, (index) => ({
         id: `${CORPS_A_FRAPPER_KIND}-${frappeur.id}-${index}`, kind: CORPS_A_FRAPPER_KIND, actorId: frappeur.id, icon: 'action/attaque-gratuite',
-        label: dataLabel(f.label), options: corps.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: corps[0].id, meta: { frappe: f, differeLaSuite: true },
+        label: dataLabel(f.label), options: [...corps.map((c) => ({ key: c.id, label: nomDe(c) })), ...(f.prendLAction ? [{ key: RENONCER_A_LA_FRAPPE, label: tr('opt.garderSonAction') }] : [])],
+        defaultChoice: corps[0].id, meta: { frappe: f, differeLaSuite: true },
       }));
-    } else {
-      const fa: FreeAttackFreeze = { targetId: corps[0].id, cap: (frappeur.freeAttacksThisRound?.[f.cle] ?? 0) + 1, key: f.cle };
-      if (!flowOffreUneAttaqueGratuite(get, frappeur, f.flow, fa)) continue;
-      runCombatFlow({ get, set, target: frappeur, caster: frappeur, label: f.label, freeAttack: fa, ...(f.jetDeLAuteur ? { opsCtx: { jetDeLAuteur: f.jetDeLAuteur } } : {}) }, f.flow);
-    }
+    } else porterLaFrappe(get, set, frappeur, f, corps[0].id);
     if (defenseEnCours(get()) || comptePorteursDeSuite(get()) > avant) { confier(file.frappes.slice(i + 1)); return; }
   }
   jouerLesClotures(get, set, file.fin);
@@ -11411,12 +11421,29 @@ function techniqueVoulue(get: Get, enemy: Combatant, cible: Combatant, offres: r
   const arme = enemy.weapons.find((w) => w.uid !== undefined && w.uid === weaponUid);
   const kind = (arme ? arme.type === 'melee' : contact <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(scene))) ? 'melee' : 'tir';
   const frappe = frappeEsperee(buildAiInput(enemy, get), { kind, targetId: cible.id, ...(weaponUid ? { weaponUid } : {}) });
-  const ctx = { elan: spendableAdvantage(battle, enemy), refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants };
-  const meilleure = maxBy(atteignent, ({ offre, def, affected }) => {
-    const avecIndice = { ...ctx, indice: attaqueDeCle(traitsPortes(enemy, cat), offre.id, cat)?.indice };
-    return valeurDeLaManoeuvre(def, enemy, affected, avecIndice) - tortAuxSiens(def, enemy, affected, avecIndice);
-  });
+  const meilleure = maxBy(atteignent, ({ offre, def, affected }) => valeurDeLOffre(get, enemy, offre.id, def, cible, affected));
   return meilleure && meilleure.value > frappe ? meilleure.item.offre : undefined;
+}
+
+/** La valeur attendue de l'offre d'Action `id`, manœuvre `def` d'`enemy` contre `cible`, sur les `affected` qu'elle atteint, le tort
+ *  fait aux siens retranché. #7491 ; CRB 115 l.374 */
+function valeurDeLOffre(get: Get, enemy: Combatant, id: string, def: ManeuverDef, cible: Combatant, affected: readonly Combatant[]): number {
+  const { catalogue: cat } = get(), battle = get().battle!;
+  const ctx = {
+    elan: spendableAdvantage(battle, enemy), refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants,
+    aSonAction: (c: Combatant) => c.id !== enemy.id && aUneActionADonner(battle, c), indice: attaqueDeCle(traitsPortes(enemy, cat), id, cat)?.indice,
+  };
+  return valeurDeLaManoeuvre(def, enemy, affected, ctx) - tortAuxSiens(def, enemy, affected, ctx);
+}
+
+/** L'offre d'Action qui mène le véhicule d'`enemy` à un adversaire de sa route (`ciblesDeManoeuvre`), et cet adversaire : celle dont
+ *  la valeur attendue (`valeurDeLOffre`) est la plus haute, quand elle passe la frappe espérée de l'action décidée `b`. SWC 05 l.141 */
+function courseVoulue(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): { offre: AttackOption; cible: Combatant } | undefined {
+  const { scene, catalogue: cat } = get(), battle = get().battle!;
+  const courses = availableAttacks(scene, enemy, battle, cat).flatMap((offre) => (offre.def?.ciblage === 'surLaRoute' && !offre.refus && offre.cost.action && !manoeuvreAuChoixDuJoueur(offre.def) ? [{ offre, def: offre.def }] : []))
+    .flatMap(({ offre, def }) => battle.combatants.flatMap((cible) => (ciblesDeManoeuvre(scene, battle, enemy, def, cible, cat).center?.id === cible.id ? [{ offre, def, cible }] : [])));
+  const meilleure = maxBy(courses, ({ offre, def, cible }) => valeurDeLOffre(get, enemy, offre.id, def, cible, [cible]));
+  return meilleure && meilleure.value > frappeDeLAction(scene, battle, input, b, cat) ? meilleure.item : undefined;
 }
 
 /** Politique maison de l'IA : intimider `cible` en vue, sans l'attaquer, quand elle n'est ni déjà sujette à sa Peur ni
@@ -12931,6 +12958,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   // Multi-Empoignade : chaque tour de boucle dénoue UN lien ; `grapplingWith` se vide → la garde ne re-fire plus.
   let pieceServie = false;
   let pousseeJouee: EnemyAction | undefined;
+  let course: ReturnType<typeof courseVoulue>;
   let gratuite: string | undefined;
   let consommable: OffreDeConsommable | undefined;
   let encourage: Combatant | undefined;
@@ -12975,6 +13003,15 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       const { porte } = action; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       jouerSousLePiloteIA(get, enemy, (a) => a.actionnerLaPorte(porte));
       if (get().scene === scene) break;
+    } else if ((course = courseVoulue(get, enemy, input, action))) {
+      // Mener son véhicule sur un adversaire, par le geste du joueur ; les gratuites partent, puis l'IA re-décide. Une
+      // fenêtre ouverte reprend le tour à sa fermeture. SWC 05 l.141
+      const { offre, cible } = course; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, () => jouerLOffre(get, offre, cible), cible.id);
+      if (combatAdvanceBlocked(get())) return;
+      if (rienNaBouge(get, enemy, avant)) break;
+      if (drainerLesGratuites(get, enemy)) return;
     } else if ((gratuite = manoeuvreGratuiteVoulue(get, enemy, input, action))) {
       // Manœuvre sur soi gratuite (arbitrage du 2026-11-26), par le geste du joueur, puis l'IA re-décide.
       const maneuverId = gratuite; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
@@ -13397,10 +13434,11 @@ export const TABLES = {
       const suite = SUITES_DE_LA_LANGUE.find((s) => s === step.chosen) ?? garanti(step.defaultChoice as SuiteDeLaLangue | undefined, step.id, 'suite de la Langue préhensile');
       return { applique: jouerLaSuiteDeLaLangue(get, set, porteur, String(step.meta?.membre), cible, suite) };
     },
-    // Le corps que frappe celui qui en a plusieurs à sa portée. SWC 05
+    // Le corps que frappe son auteur, ou rien. SWC 05 l.141
     [CORPS_A_FRAPPER_KIND]: (get, set, step) => {
-      const f = garanti(step.meta?.frappe, step.id, 'frappe accordée');
-      poursuivreLesFrappes(get, set, { frappes: [{ ...f, cibles: [garanti(step.chosen ?? step.defaultChoice, step.id, 'corps à frapper')] }], fin: [] });
+      const frappeur = garanti(inBattleId(garanti(get().battle, step.id, 'combat de la frappe accordée'), step.actorId ?? ''), step.id, 'frappeur');
+      const choisi = garanti(step.chosen ?? step.defaultChoice, step.id, 'corps à frapper');
+      if (choisi !== RENONCER_A_LA_FRAPPE) porterLaFrappe(get, set, frappeur, garanti(step.meta?.frappe, step.id, 'frappe accordée'), choisi);
       return { applique: drainPendingLog(get, set).map((e) => e.entree) };
     },
     // Le choix d'ouverture : le Test inséré, ou briser, sans l'Action. LDB 14 l.161

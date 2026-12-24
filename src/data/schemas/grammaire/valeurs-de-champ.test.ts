@@ -259,7 +259,9 @@ const NOMMES = [
   'flag|param|mode',
   'fleche|carreau|balle|boulet|pierre|objet-lance|trait-magique|jet-de-flammes|jet-de-souffle|eclair|rayon',
   'interlude|voyage|mer|bataille|bataille-round|auberge',
-  'melee|distance|zone|adversairesAutour|toutAutour|soi',
+  'melee|distance|zone|adversairesAutour|toutAutour|surLaRoute|soi',
+  // `avancerLaCoque.vers` (#7491) : où le véhicule mène à sa cible. SWC 05 l.141
+  'contact|flanc',
   'peau|cheveux|yeux|vet1|vet2|cuir|metal|metal2|corps|accent|bois|corne|fourrure|plume|vegetal|planche|joint|gravats|barreau|traverse|vitre',
   'physique|mentale',
   // `couchageDAubergeSchema` (#4277) : les couchages d'auberge d'un hébergement (LDB 66 l.12-16, l.28).

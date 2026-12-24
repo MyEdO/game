@@ -2,6 +2,7 @@
   "4e": [
     { "cle": "combat", "titre": "Combat" },
     { "cle": "combat-naval", "titre": "Combat naval (La Mer des Griffes)" },
+    { "cle": "chars", "titre": "Chars et véhicules attelés en combat (Sea Wardens of Cothique)" },
     { "cle": "tests", "titre": "Tests & Degrés de Réussite" },
     { "cle": "etats", "titre": "États" },
     { "cle": "deplacement", "titre": "Déplacement & Voyage (hors combat)" },

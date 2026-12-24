@@ -9940,7 +9940,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111"
+      "note": "SWC 05 l.101-111, l.137-141"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",
@@ -9953,6 +9953,14 @@
           "b0": 1,
           "b1": 6,
           "sum": "fb07b9aab7af6171"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hit-and-run",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5c30981ed5d5ebd1"
         }
       ]
     },
@@ -9971,6 +9979,9 @@
       },
       {
         "id": "manoeuvre-complexe"
+      },
+      {
+        "id": "attaque-de-passage"
       }
     ],
     "rendu": null

@@ -346,13 +346,14 @@ export interface BattleState {
    *  1er geste de fin de tour a été posé — le 2ᵉ finit le tour tant qu'elle vaut encore. */
   endTurnArmed?: string;
   /** Aperçu « tap 1 » du modèle de clic implicite (tap aperçu → tap confirme). Purgé au commit,
-   *  à chaque changement de Tour/Round, et remplacé par tout nouveau tap. */
+   *  à chaque changement de Tour/Round, et remplacé par tout nouveau tap. `cap` : celui que prend le véhicule sur la route qui
+   *  mène à la cible. */
   preview?:
     | { kind: 'deplacement'; tile: Pt; path: Pt[]; cost: number }
     | { kind: 'course'; tile: Pt; path: Pt[]; cost: number }
     | { kind: 'attaque'; targetId: string }
     | { kind: 'charge'; targetId: string; dest: Pt; path: Pt[]; adv: 0 | 1 }
-    | { kind: 'deplacementEtAttaque'; targetId: string; dest: Pt; path: Pt[]; cost: number }
+    | { kind: 'deplacementEtAttaque'; targetId: string; dest: Pt; path: Pt[]; cost: number; cap?: Dir8 }
     | null;
 }
 

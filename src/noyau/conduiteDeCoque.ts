@@ -3,7 +3,7 @@
  * avance par le geste de qui le conduit (op `avancerLaCoque`) ou d'office au franchissement du Round
  * (`avancerLesCoquesLancees`), et reçoit de lui un virage, une allure, un écart ou l'arrêt (op `conduire`). Le déplacement et
  * le virage sont ceux du navire posé (`avancerLeNavire`, `virerLeNavire`, `shipManeuver.ts`). SWC 05 l.31-43, l.101-111,
- * l.161 ; #7491
+ * l.141, l.161 ; #7491
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isOutOfAction } from '../engine/conditions';
@@ -26,11 +26,12 @@ import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
-import { footprintN } from './monde/footprint';
+import { auContact, footprintN } from './monde/footprint';
 import type { Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
 import { vehiculeDeBord } from './monde/shipPostes';
+import { corpsQuiPorte } from './mount';
 import { capEnCombat } from './planDeNavire';
 import { pushChoice, surfaceOf } from './rollSeam';
 import { refuserGeste } from './refusVisible';
@@ -60,27 +61,95 @@ const allureMaximale = (battle: Pick<BattleState, 'combatants'>, coque: Combatan
   return betes.length ? 2 * Math.min(...betes.map((c) => effectiveMovement(c, cat))) : 0;
 };
 
-/** Les cases que `coque` parcourt à l'allure `allure`. SWC 05 l.33 */
-const casesDeLAllure = (get: Get, allure: number): number =>
-  casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * allure, echelleDe(get().scene));
+/** Les cases d'un véhicule de `scene` à l'allure `allure`. SWC 05 l.33 */
+const casesDeLAllure = (scene: Scene | null, allure: number): number =>
+  casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * allure, echelleDe(scene));
+
+/** L'allure de `coque`, ramenée à celle que son attelage tient (`allureMaximale`). */
+const allureTenue = (battle: Pick<BattleState, 'combatants'>, coque: Combatant, cat: Catalogue): number =>
+  Math.min(coque.conduite?.allure ?? 0, allureMaximale(battle, coque, cat));
 
 /** `coque` avance de son allure une fois par Round, le long de son cap ; ce qui l'arrête, ou un attelage incomplet, la laisse à
  *  l'arrêt (`maison`). SWC 05 l.101-105, l.161 */
 function avancer(get: Get, set: Set, coque: Combatant): void {
   const { battle, catalogue: cat } = get();
   if (!battle || coque.conduite?.avanceAuRound === battle.round) return;
-  const allure = Math.min(coque.conduite?.allure ?? 0, allureMaximale(battle, coque, cat));
-  const cases = casesDeLAllure(get, allure);
+  const allure = allureTenue(battle, coque, cat);
+  const cases = casesDeLAllure(get().scene, allure);
   const parcourues = cases > 0 ? get().avancerLeNavire(coque.id, cases) : 0;
   coque.conduite = { allure: parcourues < cases ? 0 : allure, avanceAuRound: battle.round };
   set(touchActors(get()));
 }
 
-/** Le véhicule où `conducteur` tient une station avance (op `avancerLaCoque`). SWC 05 l.103-105 */
-export function avancerLaCoque(get: Get, set: Set, conducteur: Combatant): void {
+type Visee = NonNullable<Extract<GameOp, { op: 'avancerLaCoque' }>['vers']>;
+
+/** La route de `coque` au virage `virage`, jusqu'où `cible` ne la gêne pas : ses ancres, le rang où elle est au contact de `cible`
+ *  sur le point de la couvrir (`contact`), ou la jouxte et passe sans jamais la couvrir (`flanc`). SWC 05 l.141 */
+function routeAuCap(scene: Scene, battle: BattleState, coque: Combatant, cible: Combatant, cap: Dir8, cases: number, vers: Visee, cat: Catalogue): { rang: number; chemin: Pt[] } | null {
+  const depart = garanti(coque.pos, coque.id, 'case de la coque'), { gx, gy } = DIR8_DELTA[cap];
+  const pas = scene.deplacement === 'libre' ? 1 / Math.hypot(gx, gy) : 1;
+  const a = (n: number): Pt => ({ ...depart, x: depart.x + gx * pas * n, y: depart.y + gy * pas * n });
+  const porteur = corpsQuiPorte(battle.combatants, cible);
+  const sansCible = { combatants: battle.combatants.filter((c) => corpsQuiPorte(battle.combatants, c) !== porteur) };
+  const chemin = [a(0)];
+  let jouxte: number | undefined, couvre: number | undefined;
+  for (let n = 0; n < cases; n = Math.min(cases, n + 1)) {
+    const suivant = a(Math.min(cases, n + 1));
+    if (!laCoqueTient(scene, sansCible, coque, a(n), suivant, cat)) break;
+    if (auContact(scene, { ...coque, pos: a(n) }, porteur, cat)) jouxte ??= n;
+    if (!laCoqueTient(scene, battle, coque, a(n), suivant, cat)) couvre ??= n;
+    chemin.push(suivant);
+  }
+  const rang = vers === 'contact' ? couvre : couvre === undefined ? jouxte : undefined;
+  return rang === undefined ? null : { rang, chemin };
+}
+
+/** Comment `coque` mène à `cible` ce Round (`routeAuCap`) : le plus petit virage, en crans d'octant signés jusqu'à 90°, dont la route
+ *  l'atteint, les cases jusque-là et les ancres de toute la course ; `null` à l'arrêt, sans attelage en ligne, déjà avancée, ou hors de sa route. Prédicat
+ *  UNIQUE du ciblage `surLaRoute` : le survol, le clic, l'IA et l'op `avancerLaCoque`. SWC 05 l.139-141 */
+export function routeVers(scene: Scene | null, battle: BattleState, coque: Combatant, cible: Combatant, vers: Visee, cat: Catalogue): { virage: number; cases: number; chemin: Pt[] } | null {
+  const cap = capEnCombat({ scene, catalogue: cat }, coque.id);
+  if (!scene || !cap || !coque.pos || !cible.pos || coque.conduite?.avanceAuRound === battle.round) return null;
+  const cases = casesDeLAllure(scene, allureTenue(battle, coque, cat));
+  if (cases <= 0) return null;
+  for (const virage of [...viragesAdmis(scene, coque.id, cat)].sort((x, y) => Math.abs(x) - Math.abs(y))) {
+    const route = routeAuCap(scene, battle, coque, cible, rotateDir8(cap, virage), cases, vers, cat);
+    if (route) return { virage, cases: route.rang, chemin: route.chemin };
+  }
+  return null;
+}
+
+/** `coque` vire et avance jusqu'à `cible` (`routeVers`), son allure gardée. SWC 05 l.141 */
+function commencerLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant, vers: Visee): void {
+  const { battle, scene, catalogue: cat } = get();
+  const route = battle && routeVers(scene, battle, coque, cible, vers, cat);
+  if (!route) return;
+  if (route.virage) get().virerLeNavire(coque.id, route.virage);
+  const parcouru = route.cases > 0 ? get().avancerLeNavire(coque.id, route.cases) : 0;
+  coque.conduite = { allure: allureTenue(battle, coque, cat), avanceAuRound: battle.round, parcouru };
+  set(touchActors(get()));
+}
+
+/** `coque` finit l'avance commencée ce Round (`commencerLAvance`), `cible` ne l'arrêtant plus ; ce qui l'arrête la laisse à
+ *  l'arrêt (`maison`). SWC 05 l.141 */
+function finirLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant | undefined): void {
+  const { battle, scene, catalogue: cat } = get(), conduite = coque.conduite;
+  if (!battle || conduite?.parcouru === undefined || conduite.avanceAuRound !== battle.round) return;
+  const allure = allureTenue(battle, coque, cat), reste = casesDeLAllure(scene, allure) - conduite.parcouru;
+  const parcourues = reste > 0 ? get().avancerLeNavire(coque.id, reste, cible?.id) : 0;
+  coque.conduite = { allure: parcourues < reste ? 0 : allure, avanceAuRound: battle.round };
+  set(touchActors(get()));
+}
+
+/** Le véhicule où `conducteur` tient une station avance (op `avancerLaCoque`) : de son allure, jusqu'à `cible` (`vers`), ou de ce
+ *  qui lui reste (`reste`). SWC 05 l.103-105, l.141 */
+export function avancerLaCoque(get: Get, set: Set, conducteur: Combatant, op: Extract<GameOp, { op: 'avancerLaCoque' }>, cible: Combatant | undefined): void {
   const { battle, catalogue: cat } = get();
   const coque = battle && vehiculeDeBord(battle.combatants, conducteur, cat);
-  if (coque) avancer(get, set, coque);
+  if (!coque) return;
+  if (op.reste) finirLAvance(get, set, coque, cible);
+  else if (!op.vers) avancer(get, set, coque);
+  else if (cible) commencerLAvance(get, set, coque, cible, op.vers);
 }
 
 /** Au franchissement du Round, chaque coque lancée qui n'a pas avancé avance d'office (moment `maison`). SWC 05 l.101 */

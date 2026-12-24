@@ -174,7 +174,9 @@ export const HORIZON_DE_BENEFICE = 3;
  *  alloués à l'échelle du Sort, `MED_DR` sans lui ; `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet`. */
 export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; sourceSpellId?: string;
   /** Les combattants de la bataille, d'où une manœuvre tire ceux qu'elle fait frapper et ses adversaires Engagés. #7491 */
-  combatants?: readonly Combatant[] }
+  combatants?: readonly Combatant[];
+  /** Un frappeur a-t-il encore l'Action que sa frappe lui prend (`sansAction`) ? Tous, sans elle. SWC 05 l.141 */
+  aSonAction?: (c: Combatant) => boolean }
 /** Les DR que lisent les échelles sous `ctx`. */
 const drsAttendus = ({ drDOption = MED_DR, catalogue }: Pick<OpEvalCtx, 'drDOption' | 'catalogue'>): DrsDesOps => ({ ...drsMedians(catalogueDu({ catalogue })), drDOption });
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
@@ -432,8 +434,8 @@ interface OpAttendue { op: GameOp; sujet: Combatant; cible: Combatant; defavorab
 /** Les Blessures espérées des frappes que `op` accorde sous une manœuvre d'`auteur` contre `cible` : celles de `sujet`, ou de
  *  chacun du bord de l'auteur, à la meilleure arme de mêlée tenue ou à celle du catalogue ; sur le jet de l'auteur, la
  *  touche est acquise. Une riposte (`sujet` autre que l'auteur, hors `frappeurs`) compte en moins. SWC 05 ; HEP 30 ; TOS 29 */
-function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur: Combatant, { sujet, cible }: Pick<OpAttendue, 'sujet' | 'cible'>, combatants: readonly Combatant[], cat: Catalogue): number {
-  const frappeurs = op.frappeurs ? (bordDe(combatants, auteur, cat)?.gens ?? []).filter((c) => !isOutOfAction(c, cat)) : [sujet];
+function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur: Combatant, { sujet, cible }: Pick<OpAttendue, 'sujet' | 'cible'>, { combatants = [], aSonAction = () => true }: Pick<OpEvalCtx, 'combatants' | 'aSonAction'>, cat: Catalogue): number {
+  const frappeurs = (op.frappeurs ? (bordDe(combatants, auteur, cat)?.gens ?? []).filter((c) => !isOutOfAction(c, cat)) : [sujet]).filter((c) => !op.sansAction || aSonAction(c));
   const riposte = !op.frappeurs && sujet.id !== auteur.id;
   const vise = riposte ? auteur : cible;
   if (!effectivelyHostile(auteur, riposte ? sujet : cible)) return 0;
@@ -479,7 +481,7 @@ export function valeurDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cibles:
   const cat = catalogueDu(ctx);
   const prix = prixSurLElan(def, ctx.elan);
   const valeurDe = ({ op, sujet, cible, defavorable }: OpAttendue): number => {
-    if (op.op === 'grantFreeAttack') return valeurDesFrappes(op, auteur, { sujet, cible }, ctx.combatants ?? [], cat);
+    if (op.op === 'grantFreeAttack') return valeurDesFrappes(op, auteur, { sujet, cible }, ctx, cat);
     const nuit = opIsDamage(op) || opIsHostileControl(op, cat);
     if (effectivelyHostile(auteur, sujet)) return nuit ? harmOfOps(auteur, sujet, [op], cat, ctx.indice) : 0;
     if (!nuit) return opValue(op, auteur, sujet, ctx);

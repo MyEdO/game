@@ -11,6 +11,7 @@ import { EN_DECA_M } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
+import { selectedAttackOption } from './combatManeuvers';
 import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePreview } from './targetingModes';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
@@ -225,6 +226,11 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
     if (!cible?.pos || battle!.action !== null || enLigneDroite || campOf(cible) === campOf(actif!) || isOutOfAction(cible, cat)) return null;
     const geste = hoverTargeting(get, actif!, cible);
     if (geste.kind === 'ok') {
+      const option = selectedAttackOption(scene, actif!, battle!, cat);
+      if (geste.path && option?.targeting === 'zone') { // la course d'un véhicule vers la cible. SWC 05 l.141
+        const cout = geste.path.slice(1).reduce((s, p, i) => s + distanceEntre(echelle, geste.path![i], p), 0);
+        return { genre: 'chemin', couru: geste.path, reste: [], allure: 'charge', cout, arret: geste.path[geste.path.length - 1] };
+      }
       const plan = geste.path && attackPlan(get, actif!, cible);
       if (!plan || (plan.kind !== 'charge' && plan.kind !== 'deplacementEtAttaque')) return null;
       const cout = plan.path.slice(1).reduce((s, p, i) => s + distanceEntre(echelle, plan.path[i], p), 0);

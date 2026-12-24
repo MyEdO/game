@@ -1946,6 +1946,10 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
 function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Ligne | null {
   const a = c.apercu;
   if (!a) return null;
+  const enRoute = etat.battle?.preview;
+  if (enRoute?.kind === 'deplacementEtAttaque' && enRoute.cap) {
+    return ligne('apercu', t('ecran.apercu.route', { cap: t(`incantation.direction.${enRoute.cap}`), distance: distanceEnMots(enRoute.cost, echelleDe(etat.scene)) }));
+  }
   if (a.cout !== null) return ligne('apercu', t('ecran.apercu', { cout: estContinue(echelleDe(etat.scene)) ? distanceEnMots(a.cout, echelleDe(etat.scene)) : a.cout }));
   const cible = a.cible === null ? null : nomEnVue(etat, a.cible);
   if (!cible) return null;

@@ -1773,9 +1773,10 @@ export interface Combatant {
    *  `noyau/monde/shipPostes.ts`). AUCUN défaut, jamais inférée d'un rôle ni d'une Compétence : la scène la déclare,
    *  le joueur l'épingle (`affecterALaStation`) ou la prend (`prendreLaStation`). Orthogonale à `shipRole`. */
   station?: string;
-  /** L'état d'une COQUE que des bêtes tirent, d'un Tour à l'autre : son allure en points de Mouvement et le Round de sa
-   *  dernière avance (`noyau/conduiteDeCoque.ts`). SWC 05 l.101 */
-  conduite?: { allure: number; avanceAuRound?: number };
+  /** L'état d'une COQUE que des bêtes tirent, d'un Tour à l'autre : son allure en points de Mouvement, le Round de sa
+   *  dernière avance et, tant qu'elle n'est pas finie, les cases qu'elle y a parcourues (`noyau/conduiteDeCoque.ts`).
+   *  SWC 05 l.101, l.141 */
+  conduite?: { allure: number; avanceAuRound?: number; parcouru?: number };
   /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (ids de
    *  manœuvre) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
   pendingFreeAttacks?: string[];

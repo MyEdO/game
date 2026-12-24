@@ -19,7 +19,7 @@ import { regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
-import { attelageComplet } from './conduiteDeCoque';
+import { attelageComplet, routeVers } from './conduiteDeCoque';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import {
@@ -129,6 +129,7 @@ import {
   evalCondition,
   flowHasFreeAttack,
   issuesDuFlow,
+  spellEffectOps,
   type BrancheOuverte,
   type NoeudABranches,
 } from '../engine/flowCore';
@@ -280,13 +281,19 @@ export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
 
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`) et l'Engagement où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
- *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 */
+ *  (`poserLeDelai`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; SWC 05 l.141 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: battle.engageAuDebutDuTour === c.id }, cat))
     return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
   const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
   if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
+  if (def.ciblage === 'surLaRoute') {
+    const coque = vehiculeDeBord(battle.combatants, c, cat);
+    if (!coque || !attelageComplet(battle, coque, cat)) return { motif: 'attelageIncomplet' };
+    if (!coque.conduite?.allure) return { motif: 'vehiculeALArret' };
+    if (coque.conduite.avanceAuRound === battle.round) return { motif: 'vehiculeDejaAvance' };
+  }
   return def.mouvement ? refusSansMouvementIntact(scene, battle, c) : null;
 }
 
@@ -555,12 +562,20 @@ function measureMeters(spec: ManeuverMeasure | undefined, ref: Combatant, cat: C
  *  LDB 85 l.170 ; Middenheim 04 l.22 ; CRB 115 l.198 */
 const vivante = (c: Combatant, cat: Catalogue): boolean => !isInanimate(c) && !traitCapability(c.traits, 'undead', cat);
 
+/** La route (`routeVers`) où la manœuvre `def`, au ciblage `surLaRoute`, mène à `c` le véhicule que conduit `attacker`. SWC 05 l.141 */
+function routeDeLaManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): ReturnType<typeof routeVers> {
+  const coque = vehiculeDeBord(battle.combatants, attacker, cat);
+  const vers = maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)).find((o) => o.op === 'avancerLaCoque' && o.vers);
+  return coque && vers?.op === 'avancerLaCoque' && vers.vers ? routeVers(scene, battle, coque, c, vers.vers, cat) : null;
+}
+
 /** Ce qui écarte `c` de la manœuvre `def` de `attacker` : une cible non vivante quand elle n'en vise que de vivantes
  *  (`cibleVivante`) ; en mêlée, hors de contact (`distanceDeContact`) ; à distance, hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
- *  dégagée, fumée comprise.
+ *  dégagée, fumée comprise ; hors de la route de son véhicule (`routeVers`).
  *  LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 */
-export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: Pick<BattleState, 'zones'>, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | null {
+export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | 'horsDeLaRoute' | null {
   if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
+  if (def.ciblage === 'surLaRoute') return routeDeLaManoeuvre(scene, battle, attacker, def, c, cat) ? null : 'horsDeLaRoute';
   if (def.ciblage === 'melee') return auContact(scene, attacker, c, cat) ? null : 'range';
   if (def.ciblage !== 'distance' || !attacker.pos || !c.pos) return null;
   const portee = measureMeters(def.range, attacker, cat);
@@ -591,8 +606,8 @@ function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string
 }
 
 /** Ce que la GÉOMÉTRIE d'une manœuvre résout (cibles affectées, centre de zone ou cible unique, rayon
- *  d'impact ou de population) — pure, lue par la résolution (`resolveManeuver`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
-interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
+ *  d'impact ou de population, route du véhicule jusqu'à la cible) — pure, lue par la résolution (`resolveManeuver`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
+interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number; route?: ReturnType<typeof routeVers> }
 export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const echelle = echelleDe(scene);
   const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && !isOutOfAction(c, cat) && !!c.pos;
@@ -623,7 +638,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, atta
   const atteinte = (c: Combatant) => alive(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat);
   const foes = battle.combatants.filter(atteinte);
   const tgt = chosenTarget && atteinte(chosenTarget) ? chosenTarget : foes.length ? nearest(foes) : null;
-  return { affected: tgt ? [tgt] : [], center: tgt };
+  return { affected: tgt ? [tgt] : [], center: tgt, ...(tgt && def.ciblage === 'surLaRoute' ? { route: routeDeLaManoeuvre(scene, battle, attacker, def, tgt, cat) } : {}) };
 }
 
 /** L'Indice de la manœuvre contre `tgt` : celui de l'attaque, ou les Dégâts contre `tgt` du Projectile magique qu'elle

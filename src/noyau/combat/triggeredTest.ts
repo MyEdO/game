@@ -202,7 +202,7 @@ import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { conditionCtxDe, metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { formatMoney } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { aAgiCeRound, accorderLAttaqueGratuite, activeCombatant, applyFocusInterruption, applyBladeTrap, poursuivreLesFrappes } from '../combatFlow';
+import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap, poursuivreLesFrappes } from '../combatFlow';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SujetDuCamp } from '../../engine/journal';
 
 /** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
@@ -697,7 +697,7 @@ function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow)
 /**
  * LES FRAPPES QU'ACCORDE UNE MANŒUVRE, mises en file (`poursuivreLesFrappes`), ce qui suit la feuille devenant la suite de la
  * file. L'unité du `on` de la feuille frappe l'autre pôle, ou, `frappeurs`, ceux du bord de l'auteur qui ne tirent pas son véhicule (`bordDe`) frappent la cible,
- * `sansAction` écartant ceux qui ont eu leur Action ce Round ; `contre` offre à la riposte les corps du bord de l'auteur. Une feuille
+ * chacun au prix de son Action sous `sansAction` ; `contre` offre à la riposte les corps du bord de l'auteur. Une feuille
  * à plusieurs ops se scinde, pour que chacune se joue à son rang. SWC 05 ; HEP 30 ; TOS 29 ; #7491
  */
 function mettreLesFrappesEnFile(ctx: ExecCtx, cle: string, unit: Combatant, effet: EffectOp, oc: OpsCtx, reste: Flow[]): PasDeFlow<Effect, void> {
@@ -716,15 +716,14 @@ function mettreLesFrappesEnFile(ctx: ExecCtx, cle: string, unit: Combatant, effe
   enfilerAuJournal(ctx.get, ctx.set, pertes, cible.id);
   journaliser(ctx.get, ctx.set, [], 'information', { extra: drainPendingLog(ctx.get, ctx.set) });
   const bord = op.frappeurs || op.contre ? bordDe(battle.combatants, auteur, cat) : undefined;
-  const aAgi = (c: Combatant): boolean => aAgiCeRound(battle, c.id) || (battle.acted && activeCombatant(battle)?.id === c.id);
-  const frappeurs = (op.frappeurs ? bord?.gens ?? [] : [unit]).filter((c) => !op.sansAction || !aAgi(c));
+  const frappeurs = op.frappeurs ? bord?.gens ?? [] : [unit];
   const vises = op.contre ? (bord ? [bord.vehicule, ...bord.corps] : []) : [op.frappeurs || unit.id === auteur.id ? cible : auteur];
-  const { frappeurs: _f, sansAction: _s, contre: _c, bonusDegats, ...frappe } = op;
+  const { frappeurs: _f, sansAction, contre: _c, bonusDegats, ...frappe } = op;
   const figee: GameOp = { ...frappe, ...(bonusDegats === undefined ? {} : { bonusDegats: valeurSansTirage(bonusDegats, auteur, cat) }) };
   poursuivreLesFrappes(ctx.get, ctx.set, {
     frappes: frappeurs.map((c) => ({
       frappeurId: c.id, cibles: vises.map((v) => v.id), cle, label: ctx.label,
-      flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [figee] } }, ...(oc.jetDeLAuteur ? { jetDeLAuteur: oc.jetDeLAuteur } : {}),
+      flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [figee] } }, ...(oc.jetDeLAuteur ? { jetDeLAuteur: oc.jetDeLAuteur } : {}), ...(sansAction ? { prendLAction: garanti(oc.source, cle, 'source de la frappe qui prend l’Action') } : {}),
     })),
     fin: reste.length ? [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: reste })] : [],
   });
@@ -792,7 +791,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // Les ops de conduite d'un véhicule attelé (`conduiteDeCoque`), avant les autres de la feuille : le choix du conducteur, surfacé, retient
       // celles-ci, les ops de conduite qui le suivent et la suite. SWC 05 l.103-105
       for (const [rang, op] of node.effet.ops.entries()) {
-        if (op.op === 'avancerLaCoque') avancerLaCoque(ctx.get, ctx.set, unit);
+        if (op.op === 'avancerLaCoque') avancerLaCoque(ctx.get, ctx.set, unit, op, vivant.target);
         else if (op.op === 'conduire' && conduire(ctx.get, ctx.set, unit, op)) {
           const suivantes = node.effet.ops.filter((o, i) => i > rang || (o.op !== 'avancerLaCoque' && o.op !== 'conduire'));
           const etapes: Flow[] = [...(suivantes.length ? [{ ...node, effet: { ...node.effet, ops: suivantes } }] : []), ...reste().etapes];

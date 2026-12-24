@@ -277,6 +277,8 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
   });
   it.each([['au seuil', 40, true], ['au-dessus', 41, true], ['en dessous', 39, false]])('la riposte lit l’Initiative de combat : %s', (_nom, sienne, riposte) => {
     atteler(['H', 'P', 'E'], [40, sienne], M.rasage);
+    expect(etapeEnCours()!.options!.map((o) => o.key)).toEqual(['E', 'renoncer']);
+    jouerLEtape(20, 'E');
     expect(passes()).toEqual([['P', 'E']]);
     expect(aFaire()).toEqual(riposte ? ['defense', 'H'] : undefined);
   });

@@ -175,7 +175,8 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
   });
 });
 
-/** Inventaire des effets déclenchés de la donnée qui accordent une attaque gratuite — scan du livre de test, sans le prédicat. */
+/** Inventaire des effets déclenchés de la donnée qui accordent une attaque gratuite — scan du livre de test, sans le prédicat,
+ *  moins les manœuvres, dont la file joue les frappes (`poursuivreLesFrappes`). */
 function effetsAGratuiteDeLaDonnee(): { ou: string; eff: EffetDuTrait }[] {
   const out: { ou: string; eff: EffetDuTrait }[] = [];
   const parcourir = (n: unknown, ou: string): void => {
@@ -189,7 +190,7 @@ function effetsAGratuiteDeLaDonnee(): { ou: string; eff: EffetDuTrait }[] {
     }
     for (const [k, v] of Object.entries(o)) parcourir(v, `${ou}.${k}`);
   };
-  for (const [fichier, document] of Object.entries(livre)) parcourir(document, fichier);
+  for (const [fichier, document] of Object.entries(livre)) if (fichier !== 'maneuvers.json') parcourir(document, fichier);
   return out;
 }
 

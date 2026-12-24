@@ -324,5 +324,68 @@
     "type": "raw.manifest",
     "label": "Qui fait la loi (Who Makes the Law)",
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/chars#vehicules-et-profil-d-un-char",
+    "type": "raw.manifest",
+    "label": "Véhicules et profil d’un char",
+    "ticket": "#7491",
+    "bloque": "Restent au catalogue les cinq chars de la table (SWC 05 l.25-29) et la colonne du Choc (*Strike*, l.21-29) ; charrette et chariots y sont, au profil d’EDOC."
+  },
+  {
+    "id": "4e/chars#attaques-contre-un-char-et-lieux-touches",
+    "type": "raw.manifest",
+    "label": "Attaques contre un char et lieux touchés",
+    "ticket": "#7491",
+    "bloque": "Restent la touche d’office à l’arrêt et l’attaque ciblée à −20 (SWC 05 l.49), la défense du conducteur à la Conduite d’attelage (l.49), le Test de contrôle au Critique (l.55), le −4 DR du harnais (l.63) et la roue qui renverse le véhicule lancé (l.67) ; les Critiques d’un véhicule terrestre suivent les tables d’EDOC."
+  },
+  {
+    "id": "4e/chars#choc-d-un-char",
+    "type": "raw.manifest",
+    "label": "Choc d’un char",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : aucune arme de choc portée par un véhicule."
+  },
+  {
+    "id": "4e/chars#faux-de-roue",
+    "type": "raw.manifest",
+    "label": "Faux de roue",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : aucun équipement de véhicule ne change sa frappe."
+  },
+  {
+    "id": "4e/chars#test-de-man-uvre",
+    "type": "raw.manifest",
+    "label": "Test de manœuvre",
+    "ticket": "#7491",
+    "bloque": "Reste le renversement à −6 DR ou moins (SWC 05 l.95) : un tel échec se lit comme les autres."
+  },
+  {
+    "id": "4e/chars#pietiner-et-ecraser",
+    "type": "raw.manifest",
+    "label": "Piétiner et écraser",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : la manœuvre, son opposition au DR gardé et sa table (SWC 05 l.125, l.131-135)."
+  },
+  {
+    "id": "4e/chars#chars-volants-et-chars-de-mer",
+    "type": "raw.manifest",
+    "label": "Chars volants et chars de mer",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : ni l’un ni l’autre n’est au catalogue, et aucun véhicule attelé ne vole ni ne flotte."
+  },
+  {
+    "id": "4e/chars#plate-forme-de-combat",
+    "type": "raw.manifest",
+    "label": "Plate-forme de combat",
+    "ticket": "#7491",
+    "bloque": "Restent le +2 DR contre plus petit que la plate-forme, le −10 à qui vise le passager et le −20 à l’Esquive à bord (SWC 05 l.157) ; seul le Tour de la bête dressée à la guerre est joué."
+  },
+  {
+    "id": "4e/chars#mort-d-une-bete-de-trait",
+    "type": "raw.manifest",
+    "label": "Mort d’une bête de trait",
+    "ticket": "#7491",
+    "bloque": "Restent le Test du conducteur à la mort d’une bête et sa table (SWC 05 l.163-174) : le véhicule s’arrête, sans Test ni Dégâts."
   }
 ]

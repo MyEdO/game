@@ -63,11 +63,19 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
     if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
     if (vehiculeDeBord(battle.combatants, c)) continue;
     if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
-    if (!seChevauchent(scene, mover, c, get().catalogue)) continue; // pas sous l'empreinte du mover
-    const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
-    if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
+    if (degagerDeDessous(get, mover, c)) moved = true;
   }
   return moved;
+}
+
+/** Pose `c` et son couple à la case libre la plus proche (`nearestFreeOutside`) quand il est sous l'empreinte de `mover` ; rend
+ *  `true` si déplacé. Mute sa `pos`, comme `displaceSmaller`. */
+export function degagerDeDessous(get: Get, mover: Combatant, c: Combatant): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene || !seChevauchent(scene, mover, c, cat)) return false;
+  const libre = nearestFreeOutside(scene, battle, c, mover, cat);
+  if (libre) placerLeCouple(battle, scene, c, libre);
+  return !!libre;
 }
 
 /** Case la plus proche de `c` où son empreinte tient (`footFits`), non occupée (toutes empreintes) et HORS de celle de

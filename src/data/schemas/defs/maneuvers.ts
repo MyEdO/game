@@ -18,6 +18,7 @@ import {
 } from '../grammaire/mecanique';
 import { flowHasFreeAttack, flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../engine/flowCore';
 import { estNomDOpDuWalkerDeCombat } from '../../../engine/faitsDOp';
+import type { GameOp } from '../../../engine/ops';
 
 export const file = 'maneuvers.json';
 export const famille = 'entite';
@@ -48,6 +49,13 @@ const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', '
  *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). CRB 115 l.374 */
 const SUJETS_DE_L_OUVERTURE: ReadonlySet<string> = new Set(['engaged']);
 
+/** Les ops de conduite que porte `flow`. */
+function conduitesDe(flow: Flow): GameOp[] {
+  const ops: GameOp[] = [];
+  flowPorteUneOp(flow, (o) => { if (o.op === 'avancerLaCoque' || o.op === 'conduire') ops.push(o); return false; });
+  return ops;
+}
+
 const doc = document(
   'maneuvers',
   famille,
@@ -65,7 +73,7 @@ const doc = document(
     /** LDB 85 l.445 ; CRB 115 l.374 */
     difficulty: difficultySchema.optional(),
     defense: enumNomme({ esquive: 'Esquive', parade: 'Parade', init: 'Initiative', resist: 'Résistance (cible)', auto: 'Meilleure (auto)' }).optional(),
-    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', soi: 'Sur soi' }),
+    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', surLaRoute: 'Sur la route du véhicule', soi: 'Sur soi' }),
     range: maneuverMeasure.optional(),
     blast: maneuverMeasure.optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
@@ -132,8 +140,13 @@ const doc = document(
         for (const [path, x] of [[[], e], ...(e.variants ?? []).map((v, i) => [['variants', i], v] as const)] as const) {
           const [activation, stat, ciblage, effects] = [x.activation ?? e.activation, x.stat ?? e.stat, x.ciblage ?? e.ciblage, x.effects ?? e.effects];
           if (path.length && x.activation === undefined && x.stat === undefined && x.ciblage === undefined && x.effects === undefined) continue;
-          if (ciblage !== 'soi' && effects?.some((y) => flowPorteUneOp(y.flow, (o) => estNomDOpDuWalkerDeCombat(o.op))))
+          const conduites = effects?.flatMap((y) => conduitesDe(y.flow)) ?? [];
+          const walker = (o: GameOp): boolean => estNomDOpDuWalkerDeCombat(o.op) && !(ciblage === 'surLaRoute' && conduites.includes(o));
+          if (ciblage !== 'soi' && effects?.some((y) => flowPorteUneOp(y.flow, walker)))
             ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : une op du walker de combat ne se joue que d’une manœuvre sur soi (« ciblage: soi »)` });
+          const visees = new Set(conduites.flatMap((o) => (o.op === 'avancerLaCoque' && o.vers ? [o.vers] : [])));
+          if (visees.size !== (ciblage === 'surLaRoute' ? 1 : 0) || (ciblage !== 'surLaRoute' && conduites.some((o) => o.op === 'avancerLaCoque' && o.reste)))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : « avancerLaCoque » mène à une cible (« vers », un seul) et finit son avance (« reste ») sous le ciblage « surLaRoute », et sous lui seul.` });
           if (CIBLAGES_A_PLUSIEURS.includes(ciblage) && effects?.some((y) => isFlowNode(y.flow) && flowJeteParLAuteur(y.flow)))
             ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : \`jeteur\` — l’auteur jette un Test contre une seule cible, jamais sous le ciblage « ${String(ciblage)} ».` });
           if ((CIBLAGES_A_PLUSIEURS.includes(ciblage) || ciblage === 'soi') && effects?.some((y) => isFlowNode(y.flow) && flowHasFreeAttack(y.flow, true)))

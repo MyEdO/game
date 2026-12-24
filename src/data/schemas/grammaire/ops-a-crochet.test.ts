@@ -156,6 +156,17 @@ describe('#7422 — l’op du walker de combat d’une manœuvre ne se joue que 
     for (const ciblage of ['melee', 'distance', 'zone', 'toutAutour']) expect(fautes(manoeuvresSchema, manoeuvre(ciblage, INVOCATION))).toEqual([REFUS]);
     expect(fautes(manoeuvresSchema, manoeuvre('melee', JOUEE))).toEqual([]);
   });
+
+  it('#7491 — la route : elle mène à une seule cible par « vers », joue les ops de conduite et nulle autre du walker', () => {
+    const ROUTE = '0.effects manoeuvre-de-la-fixture-7422 : « avancerLaCoque » mène à une cible (« vers », un seul) et finit son avance (« reste ») sous le ciblage « surLaRoute », et sous lui seul.';
+    const sousLaRoute = (...ops: object[]) => manoeuvre('surLaRoute', JOUEE).map((m) => ({ ...m, effects: declenche(ops) }));
+    const [flanc, contact, reste] = [{ ...AVANCE, vers: 'flanc' }, { ...AVANCE, vers: 'contact' }, { ...AVANCE, reste: true }];
+    for (const ops of [[flanc], [contact, reste], [flanc, CONDUITE, AVANCE]]) expect(fautes(manoeuvresSchema, sousLaRoute(...ops))).toEqual([]);
+    for (const ops of [[AVANCE], [reste], [flanc, contact]]) expect(fautes(manoeuvresSchema, sousLaRoute(...ops))).toEqual([ROUTE]);
+    expect(fautes(manoeuvresSchema, sousLaRoute(flanc, INVOCATION))).toEqual([REFUS]);
+    for (const op of [flanc, reste]) expect(fautes(manoeuvresSchema, manoeuvre('soi', op))).toEqual([ROUTE]);
+    expect(gameOpSchema.safeParse({ ...flanc, reste: true }).success).toBe(false);
+  });
 });
 
 describe('#5676 — une op à crochet n’est exprimable que là où son exécuteur la joue', () => {
@@ -225,6 +236,16 @@ describe('#5676 — le `delayed` d’une rangée en ligne ne se programme que da
 
   it('dans un Flow de catalogue : refusé comme op différée', () => {
     expect(fautes(flowSchema, effet([table([DIFFEREE])]))).toEqual(['effet.ops.0.entries.0.ops.0.op GameOp « rollTable » : « delayed » est une op différée : ce conteneur ne la joue pas.']);
+  });
+});
+
+describe('#7491 — une rangée en ligne ne porte aucune op de conduite', () => {
+  const enLigne = (op: unknown) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [op] }] });
+  const refus = (op: { op: string }) => `0.flow.effet.ops.0.entries.0.ops.0.op GameOp « rollTable » : « ${op.op} » est une op de conduite d’un véhicule : ce conteneur ne la joue pas.`;
+
+  it.each(['maneuvers.json', 'traits.json'])('%s : refusée à son `op`', (dataset) => {
+    expect(fautes(champ(dataset, 'effects'), declenche([enLigne(JOUEE)]))).toEqual([]);
+    for (const op of [AVANCE, CONDUITE]) expect(fautes(champ(dataset, 'effects'), declenche([enLigne(op)]))).toEqual([refus(op)]);
   });
 });
 

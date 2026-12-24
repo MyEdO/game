@@ -1560,7 +1560,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111"
+      "note": "SWC 05 l.101-111, l.137-141"
     },
     "stake": "Le véhicule avance de son allure, le long de son cap, au prix du Mouvement : l’Action reste au conducteur.",
     "stakeForm": "descripteur",
@@ -1602,7 +1602,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111"
+      "note": "SWC 05 l.101-111, l.137-141"
     },
     "stake": "Le véhicule avance de son allure, le long de son cap, puis le conducteur change une chose : virer de 90° au plus, accélérer, ou l’arrêter.",
     "stakeForm": "descripteur",
@@ -1671,7 +1671,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111"
+      "note": "SWC 05 l.101-111, l.137-141"
     },
     "stake": "Le véhicule s’arrête net. Ses autres occupants passent un Test d’Athlétisme Intermédiaire (+0) ; l’échec les laisse À Terre.",
     "stakeForm": "descripteur",
@@ -1752,7 +1752,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111"
+      "note": "SWC 05 l.101-111, l.137-141"
     },
     "stake": "Test de Conduite d’attelage Accessible (+20), au DR de l’allure et du véhicule. Réussi, le conducteur vire de 90° au plus et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure.",
     "stakeForm": "descripteur",
@@ -1834,11 +1834,157 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111"
+      "note": "SWC 05 l.101-111, l.137-141"
     },
     "maison": "L’écart est un pas de côté d’une largeur du véhicule, au même cap, avant qu’il avance, si la place est libre : le livre ne dit pas de combien il contourne un obstacle.",
     "stake": "Test de Conduite d’attelage Difficile (-10), au DR de l’allure et du véhicule. Réussi, le conducteur fait demi-tour ou s’écarte d’une largeur, et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure.",
     "stakeForm": "descripteur",
     "rendu": null
+  },
+  {
+    "id": "attaque-de-passage",
+    "type": "maneuvers",
+    "label": "Attaque de passage",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "mouvement": "entier",
+    "ciblage": "surLaRoute",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "conduite-d-attelage"
+            },
+            "difficulty": "intermediaire",
+            "contexte": "conduite",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 0
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "avancerLaCoque",
+                        "vers": "flanc"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantFreeAttack",
+                        "weapon": "held",
+                        "when": "immediate",
+                        "frappeurs": "aBord",
+                        "sansAction": true,
+                        "enCharge": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "initiativeDeCombat"
+                    },
+                    "op": ">=",
+                    "value": {
+                      "who": "caster",
+                      "field": "initiativeDeCombat"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantFreeAttack",
+                          "weapon": "held",
+                          "when": "immediate",
+                          "contre": "sonBord"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "avancerLaCoque",
+                        "reste": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "avancerLaCoque"
+                  }
+                ]
+              }
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "avancerLaCoque"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.101-111, l.137-141"
+    },
+    "stake": "Test de Conduite d’attelage Intermédiaire (+0), au DR de l’allure et du véhicule. Réussi, le véhicule passe au flanc de la cible : chacun de ceux à bord qui n’a pas agi ce Round peut la frapper comme en Charge, au prix de son Action, elle riposte si son Initiative vaut au moins celle du conducteur, et le véhicule finit sa course ; manqué, il avance au même cap, à la même allure, sans que personne frappe.",
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "maison": "La frappe au passage prend l’Action de qui la porte : qui a déjà agi ce Round ne frappe pas. Le véhicule prend le plus petit virage, 90° au plus, qui le mène au flanc de la cible, et ne la recouvre pas : le livre ne dit ni l’un ni l’autre."
   }
 ]

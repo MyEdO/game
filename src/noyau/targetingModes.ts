@@ -42,12 +42,14 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { rotateDir8 } from '../geometry/dir8';
 import { distanceDeContact } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { targetArc } from './monde/fireArc';
+import type { routeVers } from './conduiteDeCoque';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
-import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
+import { serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
@@ -113,6 +115,7 @@ import {
   freeAttackTargetOk,
   auContactEligible,
   refusDEmpoignade,
+  ciblesDeManoeuvre,
   refusDeCibleDeManoeuvre,
   type AttackOption,
 } from './combatManeuvers';
@@ -419,7 +422,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   }
   const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, active, option.def, target, cat);
   if (horsDAtteinte) {
-    return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
+    return { reason: horsDAtteinte === 'horsDeLaRoute' ? 'range' : horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : horsDAtteinte === 'horsDeLaRoute' ? { motif: 'horsDeLaRoute', qui: nomDe(target) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
   if (!plan) return null;
   // Le Mouvement paie l'attaque : aucun ne reste pour l'approche. LDB 85 l.314 ; CRB 115 l.374
@@ -486,8 +489,10 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
-  if (option.targeting === 'zone') // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
-    return { kind: 'ok', line: 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null };
+  if (option.targeting === 'zone') { // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
+    const route = option.def && ciblesDeManoeuvre(s.scene, battle, active, option.def, target, cat).route;
+    return { kind: 'ok', line: route ? 'solid' : 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null, ...(route ? { path: route.chemin } : {}) };
+  }
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
     return auContactEligible(active, target)
       ? { kind: 'ok', line: 'dashed', title: 'Au contact', skill: 'Corps à corps', base: 0, mod: 0, dmg: null }
@@ -632,10 +637,17 @@ function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, c
  *  d'attaquant (`stat`) elle se résout sur-le-champ, sinon l'étape de son Test s'ouvre. LDB 85 l.170, l.290 ; CRB 115 l.374 */
 export function lancerLaManoeuvre(get: Get, set: Set, active: Combatant, option: AttackOption, cible?: Combatant): void {
   const battle = get().battle!;
-  set({ battle: { ...battle, action: null, selectedAttack: undefined } });
+  set({ battle: { ...battle, action: null, selectedAttack: undefined, preview: null } });
   if (!option.def?.stat) return jouerLaManoeuvreSansTest(get, set, active, option.id, cible);
   const etape = etapeDeManoeuvre(get, active, option, cible, option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage);
   if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
+}
+
+/** L'aperçu de la course (`routeVers`) où `active` mène son véhicule à la cible `id` : où il l'atteint, ses cases, son cap. SWC 05 l.141 */
+function apercuDeLaRoute(get: Get, active: Combatant, id: string, route: NonNullable<ReturnType<typeof routeVers>>): BattleState['preview'] {
+  const etat = get(), coque = garanti(vehiculeDeBord(etat.battle!.combatants, active, etat.catalogue), active.id, 'véhicule conduit');
+  const cap = rotateDir8(garanti(capEnCombat(etat, coque.id), coque.id, 'cap du véhicule conduit'), route.virage);
+  return { kind: 'deplacementEtAttaque', targetId: id, dest: route.chemin[route.cases], path: route.chemin, cost: route.cases, cap };
 }
 
 /** ATTAQUE : approche-puis-frappe — le SEUL exécuteur charge/moveAttack du jeu ; `active`/`id`/`opts`
@@ -668,18 +680,21 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (option.targeting === 'aucontact') return get().ouvrirLAuContact(target.id);
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
-  if (option.targeting === 'zone') return lancerLaManoeuvre(get, set, active, option, target);
+  const route = option.def && ciblesDeManoeuvre(scene, battle, active, option.def, target, cat).route;
+  if (option.targeting === 'zone' && !route) return lancerLaManoeuvre(get, set, active, option, target);
   // === MÊLÉE : approche-puis-frappe (le SEUL exécuteur charge/moveAttack du jeu) ===
-  if (!plan || plan.kind === 'bloque') return;
+  const apercu = route ? apercuDeLaRoute(get, active, id, route) : !plan || plan.kind === 'bloque' ? null : plan.kind === 'attaque' ? { kind: plan.kind, targetId: id } : { ...plan, targetId: id };
+  if (!apercu) return;
   // Tap 1 : APERÇU — sauf confirmation (tests), ré-entrée du choix cavalier/monture,
   // ou re-tap de la même cible avec le même plan.
   const prev = battle.preview;
-  const samePreview = !!prev && 'targetId' in prev && prev.targetId === id && prev.kind === plan.kind;
+  const samePreview = !!prev && 'targetId' in prev && prev.targetId === id && prev.kind === apercu.kind;
   if (!opts?.confirm && !opts?.skipMountChoice && !samePreview) {
-    set({ battle: { ...battle, preview: plan.kind === 'attaque' ? { kind: 'attaque', targetId: id } : { ...plan, targetId: id } } });
+    set({ battle: { ...battle, preview: apercu } });
     bus.emit(EVT.SCENE_DIRTY);
     return;
   }
+  if (!plan || plan.kind === 'bloque') return lancerLaManoeuvre(get, set, active, option, target);
   // Tap 2 : COMMIT. Choix parmi les corps de la case (LDB 14 l.181) AVANT toute résolution — on n'ouvre la
   // modale qu'une fois (skipMountChoice évite la ré-entrée après le choix).
   if (!opts?.skipMountChoice) {

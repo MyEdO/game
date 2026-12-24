@@ -1078,7 +1078,7 @@ const DECLARATIONS_D_OPS = {
     avantageOuMouvement: { label: "Avantage ou Mouvement" },
     perChargerOncePerRound: { label: "une fois par chargeur et par Round" },
     frappeurs: { label: "frappeurs" },
-    sansAction: { label: "sans Action ce Round" },
+    sansAction: { label: "prend l’Action, à qui n’a pas agi ce Round" },
     contre: { label: "contre" },
     bonusDegats: { label: "Dégâts en plus", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
     enCharge: { label: "comme en Charge" },
@@ -2501,8 +2501,15 @@ const DECLARATIONS_D_OPS = {
       if (poste && !entreeDe('lieuxServices', poste.sorte.id, cat())?.marques?.some((m) => m.id === poste.id && m.poste)) ctx.addIssue({ code: 'custom', path: ['poste', 'id'], message: `« ${poste.id} » n’est pas un poste de la sorte ${poste.sorte.id}.` });
     };
   }), { op: { label: "opération"  }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, cercle: { label: "cercle d’invocation" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" } }),
-  /** Le véhicule de l'auteur avance de son allure, le long de son cap (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`). SWC 05 l.101-105 */
-  avancerLaCoque: nommerChamps(z.strictObject({ op: z.literal('avancerLaCoque') }), { op: { label: "opération" } }),
+  /** Le véhicule de l'auteur avance de son allure, le long de son cap (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`) ; `vers`
+   *  le vire et le mène jusqu'à la cible, `reste` finit cette avance : une manœuvre sur la route du véhicule les porte
+   *  (`defs/maneuvers.ts`). SWC 05 l.101-105, l.141 */
+  avancerLaCoque: declarerPayload({
+    op: z.literal('avancerLaCoque'),
+    vers: reserve(enumNomme({ contact: 'au contact de la cible', flanc: 'au flanc de la cible' }).optional()),
+    reste: reserve(z.literal(true).optional()),
+  }, { op: { label: "opération" }, vers: { label: "jusqu’à" }, reste: { label: "finir l’avance commencée" } },
+  z.refine((o) => o.vers === undefined || !o.reste, 'avancerLaCoque : « vers » commence une avance, « reste » la finit : l’un ou l’autre.')),
   /** L'auteur change à la conduite de son véhicule UNE chose parmi celles que l'op admet, ou, à `allure: 'changer'`, son cap et
    *  son allure ensemble (`conduire`, `noyau/conduiteDeCoque.ts`). SWC 05 l.105-111 */
   conduire: nommerChamps(z.strictObject({
@@ -3002,7 +3009,8 @@ type FeuilleAuteur = z.output<SchemaDeFeuilleAuteur>;
 type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
 type OpDiffereeAuteur = Extract<GameOpDeToutesLesCharges, { op: 'delayed' }>;
 type FeuilleDeConsommableAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDesHerosVisesAuteur | OpDiffereeAuteur>>>>;
-type OpDeManoeuvreAuteur = GameOpAuteur | Extract<GameOpDeToutesLesCharges, { op: 'teleport' }> | z.output<SchemaDuPayload<'grantFreeAttack', DeclarationsDOps['grantFreeAttack'], typeof REGIMES_DE_MANOEUVRE>>;
+type OpDeManoeuvreAuteur = GameOpAuteur | Extract<GameOpDeToutesLesCharges, { op: 'teleport' }> | z.output<SchemaDuPayload<'grantFreeAttack', DeclarationsDOps['grantFreeAttack'], typeof REGIMES_DE_MANOEUVRE>>
+  | z.output<SchemaDuPayload<'avancerLaCoque', DeclarationsDOps['avancerLaCoque'], typeof REGIMES_DE_MANOEUVRE>>;
 type FeuilleDeManoeuvreAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<OpDeManoeuvreAuteur>>>>;
 type FlowDeManoeuvreAuteur = ArbreDeFlow<FeuilleDeManoeuvreAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>>;
 type FlowDeConsommableAuteur = ArbreDeFlow<FeuilleDeConsommableAuteur, z.output<typeof flowTestAVoiesSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
@@ -3106,11 +3114,12 @@ const OPS_A_CHEMIN_RESTREINT = {
   attaquesGratuites: { estNom: estNomDAttaqueGratuite, genre: 'une attaque gratuite' },
   /** Marqueurs des Flows que le combat construit (`runCombatFlow`) : aucune famille d'auteur ne les admet. */
   marqueursDeCombat: { estNom: estNomDeMarqueurDeCombat, genre: 'une op interne au combat' },
+  /** Des ops du walker de combat, celles que `runCombatFlow` ne lit qu'au premier niveau d'une feuille : une rangée de table ne
+   *  les porte pas. */
+  opsDeConduite: { estNom: (op: string) => op === 'avancerLaCoque' || op === 'conduire', genre: 'une op de conduite d’un véhicule' },
   /** Jouées par le walker de combat : un crochet d'`applyLeafOps` (`noyau/combatEffects.ts`), ou `runCombatFlow` pour la
    *  conduite d'un véhicule. */
   opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
-  /** De ces ops, celles que `runCombatFlow` ne lit qu'au premier niveau d'une feuille : une rangée de table ne les porte pas. */
-  opsDeConduite: { estNom: (op: string) => op === 'avancerLaCoque' || op === 'conduire', genre: 'une op de conduite d’un véhicule' },
   /** Jouée par le walker de combat (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. */
   poussees: { estNom: estNomDePoussee, genre: 'une poussée' },
   /** Mise en file par le walker de combat (`crochetDeTeleportation`), posée au tour du lanceur d'un sort ou de l'auteur
@@ -3232,6 +3241,8 @@ const REGIMES_DE_MANOEUVRE = {
   parAdversaireEngage: 'admis',
   attaquesGratuites: 'admis',
   teleportations: 'admis',
+  'avancerLaCoque.vers': 'admis',
+  'avancerLaCoque.reste': 'admis',
   'grantFreeAttack.frappeurs': 'admis',
   'grantFreeAttack.sansAction': 'admis',
   'grantFreeAttack.contre': 'admis',
