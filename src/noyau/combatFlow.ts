@@ -12419,6 +12419,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         } // LDB 21 l.33
         openAttackCascade(get, set, geste.pa, 'Attaque', 'action/attaquer');
         jouerLesFenetresDuPiloteIA(get); // la fenêtre qu'ouvre la frappe d'un combattant que l'IA conduit (#5042)
+        maybeRunEnemyTurn(get, set); // le Test avant le coup, joué sur place, a pu y renoncer. AA 07 l.117
         return;
       }
       case 'poursuivre':

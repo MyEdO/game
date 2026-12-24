@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** L'écran « Tenir un lieu » à la partie joueur : la plaque du lieu l'ouvre, un ordre s'y joue, son retour rend le lieu. MyEdO/game#7672 */
 import { afterEach, expect, it } from 'vitest';
-import { partieJoueurA } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { partieJoueurA, recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { demarrer } from '../page';
@@ -13,7 +13,7 @@ const SAUVEGARDE = 'wfrp4.save.chroniques-joueur.auto';
 it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hommes, puis revient au lieu', () => {
   const stockage = stockageEnMemoire();
   const { page, $, clic } = partieJoueurA(demarrer, 'Grünburg', stockage);
-  clic('[data-jeu*="recruterLeHeros"]:enabled');
+  recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
   $('[data-tenir]')!.click();
   expect($('[data-piece=page] .note.refus')?.textContent).toContain('ne commandent pas');
