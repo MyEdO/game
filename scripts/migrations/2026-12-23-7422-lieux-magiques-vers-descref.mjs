@@ -3,14 +3,14 @@
  * projettent des Traits du livre et de son Compagnon portent la ligne de leur Trait.
  *
  *   fichier                    avant                                   après
- *   `arcane-phenomena.json`    `desc` du lieu et de ses `testMods`     `descRef`, le bloc du livre qui les contient ;
+ *   `arcane-phenomena.json`    `desc` du lieu                          `descRef`, le bloc du livre qui la contient ;
  *                                                                      `source.note`, la ligne où il commence
  *   `maneuvers.json`           `source` sans `note`                    `source` du Trait qui la projette
  *
  * Entrées : les deux fichiers (écrits), `src/data/traits.json`, `Source/**`, `src/data/books.json`.
  *
  * `ADRESSES`, mesurée le 2026-12-23 : la plus petite unité du livre qui contient la prose du lieu, au lieu unique
- * qui la porte (`prouver`, `scripts/source/lieux.mjs`) ; la phrase d'un `testMods` est contenue dans son rendu.
+ * qui la porte (`prouver`, `scripts/source/lieux.mjs`).
  *
  * Une preuve qui échoue, un fichier hors de son formatage (`serializeDataset`) : RIEN n'est écrit, sortie 1
  * nominative. IDEMPOTENT : un nœud adressé n'a plus de `desc`.
@@ -18,9 +18,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LECTEUR_DU_DISQUE, prouver } from '../source/lieux.mjs';
+import { prouver } from '../source/lieux.mjs';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
-import { aligner, estErreur, unitesDeLAdresse, unitesDuTexte } from '../../src/data/schemas/source/decoupe.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -60,13 +59,9 @@ export function adresserLesLieux(doc) {
     if (!Object.hasOwn(ADRESSES, p.id) || p.desc === undefined) return p;
     const preuve = prouver(p, ADRESSES[p.id]);
     if (preuve.erreur) { echecs.push(preuve.erreur); return p; }
-    const rendu = unitesDeLAdresse(LECTEUR_DU_DISQUE.lire(p.source.book, preuve.ref.ch), preuve.ref);
-    for (const [i, m] of (p.testMods ?? []).entries()) {
-      if (estErreur(rendu) || !aligner(unitesDuTexte(m.desc), rendu.unites)) echecs.push(`${p.id} testMods[${i}] : hors du rendu de l'adresse`);
-    }
-    gestes += 1 + (p.testMods?.length ?? 0);
+    gestes += 1;
     const note = `EER ${preuve.ref.ch} l.${LIGNES[p.id]}`;
-    return adresser({ ...p, ...(p.testMods && { testMods: p.testMods.map((m) => adresser(m, preuve.ref, note)) }) }, preuve.ref, note);
+    return adresser(p, preuve.ref, note);
   });
   return { doc: { ...doc, phenomena }, gestes, echecs };
 }

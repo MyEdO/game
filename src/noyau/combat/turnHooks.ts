@@ -22,8 +22,7 @@ import { getTestPolicy } from '../../engine/testPolicy';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
-import { combatGeomOf, mountMovement } from '../mount';
-import { echelleDe } from '../../geometry/grid';
+import { combatGeomOf, mouvementDonne } from '../mount';
 import { auContact } from '../monde/footprint';
 import { tientLeTour } from '../monde/combatants';
 import { materialiserLaBarre } from '../dispositionConsole';
@@ -210,7 +209,7 @@ const choixDAgir = (actorId: string) => ({
 function perdreAuTour(get: Get, set: SetFn, c: Combatant, what: 'action' | 'movement'): Applique {
   const battle = get().battle;
   if (!tientLeTour(battle, c.id)) return []; // plus son tour → sans objet
-  set({ battle: { ...battle, ...(what === 'action' ? { acted: true, reserveTenue: 'actionPerdue' as const } : { movementUsed: mountMovement(battle, c, echelleDe(get().scene), get().catalogue) }) } });
+  set({ battle: { ...battle, ...(what === 'action' ? { acted: true, reserveTenue: 'actionPerdue' as const } : mouvementDonne(get().scene, battle, c, get().catalogue)) } });
   return [entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', what }, valeur: 1 })];
 }
 

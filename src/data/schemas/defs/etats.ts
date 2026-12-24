@@ -82,7 +82,7 @@ const doc = document(
     revientSiSaCauseTient: z.literal(true).optional(),
     /** EER 084 l.77-85 */
     retireAvec: refs('etat').optional(),
-    /** EDOC 12 l.170-197 ; #3045 */
+    /** EDOC 12 l.170-192 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** LDB 85 l.174 ; VDM 10 l.153 */
     typeDeDegats: ref('damageType').optional(),

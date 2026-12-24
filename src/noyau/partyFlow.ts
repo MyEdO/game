@@ -122,6 +122,7 @@ import {
   applyTalentAcquisition,
   competenceEnCarriere,
   talentEnCarriere,
+  prixDuTalentOuvert,
   maximaDesReserves,
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
@@ -169,7 +170,7 @@ import { persisterLeHeros } from './plateforme';
 import {
   cotisationQuiPaieLeHeros,
   creditBourse,
-  faitsDuMouvement,
+  faitsDesGagesPayes,
   patchDuCredit,
   payerUnHerosDeLaCompagnie,
   payWithAllocation,
@@ -179,7 +180,11 @@ import {
   soloPayer,
   totalDesBourses,
 } from './bourseFlow';
-import { gagesHebdo, semaineCourante } from '../engine/gages';
+import {
+  gagesHebdo,
+  sansSesGages,
+  semaineCourante,
+} from '../engine/gages';
 import {
   entreeDeFait,
   faitDAcquis,
@@ -927,7 +932,7 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   const ctx = contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat);
   const slots = [...ctx.skillSlots, ...ctx.talentSlots];
   const status = talentEnCarriere(heros, ctx.talentSlots, ctx.designations, talentId, spec, slots, cat);
-  if (!status) return { refus: { motif: 'talentOutOfCareer', qui: nomDe(heros), talent } };
+  if (!status && prixDuTalentOuvert(heros, talent, cat) === undefined) return { refus: { motif: 'talentOutOfCareer', qui: nomDe(heros), talent } };
   const refus = refusDAcquerirLeTalent(heros, talentId, spec, cat) ?? refusDePx(heros, coutDuTalent(heros, talentId, spec, cat));
   if (refus) return { refus };
   const clone = structuredClone(heros);
@@ -938,7 +943,7 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
     const slot = freeSlotFor(ctx.talentSlots, ctx.designations, talentId, spec, slots, cat);
     if (slot) designateSlot(clone, ctx.career, slot, talentId, spec, slots, cat);
   }
-  cocherUnAchat(clone); // CRB 045 l.62
+  if (status) cocherUnAchat(clone); // CRB 045 l.62
   applyTalentAcquisition(clone, talentId, spec, cat);
   reporterLaHausseDesMaxima(clone, maximaAvant, cat);
   const q = castingKindOf(talentId, cat) === 'mineure' ? bonus(effectiveChar(clone, 'force-mentale', cat)) : 0;
@@ -1418,7 +1423,7 @@ export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' |
 
 /** Ce que lit l'entrée d'un héros dans une compagnie. */
 export type EtatDeLEntree = Pick<Jeu,
-  'battle' | 'party' | 'net' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tientUneReserve' | 'succession'
+  'battle' | 'party' | 'net' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tientUneReserve' | 'succession' | 'gameTime'
 > & Partial<CatalogueDeLaPartie>;
 
 /** Où entre un recruté : au groupe, ou à la réserve d'une compagnie. */
@@ -1440,23 +1445,27 @@ function entreeDuRecrute(s: EtatDeLEntree, heroId: string | undefined, compagnie
 }
 
 /** Raison du refus de RECRUTER `heros` pour la compagnie `compagnie` (celle du groupe par défaut) par le siège qui
- *  décide (`decidingSeat`) : le refus de son entrée (`entreeDuRecrute`) du héros qu'il bâtira, puis la raison qui refuse
- *  l'engagement lui-même (`verdictDEngagement`) ; `null` s'il se recrute. Verdict UNIQUE de `recruterLeHeros` et des
- *  écrans qui l'offrent. */
-export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
-  const recrue = recrutement(s, heros, compagnie);
+ *  décide (`decidingSeat`), selon `options` : le refus de son entrée (`entreeDuRecrute`) du héros qu'il bâtira, la raison
+ *  qui refuse l'engagement lui-même (`verdictDEngagement`), puis celle de son avance (`avanceDesGages`) ; `null` s'il se
+ *  recrute. Verdict UNIQUE de `recruterLeHeros`, de l'Effet `engagerAGages` et des écrans qui l'offrent. */
+export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): RaisonDuRefus | null {
+  const recrue = recrutement(s, heros, compagnie, options);
   return 'refus' in recrue ? recrue.refus : null;
 }
 
 /** Le recrutement de `heros` pour la compagnie `compagnie` par le siège qui décide : son entrée (`entreeDuRecrute`) et
- *  le héros engagé (`verdictDEngagement`), ou le refus de l'entrée puis celui de l'engagement. La résolution que
- *  `refusDeRecruter` et `recruterLeHeros` consomment. MyEdO/game#5251 */
-function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined): { entree: EntreeDuRecrute; seat: number } | { refus: RaisonDuRefus } {
+ *  le héros engagé (`verdictDEngagement`), son avance s'il entre à gages (`avanceDesGages`), ou le refus de l'entrée, celui
+ *  de l'engagement, puis celui de l'avance. La résolution que `refusDeRecruter` et `recruterLeHeros` consomment.
+ *  MyEdO/game#5251 ; MyEdO/game#7489 */
+function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined, options: OptionsDeRecrutement): { entree: EntreeDuRecrute; seat: number; avance: AvanceDesGages | undefined } | { refus: RaisonDuRefus } {
   const verdict = verdictDEngagement(s, heros);
   const seat = decidingSeat(s);
   const entree = entreeDuRecrute(s, 'refus' in verdict ? undefined : verdict.id, compagnie, seat);
   if ('refus' in entree) return { refus: entree.refus };
-  return 'refus' in verdict ? verdict : { entree, seat };
+  if ('refus' in verdict) return verdict;
+  const cat = catalogueDu(s);
+  const avance = avanceDesGages(s, statutTenu(carriereDeLEngagement(heros, cat), cat), compagnieDeLEntree(s, entree), options);
+  return avance?.refus ? { refus: avance.refus } : { entree, seat, avance };
 }
 
 /** Raison du refus d'entrée du héros `heroId` (un héros encore à bâtir s'il manque) dans la compagnie `compagnie`,
@@ -1508,14 +1517,12 @@ const sertUnChef = (s: Parameters<typeof effectifDeLaCompagnie>[0], id: IdDeComp
 export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): boolean {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
-  const recrue = recrutement(s, heros, compagnie);
+  const recrue = recrutement(s, heros, compagnie, options);
   if ('refus' in recrue) {
     refuserGesteDuSiege(get, set, recrue.refus);
     return false;
   }
-  const avance = avanceDesGages(s, statutTenu(carriereDeLEngagement(heros, s.catalogue), s.catalogue), compagnieDeLEntree(s, recrue.entree), options);
-  if (compositionRefusee(get, set, avance?.refus ?? null)) return false;
-  const { entree, seat } = recrue;
+  const { entree, seat, avance } = recrue;
   const bati = ensureBourse(herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue), s.forgerUnId, s.catalogue);
   const { heros: recrute, succession } = reprendreLeHeros(s.succession, bati);
   const wealth = richesseDeLEngagement(heros, battleRng(), s.catalogue);
@@ -1602,8 +1609,7 @@ function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: Avan
     const { dangereuse: _payee, ...contrat } = h.gages ?? {};
     return { ...h, gages: { ...contrat, payeeJusqua: semaineCourante(etat) } };
   }));
-  const brass = toBrass(avance.montant);
-  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(heros, faitDArgent(heros, brass)), entreeDeFait(heros, faitDeGages(heros, brass))]);
+  get().ecrireAuJournal(faitsDesGagesPayes(get(), debits, heros, avance.montant));
   tirerLaConscienceDuMembre(get, set, heros);
 }
 
@@ -1700,7 +1706,10 @@ function patchDuRenvoi(
   const total = totalDesBourses(places.map((place) => place.heros));
   const allocation = parTete ? perHead(engages.length ? engages : effectif, total) : doyen ? soloPayer(doyen.id, total) : {};
   const credit = doyen && toBrass(total) > 0 ? patchDuCredit(s, idNeuf, allocation, undefined, s.catalogue) : undefined;
-  const retrait = patchDuRetrait(s, places, credit ?? s);
+  const leve = patchDuRetrait(s, places, credit ?? s);
+  // Le doyen d'une compagnie qui perd son dernier employeur en prend la tête. LDB 75 l.5
+  const releve = doyen && places.some((place) => !place.heros.gages) && effectif.every((h) => h.gages);
+  const retrait = releve ? { ...leve, ...ecrireActeur({ ...s, ...leve }, doyen.id, sansSesGages) } : leve;
   return {
     ...credit,
     ...retrait,

@@ -16,7 +16,7 @@ import { type TestPolicy, getTestPolicy } from './testPolicy';
 import type { Coeur } from './modeleDeProgression';
 import type { SeuilsDesPaliers } from './politiqueDuCoeur';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { ActiviteDuTest } from './flowCore';
 import type { TestDesigne } from './skills';
@@ -218,6 +218,14 @@ export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine
   return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
 }
 
+/** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand
+ *  il élimine un poison, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`). DPG 19 l.103 ;
+ *  LDB 16 l.86 ; LDB 21 l.54 */
+export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych'>, cat: Catalogue): boolean {
+  if (vise === q.contexte) return true;
+  return vise === 'etat' && (q.contexte === 'poison' || (q.psych !== undefined && entreeDe('psychologies', q.psych, cat)?.failCondition !== undefined));
+}
+
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */
 export interface OrigineDuJet { readonly relance?: true; readonly forcee?: true }
 
@@ -377,6 +385,19 @@ export function rejeuSansLaLigne(
   return horsCible ? bumpSL(r, horsCible, policy) : r;
 }
 
+/** Le dé naturel du jet posé `t` relu contre `cible`, à la valeur nue `base` : l'Avantage et le Désavantage des sources de
+ *  la cible y rejouent (`moduleParLeSolde`), sans porteur relu ni jet observé. CRB 024 l.50-54 */
+export function relireContre(t: JetPose, cible: Cible, base: number, cat: Catalogue): TestResult {
+  const policy = getTestPolicy(cat);
+  const de = t.deNaturel ?? t.roll;
+  const solde = soldeDesSources(cible.sources);
+  const m = moduleParLeSolde(de, cible, solde, policy);
+  return {
+    ...evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr }), base, policy, cat),
+    ...(m.dr ? { drDAvantage: enDR(m.dr) } : {}), ...(m.roll !== de ? { deNaturel: de } : {}), ...(solde ? { soldeDAvantage: solde } : {}),
+  };
+}
+
 /** Le d100 jeté pour `jet` contre `cible` (LDB 12 l.7-13). */
 export function jeterLeTest(
   jet: JetDeTest, cible: Cible, rng: RNG, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -534,16 +555,16 @@ export function issueModulee(
   return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr + modulation.dr, reussite: cible.reussite + (modulation.reussite ?? 0) }), base, policy, cat);
 }
 
-/** La probabilité de réussir un Test de cible `cible` (avant bornage) : la part des cent jets que `evaluateTest`
- *  réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé (`issueModulee`) par la modulation reçue, ou par
- *  les seules sources de la cible. CRB 024 l.50-54 */
+/** La probabilité de réussir un Test de cible `cible` (avant bornage) au DR exigé `requis` (`auDRRequis`) : la part des
+ *  cent jets que `evaluateTest` réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé (`issueModulee`) par
+ *  la modulation reçue, ou par les seules sources de la cible. CRB 024 l.50-54 */
 export function probabiliteDeReussite(
   cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-  { solde = soldeDesSources(cible.sources), dr = 0 }: Partial<ModulationDuJet> = {},
+  { solde = soldeDesSources(cible.sources), dr = 0 }: Partial<ModulationDuJet> = {}, requis = 0,
 ): number {
   const p = policy ?? getTestPolicy(cat);
   let reussis = 0;
-  for (let r = 1; r <= 100; r++) if (issueModulee(r, cible, { solde, dr }, undefined, p, cat).success) reussis++;
+  for (let r = 1; r <= 100; r++) if (auDRRequis(issueModulee(r, cible, { solde, dr }, undefined, p, cat), requis)) reussis++;
   return reussis / 100;
 }
 

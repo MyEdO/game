@@ -73,7 +73,7 @@ export const REPORT_DE_COMBATTANT = {
   mountable: PERSISTE,
   mountId: rencontre(REGLE), // LDB 14 l.175-187
   riderId: rencontre(REGLE), // LDB 14 l.175-187
-  rangDeCombat: PERSISTE, travelRole: PERSISTE, shipRole: PERSISTE, shipStation: PERSISTE,
+  rangDeCombat: PERSISTE, travelRole: PERSISTE, shipRole: PERSISTE, station: PERSISTE,
   pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR),
   approachMoves: rencontre(REGLE), // LDB 21 l.27
   freeAttacksThisTurn: rencontre(TOUR),

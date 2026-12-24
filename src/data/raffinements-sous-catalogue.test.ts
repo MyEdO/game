@@ -358,7 +358,7 @@ describe('l’enjeu d’un dataset (`catalogStakeSchema`) se lit dans le catalog
 
 describe('le billet d’une route (`mapRouteSchema`) se lit dans les véhicules du catalogue passé', () => {
   const VEHICULE = 'coche-du-livre-de-test';
-  const VEHICULE_DU_LIVRE = { id: VEHICULE, type: 'vehicles', label: 'Coche du livre de test', source: SOURCE } as const;
+  const VEHICULE_DU_LIVRE = { id: VEHICULE, type: 'vehicles', label: 'Coche du livre de test', source: SOURCE, voies: [{ voie: { id: 'terrestre' } }] } satisfies NonNullable<LivreDeTest['vehicles.json']>[number];
   const AVEC_PASSAGE = catalogueDeTest({
     'vehicles.json': [{ ...VEHICULE_DU_LIVRE, travel: { movement: 6, classes: [{ id: 'banquette', label: 'Banquette', brassPerKm: 1 }] } }],
   });

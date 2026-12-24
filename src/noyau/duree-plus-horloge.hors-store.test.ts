@@ -146,7 +146,7 @@ describe('le PNJ gardé tranche en ligne sur sa copie hébergée, réécrite sou
     banc.setState({ party: [heros('h', 50, [])], battle: null, pendingCascade: null, net: initialNet() });
     banc.getState().lancerLaScene(scene());
     const t0 = banc.getState().gameTime;
-    const fiche = ficheDuPnjDeScene(banc.getState(), SOEUR.id)!;
+    const fiche = ficheDuPnjDeScene(banc.getState(), SOEUR.id, null)!;
     fiche.characteristics['force-mentale'] = fm;
     fiche.activeEffects = [souillure(t0 + 10)];
     garderLesFichesDesPnj(banc.getState, banc.setState, [fiche]);

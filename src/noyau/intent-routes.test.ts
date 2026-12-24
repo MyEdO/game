@@ -86,7 +86,7 @@ describe('#1051 — frontière table ⇄ REPLI universel', () => {
       'aiderLEquipe', 'annulerLeDeplacement', 'approvisionnerLArme', 'approvisionnerLaPiece', 'armerLAttaque', 'armerLeMode', 'aspergerDEau', 'basculerLaPosture',
       'basculerLeModeDeTouche', 'calmerLaMonture', 'chanterLaChanson', 'desarmerLeMode', 'dirigerLaMonture', 'effacerLApercu', 'encourager', 'entrerEnFrenesie',
       'faireUnBattement', 'franchirLArete', 'gagnerLAvantage', 'lancerLAttaqueDeZone', 'manoeuvrerLeNavire', 'manoeuvrerSurSoi', 'mettreFinALEntrave', 'mettrePiedATerre',
-      'monterEnSelle', 'pousserLEngin', 'prendreLActionDePlus', 'prendreLaDefensive', 'prendreLaVisee', 'quitterLeCombat', 'quitterLePoste',
+      'monterEnSelle', 'pousserLEngin', 'prendreLActionDePlus', 'prendreLaDefensive', 'prendreLaStation', 'prendreLaVisee', 'quitterLeCombat', 'quitterLePoste',
       'ramasserLObjet', 'rechargerLArme', 'rompreLEngagement', 'seMettreATerre', 'seRelever', 'servirLePoste',
       'tenterDIntimider', 'tenterDeDesarmer', 'tenterDeDistraire', 'terminerLeTour', 'transmettreLaProtection', 'transmettreLeMomentum', 'transmettreLeMomentumAuRang',
     ]);

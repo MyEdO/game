@@ -125,7 +125,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   poussees: 'admis',
   teleportations: 'admis',
   rebonds: 'admis',
-  testDuLanceur: 'admis',
+  jeteurDuTest: 'admis',
   dureeDeLaSource: 'admis',
   'condition.incantationCritique': 'admis',
 }).flow

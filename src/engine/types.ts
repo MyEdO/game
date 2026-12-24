@@ -1,7 +1,6 @@
 /** Types partagés du moteur de règles WFRP v4. */
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
-import type { AttackKind } from './creatureAttacks';
 import type { HitLocation } from './localisations';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -343,6 +342,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  par `subType`) restent NET-IDENTIQUES. Posé par les profils EXHAUSTIFS (improvisée, Retenir ses coups) qui remplacent la liste de qualités par un ensemble volontairement
    *  clos — sans ce drapeau, une qualité de FAMILLE réapparaîtrait (absente de la liste propre). */
   noFamilyQualities?: boolean;
+  /** La frappe portée avec cette arme compte comme en Charge, elle seule (`grantFreeAttack.enCharge`). SWC 05 */
+  enCharge?: true;
   /** Passifs d'ARME conférés par une ALTÉRATION (op `augmentWeapon.passive`, repliés par `applyEnchants`) —
    *  MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lus au MÊME point (`weaponPassiveOps`,
    *  engine/qualities/dispatch). VDM 05 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
@@ -619,7 +620,7 @@ export interface CastPenalty {
 export type EffectSourceKind =
   | 'sort' | 'priere' | 'talent' | 'trait' | 'objet' | 'qualite' | 'maladie' | 'symptome'
   | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle' | 'regleOptionnelle'
-  | 'jeuDeTaverne' | 'action' | 'domaine' | 'dieu' | 'motivation' | 'ambition' | 'jauge'
+  | 'jeuDeTaverne' | 'action' | 'domaine' | 'station' | 'dieu' | 'motivation' | 'ambition' | 'jauge' | 'optionDeCreation'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
   | 'imparfaite';
 
@@ -631,7 +632,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   sort: 'spells', priere: 'spells', talent: 'talents', trait: 'traits', objet: 'trappings',
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
-  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges',
+  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation',
   imparfaite: 'imparfaiteRows',
 } as const satisfies Record<EffectSourceKind, string>;
 
@@ -917,6 +918,8 @@ export interface ActiveEffect {
   competencesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
   relanceSurEchecSeulement?: true;
+  /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.118 ; CRB 048 l.90 */
+  relanceTrompeuse?: true;
   /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
    *  `lanceDeuxFois`. LDB 41 l.170 */
   deuxJets?: GenreDeDeuxJets[];
@@ -1581,7 +1584,7 @@ export type RaisonDuRetrait =
   | 'naufrage'
   /** NADJ 06 l.175-177 ; #471 */
   | 'firstBlood'
-  /** MDG 15 l.143 ; #215 */
+  /** MDG 15 l.138 ; #215 */
   | 'repousse'
   /** MSRC 14 l.163-165 ; LDB 13 l.19 ; CRB 033 l.19 */
   | 'fuite'
@@ -1589,7 +1592,7 @@ export type RaisonDuRetrait =
   | 'finDInvocation'
   /** LDB 19 l.87-89 */
   | 'damnation'
-  /** MDG 15 l.161-164 */
+  /** MDG 15 l.145 */
   | 'retourABord'
   /** LDB 15 l.94 */
   | 'poursuite';
@@ -1600,9 +1603,9 @@ export type RaisonDeLEntree =
   | 'invocation'
   /** Middenheim 04 p.115 */
   | 'reconstitution'
-  /** MDG 15 l.150, l.171 */
+  /** MDG 15 l.142, l.148 */
   | 'renfort'
-  /** MDG 15 l.161-164 */
+  /** MDG 15 l.145 */
   | 'assailli'
   /** LDB 15 l.94 */
   | 'rejoint';
@@ -1645,7 +1648,7 @@ export interface Combatant {
    *  Un Critique « Équipage » et les Éclats reviennent à ces marins (Critiques de personnage / Dégâts). */
   crewIds?: string[];
   /** Coque : les marins de la créature `ref` encore en RÉSERVE à bord, qui montent à l'abordage par vagues de
-   *  `vague` quand tout l'équipage exposé (`crewIds`) est hors de combat (`monterLesVagues`). MDG 15 l.150, l.171 */
+   *  `vague` quand tout l'équipage exposé (`crewIds`) est hors de combat (`monterLesVagues`). MDG 15 l.142, l.148 */
   reserveDAbordage?: { ref: string; restant: number; vague: number };
   /** Pièces d'artillerie MONTÉES sur ce Combattant-coque (source de vérité, MDG 12-13). Au spawn, chaque
    *  poste pose son arme sur le chef de pièce via `mannedPoste`. */
@@ -1795,15 +1798,14 @@ export interface Combatant {
    *  n'affiche d'affectation devinée ; le joueur l'épingle/le change au roster (`ShipRolesPanel`, dont
    *  la ligne « Repos » pose la valeur `BENCHED`). Distinct de `travelRole` (voyage). */
   shipRole?: string;
-  /** STATION à bord ÉPINGLÉE (`id` de `ship-stations.json` : pont/gréement/nid-de-pie/avirons/cale) — où
-   *  ce membre se TROUVE quand un Critique de coque frappe une présence (`MDG 13 l.680/l.714/l.730/
-   *  l.751`, `MSRC 07 l.78/l.82/l.94`). AUCUN défaut : sans épinglage, ce membre n'est visé par aucune
-   *  présence. Jamais inféré d'un rôle ni d'une Compétence ; le joueur l'épingle (`affecterALaStation`).
-   *  Jumeau de `shipRole`, orthogonal à lui. */
-  shipStation?: string;
-  /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (kinds :
-   *  morsure/caudale/pietinement) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
-  pendingFreeAttacks?: AttackKind[];
+  /** STATION tenue à bord d'un véhicule (`id` de `stations.json`) : la présence qu'un Critique de coque frappe
+   *  (`MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`), et ce qu'elle donne en combat (`stationTenue`,
+   *  `noyau/monde/shipPostes.ts`). AUCUN défaut, jamais inférée d'un rôle ni d'une Compétence : la scène la déclare,
+   *  le joueur l'épingle (`affecterALaStation`) ou la prend (`prendreLaStation`). Orthogonale à `shipRole`. */
+  station?: string;
+  /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (ids de
+   *  manœuvre) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
+  pendingFreeAttacks?: string[];
   /** A Chargé ce tour (LDB 15 l.35). */
   chargedThisTurn?: boolean;
   /** Sa Charge de ce tour lui a rapporté l'Avantage (LDB 15 l.37) — Attaque gratuite de Cornes, LDB 85 l.83. */
@@ -1816,7 +1818,7 @@ export interface Combatant {
    *  Test de Résistance → échec = Exténué. Inerte tant que la règle `combat-se-fatiguer` est inactive. */
   effortRounds?: number;
   /** Ce que le porteur a déjà joué ce TOUR, remis à zéro à la fin de son tour : ses attaques gratuites, comptées par
-   *  type ; son attaque achetée (`ATTAQUE_ACHETEE`) ; ses prises d'Empoignade résolues, par `cleDeLaPriseResolue`.
+   *  manœuvre ; son attaque achetée (`ATTAQUE_ACHETEE`) ; ses prises d'Empoignade résolues, par `cleDeLaPriseResolue`.
    *  LDB 85 l.237, l.405 ; LDB 14 l.161 ; CRB 037 l.21 */
   freeAttacksThisTurn?: Partial<Record<string, number>>;
   /** Attaques gratuites accordées (op `grantFreeAttack`) prises ce ROUND, comptées par clé de source (`fa.key`) et
@@ -1870,9 +1872,9 @@ export interface Combatant {
   /** Tentatives ratées d'« Apprentissage particulier », par clé de Talent (`cleDuTalentAApprendre`) : chacune vaut +10 à la
    *  suivante ; le Talent appris les efface (maison). LDB 23 l.72 */
   echecsDApprentissage?: Record<string, number>;
-  /** Le héros connaît un expert : posé par l'op `expertTrouve`, lu par la Condition `expertConnu` et par ce qui l'exige
-   *  (`ActivityDef.expert`). CRB 048 l.80, l.88 */
-  expertConnu?: true;
+  /** L'expert que le héros connaît : posé par l'op `expertTrouve`, lu par la Condition `expertConnu`, par ce qui l'exige
+   *  (`ActivityDef.expert`) et par l'Effet `engagerAGages`. LDB 23 l.126 ; CRB 048 l.80, l.88 ; LDB 75 l.5-7 */
+  expertConnu?: import('../data/schemas/grammaire/mecanique').ExpertConnu;
   /** Ce que la justice retient de lui (`engine/justice.ts`), lu par la Condition `casier`. DSLF 085 ; MyEdO/game#7420 */
   casier?: import('./justice').Casier;
   /** Les lieux dont la ville lui interdit ses Revenus, jusqu'à ceux qu'il prend dans une autre (op `revenusInterdits`
@@ -2303,10 +2305,10 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `tempeteEnMer` CRB 021 l.562 ; `dechiffrage`, `detailsPrecis` LDB 67 l.7, CRB 091 l.21 ; `equipage` MDG 09 l.54 ;
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
- *  `contact` LDB 10 l.741, CRB 021 l.250 ; `froid` RM 48 l.121 ;
+ *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid` RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
  *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460. */
 export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'froid' | 'oppose' | 'mendicite' | Amateur;
+  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
@@ -2351,9 +2353,9 @@ export type StakeForm = (typeof STAKE_FORMS)[number];
  *  jamais `{}` (qui ferait jouer la porte sur une valeur de 0, auto-échec muet — #1657). Une
  *  Compétence PEUT nommer la Caractéristique sur laquelle elle se joue (Venin : Résistance sur
  *  Endurance) ; une Caractéristique NUE se déclare seule (ver de carie, `MSRC 16 l.90`). */
-export type TestIds =
+export type TestIds = { contexte?: ContexteDeTest } & (
   | { skill: RefDesignee; characteristic?: CharKey }
-  | { characteristic: CharKey; skill?: undefined };
+  | { characteristic: CharKey; skill?: undefined });
 
 /** Spec d'un Test de Résistance d'entretien DIFFÉRÉ (cascade de nuit influençable) : le moteur le
  *  COLLECTE au lieu de le rouler (`noyau/upkeep` calcule la cible et en fait une étape de cascade,

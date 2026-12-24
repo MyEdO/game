@@ -16,7 +16,20 @@
       "max": 40,
       "id": "sangle-cassee",
       "label": "Sangle cassée",
-      "desc": "Une sangle de selle arrachée, un harnais en morceaux ou un étrier perdu, une partie de la sellerie de votre monture a été endommagée, ce qui rend le voyage plus difficile. Le cavalier doit effectuer un Test de Chevaucher Complexe (-10) ou tomber (d'une hauteur de 2 mètres). Jusqu'à ce que la partie abîmée soit réparée, tous les futurs Tests de Chevaucher subissent une pénalité de -20.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "07",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "sangle-cassee",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 1,
+            "sum": "8635bbe7b2702de6"
+          }
+        ]
+      },
       "mount": {
         "riderTest": {
           "test": {
@@ -36,7 +49,20 @@
       "max": 85,
       "id": "perte-d-un-fer",
       "label": "Perte d'un fer",
-      "desc": "L'animal perd un fer. Le cavalier doit réussir un Test de Chevaucher Complexe (-10) ou tomber (d'une hauteur de 2 mètres). L'animal doit se déplacer au pas jusqu'à ce que le fer ait été remplacé par un maréchal-ferrant. Si l'on force l'animal à se déplacer plus rapidement, il devient Boiteux.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "07",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "perte-d-un-fer",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "a1e13719972fbee8"
+          }
+        ]
+      },
       "mount": {
         "riderTest": {
           "test": {
@@ -56,7 +82,20 @@
       "max": 98,
       "id": "boiteux",
       "label": "Boiteux",
-      "desc": "L'animal ne peut pas se déplacer plus vite que la moitié de sa vitesse de marche, être monté, porter ou tirer de charge. Tenter d'emmener l'animal plus loin dans un périple en utilisant les règles de Voyage (page 31) augmente la durée du trajet d'une Étape. Toute tentative de l'obliger à faire toutes ces actions coûte à l'animal 1d10 Blessures, sans tenir compte du Bonus d'Endurance. Sur un jet de 8+, l'animal doit réussir un Test de Résistance Intermédiaire (+0) ou subir une Blessure Critique aux pattes.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "07",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "boiteux",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "91c5d5960e77a2e1"
+          }
+        ]
+      },
       "mount": {
         "preventsMount": true,
         "halfWalkPace": true
@@ -67,7 +106,20 @@
       "max": 100,
       "id": "patte-brisee",
       "label": "Patte (Jambe) brisée",
-      "desc": "L'animal subit une Fracture (Majeure) (WFJDR, page 179) à une patte, et demeure immobile. Si l'os cassé finit par guérir un jour, le Mouvement de l'animal est réduit de moitié. Mais normalement, lorsqu'une monture ou similaire se casse une patte, il y a peu d'espoir qu'elle y survive.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "07",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "patte-jambe-brisee",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "48088e4befde4066"
+          }
+        ]
+      },
       "mount": {
         "preventsMount": true,
         "notHealedByCare": true

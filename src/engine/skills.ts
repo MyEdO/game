@@ -11,6 +11,7 @@ import {
   montantAffiche,
   verser,
   type Difficulty,
+  type LigneDeDR,
   type LigneDeModificateur,
   type ContexteDeTest,
   type LigneDeSource,
@@ -381,13 +382,16 @@ export function hasSkillAdvance(c: Combatant, ref: RefDesignee, cat: Catalogue, 
   return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= min) || augmentationsDe(c, ref, cat) >= min;
 }
 
-/** `tester` possède-t-il un Trait psy à `aucunTestSocialEnvers` dont la Cible vise les groupes `targetGroups` : il ne
- *  mène ni ne soutient alors un Test de Sociabilité avec eux, sauf immunité à la Psychologie. LDB 21 l.39 ; CRB 041 l.37 ; CRB 115 l.136 */
-export function testSocialInterdit(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (isPsychImmune(tester, undefined, cat)) return false;
-  const interlocuteur: SourcePsy = { genre: 'interlocuteur', groups: targetGroups };
-  return effectivePsychTraits(tester, cat).some((t) => t.cible && entreeDe('psychologies', t.type, cat)?.aucunTestSocialEnvers && vise(t.cible, interlocuteur, 'percu', tester, cat));
+/** La Psychologie de `tester` à `aucunTestSocialEnvers` dont la Cible vise la source `envers` : il ne mène ni ne soutient
+ *  alors un Test de Sociabilité avec elle, sauf immunité à la Psychologie. LDB 21 l.39 ; CRB 041 l.37 ; CRB 115 l.136 */
+export function psychologieQuiInterdit(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  if (isPsychImmune(tester, undefined, cat)) return undefined;
+  return effectivePsychTraits(tester, cat).find((t) => t.cible && entreeDe('psychologies', t.type, cat)?.aucunTestSocialEnvers && vise(t.cible, envers, 'percu', tester, cat))?.type;
 }
+
+/** Une Psychologie de `tester` lui interdit-elle tout Test social avec la source `envers` (`psychologieQuiInterdit`) ? */
+export const testSocialInterdit = (tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  psychologieQuiInterdit(tester, envers, cat) !== undefined;
 
 /** Les lignes sociales que l'entrée psy `p` pose à son porteur envers un membre de sa Cible, selon que l'affliction y est
  *  `active` : le % du Trait contenu (`containedSocialMod`), le Désavantage du Trait possédé et le DR de l'affliction
@@ -401,17 +405,16 @@ export function lignesSocialesDeLaPsy(p: EntreeDuDataset<'psychologies'>, active
   return lignes;
 }
 
-/** Les modificateurs sociaux des Traits psy ciblés de `tester` envers `targetGroups`, rangés par unité : chaque Trait
- *  possédé dont la Cible vise ces groupes donne ses lignes (`lignesSocialesDeLaPsy`), selon que son affliction y est
+/** Les modificateurs sociaux des Traits psy ciblés de `tester` envers la source `envers`, rangés par unité : chaque Trait
+ *  possédé dont la Cible la vise donne ses lignes (`lignesSocialesDeLaPsy`), selon que son affliction y est
  *  active. Seule lecture des Traits psy ciblés d'un Test social ; l'immunité à la Psychologie (LDB 17 l.59) les tait. */
-export function modificateursSociauxPsy(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): ModificateursDuTest {
+export function modificateursSociauxPsy(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): ModificateursDuTest {
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   if (isPsychImmune(tester, undefined, cat)) return m;
-  const interlocuteur: SourcePsy = { genre: 'interlocuteur', groups: targetGroups };
   const traits = effectivePsychTraits(tester, cat);
   for (const p of collectionDuCatalogue('psychologies', cat)) {
-    if (!traits.some((t) => t.type === p.id && t.cible && vise(t.cible, interlocuteur, 'percu', tester, cat))) continue;
-    const active = (tester.psychState ?? []).some((a) => a.type === p.id && a.active && a.cible && vise(a.cible, interlocuteur, 'percu', tester, cat));
+    if (!traits.some((t) => t.type === p.id && t.cible && vise(t.cible, envers, 'percu', tester, cat))) continue;
+    const active = (tester.psychState ?? []).some((a) => a.type === p.id && a.active && a.cible && vise(a.cible, envers, 'percu', tester, cat));
     verser(m, ...lignesSocialesDeLaPsy(p, active));
   }
   return m;
@@ -478,19 +481,19 @@ function sansPenalite(ligne: LigneDeModificateur): LigneDeModificateur {
   return 'dr' in ligne ? { ...ligne, dr: Math.max(0, ligne.dr) } : ligne;
 }
 
-/** Pénalité de Sociabilité en valeur des Traits psy ciblés de `tester` envers `targetGroups` — cumulable. */
-export function socialPsychMod(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): number {
-  return socialPsychLines(tester, targetGroups, cat).reduce((sum, l) => sum + l.value, 0);
+/** Pénalité de Sociabilité en valeur des Traits psy ciblés de `tester` envers la source `envers` — cumulable. */
+export function socialPsychMod(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): number {
+  return socialPsychLines(tester, envers, cat).reduce((sum, l) => sum + l.value, 0);
 }
 
 /** Les lignes en valeur de `modificateursSociauxPsy`, que le monteur de jet reçoit fondues (`dansLaValeur`). */
-export function socialPsychLines(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  return modificateursSociauxPsy(tester, targetGroups, cat).mods;
+export function socialPsychLines(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+  return modificateursSociauxPsy(tester, envers, cat).mods;
 }
 
 /** Libellé lisible du malus psy social (pour la modale de Test), ou undefined si aucun. Ex. « Animosité −20 ». */
-export function socialPsychLabel(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  const m = modificateursSociauxPsy(tester, targetGroups, cat);
+export function socialPsychLabel(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  const m = modificateursSociauxPsy(tester, envers, cat);
   const parts = [...m.mods, ...m.modsDR, ...m.sources].map((l) => `${l.label} ${montantAffiche(l)}`);
   return parts.length ? parts.join(' · ') : undefined;
 }
@@ -724,11 +727,13 @@ export interface OptionsDuGroupe {
 }
 
 /** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
- *  Test), les modificateurs qu'il pose sur la cible, et ses propres sources d'Avantage. CRB 040 l.5 ; CRB 032 l.114 */
+ *  Test), les modificateurs qu'il pose sur la cible, ses lignes de DR pour chaque jeteur, et ses propres sources
+ *  d'Avantage. CRB 040 l.5 ; CRB 032 l.114 ; HEPG 51 l.97-168 */
 export interface VoieDuTest {
   test: SujetDuJet;
   difficulty?: (actor: Combatant) => Difficulty;
   surLaCible?: readonly ModLine[];
+  surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
   sources?: readonly LigneDeSource[];
 }
 

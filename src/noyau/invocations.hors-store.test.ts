@@ -1,6 +1,7 @@
 /** Les créatures qu'un Sort invoque : profil tiré du lanceur, nombre et Indice par DR plafonnés, arrivée dans la zone visée ou
  *  sur la cible qu'elles empoignent, issues de leur prise, capacités qui les mettent hors d'atteinte. LDB 50 l.94, l.106 ;
  *  LDB 85 l.134 ; VDM 04 l.481-483 ; VDM 08 l.374, l.447 ; VDM 09 l.434 ; VDM 10 l.314, l.398 ; VDM 11 l.504-512 */
+import { chebyshev } from '../engine/grid';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { findSpellById } from '../data';
@@ -151,13 +152,13 @@ describe('la place d’arrivée (LDB 50 l.94, l.106)', () => {
   it('le Sort à zone fait sortir les créatures dans la zone visée, son centre compris', () => {
     lancer({ x: 15, y: 10 });
     expect(invoques()).toHaveLength(3);
-    for (const c of invoques()) expect(Math.max(Math.abs(c.pos!.x - 15), Math.abs(c.pos!.y - 10))).toBeLessThanOrEqual(1);
+    for (const c of invoques()) expect(chebyshev(c.pos!, { x: 15, y: 10 })).toBeLessThanOrEqual(1);
     expect(invoques()[0].pos).toMatchObject({ x: 15, y: 10 });
   });
 
   it('sans zone visée, elles arrivent près du lanceur', () => {
     lancer();
-    for (const c of invoques()) expect(Math.max(Math.abs(c.pos!.x - 1), Math.abs(c.pos!.y - 1))).toBeLessThanOrEqual(2);
+    for (const c of invoques()) expect(chebyshev(c.pos!, { x: 1, y: 1 })).toBeLessThanOrEqual(2);
   });
 });
 
@@ -291,7 +292,7 @@ describe('la prise à l’arrivée (VDM 11 l.504-512 ; VDM 04 l.481-483)', () =>
   it('la créature, non le lanceur, tient la cible à son contact, Empêtrée', () => {
     const ver = lancer(), cible = lu('cible');
     expect([areGrappling(ver, cible), areGrappling(lu('lanceur'), cible), stacks(cible, COND.empetre, CAT)]).toEqual([true, false, 1]);
-    expect(Math.max(Math.abs(ver.pos!.x - cible.pos!.x), Math.abs(ver.pos!.y - cible.pos!.y))).toBe(1);
+    expect(chebyshev(ver.pos!, cible.pos!)).toBe(1);
     expect(ver.kind).toBe('heros');
     expect(bonus(effectiveChar(ver, 'force', CAT))).toBe(5);
   });

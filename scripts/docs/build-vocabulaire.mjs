@@ -63,7 +63,8 @@ function rendu() {
     ['Factions : tenue d\'un lieu, présence, attitude', /faction|\btenant\b|attitude/i],
     ['Fret, ravitaillement et état d\'un lieu : structures, ruine, blocus, jungle', /\bfret\b|ravitaillement|vivres|structures?\b|ruine|blocus|jungle|d[ée]fricher/i],
     ['Faim, provisions, alcool, ivresse', /\bfaim\b|\bnourrir\b|manger|\bboire\b|provision|fourrage|\brations?\b|alcool|ivresse|boisson/i],
-    ['Intermède : activités, événements et marchés', /^(?:ecouler|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
+    ['Hommes d\'un lieu : garde, postes, refus de servir', /^refusDeServir\b/i],
+    ['Intermède : activités, événements et marchés', /^(?:ecouler|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|plafondDActivites|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|ambitionDePlus|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
     ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister|lotsIllicites)\b/i],
     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
     ['Lieu fragile : Intégrité, éboulement, effondrement', /^perilDuLieu\b/i],
@@ -87,7 +88,7 @@ function rendu() {
     ['Traits de créature : octroyer, retirer', /\btraits?\b/i],
     ['Voyage par Étapes : nombre d’Étapes, Activités de voyage, embuscade de la route, monture en fuite, jour de retard', /[ée]tapes du trajet|activit[ée] de voyage|embuscade de la route|monture (?:en fuite|retrouv[ée]e|perdue)|exposition \(voyage\)|jour de retard/i],
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
-    ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^(?:actionSupplementaire|restriction|testDAgir)\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
+    ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^(?:actionSupplementaire|restriction|testDAgir|gesteOffert|fermerLeGesteOffert)\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
     ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^(?:detourneDuLanceur|allegeance)\b/i],
   ]
 
@@ -192,7 +193,7 @@ function rendu() {
       try { parsed = JSON.parse(readFileSync(f, 'utf8')) } catch { continue }
       walkJson(parsed, null, f, 0)
     }
-    // Données MANUSCRITES déclarées dans le code (criticals, shipCriticals, defs/…) : pas d'`id` remontable
+    // Données MANUSCRITES déclarées dans le code (criticals, defs/…) : pas d'`id` remontable
     // sans typage — le fichier suffit à prouver l'usage.
     for (const f of fichiersSources(DATA_ROOT, EXTENSIONS_DE_SCRIPT).filter((f) => f !== MECA_SRC)) {
       const text = readFileSync(f, 'utf8')

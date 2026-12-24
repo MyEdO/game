@@ -6314,7 +6314,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous imprégnez vos os et votre chair de *Ghur*, transformant votre corps en celui d'une créature. Quand vous incantez, choisissez une nouvelle forme parmi les **Bêtes du Reikland**  présentées dans le Bestiaire (**WFJDR**, page 314). Vous gagnez tous les Traits standards de la créature sauf *Bestial*. De plus, remplacez votre Mouvement, Force, Endurance, Agilité et Dextérité par celles de la créature, puis recalculez vos Points de Blessure. Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature.\n\nSous *Forme bestiale*, vous ressemblez à la version normale de la créature, avec des reflets brun et ambre. Vous ne pouvez pas parler, ce qui signifie que vous ne pouvez pas lancer de Sorts ou tenter de les dissiper. Lorsque le Sort s'achève et que vous reprenez votre vraie forme, les Points de Blessure éventuellement perdus le demeurent, avec un minimum de 0.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "forme-bestiale",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 4,
+              "sum": "1f57e2dfee8bf07a"
+            }
+          ]
+        },
         "duration": {
           "kind": "clock",
           "value": {
@@ -7102,7 +7115,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Votre souffle s'embrase et vos yeux prennent une lueur ambre alors que *Ghur* s'instille en vous. Votre regard et vos mots persuadent 1 créature possédant les Traits *Bestial* et *Taille (Petite, Moyenne ou Grande)* que vous êtes le chef de sa meute. Elle combattra jusqu'à la mort pour vous protéger. Tant qu'elle est sous votre contrôle, elle suit vos ordres et comprend instinctivement des instructions simples. Si la créature est libérée du Sort, elle conservera suffisamment de respect et de crainte pour ne pas vous attaquer, à moins d'y être contrainte. Vos alliés pourraient ne pas avoir cette chance.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "maitre-de-la-bete",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "21a3bf9ee9f2a7a3"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 147
@@ -7378,7 +7404,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vos ongles se transforment en serres acérées de cristal ambré. Vos Tests de Corps à corps (Bagarre) sont magiques et possèdent une valeur de Dégâts égale à vos DR plus votre Bonus de Force et de Force Mentale. Elles infligent +1 État *Hémorragique* chaque fois qu'elles entraînent une perte de Blessures.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "serres-d-ambre",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "d15e6bc53f28e102"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 148
@@ -7899,7 +7938,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous vous enfermez dans une cage crépitante d'étincelles d'électricité et d'*Azyr*. Pendant la Durée du Sort, vous gagnez +DR Points d'Armure à toutes les Localisations contre les Attaques de Corps à corps. Si vous êtes attaqué par une arme en métal, une dague, une épée ou une lance avec un fer en métal, votre attaquant subit un nombre de Dégâts égal à votre Bonus de Force Mentale (ces Dégâts sont réduits par son Bonus d'Endurance, mais pas par ses Points d'Armure).",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bouclier-ceruleen",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "7222643641e03f8d"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 98
@@ -9126,7 +9178,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Votre voix résonne profondément, faisant écho à la passion fougueuse d'*Aqshy*. Les alliés affectés perdent tous leurs États *Brisé* et *Exténué*, et gagnent les Talents *Coude-à-coude, Sans peur* et *Cœur vaillant*. Si une cible possède déjà l'un d'entre eux, elle gagne temporairement un niveau supplémentaire.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "c-urs-ardents",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "dae468d58e85e4d2"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 134
@@ -9485,7 +9550,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous projetez un grand souffle explosif d'*Aqshy*. Les flammes jaillissent en un brasier furieux, d'une chaleur aussi intense que celle d'une forge. Il s'agit d'un Projectile magique avec Dégâts +10 qui ignore les PA, inflige +2 États *En flammes* et l'État *À Terre*.\n\nTous ceux qui se trouvent dans la Zone d'Effet autour de cette cible subissent +5 Dégâts qui ignorent les PA, et doivent réussir un Test d'**Esquive Intermédiaire (+0)** ou recevoir également +1 État *En flammes*. Pendant la Durée restante du Sort, ce dernier n'est plus considéré comme un Projectile magique, mais le feu continue de brûler dans la Zone d'Effet. Quiconque se trouve dans la Zone d'Effet à la fin d'un Round subit 1d10 + 6 Dégâts, qui ignorent les PA, et gagne +1 État *En flammes*.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "grands-feux-d-u-zhul",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 4,
+              "sum": "193b04dc79962c49"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 136
@@ -9635,7 +9713,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous vous enroulez dans une cape ardente d'*Aqshy*, qui concentre les flammes sous forme d'Égide. Vous êtes complètement immunisé contre les Dégâts de feu non magiques et ignorez tous les États *En flammes* que vous subissez. Vous recevez le Trait de créature *Protection 9+* (voir **WFJDR**, page 341) contre les attaques de feu magiques, y compris de maleflamme, celles qui se servent du Trait de créature *Souffle (Feu*) et les Sorts du Domaine du Feu.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "l-egide-d-aqshy",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "88006dda3ea28e43"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 135
@@ -9778,7 +9869,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous enveloppez une épée (Arme simple) de flammes magiques. L'arme fait des Dégâts +6 et possède l'Atout *Percutante* (voir **WFJDR**, page 298), et ceux frappés par la lame reçoivent +1 État *En flammes*. Si le porteur ne possède pas le Talent *Magie des Arcanes (Feu)*, et obtient une Maladresse lors d'une attaque avec l'*Épée ardente*, il reçoit +1 État *En flammes*.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "l-epee-ardente-de-rhuin",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "66a4ec2e0e77e5cf"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 135
@@ -9980,7 +10084,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous créez un mur de flammes. Ce *Mur de feu* est large d'un nombre de mètres égal à votre Bonus de Force Mentale, haut d'1 mètre et épais de 1 mètre. Pour chaque +2 DR, vous pouvez allonger sa longueur d'un nombre de mètres égal à votre Bonus de Force Mentale. Quiconque traverse le mur de feu reçoit 1 État *En flammes* et est frappé par un *Projectile magique*, avec un nombre de Dégâts égal à votre Bonus de Force Mentale.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mur-de-feu",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "41a08e320bc324b9"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 137
@@ -11425,7 +11542,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Votre cible brille d'une vive lueur purifiante évoquant celle d'un feu de camp. Elle récupère un nombre de Blessures égales à votre Bonus d'Intelligence + votre Bonus de Force Mentale. Si la cible réussit un Test de **Résistance Très Difficile (−30)**, elle perd également 1 Point de Corruption obtenu au cours de la dernière heure.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lumiere-de-guerison",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "a993b69bdcda3340"
+            }
+          ]
+        },
         "effects": {
           "kind": "sequence",
           "etapes": [
@@ -11548,7 +11678,7 @@
                 },
                 "difficulty": "tresDifficile",
                 "noSupport": true,
-                "testePar": "caster"
+                "jeteur": "auteur"
               },
               "reussite": {
                 "kind": "effet",
@@ -11906,7 +12036,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous focalisez *Chamon* dans un objet métallique non magique, tel qu'une arme ou une pièce d'armure qui couvre une seule partie du corps. L'objet se répand sur le sol sous forme de métal fondu et refroidit presque instantanément. S'il est tenu, l'objet est lâché. S'il est porté, le porteur subit une frappe équivalente à celle d'un *Projectile magique*, avec un nombre de Dégâts égal à votre Bonus de Force Mentale qui ignore le Bonus d'Endurance. Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creuset-de-chamon",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "ee682183321eee5e"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 75
@@ -12384,7 +12527,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous touchez un objet non magique composé de métal qui devient instantanément chaud au toucher pendant que vous y faites entrer *Chamon*. Vous pouvez plier et tordre l'objet avec un Test de **Force Accessible (+20)**. Si vous voulez effectuer une modification plus complexe, acceptée par le MJ, vous pouvez à la place effectuer un Test de **Métier** ou d'**Art Accessible (+20)** approprié, selon ce que vous essayez de faire.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "metal-changeant",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "7d9ed062e796fa21"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 76
@@ -12731,7 +12887,20 @@
           "coeur": "4e",
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Alors que vous tendez les mains, elles semblent desséchées, voire squelettiques, et drainent *Shyish* du corps de votre cible. Ce Sort est considéré comme un *Projectile magique*  avec Dégâts +6 qui ignore le Bonus d'Endurance et les PA. Pour chaque tranche de 2 Points de Blessure infligés, vous pouvez récupérer 1 Point de Blessure jusqu'à atteindre votre maximum.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "caresse-de-laniph",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "7fda42bbf22b0f12"
+            }
+          ]
+        },
         "cn": 4,
         "source": {
           "book": "vents-de-la-magie",
@@ -13017,7 +13186,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous invoquez une faux magique, qui peut être portée en combat en utilisant la Compétence Corps à corps (Arme d'hast). Elle se manie comme une hallebarde avec une valeur de Dégâts égale à votre Bonus de Force Mentale +3. Les ennemis possédant le Trait de créature *Mort-vivant*  ne reçoivent pas d'Avantage quand ils sont Engagés en combat avec vous.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "la-faux-de-shyish",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "6376935e8a951b7b"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 124
@@ -13763,7 +13945,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous invoquez un destrier fantomatique. La chair surnaturelle de la créature est noire comme la nuit, et semble parfois à la fois solide et immatérielle. Utilisez les règles pour un cheval (**WFJDR**, page 314). Quand le Destrier d'Ombre est hors de la lumière du soleil, il gagne également les Traits de créature suivants : *Éthéré, Foulée, Furtif, Infravision, Insensible à la douleur, Magique, Peur (1)*  et *Protection (9+)*. Il n'a pas le Trait *Nerveux*.\n\nMême s'ils sont immatériels, les Destriers d'Ombre peuvent être chevauchés. Les cavaliers possédant le Talent *Magie des Arcanes (Ombres)* le font avec un bonus de +20 aux Tests de Chevaucher. Ceux qui ne possèdent pas ce Talent subissent une pénalité de −20 à ces mêmes Tests.\n\nLes Destriers d'Ombre sont infatigables, ils n'ont donc pas besoin de repos. Aux premiers rayons de l'aube pointant à l'horizon, les Destriers se fondent dans la brume. S'ils sont toujours chevauchés quand le Sort prend fin, les cavaliers subissent des Dégâts de Chute (voir **WFJDR**, page 166).",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "destrier-d-ombre",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 6,
+              "sum": "39d5a2aabe7a0315"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 111
@@ -13844,7 +14039,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous tissez une toile de brins sinueux d'*Ulgu*, masquant la Zone d'Effet d'une image illusoire de votre choix. Vous trompez automatiquement quiconque ne possède pas le Talent *Seconde vue*. Ceux qui possèdent ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer l'illusion. Cela ne leur permet pas de voir à travers le Sort ou de mettre fin à ses effets : ils comprennent simplement qu'il s'agit d'une illusion. Celle-ci est habituellement immobile. Pour votre Action, vous pouvez effectuer un Test de **Focalisation Difficile (−20)**  pour la déplacer au sein de la Zone d'Effet pour ce Round.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "illusion",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "ad3433227717d44b"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 111
@@ -13991,7 +14199,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Vous tissez un masque et une cape d'*Ulgu* autour de votre silhouette, adoptant l'apparence d'une autre créature humanoïde avec laquelle vous êtes familier (comme déterminé par le MJ). Votre apparence trompe quiconque ne possède pas le Talent *Seconde vue*, bien que certains puissent la remarquer si votre comportement n'est pas adapté. Ceux possédant ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer le subterfuge. Cela ne leur permet pas de voir à travers le Sort. Pour ce faire, ils doivent le dissiper.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "jumeau-malefique",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "79395a2d931540b2"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 112
@@ -15478,7 +15699,20 @@
         "when": {
           "rule": "magie-vdm-incantation"
         },
-        "desc": "Pour lancer ce Sort, vous devez être en contact direct avec la terre, soit en la touchant, soit en vous tenant debout pieds nus. Pendant la Durée du Sort, toutes les créatures vivantes également en contact direct avec la terre à l'intérieur de la Zone d'Effet guérissent d'un nombre de Blessures égal à votre Bonus de Force Mentale au début de chaque Round.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sang-de-la-terre",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "0ecdfb4a5213e9fb"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 89

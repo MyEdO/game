@@ -4,7 +4,6 @@ import type { GenreDeDepot } from '../engine/activities';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import type { ShootingStanceKey, ValeurJson } from './etat';
-import type { AttackKind } from '../engine/creatureAttacks';
 import type { OptionDeDetermination } from './combatSlice';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
@@ -104,9 +103,8 @@ export interface VerbesDeLaBarre {
    *  — source UNIQUE de l'attaque armée. Toggle → 'arme'.
    *  Le clic-ennemi résout l'attaque armée via l'approche-puis-frappe (cliquerLeCombattant). */
   armerLAttaque: (attaqueId: IdDAttaque) => void;
-  /** Manœuvre de ZONE / soi immédiate (Souffle/Vomi/Langue/Hurlement/Regard/Étreinte) : résolution
-   *  directe par le résolveur moteur partagé. L'Étreinte glaciale coûte l'Action (LDB 85 l.112). */
-  lancerLAttaqueDeZone: (kind: AttackKind) => void;
+  /** Résout sur-le-champ l'attaque IMMÉDIATE `attaqueId` (`attaqueImmediate`, `AttackOption.id`). LDB 85 l.170 */
+  lancerLAttaqueDeZone: (attaqueId: IdDAttaque) => void;
   /** Action « Viser » (sans jet) : +20 (Accessible) au prochain tir tant que c'est la dernière action. */
   prendreLaVisee: () => void;
   /** Recharger l'arme `weaponUid` du Tour, portée par l'actif ou pièce que sert son équipage (`rechargeDuTour`), par
@@ -161,11 +159,17 @@ export interface VerbesDeLaBarre {
    *  Chevaucher sans Test : LDB 09 l.112. `mountId` = la monture DÉSIGNÉE (sa pastille sur le champ) ; absent = la
    *  plus proche. */
   monterEnSelle: (mountId?: IdDeCombattant) => void;
+  /** Descend de sa monture, ou du véhicule sans ponts où l'on tient une station : on quitte alors l'équipage, la pièce
+   *  servie et l'effet de la station. */
   mettrePiedATerre: () => void;
   /** Tente de retirer l'État `etat` (`rule` de l'entrée) à sa monture. AA 09 l.63 */
   calmerLaMonture: (etat: IdDeCondition) => void;
   /** Le cavalier actif fait attaquer sa monture. AA 09 l.27-30 */
   dirigerLaMonture: (cibleId: IdDeCombattant) => void;
+  /** L'actif, à bord ou au contact du véhicule `vehiculeId` de son camp, y prend la station `station` (`stationsAPrendre`) ;
+   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].nombre`). Même coût que
+   *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
+  prendreLaStation: (vehiculeId: IdDeCombattant, station: IdDeStation) => void;
   /** « Servir cette pièce » (MDG 12) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort
    *  sinon) ; omis, le 1ᵉʳ servable. Action gratuite (LDB 13 l.106, #3595). KIND-AGNOSTIQUE. */
   servirLePoste: (posteUid?: IdDePoste) => void;
@@ -482,7 +486,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  MyEdO/game#5221 */
   ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
   /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
-   *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
+   *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les travaux de défense du lieu, ou les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
   affecterDesHommes: (compagnie: IdDeCompagnie, affectation: import('./garde').Affectation) => void;
   /** Le héros `herosPlaceId` de la compagnie `compagnie` prend la place du chef mort du poste `poste`, au lieu où elle se tient ; il quitte
    *  celui qu'il commandait, et sa compagnie sans faction entre au service du poste (noyau/chefsDePoste). Refus DIT
@@ -493,6 +497,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
    *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
   fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;
+  /** La compagnie `compagnie` indemnise les habitants mécontents du lieu où elle se tient et qu'elle commande, à ses frais (`indemniteDuLieu`,
+   *  noyau/humeurDesLieux). Refus DIT (`refusDIndemniser`). EERC 108 l.13 */
+  indemniserLesHabitants: (compagnie: IdDeCompagnie) => void;
   /** Révèle et résout le tour de campagne (noyau/tourDeCampagne) : ordres de l'IA, départs, temps du tour, arrivées,
    *  rencontres, clôture. Refus DIT (`refusDeResoudreLeTour`) ; l'offre : `gesteDeResoudreLeTour`. MyEdO/game#5753 */
   resoudreLeTour: () => void;
@@ -525,8 +532,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** MDG 14 l.11. Épingle (`roleId`) ou détache (`null`) le rôle d'ÉQUIPAGE naval d'un marin (`shipRole`) —
    *  interface de gestion du navire. Patche `party` ET `battle.combatants` (l'équipage vit dans la bataille en mer). */
   affecterAuRoleABord: (crewId: IdDeCombattant, roleId: IdDeRoleABord | null) => void;
-  /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin (`shipStation`, id de
-   *  `ship-stations.json`) — où il se TROUVE quand un Critique frappe une présence (`MDG 13 l.680`,
+  /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin (`station`, id de
+   *  `stations.json`) — où il se TROUVE quand un Critique frappe une présence (`MDG 13 l.680`,
    *  `MSRC 07 l.78/l.82/l.94`). Aucun défaut : détaché, il n'est visé par aucune présence. Même patron
    *  qu'`affecterAuRoleABord`. */
   affecterALaStation: (crewId: IdDeCombattant, station: IdDeStation | null) => void;
@@ -566,7 +573,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Débarque `count` PNJ salariés du rôle `roleId` (#228). */
   renvoyerLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
   /** Achète à quai `quantites` rations-jour par vivre de la cale et `tonneaux` tonneaux d'eau douce
-   *  (`devisDAvitaillement`, MDG 14 l.238, l.248-252 ; MDG 15 l.262). */
+   *  (`devisDAvitaillement`, MDG 14 l.238, l.248-252 ; MDG 15 l.261). */
   avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number) => void;
   /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
    *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */

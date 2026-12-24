@@ -24,7 +24,7 @@
  */
 import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, ReverseQuery, SensDuJeton } from './types';
 import { refCouvre } from '../data/schemas/grammaire/ref';
-import { bumpSL, evaluateTest, moduleParLeSolde, reverseRoll, type Cible, type TestResult } from './tests';
+import { bumpSL, contexteTenu, evaluateTest, moduleParLeSolde, reverseRoll, type Cible, type TestResult } from './tests';
 import { getTestPolicy, type TestPolicy } from './testPolicy';
 import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
@@ -66,8 +66,8 @@ function caracDuTest(c: Combatant, q: ReverseQuery, cat: Catalogue): CharKey | u
 const CONTEXTE_INCLUS_DANS: Partial<Record<ContexteDeTest, ContexteDeTest>> = { amateurDeTheatre: 'amateurDArt' };
 
 /** Le contexte d'un jeton couvre-t-il celui du Test ? */
-function contexteCouvre(jeton: ContexteDeTest, test: ContexteDeTest | undefined): boolean {
-  return test != null && (jeton === test || CONTEXTE_INCLUS_DANS[test] === jeton);
+function contexteCouvre(jeton: ContexteDeTest, q: ReverseQuery, cat: Catalogue): boolean {
+  return contexteTenu(jeton, q, cat) || (q.contexte != null && CONTEXTE_INCLUS_DANS[q.contexte] === jeton);
 }
 
 /** Un jeton d'inversion couvre-t-il le Test `q` de `c` ? Aucun hors d'une aventure (LDB 23 l.209/218 :
@@ -79,7 +79,7 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.movementOnly && !isMovementSkill(q.skill?.id, cat)) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.sort != null && tok.sort !== q.sort) return false;
-  if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte)) return false;
+  if (tok.contexte != null && !contexteCouvre(tok.contexte, q, cat)) return false;
   if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
   if (tok.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
   if (tok.skill == null) return true;

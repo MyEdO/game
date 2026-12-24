@@ -52,3 +52,5 @@
   .etape-comptoir + .cadre .cartes-du-groupe { grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr)); gap:6px; }
 }
 .etape-comptoir + .cadre .carte { width:100%; min-width:0; }
+.gestes-fermes { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.gestes-fermes > .glose { flex-basis:100%; }

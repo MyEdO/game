@@ -5,6 +5,7 @@
  * `mount.ts` (`mountMovement`, `mountOf`, `isControlledMount`, l'Action de la monture), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
  * (`bouclierDuBinome`).
  */
+import { vehiculeDeBord } from './monde/shipPostes';
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -23,6 +24,7 @@ import {
   mountOf,
   actionDeLaMonturePrise,
   courtSansAction,
+  refusDuMouvement,
 } from './mount';
 import { inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
@@ -106,6 +108,11 @@ export function refusEngage(roster: readonly Combatant[], c: Combatant): RaisonD
   return adversairesEngages({ active: c, battle: { combatants: roster } }).length ? { motif: 'alreadyEngaged' } : null;
 }
 
+/** Le porteur tient une station à bord d'un véhicule sans ponts (`vehiculeDeBord`) : il n'y marche pas. #7491 */
+export function refusABord(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  return vehiculeDeBord(roster, c, cat) ? { motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } } : null;
+}
+
 /** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier), ou la monture l'emporte
  *  (`refusDeLaMontureEmportee`). */
 export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
@@ -126,6 +133,14 @@ export function doitFuir(battle: Pick<BattleState, 'combatants'>, c: Combatant, 
   return isActionLocked(c, cat) || (!!monture && isControlledMount(monture, cat) && isActionLocked(monture, cat));
 }
 
+/** Le porteur ne peut pas marcher maintenant : à bord (`refusABord`), emporté par sa monture (`refusDeLaMontureEmportee`), ou
+ *  sans Mouvement à prendre (`refusDuMouvement`). */
+export function refusDeMarcher(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const mouvement = refusDuMouvement(battle, c, echelleDe(scene), cat);
+  return refusABord(battle.combatants, c, cat) ?? refusDeLaMontureEmportee(battle, c, cat)
+    ?? (mouvement && mouvement !== 'piedATerreRequis' ? { motif: mouvement, qui: nomDe(c) } : null);
+}
+
 /** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.354 */
 export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
   return effetsAgissants(c).some((effect) => effect.fleeForbidden) ? { motif: 'retenuAuCombat' } : null;
@@ -134,6 +149,11 @@ export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
 /** Le Mouvement du Tour est déjà entamé. */
 export function refusMouvementEntame(battle: Pick<BattleState, 'movementUsed'>): RaisonDuRefus | null {
   return (battle.movementUsed ?? 0) > 0 ? { motif: 'movementStarted' } : null;
+}
+
+/** Le Mouvement du Tour n'est pas à donner tout entier : aucun à dépenser, ou déjà entamé. */
+export function refusSansMouvementIntact(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  return refusSansMouvement(scene, battle, c, cat) ?? refusMouvementEntame(battle);
 }
 
 /** Un statut ne laisse que ramper (`gating.movement: 'crawl'`, LDB 16 l.35). */
@@ -157,7 +177,7 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), et du corps qui court, sa monture s'il est
  *  monté, hors de l'économie du Tour ; `gratuite` : elle ne prend pas l'Action qu'une Prière imposée retient. */
 function refusDeCourseDuPorteur(battle: BattleState, c: Combatant, gratuite: boolean, cat: Catalogue): RaisonDuRefus | null {
-  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSansCourse(mountOf(battle, c) ?? c, cat);
+  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSansCourse(mountOf(battle, c) ?? c, cat);
 }
 
 /** Une Course gratuite a déjà été courue ce Tour : une seule par Tour (`maison`, action `course`). CRB 034 l.39 */
@@ -189,8 +209,8 @@ export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Comba
 /** Verdict de la Charge (LDB 15 l.35-37), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const source = conditionGating(c, cat).interdit.get('melee');
-  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee: 'melee', source } : null) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c, cat)
-    ?? (doitFuir(battle, c, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null) ?? refusMouvementEntame(battle);
+  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee: 'melee', source } : null) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
+    ?? (doitFuir(battle, c, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null);
 }
 
 /** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les

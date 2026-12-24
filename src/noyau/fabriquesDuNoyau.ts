@@ -79,6 +79,7 @@ import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
 import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDeLaSolde } from './soldeDesTroupes';
+import { creerActionsDeLHumeur } from './humeurDesLieux';
 import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
@@ -156,7 +157,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
   | 'diriger' | 'dissiper' | 'donner' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
   | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
-  | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'juger' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
+  | 'incanter' | 'indemniser' | 'installer' | 'intimider' | 'jouer' | 'juger' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
@@ -210,6 +211,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'absents'
   | 'absorption'
   | 'accepter'
+  | 'acces'
   | 'accomplir'
   | 'achat'
   | 'acheteur'
@@ -217,6 +219,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'acquitte'
   | 'acquittee'
   | 'acrobaties'
+  | 'acte'
   | 'acteur'
   | 'action'
   | 'active'
@@ -291,6 +294,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'augmentations'
   | 'augmentee'
   | 'aura'
+  | 'auteur'
   | 'auto'
   | 'autour'
   | 'autre'
@@ -370,6 +374,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'change'
   | 'chanson'
   | 'chapitre'
+  | 'chaque'
   | 'charge'
   | 'charges'
   | 'charme'
@@ -407,6 +412,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'competences'
   | 'complet'
   | 'complete'
+  | 'complication'
   | 'composer'
   | 'compte'
   | 'concernes'
@@ -430,6 +436,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'contractee'
   | 'contre'
   | 'contrebande'
+  | 'contrecoup'
   | 'controle'
   | 'convalescence'
   | 'copier'
@@ -462,6 +469,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'curseur'
   | 'd'
   | 'dans'
+  | 'danseur'
   | 'de'
   | 'debaucher'
   | 'deblocage'
@@ -759,6 +767,8 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'intermede'
   | 'interrompue'
   | 'intimidation'
+  | 'intrigant'
+  | 'intrigue'
   | 'introuvable'
   | 'inventee'
   | 'inverse'
@@ -798,6 +808,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'lecture'
   | 'les'
   | 'levee'
+  | 'levier'
   | 'liberation'
   | 'liberer'
   | 'liee'
@@ -1004,6 +1015,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'placarde'
   | 'place'
   | 'plaie'
+  | 'plafond'
   | 'plancher'
   | 'planque'
   | 'plateau'
@@ -1142,6 +1154,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'repos'
   | 'repousse'
   | 'repousser'
+  | 'requis'
   | 'requise'
   | 'reserve'
   | 'resistance'
@@ -1171,6 +1184,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'riposte'
   | 'risque'
   | 'rituel'
+  | 'rival'
   | 'rivalite'
   | 'role'
   | 'roulade'
@@ -1225,6 +1239,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'solde'
   | 'solo'
   | 'sommation'
+  | 'son'
   | 'sort'
   | 'sorte'
   | 'sortie'
@@ -1236,6 +1251,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'specialisation'
   | 'spirituelle'
   | 'standing'
+  | 'station'
   | 'statut'
   | 'stock'
   | 'stupefiant'
@@ -1337,6 +1353,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'vapeur'
   | 'variable'
   | 'vdm'
+  | 'vecue'
   | 'vehicule'
   | 'vendre'
   | 'vendu'
@@ -1605,6 +1622,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLaGarde(get, set),
     ...creerActionsDesChefsDePoste(get, set),
     ...creerActionsDeLaSolde(get, set),
+    ...creerActionsDeLHumeur(get, set),
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
     ...creerActionsDuLieu(get, set),

@@ -1,4 +1,5 @@
 import { nommerChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 /** LDB 48. */
 import { z } from 'zod';
 import {
@@ -20,6 +21,9 @@ export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcani
 
 export const file = 'domains.json';
 export const famille = 'entite';
+
+/** Le passage qui porte un modificateur du Vent ou son annulation : adressé au livre, ou écrit ici. */
+const PROSE: ContexteProse = { type: 'domains', exigeProse: true };
 
 /** LDB 48. */
 export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
@@ -146,7 +150,7 @@ const doc = document(
       critFumbleOnTens: { label: 'critiques et maladresses sur les dizaines' },
     }).optional(),
     /** VDM 04 l.48-56 ; VDM 05 l.38-44 ; VDM 06 l.34-38 ; VDM 07 l.42-48 ; VDM 08 l.36-40 ; VDM 09 l.38-42 ; VDM 10 l.38-42 ; VDM 11 l.38-44. */
-    windModifiers: z.array(nommerChamps(z.strictObject({
+    windModifiers: z.array(nommerChamps(proseAdressable(z.strictObject({
       /** Tests portés par le modificateur. */
       tests: z.array(enumNomme({ incantation: 'Incantation', focalisation: 'Focalisation', 'seconde-vue': 'Seconde Vue' })).min(1),
       /** Delta de DR appliqué au Test. */
@@ -155,32 +159,28 @@ const doc = document(
        *  ABSENT = permanent. */
       when: z.array(domainCircumstanceSchema).min(1).optional(),
 
-      cancelledBy: nommerChamps(z.strictObject({
+      cancelledBy: nommerChamps(proseAdressable(z.strictObject({
         circumstance: domainCircumstanceSchema,
         requiresSkill: refOuSpec('skill').optional(),
         test: flowTestSchema,
         sustained: z.boolean().optional(),
         source: sourceRefSchema,
-        /** Passage RAW VERBATIM qui porte l'annulation (règle stricte 5). */
-        desc: z.string(),
-      }), {
+      }), PROSE), {
         circumstance: { label: 'circonstance' },
         requiresSkill: { label: 'Compétence requise' },
         test: { label: 'Test' },
         sustained: { label: 'maintenu' },
         source: { label: 'source' },
-        desc: { label: 'texte' },
+        ...META_PROSE,
       }).optional(),
       source: sourceRefSchema,
-      /** Passage RAW VERBATIM qui porte le modificateur (règle stricte 5). */
-      desc: z.string(),
-    }), {
+    }), PROSE), {
       tests: { label: 'Tests' },
       dr: { label: 'DR' },
       when: { label: 'condition' },
       cancelledBy: { label: 'annulation' },
       source: { label: 'source' },
-      desc: { label: 'texte' },
+      ...META_PROSE,
     })).optional(),
   },
   {

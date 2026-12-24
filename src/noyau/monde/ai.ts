@@ -22,6 +22,7 @@
  * ÉVITEMENT du DANGER (`dangerAt` : danger-map des héros, l'ennemi fuit les cases exposées) et COHÉSION
  * légère (ne pas s'isoler de l'escouade). Aucun nouveau MODIFICATEUR de combat n'est inventé.
  */
+import { traitsPortes } from '../../engine/talentsPossedes';
 import { campOf } from '../../engine/relations';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -74,12 +75,18 @@ import {
   spellActionValue,
   type OpEvalCtx,
   type SuitesDeLaTouche,
-  opValue,
   valeurNetteDeZone,
+  valeurDeLaManoeuvre,
+  opValue,
 } from './aiSpellValue';
+import { elanDe } from '../../engine/elan';
 import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
-import { spellEffectOps, spellOps, spellOpsVisees } from '../../engine/flowCore';
+import {
+  spellEffectOps,
+  spellOps,
+  spellOpsVisees,
+} from '../../engine/flowCore';
 import { gestesDesEffets } from '../../engine/gesteOffert';
 import type { GameOp } from '../../engine/ops';
 import { garanti } from '../../lib/garanti';
@@ -87,7 +94,7 @@ import { garanti } from '../../lib/garanti';
 import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { hasCondition, canTakeAction, pionsQuiBlessent, isActionLocked, restrictingConditions, COND, peutPrendrePourCible } from '../../engine/conditions';
+import { hasCondition, canTakeAction, pionsQuiBlessent, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
@@ -100,6 +107,7 @@ import {
   isTerritorial,
   isMindless,
   isStupid,
+  traitCapability,
 } from '../../engine/traits/dispatch';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/grapple';
@@ -605,7 +613,7 @@ function argmax(cands: Candidate[]): Candidate | null {
  *  d'une cible de l'IA part de là. #3045 ; RM 48 l.257-259 */
 export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'catalogue'>): Combatant[] {
   const ignores = effetsAgissants(input.enemy).flatMap((e) => (e.spell && e.passive?.some((o) => o.op === 'detourneDuLanceur') && (!e.detourneVers || input.heroes.some((h) => h.id === e.detourneVers)) ? [e.spell.casterId] : []));
-  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id) && peutPrendrePourCible(input.enemy, c, input.catalogue, input.ciblesDePulsion));
+  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id) && !traitCapability(c.traits, 'inattaquable', input.catalogue));
 }
 
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.110) : ceux de la bataille, à défaut l'escouade et
@@ -1252,17 +1260,17 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   let committingPrep = false;
 
   /** Ce que l'ennemi gagne à subir `ops` : un coût sur soi n'est pas un gain (#6035). */
-  const gainSurSoi = (ops: readonly GameOp[]): number => ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o))
+  const gainSurSoi = (ops: readonly GameOp[]): number => ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o, input.catalogue))
     .reduce((n, o) => n + opValue(o, enemy, enemy, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu }), 0);
 
   // === FORME DE COMBAT (op `transform`) — capacité SUR SOI octroyée par un trait (Métamorphose lycanthrope,
-  // Middenheim p.116). La forme alternative est un buff PERSISTANT : utilité = Σ `opValue` de ses ops (le
+  // Middenheim p.116). La forme alternative est un buff PERSISTANT : utilité = `valeurDeLaManoeuvre` (le
   // `transform` mesure le gain de combat réel du clone transformé). Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
-  for (const def of selfManeuversOf(enemy, input.catalogue)) {
+  for (const def of selfManeuversOf(traitsPortes(enemy, input.catalogue), input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    const v = gainSurSoi((def.effects ?? []).flatMap((e) => spellEffectOps(e.flow)));
+    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, lieu: input.lieu });
     if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });
   }
 

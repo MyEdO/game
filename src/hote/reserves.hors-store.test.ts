@@ -44,6 +44,15 @@ describe('les réserves que le testeur dépense sur son Test, et celles de sa fi
     expect(lues(z['fiche.porteur'][0]?.elements)).toEqual([DESTIN, CHANCE, RESILIENCE, DETERMINATION]);
   });
 
+  it('au survol, l’influence du jet dit la dépense qu’elle joue et ce qu’elle coûte (MyEdO/game#6888)', () => {
+    sousUnTest();
+    banc.actions.jetLancer('test');
+    const etat = banc.getState();
+    const z = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+    const couts = z['fenetre.gestes'].flatMap((e) => ('apercu' in e && e.apercu?.lignes ? [e.apercu.lignes.map((l) => l.valeur).join()] : []));
+    expect(couts).toContain(t('ecran.jet.cout.chance'));
+  });
+
   it('en 5e, la Chance et le Destin, que le modèle lit pour la Résilience, sur le Test comme sur la fiche', () => {
     const z = sousUnTest('5e');
     const jet = jetDuTesteur(z);

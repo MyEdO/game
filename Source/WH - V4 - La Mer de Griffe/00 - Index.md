@@ -10,7 +10,7 @@
 - [La côte des Bjornlings](<08 - La cote des Bjornlings.md>) — folio 59
 - [La classe Côtier](<09 - La classe Cotier.md>) — folio 64
 - [Le culte de Manann](<10 - Le culte de Manann.md>) — folio 81
-- [Le culte de Stromfels](<11 - Le culte de Stromfels.md>) — folio 89
+- [Le culte de Stromfels](<11 - Le culte de Stromfels.md>) — folio 88
 - [Navires et construction navale](<12 - Navires et construction navale.md>) — folio 93
 - [Navigation maritime](<13 - Navigation maritime.md>) — folio 104
 - [Navigation à bord de grands vaisseaux](<14 - Navigation a bord de grands vaisseaux.md>) — folio 122

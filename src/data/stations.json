@@ -1,0 +1,128 @@
+[
+  {
+    "id": "pont",
+    "type": "stations",
+    "label": "Pont",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 119,
+      "note": "MDG 13 l.730"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-la-coque",
+          "secOcc": 1,
+          "row": "Coque dégradée",
+          "col": "Effets",
+          "sum": "1ad77441d97d0d84"
+        }
+      ]
+    }
+  },
+  {
+    "id": "greement",
+    "type": "stations",
+    "label": "Gréement",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 118,
+      "note": "MDG 13 l.714"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-le-greement",
+          "secOcc": 1,
+          "row": "Gréement dégradé",
+          "col": "Effets",
+          "sum": "554acf53fe695d0c"
+        }
+      ]
+    }
+  },
+  {
+    "id": "nid-de-pie",
+    "type": "stations",
+    "label": "Nid-de-pie",
+    "requiresTrait": {
+      "id": "nid-de-pie"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.303"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nid-de-pie",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1c6430112a8f4936"
+        }
+      ]
+    }
+  },
+  {
+    "id": "avirons",
+    "type": "stations",
+    "label": "Avirons",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 120,
+      "note": "MDG 13 l.751"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-sur-les-avirons",
+          "secOcc": 1,
+          "row": "Bancs dispersés",
+          "col": "Effets",
+          "sum": "a62e72fe02a01a4f"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cale",
+    "type": "stations",
+    "label": "Cale",
+    "requiresTrait": {
+      "id": "cale"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.94"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "superstructure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "94e4c97e3f28736d"
+        }
+      ]
+    }
+  }
+]

@@ -698,7 +698,7 @@
     "label": "trappingsEnVente/bandesDe",
     "fichier": "src/data/schemas/catalogue/objets.ts",
     "concept": "vue des trappings OFFERTS au joueur : les instanciables ouverts par leur règle optionnelle (`gatedByRule`), moins les pièces d'armure qu'une armure d'une pièce remplace (`bandesDe`, sa règle active, armures de monture exclues)",
-    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`computeFreshStockLines`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresSousLesRegles`, `src/engine/items.ts`)",
+    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`tirerLeReassort`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresSousLesRegles`, `src/engine/items.ts`)",
     "verrou": "src/data/armure-regles-rapides.test.ts"
   },
   {
@@ -1555,6 +1555,15 @@
     "concept": "la Cible d’un Trait psy acquis envers une Cible, retenue par le porteur surfacé à l’étape `cibleAcquise` (`combat/triggeredTest.ts`) quand plusieurs s’offrent ou sans Cible par défaut, sinon la Cible par défaut posée d’office (`acquerirLeTrait`) ; le Trait d’un Trauma choisi à l’étape `traitDeTraumatisme`, sans défaut, avant sa Cible (`ouvrirLeTrauma`) ; seul poseur d’un Trait acquis envers une Cible et du fait `effet` de son octroi (`poserLeTraitAcquis`, par `grantPsychTrait`) ; seul point d’écriture d’une Terreur subie, par un combattant qui suit les règles de Personnage (`subirLaTerreur`, `followsCharacterRules`)",
     "perimetre": "Animosité sur un Destin dépensé (`combatSlice.ts`), Trauma sur une Ambition anéantie (Effet `ambitionLost`, `combatEffects.ts`), Phobie du noir sur une Terreur ratée (`combatFlow.ts`, `combat/turnHooks.ts`, `encounterPsychFlow.ts`, sa cause parmi les sources de la scène)",
     "verrou": "src/noyau/psych-acquisition.hors-store.test.ts"
+  },
+  {
+    "id": "accueilDuGroupe",
+    "type": "primitives.manifest",
+    "label": "accueilDuGroupe/visiteursEnVue/haisDuPnj/refusDInteragir/haisDeLInterlocuteur",
+    "fichier": "src/noyau/accueil.ts",
+    "concept": "l’accueil du groupe dans l’établissement à Échelon de sa scène : ses visiteurs, leur étiquette manquante, leurs identités d’emprunt et la table d’accueil du lieu (`accueilDuGroupe`), que la fiche d’un personnage de la scène reçoit en Traits dérivés à chaque lecture (`poserLAccueil`, `monde/accueil.ts`) ; le même accueil lu avant d’entrer, par établissement du lieu du groupe (`visiteursEnVue`) ; les héros que ce personnage refuse (`haisDuPnj`), le refus de parler ou de commercer quand il les refuse tous (`refusDInteragir`), et ceux qu’un Test du dialogue écarte (`haisDeLInterlocuteur`)",
+    "perimetre": "la fiche du PNJ de scène (`monde/sceneNpc.ts`), le Calme des gens à l’entrée (`encounterPsychFlow.ts`), la fiche du lieu (`lieuEnVue.ts`, `hotes/texte/vue.ts`), les Tests du dialogue (`combatEffects.ts`), la boutique et son Marchandage (`merchantFlow.ts`), les offres d’un personnage (`interactionsDExploration.ts`)",
+    "verrou": "src/noyau/accueil.hors-store.test.ts"
   },
   {
     "id": "schemaFieldConsumers",

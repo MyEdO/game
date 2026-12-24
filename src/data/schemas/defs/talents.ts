@@ -30,6 +30,8 @@ import {
   champsDuTestVise,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
+import { passifsDUneSpecSchema } from '../grammaire/passifsDUneSpec';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { ref, refs } from '../grammaire/ref';
 import { incompatibleSchema, metaDIncompatible } from '../grammaire/reference';
 import { surincantationDuDomaineSchema } from '../grammaire/sort';
@@ -105,7 +107,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite', 'rachat', 'incompatible'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'passiveParSpec', 'confereTrait', 'identite', 'rachat', 'incompatible'] as const;
 
 const doc = document(
   'talents',
@@ -117,7 +119,7 @@ const doc = document(
     specs: specsSchema.optional(),
     size: sizeCategorySchema.optional(),
     specsSource: specsSourceSchema.optional(),
-    /** EDOC 12 l.170-197 ; #3045 */
+    /** EDOC 12 l.170-192 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     grantSpecGroups: z.literal(true).optional(),
     /** LDB 46 l.177 ; VDM 02 l.190-192 */
@@ -133,6 +135,8 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    /** HEPG 19 l.25, l.27 ; HEPG 20 l.24-26 */
+    passiveParSpec: listeSansCle(z.array(passifsDUneSpecSchema).min(1)).optional(),
     /** ADE3 71 l.11 */
     aura: champsDAura(passifsDe()).optional(),
     combat: combatFeatureSchema.optional(),
@@ -167,8 +171,9 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     passive: {
       label: 'Effets passifs',
-      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent' } },
+      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent', ouvrirDesTalents: 'talent' } },
     },
+    passiveParSpec: { label: 'Effets passifs par spécialisation', hint: 'Joués par le seul porteur de l’une de ces spécialisations' },
     aura: { label: 'Aura', hint: 'Effets passifs que le Talent projette autour de son porteur' },
     combat: {
       label: 'Fonction de combat',

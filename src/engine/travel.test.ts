@@ -31,7 +31,7 @@ function hero(opts: { id?: string; movement?: number; enc?: number; endurance?: 
 }
 
 const vehiculeDeTest = (id: string, label: string, mouvement: number, tarif: number) => ({
-  id, type: 'vehicles' as const, label, source: { book: 'livre-de-base', page: 261 },
+  id, type: 'vehicles' as const, label, source: { book: 'livre-de-base', page: 261 }, voies: [{ voie: { id: 'terrestre' as const } }],
   travel: { movement: mouvement, classes: [{ id: 'ordinaire', label: 'Ordinaire', brassPerKm: tarif }] },
 });
 
@@ -178,10 +178,9 @@ describe('défauts RAW', () => {
   });
 });
 
-describe('unité de distance (#231 : MapRoute.km porte des MILLES en route sea)', () => {
+describe('unité de distance (#231 : MapRoute.km porte des MILLES en route de mer)', () => {
   it('distanceDeRoute garde la valeur exacte : terrestre en km, maritime en milles', () => {
     expect(distanceDeRoute(18.6, false)).toEqual({ valeur: 18.6, unite: 'km' });
-    expect(distanceDeRoute(18, undefined)).toEqual({ valeur: 18, unite: 'km' });
     expect(distanceDeRoute(480.4, true)).toEqual({ valeur: 480.4, unite: 'milles' });
   });
   it('libelleDeDistance arrondit et traduit l’unité', () => {

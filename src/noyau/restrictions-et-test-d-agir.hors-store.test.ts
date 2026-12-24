@@ -130,7 +130,7 @@ describe('un sort qui interdit d’attaquer', () => {
   });
 
   it('l’attaque gratuite d’un Talent n’est ni offerte ni comptée', () => {
-    const prises = () => { accorderLAttaqueGratuite(banc.getState, banc.setState, lu('h1'), { op: 'grantFreeAttack', when: 'immediate' } as never, { key: 'assaut', cap: 9, targetId: e1 } as never); return lu('h1').freeAttacksThisRound?.assaut ?? 0; };
+    const prises = () => { accorderLAttaqueGratuite(banc.getState, banc.setState, lu('h1'), { op: 'grantFreeAttack', when: 'immediate' } as never, { key: 'assaut', cap: 9, targetId: e1 } as never, {}); return lu('h1').freeAttacksThisRound?.assaut ?? 0; };
     expect(prises()).toBe(1);
     lancer('main-close', 'h1');
     expect(prises()).toBe(1);
@@ -140,7 +140,7 @@ describe('un sort qui interdit d’attaquer', () => {
     lu(e1).traits = [{ id: 'morsure', value: 5 }, { id: 'souffle', value: 5, arg: 'feu' }] as never;
     Object.assign(lu(e1), { advantage: elanFixe(4) });
     donnerUnTourNeuf(banc, e1);
-    const offertes = () => availableAttacks(s().scene, lu(e1), s().battle!, CAT).map((o) => o.kind).filter((k) => k !== 'arme');
+    const offertes = () => availableAttacks(s().scene, lu(e1), s().battle!, CAT).filter((o) => !o.refus).map((o) => o.kind).filter((k) => k !== 'arme');
     const libres = offertes();
     expect(libres).toEqual(expect.arrayContaining(['morsure', 'souffle']));
     lancer('main-close', e1);

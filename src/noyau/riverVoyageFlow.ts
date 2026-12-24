@@ -40,20 +40,23 @@ import {
   reparationTemporaireTient,
   appliquerLaReparationTemporaire,
   poserLaReparationTemporaire,
-  synchroniserAvariesDuNavire,
+  VOIE_D_EAU,
+  rechargerLesAvariesDuNavire,
 } from './seaVoyageFlow';
 import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
-import { vehicleCombatant } from '../engine/vehicle';
-import { propulsionDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
+import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
+import { propulsionsDuNavire } from '../engine/shipBuild';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
+import { hullNavalTraits, navalMoveMod } from '../engine/navalTraits';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
 import { partyCargoTotalEnc, nomDuNavire } from './carriers';
 import { peutTenter, possesses, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
-import { hasCondition, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
+import { hasCondition, poserLEtat, retirerLEtat } from '../engine/conditions';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { strandingPenaltyLine } from '../engine/seaPerils';
@@ -61,7 +64,7 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import { faitsDeCargaison } from './carriers';
 import { cargoTotalEnc, gaterLesLotsNonEtanches } from '../engine/cargo';
 import {
-  riverForces, riverWindEffect, drDuSavoirFluvial,
+  riverForces, riverWindEffect, type RiverWindEffect, drDuSavoirFluvial,
   riverDayKm, riverDriftKm, navPenaltyMods,
   driftNavPenalty, driftPctOfSpeed, horsDeControleDe,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes, findRiverPeril,
@@ -72,7 +75,19 @@ import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type ContexteDeTest, type Difficulty, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
-import { composeRollLabel, monoStep, choiceStep, dieStep, displayStep, pousseSi, tableStep, testeurDOffice, worldStep, type GroupeDuTest } from './rollSeam';
+import {
+  composeRollLabel,
+  idDansLaSequence,
+  monoStep,
+  choiceStep,
+  dieStep,
+  displayStep,
+  pousseSi,
+  tableStep,
+  testeurDOffice,
+  worldStep,
+  type GroupeDuTest,
+} from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte } from './monde/combatants';
@@ -84,8 +99,13 @@ import type { CascadeStep, CascadeStepMeta, PendingCascade } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
-import { shipLocationLabel } from '../engine/shipCritical';
-import { ouvrirLesCritiques } from './critiqueDeNavire';
+import {
+  mApresAvarie,
+  propulsionAvarieeDuNavire,
+  type PropulsionEnVigueur,
+  opsDuCritiqueDeNavire,
+} from '../engine/shipCritical';
+import { ouvrirLesCritiques, type FileDeCritiques } from './critiqueDeNavire';
 import { etapeDuVentVariable, forceDuJour } from './ventVariable';
 import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
@@ -110,18 +130,6 @@ import { type Applique } from '../engine/faits';
  *  l'instance (`SkillInstance.spec`), donc un libellé ne matche AUCUN personnage et le jaugerait à sa
  *  caractéristique nue (#1341). Le texte affiché se dérive de l'id par `specLabel`. */
 const SPEC = { constructionBateaux: 'construction-de-bateaux', charpentier: 'charpentier' } as const;
-
-/** LOCALISATIONS de Critique de bateau (clés des tables de `river-criticals.json`) — le type restreint
- *  rend le résolveur TOTAL : aucun repli sur l'id, donc aucune fuite de moteur-speak à l'écran. */
-export type RiverCritLocation = 'greement' | 'avirons' | 'gouvernail' | 'coque' | 'superstructure';
-/** Libellé JOUEUR d'une Localisation de bateau : le foyer est au moteur (`shipLocationLabel`), qui
- *  couvre les huit `ShipLocation` — les cinq d'ici en sont un sous-ensemble.
- *
- *  UNE entrée DIVERGE par LIVRE et se PRÉSERVE : la table fluviale dit « Rames » (`MSRC 7 l.56`,
- *  colonne Barque) là où la maritime dit « Avirons » (`MDG 13 l.575-582`). La surcharge est donc
- *  NOMINATIVE et locale au fluvial ; les quatre autres restent au foyer commun. */
-export const riverLocLabel = (loc: RiverCritLocation): PlayerText =>
-  (loc === 'avirons' ? t('fleuve.localisationRames') : shipLocationLabel(loc));
 
 /** État FLUVIAL d'un TravelPlan (route `river`) — persiste avec le plan. */
 export interface RiverVoyageState {
@@ -181,18 +189,18 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
   if (lines.length) get().ecrireAuJournal(lines);
 };
 
-/** Coque de campagne (Blessures persistées, #30) ou coque du mode choisi (MSRC 07 l.172-178). */
-function riverHull(vessel: Jeu['vessel'], ficheDeRoute: VehicleData, cat: Catalogue): Combatant | null {
+/** Coque de campagne (Blessures persistées, #30) ou coque du mode choisi, sur la voie `voie` (MSRC 07 l.172-178). */
+function riverHull(vessel: Jeu['vessel'], ficheDeRoute: VehicleData, voie: string | undefined, cat: Catalogue): Combatant | null {
   const ficheDeCampagne = vessel && entreeDe('vehicles', vessel.vehicleId, cat);
   const profilDeCampagne = ficheDeCampagne?.ship && ficheDeCampagne.hull ? ficheDeCampagne : undefined;
   const navire = profilDeCampagne ? vessel : undefined;
-  const coque = vehicleCombatant(profilDeCampagne ?? ficheDeRoute, navire?.uid, 'fluvial');
+  const coque = vehicleCombatant(profilDeCampagne ?? ficheDeRoute, navire?.uid, voie, cat);
   if (!coque) return null;
   coque.kind = 'heros';
   if (navire) {
     lierLaCoqueDeCampagne(coque, navire);
     coque.label = nomDuNavire(navire, cat);
-    synchroniserAvariesDuNavire(coque, navire, cat);
+    rechargerLesAvariesDuNavire(coque, navire, cat);
     coque.upgrades = navire.upgrades ? [...navire.upgrades] : undefined;
   }
   return coque;
@@ -215,17 +223,20 @@ export function coqueDeDescente(
   s: Pick<Jeu, 'party' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>,
   route: MapRoute, mode: TravelMode, cat: Catalogue = catalogueDuProcessus(),
 ): Combatant | null {
-  if (!route.river || !route.modes.includes(mode) || mode === 'pied' || mode === 'monture' || mode === 'mer') return null;
+  if (procedureDeLaVoie(route.voie?.id, cat) !== 'fleuve' || !route.modes.includes(mode) || mode === 'pied' || mode === 'monture' || mode === 'mer') return null;
   const fiche = entreeDe('vehicles', mode, cat);
   if (!fiche?.ship || !fiche.hull) return null;
   const { vessel } = s;
-  const coque = riverHull(vessel && navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat) ? null : vessel, fiche, cat);
+  const coque = riverHull(vessel && navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat) ? null : vessel, fiche, route.voie?.id, cat);
   return coque && hasBatelier(s.party, riverNavSkill(coque, cat), cat) ? coque : null;
 }
 
-/** MSRC 07 l.172-178 ; LDB 51 l.178. */
+/** Vitesse de la descente ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
+ *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.293 ; MDG 13 l.710-718, l.751-756 ; MSRC 12 l.21. */
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return route.speed?.[mode] ?? riverPropulsion(coque, cat).m;
+  const { m, avarie } = riverPropulsion(coque, cat);
+  const normale = m + navalMoveMod(hullNavalTraits(coque, cat), cat);
+  return route.speed?.[mode] ?? (avarie.bloque ? Math.max(0, normale) : mApresAvarie(normale, avarie));
 }
 
 export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence } = {}): TravelPlan | null {
@@ -262,7 +273,7 @@ function arriveRiver(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[]):
   const plan = garanti(travelPlan, to.id, 'descente qui accoste');
   const accoste = vessel && estBateauFluvial(vessel, catalogue) && estLeNavireDeCampagne(plan.vehicle, vessel);
   set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime), ...(accoste ? { vessel: { ...vessel, escale: to.id } } : {}) });
-  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux: 'fluvial' })]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux: 'fleuve' })]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   arriverAuLieu(get, set, to);
 }
@@ -272,7 +283,7 @@ function barreDuJour(get: Get): { test: { skill: RefDesignee }; groupe: GroupeDu
   const { party, travelPlan, catalogue } = get();
   const membres = equipageApte(party);
   const test = { skill: riverNavSkill(travelPlan?.vehicle, catalogue) };
-  const rameur = riverPropulsion(travelPlan?.vehicle, catalogue).mode === 'avirons'
+  const rameur = riverPropulsion(travelPlan?.vehicle, catalogue).propulsion.vent === 'autres'
     ? testeurDOffice({ membres }, test, 'role', catalogue)?.actor : undefined;
   return { test, groupe: { membres, ...(rameur ? { impose: rameur } : {}) } };
 }
@@ -347,7 +358,6 @@ const DERIVE = 'derive';
 const HORS_DE_CONTROLE = 'hors-de-controle';
 const ECHOUE = 'echoue';
 const NAUFRAGE = 'naufrage';
-const VOIE_D_EAU = 'voie-d-eau';
 const CHAVIRE = 'chavire';
 
 /** Le geste `geste` sur les États de la coque du trajet, rendu visible au store : rend ses faits. MSRC 07 l.40-41, l.78-82,
@@ -373,22 +383,21 @@ function etapeDeBarre(
   return monoStep({ ...etape, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => drDuSavoirFluvial(barreur, catalogue), whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
-/** Compétence de Navigation de la coque `hull` : la première de ses `competencesDuPilote`, celle de sa propulsion
- *  principale, que le schéma de véhicule garantit (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
-function riverNavSkill(hull: Combatant | undefined, cat: Catalogue): RefDesignee {
-  return garanti(competencesDuPilote(hull?.creatureId, hull?.upgrades, cat)[0], hull?.creatureId, 'propulsion de l’embarcation');
+/** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
+function riverNavSkill(hull: CombatantEnVoie | undefined, cat: Catalogue): RefDesignee {
+  return riverPropulsion(hull, cat).competence;
 }
 
-/** Les Compétences de pilote du bateau fluvial `vehicleId` aux améliorations `upgrades`, une par propulsion FLUVIALE
- *  de sa fiche (`propulsionDuNavire`, voile puis avirons), sans doublon. LDB 09 l.442, l.569-571 ; MSRC 07 l.11-17 ; PUR. */
+/** Les Compétences de pilote du bateau fluvial `vehicleId` aux améliorations `upgrades`, une par propulsion
+ *  (`propulsionsDuNavire`), sans doublon. LDB 09 l.442, l.569-571 ; MSRC 07 l.11-17 ; PUR. */
 export function competencesDuPilote(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue): RefDesignee[] {
-  const competences = (['voile', 'avirons'] as const).flatMap((mode) => propulsionDuNavire(vehicleId, upgrades, 'fluvial', mode, cat)?.competence ?? []);
-  return competences.filter((c, i) => competences.findIndex((d) => d.id === c.id) === i);
+  const competences = propulsionsDuNavire(vehicleId, upgrades, premiereVoie(vehicleId, cat), cat).map((p) => p.competence);
+  return competences.filter((c, i) => competences.findIndex((d) => d.id === c.id && d.spec === c.spec) === i);
 }
 
-/** Propulsion FLUVIALE de la coque `hull` (MSRC 12 l.255). PUR. */
-function riverPropulsion(hull: Combatant | undefined, cat: Catalogue): PropulsionDuNavire {
-  return garanti(propulsionDuNavire(hull?.creatureId, hull?.upgrades, 'fluvial', undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
+/** Propulsion en vigueur de la coque `hull` sur sa voie, que le schéma de véhicule garantit. MSRC 12 l.255 ; MDG 13 l.715-718, l.751-756. PUR. */
+function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): PropulsionEnVigueur {
+  return garanti(propulsionAvarieeDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, hull?.critEntriesSuffered, undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
 }
 
 /** MSRC 07 l.11-41/119-125 */
@@ -402,18 +411,19 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
 
   const { catalogue } = get();
   const vent = ventDuJour(river);
-  const eff = riverWindEffect(vent.force, vent.direction, catalogue);
-  // MSRC 07 l.21-33
+  // MSRC 07 l.21-33 ; MSRC 12 l.255
+  const { propulsion, avarie } = riverPropulsion(coque, catalogue);
+  const eff: RiverWindEffect = propulsion.vent ? riverWindEffect(vent.force, vent.direction, catalogue) : {};
   logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', ...vent }));
 
   const baseKm = vitesseDeDescente(route, plan.mode, coque, catalogue) * baseHoursPerDay(worldMap);
   const competence = barreDuJour(get).test.skill;
 
-  // MSRC 07 l.38, l.41, l.78-82
+  // MSRC 07 l.38, l.41, l.78-82 ; MDG 13 l.715-718, l.751-756
   const derivant = hasCondition(coque, DERIVE, catalogue);
   const horsDeControle = hasCondition(coque, HORS_DE_CONTROLE, catalogue);
   const dayCtx: RiverDayContext = {
-    baseKm, pourcentageDuVent: eff.pourcentage ?? 0, forceDrift: !!eff.derive || horsDeControle || derivant,
+    baseKm, pourcentageDuVent: eff.pourcentage ?? 0, forceDrift: !!eff.derive || horsDeControle || derivant || avarie.bloque,
     louvoyage: !!eff.louvoyage,
   };
   set({ travelPlan: { ...get().travelPlan!, river: { ...river, day: dayCtx } } });
@@ -440,7 +450,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   }
 
   // MSRC 07 l.13/15/38/41
-  const navDerive = !!eff.derive || derivant;
+  const navDerive = !!eff.derive || derivant || avarie.bloque;
   const navigation = etapeDeBarre(get, {
     id: 'fleuve-navigation', kind: 'fleuveNavigation', label: composeRollLabel(undefined, t('step.navigation'), { skill: competence }, catalogue),
     icon: 'voyage/navire-a-voile', difficulty: navBaseDifficulty(catalogue), surLaCible: navPenaltyMods({ derive: navDerive, horsDeControle }, catalogue),
@@ -631,14 +641,24 @@ function redresserOuCouler(get: Get, set: Set, source: CascadeStep, round: numbe
   return { applique: [...applique, ...sinkBoat(get, set, { libelle: t('fleuve.naufrageSansRedressement', { be }) })] };
 }
 
-/** Le Coup Critique de bateau à la localisation `location` sur la coque du trajet, par la porte des Critiques de navire,
- *  puis la réparation d'une voie d'eau ouverte (`holeBoat`), derrière l'épreuve de l'équipage. MSRC 07 l.72-94, l.101 */
-function applyBoatCritical(get: Get, set: Set, location: RiverCritLocation, idPrefix: string): Applique {
-  const coque = get().travelPlan!.vehicle!;
-  const voiesAvant = stacks(coque, VOIE_D_EAU, get().catalogue);
-  const applique = ouvrirLesCritiques(get, set, { coqueId: coque.id, file: [location] });
-  return stacks(coque, VOIE_D_EAU, get().catalogue) > voiesAvant ? [...applique, ...holeBoat(get, set, idPrefix)] : applique;
+/** Le Coup Critique de bateau à la localisation `ou` de la coque du trajet. MSRC 07 l.72-94, l.101 */
+const subirLeCritique = (get: Get, set: Set, ou: FileDeCritiques['file'][number]): Applique =>
+  ouvrirLesCritiques(get, set, { coqueId: get().travelPlan!.vehicle!.id, file: [ou] });
+
+/** Retire du registre de la coque du trajet, et du navire de campagne qu'elle porte, les Critiques `cles`. MSRC 07 l.107-117 */
+function oublierLesCritiques(get: Get, set: Set, cles: readonly string[]): void {
+  const { travelPlan, vessel } = get();
+  const coque = travelPlan!.vehicle!;
+  const restants = [...(coque.critEntriesSuffered ?? [])];
+  for (const cle of cles) restants.splice(restants.indexOf(cle), 1);
+  coque.critEntriesSuffered = restants;
+  set({ travelPlan: { ...travelPlan! }, ...(vessel && estLeNavireDeCampagne(coque, vessel) ? { vessel: { ...vessel, criticals: [...restants] } } : {}) });
 }
+
+/** Les Critiques de la coque du trajet dont la rangée pose un des États `etats`. */
+const critiquesQuiPosent = (get: Get, etats: readonly string[]): string[] =>
+  (get().travelPlan!.vehicle!.critEntriesSuffered ?? []).filter((cle) =>
+    opsDuCritiqueDeNavire(cle, get().catalogue).some((op) => op.op === 'condition' && etats.includes(op.id.id)));
 
 /** Le Test de détection d'un péril du fleuve par le barreur. MSRC 7 l.136 */
 const AGILITE: TestDesigne = { characteristic: 'agilite' };
@@ -658,21 +678,24 @@ function gaterLaCargaison(get: Get, set: Set): Applique {
   return faitsDeCargaison(get(), vessel.uid, pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(lots), { libelle: t('fleuve.voieDEau') });
 }
 
-/** Coque PERCÉE : la cargaison prend l'eau, puis la réparation temporaire de la brèche, étape tenue par qui peut la
- *  tenter ; sans personne, le bateau sombre. MSRC 07 l.101-105, l.113-117 */
-function holeBoat(get: Get, set: Set, idPrefix: string): Applique {
-  const applique = gaterLaCargaison(get, set);
-  const { catalogue } = get();
-  const minutes = holeSinkMinutes(effectiveChar(get().travelPlan!.vehicle!, 'endurance', catalogue));
+/** La coque `coque` PERCÉE en descente : la cargaison prend l'eau, puis la réparation temporaire de la brèche, étape tenue
+ *  par qui peut la tenter ; sans personne, le bateau sombre. MSRC 07 l.101-105, l.113-117 */
+export function holeBoat(get: Get, set: Set, coque: Combatant): Applique {
+  const { travelPlan, party, catalogue } = get();
+  if (!travelPlan?.river || travelPlan.vehicle !== coque) return [];
+  const cargaison = gaterLaCargaison(get, set);
+  const minutes = holeSinkMinutes(effectiveChar(coque, 'endurance', catalogue));
   const st = monoStep({
-    id: `${idPrefix}-hole`, kind: 'fleuveReparationDeBreche', icon: 'voyage/reparer',
+    id: idDansLaSequence(get, 'fleuve-breche', accueilDuMonde(get())), kind: 'fleuveReparationDeBreche', icon: 'voyage/reparer',
     label: t('step.fleuveReparationDeBreche'), difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue),
-    groupe: { membres: get().party }, test: VOIES_DU_CALFAT,
+    groupe: { membres: party }, test: VOIES_DU_CALFAT,
     stake: stakeRef('voyage', 'fleuve-calfatage', { values: { minutes } }, catalogue),
   }, catalogue);
-  if (!st) return [...applique, entreeDeRefus({ motif: 'reparationNonTentable', reparation: 'breche' }), ...sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') })];
-  pushStep(set, st, accueilDuMonde);
-  return applique;
+  if (st) {
+    pushStep(set, st, accueilDuMonde);
+    return cargaison;
+  }
+  return [...cargaison, entreeDeRefus({ motif: 'reparationNonTentable', reparation: 'breche' }), ...sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') })];
 }
 
 /** Le bateau COULE sous la cause `source` : voyage perdu (le groupe reste au point de départ). MSRC 07 l.40, l.103 */
@@ -742,8 +765,7 @@ const FORCE_DE_RENFLOUAGE: TestDesigne = { characteristic: 'force' };
 function echouagePenalty(get: Get): ModLine | null {
   const etat = get();
   const coque = etat.travelPlan!.vehicle!;
-  const vehicule = entreeDe('vehicles', coque.creatureId, etat.catalogue);
-  const bateau = vehicule?.ship?.fluvialEnc ?? vehicule?.enc ?? 0;
+  const bateau = entreeDe('vehicles', coque.creatureId, etat.catalogue)?.enc ?? 0;
   return strandingPenaltyLine(bateau, partyCargoTotalEnc(etat, etat.catalogue), RULE_REF['navigation-echouage']);
 }
 
@@ -914,6 +936,7 @@ const APPLIERS = {
   fleuveReparationDeCommande: (get, set, step) => {
     if (!step.result?.success) return;
     const source = { libelle: t('step.riverRepair') };
+    oublierLesCritiques(get, set, critiquesQuiPosent(get, [DERIVE, HORS_DE_CONTROLE]));
     return { applique: etatDuBateau(get, set, (coque, cat) => [DERIVE, HORS_DE_CONTROLE].flatMap((id) =>
       (hasCondition(coque, id, cat) ? retirerLEtat(coque, id, 'tous', cat, source) : []))) };
   },
@@ -951,7 +974,7 @@ const APPLIERS = {
   fleuveGreement: (get, set, step) => {
     if (step.result?.success) return;
     const refus = step.result ? [] : [entreeDeRefus(refusPersonneNePeutTenter(barreDuJour(get).test))];
-    const applique = [...refus, ...applyBoatCritical(get, set, 'greement', step.id), ...perdreLeControle(get, set)];
+    const applique = [...refus, ...subirLeCritique(get, set, chavirageDe(get().catalogue).failCritLocation), ...perdreLeControle(get, set)];
     patchDay(get, set, { forceDrift: true });
     return { applique };
   },
@@ -1008,7 +1031,7 @@ const APPLIERS = {
     if (!obstacle || !step.de?.result) return;
     return { insert: [garanti(dieStep({
       id: `${step.id}-blessures`, kind: BLESSURES_DU_BARRAGE, worldOwner: true, icon: 'nautique/bois-flottant', label: t('fleuve.blessuresDuBarrage'),
-      spec: { ...obstacle.wounds.dice }, unite: 'Blessures', meta: { perilId, endurance: step.de.result.total * obstacle.enduranceMult },
+      spec: { ...obstacle.wounds.dice }, unite: 'Blessure(s)', meta: { perilId, endurance: step.de.result.total * obstacle.enduranceMult },
     }), step.id, 'dé des Blessures du barrage')] };
   },
   [BLESSURES_DU_BARRAGE]: (get, _set, step, _hero, ctx) => {
@@ -1070,6 +1093,7 @@ const APPLIERS = {
     if (!step.result.success) return { applique: sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') }) };
     const { wounds } = get().travelPlan!.vehicle!;
     const source = { libelle: t('step.fleuveReparationDeBreche') };
+    oublierLesCritiques(get, set, critiquesQuiPosent(get, [VOIE_D_EAU]).slice(0, 1));
     const applique = [
       ...etatDuBateau(get, set, (c, cat) => retirerLEtat(c, VOIE_D_EAU, 1, cat, source)),
       ...poserLaReparationTemporaire(get, set, source), // MSRC 7 l.117
@@ -1077,7 +1101,7 @@ const APPLIERS = {
     if (wounds.current >= wounds.max) return { applique };
     return { applique, insert: [garanti(dieStep({
       id: `${step.id}-blessures`, kind: BLESSURES_DU_CALFATAGE, worldOwner: true, icon: 'voyage/reparer', label: t('step.fleuveReparationDeBreche'),
-      spec: { ...navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair.dice }, unite: 'Blessures',
+      spec: { ...navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair.dice }, unite: 'Blessure(s)',
     }), step.id, 'dé du calfatage')] };
   },
   [BLESSURES_DU_CALFATAGE]: (get, set, step) => {
@@ -1088,7 +1112,7 @@ const APPLIERS = {
   },
   [CHANCE_DE_BRECHE]: (get, set, step) => {
     if (!step.result?.success || aCoule(get)) return;
-    return { applique: applyBoatCritical(get, set, 'coque', step.id) };
+    return { applique: subirLeCritique(get, set, 'parDefaut') };
   },
   [CHANCE_D_ECHOUAGE]: (get, set, step) => {
     if (!step.result?.success || aCoule(get)) return;

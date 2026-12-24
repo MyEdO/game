@@ -58,6 +58,7 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
     case 'si': return de([evalCondition(f.condition, cc) ? f.alors : f.sinon]);
     case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
     case 'choix': return de([f.oui, f.non]);
+    case 'pourChaque': return null;
   }
 }
 

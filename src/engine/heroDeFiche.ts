@@ -27,6 +27,7 @@ import { apportsDesTalents } from './talentsPossedes';
 import type { FabriqueDId } from './fabriqueDId';
 import { tableTotale } from '../lib/tableTotale';
 import { porteurDeLEspece } from './trappingChoices';
+import { priseDeLOption, reposerLesOptions, sujetDesOptions, type PriseDOption, type ReferenceDOption } from './optionsDeCreation';
 import { cleDeProgression, especeDuModele } from './modeleDeProgression';
 
 /** Une fiche de héros imprimée, en ids. */
@@ -56,6 +57,8 @@ export interface FicheDeHeros {
   apparence?: CreateHeroOptions['apparence'];
   /** La variante d'espèce (`poseDeLaVariante`), seule source de ce qu'elle apporte. #6003 */
   variante?: ReferenceDeVariante;
+  /** Les options de création prises (`reposerLesOptions`). #7492 */
+  options?: readonly ReferenceDOption[];
 }
 
 /** Les désignations des emplacements « (Au choix) » de chaque carrière du parcours de `fiche`, aux Niveaux atteints : ses
@@ -99,17 +102,26 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, porteur: Parameters<typeof con
  *  assemble : la fiche ne porte pas le sien. #6003 */
 export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId'>, cat: Catalogue) => especeDuModele(cleDeProgression({}), fiche.speciesId, cat);
 
-/** Ce que `heroDeFiche` juge de la fiche : son espèce, sa variante offerte (`poseDeLaVariante`) et son parcours
- *  (`refusDuParcours`), puis ses Talents, chacun jugé par `refusDeLaPrise`. */
-type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante'>;
+/** Ce que `heroDeFiche` juge de la fiche : son espèce, sa variante offerte (`poseDeLaVariante`), son parcours
+ *  (`refusDuParcours`) et ses options offertes (`priseDeLOption`), puis ses Talents, chacun jugé par `refusDeLaPrise`. */
+type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante' | 'options'>;
 
 /** Les Caractéristiques stockées et les Talents acquis de `fiche`, ou la faute qui la refuse. */
-function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: Characteristics; talents: TalentInstance[] } | { refus: FauteDeDonnee } {
+function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: Characteristics; talents: TalentInstance[]; prises: PriseDOption[] } | { refus: FauteDeDonnee } {
   const espece = especeDeLaFiche(fiche, cat);
   if (!espece) return { refus: { motif: 'ficheEspeceInconnue', espece: fiche.speciesId } };
   if (fiche.variante && !poseDeLaVariante(espece, fiche.variante, cat)) return { refus: { motif: 'ficheVarianteNonOfferte', variante: fiche.variante.facultatif } };
   const refus = refusDuParcours(fiche.parcours, porteurDeLEspece(espece, cat), cat);
   if (refus) return { refus };
+  const prises: PriseDOption[] = [];
+  if (fiche.options?.length) {
+    const sujet = sujetDesOptions({ speciesId: fiche.speciesId, careerId: Object.keys(fiche.parcours.carrieres)[0] }, cat);
+    for (const ref of fiche.options) {
+      const prise = priseDeLOption(ref, sujet, cat);
+      if (!prise) return { refus: { motif: 'ficheOptionNonOfferte', option: ref.id } };
+      prises.push(prise);
+    }
+  }
 
   // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.494) : retirés AVANT l'acquisition, dont le
   // Maxi (LDB 10 l.17) les relit par `caracDeProfil`.
@@ -127,7 +139,7 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
       acquerirTalent(porteur, t, cat);
     }
   }
-  return { characteristics, talents: [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec)) };
+  return { characteristics, prises, talents: [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec)) };
 }
 
 /** La faute qui refuse la fiche `fiche` sous `cat` (`acquisDeLaFiche`), `undefined` si `heroDeFiche` l'assemble. */
@@ -142,7 +154,7 @@ export function refusDeLaFiche(fiche: FicheJugee, cat: Catalogue = catalogueDuPr
 export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const acquis = acquisDeLaFiche(fiche, cat);
   if ('refus' in acquis) throw new Error(`Fiche « ${fiche.id} » : ${texteDeLaFaute(acquis.refus)}`);
-  const { characteristics, talents } = acquis;
+  const { characteristics, talents, prises } = acquis;
   const espece = especeDeLaFiche(fiche, cat)!;
   const actuelle = carriereActuelle(fiche.parcours)!;
 
@@ -151,7 +163,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const variante = fiche.variante && garanti(poseDeLaVariante(espece, fiche.variante, cat), fiche.variante.facultatif, 'variante offerte');
   const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat), talents };
 
-  return assemblerLeHeros({
+  const hero = assemblerLeHeros({
     espece: structuredClone(espece), // #2097
     career: actuelle.id,
     careerLevel: actuelle.niveau,
@@ -172,4 +184,6 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     apparence: fiche.apparence,
     variante,
   }, cat);
+  reposerLesOptions(hero, prises, idNeuf, cat);
+  return hero;
 }
