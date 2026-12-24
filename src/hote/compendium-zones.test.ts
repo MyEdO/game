@@ -25,7 +25,7 @@ const competence = (id: string, label: string, book: string, coeur?: '4e' | '5e'
 const CAT = catalogueDeTest({
   'books.json': [livre('livre-de-test', 'LDT'), livre('autre-livre', 'AL')],
   'characteristics.json': [{ id: 'force', type: 'characteristics', label: 'Force', desc: 'Caractéristique de fixture.', abr: 'F', nature: 'roll', source: { book: 'livre-de-test', page: 1 } }],
-  'talents.json': [{ id: 'negociateur', type: 'talents', label: 'Négociateur', desc: 'Talent de test.', source: { book: 'livre-de-test', page: 1 }, max: 1, test: { raw: 'Calibrage', matches: [{ skill: { id: 'calibrage' } }] } }],
+  'talents.json': [{ id: 'negociateur', type: 'talents', label: 'Négociateur', desc: 'Talent de test.', source: { book: 'livre-de-test', page: 1 }, max: 1, test: { raw: 'Calibrage', matches: [{ skill: { id: 'calibrage' }, donne: 'drParNiveau' }] } }],
   [fichierDesCompetences]: [
     competence('calibrage', 'Calibrage', 'livre-de-test'), competence('arrimage', 'Arrimage', 'livre-de-test'),
     competence('marchandage', 'Marchandage', 'autre-livre', '4e'), competence('marchandage-5e', 'Marchandage (5e)', 'autre-livre', '5e'),

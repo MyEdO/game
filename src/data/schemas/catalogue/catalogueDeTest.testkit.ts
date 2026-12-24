@@ -167,7 +167,7 @@ export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'dissipation', type: 'regles', label: 'Dissipation', desc: 'Dissipation de fixture.', source: { book: 'livre-de-base', page: 237 }, drDeSonPropreSort: 0,
     variants: [{ when: SOUS_VDM, source: DE_VDM, drDeSonPropreSort: 1 }, { when: { coeur: '5e' }, source: DU_CRB, drDeSonPropreSort: 1 }] },
   { id: 'niveaux-de-talent', type: 'regles', label: 'Niveaux d’un Talent', desc: 'Niveaux de fixture.', source: { book: 'livre-de-base', page: 132 }, drParNiveau: 1,
-    variants: [{ when: { coeur: '5e' }, source: DU_CRB, drParNiveau: 0 }] },
+    variants: [{ when: { coeur: '5e' }, source: DU_CRB, drParNiveau: null }] },
 ];
 
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */

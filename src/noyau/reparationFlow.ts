@@ -5,11 +5,10 @@ import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { itemLabel, objetTenu } from '../engine/items';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { degatsSubis, diviseurDeReparation, heuresDeReparation, paARendre, remettreEnEtat, reparationParUnHeros } from '../engine/repair';
-import type { Combatant, ItemInstance } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type ItemInstance } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { regleActive } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { garanti } from '../lib/garanti';
 import { refusDAcces } from '../engine/flowCore';
@@ -43,7 +42,7 @@ export function objetPorte(s: EtatDeReparation, uid: string): { porteurId: strin
 
 /** Le travail d'un héros sur l'objet porté `porte` : le réparer, ou (`ajuster`) l'ajuster au héros qui le porte, `pour` ;
  *  ce qu'il demande (`reparationParUnHeros`), et son Test étendu, vers `drParPoint` DR par point à rendre (`paARendre`), à la
- *  Difficulté de la réparation ou, d'une armure, à celle d'ADE3 (`armures-ade3`) ; `enHeures` : sans Test ; `undefined` : aucun.
+ *  Difficulté de la réparation ; `enHeures` : sans Test ; `undefined` : aucun.
  *  LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.17-24 ; CRB 031 l.17, l.21 */
 function travailDeReparation(s: EtatDeReparation, { item, heros }: { item: ItemInstance; heros?: Combatant }, ajuster: boolean) {
   const cat = catalogueDu(s);
@@ -51,13 +50,12 @@ function travailDeReparation(s: EtatDeReparation, { item, heros }: { item: ItemI
   const reparation = ajuster && !pour ? undefined : reparationParUnHeros(item, cat, pour);
   if (!reparation) return undefined;
   const armure = item.kind === 'armor';
-  const difficulte = reparation.difficulte ?? (armure && regleActive('armures-ade3', cat) ? 'intermediaire' : undefined);
   const test: Extract<Effect, { type: 'extendedTest' }> = {
-    type: 'extendedTest', skill: reparation.metier, difficulty: difficulte ?? 'intermediaire',
+    type: 'extendedTest', skill: reparation.metier, difficulty: reparation.difficulte ?? DIFFICULTE_PAR_DEFAUT,
     label: t(pour ? 'ajustement.titre' : 'reparation.titre', { objet: itemLabel(item, cat) }), drCible: reparation.drParPoint * paARendre(item, cat, pour),
     stake: stakeRef('flux', armure ? 'reparation-d-armure' : 'reparation-d-arme', undefined, cat),
   };
-  return { pour, reparation, test, enHeures: difficulte === undefined, ...(pour ? {} : { contexte: 'reparation' as const }) };
+  return { pour, reparation, test, enHeures: reparation.difficulte === undefined, ...(pour ? {} : { contexte: 'reparation' as const }) };
 }
 
 /** L'objet `uid` qu'un héros du groupe peut travailler une heure, ou son refus : l'inventaire fermé, le temps qui ne peut pas

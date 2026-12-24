@@ -542,6 +542,7 @@
         "spec": "forgeron"
       },
       "drParPoint": 10,
+      "difficulte": "intermediaire",
       "when": {
         "kind": "any",
         "of": [
@@ -595,6 +596,24 @@
         "when": {
           "coeur": "4e",
           "rule": "armures-ade3"
+        },
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "tailleur"
+          },
+          "drParPoint": 5,
+          "difficulte": "intermediaire",
+          "when": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels"
+            },
+            "portee": "compagnie"
+          },
+          "refus": {
+            "texte": "Réparer cette armure demande des Outils professionnels, que personne ne porte dans la compagnie."
+          }
         },
         "source": {
           "book": "archives-de-l-empire-3",
@@ -691,6 +710,24 @@
         "when": {
           "coeur": "4e",
           "rule": "armures-ade3"
+        },
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "tailleur"
+          },
+          "drParPoint": 5,
+          "difficulte": "intermediaire",
+          "when": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels"
+            },
+            "portee": "compagnie"
+          },
+          "refus": {
+            "texte": "Réparer cette armure demande des Outils professionnels, que personne ne porte dans la compagnie."
+          }
         },
         "source": {
           "book": "archives-de-l-empire-3",
@@ -798,6 +835,36 @@
         "when": {
           "coeur": "4e",
           "rule": "armures-ade3"
+        },
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "drParPoint": 10,
+          "difficulte": "intermediaire",
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer cette armure demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+          }
         },
         "source": {
           "book": "archives-de-l-empire-3",
@@ -917,6 +984,7 @@
         "spec": "tailleur"
       },
       "drParPoint": 7,
+      "difficulte": "intermediaire",
       "when": {
         "kind": "hasItem",
         "objet": {
@@ -969,6 +1037,67 @@
         "when": {
           "coeur": "4e",
           "rule": "armures-ade3"
+        },
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "drParPoint": 15,
+          "difficulte": "intermediaire",
+          "when": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "outils-professionnels"
+                    },
+                    "portee": "compagnie"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "outils-professionnels-forgeron"
+                    },
+                    "portee": "compagnie"
+                  }
+                ]
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "atelier"
+                    },
+                    "portee": "compagnie"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "atelier-forgeron"
+                    },
+                    "portee": "compagnie"
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "forgeron"
+                    ],
+                    "min": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer une armure de plate demande des Outils professionnels de forgeron et un atelier : celui que porte la compagnie, ou un forgeron au lieu."
+          }
         },
         "source": {
           "book": "archives-de-l-empire-3",

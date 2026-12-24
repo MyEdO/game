@@ -24,7 +24,7 @@ const blessuresDUneTaille = structureDuDomaine(nommerChamps(z.strictObject({
   facteur: z.number().int().min(1),
   plancher: z.number().int().min(1).optional(),
 }), {
-  termes: { label: 'termes', hint: 'Leur somme fait les Blessures avant le facteur' },
+  termes: { label: 'termes', hint: 'Leur somme fait les Blessures avant le facteur', neuve: [{ n: 1 }] },
   facteur: { label: 'facteur' },
   plancher: { label: 'minimum', hint: 'Vide : aucun' },
 }), DU_BAREME_DES_TAILLES);

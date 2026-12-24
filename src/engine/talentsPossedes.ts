@@ -1,5 +1,4 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -193,8 +192,7 @@ export function matchApplies(
 }
 
 /** Le DR qu'un Niveau de Talent donne au Test réussi que vise sa ligne « Tests ». LDB 10 l.19 ; CRB 021 l.5 */
-const drParNiveauDeTalent = (cat: Catalogue): number =>
-  garanti(entreeDe('regles', 'niveaux-de-talent', cat)?.drParNiveau, 'niveaux-de-talent', 'DR par Niveau de Talent');
+const drParNiveauDeTalent = (cat: Catalogue): number => entreeDe('regles', 'niveaux-de-talent', cat)?.drParNiveau ?? 0;
 
 /** La ligne « Tests » du Talent `def` à montrer sous `cat` ; `null` quand rien n'y joue : aucun match n'y donne quoi que ce
  *  soit, et le Niveau n'y vaut aucun DR. LDB 10 l.19 ; CRB 021 l.5 */

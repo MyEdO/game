@@ -243,7 +243,7 @@ const doc = document(
     /** VDM 02 l.186 ; CRB 070 l.155 */
     drDeSonPropreSort: z.number().int().nonnegative().optional(),
     /** LDB 10 l.19 ; CRB 021 l.5 */
-    drParNiveau: z.number().int().nonnegative().optional(),
+    drParNiveau: z.number().int().positive().optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
     /** LSS 38 l.13-27 */
@@ -332,7 +332,7 @@ const doc = document(
     perteDeFocalisation: { label: 'Perte de Focalisation', hint: 'Ce que la Maladresse ou l’interruption retire de la réserve ; absente : l’interruption la vide, la Maladresse la laisse' },
     etatInterrompt: { label: 'Interruption par un État', hint: 'Vrai : subir un État interrompt la Focalisation comme subir des Dégâts' },
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
-    drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests »' },
+    drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests » ; absent : aucun' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
     integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
@@ -355,6 +355,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    nullables: ['drParNiveau'],
     affinerEntree: (entree) => entree.superRefine((regle, ctx) => {
       const duStatut = (regle.variantOf ?? regle.id) === REGLE_DU_STATUT;
       if (regle.opinionsExtremes && !duStatut) ctx.addIssue({ code: 'custom', path: ['opinionsExtremes'], message: `\`opinionsExtremes\` ne se lit que sur la règle « ${REGLE_DU_STATUT} ».` });

@@ -370,7 +370,7 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   const AU_DR = idDeFixture('talent', 'talent-au-dr-des-tests-de-magie');
   poserLeDataset('talents', (livre) => [...livre, {
     id: AU_DR, type: 'talents', label: 'Au DR', max: 2, source: { book: 'core-rulebook-5e', page: 1 },
-    test: { raw: 'Tests de magie', matches: [{ skill: { id: 'langue', spec: 'magick' } }, { skill: { id: 'focalisation' } }] },
+    test: { raw: 'Tests de magie', matches: [{ skill: { id: 'langue', spec: 'magick' }, donne: 'drParNiveau' }, { skill: { id: 'focalisation' }, donne: 'drParNiveau' }] },
   } as unknown as (typeof livre)[number]]);
   /** Incantation : armure PA 2, le Talent ×1 ; sous l'armure, le dé 30 échoue sans le Talent. */
   const DE_INC = 30;
