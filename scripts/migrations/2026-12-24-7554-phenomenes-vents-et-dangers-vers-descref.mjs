@@ -93,7 +93,7 @@ const MONTAGES = Object.freeze({
   basse: PALIER,
   elevee: PALIER,
   extreme: PALIER,
-  'tempete-de-magie': [{ ch: '14', sec: 'regles-d-incantation', secOcc: 2, b0: 0, b1: 0 }, { ...bloc('14', 'regles-environnementales', 0), b1: 1 }],
+  'tempete-de-magie': [{ ch: '14', sec: 'regles-d-incantation', secOcc: 2, b0: 0, b1: 0 }, { ch: '14', sec: 'regles-environnementales', secOcc: 1, b0: 0, b1: 1 }],
 });
 
 /** Les champs d'une fiche qui perdent leur prose. */
