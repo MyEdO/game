@@ -9,7 +9,15 @@
  * qui garantit la pose, ici.
  */
 import type { Get, Set } from './flowTypes';
-import { setConditionGainedHook, setWoundsLostHook, finDEffet, modificateurAuChoix, prochainesAttaquesConsommees, prochainsConsommes, removeActiveEffects } from '../engine/conditions';
+import {
+  setConditionGainedHook,
+  setWoundsLostHook,
+  finDEffet,
+  modificateurAuChoix,
+  prochainesAttaquesConsommees,
+  prochainsConsommes,
+  removeActiveEffects,
+} from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import type { ActiveEffect, Combatant, LigneDeSource } from '../engine/types';
 import { poserLeNommeur } from '../engine/nom';

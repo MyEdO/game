@@ -94,7 +94,16 @@ import { garanti } from '../../lib/garanti';
 import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { hasCondition, inattaquable, canTakeAction, conditionGating, pionsQuiBlessent, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
+import {
+  hasCondition,
+  inattaquable,
+  canTakeAction,
+  conditionGating,
+  pionsQuiBlessent,
+  isActionLocked,
+  restrictingConditions,
+  COND,
+} from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
