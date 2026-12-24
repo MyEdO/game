@@ -20,7 +20,7 @@ import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { accord, issuePreferee, personnesAGagner, poidsDuSiege } from '../engine/gouvernement';
+import { accord, issuePreferee, personnesAGagner, poidsDuSiege, STATUT_D_UN_CONSEILLER, STATUT_D_UN_SEIGNEUR } from '../engine/gouvernement';
 import { jaugesDuPorteur } from '../engine/jauges';
 import { nomDe } from '../engine/nom';
 import { auditoireGagne, foisLeRevenu, INTEGRITE, integriteDe } from '../engine/persuasion';
@@ -66,15 +66,13 @@ export const FACONS_DE_PESER = ['charme', 'intimidation', 'subornation', 'menson
 export type FaconDePeser = (typeof FACONS_DE_PESER)[number];
 /** Les façons que chaque tentative essuyée durcit. EERC 100 l.63 */
 const FACONS_QUI_LASSENT: readonly (FaconDePeser | 'discours')[] = ['charme', 'intimidation', 'discours'];
-/** Le Statut d'un seigneur, et ce que valent une Caractéristique et une Compétence d'un notable. Valeurs maison ; LDB 09 l.91 */
-const STATUT_D_UN_SEIGNEUR: Status = { tier: 'or', standing: 3 };
+/** Ce que valent une Caractéristique et une Compétence d'un notable. Valeurs maison ; LDB 09 l.91 */
 const VALEURS_D_UN_NOTABLE = { caracteristique: 35, competence: 45 } as const;
 
 /** Les tentatives au bout desquelles une voix est hostile, et n'écoute plus. Valeur maison. EERC 100 l.63 */
 export const TENTATIVES_AVANT_L_HOSTILITE = 4;
-/** Le Statut qu'exige un siège, le délai de son élection et celui entre deux propositions d'un même élu, en jours. Valeurs maison.
+/** Le délai de l'élection d'un siège et celui entre deux propositions d'un même élu, en jours. Valeurs maison.
  *  EDO 10 l.27 ; MSR 04 l.303 */
-export const STATUT_D_UN_CONSEILLER: Status = { tier: 'argent', standing: 3 };
 const DELAI_D_UNE_ELECTION = 16;
 const DELAI_ENTRE_PROPOSITIONS = 32;
 /** L'humeur des habitants au-dessous de laquelle un élu de la partie remet son siège en jeu. Valeur maison. EERC 108 l.17-23 */

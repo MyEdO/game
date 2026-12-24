@@ -14,7 +14,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { nombreDHommes } from '../engine/effectifs';
-import { issuePreferee, oppositionA, poidsDuSiege, voixParIssue } from '../engine/gouvernement';
+import { issuePreferee, oppositionA, poidsDuSiege, STATUT_D_UN_CONSEILLER, voixParIssue } from '../engine/gouvernement';
 import { etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
@@ -37,7 +37,6 @@ import {
   refusDePeser,
   refusDeProposer,
   refusDeVoter,
-  STATUT_D_UN_CONSEILLER,
   TENTATIVES_AVANT_L_HOSTILITE,
 } from './siegerEnVille';
 import {
