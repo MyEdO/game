@@ -49,7 +49,8 @@ import {
   probabiliteDeReussite,
   cibleDuJetDeCombat,
   cibleDuTest,
-  reussiteForcee,
+  bumpSL,
+  evaluateTest,
   avecSource,
   type Cible,
 } from '../../engine/tests';
@@ -90,10 +91,11 @@ const AVG_DR = 1;
 const MED_DR = 2;
 /** Les DR que reçoit `applyOps`, celui de l'auteur compris (`OpsCtx.jetDeLAuteur`). */
 type DrsDesOps = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption' | 'jetDeLAuteur'>;
-const drsMedians = memoParIdentite((cat: Catalogue) => ({
-  issue: issueDeMarge(MED_DR), drDIncantation: MED_DR, drDOption: MED_DR,
-  jetDeLAuteur: reussiteForcee(50 - 10 * MED_DR, cibleDuTest(50, undefined, 0, getTestPolicy(cat)), MED_DR, undefined, undefined, cat),
-}) satisfies DrsDesOps);
+const drsMedians = memoParIdentite((cat: Catalogue) => {
+  const policy = getTestPolicy(cat);
+  const jet = evaluateTest(50 - 10 * MED_DR, cibleDuTest(50, undefined, 0, policy), undefined, policy, cat);
+  return { issue: issueDeMarge(MED_DR), drDIncantation: MED_DR, drDOption: MED_DR, jetDeLAuteur: bumpSL(jet, MED_DR - jet.sl, policy) } satisfies DrsDesOps;
+});
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
 const FRIENDLY_FIRE_AVERSION = 2;

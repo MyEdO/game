@@ -13,7 +13,7 @@ export function hitLocationByShape(reversed: number, shape: BodyShape = 'humanoi
 
 /** Les bras que `c` porte encore, dans l'ordre des mains : ceux de sa forme, sans ceux qu'il a perdus. CRB 038 l.160 ; #6164 */
 export function brasPresents(c: Combatant, cat: Catalogue): HitLocation[] {
-  const { shapes } = garanti(cat['localisation.json']?.personnage, 'personnage', 'table de localisation');
+  const { shapes } = garanti(cat['localisation.json'], 'localisation', 'table de localisation');
   const forme = shapes[c.bodyShape ?? 'humanoide'] ?? shapes.humanoide;
   return MAINS.map(brasDeLaMain).filter((loc) => forme.some((e) => e.loc === loc)
     && !c.traumas?.some((t) => t.location === loc && t.partieDuBras === 'bras'));

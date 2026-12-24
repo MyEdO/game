@@ -526,8 +526,8 @@ const REPARATION_TEMPORAIRE = 'reparation-temporaire';
 
 export const VOIE_D_EAU = 'voie-d-eau';
 
-/** MDG 13 l.670-676, l.740-744 */
-function indiceDesVoiesDEau(critiques: readonly string[] | undefined, cat: Catalogue): number {
+/** Les États que posent les rangées des Critiques `critiques`, cumulés. MDG 13 l.670-676, l.740-744 ; MSRC 07 l.72-94 */
+function etatsDesCritiques(critiques: readonly string[] | undefined, cat: Catalogue): Map<string, number> {
   const pionsParEtat = new Map<string, number>();
   for (const critique of critiques ?? []) {
     for (const op of opsDuCritiqueDeNavire(critique, cat)) {
@@ -536,7 +536,14 @@ function indiceDesVoiesDEau(critiques: readonly string[] | undefined, cat: Catal
       pionsParEtat.set(id, (pionsParEtat.get(id) ?? 0) + op.value);
     }
   }
-  return pionsParEtat.get(VOIE_D_EAU) ?? 0;
+  return pionsParEtat;
+}
+
+/** RECHARGE sur la coque neuve `hull` les avaries du navire `vessel`, et les États que ses Critiques non réparés posent.
+ *  MDG 13 l.670-676, l.740-744 ; MSRC 07 l.72-94 */
+export function rechargerLesAvariesDuNavire(hull: Combatant, vessel: CampaignVessel, cat: Catalogue): void {
+  synchroniserAvariesDuNavire(hull, vessel, cat);
+  projeterLesEtats(hull, [...hull.conditions, ...[...etatsDesCritiques(vessel.criticals, cat)].map(([id, value]) => ({ id, value }))]);
 }
 
 /** Les Blessures critiques `criticals` du navire `vessel`, et sur sa coque de trajet la Voie d'eau qu'une réparation
@@ -549,7 +556,8 @@ export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVe
   const vehicle = { ...coque, conditions: coque.conditions.map((etat) => ({ ...etat })) };
   const { catalogue } = get();
   synchroniserAvariesDuNavire(vehicle, prochain, catalogue);
-  const voieColmatee = indiceDesVoiesDEau(vessel.criticals, catalogue) - indiceDesVoiesDEau(criticals, catalogue);
+  const voiesDEau = (cles: readonly string[] | undefined) => etatsDesCritiques(cles, catalogue).get(VOIE_D_EAU) ?? 0;
+  const voieColmatee = voiesDEau(vessel.criticals) - voiesDEau(criticals);
   const colmatage = voieColmatee > 0 ? retirerLEtat(vehicle, VOIE_D_EAU, voieColmatee, catalogue) : [];
   set({ vessel: prochain, travelPlan: { ...plan, vehicle } });
   return colmatage;
@@ -568,9 +576,7 @@ export function voyageShip(get: Get<EtatDeJeu & Partial<CatalogueDeLaPartie>>, v
   hull.kind = 'heros';
   lierLaCoqueDeCampagne(hull, vessel);
   hull.label = nomDuNavire(vessel, cat); // #230 — le rendu reste keyé par creatureId
-  synchroniserAvariesDuNavire(hull, vessel, cat);
-  const voiesDEau = indiceDesVoiesDEau(vessel.criticals, cat);
-  if (voiesDEau) projeterLesEtats(hull, [...hull.conditions, { id: VOIE_D_EAU, value: voiesDEau }]);
+  rechargerLesAvariesDuNavire(hull, vessel, cat);
   hull.upgrades = vessel.upgrades ? [...vessel.upgrades] : undefined;
   hull.saboteurDR = vessel.saboteurDR;
   hull.cargoEnc = chargeDuNavireDeCampagne(s, cat); // #243 — surcharge (cargoOverload) sur la manœuvre de trajet

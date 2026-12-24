@@ -341,7 +341,7 @@ describe('les deux Talents livrés, au catalogue livré', () => {
     const points = [{ x: 10, y: 0 }, { x: 12, y: 0 }, { x: 12, y: 40 }];
     const dessinee = { ...carte, decor: { poses: [], zones: motif === 'eau/lac' ? [{ id: 'eau', motif, contour: points, graine: 1 }] : [], traces: motif === 'eau/riviere' ? [{ id: 'eau', motif, points }] : [] } };
     const nourris = (c: typeof carte, id: string) => nourrisAuSite(c, [{ lieu: lieuDeTest(id) }], [livre('pecheur', 'canne-a-peche'), ...suivants], { marcheForcee: false, partout: true }, cat).size;
-    const seche = { ...dessinee, routes: carte.routes.filter((r) => !r.river && !r.sea) };
+    const seche = { ...dessinee, routes: carte.routes.filter((r) => !r.voie) };
     expect([nourris(seche, 'etang'), nourris(seche, 'camp'), nourris({ ...seche, decor: undefined }, 'etang')]).toEqual([3, 0, 0]);
   });
 

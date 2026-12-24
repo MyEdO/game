@@ -125,6 +125,7 @@ import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } f
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet, type GameOp } from '../engine/ops';
 import {
+  evalCondition,
   flowHasFreeAttack,
   issuesDuFlow,
   type BrancheOuverte,
