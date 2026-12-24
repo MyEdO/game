@@ -38,7 +38,7 @@ import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { continueAirDayAfterCascade, continueAirDayAfterHealth } from './airVoyageFlow';
-import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
+import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc, type RangRapide } from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
 import { depenserLaChance } from './rollFlowFactory';
 import { selfManeuversOf } from '../engine/creatureAttacks';
@@ -412,10 +412,13 @@ import {
   capDuGroupe,
   acteursEnJeu,
   actorIn,
+  ecrireActeur,
   inBattleId,
   porteurOuQuIlSoit,
   porteurParId,
 } from './monde/combatants';
+import { poserDansBarre } from './dispositionConsole';
+import { garnituresDe } from './emplacementsRapides';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { etapesQuiAttendent, refusDeDepenserLaDetermination } from './determinationDuJet';
@@ -2052,6 +2055,19 @@ export function createCombatSlice(get: Get, set: Set) {
       gacherLaVisee(s.battle, hero, 'autre', s.catalogue);
       tenirLaPanoplie(get, set, hero, loadoutId);
       bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    /** Range `garniture` dans l'emplacement rapide `rang` de l'actif `heroId`, ou le vide : ce que sa barre offre
+     *  (`garnituresDe`) et rien d'autre. MyEdO/game#7778 */
+    garnirLEmplacement: (heroId: string, rang: RangRapide, garniture: string | null) => {
+      const s = get();
+      const hero = actorIn(s, heroId);
+      if (!hero) return;
+      const refus = refusDuTourDe(s, heroId, { motif: 'horsDuTour', qui: nomDe(hero) });
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      const entree = garniture === null ? null : garnituresDe(s, hero).find((g) => g.id === garniture)?.entree;
+      if (entree === undefined) return void refuserGesteDuSiege(get, set, { motif: 'offreAbsente', action: null });
+      set(ecrireActeur(s, heroId, (c) => poserDansBarre(c, rang, entree)));
     },
 
     /** Ouvre ou ferme la visière du casque `uid` : en combat, au prix de l'Action de l'actif. ADE3 25 l.34 */

@@ -207,7 +207,7 @@ describe('le tour de combat (#5209, #5742, #7160)', () => {
     const barre = document.querySelector('#barre')!;
     expect(barre.querySelectorAll('#rapides .case-r')).toHaveLength(6);
     expect(barre.querySelector('[data-id="rapide/0"]')?.classList.contains('armee')).toBe(true);
-    expect(barre.querySelector('[data-id="rapide/2"]')?.getAttribute('data-bulle')).toBe('Épuisé');
+    expect(barre.querySelector('[data-id="rapide/2"]')?.getAttribute('data-bulle')).toBe('Épuisé\nAppui long ou clic droit : changer');
     expect(document.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
     expect(document.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
     document.body.replaceChildren();

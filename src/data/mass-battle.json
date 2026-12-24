@@ -484,6 +484,8 @@
     {
       "id": "condamner-les-portes",
       "label": "Condamner des portes",
+      "ouvrage": "Portes condamnées",
+      "icon": "interface/verrou",
       "journees": 300,
       "parJour": 100,
       "puissance": 10,
@@ -497,6 +499,8 @@
     {
       "id": "raser-les-faubourgs",
       "label": "Raser les faubourgs",
+      "ouvrage": "Faubourgs rasés",
+      "icon": "objet/marteau",
       "journees": 1000,
       "puissance": 5,
       "mecontente": {
@@ -517,6 +521,8 @@
     {
       "id": "remplir-les-douves",
       "label": "Remplir les douves",
+      "ouvrage": "Douves remplies",
+      "icon": "meteo/pluie",
       "journees": 150,
       "puissance": 4,
       "source": {

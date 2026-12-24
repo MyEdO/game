@@ -183,7 +183,7 @@ function charsFrom(src: Partial<Record<string, number | null>>, fallback = 30): 
 }
 
 
-/** Nuée non imprimée au profil : LDB 85 l.253 ; ZI 02 l.138-140 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
+/** Nuée non imprimée au profil : LDB 85 l.253 ; ZI 02 l.140-142 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
 const CONSTRUCTION_DE_NUEE: Partial<Characteristics> = { 'capacite-de-combat': 10 };
 
 function applySwarmBuild(chars: Characteristics): Characteristics {
@@ -393,7 +393,7 @@ export const traitsDeLIndividu = (
 ): TraitInstance[] => [...traitsDuPorteur(poses, porteur, (plage, graine) => tirerLaFourchette(plage, graine), dejaPortes), ...gagnes.map((t) => resoudreTrait(t))];
 
 /** Les Traits que l'individu ajoute à ses `poses` (`idsDesTraitsGagnes`), sans ce que confère un Trait `retires` par une
- *  variante. LDB 23 l.130 ; LDB 85 l.108 ; ZI 02 l.138-140 */
+ *  variante. LDB 23 l.130 ; LDB 85 l.108 ; ZI 02 l.140-142 */
 function posesGagnees(poses: readonly TraitPose[], extras: SpawnExtras | undefined, retires: ReadonlySet<string>, cat: Catalogue): Pick<TraitInstance, 'id' | 'value'>[] {
   const appris = (extras?.learnedTraits ?? []).filter((id) => !retires.has(id));
   return idsDesTraitsGagnes(poses.filter((t) => !retires.has(t.id)), appris, cat).map((id) => {
@@ -444,7 +444,7 @@ const ajoute = (profil: Characteristics, mods: Partial<Record<CharKey, number>>)
 };
 
 /** Le profil `base` avant le tirage, aux bonus de Caractéristique des notes « swap » de l'auteur : celui où se lisent les
- *  avances des Compétences imprimées. ZI 02 l.138-140 */
+ *  avances des Compétences imprimées. ZI 02 l.140-142 */
 const avantLeTirage = (base: Characteristics, extras: SpawnExtras | undefined): Characteristics => {
   const out = { ...base };
   for (const g of swapsDe(extras).flatMap((s) => s.grant)) if ('characteristic' in g) out[g.characteristic] += g.value;
@@ -511,7 +511,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
   return {
     avantTirage, chars, optPoses, optSize,
     size: optSize ?? tailleDeBase,
-    /** LDB 77 l.91-95 ; ZI 02 l.138-140 */
+    /** LDB 77 l.91-95 ; ZI 02 l.140-142 */
     profilChange: !!extras?.randomChars || !!extras?.charsRolled || resize,
     augmentations,
     /** Ce que la Taille facultative et les Augmentations ajoutent à la Force. LDB 85 l.340 ; LDB 05 l.463 */

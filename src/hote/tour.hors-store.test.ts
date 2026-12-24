@@ -39,6 +39,8 @@ import { compagnieParId, placeDuHeros } from '../noyau/compagnies';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testkit';
+import { bus, EVT } from '../noyau/bus';
+import type { EntreeDuJournal } from '../engine/journal';
 import { initialNet } from '../noyau/etat';
 import { preferenceDef } from '../noyau/preferences';
 import { t } from '../i18n';
@@ -356,18 +358,21 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
     const save = snapshotSave(o.partie.etat(), '2026-12-24T00:00:00.000Z');
     o.partie.fermer();
     const { heros: brule } = save.data.compagnies.find((c) => c.id === g2)!.reserve[0];
-    Object.assign(brule, { wounds: { ...brule.wounds, current: 0 }, conditions: [{ id: 'en-flammes', value: 1 }, { id: 'inconscient', value: 1 }], fate: 0 });
+    Object.assign(brule, { wounds: { ...brule.wounds, current: 1 }, conditions: [{ id: 'en-flammes', value: 1 }, { id: 'inconscient', value: 1 }], fate: 0 });
     const campagne = { recharger: (x) => rouvrirLaSauvegarde(x, JEU, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
     const joueur = ouvrirLaPartieJoueur(campagne, A, save);
     const etat = () => joueur.o.partie.etat();
+    const lignes: EntreeDuJournal[] = [];
+    const finir = bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree }) => lignes.push(entree));
     try {
       joueur.tourSuivant(null);
       joueur.sansJoueur(null);
       expect(etat().pendingCascade, 'aucune fenêtre laissée au joueur').toBeNull();
-      expect(etat().journal, 'témoin : les flammes l’ont brûlé').toContainEqual(expect.objectContaining({
+      expect(lignes, 'témoin : les flammes l’ont brûlé').toContainEqual(expect.objectContaining({
         fait: expect.objectContaining({ genre: 'blessures', cible: brule.id }), source: { entite: { kind: 'etat', id: 'en-flammes' } },
       }));
     } finally {
+      finir();
       joueur.o.partie.fermer();
     }
   });
