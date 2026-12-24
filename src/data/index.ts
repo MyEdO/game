@@ -476,6 +476,7 @@ const STAKE_ENTRY_POOLS = {
   motivations: (id) => motivations.some((m) => m.id === id),
   sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
   jauges: (id) => jauges.some((j) => j.id === id),
+  optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
