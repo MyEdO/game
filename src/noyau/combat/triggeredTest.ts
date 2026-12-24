@@ -1111,7 +1111,7 @@ export function jouerLaPriseDeZone(get: Get, set: SetFn, { zone, cible, caster, 
   const effet: Flow = ops.length ? { kind: 'effet', effet: { type: 'ops', ops, on: 'target' } } : EMPTY_FLOW;
   routeTriggeredTest(get, set, cible, caster ?? cible, test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: effet } : effet, {
     idNeuf: get().forgerUnId, auteurId: zone.casterId ?? null, label: zone.label,
-    ...(zone.source ? { source: zone.source } : {}), ...(drDIncantation === undefined ? {} : { drDIncantation }),
+    ...(zone.source ? { source: zone.source } : {}), ...(zone.spell ? { sourceSpell: zone.spell, sourceSpellId: zone.spell.spellId } : {}), ...(drDIncantation === undefined ? {} : { drDIncantation }),
   });
   return drainPendingLog(get, set);
 }

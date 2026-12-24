@@ -15,7 +15,8 @@
  * LIMITE MESURÉE : seules les sources qui s'ANNONCENT (`PassiveMod.src`) sont suspendables. Les
  * séquelles émettent SANS `src` (`engine/trauma.ts`) — rien ne les suspend par ce canal.
  */
-import { effectRef, type Combatant, type ActiveEffect } from './types';
+import { effectRef, type Combatant, type ActiveEffect, type ConditionInstance } from './types';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Duration } from './duration';
 import type { CodexTarget } from './ruleRefs';
 import type { PassiveMod } from './ops';
@@ -66,6 +67,29 @@ export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'e
 
 /** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */
 export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string): boolean => effetAgissant(c, effectId) !== undefined;
+
+/** Ce qui tient un lancement en cours sur `porteur` : ses effets actifs, les pions d'État qu'il date, sauf d'un Sort « Spéciale »,
+ *  dont le pion dure tant que lui, et la créature qu'il a invoquée. LDB 46 l.119, l.160 */
+export function* tenusSur(porteur: Combatant, cat: Catalogue): Generator<NonNullable<ActiveEffect['spell']>> {
+  for (const e of porteur.activeEffects ?? []) if (e.spell) yield e.spell;
+  for (const p of (porteur.conditions ?? []).flatMap((inst) => inst.pionsLies ?? [])) if (p.spell && pionTient(p, p.spell.spellId, cat)) yield p.spell;
+  if (porteur.summon?.spell && !porteur.dead) yield porteur.summon.spell;
+}
+
+/** Le pion `p` du sort `spellId` date-t-il de lui (`tenusSur`) ? */
+function pionTient(p: NonNullable<ConditionInstance['pionsLies']>[number], spellId: string, cat: Catalogue): boolean {
+  const sort = entreeDe('spells', spellId, cat);
+  return p.jusquA !== undefined || p.roundsLeft !== undefined || (sort?.duration?.kind === 'special' && !sort.missile);
+}
+
+/** Le Sort ou la Prière `spellId`, qui dure, est-il encore actif sur `porteurs` ou dans `zones` : celui du lanceur `casterId`, ou
+ *  de quiconque ? LDB 46 l.119 ; LDB 40 l.16-19 ; VDM 02 l.118 */
+export function isSpellActive(spellId: string, casterId: string | undefined, porteurs: readonly Combatant[], zones: readonly Pick<ActiveEffect, 'spell'>[], cat: Catalogue): boolean {
+  const duree = entreeDe('spells', spellId, cat)?.duration;
+  if (!duree || duree.kind === 'instant') return false;
+  const lui = (spell: ActiveEffect['spell']) => spell?.spellId === spellId && (casterId === undefined || spell.casterId === casterId);
+  return zones.some((z) => lui(z.spell)) || porteurs.some((c) => [...tenusSur(c, cat)].some(lui));
+}
 
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.

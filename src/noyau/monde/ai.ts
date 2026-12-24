@@ -141,7 +141,7 @@ export interface CastableSpell {
   /** Focalisation (LDB 46 l.128-132) : `ready` = sort focalisé et prêt (NI 0) ; un plan = sort d'arcane que le
    *  lanceur sait focaliser, lancé au NI 0 après `rounds` Rounds espérés ; `none` = aucune Focalisation. */
   focusState: 'none' | 'ready' | PlanDeFocalisation;
-  /** Unicité RAW (LDB 46 l.116-121 / 40 l.16-19) : un effet/une invocation de CE sort est déjà actif. */
+  /** Un exemplaire de CE sort, lancé par lui, est encore actif (`isSpellActive`). LDB 46 l.119 ; LDB 40 l.16-19 */
   active: boolean;
   /** Les autres combattants de la Zone ancrée à une cible (`SpellData.voisins`). LDB 48 l.252 ; CRB 071 l.207 */
   voisins?: (cible: Combatant) => readonly Combatant[];
@@ -151,7 +151,8 @@ export interface CastableSpell {
   souffle?: (cible: Combatant) => number;
   /** Ce que vaut la meilleure case où une téléportation porte le lanceur (`OpEvalCtx.arrivee`). */
   arrivee?: number;
-  /** Le sort admet-il cette cible (`viseSaBete`) ? Absent : toute cible. VDM 02 l.336 */
+  /** Le sort admet-il cette cible, ou la case où elle se tient (`viseSaBete`, `refusSelonLaCible`) ? Absent : toute cible.
+   *  VDM 02 l.336 ; LDB 43 l.115 */
   vise?: (cible: Combatant) => boolean;
 }
 
@@ -1298,6 +1299,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         let best: { center: Pt; net: number } | null = null;
         for (const cand of offensiveZde ? shootableHeroes : allies) {
           const center = cand.pos!;
+          if (sp.vise?.(cand) === false) continue;
           if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
           const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center);
@@ -1310,7 +1312,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
       } else if (spellIsOffensive(sp.data, input.catalogue)) {
         // OFFENSIF mono-cible : UN candidat par cible visible + à portée. Le sort passe par
         // `attackUtility` (sa valeur + menace de la cible + killSecure − overkill, comme un tir/une mêlée) ; gardé par valeur > 0.
-        for (const t of restrict(shootableHeroes).filter((h) => (sp.range == null || fpDist(h) <= sp.range) && !priereFeraitPecher(enemy, sp.id, h.id))) {
+        for (const t of restrict(shootableHeroes).filter((h) => (sp.range == null || fpDist(h) <= sp.range) && sp.vise?.(h) !== false && !priereFeraitPecher(enemy, sp.id, h.id))) {
           const contre = ctx(t);
           if (contre.landProb <= 0) continue;
           const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: t, ...suitesDe(sp, t) }, contre) - prix(contre.landProb);

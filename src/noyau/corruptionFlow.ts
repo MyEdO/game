@@ -276,6 +276,7 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   sortie.push(entreeDeFait(hero, fait));
   if ('contre' in fait) return sortie;
   hero.corruption = fait.total;
+  hero.derniereCorruption = s.gameTime;
   sortie.push(...jouerLeGainDeCorruption(get, set, hero));
 
   // Seuil « Corrompu » (LDB 19 l.70) : à CHAQUE gain au-delà de BFM+BE (+ Âme pure), le Test de la fiche

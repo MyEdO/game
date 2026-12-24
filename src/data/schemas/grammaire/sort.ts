@@ -127,6 +127,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   rebonds: 'admis',
   testDuLanceur: 'admis',
   dureeDeLaSource: 'admis',
+  'condition.incantationCritique': 'admis',
 }).flow
   .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
 

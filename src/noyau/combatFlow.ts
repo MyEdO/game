@@ -442,6 +442,7 @@ import {
   certainFlowOps,
   evalCondition,
   spellFlowFor,
+  cibleLue,
   spellOps,
   flowHasFreeAttack,
   flowPorteUneOp,
@@ -794,6 +795,7 @@ import {
   type WeaponContext,
 } from '../engine/weaponDamage';
 import { deDeDispersion, demiDistance, rangeeADistance, rangeeDeDispersion, scatter } from '../engine/scatter';
+import { isSpellActive } from '../engine/suspension';
 import { dissipateSpell, isFromSpell, type DispellableSpell, type EffetsRetires } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
@@ -801,6 +803,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import {
+  coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
   entreeOfferteDe,
@@ -2829,7 +2832,7 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
   const { battle, catalogue: cat } = get();
   const sorts = sortsDisponibles(actor, cat).flatMap((id) => {
     const data = resolveSpell(id, cat);
-    return data ? [{ data, active: isSpellActive(data, actor, battle, cat) }] : [];
+    return data ? [{ data, active: isSpellActive(id, actor.id, battle?.combatants ?? [], battle?.zones ?? [], cat) }] : [];
   });
   const voie = voieDEmpoignade(actor, foe, !!refusActionDepensee(battle!), !membre && gardeSaDistance(actor, sorts, banRangedActive(battle), cat), cat);
   const step = voie ? ouvertureDEmpoignade(get, actor, foe, membre, voie) : etapeDEmpoignade(get, actor, foe, membre);
@@ -7693,6 +7696,23 @@ export const viseSaBete = (s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Pick<
   target?.kind !== 'bete' || autresDuLien(s, lanceur, (p) => p.uid === cible.id)
     .some((b) => !!b.traits?.some((t) => target.traits.some((id) => id === t.id)));
 
+/** Le refus de lancer `spell` de `caster` sur `cible`, ou sur la case où `cible` se tient quand il vise un point : sa Condition de
+ *  lancement fermée, ou son usage unique déjà dépensé sur elle. LDB 43 l.91, l.115 ; LDB 42 l.86 ; EDOC 13 l.370 */
+function refusSelonLaCible(s: JeuAvecCatalogue, caster: Combatant, spell: SortJoue, cible: Combatant): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  const { lancement, uneFois } = spell;
+  if (lancement && !evalCondition(lancement, combatConditionCtx(cible, { caster, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => s)), cat)) {
+    return { motif: 'conditionDeLancement', sort: { id: spell.id }, condition: lancement };
+  }
+  const subis = uneFois && cible.sortsSubis?.[spell.id];
+  return subis && (uneFois === 'parCible' || subis.includes(domaineDuLancement(caster, spell, cat) ?? ''))
+    ? { motif: 'sortDejaActif', qui: nomDe(cible), sort: { id: spell.id }, uneFois } : null;
+}
+
+/** Celui de lancer `spell` de `caster` sur la case `pt` (`refusSelonLaCible`) : sa Condition y lit le lieu. */
+const refusSurLaCase = (s: JeuAvecCatalogue, caster: Combatant, spell: SortJoue, pt: Pt): RaisonDuRefus | null =>
+  refusSelonLaCible(s, caster, spell, { ...caster, pos: { ...pt } });
+
 /**
  * Ce qui met la CIBLE hors d'atteinte d'un Sort (portée LDB 47, puis Ligne de Vue LDB 46 l.121 :
  * « vous devez toujours être capable de voir […] votre cible » — binaire, pas de malus de couvert),
@@ -7714,6 +7734,8 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   if (target.dead && spell.domainId && target.corpsConsacre?.includes(spell.domainId.id)) {
     return { reason: 'cible-invalide', refus: { motif: 'corpsConsacre', qui: nomDe(target), sort: { id: spell.id } } };
   }
+  const refuse = refusSelonLaCible(s, caster, spell, target);
+  if (refuse) return { reason: 'cible-invalide', refus: refuse };
   if (caster.id !== target.id && estDisparu(s.battle, target.id)) return { reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: spell.id } } };
   if (!viseSaBete(s, caster, spell, target)) return { reason: 'cible-invalide', refus: { motif: 'cibleHorsDesBetes', sort: { id: spell.id } } };
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
@@ -7853,8 +7875,11 @@ export function renoncerALIncantation(get: Get, set: SetFn): void {
  *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.74), contrecoup bloquant
  *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.625), Talent suspendu (CRB 070 l.193), verrou de Péché du
  *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), composant que son Domaine exige (`composant.requis`, CRB 072 l.9),
- *  sauf de qui lit le Sort sur l'objet `supportUid` et d'un PNJ. */
-function refusDIncanter(caster: Combatant, spell: SpellData, supportUid: string | undefined, cat: Catalogue): RaisonDuRefus | null {
+ *  sauf de qui lit le Sort sur l'objet `supportUid` et d'un PNJ ; le Sort de ce lanceur encore actif, en 4e, comme sa Prière
+ *  dans les deux éditions (LDB 46 l.119, LDB 40 l.16-19, VDM 02 l.118, CRB 065 l.17) ; et la Condition de lancement que le
+ *  lanceur et le lieu suffisent à juger (`cibleLue`), sauf d'un Sort qu'il inscrit. */
+export function refusDIncanter(s: JeuAvecCatalogue, caster: Combatant, spell: SpellData, supportUid: string | undefined): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
   const priere = castInfoIsPrayer(spell);
   const imposee = priere ? null : refusPriereImposee(caster);
   if (imposee) return imposee;
@@ -7868,7 +7893,12 @@ function refusDIncanter(caster: Combatant, spell: SpellData, supportUid: string 
   if (!priere && supportUid === undefined && estUnHeros(caster) && !composantLie(caster, spell.id) && !(caster.focus?.spell === spell.id && caster.focus.composant)
     && entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.requis) return { motif: 'composantRequis', qui: nomDe(caster), sort: { id: spell.id } };
   if (sinLock) return { motif: 'talentRetireParLePeche', qui: nomDe(caster), talent: sinLock.family, culte: { id: sinLock.cult }, peche: caster.sinPoints ?? 0, seuil: sinLock.threshold };
-  return null;
+  if (caster.items?.some((i) => i.uid === supportUid && i.ebauche)) return null;
+  if ((priere || coeurDeLaPartie(cat) !== '5e') && isSpellActive(spell.id, caster.id, acteursEnJeu(s), s.battle?.zones ?? [], cat)) {
+    return { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } };
+  }
+  const surSoi = spell.range?.kind === 'self' || spell.target?.kind === 'self';
+  return spell.lancement && (surSoi || !cibleLue(spell.lancement)) ? refusSelonLaCible(s, caster, spell, caster) : null;
 }
 
 /** L'objet `uid` de `lanceur` où il lit `spell`, ou ce qui l'en empêche : un parchemin (`lectureDe`, ADE II 04 l.420), ou
@@ -7913,8 +7943,7 @@ export function sortElu(s: JeuAvecCatalogue, active: Combatant): SortJoue | unde
 
 /** Refus de lancer `spell` de `lanceur` sur `cible` : `refusDIncanter`, puis l'objet où il le lit (`refusDuSupport`), puis la cible hors d'atteinte (`castTargetBlock`) — ou `null`. Verdict UNIQUE de `castSpell` et de l'incantation hors combat (`refusDIncantation`, `combatSlice.ts`). */
 export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData, supportUid?: string): RaisonDuRefus | null {
-  const cat = catalogueDu(s);
-  return refusDIncanter(lanceur, spell, supportUid, cat)
+  return refusDIncanter(s, lanceur, spell, supportUid)
     ?? refusDuSupport(s, lanceur, spell, supportUid)
     ?? castTargetBlock(() => s, lanceur, sortAuSupport(s, lanceur, spell, supportUid), cible)?.refus
     ?? null;
@@ -8206,7 +8235,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   const spell = resolveSpell(label, get().catalogue);
   if (!spell || ancreDeLaZdE(spell) === 'target') return false;
   if (!formeDeLaZdE(spell, caster, SANS_PALIER, echelleDe(get().scene), get().catalogue)) return false;
-  const refus = refusDIncanter(caster, spell, supportUid, get().catalogue) ?? refusDuSupport(get(), caster, spell, supportUid);
+  const refus = refusDIncanter(get(), caster, spell, supportUid) ?? refusDuSupport(get(), caster, spell, supportUid);
   if (refus) {
     castRefused(get, set, caster, refus);
     return true; // c'était bien une zone — l'entrée est consommée (refus signalé)
@@ -8272,7 +8301,7 @@ function etapeDesVents(get: Get, lanceur: Combatant): BuiltCascadeStep | undefin
 }
 
 /** `forme` : celle de la ZdE, `null` quand le lancement n'en chiffre aucune (lanceur hors du plateau, Cible non chiffrable). */
-export type PlacingZone = { source: ZoneEnPose['source']; label: string; casterId: string; forme: FormeDeZdE | null; rangeTiles: number | null };
+export type PlacingZone = { source: ZoneEnPose['source']; sort?: SortJoue; label: string; casterId: string; forme: FormeDeZdE | null; rangeTiles: number | null };
 /** Gabarit de la zone EN POSE, celui qui suit le curseur : projection de `zoneEnPose`
  *  (`targetingHolder.ts`), qui en choisit la source (sort ou miracle à ZdE, pilonnage indirect).
  *  Ici se projettent libellé, ancre (`casterId`) et portée. Tout consommateur de `ZoneEnPose['source']`
@@ -8288,7 +8317,7 @@ export function placingZoneOf(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim' | '
       const spell = effectiveSpellOf(pc, caster, cat);
       const forme = spell && caster ? formeDuLancer(s, pc, spell, caster, cat) : null;
       return {
-        source: 'incantation', label: spell?.label ?? pc.spellId, casterId: pc.casterId, forme,
+        source: 'incantation', ...(spell ? { sort: spell } : {}), label: spell?.label ?? pc.spellId, casterId: pc.casterId, forme,
         rangeTiles: spell && caster ? porteeDeLaVisee(forme, spell, caster, pc.overcast?.range ?? 0, echelleDe(s.scene), cat) : null,
       };
     }
@@ -8300,11 +8329,13 @@ export function placingZoneOf(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim' | '
 }
 
 /** La case `pt` est-elle une POSE valide pour la zone en cours ? Portée depuis l'ancre + Ligne
- *  de Vue vers le point (LDB 46 l.121) — partagé par le gabarit (couleur) et le clic. */
-export function placedZoneValidAt(get: Get<JeuAvecCatalogue>, pz: Pick<PlacingZone, 'casterId' | 'rangeTiles'>, pt: Pt): boolean {
+ *  de Vue vers le point (LDB 46 l.121), et la case que le sort admet (`refusSurLaCase`) — partagé par le gabarit (couleur) et
+ *  le clic. */
+export function placedZoneValidAt(get: Get<JeuAvecCatalogue>, pz: Pick<PlacingZone, 'casterId' | 'rangeTiles' | 'sort'>, pt: Pt): boolean {
   const caster = inBattleId(get().battle, pz.casterId);
   if (!caster?.pos) return false;
   if (pz.rangeTiles != null && distanceEntre(echelleDe(get().scene), caster.pos, pt) > pz.rangeTiles) return false;
+  if (pz.sort && refusSurLaCase(get(), caster, pz.sort, pt)) return false;
   return !castSightBlocked(get, caster.pos, pt);
 }
 
@@ -8331,7 +8362,7 @@ export function zoneSousLeCurseur(get: Get<JeuAvecCatalogue>, hover: Pt): { case
   if (!forme) return null;
   return {
     cases: casesDeLaZdE(forme, active.pos, hover, hover.z, echelle),
-    valide: placedZoneValidAt(get, { casterId: active.id, rangeTiles: porteeDeLaVisee(forme, spell, active, 0, echelle, cat) }, hover),
+    valide: placedZoneValidAt(get, { casterId: active.id, sort: spell, rangeTiles: porteeDeLaVisee(forme, spell, active, 0, echelle, cat) }, hover),
   };
 }
 
@@ -8347,7 +8378,7 @@ export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
 }
 
 /** POSE de la zone d'un SORT (après le jet et la Surincantation) : gates portée (LDB 47) + Ligne
- *  de Vue vers le point (LDB 46 l.121), puis applique le MÊME jet à tous les combattants du
+ *  de Vue vers le point (LDB 46 l.121) et de la case (`refusSurLaCase`), puis applique le MÊME jet à tous les combattants du
  *  rayon FINAL (`resoudreLeSortDeZone`), zone vide comprise. */
 export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   const pc = get().pendingCast;
@@ -8364,7 +8395,8 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   const range = porteeDeLaVisee(forme, spell, caster, pc.overcast?.range ?? 0, echelleDe(get().scene), get().catalogue);
   const refus: RaisonDuRefus | null = range != null && distanceEntre(echelleDe(get().scene), caster.pos, centre) > range
     ? { motif: 'zoneHorsDePortee', sort: { id: spell.id }, portee: range, ...echelleDuFait(get().scene) }
-    : ancrage !== 'caster' && castSightBlocked(get, caster.pos, centre) ? { motif: 'sansLigneDeVue', sort: { id: spell.id } } : null;
+    : ancrage !== 'caster' && castSightBlocked(get, caster.pos, centre) ? { motif: 'sansLigneDeVue', sort: { id: spell.id } }
+      : refusSurLaCase(get(), caster, spell, centre);
   if (refus) {
     castRefused(get, set, caster, refus);
     return;
@@ -8431,19 +8463,6 @@ const spellSightBlocked = (sight: SpellSight | undefined, caster: Combatant, t: 
 export const spellSightOf = (get: Get<JeuAvecCatalogue>): SpellSight =>
   get().scene && get().battle ? { scene: get().scene!, smoke: smokeOf(get().battle!) } : null;
 
-/** Unicité RAW (arcane LDB 46 l.116-121 / divin 40 l.16-19) : un effet OU une invocation de CE sort est-il
- *  DÉJÀ actif du côté du lanceur ? `true` si un combattant ALLIÉ porte un effet de ce sort (par identité de
- *  sort, `sourceSpellId`/`spell.spellId`) OU si une créature invoquée par CE sort et CE lanceur est encore
- *  en jeu. Empêche le re-cast en boucle d'un buff durable / d'une invocation. */
-function isSpellActive(spell: SpellData, caster: Combatant, battle: BattleState | null, cat: Catalogue): boolean {
-  if (!battle) return false;
-  const buffed = battle.combatants.some(
-    (c) => campOf(c) === campOf(caster) && (c.activeEffects ?? []).some((e) => e.sourceSpellId === spell.id || e.spell?.spellId === spell.id),
-  );
-  if (buffed) return true;
-  return battle.combatants.some((c) => c.summon?.spellId === spell.id && c.summon?.byId === caster.id && !isOutOfAction(c, cat));
-}
-
 /**
  * Construit l'entrée de l'IA pour `enemy` : la LISTE complète de ses sorts, connus ou lus sur ses objets, RÉSOLUS + enrichis
  * (`CastableSpell[]` — portée/forme/fiabilité d'incantation/Focalisation/Unicité), plus le contexte
@@ -8506,7 +8525,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   ];
   for (const { id, supportUid, prixDeLaLecture } of lances) {
     const spell = resolveSpell(id, get().catalogue);
-    if (!spell || spell.isRitual || (refusDIncanter(enemy, spell, supportUid, get().catalogue) ?? refusDuSupport(get(), enemy, spell, supportUid))) continue; // `refusDuRituel`
+    if (!spell || spell.isRitual || (refusDIncanter(get(), enemy, spell, supportUid) ?? refusDuSupport(get(), enemy, spell, supportUid))) continue; // `refusDuRituel`
     const data = supportUid === undefined ? spell : sortAuSupport(get(), enemy, spell, supportUid);
     const cn = data.cn ?? 0;
     const ready = supportUid === undefined && focalisationAboutie(enemy, data, lieu, get().catalogue);
@@ -8550,8 +8569,9 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
       ...(data.voisins ? { voisins: (t: Combatant) => voisinsDeLaZone(get, enemy, data, centreDirectDeLaZone(data, enemy, t), [t], 0) } : {}),
       ...(data.breathAttack ? { souffle: valeurDuSouffleDuSort(get, enemy, data, data.breathAttack) } : {}),
       ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine)) } : {}),
-      active: isSpellActive(data, enemy, battle, get().catalogue),
-      vise: (c) => viseSaBete(get(), enemy, data, c),
+      active: isSpellActive(data.id, enemy.id, battle.combatants, battle.zones ?? [], get().catalogue),
+      vise: (c) => viseSaBete(get(), enemy, data, c) && !refusSelonLaCible(get(), enemy, data, c)
+        && (typeof shape === 'object' || spellIsOffensive(data, get().catalogue) || !isSpellActive(data.id, undefined, [c], [], get().catalogue)),
     });
   }
   const cibles = ciblesDeStructureIA(battle, enemy, get().catalogue);
@@ -9076,14 +9096,13 @@ export function pousserLeDeDeLaDuree(set: SetFn, caster: Combatant, spell: SortJ
   }, revealPurpose('sequence', false));
 }
 
-/** L'identité DISSIPABLE d'un lancement, Sorts seulement, marquée sur ses ActiveEffect durables. Elle
+/** L'identité d'un lancement, marquée sur ce qu'il laisse, avec son NI pour un Sort, qui se dissipe. Elle
  *  porte la ZdE RÉSOLUE, lue par une aura de garde (Dôme, Bouclier anti-flèches) au lieu de la
  *  re-déclarer. LDB 46 l.158-160. */
-function sourceDissipableDe(s: Jeu, spell: SortJoue, caster: Combatant, cat: Catalogue): OpsCtx['sourceSpell'] {
-  if (castInfoIsPrayer(spell)) return undefined;
+function sourceDuSort(s: Jeu, spell: SortJoue, caster: Combatant, cat: Catalogue): NonNullable<OpsCtx['sourceSpell']> {
   const zdeDiam = zdeDiameterMeters(spell.target, caster, cat);
   return {
-    spellId: spell.id, ni: niSansFocalisation(spell, caster, magieDuLieu(s), cat), casterId: caster.id, label: spell.label,
+    spellId: spell.id, ...(castInfoIsPrayer(spell) ? {} : { ni: niSansFocalisation(spell, caster, magieDuLieu(s), cat) }), casterId: caster.id, label: spell.label,
     ...(zdeDiam != null ? { zde: { diametreM: zdeDiam, rayonM: zoneRadiusMeters(spell, caster, cat)! } } : {}),
   };
 }
@@ -9094,6 +9113,9 @@ interface PasseDuLancer {
   sl: number;
   /** DR du Test courant quand il n'est pas celui d'Incantation : la marge d'un Test opposé. */
   marge?: number;
+  /** Le jet du lancer : sa Maladresse, son Incantation Critique (`incantationCritique`). LDB 46 l.26-34 */
+  maladresse?: boolean;
+  critique?: boolean;
   /** DR versés à l'option du Sort. CRB 070 l.77 */
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps?: number;
@@ -9111,11 +9133,10 @@ interface PasseDuLancer {
 }
 
 /** Le contexte d'ops d'une passe de Flow de sort : SITE UNIQUE des passes cible, lanceur, Projectile
- *  et lancer garanti. `sourceSpellId`, Prières comprises, est l'IDENTITÉ du sort que lisent
- *  `isSpellActive`/`buildAiInput` (LDB 46 l.116-121). Les crochets de Corruption viennent de `applyLeafOps`. */
+ *  et lancer garanti. Les crochets de Corruption viennent de `applyLeafOps`. */
 function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
-    idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: issueDeMarge(p.marge ?? p.sl), drDIncantation: p.sl, drDOption: p.drDOption,
+    idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: issueDeMarge(p.marge ?? p.sl, p.maladresse), ...(p.critique ? { incantationCritique: true } : {}), drDIncantation: p.sl, drDOption: p.drDOption,
     overcastDurationSteps: p.overcastDurationSteps, chosenTableRolls: p.chosenTableRolls,
     ...p.duree,
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id,
@@ -9138,7 +9159,7 @@ function filtreHorsPoseDuSort(spell: SortJoue) {
  *  l'incantation tue. */
 export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target: Combatant, lu: SpellData, sl: number, deDeDuree?: number): EntreeDuJournal[] {
   const spell: SortJoue = { ...choixDuLanceur(lu), ...(deDeDuree === undefined ? {} : { deDeDuree }) };
-  const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
+  const sourceSpell = sourceDuSort(get(), spell, caster, get().catalogue);
   const affects = filtreHorsPoseDuSort(spell);
   const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, issue: issueDeMarge(sl) }, faitsDuLieu(get)));
   const centreDirect = centreDirectDeLaZone(spell, caster, target);
@@ -9336,7 +9357,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     lignes.push(...runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
       sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod, get().catalogue), duree: dureeDeLaTouche(),
       overcastDurationSteps: ch.overcastDurationSteps, drDOption: ch.drDOption, chosenTableRolls: ch.chosenTableRolls,
-      sourceSpell: ch.sourceSpell, formeChoisie: ch.formeChoisie, location: loc, woundsDealt: infligeesALaCible,
+      sourceSpell: ch.sourceSpell, critique: incantationCritique(mres, spell, get().catalogue), formeChoisie: ch.formeChoisie, location: loc, woundsDealt: infligeesALaCible,
     })));
   }
   // Les ops du lanceur que mesurent les Blessures infligées se jouent touche par touche. LDB 48 l.512, l.570 ; CRB 071 l.87
@@ -9435,7 +9456,7 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
   const suspendreSesEtapes = avantLeCoup && releverLesEtapesDuCoup(get, set, cible.id, avantLeCoup);
   const lignes = runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
     sl: s.sl, ...(s.marge != null ? { marge: s.marge } : {}), duree: s.duree, overcastDurationSteps: s.overcastDurationSteps, drDOption: s.drDOption,
-    chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, formeChoisie: s.formeChoisie,
+    chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, critique: s.critique, formeChoisie: s.formeChoisie,
   }));
   // LDB 46 l.30 ; LDB 18 l.21
   if (avantLeCoup && cible.wounds.current < avantLeCoup.wounds.current) applyCoupCritiqueSec(get, set, cible, s.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label, sourceSpellId: spell.id }, lignes, caster, avantLeCoup);
@@ -9615,7 +9636,7 @@ export function applyCast(
   const slFor = (t: Combatant): number => drDuSortContre(portee, t, get().catalogue);
 
   const isSort = !castInfoIsPrayer(spell);
-  const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
+  const sourceSpell = sourceDuSort(get(), spell, caster, get().catalogue);
   // LDB 46 l.28-32, l.156 ; VDM 02 l.52-56
   const critique = incantationCritique(res, spell, get().catalogue);
   const effetCritique = critique && !res.dispelled ? critChoice : undefined;
@@ -9713,7 +9734,7 @@ export function applyCast(
       casterId: caster.id, targetId: t.id, spell: structuredClone(spell), roll: res.roll, sl: slFor(t), ...(opp ? { marge: opp.margin } : {}),
       duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds), overcastDurationSteps, drDOption, ...(chosenTableRolls != null ? { chosenTableRolls } : {}),
       ...(extras?.formeChoisie ? { formeChoisie: extras.formeChoisie } : {}), ...(sourceSpell ? { sourceSpell } : {}),
-      critWound: effetCritique === 'critique', // LDB 46 l.30
+      critWound: effetCritique === 'critique', ...(critique ? { critique } : {}), // LDB 46 l.26-32
     }));
   };
 
@@ -9817,6 +9838,17 @@ export function applyCast(
   for (const severite of tirages) logLines.push(...contrecoup(severite, optsDuSort));
   if (castInfoIsPrayer(spell) && res.isFumble) logLines.push(...contrecoup('colere')); // LDB 40 l.46
 
+  // Un Rituel joue le sien quand il finit (`poursuivreLeRituel`). LDB 43 l.91 ; EDOC 13 l.519 ; VDM 02 l.391
+  if (!res.cast && !res.dispelled && !rituel) {
+    const passe = { sl: res.sl, maladresse: res.isFumble, critique, drDOption, duree: {} };
+    if (spellOps(spell.echec, 'target').length) for (const t of targets) logLines.push(...runCastFlow(get, set, t, caster, spellFlowFor(spell.echec, 'target'), ctxDuLancer(get, set, caster, spell, passe)));
+    if (spellOps(spell.echec, 'caster').length) logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.echec, 'caster'), ctxDuLancer(get, set, caster, spell, passe)));
+  }
+  if (spell.uneFois && res.cast && !res.dispelled) {
+    const sousLeDomaine = domaineDuLancement(caster, spell, get().catalogue) ?? '';
+    for (const t of targets.filter((c) => !contactManque(c))) (t.sortsSubis ??= {})[spell.id] = [...new Set([...(t.sortsSubis[spell.id] ?? []), sousLeDomaine])];
+  }
+
   if (inscription) {
     const perdue = !res.cast || imparfaites.has('subie');
     if (perdue || !imparfaites.has('aDecider')) conclureLInscription(caster, inscription, !perdue, logLines, get().catalogue);
@@ -9838,7 +9870,7 @@ export function applyCast(
     if (spellOps(spell.effects, 'caster').length && !(targets.length && targets.every(contactManque))) {
       logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), ctxDuLancer(get, set, caster, spell, {
         sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds),
-        overcastDurationSteps, drDOption, chosenTableRolls, sourceSpell, formeChoisie: extras?.formeChoisie, centreDeZone: extras?.pose?.centre,
+        overcastDurationSteps, drDOption, chosenTableRolls, sourceSpell, critique, formeChoisie: extras?.formeChoisie, centreDeZone: extras?.pose?.centre,
       })));
     }
   }
@@ -10058,7 +10090,7 @@ function placeSpellZone(
   logLines: EntreeDuJournal[],
 ): void {
   if (!pose) { logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' })); return; }
-  placeZoneFromOp(get, caster, pose, pz, spell.label, rounds, drs, logLines, { kind: 'sort', id: spell.id }, sourceDissipableDe(get(), spell, caster, get().catalogue));
+  placeZoneFromOp(get, caster, pose, pz, spell.label, rounds, drs, logLines, { kind: 'sort', id: spell.id }, sourceDuSort(get(), spell, caster, get().catalogue));
 }
 
 /** Pose une zone persistante sur les cases du gabarit. Sans elles, le disque tire son rayon de l'op.

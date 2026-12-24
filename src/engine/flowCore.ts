@@ -113,7 +113,7 @@ import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/g
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { effetAgit } from './suspension';
+import { effetAgit, isSpellActive } from './suspension';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -192,7 +192,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'age' | 'blessuresCritiques';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'age' | 'blessuresCritiques' | 'chance' | 'focalisation' | 'minutesDepuisCorruption';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -255,6 +255,12 @@ export interface ActorView {
   dosesDuJour?: Readonly<Record<string, number>>;
   /** Blessures critiques portées (`Combatant.criticalWounds`). LDB 48 l.546 */
   blessuresCritiques?: number;
+  /** Points de Chance (`Combatant.fortune`). LDB 42 l.187 */
+  chance?: number;
+  /** DR de la Focalisation en cours (`Combatant.focus`), 0 sans elle. VDM 02 l.326 */
+  focalisation?: number;
+  /** Minute de son dernier gain de Corruption (`Combatant.derniereCorruption`), absente s'il n'en a gagné aucun. LDB 43 l.91 */
+  derniereCorruption?: number;
   /** Âge en années (`HeroDetails.age`), absent d'une fiche qui n'en dit pas. LDB 05 l.711 */
   age?: number;
   /** Score de chaque jauge de personnage (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
@@ -350,6 +356,8 @@ export interface ConditionCtx {
   /** L'issue du Test dont ce Flow est la branche, ou la marge du contexte (jet d'incantation, opposition de manœuvre) : son
    *  DR est lu par `slThreshold`, sa Maladresse par la Condition `maladresse`. LDB 12 l.127 */
   issue?: IssueDeTest;
+  /** Le lancer dont le Flow se joue est-il une Incantation Critique : lu par `incantationCritique`. LDB 46 l.26-32 */
+  incantationCritique?: boolean;
   /** DR du lancer que lit un `slThreshold` par son `de`. LRCC 23 l.235 ; LDB 47 l.17 */
   drDIncantation?: DrsDuCtx['drDIncantation'];
   drDOption?: DrsDuCtx['drDOption'];
@@ -481,6 +489,7 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
     const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
     return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));
   }
+  if (sel.field === 'minutesDepuisCorruption') return a.derniereCorruption === undefined ? undefined : ctx.gameTime - a.derniereCorruption;
   return a[sel.field];
 }
 
@@ -660,6 +669,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return seuil != null && applyCompareOp(drLu(ctx, cond.de) ?? 0, cond.op, seuil);
     }
     case 'maladresse': return ctx.issue?.maladresse === true;
+    case 'incantationCritique': return ctx.incantationCritique === true;
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;
     case 'armeAdverse': return cond.is === 'corps' ? ctx.contactDuCorps === true : ctx.matiereAdverse === cond.is;
@@ -772,7 +782,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       }));
     }
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
-    case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
+    case 'effetDurable': {
+      const { id, sort } = cond;
+      return matchParty(ctx, 'any', (m) => (sort ? isSpellActive(sort.id, undefined, [m], [], cat) : id !== undefined && effetAgit(m, id)));
+    }
     case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (m.spells ?? []).filter((id) => cond.sorts.some((x) => x === id)).length >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
@@ -782,6 +795,27 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));
     case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
     case 'not': return !evalCondition(cond.of, ctx, cat);
+  }
+}
+
+/** Les Conditions vraies d'un monde ou d'un site entiers, quel que soit le corps jugé. */
+const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'milieu', 'astreVisible', 'environnement', 'casterChaosDomain']);
+
+/** Le côté `c` d'une comparaison se lit-il sur le lanceur, sans l'autre acteur ? */
+const luDuLanceurSeul = (c: object): boolean => 'who' in c && c.who === 'caster' && !('ecart' in c);
+
+/** Ce que `cond` lit de la cible : son corps, à défaut sa case seule, ou rien, quand le lanceur et le lieu suffisent à la juger. */
+export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
+  switch (cond.kind) {
+    case 'all': case 'any': {
+      const lues = cond.of.map(cibleLue);
+      return lues.includes('corps') ? 'corps' : lues.find((l) => l !== undefined);
+    }
+    case 'not': return cibleLue(cond.of);
+    case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
+    case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
+    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'immunitePsychologique': return cond.who === 'caster' ? undefined : 'corps';
+    default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
   }
 }
 
