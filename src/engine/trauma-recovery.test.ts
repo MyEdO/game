@@ -6,7 +6,7 @@ import {
   applyFractureEnd,
   treatTrauma,
   hasTreatableTrauma,
-  traumaSkillPenalty,
+  skillModSum,
   hasSurgeryTrauma,
   removeSurgicalTrauma,
   amputationWoundDesc,
@@ -18,7 +18,6 @@ import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { applyOps } from './ops';
 import { faitsDe, type Applique, type EtapeDeConvalescence } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import type { HitLocation } from './types';
 import type { UpkeepDeferTest } from './types';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -166,8 +165,8 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     finDeFracture(c, specs, false); // issue INJECTÉE : Test raté
     const seq = c.traumas![0];
     expect(seq.ops).toContainEqual({ op: 'skillMod', skill: { id: 'langue' }, mod: -10 }); // majeure
-    expect(traumaSkillPenalty(c, 'langue', undefined, cat)).toBe(-10); // séquelle de Langue (par id stable)
-    expect(traumaSkillPenalty(c, 'charme', undefined, cat)).toBe(0);
+    expect(skillModSum(c, { id: 'langue' }, undefined, cat)).toBe(-10); // séquelle de Langue (par id stable)
+    expect(skillModSum(c, { id: 'charme' }, undefined, cat)).toBe(0);
     // testValue intègre la séquelle : Int 30 + 20 avances − 10 = 40.
     expect(testValue(c, { skill: { id: 'langue' } }, undefined, cat)).toBe(40);
   });
@@ -241,7 +240,7 @@ describe('séquelle guérie : le fait `sequelle` −1 de la fiche posée', () =>
     const dechirure = tk('dechirure', 'mineur', 'brasG');
     const fracture = tk('fracture', 'majeur', 'jambeD');
     const c = C({ traumas: avecSequelles([], [dechirure, plaieDAmputation('brasD', cat), fracture]), criticalWounds: 3 });
-    const a = applyOps(c, [{ op: 'cureCriticalWound', count: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat });
+    const a = applyOps(c, [{ op: 'cureCriticalWound', count: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect(faitsDe(a)).toEqual([guerie(dechirure.traumaId!, 'brasG'), guerie(fracture.traumaId!, 'jambeD')]);
     expect(c.traumas!.map((t) => t.traumaId)).toEqual(['amputation-plaie']);
   });

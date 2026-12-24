@@ -43,10 +43,10 @@ import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouer
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { ouvrirLesTestsDuRound } from './turnHooks';
-import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { elanDe, perdreLElan } from '../../engine/elan';
+import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -76,7 +76,7 @@ const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
  *  Hors d'action, seule la perte de Blessures de l'Hémorragique de l'Inconscient reste due. CRB 042 l.53-55 */
 function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] {
   const { catalogue } = get();
-  const ctx = { rng: battleRng(), set, deferInteractiveTest: true };
+  const ctx = { set, deferInteractiveTest: true };
   delete c.perteDeFinDeRound; // CRB 042 l.13
   if (!isOutOfAction(c, catalogue)) return fireTriggers(get, c, 'onRoundEnd', ctx);
   if (c.dead || c.outOfRencontre || c.wounds.current <= 0 || !c.conditions.some((e) => e.id === COND.inconscient)
@@ -99,7 +99,7 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx
     const { battle, catalogue } = get();
     const c = inBattleId(battle, id);
     if (!c || isOutOfAction(c, catalogue)) continue;
-    emitCombatEvent('onRoundStart', { get, set, battle, audience: [c], sink, triggerCtx: { rng: battleRng() } });
+    emitCombatEvent('onRoundStart', { get, set, battle, audience: [c], sink });
     for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
   }
 }
@@ -176,7 +176,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   if (regle('combat-se-fatiguer', catalogue) && (c.effortRounds ?? 0) >= fatigueThreshold(c, catalogue)) {
     const step = monoStep({
       id: `fatigue-${c.id}`, kind: 'fatigue', icon: 'etat/extenue', label: t('step.effortSoutenu'),
-      actor: c, ligne: { test: { skill: { id: 'resistance' } } }, difficulty: 'intermediaire',
+      actor: c, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } }, difficulty: 'intermediaire',
       stake: combatStakeRef('combat-fatigue', undefined, catalogue),
     }, catalogue);
     pousseSi(steps, step);
@@ -265,7 +265,7 @@ export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, pha
   const lignes = tickTraumaEscalation(c, catalogue, phase);
   for (const { flow, critiqueId, location } of prendreEpreuvesDuCumul(c)) {
     routeTriggeredTest(get, set, c, c, flow, {
-      idNeuf: forgerUnId, rng: battleRng(), auteurId: null,
+      idNeuf: forgerUnId, auteurId: null,
       ...(critiqueId ? { critiqueId, location, origineDuCoup: 'critique' } : {}),
     }, true);
   }
@@ -339,7 +339,7 @@ export const TABLES = {
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         for (const c of battle.combatants) {
-          const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime); // machinerie : ops récurrentes + décrément des durées
+          const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, get().gameTime); // machinerie : ops récurrentes + décrément des durées
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
           for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
@@ -355,10 +355,10 @@ export const TABLES = {
       order: 21,
       run: ({ get, set, battle, sink }) => {
         const { catalogue } = get();
-        if (regle('vents-tourbillonnants', catalogue) !== 'round') return;
+        if (regleActive('vents-tourbillonnants', catalogue) !== 'round') return;
         for (const { entree, porteur, issue } of tirerLesVents(battle, catalogue)) {
           sink(entree, porteur);
-          for (const e of jouerLIssueDuTest(get, porteur, { ...issue, rng: battleRng(), set })) sink(e, porteur);
+          for (const e of jouerLIssueDuTest(get, porteur, { ...issue, set })) sink(e, porteur);
         }
       },
     },
@@ -376,8 +376,8 @@ export const TABLES = {
         const { catalogue } = get();
         if (groupAdvantage(catalogue)) return; // AA 11 l.44
         for (const c of battle.combatants) {
-          if (isOutOfAction(c, catalogue) || elanDe(c) <= 0) continue;
-          const surnombre = surnombreSubi(battle.combatants, c, catalogue);
+          if (isOutOfAction(c, catalogue) || elanDe(c) <= 0 || !porteLaReserve(c)) continue;
+          const surnombre = [c, partenaireDElan(c)].some((x) => x && surnombreSubi(battle.combatants, x, catalogue));
           if (!surnombre) continue;
           const perte = perdreLElan(c, 1, 'surnombre', catalogue);
           if (perte) sink(entreeDeFait(c, perte, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
@@ -482,7 +482,7 @@ export const TABLES = {
           if (c.effortRounds < fatigueThreshold(c, catalogue)) continue;
           // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur).
           if (surfaceOf(get, c.id)) continue;
-          const cible = testValue(c, RESISTANCE, undefined, catalogue);
+          const cible = testValue(c, { ...RESISTANCE, contexte: 'etat' }, undefined, catalogue);
           for (const e of rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (jet) => [
             { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success },
             ...fatigueApply(c, jet.success, jet.sl, catalogue),

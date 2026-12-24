@@ -45,7 +45,7 @@ function malade(groups: readonly string[] = [], id = 'larmoyante-fx'): Combatant
   c.diseases = [contractDisease(id, { incubation: 0, duration: 3, porteur: c }, cat)!];
   return c;
 }
-const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}) => applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Remède du banc', ...ctx });
+const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}) => applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Remède du banc', ...ctx });
 const prolonger = (c: Combatant) => { c.diseases![0].endTestPending = true; applyDiseasePersist(c, c.diseases![0].id, false, -1, auxDes(desDuTest, cat), cat); };
 const rancune = (c: Combatant) => c.diseases![0].symptoms.find((s) => s.symptomId === 'rancune-fx')?.severity;
 const cecite = (c: Combatant): number => diseasePassiveOps(c, cat).reduce((n, { op }) => (op.op === 'condition' ? Math.max(n, Number(op.value)) : n), 0);

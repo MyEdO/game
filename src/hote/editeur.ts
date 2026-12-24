@@ -14,6 +14,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { villesParentesDe } from '../data/schemas/grammaire/region';
+import { GENRES_DU_TERRAIN, LISTES_DU_TERRAIN, type ListeDuTerrain } from '../data/schemas/grammaire/terrain';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { environnementDeSceneSchema } from '../data/schemas/grammaire/valeurs';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
@@ -214,6 +215,7 @@ import {
   idsDuBatiment,
   integritesDeLieu,
   type SorteDeDocument,
+  procedureDeLaVoie,
 } from '../noyau/index';
 import { pluriel, t, type MsgKey } from '../i18n';
 import { libelleDuStatut } from '../noyau/index';
@@ -282,8 +284,8 @@ import { apparenceDuCombattant, cleDeLaCase, terrainDeLaScene, type TerrainEnVue
  * reponse, parent: noeud }` (`elementDuDialogueRenomme`), refusé de même, le refus du dialogue dit ;
  * ou d'une emprise de la scène sans sélection, `{ type: 'identifier', args: [emprise, id] }`, d'un de ses bâtiments,
  * `args: ['batiments', batiment, id]`, d'un local, d'une pièce ou d'un passage de celui-ci, `args: [batiment, element,
- * id]`, de ses quais, `args: ['quais', quai, id]`, de ses pontons, `args: ['pontons', ponton, id]`, ou de ses courbes de
- * niveau, `args: ['courbesDeNiveau', courbe, id]`
+ * id]`, de ses quais, `args: ['quais', quai, id]`, de ses pontons, `args: ['pontons', ponton, id]`, ou d'un tracé
+ * de son terrain, `args: [liste, trace, id]`, `liste` de `LISTES_DU_TERRAIN`
  * (`elementDeLaSceneRenomme`), refusé de même ;
  * celui qui nomme une entrée sélectionnée du narratif lui donne cet identifiant, propagé aux scènes, à la carte et au
  * narratif sur un seul cran (`renommeAuProjet`), et celui d'un écart change son entrée vers une entrée libre ; celui qui
@@ -563,8 +565,9 @@ export interface ZonesDeLEditeur {
    * porte ou si sa fiche ouvre une liste de sorts sans imprimer les siens, ses sorts choisis (`combat.spells`) ; son
    * profil personnalisé (`statblock`), champ par champ ; puis sa contrepartie d'amateur des arts (`amateur`), son
    * marchand (`merchant`), son jeu de taverne (`tavernGame`), sa veille des malades (`veilleLesMalades`), son
-   * importance (`important`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par emplacement de palette, son
-   * animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations (`upgrades`) et ses postes (`postes`),
+   * importance (`important`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par
+   * emplacement de palette, son animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations
+   * (`upgrades`) et ses postes (`postes`), et, d'un membre d'équipage, sa station (`station`),
    * au contexte de sa fiche (`choixDuChamp`) : un preset, chacun de ceux que le narratif déclare, par son nom (toute référence narrative
    * offre les entrées du registre qu'elle désigne, `entreesNarratives`) ; un dialogue, chacun de ceux que sa scène
    * déclare (`dialoguesDeLaScene`) ; un poste neuf ou la pièce d'un poste, chaque engin de siège (`siegeEngines`), un
@@ -1072,7 +1075,7 @@ const formulaireDeLIdentifiant = (id: string): Formulaire =>
  *  sélectionné (`renommerElement`), l'élément désigné par son identifiant en vigueur, précédé de son parent `parent`
  *  quand sa clé n'est unique que dans lui (la réponse, dans son nœud ; le quai ou le ponton, dans sa liste), chacun en saisie fixe, son champ prérempli de
  *  lui, libellé `libelle`. */
-const identifiantsDesElements = (famille: 'action' | 'offre' | 'noeud' | 'choix' | 'stade' | 'etape' | 'valeur' | 'repere' | 'emprise' | 'batiment' | 'quai' | 'ponton' | 'courbe', ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
+const identifiantsDesElements = (famille: 'action' | 'offre' | 'noeud' | 'choix' | 'stade' | 'etape' | 'valeur' | 'repere' | 'emprise' | 'batiment' | 'quai' | 'ponton' | (typeof GENRES_DU_TERRAIN)[ListeDuTerrain], ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
   const id = `identifier/${famille}/${parent === undefined ? '' : `${parent}/`}${el}`;
   return {
     type: 'formulaire', id, libelle: libelle(el), verbe: 'identifier', focus: false, refus: null,
@@ -2205,7 +2208,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
  *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps, sa visibilité et son Intégrité ; sa
  *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ et ses emprises ; de
  *  chacune de ses emprises, le formulaire qui change son identifiant (`identifiantsDesElements`) et le bouton qui la retire ; de
- *  chacun de ses bâtiments, de ses quais, de ses pontons et de ses courbes de niveau, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
+ *  chacun de ses bâtiments, de ses quais, de ses pontons et de ses tracés du terrain, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
  *  défaut ; son repos sur place, et, s'il offre l'auberge, ses couchages (`boutonsDesCouchages`), ses couchages déclarés à retirer ;
  *  ses drapeaux de départ, et le
  *  formulaire qui en ajoute un ; ses ancres de bataille. */
@@ -2266,7 +2269,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ...(scene.batiments ?? []).flatMap((b) => identifiantsDesElements('batiment', idsDuBatiment(b), (id) => t('ecran.editeur.batiment.element.identifier', { id, batiment: b.id }), b.id)),
     ...identifiantsDesElements('quai', (scene.quais ?? []).map((q) => q.id), (id) => t('ecran.editeur.quai.identifier', { id }), 'quais'),
     ...identifiantsDesElements('ponton', (scene.pontons ?? []).map((p) => p.id), (id) => t('ecran.editeur.ponton.identifier', { id }), 'pontons'),
-    ...identifiantsDesElements('courbe', (scene.courbesDeNiveau ?? []).map((c) => c.id), (id) => t('ecran.editeur.courbe.identifier', { id }), 'courbesDeNiveau'),
+    ...LISTES_DU_TERRAIN.flatMap((liste) => identifiantsDesElements(GENRES_DU_TERRAIN[liste], (scene[liste] ?? []).map((c) => c.id), (id) => t(`ecran.editeur.${GENRES_DU_TERRAIN[liste]}.identifier`, { id }), liste)),
     ...PARTS_RELIEF.map((part) => choix(`scene/relief/${part}`, t(`ecran.editeur.scene.relief.${part}`), matieresDuCatalogue('relief', s.catalogue).map((m) => {
       const matiere: Scene['reliefDefaults'][typeof part] = { id: m.id };
       return boutonDEdition(`scene/relief/${part}/${m.id}`, m.label, sur({ relief: { [part]: matiere } }), scene.reliefDefaults[part].id === m.id);
@@ -2669,7 +2672,7 @@ export function reperesDuPlan(s: SessionDEdition) {
   const carte = s.document === 'carte' && projetEdite(s).worldMap;
   if (!carte) return {};
   const { places, routes, label, id } = carte;
-  return { titre: label || id, routes, taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
+  return { titre: label || id, routes: routes.map((r) => ({ ...r, mer: procedureDeLaVoie(r.voie?.id) === 'mer' })), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
 }
 
 /** Les zones natives du placement ; le projet y ajoute le titre, la sortie et l'inspecteur du pion choisi. */

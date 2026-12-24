@@ -31,6 +31,7 @@ import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { etapesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, incubationPendantLeVoyage } from './expositionAMaladie';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { porteursABord, porteursDesBetes } from './shipCrew';
 
 /** Id du protocole de reprise TERRESTRE (effets DIFFÉRÉS dans `travelPlan.land.interrupt`). */
@@ -263,10 +264,10 @@ export interface TravelPlan {
    *  Problèmes de véhicule (`vehicleOps`). Présente seulement si le trajet utilise un véhicule à coque.
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
   vehicle?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
-  /** État NAVAL du trajet (route `sea` — MDG 13/15) : météo/vent, événements, crises, étape du jour.
+  /** État NAVAL du trajet (voie de procédure `mer` — MDG 13/15) : météo/vent, événements, crises, étape du jour.
    *  Présent = la résolution du jour est déléguée à `seaVoyageFlow.runSeaDay` (cascade-jour). */
   sea?: import('./seaVoyageFlow').SeaVoyageState;
-  /** État FLUVIAL du trajet (route `river` — MSRC 7) : vent, dérive/chavirage, jours à flot.
+  /** État FLUVIAL du trajet (voie de procédure `fleuve` — MSRC 7) : vent, dérive/chavirage, jours à flot.
    *  Présent = la résolution du jour est déléguée à `riverVoyageFlow.runRiverDays`. */
   river?: RiverVoyageState;
   /** L'Étape EDOC en cours (météo/saison/postes accumulés) — posée par `buildStageSteps` à son ouverture, lue par les
@@ -463,12 +464,12 @@ export interface DevisDeTrajet {
 }
 
 /** La part de place, en pour cent, que paie chaque passager de `passagers` d'un passage en `mode` : sur un bateau
- *  fluvial (fiche à `ship`, passage au milieu `fluvial`), sous la règle `passage-contre-travail`, la part
+ *  fluvial (fiche à `ship`, première voie de procédure `fleuve`), sous la règle `passage-contre-travail`, la part
  *  `passage-contre-travail-part` pour qui a augmenté une Compétence de pilote du bateau (`competencesDuPilote`,
  *  `aAugmente`) ; 100 pour les autres. LDB 51 l.172 ; PUR. */
 function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: Catalogue): number[] {
   const fiche = entreeDe('vehicles', mode, cat);
-  const pilotes = fiche?.ship && fiche.travel?.medium === 'fluvial' && regle('passage-contre-travail', cat) ? competencesDuPilote(mode, undefined, cat) : [];
+  const pilotes = fiche?.ship && procedureDeLaVoie(premiereVoie(mode, cat), cat) === 'fleuve' && regle('passage-contre-travail', cat) ? competencesDuPilote(mode, undefined, cat) : [];
   const part = regle('passage-contre-travail-part', cat);
   return passagers.map((h) => (pilotes.some((c) => aAugmente(h, c, cat)) ? part : 100));
 }
@@ -531,7 +532,7 @@ export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const cat = catalogueDu(s);
   if (mode === 'monture' && !regle('voyage-allures', cat)) return { motif: 'modeNonDesservi' };
   if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
-  if (!modeDesservi(route, mode) || (mode === 'mer') !== !!route.sea) return { motif: 'modeNonDesservi' };
+  if (!modeDesservi(route, mode) || (mode === 'mer') !== (procedureDeLaVoie(route.voie?.id, cat) === 'mer')) return { motif: 'modeNonDesservi' };
   if (mode === 'mer') return null;
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts, aPied);
   if (!devis.coqueFluviale && devis.kmh <= 0) return { motif: marcheursDe(s, voyageurs).length ? 'groupeTropCharge' : 'sansMembreDebout' };
@@ -575,7 +576,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (s.blocus[from.id]) return { motif: 'portBloque' };
   const { vessel } = s;
   if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return { motif: 'pasAQuai' };
-  return refusDuDepartEnMer(() => s);
+  return refusDuDepartEnMer(() => s, route.voie?.id);
 }
 
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
@@ -623,8 +624,8 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
     set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu(get()) });
     log(get, set, [entreeDeJalon({
-      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
-      moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'maritime' },
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
+      moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'mer' },
     })]);
     runSeaDay(get, set);
     return;
@@ -647,8 +648,8 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu(get()), ...appareillage,
     });
     log(get, set, [entreeDeJalon({
-      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
-      moyen: { navire: { id: riverPlan.vehicle!.id, nom: nomDe(riverPlan.vehicle!) }, eaux: 'fluvial' },
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
+      moyen: { navire: { id: riverPlan.vehicle!.id, nom: nomDe(riverPlan.vehicle!) }, eaux: 'fleuve' },
     })]);
     runRiverDays(get, set);
     return;
@@ -690,7 +691,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
   log(get, set, [entreeDeJalon({
-    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
+    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
     moyen: allure ? { mode, allure } : { mode },
   })]);
   runTravelDays(get, set);
@@ -1185,7 +1186,7 @@ function entrerDansLEmbuscade(get: Get, then: Extract<TravelThen, { kind: 'ambus
   const plateau = garanti(sceneAuteurDuRegistre(then.scene), then.scene, 'scène de l’embuscade');
   const place = garanti(placeDeLAdversaire(plateau, garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade')), then.encounter, 'place de l’adversaire');
   const scene = sceneAuxAdversaires({ ...plateau, id: get().forgerUnId('scene'), triggers: [], dialogues: [] }, place,
-    bande.map((b) => ({ id: b.profil, nombre: b.effectif })), { id: then.encounter, surprise: 'groupe' }, get().catalogue);
+    [{ id: then.encounter, surprise: 'groupe', adversaires: bande.map((b) => ({ id: b.profil, nombre: b.effectif })) }], get().catalogue);
   get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
 }
 

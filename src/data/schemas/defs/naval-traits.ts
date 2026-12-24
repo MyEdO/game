@@ -3,8 +3,9 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
+import { propulsionApporteeSchema } from '../grammaire/deplacement';
 import { ref, refs } from '../grammaire/ref';
-import { dureeEnJoursSchema, enumNomme, maisonSchema } from '../grammaire/valeurs';
+import { dureeEnJoursSchema, maisonSchema } from '../grammaire/valeurs';
 import { sauvegardeSchema } from '../grammaire/objetMagique';
 import { MOTS_DES_PONTS } from '../grammaire/carte-ascii';
 
@@ -47,7 +48,7 @@ type MotOuvrable = Exclude<keyof typeof MOTS_DES_PONTS, 'echelle'>;
 const motOuvrableSchema = z.enum(Object.keys(MOTS_DES_PONTS).filter((mot) => mot !== 'echelle') as [MotOuvrable, ...MotOuvrable[]]);
 
 const navalInstallSchema = nommerChamps(z.strictObject({
-  milieu: enumNomme({ maritime: 'Maritime', fluvial: 'Fluvial' }).optional(),
+  voie: ref('voieDeDeplacement').optional(),
   installation: installBaremeSchema,
   weightEnc: installBaremeSchema.optional(),
   /** MDG 12 l.230 ; MDG 12 l.293 */
@@ -64,7 +65,7 @@ const navalInstallSchema = nommerChamps(z.strictObject({
       });
     });
   }
-}), { milieu: { label: 'Gabarit de référence' }, installation: { label: 'Installation' }, weightEnc: { label: 'Poids (Enc)' }, jours: { label: 'Durée de pose' }, chantierSpecialise: { label: 'Exige un chantier naval spécialisé' } });
+}), { voie: { label: 'Gabarit de référence' }, installation: { label: 'Installation' }, weightEnc: { label: 'Poids (Enc)' }, jours: { label: 'Durée de pose' }, chantierSpecialise: { label: 'Exige un chantier naval spécialisé' } });
 
 const doc = document(
   'naval-traits',
@@ -74,6 +75,8 @@ const doc = document(
     install: navalInstallSchema.optional(),
     ranked: z.boolean().optional(),
     passive: passifsDe().optional(),
+    /** MDG 12 l.311 ; MSRC 12 l.255 */
+    apporte: propulsionApporteeSchema.optional(),
     /** MDG 12 l.221 */
     ram: nommerChamps(z.strictObject({ ic: z.number(), ap: z.number() }), { ic: { label: 'Indice de Critique' }, ap: { label: 'Points d’Armure' } }).optional(),
     /** MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23 */
@@ -95,6 +98,7 @@ const doc = document(
       label: 'Effets passifs',
       hint: 'Effets mécaniques permanents tant que le Trait/l’Amélioration équipe le navire',
     },
+    apporte: { label: 'Propulsion apportée', hint: 'La propulsion que l’Amélioration ajoute au bateau, et son Mouvement sur les voies qui le fixent ; ailleurs, celui du bateau' },
     ram: { label: 'Bélier', hint: 'Bonus de collision (IC + PA), sous-système collision hors vocabulaire combattant' },
     structure: {
       label: 'Structure de pont',

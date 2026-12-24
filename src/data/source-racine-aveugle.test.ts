@@ -32,7 +32,6 @@ const DATA_DIR = __dirname;
 const RACINE_NUE = [
   'sea-weather.json',
   'sea-events.json',
-  'sea-navigation.json',
   'sea-perils.json',
   'land-cargo.json',
   'river-perils.json',
@@ -70,8 +69,12 @@ const RACINE_NUE = [
  *
  *  262 le 2026-11-19 (#4381) : les 10 lignes de `mass-battle.json › warMachines` deviennent des références aux
  *  engins d'ADE II. Le catalogue `siege-engines.json` relève de la garde `citation-coverage-guard.test.ts`
- *  (forme `array`, 22/22 cités). */
-const SOUS_ENTREES_MESUREES = 262;
+ *  (forme `array`, 22/22 cités).
+ *
+ *  260 le 2026-12-22 (#7491) : les 2 paliers de `sea-navigation.json › forcerLeRythme` se lisent aux propulsions
+ *  (`propulsions.json`, citées par entrée) ; `sea-navigation.json`, sans liste, SORT de la classe et porte la citation
+ *  de son chapitre à la racine (MDG 13), comme `sea-cargo.json`. */
+const SOUS_ENTREES_MESUREES = 260;
 
 const lire = (f: string): unknown => JSON.parse(readFileSync(join(DATA_DIR, f), 'utf8'));
 

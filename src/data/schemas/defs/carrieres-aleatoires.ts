@@ -1,8 +1,9 @@
-/** LDB 05 l.214-299 ; MDG 09 l.9, l.21-30 ; AA 02 l.109-128 ; VDM 03 l.17-31 */
+/** LDB 05 l.214-299 ; CRB 013 l.21-100 ; MDG 09 l.9, l.21-30 ; AA 02 l.109-128 ; VDM 03 l.17-31 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { couvertureDuDeParDocument, ecartsDeCouverture, ecartsDuDeDeLaTable, enumNomme, rangeeDeTable } from '../grammaire/valeurs';
+import { ecartsDeCouverture, ecartsDuDeDeLaTable, enumNomme, rangeeDeTable } from '../grammaire/valeurs';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
+import { couvertureDeclareeDuDe } from '../grammaire/couverture-table';
 import { idDe } from '../grammaire/ref';
 
 export const file = 'carrieres-aleatoires.json';
@@ -33,7 +34,7 @@ const LIBELLES_DE_KIND = { colonne: 'Colonne', portion: 'Portion', variante: 'Va
 
 /** Un document du tableau tel que le lit l'affinage du fichier : sa charge, bornée par sa sorte
  *  (`espace.chargeParDiscriminant`), y est encore celle de la donnée, que `refusDeCharge` nomme. */
-type Document = { id: string; die?: DiceSpec; kind: keyof typeof LIBELLES_DE_KIND; colonne?: string; carriere?: string; entries: z.output<typeof rangee>[] };
+type Document = { id: string; die?: DiceSpec; kind: keyof typeof LIBELLES_DE_KIND; colonne?: string; carriere?: string; entries: z.output<typeof rangee>[]; variants?: { entries?: z.output<typeof rangee>[] }[] };
 /** Un document qui porte le dé de son tirage : une colonne, une variante (`chargeParDiscriminant`). */
 type DocumentADe = Document & { die: DiceSpec };
 
@@ -65,8 +66,10 @@ const doc = document(
     rangee,
     deDeTirage: true,
     espace: { discriminant: 'kind', chargeParDiscriminant: { colonne: ['die', 'tableauDuLdb'], portion: ['colonne'], variante: ['carriere', 'die'] }, requisesParDiscriminant: { colonne: ['die'], portion: ['colonne'], variante: ['carriere', 'die'] } },
+    variantes: ['source', 'entries'],
+    affinerEntree: couvertureDeclareeDuDe<DocumentADe>(file, () => 'fermee'),
     affinerDataset: (dataset) =>
-      couvertureDuDeParDocument<DocumentADe>(file, nomDeRangee, (t: Document) => t.die !== undefined)(dataset).superRefine((v, ctx) => {
+      dataset.superRefine((v, ctx) => {
         const documents = v as Document[];
         const refus = (i: number, champ: string, message: string) => ctx.addIssue({ code: 'custom', path: [i, champ], message: `carrieres-aleatoires.json › ${documents[i].id} : ${message}.` });
         const colonneDeBase = (id: string) => documents.find((d): d is DocumentADe => d.id === id && d.kind === 'colonne' && d.die !== undefined);
@@ -84,10 +87,12 @@ const doc = document(
           if (trous.length) refus(i, 'entries', `les rangées de la portion ne couvrent pas ${min}-${max} d'un seul tenant — ${trous.join(' ; ')}`);
           const base = colonneDeBase(p.colonne);
           if (!base) continue;
-          const chevauchantes = base.entries.filter((r) => (r.min < min && r.max >= min) || (r.min <= max && r.max > max));
-          for (const r of chevauchantes) refus(i, 'entries', `${nomDeRangee(r)} de la colonne « ${base.id} » chevauche une borne de l'étendue ${min}-${max} de la portion`);
-          const effective = ecartsDuDeDeLaTable(base, tableDeCarrieres(base.entries, p.entries), nomDeRangee);
-          if (effective.length) refus(i, 'entries', `la table de « ${base.id} » avec la portion ne couvre pas le ${formatDice(base.die)} d'un seul tenant — ${effective.join(' ; ')}`);
+          for (const entries of [base.entries, ...(base.variants ?? []).flatMap((forme) => (forme.entries ? [forme.entries] : []))]) {
+            const chevauchantes = entries.filter((r) => (r.min < min && r.max >= min) || (r.min <= max && r.max > max));
+            for (const r of chevauchantes) refus(i, 'entries', `${nomDeRangee(r)} de la colonne « ${base.id} » chevauche une borne de l'étendue ${min}-${max} de la portion`);
+            const effective = ecartsDuDeDeLaTable(base, tableDeCarrieres(entries, p.entries), nomDeRangee);
+            if (effective.length) refus(i, 'entries', `la table de « ${base.id} » avec la portion ne couvre pas le ${formatDice(base.die)} d'un seul tenant — ${effective.join(' ; ')}`);
+          }
         }
         /** AA 02 l.115-128 */
         const variantes = new Map<string, string>();
@@ -108,5 +113,7 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const cles = doc.cles;
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;

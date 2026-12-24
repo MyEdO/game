@@ -15,7 +15,6 @@ import { previewAttack, previewDefense, defenseEnv, firedWeapon, resolveAttack, 
 import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { volatileCharLines } from '../engine/characteristics';
 import { dechirureFractureFicheId } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
@@ -808,7 +807,7 @@ describe('TIR DÉFENDU : les influences ne transforment pas le tir en frappe (#1
  * avec l'arme auto-choisie transformait la morsure en Fléchette, à l'écran ET aux Dégâts.
  */
 describe('ATTAQUE NATURELLE : le gel du jet ne la transforme pas en arme tenue (#1026)', () => {
-  it('freeKind morsure + fléchettes tenues : l’arme reste la morsure (mêlée)', () => {
+  it('freeManeuverId morsure + fléchettes tenues : l’arme reste la morsure (mêlée)', () => {
     const flechettes = { label: 'Fléchettes', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 20, qualities: [], uid: 'it-fl' };
     const a = combatant({
       id: 'A', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [flechettes],
@@ -816,7 +815,7 @@ describe('ATTAQUE NATURELLE : le gel du jet ne la transforme pas en arme tenue (
     } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const battle = { combatants: [a, b] } as never;
-    const pa = { attackerId: a.id, targetId: b.id, location: null, result: null, freeKind: 'morsure' } as unknown as PendingAttack;
+    const pa = { attackerId: a.id, targetId: b.id, location: null, result: null, freeManeuverId: 'morsure' } as unknown as PendingAttack;
     expect(attackWeaponOf(findTrappingById, banc.getState().scene, battle, a, b, pa).type, 'la morsure est une attaque de MÊLÉE').toBe('melee');
 
     // Et APRÈS le gel du jet (l'objet arme figé est l'arme TENUE) : la morsure prime toujours.
@@ -898,7 +897,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     ouvrir(11, plan('brouillard'));
     const g = banc.getState;
     const tireur = g().battle!.combatants.find((c) => c.id === 'A')!;
-    applyOps(tireur, [{ op: 'grantReverseToken', skill: { id: 'projectiles' } }], { auteurId: null, idNeuf: g().forgerUnId, rng: desDuTest, label: 'Observer une cible' });
+    applyOps(tireur, [{ op: 'grantReverseToken', skill: { id: 'projectiles' } }], { auteurId: null, idNeuf: g().forgerUnId, label: 'Observer une cible' });
     g().jetImposerLeResultat('attaque', 82);
     const resultat = g().pendingAttack!.result!.attackerDetail!;
     const inverse = reverseRoll(resultat.roll);

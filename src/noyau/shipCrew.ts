@@ -13,6 +13,8 @@ import {
   type RaisonDuRefus,
   type SourceDuFait,
 } from '../engine/journal';
+import { accorderLaStation } from './stationABord';
+import { journaliser } from './combatLog';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -20,6 +22,7 @@ import { refCouvre } from '../data/schemas/grammaire/ref';
 import {
   crewRoleValue,
   competencesDuRole,
+  estCompetenceDePropulsion,
   undercrewPenalty,
   weeklyCrewWageBrass,
   ajouterAuRoster,
@@ -29,6 +32,7 @@ import {
   isFreePayChoice,
   freePayChoiceId,
   recommendedPayChoiceId,
+  facteursDeLEncadrement,
   facteursDuConstat,
   jaugeDuMoral,
   scoreDuMoral,
@@ -43,16 +47,29 @@ import { bourseCouvre, payerLesGages, porteursDeLaCotisation, refusDesPorteurs }
 import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAuto } from '../engine/cadence';
-import type { DiceSpec, RNG } from '../engine/dice';
-import { REGISTRES_DU_BORD, type BattleState, type CampaignVessel, type EtatDeJeu, type Jeu, type RegistreDuBord } from './etat';
+import type { DiceSpec } from '../engine/dice';
+import {
+  REGISTRES_DU_BORD,
+  type BattleState,
+  type CampaignVessel,
+  type Compagnie,
+  type EtatDeJeu,
+  type Jeu,
+  type PosteDInscrit,
+  type PosteDuBord,
+  type RegistreDuBord,
+} from './etat';
+import { perdreUnHomme } from './garde';
+import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
 import type { PairedSense, PassiveMod } from '../engine/ops';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { SHIP_SIZE_ORDER, estNavire, hullShipSize, milieuDeLaCoque, profilNavalDe } from '../engine/coque';
+import { SHIP_SIZE_ORDER, estNavire, hullShipSize, voieEnVigueur, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
-import { exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
+import { exposedCrew, propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { windAspect, windEffect, type WindEffectCell } from '../engine/seaWeather';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter, testValue } from '../engine/skills';
 import { maxBy } from '../engine/pick';
@@ -68,23 +85,24 @@ import {
   reglerLesJauges,
   varier,
   type Jauge,
+  type RecalculDeJauge,
   jaugesDuPorteur,
 } from '../engine/jauges';
+import { desDuRecalcul, ouvrirLeRecalculDuNavire, type DeDuRecalcul } from './jaugesALaPorte';
 import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
-import { drDuTypeDeTest, hullNavalTraits, navalTestTypeDR } from '../engine/navalTraits';
+import { drDuTypeDeTest, hullNavalTraits, navalTestTypeDR, shipHasNavalTrait } from '../engine/navalTraits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { applyOps } from '../engine/ops';
 import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
-import { battleRng } from './battleRng';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { actorIn, betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
-import { navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
+import { compagnieParId, navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
+import type { SeaVoyageState } from './seaVoyageFlow';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { choisirLaMunition } from '../engine/items';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
@@ -97,7 +115,7 @@ import { avecLesTemps } from './maladiesALaPorte';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
-import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
+import { WORLD_STEP_OWNER, type BatchParticipant } from './pendings';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import {
@@ -119,7 +137,7 @@ export const BENCHED = 'repos';
  *  peut en tenter le Test (`peutTenter`) — LDB 09 l.30. PUR. */
 function trainedForRole(c: Combatant, roleId: string, navigation: RefDesignee, cat: Catalogue): boolean {
   const role = entreeDe('crewRoles', roleId, cat);
-  return !!role && competencesDuRole(role, navigation).some((s) =>
+  return !!role && competencesDuRole(role, navigation, cat).some((s) =>
     (c.skills ?? []).some((k) => refCouvre(s, k)) && peutTenter(c, { skill: s }, cat));
 }
 
@@ -160,7 +178,7 @@ export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigati
 /** Rôle d'équipage à Compétence de propulsion (`crew-roles.json` ; MDG 14 l.24-32, l.69). PUR. */
 function roleDePropulsion(roleId: string | undefined, cat: Catalogue): boolean {
   const role = entreeDe('crewRoles', roleId, cat);
-  return !!role?.skills.some((s) => estCompetenceDePropulsion(s.id));
+  return !!role?.skills.some((s) => estCompetenceDePropulsion(s, cat));
 }
 
 /** Membres d'équipage IMPLIQUÉS dans le maniement des voiles ou des avirons (MDG 13 l.111) : les aptes
@@ -172,13 +190,30 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
   return apte.filter((c) => manieurs.includes(c.id) || roleDePropulsion(postes.get(c.id), cat));
 }
 
-/** Compétence de Navigation de la coque `ship` dans le milieu de la rencontre ou du voyage (`propulsionDuNavire`).
- *  MSRC 07 l.11-17 ; MDG 13 l.18-19. */
-export function navigationDuNavire(get: Get<Pick<EtatDeJeu, 'travelPlan'> & CatalogueDeLaPartie>, ship: Combatant): RefDesignee {
-  const { travelPlan, catalogue } = get();
-  const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
-  return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, undefined, catalogue), ship.creatureId, 'propulsion du navire').competence;
+/** L'effet du vent du jour sur la coque `hull` du trajet au cap `heading`, à son gréement. MDG 13 l.262-286 ; MDG 12 l.246-264 ;
+ *  MSRC 12 l.137. PUR. */
+export function effetDuVentDuJour(hull: Combatant, { heading, weather, windFrom }: Required<Pick<SeaVoyageState, 'heading' | 'windFrom' | 'weather'>>, cat: Catalogue): WindEffectCell {
+  const traits = hullNavalTraits(hull, cat);
+  const rigging = shipHasNavalTrait(traits, 'greement-de-course') ? 'greement' : shipHasNavalTrait(traits, 'clinfoc') ? 'clinfoc' : 'none';
+  return windEffect(weather.vent, windAspect(heading, windFrom), rigging, cat);
 }
+
+/** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
+ *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`) ; encalminé, il laisse ses voiles pour sa
+ *  propulsion suivante. MSRC 07 l.11-17 ; MDG 13 l.17-24, l.296-298, l.715-718, l.751-756 */
+export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'travelPlan' | 'vessel' | 'catalogue'>, ship: Combatant): PropulsionEnVigueur {
+  const { travelPlan, vessel, catalogue: cat } = get();
+  const sea = travelPlan?.sea && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan.sea : undefined;
+  const encalmine = sea?.weather && sea.windFrom && effetDuVentDuJour(ship, { heading: sea.heading, weather: sea.weather, windFrom: sea.windFrom }, cat).encalmine;
+  return garanti(
+    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship.critEntriesSuffered, sea?.modeToday, cat,
+      encalmine ? (p) => p.vent === 'voiles' : undefined),
+    ship.creatureId, 'propulsion du navire',
+  );
+}
+
+/** Compétence de Navigation de la coque `ship` (`propulsionEnJeu`). MSRC 07 l.11-17 ; MDG 13 l.18-19. */
+export const navigationDuNavire = (get: () => Pick<JeuDuNoyau, 'travelPlan' | 'vessel' | 'catalogue'>, ship: Combatant): RefDesignee => propulsionEnJeu(get, ship).competence;
 
 /**
  * Assignation de l'équipage APTE d'un navire aux rôles qui contribuent à `testTypeId` (MDG 14). Chaque marin tient
@@ -245,13 +280,18 @@ export function drPlatsDEquipage(get: Get, ship: Combatant, testTypeId: string):
   return shipSaboteurDR(ship) + navalTestTypeDR(hullNavalTraits(ship, catalogue), testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId);
 }
 
-/** Les gens à bord du navire de campagne : les héros vivants et les inscrits aux registres du bord (`nombreDInscrits`).
- *  L'équipage mange la cale le jour (`consumeCrewProvisions`), les héros à leur entretien (`runDailyUpkeep`). PUR.
- *  MDG 14 l.238, l.287, l.293-302 */
-export function shipboardSouls(s: Pick<JeuDuNoyau, 'party' | 'vessel'>): { heroes: number; crew: number; total: number } {
+/** Les hommes en nombre de la compagnie du groupe (`Compagnie.effectif`), qui embarquent avec lui. MyEdO/game#7672 */
+const troupeDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): Compagnie['effectif'] => compagnieParId(s, s.compagnieDuGroupe)?.effectif;
+
+/** Les gens à bord du navire de campagne : les héros vivants, les inscrits aux registres du bord (`nombreDInscrits`), et la
+ *  troupe du groupe (`troupeDuGroupe`), qui y prend place, mange et prête ses bras sans être inscrite. L'équipage et la troupe
+ *  mangent la cale le jour (`consumeCrewProvisions`), les héros à leur entretien (`runDailyUpkeep`). PUR.
+ *  MDG 12 l.21 ; MDG 14 l.11, l.238, l.287, l.293-302 */
+export function shipboardSouls(s: Pick<JeuDuNoyau, 'party' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>): { heroes: number; crew: number; troupe: number; total: number } {
   const heroes = s.party.filter((h) => !h.dead).length;
   const crew = s.vessel ? nombreDInscrits(s.vessel) : 0;
-  return { heroes, crew, total: heroes + crew };
+  const troupe = s.vessel ? nombreDHommes(troupeDuGroupe(s)) : 0;
+  return { heroes, crew, troupe, total: heroes + crew + troupe };
 }
 
 /** La Caractéristique Équipage du navire `vessel`, 0 sans navire. MDG 12 l.21 */
@@ -322,7 +362,7 @@ export function porteursDesBetes(get: Get, set: SetFn): PorteurABord[] {
 
 /**
  * Les PORTEURS DE MALADIES à bord du navire de campagne : les PJ vivants, puis l'équipage PNJ collectif
- * (`CampaignVessel.porteurDeLEquipage`) tant que son effectif présent (`shipboardSouls`) n'est pas nul. Chacun dit sa
+ * (`CampaignVessel.porteurDeLEquipage`), troupe du groupe comprise, tant que son effectif présent (`shipboardSouls`) n'est pas nul. Chacun dit sa
  * rangée de Test et écrit son état : le collectif teste à la valeur maison `mer-resistance-de-l-equipage`, en rangée de
  * monde. MDG 14 l.172, l.208-209, l.230 ; #4243
  */
@@ -333,7 +373,8 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
   const pjs = s.party.filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
-  if (!s.vessel || !shipboardSouls(s).crew) return pjs;
+  const { crew, troupe } = shipboardSouls(s);
+  if (!s.vessel || !(crew + troupe)) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
   return [...pjs, {
@@ -364,16 +405,14 @@ export function contracterABord(
 }
 
 /** Le minimum requis (É) de la propulsion du jour du navire `ship` et ses présents : le navire de campagne compte ses
- *  héros aptes, lus dans leur état en jeu (`actorIn`), et ses inscrits, une autre coque sa Caractéristique Équipage
+ *  héros aptes, lus dans leur état en jeu (`actorIn`), ses inscrits et la troupe du groupe, une autre coque sa Caractéristique Équipage
  *  moins ses `crewIds` hors d'état (`exposedCrew`, #2853 lecture 4). MDG 12 l.41 ; MDG 13 l.77 ; MDG 14 l.39, l.55 */
 function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): { minimum: number; presents: number } {
   const etat = get();
-  const { vessel, party, travelPlan, catalogue } = etat;
+  const { vessel, party, catalogue } = etat;
   const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
-  const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
-  const propulsion = propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, campagne && travelPlan?.sea?.modeToday, catalogue);
-  const minimum = propulsion?.crew ?? 0;
-  if (campagne) return { minimum, presents: equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)).length + nombreDInscrits(campagne) };
+  const minimum = propulsionEnJeu(get, ship).crew;
+  if (campagne) return { minimum, presents: equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)).length + shipboardSouls(etat).crew + shipboardSouls(etat).troupe };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
   return { minimum, presents: Math.max(0, nominal - (named.length - exposedCrew(named).length)) };
@@ -433,7 +472,7 @@ export function dureeDeChanson(sl: number): number {
 /** LE titulaire du rôle `roleId` parmi l'équipage `crew` du navire `ship`, hors de tout Test : le meilleur (`crewRoleValue`)
  *  de ceux qui le tiennent (`shipDefaultRoles`) au type de Test dont il est le rôle essentiel, à défaut au premier type
  *  qui l'admet. MDG 14 l.11, l.17-32 */
-export function titulaireDuRole(get: Get<Pick<EtatDeJeu, 'travelPlan'> & CatalogueDeLaPartie>, ship: Combatant, crew: Combatant[], roleId: string): Combatant | undefined {
+export function titulaireDuRole(get: Get<Pick<EtatDeJeu, 'travelPlan' | 'vessel'> & CatalogueDeLaPartie>, ship: Combatant, crew: Combatant[], roleId: string): Combatant | undefined {
   const { catalogue } = get();
   const role = entreeDe('crewRoles', roleId, catalogue);
   const types = collectionDuCatalogue('crewTestTypes', catalogue);
@@ -481,10 +520,10 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const combatants = get().battle?.combatants ?? get().party;
   const crew = exposedCrew((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
-  for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until, catalogue }));
+  for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
     const captain = titulaireDuRole(get, ship, crew, 'capitaine');
-    if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until, catalogue }));
+    if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
     else lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
   singer.singingShanty = { shantyId, label };
@@ -597,8 +636,8 @@ export function varierLaJaugeDuNavire(get: Get, set: SetFn, ship: Combatant, jau
   return faitDuDeplacement(ship, jauge, apres.delta, avant.score, apres.etat.score, {}, source);
 }
 
-/** CONSEIL DE BORD hebdomadaire (#229) : phase `choix` de la paie (aucune mutation), puis `bilan` où le
- *  recalcul de Moral se joue (PV des facteurs + delta + nouvelle bande). Ancré au navire de campagne unique. */
+/** CONSEIL DE BORD hebdomadaire (#229) : phase `choix` de la paie (aucune mutation), puis `bilan` du recalcul de Moral, que
+ *  la fenêtre montre une fois tombés les dés de ses facteurs (`jaugesALaPorte.ts`). Ancré au navire de campagne unique. */
 export interface PendingCouncil extends PendingBase {
   /** Jour de campagne au franchissement de semaine (source de la semaine recalculée). */
   today: number;
@@ -611,39 +650,34 @@ export interface PendingCouncil extends PendingBase {
   semaines?: number;
   /** bilan : procès-verbal des jets de Moral (un par facteur). */
   results?: NightEntry[];
-  /** bilan : variation totale, avant/après (nouvelle bande dérivée d'`after`). */
-  delta?: number;
+  /** bilan : le Moral avant le recalcul. */
   before?: number;
-  after?: number;
 }
 
 /** Résultat PUR d'une semaine d'entretien du navire (paie + recalcul du Moral). */
 export interface VesselWeekOutcome {
-  /** Navire mis à jour (Moral recalculé, `wagesOwed` cumulé). */
+  /** Navire mis à jour (recalcul du Moral ouvert, `wagesOwed` cumulé). */
   vessel: CampaignVessel;
   /** La PAIE de la semaine : le montant versé (0 au choix gratuit), ou le refus des bourses ; `null` sans équipage
    *  salarié. */
   paie: { valeur: number } | { refus: RaisonDuRefus } | null;
   /** Solde EFFECTIVEMENT versée cette semaine (sous de cuivre). */
   costBrass: number;
-  delta: number;
-  before: number;
-  after: number;
-  /** Le recalcul du Moral : un fait `jauge` par facteur, le palier atteint sur le dernier quand il change. */
-  lines: EntreeDuJournal[];
+  /** Le recalcul du Moral : les facteurs déjà comptés, et ceux dont le dé se tire à la porte. */
+  recalcul: RecalculDeJauge;
 }
 
 /**
  * Cœur PUR de l'entretien HEBDOMADAIRE du navire de campagne (MDG 14), à l'échéance `quand` : PAIE de l'équipage salarié selon
- * la DÉCISION `decision` (id d'un facteur de `paies`, ou null = pas d'équipage salarié) PUIS recalcul du Moral, dont les
- * faits visent `coque`. Ne lit ni ne mute le store — prend le navire + les porteurs dont les bourses paient (leur verdict :
- * `refusDesPorteurs`), renvoie le navire recalculé + le coût à débiter (`costBrass`) + la paie + le procès-verbal ; le DÉBIT
+ * la DÉCISION `decision` (id d'un facteur de `paies`, ou null = pas d'équipage salarié) PUIS recalcul du Moral, ouvert.
+ * Ne lit ni ne mute le store — prend le navire + les porteurs dont les bourses paient (leur verdict :
+ * `refusDesPorteurs`), renvoie le navire + le coût à débiter (`costBrass`) + la paie + le recalcul ouvert ; le DÉBIT
  * de groupe (gages, sans bénéficiaire unique) est appliqué par l'appelant via `payerLesGages`. La solde =
  * `payChoiceCostBrass(barème, decision)` ; un choix GRATUIT, ou un groupe insolvable qui s'y replie, cumule la solde due dans
  * `wagesOwed`. Le facteur de paie et ceux de la `situation` de la semaine (`facteursDeSituation`, calculés par l'appelant)
- * jouent avec les facteurs notés. MDG 14 l.143, l.172, l.208 ; #216/#229/#4058. RNG injecté.
+ * jouent avec les facteurs notés. MDG 14 l.143, l.172, l.208 ; #216/#229/#4058.
  */
-export function resolveVesselWeek(vessel: CampaignVessel, coque: Pick<Combatant, 'id' | 'kind' | 'label'>, porteurs: readonly Combatant[], decision: string | null, quand: number, situation: readonly string[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
+export function resolveVesselWeek(vessel: CampaignVessel, porteurs: readonly Combatant[], decision: string | null, quand: number, situation: readonly string[], cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
   const wageBrass = weeklyCrewWageBrass(vessel.crew, cat);
   let paidFactor: string | null = null;
   let paie: VesselWeekOutcome['paie'] = null;
@@ -671,15 +705,14 @@ export function resolveVesselWeek(vessel: CampaignVessel, coque: Pick<Combatant,
     }
   }
   const jauge = jaugeDuMoral(cat);
-  const { score: before } = etatDeLaJauge(vessel.jauges, jauge);
-  const recalcul = recalculer(etatDeLaJauge(vessel.jauges, jauge), jauge, [...(paidFactor ? [paidFactor] : []), ...situation], quand, rng);
+  const avant = etatDeLaJauge(vessel.jauges, jauge);
+  const recalcul = recalculer(avant, jauge, [...(paidFactor ? [paidFactor] : []), ...situation], quand);
   const newVessel: CampaignVessel = {
     ...vessel,
     jauges: { ...vessel.jauges, [jauge.id]: recalcul.etat },
     ...(wagesOwed ? { wagesOwed } : {}),
   };
-  const after = recalcul.etat.score;
-  return { vessel: newVessel, paie, costBrass, delta: after - before, before, after, lines: faitsDuRecalcul(coque, jauge, before, recalcul) };
+  return { vessel: newVessel, paie, costBrass, recalcul: { ...recalcul, jauge, avant: avant.score } };
 }
 
 /** Décision de paie PAR DÉFAUT de la cadence auto (#216) : paie RÉGULIÈRE dès qu'il y a un équipage
@@ -706,10 +739,11 @@ const semainesDues = (vessel: CampaignVessel, today: number, cat: Catalogue): nu
  * de conseil (repli auto silencieux). Cadence auto / pas d'équipage salarié → recalcul immédiat, régulière par
  * défaut (#216). Chaque semaine franchie se règle (`reglerLesSemaines`) ; un Conseil en cours vaut pour les semaines
  * qui passent pendant qu'il siège (bloc étendu en phase `choix`, reprises au prochain entretien en phase `bilan`).
- * Renvoie le journal (vide si aucune semaine franchie / conseil convoqué / pas de navire). RNG injecté.
+ * Renvoie le journal (vide si aucune semaine franchie / conseil convoqué / pas de navire) ; les dés des facteurs vont à
+ * `defer`.
  */
-export function tickCampaignVesselWeek(get: Get, set: SetFn, today: number, rng: RNG): EntreeDuJournal[] {
-  const lignes = reglerLesAutresJauges(get, set, today, rng);
+export function tickCampaignVesselWeek(get: Get, set: SetFn, today: number, defer: (de: DeDuRecalcul) => void): EntreeDuJournal[] {
+  const lignes = reglerLesAutresJauges(get, set, today, defer);
   const { vessel, catalogue } = get();
   if (!vessel || !semainesDues(vessel, today, catalogue).length) return lignes;
   const conseil = get().pendingCouncil;
@@ -722,20 +756,22 @@ export function tickCampaignVesselWeek(get: Get, set: SetFn, today: number, rng:
     set({ pendingCouncil: { today, wageBrass, phase: 'choix' } });
     return lignes;
   }
-  return [...lignes, ...reglerLesSemaines(get, set, defaultPayDecision(wageBrass, catalogue), today, rng).lines];
+  return [...lignes, ...reglerLesSemaines(get, set, defaultPayDecision(wageBrass, catalogue), today, defer)];
 }
 
-/** Recalcule à leurs échéances les jauges du navire de campagne autres que le Moral ; rend leurs faits. */
-function reglerLesAutresJauges(get: Get, set: SetFn, today: number, rng: RNG): EntreeDuJournal[] {
+/** Ouvre à leurs échéances le recalcul des jauges du navire de campagne autres que le Moral, leurs dés à `defer` ; rend leurs
+ *  faits. */
+function reglerLesAutresJauges(get: Get, set: SetFn, today: number, defer: (de: DeDuRecalcul) => void): EntreeDuJournal[] {
   const { vessel, catalogue } = get();
   if (!vessel) return [];
   const { portees, recalculs } = reglerLesJauges(
-    jaugesDuPorteur('navire', catalogue).filter((j) => j.id !== jaugeDuMoral(catalogue).id), vessel.jauges, today * MINUTES_PER_DAY, rng, catalogue,
+    jaugesDuPorteur('navire', catalogue).filter((j) => j.id !== jaugeDuMoral(catalogue).id), vessel.jauges, today * MINUTES_PER_DAY, catalogue,
   );
   if (!recalculs.length) return [];
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
   set({ vessel: { ...vessel, jauges: portees } });
-  return recalculs.flatMap((r) => faitsDuRecalcul(coque, r.jauge, r.avant, r));
+  recalculs.flatMap(desDuRecalcul).forEach(defer);
+  return recalculs.flatMap((r) => faitsDuRecalcul(coque, r));
 }
 
 /** Semaines que le Conseil de bord en phase `choix` règle d'une décision : celles que dit `semainesDues` à son jour. */
@@ -745,14 +781,16 @@ export function semainesDuConseil(s: Jeu & Partial<CatalogueDeLaPartie>): number
 }
 
 /** Les facteurs de Moral que suscite la situation du navire de campagne de coque `coque` : une maladie qui y fait rage
- *  (`maladieFaitRage`), des présents sous son minimum requis (`effectifDuNavire`). MDG 14 l.55, l.160, l.172 */
+ *  (`maladieFaitRage`), des présents sous son minimum requis (`effectifDuNavire`), le nombre de ses officiers parmi ses inscrits
+ *  (`facteursDeLEncadrement`). MDG 14 l.55, l.143, l.154, l.160, l.169, l.172, l.179 */
 function facteursDeSituation(get: Get, set: SetFn, coque: Combatant): string[] {
-  const { party, catalogue } = get();
+  const { party, vessel, catalogue } = get();
   const { minimum, presents } = effectifDuNavire(get, coque, []);
   const malade = maladieFaitRage(party, porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER)?.porteur, catalogue);
   return [
     ...(malade ? facteursDuConstat((fait) => fait === 'maladie', catalogue) : []),
     ...(presents < minimum ? facteursDuConstat((fait) => fait === 'manqueDeBras', catalogue) : []),
+    ...facteursDeLEncadrement(inscritsDuBord({ vessel }), party, catalogue),
   ];
 }
 
@@ -767,42 +805,39 @@ export function noterLeConstat(vessel: CampaignVessel, constat: ConstatDuBord, c
 }
 
 /** Règle chaque semaine due au jour `today` (`semainesDues` ; MDG 14 l.143, l.293-302) : une solde et un
- *  recalcul du Moral par semaine, sous la même `decision`. Débite le groupe semaine après semaine (la solvabilité de
- *  chaque semaine lit la bourse restante). Renvoie le procès-verbal cumulé du bloc. */
-function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, today: number, rng: RNG): Pick<VesselWeekOutcome, 'delta' | 'before' | 'after' | 'lines'> {
+ *  recalcul du Moral par semaine, sous la même `decision`, ses dés à `defer`. Débite le groupe semaine après semaine (la solvabilité de
+ *  chaque semaine lit la bourse restante). Renvoie les lignes du bloc. */
+function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, today: number, defer: (de: DeDuRecalcul) => void): EntreeDuJournal[] {
   const { vessel: navire, catalogue } = get();
   let vessel = garanti(navire, today, 'navire de campagne');
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
   const situation = facteursDeSituation(get, set, coque);
-  const depart = scoreDuMoral(vessel.jauges, catalogue);
-  const bloc = { delta: 0, before: depart, after: depart, lines: [] as EntreeDuJournal[] };
+  const lignes: EntreeDuJournal[] = [];
   for (const quand of semainesDues(vessel, today, catalogue)) {
-    const out = resolveVesselWeek(vessel, coque, porteursDeLaCotisation(get()), decision, quand, situation, rng, catalogue);
+    const out = resolveVesselWeek(vessel, porteursDeLaCotisation(get()), decision, quand, situation, catalogue);
     if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass));
     vessel = out.vessel;
     set({ vessel });
     const { paie } = out;
-    if (paie) bloc.lines.push(...('refus' in paie ? [entreeDeRefus(paie.refus)] : []), entreeDeFait(coque, faitDeGages(coque, 'refus' in paie ? 0 : paie.valeur)));
-    bloc.lines.push(...out.lines);
-    bloc.delta += out.delta;
-    bloc.after = out.after;
+    if (paie) lignes.push(...('refus' in paie ? [entreeDeRefus(paie.refus)] : []), entreeDeFait(coque, faitDeGages(coque, 'refus' in paie ? 0 : paie.valeur)));
+    lignes.push(...faitsDuRecalcul(coque, out.recalcul));
+    desDuRecalcul(out.recalcul).forEach(defer);
   }
-  return bloc;
+  return lignes;
 }
 
 /** Une entrée de procès-verbal (`NightEntry`) par fait `jauge` d'un facteur de Moral de `entrees` — non-d100 (dés signés
  *  `+2d10`), donc ligne de PV LECTURE SEULE (le recalcul de Moral n'est pas un Test influençable par la Chance). #229 */
-function factorLedger(entrees: readonly EntreeDuJournal[]): NightEntry[] {
+function factorLedger(entrees: readonly EntreeDuJournal[], rang = 0): NightEntry[] {
   return entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'jauge' && e.fait.facteur ? [{ e, fait: e.fait, facteur: e.fait.facteur }] : []))
-    .map(({ e, fait, facteur }, i) => ({ id: `council-factor-${i}`, icon: 'scenario/naval', label: facteur.nom, issue: [e], tone: tonDuFait(fait) }));
+    .map(({ e, fait, facteur }, i) => ({ id: `council-factor-${rang + i}`, icon: 'scenario/naval', label: facteur.nom, issue: [e], tone: tonDuFait(fait) }));
 }
 
 /**
  * CONSEIL DE BORD — le joueur ARRÊTE la paie du bloc de semaines franchies (#229, #1652). Phase `choix` (aucune
  * mutation encore) → `fenetreChoisir('conseil', 'paie', decision)` règle chaque semaine du bloc sous cette décision
  * (`reglerLesSemaines`, partagé avec la cadence auto : une solde et un recalcul par semaine, une ligne de solde par
- * semaine au journal) et bascule en phase `bilan` où le recalcul se JOUE (PV des facteurs de toutes les semaines + delta
- * cumulé + nouvelle bande). Le verbe n'admet qu'un choix que `refusDeChoixDePaie` ouvre (`OUVERTS_DU_CHOIX`) ; le choix
+ * semaine au journal), bascule en phase `bilan` et ouvre les dés du recalcul, que `noterAuConseil` porte au procès-verbal. Le verbe n'admet qu'un choix que `refusDeChoixDePaie` ouvre (`OUVERTS_DU_CHOIX`) ; le choix
  * GRATUIT reste toujours offert.
  */
 function arreterLaPaie(get: Get, set: SetFn, decision: string): void {
@@ -810,9 +845,20 @@ function arreterLaPaie(get: Get, set: SetFn, decision: string): void {
   const p = garanti(s.pendingCouncil, decision, 'Conseil de bord');
   if (!s.vessel) return;
   const semaines = semainesDuConseil(s);
-  const bloc = reglerLesSemaines(get, set, decision, p.today, battleRng());
-  set({ pendingCouncil: { ...p, phase: 'bilan', decision, semaines, results: factorLedger(bloc.lines), delta: bloc.delta, before: bloc.before, after: bloc.after } });
-  get().ecrireAuJournal(bloc.lines);
+  const before = scoreDuMoral(s.vessel.jauges, catalogueDu(s));
+  const des: DeDuRecalcul[] = [];
+  const lignes = reglerLesSemaines(get, set, decision, p.today, (de) => des.push(de));
+  set({ pendingCouncil: { ...p, phase: 'bilan', decision, semaines, before, results: factorLedger(lignes) } });
+  get().ecrireAuJournal(lignes);
+  ouvrirLeRecalculDuNavire(get, set, des);
+}
+
+/** Porte au procès-verbal du Conseil en phase `bilan` les facteurs de jauge que disent `entrees`. #229 */
+export function noterAuConseil(get: Get, set: SetFn, entrees: readonly EntreeDuJournal[]): void {
+  const { pendingCouncil: p } = get();
+  if (p?.phase !== 'bilan') return;
+  const results = p.results ?? [];
+  set({ pendingCouncil: { ...p, results: [...results, ...factorLedger(entrees, results.length)] } });
 }
 
 /** Les choix de paie que `fenetreChoisir('conseil', 'paie', …)` accepte : ceux du registre (`payChoices`) dont la bourse du groupe couvre la
@@ -844,21 +890,6 @@ export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): strin
 /** Le rôle tenu par défaut par un membre de l'équipage sans autre poste. MDG 14 l.15 */
 export const roleParDefaut = (cat: Catalogue) => collectionDuCatalogue('crewRoles', cat).find((r) => r.parDefaut);
 
-/** Le poste d'un inscrit : son rôle, le registre qui l'y compte, et le terme de son service sans solde (`jusqua`).
- *  MDG 14 l.293-302 ; MDG 15 l.204 */
-export interface PosteDuBord extends Omit<CrewHireATerme, 'count'> { registre: RegistreDuBord }
-
-/** Le `poste` dans le `meta` d'une étape (`posteDeLEtape`). */
-export const metaDuPoste = (poste: PosteDuBord): CascadeStepMeta => ({
-  roleDuMembre: poste.roleId, registreDuMembre: poste.registre, ...(poste.jusqua === undefined ? {} : { jusquaDuMembre: poste.jusqua }),
-});
-
-/** Le poste que porte le `meta` d'une étape (`metaDuPoste`), s'il en porte un. */
-export function posteDeLEtape(meta: CascadeStepMeta | undefined): PosteDuBord | undefined {
-  return meta?.roleDuMembre === undefined || meta.registreDuMembre === undefined ? undefined
-    : { roleId: meta.roleDuMembre, registre: meta.registreDuMembre, ...(meta.jusquaDuMembre === undefined ? {} : { jusqua: meta.jusquaDuMembre }) };
-}
-
 /** Les postes du bord dans leur ordre : les registres de l'équipage par rôle (`REGISTRES_DU_BORD`), chaque inscrit à son
  *  rôle. MDG 14 l.293-302 */
 const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }) => REGISTRES_DU_BORD.flatMap((registre) => (s.vessel?.[registre] ?? []).map((h: CrewHireATerme) => ({ ...h, registre })));
@@ -866,17 +897,45 @@ const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null
 /** Le nombre d'inscrits aux registres du bord. MDG 14 l.293-302 */
 export const nombreDInscrits = (vessel: Pick<CampaignVessel, RegistreDuBord>): number => inscritsDuBord({ vessel }).reduce((n, h) => n + h.count, 0);
 
+/** Le dé qui désigne `k` marins perdus parmi les inscrits (`postesPerdus`) ; `undefined` quand il n'y a rien à départager.
+ *  MDG 15 l.202, l.245 */
+export function deDesPostesPerdus(s: Pick<Jeu, 'vessel'>, k: number): DiceSpec | undefined {
+  const postes = inscritsDuBord(s).filter((h) => h.count > 0);
+  const n = postes.reduce((total, h) => total + h.count, 0);
+  return k > 0 && k < n && postes.length > 1 ? { n: 1, sides: n } : undefined;
+}
+
+/** Les postes des `k` marins perdus que désigne la `face` du dé (`deDesPostesPerdus`) : pris à intervalle égal dans l'ordre des
+ *  registres depuis elle, chaque inscrit à la même chance ; tous quand `k` les vaut. MDG 15 l.202, l.245 */
+export function postesPerdus(s: Pick<Jeu, 'vessel'>, k: number, face = 1): PosteDInscrit[] {
+  const n = s.vessel ? nombreDInscrits(s.vessel) : 0;
+  const perdus = Math.min(k, n);
+  return Array.from({ length: perdus }, (_, j) => posteDeLInscrit(s, (face - 1 + Math.floor((j * n) / perdus)) % n));
+}
+
 /** Le poste d'indice `i` parmi les inscrits aux registres dans leur ordre, chaque inscrit un poste. MDG 14 l.293-302 */
-export function posteDuMembre(s: Pick<Jeu, 'vessel'>, i: number): PosteDuBord {
+export function posteDeLInscrit(s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }, i: number): PosteDInscrit {
   let reste = i;
   for (const h of inscritsDuBord(s)) {
     if (reste < h.count) return { roleId: h.roleId, registre: h.registre, ...(h.jusqua === undefined ? {} : { jusqua: h.jusqua }) };
     reste -= h.count;
   }
-  return garanti<PosteDuBord>(undefined, i, 'poste du bord');
+  return garanti<PosteDInscrit>(undefined, i, 'poste du bord');
 }
 
-function modifierUnRegistre(vessel: CampaignVessel, { roleId, registre, jusqua }: PosteDuBord, compte: number): CampaignVessel {
+/** Le membre du bord sans fiche d'indice `i` : les inscrits (`posteDeLInscrit`), puis les hommes de la troupe du groupe.
+ *  MDG 14 l.15, l.293-302 */
+export function posteDuMembre(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>, i: number): PosteDuBord {
+  let reste = i - (s.vessel ? nombreDInscrits(s.vessel) : 0);
+  if (reste < 0) return posteDeLInscrit(s, i);
+  for (const { nombre, ...homme } of troupesDe(troupeDuGroupe(s))) {
+    if (reste < nombre) return { homme };
+    reste -= nombre;
+  }
+  return garanti<PosteDuBord>(undefined, i, 'membre de la troupe à bord');
+}
+
+function modifierUnRegistre(vessel: CampaignVessel, { roleId, registre, jusqua }: PosteDInscrit, compte: number): CampaignVessel {
   return { ...vessel, [registre]: ajouterAuRoster(vessel[registre], roleId, compte, jusqua).filter((h) => h.count > 0) };
 }
 
@@ -891,7 +950,7 @@ export function inscrireLesRecrues(
   return { vessel: modifierUnRegistre(vessel, { roleId, registre: 'crew' }, admis), admis };
 }
 
-/** L'équipage perd `delta` inscrits (gagne, négatif) : une perte se borne aux inscrits, tirés des registres par
+/** L'équipage perd `delta` inscrits (gagne, négatif) : une perte se borne aux inscrits, aux postes de
  *  `selection` ; un gain aux `postesRecrutables`, inscrit au poste `selection`. La seule couture d'une variation
  *  d'effectif, qui la dit en UN fait `equipage` de `raison` sur la coque du navire de campagne (`navireVise`), sous la
  *  `source` qui le fait varier. MDG 12 l.21 ; MDG 14 l.192-202, l.293-302 ; MDG 15 l.202-218, l.245, l.258 */
@@ -899,7 +958,7 @@ export function applyVesselCrewLoss(
   get: Get,
   set: SetFn,
   delta: number,
-  selection: ((postes: number) => number) | PosteDuBord | { postes: readonly PosteDuBord[] },
+  selection: PosteDInscrit | { postes: readonly PosteDInscrit[] },
   raison: RaisonDEquipage,
   source?: SourceDuFait,
 ): { applique: Applique; variation: number } {
@@ -910,20 +969,18 @@ export function applyVesselCrewLoss(
   if (!variation) return { applique: [], variation };
 
   let suivant: CampaignVessel = vessel;
-  if (typeof selection === 'function') {
-    for (let n = 0; n < variation; n++) suivant = modifierUnRegistre(suivant, posteDuMembre({ vessel: suivant }, selection(nombreDInscrits(suivant))), -1);
-  } else if ('postes' in selection) {
+  if ('postes' in selection) {
     for (const poste of selection.postes.slice(0, variation)) suivant = modifierUnRegistre(suivant, poste, -1);
   } else {
     suivant = modifierUnRegistre(suivant, selection, -variation);
   }
-  const apres = nombreDInscrits(suivant) ? suivant : avecLEquipage(suivant, undefined);
+  const apres = nombreDInscrits(suivant) || shipboardSouls(etat).troupe ? suivant : avecLEquipage(suivant, undefined);
   set({ vessel: apres });
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
-  const role = typeof selection !== 'function' && 'roleId' in selection
+  const role = 'roleId' in selection
     ? { role: { id: selection.roleId, nom: dataLabel(garanti(entreeDe('crewRoles', selection.roleId, catalogue), selection.roleId, 'rôle d’équipage').label) } } : {};
   const solde = raison === 'recrue' || raison === 'congedie' ? { solde: weeklyCrewWageBrass(get().vessel?.crew, catalogue) } : {};
-  const terme = raison === 'recueilli' && typeof selection !== 'function' && 'roleId' in selection && selection.jusqua !== undefined ? { jusqua: selection.jusqua } : {};
+  const terme = raison === 'recueilli' && 'roleId' in selection && selection.jusqua !== undefined ? { jusqua: selection.jusqua } : {};
   return { applique: [entreeDeFait(coque, faitDEquipage(coque, raison, -variation, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue), { ...role, ...solde, ...terme }), source)], variation };
 }
 
@@ -945,17 +1002,25 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
   return coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue)))] : [];
 }
 
-/** Le membre de l'équipage au `poste` comme combattant : le profil de son rôle (`CrewRoleData.profil`), nommé par son
- *  rôle, en camp `pnj`, sans case. MDG 14 l.305-380 */
+/** Le membre du bord au `poste` comme combattant, en camp `pnj`, sans case : un inscrit au profil de son rôle
+ *  (`CrewRoleData.profil`), nommé par lui ; un homme de la troupe à son propre profil. MDG 14 l.305-380 */
 export function membreDuBord(poste: PosteDuBord, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  if ('homme' in poste) return pnjSansCase({ ref: poste.homme.id }, id, garanti(entreeDe('creatures', poste.homme.id, cat), poste.homme.id, 'profil d’un homme de la troupe').label, cat);
   const role = garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage');
   return pnjSansCase({ ref: role.profil.id }, id, role.label, cat);
 }
 
-/** Un membre de l'équipage au `poste` meurt : l'effectif perd une personne (`applyVesselCrewLoss`), et son registre une
- *  personne à son rôle. Rend son fait `equipage`. LDB 18 l.34 ; MDG 14 l.293-302 */
+/** Un membre du bord au `poste` meurt : son registre perd une personne à son rôle (`applyVesselCrewLoss`), ou la troupe du
+ *  groupe un homme (`perdreUnHomme`). Rend son fait `equipage`. LDB 18 l.34 ; MDG 14 l.293-302 */
 export function perdreUnMembreDuBord(get: Get, set: SetFn, poste: PosteDuBord): Applique {
-  return applyVesselCrewLoss(get, set, 1, poste, 'mort').applique;
+  if (!('homme' in poste)) return applyVesselCrewLoss(get, set, 1, poste, 'mort').applique;
+  perdreUnHomme(get, set, get().compagnieDuGroupe, poste.homme);
+  const etat = get();
+  const vessel = garanti(etat.vessel, poste.homme.id, 'navire du mort');
+  const { crew, troupe } = shipboardSouls(etat);
+  if (!(crew + troupe)) set({ vessel: avecLEquipage(vessel, undefined) });
+  const coque = garanti(navireVise(etat)?.coque, vessel.vehicleId, 'coque du navire de campagne');
+  return [entreeDeFait(coque, faitDEquipage(coque, 'mort', -1, espacesDEquipageOccupes(etat, vessel, etat.catalogue), effectifNominal(vessel, etat.catalogue)))];
 }
 
 /** Le jet de d100 auquel, ou en dessous duquel, un membre de l'équipage déserte à la relâche accordée : le plus haut
@@ -975,7 +1040,7 @@ export function desDeLaDesertion(get: Get): { spec: DiceSpec; chacunSous: number
 /** Les membres de l'équipage aux `rangs` désertent : leurs postes sont perdus. MDG 14 l.187-202 */
 export function deserter(get: Get, set: SetFn, rangs: readonly number[]): Applique {
   const vessel = garanti(get().vessel, 'desertion', 'navire de campagne');
-  const postes = rangs.map((i) => posteDuMembre({ vessel }, i));
+  const postes = rangs.map((i) => posteDeLInscrit({ vessel }, i));
   return postes.length ? applyVesselCrewLoss(get, set, postes.length, { postes }, 'desertion').applique : [];
 }
 
@@ -993,7 +1058,14 @@ export function sortiesDeLEquipage(_get: Get, set: SetFn) {
 export function creerActionsDeLEquipage(get: Get, set: SetFn) {
   return {
     affecterAuRoleABord: (crewId, role) => set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, shipRole: role || undefined }))),
-    affecterALaStation: (crewId, station) => set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, shipStation: station || undefined }))),
+    affecterALaStation: (crewId, station) => {
+      set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, station: station || undefined })));
+      const { battle, forgerUnId, catalogue } = get();
+      const c = inBattleId(battle, crewId);
+      if (!battle || !c) return;
+      const a = accorderLaStation(battle.combatants, c, { idNeuf: forgerUnId, catalogue });
+      if (a.length) journaliser(get, set, a, 'etat', { actorId: crewId });
+    },
     approvisionnerLaPiece: (posteUid, ammoUid) => {
       const { battle: b, catalogue } = get();
       const poste = b && posteDeLaBataille(posteUid, b.combatants)?.poste;

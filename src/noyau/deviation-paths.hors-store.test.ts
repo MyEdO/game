@@ -109,8 +109,8 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
     return { aPleinesPA, cible: live(t.id) };
   };
 
-  it('D1 sort `ignorePA`, pièce sacrifiable : la fenêtre offre la Déviation', () => {
-    expect(voies(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ ignorePA: true }))).toEqual(['devier', 'subir']);
+  it('D1 sort `bypass`, pièce sacrifiable : la fenêtre offre la Déviation', () => {
+    expect(voies(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ bypass: 'all' }))).toEqual(['devier', 'subir']);
   });
 
   it('D2 Domaine des Ombres, pièce non magique : la fenêtre offre la Déviation', () => {
@@ -120,7 +120,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.277)', () => {
     const t = mk('heros', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never });
     setBattle([mage('ennemi', 'e-mage'), t]);
-    castMissile(live('e-mage'), t, missileSpell({ ignorePA: true }), { critical: true });
+    castMissile(live('e-mage'), t, missileSpell({ bypass: 'all' }), { critical: true });
     const tiree = tireLaSeverite();
     expect(banc.getState().battle!.log.filter((l) => l.entree.sorte === 'coup'), 'rien n’est dit avant la reprise').toEqual([]);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
@@ -132,8 +132,8 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
     expect(voies(mk('heros', 'T'), missileSpell())).toBeUndefined();
   });
 
-  it('F5 sort `ignorePA` dévié : la pièce perd 1 PA, Blessure supplémentaire 0', () => {
-    const { aPleinesPA, cible } = devie(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ ignorePA: true }));
+  it('F5 sort `bypass` dévié : la pièce perd 1 PA, Blessure supplémentaire 0', () => {
+    const { aPleinesPA, cible } = devie(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ bypass: 'all' }));
     expect(aPleinesPA).toBeGreaterThan(0);
     expect(armourSum(cible)).toBe(23);
     expect(cible.wounds.current).toBe(30 - aPleinesPA);
@@ -151,7 +151,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
 
   // LDB 63 l.30, l.32 ; LDB 18 l.53 ; #1595 c.6240485441 Q1.
   it('F6 Critique dévié : la ligne de table ne retire aucun PB, seules les Blessures du coup tombent', () => {
-    const spell = missileSpell({ ignorePA: true });
+    const spell = missileSpell({ bypass: 'all' });
     const tranche = (devier: boolean) => {
       const caster = mage('ennemi', 'e-mage');
       const t = mk('heros', 'T', { armour: uniformArmour(4) });

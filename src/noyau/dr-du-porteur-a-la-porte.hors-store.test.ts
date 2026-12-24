@@ -23,8 +23,7 @@ import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
 import { resolveCasting } from '../engine/magic';
-import { cleDuCritiqueDeNavire, drDuCritiqueDeNavire, lireCritiqueDeNavire } from '../engine/shipCritical';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { drDuCritiqueDeNavire, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { applyOps, type GameOp } from '../engine/ops';
 import { cibleDuTest, type CadreDuTest } from '../engine/tests';
 import { JET_DE_TEST, jete } from '../engine/tests.testkit';
@@ -83,7 +82,8 @@ describe('chaque voie du dé d’une étape', () => {
       const [nu, verdictNu] = issue(VOIES[voie], true);
       const [avec, verdict] = issue(VOIES[voie], false);
       expect([verdictNu, verdict], 'prémisse : l’issue de la voie').toEqual([reussi, reussi]);
-      expect(avec - nu).toBe(reussi ? 1 : -1);
+      // CRB 024 l.61-63 ; LDB 10 l.19
+      expect(avec - nu).toBe(reussi || coeur === '5e' ? 1 : -1);
     });
   }
 
@@ -163,7 +163,7 @@ describe('chaque jet d’un coup, au 4e', () => {
       engager(a, d);
       const acteur = g().battle!.combatants[0];
       const ops = g().catalogue['sea-shanties.json'].find((s: { id: string }) => s.id === 'jacques-bret-a-rencontre-notre-acier')!.crewOps as GameOp[];
-      if (!nu) applyOps(acteur, ops, { rng: deFixe(1), idNeuf: idsDeTest, auteurId: null });
+      if (!nu) applyOps(acteur, ops, { idNeuf: idsDeTest, auteurId: null });
       return resolveMelee(acteur, d, unarmedWeapon(), deFixe(de), { defense: 'aucune' }).attackerDetail!.sl;
     };
     expect([23, 78].map((de) => chanson(false, de) - chanson(true, de))).toEqual([1, 0]);
@@ -192,7 +192,7 @@ it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intellig
   const dr = (bu: boolean) => {
     const mage = combattantDeTest({ id: 'M', label: 'M', kind: 'heros', characteristics: { intelligence: 40 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] });
     banc.setState({ party: [mage] });
-    if (bu) applyOps(g().party[0], ops, { rng: deFixe(1), idNeuf: idsDeTest, auteurId: null });
+    if (bu) applyOps(g().party[0], ops, { idNeuf: idsDeTest, auteurId: null });
     return resolveCasting(g().party[0], entreeDe('spells', 'flechette', cat)!, deFixe(de), 'intermediaire', 0, {}, undefined, {}, undefined, cat).sl;
   };
   expect(dr(true) - dr(false)).toBe(1);
@@ -200,7 +200,7 @@ it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intellig
 
 describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); });
-  const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+  const NAVIGATION = propulsionAvarieeDuNavire('cogue', undefined, 'maritime', undefined)!.competence;
   const capitaine = (times: number) => combattantDeTest({
     id: 'cap', label: 'Cap', kind: 'heros', resilience: 1, characteristics: { sociabilite: 60 }, skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 5 }],
     ...(times ? { talents: [{ talentId: 'commandant-emerite', times }] } : {}),
@@ -226,7 +226,7 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   });
 
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
-    const cle = cleDuCritiqueDeNavire(lireCritiqueDeNavire('greement', 2));
+    const cle = 'voiles-trouees'; // MDG 13 l.710-714
     const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
     const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, Array.from({ length: n }, () => cle))!;
     const parAvarie = drDuCritiqueDeNavire([cle], 'voile');

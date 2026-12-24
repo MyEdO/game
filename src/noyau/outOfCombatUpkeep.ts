@@ -2,7 +2,7 @@
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { flowHasTest, flowLitLaCondition, spellOps } from '../engine/flowCore';
+import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps } from '../engine/flowCore';
 import {
   endOfRound,
   bleedDeathRoll,
@@ -32,7 +32,7 @@ import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
-import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
+import { applyTriggeredEffects, sourcesDEtats, sourcesDesEffetsActifs } from './triggeredEffects';
 import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
@@ -84,8 +84,9 @@ export interface RepriseEntretienDesRounds {
   entretien?: EntretienDuPorteur;
 }
 
+/** Les effets de fin de Round des États de `c` et de ses effets actifs. */
 function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
-  return sourcesDEtats(c, cat).flatMap(({ effects, stacks, condition }) =>
+  return [...sourcesDEtats(c, cat), ...sourcesDesEffetsActifs(c)].flatMap(({ effects, stacks, condition }) =>
     effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}) })));
 }
 
@@ -93,10 +94,10 @@ function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
   return spellOps(effet.flow, 'target').some((op) => op.op === 'wounds');
 }
 
-/** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test ou dit sa conduite hors des Rounds
- *  de combat (Condition `roundDeCombat`). #1877 ; #6156 */
+/** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test, lève un effet durable
+ *  (`leverLEffetDurable`) ou dit sa conduite hors des Rounds de combat (Condition `roundDeCombat`). #1877 ; #6156 */
 function joueSansPeril({ effet }: EffetDEtatEnFinDeRound): boolean {
-  return flowHasTest(effet.flow) || flowLitLaCondition(effet.flow, 'roundDeCombat');
+  return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable') || flowLitLaCondition(effet.flow, 'roundDeCombat');
 }
 
 /** `c` porte-t-il une durée en Rounds que `tickDurations` décompte, ou un compte de Rounds depuis la pose qu'il avance ? */
@@ -236,7 +237,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, instant);
+        const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, instant);
         // CRB 042 l.73. Le Round compté depuis la pose peut faire échoir une perte périodique.
         if (!entretien.avecAgonie && effetsDEtatEnFinDeRound(c, catalogue).some(infligeDesDegats)) entretien = { ...entretien, avecAgonie: true };
         direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
@@ -248,7 +249,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         .filter((e) => avecAgonie || joueSansPeril(e));
       for (const [position, { effet, stacks, condition }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
-        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: true } : {}) });
+        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, stacks, ...(condition ? { pertesDeFinDeRound: true } : {}) });
         direLEntretien(get, set, c, lignes);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
       }

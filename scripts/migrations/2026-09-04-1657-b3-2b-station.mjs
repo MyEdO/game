@@ -118,6 +118,12 @@ const rangeesDe = (doc) => Object.values(doc.tables).flat();
 const coupsDe = (doc) => rangeesDe(doc).map((e) => e.crewHit).filter(Boolean);
 const aLaCale = (v) => (v?.ship?.traits ?? []).some((t) => t.id === 'cale');
 
+const absents = [RIVER, SHIP].filter((nom) => !fs.existsSync(CHEMIN(nom)));
+if (absents.length) {
+  console.log(`${absents.join(' + ')} : no-op (fichier absent)`);
+  process.exit(0);
+}
+
 const docs = { [RIVER]: lire(RIVER), [SHIP]: lire(SHIP) };
 const vehicules = lire(VEHICULES);
 if (echecs.length) {

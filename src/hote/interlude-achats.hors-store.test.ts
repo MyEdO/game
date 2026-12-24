@@ -7,6 +7,7 @@ import { ditParLAppel } from '../noyau/banc.testkit';
 import { etatInitialDuJeu } from '../noyau/etat';
 import { creerPartie, type Partie } from '../noyau/partie';
 import { emptyScene } from '../noyau/monde/scene';
+import { validerLeLotDeDes } from '../noyau/cargaison.testkit';
 import { tirerSansEffet } from '../noyau/interlude.testkit';
 import { placeServiceMerchantId, type PlaceService } from '../noyau/worldMap';
 import { composerLeJeu } from './catalogue';
@@ -74,6 +75,7 @@ describe('achats d’interlude depuis l’écran de jeu', () => {
       expect(partie.etat().interlude?.perHero[hero.id].composition).toBeUndefined();
 
       jouer(partie, bouton(zones['fenetre.corps'], FORGE.label));
+      validerLeLotDeDes(partie.etat);
       const magasin = partie.etat().merchant!;
       expect(rendre(partie).fenetre?.disposition).toBe('marchand');
       const etal = rendre(partie).zones['fenetre.corps'].flatMap((e) => (e.type === 'entite' && e.id.startsWith('etal/') ? e.elements : []));

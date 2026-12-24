@@ -7,7 +7,7 @@
  * réconciliation (`syncDerivedConditions`) et reviennent d'office à l'expiration (l'effet quitte la
  * liste ; `LDB 16 l.117`).
  *
- * Un seul mécanisme : les ops `suppressSymptom` (`LDB 72 l.28`), `suppressTalents` (`LDB 40 l.80`, `l.82`) et
+ * Un seul mécanisme : le délai entre deux emplois d'une manœuvre (`ManeuverDef.delaiHeures`, `CRB 115 l.374`), les ops `suppressSymptom` (`LDB 72 l.28`), `suppressTalents` (`LDB 40 l.80`, `l.82`) et
  * `suspendreLObjet` (`MSRC 04 l.211`), et la dépense de Détermination contre l'ivresse (`LDB 09 l.487`), qui suspendent la
  * source ENTIÈRE — un Talent suspendu manque aussi à la porte de possession `effectiveTalents` —, et celle sur un État
  * porté (`LDB 17 l.61`, fenêtre `ResolveWindow`), qui ne suspend que l'ÉTAT nommé (`suppressedCondition`).
@@ -32,8 +32,13 @@ export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefine
  * que la source émet. LDB 17 l.61 ; LDB 20 l.170 ; LDB 72 l.28 ; CRB 042 l.137
  */
 export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSuspendable[] }, src: CodexTarget | undefined, conditionId?: string): boolean {
-  if (!src) return false;
-  return (c.activeEffects ?? []).some((e) => memeSource(e.suppressedSource, src)
+  return !!suspensionDe(c, src, conditionId);
+}
+
+/** L'effet qui suspend `src` chez `c` (`sourceSuspended`) : son échéance dit quand elle revient. */
+export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[] }, src: CodexTarget | undefined, conditionId?: string): E | undefined {
+  if (!src) return undefined;
+  return (c.activeEffects ?? []).find((e) => memeSource(e.suppressedSource, src)
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 

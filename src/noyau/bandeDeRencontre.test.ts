@@ -15,7 +15,7 @@ type Region = NonNullable<WorldMap['regions']>[number];
 const valeur = (v: number) => ({ valeurDesRencontres: v, provenanceDeLaValeurDesRencontres: { maison: 'fixture' } });
 const plateau: Scene = { ...emptyScene('scene-test', 24, 16), id: 'plateau', label: 'Le plateau', entryPoints: { adverse: { x: 16, y: 8 } }, encounters: [{ id: 'rencontre', members: [], adversaire: { id: 'adverse' } }] };
 /** Une route du fief, dans la province : les champs de l'un et de l'autre. */
-const carte = (province: Partial<Region>, fief: Partial<Region> = {}, route: Pick<MapRoute, 'ambush' | 'sea'> = {}): WorldMap => ({
+const carte = (province: Partial<Region>, fief: Partial<Region> = {}, route: Pick<MapRoute, 'ambush' | 'voie'> = {}): WorldMap => ({
   id: 'c', label: 'c',
   places: [{ id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'plateau' } }, { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'plateau' } }],
   regions: [{ id: regionDeTest('province'), label: 'Province', milieux: ['foret-temperee'], ...province }, { id: regionDeTest('fief'), label: 'Fief', parent: { id: regionDeTest('province') }, ...fief }],
@@ -47,10 +47,10 @@ describe('les dangers d’une route', () => {
 describe('la scène aux adversaires', () => {
   it('chacun tient sa case près de la place, dans une copie : la scène reçue reste vierge', () => {
     const place = placeDeLAdversaire(plateau, plateau.encounters[0])!;
-    const scene = sceneAuxAdversaires(plateau, place, [{ id: 'brigand', nombre: 3 }, { id: 'jeune-brigand', nombre: 2 }], { id: 'rencontre' }, cat);
+    const scene = sceneAuxAdversaires(plateau, place, [{ id: 'rencontre', adversaires: [{ id: 'brigand', nombre: 3 }] }, { id: 'seconde', adversaires: [{ id: 'jeune-brigand', nombre: 2 }] }], cat);
     const poses = scene.entities.filter((e) => e.kind === 'personnage').map((e) => `${e.pos.x},${e.pos.y}`);
     expect(new Set(poses).size).toBe(5);
-    expect(scene.encounters.find((e) => e.id === 'rencontre')?.members).toHaveLength(5);
+    expect(scene.encounters.map((e) => [e.id, e.members?.length])).toEqual([['rencontre', 3], ['seconde', 2]]);
     expect(plateau.entities.filter((e) => e.kind === 'personnage')).toEqual([]);
   });
 });
@@ -64,7 +64,7 @@ describe('la validation d’une région qui dit la valeur de ses rencontres', ()
     expect(fautes(carte(valeur(3000), {}, embuscade))).toEqual([]);
   });
   it('refuse en mer une rencontre qui attend un adversaire ; une rencontre qui nomme ses participants n’en attend aucun', () => {
-    expect(fautes(carte({}, {}, { ...embuscade, sea: true }))).toEqual(['error']);
+    expect(fautes(carte({}, {}, { ...embuscade, voie: { id: 'maritime' } }))).toEqual(['error']);
     const nommee = { adversaire: { id: 'adverse' }, members: [{ entityId: { id: 'pnj' } }] };
     expect(placeDeLAdversaire(plateau, nommee)).toBeUndefined();
   });

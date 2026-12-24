@@ -578,8 +578,7 @@
                         "n": 1,
                         "sides": 10
                       }
-                    },
-                    "pionDistinct": true
+                    }
                   }
                 ],
                 "on": "target"
@@ -2124,19 +2123,22 @@
     },
     "passive": [
       {
-        "op": "charDRBonus",
+        "op": "testMod",
+        "amount": -1,
         "characteristic": "agilite",
-        "bonus": -1
+        "unite": "dr"
       },
       {
-        "op": "charDRBonus",
+        "op": "testMod",
+        "amount": -1,
         "characteristic": "dexterite",
-        "bonus": -1
+        "unite": "dr"
       },
       {
-        "op": "charDRBonus",
+        "op": "testMod",
+        "amount": -1,
         "characteristic": "intelligence",
-        "bonus": -1
+        "unite": "dr"
       }
     ],
     "source": {

@@ -9,7 +9,6 @@ import { damageArmour, itemFromTrappingById, recomputeLoadout, weaponFromItem } 
 import { capacitesDeLArmureA, qualitesEnVigueur, sauvegardesDesObjets } from './pieceDArmure';
 import { bonusDOpposition, encDeLObjet, protectriceQuiCompte } from './qualities/dispatch';
 import { applyOps } from './ops';
-import { aucunDe } from './dice.testkit';
 import { degatsAttenues } from './typesDeDegats';
 import { hasCondition } from './conditions';
 import { castTestDRModsInconditionnels, evaluateMissile } from './magic';
@@ -104,7 +103,7 @@ describe('les atouts d’armure (ADE II 04 l.364-370)', () => {
   it('écailles de dragon : le feu fait moitié moins et n’embrase pas où la pièce est portée', () => {
     const c = porteur(objet('plastron', 'armure-en-ecailles-de-dragon'));
     expect([degatsAttenues(c, 'corps', ['feu'], 7), degatsAttenues(c, 'tete', ['feu'], 7), degatsAttenues(c, 'corps', ['poison'], 7)]).toEqual([4, 7, 7]);
-    const embraser = (location: HitLocation) => applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' } }], { auteurId: 'foe', idNeuf: idsDeTest, rng: aucunDe, location });
+    const embraser = (location: HitLocation) => applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' } }], { auteurId: 'foe', idNeuf: idsDeTest, location });
     embraser('corps');
     expect(hasCondition(c, 'en-flammes')).toBe(false);
     embraser('tete');

@@ -5,7 +5,7 @@
 import { picto, type DessinDIcone } from './kit';
 
 /** Le disque numéroté ; `vide` : la réserve est épuisée. */
-export const disque = (n: number, { taille = 'moyen', vide = false }: { taille?: 'grand' | 'moyen' | 'petit'; vide?: boolean } = {}) =>
+export const disque = (n: number | string, { taille = 'moyen', vide = false }: { taille?: 'grand' | 'moyen' | 'petit'; vide?: boolean } = {}) =>
   `<div class="disque fer ${taille}${vide ? ' vide' : ''}" data-primitive="disque"><div>${n}</div></div>`;
 
 /** Une réserve d'un héros : sa valeur, son icône (un pictogramme, ou le portrait de qui la porte) et son nom ; `bulle` :

@@ -367,7 +367,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
 describe('Op `jauge` sur la cible `navire` (MDG 15 l.83-125)', () => {
   const HUMEUR = 'humeur-de-manann';
   const jouer = (o: Extract<GameOp, { op: 'jauge' }>): void => { applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'navire', ops: [o] }]); };
-  const compter = (id: string): void => jouer({ op: 'jauge', jauge: { id: HUMEUR }, facteur: { id } });
+  const compter = (id: string): void => { jouer({ op: 'jauge', jauge: { id: HUMEUR }, facteur: { id } }); draineCascade(banc.getState); };
   const humeur = () => banc.getState().vessel!.jauges![HUMEUR];
   /** Ce que la dernière op a dit au journal. */
   const raison = () => { const e = banc.getState().journal.slice(-1)[0]; return e?.sorte === 'sansObjet' ? e.raison : undefined; };

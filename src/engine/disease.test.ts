@@ -60,7 +60,6 @@ const cycle = (test: CycleDuBanc['test'], ops: OpsDuCycle): CycleDuBanc => ({
 });
 const physiquesEtSociaux: CharKey[] = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'agilite', 'dexterite', 'sociabilite'];
 const penalite = (characteristic: CharKey, amount: number) => ({ op: 'testMod' as const, amount, characteristic });
-const localisation = { source, entries: [] };
 const catalogue = catalogueDeTest({
   'maladies.json': [
     maladie('infection-mineure', [manifestation('blesse'), manifestation('malaise'), manifestation('persistant', 'facile')]),
@@ -129,8 +128,7 @@ const catalogue = catalogueDeTest({
   })),
   'localisation.json': {
     type: 'localisation', id: 'localisation', label: 'Localisations du banc',
-    personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] } },
-    navire: localisation, 'navire-fluvial': localisation,
+    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] },
   },
   'etats.json': ['extenue', 'sonne', 'a-terre', 'inconscient', 'munition-logee'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -600,10 +598,10 @@ describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescenc
     for (let d = 0; d < 8; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
     const table = steps.map((s) => s.meta?.opsEchec).find((o): o is import('./ops').GameOp[] => Array.isArray(o) && o[0]?.op === 'rollTable')!;
     const dead = fullSick();
-    applyOps(dead, table, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(10), issue: issueDeMarge(-3), catalogue }); // d10=10 + |DR −3| = 13 → Mort
+    opsAuxDes(dead, table, { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-3), catalogue }, deFixe(10)); // d10=10 + |DR −3| = 13 → Mort
     expect(dead.dead).toBe(true);
     const dizzy = fullSick();
-    applyOps(dizzy, table, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([1, 6]), issue: issueDeMarge(0), catalogue }); // 1-2 → −1d10 Initiative
+    opsAuxDes(dizzy, table, { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(0), catalogue }, desEnSuite([1, 6])); // 1-2 → −1d10 Initiative
     expect(dizzy.characteristics.initiative).toBe(24);
   });
 });
@@ -657,11 +655,12 @@ import { activeDiseaseTestMod } from './disease';
 import { dropExpiredGrantedTraits } from './grantedTraits';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
 import { issueDeMarge } from './issueDeTest';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 describe('MSRC 16 — Vers de carie : Traits de table PERMANENTS (l.103)', () => {
   it('grantTrait SANS durée = effet permanent → survit à la guérison + à un balayage d’effets expirés', () => {
     const c = fullSick();
-    applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue }); // rangée 9 de la table
+    applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { auteurId: null, idNeuf: idsDeTest, catalogue }); // rangée 9 de la table
     expect((c.traits ?? []).some((t) => t.id === 'nerveux')).toBe(true);
     const eff = (c.activeEffects ?? []).find((e) => e.grantedTrait?.id === 'nerveux');
     expect(eff?.duration.scale).toBe('permanent'); // ni horloge ni Rounds → jamais purgé (l.103)

@@ -7,7 +7,6 @@ import { itemFromTrappingById } from './items';
 import { suffocationTick, prepareBreathHold, breathHoldSeconds, hasWaterContainer, isWaterSprayTarget, waterSprayCandidates } from './suffocation';
 import { inDeathCondition, hasCondition } from './conditions';
 import { applyOps } from './ops';
-import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FaitApplique } from './faits';
@@ -213,7 +212,7 @@ describe('Créature marine hors de l’eau — pont offTerrain→suffocation (MD
 describe('op suffocate', () => {
   it('pose l’effet porteur à la durée du sort', () => {
     const c = mk({ activeEffects: [] });
-    applyOps(c, [{ op: 'suffocate' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Ombres étrangleuses', defaultDurationRounds: 4, catalogue: cat });
+    applyOps(c, [{ op: 'suffocate' }], { auteurId: null, idNeuf: idsDeTest, label: 'Ombres étrangleuses', defaultDurationRounds: 4, catalogue: cat });
     expect(c.activeEffects?.find((e) => e.suffocates)?.duration).toEqual({ scale: "rounds", left: 4 });
   });
 });

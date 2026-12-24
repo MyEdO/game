@@ -10,12 +10,16 @@
 import type { Emprise, Scene } from '../scene';
 import type { AtelierDeBati, PointDeBati } from './atelier';
 import { couleur, F, G, lotDe, N, type Plan, W } from './lot';
+import { poserPassageCouvert } from './passageCouvert';
 import { joinery, type Menuiserie, type Onglet } from './menuiserie';
 import { poserMascaron } from './mascaron';
 import { fenetreDuRez } from './modelesDeFenetre';
 import { porteAPoser } from './modelesDePorte';
 import { poserBanniere } from './bannieres';
 import { poserPortail } from './portail';
+import { poseDesAppliques } from './appliques';
+import { poserLesAppuis } from './encorbellement';
+import { encombrementDHabillage, estHabillageDeMur } from '../../../data/schemas/grammaire/bati';
 import type { MaisonMarchande } from './maison';
 
 type SceneDuReleve = Pick<Scene, 'metresPerTile' | 'origineDuReleve'>;
@@ -104,6 +108,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
 
   const menuiserie = joinery(atelier, { canvasRoof });
   const detail = menuiserie;
+  const appliques = poseDesAppliques(atelier);
 
   function oriel(x: number, y: number, span: number, paint: number) {
     const w = span * 0.5, t = w * 0.63;
@@ -276,13 +281,19 @@ export function devantures(atelier: AtelierDeBati): Devantures {
 
   /** Les `ajouts` du côté, posés à son repère ; un `partiesDuChantier` pose ses parties à l'échelle et au centre de leur
    *  union au POC, sur sa longueur utile `largeur` centrée en `x`, puis leur linteau (conception V2a-1 E3-D § 3.1). */
-  function poserLesAjouts(ajouts: readonly NonNullable<Emprise['ajouts']>[number][], h: number, { sansFenetres, fenetres, auvents }: MaisonMarchande, placer?: (y: number, niveau?: number) => void) {
+  function poserLesAjouts(ajouts: readonly NonNullable<Emprise['ajouts']>[number][], h: number, maison: MaisonMarchande, placer?: (y: number, niveau?: number) => void) {
+    const { sansFenetres, fenetres, auvents } = maison;
     for (const ajout of ajouts) {
       placer?.('y' in ajout ? ajout.y : 0, ajout.type === 'boite' ? ajout.acces?.niveau : undefined);
       if (ajout.type === 'boite') box(ajout.x, ajout.y, ajout.z, ajout.w, ajout.h, ajout.d, ajout.matiere, couleur(ajout.couleur));
       else if (ajout.type === 'porteDeFacade') detail.porteDeFacade(ajout.modele, porteAPoser(ajout));
       else if (ajout.type === 'portail') poserPortail(atelier, ajout, h);
       else if (ajout.type === 'mascaron') poserMascaron(atelier, ajout);
+      else if (ajout.type === 'applique') appliques.applique(ajout.modele, ajout);
+      else if (ajout.type === 'etai') appliques.etai(ajout);
+      else if (ajout.type === 'cabane') appliques.cabane(ajout);
+      else if (ajout.type === 'traverse') appliques.traverse(ajout);
+      else if (ajout.type === 'passageCouvert') atelier.horsDuMur(() => poserPassageCouvert(atelier, detail, maison, ajout));
       else if (ajout.type === 'fenetre') {
         if (sansFenetres) continue;
         const poser = ajout.cintree ? detail.fenetreCintree : detail.windowAt;
@@ -364,6 +375,16 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       }
       poserLesAjouts(ajouts, h, maison, ancrer);
       if (annexe) continue;
+      if (maison.appuis) {
+        const prises = ajouts.filter(estHabillageDeMur).map((p) => ({ p, e: encombrementDHabillage(p, maison) }));
+        const pris = (x: number, demi: number, bas: number, haut: number) => prises.some(({ p, e }) =>
+          Math.abs(p.x + (e.decalage ?? 0) - x) < e.demi + demi && e.bas < haut && e.haut > bas);
+        for (let f = 1; f < floors; f++) {
+          const dessous = maison.retraitsDeNiveau?.find((r) => r.niveau === f - 1 && r.cote === j)?.retraitM ?? 0;
+          const dessus = maison.retraitsDeNiveau?.find((r) => r.niveau === f && r.cote === j)?.retraitM ?? 0;
+          poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, dessous - dessus, pris, seed + 7 * j + f);
+        }
+      }
       if (niveaux) placer(ring);
       if (maison.ossatureBois) {
         if (!onglets && len > 2.74) detail.verge(len, comble.profil([u, v], [U, V]), h, color, seed, 0.46, maison.sansFenetres, true);
@@ -400,10 +421,11 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       };
       if (militaire || type === 'villas' || type === 'dawi') {
         const villa = type === 'villas', dwarf = type === 'dawi', tint = villa ? 0xebd4b0 : dwarf ? 0x888684 : 0x9d958c;
-        box(0, 0.27, 0, longueur(0) + 0.13, 0.53, 0.42, 'stone', tint);
-        box(0, h - 0.19, 0.0225, longueur(floors - 1) + 0.32, 0.37, 0.525, 'brick', tint);
-        montants((l, y, hauteur) => box(l / 2, y, 0.016, 0.41, hauteur, 0.47, 'stone', tint));
-        for (let f = 1; f < floors; f++) box(0, story * f, 0.087, longueur(f) + 0.21, 0.184, 0.31, 'brick', tint);
+        const [appareil, moulure] = villa ? ['ashlar', 'ashlar'] : ['stone', 'brick'];
+        box(0, 0.27, 0, longueur(0) + 0.13, 0.53, 0.42, appareil, tint);
+        box(0, h - 0.19, 0.0225, longueur(floors - 1) + 0.32, 0.37, 0.525, moulure, tint);
+        montants((l, y, hauteur) => box(l / 2, y, 0.016, 0.41, hauteur, 0.47, appareil, tint));
+        for (let f = 1; f < floors; f++) box(0, story * f, 0.087, longueur(f) + 0.21, 0.184, 0.31, moulure, tint);
         const travees = (l: number) => {
           const count = Math.max(1, Math.round(l / 8.6)), span = l / count, bays = Math.max(1, Math.round(span / (villa || dwarf ? 2.87 : 3.67)));
           return { count, span, bays };
@@ -414,8 +436,8 @@ export function devantures(atelier: AtelierDeBati): Devantures {
           const doorX = pied / 2 - (span * (Math.floor(bays / 2) + 0.5)) / bays;
           const debut = atelier.pieces.length;
           const largeur = dwarf ? 2.08 : 1.68, hauteur = dwarf ? 2.285 : 2.795;
-          for (const s of [-1, 1]) box(doorX + s * (largeur / 2 + 0.09), hauteur / 2, 0.107, 0.18, hauteur, 0.29, 'brick', tint);
-          box(doorX, hauteur + 0.115, 0.132, dwarf ? 2.63 : 2.31, 0.23, 0.46, 'stone', tint);
+          for (const s of [-1, 1]) box(doorX + s * (largeur / 2 + 0.09), hauteur / 2, 0.107, 0.18, hauteur, 0.29, moulure, tint);
+          box(doorX, hauteur + 0.115, 0.132, dwarf ? 2.63 : 2.31, 0.23, 0.46, appareil, tint);
           if (dwarf) {
             box(doorX, 2.905, 0.315, 0.82, 0.83, 0.31, 'stone', 0x726150);
             panel('docks', 0xf3c278, doorX, 2.53, 0.49, 0.73, 0.75, 0.49, 0.49, 0.505, 0.505);
@@ -428,8 +450,8 @@ export function devantures(atelier: AtelierDeBati): Devantures {
             const { count, span, bays } = travees(l);
             for (let k = 0; k < count * bays; k++) {
               const mid = l / 2 - (span * (k + 0.5)) / bays;
-              box(mid, story * f + 0.94, 0.11, villa ? 1.73 : 1.26, 0.15, 0.41, 'brick', tint);
-              if (villa) box(mid, story * (f + 1) - 0.29, 0.11, 1.59, 0.195, 0.43, 'brick', tint);
+              box(mid, story * f + 0.94, 0.11, villa ? 1.73 : 1.26, 0.15, 0.41, moulure, tint);
+              if (villa) box(mid, story * (f + 1) - 0.29, 0.11, 1.59, 0.195, 0.43, moulure, tint);
             }
           }
         }
