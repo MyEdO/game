@@ -330,6 +330,22 @@ describe.each([['4e', 'emissaire', 'soldat', 'revenus', 0], ['5e', 'emissaire-5e
     expect(s().pendingActivity?.heroId).toBe(INTRIGANT);
   });
 
+  it('redorée une fois, une réputation entachée de nouveau ne se redore qu’à l’interlude suivant', () => {
+    poser('pacte');
+    jouer('observer', { dr: { acteDIntrigue: -4 }, choix: { choixDIntrigant: INTRIGANT } });
+    poser('ligue');
+    entrer();
+    redorer(true);
+    mener(INTRIGANT, OBSERVER, { dr: { acteDIntrigue: -4 } });
+    expect([entache(INTRIGANT), reste(INTRIGANT)]).toEqual([1, 1]);
+    expect(fermee(REDORER)).toMatchObject({ motif: 'accesReserve', texte: expect.stringMatching(/^Vous avez déjà redoré/) });
+    clore(banc);
+    entrer();
+    expect(fermee(REDORER)).toBeNull();
+    redorer(true);
+    expect([entache(INTRIGANT), revenusFermes(INTRIGANT)]).toEqual([0, null]);
+  });
+
   it('un camp menacé ferme les Revenus à tous, et dit sa propre raison', () => {
     applyEffects(banc.getState, banc.setState, [INTRIGANT, COMPAGNON].map((heroId): Effect => ({ type: 'ops', on: 'heros', heroId, ops: [{ op: 'effetDurable', effet: 'camp-menace' }] })));
     entrer();

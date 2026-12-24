@@ -372,7 +372,7 @@ Le bonus de levier d’une rumeur ou d’une bonne réputation n’est pas chiff
 **Au jeu :**
 
 - *Cast Aspersions* est l’Activité « Calomnier la cible d’une intrigue », une fois par cible et par interlude. Ne sont pas joués les agents de la cible, qui rendent le Test opposé (SWC 07 l.173), ni la rumeur extravagante, à Difficulté relevée (SWC 07 l.175).
-- *Repair Reputation* est l’Activité « Redorer sa réputation », ouverte au héros dont la réputation est entachée, qu’elle lève. Charme, Intimidation, Commandement et Subornation sont au choix ; la Compétence de revenu (SWC 07 l.185) ne l’est pas. Aucune bonne réputation ne s’y gagne.
+- *Repair Reputation* est l’Activité « Redorer sa réputation », ouverte au héros dont la réputation est entachée, qu’elle lève. Charme, Intimidation, Commandement et Subornation sont au choix ; la Compétence de revenu (SWC 07 l.185) ne l’est pas. Aucune bonne réputation ne s’y gagne. Une seule réussite par interlude (SWC 07 l.189) : redorée, puis entachée de nouveau avant la clôture, elle attend l’interlude suivant.
 - La variante pour un autre Personnage ou un PNJ (SWC 07 l.187) n’est pas jouée. Son inverse, ternir une réputation, est « Calomnier ».
 
 **Implémente :** [État calculé](../implemente.generated.md#4eintrigueactivites-d-intrigue-cast-aspersions-repair-reputation)
