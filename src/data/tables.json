@@ -15543,11 +15543,14 @@
                 "on": "heros",
                 "ops": [
                   {
-                    "op": "marquer",
+                    "op": "demarquer",
                     "sorte": {
                       "id": "gang"
                     },
-                    "marque": "gros-bras-perdus"
+                    "marques": [
+                      "gros-bras"
+                    ],
+                    "n": 2
                   },
                   {
                     "op": "testMod",
@@ -16517,6 +16520,16 @@
                     "id": "bande-de-hors-la-loi"
                   },
                   "marque": "homme-perdu"
+                },
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "bande-de-hors-la-loi"
+                  },
+                  "marques": [
+                    "hors-la-loi"
+                  ],
+                  "n": 1
                 }
               ]
             }
