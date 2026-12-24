@@ -63,6 +63,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'flag', default: false, coeur: '5e' },
   { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 11 l.3-100',
     group: 'Combat', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'couvert-silhouette-seuil', label: 'Seuil du couvert par la silhouette', ref: 'LDB 14 l.72-86',
+    group: 'Combat', kind: 'param', default: 5, min: 1, max: 9 },
   { type: 'reglesOptionnelles', id: 'eclairage-seuil-de-vue', label: 'Seuil d’éclairement de la vue', ref: 'LDB 74 l.58',
     group: 'Combat', kind: 'param', default: 0.18, min: 0, max: 1 },
   { type: 'reglesOptionnelles', id: 'eclairage-seuil-pleine-lumiere', label: 'Seuil de pleine lumière', ref: 'CRB 036 l.160',

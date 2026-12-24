@@ -1,0 +1,13 @@
+{
+  "model": "decor--charrette-chargee.glb",
+  "model_sha256": "60131c1dead86df9a864bb6460cac486486f46f1f0e564e1f35b46c0d19047de",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -22,6 +22,7 @@ import { poserOuvragesFluviaux } from './ouvragesFluviaux';
 import { hersesDesPassages } from './archesFluviales';
 import { bouchesDesTourelles, poserLesTourelles, toitureDuLogis } from './tourelles';
 import { poserLesCheminees, releverLesVitres } from './cheminees';
+import { silhouettesDe } from './silhouette';
 import { portailsDesClotures, poserClotures } from './clotures';
 import { batirLeDedans, portesDuDedans } from '../batiment/batir';
 import { dedansDesMaisons, dedansDesTours } from '../batiment/corps';
@@ -121,11 +122,13 @@ export function atelierDuMorceau([scene, decors]: MorceauDeBati, avancer?: (part
   const { solsFluviaux, courtines } = poserOuvragesFluviaux(dehors, scene, ronde);
   const portails = portailsDesClotures(scene, dehors);
   for (const p of dehors.pieces) pieces.push(p);
-  const { conduits, cheminees } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers, plans));
-  cheminees.push(...marchandes.flatMap((e) => bouchesDesTourelles(e, scene)));
+  const { conduits, cheminees: sorties } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers, plans));
+  const silhouettes = silhouettesDe(scene, conduits);
+  const cheminees = [...sorties.map((c) => silhouettes.point(c.emprise, c.bouche)), ...marchandes.flatMap((e) => bouchesDesTourelles(e, scene))];
   portes.push(...portails, ...hersesDesPassages(ronde), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
   const altitude = altitudeDeLaScene(scene, portes);
-  const lots = etape(flush(altitude ? leverLesPieces(pieces, altitude, scene) : pieces, origine));
+  const pliees = pieces.map(silhouettes.piece);
+  const lots = etape(flush(altitude ? leverLesPieces(pliees, altitude, scene) : pliees, origine));
   return { lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, batiments, plans: [...plans, ...tours], sansAcces, vitres };
 }
