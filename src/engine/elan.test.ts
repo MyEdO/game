@@ -5,7 +5,6 @@ import { elanFixe } from './elan.testkit';
 import { setRule, resetRule } from './policy';
 import { applyOps, avantageDeCampSansFiche } from './ops';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 
@@ -73,40 +72,40 @@ describe('ops d’Avantage — gain additif, complétion, perte totale', () => {
   it('`gainAdvantage` S’ADDITIONNE (NADJ 16 l.34, LDB 14 l.204-209) et s’arrête au plafond (l.198)', () => {
     setRule('combat-plafond-avantage', 3);
     const h = heros();
-    for (let i = 0; i < 2; i++) applyOps(h, [{ op: 'gainAdvantage', amount: 1 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    for (let i = 0; i < 2; i++) applyOps(h, [{ op: 'gainAdvantage', amount: 1 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(2);
-    applyOps(h, [{ op: 'gainAdvantage', amount: 5 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    applyOps(h, [{ op: 'gainAdvantage', amount: 5 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(3);
   });
 
   it('`topUpAdvantage` COMPLÈTE jusqu’à `amount`, sans jamais retirer (MDG 16 l.11)', () => {
     const h = heros();
-    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
-    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
+    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(2);
     poserLElan(h, 4);
-    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(4);
   });
 
   it('`spendAdvantage` sans `amount` fait perdre TOUS les Avantages (LDB 14 l.219)', () => {
     const h = heros();
     poserLElan(h, 4);
-    applyOps(h, [{ op: 'spendAdvantage' }], { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h });
+    applyOps(h, [{ op: 'spendAdvantage' }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     expect(h.advantage).toBe(0);
   });
 });
 
 describe('avantageDeCampSansFiche — l’Avantage d’un camp sans fiche (#2333)', () => {
   it('lit le vocabulaire d’Avantage par les primitives : gain plafonné, perte totale ou de 1, plancher 0', () => {
-    expect(avantageDeCampSansFiche(elanFixe(1), [{ op: 'gainAdvantage', amount: 1 }], 3, desDuTest)).toBe(2);
-    expect(avantageDeCampSansFiche(elanFixe(2), [{ op: 'gainAdvantage', amount: 5 }], 3, desDuTest), 'plafond').toBe(3);
-    expect(avantageDeCampSansFiche(elanFixe(3), [{ op: 'spendAdvantage' }], 3, desDuTest), 'tout').toBe(0);
-    expect(avantageDeCampSansFiche(elanFixe(2), [{ op: 'spendAdvantage', amount: 1 }], 3, desDuTest)).toBe(1);
-    expect(avantageDeCampSansFiche(elanFixe(0), [{ op: 'spendAdvantage', amount: 1 }], 3, desDuTest), 'plancher').toBe(0);
+    expect(avantageDeCampSansFiche(elanFixe(1), [{ op: 'gainAdvantage', amount: 1 }], 3)).toBe(2);
+    expect(avantageDeCampSansFiche(elanFixe(2), [{ op: 'gainAdvantage', amount: 5 }], 3), 'plafond').toBe(3);
+    expect(avantageDeCampSansFiche(elanFixe(3), [{ op: 'spendAdvantage' }], 3), 'tout').toBe(0);
+    expect(avantageDeCampSansFiche(elanFixe(2), [{ op: 'spendAdvantage', amount: 1 }], 3)).toBe(1);
+    expect(avantageDeCampSansFiche(elanFixe(0), [{ op: 'spendAdvantage', amount: 1 }], 3), 'plancher').toBe(0);
   });
 
   it('une op hors du vocabulaire d’Avantage LÈVE, nommée', () => {
-    expect(() => avantageDeCampSansFiche(elanFixe(0), [{ op: 'topUpAdvantage', amount: 1 }], 3, desDuTest)).toThrow(/topUpAdvantage/);
+    expect(() => avantageDeCampSansFiche(elanFixe(0), [{ op: 'topUpAdvantage', amount: 1 }], 3)).toThrow(/topUpAdvantage/);
   });
 });

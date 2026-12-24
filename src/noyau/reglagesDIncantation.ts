@@ -55,10 +55,16 @@ const CAMPS_AU_CHOIX = [
   },
 ] satisfies readonly { id: 'allies' | 'ennemis'; affects: Condition }[];
 
-/** Camps proposés pour une Zone d'Effet. */
+/** RM 48 l.19 */
+const LANCEUR_AU_CHOIX = [
+  { id: 'sansLanceur', affects: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } } },
+  { id: 'tous', affects: undefined },
+] satisfies readonly { id: 'sansLanceur' | 'tous'; affects: Condition | undefined }[];
+
+/** Les choix de cibles que propose une Zone d'Effet (`choixDeCibles`). */
 export function choixDeCiblesDuSort(cible: SpellData['target']) {
   if (cible?.kind !== 'area' || !cible.choixDeCibles) return [];
-  return CAMPS_AU_CHOIX.map(({ id, affects }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), affects }));
+  return (cible.choixDeCibles === 'camp' ? CAMPS_AU_CHOIX : LANCEUR_AU_CHOIX).map(({ id, affects }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), affects }));
 }
 
 /** Options désignables de l'incantation en combat. */

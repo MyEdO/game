@@ -31,6 +31,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   corrompu: { contenir: ['esquive', 'complexe'] },
   'temps-de-voyage': { 'marche-forcee': ['athletisme', 'difficile'] },
   'bras-de-fer-en-ville': { initier: ['commandement', 'difficile'], 'tenir-tete': ['charme', 'complexe'] },
+  'cout-de-la-guerre': { retenir: ['charme', 'difficile'] },
   'chasse-a-l-homme': {
     sommer: ['charme', 'difficile'], 'sommer-sous-termes-favorables': ['commandement', 'complexe'], 'refuser-de-se-rendre': ['resistance', 'complexe'],
     poursuivre: ['escalade', 'complexe'], fuir: ['esquive', 'difficile'],

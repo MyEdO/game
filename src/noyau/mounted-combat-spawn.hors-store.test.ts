@@ -30,7 +30,6 @@ import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 
@@ -341,7 +340,7 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
     const battle = startCavalerie(scene);
     const monture = battle.combatants.find((c) => c.id === montureId)!;
     const cavalier = battle.combatants.find((c) => c.id === cavalierId)!;
-    const mort = applyOps(monture, [{ op: 'kill' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, round: battle.round, catalogue: banc.getState().catalogue });
+    const mort = applyOps(monture, [{ op: 'kill' }], { auteurId: null, idNeuf: idsDeTest, round: battle.round, catalogue: banc.getState().catalogue });
     expect(faitsDe(mort).map((f) => f.genre)).toEqual(['mort']);
     const l0 = banc.getState().battle!.log.length;
     checkBattleOver(banc.getState, banc.setState);

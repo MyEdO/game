@@ -26,6 +26,7 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { installerLesListesAChoisir } from '../kit/saisies';
+import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
@@ -48,7 +49,7 @@ import {
   type Dessin,
   type Point,
 } from '../kit/effets';
-import { poserLesMarques } from '../kit/etats';
+import { ecarterLesNoms, poserLesMarques } from '../kit/etats';
 import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import {
@@ -408,9 +409,33 @@ export function ouvertureDuPlateau(pieds: readonly Point[], champ: Pick<Boite, '
 export function mettreALEchelle() {
   const cadrePlateau = scene?.querySelector<HTMLElement>('.plateau-cadre');
   if (cadrePlateau && plateau && zoom) {
+    poserLeChampSousLOrdre();
     cadrerLePlateau(cadrePlateau, plateau, zoom);
     garderLActifEnVue();
   }
+}
+
+/** Pose le haut du champ sous l'ordre des tours quand il tient la largeur de l'écran, en haut de l'écran sous le récit de la
+ *  fin (`recitPose`), sans bouger ce que le champ montre. */
+function poserLeChampSousLOrdre() {
+  const champ = $('.champ-de-bataille');
+  const cadre = champ.parentElement!.getBoundingClientRect();
+  const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
+  const ordre = rect('#ordre'), chrome = rect('.chrome-du-combat');
+  const haut = ordre && chrome && !recitPose() && ordre.width > cadre.width / 2 ? Math.max(0, Math.round(Math.min(ordre.bottom, chrome.bottom) - cadre.top)) : 0;
+  const avant = champ.offsetTop;
+  if (haut === avant) return;
+  champ.style.top = `${haut}px`;
+  champ.scrollTop += haut - avant;
+}
+
+/** Le bas du champ `champ` que la main laisse voir, depuis son haut : au-dessus d'elle quand elle est au pied de l'écran,
+ *  sinon de sa barre ou de sa fenêtre. */
+function basDegage(champ: HTMLElement): number {
+  const cadre = champ.getBoundingClientRect();
+  const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
+  const main = rect(':is(.main, .attente-du-tour):has(#barre, #jet)'), barre = rect(':is(.main, .attente-du-tour) :is(#barre, #jet)');
+  return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
 }
 
 // Le terrain se prolonge sous les surimpressions. Viser le centre de sa partie dégagée,
@@ -422,11 +447,10 @@ function garderLActifEnVue(anime = false) {
   const k = echelleDuCadre();
   const [px, py] = piedDe(actif);
   const cadre = $('.plateau-cadre');
-  const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>(':is(.main, .attente-du-tour) :is(#barre, #jet)')?.getBoundingClientRect().height ?? 0);
   if (!champ.clientWidth) return;
   champ.scrollTo({
     left: cadre.offsetLeft + (px - plateau.cadrage.x) * k - champ.clientWidth / 2,
-    top: cadre.offsetTop + (py - TETE / 2 - plateau.cadrage.y) * k - hauteurLibre / 2,
+    top: cadre.offsetTop + (py - TETE / 2 - plateau.cadrage.y) * k - basDegage(champ) / 2,
     behavior: anime ? 'smooth' : 'auto',
   });
 }
@@ -818,6 +842,7 @@ function rattraper() {
     for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>(RANGS_A_JOUER)) {
       rang.classList.toggle('au-jet', jeteurs.includes(idDuRang(rang)));
     }
+    poserLesInsecables($('.main'));
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
     garderLActifEnVue();
     return ajusterLeRecit();
@@ -1200,9 +1225,14 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
 }
 
 /** Pose sur chaque pion `pions` du pas `p` ses marques durables, chacune nommée (`texteDeLaMarque`), à la finesse du calque
- *  (`finesseDuCalque`). */
+ *  (`finesseDuCalque`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va. */
 function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
+  ecarterLesNoms(pions.map((q) => {
+    const hote = figureDe(q.id)!;
+    const echelle = Number(hote.style.getPropertyValue('--s'));
+    return { hote, echelle, origine: [Number(hote.dataset.px) - PIED_DU_PION[0] * echelle, Number(hote.dataset.py) - PIED_DU_PION[1] * echelle] };
+  }));
 }
 
 /** Pose un pas de l'écran de combat ouvert (`poserLePas`), les marques durables de chaque pion (`poserLesMarquesDuPas`) et
@@ -1271,6 +1301,7 @@ function poserLeChrome() {
   chrome.innerHTML = chromeDuCombat({ ...p, 'journal.lignes': lignes, 'combat.offres': r.vivant ? [] : offresDuDeroule() }, dessinsDuPas(p), { pressee: r.journalOuvert ? 'journal' : undefined });
   chrome.querySelectorAll<HTMLElement>(':is(#journal, #journal-entier) p').forEach(r.gloser);
   ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+  poserLeChampSousLOrdre();
   defilerAuPied(chrome);
 }
 
@@ -1283,6 +1314,7 @@ const recitPose = (): boolean => !!enCours?.scene.querySelector('.combat-ecran >
 function ajusterLeRecit() {
   const pose = recitPose();
   $('.combat-ecran').classList.toggle('recit-pose', pose);
+  poserLeChampSousLOrdre();
   if (pose) ajusterLaScene(HAUTEUR_DE_LA_SCENE);
 }
 

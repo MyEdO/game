@@ -8,7 +8,6 @@ import { isNamed } from '../data/schemas/catalogue/porteurs';
 import { tirerUn, type RNG } from '../engine/dice';
 import { groupMatch, groupsFor, racesDe } from '../engine/groups';
 import type { Combatant } from '../engine/types';
-import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { avecRencontres, type AuthoredEncounter } from './monde/encounterAuthoring';
@@ -64,12 +63,12 @@ export function tirerUneBande(rng: RNG, candidats: readonly Candidat[], { valeur
 }
 
 /** Les espèces de création dont le profil `c` a le corps : celle que son apparence nomme, sinon chacune de la race qu'elle
- *  nomme (`refChar`). */
+ *  nomme (`refChar`), hors `horsDeLaCreation`. */
 export function especesDuCorps(c: EntreeDuDataset<'creatures'> | undefined, cat: Catalogue): EntreeDuDataset<'species'>[] {
   const corps = c?.appearance?.species;
   if (corps === undefined) return [];
   const espece = entreeDe('species', corps, cat);
-  return espece ? [espece] : collectionDuCatalogue('species', cat).filter((e) => e.refChar === corps);
+  return espece ? [espece] : collectionDuCatalogue('species', cat).filter((e) => e.refChar === corps && !e.horsDeLaCreation);
 }
 
 /** Le peuple du profil `c` : la Race de ses Groupes (`racesDe`), avec sa catégorie du Codex quand il désigne une espèce de
@@ -111,17 +110,20 @@ export function dangersDeLaRoute(carte: WorldMap, route: Pick<MapRoute, 'id'>, c
 export const placeDeLAdversaire = (scene: Scene, rencontre: Pick<EncounterDef, 'adversaire' | 'members'>): Pt | undefined =>
   rencontre.members?.length ? undefined : rencontre.adversaire && scene.entryPoints?.[rencontre.adversaire.id];
 
-/** La scène `scene` où les `adversaires` tiennent la place `place` de la rencontre `rencontre`, chacun sur sa case libre
+/** Une rencontre et ses adversaires, par profil et par nombre. */
+export type RencontreAuxAdversaires = Pick<AuthoredEncounter, 'id' | 'surprise'> & { adversaires: readonly { readonly id: string; readonly nombre: number }[] };
+
+/** La scène `scene` où les adversaires des `rencontres` tiennent la place `place`, chacun sur sa case libre
  *  (`freeTilesNear`) ; ceux que la scène ne peut pas tenir n'y sont pas. MyEdO/game#7442 ; MyEdO/game#7502 */
-export function sceneAuxAdversaires(scene: Scene, place: Pt, adversaires: readonly { readonly id: string; readonly nombre: number }[], rencontre: Pick<AuthoredEncounter, 'id' | 'surprise'>, cat: Catalogue): Scene {
+export function sceneAuxAdversaires(scene: Scene, place: Pt, rencontres: readonly RencontreAuxAdversaires[], cat: Catalogue): Scene {
   const postes: Combatant[] = [];
-  for (const { id, nombre } of adversaires) {
-    const modele = spawnEnemy({ ref: id }, id, undefined, undefined, cat);
-    postes.push(...freeTilesNear(scene, { combatants: postes, zones: [] }, place, nombre, modele, cat)
-      .map((pos, i) => ({ ...modele, id: `${id}-${i}`, creatureId: id, pos })));
-  }
-  return avecRencontres(scene, [{
+  return avecRencontres(scene, rencontres.map(({ adversaires, ...rencontre }) => ({
     ...rencontre,
-    enemies: postes.map((p) => ({ creature: { id: garanti(p.creatureId, p.id, 'profil de l’adversaire') }, pos: garanti(p.pos, p.id, 'case de l’adversaire') })),
-  }]);
+    enemies: adversaires.flatMap(({ id, nombre }) => {
+      const modele = spawnEnemy({ ref: id }, id, undefined, undefined, cat);
+      const cases = freeTilesNear(scene, { combatants: postes, zones: [] }, place, nombre, modele, cat);
+      postes.push(...cases.map((pos) => ({ ...modele, id: `${id}-${postes.length}`, pos })));
+      return cases.map((pos) => ({ creature: { id: modele.creatureId ?? id }, pos }));
+    }),
+  })));
 }

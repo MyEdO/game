@@ -66,6 +66,15 @@ describe('bête négligée (AA 09 l.15)', () => {
     expect(possession(b, 'mule').corps?.hunger?.days).toBe(nuits);
   });
 
+  it('une bête dressée que porte `sansSubsistance` ne se garde ni ne se néglige : ni faim, ni Test (VDM 13 l.554)', () => {
+    const sobre = bete('sobre', 'h1', { ref: { custom: { type: 'statblock', label: 'Sobre', char: { M: 4, force: 30, endurance: 30, B: 12 }, traits: [{ id: 'dresse-dompte' }, { id: 'familier-cree' }] } } });
+    const b = banc([heros('h1')], [sobre, bete('mule', 'h1')]);
+    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: 'offert' });
+    expect(appeles(steps, 'animal-neglige')).toEqual(['mule']);
+    expect(possession(b, 'sobre').corps?.hunger).toBeUndefined();
+    expect(possession(b, 'mule').corps?.hunger?.days).toBe(1);
+  });
+
   it('sleepParty, la bête réussit : aucun Exténué', () => {
     const b = banc([heros('h1')], [bete('mule', 'h1')]);
     lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));

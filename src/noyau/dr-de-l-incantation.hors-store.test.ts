@@ -14,11 +14,11 @@ import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   castLandProbability,
-  castTestDRModsSurReussite,
+  castTestDRModsInconditionnels,
   lignesDuTestDeMagie,
   resolveCasting,
-  resolveFocus,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { applyOps, type GameOp } from '../engine/ops';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -119,7 +119,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
       const sous = (op: GameOp) => (f: (c: Combatant) => number) => {
         const c = poser(mage([]));
         const avant = f(c);
-        applyOps(c, [{ ...op, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Voile', catalogue: cat });
+        applyOps(c, [{ ...op, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, label: 'Voile', catalogue: cat });
         return f(c) - avant;
       };
       for (const de of [12, 73]) expect(sous(duFeu)((c) => incanter(c, FEU, de).sl), `Feu, dé ${de}`).toBe(-MALUS);
@@ -128,12 +128,12 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
       expect(sous(horsIncantation)((c) => incanter(c, FEU, 12).sl), 'hors Incantation : Sort').toBe(0);
       expect(sous(horsIncantation)((c) => garanti(focaliser(c, FEU, 12).sl, FEU, 'DR')), 'hors Incantation : Focalisation').toBe(-AILLEURS);
     });
-    it('un bonus de Domaine pour la prochaine aventure suit le Domaine du lancement d’un Sort commun', () => {
+    it('un bonus de Domaine pour la prochaine aventure suit le Domaine du lancement d’un Sort commun, à toute issue (CRB 046 l.17)', () => {
       const c = poser(mage([]));
-      const nu = castTestDRModsSurReussite(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat);
+      const nu = castTestDRModsInconditionnels(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat);
       applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: 1, pourLaProchaineAventure: 'pendant' }],
-        { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures', catalogue: cat });
-      expect(castTestDRModsSurReussite(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat) - nu).toBe(1);
+        { auteurId: null, idNeuf: idsDeTest, label: 'Augures', catalogue: cat });
+      expect(castTestDRModsInconditionnels(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat) - nu).toBe(1);
     });
   });
 
@@ -182,7 +182,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
     const rounds = (c: Combatant) => garanti(roundsDeFocalisationAttendus(c, sort(FEU), { env: {} }, cat), FEU, 'estimation');
     const enArmure = { ...mage([]), items: [{ id: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa: AILLEURS, locs: ['corps'] }] } as unknown as Combatant;
     const sousEffet = mage([]);
-    applyOps(sousEffet, [{ ...horsIncantation, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Voile', catalogue: cat });
+    applyOps(sousEffet, [{ ...horsIncantation, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, label: 'Voile', catalogue: cat });
     expect(rounds(enArmure), 'prémisse : un DR de moins allonge la Focalisation').toBeGreaterThan(rounds(mage([])));
     expect(rounds(mage(['malus-hors-incantation'])), 'passif').toBeCloseTo(rounds(enArmure), 10);
     expect(rounds(sousEffet), 'effet actif').toBeCloseTo(rounds(enArmure), 10);
@@ -190,7 +190,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
 
   it('la fenêtre et la vue des jets nomment chaque DR une fois, armure comprise', () => {
     const c = mage(['malus-du-feu', 'malus-hors-incantation']);
-    applyOps(c, [{ ...duFeu, amount: -1, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Voile', catalogue: cat });
+    applyOps(c, [{ ...duFeu, amount: -1, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, label: 'Voile', catalogue: cat });
     c.items = [{ id: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'] }] as never;
     poser(c);
     banc.setState({

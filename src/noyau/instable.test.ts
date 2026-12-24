@@ -2,7 +2,6 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
 import type { Combatant } from '../engine/types';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { DELITE_A_ZERO, poserLesTraitsDuBannissement } from './bannissement.testkit';
 
@@ -18,7 +17,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
 });
 
 const battle = (cs: Combatant[]) => (() => ({ battle: { combatants: cs } })) as never;
-const roundEnd = (get: never, c: Combatant) => fireTriggers(get, c, 'onRoundEnd', { rng: desDuTest });
+const roundEnd = (get: never, c: Combatant) => fireTriggers(get, c, 'onRoundEnd', {});
 
 describe('Instable — perte de PB = écart d’Avantage avec l’adversaire Engagé supérieur', () => {
   it('Avantage 0 vs adversaire Engagé à 2 → perd 2 PB (PA ignorée)', () => {

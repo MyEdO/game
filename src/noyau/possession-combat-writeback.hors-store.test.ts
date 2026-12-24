@@ -11,8 +11,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { finalizeBattle } from './combatFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { inBattleId } from './monde/combatants';
-import type { Possession } from '../engine/possession';
+import { inBattleId, porteurParId } from './monde/combatants';
+import { projeterLaBete } from './monde/spawn';
+import { possessionLabel, type Possession } from '../engine/possession';
 import type { ItemInstance } from '../engine/types';
 import { hasCondition, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { betesHorsRencontre } from './monde/combatants';
@@ -105,5 +106,19 @@ describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', ()
     projeterLesEtats(suivante, []);
     finalizeBattle(banc.getState, banc.setState);
     expect(possession()).not.toHaveProperty('corps');
+  });
+
+  it('renommée, elle porte ce nom hors combat et en rencontre ; sans nom donné, celui de son catalogue (#7465)', () => {
+    rencontre();
+    finalizeBattle(banc.getState, banc.setState);
+    banc.setState({ battle: null });
+    banc.getState().renommerLaPossession('pos-1', 'Goupil');
+    expect(porteurParId(banc.getState(), 'pos-1')?.label).toBe('Goupil');
+    banc.getState().lancerLeCombat('enc-mutants');
+    expect(inBattleId(banc.getState().battle!, 'pos-1')!.label).toBe('Goupil');
+    banc.getState().renommerLaPossession('pos-1', 'Rousse');
+    expect(inBattleId(banc.getState().battle!, 'pos-1')!.label, 'renommée en pleine rencontre').toBe('Rousse');
+    const sansNom = { ...possession()!, label: undefined } as Possession & { nature: 'bete' };
+    expect(projeterLaBete(sansNom, undefined).label).toBe(possessionLabel(sansNom));
   });
 });

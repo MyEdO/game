@@ -11,6 +11,7 @@ import { d100, RNG } from './dice';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import {
   rollTest,
   jeterLeDe,
@@ -42,7 +43,7 @@ import { bonus, bonusDeForce, bonusPassifDeForce, caracDeProfil, effectiveChar, 
 import { degatsDEnfoncement, woundsFromHit } from './woundsCalc';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
-import { skillBaseValue, testValue, type TestDesigne } from './skills';
+import { skillBaseValue, sujetEmploye, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
@@ -130,7 +131,7 @@ import {
   isUnarmed,
   type TrappingResolver,
 } from './items';
-import { incomingAttackLines, incomingDamageNullified, skillDRBonus, offTerrainTestDR } from './ops';
+import { incomingAttackLines, incomingDamageNullified } from './ops';
 import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
   qualitySum,
@@ -186,6 +187,7 @@ import {
 } from './critical';
 import { capacitesDeLArmureA } from './pieceDArmure';
 import { objetSourceDeLArme } from './weaponLoad';
+import { garanti } from '../lib/garanti';
 
 /** Jet de la seconde frappe du Maniement de deux armes : le lancer du tableau des Critiques que la Blessure critique
  *  infligée a tiré (`lancerDuTableau`, gardé par la porte quand il se tire deux fois) ; sans lui, un lancer au dé de la
@@ -375,7 +377,7 @@ export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', we
   const charKey = kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir';
   return [
     ...passiveTestModParts(c, charKey, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
-    ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }),
+    ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }, cat),
   ];
 }
 
@@ -459,7 +461,8 @@ export interface SubstitutionJetee extends DefenseSub { readonly skillId: string
 /** La défense de `defender` substituée par la Compétence `skillId` : sa valeur nue (`skillBaseValue`) et son nom.
  *  LDB 09 l.207, l.287 ; CRB 021 l.262 */
 export function substitutionJetee(defender: Combatant, skillId: string, cat: Catalogue = catalogueDuProcessus()): SubstitutionJetee {
-  return { base: skillBaseValue(defender, { skill: { id: skillId } }, cat), label: entreeDe('skills', skillId, cat)?.label ?? skillId, skillId };
+  const employe = sujetEmploye(defender, { skill: { id: skillId } }, cat);
+  return { base: skillBaseValue(defender, employe, cat), label: refLabel('skills', garanti(employe.skill, skillId, 'Compétence substituée'), undefined, cat), skillId };
 }
 
 /** Contexte d'une Parade : l'arme oppose une attaque. LDB 62 l.151 */
@@ -503,7 +506,7 @@ export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: We
   return [
     ...traumaDodgePenaltyParts(c, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat)),
     ...passiveTestModParts(c, 'agilite', cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
-    ...activeCharTestModParts(c, 'agilite', { movement: true }),
+    ...activeCharTestModParts(c, 'agilite', { movement: true }, cat),
   ].filter((l) => l.value !== 0);
 }
 
@@ -699,6 +702,8 @@ export interface AttackResult {
   /** Les Blessures que l'objet porté de la cible retranche de CE coup, TIRÉES à la porte (étape de dé), jamais par le
    *  moteur : jumelles de `sauvegarde`, le registre de touche ne redemande pas de dé. ADE II 04 l.481 */
   absorption?: number;
+  /** Le Bonus d'Endurance que la cible compte une seconde fois contre CE coup, son amorti consommé. LSS 42 l.65 */
+  amorti?: number;
   /** +1 Avantage gagné par l'attaquant (true) ou le défenseur (false), null = aucun. */
   advantageTo: Exclude<VainqueurOppose, 'egalite'> | null;
   defenderDefeated: boolean;
@@ -1049,7 +1054,7 @@ export function attackModifiers(
   // Main secondaire (LDB 14 l.78 ; CRB 036 l.170) ; Ambidextre la réduit via le registre combatFeatures.
   if (weapon.hand === 'secondaire') verser(out, penaliteDeMainSecondaire(attacker, cat, opts.kind));
   // AA 08 l.236 : la retenue du gantelet compte au DR quand sa rangée en vigueur est de DR.
-  if (!weapon.resolveChar) out.modsDR.push(...activeCharTestDRParts(attacker, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', { weaponHand: weapon.hand, deuxMains: weapon.hands === 2 }));
+  if (!weapon.resolveChar) out.modsDR.push(...activeCharTestDRParts(attacker, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', { weaponHand: weapon.hand, deuxMains: weapon.hands === 2 }, cat));
   // Météo « Tests physiques » (EDOC 8 l.82, #341) : CANAL UNIQUE — le Test d'attaque est physique
   // (Corps à corps = CC, Projectiles = CT). Lu depuis `attacker.envWeather` (posé à l'ouverture du combat).
   out.mods.push(...weatherTestMods(attacker.envWeather, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', cat));
@@ -1191,7 +1196,7 @@ export function defenseModifiers(
     if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
     // AA 08 l.236
     if (parante) out.modsDR.push(...drDePrise(defender, parante));
-    if (!parante?.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante?.hand, deuxMains: parante?.hands === 2 }));
+    if (!parante?.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante?.hand, deuxMains: parante?.hands === 2 }, cat));
   }
   if (mode !== 'social' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.773
   out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(mode), cat)); // EDOC 8 l.82
@@ -1337,8 +1342,7 @@ export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, bas
   const cible = sources.reduce(avecSource, cibleNue);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
   if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(cible, cat) : roll, cible), base };
-  const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (portee === 'melee' ? 0 : 6);
-  return { ...forcedTR(jet, roll, cible, sl, base), isDouble: true };
+  return { ...bumpSL(forcedTR(jet, roll, cible, { plancher: 0 }, base), portee === 'melee' ? 0 : 6), isDouble: true };
 }
 
 /** Le dé que l'attaquant choisit contre une cible sans défense : la réussite au meilleur DR, Critique compris. CRB 036 l.183 ;
@@ -1502,7 +1506,7 @@ export function finishMelee(
  * Cœur PARTAGÉ du Test OPPOSÉ — à partir des jets d'attaque/défense DÉJÀ obtenus + du breakdown
  * d'attaque `atkBd` (libellé « Corps à corps » vs « Projectiles », construit par l'appelant avec SES
  * mods : la mêlée via `finishMelee`, le tir DÉFENDU via `resolveRanged`). Ajustements de DR hors lignes :
- * `vsDefenseDRAdjust`, `bonusDOpposition`, `parryDRAdjust`, `craftTestDRAdjust`, `offTerrainTestDR`, `attackTestDR` ;
+ * `vsDefenseDRAdjust`, `bonusDOpposition`, `parryDRAdjust`, `craftTestDRAdjust`, `attackTestDR` ;
  * `protectriceQuiCompte` et `bouclierQuiCompte` aux dégâts.
  * LDB 62 l.223, l.240, l.296, l.331 ; LDB 12 l.160 ; CRB 087 l.34
  */
@@ -1525,12 +1529,12 @@ function combineOpposed(
   // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit. Son DR compté
   // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
   const defBd = { ...bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode), ...(opts.sub ? { substituteSkillId: opts.sub.skillId } : {}) };
-  const atkSL = attackTestDR(attacker, defender, weapon, atkBd, weapon.type === 'distance' ? 'distance' : 'melee', cat);
+  const atkSL = attackTestDR(attacker, defender, weapon, atkBd, cat);
   const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + bonusDOpposition(defender, defenseMode, opts.bouclierDuBinome, weapon.type, cat)
-    + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0)
-    + offTerrainTestDR(defender, cat);
+    + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0);
   const policy = getTestPolicy(cat);
-  const opp = resolveOpposed(bumpSL(atk, atkSL - atk.sl, policy), bumpSL(def, defSL - def.sl, policy), policy);
+  const auDR = (t: TestResult, ligne: RollBreakdown, dr: number) => bumpSL(t, sommeDesDRComptes(t, ligne.modsDR) + dr - ligne.sl, policy);
+  const opp = resolveOpposed(auDR(atk, atkBd, atkSL), auDR(def, defBd, defSL), policy);
   const usedParry = defenseMode === 'parade' ? parryWeapon : undefined; // arme de parade (Critiques opposés / Piège-lame)
   // Z5c — la RAISON du départage (LDB 12 l.160) va sur la LIGNE du camp qu'elle explique : le
   // résolveur la dit une fois, l'affichage n'a rien à déduire ni à recomparer.
@@ -1608,12 +1612,9 @@ export function resolveMeleePassive(
 }
 
 /** DR du Test d'ATTAQUE, ajustements compris : SOURCE UNIQUE du Test opposé (`combineOpposed`) et de
- *  l'attaque passive (`passiveOutcome`). LDB 60 l.22/58 ; LDB 62 l.323/288 ; LDB 21 ; LDB 10 l.19 ;
- *  MDG 09 l.232 ; MDG 16 l.17 */
-function attackTestDR(attacker: Combatant, defender: Combatant, weapon: Weapon, atk: RollBreakdown, kind: 'melee' | 'distance', cat: Catalogue): number {
-  return atk.sl + craftTestDRAdjust(weapon, atk.success, cat) + attackDRAdjust(weapon, atk.success, cat) + psychDRAdjust(attacker, defender, cat)
-    + (atk.success ? skillDRBonus(attacker, { id: kind === 'distance' ? 'projectiles' : 'corps-a-corps' }, undefined, cat) : 0)
-    + offTerrainTestDR(attacker, cat);
+ *  l'attaque passive (`passiveOutcome`). LDB 60 l.22/58 ; LDB 62 l.323/288 ; LDB 21 */
+function attackTestDR(attacker: Combatant, defender: Combatant, weapon: Weapon, atk: RollBreakdown, cat: Catalogue): number {
+  return atk.sl + craftTestDRAdjust(weapon, atk.success, cat) + attackDRAdjust(weapon, atk.success, cat) + psychDRAdjust(attacker, defender, cat);
 }
 
 /** Issue d'un jet d'attaque NON opposé dont le breakdown est composé : SOURCE UNIQUE de la résolution
@@ -1631,7 +1632,7 @@ function passiveOutcome(
   withhold = false,
 ): AttackResult {
   const cat = catalogueDu(derivation);
-  const dr = attackTestDR(attacker, defender, weapon, atkBd, kind, cat);
+  const dr = attackTestDR(attacker, defender, weapon, atkBd, cat);
   // LDB 13 l.125 ; LDB 15 l.63 ; arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
   if (!atkBd.success) return {
     hit: false,
@@ -2017,8 +2018,10 @@ export function lieuxDuCoup(location: HitLocation | undefined, relancee: HitLoca
   return { lieu: relancee ?? location ?? 'corps' };
 }
 
-/** Les `blessures` d'un coup, moins celles que l'objet de la cible en retranche. ADE II 04 l.481 */
-export const blessuresApresAbsorption = (blessures: number, { absorption = 0 }: Pick<AttackResult, 'absorption'>): number => Math.max(0, blessures - absorption);
+/** Les `blessures` d'un coup, moins le Bonus d'Endurance qu'un amorti compte une seconde fois, jusqu'à une, puis celles que
+ *  l'objet de la cible en retranche. ADE II 04 l.481 ; LSS 42 l.65 */
+export const blessuresApresAbsorption = (blessures: number, { absorption = 0, amorti = 0 }: Pick<AttackResult, 'absorption' | 'amorti'>): number =>
+  Math.max(0, Math.max(Math.min(1, blessures), blessures - amorti) - absorption);
 
 /** Le compte d'une touche d'arme après `n` Déviations (`usee` : `apresDeviations`), au jet comme à l'application ; ne tire rien.
  *  LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ; AA 07 l.65 ;

@@ -30,6 +30,7 @@ import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
 import { losBlockingTiles, barrierTilesFor, type PartDeZone } from './zones';
+import { terrainsFermesA } from './passages';
 import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -156,6 +157,7 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
   const swim = requiredTerrains(mover);
+  const terrainsFermes = terrainsFermesA(mover, cat);
   // `traverse` : Grimpant (LDB 85 l.160-162) — omis si aucune capacité (byte-identique à l'ancien env).
   const traverse = climbTraverseFor(mover.traits);
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
@@ -165,6 +167,7 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   const rayonM = scene?.deplacement === 'libre' ? rayonDuCorps(mover, sceneMetresPerTile(scene), cat) : null;
   return {
     blocked: occupied(scene, battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
+    ...(terrainsFermes ? { terrainsFermes } : {}),
     ...(scene && rayonM !== null ? {
       corps: [...corpsDe(scene, barreA(mover, cat)), ...barrieres(rayonM)], corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),
       corpsEcartes: corpsDe(scene, (c) => c.id !== mover.id && !barreA(mover, cat)(c) && !traverseSansArret(mover, cat)(c)), rayonM,

@@ -24,6 +24,7 @@ import type {
   IdDeHeros,
   IdDeMembre,
   IdDePatient,
+  IdDeCibleDeSort,
   IdDeHerosPlace,
   IdDeCompagnie,
   IdDeProfil,
@@ -38,6 +39,7 @@ import type {
   IdDIntention,
   IdDIntimidation,
   IdDeLigneDeButin,
+  IdDArticle,
   IdDeCargaison,
   IdDePorteurDeCargaison,
   IdDOffreDeCargaison,
@@ -47,11 +49,10 @@ import type {
   IdDeCondition,
   IdDeFaveur,
   IdDActivite,
-  IdDObjetDuCatalogue,
   IdDApparence,
   IdDeTalent,
+  IdDeTrait,
   IdDeCarriere,
-  IdDeNiveau,
   IdDeCreneau,
   IdDeCompetenceOuDeTalent,
   IdDActionDEntite,
@@ -71,10 +72,12 @@ import type {
   IdDObjetRamassable,
   IdDeRangeeDeSite,
   IdDeFouille,
-  IdDArticle,
-  IdDUsage,
+  IdDePorteurDAvancement,
+  IdDObjetDuCatalogue,
+  IdDeNiveau,
   IdDAffliction,
   IdDeMotivation,
+  IdDUsage,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -136,6 +139,8 @@ export interface VerbesDeLaBarre {
   quitterLeCombat: () => void;
   /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
   seRelever: () => void;
+  /** L'actif se met À Terre au bord du passage où il ne tient pas debout. LSS 38 l.15, l.25 */
+  seMettreATerre: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
    *  LDB 10 l.103 ; AA 13 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;
@@ -205,9 +210,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  la sortie de la bordée. L'annulation est gratuite, rien n'étant engagé avant le clic-cible. */
   desarmerLeMode: () => void;
   /** Incante le sort `spellId` de `lanceurId` (LDB 46) : en combat, il arme le mode d'incantation, la cible se
-   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. Un sort qu'il n'a pas
-   *  mémorisé se lit au grimoire qu'il porte (LDB 47 l.21) ; `supportUid` : le parchemin du lanceur où il le lit (ADE II 04 l.420). */
-  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant, supportUid?: IdDObjet) => void;
+   *  désignant au clic ; hors combat, sur `cibleDuSortId` (le lanceur par défaut), un sort non offensif, ou un
+   *  Rituel, qui peut viser une bête du lanceur (ADE3 70 l.17). Un sort qu'il n'a pas mémorisé se lit au grimoire qu'il
+   *  porte (LDB 47 l.21) ; `supportUid` : le parchemin du lanceur où il le lit (ADE II 04 l.420). */
+  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleDuSortId?: IdDeCibleDeSort, supportUid?: IdDObjet) => void;
   /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` : ouvre la modale du Test étendu (LDB 46). */
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
@@ -338,18 +344,22 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Choisit un id du catalogue d’apparences admis par l’objet ; le défaut retire la clé (#2113). */
   poserLApparence: (uid: IdDObjet, apparence: IdDApparence) => void;
   /** Achète une Augmentation de Caractéristique (coût in/hors-carrière auto, recalc Blessures). */
-  acheterLaCaracteristique: (membreId: IdDeMembre, char: CharKey) => void;
+  acheterLaCaracteristique: (acheteurId: IdDePorteurDAvancement, char: CharKey) => void;
   /** Achète une Augmentation de Compétence (identité skillId+spec) ; acquiert la Compétence de
    *  carrière non connue à 0 ; l'achat via un slot « (Au choix) » libre le désigne. */
-  acheterLaCompetence: (membreId: IdDeMembre, skill: RefDesignee<IdDeCompetence>) => void;
+  acheterLaCompetence: (acheteurId: IdDePorteurDAvancement, skill: RefDesignee<IdDeCompetence>) => void;
   /** Achète/augmente un Talent (identité talentId+spec ; refusé hors carrière l.97 / Maxi atteint). */
-  acheterLeTalent: (membreId: IdDeMembre, talent: RefDesignee<IdDeTalent>) => void;
+  acheterLeTalent: (acheteurId: IdDePorteurDAvancement, talent: RefDesignee<IdDeTalent>) => void;
+  /** Achète un Trait qu'ouvre un Niveau atteint de la carrière. ADE3 71 l.5 */
+  acheterLeTrait: (acheteurId: IdDePorteurDAvancement, trait: IdDeTrait) => void;
+  /** Le propriétaire de la bête née en Personnage `possessionUid` lui donne `montant` de ses PX. ADE3 68 l.12 ; VDM 13 l.288 */
+  donnerDesPx: (possessionUid: IdDePossession, montant: number) => void;
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
-  designerLeCreneau: (membreId: IdDeMembre, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
+  designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
-  acheterLeSort: (membreId: IdDeMembre, spellId: IdDeSort) => void;
+  acheterLeSort: (acheteurId: IdDePorteurDAvancement, spellId: IdDeSort) => void;
   /** Après perte de la main principale, rachète 1 DR en mêlée pour 100 PX. CRB 038 l.280 */
-  entrainerLaMainSecondaire: (membreId: IdDeMembre) => void;
+  entrainerLaMainSecondaire: (acheteurId: IdDePorteurDAvancement) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   acheterLaComposante: (membreId: IdDeMembre, spellId: IdDeSort) => void;
   /** Tire de ses poches un objet prévu, payé sur sa bourse, sous un Talent (`objetPrevu`). LDB 10 ; CRB 021 l.740 */
@@ -367,7 +377,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   entrainerLaProthese: (uid: IdDObjet) => void;
   /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe) ; `alternatif` : l'entrée
    *  visée à ce Niveau, absent pour celle d'origine. #7492 */
-  changerDeCarriere: (membreId: IdDeMembre, newCareer: IdDeCarriere, newLevel: number, alternatif?: IdDeNiveau) => void;
+  changerDeCarriere: (acheteurId: IdDePorteurDAvancement, newCareer: IdDeCarriere, newLevel: number, alternatif?: IdDeNiveau) => void;
   /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
    *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).
@@ -467,6 +477,18 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  révélation. Une marche dans sa ville se fait sur-le-champ, sans prendre le tour (MyEdO/game#7024). Le siège qui la tient le donne (`siegeDeLaCompagnie`). Refus DIT (`refusDOrdonner`). MyEdO/game#5753 ;
    *  MyEdO/game#5221 */
   ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
+  /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
+   *  même ville, dans ses rangs ou de ses rangs (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
+  affecterDesHommes: (compagnie: IdDeCompagnie, affectation: import('./garde').Affectation) => void;
+  /** Le héros `herosPlaceId` de la compagnie `compagnie` prend la place du chef mort du poste `poste`, au lieu où elle se tient ; il quitte
+   *  celui qu'il commandait, et sa compagnie sans faction entre au service du poste (noyau/chefsDePoste). Refus DIT
+   *  (`refusDePrendreLePoste`). MyEdO/game#7672 */
+  prendreLePoste: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, poste: import('../engine/effectifs').PosteDuLieu) => void;
+  /** Le héros `herosPlaceId` de la compagnie `compagnie` rend le poste qu'il commande, vacant. MyEdO/game#7672 */
+  quitterLeCommandement: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace) => void;
+  /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
+   *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
+  fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;
   /** Révèle et résout le tour de campagne (noyau/tourDeCampagne) : ordres de l'IA, départs, temps du tour, arrivées,
    *  rencontres, clôture. Refus DIT (`refusDeResoudreLeTour`) ; l'offre : `gesteDeResoudreLeTour`. MyEdO/game#5753 */
   resoudreLeTour: () => void;

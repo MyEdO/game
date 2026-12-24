@@ -6,9 +6,10 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { createHero } from '../engine/character';
 import { hasCondition } from '../engine/conditions';
 import {
-  castingNumberOf, castTestDRModsInconditionnels, castTestDRModsSurReussite, drDuJetDeFocalisation, evaluateCasting,
-  evaluateMissile, resolveFocus, type CastResult,
+  castingNumberOf, castTestDRModsInconditionnels, drDuJetDeFocalisation, evaluateCasting,
+  evaluateMissile, type CastResult,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { CastingNumberMod } from '../engine/castingNumber';
 import { desEnSuite } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
@@ -138,9 +139,9 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
   it('un DR lié à un Domaine vaut pour le sort commun de ce Domaine', () => {
     const bonus = (...domaines: string[]) => {
       const { mage } = duel(...domaines);
-      const avant = castTestDRModsSurReussite(mage, 'incantation', { spell: sort('carreau'), env: {} });
-      applyOps(mage, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: -2 }], { rng: desEnSuite([]), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1 });
-      return castTestDRModsSurReussite(mage, 'incantation', { spell: sort('carreau'), env: {} }) - avant;
+      const avant = castTestDRModsInconditionnels(mage, 'incantation', { spell: sort('carreau'), env: {} });
+      applyOps(mage, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: -2 }], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1 });
+      return castTestDRModsInconditionnels(mage, 'incantation', { spell: sort('carreau'), env: {} }) - avant;
     };
     expect([bonus('feu'), bonus('metal')]).toEqual([-2, 0]);
   });

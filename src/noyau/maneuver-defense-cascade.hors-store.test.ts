@@ -15,6 +15,7 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { reluDans } from './combatDeTest.testkit';
 import { aiCreatureFreeAttacks } from './combatFlow';
 import { resolveManeuver } from './combatManeuvers';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -134,5 +135,30 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     expect(banc.getState().pendingCascade).toBeNull();
     // Résolution SILENCIEUSE immédiate : l'ennemi a subi le Souffle au feed.
     expect(banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!.wounds.current).toBeLessThan(before);
+  });
+
+  it.each([{ reussi: true, sl: 1 }, { reussi: false, sl: -1 }])('cible Surprise : elle ne se défend pas, le jet de l’attaquant est un Test simple (réussi : $reussi) — LDB 16 l.135', ({ reussi, sl }) => {
+    const { h1, ...pose } = setup();
+    const E = reluDans(banc.getState, pose.E);
+    E.pos = { x: 5, y: 10 }; E.traits = []; h1.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(h1, 2);
+    projeterLesEtats(E, [{ id: 'surpris', value: 1 }]);
+    E.characteristics.agilite = 99; // une Esquive la sauverait
+    const a = creatureAttacks(h1.traits).find((x) => x.kind === 'souffle')!;
+    const before = E.wounds.current;
+    resolveManeuver(banc.getState, banc.setState, h1, a.def, a.indice, { roll: 80, target: 85, success: verdictFixe(reussi), sl: drFixe(sl), isDouble: false }, a.avantage);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.wounds.current < before).toBe(reussi);
+  });
+
+  it.each([{ cible: 'un personnage', forme: undefined, perte: 1 }, { cible: 'une structure', forme: 'structure', perte: 0 }] as const)('touche absorbée sur $cible : $perte Blessure — LDB 13 l.159 ; EDO 11 l.95', ({ forme, perte }) => {
+    const { h1, ...pose } = setup();
+    const E = reluDans(banc.getState, pose.E);
+    E.pos = { x: 5, y: 10 }; E.traits = []; h1.traits = [{ id: 'souffle', value: 1 }]; poserLElan(h1, 2);
+    E.characteristics.agilite = 1; E.characteristics.endurance = 99; // BE 9 ≥ Indice 1
+    if (forme) E.bodyShape = forme;
+    E.wounds = blessuresDeBase(50, 50, E);
+    const a = creatureAttacks(h1.traits).find((x) => x.kind === 'souffle')!;
+    const before = E.wounds.current;
+    resolveManeuver(banc.getState, banc.setState, h1, a.def, a.indice, { roll: 10, target: 85, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, a.avantage);
+    expect(before - reluDans(banc.getState, E).wounds.current).toBe(perte);
   });
 });

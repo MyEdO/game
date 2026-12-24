@@ -37,6 +37,7 @@ import {
   placeDuHeros,
   type PlaceDuHeros,
 } from './compagnies';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
 import {
@@ -59,9 +60,12 @@ export function lieuDuHeros(s: Jeu & CatalogueDeLaPartie, heroId: string): RefDe
   return place && lieuDeLaPlace(s, place);
 }
 
-/** Une compagnie de la justice (`factions.justice`), debout et pas vaincue, se tient-elle au lieu `lieu`. DSLF 084 l.33 */
-export const patrouilleAuLieu = (s: Jeu & CatalogueDeLaPartie, lieu: RefDeLieu['lieu']): boolean => s.compagnies.some((c) =>
-  c.position?.lieu === lieu && !c.vaincue && entreeDe('factions', c.faction, catalogueDu(s))?.justice !== undefined && membresDebout(s, c.id).length > 0);
+/** Une compagnie de la justice (`factions.justice`), debout et pas vaincue, se tient-elle au lieu `lieu` : elle y patrouille.
+ *  Une garnison garde ses murs, et le Guet du lieu compte à sa présence (`presenceDuGuet`). DSLF 084 l.13-33 */
+export function patrouilleAuLieu(s: Jeu & CatalogueDeLaPartie, lieu: RefDeLieu['lieu']): boolean {
+  const deLaJustice = (faction: Id<'faction'> | undefined) => entreeDe('factions', faction, catalogueDu(s))?.justice !== undefined;
+  return s.compagnies.some((c) => c.position?.lieu === lieu && !c.vaincue && deLaJustice(c.faction) && membresDebout(s, c.id).length > 0);
+}
 
 /** L'établissement du lieu `lieu` dont la sorte est de celles qu'admet `admet`. */
 export function etablissementDuLieu(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>, lieu: RefDeLieu['lieu'], admet: (sorte: EntreeDuDataset<'lieuxServices'>) => boolean): Required<RefDeLieu> | undefined {
@@ -139,12 +143,12 @@ const aVie = (d: Detenu): boolean => d.terme === undefined && d.amende === undef
 
 /** Le héros de la place `place` gardé par l'op `o` (`detenir`) ; détenu dont la détention court encore, il purge cette peine
  *  à la suite, avant toute détention à vie. Rien hors de la carte, ni pour le dernier héros vivant du groupe d'une partie sans tour de campagne. DSLF 085 l.11 ; DSLF 090 */
-function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'emprisonner' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
+function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'emprisonner' }>, place: PlaceDuHeros): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
   if (!ici || (place.ou === 'groupe' && !s.tourDeCampagne && !s.party.some((h) => h.id !== heros.id && !h.dead))) return [];
-  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros, ctx.rng)));
+  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros)));
   const peine: Peine = {
     geole: o.geole,
     ...(o.terme === undefined ? {} : 'jours' in o.terme
@@ -255,7 +259,7 @@ export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, hero
       ecrireLeCasier(get, set, place.heros, (c) => horsLaLoiAu(c, lieu));
       return [entree({ nature: 'horsLaLoi', nom, lieu: designeLeLieu(s.worldMap, lieu).nom })];
     }
-    case 'emprisonner': return emprisonner(get, set, o, place, ctx);
+    case 'emprisonner': return emprisonner(get, set, o, place);
     case 'mandat': return rechercher(get, set, o, place);
   }
 }

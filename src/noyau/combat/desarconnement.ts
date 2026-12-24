@@ -11,7 +11,6 @@ import { testDeRegle } from '../../engine/reglesChiffrees';
 import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { bus, EVT } from '../bus';
-import { battleRng } from '../battleRng';
 import { enfilerAuJournal } from '../combatEffects';
 import { rentrerDansLOrdre } from '../combatFlow';
 import type { Get, Set } from '../flowTypes';
@@ -43,14 +42,14 @@ export function subirEnSelle(get: Get, set: Set, c: Combatant, etat: string): vo
       if (cause.saufPartage && hasCondition(autre, etat)) continue;
       if (!cause.test) return desarconner(get, set, cavalier, subiPar);
       const test = { ...testDeRegle(FICHE, cause.test, cat), skill: chevaucher(monture, cat) };
-      routeTriggeredTest(get, set, cavalier, cavalier, testFlow<Effect>(test, EMPTY_FLOW, op('desarconner')), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: SOURCE });
+      routeTriggeredTest(get, set, cavalier, cavalier, testFlow<Effect>(test, EMPTY_FLOW, op('desarconner')), { idNeuf: get().forgerUnId, auteurId: null, source: SOURCE });
     }
   }
   const monture = mountOf(battle, c);
   if (!chute || !monture || chute.accroche.etat.id !== etat || !c.conditions.some((e) => e.id === etat && !e.tenuEnSelle)) return;
   if (!resolveRecoverTest(c, etat, battle, cat)?.opposition?.jet.porteur) return;
   const test = { ...testDeRegle(FICHE, chute.accroche.test, cat), skill: chevaucher(monture, cat) };
-  routeTriggeredTest(get, set, c, c, testFlow<Effect>(test, op('tenirEnSelle'), EMPTY_FLOW), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: SOURCE });
+  routeTriggeredTest(get, set, c, c, testFlow<Effect>(test, op('tenirEnSelle'), EMPTY_FLOW), { idNeuf: get().forgerUnId, auteurId: null, source: SOURCE });
 }
 
 /** `cavalier` retenu s'accroche à sa monture, tant que dure l'État qui le retient. AA 09 l.134 */
@@ -81,7 +80,7 @@ export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: Co
 function laisserLaMonture(get: Get, set: Set, monture: Combatant): void {
   const { catalogue: cat } = get();
   if (!regleActive('monture-sans-cavalier-s-eloigne', cat) || isOutOfAction(monture, cat) || hasCondition(monture, COND.aTerre) || hasCondition(monture, COND.empetre)) return;
-  routeTriggeredTest(get, set, monture, monture, testFlow<Effect>(testDeRegle(FICHE, 'remarquer-la-chute', cat), EMPTY_FLOW, op('quitterLaRencontre')), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: SOURCE });
+  routeTriggeredTest(get, set, monture, monture, testFlow<Effect>(testDeRegle(FICHE, 'remarquer-la-chute', cat), EMPTY_FLOW, op('quitterLaRencontre')), { idNeuf: get().forgerUnId, auteurId: null, source: SOURCE });
 }
 
 /** `c` s'éloigne et sort de la rencontre. AA 09 l.116 */

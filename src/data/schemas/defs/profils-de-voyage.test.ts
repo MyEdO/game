@@ -10,6 +10,7 @@ import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDeTest, livreDe } from '../catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { regionDeTest } from '../../../engine/lieuDeTest.testkit';
+import { activitesDeVoyage, activitiesFor } from '../../../engine/activities';
 import { EMPIRE, LIVRE_DES_PROFILS, tablesDEtapeDeFixture } from '../../../engine/profilsDeVoyageDeTest.testkit';
 
 const PROFILS = LIVRE_DES_PROFILS['profils-de-voyage.json'];
@@ -25,6 +26,20 @@ describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
   it('le document de la fixture parse : un profil par défaut, des `quand` sur le groupe en route', () => {
     const r = profils(PROFILS);
     expect(r.success, messages(r)).toBe(true);
+  });
+
+  it('un profil dont chaque saison nomme un lieu est refusé, nommé ; une saison sans lieu l’admet. LSS 35 l.13', () => {
+    const duLieu = catalogueDuProcessus()['weather.json'].seasons.filter((s) => s.lieu).map((s) => s.id);
+    const doc = (saisons: string[]) => [{ ...PROFILS[0], saisons }];
+    expect(duLieu.length, 'prémisse : une saison d’un lieu').toBeGreaterThan(0);
+    expect(messages(profils(doc(duLieu)))).toContain(`${EMPIRE} : chaque saison nomme un lieu`);
+    expect(messages(profils(doc([...duLieu, 'printemps'])))).toBe('');
+  });
+
+  it('chaque Activité de voyage livrée est tenue sous un profil livré au moins ; EDOC 08 l.131 ; LSS 36 l.7', () => {
+    const cat = catalogueDuProcessus();
+    const offertes = activitesDeVoyage(cat['profils-de-voyage.json'], cat).map((a) => a.id);
+    expect(activitiesFor('voyage', cat).map((a) => a.id).filter((id) => !offertes.includes(id))).toEqual([]);
   });
 
   it('aucun profil par défaut, ou deux, sont refusés', () => {

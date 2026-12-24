@@ -11,7 +11,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
-import { makeRNG } from '../engine/dice';
 import { testScene } from '../scenes/test-fixture';
 import { hasCondition, COND } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
@@ -63,7 +62,7 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
     ['onMiscast', 'synth-onmiscast'],
   ])('un effet de donnée sur %s SE DÉCLENCHE via emitCombatEvent', (trigger, id) => {
     const c = withSyntheticTrait(id, [{ ...SELF_EMPETRE, trigger }]);
-    emitCombatEvent(trigger, { get: stub(c), set: (() => {}) as never, battle: {} as never, self: c, audience: [c], sink: () => {}, triggerCtx: { rng: makeRNG(1) } });
+    emitCombatEvent(trigger, { get: stub(c), set: (() => {}) as never, battle: {} as never, self: c, audience: [c], sink: () => {}, triggerCtx: {} });
     expect(empetre(c)?.value).toBe(1);
   });
 
@@ -80,7 +79,7 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
         ] } },
       },
     ]);
-    emitCombatEvent('onCharged', { get: stub(c), set: (() => {}) as never, battle: {} as never, self: c, audience: [c], sink: () => {}, triggerCtx: { rng: makeRNG(1) } });
+    emitCombatEvent('onCharged', { get: stub(c), set: (() => {}) as never, battle: {} as never, self: c, audience: [c], sink: () => {}, triggerCtx: {} });
     expect(empetre(c)?.value).toBe(1);
     expect(c.conditions.map((x) => x.id)).toEqual(['empetre']);
     expect(c.freeAttacksThisRound).toBeUndefined();

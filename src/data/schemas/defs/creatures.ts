@@ -138,11 +138,15 @@ const champs = {
     embauche: baremeDEmbaucheSchema.optional(),
     /** AA 09 l.167 */
     pitance: pitanceDeBeteSchema.optional(),
+    /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 08 l.56 ; MyEdO/game#7672 */
+    carriere: ref('career', { niveau: nommerNoeud(z.number().int().min(1).max(4), { nom: 'niveau' }) }).optional(),
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
     /** AA 09 l.157 */
     dompteurSeul: z.literal(true).optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),
+    /** ADE3 68 l.5 */
+    especeDeNaissance: ref('species').optional(),
     /** PX ajoutés à la valeur du profil (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). MyEdO/game#6552 */
     ajustement: z.number().int().optional(),
     provenanceDeLAjustement: provenanceDeValeurSchema.optional(),
@@ -214,7 +218,9 @@ const doc = document(
     purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité à l’achat (montures)' },
     embauche: { label: 'Facette Embauche', hint: 'Coût quotidien et hebdomadaire de ce profil embauché comme mercenaire' },
     pitance: { label: 'Pitance', hint: 'Coût de la nourriture que son propriétaire doit lui acheter ; vide, celle du Genre' },
+    carriere: { label: 'Carrière', hint: 'La carrière et le niveau dont ce profil tient son Statut, qui fait sa solde dans une troupe' },
     specialisationDeDressage: { label: 'Spécialisation du dresseur' },
+    especeDeNaissance: { label: 'Espèce de naissance', hint: 'L’espèce du Personnage que devient ce familier à sa naissance' },
     ajustement: { label: 'Ajustement de la valeur', hint: 'PX ajoutés à la valeur du profil, avec leur provenance' },
     provenanceDeLAjustement: { label: 'Provenance de l’ajustement' },
     milieux: { label: 'Milieux', inverseCodex: true, hint: 'Milieux où la créature se rencontre ; absents, elle ne se rencontre pas au hasard' },

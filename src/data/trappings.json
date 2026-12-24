@@ -8295,6 +8295,77 @@
     }
   },
   {
+    "id": "biere-de-brassin",
+    "type": "trappings",
+    "label": "Bière de brassin, pinte",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brew-batch",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "fc3700991695ca98"
+        }
+      ]
+    },
+    "price": null,
+    "specsSource": "difficulties",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.50"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance-a-l-alcool"
+        },
+        "label": "Bière de brassin — Résistance à l'alcool",
+        "argDifficulty": true
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "id": "biere-tonnelet",
     "type": "trappings",
     "label": "Bière, tonnelet",
@@ -17575,7 +17646,8 @@
         "radiusM": 20,
         "tone": {
           "id": "lanterne"
-        }
+        },
+        "dirigee": true
       }
     ],
     "descRef": {
@@ -27594,7 +27666,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27650,7 +27726,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27698,7 +27778,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27747,7 +27831,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27815,7 +27903,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27872,7 +27964,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27928,7 +28024,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27986,7 +28086,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28090,7 +28194,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28146,7 +28254,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28197,7 +28309,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28256,7 +28372,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28325,7 +28445,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28387,7 +28511,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -33709,6 +33837,7 @@
       "ville",
       "route",
       "riviere",
+      "lac",
       "mer"
     ],
     "gibier": {
@@ -36001,7 +36130,8 @@
         "skill": {
           "id": "commandement"
         },
-        "bonus": 1
+        "bonus": 1,
+        "surReussite": true
       }
     ],
     "price": null,
@@ -36392,7 +36522,8 @@
         "skill": {
           "id": "focalisation"
         },
-        "bonus": 1
+        "bonus": 1,
+        "surReussite": true
       }
     ],
     "price": {

@@ -89,6 +89,8 @@ const doc = document(
     /** Compétence de gain, l'une des `skills` du premier Niveau de la Carrière. LDB 07 l.82 ; CRB 018 l.65 */
     gain: refOuSpec('skill', undefined, 'specOuChoixFacultatifs').optional(),
     talents: z.array(avancement('talent')),
+    /** Traits de créature ouverts à l'achat. ADE3 71 l.5 ; ADE3 72 l.23-47 */
+    traits: refs('trait').optional(),
     trappings: z.array(trappingRefSchema),
     characteristics: z.array(charKeySchema).optional(),
     /** #7492 */
@@ -113,6 +115,10 @@ const doc = document(
       label: 'Talents du Niveau',
       inverseCodex: true,
       hint: 'Talents disponibles à l’achat au Niveau COURANT seul (100 PX + 100 par prise) — pas ceux des Niveaux précédents',
+    },
+    traits: {
+      label: 'Traits du Niveau',
+      hint: 'Traits de créature qu’un familier peut acheter à partir de ce Niveau',
     },
     trappings: {
       label: 'Possessions du Niveau',

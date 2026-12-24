@@ -13,7 +13,7 @@
 import type { ActiveEffect, Combatant } from './types';
 import { effetsAgissants } from './suspension';
 
-export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'mortSuspendue' | 'vivresAssures' | 'penalitesDeStatutIgnorees';
+export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
 export function hasActiveFlag(c: Combatant, flag: ActiveFlag): boolean {

@@ -21,7 +21,6 @@ import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import { echelleDe } from '../../geometry/grid';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { battleRng } from '../battleRng';
 import { libelleDeLEntite } from '../codex/humanize';
 import { drainPendingLog } from '../combatEffects';
 import { journaliser } from '../combatLog';
@@ -172,7 +171,7 @@ function repondre(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, vict
   if (cibleId === undefined) {
     return suivre(get, set, chargeur, c, undefined, () => {
       routeTriggeredTest(get, set, victime, monture, testFlow<Effect>(testDeRegle(FICHE, 'esquiver', cat), EMPTY_FLOW, renversement(cat)),
-        { idNeuf: get().forgerUnId, rng: battleRng(), caster: monture, auteurId: monture.id, source: SOURCE });
+        { idNeuf: get().forgerUnId, caster: monture, auteurId: monture.id, source: SOURCE });
     });
   }
   runCombatFlow({

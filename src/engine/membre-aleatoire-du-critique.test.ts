@@ -3,9 +3,11 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { LOCALISATION_DU_COMBAT } from './armesDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { resolveCritique } from './critical';
-import { deMax, deMin, desEnSuite } from './dice.testkit';
-import type { RNG } from './dice';
-import type { Trauma } from './types';
+import { brasVise, demandesDeDes } from './faitsDOp';
+import { idsDeTest } from './idsDeTest.testkit';
+import { applyOps, type OpsCtx } from './ops';
+import type { Combatant } from './types';
+import { desDuTest } from './dice.testkit';
 
 const source = { book: 'livre-des-temoins' };
 const cat = catalogueDeTest({
@@ -22,18 +24,34 @@ const cat = catalogueDeTest({
   }],
 });
 
-function critique(rng: RNG, traumas: Trauma[] = [], bodyShape: 'humanoide' | 'serpent' = 'humanoide') {
-  return resolveCritique('ldb', combattantDeTest({ traumas, bodyShape }), 'corps', rng, { forcedRoll: 1 }, cat);
-}
+const situation = (over: Partial<Combatant> = {}) => {
+  const cible = combattantDeTest(over);
+  const crit = resolveCritique('ldb', cible, 'corps', desDuTest, { forcedRoll: 1 }, cat);
+  const ctx = (des?: OpsCtx['des']): OpsCtx => ({ idNeuf: idsDeTest, auteurId: null, catalogue: cat, location: 'corps', membreAleatoire: crit.membreAleatoire, des });
+  return { cible, crit, ctx, demandes: () => demandesDeDes(crit.ops, cible, ctx()) };
+};
+const perdu = { uid: 'a', label: 'Bras perdu', location: 'brasD', partieDuBras: 'bras' } as const;
 
 /** CRB 038 l.160 */
-it('le membre des effets se tire séparément de la localisation du critique', () => {
-  expect(critique(deMin)).toMatchObject({ critique: { localisation: 'corps' }, localisationEffets: 'brasD' });
-  expect(critique(deMax).localisationEffets).toBe('brasG');
-  const perdu = { uid: 'a', label: 'Bras perdu', location: 'brasD', partieDuBras: 'bras' } as const;
-  expect(critique(desEnSuite([]), [perdu]).localisationEffets).toBe('brasG');
-  expect(critique(deMin, [{ ...perdu, partieDuBras: 'main' }]).localisationEffets).toBe('brasD');
-  const sansBras = critique(desEnSuite([]), [], 'serpent');
-  expect(sansBras.localisationEffets).toBeUndefined();
-  expect(sansBras.ops.map((o) => o.op)).toEqual(['wounds']);
+it('le bras visé se demande à la porte, distinct de la localisation du critique', () => {
+  const { cible, crit, ctx, demandes } = situation();
+  expect(crit).toMatchObject({ critique: { localisation: 'corps' }, membreAleatoire: 'bras' });
+  expect(demandes()).toMatchObject([{ cle: 'membre', spec: { n: 1, sides: 2 } }]);
+  expect([1, 2].map((de) => brasVise(cible, new Map([['membre', de]]), cat))).toEqual(['brasD', 'brasG']);
+  const joue = ctx(new Map([['membre', 2]]));
+  applyOps(cible, crit.ops, joue);
+  expect(joue.location, 'les ops visent le bras tombé').toBe('brasG');
+});
+
+it('un seul bras présent : aucun dé, il est visé', () => {
+  const { cible, demandes } = situation({ traumas: [perdu] });
+  expect(demandes()).toEqual([]);
+  expect(brasVise(cible, undefined, cat)).toBe('brasG');
+  expect(situation({ traumas: [{ ...perdu, partieDuBras: 'main' }] }).demandes(), 'une main perdue laisse son bras').toHaveLength(1);
+});
+
+it('aucun bras : la perte de Blessures seule reste due', () => {
+  const { crit } = situation({ bodyShape: 'serpent' });
+  expect(crit.membreAleatoire).toBeUndefined();
+  expect(crit.ops.map((o) => o.op)).toEqual(['wounds']);
 });

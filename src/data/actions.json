@@ -652,6 +652,26 @@
     "rendu": null
   },
   {
+    "id": "mise-a-terre",
+    "type": "actions",
+    "label": "Se mettre à terre",
+    "icon": "etat/a-terre",
+    "surface": "situation",
+    "gate": "passage-a-ramper",
+    "run": "seMettreATerre",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "boyau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15, l.25"
+    },
+    "rendu": null
+  },
+  {
     "id": "roulade",
     "type": "actions",
     "label": "Se rouler au sol",

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { texteDe } from '../../../../src/lib/insecables.testkit';
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { determinationDe, varierLaReserve } from '../../../../src/engine/talentEffects';
@@ -77,7 +78,7 @@ const FERMES = ':disabled, .ligne-de-liste.refusee';
 function ditAuSurvol(el: HTMLElement): string {
   el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
   const bulle = document.querySelector<HTMLElement>('.bulle-du-jeu')!;
-  return (bulle.hidden ? document.querySelector('.apercu-du-jeu .pied')?.textContent : bulle.textContent) ?? '';
+  return texteDe(bulle.hidden ? document.querySelector('.apercu-du-jeu .pied') : bulle) ?? '';
 }
 
 /** Tout ce qu'un écran dit hors de la raison de ses gestes fermés : son texte, ses bulles et ses aperçus. */
