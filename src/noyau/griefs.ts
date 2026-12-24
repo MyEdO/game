@@ -30,29 +30,31 @@ export type GriefDetenu = ObjetDuMonde & { grief: GriefDeLObjet };
 /** Chaque objet porté dans `s`, une fois par uid, dans l'ordre de priorité de `porteurDeLObjet` : les combattants de la
  *  bataille, les héros placés (`herosPlaces`, morts compris), puis les possessions. La compagnie qui le DÉTIENT : celle de
  *  la place du héros (`compagnieDeLaPlace`), ou celle du propriétaire d'une possession, où qu'elle se trouve
- *  (`compagnieDeLaPossession`), charrette remisée comprise. Lustria 85 l.51 */
-function objetsDuMonde(s: EtatDesPorteurs): ObjetDuMonde[] {
+ *  (`compagnieDeLaPossession`), charrette remisée comprise, cherchée pour les seuls objets que `retenu` garde.
+ *  Lustria 85 l.51 */
+function objetsDuMonde(s: EtatDesPorteurs, retenu: (objet: ItemInstance) => boolean = () => true): ObjetDuMonde[] {
   const vus = new Set<string>();
   const objets: ObjetDuMonde[] = [];
-  const parcourir = (porteur: string, items: readonly ItemInstance[] | undefined, compagnie: IdDeCompagnie | undefined) => {
-    for (const objet of items ?? []) {
-      if (vus.has(objet.uid)) continue;
-      vus.add(objet.uid);
-      objets.push({ objet, porteur, ...(compagnie === undefined ? {} : { compagnie }) });
-    }
+  const parcourir = (porteur: string, items: readonly ItemInstance[] | undefined, detenteur: () => IdDeCompagnie | undefined) => {
+    const gardes = (items ?? []).filter((objet) => !vus.has(objet.uid) && vus.add(objet.uid) && retenu(objet));
+    if (!gardes.length) return;
+    const compagnie = detenteur();
+    for (const objet of gardes) objets.push({ objet, porteur, ...(compagnie === undefined ? {} : { compagnie }) });
   };
   for (const c of [...(s.battle?.combatants ?? []), ...herosPlaces(s)]) {
-    const place = placeDuHeros(s, c.id);
-    parcourir(c.id, c.items, place && compagnieDeLaPlace(s, place));
+    parcourir(c.id, c.items, () => {
+      const place = placeDuHeros(s, c.id);
+      return place && compagnieDeLaPlace(s, place);
+    });
   }
-  for (const p of s.possessions) parcourir(p.uid, p.items, compagnieDeLaPossession(s, p));
+  for (const p of s.possessions) parcourir(p.uid, p.items, () => compagnieDeLaPossession(s, p));
   return objets;
 }
 
 /** Les griefs du monde `s` : chaque objet porté (`objetsDuMonde`) qui en a un. Un objet au sol n'en est pas : son grief
  *  dort jusqu'à ce qu'on le ramasse. PUR. */
 export function griefsDuMonde(s: EtatDesPorteurs): GriefDetenu[] {
-  return objetsDuMonde(s).flatMap((o) => (o.objet.grief ? [{ ...o, grief: o.objet.grief }] : []));
+  return objetsDuMonde(s, (objet) => objet.grief !== undefined).flatMap((o) => (o.objet.grief ? [{ ...o, grief: o.objet.grief }] : []));
 }
 
 /** Les compagnies qui détiennent un objet dont le grief lèse la faction `faction` (`griefsDuMonde`), portée non lue ; lu

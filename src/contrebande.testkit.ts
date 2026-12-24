@@ -13,6 +13,7 @@ import { jouerLeJeu } from './hote/jouerLeJeu';
 import { ouvrirLaPartieJoueur } from './hote/joueurDeCampagne';
 import type { PartieDeCampagne } from './hote/partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus } from './hote/rencontre';
+import { jusquAuBout } from './lib/jusquAuBout';
 
 /** Le lot que les contrebandiers achètent, en points d'Encombrement. */
 export const ENC = 20;
@@ -72,7 +73,8 @@ function contrebandiers(campagne: PartieDeCampagne, depart: string) {
       if ('fin' in jouerLesGestesAttendus(joueur.o, [], { choisir: choisirSansJoueur }, auControle)) return true;
       const affaire = joueur.affaire(null);
       if (!affaire) return false;
-      if (!('coup' in affaire)) throw new Error('une rencontre du groupe sur sa route');
+      if (!('sansJoueur' in affaire)) throw new Error('une rencontre du groupe sur sa route');
+      jusquAuBout(affaire.sansJoueur);
     }
   };
   /** Le trajet du groupe par la route `route` au lieu `lieu`, dès son ordre en ville, tour après tour ailleurs : rend si un contrôle l'y attend. */

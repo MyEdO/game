@@ -30,6 +30,10 @@ import { vueDeGestion } from './partieDeGestion';
 /** La partie n'a pas pu s'écrire au stockage de la page. */
 const EN_MEMOIRE = 'Sauvegarde en mémoire uniquement, jusqu’au rechargement.';
 
+/** Ce que dure au moins (ms) un à-coup d'un calcul long du tour : entre deux images de la page à l'écran, ou d'une page
+ *  cachée, que le navigateur ne réveille qu'une fois par seconde. */
+const A_COUP_MS = { visible: 40, hidden: 1000 };
+
 /** Joue `calcul` une fois peint ce que la page montre ; sans `Worker` (jsdom), sur-le-champ. MyEdO/game#7392 */
 function apresLaPeinture(calcul: () => void): void {
   if (typeof Worker === 'undefined') return calcul();
@@ -224,9 +228,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     };
     /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
      *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
-    const jouerLAffaire = () => {
+    const jouerLAffaire = function* (): Generator<void, void> {
       const r = joueur.affaire(panneau)!;
-      if ('coup' in r) return poserLeCoup(r.coup);
+      if ('sansJoueur' in r) return poserLeCoup(yield* r.sansJoueur);
       if (r.visite !== null) {
         visite = r;
         return recevoir(r.recus);
@@ -264,20 +268,36 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       }
       rendre();
     };
-    /** Joue `agir`, un calcul long du tour, une fois peinte la carte qui l'annonce. MyEdO/game#7392 */
-    const calculer = (agir: () => void) => {
+    /** Joue `agir`, un calcul long du tour, une fois peinte la carte qui l'annonce : par à-coups, entre lesquels la page
+     *  reste vivante, d'une traite sans `Worker` (jsdom). MyEdO/game#7392 ; MyEdO/game#7689 */
+    const calculer = (agir: () => Iterator<void, void> | void) => {
+      let travail: Iterator<void, void> | void;
       calculDu = true;
       rendre();
-      apresLaPeinture(() => {
+      const suivre = () => {
+        const fin = typeof Worker === 'undefined' ? Infinity : performance.now() + A_COUP_MS[document.visibilityState];
+        let suite: (() => void) | null = null;
         calculDu = false;
-        jouer(agir);
-      });
+        try {
+          travail ??= agir();
+          do if (!travail || travail.next().done) suite = () => {};
+          while (!suite && performance.now() < fin);
+        } catch (e) {
+          suite = () => { throw e; };
+        }
+        if (suite) return jouer(suite);
+        calculDu = true;
+        setTimeout(suivre);
+      };
+      apresLaPeinture(suivre);
     };
-    const tenter = (agir: () => void, suite = jouer) => {
+    /** Mène le geste `geste` du joueur quand il a la main. */
+    const prendre = (geste: () => void) => {
       if (combatOuvert() || calculDu) return;
       refus = null;
-      suite(agir);
+      geste();
     };
+    const tenter = (agir: () => void) => prendre(() => jouer(agir));
     const consulter: ServiceDeVisite = (lieu, service) => {
       const active = balade;
       if (!active || active.lieu !== lieu || joueur.lieu() !== lieu) return { refus: 'Cet établissement est dans un autre quartier. Rejoignez-le avec le groupe depuis la carte.' };
@@ -343,7 +363,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         joueur.commencer(poserLeCoup);
         commencee = true;
       });
-      if (cible.closest('[data-tour]')) return tenter(() => poserLeCoup(joueur.tourSuivant(panneau)), calculer);
+      if (cible.closest('[data-tour]')) return prendre(() => calculer(() => poserLeCoup(joueur.tourSuivant(panneau))));
       if (cible.closest('[data-repartir]:enabled')) return tenter(repartir);
       if (cible.closest('[data-interlude]')) tenter(() => {
         if (fermerLeLieu) poserLeCoup(jouerLeJeu(o, fermerLeLieu, panneau));
