@@ -102,7 +102,7 @@ const RAW_KNOWN: Record<string, number> = {
   'src/engine/magic.ts': 2,
   'src/engine/psychology.ts': 1,
   'src/engine/seaNavigation.ts': 1,
-  'src/engine/trauma.ts': 5, // LDB 18
+  'src/engine/trauma.ts': 3, // LDB 18
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
   'src/noyau/monde/aiSpellValue.ts': 2,
