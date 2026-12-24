@@ -187,6 +187,8 @@ async function interlude(page, clic) {
     assert.equal(await page.locator('.interlude .lieu').evaluate((el) => el.scrollWidth - el.clientWidth), 0, 'débordement du lieu à ' + width)
   }
   await clic(avancer)
+  await page.getByText('perdues à la clôture').waitFor()
+  await clic(avancer)
   await page.locator('.etapes [data-geste="interlude"]').waitFor()
 }
 
@@ -258,7 +260,7 @@ async function defenseEnPaysage(page, clic) {
 }
 
 try {
-  await partie(1, (o) => leverLesCandidats(o, 9), fondation)
+  await partie(2, (o) => leverLesCandidats(o, 9), fondation)
   console.log('Fondation, sauvegarde manuelle, reprise, combat et retour à la bande vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), echoppeALaSouris)
   console.log('Échoppes du bourg et répartition à la souris vérifiées.')

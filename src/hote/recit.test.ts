@@ -133,12 +133,10 @@ describe('recitDeLaFenetre : la défaite', () => {
     expect(titreDe(r)[0][2]).toEqual(['Le combat est perdu, la compagnie reprend pied sur les lieux. Tués : kurt. Hors de combat : berta. Blessures critiques et séquelles : berta (Nez cassé et Main amputée).']);
   });
 
-  it('sans un survivant, la défaite le dit, et sa sortie rend le groupe anéanti (MyEdO/game#6891)', () => {
+  it('sans un survivant, la défaite le dit (MyEdO/game#6891)', () => {
     const groupe = [membre('kurt'), membre('berta')];
     const banc = finDuCombat(groupe, [...groupe.map((h) => ({ ...structuredClone(h), dead: true })), debout('o1', 'Orc')]);
     expect(titreDe(recitDeLaFenetre(banc.getState())!)[0][2]).toEqual(['Le combat est perdu, personne n’en revient. Tués : kurt et berta.']);
-    banc.actions.fenetreFermer('defaite');
-    expect(titreDe(recitDeLaFenetre(banc.getState())!)).toEqual([['Le groupe a péri', 'echec', ['Aucun héros ne tient debout.']]]);
   });
 });
 

@@ -31,6 +31,8 @@ import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { t } from '../../../src/i18n';
 import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit';
 import { humanizeRefus } from '../../../src/noyau';
+import { fenetreDuJeu } from '../../../src/noyau/index';
+import { jouerLeCombat } from '../../../src/hote/combat';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -769,6 +771,24 @@ describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
     clic('.vue [data-jeu*="aneantissement"]:enabled');
     expect(entreeDeLAccueil(racine, 'jouer'), 'l’écran titre').toBeTruthy();
     expect(stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT)), 'la sauvegarde d’avant la mort').toBe(avant);
+  }, 60_000);
+});
+
+/** Une graine où la bataille en auto ne laisse aucun survivant au groupe. */
+const GRAINE_SANS_SURVIVANT = 24;
+
+describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () => {
+  sousLaCadence('auto');
+
+  it('la bataille soldée, la bande est constatée anéantie, ses morts au groupe : « Le groupe a péri » prend la main, jamais une bande vide', () => {
+    const o = ouvrir(GRAINE_SANS_SURVIVANT);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    const { entree, terminer } = gestion.bataille.ouvrir(o);
+    expect(jouerLeCombat(o, [entree]).issue).toBe('defaite');
+    terminer(() => {});
+    const etat = o.partie.etat();
+    expect([etat.party.map((h) => !!h.dead), fenetreDuJeu(etat)?.cle]).toEqual([Array(MEMBRES_POUR_LIVRER).fill(true), 'aneantissement']);
+    o.partie.fermer();
   }, 60_000);
 });
 

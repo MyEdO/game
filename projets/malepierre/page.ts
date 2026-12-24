@@ -5,7 +5,7 @@ import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   candidatsOfferts, compagnieParId, creationDuSiege, formatMoney, gesteDuRepos, membresDeLaCompagnieDuGroupe, partieEnCours, totalDesBourses, type Jeu, humanizeRefus,
 } from '../../src/noyau';
-import { entrerEnBataille, solderLaBataille } from './bataille';
+import { constaterLaBandeAneantie, entrerEnBataille, solderLaBataille } from './bataille';
 import { sceneDuPaquet } from './contenu';
 import {
   JEU, entrerALaBande, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, lierAuChef, MEMBRES_POUR_LIVRER, optionsDuMembre,
@@ -38,9 +38,12 @@ export const gestion: GestionDeCompagnie = {
         terminer(resoudre) {
           const { party } = o.partie.etat();
           const morts = party.filter((h) => h.dead).map((h) => h.id);
-          if (morts.length < party.length) resoudre(solderLaBataille(o, chefAdverse));
-          if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
+          if (morts.length < party.length) {
+            resoudre(solderLaBataille(o, chefAdverse));
+            if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
+          }
           resoudre(renvoyerLaBandeAdverse(o, adversaire));
+          if (morts.length === party.length) resoudre(constaterLaBandeAneantie(o));
         },
       };
     },
