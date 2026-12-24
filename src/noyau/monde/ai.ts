@@ -1202,20 +1202,20 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
 
   // === FORME DE COMBAT (op `transform`) — capacité SUR SOI octroyée par un trait (Métamorphose lycanthrope,
   // Middenheim p.116). La forme alternative est un buff PERSISTANT : utilité = `valeurDeLaManoeuvre` (le
-  // `transform` mesure le gain de combat réel du clone transformé). Seules les manœuvres que la barre du joueur
+  // `transform` mesure le gain de combat réel du clone transformé), à l'unité d'`attackUtility`. Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
   for (const def of selfManeuversOf(traitsPortes(enemy, input.catalogue), input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants });
-    if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });
+    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene });
+    if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * v + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
   }
 
   // === ATTAQUES IMMÉDIATES (`attaquesDeZone`) : leur valeur sur ceux qu'elles atteignent d'ici, et, `surLeTrajet`, la
   // meilleure place où se poser au-delà d'un adversaire. SWC 06 l.83
   if (!frenzied && !input.sansAction) for (const { id, def, indice, cibles } of input.attaquesDeZone ?? []) {
     const valeurSur = (atteints: readonly Combatant[]): number => (atteints.length
-      ? valeurDeLaManoeuvre(def, enemy, atteints, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, indice }) : 0);
+      ? valeurDeLaManoeuvre(def, enemy, atteints, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, indice }) : 0);
     // Pesée comme une frappe (`attackUtility`) : le tort et la menace de chaque adversaire atteint.
     const utiliteSur = (valeur: number, atteints: readonly Combatant[]): number =>
       Weff.damageDealt * valeur + atteints.reduce((n, c) => n + (heroes.includes(c) ? Weff.threat * threatOf(c) : 0), 0);

@@ -1301,7 +1301,7 @@ export type FleeSlot = FleeBackstabSlot | FleeToucheSlot;
  *  (`freeAttacksThisRound`), le Flow qui l'accorde, son entité `source` et le Test de l'auteur qu'elle peut lire ; `arretSansCible` : sa cible
  *  hors jeu, la file s'arrête là, sans sa fin. JSON-sérialisable : elle voyage dans sa clôture. CRB 035 l.57 ; #7491 */
 export interface FileDeFrappes {
-  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; source?: OpsCtxGele['source']; arretSansCible?: true }[];
+  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; source?: OpsCtxGele['source']; arretSansCible?: true; designee?: true }[];
   fin: Suite;
 }
 
@@ -1695,7 +1695,11 @@ export interface FreeAttackFreeze {
   /** L'attaque répond à l'État que l'acteur vient de gagner : son choix est toujours une étape, qui se joue après le coup
    *  en cours, et l'acteur la porte même hors de combat, à chaque gain. DPG 21 l.97, l.99 */
   auGain?: true;
+  /** La cible, que l'auteur de la manœuvre a désignée, est à la portée de sa désignation. HEPG 30 l.33 */
+  designee?: true;
 }
+/** Les frappes qu'accorde une manœuvre : leur clé d'imputation, et leur désignation. #7491 */
+export type FrappesDeManoeuvre = Pick<FreeAttackFreeze, 'key' | 'designee'>;
 /** Contexte SÉRIALISABLE de la conséquence d'un Piège-lame (op `breakBlade`, ou `applyBladeTrap` sans Test) porté par une
  *  étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel) et le régime de la
  *  Qualité (`mode`). Tout est primitif → mirroir dans `meta.piegeALame` pour la voie cascade. LDB 62 l.280 ; CRB 086 l.272 */
@@ -1859,7 +1863,7 @@ export type Cloture =
   | { verbe: 'ramenerLesMarins'; cle: string; suite: Flow; avant: Pick<CampaignVessel, RegistreDuBord>; label: string }
   /** Reste d'une pile de Flow d'effet déclenché, rejoué par le walker de COMBAT (`runCombatFlow`) sur
    *  sa cible et avec le contexte porté de sa pile, celui de ses frappes accordées compris. */
-  | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string; freeAttack?: FreeAttackFreeze | Pick<FreeAttackFreeze, 'key'> }
+  | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string; freeAttack?: FreeAttackFreeze | FrappesDeManoeuvre }
   /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests ; `magique` : le coup l'est
    *  (`vientDeMagie`, VDM 13 l.514). */
   | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number; magique?: true }
@@ -1941,6 +1945,9 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
+/** Le sous-Flow qu'un auteur joue contre chacun des adversaires `choisis`, `reste` à désigner, l'étape en cours comprise. HEPG 30 ;
+ *  TOS 29 */
+type DesignationEnCours = { faire: Flow; choisis: string[]; reste: number };
 /** Le lancer garanti d'un Sort que le dé de sa durée fait attendre (`dureeDuSort`). */
 export type SortGaranti = { casterId: string; targetId: string; spellId: string };
 
@@ -1967,6 +1974,7 @@ export interface CascadeStepMeta {
     | CoutChiffre
     | readonly DeclarationDeContreSort[]
     | DesarmementEnSuspens
+    | DesignationEnCours
     | DispersionDifferee
     | [EffectOp]
     | EffectSource
@@ -2291,7 +2299,9 @@ export interface CascadeStepMeta {
   /** Contexte d'attaque gratuite (Frappe réactive : la branche success porte `grantFreeAttack`) — la frappe
    *  vise le tiers `targetId` ; sans lui, elle entre en file à sa seule clé (`FileDeFrappes`). Reconstruit l'`exec` impur
    *  de l'applier. Absent ⇒ branche purement data. */
-  freeAttack?: FreeAttackFreeze | Pick<FreeAttackFreeze, 'key'>;
+  freeAttack?: FreeAttackFreeze | FrappesDeManoeuvre;
+  /** Ce que porte une étape `cibleChoisie`. */
+  designation?: DesignationEnCours;
   /** La frappe dont l'étape `corpsAFrapper` choisit le corps. #7491 */
   frappe?: FileDeFrappes['frappes'][number];
   /** Contexte de Piège-lame GAGNÉ (la branche success porte `breakBlade`) — désarme/brise la lame de

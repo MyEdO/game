@@ -1,5 +1,5 @@
 /** LDB 62 l.135, l.262 */
-import type { Weapon, WeaponEnchant, ArmourBypass, WeaponRangeSpec, AmmoRangeMod } from './types';
+import type { Combatant, Weapon, WeaponEnchant, ArmourBypass, WeaponRangeSpec, AmmoRangeMod } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
@@ -9,7 +9,8 @@ import { appliquerAtoutOptionnel } from './atoutsOptionnels';
 import { t } from '../i18n';
 import { sansAugmentationDuGroupe, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
-import type { OpPassive } from './ops';
+import type { GameOp, OpPassive } from './ops';
+import { valeurSansTirage } from './formule';
 import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
 import { isUnbreakable, qualiteACapacite, qualityIndice, resolveQualities } from './qualities/dispatch';
 import { groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
@@ -92,6 +93,8 @@ export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]):
   const types = [...new Set(live.map((e) => e.removeType).filter((t): t is 'atout' | 'defaut' => t != null))];
   if (removed.size) out.removedQualities = [...removed];
   if (types.length) out.removedTypes = [...new Set([...(w.removedTypes ?? []), ...types])];
+  const severite = live.reduce((n, e) => n + (e.severiteDesCritiques ?? 0), 0);
+  if (severite) out.severiteDesCritiques = severite;
   if (dmgPlus > 0 && 'flat' in out.damage) out.damage = { ...out.damage, flat: out.damage.flat + dmgPlus };
   const bypasses = live.map((e) => e.bypass).filter((b): b is ArmourBypass => b != null);
   if (bypasses.length) out.bypass = bypasses.includes('all') ? 'all' : bypasses[bypasses.length - 1]; // 'all' prime
@@ -195,6 +198,13 @@ export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | und
     ...(c.damageBonus && 'flat' in w.damage ? { damage: { ...w.damage, flat: w.damage.flat + c.damageBonus } } : {}),
   };
 }
+
+/** Ce que l'attaque gratuite `op` d'`auteur` ajoute à son arme (`armeSousLaConsequence`) : ses Dégâts et ses Qualités. TOS 29 ;
+ *  HEP 30 ; HEPG 30 l.33 */
+export const supplementDeLaFrappe = ({ bonusDegats, qualites }: Pick<Extract<GameOp, { op: 'grantFreeAttack' }>, 'bonusDegats' | 'qualites'>, auteur: Combatant, cat: Catalogue): ConsequenceDeManiement => ({
+  ...(bonusDegats === undefined ? {} : { damageBonus: valeurSansTirage(bonusDegats, auteur, cat) }),
+  ...(qualites ? { qualites: qualites.map((id) => ({ id })) } : {}),
+});
 
 /** L'arme `w` s'emploie-t-elle comme improvisée dans le contexte `ctx`. LDB 62 l.58, l.135, l.176 ; AA 08 l.212 ;
  *  ADE II 08 l.249 ; CRB 086 l.23 */

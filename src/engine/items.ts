@@ -36,7 +36,7 @@ import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from 
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
 import { caracDuCombattant, evaluer } from './formule';
-import type { GameOp, OpPassive } from './ops';
+import type { Formula, GameOp, OpPassive } from './ops';
 import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated, passiveMods } from './trauma';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
@@ -1481,9 +1481,10 @@ export const effetChangeLesArmes = (e: Pick<ActiveEffect, 'naturalWeapon' | 'pas
 function armesAlterees(c: Combatant, armes: Weapon[], cat: Catalogue): Weapon[] {
   const ops = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'augmentWeapon' ? [op] : []));
   if (!ops.length) return armes;
+  const valeur = (f: Formula): number => evaluer<unknown>(f, caracDuCombattant(c, cat), () => 0, undefined, undefined, undefined, undefined, cat);
   return armes.map((w) => applyEnchants(w, ops
     .filter((o) => (!o.arme || o.arme.id === weaponIdentity(w)) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === w.shape?.id)))
-    .map(({ damageBonus, ...o }) => ({ ...o, ...(damageBonus != null ? { damageBonus: evaluer<unknown>(damageBonus, caracDuCombattant(c, cat), () => 0, undefined, undefined, undefined, undefined, cat) } : {}) }))));
+    .map(({ damageBonus, severiteDesCritiques, ...o }) => ({ ...o, ...(damageBonus != null ? { damageBonus: valeur(damageBonus) } : {}), ...(severiteDesCritiques != null ? { severiteDesCritiques: valeur(severiteDesCritiques) } : {}) }))));
 }
 
 /** RE-DÉRIVE l'arme TENUE depuis son OBJET SOURCE (`objetSourceDeLArme`) après une mutation de cet objet —

@@ -124,6 +124,8 @@ const champs = {
   damagePerSL: perSLSchema.optional(),
   ignorePA: z.boolean().optional(),
   ignoreBE: z.boolean().optional(),
+  /** ADE II 04 */
+  severiteDesCritiques: z.number().int().positive().optional(),
   /** LDB 47 l.509 */
   breathAttack: z.literal(true).optional(),
   /** LDB 51 l.17 */
@@ -177,6 +179,7 @@ const doc = document(
     damagePerSL: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
     ignorePA: { label: 'Ignore les PA', hint: 'Le projectile magique ignore les Points d’armure de la cible' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
+    severiteDesCritiques: { label: 'Ajout au Tableau des Critiques', hint: 'Ce que le projectile magique ajoute au jet du Tableau des Critiques de la Blessure critique qu’il inflige' },
     breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
     breathType: { label: 'Type de Souffle fixé', hint: 'Type de Souffle du sort Souffle, à la place de celui du Domaine du lanceur' },
     opposed: { label: 'Test opposé', hint: 'Le sort exige un Test de résistance de la cible' },

@@ -234,14 +234,18 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
   cands.push(...targetCausedSourcesFor(self, s, cat));
   if (!cands.length) return null;
   const terr = cands.filter((c) => c.kind === PSY.terreur);
-  let best: { kind: string; indice: number } | null = (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a));
-  // Un canal immunisé cède à ce qu'il devient, au même Indice (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ;
-  // CRB 041 l.43, l.45 ; A56 de #6165
-  while (best && psychImmuneToFrom(self, s, best.kind as Id<'psychology'>, cat)) {
-    const devient: string | undefined = psychResolution(best.kind, cat).becomes;
-    best = devient ? { kind: devient, indice: best.indice } : null;
+  return canalSubi(self, s, (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a)), cat);
+}
+
+/** Ce que `self` subit du canal `inspire` par la source `s` : un canal immunisé cède à ce qu'il devient, au même Indice
+ *  (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ; CRB 041 l.43, l.45 ; A56 de #6165 */
+export function canalSubi(self: Combatant, s: SourcePsy, inspire: { kind: string; indice: number }, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
+  let subi: { kind: string; indice: number } | null = inspire;
+  while (subi && psychImmuneToFrom(self, s, subi.kind as Id<'psychology'>, cat)) {
+    const devient: string | undefined = psychResolution(subi.kind, cat).becomes;
+    subi = devient ? { kind: devient, indice: subi.indice } : null;
   }
-  return best;
+  return subi;
 }
 
 /** Mode de RÉSOLUTION d'un état psy + ses conséquences d'échec, lus en DONNÉES (`psychology.json`) — SOURCE

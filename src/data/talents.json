@@ -14592,6 +14592,785 @@
     }
   },
   {
+    "id": "danse-de-l-epee",
+    "type": "talents",
+    "label": "Danse de l’épée",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-1",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "sword-dancing-tests",
+          "finSecOcc": 1,
+          "b1": 2,
+          "sum": "116dc92af828b93d"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.9-21"
+    },
+    "passive": [
+      {
+        "op": "ouvrirDesTalents",
+        "talents": [
+          {
+            "id": "envol-du-phenix"
+          },
+          {
+            "id": "voie-du-soleil"
+          },
+          {
+            "id": "voie-du-givre"
+          },
+          {
+            "id": "voie-de-la-tempete"
+          },
+          {
+            "id": "voie-de-la-pluie"
+          },
+          {
+            "id": "ombres-de-loec"
+          },
+          {
+            "id": "voie-du-faucon"
+          },
+          {
+            "id": "voie-des-eaux-vives"
+          },
+          {
+            "id": "coup-final-du-maitre"
+          }
+        ],
+        "pxParConnu": 100,
+        "inclus": 1
+      }
+    ],
+    "maison": "La technique connue avec le Talent est le Rituel de purification, une Activité (HEPG 30 l.13) ; chaque autre s’achète à 100 PX par technique connue, la cinquième à 400 PX."
+  },
+  {
+    "id": "envol-du-phenix",
+    "type": "talents",
+    "label": "Envol du Phénix",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "811b949d15d9c5ee"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.29-33"
+    },
+    "confereTrait": {
+      "id": "envol-du-phenix"
+    }
+  },
+  {
+    "id": "voie-du-soleil",
+    "type": "talents",
+    "label": "Voie du Soleil",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "73a731c75b18f304"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.35-39"
+    },
+    "confereTrait": {
+      "id": "voie-du-soleil"
+    }
+  },
+  {
+    "id": "voie-du-givre",
+    "type": "talents",
+    "label": "Voie du Givre",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4fe966d1692ed950"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.41-45"
+    },
+    "confereTrait": {
+      "id": "voie-du-givre"
+    }
+  },
+  {
+    "id": "voie-de-la-tempete",
+    "type": "talents",
+    "label": "Voie de la Tempête",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fada29cdb22337e6"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.47-51"
+    },
+    "confereTrait": {
+      "id": "voie-de-la-tempete"
+    }
+  },
+  {
+    "id": "voie-de-la-pluie",
+    "type": "talents",
+    "label": "Voie de la Pluie",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-2",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ec7415f4cd87fbf7"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.53-57"
+    },
+    "confereTrait": {
+      "id": "voie-de-la-pluie"
+    }
+  },
+  {
+    "id": "ombres-de-loec",
+    "type": "talents",
+    "label": "Ombres de Loec",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-2",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7219b040712c1ff7"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.59-63"
+    },
+    "confereTrait": {
+      "id": "ombres-de-loec"
+    }
+  },
+  {
+    "id": "voie-du-faucon",
+    "type": "talents",
+    "label": "Voie du Faucon",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-3",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "669e7f214e9c104e"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.65-69"
+    },
+    "confereTrait": {
+      "id": "voie-du-faucon"
+    }
+  },
+  {
+    "id": "voie-des-eaux-vives",
+    "type": "talents",
+    "label": "Voie des Eaux vives",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "path-of-falling-water-sl-3-final-stroke-of-the-master",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2205e9d5010f3ac0"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.71-73"
+    },
+    "confereTrait": {
+      "id": "voie-des-eaux-vives"
+    }
+  },
+  {
+    "id": "coup-final-du-maitre",
+    "type": "talents",
+    "label": "Coup final du Maître",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-4",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8e6c8a3fca24f1e"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.71-77"
+    },
+    "confereTrait": {
+      "id": "coup-final-du-maitre"
+    }
+  },
+  {
+    "id": "dons-de-khaine",
+    "type": "talents",
+    "label": "Dons de Khaine",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "talent-gifts-of-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5bd8b6d43a527d67"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.7-11"
+    },
+    "passive": [
+      {
+        "op": "ouvrirDesTalents",
+        "talents": [
+          {
+            "id": "cri-de-guerre-de-khaine"
+          },
+          {
+            "id": "danse-funeste-de-khaine"
+          },
+          {
+            "id": "dague-de-khaine"
+          },
+          {
+            "id": "tourment-eternel-de-khaine"
+          },
+          {
+            "id": "main-de-khaine"
+          },
+          {
+            "id": "lame-cachee-de-khaine"
+          },
+          {
+            "id": "dard-de-khaine"
+          },
+          {
+            "id": "toucher-de-khaine"
+          }
+        ],
+        "pxParConnu": 100,
+        "inclus": 0
+      }
+    ],
+    "rendu": null,
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "attackType": "melee",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "sang-verse-pour-khaine"
+                  },
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onKill",
+        "on": "soi",
+        "attackType": "melee",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "sang-verse-pour-khaine"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "mise-a-mort-pour-khaine"
+                  },
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Le premier Don vient avec le Talent, chaque suivant coûte 100 PX par Don connu, au barème de la danse de l’épée (HEPG 30 l.13) : le livre n’imprime ni nombre ni prix (TOS 29 l.9). Un Don s’invoque au Tour du porteur, une fois par Round, dans le Round où il a versé le sang. Valeurs maison révisables."
+  },
+  {
+    "id": "cri-de-guerre-de-khaine",
+    "type": "talents",
+    "label": "Cri de guerre de Khaine",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cry-of-war-requires-4-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "df7d4000c163fdb9"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.13-15"
+    },
+    "confereTrait": {
+      "id": "cri-de-guerre-de-khaine"
+    }
+  },
+  {
+    "id": "danse-funeste-de-khaine",
+    "type": "talents",
+    "label": "Danse funeste de Khaine",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dance-of-doom-requires-1-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f103c20d0ded9e5e"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.17-19"
+    },
+    "confereTrait": {
+      "id": "danse-funeste-de-khaine"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dance-of-doom",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ded490005ac033b5"
+            }
+          ]
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 75,
+          "note": "SWC 04 l.141-143"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dague-de-khaine",
+    "type": "talents",
+    "label": "Dague de Khaine",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dagger-of-khaine-requires-1-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "498d5fd06fc8969b"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.21-23"
+    },
+    "confereTrait": {
+      "id": "dague-de-khaine"
+    }
+  },
+  {
+    "id": "tourment-eternel-de-khaine",
+    "type": "talents",
+    "label": "Tourment éternel de Khaine",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eternal-torment-requires-3-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5f1c53ec3d681227"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.25-27"
+    },
+    "confereTrait": {
+      "id": "tourment-eternel-de-khaine"
+    }
+  },
+  {
+    "id": "main-de-khaine",
+    "type": "talents",
+    "label": "Main de Khaine",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hand-of-khaine-requires-1-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0d43c25e154f0785"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.29-31"
+    },
+    "confereTrait": {
+      "id": "main-de-khaine"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hand-of-khaine",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d774eea9e8355eb4"
+            }
+          ]
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 75,
+          "note": "SWC 04 l.145-147"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lame-cachee-de-khaine",
+    "type": "talents",
+    "label": "Lame cachée de Khaine",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hidden-blade-requires-2-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "104290ae593555b3"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.33-35"
+    },
+    "confereTrait": {
+      "id": "lame-cachee-de-khaine"
+    }
+  },
+  {
+    "id": "dard-de-khaine",
+    "type": "talents",
+    "label": "Dard de Khaine",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sting-in-the-tail-requires-2-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "322fde9409fd071f"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.37-39"
+    },
+    "confereTrait": {
+      "id": "dard-de-khaine"
+    }
+  },
+  {
+    "id": "toucher-de-khaine",
+    "type": "talents",
+    "label": "Toucher de Khaine",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "touch-of-khaine-requires-2-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "24c13439a53fcb12"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.41-43"
+    },
+    "confereTrait": {
+      "id": "toucher-de-khaine"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "touch-of-khaine",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a7bbbccb70ad2d78"
+            }
+          ]
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 75,
+          "note": "SWC 04 l.149-151"
+        }
+      }
+    ]
+  },
+  {
     "id": "cogneur",
     "type": "talents",
     "label": "Cogneur",

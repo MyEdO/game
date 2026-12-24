@@ -62,7 +62,7 @@ const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFla
  *  le DR exigé de l'étape et les drapeaux posés par la branche jouée. */
 function jouer(requireSL: number | undefined, dr: number, bonusSL?: number) {
   set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! } as never);
-  const test = { crewTestType: TYPE, stake: stakeRef('voyage', ENJEU, undefined, get().catalogue), ...(requireSL ? { requireSL } : {}), ...(bonusSL ? { bonusSL } : {}) };
+  const test = { crewTestType: TYPE, stake: stakeRef('voyage', ENJEU, undefined, get().catalogue), ...(requireSL ? { requireSL } : {}), ...(bonusSL ? { bonusSL: [{ dr: bonusSL, label: 'Bonus de la fixture' }] } : {}) };
   expect(ouvrirLeTestDEquipage(get, set, { kind: 'test', test, reussite: drapeau('ok'), echec: drapeau('ko') } as never, 'DR exigé')).toBe(true);
   const p = get().pendingCascade!;
   const etape = p.participants[p.cursor];

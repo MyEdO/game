@@ -8338,6 +8338,38 @@
         "id": "combattant-en-espace-clos"
       },
       {
+        "id": "dons-de-khaine"
+      },
+      {
+        "pick": 2,
+        "of": [
+          {
+            "id": "cri-de-guerre-de-khaine"
+          },
+          {
+            "id": "danse-funeste-de-khaine"
+          },
+          {
+            "id": "dague-de-khaine"
+          },
+          {
+            "id": "tourment-eternel-de-khaine"
+          },
+          {
+            "id": "main-de-khaine"
+          },
+          {
+            "id": "lame-cachee-de-khaine"
+          },
+          {
+            "id": "dard-de-khaine"
+          },
+          {
+            "id": "toucher-de-khaine"
+          }
+        ]
+      },
+      {
         "id": "maitre-en-deguisement"
       },
       {
@@ -8387,7 +8419,7 @@
         ]
       }
     ],
-    "maison": "« Stealth +20 » sans spécialisation : toutes. Poison parmi ceux que les Elfes noirs emploient (TOS 21)."
+    "maison": "« Stealth +20 » sans spécialisation : toutes. Poison parmi ceux que les Elfes noirs emploient (TOS 21). Deux Dons de Khaine, au milieu des « 1–3 » du livre, pour un assassin élevé par les Khaïnites, le cas général."
   },
   {
     "id": "furie-elfe-noire",
@@ -8660,6 +8692,38 @@
         "id": "assaut-feroce"
       },
       {
+        "id": "dons-de-khaine"
+      },
+      {
+        "pick": 2,
+        "of": [
+          {
+            "id": "cri-de-guerre-de-khaine"
+          },
+          {
+            "id": "danse-funeste-de-khaine"
+          },
+          {
+            "id": "dague-de-khaine"
+          },
+          {
+            "id": "tourment-eternel-de-khaine"
+          },
+          {
+            "id": "main-de-khaine"
+          },
+          {
+            "id": "lame-cachee-de-khaine"
+          },
+          {
+            "id": "dard-de-khaine"
+          },
+          {
+            "id": "toucher-de-khaine"
+          }
+        ]
+      },
+      {
         "id": "pharmacologie"
       },
       {
@@ -8685,7 +8749,8 @@
       {
         "id": "zha-kheril"
       }
-    ]
+    ],
+    "maison": "Deux Dons de Khaine, au milieu des « 1–3 » du livre."
   },
   {
     "id": "courtisan-elfe-noir",

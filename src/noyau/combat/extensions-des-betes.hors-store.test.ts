@@ -20,6 +20,7 @@ import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { buildAiInput, constaterLesMisesHorsDeCombat, previewAttack } from '../combatFlow';
 import { chooseEnemyAction } from '../monde/ai';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
+import { combatConditionCtx } from './flowEval';
 import { lignesDuJeteur } from './triggeredTest';
 
 const source = { book: 'LDB', page: 0 };
@@ -72,7 +73,7 @@ it('la valeur imprimée d’une arme de Trait se lit à l’attaque, à l’aper
 it('l’équipement du jeteur pèse au Test d’Exposition de son volet seul', () => {
   const test = (contexte?: FlowTest['contexte']): FlowTest => ({ skill: { id: 'resistance' }, ...(contexte ? { contexte } : {}) });
   H.items = [{ uid: 'fourrure', trappingId: 'peau-de-phoque', label: 'Fourrure', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 2 } }] as never;
-  const dr = (contexte?: FlowTest['contexte']) => lignesDuJeteur(test(contexte), H, g().catalogue).surLeDR.map((l) => l.dr);
+  const dr = (contexte?: FlowTest['contexte']) => lignesDuJeteur(test(contexte), H, combatConditionCtx(H, { caster: H, catalogue: g().catalogue }), g().catalogue).surLeDR.map((l) => l.dr);
   expect([dr('froid'), dr('chaleur').includes(2), dr()]).toEqual([[2], false, []]);
 });
 

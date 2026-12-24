@@ -13,6 +13,7 @@ import { CHAR_KEYS, type ArmourPoints, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula, type GameOp } from './ops';
 import { spellOpsVisees } from './flowCore';
+import { psychResolution } from './psychology';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -51,7 +52,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage':
     case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'deathWard': case 'conditionWard': case 'castWard': case 'arrowWard':
-    case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
+    case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'parerLesTirs': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle':
     case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'ouvrirDesTalents': case 'premierCoupAmorti':
@@ -78,10 +79,11 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
 export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (op.op) {
     case 'condition': return true;
+    case 'beginPsych': return psychResolution(op.type.id, cat).mode === 'terreur';
     case 'corruption': return montantSigne(op, cat) > 0;
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
-    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents': case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
+    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents': case 'incantationImparfaite': case 'oups': case 'empriseDeLOccupant': case 'sortDeLOccupant':
     case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDuLanceur':
       return true;
     case 'echecDExposition': return !op.retire;

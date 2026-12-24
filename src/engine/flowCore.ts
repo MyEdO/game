@@ -115,6 +115,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetAgit } from './suspension';
+import { getTestPolicy } from './testPolicy';
+import { seuilDuPalier } from './tests';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -365,6 +367,8 @@ export interface ConditionCtx {
   readonly enEspaceClos?: boolean;
   /** L'acteur est-il Engagé avec un adversaire — lu par `engaged` (gate de récupération du Brisé). */
   engaged?: boolean;
+  /** L'acteur l'était-il au début de son Tour — lu par `engaged { auDebutDuTour }`. CRB 115 l.374 */
+  engageAuDebutDuTour?: boolean;
   /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
   aBougeOuAgi?: boolean;
   /** L'événement met-il en jeu l'élan du porteur : la pose de l'État qu'il gagne (`FaitsDeLaPose`), la touche malgré sa
@@ -637,8 +641,15 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups), autre), cond.op, cond.value);
     }
     case 'slThreshold': {
+      const dr = drLu(ctx, cond.de) ?? 0;
+      if (typeof cond.value === 'string') {
+        const { paliers } = getTestPolicy(cat);
+        const signe = cond.op.startsWith('<') ? -1 : 1;
+        const auDouble = cond.de === undefined && ctx.issue?.stupefiant === (signe < 0 ? 'echec' : 'reussite');
+        return applyCompareOp(auDouble ? signe * Math.max(signe * dr, paliers.stupefiant) : dr, cond.op, signe * seuilDuPalier(cond.value, paliers));
+      }
       const seuil = valeurComparee(cond.value, ctx);
-      return seuil != null && applyCompareOp(drLu(ctx, cond.de) ?? 0, cond.op, seuil);
+      return seuil != null && applyCompareOp(dr, cond.op, seuil);
     }
     case 'maladresse': return ctx.issue?.maladresse === true;
     case 'location': return ctx.location != null && ctx.location === cond.is;
@@ -654,7 +665,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
     case 'enPleineLumiere': return !!ctx.enPleineLumiere;
     case 'enEspaceClos': return !!ctx.enEspaceClos;
-    case 'engaged': return !!ctx.engaged;
+    case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'astreVisible': {
@@ -830,9 +841,6 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` oui/non + applier unique) — il n'invente pas de mécanisme.
  */
 export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
-
-/** Un nœud `choix` à ce coût se prend-il d'office ? La Chance ne se paie que par le joueur qui la choisit. #7491 */
-export const seChoisitDOffice = (cout: CoutDuChoix | undefined): boolean => cout?.en !== 'fortune';
 
 /** TEMPLATE d'instance d'un champ d'op : l'ARGUMENT de l'entité PORTEUSE (trait Maladie « (peste) » →
  *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant

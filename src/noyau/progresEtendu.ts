@@ -119,7 +119,7 @@ export function roundsDeFocalisationAttendus(
 ): number | null {
   const skill = focalisationTestee(lanceur, sort, cat);
   if (!skill) return null;
-  const cible = cibleSoutenue(cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), getTestPolicy(cat), sommeDesModificateursDR(drDesEffets(lanceur, {}, cat))), ctx.soutien);
+  const cible = cibleSoutenue(cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), getTestPolicy(cat), sommeDesModificateursDR(drDesEffets(lanceur, { skill: skill.id }, cat))), ctx.soutien);
   const ni = niSansFocalisation(sort, lanceur, ctx.env, cat, ctx.niMods);
   const atSea = !!ctx.sea?.atSea;
   // Les cent dés, groupés par ce que le pas en lit.

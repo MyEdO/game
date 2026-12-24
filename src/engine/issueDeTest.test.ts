@@ -47,6 +47,13 @@ describe('issueDeTest', () => {
     expect(issueDeTest(bumpSL(rate, 1, policy), { gagne: true, net: 2 }, cinq)).toMatchObject({ maladresse: false });
   });
 
+  it('sous la règle des doubles, le jet au double porte son verdict naturel au palier Stupéfiant, que l’issue soit atteinte ou non', () => {
+    const doubles = composer(LIVRE_D_EXPOSITION, { coeur: '4e', regles: { 'test-critiques-doubles': true } });
+    const palier = (roll: number, lecture: Parameters<typeof issueDeTest>[1], c = doubles) => issueDeTest(jet(roll, 40), lecture, c).stupefiant;
+    expect([palier(66, { requis: 0 }), palier(11, { requis: 6 }), palier(33, { gagne: false, net: -1 }), palier(65, { requis: 0 }), palier(66, { requis: 0 }, cat), palier(66, { requis: 0, rangees: [] })])
+      .toEqual(['echec', 'reussite', 'reussite', undefined, undefined, undefined]);
+  });
+
   it('de groupe : une Maladresse d’un seul suffit, le total sans rangée n’en est jamais une', () => {
     const total = { roll: 0, target: 0, success: verdictFixe(false), sl: drFixe(-2) };
     const lue = (...rangees: Parameters<typeof jet>[]) => issueDeTest(total, { requis: 0, rangees: rangees.map((r) => jet(...r)) }, cat);

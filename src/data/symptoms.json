@@ -723,7 +723,7 @@
           "condition": {
             "kind": "slThreshold",
             "op": "<=",
-            "value": -6
+            "value": "stupefiant"
           },
           "alors": {
             "kind": "effet",
