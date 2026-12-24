@@ -279,7 +279,8 @@ export interface ReponseAuGrief { profil: IdDeProfil; label: string }
  *  se fouille qu'après une bataille à ce lieu, chacun de ses camps y ayant une fouille neuve (`ouvrirLaFouille`), au
  *  modificateur du dé `vainqueur` pour le vainqueur (Lustria 84 l.11) ; absent, il se fouille en tout temps. MyEdO/game#5274. `scenarios` : les scénarios de bataille du
  *  jeu, tirés à chaque rencontre `jouees` (`scenarioDeLaRencontre`) et ignorés aux rencontres `resumees`, qui se jugent
- *  sans plateau ; absent, chaque rencontre garde l'objectif de sa scène. MyEdO/game#5215 */
+ *  sans plateau ; absent, chaque rencontre garde l'objectif de sa scène. MyEdO/game#5215. `vivres` : chaque compagnie paie de sa
+ *  bourse, chaque jour, le couvert de ses membres que rien ne loge (`CouvertDuJour`) ; absent, ils mangent leur sac. LDB 57 l.36 */
 export interface ReglageDuTour {
   duree: number | { semaines: number };
   rencontre: string;
@@ -292,6 +293,7 @@ export interface ReglageDuTour {
   oubli?: DureeEnJours;
   fouille?: { vainqueur: number };
   scenarios?: readonly ScenarioDeBataille[];
+  vivres?: 'payes';
 }
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */

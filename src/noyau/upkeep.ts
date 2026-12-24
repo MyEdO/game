@@ -779,6 +779,7 @@ export function runDailyUpkeep(
     const parJour = depensesDatees.get(id) ?? new Map<number, number>();
     depensesDatees.set(id, parJour.set(jour, (parJour.get(jour) ?? 0) + brass));
   };
+  const couvertDuTour: CouvertDuJour | undefined = etat.reglageDuTour?.vivres && 'paye';
   const expulses = new Set<ServicesDuMembre>();
   // LDB 08 l.112 ; MyEdO/game#5906
   const travailDuMembre = new Map(etat.compagnies.flatMap((c) => Object.entries(c.travail?.depuis ?? {})));
@@ -892,14 +893,18 @@ export function runDailyUpkeep(
       };
       for (const { h, compagnie } of engages) {
         if (h.dead) continue;
-        const couvert = compagnie === etat.compagnieDuGroupe ? opts.fedDaily : undefined;
+        const couvert = (compagnie === etat.compagnieDuGroupe ? opts.fedDaily : undefined) ?? couvertDuTour;
         // LDB 23 l.17 ; LDB 57 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
         if (couvert === 'offert' || nourriParSonTravail(h.id, minuit) || (couvert === 'paye' && payeParSaCompagnie(h, d))) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         }
         attabler(h, !assures.has(compagnie) || vivresGatesPour(get, h.id));
       }
-      for (const { heros, lieu } of reserveDuJour) if (!lieu && !heros.dead && idsAuMonde.has(heros.id)) attabler(vivant(heros), true);
+      for (const { heros, lieu } of reserveDuJour) {
+        if (lieu || heros.dead || !idsAuMonde.has(heros.id)) continue;
+        if (couvertDuTour && !nourriParSonTravail(heros.id, minuit) && payeParSaCompagnie(heros, d)) lines.push(...lignesDEntretien(feedFromMeal(vivant(heros)), heros.id));
+        attabler(vivant(heros), true);
+      }
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
       for (const porteur of new Set(nourris.values())) {

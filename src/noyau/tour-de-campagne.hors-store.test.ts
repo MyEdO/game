@@ -1565,6 +1565,20 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     }
   });
 
+  it.each([['payes', 0], [undefined, 1]] as const)('hors de toute agglomération, sous des vivres « %s » au réglage du tour, ses membres sans provisions finissent le jour à %s jour de faim, le couvert payé de leur bourse au coût de leur Statut tenu (LDB 57 l.36)', (vivres, faim) => {
+    const jeuDuTour = sansCible(jeu({ ...REGLAGE, duree: MINUTES_PER_DAY, vivres }));
+    const o = lancerSur(carteAAuberge(Y, true), jeuDuTour);
+    const { m } = guildeDe(o);
+    const r = rouvertAvec(o, aSous(100), jeuDuTour);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      const { heros: h } = garanti(reserveDuHeros(r.partie.etat(), m), m, 'membre').membre;
+      expect({ faim: h.hunger?.days ?? 0, ...logementDe(r, m) }).toEqual({ faim, lieu: null, bourse: vivres ? 100 - coutDUnJour(h) : 100 });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
   it('en agglomération, un membre riche dont la bourse couvre la note de tous et un membre sans le sou : la compagnie se met au travail, chacun y est logé et nourri, personne ne meurt de faim (LDB 08 l.107 ; LDB 66 l.12-16 ; MyEdO/game#7129)', () => {
     const o = lancerSur(carteDuTravail(false), sansCible(JEU_D_UN_JOUR));
     const c = poserSous(o, 'Guilde', ['ga', 'gb'], X, GUILDE, 'conquerants');

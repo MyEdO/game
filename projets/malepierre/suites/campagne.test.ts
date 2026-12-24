@@ -4,20 +4,23 @@
  *  sauvegarde relue en plein tour. L'état de chaque cas est monté sur la sauvegarde d'une même campagne neuve. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { FaitDuTour, SaveGame } from '../../../src/noyau';
-import { exporterLaSauvegarde, lireSave, MINUTES_PER_DAY, toDate } from '../../../src/noyau';
+import { candidatsOfferts, effectifDeLaCompagnie, exporterLaSauvegarde, lireSave, MINUTES_PER_DAY, toDate, totalDesBourses } from '../../../src/noyau';
 import { rollTableStep } from '../../../src/noyau/cascade';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
+import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne';
 import { makeRNG } from '../../../src/engine/dice';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
-import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import type { Bouton, Jeu } from '../../../src/hote/elements';
+import { jouerLeJeu, type CoupJoue, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
 import { jouerLaPremiereRencontre, jouerLeTourDeCampagne } from '../../../src/hote/tour';
 import { malepierre, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { IDS_DES_BANDES, LIVRE } from '../livre';
-import { JEU } from '../partie';
+import { JEU, partie } from '../partie';
 import { campagneSansJoueur, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -49,20 +52,21 @@ const rouvrir = (save: SaveGame): PartieDeLHote => {
 };
 /** Le tenant `faction` d'un lieu, `null` : personne. */
 const tenu = (faction: string | null) => faction && { faction: { id: faction } };
-/** La campagne neuve où restent les seules compagnies `gardees` de l'IA, chacune à son lieu, et les seuls tenants
- *  `tenants`, sans aucune fin, son tour commencé à la minute `debut` et tiré à la graine `graine`. */
-function monde(gardees: Readonly<Record<string, string>>, tenants: Readonly<Record<string, string>> = {}, { debut = base.data.gameTime as number, graine = base.data.tourDeCampagne!.graine }: { debut?: number; graine?: number } = {}): PartieDeLHote {
-  const save = structuredClone(base);
+/** La campagne `depuis` (neuve sans argument) où restent les seules compagnies `gardees` de l'IA, chacune à son lieu, et les seuls tenants
+ *  `tenants`, sans aucune fin hors `avecSesFins`, son tour commencé à la minute `debut` et tiré à la graine `graine`. */
+function monde(gardees: Readonly<Record<string, string>>, tenants: Readonly<Record<string, string>> = {}, { depuis = base, debut = depuis.data.gameTime as number, graine = depuis.data.tourDeCampagne!.graine, avecSesFins = false }: { depuis?: SaveGame; debut?: number; graine?: number; avecSesFins?: boolean } = {}): PartieDeLHote {
+  const save = structuredClone(depuis);
   const d = save.data as unknown as Record<string, unknown> & Pick<Donnees, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'tourDeCampagne'> & { campaignDoc: { narratif: { clotures: unknown[] } } };
-  d.compagnies = d.compagnies.filter((c) => c.id === d.compagnieDuGroupe || (c.faction !== undefined && c.faction in gardees))
-    .map((c) => (c.id === d.compagnieDuGroupe ? c : { ...c, position: { lieu: gardees[c.faction!] } } as Compagnie));
+  d.compagnies = d.compagnies.filter((c) => c.id === d.compagnieDuGroupe || c.candidats || (c.faction !== undefined && c.faction in gardees))
+    .map((c) => (c.id === d.compagnieDuGroupe || c.candidats ? c : { ...c, position: { lieu: gardees[c.faction!] } } as Compagnie));
   d.tenants = Object.fromEntries(d.worldMap!.places.map((p) => [p.id, tenu(tenants[p.id] ?? null)]));
-  d.campaignDoc.narratif.clotures = [];
+  if (!avecSesFins) d.campaignDoc.narratif.clotures = [];
   Object.assign(d, { gameTime: debut, lastUpkeepDay: Math.floor(debut / MINUTES_PER_DAY), tourDeCampagne: { ...d.tourDeCampagne!, debut, graine } });
   return rouvrir(save);
 }
 /** L'instant où se lève le drapeau de Mittherbst, le dernier effet daté de l'ouverture. */
 const jourDuDrapeau = (s: Pick<Donnees, 'scheduledEffects'>) => Math.max(...s.scheduledEffects.map((e) => e.executeAt));
+const SEMAINE = 8 * MINUTES_PER_DAY;
 const jouer = (o: PartieDeLHote) => jouerLeTourDeCampagne(o, JEU, { choisir: choisirSansJoueur });
 const compagnie = (o: PartieDeLHote, faction: string) => o.partie.etat().compagnies.find((c) => c.faction === faction && c.id !== o.partie.etat().compagnieDuGroupe)!;
 const faits = <G extends FaitDuTour['genre']>(o: PartieDeLHote, genre: G) =>
@@ -219,6 +223,45 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     jouer(r);
     expect(r.partie.etat().tourDeCampagne!.numero).toBe(2);
   }, 120_000);
+});
+
+describe('une campagne entière (MyEdO/game#5215)', () => {
+  sousLaCadence('auto');
+
+  it('la bande fondée par son joueur tient son campement puis marche sur la ville, sept semaines contre deux rivales qui progressent, sauvée et rouverte en route, jusqu’à Mittherbst', () => {
+    const joueur = ouvrirLaPartieJoueur(partie, { graine: 1, faction: BANDE });
+    parties.push(joueur.o);
+    const sansRefus = (coup: CoupJoue) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
+    const poser = (jeu: Jeu) => { sansRefus(jouerLeJeu(joueur.o, jeu, null)); joueur.suivre(jeu, null, sansRefus); };
+    poser((joueur.fondation()['fondation.chefs'].find((e) => joueur.chef(e.id))!.elements.find((e) => e.type === 'bouton') as Bouton).jeu);
+    for (let libre; joueur.o.partie.etat().party.length < 8 && (libre = candidatsOfferts(joueur.o.partie.etat()).find((c) => c.refus === null));) poser(libre.engagement);
+    joueur.commencer(sansRefus);
+    const fondee = sauver(joueur.o, DATE);
+    const RIVALES_EN_LICE = { 'clan-eshin': 'quartier-pauvre', 'peaux-vertes': 'porte-ouest' };
+    let o = monde(RIVALES_EN_LICE, { 'quartier-pauvre': 'clan-eshin', 'porte-ouest': 'peaux-vertes' }, { depuis: fondee, debut: jourDuDrapeau(fondee.data) - 7 * SEMAINE, avecSesFins: true });
+    const bilan = (f: string) => {
+      const s = o.partie.etat();
+      const membres = effectifDeLaCompagnie(s, compagnie(o, f).id);
+      return { px: membres.reduce((n, h) => n + (h.xp ?? 0), 0), or: totalDesBourses(membres) };
+    };
+    const depart = Object.fromEntries(Object.keys(RIVALES_EN_LICE).map((f) => [f, bilan(f)]));
+    let tours = 0;
+    while (!o.partie.etat().pendingChapterRecap) {
+      expect(tours, 'la campagne finit').toBeLessThan(9);
+      if (!o.partie.etat().lieuOuvert) auSiege(o, 'ouvrirLeLieu');
+      const s = o.partie.etat();
+      const { offre } = ordresDuSiege(s, 0).find((x) => x.compagnie === s.compagnieDuGroupe)!;
+      const marche = offre.find((x) => tours === 5 && x.verbe === 'deplacer');
+      auSiege(o, 'ordonner', [s.compagnieDuGroupe, marche ?? { verbe: 'tenir' }]);
+      jouer(o);
+      if (++tours !== 3) continue;
+      o = rouvrir(sauver(o, DATE));
+      expect(o.partie.etat().party.map((h) => h.dead ?? false), 'au campement, personne ne meurt de faim').toEqual(Array(8).fill(false));
+    }
+    expect(o.partie.etat().finsAtteintes[PARTICIPANT_LOCAL]).toMatch(/^mittherbst-/);
+    expect(tours).toBeGreaterThanOrEqual(6);
+    for (const f of Object.keys(RIVALES_EN_LICE)) expect(bilan(f), f).not.toEqual(depart[f]);
+  }, 300_000);
 });
 
 describe('les fins de la campagne (MyEdO/game#5215)', () => {
