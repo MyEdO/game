@@ -5,7 +5,7 @@
  */
 import { expect } from 'vitest';
 import { BORNES, caracteresAuPlus, type Commande } from './vue';
-import { verbe, type table } from './hote.testkit';
+import { departagerLInitiative, verbe, type table } from './hote.testkit';
 import type { Reponse } from './serveur';
 
 /** Le texte d'une réponse tient ses bornes : lignes, largeur de chaque ligne, caractères. */
@@ -17,20 +17,11 @@ export function tientSesBornes(nom: string, commande: Commande, r: Reponse, erre
   expect(r.texte.length, `${nom} : caractères`).toBeLessThanOrEqual(caracteresAuPlus(commande));
 }
 
-/** Joue le départage de l'Initiative qui ouvre le combat, s'il tient la main : chaque dé à jeter que dit la vue, puis
- *  l'étape. */
-function departagerLInitiative(t: ReturnType<typeof table>): void {
-  for (let vue = t.lire('vue').texte; /étape \S+ departageDAgilite/.test(vue); vue = t.lire('vue').texte) {
-    for (const [, id] of vue.matchAll(/(\S+) Agilité à\s+jeter/g)) tientSesBornes('jetLancer', 'jouer', t.jouer(verbe('jetLancer', 'cascadeEnBande', id)));
-    tientSesBornes('jetValider', 'jouer', t.jouer(verbe('jetValider', 'cascade')));
-  }
-}
-
 /** Sur la table `t`, une partie neuve de `scenario` (graine 7) : nouvelle, jouer, vue, offres, carte, cases, fiche et
  *  journal d'un tour de combat tiennent leurs bornes. */
 export function lesBornesDuCombat(t: ReturnType<typeof table>, scenario: string): void {
   tientSesBornes('nouvelle', 'nouvelle', t.nouvelle(scenario, { graine: 7 }));
-  departagerLInitiative(t);
+  departagerLInitiative(t, (nom, r) => tientSesBornes(nom, 'jouer', r));
   tientSesBornes('fenetreValider', 'jouer', t.jouer(verbe('fenetreValider', 'debutDuRound')));
   const vue = t.lire('vue');
   tientSesBornes('vue', 'vue', vue);
