@@ -19,29 +19,45 @@ export type ReponseDeBati = { part: number } | { bati: BatiDUnMorceau } | { ebau
 
 /** Au-delà, la mémoire des fils coûte plus que leur temps ne rend. */
 const FILS_AU_PLUS = 4;
+/** Un fil garde le tas de ce qu'il a bâti bien après l'avoir rendu : il se ferme après ce nombre de morceaux, ou sans
+ *  travail depuis ce délai (ms). */
+const MORCEAUX_PAR_FIL = 6, REPOS_MS = 2000;
 
 /** Les fils de fond, `nombre` travaux au plus à la fois. */
 export function filsDuBati(signal?: AbortSignal) {
   const enFond = typeof Worker !== 'undefined', nombre = enFond ? Math.min(FILS_AU_PLUS, Math.max(1, navigator.hardwareConcurrency - 1)) : 1;
-  const libres: Worker[] = [], tous: Worker[] = [], fini = new AbortController();
+  /** Les fils ouverts : ce que chacun a bâti, et la fermeture qui l'attend s'il se repose. */
+  const fils = new Map<Worker, { faits: number; fermeture?: ReturnType<typeof setTimeout> }>(), fini = new AbortController();
   function prendre() {
-    const libre = libres.pop();
-    if (libre) return libre;
+    const repose = [...fils].find(([, { fermeture }]) => fermeture !== undefined);
+    if (repose) {
+      clearTimeout(repose[1].fermeture);
+      repose[1].fermeture = undefined;
+      return repose[0];
+    }
     const neuf = new Worker(new URL('./filDuBati.ts', import.meta.url), { type: 'module' });
-    tous.push(neuf);
+    fils.set(neuf, { faits: 0 });
     return neuf;
   }
+  const fermerLe = (fil: Worker) => {
+    clearTimeout(fils.get(fil)?.fermeture);
+    fils.delete(fil);
+    fil.terminate();
+  };
   const demander = (travail: TravailDuBati, avancer: (part: number) => void) => new Promise<Exclude<ReponseDeBati, { part: number }>>((rendre, refuser) => {
     signal?.throwIfAborted();
     signal?.addEventListener('abort', () => refuser(signal.reason), { signal: fini.signal, once: true });
     const fil = prendre();
     fil.onmessage = ({ data }: MessageEvent<ReponseDeBati>) => {
       if ('part' in data) return avancer(data.part);
-      libres.push(fil);
+      const suivi = fils.get(fil)!;
+      if (++suivi.faits < MORCEAUX_PAR_FIL) suivi.fermeture = setTimeout(fermerLe, REPOS_MS, fil);
+      else fermerLe(fil);
       rendre(data);
     };
     fil.onerror = (e) => {
       e.preventDefault();
+      fermerLe(fil);
       refuser(new Error(e.message || 'Le bâti de la scène n’a pas pu se calculer.'));
     };
     fil.postMessage(travail);
@@ -58,7 +74,7 @@ export function filsDuBati(signal?: AbortSignal) {
     },
     fermer() {
       fini.abort();
-      for (const fil of tous) fil.terminate();
+      for (const fil of [...fils.keys()]) fermerLe(fil);
     },
   };
 }

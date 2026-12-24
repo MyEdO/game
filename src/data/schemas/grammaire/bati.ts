@@ -282,6 +282,9 @@ const champsDuContour = {
     sansRonde: { label: 'chemin de ronde fermé aux deux tours' },
   })).min(1).optional(),
   niveauDeRonde: z.number().int().positive().optional(),
+  devers: nommerChamps(z.strictObject({ lacet: z.number().min(0).lt(360), auFaiteM: z.number().positive() }), {
+    lacet: { label: 'côté où elle penche, en degrés, 0 au nord, 90 à l’est' }, auFaiteM: { label: 'écart au sommet (m)', neuve: 1.5 },
+  }).optional(),
   ponton: pontonSchema.optional(),
   fenetresManuelles: z.boolean().optional(),
   retraitsDeNiveau: z.array(nommerChamps(z.strictObject({
@@ -300,7 +303,7 @@ const champsDuContour = {
     departDeg: { label: 'angle de départ en degrés' }, toursComplets: { label: 'tours complets' }, largeurM: { label: 'largeur en mètres', neuve: 1.48 },
   }).optional(),
 } satisfies Record<string, z.ZodType> & Partial<Record<keyof typeof champsDesValeursDeMaison, never>>;
-const libellesDuContour: MetaDesChamps<typeof champsDuContour> = { aile: { label: "aile" }, gabarit: { label: "gabarit" }, toit: { label: "toit" }, tourelles: { label: "tourelles de toit" }, tourDeTreuil: { label: "tour de treuil" }, courtines: { label: "courtines vers les tours voisines" }, niveauDeRonde: { label: "étage du chemin de ronde" }, ponton: { label: "ponton" }, retraitsDeNiveau: { label: "retraits de façade par niveau" }, fenetresManuelles: { label: "fenêtres tracées uniquement" }, visExterieure: { label: "escalier extérieur en vis" } };
+const libellesDuContour: MetaDesChamps<typeof champsDuContour> = { aile: { label: "aile" }, gabarit: { label: "gabarit" }, toit: { label: "toit" }, tourelles: { label: "tourelles de toit" }, tourDeTreuil: { label: "tour de treuil" }, courtines: { label: "courtines vers les tours voisines" }, niveauDeRonde: { label: "étage du chemin de ronde" }, devers: { label: "dévers au-dessus de sa ronde" }, ponton: { label: "ponton" }, retraitsDeNiveau: { label: "retraits de façade par niveau" }, fenetresManuelles: { label: "fenêtres tracées uniquement" }, visExterieure: { label: "escalier extérieur en vis" } };
 
 /** Les valeurs d'une clôture, qui ne dépendent ni de sa nature ni de ses liaisons. */
 export const champsDesValeursDeCloture = {

@@ -246,6 +246,19 @@ describe('la silhouette d’une maison', () => {
     expect(profil('legere')).toBeLessThan(profil() - 0.05);
     expect(profil('forte')).toBeLessThan(profil('legere') - 0.05);
   });
+  it('penche d’un bloc vers son lacet : son pied reste en place, et tout ce que porte sa ronde', () => {
+    const penchee = { devers: { lacet: 90, auFaiteM: 1 } }, faite = (b: ReturnType<typeof batir>) => sommets(b, 'roof').reduce((p, q) => (q[1] > p[1] ? q : p));
+    const pied = (b: ReturnType<typeof batir>) => sommets(b).filter(([, y]) => y < 0.001).map((p) => p.map((v) => v.toFixed(2)).join()).sort();
+    const droite = batie({}), b = batie(penchee), [x, y, z] = faite(droite), [X, Y, Z] = faite(b);
+    expect(X - x).toBeGreaterThan(0.95);
+    expect([Y, Z].map((v) => v.toFixed(2))).toEqual([y, z].map((v) => v.toFixed(2)));
+    expect(pied(b)).toEqual(expect.arrayContaining(pied(droite)));
+    expect(sousLEgout(batie({ ...penchee, niveauDeRonde: 1 }))).toEqual(expect.arrayContaining(sousLEgout(droite)));
+  });
+  it('n’ouvre pas de comble au-dessus d’une salle haute comme une nef', () => {
+    const niveaux = (story: number) => batie({ floors: 1, story, h: story + 0.32, rise: 4 }).plans.flatMap((p) => p.planchers.map((c) => c.niveau));
+    expect([niveaux(3), niveaux(9)]).toEqual([[0, 1], []]);
+  });
   it('coude sa cheminée au-dessus du toit : la fumée sort de côté, le conduit ne bouge pas', () => {
     const droite = batie({ cheminee: true }), coudee = batie({ cheminee: true, cheminees: 'coudees' });
     expect(coudee.conduits).toEqual(droite.conduits);
@@ -666,9 +679,9 @@ describe('les morceaux du bâti', () => {
   it('coupent un îlot trop grand dans ses ruelles, chaque part portant ses voisines et chaque maison bâtie une fois', () => {
     const scene = sceneDe(4000, rangee(...Array.from({ length: 199 }, (_, i) => (i + 1) % 20 ? 0 : 1))), morceaux = morceauxDuBati(scene, decorsDuBati(scene, cat));
     const baties = morceaux.map(([{ emprises }, , , voisines]) => emprises!.map((e) => e.id).filter((id) => !voisines!.has(id)));
-    expect(baties.map((ids) => ids.length)).toEqual([40, 60, 40, 60]);
+    expect(baties.map((ids) => ids.length)).toEqual([40, 20, 40, 40, 20, 40]);
     expect(baties.flat()).toEqual(scene.emprises!.map((e) => e.id));
-    expect(morceaux.map(([, , , voisines]) => [...voisines!])).toEqual([['m40'], ['m39', 'm100'], ['m99', 'm140'], ['m139']]);
+    expect(morceaux.map(([, , , voisines]) => [...voisines!])).toEqual([['m40'], ['m39', 'm60'], ['m59', 'm100'], ['m99', 'm140'], ['m139', 'm160'], ['m159']]);
   });
 
   it('se relèvent sans leur dessin, relus au centième de millimètre', () => {
@@ -684,6 +697,8 @@ describe('les morceaux du bâti', () => {
     const scene = sceneDe(60, rangee(0, 5)), decors = decorsDuBati(scene, cat), empreinte = empreinteDuBati(scene, decors);
     expect(empreinteDuBati({ ...scene, flags: { ouverte: true } }, decors)).toBe(empreinte);
     expect(empreinteDuBati({ ...scene, emprises: scene.emprises!.slice(1) }, decors)).not.toBe(empreinte);
+    const biais = (ecart: number) => empreinteDuBati(scene, { ...decors, auSol: [[{ x: Math.cos(-44.99 * Math.PI / 180) + ecart, y: 0 }]] });
+    expect(biais(2 * Number.EPSILON)).toBe(biais(0));
     expect(empreinteDuBati(scene, { ...decors, auSol: [[{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }]] })).not.toBe(empreinte);
   });
 

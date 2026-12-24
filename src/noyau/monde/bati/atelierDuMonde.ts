@@ -111,8 +111,9 @@ export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, por
   poserOuvragesFluviaux(dehors, scene, { ...ronde, travees: travees.filter((t) => sienne(t.emprise)) });
   salir(atelier.pieces, scene);
   const emprises = emprisesDuBati(scene);
+  const penchees = silhouettesDe({ ...scene, emprises: scene.emprises?.filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.devers) }, []);
   const pieces = [...atelier.pieces, ...toiture.souches.flatMap((s) => s.dessiner().pieces), ...dehors.pieces]
-    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map((p) => ({ ...p, tranche: 0, faces: p.faces.flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
+    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map(penchees.piece).map((p) => ({ ...p, tranche: 0, faces: p.faces.flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
   return dessiner(pieces, scene, portes, () => 'loin');
 }
 
