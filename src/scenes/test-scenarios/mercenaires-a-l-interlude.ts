@@ -1,5 +1,6 @@
 import { groupeDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
+import type { EffectOp } from '../../engine/flowCore';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { ConfierUneActivite, FlowDeScene } from '../../data/schemas/defs-scenes/effets';
 import type { TestScenario } from './_shared';
@@ -11,6 +12,12 @@ const aLInterlude = (flow: FlowDeScene): FlowDeScene => flowFromEffects([{ type:
 /** L'offre de mener une Activité, au prix d'une journée. LDB 75 l.5 */
 const mener = (id: string, label: string, brass: number, confiee: Omit<ConfierUneActivite, 'type'>) => ({
   id, label, prix: { montant: { brass }, payeur: 'heros' as const }, flow: aLInterlude(flowFromEffects([{ type: 'confierUneActivite', ...confiee }])),
+});
+
+/** L'offre d'aider à une Activité. HOW 02 l.17 */
+const aider = (id: string, label: string, brass: number, carriere: string, aide: Extract<EffectOp['ops'][number], { op: 'modificateurDActivite' }>) => ({
+  id, label, prix: { montant: { brass }, payeur: 'heros' as const },
+  flow: aLInterlude(flowFromEffects([{ type: 'seFaireAider', carriere: { id: carriere }, aide: flowFromEffects([{ type: 'ops', on: 'heros', ops: [aide] }]) }])),
 });
 
 /**
@@ -37,10 +44,7 @@ const construireTaverne = (cat: Catalogue): Scene => buildScene({
             { type: 'journal', desc: 'Lothar s’est fait prendre : la cible sait qu’on la surveille, et pour qui.' },
           ]) },
         }),
-        {
-          id: 'aider-observer', label: 'Se faire aider à observer une cible', prix: { montant: { brass: 5 }, payeur: 'heros' },
-          flow: aLInterlude(flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'modificateurDActivite', activites: ['observer-une-cible'], mod: 20, uneFois: true }] }])),
-        },
+        aider('aider-observer', 'Se faire aider à observer une cible', 5, 'charlatan', { op: 'modificateurDActivite', activites: ['observer-une-cible'], mod: 20, uneFois: true }),
       ] },
     },
     {
@@ -53,10 +57,7 @@ const construireTaverne = (cat: Catalogue): Scene => buildScene({
             { type: 'journal', desc: 'Greta a trop parlé : on sait en ville qui paie pour des rumeurs.' },
           ]) },
         }),
-        {
-          id: 'aider-reputation', label: 'Faire courir votre nom', prix: { montant: { brass: 3 }, payeur: 'heros' },
-          flow: aLInterlude(flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'modificateurDActivite', activites: ['reputation'], mod: 10, pctDuCout: -50, uneFois: true }] }])),
-        },
+        aider('aider-reputation', 'Faire courir votre nom', 3, 'messager', { op: 'modificateurDActivite', activites: ['reputation'], mod: 10, pctDuCout: -50, uneFois: true }),
       ] },
     },
   ],
@@ -71,7 +72,7 @@ export const scenario: TestScenario = {
   category: 'marche',
   icon: 'scenario/marche',
   title: 'Mercenaires à l’interlude',
-  tests: 'Deux mercenaires et leurs tarifs : mener une Activité à la place du héros (`confierUneActivite`, revers sur Maladresse et sur Échec Impressionnant) ou l’y aider (`modificateurDActivite`), au prochain interlude.',
+  tests: 'Deux mercenaires et leurs tarifs : mener une Activité à la place du héros (`confierUneActivite`, revers sur Maladresse et sur Échec Impressionnant) ou l’y aider (`seFaireAider`), au prochain interlude.',
   partyNote: 'Soldat · Chasseur',
   money: { gold: 10, silver: 0, brass: 0 },
   construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur'), scene: construireTaverne(cat) }),

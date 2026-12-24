@@ -33,7 +33,7 @@ function mainOuverte() {
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] } },
     },
-  } }, 'brasG', c, rng, [], undefined, catalogue);
+  } }, 'brasG', c, [], undefined, catalogue);
   const critiqueId = ouvrirLeCritique(c, 'main-ouverte', 'crb')!;
   poserLesSequelles(c, poses, critiqueId);
   applyOps(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites: 4, loc: 'brasG' }], { rng, catalogue, auteurId: null, idNeuf: idsDeTest, critiqueId });
@@ -79,7 +79,7 @@ it('hors combat sous AA, seule la Main ouverte CRB poursuit son escalade', () =>
   const { get, recomposer, critiqueId, porteur } = mainOuverte();
   const poses: SequelleNeuve[] = [];
   stampCriticalEscalation(poses, { perRound: { versTraumaId: 'doigt-ampute' } },
-    'brasD', porteur(), makeRNG(12), [], undefined, catalogue);
+    'brasD', porteur(), [], undefined, catalogue);
   poserLesSequelles(porteur(), poses);
   recomposer(composer(bibliothequeDe(catalogue), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } }));
   get().avancerLeTemps(2 * TIME_COST.combatRound);

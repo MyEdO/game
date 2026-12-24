@@ -85,6 +85,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `champsDAura.affects` : qui l'aura touche. LDB 85 l.262 ; ADE3 71 l.15
+  'ennemis|allies|tous|maitre|chacun',
   // `reussiteDeMenaceSchema` : quand se prend la réussite d'office d'une menace. LDB 10 l.1016-1020 ; CRB 021 l.514
   'avantLeJet|toutMoment',
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
@@ -104,11 +106,13 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poudre-de-veine|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits',
+  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|travail-bacle|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poudre-de-veine|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
+  // `incidentDeBete.deces` (#7465) : la cause dont la bête meurt sur un Échec, LDB 22 l.103.
+  'maladie',
   // `jauges.json › porteur` : qui tient la jauge.
   'navire|personnage',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
@@ -178,7 +182,7 @@ const NOMMES = [
   'arriere|lateral|face',
   'atout|defaut',
   // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
-  'maladie|manqueDeBras|disette',
+  'maladie|manqueDeBras|disette|relacheAccordee|relacheRefusee',
   // Gabarit des barèmes de pose (MDG 12 l.195-364 ; MSRC 12 l.21-25).
   // `accord` d'un libellé, clé d'enveloppe des documents (#6916).
   'masculin|feminin|masculinPluriel|femininPluriel',
@@ -228,13 +232,11 @@ const NOMMES = [
   'favorable|hostile',
   'repas|priere|tapi|debout|hurlement',
   'fixe|variable|tout',
-  // `apFromSchema`, `ressourceDeDestinSchema`, `arrondiSchema` (#3606 M2a) : les vocabulaires des ops `wounds`,
-  // `gainResource` et `lifeSteal`.
+  // `apFromSchema`, `arrondiSchema` (#3606 M2a) : les vocabulaires des ops `wounds` et `lifeSteal`.
   'corps|least|membreAttaquant|jambe',
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
-  'fortune|fate|determination|resilience',
-  // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`.
+  // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`, ou que varie l'op `gainResource`.
   'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
   'hit|immediate|slow|avantLesDegats',
@@ -314,6 +316,7 @@ const NOMMES = [
   'toujours|competenceAvancee',
   // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 14 l.189, l.200).
   'tous',
+  'tous|un',
   'tous|unSuffit|pourSoi',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
@@ -450,8 +453,8 @@ const NOMMES = [
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|initiativeDeCombat|age',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption|onBoisson',
-  'soi|victime|engages|empoigne|temoins|invocation',
+  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption|onBoisson',
+  'soi|victime|engages|empoigne|maitre|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
   // Payloads d'`OP_DEFS` : `armourBypassCategorieSchema`, `loseTurnWhatSchema`, `zoneShapeSchema`
@@ -465,11 +468,12 @@ const NOMMES = [
   // `coucheDArmureSchema` (#7468) : la couche d'une armure portée (`weaponGroups.rangDePort`, `weaponGroups.dessousAdmis`).
   'souple|flexible|rigide',
   'disc|wall',
-  // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema` (#5628, #5630) : le motif d'un lieu de
-  // carte ou d'une pose du décor, d'une zone, d'un tracé, nommés par `libellesDesMotifs`.
+  // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema`, `idDeMotifDeMilieuSchema` (#5628, #5630, #6808) : le motif d'un lieu de
+  // carte ou d'une pose du décor, d'une zone, d'un tracé, d'un milieu, nommés par `libellesDesMotifs`.
   'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/mine|lieu/pavillon-de-chasse|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/arbres|ville/champs|ville/tour|ville/porte',
   'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs',
   'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai',
+  'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|eau/riviere|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai',
   'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|sillage|choc|foudre|eblouissement|poussiere-d-or|brume-rampante|griffes-d-ambre|ronces|suaires|bourbier|crocs-du-sol|dechirure|fureur|effroi|griffures|machoires|balayage|encorne|fouet|claquement|givre|petrification|secousse|dissipation',
   'poussiere-de-course|elan-de-charge|glissade',
   // `deitySkillPickSchema` (#1653) : les Compétences du dieu que frappe `deitySkillMod`, dialecte miscast compris.
@@ -573,26 +577,32 @@ const NOMMES = [
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
   'naine|nordique',
-  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes et le degré d'usure d'une maison marchande.
+  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes, le modèle
+  // des fenêtres et des auvents, l'ornement du faîtage et le degré d'usure d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
   'planchesARecouvrement|tuiles',
   'cometeDoree|cometeBrunie',
   'mortar|fieldstone|clay|worn',
   'croixDeSaintAndre',
   'hautesPointues',
+  'abritee|breteche|pignon|balcon',
+  'bardeaux',
+  'piques|crete',
   'legere|forte',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone',
   'ferme|ouvert',
   // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
-  'poivriere|coupole',
+  'poivriere|coupole|cheminee',
   // `batisseurSchema` : la nature d'une clôture.
   'mur|muret|pilierDeCloture',
   // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le montage d'une
-  // enseigne suspendue, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
+  // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone',
   'comedie|tragedie',
   'potence|applique',
+  'ronde|cage|fleuron',
+  'moulure|fronton|volutes',
   'pointe|queueDAronde|effrangee',
   'complet|bas',
   'etude|accesGauche|accesDroit|etageNeuf|echafaudage',
@@ -643,7 +653,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'douleur|mobilite|structurel|sensoriel|maladie|faim|magique|etat|ivresse|intrinseque',
   'dr|dr-ecrete|toute-la-reserve|points-de-la-ligne|points-de-la-ligne-suivante|chiffres-du-de|gain-au-choix|aucun-gain|termine-le-passage',
   'encounter|threatened',
-  'ennemis|allies|tous',
   'exact|correct|derive-mineure|derive|derive-majeure',
   'etendu|terreur|simple',
   'froid|chaleur',

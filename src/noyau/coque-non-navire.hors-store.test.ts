@@ -23,6 +23,9 @@ import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { coquesEnVue } from './visionDuGroupe';
 import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';
+import { findVehicleById } from '../data';
+import { tableDeLaCoque } from '../engine/shipBuild';
+import { vehicleCombatant } from '../engine/vehicle';
 
 /** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 07 l.334, MDG 13 l.656. */
 const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos);
@@ -163,5 +166,28 @@ describe('le groupe ne voit une coque terrestre que là où il la voit (#4471)',
     const bassin = bassinDeLaCaraque('N');
     const enEmbuscade = { ...bassin, entities: bassin.entities.map((e) => (e.vehicule ? { ...e, combat: { hiddenUntilCombat: true } } : e)) };
     expect(coquesEnVue(banc.getState(), enEmbuscade).map((c) => c.id)).toEqual(['c1']);
+  });
+});
+
+describe('une bataille née d’un trajet : ses coques sont sur sa voie (MSRC 07 l.48-58 ; MDG 13 l.571-582)', () => {
+  /** La table de coque du véhicule `id`, membre d'une rencontre lancée pendant un trajet sur `voie`, ou hors trajet. */
+  const tableEnBataille = (id: string, voie?: string) => {
+    banc = ouvrirLeBanc();
+    banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })] });
+    const lieu: Scene = emptyScene('rade', 20, 20);
+    lieu.entities = [{ id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } }, { id: 'coque', kind: 'personnage', vehicule: { id }, pos: { x: 10, y: 10 } }];
+    lieu.encounters = [{ id: 'enc', members: [{ entityId: { id: 'coque' } }] }];
+    banc.getState().lancerLaScene(lieu);
+    if (voie) banc.setState({ travelPlan: { routeId: 'r', km: 1, mode: 'mer', vehicle: vehicleCombatant(garanti(findVehicleById('barge-fluviale'), 'barge', 'véhicule'), 'trajet', voie) } } as never);
+    banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
+    return tableDeLaCoque(banc.getState().battle!.combatants.find((c) => c.id === 'coque')!)?.id;
+  };
+
+  it('la barge lit la table de la voie du trajet, la sienne hors trajet', () => {
+    expect([tableEnBataille('barge-fluviale'), tableEnBataille('barge-fluviale', 'maritime'), tableEnBataille('barge-fluviale', 'fluvial')]).toEqual(['navire-fluvial', 'navire', 'navire-fluvial']);
+  });
+
+  it('un trajet par terre ne prête pas sa table routière à une barge ; un trajet en mer garde la sienne au véhicule routier', () => {
+    expect([tableEnBataille('barge-fluviale', 'terrestre'), tableEnBataille('charrette', 'maritime')]).toEqual(['navire-fluvial', 'vehicule-a-deux-roues']);
   });
 });

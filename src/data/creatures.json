@@ -9416,7 +9416,8 @@
       "predateur"
     ],
     "milieux": [
-      "riviere"
+      "riviere",
+      "lac"
     ],
     "provenanceDesMilieux": {
       "source": {
@@ -9537,7 +9538,8 @@
       "id": "brochet-du-stir"
     },
     "milieux": [
-      "riviere"
+      "riviere",
+      "lac"
     ],
     "provenanceDesMilieux": {
       "source": {
@@ -27274,6 +27276,9 @@
         "matiere": "metal"
       },
       {
+        "id": "familier-cree"
+      },
+      {
         "id": "magique"
       },
       {
@@ -27360,6 +27365,9 @@
       }
     ],
     "spells": [],
+    "especeDeNaissance": {
+      "id": "familiers-de-combat"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "13",
@@ -27415,6 +27423,9 @@
         "id": "arme",
         "value": 4,
         "arg": "dague"
+      },
+      {
+        "id": "familier-cree"
       },
       {
         "id": "magique"
@@ -27494,6 +27505,9 @@
       }
     ],
     "spells": [],
+    "especeDeNaissance": {
+      "id": "familiers-de-pouvoir"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "13",
@@ -27549,6 +27563,9 @@
         "id": "arme",
         "value": 4,
         "arg": "dague"
+      },
+      {
+        "id": "familier-cree"
       },
       {
         "id": "magique"
@@ -27627,6 +27644,9 @@
       }
     ],
     "spells": [],
+    "especeDeNaissance": {
+      "id": "familiers-de-sorts"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "13",
@@ -95762,6 +95782,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "blaireau",
+    "especeDeNaissance": {
+      "id": "blaireaux"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 76,
@@ -95875,6 +95898,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "chat",
+    "especeDeNaissance": {
+      "id": "chats"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 77,
@@ -95983,6 +96009,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "corbeau",
+    "especeDeNaissance": {
+      "id": "corbeaux"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 77,
@@ -96100,6 +96129,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "renard",
+    "especeDeNaissance": {
+      "id": "renards"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 77,
@@ -96211,6 +96243,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "hibou",
+    "especeDeNaissance": {
+      "id": "hiboux"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 77,
@@ -96325,6 +96360,9 @@
     "trappings": [],
     "spells": [],
     "specialisationDeDressage": "hermine",
+    "especeDeNaissance": {
+      "id": "hermines"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 78,

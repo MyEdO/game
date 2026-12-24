@@ -51,7 +51,7 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     // Perturbant : l'aura (−20 à BE m) vit en DONNÉE (`TraitData.aura`), projetée par le hook générique.
     const emitted = traitAuras([{ id: 'perturbant' }])[0];
     expect(emitted?.traitId).toBe('perturbant'); // le trait ÉMETTEUR voyage avec l'aura (il NOMME la pénalité chez la cible)
-    expect(emitted?.aura.portee).toEqual({ bonusOf: 'endurance' });
+    expect(emitted?.aura.rangeChar).toBe('endurance');
     expect(emitted?.aura.passive).toEqual([{ op: 'testMod', amount: -20 }]);
     expect(isUnstable([{ id: 'instable' }])).toBe(true);
   });

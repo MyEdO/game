@@ -25,3 +25,5 @@
 .parchemin .rub{color:var(--rouille);text-shadow:none}
 .rub .glose{display:inline}
 .rub:has(>.plaque){display:flex;justify-content:space-between;align-items:center;gap:8px}
+/* au téléphone, un titre et une rubrique plus longs que leur cadre passent à la ligne */
+@media (max-width:899px){.titre,.rub{white-space:normal}.titre{line-height:32px}}

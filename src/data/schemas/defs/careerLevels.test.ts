@@ -101,6 +101,24 @@ describe('careerLevels — `gain` : une Compétence du premier Niveau (LDB 07 l.
   });
 });
 
+describe('careerLevels — les champs du familier (ADE3 72 l.23-47)', () => {
+  it('`connueDuMaitre` ne borne qu’un choix libre de Compétence', () => {
+    const avec = (skill: object) => {
+      const doc = reel() as unknown as Niveau[];
+      doc[0] = { ...doc[0], gain: undefined, skills: [skill] };
+      return validateDataset('careerLevels.json', doc, catalogueDuProcessus());
+    };
+    expect(avec({ id: 'langue', choix: true, connueDuMaitre: true })).toBeNull();
+    for (const skill of [{ id: 'langue', spec: 'magick' }, { id: 'langue', choix: ['estalien', 'tileen'] }, { id: 'calme' }])
+      expect(avec({ ...skill, connueDuMaitre: true })).toContain('`connueDuMaitre` exige `choix: true`');
+  });
+  it('un Trait hors du catalogue est refusé', () => {
+    const doc = reel() as unknown as Niveau[];
+    doc[0] = { ...doc[0], traits: ['trait-absent'] };
+    expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain('trait-absent');
+  });
+});
+
 describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de deux carrières (#7492)', () => {
   const { etude, suite, autre, variante, livre } = lignesDeTest();
   type Entree = Record<string, unknown> & { id: string };
@@ -176,7 +194,7 @@ type NiveauCite = { id: string; level: number; skills: RefASpecialisation[]; gai
 /** Les entrées de la ligne des Compétences (`**Skills:**`, `**Skills**:`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
  *  la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
  *  bloc des Talents ; une virgule happée par l'emphase (`*X,*`) se rend à la liste ; la liste se coupe aux virgules
- *  hors parenthèses ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
+ *  hors parenthèses, une entrée « (Deux au choix) » valant ses deux emplacements (VDM 13 l.575) ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
 function competencesDuSource(lignes: readonly string[], ligne: number): string[] | null {
   const ENTETE = /^\s*\*\*(Compétences|Skills)\s*(?::\s*\*\*|\*\*\s*:)/;
   const i = lignes.findIndex((l, k) => k >= ligne - 1 && ENTETE.test(l));
@@ -205,7 +223,7 @@ function competencesDuSource(lignes: readonly string[], ligne: number): string[]
     if (c === ')') profondeur--;
     courante += c;
   }
-  return [...entrees, courante.trim()].filter(Boolean);
+  return [...entrees, courante.trim()].filter(Boolean).flatMap((e) => (/\(Deux au choix\)$/.test(e) ? [e, e] : [e]));
 }
 
 /** Clé de comparaison d'un libellé : casse, accents, traits d'union, apostrophes et pluriels effacés. */

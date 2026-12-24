@@ -21,11 +21,11 @@ import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus, caracDeProfil } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
 import { entreesDeNiveau, niveauDuPorteur, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
-import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs, refLueSous, refusDeSpec, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
 import { t } from '../i18n';
@@ -101,26 +101,35 @@ export function parseRefKey(key: string): { id: string; spec?: string } {
 }
 
 /** `AdvancementRef` STRUCTURÉ → `SlotOption[]` — lecture DIRECTE de la donnée (id→libellé via `refLabel`,
- *  jamais de re-parse de prose), lue par `refLueSous`. `label` reste un LIBELLÉ d'affichage. */
-export function slotOptionsFromRef(category: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue = catalogueDuProcessus()): SlotOption[] {
+ *  jamais de re-parse de prose), lue par `refLueSous`. `label` reste un LIBELLÉ d'affichage. Un choix `connueDuMaitre`
+ *  se borne aux spécialisations que porte `maitre` et à celles que tout Personnage connaît (`specsDeBase`) ; lu sans
+ *  maître, à toutes celles de l'entrée. ADE3 72 l.35 ; LDB 09 l.312 */
+export function slotOptionsFromRef(category: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue = catalogueDuProcessus(), maitre?: Pick<Combatant, 'skills'>): SlotOption[] {
   if ('id' in a) {
     const label = refLabel(category, { id: a.id }, undefined, cat);
     const lue = refLueSous(category, a, cat);
     if (lue.choix == null) return [{ label, optionId: a.id, ...(lue.spec ? { spec: lue.spec } : {}), wildcard: false }];
+    if (a.connueDuMaitre) {
+      const communes = entreeDe('skills', a.id, cat)?.specsDeBase ?? [];
+      const specOptions = maitre
+        ? [...new Set([...maitre.skills.flatMap((s) => (s.id === a.id && s.spec ? [s.spec] : [])), ...communes])]
+        : specCatalogOf(entreeDe(category, a.id, cat) ?? {}, cat);
+      return [{ label, optionId: a.id, wildcard: true, specOptions }];
+    }
     return [{ label, optionId: a.id, wildcard: true, ...(Array.isArray(lue.choix) ? { specOptions: lue.choix } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
   }
-  if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat));
+  if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat, maitre));
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
 }
 
 /** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences, ses Talents, et l'id d'un alternatif. */
 export type EmplacementsDuNiveau = Pick<NiveauDeCarriere, 'level' | 'skills' | 'talents'> & Partial<Pick<NiveauDeCarriere, 'id' | 'alternatifA'>>;
 
-function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat: Catalogue): CareerSlot[] {
+function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat: Catalogue, maitre?: Pick<Combatant, 'skills'>): CareerSlot[] {
   const refs = kind === 'skill' ? level.skills : level.talents;
   const category = kind === 'skill' ? 'skills' : 'talents';
   return refs.map((ref, i) => {
-    const options = slotOptionsFromRef(category, ref, cat); // DIRECT depuis la structure (zéro re-parse)
+    const options = slotOptionsFromRef(category, ref, cat, maitre); // DIRECT depuis la structure (zéro re-parse)
     const entry = advancementLabel(category, ref, cat); // libellé d'AFFICHAGE seulement (formateur)
     const needsChoice = options.length > 1 || options.some((o) => o.wildcard && !o.toutes);
     return { key: `${positionDeSlot(level, kind, i)}:${resumeDesOptions(options)}`, level: level.level, kind, entry, options, needsChoice };
@@ -138,9 +147,10 @@ function resumeDesOptions(options: SlotOption[]): string {
 }
 
 /** Slots de COMPÉTENCES disponibles au niveau `level` : cumul des niveaux ≤ courant (LDB 07 l.76), un emplacement
- *  sans désignation que couvre déjà un emplacement antérieur aux mêmes options omis. LDB 07 l.124 ; #6163 */
-export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus()): CareerSlot[] {
-  const slots = levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill', cat));
+ *  sans désignation que couvre déjà un emplacement antérieur aux mêmes options omis ; `maitre` : le propriétaire de la
+ *  bête qui les tient (`slotOptionsFromRef`). LDB 07 l.124 ; #6163 */
+export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus(), maitre?: Pick<Combatant, 'skills'>): CareerSlot[] {
+  const slots = levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill', cat, maitre));
   const resumes = slots.map((s) => resumeDesOptions(s.options));
   return slots.filter((s, i) => s.needsChoice || slots.findIndex((x, j) => !x.needsChoice && resumes[j] === resumes[i]) === i);
 }
@@ -180,6 +190,13 @@ export function slotCovers(slot: CareerSlot, optionId: string, spec: string | un
   });
 }
 
+/** L'espèce de `porteur` s'interdit-elle d'apprendre la Compétence ou le Talent `ref` (`SpeciesData.interdits`) ?
+ *  VDM 13 l.440, l.532 ; VDM 02 l.788 */
+export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'skill' | 'talent', ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const interdits = entreeDe('species', porteur.species, cat)?.interdits;
+  return interdits?.[quoi === 'skill' ? 'skills' : 'talents'].some((r) => refCouvre(r, ref)) ?? false;
+}
+
 /** Les Compétences ou Talents concrets (`refKey`) qu'un emplacement peut désigner : chaque option à id, chaque
  *  spécialisation de son pool pour un joker (`wildcardSpecs`). */
 export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuProcessus()): string[] {
@@ -188,9 +205,9 @@ export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuPr
 
 /** Un Talent tiré sur `rng` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un dont le Maxi n'est pas atteint pour `porteur`
- *  (`talentMaxReached`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
-export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !talentMaxReached(porteur, r.id, r.spec, cat))).filter((l) => l.length);
+ *  (`talentMaxReached`) et que son espèce ne s'interdit pas (`interditALEspece`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
+export function talentTire(porteur: PorteurDeTalents & Pick<Combatant, 'species'>, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !talentMaxReached(porteur, r.id, r.spec, cat) && !interditALEspece(porteur, 'talent', r, cat))).filter((l) => l.length);
   return tirerUn(tirerUn(offerts, rng) ?? [], rng);
 }
 
@@ -306,8 +323,8 @@ export function freeSlotFor(
 
 /**
  * Désigne un slot sur une (id, spec) concrète (mute le héros). Gratuit — déclare seulement ce que
- * le slot couvre. Refuse : (id, spec) non couverte par le slot, ou déjà prise par un autre slot de
- * son niveau (`prisParLesAutres`). La désignation stockée est la clé OPAQUE
+ * le slot couvre. Refuse : (id, spec) non couverte par le slot, interdite à l'espèce du héros
+ * (`interditALEspece`), ou déjà prise par un autre slot de son niveau (`prisParLesAutres`). La désignation stockée est la clé OPAQUE
  * `refKey(optionId, spec)` — jamais un libellé concret (i18n-safe).
  */
 export function designateSlot(
@@ -320,6 +337,7 @@ export function designateSlot(
   cat: Catalogue = catalogueDuProcessus(),
 ): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   if (!slotCovers(slot, optionId, spec, cat)) return { ok: false, reason: { motif: 'notCovered' } };
+  if (interditALEspece(hero, slot.kind, { id: optionId, ...(spec ? { spec } : {}) }, cat)) return { ok: false, reason: { motif: 'interditALEspece' } };
   const key = refKey(optionId, spec);
   const designations = designationsFor(hero, career, cat);
   if (designations[slot.key] && designations[slot.key] !== key) {

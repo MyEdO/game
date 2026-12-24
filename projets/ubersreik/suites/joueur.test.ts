@@ -9,11 +9,12 @@ import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { contenu } from '../contenu';
+import { sansEvenementDInterlude } from '../../../src/noyau/cascade.testkit';
 import { demarrer } from '../page';
 import { partie } from '../partie';
 import { guerreOuverte } from './guerreOuverte.testkit';
 
-verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire', 'La Marktplatz');
+verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire', 'La Marktplatz', sansEvenementDInterlude);
 
 describe('La ville en guerre ouverte', () => {
   let paix: () => void;

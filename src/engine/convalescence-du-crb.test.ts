@@ -4,7 +4,8 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { difficulteDuSoin } from './healing';
-import { applyFractureEnd, avecSequelles, hasTreatableTrauma, tickTraumaRecovery, traumaAvecConvalescence, treatTrauma } from './trauma';
+import { applyFractureEnd, avecSequelles, hasTreatableTrauma, tickTraumaRecovery, treatTrauma } from './trauma';
+import { traumaAuxDes } from './trauma.testkit';
 import { faitsDe } from './faits';
 import type { HitLocation } from './types';
 
@@ -23,7 +24,7 @@ const livre: LivreDeTest = {
 const cat = composer(livre, { coeur: '5e', regles: {} });
 const patient = (id: string, loc: HitLocation, catalogue = cat) => combattantDeTest({
   characteristics: { agilite: 43 },
-  traumas: avecSequelles([], [traumaAvecConvalescence(id, { be: 4, d10: 7 }, loc, catalogue)]),
+  traumas: avecSequelles([], [traumaAuxDes(id, { be: 4, d10: 7 }, loc, catalogue)]),
 });
 const sansTest = () => { throw new Error('Résistance inattendue'); };
 

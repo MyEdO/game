@@ -55804,6 +55804,686 @@
     }
   },
   {
+    "id": "familier-de-pouvoir-1",
+    "type": "careerLevels",
+    "label": "Nouvellement lié",
+    "career": {
+      "id": "familier-de-pouvoir"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "divertissement",
+        "choix": true
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "choix": [
+          "basse-cour",
+          "nature-sauvage"
+        ]
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "choix": [
+          "rurale",
+          "urbaine"
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "assistant-animal"
+      },
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "traits": [
+      "compagnon-duperie",
+      "compagnon-divination",
+      "compagnon-perception",
+      "compagnon-resilience",
+      "compagnon-discretion",
+      "compagnon-transformation"
+    ],
+    "trappings": [],
+    "characteristics": [
+      "intelligence",
+      "force-mentale",
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 72 l.17"
+    }
+  },
+  {
+    "id": "familier-de-pouvoir-2",
+    "type": "careerLevels",
+    "label": "Familier animal",
+    "career": {
+      "id": "familier-de-pouvoir"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "emprise-sur-les-animaux"
+      },
+      {
+        "id": "orientation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "traits": [
+      "telepathie-animale",
+      "messager-ade3"
+    ],
+    "trappings": [],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 72 l.25"
+    }
+  },
+  {
+    "id": "familier-de-pouvoir-3",
+    "type": "careerLevels",
+    "label": "Compagnon spirituel",
+    "career": {
+      "id": "familier-de-pouvoir"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": true,
+        "connueDuMaitre": true
+      },
+      {
+        "id": "savoir",
+        "spec": "magie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "affinite-avec-les-animaux"
+      }
+    ],
+    "traits": [
+      "partage-sensoriel"
+    ],
+    "trappings": [],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 72 l.33"
+    }
+  },
+  {
+    "id": "familier-de-pouvoir-4",
+    "type": "careerLevels",
+    "label": "Sorcelin",
+    "career": {
+      "id": "familier-de-pouvoir"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "commandement"
+      }
+    ],
+    "talents": [
+      {
+        "id": "fuite"
+      }
+    ],
+    "traits": [
+      "invisibilite"
+    ],
+    "trappings": [],
+    "characteristics": [
+      "capacite-de-combat"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 72 l.41"
+    }
+  },
+  {
+    "id": "familier-de-combat-1",
+    "type": "careerLevels",
+    "label": "Nouvellement créé",
+    "career": {
+      "id": "familier-de-combat"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": true
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": true
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "bataille"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "resistance"
+      }
+    ],
+    "talents": [
+      {
+        "id": "ambidextre"
+      },
+      {
+        "id": "distraire"
+      },
+      {
+        "id": "frappe-reactive"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [],
+    "characteristics": [
+      "capacite-de-combat",
+      "force",
+      "initiative"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.573"
+    }
+  },
+  {
+    "id": "familier-de-combat-2",
+    "type": "careerLevels",
+    "label": "Familier de combat",
+    "career": {
+      "id": "familier-de-combat"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "choix": true
+      },
+      {
+        "id": "chevaucher",
+        "spec": "cheval"
+      },
+      {
+        "id": "discretion",
+        "choix": [
+          "rurale",
+          "urbaine"
+        ]
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre"
+      }
+    ],
+    "talents": [
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "endurci"
+      },
+      {
+        "id": "riposte"
+      },
+      {
+        "id": "tres-fort"
+      }
+    ],
+    "trappings": [],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.579"
+    }
+  },
+  {
+    "id": "familier-de-combat-3",
+    "type": "careerLevels",
+    "label": "Teigne en armure",
+    "career": {
+      "id": "familier-de-combat"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "choix": true
+      },
+      {
+        "id": "discretion",
+        "choix": [
+          "rurale",
+          "urbaine"
+        ]
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique"
+      }
+    ],
+    "talents": [
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "impitoyable"
+      },
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      }
+    ],
+    "trappings": [],
+    "characteristics": [
+      "dexterite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.585"
+    }
+  },
+  {
+    "id": "familier-de-combat-4",
+    "type": "careerLevels",
+    "label": "Diablotin blindé",
+    "career": {
+      "id": "familier-de-combat"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "id": "frappe-blessante"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "maitrise-du-combat"
+      }
+    ],
+    "trappings": [],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.591"
+    }
+  },
+  {
+    "id": "familier-de-sorts-1",
+    "type": "careerLevels",
+    "label": "Nouvellement invoqué",
+    "career": {
+      "id": "familier-de-sorts"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "choix": [
+          "rurale",
+          "urbaine"
+        ]
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "focalisation",
+        "choix": [
+          "feu",
+          "lumiere",
+          "mort",
+          "vie",
+          "cieux",
+          "metal",
+          "ombres",
+          "bete",
+          "demonologie"
+        ]
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "magick"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "savoir",
+        "spec": "magie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [],
+    "characteristics": [
+      "dexterite",
+      "intelligence",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.605"
+    }
+  },
+  {
+    "id": "familier-de-sorts-2",
+    "type": "careerLevels",
+    "label": "Familier de sorts",
+    "career": {
+      "id": "familier-de-sorts"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "chevaucher",
+        "spec": "cheval"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "trappings": [],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.611"
+    }
+  },
+  {
+    "id": "familier-de-sorts-3",
+    "type": "careerLevels",
+    "label": "Diablotin énigmatique",
+    "career": {
+      "id": "familier-de-sorts"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "escamotage"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "flairer-les-ennuis"
+      },
+      {
+        "id": "oreille-absolue"
+      },
+      {
+        "id": "studieux"
+      }
+    ],
+    "trappings": [],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.617"
+    }
+  },
+  {
+    "id": "familier-de-sorts-4",
+    "type": "careerLevels",
+    "label": "Sorcelin",
+    "career": {
+      "id": "familier-de-sorts"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "effrayant"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "mage-de-guerre"
+      },
+      {
+        "id": "sorcier"
+      }
+    ],
+    "trappings": [],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.623"
+    }
+  },
+  {
     "id": "brasseur-1",
     "type": "careerLevels",
     "label": "Apprenti Brasseur",
