@@ -151,6 +151,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/overcast.ts', 'Incantation en surtension (Overcast)'],
   ['src/engine/persistence.ts', 'Persistance (sauvegarde)'],
   ['src/engine/mitigation.ts', 'Atténuation d’une touche subie : annulation, Dégâts et Blessures en moins'],
+  ['src/engine/perception.ts', 'Ce qu’un corps aperçoit d’un autre : invisibilité, travestissement et ce qui les perce'],
   ['src/engine/premierEvite.ts', 'Premier État ou première Blessure Critique évité de la rencontre ou du jour'],
   ['src/engine/pick.ts', 'Sélection aléatoire pondérée'],
   ['src/engine/pieceDArmure.ts', 'Pièces d’armure portées : PA, Qualités en vigueur, sauvegardes'],

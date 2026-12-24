@@ -44,6 +44,8 @@ export interface Viewer {
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
+  /** La fumée ne lui cache rien (op `percer`). VDM 04 l.434 */
+  percerFumee?: true;
 }
 
 /** Une source de lumière ponctuelle (torche portée, brasero posé…). */
@@ -347,7 +349,7 @@ function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField,
     if (!d && (v.z ?? 0) === p.z) return true;
     const aPortee = d <= Math.max(v.radiusTiles, v.darkTiles);
     const eclaire = () => (aPortee && ((d <= v.radiusTiles && light.at(p.x, p.y, p.z) >= seuilDeVue) || eclairageDeLaCase(p, light, v, cat, echelle) === 'plein')) || !!light.sourceLit?.has(cle);
-    return losClear(scene, ici, p, smoke, cat) && eclaire();
+    return losClear(scene, ici, p, v.percerFumee ? [] : smoke, cat) && eclaire();
   }));
 }
 
@@ -372,7 +374,7 @@ export function* solEnVue(
   for (const v of viewers) {
     const { x, y } = v.pos, extension = v.extensionTiles ?? 0;
     const rayon = pleine || v.seesInDark ? Math.max(v.radiusTiles, v.darkTiles) : Math.max(assez ? v.radiusTiles : 0, ambient > 0 ? v.darkTiles : 0);
-    const voit = (p: Required<Pt>) => losClear(scene, { x, y, z: v.z }, p, smoke, cat);
+    const voit = (p: Required<Pt>) => losClear(scene, { x, y, z: v.z }, p, v.percerFumee ? [] : smoke, cat);
     for (const contour of tour({ x, y }, () => rayon, voit)) yield { contour };
     const auLoin = sources.filter((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension > rayon);
     if (!auLoin.length) continue;
@@ -452,7 +454,7 @@ export function computeVisible(
   /** Les cases vues au pied d'une masse (`piedDeMasse`), chacune avec le premier spectateur (son rang dans `viewers`) dont le
    *  regard l'a prouvée. */
   const pieds: (PiedDeMasse & { rang: number })[] = [];
-  const cachees = viewers.map((v) => regardDepuis(scene, cat, opacite, smokeSet, { ...v.pos, z: v.z ?? 0 }));
+  const cachees = viewers.map((v) => regardDepuis(scene, cat, opacite, v.percerFumee ? new Set() : smokeSet, { ...v.pos, z: v.z ?? 0 }));
   for (const [rang, v] of viewers.entries()) {
     const z = v.z ?? 0;
     const R = Math.max(v.radiusTiles, v.darkTiles);

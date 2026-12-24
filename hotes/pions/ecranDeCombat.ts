@@ -256,6 +256,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): SolDuCombat {
     const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM);
     poserLaCorde(el, c, mains ? [(mains.px - place.px) / place.echelle, (mains.py - place.py) / place.echelle] : null);
     el.classList.toggle('gisant', gisant(c));
+    el.classList.toggle('inapercu', c.inapercu !== null);
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);

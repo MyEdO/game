@@ -360,6 +360,15 @@
     "verrou": "src/noyau/faits-du-lieu.hors-store.test.ts"
   },
   {
+    "id": "apercoit",
+    "type": "primitives.manifest",
+    "label": "apercoit/reperagesOuverts",
+    "fichier": "src/engine/perception.ts",
+    "concept": "ce qu’un corps aperçoit d’un autre au-delà de la Ligne de Vue : son corps, un adversaire à viser, ou sa vue nette, sous les ops `inapercu`, `percer` et `revele` et le repérage (`ActiveEffect.repereePar`) ; et les Tests qui percent ce qui cache (`reperagesOuverts`)",
+    "perimetre": "toute vue d’un CORPS : cible d’une attaque (`peutPrendrePourCible`, `attackEnv`), vivier de l’IA (`adversairesDe`), combattants en vue d’un porteur (`sourcesEnVue`), cible d’un sort (`castTargetBlock`), porteur caché de ses adversaires (`faitsDuLieu`), combattants projetés (`combattantEnVue`) ; la vue d’une case n’en est pas",
+    "verrou": "src/engine/perception.test.ts, src/noyau/inapercu.hors-store.test.ts"
+  },
+  {
     "id": "pointVise",
     "type": "primitives.manifest",
     "label": "pointVise/cibleDegagee/CibleVisee",

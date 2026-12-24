@@ -227,6 +227,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };
     case 'aura': return { op: 'aura', rangeChar: 'force-mentale', passive: [] };
+    case 'inapercu': return { op: 'inapercu', forme: 'invisible' };
+    case 'percer': return { op: 'percer', quoi: ['invisible'] };
+    case 'revele': return { op: 'revele' };
     case 'tantQue': return { op: 'tantQue', si: { kind: 'pleinAir' }, passive: [] };
     case 'arrowWard': return { op: 'arrowWard' };
     // L'Indice naît à 1 : le 6 du Dôme est la valeur RAW de CE sort (`LDB 47 l.410`), pas un défaut de

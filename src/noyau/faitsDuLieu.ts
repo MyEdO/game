@@ -8,6 +8,7 @@ import { isOutOfAction } from '../engine/conditions';
 import { isEngaged } from '../engine/engagement';
 import { distanceEntre } from '../engine/grid';
 import type { CirconstancesDeLaMagie } from '../engine/magieDesObjets';
+import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
@@ -72,7 +73,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       get hiddenFromFoes() {
         const s = get();
         const foes = adversaires(s, c);
-        return !!s.scene && foes.length > 0 && !tileSeenByFoe(s.scene, foes, c.pos!, smokeOf(s.battle!), catalogueDu(s));
+        return !!s.scene && foes.length > 0 && !foes.some((f) => apercoit(f, c, catalogueDu(s)) && tileSeenByFoe(s.scene!, [f], c.pos!, smokeOf(s.battle!, f, catalogueDu(s)), catalogueDu(s)));
       },
       get engaged() {
         const s = get();

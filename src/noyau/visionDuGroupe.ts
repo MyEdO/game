@@ -14,6 +14,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hash32AuMillieme } from '../lib/hash';
 import { possessionLabel } from '../engine/possession';
+import { apercoit } from '../engine/perception';
+import { passifsAvecLesTraits } from '../engine/trauma';
 import { isInanimate, isStructure, structureFaceCells } from '../engine/structures';
 import { enBase64 } from '../lib/base64';
 import { t } from '../i18n';
@@ -35,7 +37,7 @@ import { visibilityOf } from './visibility';
 import { RAYON_DE_L_OEIL_M } from './monde/relief';
 import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './planDeNavire';
 import { garanti } from '../lib/garanti';
-import { computeStateVisible, duCampDuGroupe, type VisionInput } from './visionState';
+import { computeStateVisible, duCampDuGroupe, yeuxDuGroupe, type VisionInput } from './visionState';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
 export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
@@ -86,12 +88,29 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
   return !!pos && pointsDuCorps(etat.scene, corps, pos, etat.catalogue ?? catalogueDuProcessus()).some((p) => caseEnVue(etat, p));
 }
 
+/** L'un des yeux du groupe (`yeuxDuGroupe`), à défaut l'un des siens, aperçoit-il `c` (`apercoit`) ; vrai hors combat. */
+function apercuDuGroupe(etat: EntreesDeLaConnaissance, c: Combatant, comme: Parameters<typeof apercoit>[3]): boolean {
+  const cat = etat.catalogue ?? catalogueDuProcessus();
+  if (!etat.battle) return true;
+  const yeux = yeuxDuGroupe(etat, cat);
+  return (yeux.length ? yeux : etat.battle.combatants.filter((x) => duCampDuGroupe(etat, x))).some((x) => apercoit(x, c, cat, comme));
+}
+
+/** Ce que le groupe sait de ce qui cache `c` (op `inapercu`) : sa forme, `null` s'il n'est pas caché ou que nul du groupe ne
+ *  l'a percé. */
+export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): 'invisible' | 'leurre' | null {
+  const passifs = [...passifsAvecLesTraits(c, etat.catalogue ?? catalogueDuProcessus()), ...(c.passifsProjetes ?? [])].map(({ op }) => op);
+  if (passifs.some((o) => o.op === 'revele') || !(duCampDuGroupe(etat, c) || apercuDuGroupe(etat, c, 'adversaire'))) return null;
+  return passifs.flatMap((o) => (o.op === 'inapercu' ? [o.forme] : []))[0] ?? null;
+}
+
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
  *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), et un navire posé par ses ponts, qui est
- *  le plateau (`coquesEnVue`) ; sinon du camp du groupe (`duCampDuGroupe`), ou son corps (`corpsEnVue`). */
+ *  le plateau (`coquesEnVue`) ; sinon du camp du groupe (`duCampDuGroupe`), ou son corps (`corpsEnVue`), qu'un des
+ *  yeux du groupe aperçoit (`apercuDuGroupe`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {
   return etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus())
-    || duCampDuGroupe(etat, c) || corpsEnVue(etat, c);
+    || duCampDuGroupe(etat, c) || (corpsEnVue(etat, c) && apercuDuGroupe(etat, c, 'corps'));
 }
 
 /** Le porteur `id` est-il en vue : un combattant du champ (`inBattleId`) l'est par `combattantEnVue`, tout autre

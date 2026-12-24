@@ -161,6 +161,7 @@ const NOMMES = [
   // `flowTestAJeteurSchema.jeteur` (#7491) : qui jette le Test d'un Sort ou d'une manœuvre. CRB 071 l.408
   'auteur',
   // `drLuSchema` (#5363, #6288) : le DR que lit une échelle « par +N DR » ou un palier. LRCC 23 l.235 ; LDB 47 l.17 ; CRB 070 l.77
+  'incantation|lanceur',
   'incantation|option',
   // `coutDuGesteOffertSchema` : la part du tour d'un geste offert, hors l'Action. LDB 13 l.106
   'mouvement|gratuit',
@@ -467,6 +468,8 @@ const NOMMES = [
   'jusquALaFin',
   'cloture|aventure|durable',
   'investisseurs',
+  'invisible|illusion|fumee',
+  'invisible|leurre',
   // `sourceInventee.jusqua`, `deLEntreprise.base` (#5481) : la borne d'une Source inventée et la base d'un prix lu sur
   // l'Entreprise ou l'établissement du héros (ADE3 10 l.31 ; ADE3 17 l.37 ; DSLF 060 l.15).
   'cloture|aventure',

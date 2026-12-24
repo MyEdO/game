@@ -31,6 +31,7 @@ import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
 import { smokeOf } from './monde/combatGeometry';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
+import { opsDuPorteur } from '../engine/trauma';
 import { isStructure } from '../engine/structures';
 import { combatGeomOfList } from './mount';
 import { pointsDuCorps } from './monde/footprint';
@@ -165,6 +166,7 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
     darkTiles: rayonEnCases(porteeM, mpt),
     extensionTiles: rayonEnCases(extensionM, mpt),
     seesInDark,
+    ...(porteurs.some((c) => opsDuPorteur(c, 'percer', cat).some((o) => !o.test && o.quoi.includes('fumee'))) ? { percerFumee: true as const } : {}),
   };
 }
 
@@ -181,6 +183,11 @@ export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depui
   return eclairageDeLaCase(vise, sceneLightField(s, cat, regard.extensionTiles).light, regard, cat, echelleDe(s.scene));
 }
 
+/** Ceux du camp du groupe qui voient pour lui en combat : jamais un allié mené par l'IA ni une pièce inerte. PUR. */
+export function yeuxDuGroupe(s: Pick<VisionInput, 'battle'>, cat: Catalogue): Combatant[] {
+  return (s.battle?.combatants ?? []).filter((c) => c.kind === 'heros' && !c.aiControlled && !c.inert && !isOutOfAction(c, cat));
+}
+
 /** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */
 export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
   if (!s.battle) return [spectateurDe(scene, s.gameTime, s.party ?? [], s.partyPos, cat)];
@@ -190,8 +197,7 @@ export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): V
   // Une pièce INERTE (affût de baliste/canon, côté allié `kind:'heros'` mais SANS IA) n'a pas d'yeux :
   // postée sur le rempart (z=1), elle dévoilerait sinon tout le champ d'en contrebas par-dessus le parapet.
   // `z` du viewer = ÉTAGE du combattant (vision cross-niveau : un défenseur sur le rempart z=1 voit en contrebas z=0).
-  return s.battle.combatants
-    .filter((c) => c.kind === 'heros' && !c.aiControlled && !c.inert && !isOutOfAction(c, cat))
+  return yeuxDuGroupe(s, cat)
     .flatMap((c) => {
       const pos = caseDuRegard(s, c);
       return pos ? [spectateurDe(scene, s.gameTime, [c], pos, cat)] : [];
