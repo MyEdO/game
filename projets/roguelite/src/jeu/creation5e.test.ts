@@ -6,7 +6,7 @@ import {
   type Heros,
   type Profil,
 } from './index';
-import { JEU_DU_ROGUELITE, planDuNiveau, porterAuNiveau, porterParLeBudget } from '../noyau';
+import { especeDeLaRecrue, JEU_DU_ROGUELITE, planDuNiveau, porterAuNiveau, porterParLeBudget } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import {
   brouillonDeLaPartie,
@@ -33,14 +33,19 @@ function poids(profil: string): Record<string, number> {
 /** Les espèces que le tirage peut donner à la recrue de `p`. */
 const especesDe = (p: Profil) => Object.keys(poids(p.id));
 
-/** Les recrues de `p` que le relais d'une partie tire jusqu'à en avoir une de chaque espèce de `especesDe(p)`. */
+/** Les recrues de `p` que le relais d'une partie tire, une de chaque espèce de `especesDe(p)` : chaque graine tire d'abord
+ *  l'espèce seule, et n'engendre sa recrue que si l'espèce est neuve. */
 function recruesDe(p: Profil): Heros[] {
   const voulues = especesDe(p);
   const e = nouvellePartie(p.id.length * 97);
+  const ensemencer = (graine: number) => e.etat.ensemencerLeTirage(graine);
   const parEspece = new Map<string, Heros>();
-  for (let n = 0; n < 1000 && parEspece.size < voulues.length; n++) {
+  for (let n = 0; n < 5000 && parEspece.size < voulues.length; n++) {
+    ensemencer(n);
+    if (parEspece.has(especeDeLaRecrue(e.session.partie, e.contenu.graine, p.id))) continue;
+    ensemencer(n);
     const h = recrue(e, p);
-    if (h.c.species && !parEspece.has(h.c.species)) parEspece.set(h.c.species, h);
+    parEspece.set(h.c.species!, h);
   }
   expect([...parEspece.keys()].sort(), p.id).toEqual([...voulues].sort());
   return [...parEspece.values()];

@@ -1597,7 +1597,7 @@ export function objetAuProfilEffectif<T extends ChampsDuProfilDObjet>(it: T, cat
   if (effectif === duCoeur && manieAussi === it.manieAussi) return it;
   return {
     ...it,
-    damage: effectif.damage === duCoeur.damage ? it.damage : effectif.damage ?? undefined,
+    damage: effectif.damage === duCoeur.damage ? it.damage : structuredClone(effectif.damage) ?? undefined,
     reach: effectif.reach === duCoeur.reach ? it.reach : effectif.reach,
     qualities: effectif.qualities === duCoeur.qualities ? it.qualities : [
       ...effectif.qualities.map(qualityInstance),

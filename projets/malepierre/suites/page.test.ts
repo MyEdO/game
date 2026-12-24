@@ -785,6 +785,7 @@ describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () =
   it('la bataille soldée, la bande est constatée anéantie, ses morts au groupe : « Le groupe a péri » prend la main, jamais une bande vide', () => {
     const o = ouvrir(12);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
+    for (const h of o.partie.etat().party) h.fate = 0;
     const { entree, terminer } = gestion.bataille.ouvrir(o);
     jouerLeCombat(o, [entree]);
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE]) });
@@ -800,7 +801,7 @@ describe('le seul survivant d’une bataille, un homme de main Inconscient (#716
   sousLaCadence('auto');
 
   it('prend la tête de la bande : l’interlude ne le congédie pas, faute de paie, et s’ouvre sur lui', () => {
-    const o = ouvrir(12);
+    const o = ouvrir(1);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
     const party = o.partie.etat().party;
     const seul = party[party.length - 1].id;

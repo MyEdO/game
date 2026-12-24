@@ -409,8 +409,9 @@ const dieuDe = (divinite: string, cat: Catalogue): string => entreeDe('gods', di
 /** Le Talent `ref` est-il un Talent de Prière d'un autre dieu (`dieuDe`) que celui du culte de `c` (`priestCult`) ?
  *  LDB 10 l.109, l.625 ; SYL 46 l.11 */
 function dUnAutreCulte(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
+  if (ref.spec === undefined || !estUnTalentDePriere(ref.id, cat)) return false;
   const culte = priestCult(c, cat);
-  return culte !== undefined && ref.spec !== undefined && estUnTalentDePriere(ref.id, cat) && dieuDe(ref.spec, cat) !== dieuDe(culte, cat);
+  return culte !== undefined && dieuDe(ref.spec, cat) !== dieuDe(culte, cat);
 }
 
 /** L'offre de Talent que le plan de `c` prend parmi `offres` au pas de clé `cle` : parmi celles que `selection` retient,
