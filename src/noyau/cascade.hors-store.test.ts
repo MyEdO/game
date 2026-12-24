@@ -375,7 +375,7 @@ describe('Cascade séquentielle influençable', () => {
     banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'salle', projet: null });
     banc.getState().ensemencerLeTirage(7);
     runCascadeImmediate(banc.getState, banc.setState, [step('p1', 'passant')]);
-    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'jet' ? [e.camp.nom] : []))).toEqual([nomDe(ficheDuPnjDeScene(banc.getState(), 'passant')!)]);
+    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'jet' ? [e.camp.nom] : []))).toEqual([nomDe(ficheDuPnjDeScene(banc.getState(), 'passant', null)!)]);
   });
 
   it('runCascadeImmediate : CHOIX avec `defaultChoice` authoré → tranché sans surfacer (comportement inchangé)', () => {

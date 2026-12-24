@@ -11,6 +11,6 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 export const mutationAuxDes = (table: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Mutation =>
   garanti(tirerLaMutation(table, (_table, de) => rollDice(de, rng), cat), table, 'mutation tirée');
 
-/** Les Cibles que `rng` tire à la mutation `m`. EDOC 12 l.217, l.241 */
+/** Les Cibles que `rng` tire à la mutation `m`. EDOC 12 l.217, l.234 */
 export const ciblesAuxDes = (m: Mutation, rng: RNG, cat: Catalogue = catalogueDuProcessus()): string[] =>
   tablesDeCiblesDe(m).map((table) => cibleTiree(table, rollDice(deDeCible(table, cat), rng), cat));

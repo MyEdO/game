@@ -408,7 +408,7 @@ function etapeDePuissance(
   const cat = get().catalogue;
   return garanti(monoStep({
     id: idDansLaSequence(get, `${kind}-${armee.combatant.id}`, 'test'), kind, label: dataLabel(armee.label), rollLabel: libelleDuTeste({ puissance: true }, cat),
-    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: armyMight(armee), surLaCible }, teste: { puissance: true }, ...(meta ? { meta } : {}),
+    difficulty: 'intermediaire', stake, monde: dataLabel(armee.label), ligne: { valeur: armyMight(armee), surLaCible }, teste: { puissance: true }, ...(meta ? { meta } : {}),
   }, cat), armee.combatant.id, 'Test de Puissance de l’armée');
 }
 

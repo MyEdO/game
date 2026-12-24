@@ -19,7 +19,7 @@ import { PA_PER_CO, fromBrass, toBrass } from '../engine/money';
 import { landDumpingPct, sellOfferPct } from '../engine/landCargo';
 import { dumpingPricePct, offerPricePct } from '../engine/seaVoyage';
 import { FORMULES_DES_MARCHES } from './cargaison';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, validerLeLotDeDes } from './cargaison.testkit';
 import { draineCascade } from './cascade.testkit';
 import { bulkCarriers } from './carriers';
 import { partyMoneyTotal } from './bourseFlow';
@@ -91,6 +91,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
     }, { possessions: [{ uid: 'convoi', ownerId: tousLesHerosDeScenario(idsDeTest)[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }] });
     try {
       p.envoyer({ type: 'ouvrirLeMarche', args: [] });
+      validerLeLotDeDes(p.etat);
       const offres = p.etat().landMarket?.offers.filter((o) => !o.wine) ?? [];
       expect(offres.length, 'halle sans offre de bien à prix saisonnier').toBeGreaterThan(0);
       for (const o of offres) {
@@ -112,6 +113,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
     }, { vessel });
     try {
       p.envoyer({ type: 'ouvrirLePort', args: [] });
+      validerLeLotDeDes(p.etat);
       const offres = p.etat().port?.offers.filter((o) => !o.remisePct && !('dice' in (findCargoById(o.cargoId) as CargoDef).price)) ?? [];
       expect(offres.length, 'port sans offre de bien à prix saisonnier').toBeGreaterThan(0);
       for (const o of offres) {
@@ -150,6 +152,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'vendre', reserve.uid] });
       draineCascade(p.etat, 30, (e) => ['acheteurAuPort', 'acheteurATerre'].includes(e.kind) ? 1 : undefined, () => 'conclure');
       for (const e of p.relever().evenements) if (e.type === 'programme') p.reprendre(e.jeton);
+      validerLeLotDeDes(p.etat);
       draineCascade(p.etat, 30, undefined, () => 'conclure');
       expect(bourse()).toBe(avant - 2 * base * PA_PER_CO + produit);
       expect(lots()).toEqual([lot]);

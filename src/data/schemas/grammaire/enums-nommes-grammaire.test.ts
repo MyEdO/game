@@ -56,10 +56,10 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition.who (acteur désigné)', actorRefSchema, { target: 'la cible', caster: 'le lanceur', victime: 'la victime' }],
   ['Condition compare.subject.field', actorFieldSchema, {
     woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
-    armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', age: 'Âge', blessuresCritiques: 'Blessures critiques portées',
+    armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin',
   }],
   ['Condition has.what', hasWhatSchema, {
-    group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', objet: 'l’effet de l’objet',
+    group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', arme: 'l’arme tenue', objet: 'l’effet de l’objet',
   }],
   ['Condition partyDead|skill|career|species|status.who', partyWhoSchema, {
     any: 'un héros au moins', majorite: 'plus de la moitié du groupe', all: 'tout le groupe',
@@ -102,7 +102,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['scene.entities[].facing + props.places[].facing (Dir8)', dir8Schema, {
     N: 'Nord', NE: 'Nord-Est', E: 'Est', SE: 'Sud-Est', S: 'Sud', SO: 'Sud-Ouest', O: 'Ouest', NO: 'Nord-Ouest',
   }],
-  ['ship-construction.size + sea-perils.min|maxSize + ship-criticals.tailles[]', shipSizeSchema, {
+  ['ship-construction.size + sea-perils.min|maxSize + tables-de-coque.tailles[]', shipSizeSchema, {
     minuscule: 'Minuscule', 'tres-petite': 'Très petite', petite: 'Petite', moyenne: 'Moyenne',
     grande: 'Grande', enorme: 'Énorme', monstrueuse: 'Monstrueuse',
   }],

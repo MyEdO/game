@@ -1,0 +1,280 @@
+[
+  {
+    "id": "navire",
+    "type": "tables-de-coque",
+    "label": "Navire",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.571-584, l.656-668, l.678-688"
+    },
+    "tirage": {
+      "selon": "propulsion",
+      "entries": [
+        {
+          "min": 1,
+          "max": 9,
+          "avirons": {
+            "id": "equipage"
+          },
+          "voile": {
+            "id": "equipage"
+          },
+          "mixte": {
+            "id": "equipage"
+          }
+        },
+        {
+          "min": 10,
+          "max": 20,
+          "avirons": {
+            "id": "avirons"
+          },
+          "voile": {
+            "id": "greement"
+          },
+          "mixte": {
+            "id": "greement"
+          }
+        },
+        {
+          "min": 21,
+          "max": 40,
+          "avirons": {
+            "id": "coque"
+          },
+          "voile": {
+            "id": "coque"
+          },
+          "mixte": {
+            "id": "avirons"
+          }
+        },
+        {
+          "min": 41,
+          "max": 65,
+          "avirons": {
+            "id": "coque"
+          },
+          "voile": {
+            "id": "coque"
+          },
+          "mixte": {
+            "id": "coque"
+          }
+        },
+        {
+          "min": 66,
+          "max": 84,
+          "avirons": {
+            "id": "equipements"
+          },
+          "voile": {
+            "id": "equipements"
+          },
+          "mixte": {
+            "id": "equipements"
+          }
+        },
+        {
+          "min": 85,
+          "max": 100,
+          "avirons": {
+            "id": "cargaison"
+          },
+          "voile": {
+            "id": "cargaison"
+          },
+          "mixte": {
+            "id": "cargaison"
+          }
+        }
+      ]
+    },
+    "parDefaut": {
+      "id": "coque"
+    },
+    "critiqueAZero": "toutCoup",
+    "shrapnelHit": [
+      {
+        "op": "wounds",
+        "amount": 9,
+        "ignoreTB": false,
+        "ignoreAP": false
+      }
+    ],
+    "tablesDeChute": [
+      {
+        "id": "tomberDuGreement",
+        "label": "Tomber du gréement",
+        "bandes": [
+          {
+            "tailles": [
+              "minuscule",
+              "tres-petite",
+              "petite"
+            ],
+            "hauteurs": {
+              "greement": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "nid-de-pie": 12
+            }
+          },
+          {
+            "tailles": [
+              "moyenne",
+              "grande"
+            ],
+            "hauteurs": {
+              "greement": {
+                "dice": {
+                  "n": 2,
+                  "sides": 10
+                }
+              },
+              "nid-de-pie": 25
+            }
+          },
+          {
+            "tailles": [
+              "enorme",
+              "monstrueuse"
+            ],
+            "hauteurs": {
+              "greement": {
+                "dice": {
+                  "n": 3,
+                  "sides": 10
+                }
+              },
+              "nid-de-pie": 40
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial",
+    "type": "tables-de-coque",
+    "label": "Navire fluvial",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.48-74"
+    },
+    "maison": "MSRC 07 l.70 laisse au MJ le choix entre la coque et la superstructure quand aucun membre d'équipage n'est exposé ; il n'y a pas de MJ (CLAUDE.md règle 7) → arbitrage FIXE et éditable : la coque, comme le fait le RAW maritime (MDG 13 l.584). #1657",
+    "tirage": {
+      "selon": "propulsion",
+      "entries": [
+        {
+          "min": 1,
+          "max": 30,
+          "avirons": {
+            "id": "equipage"
+          },
+          "voile": {
+            "id": "equipage"
+          },
+          "mixte": {
+            "id": "equipage"
+          }
+        },
+        {
+          "min": 31,
+          "max": 50,
+          "avirons": {
+            "id": "equipage"
+          },
+          "voile": {
+            "id": "greement"
+          },
+          "mixte": {
+            "id": "greement"
+          }
+        },
+        {
+          "min": 51,
+          "max": 60,
+          "avirons": {
+            "id": "avirons"
+          },
+          "voile": {
+            "id": "gouvernail"
+          },
+          "mixte": {
+            "id": "gouvernail"
+          }
+        },
+        {
+          "min": 61,
+          "max": 80,
+          "avirons": {
+            "id": "coque"
+          },
+          "voile": {
+            "id": "coque"
+          },
+          "mixte": {
+            "id": "coque"
+          }
+        },
+        {
+          "min": 81,
+          "max": 100,
+          "avirons": {
+            "id": "coque"
+          },
+          "voile": {
+            "id": "superstructure"
+          },
+          "mixte": {
+            "id": "superstructure"
+          }
+        }
+      ]
+    },
+    "parDefaut": {
+      "id": "coque"
+    },
+    "critiqueAZero": "toutCoup"
+  },
+  {
+    "id": "vehicule-a-quatre-roues",
+    "type": "tables-de-coque",
+    "label": "Véhicule à quatre roues",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 29,
+      "note": "EDOC 07 l.332-347, l.200"
+    },
+    "critiqueAZero": "depassement",
+    "maison": "EDOC 07 ne dit pas combien de roues portent les chariots ; ces « grands véhicules ouverts » (l.223) tirés par un attelage lisent la table de la diligence, qui en a quatre (l.200). #7491"
+  },
+  {
+    "id": "vehicule-a-deux-roues",
+    "type": "tables-de-coque",
+    "label": "Véhicule à deux roues",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 29,
+      "note": "EDOC 07 l.332-347, l.190, l.213"
+    },
+    "critiqueAZero": "depassement"
+  },
+  {
+    "id": "chaise-et-litieres",
+    "type": "tables-de-coque",
+    "label": "Chaise et litières",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 29,
+      "note": "EDOC 07 l.332-347, l.249"
+    },
+    "critiqueAZero": "depassement"
+  }
+]

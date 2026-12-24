@@ -165,7 +165,20 @@
     "id": "articulation-supplementaire-aux-jambes",
     "type": "mutations",
     "label": "Articulation supplémentaire aux jambes",
-    "desc": "+5 Agilité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Articulation supp. aux jambes",
+          "col": "Effet",
+          "sum": "98b9bb8134fa3de6"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -367,7 +380,20 @@
     "id": "langue-pendante",
     "type": "mutations",
     "label": "Langue pendante",
-    "desc": "-10 à tous les Tests de Langue lorsque vous parlez. Effectuez deux lancers sur le Tableau des Localisations pour déterminer où ces plumes",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Langue pendante",
+          "col": "Effet",
+          "sum": "3ba0424fec99cd6a"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -387,7 +413,20 @@
     "id": "plumes-eparses",
     "type": "mutations",
     "label": "Plumes éparses",
-    "desc": "apparaissent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Plumes éparses",
+          "col": "Effet",
+          "sum": "79fadcbeda989173"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Deux lancers de Localisation pour déterminer où ces plumes apparaissent.",
     "source": {
@@ -1111,7 +1150,20 @@
     "id": "totalement-desequilibre",
     "type": "mutations",
     "label": "Totalement déséquilibré",
-    "desc": "-20 Sociabilité, +10 Force Mentale -10 à tous les Tests qui ne sont pas destinés à blesser autrui. +10 à tous les Tests destinés à",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Totalement déséquilibré",
+          "col": "Effet",
+          "sum": "41e5b39e6ac2aeed"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1134,7 +1186,20 @@
     "id": "infinie-malveillance",
     "type": "mutations",
     "label": "Infinie malveillance",
-    "desc": "blesser autrui.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Infinie malveillance",
+          "col": "Effet",
+          "sum": "576d8942521f5047"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "-10 aux Tests non destinés à blesser autrui ; +10 aux Tests destinés à blesser autrui.",
     "source": {
@@ -1417,7 +1482,20 @@
     "id": "fuite-aethyrique",
     "type": "mutations",
     "label": "Fuite aethyrique",
-    "desc": "Gagne le Talent Sorcier ! ; -5 en Sociabilité, -5 en Intelligence",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Fuite aethyrique",
+          "col": "Effets",
+          "sum": "212746250e184560"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1447,7 +1525,20 @@
     "id": "esprit-animal",
     "type": "mutations",
     "label": "Esprit animal",
-    "desc": "Gagne le Trait de créature Bestial pendant 1d10 heures après un échec à un Test lié à la Force Mentale",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Esprit animal",
+          "col": "Effets",
+          "sum": "9ef180ab936b3688"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "Gagne le Trait de créature Bestial pendant 1d10 heures après un échec à un Test lié à la Force Mentale",
     "source": {
@@ -1459,7 +1550,20 @@
     "id": "modele-de-corruption",
     "type": "mutations",
     "label": "Modèle de corruption",
-    "desc": "Si soumis à Psychologie (voir Livre de Règles, page 190), gagne le Trait de créature Corruption (Mineure) ; -10 Sociabilité",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Modèle de corruption",
+          "col": "Effets",
+          "sum": "375d1b3537f66008"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1478,7 +1582,20 @@
     "id": "douleur-transcendee",
     "type": "mutations",
     "label": "Douleur transcendée",
-    "desc": "Gagne le Trait de créature Insensible à la douleur ; -20 Initiative, -20 Intelligence",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Douleur transcendée",
+          "col": "Effets",
+          "sum": "7f149dd86b1faabd"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1508,7 +1625,20 @@
     "id": "ame-blasphematoire",
     "type": "mutations",
     "label": "Âme blasphématoire",
-    "desc": "Gagne le Trait de créature Haine (Religion) ; +10 Force Mentale",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Âme blasphématoire",
+          "col": "Effets",
+          "sum": "56eeaa1218bc8caf"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1534,7 +1664,20 @@
     "id": "esprit-aneanti",
     "type": "mutations",
     "label": "Esprit anéanti",
-    "desc": "Gagne le Trait de créature Immunité Psychologique durant 1d10 Rounds lorsque vous prenez un État Brisé, ensuite subissez 1d10 États Brisé",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Esprit anéanti",
+          "col": "Effets",
+          "sum": "6ae22c1d054e87dc"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "Gagne le Trait de créature Immunité Psychologique durant 1d10 Rounds lorsque vous prenez un État Brisé, ensuite subissez 1d10 États Brisé",
     "source": {
@@ -1546,7 +1689,20 @@
     "id": "haine-sporadique",
     "type": "mutations",
     "label": "Haine sporadique",
-    "desc": "Gagne le Trait de créature Haine (Cible). Lancez les dés sur le Tableau des Obsessions au début de chaque jour pour déterminer la Cible",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Haine sporadique",
+          "col": "Effets",
+          "sum": "81086e5b6606db76"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1607,7 +1763,20 @@
     "id": "corruption-sublime",
     "type": "mutations",
     "label": "Corruption sublime",
-    "desc": "Gagne l’État Exténué chaque semaine durant laquelle aucun Point de Corruption n’est gagné, ou que vous n’avez pas provoqué le gain d’un Point de Corruption chez un autre Personnage ; perte de tous les États Exténué si l’une ou l’autre situation se produit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Corruption sublime",
+          "col": "Effets",
+          "sum": "3f92a7b4aa07571d"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "Gagne l’État Exténué chaque semaine durant laquelle aucun Point de Corruption n’est gagné, ou que vous n’avez pas provoqué le gain d’un Point de Corruption chez un autre Personnage ; perte de tous les États Exténué si l’une ou l’autre situation se produit",
     "source": {
@@ -1619,7 +1788,20 @@
     "id": "desespoir-obsedant",
     "type": "mutations",
     "label": "Désespoir obsédant",
-    "desc": "Gagne le symptôme Malaise durant 1d10 heures en cas d’échec à un Test lié à la Force Mentale",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Désespoir obsédant",
+          "col": "Effets",
+          "sum": "e582c19696bd8281"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "Gagne le symptôme Malaise durant 1d10 heures en cas d’échec à un Test lié à la Force Mentale",
     "source": {
@@ -1631,7 +1813,20 @@
     "id": "masochisme-pressant",
     "type": "mutations",
     "label": "Masochisme pressant",
-    "desc": "Gagne le Trait de créature Belliqueux : impossibilité de Fuir volontairement (voir page 165 du Livre de Règles)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Masochisme pressant",
+          "col": "Effets",
+          "sum": "0032261fa059e3d2"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1651,7 +1846,20 @@
     "id": "repugnance-persistante",
     "type": "mutations",
     "label": "Répugnance persistante",
-    "desc": "Gagne le Symptôme Nausée durant 1d10 heures après avoir été confronté à de la saleté",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Répugnance persistante",
+          "col": "Effets",
+          "sum": "ee68e256f0003c3d"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "Gagne le Symptôme Nausée durant 1d10 heures après avoir été confronté à de la saleté",
     "source": {
@@ -1663,7 +1871,20 @@
     "id": "errance-mentale",
     "type": "mutations",
     "label": "Errance mentale",
-    "desc": "-10 Intelligence, +10 Force Mentale. Gagne le Trait de créature Stupide si seul",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Errance mentale",
+          "col": "Effets",
+          "sum": "44ea402080ea4f7d"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1687,7 +1908,20 @@
     "id": "paranoia-galopante",
     "type": "mutations",
     "label": "Paranoïa galopante",
-    "desc": "Gagne le Trait de créature Nerveux, +10 Initiative",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Paranoïa galopante",
+          "col": "Effets",
+          "sum": "2476cb76e9899d0d"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1712,7 +1946,20 @@
     "id": "panique-extreme",
     "type": "mutations",
     "label": "Panique extrême",
-    "desc": "-10 Force Mentale, +10 Agilité",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Panique extrême",
+          "col": "Effets",
+          "sum": "3a69326acea34c31"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1736,7 +1983,20 @@
     "id": "faim-intense",
     "type": "mutations",
     "label": "Faim intense",
-    "desc": "Gagne le Trait de créature Affamé",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Faim intense",
+          "col": "Effets",
+          "sum": "482a7e63580fc7d6"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1756,7 +2016,20 @@
     "id": "maladie-de-l-ame",
     "type": "mutations",
     "label": "Maladie de l’âme",
-    "desc": "Gagne le Symptôme Convulsions durant 1d10 heures en cas d’échec à un Test lié à la Force Mentale",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Maladie de l'âme",
+          "col": "Effets",
+          "sum": "88e4cebf87c03de8"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "Gagne le Symptôme Convulsions durant 1d10 heures en cas d’échec à un Test lié à la Force Mentale",
     "source": {
@@ -1768,7 +2041,20 @@
     "id": "terribles-phobies",
     "type": "mutations",
     "label": "Terribles phobies",
-    "desc": "Gagne le Trait de créature Effrayé (Cible), déterminer la Cible avec un jet sur le Tableau des Obsessions",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Terribles phobies",
+          "col": "Effets",
+          "sum": "155b40562a884a0b"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -1794,7 +2080,20 @@
     "id": "sang-acide",
     "type": "mutations",
     "label": "Sang acide",
-    "desc": "Gagne le Trait de créature Sang corrosif",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Sang acide",
+          "col": "Effets",
+          "sum": "84fec5ab2b220b7c"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -1813,7 +2112,20 @@
     "id": "bec",
     "type": "mutations",
     "label": "Bec",
-    "desc": "Gagne le Trait de créature Morsure +3",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Bec³",
+          "col": "Effets",
+          "sum": "5e1e19e06d1269d5"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -1834,7 +2146,20 @@
     "id": "tete-bestiale",
     "type": "mutations",
     "label": "Tête bestiale",
-    "desc": "Voir page 69",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Tête bestiale³",
+          "col": "Effets",
+          "sum": "2abc2506247b42c5"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Voir page 69 : sous-table Tête bestiale (jet 1d100 → Ours / Sanglier / Taureau / Chien / Aigle / Rat / Araignée géante / Chèvre / Loup / Serpent) déterminant les Traits et PA octroyés. Note 3 : ne peut pas être dissimulée. (La variante tete-bestiale-chien existe déjà en données.)",
     "source": {
@@ -1847,7 +2172,20 @@
     "id": "extremites-armees",
     "type": "mutations",
     "label": "Extrémités armées",
-    "desc": "Réduit la Dextérité à 0 de façon permanente.\nVous ne pouvez pas être désarmé",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Extrémités armées³",
+          "col": "Effets",
+          "sum": "8d396d807f1a4a1b"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Réduit la Dextérité à 0 de façon permanente (réglage absolu de carac, pas un modificateur — non exprimable par charMod) ; vous ne pouvez pas être désarmé. Note 3 : ne peut pas être dissimulée.",
     "source": {
@@ -1859,7 +2197,20 @@
     "id": "grandes-oreilles",
     "type": "mutations",
     "label": "Grandes oreilles",
-    "desc": "Gagne le Talent Sens aiguisé (Ouïe)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Grandes oreilles¹",
+          "col": "Effets",
+          "sum": "bc73172ca1f95fc9"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -1880,7 +2231,20 @@
     "id": "pattes-d-oiseau",
     "type": "mutations",
     "label": "Pattes d’oiseau",
-    "desc": "Gagne le Trait de créature Arboricole",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Pattes d'oiseau³",
+          "col": "Effets",
+          "sum": "255f9f7b41a4fdae"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -1900,7 +2264,20 @@
     "id": "visage-sans-traits",
     "type": "mutations",
     "label": "Visage sans traits",
-    "desc": "Gagne le Trait de créature Peur 2",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Visage sans traits¹",
+          "col": "Effets",
+          "sum": "1853d20de75af5d0"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -1921,7 +2298,20 @@
     "id": "souffle-du-feu",
     "type": "mutations",
     "label": "Souffle du feu",
-    "desc": "Gagne le Trait de créature Souffle 5 (Feu)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Souffle du feu",
+          "col": "Effets",
+          "sum": "81270807f8c5adc8"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -1942,7 +2332,20 @@
     "id": "exophtalmie",
     "type": "mutations",
     "label": "Exophtalmie",
-    "desc": "+10 Initiative",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Exophtalmie¹",
+          "col": "Effets",
+          "sum": "a81bc0ec6772d79f"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -1961,7 +2364,20 @@
     "id": "peau-ardente",
     "type": "mutations",
     "label": "Peau ardente",
-    "desc": "Les créatures ou les objets qui vous touchent\nphysiquement doivent réussir un Test\nd'Athlétisme ou gagner un État En flammes",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Peau ardente³",
+          "col": "Effets",
+          "sum": "9aeef4f8a19df8c3"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Note 3 : ne peut pas être dissimulée.",
     "effects": [
@@ -2001,7 +2417,7 @@
         }
       }
     ],
-    "maison": "Lecture maison : « vous touchent physiquement » = toute touche de corps à corps ; Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 12 l.78), #6026.",
+    "maison": "Lecture maison : « vous touchent physiquement » = toute touche de corps à corps ; Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 12 l.77), #6026.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2011,7 +2427,20 @@
     "id": "carapace",
     "type": "mutations",
     "label": "Carapace",
-    "desc": "+1 Point d'Armure sur deux Localisations\nau hasard",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Carapace¹",
+          "col": "Effets",
+          "sum": "7ff5c3e196a826ea"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "+1 Point d'Armure sur DEUX Localisations tirées au hasard (jet de Localisation à la création de la mutation, pas toutes les Localisations) — non exprimable par un op:ap fixe. Note 1 : peut être dissimulée seulement par des vêtements.",
     "source": {
@@ -2023,7 +2452,20 @@
     "id": "griffes",
     "type": "mutations",
     "label": "Griffes",
-    "desc": "Les mains comptent comme une Arme aux\nDégâts équivalents à votre Bonus de Force",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Griffes³",
+          "col": "Effets",
+          "sum": "be655e71807b5844"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2065,7 +2507,20 @@
     "id": "crete-sur-la-tete",
     "type": "mutations",
     "label": "Crête sur la tête",
-    "desc": "Gagne le Talent Attirant avec les mutants\net les hommes-bêtes",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Crête sur la tête³",
+          "col": "Effets",
+          "sum": "6fe49bb4b801df19"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2080,7 +2535,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.83 ; table p. 66 : EDOC 13 l.125"
+      "note": "EDOC 12 l.82 ; table p. 66 : EDOC 13 l.125"
     }
   },
   {
@@ -2106,7 +2561,20 @@
     "id": "bras-elastiques",
     "type": "mutations",
     "label": "Bras élastiques",
-    "desc": "Vous pouvez considérer toute arme de\ncorps à corps comme ayant une Allonge de\ndeux pas supérieure",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Bras élastiques",
+          "col": "Effets",
+          "sum": "59a470e36b708252"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Allonge +2 pas sur toute arme de corps à corps tenue — règle d'Allonge contextuelle, non exprimable par un GameOp passif (dépend de l'arme équipée).",
     "source": {
@@ -2118,7 +2586,20 @@
     "id": "mauvais-oeil",
     "type": "mutations",
     "label": "Mauvais œil",
-    "desc": "Vous pouvez lancer le Sort Mauvais œil\n(page 255 du Livre de Règles) en dépensant\nun Point de Chance, sans faire de test ;\nvous subissez immédiatement les effets\nd'une Incantation imparfaite mineure (page\n234 du Livre de Règles)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Mauvais œil³",
+          "col": "Effets",
+          "sum": "b814ccb96dccd2fa"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Effet déclenché/actif : permet de lancer le Sort Mauvais œil en dépensant un Point de Chance, sans Test, puis subir une Incantation imparfaite mineure — dette #459 (action optionnelle payée en Chance). Note 3 : ne peut pas être dissimulée.",
     "source": {
@@ -2130,7 +2611,20 @@
     "id": "oeil-pedoncule",
     "type": "mutations",
     "label": "Œil pédonculé",
-    "desc": "Voit par dessus ou autour des obstacles",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Œil pédonculé³",
+          "col": "Effets",
+          "sum": "7fa75c6abc90619f"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Avantage perceptif (voir par-dessus/autour des obstacles) — situationnel, non exprimable par un GameOp passif. Note 3 : ne peut pas être dissimulée.",
     "source": {
@@ -2161,7 +2655,20 @@
     "id": "fourrure",
     "type": "mutations",
     "label": "Fourrure",
-    "desc": "Vous ne souffrez plus des effets de\nl'Exposition aux climats froids, mais les\neffets de l'Exposition aux climats chauds\nsont doublés (WFJDR, page 181)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Fourrure³",
+          "col": "Effets",
+          "sum": "4ca424e44dd8925b"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Immunité à l'Exposition aux climats froids ; effets de l'Exposition aux climats chauds doublés. Règle d'environnement (Exposition) hors moteur de combat — laissée en note. Note 3 : ne peut pas être dissimulée.",
     "source": {
@@ -2173,7 +2680,20 @@
     "id": "branchies",
     "type": "mutations",
     "label": "Branchies",
-    "desc": "Vous pouvez respirer sous l'eau",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Branchies¹",
+          "col": "Effets",
+          "sum": "ff2b70b43a701391"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Vous pouvez respirer sous l'eau",
     "source": {
@@ -2185,7 +2705,20 @@
     "id": "sans-tete",
     "type": "mutations",
     "label": "Sans tête",
-    "desc": "Gagne le Trait de créature Peur 2, les coups portés à la tête sont considérés comme ratés",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Sans tête³",
+          "col": "Effets",
+          "sum": "3d289e513487aaa4"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2211,7 +2744,20 @@
     "id": "sauteur",
     "type": "mutations",
     "label": "Sauteur",
-    "desc": "Votre Mouvement est réduit de 2, et ne peut être augmenté ; gagne le Trait de créature Bond",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Sauteur³",
+          "col": "Effets",
+          "sum": "952dc5e28feadd27"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2235,7 +2781,20 @@
     "id": "longs-bras",
     "type": "mutations",
     "label": "Longs bras",
-    "desc": "Si vous et votre opposant avez des armes de même Allonge, votre arme est considérée comme plus longue (Livre de Règles p 297)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Longs bras³",
+          "col": "Effets",
+          "sum": "fbe43ffcad4c247d"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Si vous et votre opposant avez des armes de même Allonge, votre arme est considérée comme plus longue (Livre de Règles p 297)",
     "source": {
@@ -2247,7 +2806,20 @@
     "id": "longues-jambes",
     "type": "mutations",
     "label": "Longues jambes",
-    "desc": "+2 Mouvement",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Longues jambes³",
+          "col": "Effets",
+          "sum": "79e6c825e2ff82ee"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2264,7 +2836,20 @@
     "id": "long-cou",
     "type": "mutations",
     "label": "Long cou",
-    "desc": "La moitié des coups au corps sont des coups à la tête",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Long cou³",
+          "col": "Effets",
+          "sum": "1704b5415a06c530"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "La moitié des coups au corps sont des coups à la tête.",
     "source": {
@@ -2276,7 +2861,20 @@
     "id": "bras-multiples",
     "type": "mutations",
     "label": "Bras multiples",
-    "desc": "Gagne une Attaque gratuite",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Bras multiples³",
+          "col": "Effets",
+          "sum": "f7e2ffb84259f36b"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Gagne une Attaque gratuite (octroi conditionnel d'une attaque supplémentaire — à modéliser via grantFreeAttack).",
     "source": {
@@ -2288,7 +2886,20 @@
     "id": "jambes-multiples",
     "type": "mutations",
     "label": "Jambes multiples",
-    "desc": "+1 Mouvement",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Jambes multiples³",
+          "col": "Effets",
+          "sum": "15893b50075e823f"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2305,7 +2916,20 @@
     "id": "oeil-unique",
     "type": "mutations",
     "label": "Œil unique",
-    "desc": "-20 CT",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Œil unique¹",
+          "col": "Effets",
+          "sum": "750848c6207e9905"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2323,7 +2947,20 @@
     "id": "visage-difforme",
     "type": "mutations",
     "label": "Visage difforme",
-    "desc": "Gagne le Trait de créature Peur 1 ; les Personnages, qui tentent de déterminer si vous mentez, subissent une pénalité de -20 à leur Intuition.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Visage difforme¹",
+          "col": "Effets",
+          "sum": "7e02b68601cc09b9"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2344,7 +2981,20 @@
     "id": "couleurs-changeantes",
     "type": "mutations",
     "label": "Couleurs changeantes",
-    "desc": "Gagne le Trait de créature Perturbant",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Couleurs changeantes³",
+          "col": "Effets",
+          "sum": "aeca373a6f56af2f"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2363,7 +3013,20 @@
     "id": "tete-de-mort",
     "type": "mutations",
     "label": "Tête de mort",
-    "desc": "Gagne le Trait de créature Peur 2",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Tête de mort¹",
+          "col": "Effets",
+          "sum": "1853d20de75af5d0"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2383,7 +3046,20 @@
     "id": "peau-herissee-de-pointes",
     "type": "mutations",
     "label": "Peau hérissée de pointes",
-    "desc": "Ne peut pas porter d'armure, +1 Point d'Armure sur toutes les Localisations gagne une attaque gratuite (Trait de créature Arme +4) en faisant une Charge.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Peau hérissée de pointes¹",
+          "col": "Effets",
+          "sum": "f7781a5fd272b176"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2401,7 +3077,20 @@
     "id": "mains-et-pieds-a-ventouses",
     "type": "mutations",
     "label": "Mains et pieds à ventouses",
-    "desc": "Gagne le Trait de créature Grimpant",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Mains et pieds à ventouses¹",
+          "col": "Effets",
+          "sum": "e6b96c51430d0d9c"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2420,7 +3109,20 @@
     "id": "queue",
     "type": "mutations",
     "label": "Queue",
-    "desc": "Gagne le Trait de créature Attaque caudale +3\n-10 Dex ; -10 Soc ; +1 Point d'Armure à toutes les Localisations",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Queue¹",
+          "col": "Effets",
+          "sum": "fa45e29dc4ba8778"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2440,7 +3142,20 @@
     "id": "peau-transparente",
     "type": "mutations",
     "label": "Peau transparente",
-    "desc": "Gagne le Trait de créature Peur 2",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Peau tranparente³",
+          "col": "Effets",
+          "sum": "1853d20de75af5d0"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2460,7 +3175,20 @@
     "id": "bicephale",
     "type": "mutations",
     "label": "Bicéphale",
-    "desc": "Gagne le Talent Ambidextre",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Bicéphale³",
+          "col": "Effets",
+          "sum": "8d55dd8e166a4801"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2479,7 +3207,20 @@
     "id": "peau-etrange",
     "type": "mutations",
     "label": "Peau étrange",
-    "desc": "Couleur, ou texture, inhabituelle : orange, rayée, tachetée, à pustules, etc",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Peau étrange³",
+          "col": "Effets",
+          "sum": "4f44cd1286bef411"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Couleur, ou texture, inhabituelle : orange, rayée, tachetée, à pustules, etc (purement esthétique, aucun effet de jeu chiffré).",
     "source": {
@@ -2491,7 +3232,20 @@
     "id": "malefrenesie",
     "type": "mutations",
     "label": "Malefrénésie",
-    "desc": "Gagne le Trait de créature Frénésie, quand vous êtes en Frénésie, gagnez temporairement une autre mutation aléatoire",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Malefrénésie",
+          "col": "Effets",
+          "sum": "5af839b8fee7b37f"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2511,7 +3265,20 @@
     "id": "pieds-palmes",
     "type": "mutations",
     "label": "Pieds palmés",
-    "desc": "Gagne le Trait de créature Amphibie",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Pieds palmés¹",
+          "col": "Effets",
+          "sum": "fe064d6c7e972ab9"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2530,7 +3297,20 @@
     "id": "ailes",
     "type": "mutations",
     "label": "Ailes",
-    "desc": "Gagne le Trait de créature Vol 60",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Ailes¹",
+          "col": "Effets",
+          "sum": "dd5e9fc61a58e057"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2550,7 +3330,20 @@
     "id": "tete-bestiale-ours",
     "type": "mutations",
     "label": "Tête bestiale (Ours)",
-    "desc": "1 Point d'Armure à la tête ; gagne le Trait de créature Morsure +9",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Ours",
+          "col": "Effets",
+          "sum": "b210daf1323e643e"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2575,7 +3368,20 @@
     "id": "tete-bestiale-sanglier",
     "type": "mutations",
     "label": "Tête bestiale (Sanglier)",
-    "desc": "+1 Point d'Armure à la tête ; gagne le Trait de créature Cornes (Défenses)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Sanglier",
+          "col": "Effets",
+          "sum": "38766bd192ddb862"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2600,7 +3406,20 @@
     "id": "tete-bestiale-taureau",
     "type": "mutations",
     "label": "Tête bestiale (Taureau)",
-    "desc": "+1 Point d'Armure à la tête ; gagne le Trait de créature Cornes",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Taureau",
+          "col": "Effets",
+          "sum": "06c5e49396306466"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2624,7 +3443,20 @@
     "id": "tete-bestiale-aigle",
     "type": "mutations",
     "label": "Tête bestiale (Aigle)",
-    "desc": "Gagne le Trait de créature Morsure +4",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Aigle",
+          "col": "Effets",
+          "sum": "651e24e566125ed0"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2644,7 +3476,20 @@
     "id": "tete-bestiale-rat",
     "type": "mutations",
     "label": "Tête bestiale (Rat)",
-    "desc": "Gagne le Trait de créature Morsure +3 et Infecté",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Rat",
+          "col": "Effets",
+          "sum": "0e032c215164a88e"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2670,7 +3515,20 @@
     "id": "tete-bestiale-araignee-geante",
     "type": "mutations",
     "label": "Tête bestiale (Araignée géante)",
-    "desc": "Gagne le Trait de créature Morsure +3 et Venin (Intermédiaire)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Araignée géante",
+          "col": "Effets",
+          "sum": "1472041c28dfbbaf"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2697,7 +3555,20 @@
     "id": "tete-bestiale-chevre",
     "type": "mutations",
     "label": "Tête bestiale (Chèvre)",
-    "desc": "Gagne le Trait de créature Cornes",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Chèvre",
+          "col": "Effets",
+          "sum": "5c4a25599ad82cec"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2716,7 +3587,20 @@
     "id": "tete-bestiale-loup",
     "type": "mutations",
     "label": "Tête bestiale (Loup)",
-    "desc": "+1 Point d'Armure à la tête ; gagne le Trait de créature Morsure +6 ; gagne le Talent Sens aiguisé (Odorat)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Loup",
+          "col": "Effets",
+          "sum": "3bdd4bb7109a0536"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2748,7 +3632,20 @@
     "id": "tete-bestiale-serpent",
     "type": "mutations",
     "label": "Tête bestiale (Serpent)",
-    "desc": "+1 Point d'Armure à la tête ; gagne les Traits de créature Morsure +3 et Venin (Accessible)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Serpent",
+          "col": "Effets",
+          "sum": "1ffb2b709c5f4cc1"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2780,7 +3677,20 @@
     "id": "ecailles-epineuses-edoc",
     "type": "mutations",
     "label": "Écailles épineuses",
-    "desc": "-10 Dex ; -10 Soc ; +1 Point d'Armure à toutes les Localisations",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Écailles épineuses¹",
+          "col": "Effets",
+          "sum": "4536faf44c465ad7"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2808,7 +3718,20 @@
     "id": "trois-yeux",
     "type": "mutations",
     "label": "Trois yeux",
-    "desc": "Gagne le Talent Sens aiguisé (Vue)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Trois yeux¹",
+          "col": "Effets",
+          "sum": "3e2f77def3d22609"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {

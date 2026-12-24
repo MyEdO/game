@@ -277,7 +277,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const porteur = mk({ id: 'po' });
     const victime = mk({ id: 'vi' });
     const flow: Flow = {
-      kind: 'choix', invite: 'Renverser', coutEnAvantage: 2,
+      kind: 'choix', invite: 'Renverser', cout: { en: 'avantage', points: 2 },
       oui: {
         kind: 'test',
         test: { characteristic: 'force', skill: { id: 'athletisme' } },
@@ -301,7 +301,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
       etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' } }] } },
         {
-          kind: 'choix', invite: 'Ouvrir la plaie', coutEnAvantage: 1,
+          kind: 'choix', invite: 'Ouvrir la plaie', cout: { en: 'avantage', points: 1 },
           oui: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' } }] } },
         },
       ],

@@ -9,6 +9,7 @@
 import { findTableEntry, tableOuverte } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
 /** La table de Progression du catalogue (`navalProgression`) telle que `findTableEntry` la lit (`tableOuverte`) :
@@ -46,5 +47,6 @@ export function resolveShipManeuver(
   navTestDR: number, baseM: number, manoeuvre: number, extraDR: number | undefined = 0, cat: Catalogue = catalogueDuProcessus(),
 ): ShipManeuverOutcome {
   const dr = navTestDR + manoeuvre + extraDR;
-  return { dr, movement: progressionMovement(baseM, dr, cat), label: findTableEntry(progression(cat), dr).desc };
+  const bande = findTableEntry(progression(cat), dr);
+  return { dr, movement: progressionMovement(baseM, dr, cat), label: garanti(bande.desc, bande.id, 'texte de la progression matérialisé') };
 }

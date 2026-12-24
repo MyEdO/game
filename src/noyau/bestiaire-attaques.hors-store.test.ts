@@ -29,8 +29,8 @@ const SOURCE = { book: 'livre-de-test', page: 1 };
 const blesse = (amount: unknown): Manoeuvre['effects'] => [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }] } } }] as never;
 const BASE = { type: 'maneuvers', rendu: null, source: SOURCE, stake: 'Enjeu.', stakeForm: 'descripteur' } as const;
 const GERBE = {
-  ...BASE, id: 'gerbe-de-test', label: 'Gerbe de test', kind: 'vomi', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-tir', defense: 'esquive',
-  ciblage: 'toutAutour', range: { plus: 2 }, engage: true, coutDeplacement: true, delaiHeures: 12, effects: blesse(3),
+  ...BASE, id: 'gerbe-de-test', label: 'Gerbe de test', kind: 'vomi', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-tir', difficulty: 'facile', defense: 'esquive',
+  ciblage: 'toutAutour', range: { plus: 2 }, ouverte: { kind: 'engaged' }, mouvement: 'entier', delaiHeures: 12, effects: blesse(3),
 } as Manoeuvre;
 const CRI = {
   ...BASE, id: 'cri-de-test', label: 'Cri de test', kind: 'hurlement', activation: 'free', coutEnAvantage: 1, modeDAvantage: 'tout', defense: 'resist',
@@ -80,13 +80,16 @@ function poser(...combatants: Combatant[]): void {
 const blessures = (...ids: string[]) => ids.map((id) => vif(id).wounds.current);
 
 describe('zone engagée, au prix de l’Action et du Mouvement, à délai (CRB 115 l.374)', () => {
-  const offerte = () => availableAttacks(g().scene, vif('h'), g().battle!, g().catalogue).some((o) => o.id === GERBE.id);
-  const mele = (engage = true) => poser(
-    combattant({ id: 'h', pos: { x: 2, y: 2 }, traits: [{ id: 'gerbe-trait' }], engagedWith: engage ? ['e'] : [], characteristics: { 'capacite-de-tir': 60 } as never }),
-    combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, engagedWith: engage ? ['h'] : [] }),
-    combattant({ id: 'loin', kind: 'ennemi', pos: { x: 8, y: 2 } }),
-  );
-  const cracher = () => { g().lancerLAttaqueDeZone('vomi'); deDeCombat(95); avanceEtapeCascade(g, () => 5); };
+  const offerte = () => availableAttacks(g().scene, vif('h'), g().battle!, g().catalogue).some((o) => o.id === GERBE.id && !o.refus);
+  const mele = (engage = true) => {
+    poser(
+      combattant({ id: 'h', pos: { x: 2, y: 2 }, traits: [{ id: 'gerbe-trait' }], engagedWith: engage ? ['e'] : [], characteristics: { 'capacite-de-tir': 60 } as never }),
+      combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, engagedWith: engage ? ['h'] : [] }),
+      combattant({ id: 'loin', kind: 'ennemi', pos: { x: 8, y: 2 } }),
+    );
+    if (engage) banc.setState({ battle: { ...g().battle!, engageAuDebutDuTour: 'h' } });
+  };
+  const cracher = () => { g().lancerLAttaqueDeZone(GERBE.id); deDeCombat(95); avanceEtapeCascade(g, () => 5); };
 
   it('ne s’offre qu’Engagé, avant tout mouvement', () => {
     mele(false);
@@ -99,7 +102,7 @@ describe('zone engagée, au prix de l’Action et du Mouvement, à délai (CRB 1
 
   it('ouvre le Test de l’attaquant, touche autour de lui, prend l’Action et le Mouvement', () => {
     mele();
-    g().lancerLAttaqueDeZone('vomi');
+    g().lancerLAttaqueDeZone(GERBE.id);
     expect(g().pendingCascade?.participants[0]).toMatchObject({ kind: 'manoeuvre', actorId: 'h', difficulty: 'facile', meta: { attaque: GERBE.id, avantage: 0 } });
     expect(g().battle!.acted).toBe(false);
     deDeCombat(95);
@@ -109,7 +112,7 @@ describe('zone engagée, au prix de l’Action et du Mouvement, à délai (CRB 1
 
   it('non offerte, l’exécution ne joue rien', () => {
     mele(false);
-    g().lancerLAttaqueDeZone('vomi');
+    g().lancerLAttaqueDeZone(GERBE.id);
     expect(g().pendingCascade).toBeNull();
   });
 
@@ -137,15 +140,15 @@ describe('zone engagée, au prix de l’Action et du Mouvement, à délai (CRB 1
 });
 
 it('le critique d’une manœuvre va à la Localisation qu’elle nomme, au corps sinon (CRB 115 l.118)', () => {
-  const localisation = (id: string) => {
+  const localisation = (id: string, cri: Manoeuvre) => {
     poser(combattant({ id: 'h', pos: { x: 2, y: 2 }, advantage: elanFixe(1), traits: [{ id }] }),
       combattant({ id: 'e', kind: 'ennemi', important: true, pos: { x: 4, y: 2 }, wounds: { ...blessuresDeBase(20), current: 2 } }));
-    g().lancerLAttaqueDeZone('hurlement');
+    g().lancerLAttaqueDeZone(cri.id);
     draineCascade(g, 20);
     const subis = garanti(vif('e').critEntriesSuffered, 'e', 'critiques subis');
     return subis.map((c) => garanti(CAT5['criticals.json'].find((t) => t.entries.some((x) => x.id === c)), c, 'critique').localisation);
   };
-  expect([localisation('cri-trait'), localisation('cri-sans-lieu')]).toEqual([['tete'], ['corps']]);
+  expect([localisation('cri-trait', CRI), localisation('cri-sans-lieu', CRI_SANS_LIEU)]).toEqual([['tete'], ['corps']]);
 });
 
 it('le Momentum que la manœuvre dépense ne vaut plus Avantage à son Test, celui d’un geste gratuit oui (CRB 115 l.58 ; CRB 037 l.13)', () => {

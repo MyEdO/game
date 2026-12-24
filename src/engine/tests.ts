@@ -16,7 +16,7 @@ import { type TestPolicy, getTestPolicy } from './testPolicy';
 import type { Coeur } from './modeleDeProgression';
 import type { SeuilsDesPaliers } from './politiqueDuCoeur';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { ActiviteDuTest } from './flowCore';
 import type { TestDesigne } from './skills';
@@ -221,6 +221,14 @@ export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine
   return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
 }
 
+/** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand
+ *  il élimine un poison, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`). DPG 19 l.103 ;
+ *  LDB 16 l.86 ; LDB 21 l.54 */
+export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych'>, cat: Catalogue): boolean {
+  if (vise === q.contexte) return true;
+  return vise === 'etat' && (q.contexte === 'poison' || (q.psych !== undefined && entreeDe('psychologies', q.psych, cat)?.failCondition !== undefined));
+}
+
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */
 export interface OrigineDuJet { readonly relance?: true; readonly forcee?: true }
 
@@ -378,6 +386,19 @@ export function rejeuSansLaLigne(
   const r = rejoue(sans, retiree ? solde + 1 : solde);
   const horsCible = t.sl - rejoue(avec, solde).sl;
   return horsCible ? bumpSL(r, horsCible, policy) : r;
+}
+
+/** Le dé naturel du jet posé `t` relu contre `cible`, à la valeur nue `base` : l'Avantage et le Désavantage des sources de
+ *  la cible y rejouent (`moduleParLeSolde`), sans porteur relu ni jet observé. CRB 024 l.50-54 */
+export function relireContre(t: JetPose, cible: Cible, base: number, cat: Catalogue): TestResult {
+  const policy = getTestPolicy(cat);
+  const de = t.deNaturel ?? t.roll;
+  const solde = soldeDesSources(cible.sources);
+  const m = moduleParLeSolde(de, cible, solde, policy);
+  return {
+    ...evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr }), base, policy, cat),
+    ...(m.dr ? { drDAvantage: enDR(m.dr) } : {}), ...(m.roll !== de ? { deNaturel: de } : {}), ...(solde ? { soldeDAvantage: solde } : {}),
+  };
 }
 
 /** Le d100 jeté pour `jet` contre `cible` (LDB 12 l.7-13). */
@@ -539,16 +560,16 @@ export function issueModulee(
   return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr + dr, reussite: cible.reussite + reussite }), base, policy, cat);
 }
 
-/** La probabilité de réussir un Test de cible `cible` (avant bornage) : la part des cent jets que `evaluateTest`
- *  réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé (`issueModulee`) par la modulation reçue, ou par
- *  les seules sources de la cible. CRB 024 l.50-54 */
+/** La probabilité de réussir un Test de cible `cible` (avant bornage) au DR exigé `requis` (`auDRRequis`) : la part des
+ *  cent jets que `evaluateTest` réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé (`issueModulee`) par
+ *  la modulation reçue, ou par les seules sources de la cible. CRB 024 l.50-54 */
 export function probabiliteDeReussite(
   cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-  { solde = soldeDesSources(cible.sources), dr = 0, office }: Partial<ModulationDuJet> = {},
+  { solde = soldeDesSources(cible.sources), dr = 0, office }: Partial<ModulationDuJet> = {}, requis = 0,
 ): number {
   const p = policy ?? getTestPolicy(cat);
   let reussis = 0;
-  for (let r = 1; r <= 100; r++) if (issueModulee(r, cible, { solde, dr, office }, undefined, p, cat).success) reussis++;
+  for (let r = 1; r <= 100; r++) if (auDRRequis(issueModulee(r, cible, { solde, dr, office }, undefined, p, cat), requis)) reussis++;
   return reussis / 100;
 }
 
@@ -916,16 +937,17 @@ export function clampTarget(
 
 /** Un Round d'un Test ÉTENDU ; `sl` est le DR que le Round apporte au cumul, planché par `policy.etendu.drMinimum`
  *  (`isDouble` : le double du jet du Round, plancher `policy.paliers.stupefiant` sous `policy.etendu.critique`), `total` le cumul que garde le Round
- *  suivant, réglés par `policy.etendu` : un cumul sous 0 `repart` de 0 ou `echoue`, que `total` garde. LDB 12 l.170-185 ;
- *  CRB 076 l.111-113 */
+ *  suivant, réglés par `policy.etendu` : un cumul sous 0 `repart` de 0 ou `echoue`, que `total` garde ; `drDouble`, le DR
+ *  d'une réussite s'ajoute deux fois. LDB 12 l.170-185 ; CRB 076 l.111-113 ; CRB 021 l.608 */
 export function extendedTestStep(
   prev: number,
-  r: { success: boolean; sl: number; isDouble: boolean },
+  r: { success: boolean; sl: number; isDouble: boolean; drDouble?: boolean },
   drCible: number,
   policy: TestPolicy,
 ): { total: number; done: boolean; repart: boolean; echoue: boolean; sl: number } {
   const plancher = r.isDouble && policy.etendu.critique ? policy.paliers.stupefiant : 1;
-  const sl = policy.etendu.drMinimum ? (r.success ? Math.max(plancher, r.sl) : Math.min(-plancher, r.sl)) : r.sl;
+  const compte = policy.etendu.drMinimum ? (r.success ? Math.max(plancher, r.sl) : Math.min(-plancher, r.sl)) : r.sl;
+  const sl = r.drDouble && r.success ? 2 * compte : compte;
   const brut = prev + sl;
   if (policy.etendu.sousZero === 'echoue') return { total: brut, done: brut >= drCible, repart: false, echoue: brut < 0, sl };
   const total = Math.max(0, brut);
@@ -936,7 +958,7 @@ export function extendedTestStep(
  *  l'indice dans `jets` du jet qui atteint la cible, absent quand aucun ne l'atteint. LDB 12 l.170-185 ; CRB 076 l.111-113 */
 export function extendedTestSteps(
   prev: number,
-  jets: readonly { success: boolean; sl: number; isDouble: boolean }[],
+  jets: readonly Parameters<typeof extendedTestStep>[1][],
   drCible: number,
   policy: TestPolicy,
 ): { total: number; done: boolean; echoue: boolean; cloture?: number } {

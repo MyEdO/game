@@ -34,7 +34,8 @@ import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { auPlus } from './formule';
 import { type Formula, type GameOp } from './ops';
 import { isStructure, isEngin, isInanimate } from './structures';
-import { isVehicle, estNavire } from './coque';
+import { isVehicle, type CoqueEnVoie } from './coque';
+import { tableDeLaCoque } from './shipBuild';
 import { usesSuddenDeath } from './conditions';
 import { immuniseAuxCritiques } from './immunites';
 
@@ -191,7 +192,7 @@ export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcess
 }
 
 /** Porteur d'une Blessure critique : le régime qui compte les Critiques d'un coup. */
-export type Porteur = 'personnage' | 'immunise' | 'structure' | 'navire' | 'vehicule-routier' | 'inerte';
+export type Porteur = 'personnage' | 'immunise' | 'structure' | 'coque' | 'inerte';
 /** Ce qui ouvre une Blessure critique : le Coup Critique (LDB 13 l.183, LDB 14 l.3 ; en `aa`, le passage à 0
  *  d'un Personnage, AA 07 l.34, l.36, l.38 ; #1595 c.6226467544), le dépassement des Blessures (LDB 13 l.161,
  *  LDB 18 l.23 ; EDOC 07 l.334), un coup sur une coque à 0 (AA 10 l.114 ; MDG 13 l.656), ou une règle qui l'impose
@@ -261,9 +262,8 @@ const jamais = (): boolean => false;
 export const REGIMES_DE_PORTEUR: Record<Porteur, RegimeDePorteur> = {
   personnage: { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: (jeu) => (jeu === 'aa' ? 1 : 2), coupCritiqueNu: (jeu) => jeu !== 'aa', relance: true, passageAZeroEstCoupCritique: (jeu) => jeu === 'aa', fenetre: true, clore: true },
   structure: { aZeroToutCoup: true, coupCritiqueCompte: (lost, current) => lost >= current * 0.25, depassement: false, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: false },
-  navire: { aZeroToutCoup: true, coupCritiqueCompte: toujours, depassement: false, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
   immunise: { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
-  'vehicule-routier': { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
+  coque: { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
   inerte: { aZeroToutCoup: false, coupCritiqueCompte: jamais, depassement: false, plafond: () => 0, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
 };
 
@@ -274,18 +274,21 @@ export function porteurDeCritique(
   c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label' | 'traits'>, cat: Catalogue = catalogueDuProcessus(),
 ): Porteur {
   if (isStructure(c)) return 'structure';
-  if (isVehicle(c)) return estNavire(c, cat) ? 'navire' : 'vehicule-routier';
+  if (isVehicle(c)) return 'coque';
   if (isInanimate(c) || isEngin(c)) return 'inerte';
   const forme = c.bodyShape ?? 'humanoide';
   if (EST_UN_PERSONNAGE.has(forme)) return immuniseAuxCritiques(c, cat) ? 'immunise' : 'personnage';
   throw new Error(`porteurDeCritique : « ${c.label} » (forme « ${forme} ») n'a pas de ligne dans REGIMES_DE_PORTEUR.`);
 }
 
-/** Le régime d'un porteur, pour les lecteurs du store (fenêtre, plafond). */
+/** Le régime d'un porteur, celui d'une coque sous la règle de sa table. MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334 */
 export function regimeDePorteur(
-  c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label' | 'traits'>, cat: Catalogue = catalogueDuProcessus(),
+  c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label' | 'traits'> & CoqueEnVoie, cat: Catalogue = catalogueDuProcessus(),
 ): RegimeDePorteur {
-  return REGIMES_DE_PORTEUR[porteurDeCritique(c, cat)];
+  const porteur = porteurDeCritique(c, cat);
+  const regime = REGIMES_DE_PORTEUR[porteur];
+  const critiqueAZero = porteur === 'coque' ? tableDeLaCoque(c, cat)?.critiqueAZero : undefined;
+  return critiqueAZero ? { ...regime, aZeroToutCoup: critiqueAZero === 'toutCoup', depassement: critiqueAZero === 'depassement' } : regime;
 }
 
 /** La Localisation de la Blessure critique se relance-t-elle ? SEUL prédicat, lu à la naissance du coup ;

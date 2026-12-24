@@ -4,9 +4,21 @@ import type { TestDesigne } from '../engine/skills';
 import type { EntreeDuJournal, IssueSansFenetre } from '../engine/journal';
 import type { RNG } from '../engine/dice';
 import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
-import { resolveOpposed, rollTest, type CeQueTeste, type JetDeTest, type OpposedResult, type TestResult } from '../engine/tests';
-import { catalogueDu } from '../engine/catalogueDu';
+import {
+  jeterLeTest,
+  resolveOpposed,
+  rollTest,
+  type CeQueTeste,
+  type Cible,
+  type JetDeTest,
+  type OpposedResult,
+  type TestResult,
+  type Verdict,
+} from '../engine/tests';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
+import { battleRng } from './battleRng';
+import { catalogueDu } from '../engine/catalogueDu';
 import { refusePorte, surfaceOf } from './rollSeam';
 import { jouerLIssueDuTest } from './triggeredEffects';
 
@@ -56,3 +68,9 @@ export function reagirSansFenetre(
 /** Le jet d'un Test sans porteur, l'entrave ou l'objet qui veille : personne n'en joue l'issue. */
 export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG): TestResult =>
   rollTest({ porteur: null, teste }, value, difficulty, rng, 0, undefined, catalogueDu(get()));
+
+/** Le Test SECRET (`FlowTest.secret`), que la règle tire à l'insu des joueurs, son jeteur piloté ou non : aucune surface, aucune
+ *  influence, aucun événement de Test, et l'appelant n'apprend que s'il est réussi au DR `requis`. LDB 23 l.118 ; CRB 048 l.90 */
+export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat: Catalogue): Verdict {
+  return issueDeTest(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), { requis }, cat).reussi;
+}

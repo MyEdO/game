@@ -70,6 +70,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['amour', 'trait psy ciblé (parsePsychTraits)'],
   ['camaraderie', 'trait psy ciblé (parsePsychTraits)'],
   ['phobie', 'trait psy ciblé ≈ Peur 1 (parsePsychTraits)'],
+  ['longue-barbe', '+10 aux Tests qui évitent ou retirent un État (op `testMod`, contexte `etat`) ; Standing +1, Or 1 au moins, auprès des Nains (op `statusMod`)'],
   ['immunite-psychologique', 'psychImmune (parsePsychTraits)'],
   // Afflictions transmises — engine/disease.ts + noyau/corruptionFlow.ts
   ['maladie', 'contraction post-combat (disease.ts — Lot D) ; arg = la maladie (rats/skavens : fievre-du-rongeur)'],
