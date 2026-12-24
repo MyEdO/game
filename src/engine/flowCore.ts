@@ -55,6 +55,7 @@ import type { CharKey, Combatant, Difficulty, EffectSource, HitLocation } from '
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estOpAChoix } from './opAChoix';
+import { presenceDuGuet } from './effectifs';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { drLu, valeurNonLiee, type DrsDuCtx } from './formule';
 import { trouveDans } from './milieux';
@@ -579,7 +580,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
     }
-    case 'presenceDuGuet': return lieuDeLaCondition(cond.lieu, ctx.monde)?.presenceDuGuet !== undefined;
+    case 'presenceDuGuet': return presenceDuGuet(lieuDeLaCondition(cond.lieu, ctx.monde)) !== undefined;
     case 'lotsIllicites': {
       if (!ctx.monde || (cond.couverts && !ctx.monde.cargaisonCouverte())) return false;
       const seuil = cond.nature ? rangDeLaNature(cond.nature.id, ctx.monde.cat) : 0;
@@ -839,6 +840,10 @@ export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestP
  *  (`jouerLeGainDeCorruption`), et l'issue d'un Test (`jouerLIssueDuTest`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
 export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onGainDeCorruption', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST] as const satisfies readonly EffectTrigger[];
 
+/** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
+ *  clôture `echeancesDHorloge`). #7587 */
+export const DECLENCHEURS_SANS_DE = ['onWake', 'onOwnTestFailed'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
+
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
 
@@ -1077,7 +1082,7 @@ export const flowOffreUnChoixDOp = <E = EffectOp>(flow: Flow<E>): boolean => flo
  * (`runPureFlowLines` → `applyOps`), qui tirerait ses dés en silence — elle passe par le walker de
  * combat, dont le point d'application ANNONCE ses dés (`applyLeafOps`).
  */
-export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>, cat: Catalogue = catalogueDuProcessus()): boolean => flowPorteUneOp(flow, (o) => opDemandeUnDe(o, cat));
+export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => opDemandeUnDe(o));
 
 /** Le Flow accorde-t-il une ATTAQUE GRATUITE (op `grantFreeAttack`, à quelque profondeur) ? Un tel Flow
  *  cible un TIERS (le chargeur/la victime) et exige le contexte `freeAttack` → il est joué par le

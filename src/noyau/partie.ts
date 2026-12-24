@@ -169,7 +169,7 @@ export interface Partie {
    *  `marqueGagnee` n'en sort : il ne se compare qu'entre l'entrée et la sortie d'un appel. */
   relever: () => ResultatDeLAppel;
   /** Pose l'instantané de l'hôte (`appliquerLInstantane`) ; ses lignes se comptent contre le dernier instantané reçu,
-   *  jamais contre l'état local : au journal, l'écart de `lignesAuJournal` (borné à la fenêtre reçue) ; au journal de
+   *  jamais contre l'état local : au journal, les entrées dont le rang (`reperesDuJournal`) atteint son `lignesAuJournal` ; au journal de
    *  combat, la queue au-delà du dernier reçu si `combatsOuverts` n'a pas changé, le journal entier d'un autre combat.
    *  Chaque ligne de combat reçue qui nomme son entité pousse son geste, comme chez l'hôte. Le premier instantané, ou un
    *  `lignesAuJournal` qui recule (une autre partie), devient la référence sans ligne, ni geste, ni `marqueGagnee`. `neuve` et `autreScene` (`InstantaneApplique`) servent l'écran de l'hôte. */
@@ -328,8 +328,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       avant = marquesPortees();
       return { neuve, autreScene };
     }
-    const ecart = Math.min(etat.lignesAuJournal - precedent.lignesAuJournal, etat.journal.length);
-    for (const entree of etat.journal.slice(etat.journal.length - ecart)) lignes.push({ de: 'journal', entree, heure: etat.gameTime });
+    etat.journal.forEach((entree, i) => {
+      const { rang, heure } = etat.reperesDuJournal[i];
+      if (rang >= precedent.lignesAuJournal) lignes.push({ de: 'journal', entree, heure });
+    });
     const depuis = etat.combatsOuverts === precedent.combatsOuverts ? precedent.longueurDuCombat : 0;
     for (const evenement of combat.slice(depuis)) {
       lignes.push({ de: 'combat', evenement, heure: etat.gameTime });

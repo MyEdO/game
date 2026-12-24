@@ -5,14 +5,16 @@
  * la main. Chaînes HTML que dessine `trajet.css`.
  */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
-import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Jauge } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
-import { PAYSAGE_DU_SOIR } from './decision';
+import { decisionDuGroupe, PAYSAGE_DU_SOIR } from './decision';
 import { decorDeLArrivee, type Enceinte } from './decorDeLArrivee';
+import { decorDuMarche } from './decorDuMarche';
 import { ditDuHeros, partsDesBourses } from './commerce';
 import { dessinDuTrajet, VIGNETTES, type EauDuTrajet } from './dessinsDuTrajet';
-import { CADRES, auxPlaces, colonneAuxPlaces, ecran, place } from './ecran';
+import { CADRES, auxPlaces, colonneAuxPlaces, ecran, fenetreAuRole, place } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { choixDe, courantDe, de, estUneQuestion, estUnGeste, fenetreDuTest, fenetreHorsDuCombat, ligneDe, texteDe, textesDe, testeursDe } from './epreuve';
 import { escale } from './escale';
 import { bourse, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
@@ -23,8 +25,8 @@ import { d10 } from './marques';
 import { defile } from './pages';
 import { calque } from './paysage';
 import { recitDeLaScene } from './scene';
-import { ligne, rubrique, sousTitre, titre } from './textes';
-import { carteDeLaValeur, fenetreDeCombat } from './tour';
+import { glose, ligne, rubrique, sousTitre, titre } from './textes';
+import { carteDeLaValeur } from './tour';
 
 /** Le gabarit du trajet. */
 export const TRAJET = {
@@ -44,24 +46,19 @@ export const TRAJET = {
 } as const satisfies Gabarit;
 
 /** Ce que le kit écrit lui-même au trajet. */
-const MOTS = { journee: 'Dernière journée', avant: 'avant', postes: 'Postes de bord', enjeu: 'Ce que le Test décide', suite: 'Lancer la suite',
-  distance: 'Distance', manche: 'Test de la manche', chacun: 'Chacun son Test', posteApresPoste: 'poste après poste', suiteDetail: 'Lancer les tests restants automatiquement et avancer jusqu’à la prochaine décision.' };
+const MOTS = { journee: 'Dernière journée', avant: 'avant', postes: 'Postes de bord',
+  distance: 'Distance', manche: 'Test de la manche', poursuite: 'Poursuite' };
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 type Corps = readonly Element[];
 
-const de = <T extends Element['type']>(es: Corps, type: T) => es.filter((e): e is Extract<Element, { type: T }> => e.type === type);
-const choixDe = (es: Corps): Choix[] => es.filter((e): e is Choix => e.type === 'choix');
-const ligneDe = (es: Corps, id: string): Ligne | undefined => de(es, 'ligne').find((l) => l.id === id);
-const texteDe = (es: Corps, id: string): string => ligneDe(es, id)?.texte ?? '';
-const textesDe = (es: Corps = []): string => de(es, 'ligne').map((l) => l.texte).join(' ');
 
 /** L'objet du temps au cartouche : le ciel du moment dans son arche (`scene/ciel`), le jour, la date et le jour de route,
  *  la météo et le moment ; hors d'une scène du monde, la poursuite et sa manche. */
 export function tempsDuJour(z: Zones, d: DessinsDeLHote): string {
   const corps = z['fenetre.corps'] ?? [], jour = texteDe(corps, 'scene/jour'), course = courseDe(corps);
   if (!jour) {
-    return course ? cartouche({ icone: d.icone('voyage/a-pied'), nom: esc(textesDe(z['fenetre.titre'])), sous: esc(course.libelle), taille: 'titre', cle: 'titre', attrs: `id="titre" data-piece="cartouche" ${place(CADRES.cartouche)}` }) : '';
+    return course ? cartouche({ icone: d.icone('voyage/a-pied'), nom: MOTS.poursuite, sous: esc(course.libelle), taille: 'titre', cle: 'titre', attrs: `id="titre" data-piece="cartouche" ${place(CADRES.cartouche)}` }) : '';
   }
   const ciel = de(corps, 'paysage').find((e) => e.id === 'scene/ciel');
   const meteo = de(corps, 'icone').find((e) => e.id === 'scene/meteo');
@@ -85,9 +82,10 @@ export function recitDeLaJournee(corps: Corps, avis = ''): string {
 }
 
 /** Les points de la frise du trajet (`voyage/frise`), chacun sa part de la route. */
-const pointsDe = (corps: Corps) => de(corps, 'plan').find((e) => e.id === 'voyage/frise')?.points ?? [];
+const friseDe = (corps: Corps) => de(corps, 'plan').find((e) => e.id === 'voyage/frise');
+const pointsDe = (corps: Corps) => friseDe(corps)?.points ?? [];
 /** L'eau du trajet, par le relief de son paysage. */
-const eauDe = (corps: Corps): EauDuTrajet => {
+export const eauDe = (corps: Corps): EauDuTrajet => {
   const couches = de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.paysage ?? [];
   return couches.includes('relief-mer') ? 'mer' : couches.includes('relief-fleuve') ? 'fleuve-voie' : 'fleuve';
 };
@@ -133,8 +131,8 @@ const issuesDeLaCourse = ({ course: { issues: [aZero, auMax] }, max }: Course): 
 const friseDeLaCourse = (c: Course): string => frise({ part: c.courant / c.max, bornes: issuesDeLaCourse(c), trace: '#f3dc93', danger: true, reste: `${MOTS.distance} <b class="gothique">${c.courant}</b>` });
 
 /** L'état du navire (`bord/navire`) : chaque puce en ligne, celle qui se mesure (`part`) sur sa jauge, en deux colonnes ;
- *  le jour et les marins se lisent au cartouche. */
-export const etatDuNavire = (puces: readonly Puce[]): string => `<div class="etat-du-navire">${puces.filter((p) => p.id !== 'jour' && p.id !== 'marins').map((p) => ligne({
+ *  le jour et les marins se lisent au cartouche ; ce qui l'immobilise, en tête. */
+export const etatDuNavire = ({ elements }: Pick<Entite, 'elements'>): string => `<div class="etat-du-navire">${de(elements, 'ligne').map((l) => glose({ texte: esc(l.texte), variante: 'avertissement' })).join('')}${de(elements, 'puce').filter((p) => p.id !== 'jour' && p.id !== 'marins').map((p) => ligne({
   libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), format: 'nombre',
   ...(p.part === undefined ? {} : { variante: 'mesure', dessous: jauge(p.part, { teinte: 'or', taille: 'forte' }) }),
 })).join('')}</div>`;
@@ -150,7 +148,7 @@ const cadenceDuVoyage = (c: Choix): string => `<div class="cadence"><span class=
   plaque(esc(v.libelle), `${gesteDuBouton(v)} aria-pressed="${v.presse}"`, { armee: v.presse, fermee: v.refus !== null, titre: esc(v.refus ?? ''), taille: 'petite' })).join('')}</div></div>`;
 
 /** Les ids que l'écran place ailleurs qu'à la suite du texte. */
-const PLACES_AILLEURS = ['scene/', 'voyage/', 'evenement/', 'bord/', 'mer/temps', 'fleuve/', 'peril/', 'vignette/', 'relache/', 'cascade/enjeu', 'conseil/solde', 'recit/issue', 'recit/route', 'recit/duree', 'sorte', 'consequence/', 'poursuite/', 'heros/'];
+const PLACES_AILLEURS = ['scene/', 'voyage/', 'evenement/', 'bord/', 'mer/temps', 'fleuve/', 'vignette/', 'relache/', 'cascade/enjeu', 'conseil/solde', 'recit/issue', 'recit/route', 'recit/duree', 'sorte', 'consequence/', 'poursuite/', 'heros/'];
 /** Ce que le corps dit sans place à lui. */
 const resteDuCorps = (corps: Corps): Element[] => corps.filter((e) => e.type !== 'jet' && !PLACES_AILLEURS.some((p) => (p.endsWith('/') ? e.id.startsWith(p) : e.id === p)));
 
@@ -176,13 +174,13 @@ function arretDe(z: Zones, enTest: boolean, d: DessinsDeLHote): Arret | null {
   const nomme = textesDe(z['fenetre.etape']) || textesDe(z['fenetre.titre']);
   const jourDeRoute = texteDe(corps, 'scene/date').split(' · ').slice(1).join(' · ');
   const navire = de(corps, 'entite').find((e) => e.id === 'bord/navire'), marins = navire && de(navire.elements, 'puce').find((p) => p.id === 'marins');
-  const joints = (...textes: (string | undefined)[]) => textes.filter(Boolean).join(' · ');
+  const joints = (...textes: (string | false | undefined)[]) => textes.filter(Boolean).join(' · ');
   const arret = ARRETS.find((a) => corps.some((e) => (a.id.endsWith('/') ? e.id.startsWith(a.id) : e.id === a.id)));
   const illustre = (icone: string) => `<rect width="250" height="250" fill="#d8c493"/><g transform="translate(45 45)">${picto(d.icone(icone), 160, '#2a1d12')}</g>`;
   const sousEnjeu = texteDe(corps, 'voyage/enjeu') || texteDe(corps, 'cascade/enjeu');
   if (arret?.id === 'recit/issue') return { ruban: arret.ruban, titre: texteDe(corps, 'recit/issue'), ou: joints(texteDe(corps, 'recit/route'), texteDe(corps, 'recit/duree')), jour: '', vignette: illustre(ROUTE), texte: '', nomme: true };
   if (arret) {
-    const ou = arret.id === 'relache/port' ? texteDe(corps, 'relache/port') : arret.id === 'conseil/' && navire ? joints(navire.nom, marins && `${marins.valeur} ${marins.libelle.toLowerCase()}`) : texteDe(corps, 'voyage/titre');
+    const ou = arret.id === 'relache/port' ? texteDe(corps, 'relache/port') : arret.id === 'conseil/' && navire ? joints(navire.nom, marins && marins.valeur !== '0' && `${marins.valeur} ${marins.libelle.toLowerCase()}`) : texteDe(corps, 'voyage/titre');
     return { ruban: arret.ruban, titre: nomme, ou: joints(ou, jourDeRoute), jour: jourDeRoute, vignette: arret.vignette ? VIGNETTES[arret.vignette] : illustre(ROUTE), texte: sousEnjeu, nomme: true };
   }
   const recits = de(corps, 'ligne').filter((l) => l.evenement);
@@ -197,8 +195,6 @@ function arretDe(z: Zones, enTest: boolean, d: DessinsDeLHote): Arret | null {
   };
 }
 
-/** Ce que répond chaque valeur de la relâche, que l'hôte dit d'un oui ou d'un non. */
-const RELACHE: Readonly<Record<string, string>> = { 'fenetreChoisir@relacheATerre#accorder/true': 'Accorder la relâche', 'fenetreChoisir@relacheATerre#accorder/false': 'Refuser la relâche' };
 /** Le nombre de cartes que le carton tient sur une rangée. */
 const CARTES_DU_CARTON = 3;
 /** Le carton d'un arrêt, chaque part à sa place (`PLACES`, `carton/*`) : la vignette, le titre et où il tombe, le texte, le
@@ -208,8 +204,7 @@ function cartonDeLArret(a: Arret, z: Zones, avis: string, enTest: boolean, d: De
   const corps = z['fenetre.corps'] ?? [];
   const offerts = enTest ? [] : [...(z['fenetre.reglages'] ?? []), ...(z['fenetre.gestes'] ?? [])];
   const choix = choixDe(offerts), autres = offerts.filter((e) => e.type !== 'choix');
-  const detail = (v: Bouton): Bouton => ({ ...v, detail: v.detail ?? ligneDe(corps, `peril/${v.id}`)?.texte.split(' · ').slice(1).join(' · ') ?? null });
-  const valeurs = choix.flatMap((c) => c.valeurs.map((v) => carteDeLaValeur({ ...detail(v), libelle: RELACHE[`${c.id}/${v.id}`] ?? v.libelle }, d)));
+  const valeurs = choix.flatMap((c) => c.valeurs.map((v) => carteDeLaValeur(v, d)));
   const parts = partsDesBourses(corps, d);
   const suite = resteDuCorps(corps).filter((e) => !e.id.startsWith('part/'));
   const solde = de(corps, 'puce').find((p) => p.id === 'conseil/solde');
@@ -226,67 +221,6 @@ function cartonDeLArret(a: Arret, z: Zones, avis: string, enTest: boolean, d: De
   }, 'cartonDeLArret')}${a.de ? `<span class="de">${d10(esc(a.de), 'grand')}</span>` : ''}`,
   { fond: 'parchemin', ruban: esc(a.ruban), attrs: `id="evenement" data-piece="carton" ${place(CADRES.carton)}` });
 }
-
-/** Un héros et le Test qu'il porte, avec les gestes de ce Test. */
-interface Testeur { h: Entite | null; jet: Jet & { qui: string }; gestes: ZonesDeLEcran['fenetre.gestes'] }
-const estUnGeste = (e: Element): e is ZonesDeLEcran['fenetre.gestes'][number] => (e.type === 'bouton' && !('fiche' in e.jeu)) || e.type === 'choix' || e.type === 'formulaire';
-/** Ceux qui portent un Test : chaque héros, puis les jets du corps. */
-const testeursDe = (z: Zones): Testeur[] => [
-  ...(z['groupe.heros'] ?? []).flatMap((h) => de(h.elements, 'jet').map((jet) => ({ h, jet: { ...jet, qui: jet.qui ?? h.nom }, gestes: h.elements.filter(estUnGeste) }))),
-  ...de(z['fenetre.corps'] ?? [], 'jet').map((jet) => ({ h: null, jet: { ...jet, qui: jet.qui ?? '' }, gestes: [] })),
-];
-/** Celui dont le Test se joue : le premier dont un geste s'offre, le premier sans dé, sinon le dernier. */
-const courantDe = (ts: readonly Testeur[]): Testeur | undefined => ts.find((t) => t.gestes.some((e) => e.type !== 'bouton' || e.refus === null)) ?? ts.find((t) => t.jet.resultat === null) ?? ts[ts.length - 1];
-
-/** La bande des Tests de `ts` au large de la fenêtre, celui de `t` en lumière : le Test qu'ils passent, une case par
- *  testeur, ce qu'il joue et ce qu'il décide. */
-function bandeDesTests(t: Testeur, ts: readonly Testeur[], corps: Corps, phrase: string): Entite {
-  const libelles = [...new Set(ts.map((x) => x.jet.libelle))], enjeux = t.jet.poste?.enjeux ?? [];
-  const sous = ts.some((x) => x.jet.poste) ? MOTS.posteApresPoste : libelles.length === 1 ? libelles[0] : '';
-  return { type: 'entite', id: 'bande', ton: 'neutre', nom: texteDe(corps, 'sorte') || MOTS.chacun, elements: [
-    ...(sous ? [ligneDit('sous', sous)] : []),
-    ...ts.map((x, k): Entite => ({ type: 'entite', id: `testeur/${k}`, ton: x === t ? 'alerte' : 'neutre', nom: x.jet.qui, elements: [x.jet, ...(x.h?.elements ?? []).filter((e) => e.type === 'bouton' && 'fiche' in e.jeu)] })),
-    ...(enjeux.length ? enjeuxDuTest(enjeux) : phrase ? [ligneDit('phrase', phrase)] : []),
-    ...corps.filter((e) => e.id.startsWith('consequence/')),
-  ] };
-}
-const ligneDit = (id: string, texte: string): Ligne => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
-const enjeuxDuTest = (enjeux: NonNullable<NonNullable<Jet['poste']>['enjeux']>): Puce[] =>
-  enjeux.map((e, k) => ({ type: 'puce', id: `enjeu/${k}`, ton: 'neutre', libelle: e.titre ?? '', valeur: e.effet, detail: null, jeu: null }));
-
-/** La fenêtre du Test de `t`, place par place (`fenetreDeCombat`) : ce qu'il joue, sur l'`arret` ou au poste tenu, et
- *  ce qu'il décide ; à plusieurs (`ts`), la bande au large. */
-export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arret: Arret | null, d: DessinsDeLHote): string {
-  const corps = z['fenetre.corps'] ?? [], { jet } = t, enBande = ts.length > 1;
-  const enjeux = jet.poste?.enjeux ?? [];
-  const phrase = arret?.nomme ? '' : texteDe(corps, 'voyage/enjeu') || texteDe(corps, 'cascade/enjeu');
-  const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : enjeux.length || phrase ? jet.poste?.nom ?? '' : '';
-  const suivants = (z['fenetre.gestes'] ?? []).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
-  return fenetreDeCombat({
-    'fenetre.titre': [ligneDit('titre', (!arret?.nomme && textesDe(z['fenetre.etape'])) || (enBande && textesDe(z['fenetre.titre'])) || jet.libelle)],
-    'fenetre.corps': enBande ? [{ ...jet, id: 'jet' }, bandeDesTests(t, ts, corps, phrase)] : [
-      { ...jet, id: 'jet' },
-      ...(sur ? [ligneDit('sujet', sur)] : []),
-      ...(phrase && !enjeux.length ? [ligneDit(jet.verdict === null ? 'phrase' : 'issue', phrase)] : []),
-      ...(enjeux.length ? [{ type: 'entite' as const, id: 'enjeu', ton: 'neutre' as const, nom: MOTS.enjeu, elements: enjeuxDuTest(enjeux) }] : []),
-      ...corps.filter((e) => e.id === 'sorte' || e.id.startsWith('consequence/')),
-    ],
-    'fenetre.reglages': (z['fenetre.reglages'] ?? []).filter((e) => e.id !== ABANDON),
-    'fenetre.gestes': [...t.gestes, ...suivants],
-  }, d);
-}
-
-/** La fenêtre d'un choix de la compagnie hors de tout arrêt : qui le tranche à gauche (`heros/<id>`), une carte par valeur. */
-const fenetreDuChoix = (z: Zones, d: DessinsDeLHote): string => {
-  const corps = z['fenetre.corps'] ?? [], offerts = [...(z['fenetre.reglages'] ?? []), ...(z['fenetre.gestes'] ?? [])].filter((e) => e.id !== ABANDON);
-  return fenetreDeCombat({
-    'fenetre.titre': [ligneDit('titre', textesDe(z['fenetre.etape']) || textesDe(z['fenetre.titre']))],
-    'fenetre.corps': corps.filter((e) => e.id.startsWith('heros/')),
-    // La fenêtre nomme déjà son seul choix.
-    'fenetre.reglages': choixDe(offerts).map((c, _, tous) => (tous.length === 1 ? { ...c, libelle: '' } : c)),
-    'fenetre.gestes': offerts.filter((e) => e.type !== 'choix') as ZonesDeLEcran['fenetre.gestes'],
-  }, d);
-};
 
 /** Les places des écrans à ouvrir, dans leur ordre. */
 const ECRANS = ['ouvrir-1', 'ouvrir-2'] as const;
@@ -306,39 +240,45 @@ function ditDuTrajet(corps: Corps, h: Entite, d: DessinsDeLHote) {
 
 /** Le geste qui clôt une poursuite, au pied de son panneau. */
 const ABANDON = 'jetRegler@cascade#abandon';
+/** Les zones de la fenêtre au Test ou au choix d'une poursuite, que son panneau clôt. */
+const sansAbandon = (z: Zones): Zones => ({ ...z, 'fenetre.reglages': (z['fenetre.reglages'] ?? []).filter((e) => e.id !== ABANDON), 'fenetre.gestes': (z['fenetre.gestes'] ?? []).filter((e) => e.id !== ABANDON) });
 /** Le fond d'un écran de la route que rien ne situe : la mer, ou le soir sur les collines. */
 const FOND_SANS_SCENE = { mer: ['ciel-soir', 'relief-mer', 'voile-coins'], terre: PAYSAGE_DU_SOIR } as const;
 
 /** L'écran du trajet sur ses zones `z` (`TRAJET`), l'`avis` de l'hôte au-dessus du récit ; `decor`, le dessin de la scène
- *  derrière lui ; `postes`, l'écran des postes de bord que l'hôte ouvre. */
-export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', postes = false }: { avis?: string; decor?: string; postes?: boolean } = {}): string {
+ *  derrière lui ; `postes`, l'écran des postes de bord que l'hôte ouvre ; `sort`, la disposition de celui qu'un héros choisit ;
+ *  `duJet`, la fenêtre du jet aux places de l'hôte (`fenetreDuCombat`), où se lisent un tirage et une opposition. */
+export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', postes = false, sort = '', duJet }: { avis?: string; decor?: string; postes?: boolean; sort?: string; duJet?: Zones | null } = {}): string {
   const corps = z['fenetre.corps'] ?? [], reglages = z['fenetre.reglages'] ?? [], commises = z['fenetre.gestes'] ?? [];
   const course = courseDe(corps);
   const testeurs = testeursDe(z), courant = courantDe(testeurs);
   const aJouer = !!courant && (commises.length > 0 || courant.gestes.length > 0);
   const arret = course ? null : arretDe(z, aJouer && !courant.jet.poste, d);
   const aChoisir = !arret && !aJouer && choixDe([...reglages, ...commises]).length > 0;
-  const enFenetre = aJouer || aChoisir;
-  const navire = course ? undefined : de(corps, 'entite').find((e) => e.id === 'bord/navire');
+  const duSort = sort && !arret && !aJouer ? decisionDuGroupe({ 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.reglages': [], 'fenetre.gestes': [], ...z, 'fenetre.corps': resteDuCorps(corps) }, d, sort) : '';
+  const enFenetre = aJouer || aChoisir || !!duSort;
+  const navire = course ? undefined : de(corps, 'entite').find((e) => e.id === 'bord/navire') ?? friseDe(corps)?.navire;
   const cadence = choixDe(corps).find((c) => c.id === 'voyage/cadence');
   const deLieu = (z['exploration.gestes'] ?? []).filter((b) => b.place !== 'ecrans');
-  const gestes = arret || enFenetre ? [...reglages, ...commises].filter((e) => e.id === ABANDON) : [...reglages, ...commises, ...(z['groupe.gestes'] ?? []), ...deLieu];
+  const gestes = arret || enFenetre ? [...reglages, ...commises].filter((e) => e.id === ABANDON) : [...reglages, ...commises, ...deLieu];
   const aChacun = arret || enFenetre ? '' : (z['groupe.heros'] ?? []).map((h) => {
     const siens = h.elements.filter(estUnGeste);
     return siens.length ? `<div data-zone="groupe.heros">${rubrique({ texte: esc(h.nom) })}${dessinerLesElements(siens, d)}</div>` : '';
   }).join('');
-  const reste = arret || aJouer ? '' : dessinerLesElements(resteDuCorps(corps), d);
+  const reste = arret || aJouer || duSort ? '' : dessinerLesElements(resteDuCorps(corps), d);
   const ouvrables = [
     ...(z['exploration.gestes'] ?? []).filter((b) => b.place === 'ecrans').map((b) => ({ nom: b.libelle, icone: b.icone ?? 'interface/oeil', attrs: gesteDuBouton(b) })),
     ...(postes ? [{ nom: MOTS.postes, icone: 'nautique/cordage', attrs: 'data-bord="postes"' }] : []),
   ];
   const cadenceEnPied = cadence ? cadenceDuVoyage(cadence) : '';
   const carte = carteDuTrajet(corps);
-  const etat = (course ? etatDeLaCourse(course, aJouer ? texteDe(corps, 'sorte') || courant.jet.libelle : '', !enFenetre) : navire ? etatDuNavire(de(navire.elements, 'puce')) : '') + reste + aChacun;
-  const aFaire = dessinerLesElements(gestes, d);
+  const etat = (course ? etatDeLaCourse(course, aJouer && !course.course.horsManche ? texteDe(corps, 'sorte') || courant.jet.libelle : '', !enFenetre) : navire ? etatDuNavire(navire) : '') + reste + aChacun;
+  // Les choix d'une manche tombée, un par héros qui couvre la fuite, défilent au corps du panneau ; à son pied, ce qui la clôt.
+  const aChoisirAuCorps = course && !enFenetre ? reglages : [];
+  const aFaire = dessinerLesElements(gestes.filter((e) => !aChoisirAuCorps.includes(e)), d);
   const panneau = !arret && (etat || cadence || aFaire);
   const role = carte ? 'colonne-droite-basse' : 'colonne-droite';
-  const mer = course ? course.id === 'poursuite/mer' : eauDe(corps) === 'mer' || corps.some((e) => e.id === 'bord/navire' || e.id === 'relache/port' || e.id.startsWith('conseil/'));
+  const mer = course ? course.id === 'poursuite/mer' : eauDe(corps) === 'mer' || eauDe(corps) !== 'fleuve-voie' && corps.some((e) => e.id === 'bord/navire' || e.id === 'relache/port' || e.id.startsWith('conseil/'));
   const couches = de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.paysage ?? FOND_SANS_SCENE[mer ? 'mer' : 'terre'];
   const fond = couches.filter((c) => !c.startsWith('equipage-pied') && !c.startsWith('lanterne-pied'));
   return `<div class="trajet" data-voie="${mer ? 'mer' : eauDe(corps) === 'fleuve-voie' ? 'fleuve' : 'terre'}"${arret ? ' data-arret' : ''}>${ecran({
@@ -347,32 +287,42 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
       tempsDuJour(z, d),
       arret ? '' : recitDeLaJournee(corps, avis),
       carte,
-      panneau ? cadre(colonneAuxPlaces(role, { corps: etat + (aFaire && cadenceEnPied), geste: aFaire || cadenceEnPied }), { fond: 'bois', ruban: course ? TRAJET.cadres[6].ruban : navire ? esc(navire.nom) : TRAJET.cadres[3].ruban, classe: 'bord', attrs: `id="navire" data-piece="${role}" ${place(CADRES[role])}` }) : '',
+      panneau ? cadre(colonneAuxPlaces(role, { corps: etat + dessinerLesElements(aChoisirAuCorps, d) + (aFaire && cadenceEnPied), geste: aFaire || cadenceEnPied }), { fond: 'bois', ruban: course ? TRAJET.cadres[6].ruban : navire ? esc(navire.nom) : TRAJET.cadres[3].ruban, classe: 'bord', attrs: `id="navire" data-piece="${role}" ${place(CADRES[role])}` }) : '',
       ...ECRANS.map((r, k) => { const o = ouvrables[k]; return o ? ouvrir(esc(o.nom), d.icone(o.icone), `data-piece="${r}" ${place(CADRES[r])} ${o.attrs}`) : ''; }),
       arret || enFenetre ? '' : course ? friseDeLaCourse(course) : friseDuTrajet(corps),
       arret ? cartonDeLArret(arret, z, avis, aJouer, d) : '',
-      aJouer ? fenetreDuTest(courant, testeurs, z, arret, d) : aChoisir ? fenetreDuChoix(z, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuTrajet(corps, h, d)),
+      duJet && aJouer && testeurs.every((t) => t.h === null) && testeurs.some((t) => t.jet.cible === null || t.jet.id.endsWith('/fige')) ? fenetreHorsDuCombat(sansAbandon(duJet), d)
+        : aJouer ? fenetreDuTest(courant, testeurs, sansAbandon(z), arret, d) : duSort ? fenetreAuRole(duSort, 'decision-en-scene') : aChoisir ? fenetreHorsDuCombat({ ...sansAbandon(z), ...(z['fenetre.etape']?.length && !estUneQuestion(z['fenetre.etape']) ? { 'fenetre.titre': z['fenetre.etape'], 'fenetre.etape': [] } : {}), 'fenetre.corps': corps.filter((e) => e.id.startsWith('heros/')) }, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuTrajet(corps, h, d)),
     ].join(''),
   })}</div>`;
 }
 
+/** Les fenêtres où un héros choisit son sort. */
+const SORTS = ['destin', 'corruption'];
+/** Les fenêtres que la scène d'un trajet porte : sa séquence, chaque étape qui s'y joue, le sort qu'elle fait choisir. */
+const SEQUENCES_DE_LA_ROUTE = ['voyage', 'cascade', ...SORTS];
 /** Les fenêtres que la route tient. */
 const FENETRES_DE_LA_ROUTE = ['recitDeVoyage', 'conseil', 'relacheATerre'];
 /** Le trajet que raconte le panneau `disposition` de l'hôte : la journée, l'arrêt, la poursuite, le récit, et à l'arrivée
  *  l'escale où il mène ; vide pour tout autre. */
-export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string, avis: string): string {
-  const corps = z['fenetre.corps'] ?? [];
+export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string, avis: string, duJet?: Zones | null): string {
+  // Un événement raconté se dit de son titre ; son dé reste au journal.
+  const corps = (z['fenetre.corps'] ?? []).map((e) => (e.type === 'entite' && e.id.startsWith('recit/jour/') ? { ...e, elements: e.elements.map((l) => (l.type === 'ligne' && l.evenement ? { ...l, texte: l.evenement.titre } : l)) } : e));
   const arrivee = disposition === 'recitDeVoyage' ? de(corps, 'entite').find((e) => e.id.startsWith('arrivee/')) : undefined;
   if (arrivee) {
     const plan = de(corps, 'plan').find((e) => e.id === 'arrivee/plan'), bouts = plan?.points.filter((p) => p.nom) ?? [];
     const depart = bouts.length === 2 ? bouts.find((p) => p.nom !== arrivee.nom) : undefined;
-    return escale({ ...z, 'fenetre.corps': corps.filter((e) => e.id.startsWith('recit/jour/') || e.id === 'recit/suite') }, d, {
-      avis, decor: decorDeLArrivee(arrivee.id.slice('arrivee/'.length) as Enceinte),
-      ...(plan ? { carte: { dessin: depart ? dessinDuTrajet({ de: depart.nom, vers: arrivee.nom, part: 1, eau: 'fleuve' }) : dessinerLesElements([plan], d), ruban: 'Trajet parcouru' } } : {}),
+    const jours = de(corps, 'entite').filter((e) => e.id.startsWith('recit/jour/'));
+    const par = (voie: string) => jours.some((j) => j.elements.some((e) => e.id.startsWith(voie)));
+    const eau = par('mer/') ? 'mer' : par('fleuve/') ? 'fleuve-voie' : 'fleuve';
+    return escale({ ...z, 'fenetre.corps': [...jours, ...corps.filter((e) => e.id === 'recit/suite')] }, d, {
+      avis, decor: eau === 'fleuve' ? decorDeLArrivee(arrivee.id.slice('arrivee/'.length) as Enceinte) : decorDuMarche(true),
+      ...(plan ? { carte: { dessin: depart ? dessinDuTrajet({ de: depart.nom, vers: arrivee.nom, part: 1, eau }) : dessinerLesElements([plan], d), ruban: 'Trajet parcouru' } } : {}),
     });
   }
-  const enRoute = disposition === 'voyage' && corps.some((e) => e.id === 'scene/paysage');
+  const sequence = disposition.split('/')[0];
+  const enRoute = SEQUENCES_DE_LA_ROUTE.includes(sequence) && corps.some((e) => e.id === 'scene/paysage');
   const incident = !!courseDe(corps) || corps.some((e) => e.id === 'voyage/peril' || e.id === 'voyage/fuite');
   if (!enRoute && !incident && !FENETRES_DE_LA_ROUTE.includes(disposition)) return '';
-  return trajet(z, d, { avis, postes: corps.some((e) => e.id === 'bord/navire') });
+  return trajet({ ...z, 'fenetre.corps': corps }, d, { avis, duJet, postes: corps.some((e) => e.id === 'bord/navire'), ...(SORTS.includes(sequence) ? { sort: disposition } : {}) });
 }

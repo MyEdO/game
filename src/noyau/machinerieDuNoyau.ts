@@ -12,6 +12,7 @@ import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { MassBattleSpec } from '../engine/massBattle';
+import type { SuiteDeBataille } from './massBattleFlow';
 import type { PossessionInput } from '../engine/possession';
 import type { CandidatDuTest, PendingDesignationHeros, PendingExtendedTest } from './pendings';
 import type { CibleMesuree } from '../engine/tests';
@@ -97,8 +98,8 @@ export interface MachinerieDuNoyau {
   /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
    *  la voie du site libre jusqu'à la vague suivante. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
   franchirLaGarde: (fouille: IdDeFouille) => void;
-  /** Amorce une bataille de masse et bascule sur sa vue. */
-  amorcerLaBataille: (spec: MassBattleSpec) => void;
+  /** Amorce une bataille de masse, de suite `suite`, et bascule sur sa vue. */
+  amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
   engagerLaBataille: () => void;
   /** Test Étendu SÉQUENTIEL (LDB 12) : ouvre le flux (ex. crocheter DR 5) ; un Round à la fois. */
@@ -176,7 +177,7 @@ export interface MachinerieDuNoyau {
   ensemencerLeTirage: (seed: number) => void;
   // ── Journal ──
   /** Action canonique UNIQUE composant `journal` (pousse `msg`, ou toutes les `msg[]` dans l'ordre, un texte en
-   *  entrée `ligne`, et plafonne à 40 lignes ; archive chaque fait du tour à `faitsDuTour`), portée par `porteur`, un héros ou une compagnie — ticket #319 : tout site de
+   *  entrée `ligne`, et n'en garde que les 40 dernières et, avant elles, les 160 que le groupe a pu lire ; archive chaque fait du tour à `faitsDuTour`), portée par `porteur`, un héros ou une compagnie — ticket #319 : tout site de
    *  `journal: [...journal.slice(-40), …]` route ICI. Rend le rang de la première entrée écrite (`lignesAuJournal`). */
   ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[], porteur?: string) => number;
   // ── Réseau (`reseau.ts`) ──

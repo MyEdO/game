@@ -33738,6 +33738,7 @@
       "ville",
       "route",
       "riviere",
+      "lac",
       "mer"
     ],
     "gibier": {
@@ -36030,7 +36031,8 @@
         "skill": {
           "id": "commandement"
         },
-        "bonus": 1
+        "bonus": 1,
+        "surReussite": true
       }
     ],
     "price": null,
@@ -36421,7 +36423,8 @@
         "skill": {
           "id": "focalisation"
         },
-        "bonus": 1
+        "bonus": 1,
+        "surReussite": true
       }
     ],
     "price": {

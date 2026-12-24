@@ -1,8 +1,7 @@
 /**
  * Menaçant — LDB 10 l.787. Le +DR par niveau passe par la règle UNIVERSELLE `talentTestSLBonus`
- * (`TalentData.test.matches`, `src/engine/magic.ts`), consommée par le Test de compétence
- * générique (`drDeReussiteDuTest`, `rollFlowSpecs.ts`), l'incantation (`castTestTalentDR`) et le
- * moral d'équipage (`crewTalentDR`, `crewMorale.ts`).
+ * (`TalentData.test.matches`, `src/engine/magic.ts`), consommée par la porte des
+ * jets (`drDeReussiteDuTest`, `soldeDuJet.ts`) et l'incantation (`castTestTalentDR`).
  *
  * Ces sites SOMMENT `talentTestSLBonus` ET `skillDRBonus` : une seconde source pour le MÊME talent
  * (un `passive: skillDRBonus` posé sur `menacant`) le compterait DEUX fois. Le contrat ci-dessous

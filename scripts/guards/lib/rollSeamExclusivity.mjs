@@ -294,13 +294,26 @@ function estAppelDeDe(node) {
     && node.arguments.length > 0 && !node.arguments.some(ts.isStringLiteralLikeNode);
 }
 
-/** L'appel `node` passe-t-il le RNG qui lève à tout tirage, nu ou dans son contexte ? @param {ts.CallExpression} node @returns {boolean} */
-function recoitLeRngFerme(node) {
-  return node.arguments.some((a) => {
-    if (ts.isIdentifier(a)) return a.text === 'RNG_FERME';
-    return ts.isObjectLiteralExpression(a) && a.properties.some((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.initializer) && p.initializer.text === 'RNG_FERME');
-  });
+/** `n` est-il le RNG qui lève à tout tirage, ou un objet littéral qui le porte ? @param {ts.Node} n @returns {boolean} */
+function porteLeRngFerme(n) {
+  if (ts.isIdentifier(n)) return n.text === 'RNG_FERME';
+  return ts.isObjectLiteralExpression(n) && n.properties.some((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.initializer) && p.initializer.text === 'RNG_FERME');
 }
+
+/** Les constantes du corps `corps` qui portent ce RNG (`porteLeRngFerme`). @param {ts.Node} corps @returns {Set<string>} */
+function constantesAuRngFerme(corps) {
+  const noms = new Set();
+  const visit = (n) => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && porteLeRngFerme(n.initializer)) noms.add(n.name.text);
+    n.forEachChild(visit);
+  };
+  visit(corps);
+  return noms;
+}
+
+/** L'appel `node` passe-t-il ce RNG, nu, dans son contexte ou par une des constantes `fermees` ? @param {ts.CallExpression} node
+ *  @param {Set<string>} [fermees] @returns {boolean} */
+export const recoitLeRngFerme = (node, fermees = new Set()) => node.arguments.some((a) => porteLeRngFerme(a) || (ts.isIdentifier(a) && fermees.has(a.text)));
 
 /**
  * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`,
@@ -341,8 +354,9 @@ export function engineDiceRollers(engineFiles) {
       if (fn) {
         const calls = new Set();
         let direct = false;
+        const fermees = constantesAuRngFerme(fn.body);
         const cv = (x) => {
-          if (ts.isCallExpression(x) && !recoitLeRngFerme(x)) {
+          if (ts.isCallExpression(x) && !recoitLeRngFerme(x, fermees)) {
             const e = x.expression;
             if (ts.isIdentifier(e)) { calls.add(e.text); if (amorce.has(e.text)) direct = true; }
             if (estAppelDeDe(x)) direct = true;
@@ -394,7 +408,7 @@ export function scanDesHorsPorte(relPath, contenu, table, sourceFile, checker) {
     /** @type {Map<string, { line: number, name: string }>} */
     const vus = new Map();
     const visit = (node) => {
-      if (ts.isCallExpression(node) && !inSpecCallback(node)) {
+      if (ts.isCallExpression(node) && !inSpecCallback(node) && !recoitLeRngFerme(node)) {
         const nom = estAppelDeclare(node, sf, table, contexte) ?? (estAppelDeDe(node) ? 'rng.int' : null);
         if (nom) {
           const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;

@@ -16,7 +16,6 @@ import { emptyScene } from './monde/scene';
 import { draineCascade } from './cascade.testkit';
 import { stepInteraction } from './cascade';
 import { MAIN_RENDUE } from './combatEffects';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
@@ -27,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 // — la DONNÉE réelle de mutations.json, pour que ce test casse si le drapeau `noDeviation` disparaît.
 // Posée par `attacherLaMutation`, la couture du jeu (#2097), qui ajoute son PA à l'armure plate.
 const avecEcailles = (c: Combatant): Combatant => {
-  attacherLaMutation(c, mutationById('ecailles-epineuses')!, desDuTest, []);
+  attacherLaMutation(c, mutationById('ecailles-epineuses')!, [], []);
   return c;
 };
 

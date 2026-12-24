@@ -19,7 +19,7 @@ import { faitsDe } from '../engine/faits';
 import { opPoseeDe } from '../engine/journal.testkit';
 import { findMutationById } from '../data';
 import { seedBattleRng } from './battleRng';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, tomberLesDes } from './cascade.testkit';
 import { clore, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { emptyScene } from './monde/scene';
@@ -32,6 +32,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { WorldMap } from './worldMap';
 import { enteteDEffetDeclenche } from './codex/triggerLabels';
+import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 
 type Periode = Parameters<typeof echeancesFranchies>[2];
 
@@ -89,10 +90,11 @@ describe('`echeancesFranchies`', () => {
 describe('laisser passer le temps', () => {
   it('Haine sporadique : le re-ciblage du jour se lit au journal et au bilan', () => {
     const h = heros('h');
-    attacherLaMutation(h, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7), []);
+    attacherLaMutation(h, { ...findMutationById('haine-sporadique')!, roll: 1 }, ciblesAuxDes({ ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7)), []);
     const banc = ouvrir([h]);
     const entrees = capterLesEntrees(banc);
     banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
+    tomberLesDes(banc.getState);
     expect(entrees.filter((e) => opPoseeDe(e)?.op === 'grantTrait')).toHaveLength(1);
     const lues = JSON.stringify([banc.getState().pendingCascade, banc.getState().suspendedCascades]);
     expect(lues, 'le bilan du jour ne dit pas le re-ciblage').toContain('grantTrait');
@@ -163,11 +165,14 @@ describe('le nombre d’échéances sur les chemins du jeu', () => {
 describe('un saut en une fois ou en dix', () => {
   const jouer = (sauts: number): { ordre: string[]; cibles: unknown[] } => {
     const a = heros('a', 'quotidien', 'hebdomadaire');
-    attacherLaMutation(a, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7), []);
+    attacherLaMutation(a, { ...findMutationById('haine-sporadique')!, roll: 1 }, ciblesAuxDes({ ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7)), []);
     const banc = ouvrir([a, heros('b', 'dix-minutes', 'quotidien')]);
     const entrees = capterLesEntrees(banc);
     seedBattleRng(11);
-    for (let i = 0; i < sauts; i++) banc.getState().avancerLHorloge((10 * MINUTES_PER_DAY) / sauts);
+    for (let i = 0; i < sauts; i++) {
+      banc.getState().avancerLHorloge((10 * MINUTES_PER_DAY) / sauts);
+      tomberLesDes(banc.getState);
+    }
     return { ordre: pertes(entrees), cibles: entrees.map(opPoseeDe).filter((o) => o?.op === 'grantTrait') };
   };
 

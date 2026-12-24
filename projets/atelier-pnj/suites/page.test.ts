@@ -3,6 +3,7 @@
  *  elle (`ficheEditee` puis `ficheDuCombattant`), ou ses fautes (`fautesDeLEntite`) : dans chaque mode de création et
  *  pour chaque option ; personnages gardés, rechargés, une entité fautive écartée, un document v1 refusé, une troupe aux
  *  ids distincts, l'export réimporté à l'identique. MyEdO/game#5705 */
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   careersForSpecies,
@@ -72,7 +73,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const fautes = fautesDeLEntite({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } }, cat);
     expect(fautes.length).toBeGreaterThan(0);
     const fiche = racine.querySelector('.atelier-droite .fiche')!;
-    expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map(fauteLisible));
+    expect([...fiche.querySelectorAll('.fautes li')].map(texteDe)).toEqual(fautes.map(fauteLisible));
     expect(fiche.querySelector('[data-section]')).toBeNull();
     garder(racine);
     expect([localStorage.getItem(CLE_DU_STOCKAGE), racine.querySelector('.message[role="status"]')!.textContent]).toEqual([null, `pnj-0 n’est pas gardé : ${fautes.map(fauteLisible).join(' ; ')}`]);
