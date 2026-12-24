@@ -217,6 +217,7 @@ const NOMMES = [
   'blessures|traumatisme|chirurgie|reeducation|infection|maladie|incision',
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
+  'boule|griffon',
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.385, l.393
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
@@ -423,6 +424,7 @@ const NOMMES = [
   'heros|autreHeros',
   // `marquer.compte` (#5482) : la marque accrue du DR du Test qui la pose (DSLF 060 l.51).
   'dr',
+  'droite|arquee',
   // `revenusInterdits.sourceVisee`, `statutDeSource.sourceVisee` (#5481) : la Source visée par une rangée d'événement.
   'laPlusPrise',
   'auChoix',
@@ -561,7 +563,7 @@ const NOMMES = [
   'mortar|fieldstone|clay|worn',
   'croixDeSaintAndre',
   'hautesPointues|rampantes',
-  'abritee|breteche|pignon|balcon',
+  'abritee|breteche|pignon|balcon|fronton',
   'bardeaux',
   'piques|crete|moulinet|epis',
   'coyau',
