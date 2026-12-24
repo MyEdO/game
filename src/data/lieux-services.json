@@ -4185,7 +4185,7 @@
       "page": 58,
       "note": "DSLF 058 l.5-7 ; DSLF 059 l.5, l.15-21, l.47-50 ; DSLF 060 l.5-55 ; DSLF 061 l.11 ; DSLF 066 l.19-21, l.32-35"
     },
-    "maison": "Le livre ne compte pas les hommes d’un gang, il tire ceux qui répondent (DSLF 059 l.33). Chaque niveau en a autant que ce dé peut en donner, 2, 10, 20 ou 40, et de quoi envoyer en ville une équipe de deux hommes par niveau en gardant autant d’hommes au repaire. Un homme qui manque ne répond pas à l’appel ; la clôture d’un interlude où le chef a organisé le crime les remplace pour l’interlude suivant.",
+    "maison": "Le livre ne compte pas les hommes d’un gang, il tire ceux qui répondent (DSLF 059 l.33). Chaque niveau en a autant que ce dé peut en donner, 2, 10, 20 ou 40, et de quoi envoyer en ville une équipe de deux hommes par niveau en gardant autant d’hommes au repaire. Un homme qui manque ne répond pas à l’appel ; la clôture d’un interlude où le chef a organisé le crime le remplace pour l’interlude suivant, et le nouveau ne répond qu’après le prochain appel (DSLF 060 l.49).",
     "niveaux": [
       {
         "cout": {

@@ -317,7 +317,7 @@ const lieuxDuMembreSchema = z.object({
 /** Ce que la partie écrit d'un établissement (`EtatDeLEtablissement`) à la frontière de la save. DSLF 060 ;
  *  DSLF 061 l.11 ; DSLF 066 l.31-35 */
 const etatDeLEtablissementSchema = z.object({
-  marques: z.array(z.strictObject({ id: z.string(), compte: z.int().min(1).optional(), reste: z.int().min(1).optional(), attente: z.literal(true).optional(), conscience: z.string().optional() })).min(1)
+  marques: z.array(z.strictObject({ id: z.string(), compte: z.int().min(1).optional(), reste: z.int().min(1).optional(), attente: z.literal(true).optional(), conscience: z.string().optional(), recrue: z.literal(true).optional() })).min(1)
     .refine((marques) => new Set(marques.map((m) => JSON.stringify([m.id, m.conscience, m.attente]))).size === marques.length).optional(),
   ordre: z.literal(true).optional(),
   dernierCout: z.int().nonnegative().optional(),

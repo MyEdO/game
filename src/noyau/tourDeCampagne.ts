@@ -36,7 +36,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
-import { attitudeEnvers, cranEntre, lieuDeLaFaction, memeTenant, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
+import { attitudeEnvers, cranEntre, lieuDeLaFaction, memeTenant, memeVille, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
 import { attitudeSchema, type Attitude } from '../data/schemas/grammaire/faction';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { activityById } from '../engine/activities';
@@ -87,10 +87,11 @@ import {
   lieuDuGroupe,
   enVille,
   type OuSurLaCarte,
+  villeDuLieu,
 } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail } from './travailDesCompagnies';
-import { estUneAgglomeration } from '../engine/croissances';
+import { estUneAgglomeration, type MarquePosee } from '../engine/croissances';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import {
   baseHoursPerDay,
@@ -149,8 +150,9 @@ import { appliquerLesOpsDuTour, jouerLesOpsDuTour } from './opsDuTour';
 import { reprendreLesDetenus, tableauLePlusProche } from './justiceFlow';
 import { chasserLeTour, jugerLaChasse, jugerLaTraque, remplirAuCombat } from './chasse';
 import { detrousser, jugerLEmbuscade, tendreLEmbuscade } from './embuscade';
-import { niveauDe } from './developpement';
-import { equipeDeTrop, equipesAEnvoyer, partirEnEquipe, remettreLesParts, rentrerAuRepaire, type EquipeDeRepaire } from './equipes';
+import { biensTenus, niveauDe } from './developpement';
+import { ecrireLesMarques } from './marques';
+import { attacheDeLEquipe, equipeDeTrop, equipesAEnvoyer, partirEnEquipe, remettreLesParts, rentrerAuRepaire, type EquipeDeRepaire } from './equipes';
 import { chassesDe, compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts } from './mandats';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { valeurDeLaBande } from './valeurDuCombattant';
@@ -873,7 +875,7 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
  *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Son expédition visitée
- *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. Levée pour un grief au
+ *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. L'équipe attachée à une ville (`attacheDeLEquipe`) n'a de candidats que là. Levée pour un grief au
  *  motif actif (`lieuxDuGrief`), ses candidats de `chasser` et de `conquerir` ne sont que les lieux qu'il vise ; sans
  *  motif actif, elle rentre : repliée comme une vaincue, son lieu gardé, et sans repli ni abri, tenir. Tenir
  *  devient travailler, s'il est recevable (`refusDOrdonner`), pour une compagnie au travail ou sans le sou (`sansLeSou`),
@@ -908,9 +910,11 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
     arcsLus.set(l, lus);
     return lus;
   };
+  const attache = attacheDeLEquipe(s, c!);
+  const villes = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
   const chemins = (evites?: ReadonlySet<IdDeLieu>) => {
     const { distance, premierPas } = distancesDepuis(depart, arcs, evites);
-    return { distance, premierPas, lieux: [...distance.keys()].filter((l) => !(c!.vaincue && l === depart) && !(visitee && l === expedition!.site)).sort() };
+    return { distance, premierPas, lieux: [...distance.keys()].filter((l) => !(c!.vaincue && l === depart) && !(visitee && l === expedition!.site) && (attache === undefined || memeVille(villes, attache, l))).sort() };
   };
   type Chemins = ReturnType<typeof chemins>;
   const forces = forcesHostiles(s, c!);
@@ -1926,7 +1930,7 @@ function passerAuTourSuivant(get: Get, set: Set): void {
 }
 
 /** Ce qu'une affaire jouée dans sa partie dérivée rend au monde (`rendreLaRencontre`) : où elle se tient et son tour, les
- *  possessions de ses membres et son journal ; pour une rencontre, son issue lue au camp du groupe, les compagnies de ses
+ *  possessions de ses membres, les gens des biens de ses héros (`biensRendus`) et son journal ; pour une rencontre, son issue lue au camp du groupe, les compagnies de ses
  *  deux camps telles qu'elle les laisse et le groupe engagé (`party`) quand la compagnie du groupe en est, vide sinon
  *  (MyEdO/game#5221) ; pour une visite, ses membres vivants à l'entrée tels qu'elle les laisse (`party`) et le site tel
  *  qu'elle le laisse (`site`, MyEdO/game#7015). */
@@ -1934,6 +1938,7 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   numero: number;
   party: Combatant[];
   possessions: Possession[];
+  biens: { ref: RefDeLieu; marques: MarquePosee[] }[];
   journal: EntreeDuJournal[];
 } & ({ issue: IssueDuGroupe | 'impasse'; compagnies: Compagnie[]; enfuis: readonly string[] } | { site: EtatDuSite });
 
@@ -1976,7 +1981,8 @@ export function plateauDeLaRencontre(s: Jeu, r: RencontreDuTour): { scene: strin
 }
 
 /** La partie dérivée de la première affaire en attente de la sauvegarde du monde `monde` : sans scène ni journal, ses
- *  seules compagnies de l'affaire et la compagnie du groupe ; pour une rencontre, celle-ci entière avec le groupe engagé
+ *  seules compagnies de l'affaire, celle du groupe, et les équipes des repaires, que `sourdsALAppel` compte, sans
+ *  position ; pour une rencontre, celle-ci entière avec le groupe engagé
  *  (`party`) quand elle est d'un camp, sinon vide, sans `party` et hors carte (MyEdO/game#5221, plan du lot B
  *  § « Rencontre du groupe (G3) ») ; pour une rencontre en chemin, ses compagnies toutes sur la route, qui en guette une comprise (`embuscadesDuTour`) ; pour une visite, la compagnie en visite devient celle du groupe, ses membres vivants
  *  le groupe engagé et ses morts sa réserve, la compagnie du groupe du monde vide et hors carte, sans site ouvert
@@ -1993,7 +1999,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
   const compagnieDuGroupe = visite ?? data.compagnieDuGroupe;
   const compagnies = data.compagnies.flatMap((c) => {
     if (c.id === visite) return [{ ...c, reserve: c.reserve.filter((m) => m.heros.dead) }];
-    return ids.has(c.id) ? ['lieu' in rencontre ? c : { ...c, position: null }] : c.id === data.compagnieDuGroupe ? [{ ...c, reserve: [], position: null }] : [];
+    return ids.has(c.id) ? ['lieu' in rencontre ? c : { ...c, position: null }] : c.id === data.compagnieDuGroupe ? [{ ...c, reserve: [], position: null }] : c.pilotage?.equipe ? [{ ...c, position: null }] : [];
   });
   const party = visite !== undefined ? effectif.filter((h) => !h.dead) : groupeEngage ? data.party : [];
   const membres = membresDe({ party, compagnies, compagnieDuGroupe }, [...ids]);
@@ -2014,14 +2020,21 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
   };
 }
 
+/** Ce que le rapport lit de la partie dérivée. */
+type PartieDuRapport = Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'site' | 'sitesVisites' | 'worldMap' | 'tenants'>;
+
+/** Les biens que tiennent les héros de `party` et leurs gens, tels que la partie dérivée `partie` les laisse. PUR. MyEdO/game#7728 */
+const biensRendus = (partie: PartieDuRapport, party: readonly Combatant[]): RapportDeRencontre['biens'] =>
+  biensTenus(partie).filter(({ heroId }) => party.some((h) => h.id === heroId)).map(({ ref, service }) => ({ ref, marques: [...service.marques ?? []] }));
+
 /** Le rapport de l'affaire jouée dans la partie dérivée `partie` (`partieDeLaRencontre`) : d'une rencontre, d'issue
  *  `issue`, où elle se tient et son tour, les compagnies de ses camps, le groupe engagé quand la compagnie du groupe en
  *  est, les possessions de leurs membres (`membresDe`) et son journal (MyEdO/game#5221) ; d'une visite, sans issue, son
  *  lieu et son tour, le groupe engagé, ses possessions, son journal, et le site tel qu'elle le laisse : ouvert, sinon
  *  connu à son lieu (`siteIci`, `sitesVisites`) (MyEdO/game#7015). PUR. */
-export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'site' | 'sitesVisites' | 'worldMap'>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): Extract<RapportDeRencontre, { issue: unknown }>;
-export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'site' | 'sitesVisites' | 'worldMap'>): RapportDeRencontre;
-export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'site' | 'sitesVisites' | 'worldMap'>, issue?: Extract<RapportDeRencontre, { issue: unknown }>['issue']): RapportDeRencontre {
+export function rapportDeLaRencontre(partie: PartieDuRapport, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): Extract<RapportDeRencontre, { issue: unknown }>;
+export function rapportDeLaRencontre(partie: PartieDuRapport): RapportDeRencontre;
+export function rapportDeLaRencontre(partie: PartieDuRapport, issue?: Extract<RapportDeRencontre, { issue: unknown }>['issue']): RapportDeRencontre {
   const tour = garanti(partie.tourDeCampagne, 'tourDeCampagne', 'tour de la partie dérivée');
   const rencontre = garanti(tour.rencontres[0], tour.numero, 'rencontre de la partie dérivée');
   if (issue === undefined) {
@@ -2031,16 +2044,16 @@ export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compa
     const membres = new Set(partie.party.map((h) => h.id));
     return {
       lieu, numero: tour.numero, site, party: [...partie.party],
-      possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), journal: [...partie.journal],
+      possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), biens: biensRendus(partie, partie.party), journal: [...partie.journal],
     };
   }
   const ids = compagniesDe(garanti('visite' in rencontre ? undefined : rencontre, tour.numero, 'rencontre de la partie dérivée'));
   const compagnies = ids.map((id) => garanti(compagnieParId(partie, id), id, 'compagnie de la rencontre'));
   const membres = membresDe(partie, ids);
+  const party = ids.includes(partie.compagnieDuGroupe) ? [...partie.party] : [];
   return {
     ...ouDeLaRencontre(rencontre), numero: tour.numero, issue, compagnies, enfuis: ('camps' in rencontre ? rencontre.enfuis : undefined) ?? [],
-    party: ids.includes(partie.compagnieDuGroupe) ? [...partie.party] : [],
-    possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), journal: [...partie.journal],
+    party, possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), biens: biensRendus(partie, party), journal: [...partie.journal],
   };
 }
 
@@ -2442,6 +2455,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   const refus = refusDeRendreLaRencontre(get(), rapport);
   if (refus) return refus;
   const { rencontres: [rencontre] } = get().tourDeCampagne!;
+  for (const { ref, marques } of rapport.biens) ecrireLesMarques(get, set, ref, () => marques);
   if ('visite' in rencontre) {
     const { site } = garanti('site' in rapport ? rapport : undefined, rencontre.visite, 'rapport de la visite');
     const rendus = new Map(rapport.party.map((h) => [h.id, h]));

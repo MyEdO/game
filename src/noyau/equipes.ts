@@ -12,6 +12,7 @@ import { compteDeLaMarque, marquesActives } from '../engine/croissances';
 import { etablissementDe } from '../engine/factions';
 import { fromBrass, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { creditBourse, faitsDuMouvement, payWithAllocation } from './bourseFlow';
 import { avecLaCompagnie, effectifDeLaCompagnie, equipesDe, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
@@ -22,8 +23,8 @@ import { demarquer, marquer } from './marques';
 import { manquants } from './personnel';
 
 /** L'équipe qu'envoie une sorte de repaire : le poste où elle prend ses hommes, et le profil, le nom et la faction de sa
- *  compagnie. */
-export interface EquipeDeRepaire { poste: string; profil: IdDeProfil; label: string; faction: Id<'faction'> }
+ *  compagnie ; `enVille` : elle ne quitte pas la ville de son repaire. */
+export interface EquipeDeRepaire { poste: string; profil: IdDeProfil; label: string; faction: Id<'faction'>; enVille?: true }
 
 /** La part de sa bourse qu'une équipe remet à son chef à chaque tour, valeur maison. */
 const PART_DU_CHEF = 1 / 2;
@@ -43,6 +44,13 @@ export function equipesAEnvoyer(s: Jeu): { ref: RefDeLieu; equipe: EquipeDeRepai
 export function equipeDeTrop(s: Jeu, c: Compagnie): boolean {
   const repaire = c.pilotage?.equipe;
   return repaire !== undefined && equipesDe(s, repaire).findIndex((x) => x.id === c.id) >= niveauDe(s, repaire);
+}
+
+/** Le lieu du repaire dont la compagnie `c` ne quitte pas la ville (`EquipeDeRepaire.enVille`), ou `undefined`. PUR. DSLF 059 l.5 */
+export function attacheDeLEquipe(s: Jeu, c: Compagnie): IdDeLieu | undefined {
+  const repaire = c.pilotage?.equipe;
+  const sorte = repaire && etablissementDe(s.worldMap, repaire)?.kind.id;
+  return sorte && s.reglageDuTour?.equipes?.[sorte]?.enVille ? repaire.lieu : undefined;
 }
 
 /** Les membres de la compagnie `id` quittent le poste `poste` du repaire `ref`, dont elle devient une équipe. */

@@ -543,7 +543,7 @@ const NOMMES = [
   // `castPenalty.sort` (#5480) : le malus qui ne vise qu'un sort ouvert par un effet `sortOuvert`, Lustria 87 l.143.
   'ouvert',
   'ouvert|peuple',
-  'ouvrir|debaucher|menacer|subir',
+  'ouvrir|debaucher|menacer|frapper|subir',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie.

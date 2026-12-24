@@ -13,14 +13,17 @@ Demande de laurent, 2026-12-23 : « un gang est actif, il fait des méfaits, c e
 - L'appel aux gros bras garde le dé du livre (DSLF 059 l.33), moins un par homme qui manque au repaire : l'op `summon`
   désigne le poste (`poste`), et un homme appelé qui meurt quitte ce poste. L'Événement « deux gros bras de moins à la
   prochaine fois » (DSLF 060 l.49) retire deux hommes, sans marque à part.
-- À la clôture d'un interlude où le chef a entretenu son bien, les manquants sont remplacés, présents à l'interlude suivant :
-  une perte se paie donc à l'appel qui suit, et à lui seul, comme au livre.
+- À la clôture d'un interlude où le chef a entretenu son bien, les manquants sont remplacés par des recrues, présentes à
+  l'interlude suivant, qui ne répondent pas au prochain appel (`MarquePosee.recrue`) : une perte se paie donc au prochain
+  appel, si loin qu'il soit, et à lui seul, comme au livre. Un homme en geôle n'est remplacé que s'il n'en sortira pas.
+- Un combat joué au tour de campagne compte les équipes et rend au monde les gens des biens de ses héros
+  (`RapportDeRencontre.biens`).
 
 ## En ville et sur les routes
 
 - Le réglage du tour déclare, par sorte, l'équipe qu'elle envoie (`ReglageDuTour.equipes` : profil, nom, faction). À la
   clôture de chaque tour, chaque repaire en envoie une par niveau, tant qu'il garde au moins autant d'hommes qu'il en donne.
-- Une équipe est une compagnie de l'IA comme une autre : elle sévit ou détrousse, se fait arrêter, juger, battre. À chaque
+- Une équipe est une compagnie de l'IA comme une autre, celle d'un gang ne quitte pas sa ville : elle sévit ou détrousse, se fait arrêter, juger, battre. À chaque
   clôture, elle remet à son chef la moitié de sa bourse (maison). Un membre mort ou perdu manque au repaire. Une équipe de trop, ou dont le
   repaire a disparu, se défait, et ses hommes rentrent.
 - Ubersreik et Chroniques déclarent les deux équipes ; leurs factions sont celles des héros, distinctes de celles du monde.

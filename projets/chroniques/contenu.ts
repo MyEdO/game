@@ -93,12 +93,12 @@ const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche'][
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
- *  de 120 km par défaut, huit heures de route par jour, un repli sous la moitié de son effectif, deux hommes pour trois en face au moins
+ *  de 120 km, huit heures de route par jour, un repli sous la moitié de son effectif, deux hommes pour trois en face au moins
  *  pour attaquer, un défenseur derrière son enceinte comptant pour deux, et le solde `contratMin` sous lequel elle laisse un
  *  contrat. Valeur d'adaptation MyEdO/game#7594, MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959 */
-const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[], { contratMin, portee = 120 }: { contratMin?: number; portee?: number } = {}): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
+const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[], contratMin?: number): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, ...(contratMin === undefined ? {} : { contratMin }) },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, ...(contratMin === undefined ? {} : { contratMin }) },
 });
 
 /** Les buts par rôle : l'ordre défend et chasse, le répurgateur chasse et défend, la bande chasse, sévit et conquiert, le culte
@@ -133,9 +133,9 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'cellule-de-culte': profil(CULTE, [...recrues(1, 'magus-du-culte-de-tzeentch'), ...recrues(1, 'garde'), ...recrues(1, 'soldat'), ...recrues(1, 'eclaireur')]),
   'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'guerrier-de-tzeentch'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
   'chasseurs-de-primes': profil(LIMIER, creatures(2, 'chasseur-de-primes-dslf')),
-  brunner: profil(LIMIER, creatures(1, 'brunner'), { contratMin: CONTRAT_DE_BRUNNER }),
+  brunner: profil(LIMIER, creatures(1, 'brunner'), CONTRAT_DE_BRUNNER),
   recherche: profil({}, recrues(1, 'hors-la-loi')),
-  'equipe-de-gang': profil({ sevir: 1 }, creatures(2, 'racketteur-dslf'), { portee: 1 }),
+  'equipe-de-gang': profil({ sevir: 1 }, creatures(2, 'racketteur-dslf')),
   'equipe-de-bande': profil({ detrousser: 1.5, sevir: 1 }, creatures(2, 'hors-la-loi-dslf')),
 };
 
@@ -170,7 +170,7 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
 
 /** L'équipe qu'envoie chaque repaire d'un héros. Valeur d'adaptation MyEdO/game#7728 */
 const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
-  gang: { poste: 'gros-bras', profil: 'equipe-de-gang', label: 'Gros bras du gang', faction: 'gangs-des-aventuriers' },
+  gang: { poste: 'gros-bras', profil: 'equipe-de-gang', label: 'Gros bras du gang', faction: 'gangs-des-aventuriers', enVille: true },
   'bande-de-hors-la-loi': { poste: 'hors-la-loi', profil: 'equipe-de-bande', label: 'Hommes de la bande', faction: 'bandes-des-aventuriers' },
 };
 

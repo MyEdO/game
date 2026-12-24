@@ -6,7 +6,7 @@ import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
-import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour } from '../../../src/noyau/equipes.testkit';
+import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour, poserFace } from '../../../src/noyau/equipes.testkit';
 import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { createHero } from '../../../src/engine/character';
@@ -50,8 +50,10 @@ describe('un membre de gang dans Chroniques (MyEdO/game#7651)', () => {
     ouvrirLeTour(banc, contenu.reglageDuTour!);
     passerLeTour(banc);
     expect(equipesEnCampagne(banc)).toEqual([['gangs-des-aventuriers', 2, 'altdorf']]);
+    poserFace(banc, 'patrouille-routiere', lieuDeTest('altdorf'));
     for (let i = 0; i < 4; i++) passerLeTour(banc);
     expect(mefaits(banc).length).toBeGreaterThan(0);
+    expect(equipesEnCampagne(banc).map(([, , lieu]) => lieu), 'une patrouille en ville ne l’en chasse pas').toEqual(['altdorf']);
   }, 120_000);
 
   it('une ville sans gang établi ne l’accueille pas', () => {

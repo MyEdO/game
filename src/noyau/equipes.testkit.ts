@@ -2,6 +2,9 @@
  *  joué jusqu'au suivant, et les équipes en campagne. */
 import { expect } from 'vitest';
 import type { Banc } from './banc.testkit';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import { avecLaPosition } from './compagnies';
+import { engage } from './creation/engagement.testkit';
 import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { premierTour, type ReglageDuTour } from './tourDeCampagne';
 
@@ -16,6 +19,16 @@ export function passerLeTour(banc: Banc): void {
   banc.actions.resoudreLeTour();
   draineCascade(banc.getState, 100, poseSansEffet);
   expect([banc.getState().tourDeCampagne!.numero, banc.getState().refus]).toEqual([numero + 1, null]);
+}
+
+/** Pose au lieu `lieu` une compagnie de l'IA sous le profil `profil`, d'un seul homme ; rend son id. */
+export function poserFace(banc: Banc, profil: string, lieu: IdDeLieu): string {
+  banc.actions.creerLaCompagnie(profil, profil);
+  const { compagnies } = banc.getState();
+  const { id } = compagnies[compagnies.length - 1];
+  banc.actions.recruterLeHeros(engage(`${profil}-1`), id);
+  banc.setState((s) => avecLaPosition(s, { lieu }, id));
+  return id;
 }
 
 /** Les équipes en campagne : la faction, les hommes vivants et le lieu de chacune. */

@@ -179,13 +179,21 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
-/** Les équipes du repaire `ref` (`Compagnie.pilotage.equipe`), dans l'ordre des compagnies. PUR. */
+/** Les équipes du repaire `ref` (`Compagnie.pilotage.equipe`) qui ont un homme vivant et libre, dans l'ordre des compagnies. PUR. */
 export const equipesDe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu): Compagnie[] =>
-  s.compagnies.filter(({ pilotage }) => pilotage?.equipe && cleDuNoeud(pilotage.equipe) === cleDuNoeud(ref));
+  s.compagnies.filter(({ pilotage, reserve }) => pilotage?.equipe && cleDuNoeud(pilotage.equipe) === cleDuNoeud(ref) && reserve.some((m) => !m.heros.dead));
 
 /** Le nombre d'hommes vivants du poste `poste` du repaire `ref` que tiennent ses équipes. PUR. */
 export const enEquipe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu, poste: string): number =>
   equipesDe(s, ref).filter((c) => c.pilotage?.equipe?.poste === poste).reduce((n, c) => n + c.reserve.filter((m) => !m.heros.dead).length, 0);
+
+/** Le nombre d'hommes du poste `poste` du repaire `ref` qu'une geôle rendra à leur équipe : un terme ou une amende les en
+ *  sort (`Detenu`). PUR. DSLF 090 */
+export const enGeole = (s: Pick<Jeu, 'compagnies' | 'detenus'>, ref: RefDeLieu, poste: string): number =>
+  s.detenus.filter(({ heros, compagnie, terme, amende }) => {
+    const equipe = compagnieParId(s, compagnie)?.pilotage?.equipe;
+    return equipe?.poste === poste && cleDuNoeud(equipe) === cleDuNoeud(ref) && !heros.dead && (terme !== undefined || amende !== undefined);
+  }).length;
 
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
 export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>

@@ -13019,7 +13019,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le gang est tenu ; au choix, ses gros bras prêts à être appelés une fois en ville (2, 1d10, 2d10 ou 4d10 selon son niveau), ou ses ressources au début de la prochaine aventure (2 ou 4 pistoles, 1 ou 4 couronnes)."
+        "effet": "le gang est tenu ; au choix, ses gros bras prêts à être appelés une fois en ville (2, 1d10, 2d10 ou 4d10 selon son niveau, moins un par homme perdu depuis le dernier appel), ou ses ressources au début de la prochaine aventure (2 ou 4 pistoles, 1 ou 4 couronnes)."
       },
       {
         "genre": "echec",

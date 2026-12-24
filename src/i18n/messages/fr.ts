@@ -6816,7 +6816,7 @@ export const fr = {
   'codex.op.degatsDeCaracteristique': 'perd {n} en {car} (définitivement)',
   'codex.op.invocation': 'invoque {n}× {nom}',
   'codex.op.invocation.hostile': ' (hostile)',
-  'codex.op.invocation.poste': ', un de moins par homme qui manque au repaire',
+  'codex.op.invocation.poste': ', un de moins par homme qui manque au repaire ou qui en a remplacé un depuis le dernier appel',
   'codex.op.reapparition': 'se reconstitue ({nom}) après {n} jour{s}',
   'codex.op.zone': 'pose un {forme} {taille} m',
   'codex.op.polymorphie': 'se métamorphose en {nom}',
