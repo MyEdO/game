@@ -706,6 +706,12 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 
 **Peser sur une voix** (Diesdorf) : un Test de Charme ou d'Intimidation Accessible (+20), de plus en plus dur à chaque reprise ; qui y a trop recours se rend le conseiller hostile. Le capitaine Hayek ne vote qu'en cas de blocage [EERC 100 l.63].
 
+**Peser autrement** : les règles générales de la persuasion valent au conseil.
+- *Le discours* gagne d'un Test de Charme un nombre de cibles égal au Bonus de Sociabilité + DR, à commencer par celles à la plus faible Force Mentale ; une foule non réceptive s'oppose, à 35 en général ; un Échec Stupéfiant la met en colère [LDB 09 l.91-93]. Orateur multiplie ce nombre [LDB 10 l.866-884], Grand orateur ajoute des DR [LDB 10 l.520].
+- *Le mensonge* est un Test opposé à l'Intuition de qui écoute : [Tests sociaux courants](../5e/carrieres.md#tests-sociaux-courants) ; à qui a le Talent Menteur, nul ne s'oppose [LDB 10 l.796].
+- *Le pot-de-vin* suit [ses propres règles](#pot-de-vin-bribery).
+- Un siège à plusieurs vote d'un bloc : au discours comme au pot-de-vin, il suit quand la majorité des siens est gagnée. Valeur maison, le livre comptant des personnes [LDB 09 l.91].
+
 **Le vote** est secret, sur un papier mis en corbeille [EERC 102 l.17].
 
 **L'humeur de la rue** suit les décisions : [préparer une ville à un siège](combat.md#eerc--préparer-une-ville-à-un-siège). Un couvre-feu de nuit réduit les tensions s'il occupe cinquante soldats ; sans eux, il a l'effet inverse [EERC 108 l.39].
@@ -722,6 +728,7 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 
 **Sources RAW** :
 - `EERC 100 l.63` — le conseil de Diesdorf, le vote, le Test sur une voix.
+- `LDB 09 l.91-93`, `LDB 10 l.520, l.796, l.866-884` — le discours, le mensonge et leurs Talents.
 - `PDT 05 l.122-140` — les votes d'influence sur le Graf de Middenheim.
 - `MSR 04 l.303-307` — le Conseil des treize et les impôts de Kemperbad.
 - `EDO 10 l.23-53` — le conseil de Bögenhafen et les alliances de ses guildes.

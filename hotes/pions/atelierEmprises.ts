@@ -223,6 +223,7 @@ const COIFFES: Record<Coiffe, { nom: string; legende: string; sansTeinte?: strin
 
 type Figure = NonNullable<TourelleDeToit['couronnement']>;
 type VoletsDeFenetre = NonNullable<Extract<Ajout, { type: 'fenetre' }>['volets']>;
+/** Les volets d'une fenêtre neuve ; les premiers sont choisis d'avance. */
 const VOLETS: Record<VoletsDeFenetre, string> = { ouverts: 'Ouverts', clos: 'Clos' };
 const FIGURES: Record<Figure, string> = { boule: 'Boule dorée', griffon: 'Griffon doré' };
 
@@ -349,7 +350,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
               <label>Largeur (m)<input data-largeur-fenetre type="number" step="any" min="0.01" value="1.15" required></label>
               <label>Hauteur (m)<input data-hauteur-fenetre type="number" step="any" min="0.01" value="1.35" required></label>
               <label>Allège (m)<input data-allege type="number" step="any" min="0" value="1" required></label>
-              <label>Volets<select data-volets><option value="">Aucun</option>${Object.entries(VOLETS).map(([id, nom]) => `<option value="${id}"${id === 'ouverts' ? ' selected' : ''}>${nom}</option>`).join('')}</select></label>
+              <label>Volets<select data-volets><option value="">Aucun</option>${Object.entries(VOLETS).map(([id, nom], rang) => `<option value="${id}"${rang === 0 ? ' selected' : ''}>${nom}</option>`).join('')}</select></label>
               <label>Haut cintré<input type="checkbox" data-cintree></label>
             </div>
             ${outil('facade', 'Régler une façade')}

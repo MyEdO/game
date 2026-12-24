@@ -211,6 +211,10 @@ export function talentQuiDispense(
     && matchApplies(m, c, t, q, whenHolds, cat)))?.talentId;
 }
 
+/** Un Talent de `c` ôte-t-il à qui l'écoute de s'opposer à son Test `q` (`donne: 'sansOpposition'`) ? LDB 10 l.796 */
+export const testSansOpposition = (c: Combatant, q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue): boolean =>
+  effectiveTalents(c, cat).some((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'sansOpposition' && matchApplies(m, c, t, q, whenHolds, cat)));
+
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la
  *  spécialisation de l'instance en argument : dérivés à la lecture, jamais posés. LDB 10 l.506, l.548 */
 function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {

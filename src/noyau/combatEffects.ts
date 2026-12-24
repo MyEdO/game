@@ -74,13 +74,13 @@ import { accueilDuGroupe, haisDeLInterlocuteur, refusDInteragir } from './accuei
 import { revealToStep } from './revealStep';
 import {
   Combatant,
+  estLigneDeDR,
   type Difficulty,
   type DiseaseExposure,
   type EffectSource,
+  type LigneDeModificateur,
   type ModificateursDuTest,
   type ModLine,
-  estLigneDeDR,
-  type LigneDeModificateur,
 } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import {
@@ -182,6 +182,7 @@ import {
   sourceInterlocuteur,
 } from '../engine/psychology';
 import type { TraitInstance } from '../engine/statEntry';
+import { talentQuiDispense } from '../engine/talentsPossedes';
 import { faitDuTraitCible, testerLeTrauma } from './cibleAcquise';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import {
@@ -1969,9 +1970,15 @@ export function messageOpHorsDeSaCible(e: Omit<EffectOp, 'type' | 'ops'> & { ops
   return messageOpDesHerosHorsDesHeros(e);
 }
 
-// LDB 08 l.40-46
-const reactionAuStatutActive = (spec: FlowTest, cat: Catalogue): boolean =>
+/** Le Test `spec` tire-t-il une Réaction au Statut. LDB 08 l.40-46 */
+export const reactionAuStatutActive = (spec: Pick<FlowTest, 'skill' | 'vsStatus'>, cat: Catalogue): boolean =>
   seMesureAuStatut(spec, cat) && regleActive('social-reaction-au-statut', cat) === true;
+
+/** Les lignes que l'écart des Statuts pose au Test `test` de `acteur`, qui se tient en `ou`, sous la Réaction `reaction`.
+ *  LDB 08 l.57-83 ; LDB 10 l.570 ; CRB 028 l.78-82 */
+export const lignesDuStatut = (s: Pick<EtatDeJeu, 'worldMap' | 'battle'>, ou: Parameters<typeof regionsDe>[1], acteur: Combatant,
+  test: Omit<Parameters<typeof modificateursDeStatut>[1], 'roundDeCombat'>, cat: Catalogue): ModificateursDuTest =>
+  modificateursDeStatut(acteur, { ...test, roundDeCombat: !!s.battle }, cat, identitesDEmprunt(acteur, regionsDe(s.worldMap, ou), cat));
 
 /** Une voie d'un Test de flux : le sujet complet de son jet, et sa Difficulté propre s'il en a une. */
 type VoieDeFlux = SujetDuJet & Pick<FlowTest, 'difficulty'>;
@@ -2001,10 +2008,7 @@ function preparerLeTestDeScene(
   const imposed = options?.impose;
   if (imposed?.dead) return undefined;
   const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
-  // LDB 10 l.570
-  const ici = regionsDe(s.worldMap, ouSeTient(s));
-  const faceAuStatut = { ...spec, monde: cc.monde, roundDeCombat: !!s.battle, reaction: options?.reaction };
-  const duStatut = (acteur: Combatant) => modificateursDeStatut(acteur, faceAuStatut, cat, identitesDEmprunt(acteur, ici, cat));
+  const duStatut = (acteur: Combatant) => lignesDuStatut(s, ouSeTient(s), acteur, { ...spec, monde: cc.monde, reaction: options?.reaction }, cat);
   // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
   const interlocuteur = groupes && sourceInterlocuteur(groupes);
   const sociauxPsy = (acteur: Combatant) => (interlocuteur ? modificateursSociauxPsy(acteur, interlocuteur, cat) : { mods: [], modsDR: [], sources: [] });
@@ -2353,6 +2357,12 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         if (node.test.secret) get().ecrireAuJournal(entreeDuJetCache(nomDe(porteurEnJeu), designeGaranti(node.test, porteurEnJeu.id)));
         return { kind: 'sequence', etapes: [node.echec, after] };
       }
+      const teneurs = porteurEnJeu ? [porteurEnJeu] : (porteur === undefined ? get().party : groupeDuFlow()).filter((h) => !h.dead && (!parmi || parmi.includes(h.id)));
+      const dispense = dispenseDuFlow(get(), teneurs, node.test, cc);
+      if (dispense) {
+        get().ecrireAuJournal([dispense]);
+        return { kind: 'sequence', etapes: [node.reussite, after] };
+      }
       const qui = seul !== undefined ? { actorId: seul } : parmi ? { parmi } : {};
       if (node.test.secret) {
         const reussi = jouerLeTestSecret(get, node.test, cc, { ...qui, ...(porteur !== undefined ? { porteur } : {}) });
@@ -2608,6 +2618,16 @@ function testeursAdmis(heros: readonly Combatant[], test: FlowTest, cc: Conditio
   if (!test.gate && !test.testeur) return undefined;
   return heros.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
     && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h, cat), catalogue: cat }).joue).map((h) => h.id);
+}
+
+/** Ce que le journal dit du premier de `heros` qu'un Talent dispense du Test `test` (`talentQuiDispense`) ; `undefined` : il se jette. CRB 021 l.93 */
+function dispenseDuFlow(s: EtatDeJeu & CatalogueDeLaPartie, heros: readonly Combatant[], test: FlowTest, cc: ConditionCtx): EntreeDuJournal | undefined {
+  for (const h of heros) {
+    const { sujet, difficulty } = resoudreFlowTest(test, { cc: ccDuTesteur(cc, h, s.catalogue), sujet: h, catalogue: s.catalogue });
+    const talent = talentQuiDispense(h, { ...sujet, contexte: test.contexte }, difficulty, conditionsTenues(s), s.catalogue);
+    if (talent) return entreeDeSansObjet(nomDe(h), { motif: 'dispenseDuTest', talent });
+  }
+  return undefined;
 }
 
 /** Le contexte de Condition du héros de la place `place`, jugé sur lui seul (`ccDuTesteur`) sous le contexte de la

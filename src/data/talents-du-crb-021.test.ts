@@ -24,6 +24,6 @@ describe('les Talents du CRB 021', () => {
 
   it('au cœur 4e, aucun Talent du LDB ne donne l’Avantage', () => {
     const ldb = collectionDuCatalogue('talents', catalogueDuBanc()).filter((t) => t.source.book !== 'core-rulebook-5e');
-    expect(ldb.filter((t) => t.test?.matches.some((m) => m.donne)).map((t) => t.id)).toEqual([]);
+    expect(ldb.filter((t) => t.test?.matches.some((m) => m.donne === 'avantage')).map((t) => t.id)).toEqual([]);
   });
 });

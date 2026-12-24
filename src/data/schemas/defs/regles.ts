@@ -124,7 +124,11 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   source: sourceRefSchema,
   maison: maisonSchema.optional(),
   test: testFixeAVoiesSchema,
+  /** LDB 09 l.91 */
+  siReticente: z.literal(true).optional(),
 }).superRefine((t, ctx) => {
+  if (t.siReticente && !t.test.opposed)
+    ctx.addIssue({ code: 'custom', path: ['siReticente'], message: `test « ${t.id} » : seul un Test opposé dépend de la réticence de l’auditoire.` });
   if (t.test.label !== undefined)
     ctx.addIssue({ code: 'custom', path: ['test', 'label'], message: `test « ${t.id} » : le libellé est celui de l'entrée (\`label\`), pas du Test.` });
 }), 'skill', 'difficulty'), {
@@ -133,6 +137,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   source: { label: 'Source' },
   maison: { label: 'arbitrage maison' },
   test: { label: 'Test' },
+  siReticente: { label: 'Opposé à une assistance réticente seulement' },
 });
 
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
