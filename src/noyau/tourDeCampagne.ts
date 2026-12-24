@@ -49,6 +49,7 @@ import {
   griefsDuMonde,
   reclame,
   leseDuSite,
+  type GriefDetenu,
 } from './griefs';
 import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from './monde/carrier';
 import { dayIndex, dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
@@ -2133,10 +2134,12 @@ function cachette(s: Jeu & CatalogueDeLaPartie, entour: IdDeLieu | undefined): I
 }
 
 /** Les levées échues à la clôture du tour : pour chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
- *  autant de compagnies que la fenêtre du tour, de son début à `gameTime`, franchit de multiples de son rythme.
- *  MyEdO/game#5959 */
-function leveesEchues({ gameTime, tourDeCampagne, reglageDuTour, catalogue }: Jeu & CatalogueDeLaPartie): Extract<Cloture, { verbe: 'leverDesCompagnies' }>[] {
-  return leveesDu(reglageDuTour!).map(([faction, { rythme }]) => {
+ *  autant de compagnies que la fenêtre du tour, de son début à `gameTime`, franchit de multiples de son rythme ; rien pour
+ *  la faction qui doit une réponse à ce tour (`reponseDue`). MyEdO/game#5959 ; MyEdO/game#7770 */
+function leveesEchues(s: Jeu & CatalogueDeLaPartie): Extract<Cloture, { verbe: 'leverDesCompagnies' }>[] {
+  const { gameTime, tourDeCampagne, reglageDuTour, catalogue } = s;
+  const enReponse = new Set(griefsDuMonde(s).flatMap((g) => reponseDue(s, g)?.lese ?? []));
+  return leveesDu(reglageDuTour!).filter(([faction]) => !enReponse.has(faction)).map(([faction, { rythme }]) => {
     const periode = dureeEnJours(rythme, catalogue) * MINUTES_PER_DAY;
     return { verbe: 'leverDesCompagnies', faction, nombre: Math.floor(gameTime / periode) - Math.floor(tourDeCampagne!.debut / periode) };
   });
@@ -2171,33 +2174,41 @@ function leverDesCompagnies(get: Get, set: Set, { faction, nombre, entour }: Omi
   else cloturer(get, set, undefined, suite);
 }
 
-/** Les réponses aux griefs, à la clôture du tour : chaque grief détenu (`griefsDuMonde`) qui désigne une puissance lésée
- *  au site de sa prise, qui poursuit une compagnie (`ciblesDuGrief` : qui le détient, qui l'a pris), mûr (`reponse-au-pillage-delai` jours après sa prise), dont
- *  aucune compagnie en lice (`enLice`) ne porte l'objet pour grief (`Compagnie.pilotage.grief`) et dont les réponses
- *  (`levees`) restent sous une, plus les relèves (`reponse-au-pillage-releves`) d'une activité à `releve`, fait lever à sa
- *  puissance lésée, au site de la prise (`poserUneCompagnie`) s'il a un homme à lui donner (`hommesAMobiliser`), la compagnie que le réglage associe à son activité de
- *  poursuite (`ReglageDuTour.reponses`), sans richesse de départ (`sansRichesseDeDepart`), qui porte l'objet pour grief,
- *  le site pour foyer ;
- *  une réponse de plus à chaque grief détenu de même poursuite, même site et même détenteur, et le fait `levee`, le grief
- *  pour cause, au journal. Sans réponse au réglage, aucune levée. Lustria 85 l.23-51 ; MyEdO/game#6501 ;
- *  MyEdO/game#7208 */
-function leverLesReponses(get: Get, set: Set): void {
-  const cat = catalogueDu(get());
+/** La réponse que le grief détenu `g` doit à ce tour dans le monde `s` : il désigne une puissance lésée
+ *  au site de sa prise, poursuit une compagnie (`ciblesDuGrief` : qui le détient, qui l'a pris), est mûr (`reponse-au-pillage-delai` jours après sa prise), nulle
+ *  compagnie en lice (`enLice`) ne porte son objet pour grief (`Compagnie.pilotage.grief`), ses réponses
+ *  (`levees`) restent sous une, plus les relèves (`reponse-au-pillage-releves`) d'une activité à `releve`, et le site a un
+ *  homme à donner (`hommesAMobiliser`) ; la compagnie que le réglage associe à son activité de poursuite
+ *  (`ReglageDuTour.reponses`), `undefined` sans elle. PUR. Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7770 */
+function reponseDue(s: Jeu & Partial<CatalogueDeLaPartie>, g: GriefDetenu) {
+  const cat = catalogueDu(s);
+  const { lese, site, poursuite, depuis, levees = 0 } = g.grief;
   const delai = regleActive('reponse-au-pillage-delai', cat);
-  if (delai === undefined) return;
+  const reponse = s.reglageDuTour!.reponses?.[poursuite];
+  const def = activityById(poursuite);
+  if (delai === undefined || !reponse || !def || lese === undefined || site === undefined) return undefined;
+  const releves = def.poursuite?.releve ? regleActive('reponse-au-pillage-releves', cat) ?? 0 : 0;
+  const due = s.gameTime >= depuis + dureeEnJours(delai, cat) * MINUTES_PER_DAY && levees < 1 + releves && ciblesDuGrief(s, g).length > 0
+    && !s.compagnies.some((c) => c.pilotage?.grief?.objet === g.objet.uid && enLice(s, c)) && hommesAMobiliser(s, { faction: lese, position: { lieu: site } }) > 0;
+  return due ? { reponse, def, lese, site } : undefined;
+}
+
+/** Les réponses aux griefs, à la clôture du tour : chaque grief détenu (`griefsDuMonde`) qui en doit une (`reponseDue`) fait
+ *  lever à sa puissance lésée, au site de la prise (`poserUneCompagnie`), sa compagnie, sans richesse de départ
+ *  (`sansRichesseDeDepart`), qui porte l'objet pour grief, le site pour foyer ;
+ *  une réponse de plus à chaque grief détenu de même poursuite, même site et même détenteur, et le fait `levee`, le grief
+ *  pour cause, au journal. Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7208 */
+function leverLesReponses(get: Get, set: Set): void {
   for (const { objet: { uid } } of griefsDuMonde(get())) {
     const s = get();
     const g = garanti(griefsDuMonde(s).find((x) => x.objet.uid === uid), uid, 'grief détenu');
-    const { lese, site, poursuite, depuis, levees = 0 } = g.grief;
-    const reponse = s.reglageDuTour!.reponses?.[poursuite];
-    const def = activityById(poursuite);
-    const releves = def?.poursuite?.releve ? regleActive('reponse-au-pillage-releves', cat) ?? 0 : 0;
-    if (!reponse || !def || lese === undefined || site === undefined || !ciblesDuGrief(s, g).length
-      || s.gameTime < depuis + dureeEnJours(delai, cat) * MINUTES_PER_DAY || levees >= 1 + releves
-      || s.compagnies.some((c) => c.pilotage?.grief?.objet === uid && enLice(s, c)) || hommesAMobiliser(s, { faction: lese, position: { lieu: site } }) === 0) continue;
+    const due = reponseDue(s, g);
+    if (!due) continue;
+    const { reponse, def, lese, site } = due;
+    const { poursuite } = g.grief;
     const id = poserUneCompagnie(get, set, reponse.label, reponse.profil, lese, site, { sansRichesseDeDepart: true });
     const suivis = griefsDuMonde(get()).filter((x) => x.compagnie === g.compagnie && x.grief.poursuite === poursuite && x.grief.site === site);
-    set(patchDesGriefs(get(), suivis, (x) => ({ ...x, levees: (x.levees ?? 0) + 1 }), cat));
+    set(patchDesGriefs(get(), suivis, (x) => ({ ...x, levees: (x.levees ?? 0) + 1 }), catalogueDu(get())));
     set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, grief: { objet: uid, site } } })) }));
     journaliser(get, {
       genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, site),

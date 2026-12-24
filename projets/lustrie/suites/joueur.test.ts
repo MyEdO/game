@@ -24,7 +24,7 @@ import {
   especesOffertes,
   humanizeRefus,
   idDeLieuSchema,
-  siteDuLieuEnVue,
+  poursuitesEnVue,
   siteEnVue,
   withCareer,
   withSpecies,
@@ -49,11 +49,11 @@ const AMBITION = { id: 'tresor-de-pahuax', etape: 'site-atteint' };
 /** Ce qu'il emporte : de quoi manger et se faire panser jusqu'au retour. */
 const PAQUETAGE = [[RATION, 12], [BANDAGES, 6], ['cataplasme-de-guerison', 3]].map(([id, n]) => ({ ref: { id }, n }));
 /** La première graine essayée, les graines essayées au plus, et les tours d'une expédition au plus. */
-const PREMIERE = 10;
+const PREMIERE = 14;
 const GRAINES = 10;
 const TOURS = 16;
-/** Les fouilles qu'il tente au plus : chaque défense manquée l'épuise d'un jour, et il faut rentrer (Lustria 84 l.50). */
-const FOUILLES = 3;
+/** Les fouilles qu'ils tentent au plus, chacun son tour : une défense manquée coûte un jour, et il faut rentrer (Lustria 84 l.50). */
+const FOUILLES = 6;
 
 /** Le brouillon d'un garde de la partie, sous son édition et d'une espèce qui l'offre, levé d'une partie à part. */
 function brouillonDuGarde() {
@@ -73,7 +73,7 @@ function brouillonDuGarde() {
 
 /** La partie jouée à la graine `graine` par le garde `brouillon` ; lève quand l'expédition ne le ramène pas. */
 function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDuGarde>): { r: PartieRejouee; h: string } {
-  const r = rejouer(CATALOGUE, contenu.campagnes, contenu, nouvelEnteteDuFichier(CATALOGUE, contenu.campagnes, { campagne: campagne.id, graine }), []);
+  const r = rejouer(CATALOGUE, contenu.campagnes, contenu, nouvelEnteteDuFichier(CATALOGUE, contenu.campagnes, { campagne: campagne.id, graine, cadence: 'auto' }), []);
   const etat = () => r.partie.etat();
   let garde: string | undefined;
   const jouer = (type: string, ...args: unknown[]) => {
@@ -110,9 +110,14 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
     if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
     expect(r.affaire.visite).toBe(PAHUAX);
     jouer('entrerAuSite');
-    const aFouiller = () => siteEnVue(etat())?.fouilles.find((f) => f.gestes.some((g) => g.heros === h && !g.refus));
-    const poursuivi = () => siteDuLieuEnVue(etat())?.refus?.motif === 'poursuivantsASemer';
-    for (let f = aFouiller(), n = 0; f && (poursuivi() || (!contrat() && n < FOUILLES)); f = aFouiller(), n++) jouer('fouillerLeSite', h, f.activite);
+    const ouverts = (fouilles: ReturnType<typeof poursuitesEnVue>) => fouilles.flatMap((f) => f.gestes).filter((g) => !g.refus);
+    for (let n = 0; ; n++) {
+      const [poursuite] = ouverts(poursuitesEnVue(etat()));
+      const fouilles = contrat() || n >= FOUILLES ? [] : ouverts(siteEnVue(etat())?.fouilles ?? []);
+      const suite = poursuite ?? fouilles[n % fouilles.length];
+      if (!suite) break;
+      jouer(suite.geste.verbe, ...suite.geste.args);
+    }
     jouer('quitterLeSite');
     jouer(RENDRE_LA_VISITE);
     for (let n = 0; n < TOURS && compagnieParId(etat(), employeur)?.position?.lieu !== PLAYA; n++) tour();

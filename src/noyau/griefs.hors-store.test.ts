@@ -427,6 +427,27 @@ describe('les griefs (MyEdO/game#6501)', () => {
     }
   }, 60_000);
 
+  it('le tour où un grief mûr doit sa réponse, la levée ordinaire de la faction lésée n’a pas lieu ; elle reprend, la réponse en route (MyEdO/game#7770)', () => {
+    const gardes: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
+    const jeuDeLaLigue = {
+      ...JEU, profilsDeCompagnie: { ...JEU.profilsDeCompagnie, gardes },
+      reglageDuTour: { ...REGLAGE, levees: { [LIGUE]: { profil: 'gardes', label: 'Gardes', rythme: 1, plafond: 10 } } },
+    } as JeuOuvert;
+    const carte: WorldMap = { ...CARTE_AU_CAMP, places: CARTE_AU_CAMP.places.map((p) => (p.id === CAMP ? { ...p, tenant: { faction: { id: LIGUE } } } : p)) };
+    const o = lancer({}, carte, jeuDeLaLigue);
+    try {
+      poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+      const parTour = [1, 2, 3].map(() => {
+        const deja = levees(o).length;
+        resoudreLeTour(o);
+        return levees(o).slice(deja).map((l) => l && l[0]);
+      });
+      expect(parTour, 'chaque tour, l’objet du grief de ses levées, sans objet pour l’ordinaire').toEqual([[undefined], [OBJETS.stele, OBJETS.plaque], [undefined]]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
   it('un site que nulle puissance ne tient ni n’occupe : le grief naît sans lésée, rien ne se lève', () => {
     const o = lancer({}, { ...CARTE, regions: [{ id: JUNGLE, label: 'Jungle' }] });
     try {

@@ -52,14 +52,13 @@ import { libelleDuParametre } from './libelles';
 import { bus, EVT } from './bus';
 import { entiteDAction, journaliser, prolonger } from './combatLog';
 import { designeGaranti } from './ligneDeJet';
-import { surfaceOf } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { destinEnAttente } from './combat/hitModifiers';
-import { pushDie } from './rollSeam';
+import { dieStep, idDansLaSequence, openSequence, pushDie, surfaceDesEtapes, surfaceOf } from './rollSeam';
 import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
 import {
@@ -413,17 +412,19 @@ export function sortiesDuMedecin(get: Get, set: Set) {
 /** Ouvre le d10 de Maladresse que le soin raté `soin` doit à son patient, qui le porte ; `false` : aucun. CRB 038 l.19, l.27 */
 export function ouvrirLaMaladresseDeSoin(get: Get, set: Set, soin: PendingHeal | PendingSurgery, acte: HealMode): boolean {
   if (!exigeLeDeDeMaladresse(soin, acte, get().catalogue)) return false;
-  ouvrirLeDeDuSoin(set, 'maladresseDeSoin', t('medic.blessuresDeMaladresse'), soin);
+  ouvrirLeDeDuSoin(get, set, 'maladresseDeSoin', t('medic.blessuresDeMaladresse'), soin);
   return true;
 }
 
 /** Ouvre le d10 `kind` que le soin ou la passe `soin` inflige à son patient, qui le porte : l'acte validé attend sa chute,
- *  et la suite de l'appelant avec lui. CRB 038 l.19, l.27 ; LDB 10 l.184 */
-function ouvrirLeDeDuSoin(set: Set, kind: (typeof GENRES_D_ETAPE)[number], label: PlayerText, soin: PendingHeal | PendingSurgery): void {
-  pushDie(set, {
-    id: `${kind}-${soin.targetId}`, kind, actorId: soin.targetId, label, spec: { n: 1, sides: 10 },
-    meta: { soinEnAttente: soin, differeLaSuite: true },
-  }, revealPurpose('sequence', false));
+ *  et la suite de l'appelant avec lui. Hors combat, celui qu'aucun siège ne tient (`surfaceDesEtapes`) tombe à l'instant
+ *  (`openSequence`) : l'acte s'applique avant la suite de l'appelant. CRB 038 l.19, l.27 ; LDB 10 l.184 ; MyEdO/game#7770 */
+function ouvrirLeDeDuSoin(get: Get, set: Set, kind: (typeof GENRES_D_ETAPE)[number], label: PlayerText, soin: PendingHeal | PendingSurgery): void {
+  const id = `${kind}-${soin.targetId}`;
+  const de = { kind, actorId: soin.targetId, label, spec: { n: 1, sides: 10 }, meta: { soinEnAttente: soin, differeLaSuite: true } } as const;
+  const etape = dieStep({ ...de, id: idDansLaSequence(get, id) });
+  if (etape && !get().battle && surfaceDesEtapes(get, [etape]) === 'I') openSequence(get, set, { title: label, purpose: 'sequence', steps: [etape] });
+  else pushDie(set, { ...de, id }, revealPurpose('sequence', false));
 }
 
 /** CRB 038 l.19. Le patient ne subit la conséquence du soin qu'une fois, après le d10 éventuel. */
@@ -597,7 +598,7 @@ export function cloturesDuMedecin(get: Get, set: Set) {
       const ps = garanti(get().pendingSurgery, 'pendingSurgery', 'passe validée');
       const sg = garanti(get().medic?.surgery, ps.targetId, 'opération de la passe');
       const passeQuiBlesse = sg.drCible != null && sg.kind !== 'reeducation';
-      if (passeQuiBlesse) ouvrirLeDeDuSoin(set, 'blessuresDeChirurgie', t('medic.blessuresDeChirurgie'), ps);
+      if (passeQuiBlesse) ouvrirLeDeDuSoin(get, set, 'blessuresDeChirurgie', t('medic.blessuresDeChirurgie'), ps);
       if (passeQuiBlesse || ouvrirLaMaladresseDeSoin(get, set, ps, sg.kind)) set({ pendingSurgery: null });
       else appliquerLaPasse(get, set, ps);
     },

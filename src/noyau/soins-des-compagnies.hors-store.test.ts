@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { loseWounds, poserLEtat, stacks } from '../engine/conditions';
@@ -93,6 +94,14 @@ describe('Les soins du soir d’une compagnie que personne ne tient (MyEdO/game#
     deRoute(heros('a', { blesse: true }), heros('b', { bandages: 1 }));
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect([lu('a').infectionsDePlaie ?? 0, unitesDuTrapping([lu('b')], BANDAGES)]).toEqual([0, 0]);
+  });
+
+  it('un soin maladroit s’applique avant la clôture du jour : la déchirure qui guérit cette nuit-là ne l’attend plus (MyEdO/game#7770)', () => {
+    const dechirure = { uid: 'd1', kind: 'dechirure', label: 'Déchirure', location: 'brasD', severity: 'mineur', recoveryTotal: 30, recoveryDays: 1, crb: true } as const;
+    deRoute(heros('a', { traumas: [dechirure] }), heros('b', MEDECIN));
+    const avant = lu('a').wounds.current;
+    lesDesA(3, 99, () => banc.getState().avancerLeTemps(MINUTES_PER_DAY));
+    expect([banc.getState().pendingCascade, lu('a').traumas?.length ?? 0, avant - lu('a').wounds.current]).toEqual([null, 0, 3]);
   });
 
   it('une Hémorragie se panse d’autant de Bandages qu’elle a de pions, sans Test (CRB 042 l.57)', () => {
