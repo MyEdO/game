@@ -781,6 +781,7 @@ export {
 } from './ficheDuPorteur';
 export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
 export { agressionDe, avertissementDInfraction } from './infraction';
+export { atteintsDuCoup } from './combatFlow';
 export type { FaitAccompli } from '../engine/actesReconnus';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { objetsPrevusEnVue } from './objetPrevu';

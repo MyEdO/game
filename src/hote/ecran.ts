@@ -99,6 +99,7 @@ import {
   type LieuDInterlude,
   porteurParId,
   agressionDe,
+  atteintsDuCoup,
   faitsDeLaPratique,
   locationLabel,
   refLabel,
@@ -1948,7 +1949,8 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
   });
   const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
   const victime = a.cible === null ? undefined : porteurParId(etat, a.cible);
-  const infraction = victime ? trahison(etat, actif ?? undefined, [agressionDe(victime)]) : null;
+  const atteints = !victime ? [] : attaque && actif ? atteintsDuCoup(() => etat, actif, victime, attaque.weapon, { dansLeTas: etat.battle?.stances?.[actif.id]?.dansLeTas }) : [victime];
+  const infraction = trahison(etat, actif ?? undefined, atteints.map(agressionDe));
   const preview = etat.battle?.preview;
   const charge = preview?.kind === 'charge' ? preview.adv : 0;
   return {

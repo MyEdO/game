@@ -1359,6 +1359,7 @@ export function gardeDite(flow: Flow, dieu: string, cat: Catalogue): string {
   if (flow.kind !== 'test') return humanizeFlow(flow, [], cat);
   return t(flowMuet(flow.echec) ? 'codex.op.gardeDesCommandements' : 'codex.op.gardeDesCommandements.echec', {
     dieu, sujet: deElide(testSkillLabel(flow.test, cat) ?? t('codex.flow.unTest')),
+    // lecture déclarée : la garde se dit telle que la donnée l'authore
     difficulte: libelleDeDifficulte(flow.test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat)), echec: humanizeFlow(flow.echec, [], cat),
   });
 }

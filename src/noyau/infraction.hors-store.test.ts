@@ -1,25 +1,30 @@
 /** Les commandements d'un dieu en jeu : le prêtre averti renonce ou persiste, et son Péché tombe à l'acte accompli.
  *  LDB 40 l.25-31 ; LDB 26-35 ; MDG 11 l.72-74 ; MyEdO/game#7680 */
-import { beforeEach, describe, expect, it } from 'vitest';
-import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { battleRng, poserBattleRng } from './battleRng';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { castCommitZone, runEnemyAI } from './combatFlow';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { refusDeLIntention } from './intentionsDeSiege';
-import { intentAllowedFor, withActingSeat } from './netOwnership';
+import { decidingSeat, intentAllowedFor, withActingSeat } from './netOwnership';
 import { siegeDe } from './sieges';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { poserLElan } from '../engine/elan';
 import { drFixe } from '../engine/tests.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
+import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
+import { applyShipPostes } from './monde/shipPostes';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { ensureDefaultLoadout, hydratePoste, itemFromTrappingById } from '../engine/items';
 import { commandementsDe, culteDe } from '../engine/magic';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
@@ -80,6 +85,15 @@ function resoudre(): void {
     banc.avancer(1);
   }
 }
+
+const allie = (p: Partial<Combatant> = {}) => combattant({ id: 'a', pos: { x: 3, y: 3 }, groups: ['elfe'], ...p } as never);
+/** Ajoute `autres` au combat de `h` contre `e`. */
+const melee = (h: Combatant, e: Combatant, ...autres: Combatant[]) => {
+  bataille(h, e);
+  const b = g().battle!;
+  banc.setState({ battle: { ...b, combatants: [...b.combatants, ...autres], order: [...b.order, ...autres.map((c) => c.id)] } as never });
+};
+const infractions = () => g().pendingCascade?.participants.filter((s) => s.kind === 'infraction').length ?? 0;
 
 describe('s’en prendre à un sans-défense (LDB 29 l.41 ; LDB 40 l.29)', () => {
   it('le prêtre est averti : le nom du dieu, le commandement et le prix, « Renoncer » par défaut', () => {
@@ -220,15 +234,6 @@ describe('le sort', () => {
 });
 
 describe('l’allié et la zone', () => {
-  const allie = (p: Partial<Combatant> = {}) => combattant({ id: 'a', pos: { x: 3, y: 3 }, groups: ['elfe'], ...p } as never);
-  /** Ajoute `autres` au combat de `h` contre `e`. */
-  const melee = (h: Combatant, e: Combatant, ...autres: Combatant[]) => {
-    bataille(h, e);
-    const b = g().battle!;
-    banc.setState({ battle: { ...b, combatants: [...b.combatants, ...autres], order: [...b.order, ...autres.map((c) => c.id)] } as never });
-  };
-  const infractions = () => g().pendingCascade?.participants.filter((s) => s.kind === 'infraction').length ?? 0;
-
   it('Shallya : frapper un allié éveillé n’est pas se défendre (LDB 31 l.36)', () => {
     melee(pretre('shallya', { psychState: [{ type: 'haine', cible: ciblePsy.groupe('elfe'), active: true }] as never }), ennemi({ pos: { x: 8, y: 2 } }), allie());
     g().cliquerLeCombattant('a', { confirm: true });
@@ -298,6 +303,184 @@ describe('qui reçoit le choix', () => {
   });
 });
 
+describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
+  const TIREUR = { ...CARS, 'capacite-de-tir': 60 };
+  const arme = (...qualities: object[]) => [{ label: 'Tromblon', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities, uid: 'b' }] as never;
+  const neutre = (p: Partial<Combatant> = {}) => combattant({ id: 'n', kind: 'pnj', pos: { x: 9, y: 3 }, ...p });
+  const consentis = () => porte()?.meta?.consentements;
+  const violence = (...ids: string[]) => ids.map((id) => `gods/shallya/violence@${id}`);
+  const des = (de: number) => poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? de : min))));
+  const rngAvant = battleRng();
+  afterEach(() => poserBattleRng(rngAvant));
+
+  it.each([['Explosion', { id: 'a-explosion', value: 5 }], ['Tir de zone', { id: 'tir-de-zone', value: 2 }]])('%s : l’allié et le neutre près de l’ennemi visé passent la porte, une fois', (_nom, qualite) => {
+    const alentour = [allie({ pos: { x: 9, y: 2 } }), neutre({ pos: { x: 9, y: 3 } })];
+    melee(pretre('shallya', { weapons: arme(qualite), characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 } }), ...alentour);
+    des(12);
+    frapper();
+    expect([infractions(), consentis()]).toEqual([1, violence('a', 'n')]);
+    repondre('renoncer');
+    expect([g().pendingAttack, vif().sinPoints ?? 0]).toEqual([null, 0]);
+    frapper();
+    repondre('persister');
+    resoudre();
+    expect([vif('a').wounds.current < 20, vif().sinPoints]).toEqual([true, 2]);
+  });
+
+  it('« Dans le tas » : tous ceux du tas passent la porte (LDB 14 l.106)', () => {
+    const tas = ['n1', 'n2', 'n3'].map((id, i) => ennemi({ id, pos: { x: 8 + i, y: 3 }, conditions: i ? [] : SURPRIS }));
+    melee(pretre('shallya', { weapons: arme(), characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 } }), ...tas);
+    g().basculerLaPosture('dansLeTas');
+    frapper();
+    expect([infractions(), consentis()]).toEqual([1, violence('n1')]);
+  });
+
+  it('l’arme changée dans la fenêtre d’attaque : le jet juge ceux qu’elle atteint', () => {
+    const armes = [...arme() as Combatant['weapons'], ...(arme({ id: 'a-explosion', value: 5 }) as Combatant['weapons']).map((w) => ({ ...w, uid: 'bombe' }))];
+    melee(pretre('shallya', { weapons: armes, characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 } }), neutre());
+    des(12);
+    frapper();
+    expect([infractions(), !!g().pendingAttack]).toEqual([0, true]);
+    g().jetRegler('attaque', 'arme', 'bombe');
+    g().jetLancer('attaque');
+    expect([g().pendingAttack!.result, consentis()]).toEqual([null, violence('n')]);
+    repondre('persister');
+    expect(g().pendingAttack!.result).toBeTruthy();
+  });
+
+  /** Le mortier que sert `h`, prêtre de Shallya, prêt à viser une case à dix cases de là. */
+  function auMortier(): void {
+    const mortier = hydratePoste({ engin: { id: 'mortier' }, crewIds: ['h'] } as never, idsDeTest('it'));
+    const h = pretre('shallya', { pos: { x: 0, y: 0 }, weapons: [], characteristics: { ...CARS, 'capacite-de-tir': 90 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], items: [itemFromTrappingById('bombe-de-mortier', idsDeTest, undefined, undefined, CAT)!] } as never);
+    const tous = [combattant({ id: 'affut', kind: 'ennemi', pos: { x: 0, y: 1 }, weapons: [], postes: [mortier] } as never), h,
+      ennemi({ pos: { x: 9, y: 0 } }), allie({ pos: { x: 11, y: 0 }, wounds: blessuresDeBase(60) } as never)];
+    applyShipPostes(tous);
+    const order = tous.map((c) => c.id);
+    banc.setState({
+      mode: 'battle', party: [h], scene: emptyScene('siege', 40, 40), gameTime: 10 * MINUTES_PER_DAY, pendingCascade: null,
+      battle: { combatants: tous, order, baseOrder: order, turn: 1, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], crewActed: {}, zones: [], over: null } as never,
+    });
+    des(12);
+    g().armerLAttaque('poste');
+  }
+
+  it('le pilonnage d’une case : renoncer garde le placeur, persister pèse l’allié sous la bombe (AA 10 l.169)', () => {
+    auMortier();
+    g().poserLePointDImpact({ x: 10, y: 0 });
+    expect([infractions(), consentis()]).toEqual([1, violence('a')]);
+    repondre('renoncer');
+    expect([!!g().pendingSiegeAim, g().pendingAttack]).toEqual([true, null]);
+    g().poserLePointDImpact({ x: 10, y: 0 });
+    repondre('persister');
+    expect([g().pendingSiegeAim, g().pendingAttack?.center]).toEqual([null, { x: 10, y: 0 }]);
+    resoudre();
+    expect([vif('a').wounds.current < 60, vif().sinPoints]).toEqual([true, 2]);
+  });
+
+  /** L'incantation réussie de `sort` par `h`, prêtre de Shallya, contre `e` et `autres`. */
+  function incantation(sort: string, pc: object, e: Combatant, ...autres: Combatant[]): void {
+    melee(pretre('shallya', { spells: [sort] } as never), e, ...autres);
+    banc.setState({
+      battle: { ...g().battle!, action: 'incantation', selectedSpellId: sort } as never,
+      pendingCast: { casterId: 'h', targetId: 'h', spellId: sort, missile: false, result: { cast: true, roll: 19, target: 80, sl: drFixe(6), isCritical: false, isFumble: false }, ...pc } as never,
+    });
+  }
+
+  it('la zone que la Surincantation agrandit autour du lanceur : le neutre qu’elle gagne passe la porte avant tout effet (LDB 47 l.28-31)', () => {
+    const lancer = (overcast: object) => {
+      incantation('tremblement', { overcast, zone: { center: null, placing: true } }, ennemi({ pos: { x: 9, y: 9 } }), neutre({ pos: { x: 5, y: 2 } }));
+      castCommitZone(banc.getState, banc.setState, { x: 2, y: 2 });
+    };
+    lancer({});
+    expect(infractions()).toBe(0);
+    banc = ouvrirLeBanc({ catalogue: CAT });
+    lancer({ zone: 1 });
+    expect([infractions(), consentis(), vif('n').wounds.current]).toEqual([1, violence('n'), 20]);
+  });
+
+  it('la cible que la Surincantation ajoute passe la porte à la conclusion', () => {
+    incantation('flechette', { targetId: 'e', missile: true, overcast: { cibles: 1 }, extraTargetIds: ['n'] }, ennemi({ pos: { x: 5, y: 2 } }), neutre({ pos: { x: 6, y: 3 } }));
+    g().jetValider('incantation');
+    expect([infractions(), consentis(), vif('e').wounds.current]).toEqual([1, violence('n'), 20]);
+    repondre('persister');
+    resoudre();
+    expect(vif().sinPoints).toBe(2);
+  });
+
+  it.each([['renoncer', ['e', 'e'], 0], ['persister', ['e', 'e2', 'e'], 2]] as const)('la volée : chaque cible désignée passe la porte ; %s', (cle, tirs, peche) => {
+    const cat = catalogueAvec({ 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never, { regles: SANS_DEROUTE });
+    banc = ouvrirLeBanc({ catalogue: cat });
+    const volee = arme({ id: 'volee-fx' });
+    melee(pretre('shallya', { weapons: volee, characteristics: TIREUR }), ennemi({ pos: { x: 6, y: 2 }, wounds: blessuresDeBase(90) }), ennemi({ id: 'e2', pos: { x: 6, y: 3 }, conditions: SURPRIS, wounds: blessuresDeBase(90) }));
+    poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? 3 : max === 100 ? 12 : min))));
+    const partis = () => g().battle!.log.filter((l) => l.kind === 'tir').map((l) => l.targetId);
+    frapper();
+    g().jetLancer('attaque');
+    g().jetValider('attaque');
+    let vues = 0;
+    draineEtapes(g, 60, undefined, (etape) => {
+      if (etape.kind === 'infraction') { vues += 1; return cle; }
+      return etape.kind === 'cibleDeLaVolee' ? (vues ? 'e' : 'e2') : undefined;
+    });
+    expect([vues, partis(), vif().sinPoints ?? 0]).toEqual([1, tirs, peche]);
+  });
+
+  it('un tir dévié sur l’allié en mêlée n’est voulu de personne : aucun Péché ; il vaut celui de sa visée (LDB 14 l.116)', () => {
+    const tirer = (visee: Partial<Combatant>) => {
+      banc = ouvrirLeBanc({ catalogue: CAT });
+      melee(pretre('shallya', { weapons: arme(), characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 }, ...visee }), allie({ pos: { x: 9, y: 2 } }));
+      engage(vif('e'), vif('a'));
+      des(55);
+      frapper();
+      const averti = infractions();
+      if (averti) repondre('persister');
+      resoudre();
+      return [averti, vif('a').wounds.current < 20, vif('e').wounds.current, vif().sinPoints ?? 0];
+    };
+    expect(tirer({})).toEqual([0, true, 20, 0]);
+    expect(tirer({ conditions: SURPRIS })).toEqual([1, true, 20, 2]);
+  });
+
+  it('en coop, la bordée se rejoue sous le siège du tireur (MDG 14 l.39)', () => {
+    const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
+    const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [] } as never);
+    const h = pretre('shallya', { pos: { x: 5, y: 5 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] } as never);
+    melee(h, ennemi({ pos: { x: 9, y: 5 }, conditions: SURPRIS }), navire);
+    banc.setState({ facing: { ship: 'N' }, pendingShipBattery: null, net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h: 1 }, seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+    withActingSeat(1, () => g().ouvrirLaBordee('ship', 'e'));
+    expect([infractions(), g().pendingShipBattery, siegeDe(g(), modalOwnerOf(g())!)]).toEqual([1, null, 1]);
+    withActingSeat(1, () => { g().jetRegler('cascade', 'choix', 'persister', porte()!.id); g().jetValider('cascade'); });
+    const { ouvrirLaBordee } = g();
+    let siege: number | undefined;
+    banc.setState({ ouvrirLaBordee: (...args) => { siege = decidingSeat(g()); ouvrirLaBordee(...args); } });
+    banc.avancer(1);
+    expect([g().pendingShipBattery?.shipId, siege]).toEqual(['ship', 1]);
+  });
+});
+
+describe('en cadence Rapide (LDB 40 l.29-31)', () => {
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'rapide' }); });
+
+  it('le joueur qui frappe est averti et choisit', () => {
+    bataille(pretre('ranald'), ennemi({ conditions: INCONSCIENT }));
+    frapper();
+    repondre('renoncer');
+    expect([g().battle!.acted, vif().sinPoints ?? 0]).toEqual([false, 0]);
+    frapper();
+    repondre('persister');
+    resoudre();
+    expect(vif().sinPoints).toBe(3);
+  });
+
+  it('le joueur qui revêt l’armure est averti et choisit', () => {
+    const armure = itemFromTrappingById('chemise-de-mailles', idsDeTest, undefined, undefined, CAT)!;
+    banc.setState({ party: [Object.assign(herosDeScenario(idsDeTest, 'pretre'), { talents: beni('taal'), items: [armure], loadouts: [], sinPoints: 0 })], battle: null, pendingCascade: null, scene: testScene() });
+    g().equiperLObjet(armure.uid, true);
+    repondre('persister');
+    expect([!!g().party[0].items![0].equipped, g().party[0].sinPoints]).toEqual([true, 1]);
+  });
+});
+
 describe('hors combat', () => {
   /** Le prêtre de `dieu` seul dans le groupe, `ids` dans ses affaires. */
   function aLaFiche(dieu: string, ids: string[], p: Partial<Combatant> = {}): Combatant {
@@ -327,6 +510,16 @@ describe('hors combat', () => {
     g().garnirLaPanoplie(h.id, 's', 'main', epee.uid);
     repondre('persister');
     expect([heros().loadouts![0].main, heros().sinPoints]).toEqual([epee.uid, 2]);
+  });
+
+  it('l’épée qu’un compagnon donne au prêtre de Shallya reste au sac, sans porte ni Péché', () => {
+    const h = aLaFiche('shallya', ['baton-de-combat']);
+    const epee = itemFromTrappingById('epee', idsDeTest, undefined, undefined, CAT)!;
+    const donneur = Object.assign(herosDeScenario(idsDeTest, 'soldat'), { items: [epee] });
+    ensureDefaultLoadout(h, CAT);
+    banc.setState({ party: [h, donneur] });
+    g().transmettreLObjet(epee.uid, h.id);
+    expect([heros().items!.some((i) => i.uid === epee.uid), heros().loadouts!.some((l) => [l.main, l.secondaire].includes(epee.uid)), g().pendingCascade, heros().sinPoints]).toEqual([true, false, null, 0]);
   });
 
   const auNiveauDeForce = () => {

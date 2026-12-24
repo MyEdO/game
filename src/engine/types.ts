@@ -1943,10 +1943,12 @@ export interface Combatant {
    *  (`ActiveEffect.cadenceDepuis`). */
   cadences?: Record<string, number>;
   /** La minute où chaque acte reconnu a payé pour la dernière fois, par clé (`ActeReconnu`), tant que sa période court
-   *  (`payerLActe`, `noyau/triggeredEffects.ts`). LDB 17 l.83 ; LDB 40 l.25-31 */
+   *  (`payerLActe`, `noyau/triggeredEffects.ts`) ; et celle où un Test raté lui a fermé un geste (`fermerLesGestes`).
+   *  LDB 17 l.83 ; LDB 40 l.25-31 ; LDB 41 l.76 */
   actesReconnus?: Record<string, number>;
   /** Les commandements que le porteur, averti, a choisi d'enfreindre, par clé et par victime
-   *  (`cleDuConsentement`), jusqu'à l'acte accompli ou abandonné. LDB 40 l.25-31 */
+   *  (`cleDuConsentement`), jusqu'à l'acte accompli ou abandonné, et ce que le Test d'une garde lui ouvre ou lui ferme
+   *  (`cleDeConscience`, `cleDuGesteFerme`). LDB 40 l.25-31 ; LDB 41 l.76 */
   infractionsConsenties?: string[];
   /** Faim (LDB 18 l.337-343) : jours sans manger, Tests tentés (−10 cumulatif), échecs (malus de
    *  caracs lus par `hungerCharPenalties`). Absent = nourri. Entretien quotidien : `dailyFoodUpkeep`. */

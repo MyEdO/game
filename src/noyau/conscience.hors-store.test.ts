@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { fireTurnEndTriggers } from './combat/turnHooks';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { runEnemyAI } from './combatFlow';
 import { ficheDuCombattant } from './ficheDuPorteur';
@@ -11,6 +12,8 @@ import { testScene } from '../scenes/test-fixture';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { tickDurations } from '../engine/conditions';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { nomDe } from '../engine/nom';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -83,6 +86,20 @@ describe('l’ennemi béni que conduit l’IA', () => {
   it('réussi : il frappe, et n’encourt aucun Péché', () => {
     tourDuBrigand(5);
     expect([g().pendingDefense?.attackerId, jetsDe('e'), vif('e').sinPoints ?? 0]).toEqual(['e', 1, 0]);
+  });
+
+  it.each([['raté : son bombardement n’a pas lieu', 95, false], ['réussi : il part', 5, true]])('dont l’Explosion prendrait un passant nain, il passe le Test pour lui ; %s (LDB 62 l.254)', (_nom, de, part) => {
+    const bombe = [{ label: 'Bombe', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [{ id: 'a-explosion', value: 5 }], uid: 'b' }] as never;
+    bataille(brigand({ weapons: bombe, pos: { x: 3, y: 2 } }), heros({ pos: { x: 9, y: 2 } }), 'sigmar');
+    for (const id of ['e', 'h']) vif(id).engagedWith = undefined;
+    const passant = combattant({ id: 'n', kind: 'pnj', pos: { x: 9, y: 3 }, groups: ['nain'] } as never);
+    banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, passant], order: [...s.battle!.order, 'n'] } }));
+    deDeCombat(de);
+    runEnemyAI(banc.getState, banc.setState, 'e');
+    banc.jusquA((s) => !!s.pendingDefense || !s.battle || s.battle.turn !== 0);
+    const tirs = g().battle!.log.filter((l) => l.kind === 'tir').length + (g().pendingDefense ? 1 : 0);
+    banc.abandonner();
+    expect([jetsDe('e'), tirs > 0]).toEqual([1, part]);
   });
 });
 
@@ -161,7 +178,7 @@ describe('le héros béni', () => {
   });
 });
 
-it('hors combat, l’armure que Taal réprouve : raté, elle reste au sac ; réussi, il la porte', () => {
+it('hors combat, l’armure que Taal réprouve : raté, elle reste au sac jusqu’au lendemain ; réussi, il la porte', () => {
   const armure = itemFromTrappingById('chemise-de-mailles', idsDeTest, undefined, undefined, CAT)!;
   const h = Object.assign(herosDeScenario(idsDeTest, 'soldat'), { id: 'h', items: [armure], loadouts: [] });
   banc.setState({ party: [h], battle: null, pendingCascade: null, scene: testScene() });
@@ -171,8 +188,27 @@ it('hors combat, l’armure que Taal réprouve : raté, elle reste au sac ; réu
   tester(98);
   expect([portee(), g().pendingCascade]).toEqual([false, null]);
   g().equiperLObjet(armure.uid, true);
+  expect([portee(), etapes('protection'), g().refus?.raison]).toEqual([false, [], { motif: 'gesteFerme', qui: nomDe(vif('h')), culte: { id: 'taal' }, jusqua: 'jour' }]);
+  banc.setState((s) => ({ gameTime: s.gameTime + MINUTES_PER_DAY }));
+  g().equiperLObjet(armure.uid, true);
   tester(2);
   expect([portee(), vif('h').sinPoints ?? 0, vif('h').infractionsConsenties?.length ?? 0]).toEqual([true, 0, 0]);
+});
+
+it('un autre acte payé dans la journée ne rouvre pas le geste fermé', () => {
+  const [armure, epee] = ['chemise-de-mailles', 'epee'].map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!);
+  const h = Object.assign(herosDeScenario(idsDeTest, 'pretre'), { id: 'h', talents: beni('shallya'), items: [armure, epee], loadouts: [{ id: 's', label: 'S' }], activeLoadoutId: 's', sinPoints: 0 });
+  banc.setState({ party: [h], battle: null, pendingCascade: null, scene: testScene() });
+  benir('h', 'taal');
+  g().equiperLObjet(armure.uid, true);
+  tester(98);
+  g().garnirLaPanoplie('h', 's', 'main', epee.uid);
+  g().jetRegler('cascade', 'choix', 'persister', etapes('infraction')[0].id);
+  g().jetValider('cascade');
+  banc.avancer(1);
+  expect([vif('h').sinPoints, vif('h').loadouts![0].main]).toEqual([2, epee.uid]);
+  g().equiperLObjet(armure.uid, true);
+  expect([etapes('protection'), g().refus?.raison.motif]).toEqual([[], 'gesteFerme']);
 });
 
 it('au cœur 5e, un Test de Calme ; raté, le geste n’a pas lieu et l’Action reste (CRB 066 l.77)', () => {
@@ -183,4 +219,30 @@ it('au cœur 5e, un Test de Calme ; raté, le geste n’a pas lieu et l’Action
   expect(ficheDuCombattant(vif('h'), () => undefined, catalogueDuJeu5e())!.gardes[0].detail).toBe('Avant tout geste qui trahit un commandement de Sigmar, Test de Calme Accessible (+2 DR) ; raté, le geste n’a pas lieu');
   tester(99);
   expect([g().pendingAttack, g().battle!.acted, vif('h').loseNextAction]).toEqual([null, false, undefined]);
+});
+
+describe.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]])('le Test raté tient jusqu’à la fin du tour, cœur %s (MyEdO/game#7680)', (_nom, cat) => {
+  /** Le béni de Sigmar au tour, son Action rendue, face à un Nain. */
+  function auTour(): void {
+    banc = ouvrirLeBanc({ catalogue: cat });
+    bataille(heros(), brigand({ groups: ['nain'] } as never), 'sigmar');
+    frapper('e');
+    tester(99);
+    banc.setState((s) => ({ battle: { ...s.battle!, turn: 0, acted: false } }));
+  }
+
+  it('la même frappe est refusée, sa raison à l’écran, sans nouveau Test', () => {
+    auTour();
+    for (let i = 0; i < 3; i++) {
+      frapper('e');
+      expect([etapes('protection'), g().pendingAttack, g().refus?.raison]).toEqual([[], null, { motif: 'gesteFerme', qui: nomDe(vif('h')), culte: { id: 'sigmar' }, jusqua: 'tour' }]);
+    }
+  });
+
+  it('la fin du tour le rouvre', () => {
+    auTour();
+    fireTurnEndTriggers(banc.getState, banc.setState, vif('h'));
+    frapper('e');
+    expect(etapes('protection')).toHaveLength(1);
+  });
 });

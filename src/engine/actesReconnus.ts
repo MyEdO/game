@@ -71,6 +71,14 @@ export function oublierLesGestesEnConscience(c: Pick<Combatant, 'infractionsCons
   if (c.infractionsConsenties) c.infractionsConsenties = c.infractionsConsenties.filter((cle) => !cle.startsWith(CONSCIENCE) || cle.includes('@'));
 }
 
+const REFUS = 'refus/';
+
+/** Le geste que le Test raté d'une garde ferme à un porteur, `cle` ce qu'il trahirait (`cleDuConsentement`). LDB 41 l.76 */
+export const cleDuGesteFerme = (cle: string): string => REFUS + cle;
+
+/** `cle` est-elle celle d'un geste fermé (`cleDuGesteFerme`) ? */
+export const estUnGesteFerme = (cle: string): boolean => cle.startsWith(REFUS);
+
 /** La période `uneFoisPar` a-t-elle tourné depuis la minute `depuis` ? LDB 17 l.83 */
 export const periodeEcoulee = (depuis: number, now: number, uneFoisPar: ActeReconnu['uneFoisPar'], cat: Catalogue): boolean =>
   echeancesFranchies(depuis, now, uneFoisPar, depuis, cat).length > 0;

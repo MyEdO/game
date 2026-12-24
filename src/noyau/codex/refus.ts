@@ -88,6 +88,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'elanInsuffisant': return `refus.elanInsuffisant.${uniteDElan(cat)}`;
     case 'noFocusSkill': return ventRefuse(r, cat) ? 'refus.noFocusSkill.vent' : 'refus.noFocusSkill';
     case 'plafondDElan': case 'reglesVerrouilleesEnCombat': return `refus.${r.motif}.${uniteDElan(cat)}`;
+    case 'gesteFerme': return `refus.gesteFerme.${r.jusqua}`;
     case 'doseDejaPrise': return `refus.doseDejaPrise.${r.periode}`;
     case 'preparationRequise': return `refus.preparationRequise.${r.prerequis}`;
     case 'offreAbsente': return r.action === null ? 'refus.offreAbsente.sansNom' : 'refus.offreAbsente';
@@ -194,6 +195,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
     case 'talentRetireParLePeche':
       return { culte: refLabel('gods', r.culte, undefined, cat), qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), peche: r.peche, seuil: r.seuil };
+    case 'gesteFerme': return { qui: r.qui, culte: refLabel('gods', r.culte, undefined, cat) };
     case 'rienATraiter': return estActeDuCorps(r.acte) ? {} : { acte: refLabel('etats', { id: r.acte }, undefined, cat) };
     case 'verrouParActe': case 'verrouJusquALaFinDeLaRencontre': return { acte: libelleDeValeur(acteDeDeverrouillageSchema, r.acte) };
     case 'verrouDeLEtat': {

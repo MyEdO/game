@@ -81,8 +81,8 @@ import { isOutOfAction, combatTestPenalty, pionsRetirables, effetsAPenitence } f
 import { passiveMods } from '../engine/trauma';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { estPeriodeDHorloge } from '../engine/clock';
-import { accomplirEnConscience, acteDejaPaye, acteVise, cleDuConsentement, periodeEcoulee, type FaitAccompli } from '../engine/actesReconnus';
-import { commandementsDe, penitencesDe, culteDe } from '../engine/magic';
+import { accomplirEnConscience, acteDejaPaye, acteVise, cleDuConsentement, estUnGesteFerme, periodeEcoulee, type FaitAccompli } from '../engine/actesReconnus';
+import { commandementsDe, penitencesDe, culteDe, JUSQU_AU_LENDEMAIN } from '../engine/magic';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
@@ -324,7 +324,7 @@ function payerLActe(s: Jeu, c: Combatant, acte: ActeReconnu, cat: Catalogue): vo
   const culte = culteDe(c, cat);
   const periodes = new Map([...motivationDe(c, cat)?.actes ?? [], ...commandementsDe(culte, cat), ...penitencesDe(culte, cat)].map((a) => [a.cle, a.uneFoisPar]));
   const court = ([cle, paye]: [string, number]): boolean => {
-    const uneFoisPar = periodes.get(cle.split('@')[0]);
+    const uneFoisPar = estUnGesteFerme(cle) ? JUSQU_AU_LENDEMAIN : periodes.get(cle.split('@')[0]);
     return uneFoisPar !== undefined && !periodeEcoulee(paye, s.gameTime, uneFoisPar, cat);
   };
   c.actesReconnus = { ...Object.fromEntries(Object.entries(c.actesReconnus ?? {}).filter(court)), [cleDeLActe(s, acte)]: s.gameTime };

@@ -2144,7 +2144,9 @@ export type IssueDuCoup =
 /** Ce qui arrive avec le coup ; les noms sont ceux du coup, seul le Martyr nomme un tiers. LDB 14 l.106, l.116 ; LDB 43 l.107 */
 export type IncidentDuCoup =
   | { id: 'tirDansLeTas'; reussiteDueAuBonus: boolean }
-  | { id: 'tirDevieDansLaMelee' | 'riposte' | 'reactionDeBouclier' | 'reveil' }
+  /** `visee` : l'id de celui que visait le tir. */
+  | { id: 'tirDevieDansLaMelee'; visee: string }
+  | { id: 'riposte' | 'reactionDeBouclier' | 'reveil' }
   | { id: 'martyr'; pretre: PlayerText };
 
 /** Le jet pour toucher de l'attaque `res`, tel qu'une autre cible du même coup le subit. LDB 62 l.254 ; AA 08 l.93 */

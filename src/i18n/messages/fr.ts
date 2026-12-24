@@ -3062,6 +3062,8 @@ export const fr = {
   'refus.supportSansCeSort': '{qui} ne porte rien où lire {sort}.',
   'refus.talentDePriereManquant': '{qui} ne possède pas le Talent {talent} : la Prière est refusée.',
   'refus.talentRetireParLePeche': '{culte} retire à {qui} l’usage du Talent {talent} ({peche} Points de Péché ≥ {seuil}).',
+  'refus.gesteFerme.tour': 'La conscience de {qui} lui interdit ce geste devant {culte} jusqu’à la fin de son tour.',
+  'refus.gesteFerme.jour': 'La conscience de {qui} lui interdit ce geste devant {culte} jusqu’à demain.',
   'refus.priereImposee': '{qui} doit effectuer un Test de Prière pour son Action ({source}).',
   'refus.soinsParLaBarre': 'En combat, les soins passent par la barre d’action (un acte = une Action).',
   'refus.personneASoigner': 'Personne n’a rien à soigner.',

@@ -28,6 +28,6 @@ L'infraction et son prix sont laissés **[au MJ]**. Arbitrage révisable : ceux 
 
 La liste de ses *Strictures* (`CRB 060 l.35-41`) ne nomme ni arbalète ni heaume : la variante 5e du dieu (`src/data/gods.json`) ne vise que le Groupe *Blackpowder*.
 
-La Bénédiction de Conscience oblige sa cible à réussir un Test de Calme *Average (+2 SL)* pour enfreindre une *Stricture* du dieu du lanceur ; raté, elle n'accomplit pas l'acte (`CRB 066 l.77`). Le jeu le joue sur les actes que le champ `commandements` du dieu reconnaît.
+La Bénédiction de Conscience oblige sa cible à réussir un Test de Calme *Average (+2 SL)* pour enfreindre une *Stricture* du dieu du lanceur ; raté, elle n'accomplit pas l'acte (`CRB 066 l.77`). Le jeu le joue sur les actes que le champ `commandements` du dieu reconnaît. L’échec tient : le même geste contre les mêmes commandements reste refusé jusqu’à la fin du tour en combat, jusqu’au lendemain hors combat (maison).
 
 **Implémente :** [État calculé](../implemente.generated.md#5ereligionstrictures-les-commandements-et-le-peche)

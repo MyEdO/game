@@ -404,7 +404,7 @@ describe('le journal rédige un coup (#4574)', () => {
     const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (BE+PA) = 5 Blessures.';
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard (succès dû au bonus → 0 DR).`);
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: false }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard.`);
-    expect(avec([{ id: 'tirDevieDansLaMelee' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
+    expect(avec([{ id: 'tirDevieDansLaMelee', visee: 'g' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
     expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
     expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
     expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant. Brawn contre-attaque en défendant.`);

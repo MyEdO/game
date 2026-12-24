@@ -322,6 +322,7 @@ import {
   type SeuilDeSauvegarde,
 } from '../engine/traits/dispatch';
 import {
+  fermerLesGestes,
   type gardesDesCommandements,
   toucheParLIncantation,
   isMagicMissile,
@@ -435,6 +436,8 @@ import {
   type FlowTest,
 } from '../engine/flowCore';
 import { combatConditionCtx } from './combat/flowEval';
+import { resoudreFlowTest } from '../engine/decisionDuTest';
+import { conditionCtxDe } from './bourseFlow';
 import {
   appliquerLesOps,
   applyOps,
@@ -955,7 +958,7 @@ import {
 } from './monde/combatGeometry';
 import { ancreSurLaCaseLiberee, displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
-import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
+import { resolveWeaponArea, areaTargets, blastRadiusTiles, victimesDeLAire, type AreaTargets } from './combatArea';
 import { combatAdvanceBlocked } from './combatGate';
 import { eclairagePourLePorteur, perceivedTiles } from './visionState';
 import { cadenceAutoCombat } from '../engine/cadence';
@@ -1109,6 +1112,7 @@ import type {
   CoupALocaliser,
   CritiqueSansTouche,
   CoupRetenu,
+  GesteRetenu,
   SouffleDeSort,
   SortSurLaCible,
   SuiteDeCoup,
@@ -1479,21 +1483,26 @@ const etapeDeGarde = (get: Get, auteur: Combatant, { label, test, difficulty, st
     ...(meta.coupRetenu ? {} : { annulable: {} }),
   }, get().catalogue);
 
-/** L'étape `protection` d'un geste de `auteur` que garde l'effet `garde` (`gardesDesCommandements`) : `meta.consentements`, ce que
- *  la réussite lui ouvre ; son échec se joue au Flow `meta.onFail`. LDB 41 l.76 ; CRB 066 l.77 */
-export function etapeDeConscience(get: Get, auteur: Combatant, { flow, effet }: ReturnType<typeof gardesDesCommandements>[number], consentements: string[], coupRetenu: CoupRetenu | undefined): BuiltCascadeStep | undefined {
+/** L'étape `protection` d'un geste de `auteur` que garde l'effet `garde` (`gardesDesCommandements`), `undefined` quand son Test
+ *  n'a pas lieu : `meta.consentements`, ce que la réussite lui ouvre ; son échec se joue au Flow `meta.onFail` et lui ferme
+ *  les gestes `meta.gestesFermes`. LDB 41 l.76 ; CRB 066 l.77 */
+export function etapeDeConscience(get: Get, auteur: Combatant, { flow, effet }: ReturnType<typeof gardesDesCommandements>[number], meta: Pick<CascadeStepMeta, 'consentements' | 'gestesFermes' | 'geste' | 'coupRetenu'>): BuiltCascadeStep | undefined {
   if (flow.kind !== 'test') throw new Error('etapeDeConscience : la garde ne s’ouvre pas par un Test');
-  const { difficulty = DIFFICULTE_PAR_DEFAUT } = flow.test;
-  return etapeDeGarde(get, auteur, { label: tr('fenetre.conscience'), test: idsDuNoeud(flow), difficulty, stake: 'conscience-test' },
-    { source: garanti(effet.source, auteur.id, 'source de la garde des commandements'), consentements, onFail: flow.echec, ...(coupRetenu ? { coupRetenu } : {}) });
+  const { gameTime: now, catalogue: cat } = get();
+  const { joue, difficulty } = resoudreFlowTest(flow.test, { cc: combatConditionCtx(auteur, { now, catalogue: cat }, () => conditionCtxDe(get()).monde), sujet: auteur, catalogue: cat });
+  return joue ? etapeDeGarde(get, auteur, { label: tr('fenetre.conscience'), test: idsDuNoeud(flow), difficulty, stake: 'conscience-test' },
+    { source: garanti(effet.source, auteur.id, 'source de la garde des commandements'), onFail: flow.echec, ...meta }) : undefined;
 }
 
-/** L'issue du Test de Conscience `step` : réussi, `auteur` tient ce qu'il a consenti ; raté, son Flow d'échec se joue en
- *  combat, l'Action qu'il lui ôte à son tour étant celle du tour, et la zone d'un sort en pose n'est jamais posée.
- *  LDB 41 l.76 ; CRB 066 l.77 */
-function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { consentements, onFail, source }: Pick<CascadeStepMeta, 'consentements' | 'onFail' | 'source'>, reussi: boolean): void {
+/** L'issue du Test de Conscience `step` : réussi, `auteur` tient ce qu'il a consenti ; raté, ses gestes se ferment
+ *  (`fermerLesGestes`), son Flow d'échec se joue en combat, l'Action qu'il lui ôte à son tour étant celle du tour, et le geste
+ *  en préparation est abandonné : la zone d'un sort en pose, les cibles que la Surincantation ajoute, l'attaque déclarée, la case
+ *  d'un pilonnage. LDB 41 l.76 ; CRB 066 l.77 */
+function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { consentements, gestesFermes, onFail, source }: CascadeStepMeta, reussi: boolean): void {
+  const enCombat = !!get().battle;
   if (reussi) auteur.infractionsConsenties = [...new Set([...auteur.infractionsConsenties ?? [], ...consentements ?? []])];
-  else if (get().battle && onFail) {
+  else fermerLesGestes(auteur, gestesFermes ?? [], get().gameTime, enCombat);
+  if (!reussi && enCombat && onFail) {
     const due = auteur.loseNextAction;
     auteur.loseNextAction = undefined;
     runCombatFlow({ get, set, target: auteur, caster: auteur, label: tr('fenetre.conscience'), opsCtx: { now: get().gameTime, round: get().battle!.round, ...(source ? { source } : {}) } }, onFail);
@@ -1504,7 +1513,15 @@ function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { consent
     } else auteur.loseNextAction ??= due;
   }
   set(touchActors(get()));
-  if (!reussi && get().pendingCast?.zone && get().pendingCast?.casterId === auteur.id) chainStep(get, () => renoncerALaPose(get, set));
+  if (reussi) return;
+  const { pendingCast, pendingAttack, pendingSiegeAim } = get();
+  if (pendingCast?.zone && pendingCast.casterId === auteur.id) chainStep(get, () => renoncerALaPose(get, set));
+  else if (pendingCast?.extraTargetIds?.length && pendingCast.casterId === auteur.id) {
+    set({ pendingCast: { ...pendingCast, extraTargetIds: [] } });
+    reprendreLeClic(get, auteur.id, () => get().jetValider('incantation'));
+  }
+  if (pendingAttack && !pendingAttack.result && pendingAttack.attackerId === auteur.id) reprendreLeClic(get, auteur.id, () => get().jetAnnuler('attaque'));
+  if (pendingSiegeAim?.gunnerId === auteur.id) set({ pendingSiegeAim: null });
 }
 
 /** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
@@ -1926,7 +1943,7 @@ export function resolveAttack(
       return { res, weapon, defenseEnv: lignesDeDefense };
     }
     const res = resolveRanged(resolveTrapping, attacker, target, weapon, battleRng(), dist, location, env, defenseAutoDuTir(get, target, auTir, lignesDeDefense), mpt, withhold, modsDR, undefined, vientDeFace(s, attacker, target), cat);
-    return { ...tirDevieDansLaMelee(s, attacker, weapon, res, inMelee, withhold), weapon, defenseEnv: lignesDeDefense };
+    return { ...tirDevieDansLaMelee(s, attacker, target, weapon, res, inMelee, withhold), weapon, defenseEnv: lignesDeDefense };
   }
   // LDB 14 l.183-184
   const dmgProxy = chargeDmgProxy(battle?.combatants, attacker, fromCharge, cat);
@@ -1943,7 +1960,7 @@ export function resolveAttack(
  *  le tireur, touche acquise et dégâts recalculés sur lui ; une source d'Avantage n'a jamais fait manquer un tir.
  *  LDB 14 l.116 ; CRB 036 l.203 */
 function tirDevieDansLaMelee(
-  s: JeuAvecCatalogue, attacker: Combatant, weapon: Weapon, res: AttackResult,
+  s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult,
   inMelee: readonly Combatant[], withhold: boolean | undefined,
 ): { res: AttackResult; victim?: Combatant } {
   const cat = catalogueDu(s);
@@ -1955,7 +1972,7 @@ function tirDevieDansLaMelee(
   const ad = res.attackerDetail!;
   const atk = rejeuSansLaLigne(hydrateAttackTR(ad, cat), penalite, getTestPolicy(cat));
   const stray = resolveStrayRangedHit(attacker, ally, weapon, atk, { deFace: vientDeFace(s, attacker, ally), catalogue: cat }, ad, withhold);
-  stray.incidents = [{ id: 'tirDevieDansLaMelee' }];
+  stray.incidents = [{ id: 'tirDevieDansLaMelee', visee: target.id }];
   return { res: stray, victim: ally };
 }
 
@@ -1996,7 +2013,7 @@ export function resolveDualSecond(
     const auTir = bestRangedDefense(resolveTrapping, attacker, target, arme, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, cat), cat);
     const lignesDeDefense = defenseEnv(s, target, attacker, parryWeaponOf(target, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat));
     const res = resolveRanged(resolveTrapping, attacker, target, arme, battleRng(), dist, opts?.location, env, defenseAutoDuTir(get, target, auTir, lignesDeDefense), mpt, false, visibiliteDeLAttaque(get, arme, dist * mpt), jet, vientDeFace(s, attacker, target), cat);
-    return { ...tirDevieDansLaMelee(s, attacker, arme, res, inMelee, undefined), weapon: arme, defenseEnv: lignesDeDefense };
+    return { ...tirDevieDansLaMelee(s, attacker, target, arme, res, inMelee, undefined), weapon: arme, defenseEnv: lignesDeDefense };
   }
   applyIncomingMeleeAdvantage(get, attacker, target, arme); // LDB 16 l.125
   const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target, cat));
@@ -3829,10 +3846,42 @@ export function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, 
   };
 }
 
+/** Celui à qui le coup `res`, encaissé par `cible`, s'en prenait : la visée d'un tir dévié, sinon `cible`. LDB 14 l.116 ; LDB 40 l.29 */
+function viseeDuCoup(battle: BattleState | null, cible: Combatant, res: Pick<AttackResult, 'incidents'>): Combatant {
+  const devie = res.incidents?.find((i) => i.id === 'tirDevieDansLaMelee');
+  return (devie && inBattleId(battle, devie.visee)) || cible;
+}
+
+/** Ceux qu'un coup de `attaquant` à l'arme `arme` peut atteindre : `cible`, ou tout le tas où il tire (`dansLeTas`), et, d'un
+ *  tir, ceux que l'aire de l'arme prend autour de chacun, ou de la case `center` d'un pilonnage, dont `cible` n'est que le
+ *  repère. Lu par la porte d'infraction et la Conscience ; la résolution lit la même aire (`resolveWeaponArea`).
+ *  LDB 40 l.29-31 ; LDB 14 l.106 ; LDB 62 l.254 ; AA 08 l.93 ; AA 10 l.169 */
+export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant, cible: Combatant, arme: Weapon, { dansLeTas, center }: Pick<PendingAttack, 'dansLeTas' | 'center'> = {}): Combatant[] {
+  const s = get();
+  const { battle } = s;
+  const cat = catalogueDu(s);
+  if (!battle || arme.type !== 'distance') return [cible];
+  const aire = (primaire: Combatant | undefined): Combatant[] => victimesDeLAire(get, {
+    attacker: attaquant, primaryTarget: primaire, weapon: arme, distanceTiles: distanceDeCombat(s.scene, attaquant, primaire ?? cible, cat), center,
+  }, battleAreaTargets(get));
+  const directs = dansLeTas ? [cible, ...crowdEligible(s.scene, battle, attaquant, cible, cat)] : [cible];
+  const atteints = center ? aire(undefined) : directs.flatMap((c) => [c, ...aire(c)]);
+  return [...new Set(atteints)].filter((c) => c.id !== attaquant.id);
+}
+
+/** Ceux que l'attaque déclarée `pa` peut atteindre (`atteintsDuCoup`), à l'arme qu'elle emploiera (`attackWeaponOf`). */
+export function atteintsDeLAttaque(get: Get, pa: PendingAttack): Combatant[] {
+  const { battle, scene, campaignNarratif, catalogue: cat } = get();
+  const attaquant = inBattleId(battle, pa.attackerId);
+  const cible = inBattleId(battle, pa.targetId);
+  if (!battle || !attaquant || !cible) return [];
+  return atteintsDuCoup(get, attaquant, cible, attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat), pa);
+}
+
 /** Fabrique de cibles d'aire pour le combat COURANT (terre = rayon métrique à l'échelle de la scène ;
  *  navire = équipage exposé via `crewIds`) — SOURCE UNIQUE de la résolution `crewOf`, partagée par l'aire du
  *  tir individuel (`applyAttackResult`) ET le PILONNAGE INDIRECT (`poserLePointDImpact`). Évite la re-duplication. */
-export function battleAreaTargets(get: Get): (qualite: ResolvedQuality) => AreaTargets {
+export function battleAreaTargets(get: Get<JeuAvecCatalogue>): (qualite: ResolvedQuality) => AreaTargets {
   const { battle, scene } = get();
   const combat = garanti(battle, 'aire', 'combat en cours');
   return areaTargets(scene, combat.combatants, echelleDe(scene), (ship) => (ship.crewIds ?? []).map((id) => inBattleId(combat, id)).filter((c): c is Combatant => !!c));
@@ -4680,7 +4729,7 @@ function appliquerLaTouche(
   // Effet déclenché « après résolution de l'attaque » (touche OU raté) — dispatcher générique via le bus.
   // Point d'émission = fin de résolution d'attaque (LDB 14, Test de combat résolu). Inerte sans donnée.
   emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
-  log.push(...evLines(jouerLAgression(get, set, attacker, target), 'etat', attacker.id));
+  log.push(...evLines(jouerLAgression(get, set, attacker, viseeDuCoup(battle, target, res)), 'etat', attacker.id));
   // Le visé réagit à l'attaque, touché ou non, l'attaquant en `victim`, les faits de son arme à plat. LDB 48 l.134
   emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // Une passe d'armes porte deux Tests : l'attaque de l'ATTAQUANT et la défense du DÉFENSEUR, chacun jouant sa propre
@@ -4810,9 +4859,14 @@ function jouerLaVolee(get: Get, set: SetFn, attacker: Combatant, target: Combata
   return true;
 }
 
-/** Résout sur `cible` le projectile suivant de la volée `q`, à l'arme du tir ; les autres le suivent. ADE II 04 l.287 */
+/** Le reste de la volée `q`, son projectile suivant tiré ou perdu. */
+const voleeEntamee = (q: QueueDuCoup): QueueDuCoup => ({ ...q, suite: { ...q.suite, volee: { restantes: (q.suite?.volee?.restantes ?? 0) - 1 } } });
+
+/** Résout sur `cible` le projectile suivant de la volée `q`, à l'arme du tir, sauf s'il attend un choix ou un Test
+ *  (`retenuParLInfraction`) ; les autres le suivent. ADE II 04 l.287 ; LDB 40 l.29-31 */
 function tirerDeLaVolee(get: Get, set: SetFn, attacker: Combatant, cible: Combatant, q: QueueDuCoup): boolean {
-  const suivants: QueueDuCoup = { ...q, suite: { ...q.suite, volee: { restantes: (q.suite?.volee?.restantes ?? 0) - 1 } } };
+  if (retenuParLInfraction(get, set, attacker, atteintsDuCoup(get, attacker, cible, q.weapon).map(agressionDe), { mode: 'volee', cibleId: cible.id, queue: q }, { enchaine: true })) return true;
+  const suivants = voleeEntamee(q);
   const suite: SuiteDeCoup = { volee: { restantes: 0 }, enchainement: { mode: 'apresCoup', queue: suivants } };
   if (maybeOpenDefense(get, set, attacker, cible, q.weapon, suite)) return true;
   const r = resolveAttack(get, attacker, cible, q.weapon);
@@ -5136,7 +5190,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
  *  compris. Rend `true` quand le tir, ou le suivant, tient la main. LDB 11 l.97-103 */
 function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combatant, faits: string[]): boolean {
   const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, tireur, cible, undefined, get().battle!.combatants, undefined, undefined, get().catalogue);
-  if (retenuParLaConscience(get, set, tireur, [agressionDe(cible)], { coupRetenu: { mode: 'tirRapide', cibleId: cible.id, faits } })) return true;
+  if (retenuParLaConscience(get, set, tireur, atteintsDuCoup(get, tireur, cible, weapon).map(agressionDe), { coupRetenu: { mode: 'tirRapide', cibleId: cible.id, faits } })) return true;
   payerLeTirRapide(get, set, tireur);
   bus.emit(EVT.SCENE_DIRTY);
   const suite: SuiteDeCoup = { enchainement: { mode: 'tirRapide', faits } };
@@ -5864,7 +5918,7 @@ export const STANCE_BLOCK: Record<ShootingStanceKey, typeof intoCrowdStanceBlock
  *  d'interruption arme son `tirImmobile` d'office (`combatSlice`), la posture ne le contredit pas.
  *  Chaque posture est ÉVALUÉE SUR CE COUP (arme réelle `attackWeaponOf` + cible réelle) : une attaque
  *  de MÊLÉE ne porte jamais `tirImmobile`/`dansLeTas` — le champ y mentirait, et rien ne le lirait. */
-function withArmedStance(get: Get, pa: PendingAttack): PendingAttack {
+export function withArmedStance(get: Get, pa: PendingAttack): PendingAttack {
   const { battle, campaignNarratif, scene, catalogue: cat } = get();
   const attacker = battle ? inBattleId(battle, pa.attackerId) : null;
   const target = battle ? inBattleId(battle, pa.targetId) : null;
@@ -5918,7 +5972,7 @@ function jouerAvantLeCoup(get: Get, set: SetFn, coup: CoupRetenu, etape: () => B
 
 /** Rend à son cours le coup que le Test de `acteur` retenait : `passe`, il part ; sinon l'acteur y renonce, et ce qui
  *  suivait se poursuit. LDB 41 l.142 ; AA 07 l.117 */
-function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu, passe: boolean): void {
+export function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu, passe: boolean): void {
   switch (coup.mode) {
     case 'declaration': {
       const { pa, title, icon } = coup;
@@ -5940,6 +5994,11 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
       const off = acteur.weapons.find((w) => w.uid === coup.offWeaponUid);
       const cibles = passe && off && !isOutOfAction(acteur, get().catalogue) ? dualStrikeTargets(get, acteur, off) : [];
       jouerFlowEntier((off && cibles.length ? frapperDeLaSecondeParLaMachine(get, set, acteur, off, cibles, coup.jet, coup.premiere) : jouerLApresCoup(get, set, coup.premiere)) ? MAIN_RENDUE : undefined);
+      return;
+    }
+    case 'volee': {
+      const cible = inBattleId(garanti(get().battle, acteur.id, 'combat de la volée'), coup.cibleId);
+      jouerFlowEntier((passe && cible ? tirerDeLaVolee(get, set, acteur, cible, coup.queue) : jouerLApresCoup(get, set, voleeEntamee(coup.queue))) ? MAIN_RENDUE : undefined);
     }
   }
 }
@@ -5955,12 +6014,13 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string, testP
   const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
   if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
   if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
+  const frappe: PendingAttack = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
   // AA 07 l.117 : la main directrice est testée à la déclaration (`openAttackCascade`).
   if (!testPasse && off.uid && seuleLaSecondeMainGatee(attacker, off.uid)) {
-    testerLaMain(get, set, attacker, 'secondaire', { mode: 'declaration', pa: { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true }, title: 'Des deux armes', icon: 'action/attaquer' });
+    testerLaMain(get, set, attacker, 'secondaire', { mode: 'declaration', pa: frappe, title: 'Des deux armes', icon: 'action/attaquer' });
     return;
   }
-  if (retenuParLInfraction(get, set, attacker, [agressionDe(target)], { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true })) return;
+  if (retenuParLInfraction(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true })) return;
   // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
   const { res, victim, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
   // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636) ; l'attente fige les lignes de
@@ -6308,7 +6368,7 @@ function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: Combatan
   const ctx = { combattants: s.battle?.combatants ?? [], scene: s.scene, resolveTrapping };
   const esperance = (t: Combatant): number => degatsDeLaFrappe(ctx, attacker, t, off, off.type === 'distance' ? { dist: distanceDeLAttaque(s, attacker, t, off, get().catalogue) } : undefined);
   const cible = cibles.reduce((m, t) => (esperance(t) > esperance(m) ? t : m));
-  if (off.uid && retenuParLaConscience(get, set, attacker, [agressionDe(cible)], { coupRetenu: { mode: 'secondeFrappe', offWeaponUid: off.uid, jet, premiere }, enchaine: true })) return true;
+  if (off.uid && retenuParLaConscience(get, set, attacker, atteintsDeLAttaque(get, { attackerId: attacker.id, targetId: cible.id, location: null, result: null, weaponUid: off.uid, dualSecond: true }).map(agressionDe), { coupRetenu: { mode: 'secondeFrappe', offWeaponUid: off.uid, jet, premiere }, enchaine: true })) return true;
   const { res, weapon, victim } = resolveDualSecond(get, attacker, cible, off, jet);
   // Le reste de l'après-coup de la 1ʳᵉ frappe (restitution, gratuites « à la touche ») suit la 2ᵉ.
   const suite: SuiteDeCoup = { deferAttackerAdvantage: true, enchainement: { mode: 'apresCoup', queue: premiere }, secondeFrappe: true };
@@ -7254,6 +7314,8 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   const attacker = inBattleId(battle, pa.attackerId);
   const target = inBattleId(battle, pa.targetId);
   if (!attacker || !target) return;
+  // L'arme réglée dans la fenêtre change ceux que le coup atteint. LDB 40 l.29-31
+  if (retenuParLInfraction(get, set, attacker, atteintsDeLAttaque(get, pa).map(agressionDe), { verbe: 'jetLancer', args: ['attaque'] }, pa.cleave ? { enchaine: true } : {})) return;
   // L'arme du JET est celle de l'APPLICATION (`attackWeaponOf`, #1026) : arme naturelle synthétisée
   // d'une gratuite de créature comprise.
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
@@ -7818,7 +7880,8 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   }
   const cases = casesDeLaZdE(forme, caster.pos, centre, centre.z, echelleDe(get().scene));
   const inZone = occupantsVises(get().scene, battle.combatants, caster, spell, cases, pc.choixDeCibles, { now: get().gameTime, sl: res.sl }, get().catalogue);
-  if (ancrage === 'point' && retenuParLInfraction(get, set, caster, agressionsDuSort(caster, inZone, spell, get().catalogue), { verbe: 'cliquerLaCaseDuCombat', args: [{ ...pt }] })) return;
+  const geste: GesteRetenu = ancrage === 'point' ? { verbe: 'cliquerLaCaseDuCombat', args: [{ ...pt }] } : { verbe: 'jetValider', args: ['incantation'] };
+  if (retenuParLInfraction(get, set, caster, agressionsDuSort(caster, inZone, spell, get().catalogue), geste)) return;
   const pose = { centre: { ...centre }, cases };
   set({ pendingCast: { ...pc, zone: { ...pc.zone, center: { ...centre }, placing: false } } });
   bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id });

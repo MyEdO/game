@@ -86,6 +86,8 @@ import {
   ciblesDuBalayage,
   ciblesDeLaDoubleFrappe,
   etapeDeProtection,
+  atteintsDeLAttaque,
+  withArmedStance,
   castZoneSpell,
   visesAutourDuLanceur,
   souffleDuSort,
@@ -677,7 +679,11 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       return;
     }
   }
-  if (infractionRetenue()) return;
+  // Une approche se conclut en mêlée (`attackPlan`).
+  const atteints = plan.kind === 'attaque'
+    ? atteintsDeLAttaque(get, withArmedStance(get, { attackerId: active.id, targetId: target.id, location: null, result: null, freeKind: option.freeKind, weaponUid: option.weaponUid }))
+    : [target];
+  if (infractionRetenue(atteints)) return;
   // Peur (LDB 21 l.27) : charger / rejoindre une source de Peur = s'en RAPPROCHER (`retenuParLaPeur`).
   if ((plan.kind === 'charge' || plan.kind === 'deplacementEtAttaque') && retenuParLaPeur(get, set, active, plan.dest, { kind: 'entity', id, intentionId: opts?.intentionId })) return;
   if (battle.preview) set({ battle: { ...get().battle!, preview: null } });

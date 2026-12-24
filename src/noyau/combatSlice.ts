@@ -47,7 +47,10 @@ import {
   etapeDeFrenesie,
   entrerEnFrenesieSansTest,
   firedWeapon,
+  atteintsDeLAttaque,
+  atteintsDuCoup,
   openAttackCascade,
+  withArmedStance,
   fermerLEnchainement,
   startDisengage,
   sacrifierLAvantagePourPartir,
@@ -64,6 +67,7 @@ import {
   refusDuLancer,
   refusDuSupport,
   effectiveSpellOf,
+  castExtraTargets,
   finishPlayerAction,
   checkBattleOver,
   resumeEnemyTurn,
@@ -173,7 +177,7 @@ import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSour
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { agressionDe, retenuParLInfraction } from './infraction';
+import { agressionDe, agressionsDuSort, retenuParLInfraction } from './infraction';
 import type { GesteFermable } from './actionsDuNoyau';
 import { refuseSi } from './verrousDeFiche';
 import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './objetsAuSol';
@@ -347,7 +351,7 @@ import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { facingToward, type Dir8 } from '../geometry/dir8';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
-import { equipeDeLaPiece, resolveVolley } from '../engine/volley';
+import { piecesServies, resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
 import { estNavire, isVehicle, milieuDeLaCoque } from '../engine/coque';
 import { estAmarree, poserLesGrappins } from './grappins';
@@ -1498,8 +1502,10 @@ export function createCombatSlice(get: Get, set: Set) {
       const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
       // Chaque prêtre qui tire une pièce du bord répond de son coup.
       const equipage = (ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []);
-      const tireurs = new Set(bearingPostes(ship, side).flatMap((p) => equipeDeLaPiece(p, equipage, isMerScene(get().scene))?.tireur ?? []));
-      if ([...tireurs].some((tireur) => retenuParLInfraction(get, set, tireur, [agressionDe(target)], { verbe: 'ouvrirLaBordee', args: [shipId, targetId] }))) return;
+      const pieces = piecesServies(ship, bearingPostes(ship, side), equipage, isMerScene(get().scene), get().catalogue);
+      const tireurs = new Set(pieces.map((p) => p.tireur));
+      const atteintsPar = (tireur: Combatant) => [...new Set(pieces.filter((p) => p.tireur === tireur).flatMap((p) => atteintsDuCoup(get, tireur, target, p.weapon)))];
+      if ([...tireurs].some((tireur) => retenuParLInfraction(get, set, tireur, atteintsPar(tireur).map(agressionDe), { verbe: 'ouvrirLaBordee', args: [shipId, targetId] }))) return;
       const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
       if (!opened) return; // aucun Artilleur apte → pas de bordée
       const modsDR = visibiliteDeLaBordee(get, ship, target);
@@ -1811,14 +1817,15 @@ export function createCombatSlice(get: Get, set: Set) {
       if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
       if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
       if (blocked) return void refuserGeste(get, set, { motif: 'ligneDeVueMasquee' });
-      if (retenuParLInfraction(get, set, hero, [agressionDe(target)], { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
+      const tir: PendingAttack = { attackerId: hero.id, targetId: target.id, location: null, result: null, interrupt: true, tirImmobile: true };
+      if (retenuParLInfraction(get, set, hero, atteintsDeLAttaque(get, withArmedStance(get, tir)).map(agressionDe), { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
       // Le tir se résout par la modale de jet NORMALE (jetLancer('attaque')/jetValider('attaque')) ; le tireur n'est PAS actif.
       // `pendingAttack.interrupt` → jetValider('attaque') applique le tir sans avancer le tour + épuise son tour normal.
       // La modale d'attaque est rendue par la CASCADE (CascadeModal → useAttackJetProps), comme TOUTE attaque :
       // on ouvre donc une cascade à une étape `jet:'attaque'` pour le tireur (refermée par jetValider('attaque')).
       // `tirImmobile: true` : l'interruption est un tir IMMOBILE d'office (elle coûte le Mouvement du tour) → pas
       // de pénalité « Tir en bougeant » (LDB 14), qui n'aurait aucun sens hors du tour du tireur.
-      openAttackCascade(get, set, { attackerId: hero.id, targetId: target.id, location: null, result: null, interrupt: true, tirImmobile: true }, 'Tir rapide', 'action/tirer');
+      openAttackCascade(get, set, tir, 'Tir rapide', 'action/tirer');
     },
     /** DEMANDE DE PAUSE au prochain Round, POSÉE (`levee`) ou RETIRÉE PAR SON SIÈGE : le siège vient de `decidingSeat`
      *  (le siège agissant quand l'hôte applique l'intent d'un invité, sinon le siège local), jamais d'un argument — la
@@ -2063,18 +2070,22 @@ export function createCombatSlice(get: Get, set: Set) {
       const { battle, pendingSiegeAim: sa } = get();
       if (!battle || battle.over || !sa) return;
       const gunner = inBattleId(battle, sa.gunnerId);
-      get().fenetreFermer('viseeDeSiege'); // referme le placeur — MÊME porte que la sortie d'interlude
-      if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return;
+      const fermerLePlaceur = () => get().fenetreFermer('viseeDeSiege'); // MÊME porte que la sortie d'interlude
+      if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return void fermerLePlaceur();
       const aim = battle.combatants
         .filter((c) => campOf(c) !== campOf(gunner) && !isOutOfAction(c, get().catalogue) && c.pos && distanceEntre(echelleDe(get().scene), pt, c.pos) <= sa.radius)
         .sort((a, b) => distanceEntre(echelleDe(get().scene), pt, a.pos!) - distanceEntre(echelleDe(get().scene), pt, b.pos!))[0];
       if (!aim) {
+        fermerLePlaceur();
         if (controlsCombatant(get(), gunner)) refuserGeste(get, set, { motif: 'siegeSansCible', qui: nomDe(gunner) });
         return;
       }
       // Pilonnage : la pièce est SERVIE (hors loadout main/secondaire) → `openAttackCascade` ne gate jamais un
       // canon monté (`attackHandGate` = null), mais passe par le MÊME point partagé que les autres attaques.
-      openAttackCascade(get, set, { attackerId: gunner.id, targetId: aim.id, location: null, result: null, weaponUid: sa.weaponUid, center: { ...pt }, siege: true }, 'Pilonnage', 'feu/explosif');
+      const pilonnage: PendingAttack = { attackerId: gunner.id, targetId: aim.id, location: null, result: null, weaponUid: sa.weaponUid, center: { ...pt }, siege: true };
+      if (retenuParLInfraction(get, set, gunner, atteintsDeLAttaque(get, pilonnage).map(agressionDe), { verbe: 'poserLePointDImpact', args: [{ ...pt }] })) return;
+      fermerLePlaceur();
+      openAttackCascade(get, set, pilonnage, 'Pilonnage', 'feu/explosif');
     },
     frapperEnBalayage: (targetId: string) => {
       const pc = get().pendingCleave;
@@ -3288,6 +3299,11 @@ export function cloturesDuCombat(get: Get, set: Set) {
         else get().jetRegler('incantation', 'carte', 'zone');
         return;
       }
+      // La Surincantation a pu ajouter des cibles depuis le clic. LDB 47 l.28-31 ; LDB 40 l.29-31
+      const lanceur = inBattleId(get().battle, pc.casterId);
+      const sort = effectiveSpellOf(pc, lanceur, get().catalogue);
+      if (lanceur && sort && castAfterCrit(lance, pc.critChoice)
+        && retenuParLInfraction(get, set, lanceur, agressionsDuSort(lanceur, castExtraTargets(get, pc), sort, get().catalogue), { verbe: 'jetValider', args: ['incantation'] })) return;
       // OPPOSITION (`spec.opposed`) : un Sort réussi dont la/les cible(s) opposent leur Test (FM/Int) voit
       // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
       // `jetValider('opposition')` repose `opposedOutcome` puis revalide l'incantation (ce bloc est alors sauté).
