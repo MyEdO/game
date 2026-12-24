@@ -2,6 +2,7 @@ import type { Combatant } from '../engine/types';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { isOutOfAction } from '../engine/conditions';
+import { campOf } from '../engine/relations';
 import { canStrikeFirst } from '../engine/qualities/dispatch';
 import { chanceInterdite } from '../engine/skills';
 import { ACTION_GATES, actionGate, type ActionCtx } from './actionRegistry';
@@ -23,7 +24,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
  * Pur : les gates consommés ne lisent que l'acteur et son combat.
  */
 export function hasMeaningfulOption(ctx: ActionCtx): boolean {
-  if (ctx.active.kind !== 'heros') return false;
+  if (campOf(ctx.active) !== 'groupe') return false;
   // Action disponible · Mouvement restant · désengagement sans Action (LDB 15 l.47, LDB 85 l.253, l.373-374) · Piétinement gratuit
   // (LDB 85) · attaque d'Arme gratuite de Frénésie (LDB 21 l.33) · dépense de Détermination sans État offerte et payable
   // (LDB 17 l.59-60).

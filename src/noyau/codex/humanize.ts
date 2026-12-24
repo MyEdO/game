@@ -1106,7 +1106,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'expertTrouve': return t('codex.op.expertTrouve');
     case 'copierCaracteristique': return t('codex.op.copierCaracteristique', { cars: o.caracteristiques.map((c) => CHAR_LABELS[c]).join(', ') });
     case 'charDamage': return t('codex.op.degatsDeCaracteristique', { n: humanizeFormula(o.amount, cat), car: CHAR_LABELS[o.characteristic] });
-    case 'summon': return `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) })}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.poste ? t('codex.op.invocation.poste') : ''}`;
+    case 'summon': return `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) })}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.conduite === 'soi' ? t('codex.op.invocation.soi') : ''}${o.poste ? t('codex.op.invocation.poste') : ''}`;
     case 'scheduleRespawn': return t('codex.op.reapparition', { nom: refLabel('creatures', { id: o.creature.id }, undefined, cat), n: humanizeFormula(o.delayDays, cat), s: plural(o.delayDays, '', 's') });
     case 'zone': return t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat) });
     case 'polymorph': return t('codex.op.polymorphie', { nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) });
@@ -1188,6 +1188,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'gainMultiplie': return t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur });
     case 'reserveFermee': return t('codex.op.reserveFermee', { reserve: libelleDeValeur(reserveVarieeSchema, o.reserve) });
     case 'detourneDuLanceur': return t('codex.op.detourneDuLanceur');
+    case 'allegeance': return t(`codex.op.allegeance.${o.conduite}`);
     case 'jetDeTraitDivise': return t('codex.op.jetDeTraitReduit', { trait: refLabel('traits', o.trait, undefined, cat), n: o.parTranche });
     case 'desertionALaRelache': return t('codex.op.desertionALaRelache', { seuil: o.seuil });
     case 'attrMod': {

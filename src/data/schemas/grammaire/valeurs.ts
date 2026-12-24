@@ -1928,6 +1928,9 @@ export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencont
 /** Le camp d'une créature invoquée, vu du lanceur ; absent, le sien. LDB 46 l.93 ; RM 48 l.443 */
 export const campDeLInvocationSchema = enumNomme({ lanceur: 'celui du lanceur', neutre: 'neutre', adverse: 'adverse' });
 
+/** Qui joue le tour d'un combattant qu'un sort invoque ou range au camp du lanceur. LDB 48 l.68 ; PDTC 27 l.137 */
+export const conduiteDuCombattantSchema = enumNomme({ lanceur: 'par le lanceur', soi: 'de lui-même' });
+
 /** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 */
 export const rechargeSchema = nommerChamps(z.strictObject({
   usages: z.int().min(1).optional(),

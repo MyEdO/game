@@ -352,7 +352,7 @@ import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
 import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, seRetire } from '../engine/waterExposure';
 import { causeDeLaMortLente, inDeathCondition, isOutOfAction, hasCondition, COND, sortirDeLaRencontre } from '../engine/conditions';
-import { campOf } from '../engine/relations';
+import { campDeNature, campOf } from '../engine/relations';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { touchActors } from './combatOrParty';
 import {
@@ -634,7 +634,7 @@ type LigneDeDon = Extract<LootGear, { effect: object }>;
 export function butinDesVaincus(
   combattants: readonly Combatant[], idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(),
 ): LootGear[] {
-  return combattants.filter((c) => campOf(c) === 'hostile' && !c.exitReason && isOutOfAction(c, cat)).flatMap((c) => {
+  return combattants.filter((c) => campDeNature(c) === 'hostile' && !c.exitReason && isOutOfAction(c, cat)).flatMap((c) => {
     const items = c.items ?? [];
     const uids = new Set(items.map((i) => i.uid));
     return items.filter((i) => !i.inside || !uids.has(i.inside)).map((objet) => ({
@@ -659,7 +659,7 @@ export const avantLesPertes = (heros: readonly Combatant[]): AvantLesPertes =>
 export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[], combattants: readonly Combatant[], cat: Catalogue): PertesDuMembre[] {
   return heros.flatMap((h) => {
     const c = combattants.find((x) => x.id === h.id);
-    if (c && campOf(c) === 'hostile') return [];
+    if (c && campDeNature(c) === 'hostile') return [];
     const deja = avant.get(h.id);
     const pertes: Perte[] = [
       ...(h.dead ? [{ genre: 'mort' } as const] : []),

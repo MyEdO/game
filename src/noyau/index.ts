@@ -313,7 +313,7 @@ export {
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
-export type { Equipe } from '../engine/relations';
+export { campOf, type Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
   memesRegles,

@@ -2271,7 +2271,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // qui s'expriment par les Tests d'équipage (manœuvre / bordée) et n'ont pas de tour individuel person-scale.
       if (isMerScene(scene)) {
         const allyHull = all.find((c) => estLeNavireDeCampagne(c, vessel0))
-          ?? all.find((c) => estNavire(c, cat) && c.kind === 'heros');
+          ?? all.find((c) => estNavire(c, cat) && campOf(c) === 'groupe');
         if (allyHull) allyHull.crewIds = [...new Set([...(allyHull.crewIds ?? []), ...[...heroes, ...compagnons].map((c) => c.id)])];
       }
       for (const c of all) chargerLesArmesDuCombattant(resolveTrapping, c, cat);

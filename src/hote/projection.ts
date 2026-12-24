@@ -88,6 +88,7 @@ import {
   toutesLesAretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
+  campOf,
   casesDuGroupe,
   coquesDeLaScene,
   provenanceDesNavires,
@@ -741,9 +742,9 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
-/** Les données d’apparence d’un combattant pour les hôtes, sous le catalogue `cat`. */
-export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Pick<CombattantProjete, 'portee' | 'forme'> {
-  return { portee: porteeDuCombattant(c, cat), forme: formeDuCombattant(c, cat) };
+/** Les données d’apparence d’un combattant pour les hôtes, son camp courant (`campOf`) compris, sous le catalogue `cat`. */
+export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Pick<CombattantProjete, 'camp' | 'portee' | 'forme'> {
+  return { camp: ({ groupe: 'heros', neutre: 'pnj', hostile: 'ennemi' } as const)[campOf(c)], portee: porteeDuCombattant(c, cat), forme: formeDuCombattant(c, cat) };
 }
 
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
@@ -756,7 +757,6 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   return {
     id: c.id,
     nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
-    camp: c.kind,
     pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
     uniteDElan: uniteDElan(cat),

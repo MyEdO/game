@@ -32,6 +32,7 @@ import { chebyshev, distanceEntre, enUnites } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
+import { campOf } from '../engine/relations';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bienDuHeros } from './bourseFlow';
@@ -118,12 +119,15 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   if (!battle || !scene || !caster.pos) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
-  const kind: Combatant['kind'] = summon.camp === 'neutre' ? 'pnj' : summon.camp === 'adverse' ? (caster.kind === 'heros' ? 'ennemi' : 'heros') : caster.kind;
+  const camp = campOf(caster);
+  const adverse = summon.camp === 'adverse';
+  const kind: Combatant['kind'] = summon.camp === 'neutre' || (camp === 'neutre' && !adverse) ? 'pnj' : (camp === 'groupe') === adverse ? 'ennemi' : 'heros';
   const base = battle.combatants.length;
   const invoquer = (i: number): Combatant => {
     const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
     const c = spawnEnemy(porteur, id, undefined, undefined, cat);
     c.kind = kind;
+    if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
     return c;
