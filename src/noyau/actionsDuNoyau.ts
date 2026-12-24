@@ -350,6 +350,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   acheterLeTrait: (acheteurId: IdDePorteurDAvancement, trait: IdDeTrait) => void;
   /** Le propriétaire de la bête née en Personnage `possessionUid` lui donne `montant` de ses PX. ADE3 68 l.12 ; VDM 13 l.288 */
   donnerDesPx: (possessionUid: IdDePossession, montant: number) => void;
+  /** Se défait d'une prise du Talent au prix qu'il déclare (`rachat`). CRB 021 l.171 */
+  quitterLeTalent: (acheteurId: IdDePorteurDAvancement, talent: RefDesignee<IdDeTalent>) => void;
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
   designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */

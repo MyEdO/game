@@ -77,6 +77,7 @@ import {
   sortsALier,
   sortsEnCommande,
   materiauxOfferts,
+  talentsAuRecours,
   objetASpecialiser,
   ingredientsDeLaSeance,
   ouvertureDe,
@@ -793,6 +794,18 @@ export const OUVERTS_DU_CHOIX = {
         ...lu.niveaux.map((n) => ouverte(n.id, nomDeLIdentite(n, cat), refusDeLaValeur(etat, lu.h.id, lu.c, 'identite', n.id))),
       ];
     }, (s, pid, cat) => composee(s, pid, () => true, cat)?.c.cibles.identite ?? null),
+    // CRB 021 l.149, l.236, l.576
+    parTalent: reglage('interlude', 'parTalent', (s, pid, cat) => {
+      const lu = composee(s, pid, () => true, cat);
+      const talents = lu ? talentsAuRecours(lu.h, lu.def, cat) : [];
+      if (!lu || !talents.length) return [];
+      const etat = { ...s, catalogue: cat };
+      const { parTalent: _, ...cibles } = lu.c.cibles;
+      return [
+        ouverte(null, t('valeur.parTalent.aucun'), refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false)),
+        ...talents.map((id) => ouverte(id, refLabel('talents', { id }, undefined, cat), refusDeLaValeur(etat, lu.h.id, lu.c, 'parTalent', id))),
+      ];
+    }, (s, pid, cat) => composee(s, pid, () => true, cat)?.c.cibles.parTalent ?? null),
     // #6733
     dieu: reglage('interlude', 'dieu', valeursDeLaCible('dieu', DIEU), (s, pid, cat) => composee(s, pid, DIEU.lue, cat)?.c.dieu ?? null),
     // Lustria 86 l.82

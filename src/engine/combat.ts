@@ -1431,7 +1431,7 @@ export const GRAPPLE_TEST_CTX: EtatTestCtx = { movement: true };
  *  d'arme (c'est une lutte au corps à corps, pas une frappe portée) : celui de l'opposant, partagé flux joueur + IA. */
 export function rollGrappleForce(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const force = effectiveChar(c, 'force', cat); // valeur NUE : `baseTestMods` voyage dans le modificateur (LDB 12 l.160)
-  return { ...rollTest({ porteur: c.id, teste: { characteristic: 'force' }, enDefense: true }, force, 'intermediaire', rng, baseTestMods(c, 'force', GRAPPLE_TEST_CTX, cat)), base: force };
+  return { ...rollTest({ porteur: c.id, teste: { characteristic: 'force' }, contexte: 'oppose', enDefense: true }, force, 'intermediaire', rng, baseTestMods(c, 'force', GRAPPLE_TEST_CTX, cat)), base: force };
 }
 
 /** Ce que la Taille impose au Test opposé de Force de `attaquant` contre `defenseur`, chacun compté de ses crans

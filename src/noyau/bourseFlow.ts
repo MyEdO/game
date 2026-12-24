@@ -48,6 +48,7 @@ import type { MondeEnLecture } from '../engine/factions';
 import {
   lignee,
   regionDe,
+  savoirsDesRegions,
   villeDuLieu,
   etablissementDeLaScene,
   lieuDeLaScene,
@@ -300,7 +301,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined || regionsDuTrajet === undefined ? {} : {
-      trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },
+      trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: savoirsDesRegions(regionsDuTrajet) },
     }),
   };
   const duCombat = s.battle ? [abattusParLeGroupe(s.battle.combatants, s.battle.over === 'victoire', cat)] : [];

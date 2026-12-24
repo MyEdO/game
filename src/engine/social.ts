@@ -1,5 +1,5 @@
 /** LDB 08. */
-import { ECHELONS_DE_STATUT, libelleDEchelon, libelleDuStatut, type Status } from './money';
+import { ECHELONS_DE_STATUT, libelleDEchelon, libelleDuStatut, type Status, type StatutCompare } from './money';
 import { rollDice, type RNG } from './dice';
 import { findTableEntry } from './tables';
 import type { RangeeDe } from '../data/schemas/rangees';
@@ -14,6 +14,7 @@ import type { ActiveEffect, Combatant, EffectSource } from './types';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { valeurSansTirage } from './formule';
 import { groupMatch } from './groups';
+import { echelonAuDessusDe } from './combatFeatures/dispatch';
 import { effetsAgissants } from './suspension';
 import { passiveMods } from './trauma';
 
@@ -133,18 +134,19 @@ export function regagnerUnStanding(c: Combatant): boolean {
   return true;
 }
 
-function ecartDEchelon(actor: Status, target: Status): number {
-  return ECHELONS_DE_STATUT.indexOf(actor.tier) - ECHELONS_DE_STATUT.indexOf(target.tier);
+function ecartDEchelon(actor: StatutCompare, target: Status): number {
+  const ecart = ECHELONS_DE_STATUT.indexOf(actor.tier) - ECHELONS_DE_STATUT.indexOf(target.tier);
+  return actor.auDessus ? Math.max(1, ecart) : ecart;
 }
 
 /** LDB 08 l.9-11. */
-function ecartDeStatut(actor: Status, target: Status): number {
+function ecartDeStatut(actor: StatutCompare, target: Status): number {
   return ecartDEchelon(actor, target) || actor.standing - target.standing;
 }
 
 /** L'écart de `de` avec `avec`, positif quand `de` est au-dessus : en Échelons (−2 à 2), ou son signe dans l'ordre des
  *  Statuts (`statut`). LDB 08 l.9-11 */
-export const ecartDeStatuts = (mesure: EcartDeStatut, de: Status, avec: Status): number =>
+export const ecartDeStatuts = (mesure: EcartDeStatut, de: StatutCompare, avec: Status): number =>
   (mesure === 'echelon' ? ecartDEchelon(de, avec) : Math.sign(ecartDeStatut(de, avec)));
 
 /** LDB 08 l.9-11. */
@@ -154,13 +156,15 @@ export function statusMeets(actual: Status, need: Status): boolean {
 
 /** Le Statut que l'interlocuteur de Statut `sien` prête à `c` à un Test de `competence` : celui de `c` à ce Test
  *  (`statutAuTest`, devant le public `devant`), ou un Échelon au-dessus de `sien` quand un objet qui sert `c` le lui vaut et
- *  qu'il y gagne. ADE II 04 l.269 */
-export function statutPourLInterlocuteur(c: Combatant, competence: string, sien: Status, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): Status {
+ *  qu'il y gagne, ou qu'un de ses Talents l'y tient toujours devant ce public (`echelonAuDessusSauf`). ADE II 04 l.269 ;
+ *  CRB 021 l.440 */
+export function statutPourLInterlocuteur(c: Combatant, competence: string, sien: Status, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): StatutCompare {
   const propre = statutAuTest(c, competence, cat, devant);
-  if (!c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)))) return propre;
+  const auDessus = echelonAuDessusDe(c, devant, cat);
+  if (!auDessus && !c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)))) return propre;
   const rang = Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(sien.tier) + 1);
   const prete = { tier: ECHELONS_DE_STATUT[rang], standing: propre.standing };
-  return statusMeets(propre, prete) ? propre : prete;
+  return { ...(statusMeets(propre, prete) ? propre : prete), ...(auDessus ? { auDessus } : {}) };
 }
 
 /** Le plus haut de `statut` et de `plancher` : le Statut auquel se comptent des gains, ou celui qu'un public reconnaît. PUR.
@@ -192,7 +196,7 @@ export function tirerLaReactionAuStatut(rng: RNG, cat: Catalogue = catalogueDuPr
 }
 
 /** Les deux Statuts face à face, par leurs Échelons, ou leurs Standings au sein d'un même Échelon. LDB 08 l.9-11 */
-export function coteDesStatuts(de: Status, avec: Status): string {
+export function coteDesStatuts(de: StatutCompare, avec: Status): string {
   const cmp = { '1': '>', '0': '=', '-1': '<' }[String(ecartDeStatuts('statut', de, avec))]!;
   return de.tier === avec.tier
     ? `${libelleDuStatut(de)}${cmp}${avec.standing}`

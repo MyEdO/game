@@ -114,6 +114,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/integrite.ts', 'Intégrité d’un lieu : palier, table des risques, dégradation'],
   ['src/engine/items.ts', 'Objets, possessions'],
   ['src/engine/fauteDeDonnee.ts', "Faute d'une donnée d'auteur, en données, et sa phrase"],
+  ['src/engine/formesAuChoix.ts', "Formes au choix d'un Sort : arme invoquée, métamorphose"],
   ['src/engine/sortDeContact.ts', 'Sort de Contact : portée et Test pour toucher sa cible'],
   ['src/engine/contrebande.ts', "Contrebande : la nature dont un lot répond là où il est, ses papiers déduits"],
   ['src/engine/contacts.ts', "Contacts d'un héros : leurs deux qualités, leur présence, leur évolution"],
