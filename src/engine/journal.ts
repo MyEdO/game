@@ -1,5 +1,6 @@
 import type { IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
+import type { SourceDUsage } from './issueDeSeance';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
 import type { Condition } from './flowCore';
@@ -404,9 +405,9 @@ export type RaisonDuRefusDePose = 'horsDeLaZone' | 'echouage' | 'occupee' | 'col
  *  `libelleDeLaFermeture` (`noyau/codex/refus.ts`) donne son libellé. */
 export type FermetureDuJet =
   | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose' | 'jetFige'
-  | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'dejaRelance' | 'dejaPris'
+  | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'jetRate' | 'dejaRelance' | 'dejaPris'
   | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'reserveAuxHeros'
-  | 'deNonFixable' | 'desFixesInactifs' | 'usageDeSeancePris' | 'sansMalusALever' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
+  | 'deNonFixable' | 'desFixesInactifs' | 'usageDeSeancePris' | 'sansMalusALever' | 'sansVoieDInversion' | 'sansIssueOfferte'
   | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
   | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'choixAReprendre'
@@ -490,6 +491,7 @@ export type RaisonDuRefus =
   | { motif: 'interditALEspece' | 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
   | { motif: 'domainCap'; cap: number }
   | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number; sorts: number; augmentations: number }
+  | { motif: 'protectionInterdite'; qui: NomDeDonnee; carriere: { id: string } }
   | { motif: 'campSansCompagnie' | 'groupeEngage' }
   | { motif: 'sansBienDePrix' }
   | { motif: 'reserveInsuffisante'; qui: NomDeDonnee; reserve: ReserveVariee; n: number; stock: number }
@@ -523,7 +525,7 @@ export type RaisonDuRefus =
   | { motif: 'possessionAilleurs'; chose: NomDeDonnee }
   | { motif: 'embarquementNature'; enfant: NomDeDonnee; hote: NomDeDonnee }
   | { motif: 'embarquementCapacite'; used: number; capacity: number }
-  | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'ambitionEntamee' | 'ambitionNonOfferte' | 'inapteALaDestinee' | 'aucunePrediction' | 'predictionEnAttente' | 'destineeFixee' }
+  | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'ambitionEntamee' | 'ambitionTenace' | 'ambitionNonOfferte' | 'etapeNonDeclarable' | 'inapteALaDestinee' | 'aucunePrediction' | 'predictionEnAttente' | 'destineeFixee' }
   | { motif: 'predictionHorsLongueur'; max: number }
   | { motif: 'unknownSlot' | 'mainSansEntrainement' | 'seuilDeCorruption'; qui: NomDeDonnee }
   | { motif: 'pxInsuffisantsDuHeros'; qui: NomDeDonnee; cout: number }
@@ -564,6 +566,7 @@ export type RaisonDuRefus =
       | 'noArmourToRepair' | 'armourNotTarget'
       | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'aucunFamilierAAmeliorer' | 'aucunObjetAEcouler' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
       | 'mecenatDepotKo' | 'faveurNonDue' | 'fermeAuxDetenus' | 'repondDUnDelit' | 'tuteurAbsentDeLaGeole' | 'carriereHorsDeLaGeole' | 'sansAmende'; qui: NomDeDonnee }
+  | { motif: 'possessionRequiseManquante'; qui: NomDeDonnee; objets: readonly { id: string }[] }
   | { motif: 'sansOutils' | 'sansAtelier'; qui: NomDeDonnee; metier: RefDesignee }
   | { motif: 'ouvrageHorsDuTalent'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'metierHorsDeLOuvrage'; qui: NomDeDonnee; objet: { id: string }; metiers: RefDesignee[] }
@@ -658,7 +661,7 @@ export type RaisonDuRefus =
   | { motif: 'sansMunition'; arme: NomDeDonnee; munition: NomDeDonnee }
   | { motif: 'fearNoApproach'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'actionInconnue'; id: string }
-  | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string }; canaux?: string[] }
   | { motif: 'focusBlocked'; par: NomDeDonnee }
   | { motif: 'reserveDUnAutreVent'; vent: NomDeDonnee }
   | { motif: 'offreAbsente'; action: { id: string } | NomDeDonnee | null }
@@ -718,7 +721,7 @@ export type RaisonDuRefus =
   | { motif: 'pasDuVin' | 'vinEvalue'; offre: NomDeDonnee }
   | { motif: 'lotMinimal'; min: number }
   | { motif: 'bourseSousPlancher'; plancher: Money }
-  | { motif: 'bradageRefuse' | 'dumpRefused' | 'cargaisonIllicite'; cargaison: { id: string } }
+  | { motif: 'bradageRefuse' | 'dumpRefused' | 'carburantHorsVente' | 'cargaisonIllicite'; cargaison: { id: string } }
   | { motif: 'venteAuLieuDAchat' | 'venteSansAcheteur'; cargaison: { id: string }; jour: number }
   | { motif: 'milieuDejaCherche' }
   | { motif: 'roleSansSolde' | 'aucunABord' | 'roleHorsDuProfil'; role: { id: string } }
@@ -730,6 +733,8 @@ export type RaisonDuRefus =
   | { motif: 'aucunNavireEnEtat' | 'immobile' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche'
       | 'reparationEnCours' | 'upgradeNotFound' | 'paieHorsBourse' }
   | { motif: 'caleSurchargee'; pct: number }
+  | { motif: 'equipageSousLeMinimum'; n: number; minimum: number }
+  | { motif: 'autonomieTropCourte'; distance: number; autonomie: number }
   | { motif: 'upgradeIsTrait' | 'upgradeNoPrice' | 'upgradeEmbedded' | 'upgradeNeedsShipyard'; amelioration: { id: string } }
   | { motif: 'partieDejaEnCours' | 'equipeContreLaSalle' | 'aucunCompagnon' | 'personneDansLaSalle' | 'abandonEntreDeuxManches' }
   | { motif: 'challengerAbsent' | 'adversaireAbsent' | 'equipeSansCoequipier' | 'coequipierHorsEquipe'; jeu: { id: string } }
@@ -747,11 +752,11 @@ export type RaisonDuRefus =
   | { motif: 'plafondDElan'; n: number }
   | { motif: 'magieDuTourClose' }
   | { motif: 'sortHorsDeLActionGratuite'; ni: number }
-  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'blessuresHorsBornes' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
+  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'blessuresHorsBornes' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'domaineNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'horsCranDOption' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
   | { motif: 'conditionDOptionNonTenue'; condition: Condition }
   | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' }
-  | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' }
+  | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' | 'usageHorsCombat' }
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
   | { motif: 'objetNonPorte'; qui: NomDeDonnee; objet: NomDeDonnee }
@@ -873,7 +878,7 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
  *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. `geste` : un geste joué (`GesteJoue`). `jalon` : la
  *  phase qu'un flux ouvre, titre ou clôt (`JalonDeFlux`). `etapeDuSort` : une étape du déroulé d'un Sort
- *  (`EtapeDuSort`). `lotDeDes` : les dés du monde tombés ensemble à l'ouverture d'un étal ou d'une transaction, titrée `libelle`, chacun ce qu'il décide. `usageDeSeance` : l'usage de séance d'un Talent, pris par le porteur `nom`. CRB 021 l.514, l.652, l.740 ; `piste` : une piste que le groupe suit (`Piste`). */
+ *  (`EtapeDuSort`). `lotDeDes` : les dés du monde tombés ensemble à l'ouverture d'un étal ou d'une transaction, titrée `libelle`, chacun ce qu'il décide. `usageDeSeance` : l'usage de séance de l'entité `source`, pris par son porteur `nom`. CRB 021 l.514, l.652, l.740 ; `piste` : une piste que le groupe suit (`Piste`). */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
   | { sorte: 'donnee'; cible: CodexTarget; detail?: DetailDeDonnee }
@@ -882,7 +887,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'de'; nom: PlayerText | null; libelle?: PlayerText; roll: number; total: number; unite?: string; seuil?: SeuilDeSauvegarde }
   | { sorte: 'dePose'; nom: PlayerText | null; des: Pick<DiceSpec, 'n' | 'sides'>; chacunSous?: number; roll: number }
   | { sorte: 'lotDeDes'; libelle: PlayerText; des: readonly { libelle: PlayerText; roll: number; total: number }[] }
-  | { sorte: 'usageDeSeance'; nom: PlayerText; talent: RefDesignee }
+  | { sorte: 'usageDeSeance'; nom: PlayerText; source: SourceDUsage }
   | { sorte: 'testDEquipage'; libelle: PlayerText; dr: number; reussi: boolean }
   | Coup
   | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }
@@ -964,11 +969,11 @@ export type Piste =
 /** L'entrée de la piste `piste`. */
 export const entreeDePiste = (piste: Piste): EntreeDuJournal => ({ sorte: 'piste', piste });
 
-/** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, ou en mer, `jours`
+/** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, en vol, ou en mer, `jours`
  *  la durée d'une traversée rapide. MDG 15 l.21-37 */
 export type MoyenDuDepart =
   | { mode: TravelMode; allure?: Allure }
-  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number };
 
 /** Un jalon de flux, par flux et moment fermés ; lieux, navires, armées, joueurs et rescapés désignés, une Scène de bataille
@@ -987,7 +992,7 @@ export type JalonDeFlux =
   /** LDB 51 l.215 */
   | { flux: 'voyage'; moment: 'retard' }
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
-  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }
   | { flux: 'voyage'; moment: 'naufrage' }
   | { flux: 'naufrage'; moment: 'ouverture' }

@@ -61,7 +61,7 @@ describe.each(['4e', '5e'] as const)('les Traits Armure cumulés, au cœur %s', 
     expect(sourcesDuTraitA(c, 'corps', cat)).toEqual([{ pa: 3, matiere: 'metal', portee: true }, { pa: 1, matiere: 'peau', portee: false }]);
     expect([bypassedAP(c, 'corps', 'metal', 4, cat), bypassedAP(c, 'corps', 'nonMetal', 4, cat)]).toEqual([3, 1]);
     expect(paPortes(c, cat)).toBe(18);
-    expect(armourCastDRPenalty(etre(CUIR, CASQUE), undefined, cat)).toBe(3);
+    expect(armourCastDRPenalty(etre(CUIR, CASQUE), undefined, undefined, cat)).toBe(3);
   });
 
   it('l’usure frappe la couche portée, puis la peau, puis rien', () => {

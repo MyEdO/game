@@ -159,8 +159,6 @@ export function aaCriticalOffset(overkill: number): number {
 interface RegimeCritique {
   /** Modificateur appliqué au jet NATUREL du tableau avant le lookup (le plancher 01 est au socle). */
   severite(target: Combatant, overkill: number, cat: Catalogue): number;
-  /** Une perte de Blessures hors d'un coup ouvre ses Blessures critiques (`OpsCtx.onPerteHorsCoup`). CRB 038 l.9 */
-  perteHorsCoup: boolean;
   /** Ce qu'emporte le passage à 0 Blessure, lu sur les tables du cœur. LDB 18 l.15 ; CRB 038 l.9 */
   aZero: 'aTerreEtDecompte' | 'critiquesSeules';
 }
@@ -174,9 +172,9 @@ const severiteParBlessure = (_target: Combatant, overkill: number): number => aa
 
 /** Rattache chaque jeu de tables au calcul de sévérité de ses rangées. */
 export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>> = {
-  ldb: { severite: severiteLdb, perteHorsCoup: false, aZero: 'aTerreEtDecompte' },
-  aa: { severite: severiteParBlessure, perteHorsCoup: false, aZero: 'aTerreEtDecompte' },
-  crb: { severite: severiteParBlessure, perteHorsCoup: true, aZero: 'critiquesSeules' },
+  ldb: { severite: severiteLdb, aZero: 'aTerreEtDecompte' },
+  aa: { severite: severiteParBlessure, aZero: 'aTerreEtDecompte' },
+  crb: { severite: severiteParBlessure, aZero: 'critiquesSeules' },
 };
 
 /** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`).
@@ -200,8 +198,8 @@ export type OrigineCritique = 'coup-critique' | 'depassement' | 'a-zero' | 'impo
 /** Cause d'un Coup Critique : double (LDB 13 l.183), Empaleuse (LDB 62 l.248), Incantation critique (LDB 46 l.28, l.30). */
 export type CauseCoupCritique = 'double' | 'empaleuse' | 'incantation-critique';
 export interface CritiqueDuCoup { origine: OrigineCritique; overkill: number }
-/** Ce que `critiquesDuCoup` compte d'un coup. `current` = Blessures AVANT le coup ; `touche` : AA 10 l.114 ;
- *  MDG 13 l.656 ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;
+/** Ce que `critiquesDuCoup` compte d'un coup. `current` = Blessures AVANT le coup ; `touche` : vrai pour un coup (AA 07 l.36 ;
+ *  AA 10 l.114 ; MDG 13 l.656), faux pour une perte de Blessures hors d'un coup (LDB 18 l.17) ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;
  *  AA 07 l.25, l.32) ; `blessures` = Blessures du coup à sa Localisation (LDB 13 l.159). */
 export interface CoupACompter {
   coupCritique: CauseCoupCritique | null;
@@ -301,9 +299,10 @@ export function relanceLaLocalisation(
   return R.relance && (coup.coupCritique !== null || (R.passageAZeroEstCoupCritique(jeu ?? jeuDeCritique(false, cat)) && coup.current <= 0));
 }
 
-/** Le coup est-il « supérieur au total » (LDB 13 l.161) ou fait-il « tomber à 0 » (AA 07 l.36) ? */
-function depasse(jeu: JeuDeCritique, lost: number, current: number): boolean {
-  return jeu === 'aa' ? lost >= current : lost > current;
+/** Le coup est-il « supérieur au total » (LDB 13 l.161) ou fait-il « tomber à 0 » (AA 07 l.36) ? Une perte hors d'un coup
+ *  (`touche` faux) dépasse toujours le total. LDB 18 l.17 */
+function depasse(jeu: JeuDeCritique, touche: boolean, lost: number, current: number): boolean {
+  return jeu === 'aa' && touche ? lost >= current : lost > current;
 }
 
 /** La perte mène-t-elle à 0 Blessure ? CRB 038 l.96-98 ; CRB 042 l.41 */
@@ -329,7 +328,7 @@ export function critiquesDuCoup(
   const R = regimeDePorteur(c, cat);
   const jeu = jeuForce ?? jeuDeCritique(false, cat);
   if (usesSuddenDeath(c, cat)) {
-    const seuilAtteint = jeu === 'crb' ? atteintZero(lost, current) : depasse(jeu, lost, current);
+    const seuilAtteint = jeu === 'crb' ? atteintZero(lost, current) : depasse(jeu, coup.touche, lost, current);
     return compteNe([], R.depassement && jeu !== 'aa' && seuilAtteint, false, lost);
   }
   const overkill = Math.max(0, lost - current);
@@ -337,7 +336,7 @@ export function critiquesDuCoup(
   const cc = coup.coupCritique !== null && R.coupCritiqueCompte(lost, current);
   if (cc) critiques.push({ origine: 'coup-critique', overkill: R.coupCritiqueNu(jeu) ? 0 : overkill });
   else if (coup.touche && R.aZeroToutCoup && current <= 0) critiques.push({ origine: 'a-zero', overkill });
-  if (R.depassement && (coup.critiqueAZero ? atteintZero(lost, current) : depasse(jeu, lost, current))) critiques.push({ origine: R.passageAZeroEstCoupCritique(jeu) ? 'coup-critique' : 'depassement', overkill });
+  if (R.depassement && (coup.critiqueAZero ? atteintZero(lost, current) : depasse(jeu, coup.touche, lost, current))) critiques.push({ origine: coup.touche && R.passageAZeroEstCoupCritique(jeu) ? 'coup-critique' : 'depassement', overkill });
   // CRB 038 l.45+51+53 ; #6164 c.7652331641
   if (jeu === 'crb' && R.plafond(jeu) === 2) critiques.reverse();
   return compteNe(critiques.slice(0, R.plafond(jeu)), false, coup.relance, lost);

@@ -169,8 +169,9 @@ const estSourceDeSpecs = (v: unknown): v is SpecsSource => typeof v === 'string'
 
 /** Libellé de spécialisation sous le catalogue passé : la définition `refId` de la catégorie `category` la résout par
  *  le registre qu'elle déclare (`specsSource`), sinon par ses `specs` inline ; sinon la spécialisation est la précision
- *  imprimée, rendue telle quelle. */
+ *  imprimée, rendue telle quelle. Celle d'un sort est le Domaine où il est retenu (HEPG 35 l.27). */
 export function specLabel(category: string, refId: string, specId: string, cat: Catalogue): PlayerText {
+  if (category === 'spells') return dataLabel(entreeDe('domains', specId, cat)?.label, specId);
   const def = entreeDeLaCategorie(category, refId, cat);
   if (estSourceDeSpecs(def?.specsSource)) return dataLabel(libelleDeSpecSource(def.specsSource, specId, cat));
   const inline = category === 'skills' || category === 'talents' ? entreeDe(category, refId, cat)?.specs : undefined;

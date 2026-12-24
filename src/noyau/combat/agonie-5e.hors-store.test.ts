@@ -116,7 +116,7 @@ describe('Agonie à la pose d’Inconscient', () => {
 
   it.each(['convalescence', 'chirurgie'])('un seul critique guéri (%s) interrompt malgré le seuil et un nouveau critique dans le Round', (soin) => {
     const c = blesse();
-    c.traumas = [{ uid: 'trauma', traumaId: 'sequelle-du-test', location: 'corps', label: 'Trauma', kind: 'dechirure', needsSurgery: soin === 'chirurgie' }];
+    c.traumas = [{ uid: 'trauma', location: 'corps', label: 'Trauma', kind: 'dechirure', needsSurgery: soin === 'chirurgie' }];
     assommer(c);
     expect(c.roundsAvantMortParCritiques).toBe(3);
     if (soin === 'chirurgie') removeSurgicalTrauma(c, 'trauma');

@@ -54,7 +54,14 @@ import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { nommerNoeud } from '../../data/schemas/grammaire/meta';
-import { recordDIds, ref, refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
+import {
+  idDe,
+  refCouvre,
+  refOuSpec,
+  refs,
+  ref,
+  recordDIds,
+} from '../../data/schemas/grammaire/ref';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
 import { coeurSchema, essaiDArmureSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve, expertConnuSchema } from '../../data/schemas/grammaire/mecanique';
@@ -372,6 +379,7 @@ const etatDesPostesSchema = z.strictObject({
     nom: nommerNoeud(z.string().min(1).optional(), { nom: 'nom du chef' }),
     heros: nommerNoeud(z.strictObject({ id: z.string().min(1) }).optional(), { nom: 'héros à ce poste' }),
     vacantDepuis: nommerNoeud(z.number().optional(), { nom: 'vacant depuis' }),
+    mort: nommerNoeud(z.literal(true).optional(), { nom: 'dernier chef mort' }),
   })).optional(),
   manquants: effectifDuLieuSchema.optional(),
   travaux: recordDIds('travail', z.strictObject({ journees: z.int().nonnegative(), equipe: effectifDuLieuSchema.optional() })).optional(),
@@ -852,14 +860,14 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (data.objectives.some((o) => o.porteur !== undefined && !('compagnie' in o.porteur ? compagnies.has(o.porteur.compagnie) : heros.has(o.porteur.heros)))) return true;
   const porteurPlace = z.strictObject({ heros: z.string().refine((id) => heros.has(id)) }).optional();
   const prisesSchema = z.array(z.strictObject({
-    ambition: z.string().min(1), porteur: porteurPlace,
+    ambition: z.string().min(1), sorte: idDe('sorteDAmbition').optional(), porteur: porteurPlace,
     chance: z.int().positive().optional(), fin: z.number().max(data.gameTime).optional(),
   }));
   const placesSchema = z.array(z.strictObject({ sortes: z.array(z.string().refine((id) => !!entreeDe('sortesDAmbition', id, cat))).min(1), porteur: porteurPlace }));
   if (!z.array(z.string().min(1)).safeParse(data.abattus).success) return true;
   if (!z.array(z.array(z.strictObject({ id: z.string().min(1), groupes: z.array(z.string()) }))).safeParse(data.combatsRapportes).success) return true;
-  if (!z.array(z.strictObject({ ambition: z.string().min(1), perdue: z.literal(true).optional() })).safeParse(data.ambitionsSoldees).success) return true;
-  if (!prisesSchema.safeParse(data.ambitionsPrises).success || !placesSchema.safeParse(data.placesDAmbition).success) return true;
+  if (!parserSousCatalogue(z.array(z.strictObject({ ambition: z.string().min(1), sorte: idDe('sorteDAmbition'), perdue: z.literal(true).optional() })), data.ambitionsSoldees, cat).success) return true;
+  if (!parserSousCatalogue(prisesSchema, data.ambitionsPrises, cat).success || !placesSchema.safeParse(data.placesDAmbition).success) return true;
   if (detenusRefuses(data, resolu) || contactsRefuses(data, resolu, cat) || expertsRefuses(data, cat)) return true;
   const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
   if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;

@@ -1,5 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
+import { auxDes } from '../engine/maladie.testkit';
 import { hasCondition, poserLEtat, retirerLEtat, setConditionGainedHook, stacks } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
@@ -97,6 +98,40 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     jouer(banc, 5);
     expect(hasCondition(porteur(banc, c), 'empoisonne')).toBe(false);
     expect(hasCondition(porteur(banc, c), 'extenue')).toBe(true);
+  });
+
+  it.each([['échoué : il meurt', 98, true], ['réussi : il vit', 5, false]] as const)(
+    'Inconscient et Empoisonné au cœur 4e : au bout de son Bonus d’Endurance en Rounds, un Test de Résistance à la Difficulté du poison, %s (LDB 16 l.74)', (_issue, de, meurt) => {
+      const c = mk({ endurance: 35, conditions: [{ id: 'inconscient', value: 1 }] });
+      poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null, pose: { difficulte: 'accessible' } });
+      const banc = decor([c]);
+      const testsDuRound = () => draineEtapes(banc.getState, 1, () => 98).length;
+      avancer(banc);
+      expect(testsDuRound()).toBe(1);
+      expect(banc.getState().pendingCascade).toBeNull();
+      avancer(banc);
+      expect(testsDuRound()).toBe(1);
+      expect(banc.getState().pendingCascade).toBeNull();
+      avancer(banc);
+      expect(testsDuRound()).toBe(1);
+      expect(testOuvert(banc, c, 'resistance')).toMatchObject({ difficulty: 'accessible' });
+      expect(porteur(banc, c).dead).toBeFalsy();
+      jouer(banc, de);
+      expect(!!porteur(banc, c).dead).toBe(meurt);
+      expect(banc.getState().pendingCascade).toBeNull();
+    });
+
+  it('Empoisonné sans être Inconscient : aucun Test de mort au Round de son Bonus d’Endurance (LDB 16 l.74)', () => {
+    const c = mk({ endurance: 35 });
+    poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null });
+    const banc = decor([c]);
+    for (let round = 1; round <= 3; round++) {
+      avancer(banc);
+      testOuvert(banc, c, 'resistance');
+      jouer(banc, 98);
+      expect(banc.getState().pendingCascade).toBeNull();
+    }
+    expect(porteur(banc, c).dead).toBeFalsy();
   });
 
   it('Épaule luxée : le Sonné d’Aide Médicale n’ouvre aucun Test à l’horloge (LDB 18 l.120)', () => {
@@ -229,8 +264,8 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     avancer(banc, 480);
     const sequence = banc.getState().pendingCascade!;
     expect(sequence.participants[sequence.cursor]).toMatchObject({ kind: 'sortProlongeChoix', actorId: c.id });
-    expect(banc.getState().gameTime).toBe(t0 + 480 * TIME_COST.combatRound);
     avanceEtapeCascade(banc.getState, undefined, () => 'non');
+    expect(banc.getState().gameTime).toBe(t0 + 480 * TIME_COST.combatRound);
     expect(porteur(banc, c).activeEffects).toEqual([]);
     expect(banc.getState().pendingCascade).toBeNull();
   });
@@ -273,19 +308,17 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(stacks(porteur(banc, c), 'inconscient')).toBe(1);
   });
 
-  it.each([1, 0])('hémorragie mortelle : le sort du héros dépend de sa réserve de Destin (%s)', (fate) => {
+  it.each([1, 0])('hémorragie mortelle : à %s Point de Destin, la mort attend le choix du joueur, ou frappe (LDB 17 l.29)', (fate) => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }], fate });
     const banc = decor([c], { graine: 7 });
     avancer(banc);
     const apres = porteur(banc, c);
-    expect(Boolean(apres.dead)).toBe(fate === 0);
-    expect(apres.fate).toBe(0);
-    if (fate) expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
+    expect([Boolean(apres.dead), apres.mortEnSuspens?.cause.genre, apres.fate]).toEqual(fate ? [false, 'hemorragie', 1] : [true, undefined, 0]);
   });
 
   it('des Premiers Secours retirent Hémorragique, évitant la mort (LDB 09 l.261 ; LDB 16 l.107-109)', () => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }] });
-    resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false }, catalogueDuProcessus(), 0);
+    resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false }, catalogueDuProcessus(), 0, auxDes(battleRng()), 0);
     const banc = decor([c], { graine: 7 });
     avancer(banc);
     expect(porteur(banc, c).dead).toBeFalsy();
@@ -372,7 +405,7 @@ describe.each([
   });
 
   it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 07 l.5-7 ; CRB 042 l.53-55)', () => {
-    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] })] }), 10);
+    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] }), mk({ id: 'debout' })] }), 10);
     expect(jets(r).length + r.etapes.length).toBeGreaterThan(1);
   });
 

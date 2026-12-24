@@ -8,7 +8,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { acquerirTalent, refusDeLaPrise, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
 import {
   assemblerLeHeros,
@@ -48,6 +48,8 @@ export interface FicheDeHeros {
   trappings: readonly ((Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'> | { text: string }) & { qte: number })[];
   /** Tous les sorts de la fiche, Bénédictions comprises. */
   spells: readonly string[];
+  /** Les Domaines sous lesquels il les retient (`Combatant.sortsParDomaine`). HEPG 35 l.27 */
+  sortsParDomaine?: Combatant['sortsParDomaine'];
   fate: number;
   resilience: number;
   /** Absente : un PNJ créé façon PJ, qui n'en gagne ni n'en dépense. */
@@ -69,8 +71,8 @@ function designationsDeLaFiche(fiche: FicheDeHeros, cat: Catalogue): Combatant['
   const { niveaux } = talentsDuParcours({ carrieres, talentsDeCarriere: tableTotale(Object.keys(carrieres), () => talents) }, cat);
   const out: NonNullable<Combatant['careerSlotChoices']> = {};
   for (const [carriere, niveau] of Object.entries(carrieres)) {
-    const levels = levelsForCareer(carriere, cat);
-    const { designations } = designationsDeCarriere(carriere, niveau, fiche.skills, cat);
+    const levels = ligneDuHeros({ species: fiche.speciesId }, carriere, cat);
+    const { designations } = designationsDeCarriere(levels, niveau, fiche.skills, cat);
     const tous = [...skillSlots(levels, niveau, cat), ...talentSlotsUpTo(levels, niveau, cat)];
     niveaux[carriere].forEach(({ niveau: n, choisis }) => {
       for (const r of choisis) {
@@ -178,6 +180,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     careerSlotChoices: designationsDeLaFiche(fiche, cat),
     reserves: { fate: fiche.fate, resilience: fiche.resilience },
     spells: fiche.spells,
+    ...(fiche.sortsParDomaine ? { sortsParDomaine: fiche.sortsParDomaine } : {}),
     xp: fiche.xp ?? 0,
     details: fiche.details,
     motivation: fiche.motivation,

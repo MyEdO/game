@@ -180,7 +180,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 139,
+        "quote": "Grimnir is known as the Ancestor God who aggressively protected the Dwarfs"
+      }
+    ]
   },
   {
     "id": "grungni",
@@ -193,7 +200,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 137,
+        "quote": "Grungni is the first founding Ancestor God to rise"
+      }
+    ]
   },
   {
     "id": "handrich",
@@ -1389,7 +1403,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 138,
+        "quote": "Valaya is the second of the founding Ancestor Gods"
+      }
+    ]
   },
   {
     "id": "verena",
@@ -2125,6 +2146,122 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.98"
+    }
+  },
+  {
+    "id": "gazul",
+    "type": "gods",
+    "label": "Gazul",
+    "title": "Dieu ancêtre protecteur des morts",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gazul-s-rune",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "strictures",
+          "finSecOcc": 4,
+          "b1": 0,
+          "sum": "6f8a502bd6238ea2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 140,
+      "note": "DPG 39 l.115-137"
+    }
+  },
+  {
+    "id": "smednir",
+    "type": "gods",
+    "label": "Smednir",
+    "title": "Dieu ancêtre de la métallurgie et de l’orfèvrerie",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "common-holy-symbols-anvil-smednir-s-rune",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "strictures",
+          "finSecOcc": 5,
+          "b1": 0,
+          "sum": "edebf6ff0fc97408"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 140,
+      "note": "DPG 39 l.139-161"
+    }
+  },
+  {
+    "id": "thungni",
+    "type": "gods",
+    "label": "Thungni",
+    "title": "Dieu ancêtre de la magie runique et de la forge des runes",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "major-festivals-none",
+          "secOcc": 3,
+          "b0": 0,
+          "finSec": "strictures",
+          "finSecOcc": 6,
+          "b1": 0,
+          "sum": "391e99fb790ecd4e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 141,
+      "note": "DPG 39 l.163-185"
+    }
+  },
+  {
+    "id": "morgrim",
+    "type": "gods",
+    "label": "Morgrim",
+    "title": "Dieu ancêtre de l’ingénierie",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "largest-temple-zhufbar",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "strictures",
+          "finSecOcc": 7,
+          "b1": 0,
+          "sum": "cf4a6f934ee1cf38"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 141,
+      "note": "DPG 39 l.187-211"
     }
   }
 ]

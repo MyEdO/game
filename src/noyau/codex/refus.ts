@@ -3,7 +3,7 @@
 import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
 import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engine/clock';
 import { estActeDuCorps } from '../../engine/healing';
-import { focusWindLabel } from '../../engine/magic';
+import { ventDuDomaine } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
 import { formatMoney } from '../../engine/money';
 import { libelleDePsy } from '../../engine/psych/ciblage';
@@ -11,7 +11,7 @@ import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { careerLabelFor, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { careerLabelFor, ouListe, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique';
@@ -70,10 +70,9 @@ function cibleDeProgression(quoi: RefusDuMotif<'progressionRefusee'>['quoi'], ca
   return quoi.kind === 'caracteristique' ? CHAR_LABELS[quoi.char] : refLabel('skills', quoi.competence, undefined, cat);
 }
 
-/** Le Vent du sort que `r` empêche de focaliser, nommé ; absent d'un sort sans Vent. */
+/** Les Vents qui canaliseraient le sort que `r` empêche de focaliser, nommés ; aucun d'un sort sans Domaine. */
 function ventRefuse(r: RefusDuMotif<'noFocusSkill'>, cat: Catalogue) {
-  const sort = entreeDe('spells', r.sort.id, cat);
-  return sort && focusWindLabel(sort, cat);
+  return r.canaux?.map((d) => ventDuDomaine(d, cat)).join(', ');
 }
 
 /** La clé du texte d'un refus, seul endroit qui la compose : `refus.<motif>`, ou `refus.<motif>.<valeur>` quand une valeur
@@ -127,6 +126,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'repartitionDesPoints': case 'sellRefused': case 'barterRefused': case 'craftRefused': case 'orderRefused': return { raison: humanizeRefus(r.raison, cat) };
     case 'choixAFaire': case 'creationInachevee': return {};
     case 'reussiteSansObjet': return { sansObjet: humanizeSansObjet(r.sansObjet, r.qui, cat), activite: r.activite };
+    case 'possessionRequiseManquante': return { qui: r.qui, objets: ouListe(r.objets.map((o) => refLabel('trappings', o, undefined, cat))) };
     case 'incomeBlocked': return { qui: r.qui, evenement: libelleDeLEvenement(r.evenement, cat) };
     case 'sourceInterdite': return { source: r.source, evenement: libelleDeLEvenement(r.evenement, cat) };
     case 'apportHorsBourse': case 'reputationPurseKo': case 'craftMaterialsKo': case 'bourseDuPayeurInsuffisante':
@@ -222,7 +222,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
     case 'venteAuLieuDAchat': case 'venteSansAcheteur':
       return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat), jour: formatJourImperial(r.jour * MINUTES_PER_DAY, cat) };
-    case 'bradageRefuse': case 'dumpRefused': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
+    case 'bradageRefuse': case 'dumpRefused': case 'carburantHorsVente': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
     case 'vivreHorsVente': return { vivre: refLabel('trappings', r.vivre, undefined, cat) };
     case 'upgradeIsTrait': case 'upgradeNoPrice': case 'upgradeEmbedded': case 'upgradeNeedsShipyard':
       return { amelioration: refLabel('navalTraits', r.amelioration, undefined, cat) };
@@ -230,6 +230,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return { jeu: refLabel('tavernGames', r.jeu, undefined, cat) };
     case 'coequipierSansProfil': return { jeu: refLabel('tavernGames', r.jeu, undefined, cat), profil: refLabel('creatures', r.profil, undefined, cat) };
     case 'parcoursSansTalent': return { talent: refLabel('talents', r.talent, undefined, cat) };
+    case 'protectionInterdite': return { qui: r.qui, carriere: refLabel('careers', r.carriere, undefined, cat) };
     case 'carriereAProlonger': return { carriere: refLabel('careers', r.carriere, undefined, cat), niveau: r.niveau };
     case 'incompatible': return { avec: refLabel({ talent: 'talents', trait: 'traits', skill: 'skills' }[r.avec.type], r.avec, undefined, cat) };
     case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), augmentations: r.augmentations ? t('refus.prevDomain.augmentations', { advances: r.advances, augmentations: r.augmentations }) : '', known: r.known, sorts: r.sorts };

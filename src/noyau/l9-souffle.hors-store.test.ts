@@ -188,6 +188,7 @@ describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.78-80
   it('la cible à 2 Blessures qui en reçoit 11 teste aussi', () => {
     incanter(combat('heros', [victime('t1', 'ennemi', 5, { wounds: blessuresDeBase(40, 2) })]), 'flot-de-test', relu('t1'), 4);
     expect(testsDeResistance()).toHaveLength(1);
+    draineCascade(get);
   });
 
   it('Blessures reçues au plus le BE effectif : aucun Test', () => {

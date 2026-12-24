@@ -115,6 +115,7 @@ import {
   disponibilite,
   recolte,
   riverNavigation,
+  airNavigation,
   seaCargo,
   crewMorale,
   landCargo,
@@ -357,6 +358,8 @@ const OBJECTS = {
   recolte,
   // #422 : Navigation fluviale (MSRC 7) — fiche de règle UNIQUE, même patron.
   riverNavigation,
+  // EER 014 l.7-45 : fiche de règle UNIQUE, même patron.
+  airNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
   seaCargo, landCargo,
   // #7473 : règles de la contrebande (Salzenmund 69, 71) — fiche de règle UNIQUE, même patron.

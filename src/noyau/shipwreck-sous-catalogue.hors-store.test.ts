@@ -17,7 +17,7 @@ const regle = 'mer-naufrage-natation';
 const enjeu = 'mer-naufrage-nage';
 const source = { book: 'livre-du-banc', page: 1 };
 const a = { version: 'A', diff: 'intermediaire', mod: -8, cible: 44, issue: 'nage' } as const;
-const b = { version: 'B', diff: 'difficile', mod: -13, cible: 19, issue: 'noye' } as const;
+const b = { version: 'B', diff: 'difficile', mod: -13, cible: 19, issue: 'emporte' } as const;
 type Temoin = typeof a | typeof b;
 
 function catalogue({ version, diff, mod }: Temoin, avecEnjeu = true) {

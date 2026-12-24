@@ -24,3 +24,12 @@ export const effetCrbSchema = structureDuDomaine(nommerChamps(z.strictObject({
   raison: 'Seule la fiche de séquelle définit les effets et le seuil qui remplacent ceux de son cumul sous le CRB.',
   ticket: 6164,
 });
+
+/** Le Test étendu qui retire un corps étranger. RM 31 l.33 */
+export const extractionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  drCible: z.number().int().positive(),
+  minutes: z.number().int().positive(),
+}), {
+  drCible: { label: 'DR à atteindre' },
+  minutes: { label: 'Minutes par Test' },
+}), { raison: 'l’opération qui retire un corps étranger : seule la séquelle la compose', ticket: 7495 });

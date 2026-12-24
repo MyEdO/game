@@ -226,7 +226,7 @@ describe('engine/healing — calculs DR (purs)', () => {
 
   it('Empoisonné 4e : le Test de Guérison d’un autre que le patient en retire 1 + 1 par DR (LDB 16 l.76)', () => {
     const patient = hero({ id: 'p', conditions: [{ id: 'empoisonne', value: 4 }] });
-    resolveSoinDEtat(patient, 'empoisonne', 2, true, { test: 'guerison', bandages: false }, cat, 3);
+    resolveSoinDEtat(patient, 'empoisonne', 2, true, { test: 'guerison', bandages: false }, cat, 3, auxDes(desDuTest, cat), 0);
     expect(patient.conditions.find((c) => c.id === 'empoisonne')?.value).toBe(1);
   });
 
@@ -282,7 +282,7 @@ describe('engine/healing — mutateurs', () => {
 
   it('resolveSoinDEtat : retire les pions ; Exténué quand le dernier part (LDB 16 l.109)', () => {
     const t = hero({ id: 't', conditions: [{ id: 'hemorragique', value: 2 }] });
-    resolveSoinDEtat(t, 'hemorragique', 1, true, { test: 'guerison', bandages: false }, cat, 0); // 1+1 = 2 pions retirés
+    resolveSoinDEtat(t, 'hemorragique', 1, true, { test: 'guerison', bandages: false }, cat, 0, auxDes(desDuTest, cat), 0); // 1+1 = 2 pions retirés
     expect(t.conditions.find((c) => c.id === 'hemorragique')).toBeUndefined();
     expect(t.conditions.find((c) => c.id === 'extenue')).toBeTruthy();
   });
@@ -343,12 +343,12 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect([0, 1, 3].map((dr) => pionsRetiresParSoins(munition, dr, 9, true, G, cat))).toEqual([1, 1, 1]);
     expect(pionsRetiresParSoins(munition, 3, 9, false, G, cat)).toBe(0);
     const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
-    expect(resolveSoinDEtat(t, 'munition-logee', 3, true, G, cat, 3)).toEqual([entreeDeFait(t, { genre: 'etat', cible: 't', camp: campOf(t), id: 'munition-logee', valeur: -1 })]);
+    expect(resolveSoinDEtat(t, 'munition-logee', 3, true, G, cat, 3, auxDes(desDuTest, cat), 0)).toEqual([entreeDeFait(t, { genre: 'etat', cible: 't', camp: campOf(t), id: 'munition-logee', valeur: -1 })]);
     expect(stacks(t, 'munition-logee', cat)).toBe(1);
-    expect(resolveSoinDEtat(t, 'munition-logee', 0, false, G, cat, 3)).toEqual([]);
+    expect(resolveSoinDEtat(t, 'munition-logee', 0, false, G, cat, 3, auxDes(desDuTest, cat), 0)).toEqual([]);
     expect(stacks(t, 'munition-logee', cat)).toBe(1);
     const t2 = hero({ id: 't2', conditions: [] });
-    expect(resolveSoinDEtat(t2, 'munition-logee', 3, true, G, cat, 3)).toEqual([{ sorte: 'sansObjet', nom: nomDe(t2), raison: { op: 'removeCondition', etat: 'munition-logee' } }]);
+    expect(resolveSoinDEtat(t2, 'munition-logee', 3, true, G, cat, 3, auxDes(desDuTest, cat), 0)).toEqual([{ sorte: 'sansObjet', nom: nomDe(t2), raison: { op: 'removeCondition', etat: 'munition-logee' } }]);
   });
 });
 

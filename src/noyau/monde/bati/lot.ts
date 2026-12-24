@@ -22,18 +22,23 @@ export const couleur = (hex: string) => {
 /** Au nanomètre : l'anneau rendu par le contour en cases retombe sur les décimales du POC. */
 const auNanometre = (m: number) => Math.round(m * 1e9) / 1e9;
 
-/** L'entrée de `lots` (`city.js`, `merchantHouse`) d'une maison marchande relevée : son anneau au repère de l'emprise. */
-export function lotDe(emprise: Emprise, scene: Pick<Scene, 'metresPerTile' | 'origineDuReleve'>) {
-  const { repere, batisseur: maison } = emprise;
+/** Le contour de `emprise` en mètres à son repère ; aucun sans repère ou hors d'un relevé. */
+export function contourAuRepere({ repere, contour }: Emprise, scene: Pick<Scene, 'metresPerTile' | 'origineDuReleve'>): Plan[] | undefined {
   const O = scene.origineDuReleve;
-  if (maison?.type !== 'maisonMarchande' || !repere || !O) throw new Error(`lot : ${emprise.id} n'est pas une maison marchande relevée`);
-  const { x, z, a } = repere;
-  const mpc = sceneMetresPerTile(scene), ca = Math.cos(a), sa = Math.sin(a);
+  if (!repere || !O) return undefined;
+  const { x, z, a } = repere, mpc = sceneMetresPerTile(scene), ca = Math.cos(a), sa = Math.sin(a);
   // un sommet relevé sur l'axe du faîte (u = 0) y reste : les versants comme les pignons se décident au signe de u
-  const ring: Plan[] = emprise.contour.map((c) => {
+  return contour.map((c): Plan => {
     const dx = O.x + mpc * c.x - x, dz = O.z + mpc * c.y - z, u = ca * dx + sa * dz;
     return [Math.abs(u) < 1e-9 ? 0 : auNanometre(u), auNanometre(-sa * dx + ca * dz)];
   });
+}
+
+/** L'entrée de `lots` (`city.js`, `merchantHouse`) d'une maison marchande relevée : son anneau au repère de l'emprise. */
+export function lotDe(emprise: Emprise, scene: Pick<Scene, 'metresPerTile' | 'origineDuReleve'>) {
+  const { repere, batisseur: maison } = emprise;
+  if (maison?.type !== 'maisonMarchande' || !repere || !scene.origineDuReleve) throw new Error(`lot : ${emprise.id} n'est pas une maison marchande relevée`);
+  const ring = contourAuRepere(emprise, scene)!;
   const niveaux = maison.retraitsDeNiveau?.length ? Array.from({ length: maison.floors }, (_, niveau): NiveauDeFacade => ({
     bas: niveau * maison.story,
     haut: niveau === maison.floors - 1 ? maison.h : (niveau + 1) * maison.story,
