@@ -6153,7 +6153,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       const auHasard = (lot: TouchesAuHasard, degatsDuLot: number) => {
         for (const { cle, cible, tableId } of jetsDesTouches(lot, catalogue)) {
           const numero = des.get(cle) ?? null;
-          log.push(...toucherDeLOups(c, weapon, cible, lieuTire(tableId, numero ?? undefined, catalogue), degatsDuLot, jetDeLOups(r, numero), catalogue));
+          log.push(...toucherDeLOups(c, weapon, cible, lieuTire(tableId, numero ?? undefined, catalogue), degatsDuLot, jetDeLOups(r, numero), catalogue, perdre));
         }
       };
       if (exploseAuHasard(weapon, r, catalogue)) auHasard(touchesDeLExplosionDe(c, weapon, r, exposes), effectiveWeaponDamage(weapon, forceDuPorteur(c, catalogue), catalogue) + r.explosion!.dr);
