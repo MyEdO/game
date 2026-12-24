@@ -343,6 +343,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/scenes/test-scenarios/_heros.ts | xp: 0,': 'fixture',
     'src/scenes/test-scenarios/magie.ts | sorc.xp = 300;': 'fixture',
     'src/scenes/test-scenarios/voyage.ts | aldric.xp = 300;': 'fixture',
+    'src/scenes/test-scenarios/pretre-et-commandements.ts | }), { xp: 100 }),': 'fixture',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - cost;': 'moteur',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
     'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'lecture',

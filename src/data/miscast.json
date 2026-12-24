@@ -3200,7 +3200,7 @@
             }
           }
         ],
-        "maison": "Le livre n’envisage pas la Colère loin de toute scène (LDB 40 l.76). Valeur maison : un appel subi en route, en intermède ou à l’écran d’un lieu attend la première scène où le groupe se tient avec le prêtre, faute de lieu où le jouer.",
+        "maison": "Le livre n’envisage pas la Colère loin de toute scène (LDB 40 l.76). Valeur maison : un appel subi en route, en intermède, à l’écran d’un lieu, ou sans place pour la créature, attend la prochaine scène du groupe où le prêtre se tient et où elle tient, faute de lieu où le jouer.",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3599,7 +3599,7 @@
             ]
           }
         ],
-        "maison": "Le livre laisse la conduite du Serviteur à la nature du dieu offensé (LDB 40 l.87) : il attaque le prêtre, sous l’apparence que son dieu lui donne, Magique, et apparaît au plus loin au bord de la scène. Valeur maison : un appel subi en route, en intermède ou à l’écran d’un lieu attend la première scène où le groupe se tient avec le prêtre, faute de lieu où le jouer.",
+        "maison": "Le livre laisse la conduite du Serviteur à la nature du dieu offensé (LDB 40 l.87) : il attaque le prêtre, sous l’apparence que son dieu lui donne, Magique, et apparaît au plus loin au bord de la scène. Valeur maison : un appel subi en route, en intermède, à l’écran d’un lieu, ou sans place pour la créature, attend la prochaine scène du groupe où le prêtre se tient et où elle tient, faute de lieu où le jouer.",
         "source": {
           "book": "livre-de-base",
           "page": 218,

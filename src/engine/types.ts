@@ -1956,9 +1956,10 @@ export interface Combatant {
    *  (`payerLActe`, `noyau/triggeredEffects.ts`) ; et celle où un Test raté lui a fermé un geste (`fermerLesGestes`).
    *  LDB 17 l.83 ; LDB 40 l.25-31 ; LDB 41 l.76 */
   actesReconnus?: Record<string, number>;
-  /** Les appels hostiles que le porteur a subis hors de toute scène, joués dès que le groupe se tient avec lui dans l'une
-   *  (`jouerLesAppelsEnAttente`, `noyau/summonFlow.ts`). LDB 40 l.76, l.87 */
-  appelsEnAttente?: { op: Omit<Extract<import('./ops').GameOp, { op: 'summon' }>, 'op'>; opts: PorteeDInvocation }[];
+  /** Les appels hostiles que le porteur a subis hors de toute scène ou sans place pour la créature, joués dès que le groupe
+   *  se tient avec lui dans une scène où elle tient (`jouerLesAppelsEnAttente`, `noyau/summonFlow.ts`) ; `sansPlace`,
+   *  l'id de la dernière scène où elle ne tenait pas. LDB 40 l.76, l.87 */
+  appelsEnAttente?: { op: Omit<Extract<import('./ops').GameOp, { op: 'summon' }>, 'op'>; opts: PorteeDInvocation; sansPlace?: string }[];
   /** Les commandements que le porteur, averti, a choisi d'enfreindre, par clé et par victime
    *  (`cleDuConsentement`), jusqu'à l'acte accompli ou abandonné, et ce que le Test d'une garde lui ouvre ou lui ferme
    *  (`cleDeConscience`, `cleDuGesteFerme`). LDB 40 l.25-31 ; LDB 41 l.76 */

@@ -43,6 +43,7 @@ import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus } from '../engine/formule';
 import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
+import { battleRng } from './battleRng';
 import { chebyshev, distanceEntre, porteeEnCases } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
@@ -190,16 +191,28 @@ function entreesDesVenus(venus: readonly Combatant[], raison: 'reconstitution' |
 /**
  * Invoque la/les créature(s) de `summon` (`convoquer`) : mute la bataille (combattants et ordre) et rend l'entrée en
  * rencontre de chacune. Un héros hors de la rencontre voit venir la créature hostile une fois le geste en cours résolu
- * (`ouvrirLInvocation`) ; toute autre n'est pas posée, et l'entrée le dit. LDB 40 l.76, l.87
+ * (`ouvrirLInvocation`), un héros engagé sans place pour elle garde l'appel sur lui ; toute autre n'est pas posée, et
+ * l'entrée le dit. LDB 40 l.76, l.87
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
-  const { battle, scene, catalogue: cat } = get();
-  if (!('porteur' in summon) && summon.allyOfCaster === false && caster.kind === 'heros' && !estEnRencontre(battle, caster.id)) {
-    const { rng: _rng, ...portees } = opts;
+  const { battle, catalogue: cat } = get();
+  if ('porteur' in summon || summon.allyOfCaster !== false || caster.kind !== 'heros') return rejoindreLaRencontre(get, set, caster, summon, opts);
+  const { rng: _rng, ...portees } = opts;
+  const appel: Appel = { op: summon, opts: portees };
+  if (!estEnRencontre(battle, caster.id)) {
     const tenue = idDeLEtapeEnValidation() !== null || sequenceEnAttente(get()) || gesteOuvert(get());
-    cloturer(get, set, tenue ? MAIN_RENDUE : undefined, [{ verbe: 'ouvrirLInvocation', casterId: caster.id, op: summon, opts: portees }]);
+    cloturer(get, set, tenue ? MAIN_RENDUE : undefined, [{ verbe: 'ouvrirLInvocation', casterId: caster.id, ...appel }]);
     return [];
   }
+  const lignes = rejoindreLaRencontre(get, set, caster, summon, opts);
+  if (!sansPlace(lignes)) return lignes;
+  caster.appelsEnAttente = avecLAppel(caster, { ...appel, sansPlace: garanti(get().scene, caster.id, 'scène de la rencontre').id });
+  return [...lignes, entreeDeLAttente(caster.id, appel, cat)];
+}
+
+/** Les créatures de `summon` posées dans la rencontre où se tient `caster`, l'entrée de chacune, ou pourquoi personne n'y vient. */
+function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
+  const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !caster.pos) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   const base = battle.combatants.length;
   const venus = convoquer(cat, caster, summon, opts, {
@@ -214,31 +227,56 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 /** `id` tient-il une place dans la rencontre `battle`, encore disputée ? */
 const estEnRencontre = (battle: BattleState | null, id: string): boolean => !!battle && !battle.over && !!inBattleId(battle, id)?.pos;
 
-/** La clôture `ouvrirLInvocation` : l'appel que `casterId` a subi rejoint la rencontre où il se bat, sinon ouvre son combat
- *  dans la scène où le groupe se tient avec lui ; sans l'une ni l'autre, il l'attend (`appelsEnAttente`). Mort ou parti,
- *  l'appel se perd. LDB 40 l.76, l.87 */
+type Appel = NonNullable<Combatant['appelsEnAttente']>[number];
+
+/** L'invocation dit-elle dans `lignes` que ses créatures n'ont trouvé aucune place ? */
+const sansPlace = (lignes: readonly EntreeDuJournal[]): boolean => lignes.some((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'invocationSansCase');
+
+const avecLAppel = (h: Combatant, appel: Appel): Appel[] => [...(h.appelsEnAttente ?? []), appel];
+
+/** L'entrée de l'appel `appel` que `casterId` garde sur lui jusqu'à la prochaine scène. */
+const entreeDeLAttente = (casterId: string, { op, opts }: Appel, cat: Catalogue): EntreeDuJournal => ({
+  sorte: 'differe', echeance: 'prochaineScene', nom: nomDeLInvoque(op, cat), source: sourceDeLInvocation(opts),
+  fait: { genre: 'presence', cible: casterId, camp: 'hostile', raison: 'invocation', valeur: 1 },
+});
+
+/** La clôture `ouvrirLInvocation` : l'appel que `casterId` vient de subir se joue, ou reste sur lui (`jouerLAppel`). */
 export function ouvrirLInvocation(get: Get, set: SetFn, { casterId, op, opts }: Extract<Cloture, { verbe: 'ouvrirLInvocation' }>, rng: RNG): void {
+  jouerLAppel(get, set, casterId, { op, opts }, rng, false);
+}
+
+/** Joue l'appel `appel` de `casterId` : il rejoint la rencontre où il se bat, sinon ouvre son combat dans la scène où le
+ *  groupe se tient avec lui ; sans l'une ni l'autre, ou sans place pour la créature, l'appel reste sur lui
+ *  (`appelsEnAttente`), ce que le journal dit une fois (`dejaDit`). Il ne se perd qu'avec lui, mort ou sorti de la
+ *  partie. LDB 40 l.76, l.87 */
+function jouerLAppel(get: Get, set: SetFn, casterId: string, appel: Appel, rng: RNG, dejaDit: boolean): void {
   const s = get();
+  const { op, opts } = appel;
   const caster = membreParId(s, casterId);
-  const nom = nomDeLInvoque(op, s.catalogue);
-  if (caster && estEnRencontre(s.battle, casterId)) return void journaliser(get, set, applySummon(get, set, caster, op, { ...opts, rng }));
-  if (!caster || caster.dead) return void journaliser(get, set, [entreeDeConsequencePerdue({ libelle: nom }, 'cible')]);
-  if (!s.battle && sceneDuGroupe(s) && s.party.some((h) => h.id === casterId)) return void journaliser(get, set, ouvrirLeCombatDesInvoques(get, set, caster, op, { ...opts, rng }));
-  set(ecrireActeur(s, casterId, (h) => ({ ...h, appelsEnAttente: [...(h.appelsEnAttente ?? []), { op, opts }] })));
-  journaliser(get, set, [{
-    sorte: 'differe', echeance: 'prochaineScene', nom, source: sourceDeLInvocation(opts),
-    fait: { genre: 'presence', cible: casterId, camp: 'hostile', raison: 'invocation', valeur: 1 },
-  }]);
+  const dire = (lignes: EntreeDuJournal[]) => journaliser(get, set, lignes, 'information', { actorId: casterId });
+  if (!caster || caster.dead) return dire([entreeDeConsequencePerdue({ libelle: nomDeLInvoque(op, s.catalogue) }, 'cible')]);
+  const enScene = !s.battle && sceneDuGroupe(s) && s.party.some((h) => h.id === casterId);
+  const lignes = estEnRencontre(s.battle, casterId) ? rejoindreLaRencontre(get, set, caster, op, { ...opts, rng })
+    : enScene ? ouvrirLeCombatDesInvoques(get, set, caster, op, { ...opts, rng }) : [];
+  if (lignes.length && !sansPlace(lignes)) return dire(lignes);
+  const garde: Appel = lignes.length ? { op, opts, sansPlace: garanti(s.scene, casterId, 'scène de l’appel').id } : appel;
+  set(ecrireActeur(get(), casterId, (h) => ({ ...h, appelsEnAttente: avecLAppel(h, garde) })));
+  dire([...(appel.sansPlace === undefined ? lignes : []), ...(dejaDit ? [] : [entreeDeLAttente(casterId, appel, s.catalogue)])]);
 }
 
 /** Joue les appels qu'attendent les héros du groupe dès qu'il se tient dans une scène et que rien ne tient la main, à la fin de
- *  chaque appel de la partie (`partie.ts`). LDB 40 l.76, l.87 */
+ *  chaque appel de la partie (`partie.ts`), sauf ceux que cette scène a déjà laissés sans place. LDB 40 l.76, l.87 */
 export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
   const s = get();
-  const appeles = s.party.filter((h) => h.appelsEnAttente);
-  if (!appeles.length || !detientLAutoriteDuJeu(s) || s.battle || !sceneDuGroupe(s) || sequenceEnAttente(s) || surfaceTientLaMain(s)) return;
-  set(ecrireActeur(s, appeles.map((h) => h.id), ({ appelsEnAttente: _joues, ...h }) => h));
-  cloturer(get, set, undefined, appeles.flatMap((h) => h.appelsEnAttente!.map((appel) => ({ verbe: 'ouvrirLInvocation' as const, casterId: h.id, ...appel }))));
+  const scene = sceneDuGroupe(s);
+  const jouable = (a: Appel): boolean => a.sansPlace !== scene?.id;
+  const appeles = s.party.filter((h) => h.appelsEnAttente?.some(jouable));
+  if (!appeles.length || !scene || !detientLAutoriteDuJeu(s) || s.battle || sequenceEnAttente(s) || surfaceTientLaMain(s)) return;
+  set(ecrireActeur(s, appeles.map((h) => h.id), ({ appelsEnAttente = [], ...h }) => {
+    const restent = appelsEnAttente.filter((a) => !jouable(a));
+    return { ...h, ...(restent.length ? { appelsEnAttente: restent } : {}) };
+  }));
+  for (const h of appeles) for (const appel of h.appelsEnAttente!.filter(jouable)) jouerLAppel(get, set, h.id, appel, battleRng(), true);
 }
 
 /** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre
@@ -249,7 +287,7 @@ function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summ
   const scene = garanti(sceneDuGroupe(get()), caster.id, 'scène du groupe');
   const rencontre = `invocation-${caster.id}`;
   const venus = convoquer(cat, caster, summon, opts, {
-    scene, centre: partyPos, presents: { combatants: [], zones: sceneZonesToBattle(scene.effectZones, scene.dimensions) },
+    scene, centre: partyPos, presents: { combatants: [{ ...caster, pos: partyPos }], zones: sceneZonesToBattle(scene.effectZones, scene.dimensions) },
     round: 1, idDe: (i) => idDeLEnnemi(rencontre, i),
   });
   if (!Array.isArray(venus)) return [venus];

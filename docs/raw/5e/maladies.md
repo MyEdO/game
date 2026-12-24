@@ -6,7 +6,7 @@
 >
 > Rédigé pour #7336 ; chaque citation est recopiée de `Source/`.
 
-Cette fiche couvre le chapitre **Poisons** du CRB (`CRB 040 l.3-23`) : identification et antidote, Test d'Endurance, dosage selon la Taille et Traits immunisés, et la durée de la Blessure Purulente que soigne le gesundheit (`CRB 039 l.67`). Le reste du chapitre **Disease and Infection** (`CRB 039`) est à extraire, porté par #1825.
+Cette fiche couvre le chapitre **Poisons** du CRB (`CRB 040 l.3-23`) : identification et antidote, Test d'Endurance, dosage selon la Taille et Traits immunisés, et la durée de la Blessure Purulente que soigne le gesundheit (`CRB 039 l.67`). Le reste du chapitre **Disease and Infection** (`CRB 039`) est à extraire.
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
 

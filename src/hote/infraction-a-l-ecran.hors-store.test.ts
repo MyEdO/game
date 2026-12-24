@@ -21,7 +21,8 @@ import type { Bouton, Element, Entite } from './elements';
 import { zonesDeLaFiche } from './fiche';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { t } from '../i18n';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { texteAuJournal } from './journal';
 
@@ -71,19 +72,21 @@ describe('la fiche', () => {
   };
 
   it('dit le culte, qui ouvre sa page, les Points de Péché et le prix de chaque commandement reconnu', () => {
+    const cat = catalogueDuBanc();
+    const { commandements = [], penitences = [] } = entreeDe('gods', 'taal', cat)!;
+    const actes = [...penitences, ...entreeDe('regles', 'actes-de-foi', cat)!.actesDeFoi!.penitencesDeTousLesCultes];
+    const prix = (n: number) => `(${n} Point${n > 1 ? 's' : ''} de Péché)`;
+    expect([commandements.length > 0, penitences.length > 0, actes.length > penitences.length], 'témoin : ses commandements, ses pénitences, celles de tout culte').toEqual([true, true, true]);
     const foi = fiche('taal')['fiche.sections'].find((s) => s.id === 'section/prieres')!.elements.filter((e) => e.id.startsWith('foi/'));
     expect(foi.map((e) => e.type === 'puce' && [e.id, e.libelle, e.valeur])).toEqual([
       ['foi/culte', 'Culte', 'Taal'], ['foi/peche', 'Points de Péché', '2'],
-      ['foi/commandement/bete', 'Blesser une bête hors légitime défense', '(2 Points de Péché)'],
-      ['foi/commandement/armure-de-metal', 'Porter une armure de métal', '(1 Point de Péché)'],
-      ['foi/commandement/poudre', 'Prendre une arme à poudre ou technologique', '(1 Point de Péché)'],
-      ['foi/penitence/mutants', 'Tuer un mutant', null], ['foi/penitence/escalade', 'Gravir une hauteur', null],
-      ['foi/penitence/don-au-culte', 'Faire une donation importante à un temple de son dieu', null],
+      ...commandements.map((k) => [`foi/commandement/${k.id}`, k.label, prix(k.peche)]),
+      ...actes.map((a) => [`foi/penitence/${a.id}`, a.label, null]),
     ]);
     const puces = foi.flatMap((e) => (e.type === 'puce' ? [e] : []));
     expect(puces.every((p) => p.apercu && p.jeu), 'chaque puce de la foi se survole et s’ouvre').toBe(true);
-    expect(puces[0].apercu!.faits).toContain('Commandements reconnus : Blesser une bête hors légitime défense (2 Points de Péché) ; ');
-    expect(puces[0].apercu!.faits).toContain('Tuer un mutant ; Gravir une hauteur');
+    expect(puces[0].apercu!.faits).toContain(`Commandements reconnus : ${commandements.map((k) => `${k.label} ${prix(k.peche)}`).join(' ; ')}`);
+    expect(puces[0].apercu!.faits).toContain(actes.map((a) => a.label).join(' ; '));
     expect(boutons(fiche('taal', 'foi/peche')['fiche.objet']).map((b) => b.jeu)).toContainEqual({ compendium: { geste: 'suivre', categorie: 'characteristics', id: 'peche' } });
     expect(boutons(fiche('taal', 'foi/culte')['fiche.objet']).map((b) => b.jeu)).toContainEqual({ compendium: { geste: 'suivre', categorie: 'gods', id: 'taal' } });
   });
@@ -124,10 +127,10 @@ it('l’offre qu’un effet pousse dans la séquence d’un autre geste titre la
   const offre = (kind: 'choixDeclenche' | 'volontaireDeFlux') => {
     banc.setState({ pendingCascade: null });
     openSequence(banc.getState, banc.setState, { title: 'Attaque', icon: 'action/attaquer', purpose: 'test',
-      steps: [choiceStep({ id: 'offre', kind, actorId: h.id, label: dataLabel('Pénitence'), options: ouiOuNon(), defaultChoice: 'non' })!] });
+      steps: [choiceStep({ id: 'offre', kind, actorId: h.id, label: t('codex.fiche.penitences'), options: ouiOuNon(), defaultChoice: 'non' })!] });
     return fenetreADessiner(banc.getState())!.titre;
   };
-  expect([offre('choixDeclenche'), offre('volontaireDeFlux')]).toEqual(['Pénitence', 'Attaque']);
+  expect([offre('choixDeclenche'), offre('volontaireDeFlux')]).toEqual([t('codex.fiche.penitences'), 'Attaque']);
 });
 
 it('la garde de Conscience dit sa règle une fois, au survol comme au volet, et le journal nomme le dieu', () => {

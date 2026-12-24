@@ -467,4 +467,4 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 - Commandements de chaque culte — ch. 26-39 (un fichier par culte ou catalogue unique).
 
 **Écarts code identifiés** :
-- Toutes les rangées de la Colère se jouent. Hors combat, les créatures de 88 et de 141-145 ouvrent leur combat dans la scène où se tient le groupe ; en route, en intermède ou à l'écran d'un lieu, elles attendent la première scène où il se tient avec le prêtre (valeur maison des deux rangées, `src/data/miscast.json` ; `ouvrirLInvocation`, `src/noyau/summonFlow.ts`).
+- Toutes les rangées de la Colère se jouent. Hors combat, les créatures de 88 et de 141-145 ouvrent leur combat dans la scène où se tient le groupe ; en route, en intermède ou à l'écran d'un lieu, ou sans place pour la créature, combat compris, l'appel reste sur le prêtre jusqu'à la prochaine scène du groupe où elle tient, et ne se perd qu'à sa mort (valeur maison des deux rangées, `src/data/miscast.json` ; `ouvrirLInvocation`, `src/noyau/summonFlow.ts`).

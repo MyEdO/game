@@ -2,7 +2,7 @@
  *  qui répondent, le Trait psychologique au choix, le jugement dernier. LDB 40 l.59, l.71, l.76, l.83, l.87, l.89 ;
  *  MyEdO/game#7680 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { catalogueDuBanc, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition, membreParId } from './compagnies';
 import { creerPartie } from './partie';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -16,6 +16,12 @@ import { emptyScene } from './monde/scene';
 import { applySummon } from './summonFlow';
 import { sceneAuxAdversaires } from './bandeDeRencontre';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { ecrireActeur } from './monde/combatants';
+import { lesDesA } from './battleRng.testkit';
+import { payerLeTravail } from './travailDesCompagnies';
+import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
+import { semaineCourante } from '../engine/gages';
+import { texteAuJournal } from '../hote/journal';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { chooseEnemyAction } from './monde/ai';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -370,6 +376,72 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     banc.setState((s) => ({ party: [...s.party, membreParId(s, 'h')!], compagnies: s.compagnies.filter((c) => c.id !== 'autre') }));
     parLaPartie((p) => p.relever());
     expect([renforts().filter((c) => c.kind === 'ennemi').length, attendus()]).toEqual([1, 0]);
+  });
+
+  /** L'appel du Serviteur de Sigmar, Énorme (LDB 40 l.87). */
+  const GRIFFON = { creature: { id: 'griffon' }, count: 1, allyOfCaster: false } as const;
+  const ditSansPlace = () => g().journal.filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'invocationSansCase').length;
+  const ditAttendre = () => g().journal.filter((e) => e.sorte === 'differe').length;
+  const passerA = (id: string, cote: number) => parLaPartie((p) => p.entrer({ scene: emptyScene(id, cote, cote) }));
+  const chambre = () => { enExploration('sigmar'); banc.setState({ scene: emptyScene('chambre', 3, 3), partyPos: { x: 1, y: 1 } }); };
+
+  it.each(['en scène', 'en attente'] as const)('sans place dans la scène, l’appel subi %s reste sur le prêtre, le journal le dit une fois ; il se joue à la prochaine où la créature tient', (quand) => {
+    chambre();
+    if (quand === 'en attente') banc.setState({ enSceneDepuis: null });
+    subirSousPeche(141, 5);
+    banc.setState({ enSceneDepuis: 1000 });
+    for (let i = 0; i < 3; i++) parLaPartie((p) => p.relever());
+    expect([g().battle, attendus(), ditSansPlace(), ditAttendre()]).toEqual([null, 1, 1, 1]);
+    banc.setState({ scene: emptyScene('chambre', 40, 40) });
+    parLaPartie((p) => p.relever());
+    expect(attendus(), 'la même scène ne se retente pas').toBe(1);
+    reprendreLaSave();
+    passerA('cellule', 3);
+    expect([g().battle, attendus(), ditSansPlace(), ditAttendre()], 'une autre scène trop petite').toEqual([null, 1, 1, 1]);
+    passerA('plaine', 40);
+    expect([renforts().map((c) => c.creatureId), attendus()]).toEqual([['griffon'], 0]);
+  });
+
+  it('sans place sur le plateau d’un combat, l’appel reste sur le combattant, revient au groupe à la victoire et se joue à la prochaine scène', () => {
+    chambre();
+    TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: DEMONETTE, opts: {} });
+    expect(renforts()).toHaveLength(1);
+    expect(applySummon(g, banc.setState, g().battle!.combatants.find((c) => c.id === 'h')!, GRIFFON, { rng: makeRNG(1) }).map((e) => e.sorte)).toEqual(['sansObjet', 'differe']);
+    g().fenetreValider('debutDuRound');
+    vaincre();
+    parLaPartie((p) => p.relever());
+    expect([g().battle, attendus()]).toEqual([null, 1]);
+    passerA('plaine', 40);
+    expect([renforts().map((c) => c.creatureId), attendus()]).toEqual([['griffon'], 0]);
+  });
+
+  it('deux appels en attente se jouent dans le même combat ; ceux dont la créature ne tient pas restent', () => {
+    const subirL = (op: typeof GRIFFON | typeof DEMONETTE) => TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op, opts: {} });
+    chambre();
+    subirL(GRIFFON);
+    banc.setState({ enSceneDepuis: null });
+    for (const op of [GRIFFON, DEMONETTE, DEMONETTE]) subirL(op);
+    banc.setState({ enSceneDepuis: 1000 });
+    parLaPartie((p) => p.relever());
+    expect([renforts().map((c) => c.creatureId), attendus()]).toEqual([['demonette-de-slaanesh', 'demonette-de-slaanesh'], 2]);
+  });
+
+  it('le prêtre d’une compagnie de l’IA, à ses Revenus de Prière, subit la Colère : son appel attend ou se perd, le journal du joueur n’en dit rien', () => {
+    enExploration('sigmar');
+    const semaine = semaineCourante(g());
+    const prieur = pretre('sigmar', { id: 'p', career: 'pretre', careerLevel: 1 });
+    banc.setState((s) => ({
+      gameTime: s.gameTime + joursParSemaine(CAT) * MINUTES_PER_DAY,
+      compagnies: [...s.compagnies, { id: 'ia', label: 'Autre', reserve: [{ heros: prieur, lieu: null }], position: { lieu: lieuDeTest('ailleurs') }, pilotage: { profil: 'profil-de-test' as never, dernierTour: 0 }, travail: { semaine, depuis: { p: semaine } } }],
+    }));
+    const ecrites = capterLesEntrees(banc);
+    lesDesA(5, 88, () => payerLeTravail(g, banc.setState));
+    expect([g().battle, attendus('p')]).toEqual([null, 1]);
+    const [{ op, opts }] = membreParId(g(), 'p')!.appelsEnAttente!;
+    banc.setState((s) => ecrireActeur(s, 'p', (h) => ({ ...h, dead: true })));
+    TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'p', op, opts });
+    expect(ecrites.map((e) => e.sorte)).toEqual(expect.arrayContaining(['fiasco', 'differe', 'consequencePerdue']));
+    expect(g().journal.slice(-ecrites.length).map(texteAuJournal).filter((x) => x !== null)).toEqual([]);
   });
 
   it('le combat du groupe n’est pas celui du prêtre absent : son appel attend', () => {
