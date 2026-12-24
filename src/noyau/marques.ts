@@ -33,11 +33,11 @@ export function ecrireLEtablissement(get: Get, set: Set, ref: RefDeLieu, f: (ser
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => f(noeud as PlaceService) as typeof noeud));
 }
 
-/** Les marques `marques`, celles de même id, de même Conscience professionnelle et de même attente réunies en une. PUR. */
+/** Les marques `marques`, celles de même id, de même Conscience professionnelle, de même attente et recrues ou non réunies en une. PUR. */
 function reunies(marques: readonly MarquePosee[]): MarquePosee[] {
   const sorties: MarquePosee[] = [];
   for (const m of marques) {
-    const i = sorties.findIndex((x) => x.id === m.id && x.conscience === m.conscience && x.attente === m.attente);
+    const i = sorties.findIndex((x) => x.id === m.id && x.conscience === m.conscience && x.attente === m.attente && x.recrue === m.recrue);
     if (i < 0) sorties.push(m);
     else sorties[i] = { ...sorties[i], compte: (sorties[i].compte ?? 1) + (m.compte ?? 1) };
   }
@@ -70,10 +70,10 @@ export function pertesDepuis(get: Get, ref: RefDeLieu, avant: PlaceService): Ent
 
 /** Pose sur l'établissement `ref` la marque de l'op `o`, ou celle du premier poste de sa sorte, à neuf quand elle y est déjà
  *  sans abréger ce qui en reste, son compte accru de celui de l'op (`dr` : `sl` ; une formule : `valeurDe`), les engagés d'un
- *  poste comptés sans Conscience professionnelle jusqu'à son tirage, dans la limite des places de l'établissement
+ *  poste comptés sans Conscience professionnelle jusqu'à son tirage, attendus à l'interlude suivant sous `attente` et recrues sous `recrue`, dans la limite des places de l'établissement
  *  (`effectifsEnPlace`) ; un compte nul ne pose rien. Rend l'entrée du journal qui le dit. DSLF 060 ; Salzenmund 65 l.72 ;
  *  ADE3 09 l.75 */
-export function marquer(get: Get, set: Set, ref: RefDeLieu, o: Pick<Extract<GameOp, { op: 'marquer' }>, 'marque' | 'compte' | 'reste'>, valeurDe: (f: FormuleLiee) => number, sl: number | undefined): EntreeDuJournal[] {
+export function marquer(get: Get, set: Set, ref: RefDeLieu, o: Pick<Extract<GameOp, { op: 'marquer' }>, 'marque' | 'compte' | 'reste'> & Pick<MarquePosee, 'attente' | 'recrue'>, valeurDe: (f: FormuleLiee) => number, sl: number | undefined): EntreeDuJournal[] {
   const service = etablissementDe(get().worldMap, ref);
   if (!service) return [];
   const cat = catalogueDu(get());
@@ -83,7 +83,7 @@ export function marquer(get: Get, set: Set, ref: RefDeLieu, o: Pick<Extract<Game
   const libres = marque.occupe ? effectifsEnPlace(service, cat).libres : undefined;
   const ajout = libres === undefined ? voulu : Math.min(voulu ?? 1, libres);
   if (ajout === 0) return [];
-  if (marque.poste) ecrireLesMarques(get, set, ref, (marques) => [...marques, { id: marque.id, ...(ajout === undefined ? {} : { compte: ajout }) }]);
+  if (marque.poste) ecrireLesMarques(get, set, ref, (marques) => [...marques, { id: marque.id, ...(ajout === undefined ? {} : { compte: ajout }), ...(o.attente ? { attente: true } : {}), ...(o.recrue ? { recrue: true } : {}) }]);
   else {
     const posee = service.marques?.find((m) => m.id === marque.id);
     const compte = ajout === undefined ? undefined : (posee ? posee.compte ?? 1 : 0) + ajout;
@@ -147,6 +147,20 @@ export function congedier(get: Get, set: Set, ref: RefDeLieu, poste: string, n: 
     reste -= m.compte ?? 1;
   }
   return retirerDesUnites(get, set, ref, pertes, { renvoyesPar: par });
+}
+
+/** Un homme du poste `poste` de l'établissement `ref` est mort ; rend les entrées du journal qui le disent. DSLF 060 l.49 */
+export function perdreUnHomme(get: Get, set: Set, ref: RefDeLieu, poste: string): EntreeDuJournal[] {
+  const service = etablissementDe(get().worldMap, ref);
+  const homme = service && marquesActives(service).find((m) => m.id === poste);
+  return homme ? retirerDesUnites(get, set, ref, new Map([[homme, 1]])) : [];
+}
+
+/** Les recrues du poste `poste` de l'établissement `ref`, l'appel passé, répondront au suivant. DSLF 060 l.49 */
+export function aguerrirLesRecrues(get: Get, set: Set, ref: RefDeLieu, poste: string): void {
+  if (etablissementDe(get().worldMap, ref)?.marques?.some((m) => m.id === poste && m.recrue)) {
+    ecrireLesMarques(get, set, ref, (marques) => marques.map(({ recrue, ...m }) => (recrue && m.id !== poste ? { ...m, recrue } : m)));
+  }
 }
 
 /** Joue l'op `o` du héros `heroId` sur l'établissement `ref` : lève ses marques, ou les gens de tous ses postes, `n` de leurs
