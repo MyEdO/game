@@ -18,6 +18,7 @@ import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_hero
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import type { RencontreJouee } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
+import { validerLeLotDeDes } from '../../../src/noyau/cargaison.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { ENC, enContrebande, type Contrebandiers } from '../../../src/contrebande.testkit';
 import adresses from '../adresses.json';
@@ -72,6 +73,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       jeu.ouvrirLeLieu();
       jeu.ensemencerLeTirage(1);
       jeu.prendreLOffre(quais.service as Parameters<typeof jeu.prendreLOffre>[0], 'entrer' as Parameters<typeof jeu.prendreLOffre>[1]);
+      validerLeLotDeDes(partie.etat);
       const marche = partie.etat().landMarket;
       expect(marche).toMatchObject({ placeId: 'teubrucke', market: { taille: 3, richesse: 4, produits: ['armement', 'commerce-terre', 'metal'] } });
       expect(marche!.offers.map((x) => x.cargoId)).toEqual(expect.arrayContaining(['armement', 'metal']));
@@ -163,6 +165,7 @@ describe('la contrebande par les gestes du jeu (MyEdO/game#7473)', () => {
     expect(c.marche().bourse).toEqual(paye);
     c.geste('fenetreChoisir', 'marcheDeTerre', 'vendre', lot.uid);
     c.jeter(1);
+    c.geste('jetValider', 'etalLot');
     c.trancher('conclure');
     expect(c.marche().cargaison).toEqual([]);
     expect(toBrass(c.marche().bourse)).toBe(toBrass(paye) + toBrass(lot.devis!.estimation));
