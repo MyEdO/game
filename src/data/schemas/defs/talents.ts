@@ -46,12 +46,13 @@ const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'on
 export const file = 'talents.json';
 export const famille = 'entite';
 
-/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.796 */
+/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.796 ; MDG 09 l.54 */
 export const donneDuTalentSchema = enumNomme({
   avantage: 'l’Avantage',
   unites: 'le DR ou le dé des unités, au mieux',
   dispense: 'la dispense du Test',
   sansOpposition: 'un Test que nul n’oppose',
+  drParNiveau: '+1 DR par Niveau',
 });
 
 /** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.93, l.530, l.562 */
@@ -66,7 +67,9 @@ const testMatchSchema = nommerChamps(z.strictObject({
   /** CRB 021 l.514 */
   menaceDeLInstance: z.literal(true).optional(),
   apresLUsage: z.literal(true).optional(),
-  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; absent : LDB 10 l.19 */
+  /** CRB 021 l.688 */
+  siAugmentee: z.literal(true).optional(),
+  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; MDG 09 l.54 ; absent : LDB 10 l.19 ; CRB 021 l.5 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
   jusqua: difficultySchema.optional(),
@@ -97,7 +100,8 @@ const testMatchSchema = nommerChamps(z.strictObject({
   manual: { label: 'Manuel' },
   menaceDeLInstance: { label: 'Menace de l’instance' },
   apresLUsage: { label: 'Après l’usage de séance', hint: 'Compte une fois l’usage de séance du Talent pris' },
-  donne: { label: 'Donne', hint: 'Absent : +1 DR par Niveau sur un Test réussi' },
+  siAugmentee: { label: 'Compétence augmentée', hint: 'Compte si le porteur a une Augmentation au moins dans la Compétence du Test' },
+  donne: { label: 'Donne', hint: 'Absent : le DR par Niveau de la règle « Niveaux d’un Talent »' },
   jusqua: { label: 'Dispense jusqu’à', hint: 'Absent : quelle que soit la Difficulté' },
 });
 
@@ -111,7 +115,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'aura', 'passiveParSpec', 'confereTrait', 'identite', 'rachat', 'incompatible', 'metierIllegal'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'aura', 'passiveParSpec', 'confereTrait', 'identite', 'rachat', 'colereAuRachat', 'incompatible', 'size', 'metierIllegal'] as const;
 
 const doc = document(
   'talents',
@@ -133,8 +137,10 @@ const doc = document(
     confereTrait: ref('trait').optional(),
     /** LDB 10 l.570 ; CRB 021 l.574-576 */
     identite: enumNomme({ testsSociaux: 'aux Tests sociaux', interlude: 'aux Tests sociaux, à la banque et aux Revenus' }).optional(),
-    /** CRB 021 l.171 */
+    /** CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
     rachat: z.number().int().min(1).optional(),
+    /** Le porteur qui se défait du Talent prend la Colère des dieux. CRB 021 l.81, l.350 */
+    colereAuRachat: z.literal(true).optional(),
     /** `elanEnJeu` n'y est admise qu'aux déclencheurs qui la posent (`DECLENCHEURS_DE_L_ELAN_EN_JEU`, `affinerEntree`). */
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
@@ -149,7 +155,7 @@ const doc = document(
     /** LDB 10 l.315 ; CRB 021 l.203 */
     destinee: destineeDuTalentSchema.optional(),
     surincantation: surincantationDuDomaineSchema.optional(),
-    /** CRB 021 l.394 */
+    /** CRB 021 l.81, l.350, l.394 */
     incompatible: incompatibleSchema.optional(),
     /** CRB 021 l.169-171 */
     metierIllegal: metierIllegalSchema.nullable().optional(),
@@ -169,6 +175,7 @@ const doc = document(
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     size: { label: 'Taille requise' },
     rachat: { label: 'PX pour s’en défaire', hint: 'Absent : le Talent ne se quitte pas' },
+    colereAuRachat: { label: 'Colère des dieux à l’abandon', hint: 'Un jet sur la table de la Colère des dieux' },
     specsSource: { label: 'Registre de spécialisations' },
     grantGroups: { label: 'Groupes accordés' },
     grantSpecGroups: {
@@ -208,10 +215,10 @@ const doc = document(
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       refuserLAccesMuet(v, ctx, 'un Talent');
-      type ALanceur = { combat?: { castingKind?: string; prixDesSorts?: unknown } };
+      type ALanceur = { combat?: { castingKind?: string; apprentissage?: unknown } };
       for (const { combat } of [v as ALanceur, ...((v as { variants?: ALanceur[] }).variants ?? [])]) {
-        if ((combat?.castingKind === 'mineure' || combat?.castingKind === 'arcane') && !combat.prixDesSorts) {
-          ctx.addIssue({ code: 'custom', path: ['combat', 'prixDesSorts'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.680-686, l.714).' });
+        if ((combat?.castingKind === 'mineure' || combat?.castingKind === 'arcane') && !combat.apprentissage) {
+          ctx.addIssue({ code: 'custom', path: ['combat', 'apprentissage'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.680-686, l.714).' });
         }
       }
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);

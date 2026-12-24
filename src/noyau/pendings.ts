@@ -348,7 +348,7 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: Pick<OpsCtxGele, 'critiqueId' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
+  subi?: Pick<OpsCtxGele, 'critiqueId' | 'regenerable' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
@@ -698,6 +698,8 @@ export interface DeviationCtx {
   coup?: CoupDeTouche;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
+  /** Les Types des Dégâts de la perte hors d'un coup d'où naît la Blessure. LDB 85 l.298 ; CRB 115 l.202 */
+  typesDesDegats?: readonly string[];
 }
 
 /** La décision prise sur UNE Blessure critique d'un coup, au rang de son append (#1426 ; LDB 63 l.30) :
@@ -1184,6 +1186,8 @@ export interface PendingMiscastStep {
   sansRemplacement?: readonly string[];
   /** Le jet le plus haut que le composant du lancement réduit, le jet gardé sur la table suivante. CRB 072 l.81 */
   composantJusqua?: number;
+  /** La réduction du résultat est tranchée, ou sans prise sur ce jet : une relance, ou une majeure dégradée. CRB 021 l.342 */
+  reductionTranchee?: true;
   /** CIBLES de l'incantation qui a déclenché le tirage : elles reçoivent les `targetOps` de la ligne
    *  (« vos cibles », LDB 40 l.64). Absent : tirage sans incantation ciblée. */
   targetIds?: string[];
@@ -1381,6 +1385,8 @@ export interface PendingCast {
   /** Le Soutien du lanceur, de ceux qui l'assistent (`assiste`), que règle `participants` avant le jet. ADE3 71 l.11 ;
    *  LDB 12 l.189-198 */
   soutien?: SupportDetail;
+  /** Incantation en Action gratuite, contre 1 Momentum. CRB 021 l.728 */
+  libre?: true;
   /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
   /** Incantation forcée par Résilience (LDB 17 l.68) → le joueur peut CHOISIR la valeur du dé. */
@@ -1619,6 +1625,8 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
    *  Test de la Caractéristique `characteristic`. LDB 12 l.42 */
   skill?: RefDesignee;
   characteristic?: CharKey;
+  /** Le contexte du Test. CRB 021 l.688 */
+  contexte?: ContexteDeTest;
   drCible: number; // DR CUMULÉ à atteindre (LDB 12 : « une valeur cible »)
   total: number; // DR cumulé courant (dépend des Rounds précédents → c'est ce qui rend le flux SÉQUENTIEL)
   rounds: ExtendedTestRound[];
@@ -1908,7 +1916,7 @@ export type Cloture =
   | { verbe: 'jouerLUsage'; heroId: string; flow: import('../engine/flowCore').Flow; duree?: FormuleLiee; label: string; source?: EffectSource; issue?: IssueDeTest }
   /** La peine que garde le membre rééduqué de `heroId`, posée une fois sa durée `duree`, en minutes, liée (`medicFlow.ts`).
    *  LDB 18 l.120, l.179 */
-  | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; duree: FormuleLiee; label: string }
+  | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; regenerable?: string; duree: FormuleLiee; label: string }
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`seaVoyageFlow.ts`).
    *  MDG 15 l.254 ; MDG 12 l.230, l.293 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
@@ -1934,7 +1942,7 @@ export type Cloture =
   | { verbe: 'denouerLeContrecoup'; contrecoup: PendingMiscastStep; resultat: MiscastResult; label: string }
   /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests ; `magique` : le coup l'est
    *  (`vientDeMagie`, VDM 13 l.514). */
-  | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number; magique?: true }
+  | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; regenerable?: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number; magique?: true; typesDesDegats?: readonly string[] }
   /** Après-coup d'un coup appliqué (`combatFlow.jouerLApresCoup`), confié à l'étape que son application a poussée
    *  et qui attend (`combatFlow.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup }

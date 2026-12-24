@@ -53,9 +53,11 @@ interface Modele {
 const trappingDeLOffre = (o: Offre, heros: Combatant): string | undefined => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId;
 
 const MANOEUVRE: Modele = { prefixe: CLE_DE_MANOEUVRE, libelle: (id, _resolveTrapping, cat) => entreeDe('maneuvers', id, cat)?.label, deLOffre: (o) => o.args.maneuverId, possede: false };
+const MODELE_DE_SORT: Modele = { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), sort: (id) => id, deLOffre: (o) => o.args.spellId, possede: true };
 
 const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
-  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), sort: (id) => id, deLOffre: (o) => o.args.spellId, possede: true },
+  'sorts-du-heros': MODELE_DE_SORT,
+  'sorts-en-action-gratuite': MODELE_DE_SORT,
   consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: trappingDeLOffre, possede: true },
   parchemins: {
     prefixe: CLE_DE_PARCHEMIN,

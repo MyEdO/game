@@ -16461,7 +16461,10 @@
                     },
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "localisationAuHasard": true
+                    "localisationAuHasard": true,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   }
                 ]
               }
@@ -16519,7 +16522,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Concoct Drakefire (LSS 42 l.75-79) : l’accès à un laboratoire est celui que le héros porte ; les réparations du laboratoire après l’explosion (« probably ») tiennent en récit."
+    "maison": "Concoct Drakefire (LSS 42 l.75-79) : l’accès à un laboratoire est celui que le héros porte ; les réparations du laboratoire après l’explosion (« probably ») tiennent en récit ; ses Dégâts sont de feu : le liquide s'embrase à l'air (« ignited by the air », l.77)."
   },
   {
     "id": "prospecter",

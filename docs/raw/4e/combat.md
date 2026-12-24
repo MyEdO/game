@@ -2345,6 +2345,8 @@ Certaines Maladresses (voir LDB 14, p. 160) ou Sorts peuvent endommager une arme
 - **Réparation** : « Les armes peuvent être réparées par des artisans appropriés pour **10 % du coût de l'arme par point de Dégâts subi**. Les armes réduites à l'état d'Armes improvisées **ne peuvent pas être réparées**. »
 - **Auto-réparation** : « Vous pouvez aussi rafistoler vos propres armes si vous possédez la **Compétence Métier**, les **Outils de Profession** et un **Atelier approprié** (pour plus qu'un simple point de Dégât). »
 
+**Arbitrage maison** (révisable, #7376) : le livre ne dit ni quel Métier ni en combien de temps ; le jeu demande Métier (Forgeron) et 5 DR de travail par point de Dégâts, comptés en heures sans Test par la règle optionnelle `reparation-dr-par-heure`.
+
 > *L'Atout **Incassable** (LDB 62 l.260-262) exempte une arme de tout dégât/corrosion/destruction. L'Atout **Solide(N)** (LDB 60) absorbe les N premiers Points de Dégâts sans pénalité.*
 
 ### Annexe — règles connexes de groupes d'armes (au contexte d'Allonge/Portée)
@@ -3847,6 +3849,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 - `LDB 85 l.172-174` — **Immunité (Type)** : Dégâts du Type (Critiques inclus) totalement ignorés.
 - `LDB 85 l.302` — **Résistance à la Magie (Indice)** : DR de tous les Sorts l'affectant réduit de l'Indice (ex. 2 → −2 DR).
 - `LDB 85 l.195-195` — **Insensible à la Douleur** : pénalités de Critiques non-amputants ignorées ; États subis normalement.
+- `LDB 85 l.59` — **Bestial** ; `LDB 85 l.298` — les Blessures du Feu, notées à part (`wounds.deFeu`), ne se rendent pas par `heal` sous `saufLeFeu`, ni ses Blessures critiques par `cureCriticalWound` sous `regeneration`, qui rend aussi le membre perdu et ôte les États associés (`LDB 85 l.294-296`).
 - `LDB 85 l.293-302` — **Régénération** : début de Round, >0 PB → +1d10 PB ; à 0 PB → 8+ régénère 1 PB ; 10 régénère aussi 1 Critique ; Feu jamais régénéré (noté à part).
 - `LDB 85 l.182-183` — **Increvable** : Critiques non-mortels recousables, même la mort si parties rattachées ; Test de Résistance Intermédiaire (+0) DR 6 chaque début de Round, *bonus d'Endurance* Rounds → retour à 1 PB.
 - `LDB 85 l.268-268` — **Sang Corrosif** : à chaque Blessure subie, tous les Engagés reçoivent 1d10 (modifié par BE+PA), minimum 1.

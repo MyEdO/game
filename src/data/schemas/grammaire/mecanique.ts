@@ -1134,7 +1134,9 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('cureCriticalWound'),
     count: z.number().optional(),
     countPerSL: perSLSchema.optional(),
-  }), { op: { label: "opération" }, count: { label: "nombre de Blessures critiques" }, countPerSL: { label: "nombre par DR" } }),
+    /** Membres perdus et États compris, hors celles du feu. LDB 85 l.292-298 ; CRB 115 l.202 */
+    regeneration: z.literal(true).optional(),
+  }), { op: { label: "opération" }, count: { label: "nombre de Blessures critiques" }, countPerSL: { label: "nombre par DR" }, regeneration: { label: "régénération", hint: 'Rend les membres perdus et ôte les États de la Blessure critique, sauf si le feu l’a causée' } }),
   /** RM 48 l.35 */
   abregerLaFracture: nommerChamps(z.strictObject({
     op: z.literal('abregerLaFracture'),
@@ -1424,8 +1426,9 @@ const DECLARATIONS_D_OPS = {
       nommerChamps(z.strictObject({ metres: formulaSchema }), { metres: { label: "mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
     ]),
   }), { op: { label: "opération" }, hauteur: { label: "hauteur" } }),
-  /** `perdues` : les seules Blessures que l'Exposition de ce genre a coûtées (`blessuresDExposition`). MSRC 04 l.213 */
-  heal: nommerChamps(z.strictObject({ op: z.literal('heal'), amount: formulaSchema, perSL: perSLSchema.optional(), perdues: genreDExpositionSchema.optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, perdues: { label: "Blessures perdues par Exposition" } }),
+  /** `perdues` : les seules Blessures que l'Exposition de ce genre a coûtées (`blessuresDExposition`). MSRC 04 l.213. `saufLeFeu` : aucune de
+   *  celles que le feu a prises (`blessuresDeFeu`). LDB 85 l.298 ; CRB 115 l.202 */
+  heal: nommerChamps(z.strictObject({ op: z.literal('heal'), amount: formulaSchema, perSL: perSLSchema.optional(), perdues: genreDExpositionSchema.optional(), saufLeFeu: z.literal(true).optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, perdues: { label: "Blessures perdues par Exposition" }, saufLeFeu: { label: "sauf celles du feu" } }),
   /** Le héros visé guérit toutes ses Blessures par soin naturel (`applyHealWounds`). LDB 22 l.95 ; LDB 51 l.212 ;
    *  EDOC 08 l.198 */
   guerisonComplete: nommerChamps(z.strictObject({ op: z.literal('guerisonComplete'), ...champDuDebutDAventure }), { op: { label: "opération" }, ...metaDuDebutDAventure }),
@@ -2539,8 +2542,9 @@ const DECLARATIONS_D_OPS = {
   chanceInterdite: nommerChamps(z.strictObject({ op: z.literal('chanceInterdite'), characteristic: charKeySchema.optional(), ...champsDuModExecute }), { op: { label: "opération" }, characteristic: { label: "caractéristique" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le porteur use de la Compétence `skill` comme d'une Compétence de base (`possesses`), avec `augmentations`
    *  Augmentations quand il ne la porte pas (`augmentationsDe`). `skill.choix` : la Spécialisation que nomme l'argument de
-   *  l'instance du Trait. Lustria 86 l.82 ; CRB 115 l.33, l.280 */
-  competenceDeBase: declarerPayload({ op: z.literal('competenceDeBase'), skill: aChoix('skill'), augmentations: z.number().int().positive().optional(), ...champsDuModExecute }, { op: { label: "opération" }, skill: { label: "Compétence" }, augmentations: { label: "Augmentations" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+   *  l'instance du Trait. `contexte` : aux seuls Tests de ce contexte. `desSortsAppris` : dans la seule Spécialisation du Domaine de
+   *  chaque Sort connu d'un Domaine qu'il ne pratique pas. Lustria 86 l.82 ; CRB 115 l.33, l.280 ; CRB 021 l.688, l.744 */
+  competenceDeBase: declarerPayload({ op: z.literal('competenceDeBase'), skill: aChoix('skill'), augmentations: z.number().int().positive().optional(), contexte: contexteDeTestSchema.optional(), desSortsAppris: z.literal(true).optional(), ...champsDuModExecute }, { op: { label: "opération" }, skill: { label: "Compétence" }, augmentations: { label: "Augmentations" }, contexte: { label: "contexte du Test" }, desSortsAppris: { label: "du Vent des Sorts appris" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le porteur lance le sort `spell` sans le Talent de sa famille (`sortsDisponibles`, `prayerTalentMissing`), avec `mod`
    *  à ses Tests de lancement quand il le connaît hors de cet effet (`castPenaltyMod`), prié sous la divinité `dieu`
    *  (`diviniteDeLaPriere`) ; sans `spell`, la Bénédiction de l'établissement dont le séjour ou l'avantage le pose et sa divinité
@@ -3907,6 +3911,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
     variante('Localisation touchée', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('location'), is: hitLocationSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.location')),
     variante('Type d’attaque', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attackKind'), is: attackKindSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.attackKind')),
+    variante('Type des Dégâts', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('typeDesDegats'), is: ref('damageType') }), { kind: { label: "type"  }, is: { label: "Type de Dégâts"  } }), 'conditionDe', 'condition.typeDesDegats')),
     variante('Arme adverse', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('armeAdverse'), is: armeAdverseSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.armeAdverse')),
     variante('Arme du Groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('armeDuGroupe'), marqueur: marqueurDeGroupeSchema.optional(), groupe: ref('weaponGroup').optional() })
       .refine((c) => (c.marqueur === undefined) !== (c.groupe === undefined), { message: 'Condition « armeDuGroupe » : `marqueur`, ou `groupe`, exactement l’un des deux.' }), { kind: { label: "type"  }, marqueur: { label: "Groupes marqués"  }, groupe: { label: "Groupe" } }), 'conditionDe', 'condition.armeDuGroupe')),

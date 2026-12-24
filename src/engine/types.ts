@@ -549,6 +549,8 @@ export interface ConditionInstance {
   /** Rangs des seuls pions natifs qui ont leur propre suite. CRB 038 l.111+114+117+132 */
   pionsLies?: (ConditionLocks & {
     rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
+    /** L'occurrence de la Blessure critique qui l'a posé (`OpsCtx.regenerable`) ; sans suite propre. */
+    regenerable?: string;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
     armeQuiEntrave?: string;
     /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`), ou la règle qui l'a posé ; sans suite
@@ -802,6 +804,8 @@ export interface ActiveEffect {
   /** Le côté est résolu lors de la pose. CRB 038 l.130+135+160 */
   membreInutilisable?: { main: Main; partie: 'main' | 'bras' };
   critiqueId?: string;
+  /** L'occurrence de la Blessure critique qui l'a posé (`OpsCtx.regenerable`). */
+  regenerable?: string;
   label: string;
   /** Entité SOURCE de cet effet (sort, talent, trait, objet, maladie…) — ancrage de règle GÉNÉRAL,
    *  au-delà du seul cas des sorts (`sourceSpellId`). Absent = source non propagée par le déclencheur :
@@ -1179,6 +1183,8 @@ export interface Trauma {
   membreInutilisable?: 'jambe';
   /** Perte permanente déjà réglée sur la base avant les Avances. CRB 038 l.210 */
   perteDejaSubie?: number;
+  /** Les points que `perteDejaSubie` a pris à chaque Caractéristique, rendus au membre qui repousse. CRB 115 l.202 */
+  pertesDeBase?: Partial<Record<CharKey, number>>;
   /** Régime de la blessure à la pose, y compris si le livre change pendant la convalescence. CRB 038 l.218-246 */
   crb?: true;
   atteinte?: import('zod').z.input<typeof import('../data/schemas/grammaire/traumatisme').atteinteSchema>;
@@ -1194,6 +1200,15 @@ export interface Trauma {
    *  (Dents perdues → 'dents-perdues', Cécité → 'cecite', Surdité → 'surdite') — ≠ libellé d'affichage.
    *  Posé par `consolidateAmputations` pour la déduplication langue-indépendante. */
   traumaId?: string;
+  /** Le feu l'a causée : elle ne se régénère pas. LDB 85 l.298 ; CRB 115 l.202 */
+  deFeu?: true;
+  /** L'occurrence de la Blessure critique d'où elle vient, que le feu n'a pas causée (`OpsCtx.regenerable`). */
+  regenerable?: string;
+  /** Les pertes que réunit une séquelle cumulative, ou celle que le cumul de la fiche `cumulDe` a posée, chacune à l'occurrence
+   *  qui la rend (`regenerable`). LDB 18 l.251 ; CRB 038 l.144, l.272 */
+  parts?: { unites: number; regenerable?: string }[];
+  /** La fiche cumulative dont le seuil a posé cette séquelle. LDB 18 l.251 */
+  cumulDe?: string;
   location: HitLocation;
   /** Effets PASSIFS de la séquelle — vocabulaire PARTAGÉ `GameOp`. Lus EN DIRECT par les helpers de
    *  trauma (`traumaCharPenalties`/`skillModParts`/`traumaMovementHalved`/
@@ -1891,8 +1906,9 @@ export interface Combatant {
    *  `ecart`, marqué (`MaximumDesBlessures`), écrit par ses seules fabriques ; `current` = PB restants ;
    *  `ecart` = écart du livre posé à la naissance (B imprimé − formule, 0 pour un porteur au maximum dérivé),
    *  requis ; `perduesSousZero` = Points perdus au-delà de 0 par une baisse du maximum, posé seulement quand
-   *  non nul et le courant à 0 (LDB 48 l.27). */
-  wounds: { current: number; readonly max: MaximumDesBlessures; ecart: number; perduesSousZero?: number };
+   *  non nul et le courant à 0 (LDB 48 l.27) ; `deFeu` = Points que le feu a pris, posé quand non nul, qui se lit borné
+   *  (`blessuresDeFeu`). LDB 85 l.298 ; CRB 115 l.202 */
+  wounds: { current: number; readonly max: MaximumDesBlessures; ecart: number; perduesSousZero?: number; deFeu?: number };
   /** L'élan : `src/engine/elan.ts`, sa seule porte. */
   readonly advantage: Elan;
   /** Les États : `src/engine/conditions.ts`, leurs seules portes. */
@@ -2368,7 +2384,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
  *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `mensonge` LDB 10 l.790, CRB 021 l.113 ; `foule` LDB 10 l.520, CRB 021 l.490. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'oppose' | 'mendicite' | 'tourbillonADeuxArmes' | 'mensonge' | 'foule' | 'potDeVin' | Amateur;
+  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'oppose' | 'mendicite' | 'reparation' | 'tourbillonADeuxArmes' | 'mensonge' | 'foule' | 'potDeVin' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

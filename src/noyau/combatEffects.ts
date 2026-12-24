@@ -81,6 +81,7 @@ import {
   type LigneDeModificateur,
   type ModificateursDuTest,
   type ModLine,
+  type ContexteDeTest,
 } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import {
@@ -570,7 +571,7 @@ export function entreesDe(get: Get, set: SetFn, jouer: () => readonly EntreeDuJo
  *  n'est connu que dans le `set` atomique.
  *
  *  MURAGE (#1262 B4) : la marque est REQUISE ici — un littéral d'étape monté à la main ne compile
- *  plus. Les étapes de combat se déclarent aux portes (`pushBand`/`pushChoice`/`pushMono`/`pushTable`/
+ *  plus. Les étapes de combat se déclarent aux portes (`pushBand`/`pushChoice`/`pushMono`/
  *  `pushTableDone`/`pushDisplay`/`pushHost`), qui montent, surfacent et possèdent ; ce point d'entrée
  *  sert aux SEULES étapes déjà mintées par une fabrique tierce (bandes de `combat/triggeredTest`,
  *  révélations). */
@@ -3096,11 +3097,11 @@ export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet,
   return [...presents, ...assistants.map((id) => garanti(betes.find((b) => b.id === id), id, 'bête qui assiste'))];
 }
 
-/** Les candidats du Test étendu `e` dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
+/** Les candidats du Test étendu `e`, au contexte `contexte`, dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
  *  Difficulté, et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le
  *  ferme au proposé (`resoudreFlowTest`). L'interlocuteur du dialogue en écarte ceux qu'il refuse (`haisDeLInterlocuteur`).
  *  LDB 12 l.170-200 ; LDB 21 l.39 ; PUR. */
-export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
+export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>, contexte?: ContexteDeTest): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
   const hais = haisDeLInterlocuteur(s);
@@ -3109,7 +3110,7 @@ export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: 
     soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet),
     eligible: (aidant, jeteur, sujet) => (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true) && !hais.has(aidant.id),
     etendu: true,
-  }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty }, cat);
+  }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty, contexte }, cat);
   if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };
   if (!decisionDe(groupe.acteur).joue) return { refus: { motif: 'testFerme', qui: dataLabel(e.label) } };
   return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };
@@ -3117,10 +3118,10 @@ export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: 
 
 /** Ouvre le Test étendu `effet` sur ses candidats (`candidatsDuTestEtendu`), avec l'issue de domaine et le temps par Round
  *  que son appelant lui donne ; rien quand il ne se joue pas. LDB 12 l.170-200 ; CRB 076 l.115 */
-export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, suite: Pick<PendingExtendedTest, 'outcome' | 'minutesParRound'> = {}): void {
+export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, suite: Pick<PendingExtendedTest, 'outcome' | 'minutesParRound' | 'contexte'> = {}): void {
   const e = structuredClone(effet); // #2097
   const cat = get().catalogue;
-  const groupe = candidatsDuTestEtendu(get(), e);
+  const groupe = candidatsDuTestEtendu(get(), e, suite.contexte);
   if ('refus' in groupe) return;
   const { propose, candidats } = groupe;
   get().ouvrirLeTestEtendu({

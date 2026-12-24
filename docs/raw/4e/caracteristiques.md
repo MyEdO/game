@@ -264,7 +264,7 @@ Module secondaire : **`src/engine/size.ts`**
 
 | Fonction | RAW couvert |
 |----------|-------------|
-| `woundsForSize(bf, be, bfm, size)` | Tableau Blessures × Taille — LDB 85 l.391-406 |
+| `woundsForSize(bonusDe, size, cat)` | Tableau Blessures × Taille, lu de `sizes.json` (`blessures`, `blessuresDeTaille`) — LDB 85 l.391-406 |
 | `tailleCourante(c)` | Taille du moment : dernier Trait Taille accordé par un effet actif, sinon la Taille de naissance — LDB 85 l.342-344, LDB 48 l.23 |
 | `resizeBySteps(chars, steps)` | +1 cat. Taille → +10 F, +10 E, −5 Ag — LDB 85 l.339-340 |
 | `partDeTaille` | ×N Dégâts si attaquant > N catégories, Dévastatrice (+1 cat), Percutante (+2 cat) — LDB 85 l.360-361 |

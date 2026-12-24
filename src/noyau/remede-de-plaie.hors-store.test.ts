@@ -1,5 +1,6 @@
 /** CRB 038 l.31 ; CRB 039 l.175+207+213 ; CRB 097 l.37 */
 import { describe, expect, it } from 'vitest';
+import { BLESSURES_DU_BANC } from '../engine/tailles.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import {
   AUX_ARMES_DE_TEST,
@@ -32,7 +33,7 @@ const livre = {
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'regles.json': REGLES_DE_GUERISON,
   'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du témoin',
-    cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, footprintSide: neutre },
+    blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, footprintSide: neutre },
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
   'symptoms.json': [{ id: symptome, type: 'symptoms', label: 'Symptôme du témoin', source, capabilities: { infectionDePlaie: { id: maladie } } }],
   'maladies.json': [{ type: 'maladies', id: maladie, label: 'Maladie du témoin', source, contractDifficulty: 'intermediaire',

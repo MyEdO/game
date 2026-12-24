@@ -25,6 +25,9 @@ export function typesDuSort(sortId: string | undefined, domaine: string | undefi
   return [...(cat['damage-types.json'] ?? []).filter((t) => duDomaine != null && t.domaine?.id === duDomaine).map((t) => t.id), ...typesDesFlux([sort.effects], cat)];
 }
 
+/** L'un de ces Types est-il de feu (`damage-types.json`, `deFeu`) ? LDB 85 l.298 ; CRB 115 l.202 */
+export const estDeFeu = (types: readonly string[], cat: Catalogue): boolean => types.some((id) => entreeDe('damageTypes', id, cat)?.deFeu === true);
+
 /** Une pièce que `c` porte à `loc` atténue-t-elle l'un de ces Types (`attenue`) ? */
 export const typeAttenueA = (c: Combatant, loc: HitLocation, types: readonly string[], cat: Catalogue = catalogueDuProcessus()): boolean =>
   types.length > 0 && capacitesDeLArmureA(c, loc, cat).some(({ attenue }) => attenue?.some((type) => types.includes(type)));

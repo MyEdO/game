@@ -26,7 +26,7 @@ import {
   type ProfilDArmePorte,
   type TrappingResolver,
 } from './items';
-import { armureDuTrait } from './armourBypass';
+import { estUnTraitDArmure } from './armourBypass';
 import { itemCapability } from './capabilities';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { paDeLaPiece } from './pieceDArmure';
@@ -245,7 +245,7 @@ export function ajusterTraitsDuProfil(
     const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, dotation, armes, cat) : undefined;
     if (lie && retires.some((i) => i.uid === uidDeLArmeDuTrait(lie))) continue;
     let reste = lie ?? (restent.has(t) ? t : undefined);
-    if (armureDuTrait([t], cat)) {
+    if (estUnTraitDArmure(t, cat)) {
       if (armureDecriteParLeTrait) reste = t;
       else if (t.matiere !== 'peau' && (armuresDuProfil.length || couvertes.size)) reste = armureRestante(t, armuresDuProfil, couvertes, cat);
     }

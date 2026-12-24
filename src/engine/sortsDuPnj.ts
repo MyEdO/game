@@ -1,8 +1,8 @@
 /**
  * LES SORTS D'UN PNJ (#3715) : ceux que l'auteur choisit (`SceneEntity.combat.spells`), puis ce que les Talents de
- * lanceur donnent d'office au nombre que le livre chiffre, tiré sur une graine stable, l'id du porteur : Magie mineure
- * (LDB 10 l.714), Invocation (LDB 10 l.625), Magie du Chaos (LDB 10 l.704-708, listes EDOC 13 l.262). Magie des
- * Arcanes et les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent aucun : arbitrage du
+ * lanceur donnent d'office au nombre que le livre chiffre (`apprentissage.offerts`), tiré sur une graine stable, l'id du
+ * porteur : LDB 10 l.625, l.704-708, l.714 ; EDOC 13 l.262 ; CRB 021 l.31, l.117, l.348, l.468, l.744. Un Talent qui n'en
+ * offre aucun et les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent pas : arbitrage du
  * 2026-11-08 au ticket #3715. Une liste imprimée au profil fait foi.
  */
 import type { ActiveEffect, Combatant } from './types';
@@ -43,6 +43,8 @@ export interface ListeDeSorts {
   cle: string;
   /** Absent : l'auteur en choisit autant qu'il veut, rien n'est tiré. */
   quota?: number;
+  /** L'auteur en choisit autant qu'il veut ; `quota` n'est que ce qui se tire sans ses choix. */
+  libre?: true;
   admet: (sp: SpellData) => boolean;
 }
 
@@ -58,23 +60,23 @@ export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = ca
   return imprimes?.length ? imprimes : undefined;
 }
 
-/** Le quota d'un Talent de lanceur de `c` : le Bonus de Force Mentale pour Magie mineure, un Miracle pour Invocation,
- *  un Sort par prise de Magie du Chaos ; ceux des `quotas` d'un gabarit pour Magie mineure, un Domaine nommé et un Domaine. */
-function quotaDuTalent(c: Combatant, { kind, niveau, spec }: CasterTalent, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
+/** Le nombre de Sorts qu'un Talent de lanceur de `c` donne d'office : ceux qu'il offre (`apprentissage.offerts`), à chaque
+ *  prise s'ils en valent une ; ceux des `quotas` d'un gabarit pour Magie mineure, un Domaine nommé et un Domaine.
+ *  LDB 10 l.625, l.704-708, l.714 ; CRB 021 l.31, l.117, l.348, l.468, l.744 */
+function quotaDuTalent(c: Combatant, { kind, niveau, spec, apprentissage }: CasterTalent, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
   if (quotas && kind === 'mineure') return quotas.mineure;
   const nomme = kind === 'arcane' ? quotas?.parDomaine?.find((q) => q.domaine.id === spec) : undefined;
   if (nomme) return nomme.nombre;
-  if (quotas && (kind === 'arcane' || kind === 'chaos')) return quotas.domaine;
+  if (quotas && !apprentissage?.domaines && (kind === 'arcane' || kind === 'chaos')) return quotas.domaine;
   if (kind === 'mineure') return pettySpellQuotaFor(c, cat);
-  if (kind === 'invocation') return 1;
-  if (kind === 'chaos') return niveau;
-  return undefined;
+  const offerts = apprentissage?.offerts;
+  return typeof offerts === 'number' && offerts > 0 ? offerts * (apprentissage?.unePrise ? niveau : 1) : undefined;
 }
 
 /** Le sort `sp` est-il de la liste que les `quotas` d'un gabarit comptent au Talent `ct` : les seuls sorts d'un Domaine
  *  nommé, les seuls sorts d'Arcane communs d'un Talent sans Domaine. TNP 07 l.19 ; TNP 08 l.19 */
 function admisParLesQuotas(ct: CasterTalent, sp: SpellData, cat: Catalogue, quotas: QuotasDeSorts | undefined): boolean {
-  if (!quotas || ct.kind !== 'arcane') return true;
+  if (!quotas || ct.kind !== 'arcane' || ct.apprentissage?.domaines) return true;
   if (ct.spec === undefined) return sp.commun === true;
   return !quotas.parDomaine?.some((q) => q.domaine.id === ct.spec) || arcaneDomainsOf(sp, cat)?.includes(ct.spec) === true;
 }
@@ -142,11 +144,13 @@ export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProce
 export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): ListeDeSorts[] {
   const parTalent = casterTalents(c, cat).map((ct): ListeDeSorts => {
     const quota = quotaDuTalent(c, ct, cat, quotas);
+    const libre = !quotas && ct.kind === 'arcane';
     return {
       libelle: refLabel('talents', { id: ct.talentId, spec: ct.spec }, undefined, cat),
       cle: `${ct.talentId}:${ct.spec ?? ''}`,
       ...(quota === undefined ? {} : { quota }),
-      admet: (sp) => talentOuvre(ct, sp, cat) && admisParLesQuotas(ct, sp, cat, quotas) && (quota === undefined || !sp.ritual),
+      ...(libre ? { libre } : {}),
+      admet: (sp) => talentOuvre(ct, sp, cat) && admisParLesQuotas(ct, sp, cat, quotas) && (quota === undefined || libre || !sp.ritual),
     };
   });
   const temporaires = traitsOctroyesTemporairement(c);
@@ -166,7 +170,7 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) && l.admet(sp) }));
 }
 
-/** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota qui l'admet, sinon sur la
+/** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota ou `libre` qui l'admet, sinon sur la
  *  première qui l'admet sous son quota. `pris`, le nombre de choix par liste ; `admis`, les choix placés ; `refus`, la
  *  raison du premier choix qu'aucune ne prend. */
 function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], cat: Catalogue): { pris: number[]; admis: string[]; refus?: RaisonDuRefus } {
@@ -176,7 +180,7 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
   for (const id of choisis) {
     const sp = entreeDe('spells', id, cat);
     const ouvertes = sp ? listes.flatMap((l, i) => (l.admet(sp) ? [i] : [])) : [];
-    const i = ouvertes.find((k) => listes[k].quota === undefined) ?? ouvertes.find((k) => pris[k] < listes[k].quota!);
+    const i = ouvertes.find((k) => listes[k].quota === undefined || listes[k].libre) ?? ouvertes.find((k) => pris[k] < listes[k].quota!);
     if (i !== undefined) {
       pris[i]++;
       admis.push(id);
@@ -214,7 +218,7 @@ export function sortsDuPnj(c: Combatant, choisis: readonly string[], cat: Catalo
   for (const id of admis) if (!connus.includes(id)) connus.push(id);
   listes.forEach((l, i) => {
     const rng = makeRNG(hashSeed(`sorts:${c.id}:${l.cle}`));
-    const offerts = collectionDuCatalogue('spells', cat).filter((sp) => l.admet(sp) && !connus.includes(sp.id)).map((sp) => sp.id);
+    const offerts = collectionDuCatalogue('spells', cat).filter((sp) => l.admet(sp) && !sp.ritual && !connus.includes(sp.id)).map((sp) => sp.id);
     for (let n = (l.quota ?? 0) - pris[i]; n > 0 && offerts.length; n--) connus.push(...offerts.splice(rng.int(0, offerts.length - 1), 1));
   });
   return connus;

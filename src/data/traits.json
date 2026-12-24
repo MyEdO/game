@@ -944,7 +944,60 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.23"
+        },
+        "effects": [
+          {
+            "trigger": "onWoundLoss",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "feu"
+                    }
+                  },
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "magie-flamboyante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "brise"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "bond",
@@ -1016,7 +1069,34 @@
         "mod": -1
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "champion",
@@ -1220,7 +1300,34 @@
         "mod": 10
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "cornes",
@@ -2105,7 +2212,34 @@
         "mod": 20
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "endurant",
@@ -2133,7 +2267,34 @@
     "capabilities": {
       "bonusWoundsBE": true
     },
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "capabilities": {}
+      }
+    ]
   },
   {
     "id": "entete",
@@ -2614,7 +2775,34 @@
         "mod": -5
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "grimpant",
@@ -3348,7 +3536,34 @@
         "mod": 10
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "lanceur-de-sorts",
@@ -3715,7 +3930,34 @@
         "mod": 10
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "miracles",
@@ -4682,7 +4924,34 @@
         "mod": 1
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "regard-petrifiant",
@@ -4760,6 +5029,7 @@
       "book": "livre-de-base",
       "page": 341
     },
+    "maison": "un soin ordinaire rend d'abord les Blessures que le feu n'a pas prises : LDB 85 l.298 et CRB 115 l.202 ne disent pas lesquelles se rendent les premières",
     "effects": [
       {
         "trigger": "onRoundStart",
@@ -4792,7 +5062,8 @@
                           "op": "heal",
                           "amount": {
                             "rolled": true
-                          }
+                          },
+                          "saufLeFeu": true
                         }
                       ]
                     },
@@ -4801,7 +5072,8 @@
                       "ops": [
                         {
                           "op": "cureCriticalWound",
-                          "count": 1
+                          "count": 1,
+                          "regeneration": true
                         }
                       ]
                     }
@@ -4825,14 +5097,8 @@
                       "ops": [
                         {
                           "op": "heal",
-                          "amount": 1
-                        },
-                        {
-                          "op": "removeCondition",
-                          "id": {
-                            "id": "inconscient"
-                          },
-                          "value": 99
+                          "amount": 1,
+                          "saufLeFeu": true
                         }
                       ]
                     },
@@ -4841,7 +5107,8 @@
                       "ops": [
                         {
                           "op": "cureCriticalWound",
-                          "count": 1
+                          "count": 1,
+                          "regeneration": true
                         }
                       ]
                     }
@@ -4859,7 +5126,19 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : 1d10 Blessures par Round (moyenne 5,5) au prix d’un Point de Blessure de la part Blessures, arrondi ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.202"
+        }
+      }
+    ]
   },
   {
     "id": "resistance-a-la-magie",
@@ -5002,7 +5281,34 @@
         "mod": 10
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "sang-corrosif",
@@ -5715,6 +6021,7 @@
       "book": "livre-de-base",
       "page": 343
     },
+    "maison": "Régénération rend aussi ses Blessures au Vampirique (`seuleGuerison.saufDe`) : CRB 108 l.395 et l.403 donnent les deux Traits au même profil, que le Vampirique lu seul rendrait sans objet ; ses Blessures critiques guérissent comme celles des autres, le livre ne réservant que les Blessures (LDB 85 l.421 ; CRB 115 l.366)",
     "effects": [
       {
         "trigger": "onHit",
@@ -5750,9 +6057,29 @@
     "capabilities": {
       "grantGroups": [
         "vampires"
-      ]
+      ],
+      "seuleGuerison": {
+        "maneuver": {
+          "id": "morsure"
+        },
+        "saufDe": [
+          "regeneration"
+        ]
+      }
     },
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.366"
+        }
+      }
+    ]
   },
   {
     "id": "venin",

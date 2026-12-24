@@ -417,7 +417,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
     gestes: [
       ...(suivant ? [achatAuVolet('niveau', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
       ...(vue.mainSecondaire && malus ? [achatAuVolet('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang, malus: montantAffiche(malus) }), vue.mainSecondaire, cat)] : []),
-      ...vue.aQuitter.map((q) => achatAuVolet(`quitter/${q.cle}`, t('ecran.progression.seDefaire', { talent: q.label }), q, cat)),
+      ...vue.aQuitter.map((q) => achatAuVolet(`quitter/${q.cle}`, t(q.colere ? 'ecran.progression.seDefaireSousLaColere' : 'ecran.progression.seDefaire', { talent: q.label }), q, cat)),
     ],
     parts: [
       ...(conditions.length ? [passageDuNiveau(achats, cat)] : []),

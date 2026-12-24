@@ -42,6 +42,7 @@ import { listeCle } from '../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
 import { baremeDArtisanatSchema } from '../grammaire/ouvrage';
 import { preparationsSchema } from '../grammaire/fabrication';
+import { reparationParUnHerosSchema } from '../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
@@ -147,7 +148,7 @@ export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
   'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
-  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
+  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
 
 const doc = document(
   'regles',
@@ -250,6 +251,8 @@ const doc = document(
     etatInterrompt: z.boolean().optional(),
     /** VDM 02 l.186 ; CRB 070 l.155 */
     drDeSonPropreSort: z.number().int().nonnegative().optional(),
+    /** LDB 10 l.19 ; CRB 021 l.5 */
+    drParNiveau: z.number().int().positive().optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
     /** LSS 38 l.13-27 */
@@ -281,6 +284,8 @@ const doc = document(
     cibleRetenue: z.literal(true).optional(),
     /** CRB 036 l.187 */
     defenseRenoncable: z.literal(true).optional(),
+    /** LDB 62 l.135 ; CRB 031 l.17 */
+    reparation: reparationParUnHerosSchema.optional(),
     /** LDB 46 l.105 */
     contactDeLAllie: z.boolean().optional(),
     /** CRB 070 l.35 */
@@ -340,6 +345,7 @@ const doc = document(
     perteDeFocalisation: { label: 'Perte de Focalisation', hint: 'Ce que la Maladresse ou l’interruption retire de la réserve ; absente : l’interruption la vide, la Maladresse la laisse' },
     etatInterrompt: { label: 'Interruption par un État', hint: 'Vrai : subir un État interrompt la Focalisation comme subir des Dégâts' },
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
+    drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests » ; absent : aucun' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
     integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
@@ -347,6 +353,7 @@ const doc = document(
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
     faveurDuPacte: { label: 'Faveur du Sombre Pacte', hint: 'Ce qu’un Sombre Pacte sur ces Compétences donne et coûte aux personnages de ces Groupes' },
     acteRuineux: { label: 'Acte ruineux', hint: 'Ce que le joueur peut prendre de plus, et sa Corruption, quand la Motivation est ruineuse' },
+    reparation: { label: 'Réparation par un héros (arme)', hint: 'Ce qu’il faut à un héros pour réparer lui-même une arme ; vide : aucun héros ne la répare' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },
@@ -363,6 +370,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    nullables: ['drParNiveau'],
     affinerEntree: (entree) => entree.superRefine((regle, ctx) => {
       const duStatut = (regle.variantOf ?? regle.id) === REGLE_DU_STATUT;
       if (regle.opinionsExtremes && !duStatut) ctx.addIssue({ code: 'custom', path: ['opinionsExtremes'], message: `\`opinionsExtremes\` ne se lit que sur la règle « ${REGLE_DU_STATUT} ».` });

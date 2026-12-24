@@ -2919,6 +2919,23 @@
     }
   },
   {
+    "id": "reparation-d-arme",
+    "type": "stakes",
+    "label": "Réparation d’une arme",
+    "cascade": "flux",
+    "template": "Chaque Test prend une heure et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible ou à l’arrêt, chaque tranche entière de 5 DR répare un point de Dégâts de l’arme. Les heures passées comptent, même sans réparation.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-une-arme-par-le-metier",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 153,
+      "note": "CRB 031 l.17"
+    }
+  },
+  {
     "id": "reparation-d-armure",
     "type": "stakes",
     "label": "Réparation ou ajustement d’une armure",
@@ -2933,7 +2950,22 @@
       "book": "archives-de-l-empire-3",
       "page": 35,
       "note": "ADE3 24 l.17-24"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Réparation d’une armure",
+        "template": "Chaque Test prend une heure et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible ou à l’arrêt, chaque tranche entière de 5 DR rend 1 PA à l’armure. Les heures passées comptent, même sans PA.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.21"
+        }
+      }
+    ]
   },
   {
     "id": "perception-detecter",

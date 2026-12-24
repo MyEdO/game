@@ -7,7 +7,7 @@
 > Rédigé pour #5216 ; chaque citation est recopiée de `Source/` et vérifiée par script contre le texte. Le champ
 > **Implémente** est un lien manuscrit vers le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Elle couvre cinq profils des peuples du Reikland : **Human Watchman**, **Human Merchant**, **Human Thug**, **Halfling Thief**, **Gnome**, et la troupe nommée d'**Ungrakk**. Elle couvre aussi quatre règles du Trait *Size* en combat (Dégâts, défense contre plus grand, Outnumbering, Swarm) et le changement de Taille d'une créature, les attaques naturelles et les auras (*Bite*, *Horns*, *Tail*, *Tentacles*, *Chill Grasp*, *Ghostly Howl*, *Vomit*, *Corrosive Blood*, *Distracting*, *Hungry*), les Compétences que donne un Trait et *Striding Gait*. Le reste du Bestiary n'est pas couvert ici : autres profils, localisations des créatures, les autres définitions des *Creature Traits*, à l'épique 5e #1816. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
+Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Elle couvre cinq profils des peuples du Reikland : **Human Watchman**, **Human Merchant**, **Human Thug**, **Halfling Thief**, **Gnome**, et la troupe nommée d'**Ungrakk**. Elle renvoie à la ligne des autres profils des chapitres 104 à 112 et couvre les localisations des créatures. Elle couvre aussi quatre règles du Trait *Size* en combat (Dégâts, défense contre plus grand, Outnumbering, Swarm) et le changement de Taille d'une créature, les attaques naturelles et les auras (*Bite*, *Horns*, *Tail*, *Tentacles*, *Chill Grasp*, *Ghostly Howl*, *Vomit*, *Corrosive Blood*, *Distracting*, *Hungry*), les Compétences que donne un Trait et *Striding Gait*. Le reste du Bestiary n'est pas couvert ici : les autres définitions des *Creature Traits*, à l'épique 5e #1816. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
 
 ## Sommaire
 
@@ -26,6 +26,8 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 - [Human Thug](#human-thug)
 - [Halfling Thief](#halfling-thief)
 - [Gnome](#gnome)
+- [Localisations d'une créature](#localisations-dune-créature)
+- [Autres profils du Bestiaire](#autres-profils-du-bestiaire)
 - [Gabarits de créature](#gabarits-de-créature)
 - [Options du Chef et du Seigneur de guerre](#options-du-chef-et-du-seigneur-de-guerre)
 - [Monture d'un gabarit](#monture-dun-gabarit)
@@ -34,6 +36,8 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 - [Trait Size en combat](#trait-size-en-combat)
 - [Montures et bêtes de guerre de Naggaroth (TOS)](#montures-et-bêtes-de-guerre-de-naggaroth-tos)
 - [Changer la Taille d'une créature](#changer-la-taille-dune-créature)
+- [Blessures par Taille](#blessures-par-taille)
+- [Feu, régénération et guérison réservée](#feu-régénération-et-guérison-réservée)
 - [Attaques naturelles et auras](#attaques-naturelles-et-auras)
 - [Compétences données par un Trait](#compétences-données-par-un-trait)
 - [Terrain d'élection](#terrain-délection)
@@ -582,6 +586,76 @@ Folio **323** (ancre `data-folio="323"`, `CRB 104 l.281`) ; profil `CRB 104 l.28
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairegnome)
 
+## Localisations d'une créature
+
+Sur un quadrupède, un résultat au bras touche une patte avant, un résultat à la jambe une patte arrière ; sur un oiseau, le bras devient l'aile. Un serpent n'a que tête et corps ; une araignée, tête, pattes et corps. Contre une créature de deux Tailles de plus que soi, on touche la Localisation la plus proche, ou celle qu'on voit pour un tir (`CRB 103 l.5`).
+
+> « For snakes, a roll of 01–19 hits the head, 20–00 hits the body. For spiders, 01–09 hits the head, 10–79 hits the legs and 80–00 hits the body. » — `CRB 103 l.5`
+
+Une Localisation sans table de Critiques (tentacule, queue, aile) se lit sur la table du bras, l'effet décrit en conséquence (`CRB 103 l.7`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairelocalisations-d-une-creature)
+
+## Autres profils du Bestiaire
+
+Les profils des chapitres 104 à 112 que cette fiche ne recopie pas : la donnée jouée vit dans `src/data/creatures.json`, la ligne imprimée au chapitre. Chacun suit le même ordre : tableau des Caractéristiques, *Attacks*, *Armour*, *Skills*, *Talents* s'il en a, *Traits*, *Optional Traits*.
+
+| Profil | Folio | Réf |
+|---|---|---|
+| **Human** | 319 | `CRB 104 l.7-31` |
+| **Halfling** | 319 | `CRB 104 l.33-59` |
+| **Dwarf** | 320 | `CRB 104 l.61-93` |
+| **High Elf or Wood Elf** | 320 | `CRB 104 l.95-121` |
+| **Ogre** | 324 | `CRB 104 l.319-353` |
+| **Boar** | 325 | `CRB 105 l.9-39` |
+| **Dog** | 325 | `CRB 105 l.45-83` |
+| **Giant Rat** | 326 | `CRB 105 l.89-125` |
+| **Giant Spider** | 326 | `CRB 105 l.131-167` |
+| **Horse** | 327 | `CRB 105 l.173-205` |
+| **Wolf** | 327 | `CRB 105 l.211-243` |
+| **Bog Octopus** | 328 | `CRB 106 l.11-45` |
+| **Cave Squig** | 329 | `CRB 106 l.55-85` |
+| **Demigryph** | 329 | `CRB 106 l.91-127` |
+| **Dragon** | 330 | `CRB 106 l.137-173` |
+| **Fenbeast** | 331 | `CRB 106 l.179-213` |
+| **Giant** | 332 | `CRB 106 l.223-249` |
+| **Griffon** | 332 | `CRB 106 l.255-287` |
+| **Manticore** | 333 | `CRB 106 l.297-335` |
+| **Pegasus** | 334 | `CRB 106 l.341-367` |
+| **Troll** | 335 | `CRB 106 l.387-423` |
+| **Snotling** | 338 | `CRB 107 l.109-137` |
+| **Skeleton** | 339 | `CRB 108 l.45-85` |
+| **Zombie** | 340 | `CRB 108 l.103-141` |
+| **Dire Wolf** | 341 | `CRB 108 l.147-187` |
+| **Ghost** | 341 | `CRB 108 l.193-227` |
+| **Cairn Wraith** | 342 | `CRB 108 l.233-271` |
+| **Tomb Banshee** | 342 | `CRB 108 l.277-313` |
+| **Vampire** | 343 | `CRB 108 l.319-355` |
+| **Varghulf** | 344 | `CRB 108 l.361-407` |
+| **Minotaur** | 346 | `CRB 109 l.89-125` |
+| **Cultist** | 347 | `CRB 110 l.11-39` |
+| **Mutant** | 347 | `CRB 110 l.45-71` |
+| **Chaos Warrior** | 348 | `CRB 110 l.77-107` |
+| **Bloodletter of Khorne** | 349 | `CRB 111 l.13-55` |
+| **Daemonette of Slaanesh** | 350 | `CRB 111 l.61-97` |
+| **Stormvermin** | 352 | `CRB 112 l.61-99` |
+| **Rat Ogre** | 352 | `CRB 112 l.105-139` |
+
+**Lire les Dégâts imprimés.** Le nombre entre parenthèses porte le Bonus de Force et, pour une grande créature, ce que sa Taille ajoute.
+
+> « Where a creature does extra damage due to being a particular Size, this is factored in. » — `CRB 103 l.26`
+
+**Contradictions du livre.**
+- *High Elf or Wood Elf* : l'arme de base imprime 40 (`CRB 104 l.103`), *Melee (Basic)* 45 (`CRB 104 l.117`) ; la Compétence fait foi.
+- *Dire Wolf* : *Track* 10 sous une Initiative de 35, *Cool* 15 pour une créature qui ne teste jamais sa Force Mentale (`CRB 108 l.151`, `CRB 108 l.167`, `CRB 108 l.171`). *Bog Octopus* : *Climb* 65 sous une Force de 80 (`CRB 106 l.15`, `CRB 106 l.27`). Une Compétence ne descend pas sous sa Caractéristique.
+- *Ogre* : *Melee* sans Spécialisation (`CRB 104 l.341`) est celle de son arme de base, à la même valeur (`CRB 104 l.327`). *Giant Rat* (`CRB 105 l.109`), *Giant Spider* (`CRB 105 l.151`) et *Crypt Ghoul* (`CRB 108 l.29`) impriment *Stealth* sans Spécialisation : la valeur vaut pour toutes.
+- *Troll* : son *Vomit* imprime 55 (`CRB 106 l.399`), sa Capacité de Tir de 15 et les +4 SL du Test Facile (`CRB 115 l.374`).
+- *Dwarf* : *Magic Resistance* sans Indice (`CRB 104 l.91`) ; *Troll* : *Magic Resistance 2* (`CRB 106 l.423`), quand le Trait n’a pas d’Indice (`CRB 115 l.174`).
+
+**Autres règles de ces chapitres.** Un *Necromancer* est un *Human* et le gabarit *Spellcaster* ou *Spellcaster Lord* (`CRB 108 l.89`). Tout mort-vivant à *Construct* est lié par la magie (`CRB 108 l.101`). Le *Chaos Troll* porte une ou plusieurs *Mutations* (`CRB 106 l.381`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireautres-profils-du-bestiaire)
+
 ## Gabarits de créature
 
 Un gabarit ajoute à une créature de base des bonus de Caractéristiques, des Compétences à un bonus, des Talents, des dotations et des quotas de sorts ; les Blessures se recalculent (`CRB 113 l.5`, `TT 03 l.342`). Gabarits du cœur 5e : *Leader*, *Commander*, *Soldier*, *Skirmisher*, *Elite*, *Spellcaster*, *Spellcaster Lord* (`CRB 113 l.11-145`). Gabarits de *Tribes and Tribulations*, supplément sans cœur : *Soldier*, *Skirmisher*, *Elite*, *Chief*, *Shaman*, *Warlord*, *Shaman Lord* (`TT 03 l.365-483`). Le *Shaman* et le *Shaman Lord* retirent le Trait *Armour* (`TT 03 l.485-487`). Exclusions d'espèce : `TT 03 l.110`, `TT 03 l.220`, `TT 03 l.276`, `TT 03 l.324`.
@@ -731,6 +805,54 @@ Par cran de Taille ajouté : *Strength* et *Toughness* +10, *Agility* −5 ; l'i
 
 ---
 
+## Blessures par Taille
+
+La Taille donne la formule des Blessures, cinq lignes (`CRB 115 l.268-272`) :
+
+| *Size* | Blessures | Réf |
+|---|---|---|
+| *Small* | 2 × TB | `CRB 115 l.268` |
+| *Average* | SB + 2 × TB + WPB | `CRB 115 l.269` |
+| *Large* | la même, × 2 | `CRB 115 l.270` |
+| *Enormous* | la même, × 4 | `CRB 115 l.271` |
+| *Monstrous* | la même, × 8 | `CRB 115 l.272` |
+
+> « Larger creatures have more Wounds: » — `CRB 115 l.264`
+
+**Lecture retenue.** Le livre n'a que cinq Tailles ; les trois plus petites de la 4e (Minuscule, Très petite, Petite) prennent la ligne *Small*, avec au moins 1 Blessure quand TB vaut 0. Valeur maison révisable (`sizes.json`, `maison`).
+
+**Sources RAW** :
+- `CRB 115 l.262-272` — **Wounds** : Blessures par Taille
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireblessures-par-taille)
+
+---
+
+## Feu, régénération et guérison réservée
+
+| *Creature Trait* | Effet | Réf |
+|---|---|---|
+| *Bestial* | un coup de feu qui blesse donne *Broken* | `CRB 115 l.23` |
+| *Regeneration* | début de Round : 1d10 Wounds au-dessus de 0, 1 Wound sur 8+ à 0 ; un 10 rend aussi un Critical Wound entier, membre perdu, pénalités et Conditions compris ; jamais ceux du feu | `CRB 115 l.202` |
+| *Vampiric* | une *Bite* réussie rend les Wounds que la cible perd, et rien d'autre ne guérit la créature | `CRB 115 l.366` |
+
+> « It shies away from fire and gains a *Broken* Condition if struck and wounded by it. » — `CRB 115 l.23`
+
+> « If they ever roll a 10 for regenerating, they also fully regenerate a Critical Wound, losing all penalties and Conditions associated with it. Any Wounds or Critical Wounds caused by fire may not be regenerated. » — `CRB 115 l.202`
+
+> « Drinking blood in this way is the *only* way they can heal. » — `CRB 115 l.366`
+
+**Lectures retenues.** Un soin ordinaire rend d'abord les Blessures que le feu n'a pas prises, faute d'ordre au livre. *Regeneration* rend ses Blessures à une créature *Vampiric* qui porte les deux Traits (`CRB 108 l.395`, `CRB 108 l.403`). La réserve de *Vampiric* vise les Blessures, pas les Critical Wounds.
+
+**Sources RAW** :
+- `CRB 115 l.23` — **Bestial**
+- `CRB 115 l.202` — **Regeneration**
+- `CRB 115 l.366` — **Vampiric**
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairefeu-regeneration-et-guerison-reservee)
+
+---
+
 ## Attaques naturelles et auras
 
 | *Creature Trait* | Déclenchement | Effet | Réf |
@@ -811,7 +933,7 @@ Par cran de Taille ajouté : *Strength* et *Toughness* +10, *Agility* −5 ; l'i
 
 ## Terrain d'élection
 
-*Striding Gait (Terrain)* donne +1 SL aux Tests d'*Athletics* et de *Stealth* dans le terrain nommé, et y lève les pénalités de déplacement (`CRB 115 l.292`). Le livre nomme deux terrains : *Woodland* (*Goblin*, *Gor*, *Ungor*) et *Underground* (*Clanrat*).
+*Striding Gait (Terrain)* donne +1 SL aux Tests d'*Athletics* et de *Stealth* dans le terrain nommé, et y lève les pénalités de déplacement (`CRB 115 l.292`). Les profils nomment quatre terrains : *Woodland* (*Dragon*, *Giant Spider*, *Goblin*, *Gor*, *Ungor*, *Minotaur*), *Underground* (*Clanrat*, *Stormvermin*, *Troll*), *Wetlands* (*Bog Octopus*, *Dragon*, *Troll*) et *Mountains* (*Troll*).
 
 > « The creature is at home in the listed terrain. They suffer no penalties for moving through the listed terrain and add +1 SL to Athletics and Stealth Tests in the listed terrain. » — `CRB 115 l.292`
 

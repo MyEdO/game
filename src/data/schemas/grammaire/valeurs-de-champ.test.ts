@@ -408,13 +408,15 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|contraction|document|intrigue|contact|etat|froid|chaleur|oppose|mendicite|mensonge|foule|potDeVin',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|contraction|document|intrigue|contact|etat|froid|chaleur|oppose|mendicite|mensonge|foule|potDeVin|reparation',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',
   'jeu|interlude',
-  // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
-  'avantage|unites|dispense|sansOpposition',
+  // `genreDeDeuxJetsSchema` : les dés lancés deux fois. MSRC 17 l.307 ; CRB 021 l.17, l.141
+  'mutation|initiative|critique|imparfaiteMineure|imparfaiteMajeure',
+  // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680 ; MDG 09 l.54
+  'avantage|unites|dispense|sansOpposition|drParNiveau',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee',
   // `jets` d'une table d'Incident de Tir (`grammaire/incidentDeTir.ts`) : les jets qui la tirent. DPG 27 l.11

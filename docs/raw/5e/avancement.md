@@ -79,6 +79,8 @@ Un Talent du niveau courant **ou d'un niveau inférieur** s'achète ; chaque Tal
 
 > « So a Sergeant (Soldier level 3) could purchase Talents available to: Recruits (level 1), Soldiers (level 2), and Sergeants (level 3). » — `CRB 018 l.73`
 
+**Talents des suppléments 4e** (lecture maison révisable, #7376) : un Talent ne donne que ce que son texte décrit, et ne se reprend que si ce texte le dit (`CRB 021 l.5`). Sous le cœur 5e, la ligne « Tests » d'un Talent venu d'un supplément 4e ne donne donc plus de DR par Niveau (règle « Niveaux d’un Talent », `niveaux-de-talent`) ; *Commandant émérite* garde le sien, que son propre texte imprime (`MDG 09 l.54`).
+
 ## Augmentations hors carrière
 
 Les Caractéristiques et les Compétences **de base** hors carrière s'achètent au **double** du coût de la table ; les Compétences **avancées** et les Talents hors carrière ne s'acquièrent, en principe, que par *Training* et *Unusual Learning* (`CRB 018 l.69`).
@@ -95,6 +97,28 @@ Les Caractéristiques et les Compétences **de base** hors carrière s'achètent
 | *Seasoned Traveller* | « You can always advance the relevant regional Lore (Local) Skill whilst you remain in that region, even if it is not part of your current Career. » | `CRB 021 l.566` |
 
 **Arbitrage maison** (révisable, #7376) : *Linguistics* fixe le prix en carrière comme hors carrière (« always cost 50 XP »).
+
+**Talents qui se quittent**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Arcane Magic (Lore)* | « You can unlearn this Talent at a cost of 100 XP, but you will immediately lose all Spells linked to the Talent if you do so. » | `CRB 021 l.35` |
+| *Bless (Deity)* | « You can unlearn this Talent for 100 XP, but will lose all of your Blessings if you do so, and may garner the disfavour of the god you have spurned, with effects determined by your GM. » | `CRB 021 l.81` |
+| *Invoke (Deity)* | « You can unlearn this Talent for 100 XP, but will lose all of your Miracles if you do so, and will garner the extreme disfavour of your god, with effects determined by your GM. » | `CRB 021 l.350` |
+| *Petty Magic* | « You can unlearn this Talent at a cost of 100 XP, but immediately lose all Spells linked to the Talent if you do so. » | `CRB 021 l.470` |
+| *Witch!* | « You can spend 100 XP to lose this Talent and all associated Spells. » | `CRB 021 l.746` |
+
+*Criminal* se quitte aussi : voir [Change Career](#change-career--changer-de-carrière).
+
+**Arbitrage maison** (révisable, #7376) : le dieu délaissé répond par un jet sur la table [WRATH OF THE GODS](religion.md#wrath-of-the-gods--table-d100), aux Sin Points du porteur.
+
+**Talents qui s'excluent**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Bless (Deity)* | « Further, you may not learn the Channelling Skill or the *Arcane Magic*, *Chaos Magic*, *Magic Resistance*, *Petty Magic*, or *Witch!* Talents when you have the *Bless* Talent, and vice versa. » | `CRB 021 l.81` |
+| *Invoke (Deity)* | « Further, you may not learn the *Channelling* Skill or the *Arcane Magic*, *Chaos Magic*, *Magic Resistance*, *Petty Magic*, or *Witch!* Talents when you have the *Invoke* Talent, and vice versa. » | `CRB 021 l.350` |
+| *Magic Resistance* | « Furthermore, if you have this Talent, you may never learn the Channelling Skill or the *Arcane Magic*, *Bless*, *Chaos Magic*, *Invoke*, *Petty Magic*, or *Witch!* Talents, and vice versa. » | `CRB 021 l.394` |
 
 ## Cases de carrière (Career Advancement Tracker)
 

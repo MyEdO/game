@@ -68,9 +68,9 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
   poserLaReactionPsychologique((c, type) => jouerLEtatPsychologique(get, set, c, type));
-  setWoundsLostHook((c, perdues) => {
+  setWoundsLostHook((c, perdues, types) => {
     interrompreParUnePerte(get, set, c);
-    handleWoundsLost(get, set, c, perdues);
+    handleWoundsLost(get, set, c, perdues, types);
   });
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));

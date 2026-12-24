@@ -50,7 +50,7 @@ export function castingKindOf(talentId: string, cat: Catalogue = catalogueDuProc
  *  Arcanes — Métal, Bêtes…), ou le Domaine qu'il fixe (`combat.domaine`), ou undefined. Source DONNÉE (`combat.castingKind`), consommée pour les
  *  exemptions d'armure, le domaine d'incantation, le Souffle de breathType. */
 export function arcaneDomainOf(c: PorteurDeTalents, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'arcane') return entreeDe('talents', t.talentId, cat)?.combat?.domaine?.id ?? t.spec;
+  for (const t of effectiveTalents(c, cat)) if (t.spec && castingKindOf(t.talentId, cat) === 'arcane') return entreeDe('talents', t.talentId, cat)?.combat?.domaine?.id ?? t.spec;
   return undefined;
 }
 
@@ -91,6 +91,11 @@ export function offHandPenalty(c: Combatant, base: number, cat: Catalogue = cata
 /** Pénalité de défense après une double frappe (LDB 10 l.773), celle de la capacité qui la porte ; 0 sans. */
 export function dualStrikeDefensePenalty(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).find(({ def }) => def.dualStrikeDefense !== undefined)?.def.dualStrikeDefense ?? 0;
+}
+
+/** Le NI le plus haut d'un Sort que `c` incante en Action gratuite, contre 1 Momentum ; 0 sans la capacité. CRB 021 l.728 */
+export function niDIncantationLibre(c: Combatant, cat: Catalogue): number {
+  return featuresOf(c, cat).reduce((ni, { def }) => Math.max(ni, def.incantationLibre?.niMax ?? 0), 0);
 }
 
 /** Le porteur attaque de sa seconde arme sans dépenser le Momentum. CRB 021 l.232 */

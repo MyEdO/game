@@ -111,7 +111,7 @@ import type { MagicEnvironment } from './magicEnvironment';
 import { issueDeMarge } from './issueDeTest';
 import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
-import { bypassedAP, sourceDuTraitA, type ArmourBypass } from './armourBypass';
+import { bypassedAP, sommeDesPA, sourcesDuTraitA, type ArmourBypass } from './armourBypass';
 import {
   itemLabel,
   paParMatiereA,
@@ -527,8 +527,7 @@ export function armourCastDRPenalty(
   const exemptee = (m: MatiereDArmure | undefined): boolean => m !== undefined && ignorees.has(m);
   const pieces = wornArmourPoints(items, (i, loc) => paParMatiereA(i, loc, cat).reduce((n, p) => n + (exemptee(p.matiere) ? 0 : p.pa), 0), cat);
   return Math.max(0, ...LOCALISATIONS_DE_COUP.map((loc) => {
-    const trait = sourceDuTraitA(c, loc, cat);
-    return pieces[loc] + (trait?.portee && !exemptee(trait.matiere) ? trait.pa : 0);
+    return pieces[loc] + sommeDesPA(sourcesDuTraitA(c, loc, cat).filter((s) => s.portee && !exemptee(s.matiere)));
   }));
 }
 
@@ -1699,7 +1698,7 @@ export function evaluateMissile(
   const types = typesDuSort(spell.id, subi.domainId?.id, cat);
   const paDuSort = bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat);
   const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - Math.max(dom.apIgnored, paDuSort)) }, types, cat); // HEPG 09 l.82-85
-  const woundsLost = blessuresInfligeesPar(caster, target, Math.max(1, degatsAttenues(target, loc, types, damage, cat) - reductionDesDegats(target, cat) - (tb + ap)), cat);
+  const woundsLost = blessuresInfligeesPar(caster, target, Math.max(1, degatsAttenues(target, loc, types, damage, cat) - reductionDesDegats(target, cat) - (tb + ap)), cat, spell.id);
   const defeated = target.wounds.current - woundsLost <= 0;
   const touche: ToucheDuCoup = {
     id: 'touche', attaquant: nomDe(caster), cible: nomDe(target), forme: target.bodyShape,

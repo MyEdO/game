@@ -246,6 +246,7 @@ import { terrainStopsOrdonnes } from '../monde/terrain';
 import { pluriel, t as tr, type MsgKey } from '../../i18n'; // alias : `t` est un identifiant local très fréquent ici (traits, talents, tables)
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleDElan } from '../../engine/elan';
+import { ligneTestsEnVigueur } from '../../engine/talentsPossedes';
 
 /** Les états de campagne du Codex : aucun. Le Codex ne projette que `src/data`, jamais une couche de
  *  campagne (#767) — ses conditions `etat` se disent par leur id. */
@@ -822,13 +823,13 @@ export function raceFicheTabs(s: EntreeDuDataset<'species'>, cat: Catalogue): Co
   ];
 }
 
-/** LDB 76 l.22-45 ; LDB 85 l.394-401 */
+/** LDB 76 l.22-45 ; LDB 85 l.391-401 ; CRB 115 l.262-272 */
 export function creatureStatblock(c: EntreeDuDataset<'creatures'>, cat: Catalogue = catalogueDuProcessus()): NonNullable<CodexItem['statblock']> {
   const cell = (label: string, v: number | null | undefined, kref?: CodexFact['kref']): CodexFact => ({ label, value: v != null ? String(v) : '–', kref });
   const size = tailleDuProfil(c, cat);
   const wounds = typeof c.char.B === 'number'
     ? c.char.B
-    : woundsForSize(bonus(c.char.force ?? 0), bonus(c.char.endurance ?? 0), bonus(c.char['force-mentale'] ?? 0), size);
+    : woundsForSize((k) => bonus(c.char[k] ?? 0), size, cat);
   return {
     profile: [
       cell('M', c.char.M, { category: 'characteristics', id: 'mouvement', label: tr('codex.fiche.mouvement') }),
@@ -2013,7 +2014,7 @@ const CODEX_SPECS = {
   talents: {
     label: 'codex.fiche.talents', genre: 'codex.genre.talents', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('talents', cat).map((e) => depuisEnveloppe(e, {
-      meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), testDuTalent(e.test, cat), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
+      meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), testDuTalent(ligneTestsEnVigueur(e, cat), cat), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
       sections: sections(
         careerGrantSection(e.passive, undefined, cat),
         // `talentPassiveMods` répète les ops par niveau ; celle qui n'a aucun paramètre n'a rien à cumuler.

@@ -3,6 +3,7 @@
  *  Caractéristique à 25 PX et une Compétence à 10 PX le rang en 4e ; seules CC, CT, F et Ag et la Mêlée de test sont
  *  comptées. MyEdO/game#6609 */
 import { describe, expect, it } from 'vitest';
+import { BLESSURES_DU_BANC } from '../engine/tailles.testkit';
 import { ESPECE_DE_REFERENCE, valeurDuCombattant } from './valeurDuCombattant';
 import { spawnEnemy } from './monde/spawn';
 import { LIVRE_DES_ASSISES, LIVRE_DU_CONVIVE } from './monde/seatingCatalogue.testkit';
@@ -69,7 +70,7 @@ const cat = catalogueDeTest({
   'planDeBestiaire.json': LIVRE_DU_PERSONNAGE['planDeBestiaire.json'],
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'sizes.json': {
-    id: 'sizes', type: 'sizes', label: 'Tailles de test', source, cranCRB: PAR_TAILLE, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
+    id: 'sizes', type: 'sizes', label: 'Tailles de test', source, blessures: BLESSURES_DU_BANC, cranCRB: PAR_TAILLE, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
     valeur: { grande: 100, enorme: 200 }, provenanceDeLaValeur: maison,
   },
   'advancementCosts.json': [

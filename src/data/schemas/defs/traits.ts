@@ -18,6 +18,7 @@ import { incompatibleSchema, metaDIncompatible } from '../grammaire/reference';
 import { disciplineDeChasseSchema, harmonieSchema } from '../grammaire/dressage';
 import { tetesMultiplesSchema } from '../grammaire/porteursDUnTrait';
 import { etatSansDegatsSchema } from '../grammaire/etatSansDegats';
+import { seuleGuerisonSchema } from '../grammaire/seuleGuerison';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
@@ -53,6 +54,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   etatsDeSourceMagique: refs('etat').optional(),
   /** VDM 13 l.548-550 */
   soinMagiqueSeul: z.boolean().optional(),
+  /** LDB 85 l.421 ; CRB 115 l.366 ; CRB 108 l.395, l.403 */
+  seuleGuerison: seuleGuerisonSchema.optional(),
   /** VDM 13 l.554 */
   sansSubsistance: z.boolean().optional(),
   /** VDM 13 l.501 */
@@ -178,6 +181,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La mort de l’un vaut un Trauma à l’autre ; la bête survit à son propriétaire' },
   etatsDeSourceMagique: { label: 'États de source magique seule', hint: 'États que seuls un Sort, un objet magique ou une créature magique posent au porteur ; ses maladies et ses plaies infectées suivent la même règle' },
   soinMagiqueSeul: { label: 'Soigné par la seule magie', hint: 'Ni la Guérison, ni un remède ordinaire, ni une Prière ne soignent le porteur ; le repos le guérit' },
+  seuleGuerison: { label: 'Seule guérison des Blessures', hint: 'Le porteur ne regagne de Blessures que par cette attaque, ou par l’un des Traits exceptés' },
   sansSubsistance: { label: 'Sans nourriture ni eau' },
   encombrementDouble: { label: 'Encombrement doublé', hint: 'Tout objet pèse double au porteur, sauf magique ou né avec lui' },
   etatSansDegats: { label: 'État sans Dégâts', hint: 'État dont les Dégâts épargnent le porteur d’un Talent, sauf d’une source magique hors d’un Domaine' },

@@ -57,7 +57,7 @@ import {
 import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { momentDeLaRecuperation, regimeDesBlessures } from './regimeDesBlessures';
-import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
+import { applyHealWounds, cappedHealAmount, guerisonReservee, soinBloqueAZero } from './healing';
 import { guerisonEnPlus } from './combatFeatures/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -81,14 +81,15 @@ function unstable(c: Combatant, cat: Catalogue): boolean {
 }
 
 /** Le motif d'un repos qui ne rend aucune Blessure (`rest.refus.<motif>`). */
-export type MotifDeRefusDeRecuperation = 'instable' | 'soinBloque' | 'prive';
+export type MotifDeRefusDeRecuperation = 'instable' | 'soinBloque' | 'prive' | 'guerisonReservee';
 
 /** Pourquoi le repos ne rend à `c` aucune Blessure : États à stabiliser (`unstable`), soin bloqué à 0
- *  Blessure (`soinBloqueAZero`), privation (`isDeprived`) ; `null` sinon. Verdict de `needsRecoveryRoll`,
+ *  Blessure (`soinBloqueAZero`), guérison réservée (`guerisonReservee`), privation (`isDeprived`) ; `null` sinon. Verdict de `needsRecoveryRoll`,
  *  du soin d'`applyRecoveryDay` et des alertes du repos en vue. LDB 16 l.74, l.105 ; LDB 18 l.338 */
 export function refusDeRecuperation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): MotifDeRefusDeRecuperation | null {
   if (unstable(c, cat)) return 'instable';
   if (soinBloqueAZero(c, cat)) return 'soinBloque';
+  if (guerisonReservee(c, undefined, cat)) return 'guerisonReservee';
   return isDeprived(c) ? 'prive' : null;
 }
 

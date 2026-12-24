@@ -3,6 +3,9 @@ import { isImprovised } from './weaponDamage';
 import { essaiPour, objetAuProfilEffectif } from './items';
 import { itemCapability } from './capabilities';
 import { refKey } from './careerSlots';
+import { hasSkillAdvance } from './skills';
+import { featuresOf } from './combatFeatures/dispatch';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { paDeLaPiece } from './pieceDArmure';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
@@ -20,7 +23,7 @@ export function degatsSubis(item: Pick<ItemInstance, 'kind' | 'damageTaken' | 'u
   return Object.values(item.usure ?? {}).reduce((n, v) => n + (v ?? 0), 0);
 }
 
-/** Les PA que l'ouvrage doit rendre à l'armure `item` : ceux qu'elle a perdus ; ajustée au héros `pour`, ceux de la pièce
+/** Les points que l'ouvrage doit rendre à l'objet `item` : ceux qu'il a perdus (`degatsSubis`) ; l'armure ajustée au héros `pour`, ceux de la pièce
  *  neuve (`paDeLaPiece`) sur chaque Localisation de la table des armures (les deux Bras comptent une fois, les deux Jambes aussi), au moins 1 PA
  *  par Localisation (maison, `armure-recuperee`), moins l'ouvrage déjà fait, jusqu'au dernier. ADE3 22 l.27 ; ADE3 24 l.32 */
 export function paARendre(item: PieceAReparer & Pick<ItemInstance, 'kind' | 'damageTaken'>, cat: Catalogue, pour?: Pick<Combatant, 'id'>): number {
@@ -32,7 +35,7 @@ export function paARendre(item: PieceAReparer & Pick<ItemInstance, 'kind' | 'dam
 /** La clé d'un travail sur l'objet `uid` : le réparer, ou (`ajuster`) l'ajuster à son porteur. ADE3 22 l.27 */
 export const cleDuTravail = (uid: string, ajuster: boolean): string => refKey(uid, ajuster ? 'ajustement' : undefined);
 
-/** L'objet réparé : plus aucun Dégât ; d'une armure, `pa` PA rendus, un à un à l'Emplacement alors le plus abîmé ; sans
+/** L'objet réparé : plus aucun Dégât ; `pa`, ceux qu'on lui ôte, d'une armure un à un à l'Emplacement alors le plus abîmé ; sans
  *  `pa`, l'artisan rend aussi son mécanisme libre. L'armure ajustée au héros `pour` garde ses Dégâts : `pa` PA d'ouvrage,
  *  tous sans `pa`, et au dernier elle est faite pour lui (sans `mesures`). LDB 62 l.135 ; LDB 63 l.64 ;
  *  ADE3 22 l.27 ; ADE3 24 l.11-24 ; ADE3 27 l.28 */
@@ -48,6 +51,10 @@ export function remettreEnEtat(item: ItemInstance, cat: Catalogue, pa?: number, 
     delete item.usure;
     return;
   }
+  if (item.kind !== 'armor') {
+    item.damageTaken = degatsSubis(item) - pa;
+    return;
+  }
   const usure: Partial<Record<HitLocation, number>> = { ...item.usure };
   for (let reste = pa; reste > 0; reste--) {
     const pire = maxBy(Object.keys(usure) as HitLocation[], (l) => usure[l] ?? 0)!.item;
@@ -58,18 +65,24 @@ export function remettreEnEtat(item: ItemInstance, cat: Catalogue, pa?: number, 
   item.usure = usure;
 }
 
-/** Ce que demande à un héros la réparation de l'armure abîmée `item` (`weaponGroups.reparation`), ou son ajustement au héros
- *  `pour` à qui elle va mal (`essaiPour`), sous le cœur qui offre la réparation par un héros (`reparation-dr-par-heure`) ;
- *  `undefined` : aucun héros ne la travaille. LDB 63 l.66 ; ADE3 22 l.27 */
+/** Ce que demande à un héros la réparation de l'objet abîmé `item` (`isRepairable`), de l'armure à son Groupe
+ *  (`weaponGroups.reparation`), de l'arme à sa règle, ou l'ajustement d'une armure au héros `pour` à qui elle va mal
+ *  (`essaiPour`), par un Test étendu (`difficulte`) ou à ses heures (`reparation-dr-par-heure`) ; `undefined` : aucun héros ne le
+ *  travaille. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; CRB 031 l.17, l.21 */
 export function reparationParUnHeros(item: ItemInstance, cat: Catalogue, pour?: Pick<Combatant, 'id' | 'size'>) {
-  if (item.kind !== 'armor' || item.destroyed || (pour ? essaiPour(item, pour, cat) !== 'mal' : degatsSubis(item) <= 0 || itemCapability(item, 'irreparable'))) return undefined;
-  const reparation = entreeDe('weaponGroups', item.subType, cat)?.reparation;
-  return reparation && regleActive('reparation-dr-par-heure', cat) !== undefined ? reparation : undefined;
+  if (item.destroyed || (pour ? item.kind !== 'armor' || essaiPour(item, pour, cat) !== 'mal' : !isRepairable(item, cat))) return undefined;
+  const reparation = item.kind === 'armor' ? entreeDe('weaponGroups', item.subType, cat)?.reparation : entreeDe('regles', 'reparer-une-arme-par-le-metier', cat)?.reparation;
+  return reparation && (reparation.difficulte || regleActive('reparation-dr-par-heure', cat) !== undefined) ? reparation : undefined;
 }
 
-/** Les heures que prend à un héros, sans Test, l'ouvrage entier de l'armure `item` (`paARendre`). LDB 63 l.66 */
-export const heuresDeReparation = (item: ItemInstance, drParPA: number, cat: Catalogue, pour?: Pick<Combatant, 'id'>): number =>
-  Math.floor(drParPA / regle('reparation-dr-par-heure', cat)) * paARendre(item, cat, pour);
+/** Les heures que prend à un héros, sans Test, l'ouvrage entier de l'objet `item` (`paARendre`). LDB 62 l.135 ; LDB 63 l.66 */
+export const heuresDeReparation = (item: ItemInstance, drParPoint: number, cat: Catalogue, pour?: Pick<Combatant, 'id'>): number =>
+  Math.floor(drParPoint / regle('reparation-dr-par-heure', cat)) * paARendre(item, cat, pour);
+
+/** Ce qui divise le temps que met `artisan` à une réparation de son `metier`, s'il y a une Augmentation (`reparationPlusRapide`) ;
+ *  1 sans rien qui l'abrège. CRB 021 l.688 */
+export const diviseurDeReparation = (artisan: Combatant, metier: RefDesignee | undefined, cat: Catalogue): number =>
+  metier && hasSkillAdvance(artisan, metier, cat) ? Math.max(1, ...featuresOf(artisan, cat).map(({ def }) => def.reparationPlusRapide ?? 1)) : 1;
 
 /** Coût de l'ouvrage d'une armure (`paARendre`), en sous de cuivre. LDB 63 l.21, l.64 ; ADE3 22 l.27 ; #4973 */
 export function repairCostBrass(item: PieceAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus(), pour?: Pick<Combatant, 'id'>): number {

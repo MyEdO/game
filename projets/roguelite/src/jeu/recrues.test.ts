@@ -55,7 +55,7 @@ describe('recrues du relais', () => {
     expect(h.c.xp ?? 0).toBe(0);
     expect(o.niveau).toBe(2);
     expect(o.suivant?.niveau).toBe(3);
-    expect(progression({ ...h.c, careerLevel: 1 }).complet).toBe(true);
+    expect(progression({ ...h.c, careerLevel: 1 }, e.etat.catalogue).complet).toBe(true);
     for (const k of ['capacite-de-combat', 'initiative', 'force-mentale'] as const) expect(h.c.charAdvances?.[k] ?? 0).toBeGreaterThanOrEqual(5);
   });
 

@@ -311,7 +311,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
   protectionInterdite: [{ qui: HILDA, carriere: { id: 'tueur' } }],
   carriereAProlonger: [{ carriere: { id: 'chasseur' }, niveau: 2 }],
-  prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2, seuils: { augmentations: 20, sorts: 8 } }],
+  prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2, sorts: 8, augmentations: 20 }],
   conditionsManquantes: [{ texte: dataLabel(TALENT_AUTHORE.refus), manque: [{ kind: 'talent', id: 'magie-mineure' }, { kind: 'career', id: 'mage', acheve: 2 }] }],
   plafondDeFocalisation: [{ domaine: { id: 'mort' }, augmentations: 11 }],
   herosInconnu: [{ id: 'absent' }],

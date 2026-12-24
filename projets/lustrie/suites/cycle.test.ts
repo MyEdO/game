@@ -262,18 +262,23 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 }, 60_000);
 
 it.each([
-  ['terres-des-cendres', 'victoire', 2],
-  ['bassins-de-jade', 'fuite', 5],
-])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, graine) => {
+  ['terres-des-cendres', 'victoire', 2, 40],
+  ['bassins-de-jade', 'fuite', 9, -10],
+])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, graine, renfort) => {
   const o = ouvrir(graine);
   const etat = o.partie.etat;
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();
   try {
-    const { choisir, passer } = pilote(o);
+    const { choisir, passer, agir } = pilote(o);
     choisir(lieu);
     choisir('entrerAuSite');
     passer();
+    agir(o.partie.jouerLeFlowDeScene({
+      label: 'Le groupe à la force que l’issue demande',
+      flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: (['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance'] as const)
+        .map((characteristic) => ({ op: 'charMod' as const, characteristic, mod: renfort, durationHours: 24 })) }]),
+    }));
     const id = etat().prochainId;
     const combat = cycle(o).commandes.find((c) => c.id === 'affronterLeMaitre');
     expect(combat?.refus).toBeNull();

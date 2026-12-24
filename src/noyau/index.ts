@@ -204,17 +204,14 @@ export {
   bandesDe,
   byId,
   careerLabelFor,
-  characteristics,
   conditionLabel,
   diseaseLabel,
-  findCreatureById,
   findQualityById,
   findSpeciesById,
   findTrappingById,
   idDObjet,
   races,
   skills,
-  spells,
   symptomLabel,
   testSkillLabel,
   trappingsEnVente,
@@ -1133,6 +1130,7 @@ export { premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coq
 export { cleDuContact } from './contacts';
 export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
+export { refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 export {
   coeurDeLaPartie,
   entreeDe,
@@ -1141,6 +1139,7 @@ export {
   type Catalogue,
   type EntreeDuDataset,
   depenseOfferteDe,
+  collectionDuCatalogue,
 } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
 export {

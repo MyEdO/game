@@ -85,7 +85,7 @@ import {
 import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
 import { doterLePorteur } from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
-import { armureDuTrait } from '../../engine/armourBypass';
+import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
 import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
@@ -920,7 +920,7 @@ export function spawnEnemy(
     if (loadouts?.some((set) => items.some(({ uid }) => uid === set.main || uid === set.secondaire))) Object.assign(c, { loadouts, activeLoadoutId });
     c.traits = c.traits?.filter((x) => {
       const arme = weaponFromTrait(x, undefined, resolveTrapping, cat);
-      return !(arme && estUneVraieArme(arme)) && (x.matiere === 'peau' || !armureDuTrait([x], cat));
+      return !(arme && estUneVraieArme(arme)) && (x.matiere === 'peau' || !estUnTraitDArmure(x, cat));
     });
   }
   const trappings = portes ? undefined : porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;

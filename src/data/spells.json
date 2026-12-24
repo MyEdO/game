@@ -48674,7 +48674,10 @@
                     "op": "wounds",
                     "amount": 8,
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   }
                 ]
               }

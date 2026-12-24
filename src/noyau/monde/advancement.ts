@@ -28,6 +28,7 @@ import {
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { domainesPratiques, learnableSpells } from '../../engine/grimoire';
+import { competencesDuTalent } from '../../engine/skills';
 import { caracDeProfil } from '../../engine/characteristics';
 import { skillCharacteristicById } from '../../engine/character';
 import {
@@ -172,7 +173,7 @@ export interface AdvancementView {
   /** Rachat du prochain DR de mêlée après perte de la main principale. CRB 038 l.280 */
   mainSecondaire: (GesteFermable & { cout: number; rang: number }) | null;
   /** Les Talents dont le héros peut se défaire. CRB 021 l.171 */
-  aQuitter: (GesteFermable & { cout: number; label: PlayerText; cle: string })[];
+  aQuitter: (GesteFermable & { cout: number; label: PlayerText; cle: string; colere: boolean })[];
   xp: number;
   career: string;
   careerLevel: number;
@@ -257,7 +258,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     return slot.needsChoice ? [] : candidatsDuSlot(slot, cat).map(parseRefKey);
   });
   const refsProjetees = new Set(skills.map(({ skill }) => refKey(skill.id, skill.spec)));
-  for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat, ici)]) {
+  for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat, ici), ...competencesDuTalent(hero, cat)]) {
     const cle = refKey(skill.id, skill.spec);
     if (refsProjetees.has(cle) || interditALEspece(hero, 'skill', skill, cat)) continue;
     refsProjetees.add(cle);
@@ -373,7 +374,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     mainSecondaire: main ? { geste: { verbe: 'entrainerLaMainSecondaire', args: [hero.id] },
       cout: main.cout, rang: main.rang, refus: refus ?? main.refus } : null,
     aQuitter: talentsAQuitter(hero, cat).map((o) => ({
-      geste: { verbe: 'quitterLeTalent', args: [hero.id, o.talent] }, cout: o.cout, label: refLabel('talents', o.talent, undefined, cat), cle: refKey(o.talent.id, o.talent.spec), refus: refus ?? o.refus,
+      geste: { verbe: 'quitterLeTalent', args: [hero.id, o.talent] }, cout: o.cout, label: refLabel('talents', o.talent, undefined, cat), cle: refKey(o.talent.id, o.talent.spec), colere: o.colere === true, refus: refus ?? o.refus,
     })),
     xp,
     career,
