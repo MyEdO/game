@@ -4181,14 +4181,6 @@
     },
     {
       "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/25 - Les cultes.md",
-      "ref": "principaux-dieux-de-l-empire#1 :: dieu|sphère|adorateurs|offrandes",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/40 - Les prieres.md",
       "ref": "tableau-de-la-colere-des-dieux#1 :: 51-55|ressentez ma colère : vous subissez 1d10 + (points de péché) blessures. effectuez aussi un test de résistance intermédiaire (+0). sur un échec, vous gagnez 1 état sonné.|||",
       "occurrence": 1,
