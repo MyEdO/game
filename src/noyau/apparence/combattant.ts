@@ -11,7 +11,7 @@ import { LOCALISATIONS_DE_COUP } from '../../engine/types';
 import { localisationsDeLoc } from '../../engine/classementDeTrait';
 import { priestCult } from '../../engine/magic';
 import { apparencesCandidates, estUneVraieArme, formeResolue } from '../../engine/items';
-import { armourPhysiqueAt, sourceDuTraitA } from '../../engine/armourBypass';
+import { armourPhysiqueAt, sommeDesPA, sourcesDuTraitA } from '../../engine/armourBypass';
 import { findTierEntry } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -121,15 +121,15 @@ const armuresDecritesParLeTrait = (c: Combatant, cat: Catalogue): Armure[] =>
 /** L'armure de statbloc est-elle portée : comme le déclare l'apparence d'auteur, sinon celle de sa créature
  *  (`armurePortee`, #774) ; sans déclaration, quand son Trait Armure est porté (`SourceDArmure.portee`). LDB 85 l.39 */
 const armureDeStatblocPortee = (c: Combatant, cat: Catalogue): boolean =>
-  c.appearanceOverride?.armurePortee ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.armurePortee ?? LOCALISATIONS_DE_COUP.some((loc) => sourceDuTraitA(c, loc, cat)?.portee === true);
+  c.appearanceOverride?.armurePortee ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.armurePortee ?? LOCALISATIONS_DE_COUP.some((loc) => sourcesDuTraitA(c, loc, cat).some((s) => s.portee));
 
 /** L'armure de statbloc portée regroupe ses Localisations par palier de PA nets. #774 */
 function armureDeStatbloc(c: Combatant, cat: Catalogue): Armure[] {
   if (!armureDeStatblocPortee(c, cat)) return [];
   const parGroupe = new Map<GroupeDArmure, HitLocation[]>();
   for (const loc of LOCALISATIONS_DE_COUP) {
-    const trait = sourceDuTraitA(c, loc, cat);
-    const pa = trait ? (trait.matiere === 'peau' ? 0 : trait.pa) : armourPhysiqueAt(c, loc, cat);
+    const duTrait = sourcesDuTraitA(c, loc, cat);
+    const pa = duTrait.length ? sommeDesPA(duTrait.filter((s) => s.matiere !== 'peau')) : armourPhysiqueAt(c, loc, cat);
     if (pa <= 0) continue;
     const groupe = groupeDuPalier(pa, cat);
     parGroupe.set(groupe, [...(parGroupe.get(groupe) ?? []), loc]);

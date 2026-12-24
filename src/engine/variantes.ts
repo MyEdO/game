@@ -40,7 +40,11 @@ export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire
 export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire: LectureDeRegle, coeur: Coeur, blessures?: Blessures): T | undefined {
   if (!entry) return entry;
   const v = varianteActive(entry.variants, lire, coeur, blessures);
-  if (!v) return entry;
+  return v ? sousLaVariante(entry, v) : entry;
+}
+
+/** `entry` telle que sa variante `v` la republie : la fusion d'`entreeEffective`. */
+export function sousLaVariante<T extends AVariantes>(entry: T, v: VarianteReglee): T {
   const { when: _when, ...patch } = v;
   const effective: Record<string, unknown> = remplacerLesChamps(entry, patch);
   for (const [cle, val] of Object.entries(patch)) if (val === null) delete effective[cle];

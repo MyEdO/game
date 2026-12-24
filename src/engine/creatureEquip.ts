@@ -25,7 +25,7 @@ import {
   type ProfilDArmePorte,
   type TrappingResolver,
 } from './items';
-import { armureDuTrait } from './armourBypass';
+import { estUnTraitDArmure } from './armourBypass';
 import { itemCapability } from './capabilities';
 import type { WeaponDamageSpec } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -216,7 +216,7 @@ export function traitsDevantLEquipement(
   const tenus = new Set(objets.filter((o) => peutEtreTenu(o, cat)).map((o) => o.kind));
   const armurePortee = objets.some((o) => o.equipped && o.kind === 'armor' && !itemCapability(o, 'armureDeMonture'));
   return traits.filter((t) => {
-    if (armurePortee && t.matiere !== 'peau' && armureDuTrait([t], cat)) return false;
+    if (armurePortee && t.matiere !== 'peau' && estUnTraitDArmure(t, cat)) return false;
     const w = weaponFromTrait(t, undefined, resolveTrapping, cat);
     return !(w && estUneVraieArme(w) && tenus.has(w.type));
   });
@@ -242,7 +242,7 @@ export function ajusterTraitsDuProfil(
   for (const t of traits) {
     const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, profil, armes, cat) : undefined;
     let reste = lie ?? (restent.has(t) ? t : undefined);
-    if (armureDuTrait([t], cat)) {
+    if (estUnTraitDArmure(t, cat)) {
       if (armureDecriteParLeTrait) reste = t;
       else if (t.matiere !== 'peau' && couvertes.size) reste = armureRestante(t, couvertes);
     }

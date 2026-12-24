@@ -19,7 +19,7 @@ import { parsePsychTraits } from './psych/registry';
 import { identiteDeCiblage, type CiblePsy } from './psych/ciblage';
 import type { TraitInstance } from './statEntry';
 import type { FabriqueDId } from './fabriqueDId';
-import { armureDuTrait } from './armourBypass';
+import { estUnTraitDArmure } from './armourBypass';
 import { armesDUnTrait, synchroniserArmesDuProfil } from './creatureEquip';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -108,7 +108,7 @@ export function grantTrait(
 ): TraitInstance {
   const t = structuredClone(accorde); // #2097, #379
   const arme = armesDUnTrait(t, c.size, undefined, cat).length > 0;
-  if (idNeuf && (arme || armureDuTrait([t], cat))) t.uid = idNeuf('trait');
+  if (idNeuf && (arme || estUnTraitDArmure(t, cat))) t.uid = idNeuf('trait');
   surLesIndicesPropres(c, cat, () => {
     c.traits = [...(c.traits ?? []), t];
     if (arme) synchroniserArmesDuProfil(c, undefined, cat);
