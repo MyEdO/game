@@ -9,6 +9,7 @@ import { enTete, listeEt, pluriel, t } from '../i18n';
 import { avecIcone, curseur, page, PREPARER, type TenueAuCommerce } from './commerce';
 import type { ZonesDeLEcran } from './ecran';
 import { bouton, boutonDuNoyau, choix, entite, jauge, ligne, puce, type Bouton, type Element, type Entite } from './elements';
+import { NOM_DE_VERBE } from './verbes.generated';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 type Lieu = NonNullable<ReturnType<typeof lieuTenuEnVue>>;
@@ -72,7 +73,7 @@ export function zonesDuLieuTenu(etat: Partie, tenue: TenueAuCommerce): Partial<Z
     ]), 'scenario/siege')],
     'commerce.services': (Object.keys(SERVICES) as (keyof typeof SERVICES)[]).flatMap((id) => (contenu[id] ? [avecIcone({ ...entite(id, t(`ecran.lieuTenu.service.${id}`), []), ...contenu[id] }, SERVICES[id])] : [])),
     'commerce.rumeur': [], 'commerce.main': [], 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [],
-    'fenetre.gestes': [bouton('fenetreFermer', t('ecran.lieuTenu.quitter'), { type: QUITTER, args: [] })],
+    'fenetre.gestes': [bouton(NOM_DE_VERBE.fenetreFermer, t('ecran.lieuTenu.quitter'), { type: QUITTER, args: [] })],
   };
 }
 
