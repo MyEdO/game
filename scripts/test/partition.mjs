@@ -367,6 +367,13 @@ export const SENTINELLES = [
  *  `logHeapUsage` (`BaseReporter.getModuleLog` de Vitest). */
 export const TAS_UTILISE = /(\d+) MB heap used/
 
+/** Le fichier dont Vitest rend le verdict, sur la ligne de module du même reporter. */
+export const FICHIER_RENDU = /[✓❯×↓] (\S+\.test\.tsx?) \(/
+
+/** Silence de Vitest, en ms, au-delà duquel une partie de la suite s'arrête en nommant ses fichiers sans verdict : le
+ *  double du fichier le plus long de `TETE_DE_LA_SUITE`. Paramètre maison (#5041). */
+export const SILENCE_MAX_MS = 600_000
+
 /** Part de `TAS_WORKER_MO` dont le bloc `[diag]` alerte. Paramètre maison. */
 const SEUIL_ALERTE_TAS = 0.85
 
