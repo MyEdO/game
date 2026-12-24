@@ -12,14 +12,14 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { jouerFlowEntier, runFlow } from './combatEffects';
 import { placeDuHeros } from './compagnies';
-import { etapesLues, rangeesDuTirage, type RangeeDuTirage } from './engendrer';
+import { etapesLues, etapeTue, rangeesDuTirage, type RangeeDuTirage } from './engendrer';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { estLeMJ, seatOwns } from './sieges';
-import { refusDuBackground, refuseSi } from './verrousDeFiche';
+import { refusDuTirageDeFiche, refuseSi } from './verrousDeFiche';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
@@ -43,19 +43,18 @@ export function rangeesDeCaractere(s: Partie, c: Combatant): RangeeDeCaractere[]
     if (!gen) return [];
     const { sortie } = gen;
     const lues = etapesLues(sortie);
-    const vues = sortie.genre === 'pnj' && !estLeMJ(s) ? new Set<string>(sortie.vues) : undefined;
     const avec = tirage.avec === undefined ? null : nomEnVue(s, tirage.avec);
-    return rangeesDuTirage(gen, tirage, (etape) => (vues ? vues.has(etape) : !lues.has(etape)), cat).map((r) => ({ ...r, avec }));
+    return rangeesDuTirage(gen, tirage, (etape) => !lues.has(etape) && (estLeMJ(s) || !etapeTue(sortie, etape)), cat).map((r) => ({ ...r, avec }));
   });
 }
 
-/** Refus de tirer `gen` sur le héros `heroId`, avec le compagnon `avec` : combat, pas de héros, autre siège, règle éteinte ou
+/** Refus de tirer `gen` sur le héros `heroId`, avec le compagnon `avec` : combat ou jets en cours, pas de héros, autre siège, règle éteinte ou
  *  générateur d'une autre sortie, compagnon hors du groupe. */
 function refusDeTirer(s: Partie, heroId: string, gen: Generateur | undefined, avec: string | undefined): RaisonDuRefus | null {
   if (gen?.sortie.genre !== 'heros') return { motif: 'champFerme' };
   const { regle: { id }, avec: lie } = gen.sortie;
   const compagnon = avec !== undefined && avec !== heroId && s.party.some((h) => h.id === avec);
-  return refusDuBackground(s)
+  return refusDuTirageDeFiche(s)
     ?? (placeDuHeros(s, heroId) ? null : { motif: 'horsDesPlaces' })
     ?? (seatOwns(s, decidingSeat(s), heroId) ? null : { motif: 'heroOfAnotherSeat' })
     ?? (regle(id, catalogueDu(s)) ? null : { motif: 'regleEteinte', regle: { id } })
@@ -72,7 +71,7 @@ export function gestesDesTirages(s: Partie, heroId: string): (GesteFermable & { 
     if (gen.sortie.genre !== 'heros' || !regle(gen.sortie.regle.id, cat)) return [];
     const compagnons = gen.sortie.avec ? s.party.filter((h) => h.id !== heroId) : [undefined];
     return compagnons.map((h) => {
-      const fait = heros.tirages?.some((x) => x.generateur.id === gen.id && x.avec === h?.id);
+      const fait = tiragesDe(s, heros).some((x) => x.generateur.id === gen.id && x.avec === h?.id);
       const quoi = h ? t('ecran.tirage.avec', { quoi: gen.label, nom: nomDuMembre(s, h) }) : gen.label;
       return {
         id: h ? `${gen.id}/${h.id}` : gen.id,

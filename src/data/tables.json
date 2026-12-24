@@ -53403,10 +53403,10 @@
         "ops": []
       },
       {
-        "id": "emploi-qui-chevalier-de-la-reiksguard-au-profil-d-aigle",
+        "id": "emploi-qui-chevalier-de-la-reiksguard-belliqueux",
         "min": 38,
         "max": 38,
-        "label": "Chevalier de la Reiksguard au profil d’aigle",
+        "label": "Chevalier de la Reiksguard belliqueux",
         "descRef": {
           "book": "gm-screen-booklet",
           "ch": "36",

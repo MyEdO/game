@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Cadence } from '../engine/cadence';
 import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
@@ -48,6 +49,14 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
     test('charme');
     expect(heros().resolve).toBe(0);
     test('ragot');
+    expect(heros().resolve).toBe(1);
+  });
+
+  it('« Trouver l’espoir » : l’action tentée malgré tout paie quand elle échoue (GMB 30 l.53)', () => {
+    seul({ motivation: 'trouver-l-espoir' });
+    test('ragot');
+    expect(heros().resolve).toBe(0);
+    test('ragot', false);
     expect(heros().resolve).toBe(1);
   });
 
@@ -120,8 +129,8 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
 
 describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
   /** Le héros à la Motivation ruineuse « Débauche », sa Détermination à `resolve`, gagne un pari. */
-  const suivre = (resolve: number, active: boolean) => {
-    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'motivations-ruineuses': active }) });
+  const suivre = (resolve: number, active: boolean, cadence: Cadence = 'manuel') => {
+    banc = ouvrirLeBanc({ cadence, catalogue: catalogueDuBanc({ 'motivations-ruineuses': active }) });
     seul({ motivation: 'debauche', resolve, corruption: 0 });
     test('pari');
   };
@@ -144,14 +153,25 @@ describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
     }
   });
 
-  it('« Violence » : l’échange s’offre à l’ouverture du combat, et le combat reprend', () => {
-    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'motivations-ruineuses': true }) });
-    seul({ motivation: 'violence', corruption: 0 });
+  it.each(['rapide', 'auto'] as const)('en cadence « %s », personne ne prend la Corruption pour le joueur', (cadence) => {
+    suivre(0, true, cadence);
+    expect([banc.getState().pendingCascade, heros().resolve, heros().corruption]).toEqual([null, 1, 0]);
+  });
+
+  /** Le combat ouvert par un héros à la Motivation « Un bon combat » : sa Détermination et sa Corruption, et les choix offerts. */
+  const ouvrirLeCombat = (cadence: Cadence) => {
+    banc = ouvrirLeBanc({ cadence, catalogue: catalogueDuBanc({ 'motivations-ruineuses': true }) });
+    seul({ motivation: 'un-bon-combat', corruption: 0 });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
-    expect(draineEtapes(banc.getState, 40, poseSansEffet, () => 'oui').some((e) => e.kind === 'choixDeclenche')).toBe(true);
+    const offerts = draineEtapes(banc.getState, 40, poseSansEffet, () => 'oui').filter((e) => e.kind === 'choixDeclenche').length;
     const { resolve, corruption } = banc.getState().battle!.combatants.find((c) => c.id === heros().id)!;
-    expect([resolve, corruption, banc.getState().pendingCascade]).toEqual([2, 1, null]);
+    return { offerts, resolve, corruption, enVol: banc.getState().pendingCascade };
+  };
+
+  it('en combat, l’échange s’offre à l’ouverture et le combat reprend ; en cadence rapide ou automatique, il n’est pas pris', () => {
+    expect(ouvrirLeCombat('manuel')).toEqual({ offerts: 1, resolve: 2, corruption: 1, enVol: null });
+    for (const cadence of ['rapide', 'auto'] as const) expect(ouvrirLeCombat(cadence), cadence).toMatchObject({ offerts: 0, resolve: 1, corruption: 0 });
   });
 });
 

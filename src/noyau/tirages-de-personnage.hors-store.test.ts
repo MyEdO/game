@@ -9,9 +9,13 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
-import { etatInitialDuJeu, initialNet } from './etat';
+import { etatInitialDuJeu, initialNet, type Jeu } from './etat';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { emptyScene } from './monde/scene';
+import { testScene } from '../scenes/test-fixture';
+import { applyEffects } from './combatEffects';
+import { jetsEnVue } from './jetsEnVue';
+import { texteAuSiege } from '../hote/journal';
 import { creerPartie, type Partie } from './partie';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 
@@ -21,7 +25,7 @@ const catalogue = (active: boolean) => catalogueAvec(
 );
 const CAT = catalogue(true);
 const heros = (id: string) => combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros' });
-const banc = (cat = CAT) => ouvrirLeBanc({ catalogue: cat, etat: { party: [heros('a'), heros('b')] } });
+const banc = (cat = CAT, entrees: Pick<Parameters<typeof ouvrirLeBanc>[0] & object, 'persisterLeHeros'> = {}) => ouvrirLeBanc({ catalogue: cat, etat: { party: [heros('a'), heros('b')] }, ...entrees });
 const face = (n: number): PoseDe => () => n;
 const vues = (b: ReturnType<typeof banc>, id: string) => ficheDuPorteur(b.getState(), id)?.caractere?.rangees.map(({ etape, avec, rangee }) => [etape, avec, rangee.libelle]);
 const offerts = (b: ReturnType<typeof banc>, id: string) => (ficheDuPorteur(b.getState(), id)?.caractere?.tirages ?? []).filter((x) => [CARACTERE.id, `${LIEN.id}/b`].includes(x.id as never));
@@ -49,7 +53,20 @@ describe('sur la fiche d’un héros', () => {
     expect([vues(b, 'a'), vues(b, 'b')]).toEqual([[[ETAPES.lieu.label, 'B', 'Rangée 1']], [[ETAPES.lieu.label, 'A', 'Rangée 1']]]);
   });
 
-  it('les refus : soi-même, un inconnu, un compagnon en trop ou absent, un générateur d’une autre sortie, un combat', () => {
+  it('un lien se retire depuis l’une ou l’autre fiche : le nouveau remplace l’ancien, et les deux héros vont au roster', () => {
+    const persistes: string[] = [];
+    const b = banc(CAT, { persisterLeHeros: ({ id }) => persistes.push(id) });
+    b.actions.tirerSurLaFiche('a', LIEN.id, 'b');
+    draineEtapes(b.getState, 5, face(3));
+    const deB = () => (ficheDuPorteur(b.getState(), 'b')?.caractere?.tirages ?? []).find((x) => x.id === `${LIEN.id}/a`);
+    expect(deB()?.libelle).toBe(`Tirer de nouveau : ${LIEN.label} avec A`);
+    b.actions.tirerSurLaFiche('b', LIEN.id, 'a');
+    draineEtapes(b.getState, 5, face(1));
+    expect([vues(b, 'a'), vues(b, 'b')]).toEqual([[[ETAPES.lieu.label, 'B', 'Rangée 0']], [[ETAPES.lieu.label, 'A', 'Rangée 0']]]);
+    expect(persistes).toEqual(['a', 'b', 'b', 'a']);
+  });
+
+  it('les refus : soi-même, un inconnu, un compagnon en trop ou absent, un générateur d’une autre sortie, un tirage en cours, un combat', () => {
     const b = banc();
     const refus = (heros: string, generateur: string, avec?: string) => {
       b.setState({ refus: null });
@@ -59,6 +76,12 @@ describe('sur la fiche d’un héros', () => {
     for (const [qui, gen, avec] of [['a', LIEN.id, 'a'], ['a', LIEN.id, 'x'], ['a', LIEN.id], ['a', CARACTERE.id, 'b'], ['x', CARACTERE.id]])
       expect(refus(qui, gen, avec), `${qui} ${gen} ${avec}`).toEqual([{ motif: 'horsDesPlaces' }, null]);
     expect(refus('a', PNJ_A_CARACTERE.id)).toEqual([{ motif: 'champFerme' }, null]);
+    b.actions.tirerSurLaFiche('a', CARACTERE.id);
+    expect(refus('b', CARACTERE.id)[0]).toEqual({ motif: 'mainTenue' });
+    draineEtapes(b.getState, 5, face(1));
+    b.getState().lancerLaScene(testScene());
+    b.getState().lancerLeCombat('enc-mutants');
+    expect(refus('a', CARACTERE.id)[0]).toEqual({ motif: 'backgroundInCombat' });
   });
 
   it('règle éteinte : rien ne se propose ni ne se tire, et ce qui est tiré reste', () => {
@@ -113,6 +136,43 @@ describe('le PNJ tiré d’un générateur', () => {
     expect(vues(b, 'voyageur')).toEqual([[ETAPES.temoin.label, null, 'Rangée 1']]);
     b.setState((s) => ({ net: { ...s.net, gmSeat: s.net.mySeat } }));
     expect(vues(b, 'voyageur')).toEqual([[ETAPES.temoin.label, null, 'Rangée 1'], [ETAPES.endroit.label, null, 'Rangée 0']]);
+  });
+});
+
+describe('ce que la sortie d’un PNJ tait', () => {
+  /** Le banc d'un voyageur tiré au générateur, un siège MJ présent ou non, et ce que l'un puis l'autre siège y lit. */
+  const tirerLeVoyageur = (meneur: boolean) => {
+    const b = banc();
+    b.setState((s) => ({
+      screen: 'campaign', partyPos: { x: 2, y: 2 }, net: { ...s.net, gmSeat: meneur ? s.net.mySeat : undefined },
+      scene: { ...emptyScene('relais', 8, 6, CAT), entities: [
+        { id: 'depart', kind: 'heroStart', pos: { x: 2, y: 2 } }, { id: 'voyageur', kind: 'personnage', pos: { x: 3, y: 2 }, creature: { id: 'humain' } },
+      ] },
+    }));
+    applyEffects(b.getState, b.setState, [{ type: 'engendrer', generateur: { id: PNJ_A_CARACTERE.id }, entityId: { id: 'voyageur' } }]);
+    return b;
+  };
+  const cles = (etapes: ReturnType<typeof draineEtapes>) => etapes.map((e) => e.meta?.opsDeCle);
+  const auJoueur = (s: Jeu): Jeu => ({ ...s, net: { ...s.net, gmSeat: s.net.mySeat + 1 } });
+  const rangeesLues = (s: Jeu) => s.journal.filter((e) => e.sorte === 'donnee' && e.detail?.nature === 'rangeeCommune').map((e) => texteAuSiege(e, s) !== null);
+  const TOUTES = ['espece', 'carriere', 'lieu', 'temoin', 'endroit'];
+
+  it('le meneur la tire et la lit ; un joueur ne la voit ni à la fenêtre ni au journal', () => {
+    const b = tirerLeVoyageur(true);
+    expect(cles(draineEtapes(b.getState, 4, face(1)))).toEqual(TOUTES.slice(0, 4));
+    b.getState().jetLancer('cascadeTirage');
+    const jet = (s: Jeu) => jetsEnVue(s).flatMap((v) => v.lignes).map((l) => l.jet !== null);
+    expect([jet(b.getState()), jet(auJoueur(b.getState()))]).toEqual([[true], [false]]);
+    expect(cles(draineEtapes(b.getState, 5))).toEqual(['endroit']);
+    expect([rangeesLues(b.getState()), rangeesLues(auJoueur(b.getState()))]).toEqual([[true, true, true, true, true], [true, true, true, true, false]]);
+  });
+
+  it('sans meneur, elle tombe en silence, se garde, et le journal la tait', () => {
+    const b = tirerLeVoyageur(false);
+    expect(cles(draineEtapes(b.getState, 9, face(1)))).toEqual(TOUTES.slice(0, 4));
+    expect(rangeesLues(b.getState())).toEqual([true, true, true, true, false]);
+    const tire = b.getState().scene!.entities.find((e) => e.id === 'voyageur');
+    expect(Object.keys((tire?.kind === 'personnage' && tire.tirage?.des) || {}).sort()).toEqual([...TOUTES].sort());
   });
 });
 

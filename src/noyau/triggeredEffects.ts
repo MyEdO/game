@@ -240,7 +240,7 @@ function sourceDeLaMotivation(actor: Combatant, cat: Catalogue): TriggerSource[]
   const echange = m.ruineuse && regle('motivations-ruineuses', cat) && determinationDe(actor) + determination < resolveMax(actor, cat)
     ? garanti(reglage?.acteRuineux, 'motivation', 'échange d’un acte ruineux') : undefined;
   const flow: TriggeredEffect['flow'] = echange ? { kind: 'sequence', etapes: [gain, {
-    kind: 'choix', invite: tr('eff.motivationRuineuse', { ...echange }), non: EMPTY_FLOW,
+    kind: 'choix', auJoueur: true, invite: tr('eff.motivationRuineuse', { ...echange }), non: EMPTY_FLOW,
     oui: flowFromEffects<EffectOp>([{ type: 'ops', ops: [{ op: 'gainResource', resource: 'determination', amount: echange.determination }, { op: 'corruption', amount: echange.corruption }] }]),
   }] } : gain;
   return [{

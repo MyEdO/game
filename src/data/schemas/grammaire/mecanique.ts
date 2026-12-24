@@ -4953,9 +4953,11 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
       /** Un choix dû : l'une des deux branches se joue, sans « Renoncer » ; une branche `non` qui en est un autre ajoute
        *  ses options à la même fenêtre. VDM 02 l.612, l.505 */
       alternative: z.literal(true).optional(),
+      /** La décision n'appartient qu'au joueur : sans lui pour trancher, la branche `non` se joue. GMB 30 l.131 */
+      auJoueur: z.literal(true).optional(),
       oui: renvoi,
       non: renvoi.optional(),
-    }), { kind: { label: "type"  }, coutEnAvantage: { label: "coût en Avantage"  }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, alternative: { label: "une branche est due" }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
+    }), { kind: { label: "type"  }, coutEnAvantage: { label: "coût en Avantage"  }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, alternative: { label: "une branche est due" }, auJoueur: { label: "au joueur seul" }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
   ]);
 }
 

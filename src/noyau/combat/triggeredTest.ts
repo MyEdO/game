@@ -870,7 +870,8 @@ function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCos
  *    (`porterOpsCtx`) et le contexte `freeAttack` voyagent dans le `meta` (sérialisable).
  *  - sinon (ennemi / cadence auto) → décision AUTO inline : oui si le coût et le prix sont payables, le prix débité
  *    avant la branche (`payerLePrix`) (l'IA saisit la
- *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non. La branche choisie
+ *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non, comme d'un nœud qui n'est
+ *    qu'au joueur (`auJoueur`, GMB 30 l.131). La branche choisie
  *    est jouée par `runCombatFlow`, suivie de la continuation `after`.
  */
 export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'choix' }>, after: Flow): void {
@@ -924,8 +925,9 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;
   }
-  // Ennemi / héros rapide-auto : décision INLINE (oui si payable). Dépense le coût puis joue la branche.
-  const yes = choiceAffordable(ctx.get, decider, cout) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
+  // Ennemi / héros rapide-auto : décision INLINE (oui si payable, `non` quand elle n'est qu'au joueur, `auJoueur`).
+  // Dépense le coût puis joue la branche.
+  const yes = !node.auJoueur && choiceAffordable(ctx.get, decider, cout) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
   if (yes && cout != null && decider) campSpend(ctx.get, decider, cout); // débite la réserve du camp (mode groupe) / le combattant (LDB)
   runCombatFlow({ ...ctx }, yes ? node.oui : (node.non ?? EMPTY_FLOW));
   if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);

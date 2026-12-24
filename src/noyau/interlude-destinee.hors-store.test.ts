@@ -118,6 +118,18 @@ describe('tirer sa prédiction (LDB 10 l.315 ; CRB 021 l.203)', () => {
     expect([banc.getState().refus?.raison, banc.getState().pendingCascade]).toEqual([{ motif: 'destineeFixee' }, null]);
   });
 
+  it('un second tirage demandé avant que le premier ne tombe est refusé ; la Destinée tirée va au roster de l’hôte', () => {
+    const persistes: unknown[] = [];
+    const h = combattantDeTest({ id: 'h', kind: 'heros', talents: [{ talentId: 'destinee', times: 1 }] });
+    const banc = ouvrirLeBanc({ etat: { party: [h] }, persisterLeHeros: ({ id, destinee }) => persistes.push([id, destinee]) });
+    banc.actions.tirerLaDestinee('h');
+    expect(ficheDuPorteur(banc.getState(), 'h')?.destinee?.tirer?.refus).toEqual({ motif: 'mainTenue' });
+    banc.actions.tirerLaDestinee('h');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'mainTenue' });
+    expect(draineEtapes(banc.getState, 5, () => 7)).toHaveLength(1);
+    expect(persistes).toEqual([['h', banc.getState().party[0].destinee]]);
+  });
+
   it('la Destinée que nomme son Talent est déjà la sienne ; sans le Talent, rien ne se tire', () => {
     const nomme = combattantDeTest({ id: 'h', kind: 'heros', talents: [{ talentId: 'destinee', times: 1, spec: PRECEDENTE.texte }] });
     const sans = combattantDeTest({ id: 's', kind: 'heros' });

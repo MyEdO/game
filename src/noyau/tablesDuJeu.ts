@@ -188,6 +188,7 @@ function assembler() {
     issueDeCombat.clotures,
     landMarketFlow.clotures,
     medicFlow.clotures,
+    partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
     pursuitFlow.clotures,

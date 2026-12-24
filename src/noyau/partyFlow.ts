@@ -79,7 +79,7 @@ import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { tirerSurLaFiche } from './tiragesDePersonnage';
-import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
+import { refusDepensePx, refusDInventaire, refusDuBackground, refusDuTirageDeFiche, refuseSi } from './verrousDeFiche';
 import {
   entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
 } from './depenseDePx';
@@ -202,7 +202,7 @@ import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
-import { applyEffects, jouerFlowEntier, nePeutPasDifferer, runFlow } from './combatEffects';
+import { applyEffects, cloturer, jouerFlowEntier, nePeutPasDifferer, runFlow } from './combatEffects';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import {
@@ -353,6 +353,12 @@ const tablesDEssayage = (cat: Catalogue): ReadonlyMap<string, TableStepDef> =>
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  clotures: {
+    persisterLeHeros: (get, _set, { heroId }) => {
+      const hero = membreParId(get(), heroId);
+      if (hero) persisterLeHeros(hero, get().catalogue);
+    },
+  },
   appliers: {
     /** L'issue s'écrit sur l'armure, une seule fois par héros ; une armure qui lui va, même mal, se porte. ADE3 22 l.11-33 */
     essayageDArmure: (get, set, step) => {
@@ -1119,6 +1125,9 @@ function refusDeProposerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId
     ?? (prediction ? { motif: prediction.nature === 'proposee' ? 'predictionEnAttente' : 'destineeFixee' } : null);
 }
 
+const refusDeTirerLaDestinee = (s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, heros: Combatant | undefined): RaisonDuRefus | null =>
+  refusDuTirageDeFiche(s) ?? refusDeProposerLaDestinee(s, heroId, heros);
+
 function refusDeFixerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant | undefined): RaisonDuRefus | null {
   return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros, catalogueDu(s)) ?? refusDeDecisionDeGroupe(s)
     ?? (heros?.destinee?.nature === 'proposee' ? null : { motif: 'aucunePrediction' });
@@ -1144,7 +1153,7 @@ export function gestesDeLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId
     proposer: prediction === undefined
       ? { geste: { verbe: 'ecrireLHistorique', args: [heroId] }, refus }
       : null,
-    tirer: prediction === undefined ? { geste: { verbe: 'tirerLaDestinee', args: [heroId] }, refus } : null,
+    tirer: prediction === undefined ? { geste: { verbe: 'tirerLaDestinee', args: [heroId] }, refus: refusDeTirerLaDestinee(s, heroId, heros) } : null,
     decision: prediction?.nature === 'proposee'
       ? { accepter: decision(prediction.texte, true), refuser: decision(prediction.texte, false) }
       : null,
@@ -1180,9 +1189,10 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
 function tirerLaDestinee(get: Get, set: Set, heroId: string): void {
   const s = get();
   const heros = placeDuHeros(s, heroId)?.heros;
-  if (refuseSi(get, set, () => refusDeProposerLaDestinee(s, heroId, heros))) return;
+  if (refuseSi(get, set, () => refusDeTirerLaDestinee(s, heroId, heros))) return;
   const { talentId, table } = garanti(heros && talentDeDestinee(heros, s.catalogue), heroId, 'Talent de Destinée');
-  jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table, memoriser: 'destinee' }] } }, refLabel('talents', { id: talentId }, undefined, s.catalogue), { heroId }));
+  const tire = runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table, memoriser: 'destinee' }] } }, refLabel('talents', { id: talentId }, undefined, s.catalogue), { heroId });
+  cloturer(get, set, tire, [{ verbe: 'persisterLeHeros', heroId }]);
 }
 
 /** CRB 021 l.203 */

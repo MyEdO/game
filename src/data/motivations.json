@@ -739,9 +739,14 @@
             "id": "divertissement"
           }
         }
+      },
+      {
+        "id": "tenter-malgre-tout",
+        "label": "Tenter malgré tout, et échouer",
+        "trigger": "onOwnTestFailed"
       }
     ],
-    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré.",
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré et de la glose de l’écran du meneur, l’action vouée à l’échec étant celle qui échoue (GMB 30 l.53).",
     "alsoIn": [
       {
         "book": "gm-screen-booklet",
@@ -805,7 +810,15 @@
         "trigger": "onKill"
       }
     ],
-    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré.",
+    "alsoIn": [
+      {
+        "book": "gm-screen-booklet",
+        "page": 13,
+        "note": "GMB 30 l.125"
+      }
+    ],
+    "ruineuse": true
   },
   {
     "id": "montrer-l-utilite-de-la-magie",
@@ -1017,16 +1030,6 @@
             "id": "intimidation"
           }
         }
-      },
-      {
-        "id": "remarquer-un-detail",
-        "label": "Remarquer un détail",
-        "trigger": "onOwnTestPassed",
-        "test": {
-          "skill": {
-            "id": "perception"
-          }
-        }
       }
     ],
     "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
@@ -1160,9 +1163,20 @@
           }
         },
         "parLieu": true
+      },
+      {
+        "id": "defendre-son-culte",
+        "label": "Faire valoir les préceptes de son culte",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "theologie"
+          }
+        }
       }
     ],
-    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre. Le dieu qu’il fait choisir reste au joueur : toute prière compte (GMB 30 l.33)."
   },
   {
     "id": "renommee",
@@ -2008,44 +2022,6 @@
         }
       }
     ],
-    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
-  },
-  {
-    "id": "violence",
-    "type": "motivations",
-    "label": "Violence",
-    "descRef": {
-      "book": "gm-screen-booklet",
-      "ch": "30",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "violence",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "99e01ebcd1689489"
-        }
-      ]
-    },
-    "source": {
-      "book": "gm-screen-booklet",
-      "page": 13,
-      "note": "GMB 30 l.125"
-    },
-    "reconnue": [
-      {
-        "id": "se-jeter-dans-un-combat",
-        "label": "Se jeter dans un combat",
-        "trigger": "onCombatStart"
-      },
-      {
-        "id": "vaincre",
-        "label": "Abattre un adversaire",
-        "trigger": "onKill"
-      }
-    ],
-    "ruineuse": true,
     "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
   }
 ]

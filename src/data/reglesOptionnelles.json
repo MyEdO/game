@@ -1798,7 +1798,7 @@
     "coeur": "4e",
     "kind": "flag",
     "default": false,
-    "hint": "Activée, quand un héros suit une Motivation que le livre dit ruineuse (Changement, Débauche, Espoir, Violence), son joueur peut prendre un Point de Détermination de plus contre un Point de Corruption. Désactivée, ces Motivations rendent la même Détermination que les autres."
+    "hint": "Activée, quand un héros suit une Motivation que le livre dit ruineuse (Changement, Débauche, Trouver l’espoir, Un bon combat), son joueur peut prendre un Point de Détermination de plus contre un Point de Corruption. Désactivée, ces Motivations rendent la même Détermination que les autres."
   },
   {
     "id": "tables-de-personnage",

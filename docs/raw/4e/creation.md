@@ -702,7 +702,7 @@ Possessions : arme simple, haillons, respect des autres Frères Loups.
 > — LDB 05 l.641
 
 - Clans du Reikland et des Montagnes Grises, six chacun : `LDB 05 l.643-645`.
-- L'écran du meneur en ajoute dix-huit, et des prénoms nains, elfes et halflings : `GMI 01 l.3-26`.
+- L'écran du meneur en ajoute dix-huit, et des prénoms nains, humains, elfes et halflings : `GMI 01 l.3-26`.
 
 **Lecture du jeu** : la création tire le nom de clan à la suite du nom ; un PNJ de scène, nommé par les passants, se dit sans lui.
 
