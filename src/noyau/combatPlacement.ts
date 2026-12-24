@@ -1,12 +1,13 @@
 /**
- * Gestes de PLACEMENT en combat qui écrivent la bataille ou la scène et émettent sur le bus : poussée
- * Perturbante, dégagement des plus petits, retrait d'entités, traversée de zones. La géométrie
+ * Gestes de PLACEMENT en combat qui écrivent la bataille ou la scène et émettent sur le bus : dégagement des plus
+ * petits, retrait d'entités, traversée de zones, et la prévision du recul d'une arme Perturbante. La géométrie
  * qu'ils lisent vit dans `combatGeometry.ts`.
  */
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
-import { Scene, sansLesEntites } from './monde/scene';
+import { Scene, heightAt, sansLesEntites } from './monde/scene';
+import { gradeBetween } from './monde/relief';
 import {
   Pt,
   pushAway,
@@ -15,13 +16,13 @@ import {
   pointDeCase,
 } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import { chebyshev } from '../engine/grid';
+import { casesDansLaPorteeSansPlancher, chebyshev } from '../engine/grid';
 import {
   footprintTiles,
   footprintN,
   rayonDuCorps,
 } from './monde/footprint';
-import { actorIn, corpsDuCouple } from './monde/combatants';
+import { actorIn } from './monde/combatants';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
@@ -44,23 +45,16 @@ import { sceneAuxNavires } from './monde/sceneInstance';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Perturbante (LDB 62 l.272-274) : le recul de `cible` et de son couple d'au plus `tiles` cases dans la direction opposée à
- *  l'attaquant (cases praticables et libres seulement ; au déplacement libre, `pushAway`), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
-export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, cible: Combatant, tiles: number, cat: Catalogue): { pos: Pt; moved: number } | null {
+/** Perturbante : la poussée (`pushAway`) de `cible` et de son couple à l'opposé de l'attaquant, sur `metres` ramenés aux cases
+ *  de la scène, sans la poser ; `bloque` quand elle s'arrête en deçà sans tomber. PUR. LDB 62 l.272-274 ; LDB 15 l.12 */
+export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, cible: Combatant, metres: number, cat: Catalogue): ReturnType<typeof pushAway> & { bloque: boolean } | null {
   const { scene, battle } = etat;
   // Le couple de la cible recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
   const target = battle && (mountOf(battle, cible) ?? cible);
-  if (!scene || !battle || !attacker.pos || !target?.pos || tiles <= 0) return null;
-  const { dest, pushed } = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelleDe(scene)), target.pos, tiles, moveEnv(scene, battle, target, cat), cat);
-  return pushed ? { pos: dest, moved: pushed } : null;
-}
-
-/** Pose `target` et l'autre corps de son couple (`placerLeCouple`) à la case de son recul (`reculPerturbant`), repoussés
- *  de leur case à celle-ci. */
-export function poserLeRecul(battle: BattleState, scene: Scene, target: Combatant, pos: Pt): void {
-  const depart = { ...target.pos! };
-  placerLeCouple(battle, scene, target, pos);
-  for (const c of corpsDuCouple(battle, target)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [depart, { ...target.pos! }], allure: 'repousse' });
+  if (!scene || !battle || !attacker.pos || !target?.pos) return null;
+  const echelle = echelleDe(scene), cases = casesDansLaPorteeSansPlancher(metres, echelle);
+  const recul = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelle), target.pos, cases, moveEnv(scene, battle, target, cat), cat);
+  return { ...recul, bloque: recul.chute === undefined && recul.pushed < cases };
 }
 
 const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
@@ -88,14 +82,17 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   return moved;
 }
 
-/** La place la plus proche de `centre`, à son étage, où le corps de `c` tient hors de tout autre (anneaux de 1 à 6 ; au
- *  déplacement libre `placesEnCercles`) ; `undefined` si aucune. */
+/** La place la plus proche de `centre`, à son étage, où le corps de `c` tient hors de tout autre (anneaux de 1 à 6, d'abord
+ *  les cases qu'aucune falaise ne sépare de `centre`, `gradeBetween` ; au déplacement libre `placesEnCercles`) ; `undefined` si aucune. */
 export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatant, centre: Pt, cat: Catalogue): Pt | undefined {
   if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDe(scene, c, cat)], corpsEnPlace(scene, battle.combatants, (o) => o.id !== c.id && o.id !== c.riderId, cat), cat)[0];
   const blocked = occupied(scene, battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
   const z = centre.z ?? 0;
   const foot = footprintN(c, cat);
-  const p = premiereCaseEnAnneaux(centre, 1, 6, (x, y) => footFits(scene, x, y, z, { blocked, foot }, cat));
+  const tient = (x: number, y: number) => footFits(scene, x, y, z, { blocked, foot }, cat);
+  const pied = heightAt(scene, centre.x, centre.y, z);
+  const p = premiereCaseEnAnneaux(centre, 1, 6, (x, y) => gradeBetween(pied, heightAt(scene, x, y, z)) !== 'cliff' && tient(x, y))
+    ?? premiereCaseEnAnneaux(centre, 1, 6, tient);
   return p && pointDeCase(p.x, p.y, z);
 }
 

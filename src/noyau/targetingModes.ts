@@ -48,7 +48,12 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import { distanceDeCombat, distanceDeContact, footprintN, occupiesTile } from './monde/footprint';
+import {
+  distanceDeContact,
+  footprintN,
+  occupiesTile,
+} from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import { targetArc } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';

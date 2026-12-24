@@ -114,7 +114,7 @@ type Outil = 'choisir' | 'murs' | 'rectangle' | 'couper' | GenreDeTerrain | 'pig
 type Ajout = NonNullable<Emprise['ajouts']>[number];
 type Ouverture = Extract<Ajout, { type: 'porteDeFacade' | 'portail' | 'fenetre' }>;
 type Enseigne = Extract<Ajout, { type: 'enseignePeinte' | 'enseigneSuspendue' }>;
-type Habillage = Extract<Ajout, Parameters<OperationsDuTrace['encombrementDHabillage']>[0]>;
+type Habillage = Parameters<OperationsDuTrace['encombrementDHabillage']>[0];
 type Maison = Extract<Emprise['batisseur'], { type: 'maisonMarchande' }>;
 type Prise = { id: number; debut: Point } & (
   | { type: 'plan'; centre: Point; clic?: { batiment?: string } }
@@ -423,6 +423,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
           <div data-bardeaux>
             <label>Reprendre la couleur du toit<input data-heritage-coiffe type="checkbox" checked></label>
             <label>Couleur des bardeaux<input data-teinte-coiffe type="color"></label>
+            <label>Pointe recourbée<input data-recourbee type="checkbox"></label>
           </div>
           <div class="ae-ligne" data-editer-tour><button data-hauteur-tour>Appliquer</button><button data-retirer-tour>Retirer</button></div>
           <small>Placez le centre en façade ou au milieu du toit. Le fût se mesure depuis le haut des murs et la coiffe depuis le haut du fût.</small>
@@ -1554,6 +1555,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     coiffe.value = t?.coiffe ?? 'poivriere';
     heritageCoiffe.checked = !t?.couleurDeCoiffe;
     if (t?.couleurDeCoiffe) teinteCoiffe.value = t.couleurDeCoiffe;
+    entree('recourbee').checked = !!t?.recourbee;
     legenderCoiffe();
     entree('fut').valueAsNumber = t?.futM ?? FUT_PAR_DEFAUT_M;
     entree('fleche').valueAsNumber = t?.flecheM ?? 4;
@@ -1565,6 +1567,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     remplacer(modifierTourelle(e, repere, i < 0 ? tourelles(e).length : i, {
       ...xy(centreTour), rayonM, coiffe: coiffeChoisie(), futM: entree('fut').valueAsNumber, flecheM: entree('fleche').valueAsNumber,
       ...(!heritageCoiffe.checked && { couleurDeCoiffe: teinteCoiffe.value }),
+      ...(coiffeChoisie() === 'poivriere' && entree('recourbee').checked && { recourbee: true }),
     }));
   }
   /** L'id de l'emprise neuve tirée de `base` : celui du champ « Id du prochain tracé », ou l'id libre

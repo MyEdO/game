@@ -20,16 +20,21 @@ import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, l'Engagement de son porteur et le
- *  cadre `cadre` du Test : l'Activité dont il est celui, l'action de combat qu'il joue. LDB 10 l.19, l.306 */
-export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>, cadre?: CadreDuTest): JugeDesConditions {
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et son porteur :
+ *  engagé ou non (`isEngaged`), et sa case (`estUnEspaceClos`), lus aux seules Conditions qui les demandent. LDB 10 l.19, l.306 */
+export function conditionsTenues(
+  s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, cadre?: CadreDuTest,
+): JugeDesConditions {
   const cat = catalogueDu(s);
   return (cond, porteur) => evalCondition(cond, {
-    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, engaged: !!s.battle && isEngaged(porteur, s.battle.combatants, cat), activiteDuTest: cadre?.activite, actionDuTest: cadre?.action,
+    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action,
+    get engaged() { return !!s.battle && isEngaged(porteur, s.battle.combatants, cat); },
+    get enEspaceClos() { return !!s.scene && estUnEspaceClos(s.scene, porteur.pos ?? s.partyPos, cat); },
   }, cat);
 }
 

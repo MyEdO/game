@@ -82,7 +82,7 @@ import type {
 } from './pendings';
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
-import type { PendingCouncil, PosteDuBord } from './shipCrew';
+import type { PendingCouncil } from './shipCrew';
 import type { Scene, VictoryCondition } from './monde/scene';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
@@ -171,6 +171,12 @@ export function pointeurDeplace(battle: BattleState, id: string, turn: number): 
  *  `membre` de l'équipage tiré à son `poste` (`MembreDuBord`). MDG 15 l.161-164, l.176-178 */
 export type SerieSubie = { assaillant: Combatant; cibleId: string; restantes: number; apresSuite?: Suite }
   & ({ avant: Combatant; membre?: never } | { membre: MembreDuBord; avant?: never });
+
+/** Le poste d'un inscrit : son rôle, le registre qui l'y compte, et le terme de son service sans solde (`jusqua`).
+ *  MDG 14 l.293-302 ; MDG 15 l.204 */
+export interface PosteDInscrit extends Omit<import('../engine/crewMorale').CrewHireATerme, 'count'> { registre: RegistreDuBord }
+/** Ce qu'est un membre du bord sans fiche : un inscrit à son poste, ou un homme de la troupe du groupe. MyEdO/game#7672 */
+export type PosteDuBord = PosteDInscrit | { homme: import('../engine/effectifs').HommeDuLieu };
 
 /** Un membre de l'équipage que la série d'attaques subies héberge : son combattant, au profil de son rôle, et son poste. */
 export interface MembreDuBord { combattant: Combatant; poste: PosteDuBord }

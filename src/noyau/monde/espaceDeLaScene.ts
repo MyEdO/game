@@ -325,7 +325,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
 export interface CorpsEnPlace { p: Pt; rayonM: number }
 
 /** La marche d'un corps de rayon `rayonM`, haut de `oeilM`, les portes de `ouvertes` ouvertes. */
-function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe }: Socle, ouvertes: ReadonlySet<string>, rayonM: number, oeilM: number) {
+function marcheDe({ bati, bornes, reperes: { enScene, enReleve }, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe }: Socle, ouvertes: ReadonlySet<string>, rayonM: number, oeilM: number) {
   const { plans, conduits } = bati, { passages, surLesMurets } = encombres(rayonM, oeilM), passage = passages((p) => ouvertes.has(p.id));
   const passeAuRez = (de: Point, vers: Point, hors?: HorsDuTrajet) => passage(enScene(de), enScene(vers), hors) && !surLesMurets(de, vers);
   const libre = espaceLibre(plans, {
@@ -374,9 +374,10 @@ function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, com
     const a = piedDe(p);
     return !!a && debout(a) && corpsPoses(corps).every((c) => auLargeDe(c, c.rayonM + rayonM, a, a));
   }
-  /** Jusqu'où le corps glisse droit de `de` vers `vers`, et ce qui l'arrête : le bâti, le bord d'un sol, ou l'un des
-   *  `corps`, dont il peut s'écarter s'il le touche déjà. */
-  function glisser(de: Pt, vers: Point, corps: readonly CorpsEnPlace[] = []): { p: Pt; heurte: 'obstacle' | 'occupant' | null } {
+  /** Jusqu'où le corps glisse droit de `de` vers `vers`, et ce qui l'arrête : le bâti, ou l'un des `corps`, dont il peut
+   *  s'écarter s'il le touche déjà ; au bord d'un sol, sa `chute` au premier point du reste de sa course où il se reçoit
+   *  (`tomber`), à l'écart des `corps`, sinon le bord le retient sans heurt. LDB 15 l.80 */
+  function glisser(de: Pt, vers: Point, corps: readonly CorpsEnPlace[] = []): { p: Pt; heurte: 'obstacle' | 'occupant' | null; chute?: { p: Pt; metres: number } } {
     const a = piedDe(de), autres = corpsPoses(corps).map((c) => ({ ...c, portee: a ? Math.min(c.rayonM + rayonM, Math.hypot(c.x - a.x, c.y - a.y)) : 0 }));
     const essai = (part: number): { p?: Pt; heurte: 'obstacle' | 'occupant' | null } => {
       const p = trajet(de, { x: de.x + (vers.x - de.x) * part, y: de.y + (vers.y - de.y) * part }), b = p && piedDe(p);
@@ -391,15 +392,29 @@ function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, com
       if (p) [arret, libreA] = [p, part];
       else [heurte, arreteA] = [h, part];
     }
-    return { p: arret, heurte };
+    return heurte === 'obstacle' ? auBordDUnSol(arret, vers, corps) : { p: arret, heurte };
   }
-  /** Où tombe, et de combien de mètres, le corps qui quitte `de` droit vers `vers` ; sinon ce qui l'en empêche : rien où se
+  /** Ce qu'il advient du corps arrêté en `bord` sur sa course vers `vers`, que nul occupant n'arrête (`glisser`). */
+  function auBordDUnSol(bord: Pt, vers: Point, corps: readonly CorpsEnPlace[]): ReturnType<typeof glisser> {
+    const a = piedDe(bord), reste = enReleve(vers);
+    if (!a) return { p: bord, heurte: 'obstacle' };
+    const n = Math.max(1, Math.ceil(Math.hypot(reste.x - a.x, reste.y - a.y) / PAS_DU_SOL_M));
+    for (let i = 1; i <= n; i++) {
+      const part = i / n, p = { x: bord.x + (vers.x - bord.x) * part, y: bord.y + (vers.y - bord.y) * part }, q = enReleve(p);
+      const { x0, y0, x1, y1 } = bornes, sol = dehors(q, rayonM);
+      if (!libre.passe(a, q, a.h) || q.x < x0 || q.y < y0 || q.x > x1 || q.y > y1 || (sol !== null && sol > a.h + ENJAMBEE_M)) return { p: bord, heurte: 'obstacle' };
+      const chute = tomber(bord, p);
+      if (typeof chute !== 'string') return { p: bord, heurte: null, ...(tient(chute.p, corps) && { chute }) };
+    }
+    return { p: bord, heurte: null };
+  }
+  /** Où tombe, et de combien de mètres au centimètre, le corps qui quitte `de` droit vers `vers` ; sinon ce qui l'en empêche : rien où se
    *  recevoir, un plein sur le trajet, ou un sol à une enjambée. */
   function tomber(de: Pt, vers: Point): { p: Pt; metres: number } | 'aucune-surface' | 'muree' | 'marche' {
     const a = piedDe(de), b = enReleve(vers), bas = a && solSous(b, a.h);
     if (!a || bas === null || !debout({ ...b, h: bas })) return 'aucune-surface';
     if (!libre.passe(a, b, a.h)) return 'muree';
-    return a.h - bas <= ENJAMBEE_M ? 'marche' : { p: { ...vers, z: pointAu({ ...b, h: bas }).z }, metres: a.h - bas };
+    return a.h - bas <= ENJAMBEE_M ? 'marche' : { p: { ...vers, z: pointAu({ ...b, h: bas }).z }, metres: Math.round((a.h - bas) * 100) / 100 };
   }
   /** Les plus courts chemins de `depart`, à l'écart des `corps` et dans le `budget` (m au sol). */
   function cheminsDepuis(depart: Pt, { corps = [], budget }: { corps?: readonly CorpsEnPlace[]; budget?: number } = {}): CheminsLibres {

@@ -8,7 +8,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import type { PropData } from '../../data/schemas/props.types';
 import { calageDuDecalage, decalageDuCalage, dessusSous } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
-import { tileBlocksSight } from './lineOfSight';
+import { lineOfSightCover } from './lineOfSight';
 import { appuiSous, emporterLesObjets, fauteDAppui, normaliserLesAppuis, piedDuDecor, poseDeLAncre } from './poseDuDecor';
 import { emptyScene, type Scene, type SceneEntity } from './scene';
 import { volumeDuMonde, type VolumeDuMonde } from './volume/volume';
@@ -186,7 +186,8 @@ describe('ce que le monde lit d’un décor posé', () => {
   });
 
   it('un décor opaque coupe la vue même quand il n’est pas le premier de sa case', () => {
-    expect(tileBlocksSight(scene([decor('t', 'tonneau', 1, 1), decor('p', 'paravent', 1, 1)]), 1, 1, cat)).toBe(true);
-    expect(tileBlocksSight(scene([decor('t', 'tonneau', 1, 1)]), 1, 1, cat)).toBe(false);
+    const coupee = (...decors: SceneEntity[]) => lineOfSightCover(scene(decors), { x: 0, y: 1 }, { x: 3, y: 1 }, [], undefined, cat).blocked;
+    expect(coupee(decor('t', 'tonneau', 1, 1), decor('p', 'paravent', 1, 1))).toBe(true);
+    expect(coupee(decor('t', 'tonneau', 1, 1))).toBe(false);
   });
 });
