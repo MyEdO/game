@@ -10,10 +10,9 @@ import { merchantHouse } from './maison';
 import { lotDe } from './lot';
 import { devantures } from './devantures';
 import { porteAPoser } from './modelesDePorte';
-import { house } from './maisonDeLieu';
 import { roofscape } from './toiture';
 import { emprisesDuBati, reglerLesAngles } from './angles';
-import { poserLesCroisees } from './fenetresPeintes';
+import { poserLesCroisees, vitreAuLoin } from './croisees';
 import { portesDuBati, type PorteDuBati } from './portesDuBati';
 import { coteDuPalier, escaliersDuBati, HAUTEUR_RAMPE } from './escaliersDuBati';
 import { ouvrirLeBati } from './ouvertures';
@@ -33,7 +32,7 @@ export const decorsDuBati = (scene: Scene, cat: Catalogue): DecorsDuBati => ({ a
 
 type Batisseur = NonNullable<NonNullable<Scene['emprises']>[number]['batisseur']>;
 /** Ce que bâtit `atelierDuMonde` ; les autres emprises vont au volume et aux toits. */
-const PORTES_PAR_L_ATELIER: ReadonlySet<Batisseur['type']> = new Set(['maisonMarchande', 'maisonDeLieu', 'cloture', 'monument']);
+const PORTES_PAR_L_ATELIER: ReadonlySet<Batisseur['type']> = new Set(['maisonMarchande', 'cloture', 'monument']);
 
 /** La scène sans ce que bâtit `atelierDuMonde`, pour le volume et les toits. */
 export function sceneDuVolume(scene: Scene): Scene {
@@ -72,31 +71,30 @@ export function reunirLeBati(morceaux: readonly BatiDUnMorceau[]): BatiDUnMorcea
 }
 export type BatiDUnMorceau = ReturnType<typeof atelierDuMorceau>;
 
-/** Les murs et les toits des maisons de `scene`, et leurs devantures si `habiller`. */
+/** Les murs et les toits des maisons de `scene`, et leurs devantures si `habiller` ; sinon, la seule baie de leurs fenêtres. */
 function batirLesMaisons(scene: Scene, habiller: boolean) {
   const atelier = atelierDeBati(), toiture = roofscape(atelier), devanture = devantures(atelier);
   for (const e of scene.emprises ?? []) {
     const b = e.batisseur;
     if (b?.type !== 'maisonMarchande') continue;
     merchantHouse(e, scene, atelier, toitureDuLogis(e, scene, toiture));
-    if (!habiller) continue;
-    if (b.visExterieure) {
+    if (!habiller || b.visExterieure) {
       const { ring, repere } = lotDe(e, scene);
       for (const p of e.ajouts ?? []) {
-        if (p.type !== 'porteDeFacade' || p.cote === undefined) continue;
+        if (p.type !== (habiller ? 'porteDeFacade' : 'fenetre') || p.cote === undefined) continue;
         const [u, v] = ring[p.cote], [U, V] = ring[(p.cote + 1) % ring.length];
-        atelier.rattacher(e.id, p.cote, 'habillage');
+        atelier.rattacher(e.id, p.cote, habiller ? 'habillage' : 'masse');
         atelier.base(repere.x, repere.z, repere.a);
         const [x, , z] = atelier.pt((u + U) / 2, 0, (v + V) / 2);
         atelier.base(x, z, repere.a + Math.atan2(v - V, u - U));
-        devanture.menuiserie.porteDeFacade(p.modele, porteAPoser(p));
+        if (p.type === 'porteDeFacade') devanture.menuiserie.porteDeFacade(p.modele, porteAPoser(p));
+        else if (p.type === 'fenetre') atelier.panel('baie', 0, p.x, p.y - p.h / 2, 0.02, p.w, p.h);
       }
       continue;
     }
     devanture.dressLanes(e, scene);
     devanture.habillerAiles(e, scene);
   }
-  for (const e of scene.emprises ?? []) if (e.batisseur?.type === 'maisonDeLieu') house(e, atelier, toiture, devanture.menuiserie, devanture);
   return { atelier, toiture, menuiserie: devanture.menuiserie };
 }
 /** Les clôtures et les monuments de `scene`. */
@@ -107,15 +105,16 @@ function batirLeDehors(scene: Scene) {
   return dehors;
 }
 
-/** La silhouette d'un morceau, vue de loin : ses murs et ses toits, ses croisées peintes sur eux, ni devanture ni dedans, au niveau que leur
+/** La silhouette d'un morceau, vue de loin : ses murs, ses toits et ses vitres, ni devanture ni dedans, au niveau que leur
  *  donnent les `portes` de la scène. */
 export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, portes: readonly PorteDuBati[]): LotDeBati[] {
   const { atelier, toiture } = batirLesMaisons(scene, false), dehors = batirLeDehors(scene), vis = escaliersDuBati(scene, portes, dehors);
   const { travees, ...ronde } = tracerRondes(scene, vis, enFace), sienne = (id: string) => !voisines?.has(id);
   poserOuvragesFluviaux(dehors, scene, { ...ronde, travees: travees.filter((t) => sienne(t.emprise)) });
   salir(atelier.pieces, scene);
+  const emprises = emprisesDuBati(scene);
   const pieces = [...atelier.pieces, ...toiture.souches.flatMap((s) => s.dessiner().pieces), ...dehors.pieces]
-    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map((p) => ({ ...p, tranche: 0, faces: p.faces.map((f) => (f.mat === 'fenetrePeinte' ? { ...f, mat: 'facades' } : f)) }));
+    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map((p) => ({ ...p, tranche: 0, faces: p.faces.flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
   return dessiner(pieces, scene, portes, () => 'loin');
 }
 
@@ -167,7 +166,7 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const ronde = tracerRondes(scene, vis, enFace), tours = dedansDesTours(scene, vis, portes, ronde).filter((p) => sienne(p.id));
   const pieces = etape(ouvrirLeBati(scene, exterieur, portes, vis, tourelles, ronde.baies, plans));
   const siennes = { ...ronde, travees: ronde.travees.filter((t) => sienne(t.emprise)) };
-  const { solsFluviaux, courtines } = poserOuvragesFluviaux(dehors, scene, siennes);
+  const { solsFluviaux, courtines, pleins } = poserOuvragesFluviaux(dehors, scene, siennes);
   const portails = portailsDesClotures(scene, dehors);
   for (const p of dehors.pieces) pieces.push(p);
   const { conduits, cheminees: sorties } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers, plans));
@@ -177,7 +176,7 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const siens = <T extends { emprise: string }>(liste: readonly T[]) => liste.filter((x) => sienne(x.emprise));
   const ici = batiments.map((b) => sienne(b.emprises[0]));
   return {
-    pieces: pieces.filter((p) => sienne(p.emprise)).map(silhouettes.piece), seuils: portes, cheminees, portes: siens(portes), escaliers: siens(escaliers), conduits: siens(conduits), solsFluviaux, courtines,
+    pieces: pieces.filter((p) => sienne(p.emprise)).map(silhouettes.piece), seuils: portes, cheminees, portes: siens(portes), escaliers: siens(escaliers), conduits: [...siens(conduits), ...pleins], solsFluviaux, courtines,
     batiments: batiments.filter((_, i) => ici[i]), plans: [...plans.filter((_, i) => ici[i]), ...tours], sansAcces: siens(sansAcces),
     vitres: new Map([...vitres].filter(([id]) => sienne(id))),
   };

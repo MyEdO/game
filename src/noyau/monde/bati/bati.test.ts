@@ -492,6 +492,13 @@ describe('modifierContour', () => {
     expect(retoucher([debordante], rectangle(0, 0, 10.2, 8)).ajouts).toEqual([debordante]);
     expect(() => retoucher([debordante], rectangle(0, 0, 9.9, 8))).toThrow('Le mur est trop court');
   });
+
+  it('refuse de diviser un mur de travers à un étage, et divise les autres', () => {
+    const droite = maison('m', rectangle(0, 0, 10, 8), []);
+    const e = { ...droite, batisseur: { ...(droite.batisseur as Maison), retraitsDeNiveau: [{ niveau: 1, cote: 0, retraitM: -0.4, biaisM: 0.3 }] } };
+    expect(() => modifierContour(e, enCases([[0, 0], [5, 0], [10, 0], [10, 8], [0, 8]]), rep)).toThrow('Retirez le biais');
+    expect(modifierContour(e, enCases([[0, 0], [10, 0], [10, 4], [10, 8], [0, 8]]), rep).contour).toHaveLength(5);
+  });
 });
 
 describe('un toit à faîte sous un contour retouché', () => {
@@ -558,6 +565,30 @@ describe('l’apparence d’une maison', () => {
     expect(bois(croix)).toBeGreaterThan(bois(montants));
     expect(admise(croix)).toBe(true);
     expect(admise(habillee('m', 4, { motifDOssature: 'croixDeSaintAndre' }))).toBe(false);
+  });
+
+  it('donne à un étage des murs qui lui sont propres, et les refuse sans ossature, au-delà de ses niveaux ou deux fois', () => {
+    const etage = { niveau: 1, remplissage: 'worn' as const, teinte: '#7d5f45' };
+    const planches = (champs: Partial<Maison>) => batir(40, [habillee('m', 4, { ossatureBois: 'mortar', ...champs })]).lots.filter((l) => l.mat === 'worn').reduce((n, l) => n + l.indices.length, 0);
+    expect(planches({ mursDeNiveau: [etage] })).toBeGreaterThan(planches({}));
+    expect(admise(habillee('m', 4, { ossatureBois: 'mortar', mursDeNiveau: [etage] }))).toBe(true);
+    expect(admise(habillee('m', 4, { mursDeNiveau: [etage] }))).toBe(false);
+    expect(admise(habillee('m', 4, { ossatureBois: 'mortar', mursDeNiveau: [{ ...etage, niveau: 9 }] }))).toBe(false);
+    expect(admise(habillee('m', 4, { ossatureBois: 'mortar', mursDeNiveau: [etage, etage] }))).toBe(false);
+  });
+
+  it('joint un étage de travers au niveau du dessous d’un bout à l’autre du mur, en avant comme en retrait', () => {
+    const bords = (retraitM: number, biaisM?: number) => {
+      const p = batir(40, [habillee('m', 4, { floors: 3, h: 9.6, story: 3.2, ossatureBois: 'mortar', retraitsDeNiveau: [{ niveau: 1, cote: 0, retraitM, ...(biaisM && { biaisM }) }] })])
+        .lots.filter((l) => l.mat === (retraitM > 0 ? 'roof' : 'oak')).flatMap((l) => Array.from(l.positions));
+      const pres = p.flatMap((x, i) => i % 3 === 0 && p[i + 1] > 2.6 && p[i + 1] < 3.9 && p[i + 2] < 6 ? [[x, p[i + 2]]] : []);
+      return [4, 13].map((bout) => pres.filter(([x]) => Math.abs(x - bout) < 0.7).map(([, z]) => z));
+    };
+    const [g, d] = bords(-0.5, -0.5), [gd, dd] = bords(-0.5);
+    expect(Math.min(...g) - Math.min(...gd)).toBeCloseTo(0, 1);
+    expect(Math.min(...dd) - Math.min(...d)).toBeCloseTo(0.5, 1);
+    const [r, s] = bords(0.5, 0.5);
+    expect(Math.max(...s) - Math.max(...r)).toBeCloseTo(0.5, 1);
   });
 
   it.each(['hautesPointues', 'rampantes'] as const)('porte des lucarnes %s sur chaque pan qui s’y prête, quel que soit le tirage, et les refuse sans fenêtres', (lucarnes) => {
@@ -649,7 +680,7 @@ describe('les morceaux du bâti', () => {
       return [0, 1, 2].flatMap((n) => [Math.min(...axe(n)), Math.max(...axe(n))]);
     };
     const detail = atelierDuMorceau([scene, decors]), ebauche = ebaucheDuMorceau([scene, decors], detail.portes);
-    expect(ebauche.every((l) => l.portee === 'loin' && l.mat !== 'fenetrePeinte')).toBe(true);
+    expect(ebauche.every((l) => l.portee === 'loin' && l.mat !== 'baie')).toBe(true);
     etendue(ebauche).forEach((v, i) => expect(Math.abs(v - etendue(detail.lots)[i])).toBeLessThan(1));
     const seule = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes);
     expect(etendue(seule)[1]).toBeLessThan(etendue(ebauche)[1] - 5);

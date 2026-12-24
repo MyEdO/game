@@ -557,7 +557,7 @@ const NOMMES = [
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
   'naine|nordique',
   // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes, le modèle
-  // des fenêtres et des auvents, l'ornement du faîtage, les rives, les cheminées, les appuis des étages et le degré d'usure d'une maison marchande.
+  // des fenêtres et des auvents, l'ornement du faîtage, les rives, les cheminées, les appuis des étages, le degré d'usure et la tête de tour d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
   'planchesARecouvrement|tuiles',
   'cometeDoree|cometeBrunie',
@@ -571,6 +571,7 @@ const NOMMES = [
   'coudees',
   'solives|consoles',
   'legere|forte',
+  'machicoulis|hourd',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone',
   'ferme|ouvert',
@@ -582,7 +583,7 @@ const NOMMES = [
   'mur|muret|pilierDeCloture',
   // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le modèle d'une applique et d'une traverse, le montage d'une
   // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
-  'stone',
+  'stone|oak|worn',
   'comedie|tragedie',
   'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande',
   'poutre|corde|linge',

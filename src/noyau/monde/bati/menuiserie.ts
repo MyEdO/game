@@ -8,7 +8,7 @@ import type { Plan } from './lot';
 import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
 import { fenetreDuRez, poseDesFenetres, type PoseDeFenetre } from './modelesDeFenetre';
 import { poseDesPortes } from './modelesDePorte';
-import type { MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
 
 export type Onglet = { profondeur: number; avance: number; bout: boolean };
 type RiveTracee = { debut: Onglet; fin: Onglet; planches: boolean };
