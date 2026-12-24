@@ -125,6 +125,7 @@ import {
   testSocialInterdit,
   testValue,
   assistantsDe,
+  employesQuiAssistent,
   assiste,
   refusPersonneNePeutTenter,
   refusNePeutTenter,
@@ -2819,7 +2820,8 @@ const refusDuMissileHorsCombat = (s: Pick<Jeu, 'battle'>, spell: SpellData): Rai
 
 /** Les soutiens possibles du meneur `a` sur `sujet` : en bataille non terminée, son camp (`campOf`) ; après le report et
  *  hors combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`), les bêtes nées en Personnage de ses
- *  membres qui agissent avec lui (`acteursEnJeu`), et celles qui l'assistent (`assistantsDe`). LDB 12 l.187-196 ;
+ *  membres qui agissent avec lui (`acteursEnJeu`), et celles qui l'assistent (`assistantsDe`), les employés de son
+ *  Entreprise n'étant aucun acteur (`employesQuiAssistent`). LDB 12 l.187-196 ;
  *  ADE3 68 l.5 ; ADE3 71 l.11 ; VDM 02 l.511 ; PUR. */
 export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet, groupe: readonly Combatant[] = groupeEnJeu(s)): readonly Combatant[] {
   if (s.battle && !s.battle.over) return acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead);
@@ -2828,7 +2830,8 @@ export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet,
     return p?.nature === 'bete' && estNeeEnPersonnage(p) && !c.dead && groupe.some((h) => h.id === p.ownerId);
   });
   const presents = [...groupe, ...nees];
-  const assistants = assistantsDe(a, sujet).filter((id) => !presents.some((c) => c.id === id));
+  const employes = employesQuiAssistent(a, sujet);
+  const assistants = assistantsDe(a, sujet).filter((id) => !employes.includes(id) && !presents.some((c) => c.id === id));
   if (!assistants.length) return presents;
   const betes = betesSuivies(s);
   return [...presents, ...assistants.map((id) => garanti(betes.find((b) => b.id === id), id, 'bête qui assiste'))];

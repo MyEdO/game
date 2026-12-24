@@ -433,7 +433,7 @@ const NOMMES = [
   // la prochaine aventure, la suite jouée à l'interlude suivant, le tirage du héros visé ou d'un autre (ADE3 12 l.35 ;
   // ADE3 11 l.27 ; ADE3 18 l.31 ; DSLF 060 l.27).
   'pendant',
-  'interludeSuivant',
+  'interludeSuivant|chaqueInterlude',
   'heros|autreHeros',
   // `marquer.compte` (#5482) : la marque accrue du DR du Test qui la pose (DSLF 060 l.51).
   'dr',
@@ -556,6 +556,8 @@ const NOMMES = [
   'units-lowest|nul|remise',
   // `castPenalty.sort` (#5480) : le malus qui ne vise qu'un sort ouvert par un effet `sortOuvert`, Lustria 87 l.143.
   'ouvert',
+  'ouvert|peuple',
+  'ouvrir|debaucher|menacer|subir',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie.

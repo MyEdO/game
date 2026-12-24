@@ -58,6 +58,7 @@ import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as conscience } from './conscience';
+import { TABLES as personnel } from './personnel';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
 import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
@@ -143,6 +144,7 @@ function assembler() {
     merchantFlow.appliers,
     paieDesAmbitions.appliers,
     partyFlow.appliers,
+    personnel.appliers,
     portFlow.appliers,
     poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
