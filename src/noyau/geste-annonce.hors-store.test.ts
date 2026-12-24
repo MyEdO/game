@@ -70,7 +70,7 @@ const catalogue = catalogueDeTest({
     { id: 'critique-localisation', type: 'stakes', cascade: 'combat', label: 'Localisation', template: 'Localisation de fixture.', form: 'descripteur', source: SOURCE },
     { id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure', template: 'Critique de fixture.', form: 'descripteur', entryFromSource: true, source: SOURCE },
   ],
-  'localisation.json': { ...LOCALISATION_DU_COMBAT, personnage: { shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } } },
+  'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } },
   'terrains.json': LIVRE_DE_SCENE['terrains.json'],
   'criticals.json': [{
     id: 'criticals-ldb-corps', type: 'criticals', jeu: 'ldb', localisation: 'corps', label: 'Table de la fixture', source: SOURCE, die: { n: 1, sides: 100 },

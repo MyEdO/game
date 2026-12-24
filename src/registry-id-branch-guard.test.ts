@@ -99,10 +99,9 @@ const RAW_KNOWN: Record<string, number> = {
   // `designeLArgument` : comparaison au gabarit `ARG_TEMPLATE`, valeur réservée d'`ouReserve`, jamais
   // l'identité d'une entrée de registre. CRB 097 l.37
   'src/engine/flowCore.ts': 1,
-  'src/engine/magic.ts': 2,
   'src/engine/psychology.ts': 1,
   'src/engine/seaNavigation.ts': 1,
-  'src/engine/trauma.ts': 5, // LDB 18
+  'src/engine/trauma.ts': 3, // LDB 18
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
   'src/noyau/monde/aiSpellValue.ts': 2,
@@ -115,7 +114,6 @@ const RAW_KNOWN: Record<string, number> = {
   // est un lookup par id stable d'une Qualité au registre — même patron que `healing`/`careerSlots`.
   'src/noyau/monde/commandTeam.ts': 1,
   'src/noyau/interludeFlow.ts': 1,
-  'src/noyau/seaVoyageFlow.ts': 1,
   'src/noyau/verdictsDInterlude.ts': 1,
   // Le site de `noyau/combatAuto.ts` est la comparaison au sentinel `'*'` de l'arbitre de modales (owner =
   //  tous les sièges) dans la porte de possession `spectatorSeatOfModal` : un mot du VOCABULAIRE du

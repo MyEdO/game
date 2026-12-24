@@ -26,14 +26,15 @@ import type { RollBreakdown } from './combat';
 const OUTCOME_BRAND: unique symbol = Symbol('TestOutcome.brand');
 
 /** Ce que le scellement lit d'une issue : le dé, la cible, l'issue du flux (`won`, qui peut être la branche d'une
- *  opposition) et son DR. */
-export interface IssueAScellere { readonly roll: number; readonly target: number; readonly success: boolean; readonly sl: number }
+ *  opposition), son DR, et si un échec imposé l'a jugée (`TestResult.echecImpose`). */
+export interface IssueAScellere { readonly roll: number; readonly target: number; readonly success: boolean; readonly sl: number; readonly echecImpose?: boolean }
 
 export class TestOutcome {
   readonly won: boolean;
   readonly sl: number;
   readonly roll: number;
   readonly target: number;
+  readonly echecImpose: boolean;
   /** Marque NOMINALE (privée) : un objet littéral ne peut jamais la fournir → pas de forgeage. */
   private readonly [OUTCOME_BRAND] = true;
   private constructor(tr: IssueAScellere, readonly detail?: RollBreakdown) {
@@ -41,6 +42,7 @@ export class TestOutcome {
     this.sl = tr.sl;
     this.roll = tr.roll;
     this.target = tr.target;
+    this.echecImpose = !!tr.echecImpose;
     void this[OUTCOME_BRAND];
   }
   /** SCELLEMENT — appelé UNIQUEMENT par le noyau du seam (whitelist #274, Ronde 4). */

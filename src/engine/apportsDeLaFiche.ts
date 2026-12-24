@@ -1,6 +1,7 @@
 /** Ce que la fiche d'un porteur ajoute à son jet neuf, sans l'état de la partie. CRB 024 l.50-63 */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { avantageParInversion } from './combat';
+import { drDeForceOpposee } from './combatFeatures/talents';
 import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, sourcesDAvantage } from './conditions';
 import { plafondDeDR } from './magic';
 import { charDRBonusOf, drDesEffetsDansLaCible, offTerrainTestDRLines, skillDRBonusLines } from './ops';
@@ -51,7 +52,7 @@ export function drDuPorteur(
   const { teste, contexte, psych, domaine, menace } = jet;
   const ctx = { skill: teste.skill?.id, characteristic: carac, contexte, psych, domaine, menace };
   const nus = [
-    ...drDesTestsBruts(c, teste), ...(sequelles?.drs ?? []), ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
+    ...drDesTestsBruts(c, teste), ...drDeForceOpposee(c, { ...teste, contexte }, cat), ...(sequelles?.drs ?? []), ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
     ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),
   ];
   const dansLaCible = drDesEffetsDansLaCible(cat);

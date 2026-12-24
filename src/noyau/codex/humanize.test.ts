@@ -331,6 +331,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       .toBe('projette une aura à 8 mètres à la ronde sur les autres et lui-même, une seule fois quel que soit le nombre de sources : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeMeters: 1, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 1 mètre à la ronde sur les autres : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 2, affects: 'allies', horsDesEtats: true, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 2 mètres à la ronde sur les alliés : gagne +10 aux Tests ; aucun effet tant que son porteur subit un État');
     expect(dit({ op: 'aura', rangeMeters: 8, groupes: ['mort-vivant'], passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 8 mètres à la ronde sur les autres (Groupes : mort-vivant) : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rayonRunique: 2, affects: 'allies', groupes: ['nain'], porteurCompris: true, passive: [{ op: 'testMod', amount: 10 }] }))
@@ -349,7 +351,6 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'weaponRollMod', phase: 'testRate', reussiteANul: true })).toBe('un Test de Corps à corps raté avec l’arme compte comme réussi à 0 DR');
     expect(dit({ op: 'weaponRollMod', phase: 'paradeAdverse', flatMod: -30 })).toBe('−30 aux parades contre l’arme');
     expect(dit({ op: 'weaponDamageMod', plusPA: 'melee', chargeGated: true })).toBe('en Charge, ajoute à ses Dégâts (Corps à corps) les PA de sa Localisation la mieux protégée');
-    expect(dit({ op: 'ignoreStatePenalties', etats: ['extenue'], pions: 1, pionsEnPlus: 1 })).toBe('ignore par Niveau 1 pion(s), et 1 de plus : extenue');
     expect(dit({ op: 'aura', affects: 'servants', groupes: ['nain'], passive: [{ op: 'testMod', amount: 10 }] })).toBe('donne à qui sert la pièce (Groupes : Nain) : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rayonRunique: 1, affects: 'ennemis', groupes: ['$arg'], passive: [{ op: 'sentinelle', tailleMin: 'minuscule' }] }))
       .toBe('projette une aura de rayon égal à celui de sa rune sur les ennemis (Groupes : le type gravé) : est signalé dès la Taille Minuscule, sans surprise possible');

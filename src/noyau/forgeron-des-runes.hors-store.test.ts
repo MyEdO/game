@@ -98,7 +98,7 @@ describe('le Forgeron des runes (DPG 20 l.741-769)', () => {
   });
 
   it('la Compétence et les Talents des nains se ferment aux autres races, sans retirer ce qui est tenu (DPG 21 l.5, l.37)', () => {
-    const reserves = ['defi-a-la-magie', 'feu-de-la-forge', 'inlassable', 'longue-memoire'];
+    const reserves = ['defi-a-la-magie', 'feu-de-la-forge', 'inepuisable', 'longue-memoire'];
     const soldat = (speciesId: string) => createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: speciesId, seed: 7464 }, cat);
     const appris = (h: Combatant) => learnableTalents(h, cat).map((o) => o.id).filter((id) => reserves.includes(id)).sort();
     const forge = (h: Combatant) => entrainementOptions(h, cat).some((o) => o.id === 'forgeage-de-runes');

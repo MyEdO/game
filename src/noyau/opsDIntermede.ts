@@ -46,6 +46,8 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { qualitesDuMultiensemble } from '../data/schemas/catalogue/objets';
 import { campOf } from '../engine/relations';
 import { garanti } from '../lib/garanti';
+import { dosesEnPlusDeLOuvrage } from '../engine/combatFeatures/dispatch';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { conditionCtxDe, creditBourse, faitsDuMouvement } from './bourseFlow';
 import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { faveursDuesDe } from '../engine/favor';
@@ -284,15 +286,19 @@ export function recevoirLOuvrage(h: Combatant, objet: ItemInstance, activite: Ef
 }
 
 /** L'objet de l'ouvrage achevé `uid` de `h` naît chez lui, à ses Qualités et à ce que lui laisse son composant, sous l'Activité `activite`, et
- *  l'ouvrage s'éteint ; rend l'objet et la ligne qui le dit. LDB 23 l.78 ; ADE II 04 l.102 ; ZI 13 l.447-466, l.804 */
-export function naitreLOuvrage(get: Get, h: Combatant, uid: string, activite: EffectSource | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
+ *  l'ouvrage s'éteint ; de son Métier `metier`, aux doses que ses Talents y ajoutent (`dosesEnPlusDeLOuvrage`) ; rend l'objet et la ligne qui le dit.
+ *  LDB 23 l.78 ; ADE II 04 l.102 ; ZI 13 l.447-466, l.804 ; CRB 021 l.149, l.482 */
+export function naitreLOuvrage(get: Get, h: Combatant, uid: string, activite: EffectSource | undefined, metier?: RefDesignee): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
-  const { objet: { trappingId, spec }, qualites, composant } = garanti(ouvrageEnCours(h, uid), uid, 'ouvrage d’Artisanat');
+  const { objet: { trappingId, spec }, qualites, composant, concoction } = garanti(ouvrageEnCours(h, uid), uid, 'ouvrage d’Artisanat');
   const t = entreeDe('trappings', trappingId, cat);
   const deForce = composant?.prisDeForce ? t?.fabrication?.composant?.prisDeForce ?? [] : [];
   const objet = objetDeLOuvrage({ id: trappingId, spec, qualities: qualitesDuMultiensemble([...qualites, ...deForce], cat) }, h, get().forgerUnId, cat);
   ecrireLOuvrage(h, uid, undefined);
   if (!objet) return undefined;
+  const doses = t && metier ? dosesEnPlusDeLOuvrage(h, metier, t, cat) : 0;
+  if (doses) objet.qty = unitesDeLObjet(objet) + doses;
+  if (concoction !== undefined) objet.concoction = concoction;
   if (t?.preparation && composant) objet.preparee = { le: get().gameTime, etat: composant.etat };
   return { objet, ligne: recevoirLOuvrage(h, objet, activite, cat) };
 }
@@ -323,12 +329,12 @@ function poserLOuvrage(get: Get, set: Set, h: Combatant, uid: string, objetUid: 
 }
 
 /** Poursuit l'ouvrage `uid` de `h` de ce que rend son Test étendu : à sa cible il naît, ou se pose sur l'objet possédé
- *  (`poserLOuvrage`), sinon il avance ; rend la ligne qui le dit, sous l'Activité `activite`. LDB 23 l.78, l.102 ; LDB 12 l.174 ; #897 */
-export function poursuivreLOuvrage(get: Get, set: Set, h: Combatant, uid: string, { total, done, echoue }: Pick<ReturnType<typeof extendedTestStep>, 'total' | 'done' | 'echoue'>, activite: EffectSource | undefined): EntreeDuJournal[] {
+ *  (`poserLOuvrage`), sinon il avance, au Métier `metier` de ce Test ; rend la ligne qui le dit, sous l'Activité `activite`. LDB 23 l.78, l.102 ; LDB 12 l.174 ; #897 */
+export function poursuivreLOuvrage(get: Get, set: Set, h: Combatant, uid: string, { total, done, echoue }: Pick<ReturnType<typeof extendedTestStep>, 'total' | 'done' | 'echoue'>, activite: EffectSource | undefined, metier?: RefDesignee): EntreeDuJournal[] {
   if (!done) return [cumulerLOuvrage(h, uid, total, echoue, get().catalogue)];
   const possede = garanti(ouvrageEnCours(h, uid), uid, 'ouvrage poursuivi').objet.uid;
   if (possede !== undefined) return poserLOuvrage(get, set, h, uid, possede);
-  const ne = naitreLOuvrage(get, h, uid, activite);
+  const ne = naitreLOuvrage(get, h, uid, activite, metier);
   return ne ? [ne.ligne] : [];
 }
 
@@ -523,9 +529,9 @@ function varierLesActivites(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
   const lignes = (o.groupe ? Object.keys(perHero) : heroIds).flatMap((id): EntreeDuJournal[] => {
     const st = perHero[id];
     const heros = membreParId(get(), id);
-    const valeur = st && Math.max(-st.left, o.delta);
+    const valeur = st && Math.max(-st.left, Math.min(o.delta, Math.max(0, (st.plafond ?? Infinity) - st.granted)));
     if (!heros || !valeur) return [];
-    perHero[id] = { ...st, left: st.left + valeur };
+    perHero[id] = { ...st, left: st.left + valeur, ...(st.plafond !== undefined && valeur > 0 && { granted: st.granted + valeur }) };
     return [entreeDeFait(heros, { genre: 'activites', cible: id, camp: campOf(heros), valeur }, sourceDuLot({ label }))];
   });
   set((s) => (s.interlude ? { interlude: { ...s.interlude, perHero } } : {}));

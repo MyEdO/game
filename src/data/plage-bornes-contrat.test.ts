@@ -75,7 +75,7 @@ type BandeOuverte = { doc: string; chemin: string; adresse: readonly (string | n
 const POSITIONS_OUVERTES = [
   'advancementCosts.json::[]', 'crew-morale.json::.encadrement.paliers[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
   'miscast.json::[].entries[]',
-  'naval-progression.json::.entries[]', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
+  'naval-progression.json::.entries[]', 'options-de-creation.json::[].rangees[].age', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
   'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
@@ -226,7 +226,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     // Une bande ouverte est une borne que le livre n'imprime pas ; le lookup l'ouvre (`tableOuverte`,
     // `src/engine/tables.ts`). LDB 07 l.49, l.70 ; MDG 15 l.383 ; MDG 12 l.129 ; AA 10 l.127 ;
     // MDG 13 l.71, l.75, l.140, l.316, l.320, l.343, l.380, l.394 ; MDG 14 l.188, l.199 ;
-    // MDG 15 l.33, l.37, l.137, l.235 ; VDM 12 l.435 ; AA 07 l.105, l.131, l.157, l.183 ; LDB 40 l.89 ; EDOC 08 l.230.
+    // MDG 15 l.33, l.37, l.136, l.175 ; VDM 12 l.435 ; AA 07 l.105, l.131, l.157, l.183 ; LDB 40 l.89 ; EDOC 08 l.230.
     const bornesOuvertes = new Set<unknown>(Object.values(plageOuverteSchema.shape));
     const paires = NOEUDS_DE_DOCUMENT.flatMap(([site, n]) => {
       const bornes = typeDe(n) === 'object' ? enfantsDe(n).filter((e) => e.cle === 'min' || e.cle === 'max') : [];

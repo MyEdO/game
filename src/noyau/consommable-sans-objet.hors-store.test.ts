@@ -10,7 +10,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { createHero } from '../engine/character';
+import { aideOperante } from '../engine/healing';
 import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -106,6 +110,19 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
     banc.actions.utiliserLObjet('produit');
     expect(produit(banc), 'consommé').toBeUndefined();
     expect(banc.getState().party[0].woundDressed).toBe(true);
+  });
+
+  it('Cataplasme de guérison sur une Épaule luxée reçue hors de toute rencontre : appliqué, l’Aide Médicale est donnée (LDB 18 l.306-311)', () => {
+    const { banc } = avecLeProduit('cataplasme-de-guerison');
+    const h = () => banc.getState().party[0];
+    h().wounds.current = 0;
+    imposerLesD100(98);
+    crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup(h(), { blessures: 1, lieu: 'brasG', auteur: null, mitigation: 'sans' }, []);
+    draineCascade(banc.getState);
+    expect(h().critEntriesSuffered).toEqual(['epaule-luxee']);
+    expect([h().criticalWounds, h().tookCriticalThisFight, aideOperante(h(), 'medicalAid')]).toEqual([1, undefined, true]);
+    banc.actions.utiliserLObjet('produit');
+    expect([produit(banc), aideOperante(h(), 'medicalAid')]).toEqual([undefined, false]);
   });
 });
 

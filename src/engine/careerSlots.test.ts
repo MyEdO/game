@@ -11,7 +11,7 @@ import {
   designationsFor,
   freeSlotFor,
   talentMaxById,
-  talentFerme,
+  refusDeLaPrise,
   heldArcaneDomains,
   arcaneDomainCap,
   arcaneDomainGate,
@@ -157,21 +157,21 @@ describe('Maxi des Talents (LDB 10 « Schéma des Talents »)', () => {
   it('Maxi 1 (Lire/Écrire) : atteint dès la 1re acquisition', () => {
     const h = hero({ talents: [{ talentId: 'lire-ecrire', times: 1 }] });
     expect(talentMaxById(h, 'lire-ecrire', undefined, cat)).toBe(1);
-    expect(talentFerme(h, 'lire-ecrire', undefined, cat)).toBe('talentMax');
-    expect(talentFerme(h, 'baratiner', undefined, cat)).toBeNull();
+    expect(refusDeLaPrise(h, { id: 'lire-ecrire' }, cat)?.motif).toBe('talentMax');
+    expect(refusDeLaPrise(h, { id: 'baratiner' }, cat)?.motif).toBeUndefined();
   });
   it('Maxi « Bonus de Caractéristique » : compte les acquisitions de TOUTES les utilisations (LDB 10 l.17-18)', () => {
     // Sens aiguisé : Maxi = Bonus d'Initiative (I 30 → 3).
     const auMaxi = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 3 }] });
     expect(talentMaxById(auMaxi, 'sens-aiguise', undefined, cat)).toBe(3);
-    expect(talentFerme(auMaxi, 'sens-aiguise', 'ouie', cat)).toBe('talentMax');
+    expect(refusDeLaPrise(auMaxi, { id: 'sens-aiguise', spec: 'ouie' }, cat)?.motif).toBe('talentMax');
     const sous = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 2 }] });
-    expect(talentFerme(sous, 'sens-aiguise', 'ouie', cat)).toBeNull();
+    expect(refusDeLaPrise(sous, { id: 'sens-aiguise', spec: 'ouie' }, cat)?.motif).toBeUndefined();
   });
   it('Magie des Arcanes (`grantsArcaneDomain`) : Maxi 1 PAR Domaine (LDB 46 l.177)', () => {
     const h = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
-    expect(talentFerme(h, 'magie-des-arcanes', 'feu', cat)).toBe('talentMax');
-    expect(talentFerme(h, 'magie-des-arcanes', 'cieux', cat)).toBeNull();
+    expect(refusDeLaPrise(h, { id: 'magie-des-arcanes', spec: 'feu' }, cat)?.motif).toBe('talentMax');
+    expect(refusDeLaPrise(h, { id: 'magie-des-arcanes', spec: 'cieux' }, cat)?.motif).toBeUndefined();
   });
 });
 
@@ -322,7 +322,7 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
     expect(arcaneDomainGate(h, 'demonologie', cat)).toEqual({ ok: false, reason: { motif: 'darkOnlyOne' } });
   });
 
-  it('Domaine déjà possédé : toujours autorisé (relève de talentFerme, pas de ce gate)', () => {
+  it('Domaine déjà possédé : toujours autorisé (relève de refusDeLaPrise, pas de ce gate)', () => {
     const h = hero({ talents: [domainTalent('feu')] });
     expect(arcaneDomainGate(h, 'feu', cat).ok).toBe(true);
   });

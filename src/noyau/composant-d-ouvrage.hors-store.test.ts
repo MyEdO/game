@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee, expertDeTest } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -30,7 +30,7 @@ function artisan(id: string, metiers: readonly string[], valeur = VALEUR): Comba
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 738 }), { gold: 5000, silver: 0, brass: 0 }, idsDeTest);
   const savoir = (spec: string) => ({ id: 'savoir', spec, characteristic: 'intelligence' as const, advances: VALEUR - h.characteristics.intelligence });
   return outiller({
-    ...h, id, expertConnu: true, items: (h.items ?? []).filter((i) => i.kind !== 'armor'),
+    ...h, id, expertConnu: expertDeTest(), items: (h.items ?? []).filter((i) => i.kind !== 'armor'),
     skills: [
       ...h.skills.filter((s) => s.id !== 'metier' && s.id !== 'savoir'), savoir('magie'), savoir('betes-sauvages'),
       ...metiers.map((spec) => ({ id: 'metier', spec, characteristic: 'dexterite' as const, advances: valeur - h.characteristics.dexterite })),

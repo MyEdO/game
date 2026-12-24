@@ -26,7 +26,15 @@ import { Scene, heightAt, isWalkable } from './monde/scene';
 import { gradeBetween } from './monde/relief';
 import { gacherLaVisee } from './visee';
 import { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
-import { auContact, EN_DECA_M, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
+import {
+  occupiesTile,
+  footprintN,
+  distanceDeContact,
+  porteParLaScene,
+  auContact,
+  EN_DECA_M,
+  rayonDuCorps,
+} from './monde/footprint';
 import { corpsEnPlace, isFlankOrRear, placesEnCercles } from './monde/combatGeometry';
 import { capEnCombat } from './planDeNavire';
 import { directionVers, rotateDir8 } from '../geometry/dir8';
@@ -34,6 +42,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
+import { vehiculeDeBord } from './monde/shipPostes';
 import { structureImmune } from '../engine/structures';
 import {
   approcheUtile,
@@ -138,14 +147,26 @@ export const dmgProxyDuCoup = (combatants: Combatant[] | undefined, attacker: Co
   const charge = chargeDmgProxy(combatants, attacker, coup.fromCharge, cat);
   return coup.gratuite ? { ...charge, gratuite: true } : charge;
 };
+/** Le corps qui porte `c` parmi `combatants`, dont il partage la case et l'empreinte : sa monture, ou le véhicule sans
+ *  ponts où il tient une station (`vehiculeDeBord`), sinon le sien. LDB 14 l.179 ; #7491 */
+export const corpsQuiPorte = (combatants: readonly Combatant[], c: Combatant): Combatant =>
+  (c.mountId ? combatants.find((x) => x.id === c.mountId) : undefined) ?? vehiculeDeBord(combatants, c) ?? c;
+
+/** Le corps qu'un recul, une traction ou une poussée de `c` déplace : celui qui le porte (`corpsQuiPorte`) ; aucun quand
+ *  la scène tient ce corps (`porteParLaScene`). LDB 14 l.179 ; #7491 */
+export function corpsQuiRecule(combatants: readonly Combatant[], c: Combatant): Combatant | undefined {
+  const corps = corpsQuiPorte(combatants, c);
+  return corps !== c && porteParLaScene(corps) ? undefined : corps;
+}
 
 /** Géométrie de COMBAT d'un combattant, à partir d'une liste brute de combattants (utilisable hors
  *  `BattleState` complet, ex. `firedWeapon`). */
-export const combatGeomOfList = (combatants: Combatant[], c: Combatant): Combatant =>
-  (c.mountId ? combatants.find((x) => x.id === c.mountId) : undefined) ?? meleeWarMachineHullOf(c, combatants) ?? c;
+export const combatGeomOfList = (combatants: Combatant[], c: Combatant): Combatant => {
+  const corps = corpsQuiPorte(combatants, c);
+  return corps !== c ? corps : meleeWarMachineHullOf(c, combatants) ?? c;
+};
 
-/** Géométrie de COMBAT d'un combattant : sa MONTURE s'il est cavalier (le couple partage pos+empreinte,
- *  LDB 14), la COQUE de la pièce de mêlée qu'il sert s'il est chef d'un engin de siège de mêlée servi
+/** Géométrie de COMBAT d'un combattant : le corps qui le porte (`corpsQuiPorte`), la COQUE de la pièce de mêlée qu'il sert s'il est chef d'un engin de siège de mêlée servi
  *  (#210 — bélier ADE II 8 : c'est la pièce qui frappe, pas le chef qui la sert), sinon lui-même.
  *  Substitution PAR-ACTEUR (indépendante de toute arme) : réservée au côté DÉFENSEUR/cible d'une attaque
  *  (l'arme employée par l'attaquant est hors-sujet pour la géométrie de SA cible) et aux usages hors attaque
@@ -153,15 +174,15 @@ export const combatGeomOfList = (combatants: Combatant[], c: Combatant): Combata
  *  (PAR-arme, #BUG-A) : une arme personnelle ne doit JAMAIS hériter de l'allonge de la coque servie. */
 export const combatGeomOf = (battle: BattleState, c: Combatant): Combatant => combatGeomOfList(battle.combatants, c);
 
-/** Géométrie D'ATTAQUE d'un combattant pour UNE arme donnée (#BUG-A, suite #210) : sa MONTURE s'il est
- *  cavalier (fondu avec elle quelle que soit l'arme tenue — LDB 14), la COQUE de la pièce de mêlée servie
+/** Géométrie D'ATTAQUE d'un combattant pour UNE arme donnée (#BUG-A, suite #210) : le corps qui le porte
+ *  (`corpsQuiPorte`), quelle que soit l'arme tenue, la COQUE de la pièce de mêlée servie
  *  SEULEMENT si `weapon` EST cette pièce (identité du poste) — une arme personnelle du chef (épée…) ne
  *  bénéficie JAMAIS de l'allonge de l'engin qu'il sert, et réciproquement. SOURCE UNIQUE pour un site
  *  d'ATTAQUE (aperçu/plan/résolution/tir/choix d'arme) : `combatGeomOf` (par-acteur) reste réservé au
  *  DÉFENSEUR/cible et aux usages hors attaque. */
 export const attackGeomOfList = (combatants: Combatant[], c: Combatant, weapon: Weapon | null | undefined): Combatant => {
-  const mount = c.mountId ? combatants.find((x) => x.id === c.mountId) : undefined;
-  if (mount) return mount;
+  const corps = corpsQuiPorte(combatants, c);
+  if (corps !== c) return corps;
   if (weapon?.uid && weapon.uid === c.mannedPoste?.item.uid) {
     const hull = meleeWarMachineHullOf(c, combatants);
     if (hull) return hull;
@@ -312,10 +333,10 @@ export function harnacher(rider: Combatant, mount: Combatant): void {
   recomputeLoadout(mount);
 }
 
-/** Case libre la plus proche pour reposer un cavalier À PIED (1×1) autour de la monture, sur l'ÉTAGE
- *  de la monture (z-aware, #802) : une monture démontée en pleine muraille (`pos.z>0`) rend son
+/** Case libre la plus proche pour reposer À PIED (1×1) un cavalier ou un occupant autour du corps qui le portait, sur l'ÉTAGE
+ *  de ce corps (z-aware, #802) : une monture démontée en pleine muraille (`pos.z>0`) rend son
  *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas, d'abord là où aucune falaise ne l'en sépare (`gradeBetween`). Au déplacement libre, `placesEnCercles`. */
-function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant): Pt | undefined {
+export function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant): Pt | undefined {
   const p = mount.pos;
   if (!p) return undefined;
   if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene))], corpsEnPlace(scene, battle.combatants, (c) => c.id !== rider.id, catalogueDuProcessus()))[0];
@@ -408,6 +429,11 @@ export function mountMovement(battle: BattleState, c: Combatant, echelle: Echell
   const vol = mouvementDeVol(mountOf(battle, c) ?? c, cat) ?? 0;
   return Math.max(casesDansLaPortee(metresDuMouvement(battle, c, cat), echelle), casesDansLaPortee(vol, echelle));
 }
+
+/** Ce qu'écrit le Mouvement du Tour de `c`, perdu tout entier (`mountMovement`) ; un geste qui le prend passe par
+ *  `prendreToutLeMouvement`. */
+export const mouvementDonne = (scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): Pick<BattleState, 'movementUsed'> =>
+  ({ movementUsed: mountMovement(battle, c, echelleDe(scene), cat) });
 
 /** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
  *  celui qui agit (LDB 11 l.41-47). Lu par `courseEnCases`. */
@@ -526,8 +552,10 @@ export function mouvementDuTour(battle: BattleState, c: Combatant, echelle: Eche
 /** Ce qui interdit à ce combattant de (encore) se déplacer librement ce Tour, sinon `null`. Mouvement décomposable,
  *  mais NON entrelacé avec l'Action (règle maison) : `mouvementEntrelace` une fois l'Action prise SI du Mouvement a
  *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement »), sauf les réserves, qui ne sont pas le
- *  Mouvement du Tour ; `mouvementEpuise` sans Mouvement restant. Faire « Action puis Mouvement » reste permis. */
-export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): 'mouvementEpuise' | 'mouvementEntrelace' | null {
+ *  Mouvement du Tour ; `mouvementEpuise` sans Mouvement restant. Faire « Action puis Mouvement » reste permis. À bord d'un véhicule sans ponts, on ne marche pas :
+ *  `piedATerreRequis`. */
+export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): 'mouvementEpuise' | 'mouvementEntrelace' | 'piedATerreRequis' | null {
+  if (vehiculeDeBord(battle.combatants, c, cat)) return 'piedATerreRequis';
   if (mouvementClos(battle) && !resteDeLaReserve(battle, c, 'reserveDeMouvement') && !resteDeLaReserve(battle, c, 'moveDeFuite')) return 'mouvementEntrelace';
   return movementRemaining(battle, c, echelle, cat, true) > 0 ? null : 'mouvementEpuise';
 }
@@ -614,11 +642,12 @@ const accepteSonMaitre = (p: Possession | undefined, rider: Combatant): boolean 
   p?.nature !== 'bete' || (p.ownerId === rider.id && accepteUnCavalier(profilDeLaBete(p), rider));
 
 /** Montures LIBRES que `rider` (à pied) peut enfourcher, de la plus proche à la plus lointaine :
- *  marquées `mountable`, du MÊME camp (on n'enfourche pas la monture d'un ennemi), sans cavalier, à une
+ *  aucune à bord d'un véhicule ; marquées `mountable`, du MÊME camp (on n'enfourche pas la monture d'un ennemi), sans cavalier, à une
  *  case de leur empreinte (LDB 14) ; une possession en jeu (`possessionEnJeu`) ne s'offre qu'à son propriétaire (#4804).
  *  SOURCE UNIQUE de la disponibilité de « Monter » — la pastille de CHAQUE monture en naît, et le dispatcher y retrouve
  *  celle qu'on a désignée. */
 export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
+  if (vehiculeDeBord(battle.combatants, rider)) return [];
   return battle.combatants
     .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && accepteSonMaitre(possessionEnJeu(s, m.id), rider))
     .map((m) => ({ m, d: m.pos && rider.pos ? distanceEntre(echelleDe(scene), m.pos, rider.pos) : Infinity }))

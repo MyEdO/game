@@ -10,8 +10,7 @@ import {
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
   echouageDamage, findRiverPeril,
 } from './riverNavigation';
-import { lireCritiqueDeNavire } from './shipCritical';
-import { jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
+import { critiqueLu, documentDeCritiques } from './shipCritical.testkit';
 import { EMPTY_FLOW } from './flowCore';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -33,7 +32,7 @@ const catVent = catalogueDeTest({
     ] },
     windTickThreshold: 1, windTicksPerDay: 4,
     driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
-    savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, source },
+    savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source },
     horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 12, source },
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: tirage, permanentRepairHours: tirage,
     temporaryRepair: { woundsPerRepair: tirage, enduranceDifficulty: 'accessible', failDamage: tirage, source, maison: 'Durée du témoin' },
@@ -110,41 +109,31 @@ describe('Chavirage & naufrage (note 4 l.40 ; l.101-103)', () => {
 });
 
 describe('Critiques de bateau (l.72-94)', () => {
-  const rang = { min: 1, max: 10, note: 'Rangée de critique du témoin.' };
+  const note = 'Rangée de critique du témoin.';
+  const fluvial = documentDeCritiques.bind(null, 'navire-fluvial');
   const derive = { op: 'condition', id: { id: 'derive' }, value: 1 } as const;
   const test = { kind: 'test', test: { characteristic: 'initiative', difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } as const;
   const cat = catalogueDeTest({
-    'river-criticals.json': {
-      id: 'river-criticals', type: 'river-criticals', label: 'Critiques du témoin', source,
-      replisSansExpose: { cible: 'coque' },
-      tables: {
-        greement: [{ ...rang, id: 'greement-fluvial', label: 'Gréement', ops: [derive], crewHit: { crewTarget: { stations: ['pont'] }, test } }],
-        avirons: [{ ...rang, id: 'rames-fluvial', label: 'Rames', ops: [derive] }],
-        gouvernail: [{ ...rang, id: 'gouvernail-fluvial', label: 'Gouvernail', ops: [{ op: 'condition', id: { id: 'gouvernail-brise' }, value: 1 }] }],
-        coque: [{ ...rang, id: 'coque-fluvial', label: 'Coque', ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }] }],
-        superstructure: [{ ...rang, id: 'superstructure-fluvial', label: 'Superstructure', crewHit: { crewTarget: { stations: ['cale'] }, test } }],
-      },
-    },
+    'critiques-de-coque.json': [
+      fluvial('greement', [{ note, id: 'greement-fluvial', label: 'Gréement', ops: [derive], crewHit: { crewTarget: { stations: ['pont'] }, test } }]),
+      fluvial('coque', [{ note, id: 'coque-fluvial', label: 'Coque', ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }] }]),
+    ],
     'stakes.json': [{ type: 'stakes', cascade: 'combat', id: 'bateau-coup-equipage', label: 'Coup à l’équipage', rule: { type: 'regle', id: 'critiques-de-bateau' }, source }],
   });
-  const critique = (location: ShipCritKey) => lireCritiqueDeNavire(location, null, jeuDesCritiquesFluviales(cat), cat);
   it('le même critique projette les effets de la rangée du catalogue reçu', () => {
-    const doc = cat['river-criticals.json'];
-    const coque = doc.tables.coque[0];
+    const [greement, coque] = cat['critiques-de-coque.json'];
     const variante = catalogueDeTest({
       'stakes.json': cat['stakes.json'],
-      'river-criticals.json': { ...doc, tables: { ...doc.tables, coque: [{
-        ...coque, ops: [{ op: 'condition', id: { id: 'derive' }, value: 1 }],
-      }] } },
+      'critiques-de-coque.json': [greement, { ...coque, entries: [{ ...coque.entries[0], ops: [derive] }] }],
     });
-    for (const [catalogue, attendu] of [[cat, coque.ops], [variante, [derive]], [cat, coque.ops]] as const) {
-      const result = lireCritiqueDeNavire('coque', null, jeuDesCritiquesFluviales(catalogue), catalogue);
+    for (const [catalogue, attendu] of [[cat, coque.entries[0].ops], [variante, [derive]], [cat, coque.entries[0].ops]] as const) {
+      const result = critiqueLu('navire-fluvial', 'coque', null, catalogue);
       expect(result.ops).toEqual(attendu);
     }
   });
 
   it('le coup à l’équipage reste un nœud de la donnée, lu par le résolveur unique (MSRC 07 l.78)', () => {
-    expect(critique('greement').crewHit?.test?.test.characteristic).toBe('initiative');
+    expect(critiqueLu('navire-fluvial', 'greement', null, cat).crewHit?.test?.test.characteristic).toBe('initiative');
   });
 });
 

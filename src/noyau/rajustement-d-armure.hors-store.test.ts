@@ -1,7 +1,7 @@
 /** Un forgeron remet à la Taille du héros ses armures faites pour un autre, sans toucher à leurs enchantements. ADE II 04 l.306 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { refusDuChoix } from './choixDeFenetre';
 import { porteHorsDeSaTaille } from '../engine/wearPenalty';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -20,7 +20,7 @@ const piece = (id: string, champs: Partial<ItemInstance>, ...qualites: string[])
 
 function interlude(items: ItemInstance[]): Banc {
   const base = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 738 });
-  const h: Combatant = { ...withBourseMoney({ ...base, items: [] }, { gold: 10, silver: 0, brass: 0 }, idsDeTest), id: 'A', expertConnu: true };
+  const h: Combatant = { ...withBourseMoney({ ...base, items: [] }, { gold: 10, silver: 0, brass: 0 }, idsDeTest), id: 'A', expertConnu: expertDeTest() };
   h.items = [...h.items!, ...items];
   const banc = ouvrirLeBanc({ graine: 738, desFixes: false, etat: { party: [h], screen: 'interlude' } });
   banc.actions.ouvrirLInterlude(3);

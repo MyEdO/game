@@ -18,15 +18,15 @@ type SpellData = EntreeDuDataset<'spells'>;
 
 /** Cible neutre STABLE (carac. moyennes) des estimations sans cible : le signe d'un montant ici, l'EV d'attaque de l'IA
  *  sans ennemi de référence. */
-const DUMMY_SANS_BLESSURES: Omit<Combatant, 'wounds'> = {
-  id: '__ai-dummy__', label: 'cible', kind: 'ennemi',
-  characteristics: tableTotale(CHAR_KEYS, () => 30),
-  advantage: ELAN_NUL, conditions: [], weapons: [], armour: {} as ArmourPoints,
-  skills: [], talents: [], movement: 4,
-};
-export const GENERIC_DUMMY = memoParIdentite((cat: Catalogue): Combatant => ({
-  ...DUMMY_SANS_BLESSURES, wounds: blessuresPosees(DUMMY_SANS_BLESSURES, undefined, undefined, cat),
-}));
+export const GENERIC_DUMMY = memoParIdentite((cat: Catalogue): Combatant => {
+  const sansBlessures: Omit<Combatant, 'wounds'> = {
+    id: '__ai-dummy__', label: 'cible', kind: 'ennemi',
+    characteristics: tableTotale(CHAR_KEYS, () => 30),
+    advantage: ELAN_NUL, conditions: [], weapons: [], armour: {} as ArmourPoints,
+    skills: [], talents: [], movement: 4,
+  };
+  return { ...sansBlessures, wounds: blessuresPosees(sansBlessures, undefined, undefined, cat) };
+});
 
 /** Montant d'une op à quantité de base et quantité par DR (`perSL`) : son signe est celui de la quantité posée, une
  *  Formule à son espérance sur la cible neutre. */
@@ -45,16 +45,16 @@ export function opIsDamage(op: GameOp): boolean {
  *  d'un sort (`spellAffinity`). #6023 #6035 */
 export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
   switch (op.op) {
-    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'abregerLaFracture': case 'dissiperLesMalefices':
+    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'remedeDeMaladie': case 'abregerLaFracture': case 'dissiperLesMalefices':
     case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'rachat': case 'fermerLeRachat': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
     case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
-    case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'deathWard': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
+    case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'deathWard': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle':
-    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'dissipeParForceMentale': case 'dissipationSansPortee': case 'imposeLeDe': case 'maladresseEvitable': case 'blessuresContreDR': case 'statutAuxTests': case 'premierCoupAmorti':
+    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'dissipeParForceMentale': case 'dissipationSansPortee': case 'imposeLeDe': case 'maladresseEvitable': case 'blessuresContreDR': case 'statutAuxTests': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'issueDeSeance':
       return true;
     case 'confereDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
@@ -62,6 +62,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
     case 'charMod': return op.mod > 0;
+    case 'initiativeContre': return op.amount > 0;
     case 'tailleEnForceOpposee': return op.crans > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
     case 'testMod': case 'diseaseTestMod': return op.amount > 0;

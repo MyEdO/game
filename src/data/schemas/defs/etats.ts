@@ -58,7 +58,6 @@ const doc = document(
     aiThreat: z.number().optional(),
     perStack: z.boolean().optional(),
 
-    stacksReducedBy: z.string().optional(),
     restrictsAction: z.boolean().optional(),
     /** LDB 16 l.115. */
     nonCumulable: z.boolean().optional(),
@@ -83,7 +82,7 @@ const doc = document(
     revientSiSaCauseTient: z.literal(true).optional(),
     /** EER 084 l.77-85 */
     retireAvec: refs('etat').optional(),
-    /** EDOC 12 l.170-197 ; #3045 */
+    /** EDOC 12 l.170-192 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** LDB 85 l.174 ; VDM 10 l.153 */
     typeDeDegats: ref('damageType').optional(),
@@ -97,7 +96,6 @@ const doc = document(
     severity: { label: 'Sévérité' },
     aiThreat: { label: 'Menace pour l’IA', hint: 'Poids pris en compte par l’IA pour évaluer la dangerosité de l’État' },
     perStack: { label: 'Par cumul', hint: 'L’effet se recalcule à chaque palier de cumul, pas une seule fois' },
-    stacksReducedBy: { label: 'Cumuls réduits par', hint: 'Capacité de combat qui réduit le nombre de cumuls' },
     nonCumulable: { label: 'Ne se cumule pas', hint: 'Un seul pion, quelle que soit la cause — le porteur l’a ou ne l’a pas' },
     restrictsAction: {
       label: 'Action verrouillée',

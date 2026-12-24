@@ -36,19 +36,20 @@ interface Alerte { objet: PlayerText; bruyante: boolean; phrase?: PlayerText; gr
 /** Les alertes que les passifs `mods` donnent de la présence de `c`, une par veille sans Test qu'atteint sa Taille : les
  *  exemplaires d'une même rune (`rune.message`) lui font dire sa phrase et prévenir son graveur. DPG 34 l.271, l.295 */
 function alertesDe(c: Combatant, mods: readonly PassiveMod[], cat: Catalogue): Alerte[] {
-  const veilles = new Map<PlayerText, PassiveMod[]>();
+  const veilles = new Map<string, PassiveMod[]>();
   for (const m of mods) {
     if (m.op.op !== 'sentinelle' || m.op.skill || SIZE_ORDER[effectiveSize(c.size)] < SIZE_ORDER[m.op.tailleMin]) continue;
-    const objet = dataLabel(passivePartLine(m, 0, cat).label);
-    veilles.set(objet, [...(veilles.get(objet) ?? []), m]);
+    const { ref, label } = passivePartLine(m, 0, cat);
+    const cle = ref ? `${ref.category}/${ref.id}` : label;
+    veilles.set(cle, [...(veilles.get(cle) ?? []), m]);
   }
-  return [...veilles].map(([objet, donnees]) => {
+  return [...veilles.values()].map((donnees) => {
     const { src } = donnees[0];
     const message = src?.category === 'qualities' ? entreeDe('qualities', src.id, cat)?.rune?.message : undefined;
     const gravures = donnees.flatMap((m) => m.gravure ?? []);
     const phrase = message && donnees.length >= message.phrase ? gravures.find((g) => g.phrase)?.phrase : undefined;
     return {
-      objet, bruyante: donnees.some(({ op }) => op.op === 'sentinelle' && op.bruyante), ...(phrase ? { phrase: dataLabel(phrase) } : {}),
+      objet: dataLabel(passivePartLine(donnees[0], 0, cat).label), bruyante: donnees.some(({ op }) => op.op === 'sentinelle' && op.bruyante), ...(phrase ? { phrase: dataLabel(phrase) } : {}),
       graveurs: message && donnees.length >= message.graveur ? [...new Set(gravures.map((g) => g.par))] : [],
     };
   });

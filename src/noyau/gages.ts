@@ -11,14 +11,14 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { semainesCompletes } from '../engine/clock';
 import { conscienceDe, gagesHebdo } from '../engine/gages';
 import { actorStatus } from '../engine/social';
-import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
+import { entreeDeFait, faitDeGages } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { fromBrass, toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { faitsDuMouvement, payerUnHerosDeLaCompagnie } from './bourseFlow';
+import { faitsDesGagesPayes, payerUnHerosDeLaCompagnie } from './bourseFlow';
 import { compagnieDeLaPlace, effectifDesVoyageurs, herosPlaces, placeDuHeros, sedentairesParmi, type VoyageursDuTrajet } from './compagnies';
 import { applyEffects, jouerFlowEntier } from './combatEffects';
 import type { CombatHook } from './combatHooks';
@@ -79,8 +79,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJourna
       const { dangereuse: _payee, ...contrat } = gages;
       return { ...h, gages: { ...contrat, payeeJusqua: semaine } };
     }));
-    const brass = toBrass(montant);
-    faits.push(...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(place.heros, faitDArgent(place.heros, brass)), entreeDeFait(place.heros, faitDeGages(place.heros, brass)));
+    faits.push(...faitsDesGagesPayes(get(), debits, place.heros, montant));
   }
   return faits;
 }

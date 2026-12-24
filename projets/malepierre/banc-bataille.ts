@@ -15,7 +15,7 @@ reglerUnePreference(null, 'combat-cadence', 'auto');
 for (const graine of [1, 2, 3]) {
   const o = ouvrir(graine);
   leverLaBande(o, EFFECTIF);
-  const { adversaire } = leverLaBandeAdverse(o, EFFECTIF);
+  const adversaire = leverLaBandeAdverse(o, EFFECTIF);
   try {
     let total = 0;
     let maximum = 0;

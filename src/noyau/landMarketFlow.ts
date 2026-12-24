@@ -13,20 +13,17 @@
  * Salzenmund 71 ; MyEdO/game#7473
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { IdDeCompagnie } from './designations';
-import { battleRng } from './battleRng';
-import { commerceDuLieu, lieuDuGroupe, marcheDuLieu, visiblePlaces } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, marcheDuLieu } from './worldMap';
 import { peutTenter, refusPersonneNePeutTenter, testValue } from '../engine/skills';
-import { estJete } from '../engine/tests';
-import { rollMerchantOpposition } from '../engine/seaVoyage';
+import { estJete, type TestResult } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { Applique } from '../engine/faits';
-import { rollDice, type RNG } from '../engine/dice';
+import { DE_CENT } from '../engine/dice';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { natureAuLieu } from '../engine/contrebande';
 import type { TestDesigne } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { ouvrirEtal, rangerLEtal, type EtalPose, type EtatDeLEtal } from './etalLotFlow';
+import { ouvrirEtal, ouvrirLeLot, rangerLEtal, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import { confierLaSuite, sequenceEnAttente } from './combatEffects';
 import { controlerALEntree } from './controleDeCargaison';
 import { chainStep } from './enchainerEtape';
@@ -34,6 +31,7 @@ import { composeRollLabel, monoStep, openPartyTest, openWorldTest, ouvrirLEtape,
 import { compteurDeSequence } from './cascade';
 import { ecrireAuLieu } from './etatsDesLieux';
 import type { BuiltCascadeStep } from './stepBrand';
+import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import {
@@ -47,6 +45,7 @@ import {
   entreesDuNegoce,
   issueDuNegoce,
   issueFigee,
+  jetDeLOpposant,
   entreesDuPrixTelQuel,
   oppositionDuMarchand,
   porteurDuChoix,
@@ -70,12 +69,9 @@ import {
 import {
   type LandMarketProfile,
   availabilityPct,
-  biensDeLaRumeur,
-  MULT_DES_RUMEURS,
+  hasCommerce,
   rangeeDeRumeur,
-  SENS_DE_RUMEUR,
   tradeRumourApplies,
-  rollFindMerchant,
   rollCargoQuantity,
   rollRandomLandCargo,
   landCargoBasePrice,
@@ -87,13 +83,10 @@ import {
   minCargoEnc,
   wineEvalDifficulty,
   wineEvalReveal,
-  rollTradeRumour,
   gossipRule,
-  type TableDeRumeurs,
   type TradeRumour,
   tradeRumourMult,
   type QualiteSecreteDuVin,
-  rollPresence,
 } from '../engine/landCargo';
 import { demasqueLeFaux } from '../engine/fauxEtMorts';
 import { isOutOfAction } from '../engine/conditions';
@@ -115,6 +108,7 @@ import { bulkCarriers, faitsDeCargaison, lotDeCargaison, persistCarriersCargo, p
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
 
 import { refuserGeste } from './refusVisible';
+import { entendreUneRumeur } from './rumeursDeCommerce';
 import type { Jeu } from './etat';
 import { avecSigne } from '../lib/avecSigne';
 import type { TermesDuNegoce } from '../engine/bargain';
@@ -125,7 +119,7 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDePiste, entreeDeRefus, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Une offre d'achat générée à l'étape (l.36-42) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
@@ -182,7 +176,7 @@ export function currentMarket(get: () => EtatDeLEtal): { placeId: IdDeLieu; labe
 }
 
 /** Génère les offres d'ACHAT à l'arrivée (MSRC 13 l.22-42) : disponibilité en 2 temps — d'abord une CHANCE de
- *  trouver un marchand ((Taille+Richesse)×10 %, `rollFindMerchant`), puis la TAILLE de chaque cargaison
+ *  trouver un marchand ((Taille+Richesse)×10 %, `availabilityPct`), puis la TAILLE de chaque cargaison
  *  (`rollCargoQuantity`). Un Emplacement « Commerce » ajoute une cargaison ALÉATOIRE de la table saisonnière. L'étal
  *  s'ouvre une fois clos le contrôle des lots repris sur place (`controlerALEntree`). */
 export function ouvrirLeMarche(get: Get, set: Set): void {
@@ -190,7 +184,7 @@ export function ouvrirLeMarche(get: Get, set: Set): void {
   if (refus) return void refuserGeste(get, set, refus);
   if (controlerALEntree(get, set, [{ verbe: 'ouvrirLeMarche' }])) return;
   const { placeId, label } = garanti(currentMarket(get), 'marche', 'marché du lieu');
-  ouvrirEtal(get, set, 'land', placeId, `Halle — ${label}`);
+  ouvrirEtal(get, set, 'land', placeId, t('lm.halle', { lieu: label }));
 }
 
 /** Refus de `ouvrirLeMarche` : le lieu où se tient le groupe n'a pas de marché (`MapPlace.market`), ou ne commerce pas
@@ -201,47 +195,41 @@ export function refusDuMarche(s: Jeu): RaisonDuRefus | null {
   return commerceDuLieu(ici, conditionCtxDe(s)) ? null : { motif: 'sansCommerce', qui: dataLabel(ici.label) };
 }
 
-/** L'offre `id` de la cargaison `cargo` : sa quantité puis son prix de base, chaque dé nommé ; `null` sans quantité.
- *  MSRC 13 l.36-42, l.80-104 */
-function tirerLOffre(
-  id: string, cargo: CargoDef, season: Season, market: LandMarketProfile, rng: RNG, phase: (label: string) => void, cat: Catalogue,
-): LandOffer | null {
-  phase(t('lm.de.quantite', { cargaison: cargo.label }));
-  const { enc } = rollCargoQuantity(market, rng);
+/** L'offre `id` de la cargaison `cargo` : sa quantité puis son prix de base, dont le dé, pour un vin, est celui de sa qualité
+ *  secrète et n'est lu que du MJ ; `null` sans quantité. MSRC 13 l.36-42, l.80-104 */
+function tirerLOffre(id: string, cargo: CargoDef, season: Season, market: LandMarketProfile, tirer: TirerAuLot, cat: Catalogue): LandOffer | null {
+  const { enc } = rollCargoQuantity(market, (spec) => tirer({ id: `quantite-${id}`, label: t('lm.de.quantite', { cargaison: cargo.label }), spec }));
   if (enc <= 0) return null;
-  phase(t('lm.de.prix', { cargaison: cargo.label }));
-  const prix = landCargoBasePrice(cargo, season, market, rng, cat);
+  const prix = landCargoBasePrice(cargo, season, market, (spec) => tirer({ id: `prix-${id}`, label: t('lm.de.prix', { cargaison: cargo.label }), spec, ...(cargo.wine ? { auMJ: true } : {}) }), cat);
   return { id, cargoId: cargo.id, label: cargo.label, enc, ...prix, wine: !!prix.qualiteSecreteDuVin };
 }
 
-/** Le GÉNÉRATEUR de la halle : tout son aléa vient du `rng` reçu, et chaque dé DIT ce qu'il décide
- *  (`phase`) — c'est ce qui le rend posable dans la fenêtre de lot (#1426), sans rien changer d'autre. */
-function genererHalle(get: () => EtatDeLEtal, set: (pose: EtalPose) => void, rng: RNG, phase: (label: string) => void): void {
-  const cur = currentMarket(get);
-  if (!cur) return;
-  const { catalogue: cat, gameTime } = get();
+/** Le GÉNÉRATEUR de la halle. MSRC 13 l.22-42 */
+function genererHalle(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot | null {
+  const cur = currentMarket(() => s);
+  if (!cur) return null;
+  const { catalogue: cat, gameTime } = s;
   const season = currentSeason(gameTime, cat);
   const { market } = cur;
-  phase(`Présence d’un marchand (≤ ${availabilityPct(market, cat)})`);
-  const find = rollFindMerchant(market, rng, cat);
-  const offers: LandOffer[] = [];
-  const addOffer = (cargoId: string) => {
-    const cargo = findCargoById(cargoId, cat);
-    if (!cargo || offers.some((o) => o.cargoId === cargoId)) return;
-    const offre = tirerLOffre(cargoId, cargo, season, market, rng, phase, cat);
-    if (offre) offers.push(offre);
-  };
-  // Marchandises LOCALES (colonne Produits) : un marqueur de l'Index (`echangeable: false`) n'est pas
-  // résolu par `findCargoById`, donc il n'ouvre aucune offre.
-  if (find.localFound) for (const id of market.produits.filter((p) => findCargoById(p, cat))) addOffer(id);
-  // « Commerce » (l.32-34) : une cargaison ALÉATOIRE de la table saisonnière en plus.
-  if (find.randomFound) { phase('Cargaison de Commerce'); addOffer(rollRandomLandCargo(season, rng, cat).id); }
+  const seuil = availabilityPct(market, cat);
+  const local = tirer({ id: 'marchand', label: t('lm.de.marchand', { seuil }), spec: DE_CENT }) <= seuil;
+  const dePassage = hasCommerce(market, cat) && tirer({ id: 'marchand-de-commerce', label: t('lm.de.marchandDeCommerce', { seuil }), spec: DE_CENT }) <= seuil;
+  // Un marqueur de l'Index (`echangeable: false`) n'est pas résolu par `findCargoById`, donc il n'ouvre aucune offre.
+  const cargaisons = new Map((local ? market.produits : []).flatMap((id) => { const cargo = findCargoById(id, cat); return cargo ? [[id, cargo] as const] : []; }));
+  if (dePassage) {
+    const cargo = rollRandomLandCargo(season, (spec) => tirer({ id: 'commerce', label: t('lm.de.commerce'), spec }), cat);
+    cargaisons.set(cargo.id, cargo);
+  }
+  const offers = [...cargaisons.values()].flatMap((cargo) => tirerLOffre(cargo.id, cargo, season, market, tirer, cat) ?? []);
   // Identité de HALLE (#371) : hôte + décor. Défaut partagé au catalogue `marche` (`lieux-services.json`),
   // surchargé PAR LIEU par le profil de marché — la halle a un visage et une voix comme le marchand.
   const marcheDef = entreeDeLaCollection(cat['lieux-services.json'] ?? [], 'marche', cat);
   const hostLine = market.hostLine ?? marcheDef?.hostLine;
   const backdrop = (market.backdrop ?? marcheDef?.backdrop)?.id;
-  set({ landMarket: { placeId: cur.placeId, label: cur.label, market: structuredClone(market), offers, hostLine, backdrop } }); // #2097
+  return { offres: offers, poser: (get, set) => {
+    set({ landMarket: { placeId: cur.placeId, label: cur.label, market: structuredClone(market), offers, hostLine, backdrop } }); // #2097
+    apresHalle(get, set);
+  } };
 }
 
 /** Ce qui SUIT l'étal : le Test de Ragot des rumeurs commerciales. Il ne s'ouvre qu'une fois l'étal
@@ -298,39 +286,38 @@ const statutDeContrebande = (id: string, cat: Catalogue) =>
 /** Le statut de la cargaison trouvée sous le manteau et les cargaisons où la tirer : ceux de la rumeur d'offre du lieu, sinon
  *  un d100 de présence, un statut du générateur, et les cargaisons que le lieu déclare sous ce statut, à défaut celles du
  *  générateur ; `null` : rien à vendre. Salzenmund 71 l.43, l.47, l.71-81 */
-function tirerLeStatut(s: Jeu, st: LandMarketState, rng: RNG, phase: (label: string) => void, cat: Catalogue) {
+function tirerLeStatut(s: Jeu, st: LandMarketState, tirer: TirerAuLot, cat: Catalogue) {
   const { recherche, generateur } = cat['contrebande.json'];
   const rumeur = rumeurDOffre(s, st);
   if (rumeur) {
     const offre = garanti(rangeeDeRumeur(rumeur.rangee, 'contrebande.json', cat)?.offre, rumeur.rangee, 'offre de la rumeur du milieu');
     return { statut: statutDeContrebande(offre.statut.id, cat), cargaisons: offre.cargaisons };
   }
-  phase(t('lm.de.presence'));
-  if (!rollPresence(st.market, rng, recherche, cat)) return null;
-  phase(t('lm.de.statut'));
-  const statut = findTableEntry(generateur.entries, rollDice(deDeLaTableTiree(generateur), rng));
+  const seuil = availabilityPct(st.market, cat, recherche);
+  if (tirer({ id: 'presence', label: t('lm.de.presence', { seuil }), spec: DE_CENT }) > seuil) return null;
+  const statut = findTableEntry(generateur.entries, tirer({ id: 'statut', label: t('lm.de.statut'), spec: deDeLaTableTiree(generateur) }));
   const duLieu = (st.market.trafic ?? []).filter((x) => x.statut.id === statut.id).flatMap((x) => x.cargaisons);
   return { statut, cargaisons: duLieu.length ? duLieu : statut.cargaisons };
 }
 
 /** Le GÉNÉRATEUR de l'étal du milieu : l'offre de contrebande de la recherche remplace la précédente parmi celles de la halle.
  *  Salzenmund 71 l.43, l.71-81 */
-function genererLeMilieu(get: () => EtatDeLEtal, set: (pose: EtalPose) => void, rng: RNG, phase: (label: string) => void): void {
-  const s = get();
+function genererLeMilieu(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot | null {
   const st = s.landMarket;
-  if (!st) return;
+  if (!st) return null;
   const cat = s.catalogue;
-  const tire = tirerLeStatut(s, st, rng, phase, cat);
-  const offers = st.offers.filter((o) => o.statut === undefined);
-  if (tire) {
-    const { statut, cargaisons } = tire;
-    phase(t('lm.de.cargaison', { statut: statut.label }));
-    const { cargaison, nature } = cargaisons[cargaisons.length > 1 ? rng.int(1, cargaisons.length) - 1 : 0];
+  const tire = tirerLeStatut(s, st, tirer, cat);
+  const offres = tire ? [tire].flatMap(({ statut, cargaisons }): LandOffer[] => {
+    const rang = cargaisons.length > 1 ? tirer({ id: 'cargaison', label: t('lm.de.cargaison', { statut: statut.label }), spec: { n: 1, sides: cargaisons.length } }) : 1;
+    const { cargaison, nature } = cargaisons[rang - 1];
     const cargo = garanti(findCargoById(cargaison.id, cat), cargaison.id, 'cargaison de contrebande');
-    const offre = tirerLOffre(`${statut.id}:${cargo.id}`, cargo, currentSeason(s.gameTime, cat), st.market, rng, phase, cat);
-    if (offre) offers.push({ ...offre, statut: statut.id, nature: nature.id });
-  }
-  set({ landMarket: { ...st, offers } });
+    const offre = tirerLOffre(`${statut.id}:${cargo.id}`, cargo, currentSeason(s.gameTime, cat), st.market, tirer, cat);
+    return offre ? [{ ...offre, statut: statut.id, nature: nature.id }] : [];
+  }) : [];
+  return { offres, poser: (get, set) => {
+    set({ landMarket: { ...st, offers: [...st.offers.filter((o) => o.statut === undefined), ...offres] } });
+    apresLeMilieu(get, set);
+  } };
 }
 
 /** Ce qui SUIT l'étal du milieu : la rumeur d'offre qu'il vient de servir s'éteint, puis le Test de Ragot des rumeurs du
@@ -347,36 +334,6 @@ function apresLeMilieu(get: Get, set: Set): void {
     difficulty: s.catalogue['contrebande.json'].rumeurs.ragot,
     stake: combatStakeRef(MILIEU_GOSSIP_KIND, undefined, s.catalogue),
   }, MILIEU_GOSSIP_KIND, { lieu: st.placeId });
-}
-
-/** Génère une RUMEUR CROSS-LIEU (MSRC 13 l.180) qu'entend `auteur` : tire un AUTRE Lieu à `market` de la carte que la
- *  compagnie `porteur` connaît (`visiblePlaces`), puis une rangée de `table`, une rumeur par sens qu'elle dit
- *  (`biensDeLaRumeur`). Ajoutée au board persistant `store.tradeRumours`, dédupliquée par porteur : même table, même sens,
- *  même Lieu et mêmes biens ne s'empilent pas. Rend les pistes, ou le constat qu'aucune rumeur neuve ne circule. Générateur
- *  commercial UNIQUE de la halle, du milieu, du Ragot d'auberge et de la route. MSRC 13 l.180 ; EDOC 08 l.153 ;
- *  Salzenmund 71 l.98-113 ; MyEdO/game#7023 */
-export function generateTradeRumour(
-  get: Get, set: Set, { auteur, porteur }: { auteur: Combatant; porteur: IdDeCompagnie }, currentPlaceId: IdDeLieu | null, rng: RNG,
-  table: TableDeRumeurs = 'land-cargo.json',
-): Applique {
-  const { worldMap: map, catalogue: cat } = get();
-  const sansRumeur: Applique = [entreeDeSansObjet(nomDe(auteur), { motif: 'sansRumeurNeuve' })];
-  const targets = (map ? visiblePlaces(map, conditionCtxDe(get(), porteur)) : []).filter((p) => p.market && p.id !== currentPlaceId);
-  if (targets.length === 0) return sansRumeur;
-  const target = targets[rng.int(0, targets.length - 1)];
-  const row = rollTradeRumour(table, rng, cat);
-  const board = get().tradeRumours;
-  const neuves = SENS_DE_RUMEUR.flatMap((sens): TradeRumour[] => {
-    const biens = biensDeLaRumeur(row, sens);
-    if (!biens || board.some((r) => r.table === table && r.sens === sens && r.porteur === porteur && r.placeId === target.id && r.biens.join(',') === biens.join(','))) return [];
-    return [{ porteur, placeId: target.id, biens: [...biens], mult: MULT_DES_RUMEURS[table], table, rangee: row.id, sens, heardDay: dayIndex(get().gameTime) }];
-  });
-  if (!neuves.length) return sansRumeur;
-  set({ tradeRumours: [...board, ...neuves] });
-  return neuves.map((r) => entreeDePiste({
-    genre: 'rumeur', biens: r.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: target.id, nom: dataLabel(target.label) },
-    ...(r.table === 'contrebande.json' ? { milieu: r.sens } : {}),
-  }));
 }
 
 /** Refus d'évaluer l'offre `offreId` (MSRC 13 l.95) : hors de la halle, offre absente, lot qui n'est pas du vin, vin déjà évalué, personne qui puisse tenter l'Évaluation (`appraiseRefus`) ; `null` sinon.
@@ -494,7 +451,7 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
 }
 
 /** L'achat qu'une étape de Marchandage d'achat porte (`meta`), ou que le chemin sans marchandeur conclut. */
-interface AchatALaHalle { porteurId: string; offreId: string; want: number }
+export interface AchatALaHalle { porteurId: string; offreId: string; want: number }
 
 const achatDeLEtape = (step: Pick<CascadeStep, 'meta'>): AchatALaHalle => ({
   porteurId: String(step.meta?.porteurId ?? ''), offreId: String(step.meta?.offreId ?? ''), want: Number(step.meta?.want ?? 0),
@@ -581,18 +538,34 @@ export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCarg
   const devis = devisDAchatDeCargaison(get(), porteurId, offreId, enc, cat);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return; }
   const achat: AchatALaHalle = { porteurId, offreId, want: devis.enc };
-  const rng = battleRng();
   const best = marchandeurDuGroupe(get().party, cat);
-  const merchant = rollMerchantSkill(rng, cat); // MSRC 13 l.129
   const consignee = devis.offre.marchandage ?? (termesDAchatALaHalle(get(), devis.offre, devis.enc, cat).sansMarchandage ? { pct: 0 } : undefined);
   if (!best || consignee) {
     log(get, set, conclureLAchatALaHalle(get, set, achat, consignee ? { pct: consignee.pct, negociateur: null } : sansMarchandeur()));
     return;
   }
-  const meta = { ...achat, opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), t('cargo.leMarchand')) };
-  const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best.actor), cat);
-  ouvrirLEtape(get, set, plein.refus ? marchandageDAchatALaHalle(get(), meta, cat)
-    : etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
+  ouvrirLeLot(get, set, { cible: 'achatALaHalle', ...achat }, t('cargo.leMarchand'));
+}
+
+/** Le marchand de rencontre, nommé `label`, sa valeur de Marchandage au lot, et son jet. MSRC 13 l.129 */
+function opposantDeRencontre(label: PlayerText, tirer: TirerAuLot, cat: Catalogue): { label: PlayerText; jet: TestResult } {
+  const valeur = rollMerchantSkill((spec) => tirer({ id: 'competence', label: t('cargo.de.competence'), spec, auMJ: true }), cat);
+  return { label, jet: jetDeLOpposant({ label, valeur }, tirer, cat) };
+}
+
+/** Les dés du marchand d'un achat à la halle, puis le choix du marchandeur, ou le Marchandage d'office d'une bourse qui ne
+ *  couvre pas le prix plein. MSRC 13 l.127-129 */
+function genererLAchat(s: EtatDeLEtal, { porteurId, offreId, want }: AchatALaHalle, tirer: TirerAuLot): RenduDuLot {
+  const { catalogue: cat } = s;
+  const { label, jet } = opposantDeRencontre(t('cargo.leMarchand'), tirer, cat);
+  const achat: AchatALaHalle = { porteurId, offreId, want };
+  return { poser: (get, set) => {
+    const best = garanti(marchandeurDuGroupe(get().party, cat), offreId, 'marchandeur de l’achat');
+    const meta = { ...achat, opposed: oppositionDuMarchand(jet, label) };
+    const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best.actor), cat);
+    ouvrirLEtape(get, set, plein.refus ? marchandageDAchatALaHalle(get(), meta, cat)
+      : etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
+  } };
 }
 
 const LAND_BUY_CHOICE_KIND = 'halle-achat-choix';
@@ -672,7 +645,7 @@ const LAND_SELL_BUYER_KIND = 'acheteurATerre';
 const LAND_SELL_HALF_KIND = 'halle-vente-moitie';
 
 /** La vente qu'une étape de Marchandage de vente ou de conclusion porte (`meta`). */
-interface VenteALaHalle { lotId: IdDeCargaison; sellEnc: number }
+export interface VenteALaHalle { lotId: IdDeCargaison; sellEnc: number }
 
 const venteDeLEtape = (step: Pick<CascadeStep, 'meta'>): VenteALaHalle => ({ lotId: String(step.meta?.lotId ?? ''), sellEnc: Number(step.meta?.sellEnc ?? 0) });
 
@@ -779,15 +752,21 @@ function ouvrirLeMarchandageDeVente(get: Get, set: Set, lotId: IdDeCargaison, se
   const cat = s.catalogue;
   if (!s.landMarket || !lotDeCargaison(s, lotId, cat)) return;
   const vente: VenteALaHalle = { lotId, sellEnc };
-  const rng = battleRng();
-  const best = marchandeurDuGroupe(get().party, cat);
-  const merchant = rollMerchantSkill(rng, cat);
-  if (!best) {
+  if (!marchandeurDuGroupe(get().party, cat)) {
     ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), vente, sansMarchandeur(), undefined, cat), t('cargo.conclusionDeVente'));
     return;
   }
-  const opposition = { opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), t('cargo.lAcheteur')) };
-  ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), vente, sansMarchander(best.actor), opposition, cat), t('cargo.conclusionDeVente'));
+  ouvrirLeLot(get, set, { cible: 'venteALaHalle', ...vente }, t('cargo.lAcheteur'));
+}
+
+/** Les dés de l'acheteur d'une vente à la halle, puis sa conclusion à la Mise à prix. MSRC 13 l.129, l.158 */
+function genererLaVente(s: EtatDeLEtal, { lotId, sellEnc }: VenteALaHalle, tirer: TirerAuLot): RenduDuLot {
+  const { catalogue: cat } = s;
+  const { label, jet } = opposantDeRencontre(t('cargo.lAcheteur'), tirer, cat);
+  return { poser: (get, set) => {
+    const best = garanti(marchandeurDuGroupe(get().party, cat), lotId, 'marchandeur de la vente');
+    ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), { lotId, sellEnc }, sansMarchander(best.actor), { opposed: oppositionDuMarchand(jet, label) }, cat), t('cargo.conclusionDeVente'));
+  } };
 }
 
 const LAND_SELL_BARGAIN_KIND = 'halle-vente-marchandage';
@@ -892,19 +871,19 @@ export const TABLES = {
   appliers: {
     [LAND_GOSSIP_KIND]: (get, set, step, hero) => {
       if (!step.result?.success || !hero) return {};
-      return { applique: generateTradeRumour(get, set, { auteur: hero, porteur: get().compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur commerciale'), battleRng()) };
+      return { applique: entendreUneRumeur(get, set, { auteur: hero, porteur: get().compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur commerciale')) };
     },
     [MILIEU_SEARCH_KIND]: (get, set, step) => {
       if (!step.result) return {};
       const lieu: IdDeLieu = garanti(step.meta?.lieu, step.id, 'lieu de la recherche');
       ecrireAuLieu(get, set, 'recherchesDuMilieu', lieu, () => dayIndex(get().gameTime));
       const st = get().landMarket;
-      if (step.result.success && st) chainStep(get, () => ouvrirEtal(get, set, 'milieu', st.placeId, t('lm.etalDuMilieu', { lieu: st.label })));
+      if (step.result.success && st) chainStep(get, () => ouvrirLeLot(get, set, { cible: 'milieu' }, t('lm.etalDuMilieu', { lieu: st.label })));
       return {};
     },
     [MILIEU_GOSSIP_KIND]: (get, set, step, hero) => {
       if (!step.result?.success || !hero) return {};
-      return { applique: generateTradeRumour(get, set, { auteur: hero, porteur: get().compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur du milieu'), battleRng(), 'contrebande.json') };
+      return { applique: entendreUneRumeur(get, set, { auteur: hero, porteur: get().compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur du milieu'), 'contrebande.json') };
     },
     [LAND_WINE_EVAL_KIND]: (get, set, step, actor) => {
       if (!step.result) return {};
@@ -987,8 +966,10 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'annonces', readonly [typeof LAND_BUY_BARGAIN_KIND, typeof LAND_SELL_BARGAIN_KIND]>,
   generateursDEtal: {
-    land: { gen: genererHalle, apres: apresHalle },
-    milieu: { gen: genererLeMilieu, apres: apresLeMilieu },
+    land: { gen: genererHalle },
+    milieu: { gen: genererLeMilieu },
+    achatALaHalle: { gen: genererLAchat },
+    venteALaHalle: { gen: genererLaVente },
   },
   clotures: {
     /** L'étal après le contrôle — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y confie. MyEdO/game#7473 */

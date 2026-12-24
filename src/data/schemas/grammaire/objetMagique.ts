@@ -20,18 +20,18 @@ export const protectriceMajoreeSchema = structureDuDomaine(nommerChamps(z.strict
   contre: { label: 'Contre', hint: 'Vide, contre toute attaque' },
 }), admission('la majoration de l’Atout Protectrice : seule la capacité d’une Qualité la déclare'));
 
-/** ADE II 04 l.368, l.370, l.395 */
-export const sauvegardeDObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** ADE II 04 l.368, l.370, l.395 ; SKC 23 l.33 */
+export const sauvegardeSchema = nommerChamps(z.strictObject({
   faces: z.number(),
   sens: enumNomme({ auMoins: 'au moins', auPlus: 'au plus' }),
   indice: z.number(),
-  contre: enumNomme({ projectileMagique: 'Projectile magique' }).optional(),
+  contre: enumNomme({ projectileMagique: 'Projectile magique', nonMagique: 'Coup non magique' }).optional(),
 }), {
   faces: { label: 'Faces du dé' },
   sens: { label: 'Sens' },
   indice: { label: 'Indice' },
-  contre: { label: 'Contre', hint: 'Vide, contre toute attaque qui touche où la pièce est portée' },
-}), admission('le dé qui fait ignorer un coup : seule la capacité d’une Qualité le déclare'));
+  contre: { label: 'Contre', hint: 'Vide, contre toute attaque ; d’une pièce d’armure, celle qui touche où elle est portée' },
+});
 
 /** ADE II 04 l.147 */
 export const severiteDesCritiquesSchema = structureDuDomaine(nommerChamps(z.strictObject({

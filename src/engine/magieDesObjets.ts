@@ -11,7 +11,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, dayIndex } from './clock';
-import { evalCondition, type MagieEnLecture } from './flowCore';
+import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
 import { itemLabel, recomputeLoadout } from './items';
 import { loseWounds } from './conditions';
@@ -40,6 +40,19 @@ const qualitesQuiEndorment = (it: ItemInstance, cat: Catalogue): Qualite[] =>
 /** La Qualité posée `q` est-elle échue à la minute `a` ? ADE II 04 l.163, l.293 */
 const echue = ({ jusquA }: QualityInstance, a: number): boolean => jusquA !== undefined && jusquA <= a;
 
+/** La Condition `condition` de la magie de `it`, que tient `c`, est-elle remplie sous `ou` ; `arg` : l'argument de la
+ *  Qualité qui la porte. ADE II 04 l.159-167 ; SHP 06 l.23 */
+export function sousSaMagie(condition: Condition, c: Combatant, it: Pick<ItemInstance, 'identified' | 'tenuDepuis'>, ou: CirconstancesDeLaMagie, cat: Catalogue, arg?: string): boolean {
+  const aujourdhui = dayIndex(ou.gameTime);
+  const magie: MagieEnLecture = {
+    arg,
+    pleinAir: ou.pleinAir,
+    motPrononce: it.identified !== false && peutParler(c, cat),
+    joursDeRespect: (dieu) => aujourdhui - (priestCult(c, cat) === dieu ? c.dernierPeche ?? -Infinity : it.tenuDepuis?.jour ?? aujourdhui),
+  };
+  return evalCondition(condition, { flags: {}, gameTime: ou.gameTime, magie }, cat);
+}
+
 /** L'état de `it`, que tient `c`, sous `ou` : ses Qualités, depuis quand il le tient, et la Particularité qui l'endort. */
 function etatDeLaMagie(c: Combatant, it: ItemInstance, ou: CirconstancesDeLaMagie, cat: Catalogue): Pick<ItemInstance, 'qualities' | 'tenuDepuis' | 'magieEndormie'> {
   const durables = it.qualities.filter((q) => !echue(q, ou.gameTime) || entreeDe('qualities', q.id, cat)?.subType === 'particularite');
@@ -48,15 +61,9 @@ function etatDeLaMagie(c: Combatant, it: ItemInstance, ou: CirconstancesDeLaMagi
   const aujourdhui = dayIndex(ou.gameTime);
   const tenuDepuis = !enJeu.some((q) => q.data.magieSi) ? undefined
     : it.tenuDepuis?.porteur === c.id ? it.tenuDepuis : { porteur: c.id, jour: aujourdhui };
-  const magie = (arg: string | undefined): MagieEnLecture => ({
-    arg,
-    pleinAir: ou.pleinAir,
-    motPrononce: it.identified !== false && peutParler(c, cat),
-    joursDeRespect: (dieu) => aujourdhui - (priestCult(c, cat) === dieu ? c.dernierPeche ?? -Infinity : tenuDepuis?.jour ?? aujourdhui),
-  });
   const cause = enJeu.find(({ instance, data }) => (data.subType === 'particularite' && echue(instance, ou.gameTime))
     || (data.entretien !== undefined && it.nourriLe !== matinDe(ou.gameTime, cat))
-    || (data.magieSi !== undefined && !evalCondition(data.magieSi, { flags: {}, gameTime: ou.gameTime, magie: magie(instance.arg) }, cat)));
+    || (data.magieSi !== undefined && !sousSaMagie(data.magieSi, c, { ...it, tenuDepuis }, ou, cat, instance.arg)));
   return { qualities, tenuDepuis, magieEndormie: cause?.instance.id };
 }
 
@@ -166,7 +173,7 @@ export function nourrirLesObjets(c: Combatant, depuis: number, a: number, sortie
   for (let matin = matinDe(depuis, cat) + 1; matin <= matinDe(a, cat); matin++) for (const { it, qualite, du } of affames) {
     const cout = it.nourriLe === matin - 1 ? du.blessures : du.reprise;
     if (c.wounds.current <= cout) continue;
-    loseWounds(c, cout, null, sortie, 'sans', cat, undefined, { entite: { kind: 'qualite', id: qualite } });
+    loseWounds(c, cout, null, sortie, 'sans', cat, undefined, { entite: { kind: 'qualite', id: qualite } }); // ADE II 04 l.172
     it.nourriLe = matin;
     nourri = true;
   }

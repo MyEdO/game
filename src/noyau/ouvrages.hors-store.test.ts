@@ -15,7 +15,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { interludeEnVue } from './interludeEnVue';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { draineEtapes, jetSansEffet, poseSansEffet, type ChoisitCle } from './cascade.testkit';
-import { clore, outiller, pratiquer } from './interlude.testkit';
+import { clore, expertDeTest, outiller, pratiquer } from './interlude.testkit';
 import { articlesACommander, inventionsPlanifiees, ouvrageEnCours, ouvrageVise, refusDAbandonner, refusDeLaComposition } from './verdictsDInterlude';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 
@@ -44,7 +44,7 @@ function ouvrir(banc: Banc): void {
 
 /** Un inventeur 5e outillé, l'intermède ouvert sur trois semaines. */
 function inventeur(catalogue = CAT): Banc {
-  const h = withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat-5e', label: 'H', seed: 7464 }), progression: '5e' as const, expertConnu: true as const }, { gold: 500, silver: 0, brass: 0 }, idsDeTest);
+  const h = withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat-5e', label: 'H', seed: 7464 }), progression: '5e' as const, expertConnu: expertDeTest() }, { gold: 500, silver: 0, brass: 0 }, idsDeTest);
   h.skills.push({ id: 'metier', spec: 'ingenieur', characteristic: 'dexterite', advances: 10 });
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, catalogue, etat: { party: [outiller(h)], screen: 'interlude', bank: [] } });
   ouvrir(banc);

@@ -1150,7 +1150,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 131,
-      "note": "MDG 15 l.144-145"
+      "note": "MDG 15 l.139"
     }
   },
   {
@@ -1745,7 +1745,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 132,
-      "note": "MDG 15 l.197-198 (albatros, −2d10/−1d10) et l.230-232 (feu bleu, +2d10/+1d10)"
+      "note": "MDG 15 l.157 (albatros, −2d10/−1d10) et l.173 (feu bleu, +2d10/+1d10)"
     }
   },
   {
@@ -1762,7 +1762,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.258"
+      "note": "MDG 15 l.257"
     }
   },
   {
@@ -1779,7 +1779,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.259"
+      "note": "MDG 15 l.258"
     }
   },
   {
@@ -1881,7 +1881,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.89 (règle) ; tableau l.132-189"
+      "note": "MDG 15 l.89 (règle) ; tableau l.132-154"
     }
   },
   {
@@ -1898,7 +1898,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.129 (règle) ; tableau l.239-263"
+      "note": "MDG 15 l.129 (règle) ; tableau l.239-262"
     }
   },
   {
@@ -2242,6 +2242,23 @@
     }
   },
   {
+    "id": "pointage-test",
+    "type": "stakes",
+    "label": "Pointage",
+    "cascade": "flux",
+    "template": "Réussi : le tir part sans pénalité. Raté : il part, avec −10 par DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "visee-mecanique",
+      "type": "quality"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 104,
+      "note": "DPG 27 l.133"
+    }
+  },
+  {
     "id": "mer-panne-de-vapeur",
     "type": "stakes",
     "label": "Panne de Vapeur",
@@ -2323,7 +2340,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643 ; MDG 15 l.255"
+      "note": "MDG 13 l.641-643 ; MDG 15 l.254"
     }
   },
   {
@@ -2341,6 +2358,159 @@
       "book": "mer-des-griffes",
       "page": 99,
       "note": "Panne de Vapeur, MDG 12 l.324-349"
+    }
+  },
+  {
+    "id": "vol-vent-force",
+    "type": "stakes",
+    "label": "Force du vent",
+    "cascade": "voyage",
+    "template": "Fixe la vitesse de l’appareil et décide s’il peut décoller.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-vent-direction",
+    "type": "stakes",
+    "label": "Direction du vent",
+    "cascade": "voyage",
+    "template": "Arrière, le vent pousse ; contraire, il freine ; de côté, il demande un louvoyage.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-revue-du-vent",
+    "type": "stakes",
+    "label": "Revue du vent",
+    "cascade": "voyage",
+    "template": "Le vent tient, ou change d’un cran.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 07 l.21"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-guet",
+    "type": "stakes",
+    "label": "Guet du ciel",
+    "cascade": "voyage",
+    "template": "Réussi : si la tempête se lève, l’appareil peut se poser avant qu’elle ne le touche.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "perception",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-decollage",
+    "type": "stakes",
+    "label": "Décollage",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.31"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage",
+    "type": "stakes",
+    "label": "Atterrissage",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.31"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage-dans-la-tempete",
+    "type": "stakes",
+    "label": "Atterrissage dans la tempête",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : l’appareil reste en vol et doit tenir l’air.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-louvoyage",
+    "type": "stakes",
+    "label": "Louvoyage en vol",
+    "cascade": "voyage",
+    "template": "Réussi : +{pourcentageDuVent} % de vitesse ; échec ou DR négatif : +0 %.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.28"
+    },
+    "rule": {
+      "id": "navigation-louvoyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-tenir-l-air",
+    "type": "stakes",
+    "label": "Tenir l’air",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : l’appareil perd de l’altitude.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
     }
   },
   {
@@ -2541,6 +2711,23 @@
       "book": "livre-de-base",
       "page": 134,
       "note": "LDB 10 l.184"
+    }
+  },
+  {
+    "id": "chirurgie-extraction",
+    "type": "stakes",
+    "label": "Extraction d’un corps étranger — une passe",
+    "cascade": "flux",
+    "template": "Test étendu de Guérison : le DR cumule vers {drCible}, une demi-heure par passe, sans aucun dégât pour le patient. Cible atteinte : le corps étranger est retiré. Arrêter : le cumul est perdu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "chirurgie",
+      "type": "talent"
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33"
     }
   },
   {
@@ -2958,6 +3145,23 @@
     }
   },
   {
+    "id": "esquive-du-jet",
+    "type": "stakes",
+    "label": "Esquive d’un jet",
+    "cascade": "combat",
+    "template": "Test opposé d’Esquive contre le tir — vous l’emportez : le jet vous manque. Le tireur l’emporte : le jet vous touche, d’autant plus fort que sa marge de DR est grande.",
+    "form": "descripteur",
+    "rule": {
+      "id": "esquive",
+      "type": "skill"
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.66"
+    }
+  },
+  {
     "id": "manoeuvre-du-barreur",
     "type": "stakes",
     "label": "Manœuvre d’un navire",
@@ -3217,9 +3421,9 @@
   {
     "id": "navire-localisation",
     "type": "stakes",
-    "label": "Localisation d’un Critique de navire",
+    "label": "Localisation d’un Critique de véhicule",
     "cascade": "combat",
-    "template": "Un d100 tire la Localisation du navire que le Critique endommage, dans la colonne de son gréement.",
+    "template": "Un d100 tire la Localisation du véhicule que le Critique endommage.",
     "form": "descripteur",
     "rule": {
       "id": "critiques-de-bateau",
@@ -3234,9 +3438,9 @@
   {
     "id": "navire-critique",
     "type": "stakes",
-    "label": "Critique de navire",
+    "label": "Critique de véhicule",
     "cascade": "combat",
-    "template": "Un d10 sur le tableau des Critiques de la Localisation : la ligne tirée dit l’avarie du navire et ce qu’elle fait subir à son équipage.",
+    "template": "Un dé sur le tableau des Critiques de la Localisation : la ligne tirée dit l’avarie du véhicule et ce qu’elle fait subir à ceux qu’il porte.",
     "form": "descripteur",
     "rule": {
       "id": "critiques-de-bateau",
@@ -4314,6 +4518,20 @@
       "book": "ennemi-dans-l-ombre",
       "page": 144,
       "note": "EDO 11 l.17-21"
+    }
+  },
+  {
+    "id": "intrigue",
+    "type": "stakes",
+    "label": "Intrigue",
+    "cascade": "flux",
+    "template": "Le DR final dit comment la cible reçoit l’acte : ce qu’elle en pense, ce que l’intrigant apprend, ou s’il est démasqué.",
+    "form": "descripteur",
+    "entryCategory": "methodesDIntrigue",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 122,
+      "note": "HEPG 51 l.151-219"
     }
   },
   {

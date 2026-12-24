@@ -2,7 +2,7 @@
  * AURAS : les `passive` d'une aura (Trait, Talent, effet actif, passif, Qualité d'un objet porté ou posé au sol) projetés sur chaque
  * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Sauf `porteurCompris`, le porteur
  * n'est pas touché ; l'émetteur, entité (`PassiveMod.src`, #2097) et combattant (`PassiveMod.de`), voyage avec chaque op projetée.
- * LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; VDM 13 l.469 ; DPG 21 l.91 ; DPG 26 l.43 ; DPG 34 l.265, l.407
+ * LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; VDM 13 l.469 ; DPG 21 l.91, l.117 ; DPG 26 l.43 ; DPG 34 l.265, l.407
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -10,14 +10,14 @@ import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
 import { engagesDe } from '../../engine/engagement';
 import { groupesDe, groupMatch } from '../../engine/groups';
-import type { PassiveMod } from '../../engine/ops';
+import type { OpPassive, PassiveMod } from '../../engine/ops';
 import { cleDuDonDeQualite } from '../../engine/passifsDObjet';
 import { donsRetenus, qualitesQuiServent } from '../../engine/pieceDArmure';
 import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { itemFromTrappingById } from '../../engine/items';
 import { passifsDeLaFiche, resolveQualities, type ResolvedQuality } from '../../engine/qualities/dispatch';
 import { campOf } from '../../engine/relations';
-import { effetsAgissants, memeSource } from '../../engine/suspension';
+import { effetsAgissants, memeSource, traitSuspendu } from '../../engine/suspension';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { traitAuras } from '../../engine/traits/dispatch';
 import { passiveMods } from '../../engine/trauma';
@@ -43,21 +43,30 @@ export const objetsPoses = (scene: Scene | null, objetsAuSol: Readonly<Record<st
     return [...(objetsAuSol[e.id] ?? []), ...(objet ? [objet] : [])].map((o) => ({ objet: o, pos: { ...e.pos, ...(e.z ? { z: e.z } : {}) } }));
   });
 
-const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar, rangeMeters }: AuraPortee): number => rangeMeters ?? (rangeChar ? bonusDe(c, rangeChar) : 0);
+const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar, rangeMeters }: AuraPortee, cat: Catalogue): number => rangeMeters ?? (rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
 
-/** Les auras qu'émet `c` de lui-même : celles de ses Traits, de ses Talents effectifs, de ses effets actifs, puis de ses passifs ; celles de ses objets,
- *  `aurasDeLObjet`. */
+/** Un passif d'aura au Niveau `n` de son Talent : son montant multiplié. DPG 21 l.117 */
+const auNiveau = (op: OpPassive, n: number): OpPassive =>
+  ('amount' in op && typeof op.amount === 'number' ? { ...op, amount: op.amount * n } as OpPassive : op);
+
+/** `c` subit-il un État ? Un corps étranger logé dans une plaie (`blessureRetenueParPion`) n'en est pas un. */
+const subitUnEtat = (c: Combatant, cat: Catalogue): boolean =>
+  (c.conditions ?? []).some(({ id, value }) => (value ?? 1) > 0 && !entreeDe('etats', id, cat)?.blessureRetenueParPion);
+
+/** Les auras qu'émet `c` de lui-même : celles de ses Traits, de ses Talents effectifs, de ses effets actifs, puis de ses passifs, sans
+ *  celles que ses États suspendent (`horsDesEtats`) ; celles de ses objets, `aurasDeLObjet`. */
 function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
-  const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, de: c.id, porteeM: PORTEE_D_UN_ACTEUR(c, aura) });
-  return [
-    ...traitAuras(c.traits, cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),
-    ...effectiveTalents(c, cat).flatMap(({ talentId }) => {
+  const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, de: c.id, porteeM: PORTEE_D_UN_ACTEUR(c, aura, cat) });
+  const auras = [
+    ...traitAuras(c.traits?.filter((t) => !traitSuspendu(c, t.id)), cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),
+    ...effectiveTalents(c, cat).flatMap(({ talentId, times }) => {
       const aura = entreeDe('talents', talentId, cat)?.aura;
-      return aura ? [de(aura, { category: 'talents', id: talentId })] : [];
+      return aura ? [de({ ...aura, passive: aura.passive.map((op) => auNiveau(op, times ?? 1)) }, { category: 'talents', id: talentId })] : [];
     }),
     ...effetsAgissants(c).flatMap((e) => (e.aura ? [de(e.aura, effectRef(e))] : [])),
     ...passiveMods(c, cat).flatMap(({ op, src }) => (op.op === 'aura' && src?.category !== 'qualities' ? [de(op, src, 'intrinseque')] : [])),
   ];
+  return subitUnEtat(c, cat) ? auras.filter(({ aura }) => !aura.horsDesEtats) : auras;
 }
 
 /** Le rayon runique que la Qualité `q` tient de son genre sur l'objet `it`. DPG 25 l.114 ; DPG 34 l.265 */
@@ -75,7 +84,7 @@ const gravureDe = ({ rune }: QualityInstance): Pick<AuraEmise, 'gravure'> =>
 const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], porteur: Combatant | undefined, cat: Catalogue): (AuraEmise & { cle: unknown })[] =>
   qualites.flatMap((q) => q.passive.flatMap((op) => (op.op !== 'aura' ? [] : [{
     aura: op, src: { category: 'qualities' as const, id: q.id }, kind: 'intrinseque' as const, ...(porteur ? { de: porteur.id } : {}), ...gravureDe(q.instance), cle: cleDuDonDeQualite(q, op),
-    porteeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op) : 0,
+    porteeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op, cat) : 0,
   }])));
 
 /** Les auras que la fiche de l'objet posé `it` émet à son rayon (`rangeMeters`). DPG 26 l.43 */

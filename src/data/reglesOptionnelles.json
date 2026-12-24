@@ -350,6 +350,47 @@
     "hint": "Applique les profils réimprimés dans Aux Armes. Désactivé, utilise les profils du Livre de base."
   },
   {
+    "id": "armement-nain-dpg",
+    "type": "reglesOptionnelles",
+    "label": "Profils des armes naines (Dwarf Player’s Guide)",
+    "ref": "DPG 25 l.11",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 92
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "reprojetteEquipement": true,
+    "hint": "Applique aux armes naines les profils du Dwarf Player’s Guide, qui remplacent ceux des Archives de l’Empire I. Désactivé, utilise ceux des Archives de l’Empire I. Activé par défaut, comme le demande le livre."
+  },
+  {
+    "id": "incidents-de-tir-dpg",
+    "type": "reglesOptionnelles",
+    "label": "Incidents de Tir du Dwarf Player’s Guide",
+    "ref": "DPG 27 l.11-18 ; DPG 24 l.9, l.19",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 98
+    },
+    "coeur": "4e",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Toute Maladresse sur un double, avec une arme à poudre, d’Ingénierie ou explosive, se tire à la table du Dwarf Player’s Guide : l’arme s’enraye, fait long feu ou explose. Une arme d’équipe qui explose touche chacun de ses servants à une Localisation tirée au hasard. Sur 00, une arme naine à Salve explose d’office, une touche par tir qu’il lui reste. Sur un long feu, une chance sur deux laisse le coup en chambre pour le Round suivant, sans munition de plus. Désactivé, l’Incident de Tir suit le livre de règles de la partie."
+  },
+  {
+    "id": "prestige-du-pavois",
+    "type": "reglesOptionnelles",
+    "label": "Prestige du pavois",
+    "ref": "DPG 26 l.23",
+    "maison": "DPG 26 l.23 laisse au Meneur un bonus aux Tests de Perception, de Commandement et d’autres Compétences : +10 aux deux Compétences nommées.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Le guerrier juché sur une plate-forme de pavois gagne +10 à ses Tests de Perception et de Commandement. Désactivé, elle ne donne que sa hauteur."
+  },
+  {
     "id": "combat-tir-dans-la-melee",
     "type": "reglesOptionnelles",
     "label": "Tir dans un corps à corps",
@@ -486,6 +527,17 @@
         "hint": "Dès 0 Point de Blessure, la cible sort du combat. « Figurants » épargne les PNJ dotés du Talent Chanceux. « Tous » inclut aussi ces PNJ. Les héros et leurs alliés sont toujours épargnés. « Personne » désactive la Mort Subite."
       }
     ]
+  },
+  {
+    "id": "groupe-evanoui-se-reveille",
+    "type": "reglesOptionnelles",
+    "label": "Le groupe évanoui se réveille (maison)",
+    "ref": "LDB 16 l.117 / CRB 042 l.135",
+    "maison": "« In most cases, you wake up after a few hours of sleep » (CRB 042 l.135) : aucun livre ne dit perdu un groupe dont plus personne ne tient debout. Par défaut, il l’est hors d’un combat comme au combat, l’exploration demandant un héros debout ; un jeu qui mène le temps sans exploration active cette règle (MyEdO/game#7160).",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Hors d’un combat, la partie continue tant qu’un héros évanoui peut se réveiller. Elle finit quand chacun est mort, damné, ou à 0 Blessure et privé de vivres."
   },
   {
     "id": "combat-mort-subite-deces",
@@ -1068,6 +1120,62 @@
     "hint": "Points retirés aux 100 Points de la répartition pour chaque Caractéristique que l’espèce n’a pas. Par défaut 10 : une espèce à neuf Caractéristiques répartit 90 Points."
   },
   {
+    "id": "creation-longue-barbe",
+    "type": "reglesOptionnelles",
+    "label": "Longue Barbe",
+    "ref": "DPG 19 l.95-105",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Nain d’au moins 120 ans peut devenir une Longue Barbe : à la création contre 1 Point de Destin et 1 Point de Chance, ou en jeu à la place d’un Point de Destin accordé en récompense. Désactivé par défaut."
+  },
+  {
+    "id": "creation-elfe-ancien",
+    "type": "reglesOptionnelles",
+    "label": "Elfe ancien",
+    "ref": "HEPG 20 l.5-26",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut être né à une époque révolue : il y gagne des Augmentations par époque vécue et en porte les fardeaux. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion",
+    "ref": "HEPG 19 l.13-38",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut tirer au d100 s’il descend d’Aenarion : 5 % pour un noble, 1 % sinon. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion-au-choix",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion au choix",
+    "ref": "HEPG 19 l.13",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Avec la règle « Sang d’Aenarion », l’ascendance se choisit sans jet. Désactivé par défaut."
+  },
+  {
     "id": "marche-mode",
     "type": "reglesOptionnelles",
     "label": "Système d’achat / vente",
@@ -1244,6 +1352,20 @@
     "max": 100,
     "step": 1,
     "hint": "Part de ses hommes au complet qu’un poste de garnison ou de Guet retrouve par semaine après des morts. À 0, les morts ne sont jamais remplacés. Par défaut : 5 %."
+  },
+  {
+    "id": "indemnite-des-habitants-pistoles",
+    "type": "reglesOptionnelles",
+    "label": "Indemnité des habitants (pistoles par homme)",
+    "ref": "EERC 108 l.13",
+    "maison": "Le livre dit que les personnes lésées par les travaux d’un siège demandent une compensation, sans la chiffrer. Elle vaut ce nombre de pistoles d’argent par homme que le lieu compte.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Ce que coûte l’indemnisation des habitants d’un lieu mécontents, en pistoles d’argent par homme en armes que le lieu compte. Par défaut : 1."
   },
   {
     "id": "deroute-seuil-premier-test",
@@ -1856,7 +1978,7 @@
     "id": "yenlui",
     "type": "reglesOptionnelles",
     "label": "Yenlui",
-    "ref": "HEPG 16 l.15-74",
+    "ref": "HEPG 16 l.15-74 ; HEPG 17 l.3-48 ; HEPG 18 l.3-28",
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 46
@@ -1864,7 +1986,7 @@
     "group": "Psychologie",
     "kind": "flag",
     "default": false,
-    "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude."
+    "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude. Il peut faire de son Ambition à long terme une Obsession, et un haut-elfe suivre un rêve prémonitoire."
   },
   {
     "id": "chirurgie-dr-cible",
@@ -2273,6 +2395,17 @@
     "hint": "Livrer un marin au tribut de Stromfels fait compter le facteur « Les circonstances à bord vont très certainement susciter le déplaisir de Manann » (–2d10) une fois, au recalcul hebdomadaire du Moral qui suit ; deux tributs dans la même semaine ne le comptent qu'une fois. Désactiver : le tribut ne suscite aucun facteur."
   },
   {
+    "id": "mer-retards-de-cap-cumules",
+    "type": "reglesOptionnelles",
+    "label": "Cumuler les retards du Changement de cap",
+    "ref": "MDG 13 l.328-329",
+    "maison": "MDG 13 l.328-329 ajoute 10 % ou 25 % « au temps que prendra le bateau pour atteindre sa prochaine destination voulue » sans dire ce que fait un second retard sur la même traversée ; l.311 laisse au MJ la fréquence du Test d'Orientation. Joués chaque jour et cumulés, ces retards rendent une longue traversée sans fin : défaut maison = le retard le plus lourd tiré sur la traversée compte seul.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "« Ajoutez 10 % » ou « 25 % au temps que prendra le navire pour atteindre sa prochaine destination voulue » : par défaut, seul le retard le plus lourd de la traversée compte. Activer : chaque retard tiré s'ajoute aux précédents, et une longue traversée menée par un Navigateur moyen peut ne jamais finir."
+  },
+  {
     "id": "exposition-tests-nuit-difficile",
     "type": "reglesOptionnelles",
     "label": "Exposition : Tests par nuit (difficile)",
@@ -2544,8 +2677,8 @@
     "id": "pirate-pillage-pct",
     "type": "reglesOptionnelles",
     "label": "Cogue pirate — pillage de la cale en cas de soumission (%)",
-    "ref": "MDG 15 l.171-173",
-    "maison": "MDG 15 l.171-173 décrit l’extorsion de la Cogue pirate (« prendre ce qu’ils veulent ») sans chiffrer la part pillée (décision du 11 juillet 2026).",
+    "ref": "MDG 15 l.148",
+    "maison": "MDG 15 l.148 décrit l’extorsion de la Cogue pirate (« prendre ce qu’ils veulent ») sans chiffrer la part pillée (décision du 11 juillet 2026).",
     "group": "Voyage",
     "kind": "param",
     "default": 100,
@@ -2558,8 +2691,8 @@
     "id": "abordage-taille-de-vague",
     "type": "reglesOptionnelles",
     "label": "Abordage — nombre d’assaillants qui montent à bord",
-    "ref": "MDG 15 l.150/171",
-    "maison": "MDG 15 l.150/171 chiffre l’équipage du navire hostile sans chiffrer la VAGUE qui monte à bord : nombre maison (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
+    "ref": "MDG 15 l.142/148",
+    "maison": "MDG 15 l.142/148 chiffre l’équipage du navire hostile sans chiffrer la VAGUE qui monte à bord : nombre maison (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
     "group": "Voyage",
     "kind": "param",
     "default": 5,
@@ -2572,8 +2705,8 @@
     "id": "cible-vulnerable-pct",
     "type": "reglesOptionnelles",
     "label": "Navire hostile — seuil de cible vulnérable (% de notre effectif)",
-    "ref": "MDG 15 l.150/171",
-    "maison": "MDG 15 l.150/171 : le navire hostile n’attaque que s’il juge sa cible vulnérable, sans chiffrer ce jugement : comparaison maison de l’effectif et des grands canons (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
+    "ref": "MDG 15 l.142/148",
+    "maison": "MDG 15 l.142/148 : le navire hostile n’attaque que s’il juge sa cible vulnérable, sans chiffrer ce jugement : comparaison maison de l’effectif et des grands canons (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
     "group": "Voyage",
     "kind": "param",
     "default": 100,
@@ -2861,5 +2994,55 @@
     "default": true,
     "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
+  },
+  {
+    "id": "carrieres-naines-dpg",
+    "type": "reglesOptionnelles",
+    "label": "Carrières naines du Dwarf Player’s Guide",
+    "ref": "DPG 19 l.107 ; DPG 20 l.630, l.688",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": true,
+    "hint": "Les Nains tirent leur carrière au tableau de leur forteresse d’origine, et le Brise-fer et le Patrouilleur des karak prennent les niveaux du Dwarf Player’s Guide, qui remplacent ceux du Compagnon du Rat Cornu et des Archives de l’Empire I. Un Nain peut aussi échanger les armes, la munition et la monture de ses dotations, et les Compétences d’armes de sa carrière, contre celles du livre. Désactivé, les Nains tirent au tableau du Livre de base et ces deux carrières gardent leurs premiers niveaux. Activé par défaut, comme le demande le livre."
+  },
+  {
+    "id": "possessions-requises",
+    "type": "reglesOptionnelles",
+    "label": "Possessions requises par la carrière",
+    "ref": "DPG 20 l.25",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 54
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un niveau de carrière qui exige des possessions ferme les Revenus au héros qui ne les a plus, jusqu’à ce qu’il les retrouve, les répare ou les rachète. Le livre laisse au MJ de rétrograder ce héros : le jeu ne le fait jamais. Désactivé, un héros prend ses Revenus sans elles."
+  },
+  {
+    "id": "criminel-nain-chez-les-siens",
+    "type": "reglesOptionnelles",
+    "label": "Criminel nain rangé chez les siens",
+    "ref": "DPG 20 l.53",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Le Talent Criminel d’un Nain reste sans effet chez les Nains : pas d’argent en plus dans leurs forteresses, pas de Statut perdu devant eux. Désactivé, le Talent joue partout.",
+    "maison": "Le livre laisse ce choix à chaque Nain quand il prend le Talent (« they can choose ») : la table le fait une fois pour tous."
+  },
+  {
+    "id": "tueur-sans-protection",
+    "type": "reglesOptionnelles",
+    "label": "Tueur sans armure ni bouclier",
+    "ref": "DPG 20 l.231-237",
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Qui a prononcé le Serment de Tueur ne porte plus ni armure ni bouclier, même passé à une autre carrière. Il peut encore en transporter, pour les vendre ou les donner. Désactivé, un Tueur s’équipe comme il l’entend.",
+    "maison": "Le livre interdit de les porter ou de les emporter au combat (« wear or carry protective wargear ») : le jeu refuse de les mettre et de les tenir, pas de les transporter."
   }
 ]

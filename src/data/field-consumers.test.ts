@@ -480,7 +480,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
  * hors du type de l'entrée le dit par sa raison (`RAISONS_DES_ZEROS`) ; il reste au rapport.
  */
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
-  ActivityDef: ['coeur', 'rounds', 'stakeForm'],
+  ActivityDef: ['coeur', 'rounds', 'stakeForm', 'when'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur', 'titresCites'],
   CareerData: ['coeur'],
   CreatureData: ['provenanceDeLAjustement', 'provenanceDesMilieux'],
@@ -499,6 +499,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   SecondaryRef: ['quote'],
   SkillData: ['provenanceDeLaValeur', 'specsOpen'],
   SourceRef: ['note'],
+  SpellData: ['editionExclusive'],
   StructureData: ['enc', 'encLimit'],
   TalentData: ['codexOnly', 'editionExclusive', 'grantSpecGroups', 'specsOpen'],
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
@@ -512,6 +513,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
  *  rapport (`CLES_ENVELOPPE`). */
 const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'ActivityDef.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert `offertASonEdition` (ADE3 24 l.26-30)',
+  'ActivityDef.when': 'lu sous la vue structurelle `Pick<Offre, \'when\' | \'refus\'>` par `refusDAcces` (`src/engine/flowCore.ts`)',
   'BookData.dir': 'lu sous la vue `EntreeDeLivre` par `estLivreExtrait` (`src/data/schemas/source/livre-extrait.ts`) et `scripts/raw/_lib.mjs`',
   'BookData.language': 'lu par `scripts/docs/build-ajouter-donnee.mjs`, sur le registre JSON',
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
@@ -520,6 +522,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'BookData.titresCites': 'lu sous la vue `EntreeDeLivre` par `titresCitesPar` (`src/data/schemas/source/renvoi.ts`)',
   'CareerData.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert `offertASonEdition` et `sousLEdition` (#6168)',
   'TalentData.editionExclusive': 'lu sous la vue structurelle `EntreeEditee` par `entreeDeLEdition` (`src/data/schemas/catalogue/catalogue.ts`), qui sert le Codex, `learnOptionWith` et les carrières (#7066)',
+  'SpellData.editionExclusive': 'lu sous la vue structurelle `EntreeEditee` par `entreeDeLEdition` (`src/data/schemas/catalogue/catalogue.ts`), qui sert l’offre des Sorts (`sortDeLEdition`, #7055)',
   'CreatureData.provenanceDesMilieux': 'provenance des milieux, exigée au schéma (`exigerLesProvenances`) ; lue avec eux par le tirage de rencontre (MyEdO/game#6553)',
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',

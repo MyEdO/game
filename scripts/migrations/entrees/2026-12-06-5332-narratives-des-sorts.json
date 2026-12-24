@@ -2243,6 +2243,19 @@
         "kind": "sequence",
         "etapes": [
           {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "marque-du-mutin"
+                }
+              ]
+            }
+          },
+          {
             "kind": "si",
             "condition": {
               "kind": "compare",

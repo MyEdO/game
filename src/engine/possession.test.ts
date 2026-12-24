@@ -45,8 +45,8 @@ const cat = catalogueDeTest({
   ],
   'montures.json': [{ id: 'profil-de-bat', type: 'montures', label: 'Profil de bât', creatureIds: [BAT], m: 4, e: 45, trot: false, encPortee: 14, source }],
   'vehicles.json': [
-    { id: CHARRETTE, type: 'vehicles', label: 'Charrette de test', enc: 10, chargement: 25, source },
-    { id: BARGE, type: 'vehicles', label: 'Barge de test', ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 300, oars: { m: 3, crew: 4 }, traits: [] }, source },
+    { id: CHARRETTE, type: 'vehicles', label: 'Charrette de test', enc: 10, chargement: 25, voies: [{ voie: { id: 'terrestre' } }], source },
+    { id: BARGE, type: 'vehicles', label: 'Barge de test', voies: [{ voie: { id: 'fluvial' } }], ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 300, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source },
   ],
   'siege-engines.json': [{
     id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, vide) },

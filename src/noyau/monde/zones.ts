@@ -28,10 +28,10 @@ import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } fr
 import { isOutOfAction } from '../../engine/conditions';
 import { isProfane } from '../../engine/corruption';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { immuneToSpellDomain } from '../../engine/traits/dispatch';
+import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { VapeursPercees } from '../../engine/vapeurs';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
 
@@ -118,12 +118,11 @@ export interface ImpactEnAttente {
  *  'profane'` → seulement les profanes (LDB 48). Sans gate → tout le monde. */
 const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => z.gate !== 'profane' || isProfane(mover, cat);
 
-/** Pourquoi la zone est sans effet sur `c` : posée par un Sort d'un Domaine auquel il est immunisé
- *  (`immuneToSpellDomain`) ; `null` sinon. SEUL prédicat de la traversée, du Test de traversée et du Round.
- *  VDM 13 l.24, l.61 ; ZI 08 l.28 */
-export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }> | null =>
-  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, z.domainId?.id, cat)
-    ? { motif: 'immuniteAuDomaine', sort: z.source.id } : null;
+/** Pourquoi la zone est sans effet sur `c` : posée par un Sort auquel il est immunisé (`immuniseAuSort`) ; `null` sinon.
+ *  SEUL prédicat de la traversée, du Test de traversée et du Round. VDM 13 l.24, l.61 ; ZI 08 l.28 ; RM 06 l.119-121 */
+export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }> | null =>
+  z.source?.kind === 'sort' && immuniseAuSort(c.traits, { family: entreeDe('spells', z.source.id, cat)?.family, domaine: z.domainId?.id }, cat)
+    ? { motif: 'immuniteAuxSorts', sort: z.source.id } : null;
 
 /** `tiles` couvrent-elles le point `p`, à son étage : la case de `p`, ou une forme où tombe `p`, au même niveau de `scene`
  *  (`memeNiveau`) ? */
@@ -370,7 +369,7 @@ export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone
 export type PriseDeZone = {
   zone: BattleZone; cible: Combatant; caster?: Combatant;
   ops: GameOp[]; test?: BattleZone['crossTest']; drDIncantation?: DrsDuCtx['drDIncantation'];
-  sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }>;
+  sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }>;
 };
 
 /** Traversée : ce que la zone `z` fait à `mover` dont le CHEMIN la traverse (`zoneTraversee`), une fois par déplacement

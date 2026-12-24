@@ -3,9 +3,9 @@
 import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
-import { jugerLesRunesVoisines, synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie, type ObjetPresent } from '../engine/magieDesObjets';
+import { jugerLesRunesVoisines, synchroniserLaMagieDesObjets, type ObjetPresent } from '../engine/magieDesObjets';
 import { combattantsMutes, combattantsReecrits } from './combattantsDeLEtat';
-import { isIndoor } from './monde/scene';
+import { circonstancesDuGroupe } from './meteoDuLieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { releaseRecomposedRanks } from './monde/seating';
@@ -18,6 +18,7 @@ import { passifsDesPassages } from './monde/passages';
 import { passifsDuSeulPorteur } from './tenebres';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { maxBy } from '../engine/pick';
+import { sansSesGages } from '../engine/gages';
 import { testValue } from '../engine/skills';
 import {
   estLieeAuMaitre,
@@ -137,10 +138,6 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
   }
   return { ...(battle ? { battle: { ...battle } } : {}), party: [...party], objetsAuSol: { ...objetsAuSol }, possessions: [...possessions], compagnies: [...compagnies], detenus: [...detenus] };
 }
-
-/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
-const circonstancesDuGroupe = (s: EtatDeJeu): CirconstancesDeLaMagie =>
-  ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });
 
 /**
  * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace une de ses entrées (`ENTREES_DES_PASSIFS`) reprojette
@@ -275,8 +272,8 @@ function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Partial<Pick<EtatDeJe
  *  - le patron qui a quitté sa place (renvoyé, remplacé sous un autre id) n'a plus d'Hommes de main : chacun reprend le
  *    siège que son patron tenait (`net.ownership` de `prev`) ;
  *  - sous la succession que le jeu déclare (`successionDuPatron`), le patron mort n'en a plus : son meilleur Homme de
- *    main vivant pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, et les
- *    autres le prennent pour patron. Sans déclaration, le patron mort garde ses Hommes de main.
+ *    main vivant pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, son contrat
+ *    fini (`sansSesGages`), et les autres le prennent pour patron. Sans déclaration, le patron mort garde ses Hommes de main.
  *  La succession se lit sur l'état, jamais sur la différence avec `prev` : une mort s'écrit en place sur le héros placé
  *  (`touchActors`), que `prev` porte déjà. LDB 75 l.11 ; MyEdO/game#5276 */
 function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
@@ -284,6 +281,7 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null
   const places = herosPlaces(s);
   const ownership = { ...s.net.ownership };
   const patrons = new Map<string, string | undefined>();
+  const successeurs = new Set<string>();
   for (const h of places.filter((x) => x.patron !== undefined && !placeDuHeros(s, x.patron))) {
     ownership[h.id] = siegeDuHeros(prev.net, h);
     patrons.set(h.id, undefined);
@@ -295,12 +293,14 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null
     if (!successeur) continue;
     ownership[successeur.id] = siegeDuHeros(s.net, mort);
     for (const h of hommes) patrons.set(h.id, h === successeur ? undefined : successeur.id);
+    successeurs.add(successeur.id);
   }
   if (!patrons.size) return null;
   return {
     ...ecrireActeur(s, [...patrons.keys()], ({ patron: _ancien, ...h }) => {
       const patron = patrons.get(h.id);
-      return patron === undefined ? h : { ...h, patron };
+      const place = successeurs.has(h.id) ? sansSesGages(h) : h;
+      return patron === undefined ? place : { ...place, patron };
     }),
     net: { ...s.net, ownership },
   };

@@ -31,15 +31,18 @@ import { garanti } from '../lib/garanti';
 const TALENT = 'rancune-ancestrale';
 const TRIBU = 'clan-mors';
 const px = (amount: number) => [{ op: 'px' as const, amount }];
-const sorte = (id: string, regles: object) => ({ id, type: 'sortesDAmbition', label: id, source: sourceDuCoeur('5e'), portee: 'heros', coeurs: { '5e': regles } });
+const sorte = (id: string, regles: object, exemples?: object[]) => ({ id, type: 'sortesDAmbition', label: id, source: sourceDuCoeur('5e'), portee: 'heros', coeurs: { '5e': regles }, ...(exemples ? { exemples } : {}) });
+const drapeau = (expr: string): ConditionCondCtx => ({ kind: 'flag', expr });
 const SORTES = [
   sorte('grief', { when: { kind: 'race', id: 'haut-elfe', who: 'any' }, places: { auDepart: 5 }, tantQuElleCourt: { trait: { id: 'haine' } }, auSolde: px(10), retenueAuDeces: 10, commune: true, repriseParUnParent: true,
-    talents: [{ talent: { id: TALENT }, victoire: { px: 30, pxSurUneTribu: 40 } }] }),
+    talents: [{ talent: { id: TALENT }, victoire: { px: 30, pxSurUneTribu: 40 } }] }, [{
+    id: 'du-livre', titre: 'du-livre', desc: 'Le récit.', cible: { id: 'peau-verte' }, heritiers: [{ quand: drapeau('pere-mort'), cible: { id: 'mort-vivant' } }],
+    etapes: [{ id: 'du-livre-reglee', desc: 'Obtenir réparation.', quand: drapeau('du-livre-reglee') }],
+  }]),
   sorte('griefs-tus', { aLaPlaceDe: { id: 'grief' }, auSolde: px(5) }),
 ];
 const CAT = catalogueAvec({ 'sortesDAmbition.json': SORTES as never }, { regles: {}, coeur: '5e' });
 
-const drapeau = (expr: string): ConditionCondCtx => ({ kind: 'flag', expr });
 const ambition = (id: string, champs: object = {}, sorteId = 'grief'): Ambition => ({
   id, titre: id, desc: 'Le récit.', sorte: { id: sorteId }, etapes: [{ id: `${id}-reglee`, desc: 'Obtenir réparation.', quand: drapeau(`${id}-reglee`) }], ...champs,
 }) as Ambition;
@@ -196,6 +199,22 @@ describe('le porteur mort (DPG 22 l.73 ; DPG 21 l.39-49)', () => {
     remplacer(etranger, true, 'non');
     relire(etranger);
     expect([enPile(etranger), etranger.getState().pendingCascade ?? null]).toEqual([[], null]);
+  });
+
+  it('la Rancune toute faite de la sorte suit l’héritier, paie en commun et se reprend comme celles du paquet', () => {
+    const banc = ouvrir();
+    for (const id of ['e1', 'e2']) prendre(banc, id, 'du-livre');
+    relire(banc);
+    const avant = cibles(banc, 'e1');
+    lever(banc, 'pere-mort');
+    expect([avant, cibles(banc, 'e1')]).toEqual([['peau-verte'], ['mort-vivant']]);
+    const reprise = ouvrir();
+    prendre(reprise, 'e1', 'du-livre');
+    mourir(reprise, 'e1');
+    remplacer(reprise, true, 'oui');
+    expect(enPile(reprise)).toEqual([['neuf', 'du-livre-reglee']]);
+    lever(banc, 'du-livre-reglee');
+    expect(xp(banc)).toEqual([10, 10, 10]);
   });
 
   it('un humain, à qui la sorte est fermée, n’est pas sollicité', () => {

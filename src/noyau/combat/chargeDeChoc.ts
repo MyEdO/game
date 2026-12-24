@@ -57,7 +57,7 @@ const renversables = (battle: BattleState, chargeur: Combatant, monture: Combata
 /** Ouvre la Charge de `chargeur` sur `cible` par `chemin` quand sa monture y renverse quelqu'un (`premierHeurt`) : le joueur renverse ou
  *  écarte, l'IA renverse. Rend `false` quand la Charge ne renverse personne. AA 09 l.86 ; LDB 85 l.373-374 */
 export function ouvrirLaChargeDeChoc(
-  get: Get, set: Set, chargeur: Combatant, cible: Combatant, chemin: readonly Pt[], option: Pick<AttackOption, 'freeKind' | 'weaponUid' | 'reach' | 'forceMelee'> & Pick<PendingAttack, 'coutPaye'>,
+  get: Get, set: Set, chargeur: Combatant, cible: Combatant, chemin: readonly Pt[], option: Pick<AttackOption, 'freeManeuverId' | 'weaponUid' | 'reach' | 'forceMelee'> & Pick<PendingAttack, 'coutPaye'>,
 ): boolean {
   const { battle, scene, catalogue: cat } = get();
   const monture = battle && mountOf(battle, chargeur);
@@ -65,11 +65,11 @@ export function ouvrirLaChargeDeChoc(
   const pas = enPas(scene, chemin);
   const heurt = premierHeurt(scene, monture, pas, renversables(battle, chargeur, monture, [cible.id], cat), cat);
   if (!heurt) return false;
-  const { freeKind, weaponUid, reach, forceMelee, coutPaye } = option;
+  const { freeManeuverId, weaponUid, reach, forceMelee, coutPaye } = option;
   const portee = budgetDeCharge(battle, chargeur, null, echelleDe(scene), cat);
   const charge: ChargeDeChoc = {
     chargeurId: chargeur.id, cibleId: cible.id, depart: { ...chargeur.pos }, chemin: pas, portee, budget: portee, passees: [cible.id],
-    offre: { ...(freeKind ? { freeKind } : {}), ...(weaponUid ? { weaponUid } : {}), ...(reach != null ? { reach } : {}), ...(forceMelee ? { forceMelee } : {}), ...(coutPaye ? { coutPaye } : {}) },
+    offre: { ...(freeManeuverId ? { freeManeuverId } : {}), ...(weaponUid ? { weaponUid } : {}), ...(reach != null ? { reach } : {}), ...(forceMelee ? { forceMelee } : {}), ...(coutPaye ? { coutPaye } : {}) },
   };
   set({ battle: { ...battle, ...prendreToutLeMouvement(battle, chargeur, echelleDe(scene), cat), action: null, preview: null } });
   if (!tenuParUnHumain(get(), chargeur.id)) suivre(get, set, chargeur, charge);
@@ -209,10 +209,10 @@ function frapper(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, cible
     set({ battle: { ...markActed(get, set), action: null } });
     return maybeRunEnemyTurn(get, set);
   }
-  const echelle = echelleDe(scene), { coutPaye, freeKind, weaponUid } = c.offre;
+  const echelle = echelleDe(scene), { coutPaye, freeManeuverId, weaponUid } = c.offre;
   const elance = { ...(mountOf(battle, chargeur) ?? chargeur), pos: c.depart };
   declarerLaCharge(get, set, chargeur, cible, chargeAdvantage(mouvementDeMarche(battle, chargeur, cat), distanceAuSol(scene, elance, { ...cible, pos: cible.pos }, cat), c.portee, echelle));
-  frapperAuBout(get, set, chargeur, cible, { attackerId: chargeur.id, targetId: cible.id, location: null, result: null, ...(freeKind ? { freeKind } : {}), ...(weaponUid ? { weaponUid } : {}) },
+  frapperAuBout(get, set, chargeur, cible, { attackerId: chargeur.id, targetId: cible.id, location: null, result: null, ...(freeManeuverId ? { freeManeuverId } : {}), ...(weaponUid ? { weaponUid } : {}) },
     coutPaye, porteursDuDeplacement(battle, chargeur));
 }
 

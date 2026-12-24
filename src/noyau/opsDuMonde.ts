@@ -5,9 +5,8 @@
  * d'effets (`jouerLaRangee`, `noyau/rangeesDeTable.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
  * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique.ts`). Celles de la tenue, du déplacement et du trajet
  * terrestre en cours (`GESTES_DU_TRAJET`) se jouent sans référent.
- * MDG 15 l.245-247, l.253, l.256, l.259, l.263 ; LDB 22 ; LDB 75 l.11
+ * MDG 15 l.245-247, l.252, l.255, l.258, l.262 ; LDB 22 ; LDB 75 l.11
  */
-import { battleRng } from './battleRng';
 import type { Get, Set } from './flowTypes';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
@@ -43,6 +42,7 @@ import {
   type OpDeLEntreprise,
   type OpDesLieux,
   type OpDuTrajet,
+  estOpDeLExpert,
   estOpDesContacts,
   estOpDesAmbitions,
 } from '../engine/ops';
@@ -65,7 +65,10 @@ import { tirerLesConsciences } from './personnel';
 import { rivaliser } from './rivaux';
 import { jouerLOpDesContacts } from './contacts';
 import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
-import { placeById } from './worldMap';
+import { placeById, tailleDuLieu, type MapPlace } from './worldMap';
+import { expertNomme, metierDeLaPersonne } from './creation/engagement';
+import { ecrireActeur } from './monde/combatants';
+import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { alterLeMarche } from './portFlow';
 import { demarquer, ecrireLEtablissement, marquer, refusDeMarquer } from './marques';
 import { acquitterLeQuota, adherer } from './adhesions';
@@ -142,8 +145,8 @@ import { garanti } from '../lib/garanti';
 export const exigeUnReferent = (o: GameOp): boolean => !(estOpDeLaTenue(o) || estOpDeDeplacement(o) || estOpDuTrajet(o));
 
 /** Le trajet TERRESTRE en cours de `s`, celui dont chaque Étape tire sa Météo (`buildTravelDayCascade`, `noyau/travelFlow.ts`) ;
- *  `null` sans trajet, en mer ou au fleuve. EDOC 08 l.50 */
-const trajetTerrestre = (s: Jeu) => (s.travelPlan && !s.travelPlan.sea && !s.travelPlan.river ? s.travelPlan : null);
+ *  `null` sans trajet, en mer, au fleuve ou en vol. EDOC 08 l.50 */
+const trajetTerrestre = (s: Jeu) => (s.travelPlan && !s.travelPlan.sea && !s.travelPlan.river && !s.travelPlan.air ? s.travelPlan : null);
 
 /** Le trajet terrestre en cours des voyageurs du héros `porteurId`, du groupe sans porteur. */
 function trajetDuPorteur(s: Jeu, porteurId: string | undefined): TrajetDEtape | null | undefined {
@@ -350,7 +353,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h)), sourceDuLot({ label: ctx.label }));
   if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot({ label: ctx.label })));
   if (estOpDuMarche(o)) {
-    return alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), battleRng());
+    return lignesOuDe(get, set, o, ctx, alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), ctx.des));
   }
   if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
@@ -370,6 +373,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return [];
   }
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
+  if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, connaitreUnExpert(get, set, o, id, ctx)));
   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
   if (estOpDeRangeeDeTable(o)) {
     const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.valeur);
@@ -682,22 +686,60 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
   }
 }
 
-/** La lecture de chaque trait de lieu qu'une table ajoute à son dé (`modDuLieu`). */
-const TRAITS_DU_LIEU = { presenceDuGuet } satisfies Record<NonNullable<ReturnType<typeof findEffectTableById>['modDuLieu']>, unknown>;
+/** La valeur en jeu de chaque trait du lieu qu'une table ajoute à son dé (`modDuLieu`). DSLF 084 l.13-22 ; LDB 23 l.118 */
+const TRAITS_DU_LIEU: Record<NonNullable<ReturnType<typeof findEffectTableById>['modDuLieu']>, (place: MapPlace, s: Jeu & CatalogueDeLaPartie) => number | undefined> = {
+  presenceDuGuet,
+  taille: (place, s) => tailleDuLieu(place, conditionCtxDe(s)),
+};
 
-/** Le dé `jet` d'une table qui ajoute le trait `modDuLieu` du lieu où se tient le héros `heroId` (`lieuDuHeros`), et un de plus
- *  là où le Guet de sa ville est renforcé (`EtatDeJeu.guetRenforce`), borné à ses rangées, la dernière quand une patrouille s'y
+/** Le dé `jet` d'une table qui ajoute le trait `modDuLieu` du lieu où se tient le héros `heroId` (`lieuDuHeros`), et, au Guet, un de plus
+ *  là où celui de sa ville est renforcé (`EtatDeJeu.guetRenforce`), borné à ses rangées, la dernière quand une patrouille s'y
  *  tient (`patrouilleAuLieu`), la première à un lieu sans ce trait. DSLF 084 l.13-33 */
 function auTraitDuLieu(s: Jeu & CatalogueDeLaPartie, table: ReturnType<typeof findEffectTableById>, heroId: string, jet: number): number {
   const lieu = lieuDuHeros(s, heroId)?.lieu;
   const { max } = table.entries[table.entries.length - 1];
   if (lieu === undefined || !table.modDuLieu || !s.worldMap) return jet;
-  if (patrouilleAuLieu(s, lieu)) return max;
-  const trait = TRAITS_DU_LIEU[table.modDuLieu](placeById(s.worldMap, lieu));
+  const auGuet = table.modDuLieu === 'presenceDuGuet';
+  if (auGuet && patrouilleAuLieu(s, lieu)) return max;
+  const place = placeById(s.worldMap, lieu);
+  const trait = place && TRAITS_DU_LIEU[table.modDuLieu](place, s);
   if (trait === undefined) return table.entries[0].min;
   const { monde } = conditionCtxDe(s);
-  const renforce = !!monde && s.worldMap.places.some(({ id }) => s.guetRenforce[id] && memeVille(monde, id, lieu));
+  const renforce = auGuet && !!monde && s.worldMap.places.some(({ id }) => s.guetRenforce[id] && memeVille(monde, id, lieu));
   return Math.max(table.entries[0].min, Math.min(jet + trait + (renforce ? 1 : 0), max));
+}
+
+/** Le tirage de `heroId` sur la table `tableId` : son dé (clé `cleDeDe(0, 'tirage')`) et la rangée de son total au trait du
+ *  lieu (`auTraitDuLieu`), ou le dé qui manque, dit `libelle`. */
+function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDuMonde['des'], libelle: (table: PlayerText) => PlayerText): { jet: number; rangee: ReturnType<typeof findEffectTableById>['entries'][number] } | DemandeDe {
+  const cat = catalogueDu(get());
+  const table = findEffectTableById(tableId, cat);
+  const cle = cleDeDe(0, 'tirage');
+  const jet = des?.get(cle);
+  return jet === undefined ? { cle, spec: effectTableDie(tableId, cat), libelle: libelle(dataLabel(table.label)) } : { jet, rangee: findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, jet)) };
+}
+
+/** La table des experts d'un lieu. LDB 23 l.118-122 ; CRB 048 l.88-94 */
+const TABLE_DES_EXPERTS = 'experts' satisfies IdsParEspace['tables.json'];
+
+/** Le héros `heroId` connaît l'expert de l'op `o`, à la place du précédent : sa `personne`, nommée
+ *  sur l'id du héros, la date de jeu et le nom du précédent (`expertNomme`), ou, sans
+ *  elle, celui de la rangée tirée sur `TABLE_DES_EXPERTS` ; beau parleur sous `trompeur`. Rend les entrées du journal, ou le dé qui manque. LDB 23 l.118-126 ;
+ *  CRB 048 l.88-90 ; LSS 41 l.85 */
+function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertTrouve' }>, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] | DemandeDe {
+  const hero = membreParId(get(), heroId);
+  if (!hero || hero.dead) return [];
+  if (!o.personne) {
+    const tirage = tirageAuLieu(get, TABLE_DES_EXPERTS, heroId, ctx.des, () => t('op.expertTrouve.de'));
+    if ('cle' in tirage) return tirage;
+    const lignes = [...jouerLaRangee(get, set, tirage.rangee, [hero], 'chaqueHeros')];
+    if (o.trompeur) set(ecrireActeur(get(), heroId, (h) => (h.expertConnu && h.expertConnu !== hero.expertConnu ? { ...h, expertConnu: { ...h.expertConnu, trompeur: true } } : h)));
+    return lignes;
+  }
+  const cat = catalogueDu(get());
+  const expert = expertNomme(o.personne, `${heroId}:${get().gameTime}:${hero.expertConnu?.nom ?? ''}`, cat);
+  set(ecrireActeur(get(), heroId, (h) => ({ ...h, expertConnu: { ...expert, ...(o.trompeur && { trompeur: o.trompeur }) } })));
+  return [entreeDeDonnee({ category: 'careers', id: expert.carriere.id }, { nature: 'expert', nom: nomDe(hero), expert: expert.nom, metier: metierDeLaPersonne(expert, expert.sexe, cat) })];
 }
 
 /** UN tirage sur la table de l'op (son dé à la porte, son total au trait du lieu, `auTraitDuLieu`, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
@@ -706,7 +748,6 @@ function auTraitDuLieu(s: Jeu & CatalogueDeLaPartie, table: ReturnType<typeof fi
  *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul. Lustria 87 l.51 ; ADE3 18 l.31 ;
  *  DSLF 060 l.27 ; MyEdO/game#7127 */
 function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
-  const cat = catalogueDu(get());
   const vise = garanti(ctx.heros()[0], o.op, 'héros visé');
   const autres = get().party.filter((h) => h.id !== vise && !h.dead && get().interlude?.perHero[h.id]);
   const cleDuHeros = cleDeDe(0, 'autreHeros');
@@ -717,11 +758,9 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
   }
   const heroId = o.cible === 'autreHeros' ? garanti(autres[garanti(rang, o.op, 'rang tiré') - 1], o.op, 'autre héros tiré').id : vise;
   const tableId = o.table?.id ?? tableDuHeros(garanti(membreParId(get(), heroId), heroId, 'héros visé'), get());
-  const cle = cleDeDe(0, 'tirage');
-  const jet = ctx.des?.get(cle);
-  const table = findEffectTableById(tableId, cat);
-  if (jet === undefined) return lignesOuDe(get, set, o, ctx, { cle, spec: effectTableDie(tableId, cat), libelle: t('op.tirageCommun.de', { table: dataLabel(table.label) }) });
-  const rangee = findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, jet));
+  const tirage = tirageAuLieu(get, tableId, heroId, ctx.des, (table) => t('op.tirageCommun.de', { table }));
+  if ('cle' in tirage) return lignesOuDe(get, set, o, ctx, tirage);
+  const { jet, rangee } = tirage;
   if (o.cible) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros')) get().ecrireAuJournal(e);
   else jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'porteurs', heroId, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, tableId, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, tableId, 'libellé de rangée')) })];

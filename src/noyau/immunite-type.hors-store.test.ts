@@ -236,7 +236,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const expose = exposeAuDomaine({ x: 0, y: 0 });
     const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
     expect(traverserLesZones(mur, immunise, [{ x: 1, y: 0 }], lanceur, makeRNG(1), CAT))
-      .toEqual([{ sorte: 'sansObjet', nom: nomDe(immunise), raison: { motif: 'immuniteAuDomaine', sort: MUR_DU_FEU.id } }]);
+      .toEqual([{ sorte: 'sansObjet', nom: nomDe(immunise), raison: { motif: 'immuniteAuxSorts', sort: MUR_DU_FEU.id } }]);
     traverserLesZones(mur, expose, [{ x: 1, y: 0 }], lanceur, makeRNG(1), CAT);
     expect(immunise.wounds.current).toBe(avant.immunise);
     expect(hasCondition(immunise, COND.enFlammes)).toBe(false);

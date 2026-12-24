@@ -682,7 +682,9 @@
   },
   "affaler": {
     "difficulty": "intermediaire",
-    "failCritLocation": "greement",
+    "failCritLocation": {
+      "id": "greement"
+    },
     "driftPctOfSpeed": 25
   },
   "encalmine": {

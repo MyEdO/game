@@ -6,7 +6,7 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   carreDeLaDistanceAuSegment, entreeDe, estFormeDeTete, formesDeTeteSchema, horaireDeVilleActif, lireCoiffureEtPieces, lireLesHorairesDeVille,
-  pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Catalogue, type CoiffureEtPieces, type FormesDeTete, type HoraireDeVille,
+  pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete, type HoraireDeVille,
   type Palette, type Portee,
 } from '../../src/noyau/index';
 import { estObjet } from '../../src/lib/objet.mjs';
@@ -28,6 +28,7 @@ interface Habitant extends CoiffureEtPieces {
   largeurRelative?: number;
   horaires: unknown;
   service?: string;
+  emploi?: EmploiEnArmes;
   repliques: string[];
 }
 interface Modele {
@@ -42,6 +43,9 @@ interface Modele {
 export type ServiceDeVisite = (lieu: string, service: string) =>
   | { refus: string }
   | { offres: { id: string; libelle: string; refus: string | null; prendre: () => void }[] };
+
+/** Le `rang`-ième habitant en armes d'un poste y est-il encore (`tientSonPoste`). MyEdO/game#7672 */
+export type PresenceAuPoste = (emploi: EmploiEnArmes, rang: number) => boolean;
 
 interface Options {
   cat: Catalogue;
@@ -61,6 +65,7 @@ interface Options {
   altitude: (x: number, z: number) => number;
   suspendre: (pause: boolean) => void;
   service?: ServiceDeVisite;
+  auPoste?: PresenceAuPoste;
 }
 
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
@@ -395,6 +400,13 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   const modeles = new Map(catalogue.modeles.map((m) => [m.id, m]));
   const { libre, passe, sol, altitude, origine, cat } = options;
   const preparer = preparerLesArrets(options);
+  const comptes = new Map<string, number>();
+  const rangAuPoste = ({ emploi }: Habitant) => {
+    if (!emploi || emploi.chef) return 0;
+    const cle = `${emploi.lieu}/${emploi.poste}`, rang = comptes.get(cle) ?? 0;
+    comptes.set(cle, rang + 1);
+    return rang;
+  };
   const voisins = population.map((fiche, i) => {
     const { palette, coiffure, pieces, variantesPieces } = fiche;
     const choix = lireCoiffureEtPieces({ coiffure, pieces, variantesPieces }, cat);
@@ -429,7 +441,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     }
     const horaires = lireLesHorairesDeVille(fiche.id, fiche.horaires, adresses);
     return {
-      fiche, modele, portees, horaires, i, arrets: preparer(i, horaires),
+      fiche, modele, portees, horaires, i, rang: rangAuPoste(fiche), arrets: preparer(i, horaires),
       horaire: undefined as HoraireDeVille | undefined,
       adresse: undefined as AdresseDeVille | undefined,
       etapes: [] as (Point & { cap: number })[],
@@ -596,7 +608,8 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function actualiserLesHoraires(minute: number, dt: number, oeil: Point, portee: number) {
     let prochain: Voisin | undefined, prioritaire = false;
     for (const v of voisins) {
-      const horaire = horaireDeVilleActif(v.horaires, minute);
+      const { emploi } = v.fiche;
+      const horaire = emploi && options.auPoste?.(emploi, v.rang) === false ? undefined : horaireDeVilleActif(v.horaires, minute);
       if (v.horaire !== horaire) {
         if (v.horaire) v.attente = 0;
         v.horaire = horaire;

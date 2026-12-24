@@ -2,7 +2,7 @@ import type { Combatant, HitLocation, ItemInstance, Weapon } from './types';
 import { isUnarmed } from './items';
 import { estMagique, isUnbreakable } from './qualities/dispatch';
 import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
-import type { DiceSpec } from './dice';
+import { totalDuDe, type DiceSpec, type LancerUnDe } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
@@ -14,7 +14,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { deDivise, findTableEntry } from './tables';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import { cibleTiree, deDeCible } from '../data/schemas/catalogue/obsessions';
-import { mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catalogue/mutations';
+import { mutationById, mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catalogue/mutations';
 import { deDeTirageDe } from '../data/schemas/rangees';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -74,7 +74,7 @@ export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (
 
 /** Une table à rangées en ligne qui joue en place une op résolue À BORD (`estNomDOpABord`, `opsJoueesEnPlace`) : `appliquerAuNavire`
  *  (`noyau/navireOps.ts`) la tire à la portée du navire, où ses ops se résolvent et où le `delayed` de ses rangées se
- *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.213-218, l.258 ; #5663 #5676 */
+ *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.165, l.257 ; #5663 #5676 */
 export const estTableDuNavire = <O extends OpParcourue>(o: O): o is O & { op: 'rollTable' } =>
   o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ o: jouee }) => estNomDOpABord(jouee.op));
 
@@ -188,9 +188,12 @@ export const estOpDeLevee = (o: GameOp): o is Extract<GameOp, { op: 'leverDesCom
 const OPS_DES_CONTACTS = ['etablirUnContact', 'contactEvolue'] as const satisfies readonly GameOp['op'][];
 export type OpDesContacts = Extract<GameOp, { op: (typeof OPS_DES_CONTACTS)[number] }>;
 export const estOpDesContacts = (o: GameOp): o is OpDesContacts => (OPS_DES_CONTACTS as readonly string[]).includes(o.op);
+/** L'op de l'EXPERT : la personne que chaque héros visé connaît (`noyau/opsDuMonde.ts`) ; inerte dans `applyOps`.
+ *  LDB 23 l.126 ; CRB 048 l.88 */
+export const estOpDeLExpert = (o: GameOp): o is Extract<GameOp, { op: 'expertTrouve' }> => o.op === 'expertTrouve';
 /** Les ops des AMBITIONS : jouées sur les places et les Ambitions en cours de chaque héros visé (`noyau/combatEffects.ts`),
  *  inertes dans `applyOps`. LSS 41 l.73, l.105, l.133 ; LSS 42 l.118 */
-const OPS_DES_AMBITIONS = ['accorderUneAmbition', 'accomplirUneAmbition'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_AMBITIONS = ['accorderUneAmbition', 'accomplirUneAmbition', 'abandonnerLAmbition'] as const satisfies readonly GameOp['op'][];
 export type OpDesAmbitions = Extract<GameOp, { op: (typeof OPS_DES_AMBITIONS)[number] }>;
 export const estOpDesAmbitions = (o: GameOp): o is OpDesAmbitions => (OPS_DES_AMBITIONS as readonly string[]).includes(o.op);
 /** L'op de la RANGÉE LUE : une rangée de table lue par une valeur, jouée pour chaque héros visé ; inerte dans `applyOps`. */
@@ -198,10 +201,10 @@ export const estOpDeRangeeDeTable = (o: GameOp): o is Extract<GameOp, { op: 'ran
 /** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */
 const OPS_DU_TRAJET_DES_HEROS = ['testDExposition'] as const satisfies readonly GameOp['op'][];
 /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
- *  de l'intermède, de la bête, des PX, de l'entrée en Carrière, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts, des Ambitions et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
+ *  de l'intermède, de la bête, des PX, de l'entrée en Carrière, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts, de l'expert, des Ambitions et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
  *  régionale, `delayed` d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime
  *  `opsDesHerosVises`. #5676 */
-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, ...OPS_DES_AMBITIONS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, 'expertTrouve', ...OPS_DES_AMBITIONS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
@@ -337,6 +340,7 @@ interface ChampsDOp {
   grantTrait: `cible${number}`;
   giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort';
   rollMutation: string;
+  effetDurable: `cible${number}`;
   deitySkillMod: 'competence';
   jauge: 'jauge';
 }
@@ -380,14 +384,14 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
   if ('metres' in o.hauteur) return { hauteur: o.hauteur.metres };
   const cat = catalogueDu(ctx);
   const table = findFallTable(o.hauteur.table.id, cat);
-  if (!table) throw new Error(`op « fall » : table de hauteur inconnue « ${o.hauteur.table.id} » (tablesDeChute, ship-criticals.json).`);
+  if (!table) throw new Error(`op « fall » : table de hauteur inconnue « ${o.hauteur.table.id} » (tablesDeChute, tables-de-coque.json).`);
   const taille = ctx.hull ? hullShipSize(ctx.hull, cat) : undefined;
   if (!taille) throw new Error(`op « fall » (« ${table.label} ») : aucune Taille de coque au contexte (ctx.hull) — la hauteur se lit par la Taille du bateau (MDG 12 l.122-129).`);
   const bande = table.bandes.find((b) => b.tailles.includes(taille));
   if (!bande) throw new Error(`op « fall » (« ${table.label} ») : aucune bande ne couvre la Taille « ${taille} ».`);
-  const colonne = Object.entries(bande.hauteurs).find(([station]) => station === target.shipStation)?.[1];
+  const colonne = Object.entries(bande.hauteurs).find(([station]) => station === target.station)?.[1];
   const hauteur = colonne === undefined ? undefined : structuredClone(colonne); // #2097
-  if (hauteur === undefined) throw new Error(`op « fall » (« ${table.label} ») : ${target.label} n'a pas de colonne de hauteur pour la station « ${target.shipStation ?? '—'} ».`);
+  if (hauteur === undefined) throw new Error(`op « fall » (« ${table.label} ») : ${target.label} n'a pas de colonne de hauteur pour la station « ${target.station ?? '—'} ».`);
   return { hauteur, table: { id: table.id } };
 }
 
@@ -501,7 +505,7 @@ function habillageDuTirage(o: OpDeTirage, mod: number, cat: Catalogue): Pick<DeD
 const deDeLaCible = <C extends string>(champ: C, table: TableDeCibles, cat: Catalogue): DeDeclare<C> =>
   ({ champ, spec: deDeCible(table, cat), libelle: dataLabel(libelleDeValeur(tablesDeCiblesSchema, table)) });
 
-/** Les dés des Cibles que tire l'op `o`, une par table de `tablesDuTirage`. EDOC 12 l.217, l.241 ; ADE II 04 l.118-133 */
+/** Les dés des Cibles que tire l'op `o`, une par table de `tablesDuTirage`. EDOC 12 l.217, l.234 ; ADE II 04 l.118-133 */
 const desDesCibles = (tables: readonly TableDeCibles[], cat: Catalogue): DeDeclare<`cible${number}`>[] =>
   tables.map((table, i) => deDeLaCible(`cible${i}`, table, cat));
 
@@ -623,7 +627,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     }, cat);
     return des;
   },
-  // EDOC 13 l.276 ; EDOC 12 l.217, l.241
+  // EDOC 13 l.276 ; EDOC 12 l.217, l.234
   rollMutation: (o, _target, ctx, _avant, rang) => {
     const cat = catalogueDu(ctx);
     const des: DeDeclare[] = [];
@@ -632,6 +636,10 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
       return ctx.des?.get(cleDeDe(rang, table));
     }, cat);
     return [...des, ...(m ? desDesCibles(tablesDeCiblesDe(m), cat) : [])].map((d) => ({ ...d, deuxJets: 'mutation' }));
+  },
+  effetDurable: (o, _target, ctx) => {
+    const cat = catalogueDu(ctx);
+    return o.mutation ? desDesCibles(tablesDeCiblesDe(garanti(mutationById(o.mutation.id, cat), o.mutation.id, 'mutation')), cat) : [];
   },
   deitySkillMod: (o, target, ctx) => {
     const cat = catalogueDu(ctx);
@@ -699,7 +707,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'money.montant': return { libelle: t('op.argent.de') };
     case 'emprisonner.terme': return { libelle: t('op.peine.de') };
     case 'navireMod.jusqua': return { libelle: t('op.differe.deDuree'), unite: 'jours' };
-    case 'cargaison.enc': return { libelle: t('op.cargaison.deTrouvee'), unite: 'Enc' }; // MDG 15 l.211
+    case 'cargaison.enc': return { libelle: t('op.cargaison.deTrouvee'), unite: 'Enc' }; // MDG 15 l.163, l.169
     case 'cargaison.perdueEnc': case 'cargaison.perteAuDechargement': return { libelle: t('op.cargaison.dePerdue'), unite: 'Enc' }; // MDG 15 l.250
     case 'provisions.rations': return { libelle: t('op.provisions.deVivres'), unite: 'rations' };
     case 'provisions.jours': return { libelle: t('op.provisions.deVivres'), unite: 'jours' };
@@ -723,7 +731,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
 type ChampsDe<O> = O extends unknown ? Extract<keyof O, string> : never;
 
 /** Les champs dont `appliquerAuNavire` (`noyau/navireOps.ts`) résout la formule en jouant une op À BORD ; ceux qu'elle garde
- *  pour plus tard, et ceux des Flows qu'elle porte, demandent leurs dés quand ils se jouent. MDG 15 l.83-125, l.132-263 */
+ *  pour plus tard, et ceux des Flows qu'elle porte, demandent leurs dés quand ils se jouent. MDG 15 l.83-125, l.132-262 */
 const FORMULES_A_BORD: { readonly [K in OpABord['op']]: readonly ChampsDe<Extract<OpABord, { op: K }>>[] } = {
   jauge: [], shipCritical: ['count'], navireMod: ['jusqua'], meteoImposee: ['jours'],
   cargaison: ['perteAuDechargement', 'perdueEnc', 'enc'], provisions: ['rations', 'eauTonneaux', 'jours'], equipage: ['delta'],
@@ -768,6 +776,21 @@ export function poserLesDes(ops: readonly GameOp[], des: ReadonlyMap<string, num
     const valeur = des.get(cleDeDe(rang, champ));
     if (valeur !== undefined) poser(valeur);
   }));
+}
+
+/** Ce que rend `corps`, PUR, sur les dés `des` tombés pour l'op de rang 0 : son `rendu`, ou la demande du premier dé qui lui
+ *  manque, quand l'état du monde dit seul lesquels il faut. */
+export function surLesDesTombes<T>(
+  des: ReadonlyMap<string, number> | undefined, corps: (tirer: (champ: string, libelle: PlayerText) => LancerUnDe) => T,
+): { manque: DemandeDe } | { manque?: undefined; rendu: T } {
+  const manquants: DemandeDe[] = [];
+  const rendu = corps((champ, libelle) => (spec) => {
+    const cle = cleDeDe(0, champ);
+    const tombe = des?.get(cle);
+    if (tombe === undefined) manquants.push({ cle, spec, libelle });
+    return tombe ?? totalDuDe(spec, spec.n);
+  });
+  return manquants.length ? { manque: manquants[0] } : { rendu };
 }
 
 /** LES DÉS qu'une op du MONDE (sans cible `Combatant`, `noyau/opsDuMonde.ts`) déclare, PAR NOM : le pendant de
@@ -832,6 +855,7 @@ export function opDemandeUnDe(op: GameOp): boolean {
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'deitySkillMod': return op.pick !== 'all';
+    case 'effetDurable': return op.mutation !== undefined || desDesFormules(op).length > 0;
     case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || desDesFormules(op).length > 0;
     case 'giveTrapping': return op.cible !== undefined || op.sortTire !== undefined || desDesFormules(op).length > 0;
     default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE || desDesFormules(op).length > 0;

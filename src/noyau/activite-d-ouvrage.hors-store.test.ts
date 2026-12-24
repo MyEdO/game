@@ -15,7 +15,7 @@ import { toBrass } from '../engine/money';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { expertDeTest, outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 
 const A = 'A';
 const CUISINE = 'cuisine-de-fixture';
@@ -117,7 +117,7 @@ describe('les prises d’un Atout qui se répète', () => {
   it('un artefact commandé à une capacité prise deux fois se paie deux fois, et naît à l’Indice 2 (ADE II 04 l.25-36, l.79)', () => {
     const commander = (...qualites: string[]) => {
       const banc = interlude();
-      const riche = { ...withBourseMoney(lui(banc), { gold: 5000, silver: 0, brass: 0 }, idsDeTest), expertConnu: true as const };
+      const riche = { ...withBourseMoney(lui(banc), { gold: 5000, silver: 0, brass: 0 }, idsDeTest), expertConnu: expertDeTest() };
       banc.setState({ party: [riche] });
       const avant = toBrass(bourseOf(lui(banc)));
       pratiquer(banc.getState, A, 'equipement-sur-mesure', { ouvrage: 'arme-simple', qualites });

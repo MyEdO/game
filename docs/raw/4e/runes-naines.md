@@ -614,7 +614,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **34. Le plus ancien** (*maison*). Pour l'Orgueil, un objet a l'âge de sa dernière rune gravée ; pour la Jalousie, une rune maîtresse a le sien. Une rune sans date de gravure, celle d'un objet trouvé, est plus ancienne que toute rune datée. À égalité, l'ordre des identifiants d'objet départage, toujours le même (DPG 33 l.37, l.43).
 
-**35. La même combinaison** (*maison*). Deux objets portent la même combinaison quand ils ont les mêmes runes, chacune le même nombre de fois et avec la même cible choisie, dans n'importe quel ordre ; une rune commune parmi d'autres ne suffit pas. Une rune maîtresse est la même quelle que soit sa cible : le livre parle de « more than one version of the same master rune » (DPG 33 l.37, l.43).
+**35. La même combinaison** (*maison*). Deux objets portent la même combinaison quand ils ont les mêmes runes, chacune le même nombre de fois et avec la même cible choisie, dans n'importe quel ordre ; une rune commune parmi d'autres ne suffit pas. Une rune maîtresse est la même quelle que soit sa cible : le livre parle de « more than one version of the same master rune » (DPG 33 l.43).
 
 **36. Un objet inerte n'éteint personne** (*maison*). L'Orgueil se juge avant la Jalousie. Un objet que l'Orgueil rend inerte ne porte plus de rune qui agisse : il n'éteint aucun imitateur et aucune rune maîtresse. À la chaîne, un troisième objet à portée du deuxième seulement reste donc éveillé. La Jalousie, elle, n'endort que la rune maîtresse en cause (DPG 33 l.37, l.43).
 

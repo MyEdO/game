@@ -24,7 +24,7 @@
  */
 import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, LigneDeSource, ReverseQuery, SensDuJeton } from './types';
 import { refCouvre } from '../data/schemas/grammaire/ref';
-import { bumpSL, evaluateTest, moduleParLeSolde, reverseRoll, type Cible, type TestResult } from './tests';
+import { bumpSL, contexteTenu, evaluateTest, moduleParLeSolde, reverseRoll, type Cible, type TestResult } from './tests';
 import { getTestPolicy, type TestPolicy } from './testPolicy';
 import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
@@ -69,8 +69,8 @@ function caracDuTest(c: Combatant, q: ReverseQuery, cat: Catalogue): CharKey | u
 const CONTEXTE_INCLUS_DANS: Partial<Record<ContexteDeTest, ContexteDeTest>> = { amateurDeTheatre: 'amateurDArt' };
 
 /** Le contexte d'un jeton couvre-t-il celui du Test ? */
-function contexteCouvre(jeton: ContexteDeTest, test: ContexteDeTest | undefined): boolean {
-  return test != null && (jeton === test || CONTEXTE_INCLUS_DANS[test] === jeton);
+function contexteCouvre(jeton: ContexteDeTest, q: ReverseQuery, cat: Catalogue): boolean {
+  return contexteTenu(jeton, q, cat) || (q.contexte != null && CONTEXTE_INCLUS_DANS[q.contexte] === jeton);
 }
 
 /** Un jeton d'inversion couvre-t-il le Test `q` de `c` ? Aucun hors d'une aventure (LDB 23 l.209/218 :
@@ -87,7 +87,7 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
 
 /** Le contexte, la Caractéristique et la Compétence d'une source d'inversion couvrent-ils le Test `q` de `c` ? */
 function sujetCouvert(c: Combatant, vise: Pick<JetonDInversion, 'contexte' | 'characteristic' | 'competenceDeGain' | 'skill'>, q: ReverseQuery, cat: Catalogue): boolean {
-  if (vise.contexte != null && !contexteCouvre(vise.contexte, q.contexte)) return false;
+  if (vise.contexte != null && !contexteCouvre(vise.contexte, q, cat)) return false;
   if (vise.characteristic != null && vise.characteristic !== caracDuTest(c, q, cat)) return false;
   if (vise.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
   return vise.skill == null || refCouvre(vise.skill, q.skill ?? {});
@@ -142,7 +142,7 @@ export function consumeReverseToken(c: Combatant, q: ReverseQuery, recueil: Appl
 
 /** Capacité PERMANENTE d'inverser un Test RATÉ de `c` : un Talent (LDB 10), ou le Trait À sang-froid
  *  sur un Test de Force Mentale (LDB 85 l.13). Son plafond de DR éventuel, `null` si aucune. */
-function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { capDR?: number } | null {
+function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { capDR?: number; libre?: true } | null {
   return talentReverseFailed(c, q, cat) ?? (isColdBlooded(c.traits, cat) && caracDuTest(c, q, cat) === 'force-mentale' ? {} : null);
 }
 
@@ -165,15 +165,15 @@ export function deCompte(c: Combatant, q: ReverseQuery, cat: Catalogue): number 
 }
 
 /** Le Test naturel que l'inversion pose et sa voie, `null` si aucune n'est offerte. Le jeton est LIBRE
- *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition) ; un passif du porteur ou de l'arme l'est aussi,
- *  et ne se dépense pas (`gratuite`, comme le Talent). DPG 34 l.103, l.249 */
+ *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition) ; la capacité `libre` (DPG 21 l.205), un passif du porteur ou de l'arme le sont aussi,
+ *  et ne se dépensent pas (`gratuite`, comme le Talent). DPG 34 l.103, l.249 */
 function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; gratuite: boolean } | null {
   const pol = policy ?? getTestPolicy(cat);
   const de = deCompte(c, q, cat);
   if (de !== undefined) return de === roll ? null : { tr: naturel(de, cible, pol), gratuite: true };
   const talent = voieTalent(c, q, roll, cible, evaluer, pol, cat);
   if (talent) return { tr: talent, gratuite: true };
-  const gratuite = !!q.parLArme || inversionsPassives(c, q, cat).length > 0;
+  const gratuite = !!q.parLArme || !!capacitePermanente(c, q, cat)?.libre || inversionsPassives(c, q, cat).length > 0;
   return gratuite || jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), cible, pol), gratuite } : null;
 }
 

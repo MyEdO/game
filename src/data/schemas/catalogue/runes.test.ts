@@ -27,9 +27,9 @@ const cat = catalogueDeTest({
     genre('rune-de-lame', {
       runique: { supports: { groupes: ['base'], ...enMetal, objets: ['hache-longue'] }, voisins: { groupes: ['armes-d-hast'], ...enMetal }, malusDesVoisins: -20 },
     }),
-    genre('rune-de-plates', { runique: { supports: { objets: ['plastron-nain'] } } }),
-    genre('rune-de-peuple', { runique: { supports: { objets: ['banniere'] }, rayonMeters: 6, supportsAuRayonDouble: ['banniere'] } }),
-    genre('rune-de-machine', { runique: { supports: { engins: ['baliste'] }, voisins: { engins: ['cracheur'] }, malusDesVoisins: -20 } }),
+    genre('rune-de-plates', { runique: { eveil: 'attaque', supports: { objets: ['plastron-nain'] } } }),
+    genre('rune-de-peuple', { runique: { eveil: 'attaque', supports: { objets: ['banniere'] }, rayonMeters: 6, supportsAuRayonDouble: ['banniere'] } }),
+    genre('rune-de-machine', { runique: { eveil: 'attaque', supports: { engins: ['baliste'] }, voisins: { engins: ['cracheur'] }, malusDesVoisins: -20 } }),
   ],
   'trappings.json': [
     objet('hache', 'melee', 'base', enMetal), objet('massue', 'melee', 'base'), objet('arc', 'distance', 'arc'),
@@ -85,13 +85,13 @@ describe('artefacts.json — le bloc `runique`', () => {
   };
   const supports = { objets: ['banniere'] };
   it.each<[string, object, string[]]>([
-    ['des supports seuls', { runique: { supports } }, []],
-    ['des voisins et leur malus', { runique: { supports, voisins: { objets: ['hache'] }, malusDesVoisins: -20 } }, []],
-    ['des voisins sans malus', { runique: { supports, voisins: { objets: ['hache'] } } }, ['0.runique.malusDesVoisins']],
-    ['un malus sans voisins', { runique: { supports, malusDesVoisins: -20 } }, ['0.runique.malusDesVoisins']],
-    ['un rayon doublé sans rayon', { runique: { supports, supportsAuRayonDouble: ['banniere'] } }, ['0.runique.rayonMeters']],
-    ['des supports vides', { runique: { supports: {} } }, ['0.runique.supports']],
-    ['une matière sans Groupes', { runique: { supports: { ...supports, matiere: 'metal' } } }, ['0.runique.supports']],
-    ['un genre runique qui couvre des catégories', { runique: { supports }, categories: ['melee'], cout: { base: 'prix', facteur: 50 }, semaines: 8 }, ['0.cout', '0.semaines', '0.categories']],
+    ['des supports seuls', { runique: { eveil: 'attaque', supports } }, []],
+    ['des voisins et leur malus', { runique: { eveil: 'attaque', supports, voisins: { objets: ['hache'] }, malusDesVoisins: -20 } }, []],
+    ['des voisins sans malus', { runique: { eveil: 'attaque', supports, voisins: { objets: ['hache'] } } }, ['0.runique.malusDesVoisins']],
+    ['un malus sans voisins', { runique: { eveil: 'attaque', supports, malusDesVoisins: -20 } }, ['0.runique.malusDesVoisins']],
+    ['un rayon doublé sans rayon', { runique: { eveil: 'attaque', supports, supportsAuRayonDouble: ['banniere'] } }, ['0.runique.rayonMeters']],
+    ['des supports vides', { runique: { eveil: 'attaque', supports: {} } }, ['0.runique.supports']],
+    ['une matière sans Groupes', { runique: { eveil: 'attaque', supports: { ...supports, matiere: 'metal' } } }, ['0.runique.supports']],
+    ['un genre runique qui couvre des catégories', { runique: { eveil: 'attaque', supports }, categories: ['melee'], cout: { base: 'prix', facteur: 50 }, semaines: 8 }, ['0.cout', '0.semaines', '0.categories']],
   ])('%s', (_, champs, attendu) => expect(refus(champs)).toEqual(attendu));
 });

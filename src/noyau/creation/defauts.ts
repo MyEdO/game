@@ -208,6 +208,7 @@ const STEP_FILLERS: Record<StepId, Remplisseur> = {
   species: fillSpecies,
   variante: (d, cat) => (validateStep(d, 'variante', cat) === null ? d : { ...d, variante: null }), // LDB 76 l.45 ; #6048
   career: fillCareer,
+  options: (d) => d,
   chars: fillChars,
   star: fillStar,
   skills: fillSkills,

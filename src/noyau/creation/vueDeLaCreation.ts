@@ -39,10 +39,8 @@ import {
   languesDEspece,
   ohFickleFate,
   pasDuCompteur,
-  plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
   refusDuSousEcran,
-  refusDuTalentFerme,
   speciesSkillPick,
   speciesSkillRefs,
   speciesSkillTier,
@@ -87,6 +85,17 @@ import {
   variantesOffertes,
   withVariante,
   speciesTalentsAcquis,
+  accesOuvert,
+  competencesVecues,
+  optionsDuBrouillon,
+  plafondDuCompteur,
+  prisesDuBrouillon,
+  rangeesVecuesDuBrouillon,
+  repartitionDuCompteur,
+  withAge,
+  withCarriereVecue,
+  withOption,
+  withSpecVecue,
   type Compteur,
   type CreatorDraft,
   type SkillsSub,
@@ -99,6 +108,7 @@ import {
   tiragesDeTalentAFaire,
   specialisationsLibres,
   avecLaSpecialisation,
+  refusDuTalentVise,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
 import {
@@ -138,6 +148,8 @@ import {
   type JetsDuPhysique,
 } from '../../engine/creation';
 import { refKey, talentMaxLabel } from '../../engine/careerSlots';
+import { ageDesOptions } from '../../engine/optionsDeCreation';
+import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
 import { effectiveSkillCharKey, skillBaseValue } from '../../engine/skills';
 import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../engine/size';
@@ -194,6 +206,11 @@ const GESTES_DU_BROUILLON = {
   dotationDuNiveauSuivant: (d: CreatorDraft, cat: Catalogue, rang: number) => withDotationDuNiveauSuivant(d, rang, cat),
   restrictions: (d: CreatorDraft, _cat: Catalogue, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
   cotiers: (d: CreatorDraft, _cat: Catalogue, cotiers: boolean) => withCoastalSwap(d, cotiers),
+  tirerLOption: (d: CreatorDraft, _cat: Catalogue, _option: string) => d,
+  option: (d: CreatorDraft, cat: Catalogue, option: string, rangee: string | null) => withOption(d, option, rangee, cat),
+  tirerLaCarriereVecue: (d: CreatorDraft, _cat: Catalogue, _option: string, _rangee: string) => d,
+  carriereVecue: (d: CreatorDraft, cat: Catalogue, option: string, rangee: string, id: string) => withCarriereVecue(d, option, rangee, id, cat),
+  specialiteVecue: (d: CreatorDraft, cat: Catalogue, option: string, rangee: string, adresse: AdresseDeCreation, spec: string) => withSpecVecue(d, option, rangee, adresse, spec, cat),
   methode: (d: CreatorDraft, _cat: Catalogue, mode: CharMode) => withCharMode(d, mode),
   important: (d: CreatorDraft, _cat: Catalogue, important: boolean) => withImportance(d, important),
   tirerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => d,
@@ -226,6 +243,7 @@ const GESTES_DU_BROUILLON = {
   motivation: (d: CreatorDraft, _cat: Catalogue, motivation: string) => withEtatCivil(d, { motivation }),
   tirerUnNom: (d: CreatorDraft, cat: Catalogue, emprunt = false) => nomATirer(d, emprunt, cat),
   tirerLePhysique: (d: CreatorDraft, cat: Catalogue) => physiqueATirer(d, cat),
+  age: (d: CreatorDraft, cat: Catalogue, ans: number) => withAge(d, ans, cat),
   couleurDesYeux: (d: CreatorDraft, cat: Catalogue, rang: 0 | 1, id: string | null) => withCouleurDesYeux(d, rang, id, cat),
 } satisfies Record<string, (d: CreatorDraft, cat: Catalogue, ...args: never[]) => CreatorDraft>;
 
@@ -276,7 +294,7 @@ const SOUS_ECRANS: Partial<Record<StepId, readonly PageDeCreation[]>> = {
 };
 
 /** Les pages de l'assistant du brouillon `d`, dans l'ordre de ses étapes (`stepIds`). */
-export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): PageDeCreation[] => stepIds(d, cat).flatMap((id): readonly PageDeCreation[] => SOUS_ECRANS[id] ?? [id as PageDeCreation]);
+export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'careerId'>, cat: Catalogue = catalogueDuProcessus()): PageDeCreation[] => stepIds(d, cat).flatMap((id): readonly PageDeCreation[] => SOUS_ECRANS[id] ?? [id as PageDeCreation]);
 
 const sousEcran = (p: PageDeCreation): SkillsSub | null => (p.startsWith('skills.') ? (p.slice('skills.'.length) as SkillsSub) : null);
 
@@ -295,13 +313,16 @@ type Nomme = { id: string; nom: PlayerText };
 type CouleurEnVue = { ref: ReferenceDeCouleur | null; nom: PlayerText };
 
 /** Ce qu'un geste tire : le dé de sa table et son gain, le gain du geste qui retire (vide : sans gain), la relance de
- *  carrière et le gain de ses deux jets de plus (`null` : la relance n'en tire pas deux), la carrière du second lancer, les Talents tirés et les dés de leurs tables, le Talent relancé,
+ *  carrière et le gain de ses deux jets de plus (`null` : la relance n'en tire pas deux), la carrière du second lancer,
+ *  l'accès à une option de création et son seuil, la Carrière d'une rangée vécue et ses Augmentations, les Talents tirés et les dés de leurs tables, le Talent relancé,
  *  l'origine du nom. */
 type DonneesDuGeste =
   | { genre: 'tirage'; de: DiceSpec; gain: Gain }
   | { genre: 'gain'; gain: Gain }
   | { genre: 'relance'; de: DiceSpec; gain: Gain | null }
   | { genre: 'variante'; carriere: Nomme }
+  | { genre: 'acces'; option: PlayerText; de: DiceSpec; seuil: number }
+  | { genre: 'carriereVecue'; rangee: PlayerText; de: DiceSpec; n: number }
   | { genre: 'talents'; n: number; des: DiceSpec[] }
   | { genre: 'relanceDeTalent'; talent: Nomme }
   | { genre: 'nom'; race: PlayerText | null };
@@ -330,6 +351,8 @@ type SujetDuChoix =
   | { genre: 'sorts'; quota: number }
   | { genre: 'dotationsDuNiveauSuivant'; quota: number }
   | { genre: 'branche' }
+  | { genre: 'option'; nom: PlayerText }
+  | { genre: 'carriereVecue'; rangee: PlayerText; n: number }
   | { genre: 'dotation'; nom: PlayerText };
 
 /** Une Compétence d'une page des Compétences, au héros que crée le brouillon : son nom nu et sa spécialisation, la
@@ -382,7 +405,7 @@ type OptionDeCreation = { geste: GesteDuBrouillon; choisie: boolean; refus: Rais
 
 /** Une valeur : une part d'un gain, un total de PX, le Destin des premiers tirages gardés, une Caractéristique, une
  *  entité retenue, un Talent en vue, son état et le jet qui l'a tiré, une langue courante et ses points, un nom, les dotations d'une
- *  source et leurs objets, le bagage, un âge, une taille, des couleurs. */
+ *  source et leurs objets, une option de création, son jet d'accès, ses rangées et sa mutation, le bagage, un âge, une taille, des couleurs. */
 type DonneeDeValeur =
   | { genre: 'gain'; part: keyof Gain; n: number }
   | { genre: 'pxTotal'; px: number }
@@ -396,6 +419,7 @@ type DonneeDeValeur =
   | { genre: 'carriere'; id: string; nom: PlayerText; carriere: CarriereEnVue; renvoi: CibleDuCompendium | null }
   | { genre: 'variante'; id: string; nom: PlayerText; espece: PlayerText; renvoi: CibleDuCompendium | null }
   | { genre: 'signe'; id: string; nom: PlayerText; renvoi: CibleDuCompendium | null; constellation: PlayerText | null; classique: PlayerText | null; dates: PlayerText | null; apparence: PlayerText | null; attributs: { cle: CharKey; mod: number }[] }
+  | { genre: 'option'; id: string; nom: PlayerText; jet: { n: number; seuil: number } | null; rangees: { nom: PlayerText; age: { min: number | null; max: number | null } | null; choisie: boolean }[]; mutation: PlayerText | null; renvoi: CibleDuCompendium | null }
   | { genre: 'astre'; astre: PlayerText; signe: PlayerText }
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null; talent: TalentEnVue; jet: { de: DiceSpec; n: number } | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
@@ -509,6 +533,8 @@ function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueD
     const n = d.jetsDuPhysique?.[trait];
     return sp && n !== undefined ? { de: traitsDuPhysique[trait].de(sp.refChar, cat), n: [n].flat() } : null;
   };
+  // Un âge posé par une option de création ne dit rien du physique avant ses jets. DPG 19 l.99
+  if (d.height === undefined && ageDesOptions(prisesDuBrouillon(d, cat))) return d.age === undefined ? [] : [valeur('age', { genre: 'age', ans: d.age, jet: null })];
   return [
     ...(d.age === undefined ? [] : [
       valeur('age', { genre: 'age', ans: d.age, jet: jetDe('age') }),
@@ -661,11 +687,64 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
 function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix | null, valeur: number | null, cat: Catalogue, desc?: string): RubriqueDeCreation {
   const { min, max } = bornesDuCompteur(d, c, cat);
   const courante = valeurDuCompteur(d, c);
-  const { total, quota } = repartition(d, c.genre, cat);
-  const plafond = c.genre === 'points' ? max : c.genre === 'competence' ? plafondDeLaCompetence(d, c.cle) : quota;
+  const { total, quota } = repartitionDuCompteur(d, c, cat);
+  const plafond = plafondDuCompteur(d, c, cat);
   const pas = pasDuCompteur(d, c);
   return choix(id, sujet, Array.from({ length: Math.floor((plafond - min) / pas) + 1 }, (_, i) => min + i * pas).map((v) =>
     nombre(v, geste('compteur', c, v), v === courante, v > max && v > courante ? { motif: 'rienAREpartir' } : null)), { reste: quota - total, quota, valeur }, desc);
+}
+
+/** 2bis) Les options de création (`optionsDuBrouillon`) : le jet d'accès de celle qui se tire, sa rangée ou aucune, ce qu'elle
+ *  dit, l'utilisation des Talents qu'elle octroie ; puis chaque rangée vécue qui donne des Augmentations, sa Carrière tirée ou
+ *  choisie et les Compétences de son premier Niveau. DPG 19 l.95-105 ; HEPG 19 l.13-27 ; HEPG 20 l.5-26 */
+function pageDesOptions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const sp = draftSpecies(d, cat)!;
+  const { pas } = procedureDe(d).competencesDeCarriere;
+  const offertes = rangeesVecuesDuBrouillon(d, cat).length ? carrieresOffertes(d, cat) : [];
+  return [
+    ...optionsDuBrouillon(d, cat).flatMap(({ option, seuil }) => {
+      const etat = d.options?.[option.id];
+      const nom = dataLabel(option.label);
+      const rangeeTenue = prisesDuBrouillon(d, cat).find((p) => p.option.id === option.id);
+      const mutation = rangeeTenue?.mutation ? mutationById(rangeeTenue.mutation, cat) : null;
+      return [
+        ...(seuil !== null && etat?.jet === undefined ? [gesteDe(`acces/${option.id}`, geste('tirerLOption', option.id), { genre: 'acces', option: nom, de: { n: 1, sides: 100 }, seuil })] : []),
+        ...(accesOuvert(seuil, etat) ? [choix(`option/${option.id}`, { genre: 'option', nom }, [
+          nomme(t('crea.vue.aucuneOption'), geste('option', option.id, null), !rangeeTenue),
+          ...option.rangees.map((r) => nomme(dataLabel(r.label), geste('option', option.id, r.id), rangeeTenue?.rangee === r)),
+        ])] : []),
+        valeur(`optionEnVue/${option.id}`, {
+          genre: 'option', id: option.id, nom, jet: seuil !== null && etat?.jet !== undefined ? { n: etat.jet, seuil } : null,
+          rangees: option.rangees.map((r) => ({ nom: dataLabel(r.label), age: r.age ? { min: r.age.min, max: r.age.max } : null, choisie: rangeeTenue?.rangee === r })),
+          mutation: mutation && dataLabel(mutation.label), renvoi: renvoyable('optionsDeCreation', option.id, option.label, cat).renvoi,
+        }, option.desc ?? null),
+      ];
+    }),
+    ...utilisationsOctroyees(d, cat).flatMap(({ adresse, ref }) => (deFamille(adresse, 'option') ? [choixDUtilisation(adresse, ref.id, poolDuJoker('talent', ref, cat), d.specChoices[adresse], 'utilisationOctroyee', cat)] : [])),
+    ...rangeesVecuesDuBrouillon(d, cat).flatMap((v) => {
+      const cle = `${v.option.id}/${v.rangee.id}`;
+      const args = [v.option.id, v.rangee.id] as const;
+      const rangee = dataLabel(v.rangee.label);
+      const enVue = competencesEnVue(d, rangee, [], cat);
+      return [
+        ...(v.carriere.jet ? [] : [gesteDe(`tirageVecu/${cle}`, geste('tirerLaCarriereVecue', ...args), { genre: 'carriereVecue', rangee, de: tableDeCarrieres(sp.refCareer, d.coastalSwap, cat).die, n: v.option.augmentations!.tiree / pas })]),
+        choix(`carriereVecue/${cle}`, { genre: 'carriereVecue', rangee, n: v.quota / pas }, offertes.map((c) =>
+          nomme(libelleDeCarriere(d, c.id, cat), geste('carriereVecue', ...args, c.id), c.id === v.carriere.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi))),
+        ...competencesVecues(v, cat).flatMap((c) => {
+          const designee = c.designee ?? c.ref;
+          const nom = c.designee ? refLabel('skills', c.designee, undefined, cat) : advancementLabel('skills', c.ref, cat);
+          const compteurVecu: Compteur = { genre: 'vecue', option: v.option.id, rangee: v.rangee.id, cle: c.cle };
+          return [
+            compteur(d, compteurVecu, `vecue/${cle}/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, get competence() { return enVue(c.designee ?? (c.ref.choix == null ? c.ref : null), designee, nom); } }, null, cat, descDeLaCompetence(designee.id, cat) ?? undefined),
+            ...(c.ref.choix != null && valeurDuCompteur(d, compteurVecu)
+              ? [choix(`specialiteVecue/${cle}/${c.adresse}`, { genre: 'specialite', competence: { id: c.ref.id, nom: refLabel('skills', { id: c.ref.id }, undefined, cat) } },
+                  poolDuJoker('skill', c.ref, cat).filter(c.libre).map((s) => nomme(specLabel('skills', c.ref.id, s, cat), geste('specialiteVecue', ...args, c.adresse, s), v.carriere.specChoices[c.adresse] === s)))]
+              : []),
+          ];
+        }),
+      ];
+    }),
+  ];
 }
 
 const METHODES: readonly CharMode[] = ['tire', 'reassigne', 'repartition'];
@@ -950,7 +1029,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     }),
     choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
       const nom = refLabel('talents', r, undefined, cat);
-      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentFerme(probe, r, cat) };
+      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };
     })),
     ...(quota
       ? [choix('sorts', { genre: 'sorts', quota }, magieMineureOuverte(probe, cat).map((id) => {
@@ -1052,6 +1131,15 @@ function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
   ];
 }
 
+/** Les âges que le joueur saisit de proche en proche dans la plage de l'option prise. HEPG 20 l.21-26 ; DPG 19 l.99 */
+function reglageDeLAge(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const plage = ageDesOptions(prisesDuBrouillon(d, cat));
+  if (!plage) return [];
+  const { age } = d;
+  const ages = age === undefined ? [plage.min] : [-100, -10, -1, 1, 10, 100].map((n) => age + n).filter((n) => n >= plage.min && n <= plage.max);
+  return [choix('reglerLAge', null, ages.map((n) => nombre(n, geste('age', n), false)))];
+}
+
 /** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien ; la Motivation, quand le modèle en porte une
  *  (`ModeleDeProgression.motivation`). LDB 05 l.431-443, l.701-768 ; ADE II 02 l.327 */
 function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
@@ -1063,8 +1151,9 @@ function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] 
     gesteDe('nom', geste('tirerUnNom'), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
     ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
     { genre: 'nomDuHeros', id: 'nomDuHeros', valeur: d.label },
-    ...(d.age === undefined ? [gesteDe('physique', geste('tirerLePhysique'))] : []),
+    ...(d.age === undefined || (ageDesOptions(prisesDuBrouillon(d, cat)) && d.height === undefined) ? [gesteDe('physique', geste('tirerLePhysique'))] : []),
     ...physiqueDuBrouillon(d, cat),
+    ...reglageDeLAge(d, cat),
     ...choixDeCouleurDesYeux(d, cat),
     ...(modeleDe({ progression: procedureDe(d).progression }).motivation ? [choix('motivation', null, collectionDuCatalogue('motivations', cat).map((m) =>
       nomme(dataLabel(m.label), geste('motivation', m.id), m.id === d.motivation, null, renvoyable('motivations', m.id, m.label, cat).renvoi)))] : []),
@@ -1093,6 +1182,7 @@ const PAGES: Record<PageDeCreation, (d: CreatorDraft, contexte: ContexteDeCreati
   species: pageDeLEspece,
   variante: (d, _contexte, cat) => pageDeLaVariante(d, cat),
   career: pageDeLaCarriere,
+  options: (d, _contexte, cat) => pageDesOptions(d, cat),
   chars: (d, _contexte, cat) => pageDesCaracteristiques(d, cat),
   star: (d, _contexte, cat) => pageDuSigne(d, cat),
   'skills.race': (d, _contexte, cat) => pageDesCompetencesDeRace(d, cat),
@@ -1150,6 +1240,10 @@ const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<A
     return sansGain(choisie ? entiteRetenue(choisie.id, dataLabel(traitLisible(choisie, undefined, cat))) : d.variante === null ? { genre: 'aucuneVariante' } : null);
   },
   career: (d, cat) => ({ retenu: d.careerId ? entiteRetenue(d.careerId, libelleDeCarriere(d, d.careerId, cat)) : null, gain: gainDeCarriere(d, cat) }),
+  options: (d, cat) => {
+    const prises = prisesDuBrouillon(d, cat);
+    return sansGain(prises.length ? entiteRetenue(prises[0].option.id, dataLabel(prises.map((p) => p.rangee.label).join(', '))) : null);
+  },
   chars: (d, cat) => ({
     retenu: d.charMode === 'repartition' || caracteristiquesTirees(d) ? { genre: 'methode', methode: d.charMode } : null,
     gain: gainDesCaracteristiques(d, cat),

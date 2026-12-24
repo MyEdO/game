@@ -28,8 +28,10 @@ import type {
   IdDeQualiteDArtisanat,
   IdDeReponseDeDialogue,
   IdDEntrainement,
+  IdDeTalent,
   IdDeTalentAApprendre,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDeTireurRapide,
   IdDeTraitPsyPorte,
   IdDeTravail,
@@ -205,7 +207,7 @@ export interface ChoixDesFenetres {
     /** L'arme à maîtriser ou l'artefact à étudier. */
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
-    sort: IdDeSort;
+    sort: IdDeSortAApprendre;
     /** ADE II 04 l.468 ; DPG 34 l.53, l.295 : le Groupe que vise l'artefact à créer, ou la rune à graver. */
     groupe: IdDeGroupe;
     /** DPG 34 l.271 : la phrase que retient la rune à graver. */
@@ -224,6 +226,8 @@ export interface ChoixDesFenetres {
     sens: SensDuStatut;
     /** DSLF 040 l.29 : le Niveau de Carrière de l'identité d'emprunt. */
     identite: IdDeNiveauDeCarriere | null;
+    /** CRB 021 l.149, l.236, l.576 : le Talent auquel l'Activité recourt (`null` : aucun). */
+    parTalent: IdDeTalent | null;
     /** #6733 : la divinité de la structure que bâtit l'Activité. */
     dieu: IdDeDieu;
     /** Lustria 86 l.82 : la Bénédiction de la structure que bâtit l'Activité. */
@@ -370,7 +374,7 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, chantier: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, groupe: duHeros, phrase: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
+    objet: duHeros, sort: duHeros, groupe: duHeros, phrase: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, parTalent: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
     associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, abandonner: figeDuHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },

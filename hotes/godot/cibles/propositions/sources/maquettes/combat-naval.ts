@@ -74,7 +74,7 @@ export default {
         'combat.offres': offres([
           offre('manoeuvre-du-navire', 'Manœuvrer', 'action'), offre('bordee', 'Bordée', 'action'), offre('attaque', 'Attaque', 'action'),
           offre('rechargement-piece', 'Recharger', 'situation', { refus: 'La pièce est chargée.' }), offre('direction-equipe', 'Diriger l’équipe', 'situation'), offre('chanson-de-marin', 'Chanson de marin', 'situation'), offre('abandon-poste', 'Quitter la pièce', 'situation'),
-          offreParCandidat('munition', 'Munition', 'gestes', 'Approvisionner la pièce', [['boulet', 'Boulet et poudre', 6], ['mitraille', 'Mitraille et poudre', 4]]
+          offreParCandidat('munition', 'Munition', 'gestes', 'Choisir la munition', [['boulet', 'Boulet et poudre', 6], ['mitraille', 'Mitraille et poudre', 4]]
             .map(([id, nom, n], k) => ({ ...bouton(`munition/${id}`, String(nom), { suite: [] }, k === 0), page: entite(`munition/${id}`, String(nom), [puce('nombre', `${n} en soute`, null)]) }))),
           offre('avantage', 'Compétence', 'gestes'), offre('usage-objet', 'Objet', 'gestes'), offre('panoplie', 'Armes', 'gestes'),
         ]),

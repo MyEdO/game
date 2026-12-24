@@ -25,7 +25,7 @@ import {
   talentCritExtraWounds, fleeMovementBonus, apportsDePoursuite,
 } from './dispatch';
 import type { CombatFeature } from './types';
-import { talentMaxById, talentFerme } from '../careerSlots';
+import { talentMaxById, refusDeLaPrise } from '../careerSlots';
 import { bonus } from '../characteristics';
 import type { CharKey, Combatant, Weapon } from '../types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
@@ -190,11 +190,14 @@ describe('provenance 4 — CombatFeature effective sous REPLACE, identique à la
   }
 });
 
+/** La variante `v` se règle-t-elle par sa seule règle, quel que soit le cœur, en republiant `champ` ? */
+const regleSeule = (v: { when: { rule?: unknown; coeur?: unknown } }, champ: 'max' | 'test'): boolean => v.when.rule !== undefined && v.when.coeur === undefined && champ in v;
+
 /** Porteurs DÉRIVÉS du catalogue : les talents dont une variante réglée republie le champ `field`.
  *  Aucune liste d'ids en dur — un porteur ajouté en donnée entre automatiquement dans les preuves. */
 function carriersDeclaring(field: 'max' | 'test') {
   return talents
-    .filter((t) => t.variants?.some((v) => v.when.rule !== undefined && field in v))
+    .filter((t) => t.variants?.some((v) => regleSeule(v, field)))
     .map((t) => t.id);
 }
 
@@ -217,18 +220,18 @@ describe('provenance 5 — le Maxi EFFECTIF suit la variante (talentMaxById, AA 
       const base = findTalentById(id)!;
       expect(talentMaxById(c, id)).toBe(expectedMax(c, base.max));
       setRule(ruleOf(id), true);
-      const vMax = base.variants!.find((v) => v.when.rule !== undefined && 'max' in v)!.max;
+      const vMax = base.variants!.find((v) => regleSeule(v, 'max'))!.max;
       expect(talentMaxById(c, id)).toBe(expectedMax(c, vMax));
       expect(talentMaxById(c, id)).not.toBe(expectedMax(c, base.max)); // morsure : le Maxi CHANGE réellement
     });
 
-    it(`${id} — talentFerme (le consommateur d'achat) applique le Maxi de la variante`, () => {
+    it(`${id} — refusDeLaPrise (le consommateur d'achat) applique le Maxi de la variante`, () => {
       const c = mkById(id);
-      const n = expectedMax(c, findTalentById(id)!.variants!.find((v) => v.when.rule !== undefined && 'max' in v)!.max)!;
+      const n = expectedMax(c, findTalentById(id)!.variants!.find((v) => regleSeule(v, 'max'))!.max)!;
       c.talents = [{ talentId: id, times: n }];
-      expect(talentFerme(c, id)).toBeNull(); // sous la base, le Maxi (Bonus de carac) est plus haut
+      expect(refusDeLaPrise(c, { id })?.motif).toBeUndefined(); // sous la base, le Maxi (Bonus de carac) est plus haut
       setRule(ruleOf(id), true);
-      expect(talentFerme(c, id)).toBe('talentMax');
+      expect(refusDeLaPrise(c, { id })?.motif).toBe('talentMax');
     });
   }
 });

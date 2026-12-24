@@ -117,7 +117,7 @@ const carteNaufrage: WorldMap = {
     },
     { id: lieuDeTest('refuge'), label: 'La Crique', pos: { x: 56, y: 0 }, scene: { id: 'monde-d' } },
   ],
-  routes: [{ id: 'rmer', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 100, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'rmer', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 100, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
 /** Traversée coulée à MI-CHEMIN : le point estimé tombe pile sur l'île cachée. */

@@ -120,7 +120,7 @@ export const paIrreductiblesA = (c: Combatant, loc: HitLocation, cat: Catalogue)
 export const ignoreLArmure = (bypass: ArmourBypass | undefined): boolean => bypass === 'all' || bypass === 'metal' || bypass === 'nonMagic';
 
 /** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif) ; `paMagiquesDuCoup`, ceux
- *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 */
+ *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 ; RM 31 l.33 */
 export function bypassedAP(
   target: Combatant,
   loc: HitLocation,
@@ -135,7 +135,10 @@ export function bypassedAP(
   if (typeof bypass === 'number') return Math.min(totalAP, Math.max(0, bypass));
   if (typeof bypass === 'object') return Math.min(totalAP, bypass.nonMetal, nonMetalTypedAPAt(target, loc, cat)); // DPG 21 l.91
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
-  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque) - paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) - paMagiquesDuCoup);
+  if (bypass === 'nonMagic' || bypass === 'magic') {
+    const magiques = Math.min(totalAP, magicAPOf(target, attaque) + paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) + paMagiquesDuCoup);
+    return bypass === 'magic' ? magiques : totalAP - magiques;
+  }
   // ADE II 04 l.139
   if (bypass === 'pointsFaibles') return Math.min(totalAP, paDesPieces(target, loc, (i) => qualitesEnVigueur(target, i, cat).some((q) => q.caps?.apIgnoredOnImpaleCrit), cat));
   // LDB 62 l.270

@@ -163,7 +163,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
 
 describe('Scénario Commerce fluvial — réparation permanente à la cale sèche (MSRC 7 l.109-111)', () => {
   const ROUTE = 'r-grunburg-altdorf';
-  const CRITIQUE = 'Critique témoin';
+  const CRITIQUE = 'coque-abimee';
   const REPARATIONS = ['reparerLeNavire', 'reparerParLeGroupe'] as const;
   const TEST = 'fleuve-reparation-permanente';
   const DEGATS = 'fleuve-reparation-permanente-degats';

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { acquerirTalent, talentFerme } from './acquisitionTalents';
+import { acquerirTalent, refusDeLaPrise } from './acquisitionTalents';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { sourcesDAvantage, type SujetDAvantage } from './conditions';
 import { drDuPorteur } from './apportsDeLaFiche';
@@ -96,7 +96,7 @@ describe('le Maxi (CRB 021 l.5, l.13 ; LDB 10 l.18)', () => {
     const c = combattantDeTest({ kind: 'heros' });
     expect(['vue', 'ouie', 'vue'].map((spec) => acquerirTalent(c, { id: 'par-spec', spec }, cat))).toEqual([true, true, false]);
     expect(c.talents.map((t) => [t.spec, t.times])).toEqual([['vue', 1], ['ouie', 1]]);
-    expect(['vue', 'gout'].map((spec) => talentFerme(c, 'par-spec', spec, cat))).toEqual(['talentMax', null]);
+    expect(['vue', 'gout'].map((spec) => (refusDeLaPrise(c, { id: 'par-spec', spec }, cat)?.motif ?? null))).toEqual(['talentMax', null]);
   });
   it.each<[string, number, number]>([['unique', 1, 35], ['par-spec', 1, 30], ['par-bonus', 3, 45]])('%s pris trois fois se lit au Niveau %i', (id, niveau, endurance) => {
     const c = porteur(id, id === 'par-spec' ? 'vue' : undefined, 3);

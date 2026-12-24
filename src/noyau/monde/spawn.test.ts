@@ -206,9 +206,9 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
 
   it('VDM 02 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, undefined, cat);
-    expect(armourCastDRPenalty(c, undefined, cat)).toBe(6);
+    expect(armourCastDRPenalty(c, undefined, undefined, cat)).toBe(6);
     c.talents.push({ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 });
-    expect(armourCastDRPenalty(c, undefined, cat)).toBe(0);
+    expect(armourCastDRPenalty(c, undefined, undefined, cat)).toBe(0);
   });
 
   it.each([
@@ -482,7 +482,7 @@ describe('Trait conféré (`confereTrait`) — LDB 85 l.108 ; CRB 115 l.346 ; DS
       expect(portes(ne([GARDE], { learnedTraits: [GARDE.id, TERRITOIRE.id] }))).toEqual([GARDE.id, TERRITOIRE.id]);
     });
 
-    it('un Trait retiré par une variante ne confère plus rien, et un Trait conféré se retire aussi (ZI 02 l.138-140)', () => {
+    it('un Trait retiré par une variante ne confère plus rien, et un Trait conféré se retire aussi (ZI 02 l.140-142)', () => {
       expect(portes(ne([GARDE], swap(GARDE.id)))).toEqual([]);
       expect(portes(ne([], { ...swap(GARDE.id), learnedTraits: [GARDE.id] }))).toEqual([]);
       expect(portes(ne([GARDE], swap(TERRITOIRE.id)))).toEqual([GARDE.id]);

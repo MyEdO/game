@@ -1,4 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 /** LDB 09 l.140-149. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -16,18 +17,17 @@ export const file = 'driving-mishap.json';
 export const famille = 'config';
 
 /** Une rangée du 1d10 : `outcome` = identifiant de l'ISSUE tirée. */
-export const rangee = nommerChamps(z.strictObject({
+export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...plageSchema.shape,
   id: z.string(),
   label: z.string(),
   outcome: drivingMishapOutcomeSchema,
-  desc: z.string(),
-}), {
+}), { type: 'driving-mishap', exigeProse: true }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
   outcome: { label: 'issue' },
-  desc: { label: 'texte' },
+  ...META_PROSE,
 });
 
 const doc = document(

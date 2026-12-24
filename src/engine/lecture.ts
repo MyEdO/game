@@ -4,7 +4,7 @@
  * (`TrappingData.ecriture`) : VDM 12 l.71-79
  */
 import type { Combatant, Difficulty, ItemInstance } from './types';
-import type { Flow } from './flowCore';
+import type { Condition, Flow } from './flowCore';
 import { avecLArgument } from './flowCore';
 import type { RaisonDuRefus } from './journal';
 import type { TrappingData } from '../data/schemas/trappings.types';
@@ -20,16 +20,16 @@ import { refusDUsage } from './consumables';
 import { ficheDObjetPorte, sertLeMetier, type TrappingResolver } from './items';
 import { hasTalent } from './magic';
 import { peutTenter, possesses, refusNePeutTenter } from './skills';
-import { canCastFromGrimoire } from './grimoire';
+import { canCastFromGrimoire, sortDeLEdition } from './grimoire';
 import { sortsConnus } from './sortsDuPnj';
 import { nomDe } from './nom';
 
 type Position = NonNullable<Combatant['pos']>;
 
 /** L'objet (`uid`) dont un porteur lance le Sort : la spécialisation de Langue de ses mots de commande et la Difficulté de
- *  leur Test (parchemin), ou `sansTest` (anneau de sort) ; ou l'objet posé à la case `pos` où il frappe une rune, d'un Test
- *  de `skill`. ADE II 04 l.420, l.465 ; DPG 34 l.441-443 */
-export type LectureDeSort = { uid: string; langue: string; difficulte: Difficulty } | { uid: string; sansTest: true } | { uid: string; skill: { id: string }; difficulte: Difficulty; pos: Position };
+ *  leur Test (parchemin), ou `sansTest` (anneau de sort), avec l'Incantation Imparfaite que coûte chaque usage ; ou l'objet posé à la
+ *  case `pos` où il frappe une rune, d'un Test de `skill`. ADE II 04 l.420, l.465 ; SHP 06 l.23 ; DPG 34 l.441-443 */
+export type LectureDeSort = { uid: string; langue: string; difficulte: Difficulty } | { uid: string; sansTest: true; imparfaite?: 'mineure' } | { uid: string; skill: { id: string }; difficulte: Difficulty; pos: Position };
 
 /** Le Sort que la fiche `t` porte elle-même, `undefined` sans lui. ADE II 04 l.467 */
 export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): string | undefined =>
@@ -56,16 +56,20 @@ export const parcheminsDe = (c: Pick<Combatant, 'items'>, resoudre: TrappingReso
     return p ? [{ item, sort: p.sort }] : [];
   });
 
-/** La lecture par `c` du Sort `sort` sur `item` à l'heure `maintenant`, ou ce qui la refuse. ADE II 04 l.420, l.465-467 ;
- *  VDM 12 l.63-65 ; LDB 10 l.650 */
+/** La lecture par `c` du Sort `sort` sur `item` à l'heure `maintenant`, ou ce qui la refuse, `tient` jugeant la condition de
+ *  l'usage. ADE II 04 l.420, l.465-467 ; VDM 12 l.63-65 ; LDB 10 l.650 ; SHP 06 l.23 */
 export function lectureDe(
-  c: Combatant, item: ItemInstance, sort: string, maintenant: number, resoudre: TrappingResolver, cat: Catalogue,
+  c: Combatant, item: ItemInstance, sort: string, maintenant: number, tient: (condition: Condition) => boolean, resoudre: TrappingResolver, cat: Catalogue,
 ): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {
   const p = parcheminDe(item, resoudre);
   if (p?.sort !== sort) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
   const refus = refusDUsage(c, item, maintenant, resoudre, cat);
   if (refus) return { refus };
-  if ('sansTest' in p.lecture) return { lecture: { uid: item.uid, sansTest: true } };
+  if ('sansTest' in p.lecture) {
+    const { condition, imparfaite } = p.lecture;
+    if (condition && !tient(condition)) return { refus: { motif: 'conditionDOptionNonTenue', condition } };
+    return { lecture: { uid: item.uid, sansTest: true, ...(imparfaite ? { imparfaite } : {}) } };
+  }
   if ('famille' in p.lecture) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
   const { talent, langue: magique, difficulte, difficulteDesAutresLangues } = p.lecture;
   if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
@@ -131,7 +135,7 @@ export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: N
 /** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;
  *  jamais un Rituel. ADE II 04 l.402 */
 export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domaine'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
-  const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.family === tire.famille && s.cn !== null && !s.isRitual
+  const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.family === tire.famille && s.cn !== null && !s.isRitual && sortDeLEdition(s, cat)
     && (tire.domaine ? s.domainId?.id === tire.domaine.id : s.family !== 'arcane' || !!s.commun) ? [{ s, cn: s.cn }] : []));
   const atteints = sorts.filter(({ cn }) => cn <= ni);
   const retenu = atteints.length ? Math.max(...atteints.map(({ cn }) => cn)) : Math.min(...sorts.map(({ cn }) => cn));

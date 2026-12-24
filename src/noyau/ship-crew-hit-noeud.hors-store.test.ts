@@ -2,7 +2,7 @@
  * #1657 — le coup à l'ÉQUIPAGE d'un Critique de coque : son JET vit dans le nœud `test` du Flow
  * (B2c), et ce nœud part par la PORTE canonique au lieu d'être roulé dans le moteur (B3-2).
  *
- * Contrat POSITIF, mesuré sur la donnée RÉELLE (`river-criticals.json`, `ship-criticals.json`) :
+ * Contrat POSITIF, mesuré sur la donnée RÉELLE (`critiques-de-coque.json`) :
  *  1. le nœud est LU par la grammaire partagée — `noeudTest(flowSchema, { difficulteRequise: true,
  *     echecSeulServi: 'plat' })` accepte les nœuds de la base, et REFUSE nominativement un nœud sans
  *     `difficulty`, un nœud à branche de réussite peuplée, un nœud à `echec` embranché ;
@@ -14,19 +14,17 @@
  *     la rangée vise, le nœud AUTHORÉ tel quel, et ne tire AUCUN dé — aucune Blessure ne tombe hors
  *     d'une fenêtre ;
  *  5. l'ENJEU est posé par le PRODUCTEUR (`lireCritiqueDeNavire`) et renvoie à SA rangée dans la
- *     catégorie Codex de la Localisation touchée.
+ *     catégorie Codex des rangées de coque.
  */
 import { elanFixe } from '../engine/elan.testkit';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 
-import { applyCrewHit, lireCritiqueDeNavire, shipCritEntryCodexCategory } from '../engine/shipCritical';
+import { applyCrewHit, lireCritiqueDeNavire } from '../engine/shipCritical';
 import { spellOps } from '../engine/flowCore';
-import { faitsDe } from '../engine/faits';
 import { hydratePoste } from '../engine/items';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import type { Combatant, ShipPoste } from '../engine/types';
-import { jeuxDesCritiquesDeNavire, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
+import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { shipCrewHitSchema, flowSchema, noeudTest } from '../data/schemas/grammaire/mecanique';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -34,7 +32,6 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { catalogueDuBanc } from './banc.testkit';
 
 const catalogue = catalogueDeTest(livreDe(catalogueDuBanc()));
-const JEUX = [...jeuxDesCritiquesDeNavire(catalogue)].reverse();
 
 /** LE schéma du PORTEUR, celui que `shipCritEntrySchema` compose — jamais une recomposition locale :
  *  une option perdue dans `grammaire/mecanique.ts` doit rougir ICI. */
@@ -42,20 +39,15 @@ const schemaDuCoup = shipCrewHitSchema;
 
 /** Les porteurs de coup, LUS dans la donnée — jamais une liste d'ids écrite ici. */
 const coups = () =>
-  JEUX.flatMap((jeu) =>
-    Object.values(jeu.tables)
-      .flatMap((rows) => rows ?? [])
-      .flatMap((e) => (e.crewHit ? [{ fichier: jeu.fichier, id: e.id, hit: e.crewHit }] : [])),
-  );
+  documentsDeCritiques(catalogue).flatMap(({ document }) =>
+    document.entries.flatMap((e) => (e.crewHit ? [{ fichier: document.id, id: e.id, hit: e.crewHit }] : [])));
 
 /** Les porteurs de coup RÉSOLUS par le producteur (dé FORCÉ sur le `min` de la rangée → c'est bien SA
- *  ligne qui sort), avec la Localisation qui les porte — la seule voie par laquelle le noyau les voit. */
+ *  ligne qui sort) — la seule voie par laquelle le noyau les voit. */
 const coupsResolus = () =>
-  JEUX.flatMap((jeu) =>
-    Object.entries(jeu.tables).flatMap(([loc, rows]) => (rows ?? [])
-      .filter((e) => e.crewHit)
-      .map((e) => ({ fichier: jeu.fichier, jeu, loc: loc as ShipCritKey, id: e.id, resolu: lireCritiqueDeNavire(loc as ShipCritKey, e.min, jeu, catalogue) }))),
-  );
+  documentsDeCritiques(catalogue).flatMap((critiques) => critiques.document.entries
+    .filter((e) => e.crewHit)
+    .map((e) => ({ fichier: critiques.document.id, id: e.id, resolu: lireCritiqueDeNavire(critiques, e.min ?? null, catalogue) })));
 
 /** Marin minimal — assez pour `testValue` (Ag/I) + `applyOps` wounds (BE=3, PA=0). */
 const sailor = (id: string, over: Partial<Combatant> = {}): Combatant =>
@@ -77,18 +69,18 @@ const coqueAvecPostes = ([un, deux]: string[]): Combatant => combattantDeTest({
 describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#1657 B2c)', () => {
   it('les porteurs sont LUS par la grammaire partagée, et chacun dit ce qu’il est', () => {
     const tous = coups();
-    expect(tous.length, 'la sonde mesure quelque chose').toBe(16);
+    expect(tous.length, 'la sonde mesure quelque chose').toBe(19);
     expect(tous.filter((c) => c.hit.test).map((c) => c.id)).toEqual([
-      'greement-fluvial', 'superstructure-fluvial',
       // Les CINQ rangées du gréement MDG (l.711/l.714/l.715/l.717/l.718) : « sous peine de tomber »
       // — leur échec fait CHUTER (op `fall`, hauteur au livre l.684), #1657 B3-2b-c.
       'vergue-detachee', 'greement-degrade', 'voiles-detruites', 'vergue-brisee', 'mat-brise',
       'coque-degradee', 'gouvernail-endommage', 'quille-dechiquetee', 'gouvernail-brise',
       'bancs-disperses', 'bancs-fracasses', 'canon-detache',
+      'greement-fluvial', 'superstructure-fluvial',
     ]);
     // Aucun Test appelé par le livre → pas de nœud : MSRC 07 l.82 « les échardes infligent +5 Dégâts
-    // aux rameurs », MSRC 07 l.86 « … au timonier ».
-    expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['rames-fluvial', 'gouvernail-fluvial']);
+    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347.
+    expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['rames-fluvial', 'gouvernail-fluvial', 'vehicule-renverse', 'siege-ou-chargement-troue', 'brancard-brise']);
 
     for (const { fichier, id, hit } of tous) {
       expect(Boolean(hit.test) !== Boolean(hit.ops), `${fichier}/${id} : XOR test ⊕ ops rompu`).toBe(true);
@@ -138,32 +130,33 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       // Chaque marin est ÉPINGLÉ à la station/au rôle que la rangée vise : la désignation se mesure
       // sur l'épinglage RÉEL, jamais sur une inférence (MDG 13 l.680, MSRC 07 l.78/l.82/l.86/l.94).
       const cible = hit.crewTarget;
-      const epingle = 'poste' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { shipStation: cible.stations[0] };
+      const epingle = 'poste' in cible ? {} : 'occupants' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
       const equipage = ids.map((i) => Object.assign(sailor(i), epingle));
-      const attendues = 'poste' in cible ? ['m2'] : ids;
-      const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, 'poste' in cible ? 2 : undefined, idsDeTest, null, catalogue);
+      const designe = 'poste' in cible || ('occupants' in cible && cible.occupants === 'un');
+      const attendues = designe ? ['m2'] : ids;
+      const des = new Map(designe ? ['equipage.poste', 'equipage.occupant'].map((cle) => [cle, 2] as const) : []);
+      const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, des, catalogue);
 
       expect(out.victims, `${fichier}/${id} : victimes`).toEqual(attendues);
       if (hit.test) {
         expect(out.testFlow, `${fichier}/${id} : le nœud AUTHORÉ n’est pas rendu tel quel`).toBe(hit.test);
-        expect(out.applique, `${fichier}/${id} : une conséquence est appliquée avant la fenêtre`).toEqual([]);
-        expect(equipage.map((c) => c.wounds.current), `${fichier}/${id} : Blessures hors fenêtre`).toEqual([40, 40, 40]);
+        expect(out.ops, `${fichier}/${id} : une conséquence certaine double l’épreuve`).toEqual([]);
       } else {
-        // Coup CERTAIN (MSRC 07 l.82) : la conséquence tombe sur place, sans jet.
-        expect(faitsDe(out.applique).map((f) => f.cible), `${fichier}/${id}`).toEqual(attendues);
+        expect(out.ops, `${fichier}/${id} : la conséquence certaine n’est pas rendue telle quelle`).toBe(hit.ops);
       }
+      expect(equipage.map((c) => c.wounds.current), `${fichier}/${id} : Blessures hors de la porte`).toEqual([40, 40, 40]);
     }
   });
 
-  it('ENJEU posé par le producteur : chaque nœud renvoie à SA rangée, dans la catégorie de sa Localisation', () => {
+  it('ENJEU posé par le producteur : chaque nœud renvoie à SA rangée, dans la catégorie des rangées de coque', () => {
     const mesures = coupsResolus().filter(({ resolu }) => resolu.crewHit?.test);
     expect(mesures.length, 'la sonde du producteur n’a rien mesuré').toBe(14);
-    for (const { fichier, jeu, loc, id, resolu } of mesures) {
+    for (const { fichier, id, resolu } of mesures) {
       const stake = resolu.crewHit!.test!.test.stake;
       if (!stake || !('key' in stake)) throw new Error(`${fichier}/${id} : nœud sans enjeu de catalogue`);
       expect(texteDeLEnjeu(stake.key, catalogue), `${fichier}/${id} : enjeu inconnu`).toBeDefined();
       expect({ category: categorieDeLEntreeDeLEnjeu(stake.key, catalogue), id: stake.key.entryId }, `${fichier}/${id} : renvoi hors de sa propre rangée`)
-        .toEqual({ category: shipCritEntryCodexCategory(jeu, loc), id });
+        .toEqual({ category: 'rangeesDeCritiqueDeCoque', id });
     }
   });
 });

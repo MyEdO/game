@@ -15,6 +15,7 @@ import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engi
 import { fromBrass, type Money } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { conditionCtx, evalCondition } from '../engine/flowCore';
+import { tomberLesDes } from './cascade.testkit';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { FIN } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -67,6 +68,7 @@ function confirmerReussi(banc: Banc): void {
   banc.actions.jetLancer('activite');
   banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(3) } }));
   banc.actions.jetValider('activite');
+  tomberLesDes(banc.getState);
 }
 
 describe('Apprentissage particulier — PX et tuteur', () => {

@@ -40,7 +40,7 @@
  *           SANS DANGER, mais actée : chaise (chaise de meuble vs chaise à porteurs EDOC 07 l.192),
  *           charrette.
  *       • décor↔trapping : un DÉCOR homonyme d'une POSSESSION ordinaire (le sac PORTE l'objet, la scène
- *           POSE le décor — deux entités, même mot) — rocher, tonneau, marmite, tente, hamac, coffre, etendard, bourse (la
+ *           POSE le décor — deux entités, même mot) — rocher, tonneau, marmite, tente, hamac, brasero, coffre, etendard, bourse (la
  *           Bourse de sac, LDB folio 301, vs la bourse POSÉE au sol — #1680 ligne 14), grappin (le Grappin de sac, LDB folio 308, vs
  *           celui qu'une ligne d'abordage plante, #6616), enclume-du-destin (le décor
  *           montre l'objet, `props.json:objet`, DPG folio 97).
@@ -61,6 +61,7 @@
  *           vs le Miracle homonyme (MDG folio 91), qui y renvoie.
  *       • cargaison↔trapping : pieces-detachees-de-navire — la possession de bord (MDG 14 l.255, l.281)
  *           vs la cargaison en vrac du tableau des cargaisons (MDG 15 l.418, l.434).
+ *       • créature↔décor : epouvantail — la créature animée (FOB 15 l.9) vs l'épouvantail des champs.
  *       • créature↔sort : rebouteux — le PNJ rebouteux vs le Sort *Bonesetter* de la Magie naturelle (RM 48 l.23).
  *       • sort↔trapping : malveillance — le Sort *Badwill* (RM 48 l.9) vs l'arme nommée du ZI (folio 109).
  *       • caractéristique↔trait : corruption — le compteur de Points de Corruption (LDB 19 l.7 folio
@@ -77,11 +78,11 @@ const CATEGORIES: Record<string, { id: string }[]> = {
 
 /** Ensemble VOULU des ids partagés entre ≥ 2 catalogues (cf. familles documentées ci-dessus). */
 const KNOWN_CROSS = [
-  'arme', 'beni', 'bouclier-magique', 'bourse', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'chute', 'coffre',
-  'cornes', 'corruption', 'effrayant', 'enclume-du-destin', 'etendard', 'etreinte-glaciale',
+  'arme', 'beni', 'bouclier-magique', 'bourse', 'brasero', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'chute', 'coffre',
+  'cornes', 'corruption', 'effrayant', 'enclume-du-destin', 'epouvantail', 'etendard', 'etreinte-glaciale',
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'malveillance', 'marmite', 'maudit', 'mauvais-oeil',
-  'morsure', 'mouvement', 'ogre', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',
+  'morsure', 'mouvement', 'obsession', 'ogre', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',
   'protection', 'rapide', 'rebouteux', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
   'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',
   'vision-nocturne', 'vomi-bileux', 'vomissement',

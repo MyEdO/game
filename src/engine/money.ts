@@ -63,6 +63,10 @@ export type StatusTier = (typeof ECHELONS_DE_STATUT)[number];
 /** Un Statut : son Échelon et son Standing. */
 export interface Status { tier: StatusTier; standing: number }
 
+/** Un Statut comparé à celui d'un autre ; `auDessus` : d'un Échelon au moins au-dessus du sien, même au plus haut.
+ *  CRB 021 l.440 */
+export type StatutCompare = Status & { auDessus?: true };
+
 /** Le libellé joueur d'un Échelon (« Argent »). */
 export const libelleDEchelon = (tier: StatusTier): string => t(`statut.echelon.${tier}`);
 
@@ -98,9 +102,11 @@ const GAIN_PAR_STANDING: Record<StatusTier, { de: DiceSpec; unite: keyof Money }
  *  initiale. LDB 08 l.115-119, LDB 05 l.576-578 */
 export function gainDeStatut(tier: StatusTier, standing: number): { de: DiceSpec; unite: keyof Money } {
   const { de, unite } = GAIN_PAR_STANDING[tier];
-  const k = Math.max(0, standing);
-  return { de: { n: de.n * k, sides: de.sides, plus: (de.plus ?? 0) * k }, unite };
+  return { de: desReunis(de, Math.max(0, standing)), unite };
 }
+
+/** Les dés de `k` tirages de `de` réunis en un seul. */
+export const desReunis = (de: DiceSpec, k: number): DiceSpec => ({ n: de.n * k, sides: de.sides, plus: (de.plus ?? 0) * k });
 
 /** `valeur` pièces de `unite`, sans conversion. */
 export const enPieces = (unite: keyof Money, valeur: number): Money => ({ gold: 0, silver: 0, brass: 0, [unite]: valeur });

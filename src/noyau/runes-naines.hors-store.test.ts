@@ -9,7 +9,7 @@ import { sourcesDArmureA } from '../engine/armourBypass';
 import { blessuresReconciliees, effectiveChar } from '../engine/characteristics';
 import { defenseTargetMods, initiativeEnCombat, resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { combatTestPenalty, COND, drDesEtats, hasCondition, poserLEtat } from '../engine/conditions';
+import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { isWeatherWarded } from '../engine/exposure';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -83,7 +83,7 @@ describe('les runes répétables d’une arme se cumulent (DPG 33 l.19)', () => 
     expect(ecarts('rune-de-frappe', (c) => effectiveChar(c, 'capacite-de-combat', cat))).toEqual([0, 0]);
   });
   it('Vitesse : +10 par rune à l’Initiative en combat, rien hors de lui (MDG 06 l.251)', () => {
-    expect(ecarts('rune-de-vitesse', (c) => initiativeEnCombat(c, cat))).toEqual([10, 30]);
+    expect(ecarts('rune-de-vitesse', (c) => initiativeEnCombat(c, [c], cat))).toEqual([10, 30]);
     expect(ecarts('rune-de-vitesse', (c) => effectiveChar(c, 'initiative', cat))).toEqual([0, 0]);
   });
   it.each(['tete', 'corps', 'brasD', 'jambeG'] as const)('Rétribution : +20 par rune au jet de Blessure critique, %s (DPG 34 l.21)', (lieu) => {
@@ -307,16 +307,5 @@ describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %
     expect([c(), c(FOURNAISE)].map((x) => (['chaleur', 'froid'] as const).map((v) => isWeatherWarded(x, v, sous)))).toEqual([[false, false], [true, false]]);
     const perdues = (x: Combatant, amount: number, type?: string) => { applyOps(x, [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true, ...(type ? { typeDeDegats: { id: type } } : {}) } as never], ctx()); return 60 - x.wounds.current; };
     expect([perdues(c(), 9, 'feu'), perdues(c(FOURNAISE), 9, 'feu'), perdues(c(FOURNAISE), 3, 'feu'), perdues(c(FOURNAISE), 9)]).toEqual([9, 5, 0, 9]);
-  });
-  it('Inlassable : un pion d’Exténué ignoré au premier Niveau de plus que ses Niveaux, l’État demeurant (DPG 21 l.187)', () => {
-    const malus = (times: number, pions: number) => {
-      const x = porteur(grave('epee'), { talents: times ? [{ talentId: 'inlassable', times }] : [] });
-      poserLEtat(x, COND.extenue, pions, sous);
-      return [combatTestPenalty(x, { skill: 'corps-a-corps' }, sous) + drDesEtats(x, { skill: 'corps-a-corps' }, sous).reduce((n, l) => n + l.dr, 0), x.conditions[0].value];
-    };
-    const [un] = malus(0, 1);
-    expect(un).toBeLessThan(0);
-    const quatre = malus(0, 4)[0];
-    expect([malus(1, 4), malus(2, 4), malus(1, 2), malus(3, 4)]).toEqual([[quatre / 2, 4], [quatre / 4, 4], [0, 2], [0, 4]]);
   });
 });

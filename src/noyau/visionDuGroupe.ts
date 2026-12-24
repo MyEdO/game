@@ -6,6 +6,7 @@
  */
 import type { Combatant } from '../engine/types';
 import type { Visibility } from '../data/schemas/ambiance.types';
+import { accueilDuGroupe } from './accueil';
 import { nomDeLAidant } from './entreprises';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -147,9 +148,9 @@ export function nomObserve(c: Combatant): NomDeDonnee {
 const entiteEnVue = (etat: Jeu, id: string): SceneEntity | undefined =>
   etat.scene?.entities.find((e) => e.id === id && entiteConnue(etat, e));
 
-/** Le PNJ de la scène `id` hors rencontre (`pnjDeSceneHorsRencontre`) que le groupe connaît (`entiteEnVue`). */
+/** Le PNJ de la scène `id` hors rencontre (`pnjDeSceneHorsRencontre`) que le groupe connaît (`entiteEnVue`), sous l'accueil fait au groupe. */
 export function pnjDeSceneEnVue(etat: Jeu, id: string): Combatant | undefined {
-  return entiteEnVue(etat, id) && pnjDeSceneHorsRencontre(etat, id);
+  return entiteEnVue(etat, id) && pnjDeSceneHorsRencontre(etat, id, accueilDuGroupe(etat));
 }
 
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom

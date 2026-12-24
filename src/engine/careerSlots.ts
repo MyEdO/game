@@ -20,7 +20,7 @@
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus, caracDeProfil } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
-import { entreesDeNiveau, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, niveauDuPorteur, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
@@ -31,16 +31,18 @@ import { domainSpellsKnown } from './grimoire';
 import { deElide, t } from '../i18n';
 import type { RaisonDuRefus } from './journal';
 
-import { interditALEspece, talentFerme, type PorteurDeTalents } from './acquisitionTalents';
+import { interditALEspece, refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
 import { tirerUn, type RNG } from './dice';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 export {
   acquerirTalent,
+  incompatibiliteDe,
+  refusDeLaPrise,
   talentAcquisitions,
   talentMaxById,
   interditALEspece,
-  talentFerme,
+  talentMaxReached,
   type PorteurDeTalents,
 } from './acquisitionTalents';
 
@@ -123,6 +125,10 @@ export function slotOptionsFromRef(category: 'skills' | 'talents', a: Advancemen
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
 }
 
+/** Un niveau de la carrière donne-t-il le Talent `talentId` ? CRB 021 l.169, l.171 */
+export const parcoursDonne = (careerId: string, talentId: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  entreesDeNiveau(careerId, cat).some((l) => l.talents.some((slot) => slotOptionsFromRef('talents', slot, cat).some((o) => o.optionId === talentId)));
+
 /** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences, ses Talents, et l'id d'un alternatif. */
 export type EmplacementsDuNiveau = Pick<NiveauDeCarriere, 'level' | 'skills' | 'talents'> & Partial<Pick<NiveauDeCarriere, 'id' | 'alternatifA'>>;
 
@@ -157,9 +163,9 @@ export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: numbe
 }
 
 /** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du premier Niveau de sa carrière. LDB 07 l.82 ; CRB 018 l.65 */
-export function competenceDeGain(hero: Pick<Combatant, 'career'>, cat: Catalogue = catalogueDuProcessus()): CareerSlot | undefined {
+export function competenceDeGain(hero: Pick<Combatant, 'career' | 'species'>, cat: Catalogue = catalogueDuProcessus()): CareerSlot | undefined {
   const niveau = hero.career ? premierNiveau(hero.career, cat) : undefined;
-  return niveau?.gain ? slotsOfLevel(niveau, 'skill', cat)[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
+  return niveau?.gain ? slotsOfLevel(niveauDuPorteur(niveau, hero, cat), 'skill', cat)[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
 }
 
 /** Slots de TALENTS achetables : niveau courant UNIQUEMENT (LDB 07 l.103). */
@@ -198,10 +204,10 @@ export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuPr
 }
 
 /** Un Talent tiré sur `rng` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
- *  liste (un emplacement, ou les ajouts) qui en offre un dont le Maxi n'est pas atteint pour `porteur`
- *  (`talentFerme`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
+ *  liste (un emplacement, ou les ajouts) qui en offre un que `porteur` peut prendre
+ *  (`refusDeLaPrise`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
 export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !talentFerme(porteur, r.id, r.spec, cat))).filter((l) => l.length);
+  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !refusDeLaPrise(porteur, r, cat))).filter((l) => l.length);
   return tirerUn(tirerUn(offerts, rng) ?? [], rng);
 }
 
@@ -220,7 +226,7 @@ export function designationsFor(hero: Combatant, career: string, cat: Catalogue 
  *  n'est pas lue : l'emplacement redevient à désigner. */
 function designationsPropres(hero: Combatant, career: string, cat: Catalogue): Record<string, string> {
   const stored = hero.careerSlotChoices?.[career] ?? {};
-  const levels = entreesDeNiveau(career, cat);
+  const levels = entreesDeNiveau(career, cat).map((n) => niveauDuPorteur(n, hero, cat));
   const slots = new Map([...skillSlots([...niveauxProlonges(hero, career, cat), ...levels], Infinity, cat), ...talentSlotsUpTo(levels, Infinity, cat)].map((s) => [s.key, s]));
   return Object.fromEntries(Object.entries(stored).filter(([slotKey, key]) => {
     const slot = slots.get(slotKey);
@@ -383,7 +389,7 @@ export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuPro
 
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison
  *  LISIBLE (`LDB 46 l.177`, repris `VDM 02 l.190-192`). `domainId` déjà possédé → toujours autorisé
- *  (relève de `talentFerme`, pas de ce gate). */
+ *  (relève de `refusDeLaPrise`, pas de ce gate). */
 export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   const held = heldArcaneDomains(hero, cat);
   if (held.normal.includes(domainId) || held.dark.includes(domainId)) return { ok: true };
@@ -397,7 +403,7 @@ export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalog
   if (held.normal.length > 0) {
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
-    const known = domainSpellsKnown(hero, prev, cat);
+    const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
     if (advances < 20 || known < 8) {
       return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known } };
     }

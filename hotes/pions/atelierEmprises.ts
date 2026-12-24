@@ -236,7 +236,7 @@ function planTourelle({ x, y }: Point, rayon: number, coiffe: TourelleDeToit['co
 export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAtelier): void {
   const {
     axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, couperEmprise, creerEmprise, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle,
-    MODELES_DE_PORTAIL, MODELES_DE_PORTE, segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
+    MODELES_DE_PORTAIL, MODELES_DE_PORTE, segmentsDeToit, enMonument, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
   } = options.trace;
   const { repere, fond } = options;
   const { fortifications } = fond;
@@ -363,7 +363,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
             <div class="ae-dimensions">
               <label>Hauteur (m)<input data-hauteur-cour type="number" step="any" min="0.01" value="2.4" required></label>
               <label>Teinte des vantaux<input data-teinte-cour type="color" value="#765138"></label>
-              <label>Grille en fer<input data-grille-cour type="checkbox"></label>
+              <label>Vantaux<select data-grille-cour><option value="">Pleins</option><option value="droite">En grille droite</option><option value="arquee">En grille montant vers le milieu</option></select></label>
               <label>Ouvert au début de la visite<input data-ouvert-cour type="checkbox"></label>
               <label>Pavés côté rue (m)<input data-paves-rue type="number" step="any" min="0" value="0" required></label>
               <label>Pavés côté cour (m)<input data-paves-cour type="number" step="any" min="0" value="0" required></label>
@@ -438,7 +438,9 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
           <div class="ae-ligne" data-editer-vis><button data-appliquer-vis>Appliquer</button><button data-retirer-vis>Retirer</button></div>
           <small data-aide-vis></small>
         </div>
+        <div class="ae-ligne" data-pente-egale><button data-egale-pignon title="Tous les pans à la même pente, deux pignons au bout.">Pignons égaux</button><button data-egale-croupes title="Tous les pans à la même pente, un par mur.">Croupes égales</button></div>
         <button data-auto>Toit automatique</button>
+        <button data-monument title="Un monument se compose de volumes : corps, tours, grands toits, arcades, galeries. Ils se règlent dans les valeurs de l’emprise.">Changer en monument</button>
         <details data-avance><summary>Pans libres</summary>
           ${outil('pans', 'Tracer les pans')}
           <div data-hauteurs class="ae-ligne">
@@ -481,7 +483,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const panneauAcces = chercher('[data-acces-facade]'), conteneurDuFormulaire = chercher<HTMLFieldSetElement>('[data-formulaire]');
   const valeursDuFormulaire = chercher('[data-formulaire-valeurs]'), listeDesAjouts = chercher('[data-ajouts]'), ajoutDuFormulaire = chercher('[data-formulaire-ajout]');
   const oppose = chercher<HTMLSelectElement>('[data-pilier-oppose]');
-  const hauteurCour = entree('hauteur-cour'), teinteCour = entree('teinte-cour');
+  const grilleCour = chercher<HTMLSelectElement>('[data-grille-cour]'), hauteurCour = entree('hauteur-cour'), teinteCour = entree('teinte-cour');
   const pavesRue = entree('paves-rue'), pavesCour = entree('paves-cour');
   const niveau = chercher<HTMLSelectElement>('[data-niveau]'), facade = chercher<HTMLSelectElement>('[data-facade]');
   const modelePorte = chercher<HTMLSelectElement>('[data-modele-porte]'), modelePortail = chercher<HTMLSelectElement>('[data-modele-portail]');
@@ -1119,7 +1121,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (dernier.disabled && dernier.selected) niveau.selectedIndex = 0;
     }
     const perimetre = e?.contour.reduce((s, p, i, mur) => s + distance(p, mur[(i + 1) % mur.length]) * repere.metresPerTile, 0);
-    const description = cloture ? `${cloture.nature} · hauteur ${cloture.h.toLocaleString('fr-FR')} m` : `${e?.contour.length} murs`;
+    const description = cloture ? `${cloture.nature} · hauteur ${cloture.h.toLocaleString('fr-FR')} m`
+      : e?.batisseur?.type === 'monument' ? `${e.batisseur.volumes.length} volumes` : `${e?.contour.length} murs`;
     chercher('[data-mesures]').textContent = e ? `${description} · ${perimetre?.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} m de périmètre` : 'Aucune emprise sélectionnée';
     for (const b of cadre.querySelectorAll<HTMLButtonElement>('[data-outil]')) {
       b.setAttribute('aria-pressed', String(mode === b.dataset.outil));
@@ -1156,6 +1159,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     bouton('fermer').textContent = mode === 'pans' ? 'Fermer le pan' : mode === 'volee' ? 'Terminer l’escalier' : mode === 'vide' ? 'Fermer le trou' : mode === 'piece' ? 'Fermer la pièce' : estDuTerrain(mode) ? `Fermer ${volets[mode].nom}` : 'Fermer les murs';
     bouton('stop').disabled = mode === 'choisir' && !prise;
     bouton('diagonale').disabled = mode === 'caler' || !!prise;
+    chercher('[data-pente-egale]').hidden = bouton('monument').hidden = !maison;
+    for (const b of ['egale-pignon', 'egale-croupes', 'monument']) bouton(b).disabled = figee;
     bouton('auto').hidden = !(e?.batisseur?.type === 'maisonMarchande' && e.batisseur.toit);
     bouton('rectangle').hidden = mode !== 'murs' || points.length < 3;
     bouton('rectangle').textContent = points.length === 3 ? 'Compléter le 4ᵉ angle · B' : 'Fermer à angle droit · B';
@@ -1191,7 +1196,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (!candidats.length) oppose.add(new Option('Aucun autre pilier disponible', ''));
     hauteurCour.value = lien ? String(lien.hauteur) : hauteurCour.defaultValue;
     teinteCour.value = lien?.teinte ?? teinteCour.defaultValue;
-    entree('grille-cour').checked = !!lien?.grille;
+    grilleCour.value = lien?.grille ?? '';
     entree('ouvert-cour').checked = !!lien?.ouverteAuDepart;
     pavesRue.valueAsNumber = lien?.parvis?.rueM ?? 0;
     pavesCour.valueAsNumber = lien?.parvis?.courM ?? 0;
@@ -1477,12 +1482,13 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     appliquer(emprisesDe(etat).map((a) => parId.get(a.id) ?? a), choisie.id);
   }
   /** Renomme l'emprise `e` en `id` à son rang dans son secteur, et les liaisons suivies qui la citent
-   *  (`portailVers.pilier`, `courtineVers`), chacune dans le sien. */
+   *  (`portailVers.pilier`, `courtines`), chacune dans le sien. */
   function renommer(e: Emprise, id: string) {
     const suivre = (a: Emprise): Emprise => {
       const b = a.batisseur;
       if (b?.type === 'cloture' && b.portailVers?.pilier === e.id) return { ...a, batisseur: { ...b, portailVers: { ...b.portailVers, pilier: id } } };
-      if (b?.type === 'maisonMarchande' && b.courtineVers === e.id) return { ...a, batisseur: { ...b, courtineVers: id } };
+      if (b?.type === 'maisonMarchande' && b.courtines?.some((c) => c.vers === e.id))
+        return { ...a, batisseur: { ...b, courtines: b.courtines.map((c) => (c.vers === e.id ? { ...c, vers: id } : c)) } };
       return a;
     };
     const renommee = { ...suivre(e), id };
@@ -1949,10 +1955,10 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       throw new Error('Choisissez un autre pilier sans portail vers celui-ci.');
     const { de, vers } = axeDuPortail(e, autre);
     if (!distance(de, vers)) throw new Error('Écartez les piliers pour poser le portail.');
-    const rueM = pavesRue.valueAsNumber, courM = pavesCour.valueAsNumber;
+    const rueM = pavesRue.valueAsNumber, courM = pavesCour.valueAsNumber, grille = grilleCour.value as NonNullable<typeof pilier.portailVers>['grille'] | '', enseigne = pilier.portailVers?.enseigne;
     const portailVers = {
       pilier: autre.id, hauteur: hauteurCour.valueAsNumber, teinte: teinteCour.value,
-      grille: entree('grille-cour').checked, ouverteAuDepart: entree('ouvert-cour').checked,
+      ...(enseigne && { enseigne }), ...(grille && { grille }), ouverteAuDepart: entree('ouvert-cour').checked,
       ...(rueM || courM ? { parvis: { rueM, courM } } : {}),
     };
     remplacer({ ...e, batisseur: { ...pilier, portailVers } });
@@ -2014,6 +2020,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     delete batisseur.visExterieure;
     remplacer({ ...e, batisseur });
   });
+  for (const forme of ['pignon', 'croupes'] as const) clic('egale-' + forme, () => { if (accord()) remplacer(toitAPenteEgale(selection()!, repere, forme)); });
+  clic('monument', () => { if (accord()) remplacer(enMonument(selection()!)); });
   clic('auto', () => { if (accord()) remplacer(toitAutomatique(selection()!)); });
   clic('oublier', () => { reference = undefined; menu(); });
   clic('diagonale', () => {

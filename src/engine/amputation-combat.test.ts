@@ -1,19 +1,15 @@
-/**
- * Pénalité d'amputation (LDB 18, « Traumatisme ») = modificateur CONTEXTUEL À L'ARME, pas un charMod
- * CC/CT global (#101). RAW : « −5 à tous les Tests qui IMPLIQUENT cette main par doigt perdu » (Doigts,
- * l.251) / « −20 à tous les Tests qui UTILISENT cette main » (Main, l.263) — quelle que soit la latéralité ;
- * clause l.263 : si la MAIN PRINCIPALE est perdue, −20 additionnel aux Tests d'Arme de la main SECONDAIRE.
- * Une arme n'implique une main que si elle la TIENT (`weaponUsesHand`) : 2 mains → les deux ; 1 main → la
- * main de tenue. Donc une amputation à GAUCHE ne pénalise PAS une arme à 1 main tenue à DROITE (contra le
- * charMod global, qui pénalisait tout ou rien selon la seule dominance).
- */
+/** La pénalité d'amputation suit la main que l'arme tient (`weaponUsesHand`). LDB 18 l.251, l.263 ; LDB 73 l.19, l.25 ; #101 */
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { amputationCombatPenalty, weaponUsesHand, fingersLost, maxFingersLostForWeapon } from './trauma';
-import { attackModifiers } from './combat';
+import { amputationCombatPenalty, avecSequelles, weaponUsesHand, fingersLost, maxFingersLostForWeapon, permanentAmputations } from './trauma';
+import { attackModifiers, defenseModifiers } from './combat';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import { idsDeTest } from './idsDeTest.testkit';
+import { itemFromTrappingById } from './items';
 import { ligneDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
-import type { Combatant, Weapon, Trauma } from './types';
+import type { Combatant, ItemInstance, Weapon, Trauma } from './types';
 
 const w1main = { name: 'Épée', type: 'melee', hands: 1, hand: 'main', qualities: [] } as unknown as Weapon; // 1 main, DROITE (principale)
 const w1off = { name: 'Dague', type: 'melee', hands: 1, hand: 'secondaire', qualities: [] } as unknown as Weapon;   // 1 main, GAUCHE (secondaire)
@@ -53,9 +49,6 @@ describe('amputationCombatPenalty (LDB 18 l.251/263) — contextuel à l\'arme',
   it('MAIN gauche perdue : −20 sur une arme à 2 mains (elle utilise la main gauche)', () => {
     expect(amputationCombatPenalty(withTraumas([handLost('brasG')]), w2)).toBe(-20);
   });
-  it('MAIN PRINCIPALE (droite) perdue : −20 aux Tests d\'Arme de la main SECONDAIRE (gauche) — clause l.263', () => {
-    expect(amputationCombatPenalty(withTraumas([handLost('brasD')]), w1off)).toBe(-20);
-  });
   it('aucune amputation → 0', () => {
     expect(amputationCombatPenalty(withTraumas([]), w1main)).toBe(0);
   });
@@ -87,5 +80,49 @@ describe('câblage : attackModifiers surface la ligne « Amputation » (effet de
   it('doigts gauches + arme à 1 main DROITE → AUCUNE ligne Amputation (l’arme n’implique pas la main gauche)', () => {
     const mods = attackModifiers(attacker([fingers('brasG', 2)]), null, w1main, { kind: 'melee' }).mods;
     expect(ligneDe(mods, RULE_REF.amputation)).toBeUndefined();
+  });
+});
+
+describe('la main principale perdue, au total du jet (LDB 18 l.263 ; LDB 73 l.19, l.25)', () => {
+  const total = (lignes: readonly { value: number }[]) => lignes.reduce((n, l) => n + l.value, 0);
+  const manchot = (...items: ItemInstance[]) => combattantDeTest({ items, traumas: avecSequelles([], permanentAmputations(['main-bras-ampute'], 'brasD')) });
+  const prothese = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: true, ...over });
+  const jets = (c: Combatant, w: Weapon) => [
+    total(attackModifiers(c, null, w, { kind: 'melee' }).mods),
+    total(attackModifiers(c, null, { ...w, type: 'distance' }, { kind: 'distance' }).mods),
+    total(defenseModifiers(c, 'parade', undefined, w).mods),
+  ];
+
+  it('l’arme de la main secondaire subit −20 une seule fois, en mêlée, au tir et à la parade', () => {
+    expect(jets(manchot(), w1off)).toEqual([-20, -20, -20]);
+  });
+
+  it('le Crochet rachète la main perdue, jamais la main secondaire', () => {
+    const c = manchot(prothese('crochet', { prosthesisReduced: 20 }));
+    expect([jets(c, w1main), jets(c, w1off)]).toEqual([[0, 0, 0], [-20, -20, -20]]);
+  });
+
+  it('la Merveille d’ingénierie lève la pénalité de la main perdue', () => {
+    expect([jets(manchot(), w1main), jets(manchot(prothese('merveille-d-ingenierie')), w1main)]).toEqual([[-20, -20, -20], [0, 0, 0]]);
+  });
+});
+
+describe('la partie perdue se lit sur la fiche du catalogue passé (LDB 18 l.251, l.263 ; CRB 038 l.272, l.280)', () => {
+  const source = { book: 'livre-de-base', page: 180 };
+  const CAT = catalogueAvec({ 'traumas.json': [
+    { id: 'main-de-fixture', type: 'traumas', label: 'Main', amputation: true, effetCrb: { atteinte: 'main' }, desc: '', source },
+    { id: 'doigts-de-fixture', type: 'traumas', label: 'Doigts', amputation: true, cumul: { portee: 'localisation' }, effetCrb: { atteinte: 'doigts' }, desc: '', source },
+  ] });
+  const porteur = (id: string, crb: boolean) => combattantDeTest({ traumas: avecSequelles([], permanentAmputations([id], 'brasD', 2, CAT, crb)) });
+  const amputation = (c: Combatant) => [
+    attackModifiers(c, null, w1main, { kind: 'melee' }, CAT), defenseModifiers(c, 'parade', undefined, w1main, CAT),
+  ].map((m) => ligneDe(m.mods, RULE_REF.amputation)?.value);
+
+  it.each([['main-de-fixture', -20, 0], ['doigts-de-fixture', -10, 2]] as const)('%s : %i à l’attaque et à la parade sous le LDB, rien sous le CRB', (id, malus, doigts) => {
+    const [ldb, crb] = [porteur(id, false), porteur(id, true)];
+    expect(amputation(ldb)).toEqual([malus, malus]);
+    expect(amputation(crb)).toEqual([undefined, undefined]);
+    expect([ldb, crb].map((c) => maxFingersLostForWeapon(c, w1main, CAT))).toEqual([doigts, 0]);
+    expect([ldb, crb].map((c) => fingersLost(c, 'brasD', CAT))).toEqual([doigts, doigts]);
   });
 });

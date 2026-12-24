@@ -160,6 +160,25 @@
     ]
   },
   {
+    "id": "ingenierie-de-melee",
+    "type": "weaponGroups",
+    "label": "Ingénierie de mêlée",
+    "icon": "objet/arme",
+    "kind": "weapon",
+    "combat": "melee",
+    "rendu": {
+      "id": "arme-blanche"
+    },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.15 ; LDB 62 l.139"
+    }
+  },
+  {
     "id": "escrime",
     "type": "weaponGroups",
     "label": "Escrime",
@@ -677,24 +696,6 @@
       "tailleur",
       "tanneur",
       "maroquinier"
-    ]
-  },
-  {
-    "id": "feu-dragon",
-    "type": "weaponGroups",
-    "label": "Feu-dragon",
-    "icon": "objet/munition",
-    "kind": "ammo",
-    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
-    "source": {
-      "book": "guide-des-nains",
-      "page": 93,
-      "note": "DPG 25 l.41"
-    },
-    "metiers": [
-      "ingenieur",
-      "fabriquant-de-canons",
-      "explosifs"
     ]
   },
   {

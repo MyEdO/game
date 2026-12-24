@@ -61,7 +61,7 @@ export function libelleDuGeste(g: GesteDuJeu, cat: Catalogue, s?: Pick<Jeu, 'int
   if (g.flux && g.reglage) return libelleDuReglage(g.flux, g.reglage, cat);
   const deJet = verbeDeJetDe(g.verbe);
   if (!deJet || !g.flux) return libelleDuVerbe(g.verbe);
-  const verbe = g.toutes ? `${deJet}All` : deJet;
+  const verbe = g.toutes ? `${deJet}All` : g.issue ? `${deJet}.${g.issue}` : deJet;
   return (etape ? texte(`verbe.${g.flux}.${verbe}.${etape.kind}`) : null) ?? texte(`verbe.${g.flux}.${verbe}`) ?? texte(`verbe.${verbe}`);
 }
 

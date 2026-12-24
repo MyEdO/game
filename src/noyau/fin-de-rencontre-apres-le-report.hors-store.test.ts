@@ -302,7 +302,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     const fate = T!.fate ?? 0;
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
     const posDuGroupe = structuredClone(g().party.find((h) => h.id === T!.id)!.pos);
-    imposerLesD100(1, 100);
+    imposerLesD100(1, 50, 1, 100); // le Critique de la perte, son Test, puis la Localisation et le Critique de l'incantation
     applyCast(g, banc.setState, H, [T!, E], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
     draineCascade(g);
     expect(g().pendingFateSave, 'chemin : la mort de l’allié suspendue au Destin').toMatchObject({ heroId: T!.id, source: 'hit' });

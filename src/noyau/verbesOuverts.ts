@@ -16,6 +16,7 @@ import { fenetreDeDetermination } from './determinationDuJet';
 import { fenetreDesSoinsDuRound } from './medicFlow';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import type { FermetureDuJet } from '../engine/journal';
+import type { VerdictDuJet } from '../engine/tests';
 import type { FermeturesDuJet } from './rollFlowFactory';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';
 
@@ -72,16 +73,16 @@ const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
 } satisfies Partial<Record<CleDeRegistre, FermeturesPropres>>;
 
 /** Les arguments que la fenêtre pose d'office pour son geste `g` : la fenêtre d'une validation ou d'une sortie, la
- *  fenêtre et l'axe d'un choix, le flux d'un geste de jet, le flux et le réglage d'un réglage — et la valeur que son
+ *  fenêtre et l'axe d'un choix, le flux d'un geste de jet, l'issue d'une décision, le flux et le réglage d'un réglage — et la valeur que son
  *  drive y joue (`valeur`) —, et l'id qu'elle désigne (`pid`), seulement quand le geste vise une rangée
  *  (`viseUneRangee`, un réglage de rangée) et ne joue pas sa rangée omise (`toutes`, un verbe de jet). */
-export function argumentsPosesDuGeste(fenetre: FenetreDuJeu, g: GesteDuJeu): { fenetre?: GesteDuJeu['fenetre']; axe?: GesteDuJeu['axe']; flux?: FlowKey; reglage?: ReglageDuJet; valeur?: string; pid?: string } {
+export function argumentsPosesDuGeste(fenetre: FenetreDuJeu, g: GesteDuJeu): { fenetre?: GesteDuJeu['fenetre']; axe?: GesteDuJeu['axe']; flux?: FlowKey; reglage?: ReglageDuJet; valeur?: string; issue?: VerdictDuJet; pid?: string } {
   if (g.fenetre) return { fenetre: g.fenetre, ...(g.axe ? { axe: g.axe } : {}) };
   const pid = fenetre.pid ? { pid: fenetre.pid } : {};
   if (g.flux && g.reglage) return { flux: g.flux, reglage: g.reglage, ...(g.valeur === undefined ? {} : { valeur: g.valeur }), ...(declarationDuReglageNomme(g.flux, g.reglage)?.portee === 'rangee' ? pid : {}) };
   const deJet = verbeDeJetDe(g.verbe);
   if (!deJet || !g.flux) return pid;
-  return { flux: g.flux, ...(!g.toutes && viseUneRangee(g.flux, deJet) ? pid : {}) };
+  return { flux: g.flux, ...(g.issue ? { issue: g.issue } : {}), ...(!g.toutes && viseUneRangee(g.flux, deJet) ? pid : {}) };
 }
 
 /** Ce qui ferme maintenant chaque geste de la fenêtre qui tient la main que l'un de ses flux joue, chacun de ses
@@ -118,7 +119,7 @@ export function fermeturesDeLaFenetre(s: Jeu, fenetre: FenetreDuJeu | null = fen
       if (!cycle) continue;
       const w: FlowVerbs = FLOW_VERBS[flux];
       const pid = w.kind === 'multi' && !cycle.enFenetre ? fenetre.pid : undefined;
-      out.set(cleDuGeste(g), juger(flux, pid)[cycle.verbe]);
+      out.set(cleDuGeste(g), g.issue ? FLOWS[flux].fermetureDeLIssue(() => s, g.issue, pid) : juger(flux, pid)[cycle.verbe]);
       break;
     }
   }

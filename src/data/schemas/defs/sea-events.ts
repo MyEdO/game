@@ -1,4 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 /** MDG 15 l.83-129 */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
@@ -11,19 +12,21 @@ import { mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
 export const file = 'sea-events.json';
 export const famille = 'config';
 
+/** Le texte d'un événement et d'un palier : adressé au livre, ou écrit ici. */
+const PROSE: ContexteProse = { type: 'sea-events', exigeProse: true };
+
 /** La `consequence` d'une rangée, jouée par `runFlow` (`noyau/seaVoyageFlow.ts`) : un Flow de la famille de scène. #5650 #5663 */
 const consequenceDeRangee = mecaniqueDe(REGIMES_DE_SCENE).flow;
 
 /** `SeaEventDef` (`src/engine/seaVoyage.ts`) — `consequence` = sa suite MÉCANIQUE en grammaire (`Flow`),
  *  jouée par `runFlow` ; sans elle, la rangée est narrative. `relache` : la rangée ne se joue qu'avec la
- *  relâche à terre accordée (MDG 15 l.245, l.260) ; `taillePortMax` : qu'à l'escale d'un port de Taille au
+ *  relâche à terre accordée (MDG 15 l.245, l.259) ; `taillePortMax` : qu'à l'escale d'un port de Taille au
  *  plus celle-ci (MDG 15 l.249). `maison` : la raison des valeurs que la `consequence` pose là où le livre
  *  laisse la main au MJ (AGENTS.md règle 7). #1652 */
-const seaEventDef = nommerChamps(z.strictObject({
+const seaEventDef = nommerChamps(proseAdressable(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string(),
   label: z.string(),
-  desc: z.string(),
   relache: z.literal(true).optional(),
   infligeUsure: z.literal(true).optional(),
   taillePortMax: z.number().int().min(1).optional(),
@@ -31,11 +34,11 @@ const seaEventDef = nommerChamps(z.strictObject({
   liaisonEquipage: z.string().min(1).optional(),
   maison: maisonSchema.optional(),
   source: sourceRefSchema,
-}), {
+}), PROSE), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
-  desc: { label: 'Description' },
+  ...META_PROSE,
   relache: { label: 'Relâche à terre requise' },
   infligeUsure: { label: 'Blessures dues à l’Usure' },
   taillePortMax: { label: 'Taille de port maximale' },
@@ -47,19 +50,18 @@ const seaEventDef = nommerChamps(z.strictObject({
 
 /** Palier du VOYAGE RAPIDE — cran du dé de sa table (l.33-37) :
  *  fourchette `[min,max]` (`findTableEntry`) et `consequence`, ses pertes en grammaire (`Flow`, ops du navire),
- *  absente pour un palier sans perte. `desc` = verbatim RAW (règle 5). */
-const fastVoyagePalier = nommerChamps(z.strictObject({
+ *  absente pour un palier sans perte. */
+const fastVoyagePalier = nommerChamps(proseAdressable(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string(),
   label: z.string(),
-  desc: z.string(),
   consequence: consequenceDeRangee.optional(),
   source: sourceRefSchema,
-}), {
+}), PROSE), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
-  desc: { label: 'Description' },
+  ...META_PROSE,
   consequence: { label: 'Conséquence' },
   source: { label: 'Source' },
 });
@@ -96,7 +98,7 @@ const doc = document(
     },
   },
   {
-    // MDG 15 l.137, l.235 (boardEvents) ; l.33, l.37 (fastVoyage) ; l.129, l.243-263 (portEvents) ;
+    // MDG 15 l.136, l.175 (boardEvents) ; l.33, l.37 (fastVoyage) ; l.129, l.243-262 (portEvents) ;
     // patron `structure-criticals.ts`.
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
@@ -108,7 +110,7 @@ const doc = document(
           humeur?: { modDePort?: number };
         };
         const bord = d.boardEvents?.entries ?? [];
-        // MDG 15 l.200, l.245
+        // MDG 15 l.159, l.245
         bord.forEach((evenement, i) => {
           if (evenement.liaisonEquipage !== undefined) {
             ctx.addIssue({

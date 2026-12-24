@@ -185,14 +185,14 @@ export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalog
 
 /** Les champs de l'état de corps que garde une bête possédée d'une rencontre à l'autre, comme le héros du groupe
  *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, ses maladies et ses immunités,
- *  les gardes de sa mise hors de combat (`slainNotified`, `mortNotifiee`, #5347), sa faim (`hunger`), ses effets actifs,
+ *  les gardes de sa mise hors de combat (`slainNotified`, `mortNotifiee`, #5347 ; `zeroNotifie`, #5578), sa faim (`hunger`), ses effets actifs,
  *  dont `projeterLaBete` rejoue l'état accordé (`reposerLesEffetsActifs`), sa Chance et son Destin, et le soin de
  *  Blessures reçu depuis la rencontre (`soinRencontreUtilise`) et sa mort (`dead`), sous sa cause (`deces`).
  *  Les Blessures courantes vivent à part (`blessures`).
  *  LDB 16 ; LDB 18 l.25, l.34, l.338 ; LDB 20 l.127-129 ; LDB 46 l.93 ; LDB 09 l.527 ; AA 09 l.13 ; CRB 070 l.27 ;
  *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6306 */
-const CHAMPS_DU_CORPS_DE_LA_BETE = ['dead', 'deces', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
-  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
+const CHAMPS_DU_CORPS_DE_LA_BETE = ['dead', 'deces', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'zeroNotifie', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
+  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'mortEnSuspens'] as const satisfies readonly (keyof Combatant)[];
 
 /** Les champs que garde de plus une bête née en Personnage (`naitreEnPersonnage`) : espèce, Taille, Augmentations,
  *  Compétences, Talents, carrière, PX, Résilience, Corruption, Mutations, sorts, armes maîtrisées, échecs d'Apprentissage, sets d'armes, Focalisation, pénalités d'incantation et Dissipation en cours, Terreurs subies et Traits psychologiques
@@ -245,7 +245,7 @@ export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pic
 
 /** Libellé affiché : `label` d'instance (« Marguerite ») sinon le libellé du catalogue de sa nature
  *  (doctrine id/label, AGENTS.md règle stricte). PUR. */
-export function possessionLabel(p: Possession, cat: Catalogue = catalogueDuProcessus()): string {
+export function possessionLabel(p: Possession | PossessionInput, cat: Catalogue = catalogueDuProcessus()): string {
   if (p.label) return p.label;
   switch (p.nature) {
     case 'bete':
@@ -255,7 +255,7 @@ export function possessionLabel(p: Possession, cat: Catalogue = catalogueDuProce
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.label ?? p.vehicleId;
     case 'engin':
-      return itemLabel(p.exemplaire, cat);
+      return 'exemplaire' in p ? itemLabel(p.exemplaire, cat) : entreeDe('siegeEngines', p.trappingId, cat)?.label ?? p.trappingId;
   }
 }
 
@@ -263,7 +263,7 @@ export function possessionLabel(p: Possession, cat: Catalogue = catalogueDuProce
 export const exemplairesDeLaPossession = (p: Possession): ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.items);
 
 /** L'id de catalogue d'une possession (créature, véhicule, engin), `undefined` pour un statbloc custom. PUR. */
-export function idDuCatalogue(p: Possession): string | undefined {
+export function idDuCatalogue(p: Possession | PossessionInput): string | undefined {
   switch (p.nature) {
     case 'bete':
     case 'serviteur':
@@ -272,7 +272,7 @@ export function idDuCatalogue(p: Possession): string | undefined {
     case 'navire':
       return p.vehicleId;
     case 'engin':
-      return p.exemplaire.trappingId;
+      return 'exemplaire' in p ? p.exemplaire.trappingId : p.trappingId;
   }
 }
 

@@ -3,17 +3,25 @@
 import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
+import { zonesDuLieuTenu } from '../../src/hote/lieuTenu';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
-import { jouerLeJeu, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import {
+  jouerLeJeu,
+  jouerLeReglage,
+  jouerLeResultat,
+  journalRelu,
+  lignesSuivantes,
+  refusDesResultats,
+  type CoupJoue,
+  type PartieDeLHote,
+} from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
-import { coeurARouvrir } from '../../src/hote/groupe';
+import { coeurARouvrir, idDuMeneur } from '../../src/hote/groupe';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
-import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import type { TitreDuJeu } from '../../src/hote/accueil';
 import { avisDeRemplacement, sauvegardable, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
@@ -34,7 +42,6 @@ type Partie = PartieDeLHote;
 type Etat = ReturnType<Partie['partie']['etat']>;
 type Action = { id: string; titre: MsgKey; refus: (etat: Etat) => string | null };
 interface Rencontre {
-  journal: Ligne[];
   entree: Resultat;
   terminer: (resoudre: (r: Resultat) => void) => void;
 }
@@ -66,7 +73,8 @@ const REPONSES_A_L_AVIS = [{ id: 'remplacer', accepte: true }, { id: 'annuler', 
 
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
  *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
- *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. */
+ *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. `tenir` : les zones du lieu dont le groupe voit les hommes, sur ce
+ *  que la page en tient ; `null` où il n'en compte pas. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
@@ -88,6 +96,10 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
     commerce: (tenue: TenueAuCommerce) => {
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
       return duCommerce && fermer(duCommerce);
+    },
+    tenir: (tenue: TenueAuCommerce) => {
+      const tenu = panneau ? null : zonesDuLieuTenu(etat, tenue);
+      return tenu && fermer(tenu);
     },
   };
 }
@@ -124,8 +136,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     if (recit) return afficher({ type: 'recit', refus, zones: recit });
     const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu);
     const vue = () => {
-      const { lieu, zones, disposition, monde, commerce, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
-      return { disposition, monde, commerce, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+      const { lieu, zones, disposition, monde, commerce, tenir, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { disposition, monde, commerce, tenir, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
     if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);
@@ -155,9 +167,11 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
         { type: NOM_DE_VERBE.affecterAuRang, args: [heros.id, rang] }, rang === (heros.rangDeCombat ?? 'devant')));
       return [{ nom: h.nom, rang: choix(`rang/${heros.id}`, t('formation.rang'), rangs) }];
     });
+    const aLaTete = etat.creation ? undefined : idDuMeneur(etat);
     zones['groupe.heros'] = zones['groupe.heros'].map((h) => {
-      const mener = exploration.find((b) => h.id === 'heros/' + meneur(b));
-      return mener ? { ...h, elements: [...h.elements, { ...mener, libelle: 'Mener', detail: mener.libelle }] } : h;
+      const mener = exploration.find((b) => h.id === 'heros/' + meneur(b))
+        ?? (aLaTete && h.id === 'heros/' + aLaTete ? bouton('meneur', '', { type: NOM_DE_VERBE.designerLeMeneur, args: [aLaTete] }, true) : undefined);
+      return mener ? { ...h, elements: [...h.elements, { ...mener, libelle: t(mener.presse ? 'exploration.mene' : 'exploration.mener'), detail: t('exploration.mener.detail') }] } : h;
     });
     zones['exploration.gestes'] = exploration.filter((b) => !meneur(b));
     afficher({
@@ -207,7 +221,6 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     const raison = config.bataille.refus(o.partie.etat());
     if (raison) throw new Error(raison);
     const rencontre = config.bataille.ouvrir(o);
-    lignes.push(...rencontre.journal);
     fonder = false;
     ouvrirLeCombat(combat, {
       partie: o, recus: [rencontre.entree], dessins, stockage,
@@ -264,7 +277,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       lignes.push(...suite.journal);
       refus = suite.refus ?? null;
     });
-  }, (reglage) => tenter(() => void jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, o.partie)));
+  }, (reglage) => tenter(() => { const coup = jouerLeReglage(o, stockage, reglage, panneau); if (coup) poser(coup); }));
   ecouter({
     onglet: (id) => { onglet = id; rendre(); },
     geste: (id) => tenter(() => {

@@ -400,12 +400,19 @@
           "canon-moyen",
           "canon-grand",
           "canon-ade2",
-          "canon-petit-eer"
+          "canon-petit-eer",
+          "canon-de-campagne-nain",
+          "catapulte-a-rancunes",
+          "baliste-naine",
+          "canon-briseur",
+          "canon-tempete",
+          "canon-tonnerre"
         ]
       },
       "voisins": {
         "engins": [
-          "canon-a-flammes-nain-ade2"
+          "canon-a-flammes-nain-ade2",
+          "canon-a-flammes-nain-dpg"
         ]
       },
       "malusDesVoisins": -20

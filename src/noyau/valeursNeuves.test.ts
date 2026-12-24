@@ -7,6 +7,7 @@ import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effet
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/generateurDeTest.testkit';
+import { RUMEUR } from '../engine/methodeDIntrigueDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
@@ -22,7 +23,7 @@ import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, terrainDeTest
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
 
 const source = { book: 'livre-de-l-atelier-de-test', page: 1 };
-const NAVIGATION = navigationDeTest(source, 2);
+const NAVIGATION = navigationDeTest(source);
 const DE = { n: 1, sides: 1 };
 const VIDE = catalogueDeTest({});
 const VIVRE = idDeFixtureSousCatalogue('trapping', OBJET_DE_L_ATELIER.id, undefined, VIDE);
@@ -49,6 +50,7 @@ const CAT = catalogueDeTest({
   }],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'generateurs.json': [AFFAIRE],
+  'methodes-d-intrigue.json': [RUMEUR],
   'careers.json': [{ id: 'carriere-de-l-atelier', type: 'careers', label: 'Carrière de l’atelier', desc: 'Carrière du banc.', class: { id: idDeFixtureSousCatalogue('classe', CLASSE_DE_L_ATELIER.id, undefined, VIDE) }, source }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],
@@ -85,8 +87,8 @@ const CAT = catalogueDeTest({
   ],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
-    hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', propulsion: 'maritime', footprint: 1 },
-    ship: { crew: 2, manoeuvre: 0, lengthM: 4, capacity: 10, oars: { m: 2, crew: 2 }, traits: [] },
+    hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'maritime' } }],
+    ship: { crew: 2, manoeuvre: 0, lengthM: 4, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 2 }],
   }],
   'crew-roles.json': [{ id: ROLE, type: 'crew-roles', label: 'Matelot de l’atelier', profil: { id: PROFIL }, skills: [], source }],
   'crew-test-types.json': {
@@ -111,7 +113,7 @@ const CAT = catalogueDeTest({
     windTickThreshold: 1, windTicksPerDay: 1,
     roseDesVents: { die: DE, entries: [{ min: 1, max: 1, direction: 'dominant', source }] },
     effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
-    affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
+    affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
     encalmine: { currentM: 0, towM: 0, towManDR: 0 },
   },
   'sea-perils.json': {
@@ -141,12 +143,11 @@ const CAT = catalogueDeTest({
     portEvents: { die: DE, entries: [ENTREE_EN_MER] },
     fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },
   },
-  'ship-criticals.json': {
-    id: 'critiques-de-l-atelier', type: 'ship-criticals', label: 'Critiques de l’atelier',
-    die: DE, shrapnelHit: [], replisSansExpose: { cible: 'coque' },
+  'localisations-de-coque.json': [{ id: 'coque', type: 'localisations-de-coque', label: 'coque du banc', source }],
+  'tables-de-coque.json': [{
+    id: 'navire', type: 'tables-de-coque', label: 'Table de coque de l’atelier', source, critiqueAZero: 'toutCoup',
     tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],
-    tables: { avirons: [], cargaison: [], coque: [], equipements: [], greement: [] },
-  },
+  }],
   'tables.json': [...LIVRE_DU_GENERATEUR['tables.json']!, {
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
     entries: [{ id: 'rangee-de-l-atelier', min: 1, max: 1, ops: [] }], source,
@@ -225,7 +226,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
   });
 
   it('formulaForShape : chaque forme rend une formule de cette forme, conforme à `formulaSinSchema`', () => {
-    const formes: FormulaShape[] = ['lit', 'bonus', 'char', 'dice', 'times', 'rolled', 'indice', 'pions', 'ecartAvantage', 'blessuresInfligees', 'blessuresMax', 'bareme', 'dr', 'regle', 'minimum', 'tranches', 'somme', 'peche'];
+    const formes: FormulaShape[] = ['lit', 'bonus', 'char', 'dice', 'times', 'rolled', 'indice', 'pions', 'ecartAvantage', 'blessuresInfligees', 'degatsDuCoup', 'blessuresMax', 'bareme', 'dr', 'regle', 'minimum', 'tranches', 'somme', 'peche'];
     expect(paramsDeRegle(CAT).length, 'aucune règle optionnelle numérique : `{rule}` sans défaut').toBeGreaterThan(0);
     for (const s of formes) {
       const f = formulaForShape(s, undefined, CAT);
