@@ -141,4 +141,15 @@ describe('les survols du kit', () => {
     gloserAvec({ BF: 'Bonus de Force', 'Enc.': 'Encombrement' })(racine);
     expect([...racine.querySelectorAll<HTMLElement>('abbr')].map((a) => [a.textContent, a.dataset.bulle])).toEqual([['BF', 'Bonus de Force'], ['Enc.', 'Encombrement']]);
   });
+
+  it('la ponctuation haute et les guillemets d’un texte, d’une bulle et d’un aperçu ne quittent pas leur mot ; une saisie garde les siens', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = '<p>La « Gang » : 3 ; sinon ?</p><textarea>a : b</textarea>';
+    gloserAvec({})(racine);
+    expect([...racine.children].map((e) => e.textContent)).toEqual(['La «\u00a0Gang\u00a0»\u00a0: 3\u00a0; sinon\u00a0?', 'a : b']);
+    survoler('<span data-bulle="Finir le tour ?">Fin</span>');
+    expect(bulle.textContent).toBe('Finir le tour\u00a0?');
+    survoler(`<button${apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts : +4' })}>Voir</button>`);
+    expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts\u00a0: +4');
+  });
 });

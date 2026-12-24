@@ -3,7 +3,7 @@
  *  groupe et ses places libres. MyEdO/game#7160, #4411 */
 import { expect, it } from 'vitest';
 import type { Entite } from '../../src/hote/elements';
-import { bouton, choix, entite, jauge, ligne, portrait } from '../godot/cibles/propositions/sources/maquettes/elements';
+import { bouton, choix, entite, jauge, ligne, portrait, puce } from '../godot/cibles/propositions/sources/maquettes/elements';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
 
@@ -101,4 +101,49 @@ it('la croix ne se pose que si la page a de quoi fermer ; les refus de la partie
   expect(poser().querySelector('[data-a="fermer-panneau"]')).toBeNull();
   expect(poser({}, { fermer: true }).querySelector('[data-a="fermer-panneau"]')).not.toBeNull();
   expect(poser({ 'groupe.avis': [ligne('refus', 'Le fichier ne se lit pas.')] }).querySelector('.recruter')!.textContent).toContain('Le fichier ne se lit pas.');
+});
+
+it('sans campagnes à choisir, l’affiche dit le départ de la page ; ses gestes locaux restent du texte, le premier ouvert armé', () => {
+  const partir = { id: 'a" data-jeu="b', libelle: '<b>Partir</b>', refus: 'Il faut un chef.' }, prete = { id: 'composer', libelle: 'Bande prête', refus: null };
+  const page = poser({ 'groupe.campagnes': [] }, { depart: { nom: 'Malepierre', desc: 'Il faut un chef.', gestes: [partir, prete] } });
+  expect(page.querySelector('.campagnes .ruban')!.textContent).toBe('Départ');
+  expect(page.querySelector('.affiche-de-campagne .titre')!.textContent).toBe('Malepierre');
+  const gestes = [...page.querySelectorAll<HTMLButtonElement>('.affiche-de-campagne [data-geste]')];
+  expect(gestes.map((b) => [b.dataset.geste, b.dataset.jeu, b.textContent, b.disabled, b.dataset.bulle ?? '', b.classList.contains('armee')]))
+    .toEqual([[partir.id, undefined, partir.libelle, true, partir.refus, false], [prete.id, undefined, prete.libelle, false, '', true]]);
+  expect(page.querySelector('.affiche-de-campagne b')).toBeNull();
+  expect(page.textContent, 'le départ fermé, le groupe ne peut pas partir').not.toContain('peut partir');
+});
+
+it('le départ qui attend une réponse ne laisse ni recruter ni créer', () => {
+  const page = poser({}, { depart: { nom: 'Altdorf', desc: 'Abandonner ?', gestes: [{ id: 'continuer', libelle: 'Continuer', refus: null }], attend: true } });
+  expect([page.querySelector('.recruter'), page.querySelector('.salle-des-recrues')]).toEqual([null, null]);
+  expect(page.querySelectorAll('.case-du-heros')).toHaveLength(4);
+});
+
+it('la recrue du milieu déjà prise, la première encore libre est visée', () => {
+  expect(visees(poser({ 'groupe.pretires': [pretire('a', PLEIN), pretire('b'), pretire('c', PLEIN)] }))).toEqual(['pretire/b']);
+});
+
+it('un groupe de plus de quatre places en montre quatre, puis une libre après ses membres', () => {
+  const places = (tenues: number) => {
+    const membres = Array.from({ length: tenues }, (_, k) => entite(`heros/m${k}`, `Membre ${k}`, [jauge('blessures', 'Blessures', 9, 9)]));
+    return [...poser({ 'groupe.titre': [entite('compagnie', 'La bande', [jauge('places', 'Places', tenues, 15)])], 'groupe.heros': membres }).querySelectorAll('.case-du-heros')].map((c) => c.querySelector('.nom-propre')!.textContent);
+  };
+  expect(places(1)).toEqual(['Membre 0', 'Place libre', 'Place libre', 'Place libre']);
+  expect(places(5).slice(4)).toEqual(['Membre 4', 'Place libre']);
+  expect(document.querySelector('#bandeau .jauge'), 'les Blessures attendent la partie').toBeNull();
+});
+
+it('la salle peinte tient un voyageur debout par recrue et une chaise par place libre', () => {
+  const silhouettes = (o: Parameters<typeof poser>[1]) => poser({}, o).querySelectorAll('.decor-d-ecran circle[r="10.5"]').length;
+  expect(silhouettes({})).toBe(0);
+  expect(silhouettes({ salle: true })).toBe(5 + 2);
+  expect(document.querySelectorAll('.decor-d-ecran path[stroke-dasharray]')).toHaveLength(2);
+});
+
+it('le cartouche dit la compagnie, puis ses places et sa bourse à leur ligne', () => {
+  const compagnie = ZONES['groupe.titre']![0] as Entite;
+  const page = poser({ 'groupe.titre': [{ ...compagnie, elements: [...compagnie.elements, puce('bourse', 'Bourse', '12/–')] }] });
+  expect([...page.querySelectorAll('#titre .sous-titre')].map((e) => e.textContent)).toEqual(['Composer le groupe', '2 sur 4 · Bourse 12/–']);
 });

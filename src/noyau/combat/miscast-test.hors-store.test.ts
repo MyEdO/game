@@ -86,7 +86,7 @@ describe('Maladresse — Test imbriqué routé cadence-aware (Lot 4d)', () => {
 
   it('(a bis) « Purifier la chair » HÉROS : échec à −4 DR ou moins → Inconscient EN PLUS (onFailHard)', () => {
     // Test forcé à −5 DR (≤ −4 → palier `slThreshold` honoré) : la branche d'échec entière se joue.
-    const h = jouerPurifierLaChair(banc, () => setup().H);
+    const h = jouerPurifierLaChair(banc, setup().H);
     expect(hasCondition(h, 'sonne')).toBe(true);        // onFail : Sonné
     expect(hasCondition(h, 'inconscient')).toBe(true);  // onFailHard (slThreshold ≤ −4) : Inconscient EN PLUS
   });

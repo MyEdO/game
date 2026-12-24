@@ -115,12 +115,12 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
       (!enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat) ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
     return aurasDuCombat(null, [c, ...betes].map((x) => ({ ...x, pos: undefined })), siennes);
   };
+  // Sans navire, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace : aucun rôle à bord ne dépend des autres.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
     if (!libres.has(c.id)) return c;
     const voulus = voulusPour(c, seul(c));
     return memes(c, voulus) ? c : { ...c, passifsProjetes: voulus };
-  }, !battle && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k])
-    && JSON.stringify([...desRoles]) === JSON.stringify([...passifsDesRolesABord(prev)]) ? prev : undefined);
+  }, !battle && !s.vessel && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
   return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
 }
 

@@ -4,8 +4,19 @@ import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
-import { palierDuJet, seuilDeReussite, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { Availability, CauseDuDeces, Characteristics, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
+import { palierDuJet, seuilDeReussite, type CeQueTeste, type TestResult, type VainqueurOppose, type VerdictDuJet } from './tests';
+import type {
+  Availability,
+  CauseDuDeces,
+  Characteristics,
+  CharKey,
+  ConditionUnlock,
+  Difficulty,
+  EffectSource,
+  FireArc,
+  HitLocation,
+  Combatant,
+} from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -51,13 +62,18 @@ import type { RelationDuContact, ServiceDuContact } from '../data/schemas/gramma
 export type RecapTone = 'reussite' | 'echec' | 'neutre';
 
 /** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939) ;
- *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe. MyEdO/game#7574 */
-type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true };
+ *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe (MyEdO/game#7574) ;
+ *  `auMJ`, seul le siège MJ la lit (MyEdO/game#7472). */
+type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: true };
 
 type DetailDeDonnee =
   | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
+  /** La Conscience professionnelle (`cible`) tirée de l'employé `nom`. AA 09 l.450-471 */
+  | { nature: 'conscienceTiree'; jet: number; nom: PlayerText }
+  /** L'employé payé pour l'interlude, nommé par sa carrière (`cible`), ne vient pas travailler. AA 09 l.461 */
+  | { nature: 'employeDisparu' }
   /** Un Talent d'espèce tiré, à la spécialisation que fixe sa rangée. LDB 05 l.484 ; CRB 006 l.31-54 */
   | { nature: 'talentTire'; jet: number; spec?: string }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
@@ -337,6 +353,10 @@ export type FaitDuTour = { numero: number } & (
    *  combat au prix de sa bourse, ou au combat, que suit le fait `rencontre`. DSLF 099 l.3-21 */
   | { genre: 'embuscade'; bande: Designe; proie: Designe; route: readonly [Designe, Designe]; issue: 'evitee' | 'detroussement' | 'combat' }
   | { genre: 'rapport'; lieu: Designe; compagnie: Designe }
+  /** Les hommes en nombre (`Compagnie.effectif`) que la compagnie `compagnie` perd dans une rencontre. MyEdO/game#7672 */
+  | { genre: 'pertes'; compagnie: Designe; hommes: number }
+  /** La garnison du lieu `lieu` pris, ses `hommes` survivants repliés au lieu `refuge`, absent : dispersés. MyEdO/game#7672 */
+  | { genre: 'garnison-repliee'; lieu: Designe; hommes: number; refuge?: Designe }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
@@ -855,6 +875,9 @@ export type EntreeDuJournal = HabitCommun & (
   /** La piste `piste` que le groupe suit. */
   | { sorte: 'piste'; piste: Piste }
 );
+
+/** Joue l'issue du Test `teste` que `porteur` a résolu sans fenêtre par `jet`, et rend ses entrées. */
+export type IssueSansFenetre = (porteur: Combatant, teste: CeQueTeste, jet: Pick<TestResult, 'success' | 'sl'>) => EntreeDuJournal[];
 
 /** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, ou dans `jours` jours. */
 export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number };

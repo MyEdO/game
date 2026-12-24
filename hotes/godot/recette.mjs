@@ -3550,7 +3550,7 @@ async function parcoursEditeur() {
   await waitFor(session, `globalThis.wfrpEcran?.editeur?.calque_pose === true && wfrpEcran.editeur.zones['editeur.calque'].some((l) => l.id === 'calque/echelle')`, { timeoutMs: 30000 })
   e = await editeur()
   const ligneDuCalque = (e, id) => e.zones['editeur.calque'].find((l) => l.id === id)?.texte
-  const echelle = (e) => Number(ligneDuCalque(e, 'calque/echelle').split(' ')[0])
+  const echelle = (e) => Number(ligneDuCalque(e, 'calque/echelle').split(' ')[0].replace(',', '.'))
   const avantLeCalage = echelle(e)
   noter(`« Charger une planche… » : ${ligneDuCalque(e, 'calque')}, coins ${JSON.stringify(e.calque.coins)}, ${ligneDuCalque(e, 'calque/opacite')}, ${ligneDuCalque(e, 'calque/echelle')}`)
   await capturer('3508-l1b-1-planche-posee')

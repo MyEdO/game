@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { sommeDesModificateursDR } from './types';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { drDesTestsBruts, echuAHorloge, echoirLesEffets } from './conditions';
@@ -18,7 +19,7 @@ it('un malus d’Agilité brute ne réduit ni la Compétence liée ni deux fois 
   ], { now, auteurId: null, label: 'Côtes', rng: deFixe(4), idNeuf: idsDeTest, catalogue });
   expect(drDesTestsBruts(h, { characteristic: 'agilite', skill: { id: 'esquive' } })).toBe(0);
   expect(drDesTestsBruts(h, { characteristic: 'endurance' })).toBe(0);
-  expect(charDRBonusOf(h, 'agilite', catalogue)).toBe(2);
+  expect(sommeDesModificateursDR(charDRBonusOf(h, 'agilite', catalogue))).toBe(2);
   const echu = now + 4 * 24 * 60;
   echoirLesEffets(h, echuAHorloge(echu - 1), [], catalogue);
   expect(drDesTestsBruts(h, { characteristic: 'agilite' })).toBe(-1);

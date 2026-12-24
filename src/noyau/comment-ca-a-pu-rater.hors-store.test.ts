@@ -77,9 +77,10 @@ function liensReciproques(banc: ReturnType<typeof ouvrirLeBanc>, h: Combatant): 
 
 describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le coup : LDB 17 l.32', () => {
   it('mort-auto d’un Inconscient qui portait déjà un Critique (LDB 16 l.113) : son Critique et ses séquelles d’avant restent', () => {
-    const { banc, H, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
-    frapper(banc, E, H, [22, 12, 1, 53]);
+    const { banc, H: blesse, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
+    frapper(banc, E, blesse, [22, 12, 1, 53]);
     draineCascade(banc.getState);
+    const [H] = banc.getState().party;
     expect(banc.getState().pendingFateSave).toBeNull();
     expect([H.criticalWounds, H.critEntriesSuffered], 'chemin : un Critique antérieur porté').toEqual([1, ['machoire-fracturee']]);
     expect(H.traumas?.length, 'chemin : sa séquelle portée').toBeGreaterThan(0);
