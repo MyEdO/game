@@ -9761,5 +9761,117 @@
     ],
     "maison": "« Should a Gorger wish to employ their jaws in this way » (LSS 53 l.35) : la créature, toujours affamée, le veut à chaque Morsure.",
     "rendu": null
+  },
+  {
+    "id": "vigueur-mortuaire",
+    "type": "traits",
+    "label": "Vigueur mortuaire",
+    "descRef": {
+      "book": "night-parade",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vigor-mortis",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a7002414b4464fa5"
+        }
+      ]
+    },
+    "source": {
+      "book": "night-parade",
+      "page": 19,
+      "note": "TNP 23 l.25, Vigor Mortis"
+    },
+    "aura": {
+      "rangeMeters": 8,
+      "groupes": [
+        "mort-vivant"
+      ],
+      "passive": [
+        {
+          "op": "traitSuspendu",
+          "trait": {
+            "id": "instable"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "glas-des-morts",
+    "type": "traits",
+    "label": "Glas des morts",
+    "descRef": {
+      "book": "night-parade",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vigor-mortis",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1794bb6c6305d591"
+        }
+      ]
+    },
+    "source": {
+      "book": "night-parade",
+      "page": 19,
+      "note": "TNP 23 l.27"
+    },
+    "aura": {
+      "rangeMeters": 8,
+      "passive": [
+        {
+          "op": "testMod",
+          "amount": 20,
+          "contexte": "incantation",
+          "domains": [
+            "necromancie"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "brasero-de-malefeu",
+    "type": "traits",
+    "label": "Brasero de malefeu",
+    "descRef": {
+      "book": "night-parade",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "balefire-brazier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c4f6648bd2383808"
+        }
+      ]
+    },
+    "source": {
+      "book": "night-parade",
+      "page": 19,
+      "note": "TNP 23 l.31-33, Balefire Brazier"
+    },
+    "aura": {
+      "rangeMeters": 8,
+      "passive": [
+        {
+          "op": "skillMod",
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "mod": -20
+        }
+      ]
+    }
   }
 ]

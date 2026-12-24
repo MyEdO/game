@@ -3561,6 +3561,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'multiplieLesBlessures':
       case 'offTerrainMod':
       case 'jetDeTraitDivise':
+      case 'traitSuspendu':
       case 'statutAuxTests':
       case 'desertionALaRelache':
       case 'visionNocturne':
@@ -3577,6 +3578,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
         // `statutAuxTests` : lu par `statutAuTest` (`engine/social.ts`).
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
+        // `traitSuspendu` : lu par `traitSuspendu` (`engine/suspension.ts`).
         // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).
         // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).
         // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).

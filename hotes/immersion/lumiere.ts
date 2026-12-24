@@ -31,7 +31,7 @@ function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction:
     camera.getWorldDirection(visee);
     const portee = hauteur > 12 ? Math.min(1.25 * rayon, hauteur / Math.max(0.08, -visee.y)) : 0;
     visee.multiplyScalar(portee).add(camera.position);
-    visee.y = 0;
+    visee.y = camera.matrixWorld.elements[13] - camera.position.y;
     if (rayon === dernierRayon && cap.distanceToSquared(direction) < 1e-10 && ancre.distanceTo(visee) < rayon * 0.095) return;
     if (rayon !== dernierRayon) {
       dernierRayon = rayon;

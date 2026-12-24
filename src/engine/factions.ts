@@ -12,6 +12,7 @@ import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
+import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
 import type { RefDeContact } from './contacts';
 
@@ -23,7 +24,7 @@ export interface NoeudTenu {
 
 /** Ce qu'une lecture de la tenue ou de la croissance lit de la carte : ses lieux (`LieuQuiCroit`) et leurs établissements. */
 export interface CarteTenue {
-  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly presenceDuGuet?: number; readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
+  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & LieuAGuet & { readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
 }
 
 /** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */

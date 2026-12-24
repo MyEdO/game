@@ -58,7 +58,7 @@ import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
-import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
+import { annulateurDeSequelles, causeDure, extremesDuPoolDAuras, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
@@ -1254,11 +1254,11 @@ function passiveGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue):
 }
 
 /**
- * Pénalité aux Tests de COMBAT (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE UNIQUE du calcul ET
+ * Pénalité des États et des effets aux Tests (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE UNIQUE du calcul ET
  * de son affichage. Trois familles, jamais fondues sous un même intitulé :
  *  1. le POOL des États (LDB 16 l.13) — États et états psychologiques : UNE ligne, celle du gagnant,
  *     au nom de SON entité (« −30 Brisé ») avec son renvoi Codex ;
- *  2. le POOL des auras de trait (LDB 85 l.262, « une seule fois ») : UNE ligne, la pire ;
+ *  2. le POOL des auras de trait (LDB 85 l.262, « une seule fois ») : la pire pénalité et le meilleur bonus ;
  *  3. les effets ACTIFS à `testMod` global (`effectGlobalTestLines`) ;
  *  4. les `testMod` globaux de symptôme (Crampes abdominales, MSRC 16 l.152) : une ligne PAR symptôme.
  * Les familles se SOMMENT entre elles (LDB 14 l.95).
@@ -1269,7 +1269,7 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat:
   const auras: PoolCandidate[] = [];
   for (const m of c.passifsProjetes ?? []) if (m.op.op === 'testMod' && m.op.unite == null && m.op.characteristic == null && etatScopeApplies(m.op, ctx, cat)) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
   const out: ModLine[] = [];
-  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(auras)]) {
+  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, ...extremesDuPoolDAuras(auras, (x) => x.amount)]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
   out.push(...effectGlobalTestLines(c, ctx, cat));
@@ -1366,23 +1366,10 @@ export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKe
 export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): number {
   return activeCharTestModParts(c, ck, ctx).reduce((s, p) => s + p.value, 0);
 }
-/**
- * Pénalité d'États aux Tests HORS COMBAT (LDB 16), DÉCOMPOSÉE en lignes nommées — JUMELLE exacte de
- * `combatTestPenaltyParts` pour les Tests « dans le monde », mêmes familles hors auras (pool des États
- * LDB 16 l.13, effets ACTIFS à `testMod` global, `testMod` globaux de symptôme) et même provenance de LIBELLÉ : le
- * `src` que le collecteur `passiveMods` porte sur chaque `PassiveMod` (donnée `etats.json` →
- * `refLabel`), JAMAIS un branchement par nom d'entité. SOURCE UNIQUE du calcul ET de son affichage :
- * `testStatePenalty` en est seulement la somme.
- * Magnitudes/portées en DONNÉES (`etats.json` passive `testMod` : `movementOnly`/`sense`/`diseases`/
- * `exceptSkills`), portées lues contre le CONTEXTE du Test (`etatScopeApplies`).
- */
+/** `combatTestPenaltyParts` au Test de Compétence `skill` : le même calcul, dans le monde comme au combat. LDB 16 l.13 ;
+ *  LDB 85 l.262 */
 export function testStatePenaltyParts(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  const out: ModLine[] = [];
-  const best = gagnantsDesEtats(c, { ...ctx, skill }, cat).pourcent;
-  if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
-  out.push(...effectGlobalTestLines(c, ctx, cat));
-  out.push(...passiveGlobalTestLines(c, { ...ctx, skill }, cat));
-  return out;
+  return combatTestPenaltyParts(c, { ...ctx, skill }, cat);
 }
 
 /** Σ de `testStatePenaltyParts` — la VALEUR que roule `testValue` (l'affichage et le jet ne peuvent
