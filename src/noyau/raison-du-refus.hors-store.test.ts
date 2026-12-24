@@ -162,7 +162,8 @@ const FERMETURES = Object.keys(fr).filter((cle) => cle.startsWith('refus.jetFerm
 const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'>, ...Omit<RefusDuMotif<M>, 'motif'>[]] } = {
   magieEndormie: [{ objet: MULE, raison: null }, { objet: MULE, raison: { id: 'mot-de-commande' } }],
   objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
-  nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: null, quoi: { action: CALFATAGE } }],
+  attaqueInterdite: [{ qui: HILDA, portee: 'melee', source: MULE }],
+  nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: HILDA, quoi: { skill: { id: 'savoir' } }, source: MULE }, { qui: null, quoi: { action: CALFATAGE } }],
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   roleHorsDuProfil: [{ role: { id: 'timonier' } }],
   pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],

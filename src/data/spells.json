@@ -18762,8 +18762,14 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Trahison de Tzeentch : La cible ne peut plus utiliser de Talents, ni ajouter ses Augmentations de Compétences lorsqu'elle effectue un Test de Compétence, ce qui signifie que les Tests effectués par cette dernière le sont à partir de la Caractéristique non modifiée."
+                "op": "suppressTalents",
+                "talents": "tous"
+              },
+              {
+                "op": "restriction",
+                "gating": {
+                  "augmentations": "ignorees"
+                }
               }
             ]
           }
@@ -34103,8 +34109,23 @@
                     }
                   },
                   {
-                    "op": "narrative",
-                    "text": "Danse du désespoir : Les ennemis affectés ne peuvent pas se déplacer ou faire d'action, sauf s'ils réussissent d'abord un Test d'**Athlétisme Difficile (−20)** ou de **Représentation (Danse) Intermédiaire (+0)**."
+                    "op": "testDAgir",
+                    "tests": [
+                      {
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "difficulty": "difficile"
+                      },
+                      {
+                        "skill": {
+                          "id": "representation",
+                          "spec": "danser"
+                        },
+                        "difficulty": "intermediaire"
+                      }
+                    ],
+                    "echec": "tour"
                   }
                 ]
               }
@@ -34180,7 +34201,13 @@
                       "ops": [
                         {
                           "op": "testDAgir",
-                          "characteristic": "force-mentale"
+                          "tests": [
+                            {
+                              "characteristic": "force-mentale",
+                              "difficulty": "intermediaire"
+                            }
+                          ],
+                          "echec": "action"
                         }
                       ]
                     },

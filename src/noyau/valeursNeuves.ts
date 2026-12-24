@@ -278,7 +278,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
     case 'grantSymptom': return { op: 'grantSymptom', symptom: { id: '' } };
-    case 'testDAgir': return { op: 'testDAgir', characteristic: 'force-mentale' };
+    case 'testDAgir': return { op: 'testDAgir', tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }], echec: 'action' };
     case 'delayed': return { op: 'delayed', afterHours: 1, ops: [] };
     case 'preventInfection': return { op: 'preventInfection' };
     case 'convalescenceAbregee': return { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 };
@@ -345,6 +345,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
     case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
+    case 'restriction': return { op: 'restriction', gating: { action: 'none' } };
     case 'detourneDuLanceur': return { op: 'detourneDuLanceur' };
     case 'allegeance': return { op: 'allegeance', conduite: 'lanceur' };
     case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };

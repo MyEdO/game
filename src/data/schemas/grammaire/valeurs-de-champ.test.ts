@@ -175,6 +175,8 @@ const NOMMES = [
   'recherche|chasse|piegeage',
   // `banishNarrationSchema` (#3045) : la prose du retrait du jeu (`banish.narration`).
   'chaos|unravel',
+  // `testDAgir.echec` : ce que l'échec du Test pour agir prend au tour. LDB 71 l.35 ; VDM 08 l.328, l.344
+  'choix|action|tour',
   // `nomDePointSchema` (#6455) : le point qu'une pièce de la garde-robe offre (`points`) ou où elle se pose (`pose`).
   'cimier|embleme',
   // `partieDuTroncSchema` (#6485) : la partie du tronc que redessine la coupe d'une pièce de la garde-robe à une allure (`allures{}.dessins`).

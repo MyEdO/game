@@ -41,7 +41,16 @@ import { isInanimate, peutLancerLeTest, vivante } from '../engine/structures';
 import { estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
-import { isOutOfAction, peutPrendrePourCible, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
+import {
+  isOutOfAction,
+  peutPrendrePourCible,
+  applyZeroWounds,
+  stacks,
+  COND,
+  cannotDefend,
+  effetActif,
+  conditionGating,
+} from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { isBestial, maneuverPaidByMovement } from '../engine/traits/dispatch';
 import { sourceCombattant, vise } from '../engine/psychology';
@@ -405,6 +414,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   const out: AttackOption[] = [];
   // L'Action du Tour est disponible et utilisable (`refusDuTour.ts`).
   const actionDispo = !(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat));
+  const { interdit } = conditionGating(active, cat);
   // (0) ARME du Set actif — attaque-Action de base ET attaque CC GRATUITE de Frénésie (l.34), tant que
   //     l'Action OU la libre de Frénésie est dispo. `reach` absent → attackPlan lit l'arme tenue (Allonge,
   //     branche distance pour une arme à distance).
@@ -417,6 +427,8 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     if (a.kind === 'arme' || (a.trigger === 'charge' && !active.chargeAvecAvantage)) continue;
     if (a.def.ecartDeTailleMin != null && !cibleDEcartDeTaille(scene, battle, active, a.def.ecartDeTailleMin, undefined, cat)) continue; // LDB 85 l.387
     if (!activable(battle, active, a.def, cat)) continue; // CRB 115 l.374
+    // Une manœuvre sans jet ni contact ne tombe que sous l'interdit de toute attaque. CRB 042 l.61 ; VDM 08 l.548
+    if (a.def.ciblage === 'melee' ? interdit.has('melee') : a.def.stat ? interdit.has('distance') : interdit.size === 2) continue;
     const cout = freeAttackCost(battle, active, a.def, cat); // LDB 85 l.387 ; LDB 85 l.314
     const prix = cout.advantage;
     const minAdv = a.modeDAvantage === 'variable' ? 1 : prix;

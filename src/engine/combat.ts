@@ -87,6 +87,7 @@ import {
   desavantageDesEtats,
   sourcesDAvantage,
   cannotDefend,
+  conditionGating,
   tenuSansDefense,
   hasCondition,
   COND,
@@ -376,7 +377,7 @@ export function combatBaseValue(c: Combatant, kind: 'melee' | 'distance', weapon
   // arme non maîtrisée, carac brute), seules ses Augmentations retenues s'ajoutent à cette carac.
   return p.skill?.spec != null
     ? skillBaseValue(c, { skill: p.skill, characteristic: p.charKey }, cat)
-    : effectiveChar(c, p.charKey, cat) + p.advances;
+    : effectiveChar(c, p.charKey, cat) + (conditionGating(c, cat).augmentationsIgnorees ? 0 : p.advances);
 }
 
 /**

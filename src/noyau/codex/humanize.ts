@@ -51,6 +51,7 @@ import {
   familleDuSortTireSchema,
   tablesDeCiblesSchema,
 } from '../../data/schemas/grammaire/valeurs';
+import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
   capaciteDeCombatSchema,
   domaineDuChaosSchema,
@@ -135,6 +136,22 @@ import { attitudeSchema, type Relation as RelationDeFaction } from '../../data/s
 import { payeurSchema, senseSchema, type PartDeLEntreprise, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
 import { libelleDElan } from '../../engine/elan';
+
+/** Ce qu'une op `restriction` ôte à son porteur, un acte par champ. */
+function actesInterdits(g: Extract<GameOp, { op: 'restriction' }>['gating'], cat: Catalogue): string[] {
+  const noms = (refs: readonly RefDesignee[]) => refs.map((r) => refLabel('skills', r, undefined, cat)).join(', ');
+  return [
+    ...(g.action ? [t('codex.op.restriction.action')] : []),
+    ...(g.movement ? [t(`codex.op.restriction.mouvement.${g.movement}`)] : []),
+    ...(g.cannotDefend ? [g.cannotDefend === true ? t('codex.op.restriction.defense') : t('codex.op.restriction.defense.par', { noms: noms(g.cannotDefend) })] : []),
+    ...(g.sansCouvertDeStructure ? [t('codex.op.restriction.couvert')] : []),
+    ...(g.interdit ?? []).map((p) => t('codex.op.restriction.interdit', { portee: libelleDeValeur(porteeDAssautSchema, p) })),
+    ...(g.competences ? [t('codex.op.restriction.competences', { noms: noms(g.competences) })] : []),
+    ...(g.augmentations ? [t('codex.op.restriction.augmentations')] : []),
+    ...(g.determination ? [t('codex.op.restriction.determination')] : []),
+    ...(g.vol ? [t('codex.op.restriction.vol')] : []),
+  ];
+}
 
 function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
@@ -847,7 +864,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'removePsychTrait': return t('codex.op.perd', { quoi: o.psychType ? t('codex.op.psychologie', { nom: refLabel('psychologies', { id: o.psychType.id }, undefined, cat) }) : t('codex.op.psychologieAuChoix') });
     case 'grantTalent': return (o.enPlus ? t('codex.op.octroiDeTalent.enPlus', { n: o.enPlus, nom: refLabel('talents', o.talent, undefined, cat) }) : t('codex.op.octroiDeTalent', { nom: refLabel('talents', o.talent, undefined, cat), duree: o.jusquALaFinDuTourDuPorteur ? ` ${t('op.periode.tourPorteur')}` : '' })) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'deitySkillMod': return t(o.pick === 'all' ? 'codex.op.competenceDeDivinite.toutes' : 'codex.op.competenceDeDivinite.une', { mod: o.unite === 'dr' ? montantAffiche({ dr: o.mod }) : avecSigne(o.mod), duree: pendant(o, cat) });
-    case 'suppressTalents': return 'talentDuSort' in o ? t('codex.op.suppressionDeTalents.duSort', { duree: pendant(o, cat) }) : t('codex.op.suppressionDeTalents', { noms: o.talents.map((x) => refLabel('talents', x, undefined, cat)).join(', '), duree: pendant(o, cat) });
+    case 'suppressTalents': return o.talents === 'tous' ? t('codex.op.suppressionDeTalents.tous', { duree: pendant(o, cat) }) : 'talentDuSort' in o ? t('codex.op.suppressionDeTalents.duSort', { duree: pendant(o, cat) }) : t('codex.op.suppressionDeTalents', { noms: o.talents.map((x) => refLabel('talents', x, undefined, cat)).join(', '), duree: pendant(o, cat) });
     case 'regainDeFortune': return t(`codex.op.regainDeFortune.${o.jusqua}`, { n: o.plafond });
     case 'fortuneCorruptrice': return t('codex.op.fortuneCorruptrice');
     case 'oublierLeSort': return t('codex.op.oublierLeSort');
@@ -1262,6 +1279,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'psychDevient': return t('codex.op.psyDevient', { de: refLabel('psychologies', o.de, undefined, cat), vers: refLabel('psychologies', o.vers, undefined, cat) });
     case 'gainMultiplie': return t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur });
     case 'reserveFermee': return t('codex.op.reserveFermee', { reserve: libelleDeValeur(reserveVarieeSchema, o.reserve) });
+    case 'restriction': return t('codex.op.restriction', { actes: actesInterdits(o.gating, cat).join(', ') });
     case 'detourneDuLanceur': return t('codex.op.detourneDuLanceur');
     case 'allegeance': return t(`codex.op.allegeance.${o.conduite}`);
     case 'jetDeTraitDivise': return t('codex.op.jetDeTraitReduit', { trait: refLabel('traits', o.trait, undefined, cat), n: o.parTranche });
@@ -1276,7 +1294,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'handGate': return t('codex.op.mainRequise');
     case 'senseLoss': return t('codex.op.perd', { quoi: t(`codex.sens.${o.sense}`) });
     case 'loseTurn': return t('codex.op.perd', { quoi: quoiDuTourPerdu(o) });
-    case 'testDAgir': return t('codex.op.testDAgir', { car: deElide(CHAR_LABELS[o.characteristic]) });
+    case 'testDAgir': return t(`codex.op.testDAgir.${o.echec}`, { tests: o.tests.map((x) => `${garanti(testSkillLabel(x, cat), o.op, 'Test pour agir')} ${libelleDeDifficulte(x.difficulty, coeurDeLaPartie(cat))}`).join(t('codex.ou')) });
     case 'mouvementOuAction': return t('codex.op.mouvementOuAction');
     case 'diseaseTestMod': return t(o.amount >= 0 ? 'codex.op.modificateurDeTestDeMaladie.gagne' : 'codex.op.modificateurDeTestDeMaladie.subit', { mod: avecSigne(o.amount) })
       + (o.transmise ? t('codex.op.modificateurDeTestDeMaladie.transmise', { source: [...(o.transmise.groupe ? [refLabel('groups', o.transmise.groupe, undefined, cat)] : []), ...(o.transmise.trait ? [refLabel('traits', o.transmise.trait, undefined, cat)] : [])].join(', ') }) : '')

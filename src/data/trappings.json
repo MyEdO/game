@@ -14180,7 +14180,13 @@
           },
           {
             "op": "testDAgir",
-            "characteristic": "force-mentale"
+            "tests": [
+              {
+                "characteristic": "force-mentale",
+                "difficulty": "intermediaire"
+              }
+            ],
+            "echec": "choix"
           }
         ]
       }
