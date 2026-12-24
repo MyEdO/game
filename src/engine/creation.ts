@@ -141,6 +141,7 @@ export interface JetsDuPhysique { age: JetChiffre; height: JetChiffre; eyes: rea
 const JET_DE_LA_RACE = { age: 'age', height: 'taille' } as const;
 /** Un trait chiffré du physique. */
 export type TraitChiffre = keyof typeof JET_DE_LA_RACE;
+/** Les traits chiffrés du physique, dans l’ordre où leurs dés se jettent. */
 export const TRAITS_CHIFFRES = Object.keys(JET_DE_LA_RACE) as TraitChiffre[];
 
 /** Un trait du physique d'une race : ses dés, et ce que donne leur total naturel `jet`. */

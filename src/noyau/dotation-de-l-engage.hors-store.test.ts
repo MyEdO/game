@@ -49,15 +49,19 @@ function temoinApresUneFacePosee() {
   return [un(10), un(rollDice(DE, rng))];
 }
 const etapes = (banc: Banc) => (banc.getState().pendingCascade?.participants ?? []).map((e) => [e.actorId, e.de?.spec.n, e.de?.spec.sides]);
-const recruterLesDeux = (banc: Banc, compagnie?: string) => {
+/** Un banc dont la partie offre les deux prétirés de fixture. */
+const bancAuxPretires = (): Banc => {
   poserLesPretires([ANNA, BERT]);
+  return ouvrirLeBanc();
+};
+const recruterLesDeux = (banc: Banc, compagnie?: string) => {
   seedBattleRng(31);
   for (const { id } of [ANNA, BERT]) banc.getState().recruterLeHeros({ pretire: id }, compagnie);
 };
 
 describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
   it('deux recrues d’un siège : une fenêtre, leurs dés dans l’ordre des entrées, rien de donné avant qu’ils ne tombent', () => {
-    const banc = ouvrirLeBanc();
+    const banc = bancAuxPretires();
     recruterLesDeux(banc);
     const desDe = (id: string) => Array.from({ length: 2 + RICHESSE.n }, () => [idDuPretire(id), 1, 10]);
     expect(etapes(banc)).toEqual([...desDe(ANNA.id), ...desDe(BERT.id)]);
@@ -71,12 +75,12 @@ describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
   it('deux recrues d’une compagnie de l’IA : aucune fenêtre, les mêmes dés, au même point du tirage', () => {
     const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: 60, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: BETE_DE_FIXTURE } }] };
     // Sans la Conscience professionnelle, dont l'escroc quitte sa compagnie. AA 09 l.450-471
-    const catalogue = catalogueAvec(LIVRE_DE_LA_BETE, { regles: { [CONSCIENCE_PROFESSIONNELLE]: false } });
-    const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { bande: profil } } });
+    const catalogue = () => catalogueAvec(LIVRE_DE_LA_BETE, { regles: { [CONSCIENCE_PROFESSIONNELLE]: false } });
+    const banc = ouvrirLeBanc({ catalogue: catalogue(), etat: { tientUneReserve: true, profilsDeCompagnie: { bande: profil } } });
     banc.getState().creerLaCompagnie('Bande', 'bande');
     const { id } = banc.getState().compagnies.find((c) => c.label === 'Bande')!;
     poserLesPretires([ANNA, BERT]);
-    banc.recomposer(catalogue);
+    banc.recomposer(catalogue());
     recruterLesDeux(banc, id);
     expect(banc.getState().pendingCascade).toBeNull();
     const { recus, suivant } = temoin(31);
@@ -85,7 +89,7 @@ describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
   });
 
   it('un dé posé fait la quantité et la somme, versée une seule fois, dite au journal', () => {
-    const banc = ouvrirLeBanc();
+    const banc = bancAuxPretires();
     recruterLesDeux(banc);
     draineEtapes(banc.getState, 50, () => 3);
     expect(banc.getState().party.map(recu)).toEqual([{ chiffons: 3, calottes: 3, sous: 12 }, { chiffons: 3, calottes: 3, sous: 12 }]);
@@ -131,7 +135,7 @@ describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
   });
 
   it('tant qu’un dé attend, le groupe ne se lance pas et le héros ne se renvoie pas', () => {
-    const banc = ouvrirLeBanc();
+    const banc = bancAuxPretires();
     recruterLesDeux(banc);
     const verdicts = () => [refusDeLancer(banc.getState()), refusDeRenvoyer(banc.getState(), idDuPretire(ANNA.id))];
     expect(verdicts()).toEqual([{ motif: 'mainTenue' }, { motif: 'mainTenue' }]);
@@ -142,7 +146,7 @@ describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
 
 describe('le lancement solde les dés d’un héros entré (#7589)', () => {
   it('la dotation d’un pré-tiré : ses dés tombent avant l’état neuf', () => {
-    const banc = ouvrirLeBanc();
+    const banc = bancAuxPretires();
     recruterLesDeux(banc);
     banc.getState().jetLancer('cascadeTirage', banc.getState().pendingCascade!.participants[0].id);
     banc.getState().lancerLaScene(testScene());
@@ -151,7 +155,7 @@ describe('le lancement solde les dés d’un héros entré (#7589)', () => {
   });
 
   it('un dé déjà validé compte dans la dotation que le lancement solde', () => {
-    const banc = ouvrirLeBanc();
+    const banc = bancAuxPretires();
     recruterLesDeux(banc);
     avanceEtapeCascade(banc.getState, () => 10);
     const temoins = temoinApresUneFacePosee();
