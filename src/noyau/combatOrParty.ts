@@ -48,12 +48,14 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
  *  groupe, les réserves des compagnies (#5252) et les détenus ; hors combat les mêmes (`ecrireActeur`,
  *  MyEdO/game#5251), la série d'attaques subies et la poursuite, hôtes de leurs combattants, les PNJ de scène hébergés (`pnjsHeberges`) ;
  *  dans les trois cas, les bêtes lues par leur projection, qui écrit leur état de corps (`possessionsDesBetesTouchees`, #4804,
- *  #6143, #7465). */
-export function touchActors(state: Jeu): PatchDeFlux {
+ *  #6143, #7465). `qui` borne les réserves notifiées aux compagnies d'un de ces porteurs : celles où l'appelant a pu
+ *  muter ; sans lui, toutes. MyEdO/game#7689 */
+export function touchActors(state: Jeu, qui?: readonly string[]): PatchDeFlux {
   const possessions = possessionsDesBetesTouchees(state);
   const betes = possessions !== state.possessions ? { possessions } : {};
   if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...betes };
-  const horsDuGroupe = [...state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.map((d) => d.heros.id)];
+  const reserves = qui ? state.compagnies.filter((c) => c.reserve.some((m) => qui.includes(m.heros.id))) : state.compagnies;
+  const horsDuGroupe = [...reserves.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.map((d) => d.heros.id)];
   if (state.battle) return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...betes };
   return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };
 }

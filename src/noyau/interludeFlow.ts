@@ -143,6 +143,7 @@ import { COMMANDEMENT, reglerLesGages } from './gages';
 import { conscienceEnSilence, conscienceTiree } from './conscience';
 import { CONSCIENCE_PROFESSIONNELLE, conscienceDe } from '../engine/gages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
+import { etapeDuRecalcul } from './jaugesALaPorte';
 import { purgeAdventureEffects, reglerLesJaugesDe } from './upkeep';
 import { biensDesHeros, dechoir, noterLeCout, tomberLesRuines } from './developpement';
 import { contactsATirer, cleDuContact, ecrireLeContact, sorteDuContact } from './contacts';
@@ -243,6 +244,7 @@ import {
   materiauxOfferts,
   metierDeLOuvrage,
   bonusDesEchecs,
+  soutienDInterlude,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
@@ -276,7 +278,7 @@ import {
 import { actorStatus } from '../engine/social';
 import { dettesPayees } from '../engine/dettes';
 import { campOf } from '../engine/relations';
-import { appliquerLesOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
+import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { jouerLIssueDuTest } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
@@ -285,6 +287,7 @@ import { peutTenter, refusNePeutTenter, type TestDesigne } from '../engine/skill
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { terminerLaSeance } from './paieDesAmbitions';
+import { remplacerLePersonnel } from './personnel';
 import { groupsFor } from '../engine/groups';
 import type { StatutDesGains } from '../engine/social';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
@@ -313,7 +316,19 @@ import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { bandRowOfStep, choiceStep, idDansLaSequence, monoStep, openRoll, openSequence, pushDie, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
+import {
+  bandRowOfStep,
+  choiceStep,
+  idDansLaSequence,
+  monoStep,
+  openSequence,
+  pushDie,
+  stepDetail,
+  worldStep,
+  type DieStepSpec,
+  pousseSi,
+  openRoll,
+} from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
 import {
@@ -809,18 +824,18 @@ const etapesDesVisites = (participants: readonly Combatant[], cat: Catalogue): C
     return etapeDeLaSuite(hero, garanti(table.entries[0]?.id, visite, 'première rangée de la visite'), dataLabel(table.label));
   });
 
-/** Les étapes des suites que les Entreprises gardent pour l'interlude qui s'ouvre (`quand: 'interludeSuivant'`), chacune
- *  retirée de son Entreprise : jouée pour son tireur s'il est des `participants`, sinon, hors `duTireur`, pour
- *  l'investisseur que désigne `porteurDuPalier` ; sans porteur, elle tombe. ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
+/** Les étapes des suites que les Entreprises gardent pour l'interlude qui s'ouvre (`quand`), chacune retirée de son
+ *  Entreprise, hors `chaqueInterlude` : jouée pour son tireur s'il est des `participants`, sinon, hors `duTireur`, pour
+ *  l'investisseur que désigne `porteurDuPalier` ; sans porteur, elle ne se joue pas. ADE3 09 l.31 ; ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
  *  ADE3 16 l.29 ; ADE3 19 l.33 */
 function etapesDesSuites(get: Get, set: Set, participants: readonly Combatant[]): CascadeStep[] {
   return etablissementsDEntreprise(get()).flatMap((ref) => {
     const suites = (entrepriseDe(get(), ref)?.suites ?? []).flatMap((x) => ('quand' in x ? [x] : []));
     if (!suites.length) return [];
     const palier = participants.find((h) => h.id === porteurDuPalier(get(), ref, participants));
-    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseSansSuites(e, (x) => 'quand' in x)));
+    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseSansSuites(e, (x) => 'quand' in x && x.quand === 'interludeSuivant')));
     return suites.flatMap((x) => {
-      const porteur = participants.find((h) => h.id === x.heroId) ?? (x.duTireur ? undefined : palier);
+      const porteur = participants.find((h) => h.id === x.heroId) ?? ('duTireur' in x ? undefined : palier);
       return porteur ? [etapeDeLaSuite(porteur, x.rangee)] : [];
     });
   });
@@ -867,7 +882,10 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // DSLF 060
   userLesMarques(get, set, 'aventure');
   // HEPG 16 l.15
-  for (const h of herosPlaces(get())) if (!h.dead) lines.push(...reglerLesJaugesDe(h, etat.gameTime, cat, 'aventure'));
+  const recalculs: BuiltCascadeStep[] = [];
+  for (const h of herosPlaces(get())) {
+    if (!h.dead) lines.push(...reglerLesJaugesDe(h, etat.gameTime, (de) => pousseSi(recalculs, etapeDuRecalcul(`${de.kind}-${h.id}-${recalculs.length}`, h.id, de)), cat, 'aventure'));
+  }
   // Lustria 87 l.15
   lines.push(...tomberLesRuines(get, set));
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
@@ -932,7 +950,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // rang, poussée par le dénouement du précédent (`pousserLeHerosSuivant`, ADE3 09 l.5).
   const [premier] = party;
   const suites = [...etapesDesSuites(get, set, party), ...etapesDesVisites(party, cat)];
-  const steps: CascadeStep[] = [...livraisons, ...expeditions, ...differes, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
+  const steps: CascadeStep[] = [...recalculs, ...livraisons, ...expeditions, ...differes, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   // Le dé de ce que la vente a appris à l'animal s'ajoute à la séquence ouverte (`resoudreLeDressage`). ADE3 69 l.13
   for (const { hero, unit, source } of unitesLivrees) {
@@ -1364,7 +1382,7 @@ function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: C
     const { dr } = periodeDuFlow(get(), actor.id, id);
     return monoStep({
       id: `seance-d-artefact-${h.id}-${role}`, kind: 'seanceDArtefact', label: titre(label), icon: def.icon, actor, difficulty: difficulte,
-      ligne: { test, surLaCible: [...modsDeLaPeriode(get(), actor.id, id), ...mods] },
+      ligne: { test, surLaCible: [...modsDeLaPeriode(get(), actor.id, id), ...mods, ...soutienDInterlude(get(), actor, test)] },
       stake: combatStakeRef('seance-d-artefact', undefined, cat),
       meta: { source: { kind: 'activite', id }, ouvrageDe: h.id, ...(dr ? { modificateurDR: dr } : {}) },
     }, cat);
@@ -1385,15 +1403,15 @@ function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: C
 const TESTS_DU_PRODUIT_FINI = [['savant', 'achever-la-magie'], ['artisan', 'achever-l-ouvrage']] as const;
 
 /** Les deux Tests du produit fini d'un artefact, chacun par l'auteur de son rôle : `ouvrage` les lie au héros qui le reçoit,
- *  et à l'objet s'il l'a commandé, sous le modificateur de son `atelier`. ADE II 04 l.102-104 ; ADE3 11 l.19 */
-function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' | 'objetCommande'>, icon: CascadeStep['icon'], auteur: (role: keyof RolesDArtefact, test: TestNomme) => { actor: Combatant; test: NonNullable<CascadeStep['teste']>; titre: PlayerText; atelier?: ModLine }, cat: Catalogue): BuiltCascadeStep[] {
+ *  et à l'objet s'il l'a commandé, sous ses modificateurs `mods`. ADE II 04 l.102-104 ; ADE3 11 l.19 */
+function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' | 'objetCommande'>, icon: CascadeStep['icon'], auteur: (role: keyof RolesDArtefact, test: TestNomme) => { actor: Combatant; test: NonNullable<CascadeStep['teste']>; titre: PlayerText; mods?: ModLine[] }, cat: Catalogue): BuiltCascadeStep[] {
   const { produitFini } = creationDArtefact(cat);
   return TESTS_DU_PRODUIT_FINI.flatMap(([role, cle]) => {
     const regleDuTest = testDeRegle('creation-d-artefact', cle, cat);
-    const { actor, test, titre, atelier } = auteur(role, regleDuTest);
+    const { actor, test, titre, mods = [] } = auteur(role, regleDuTest);
     const etape = monoStep({
       id: `${cle}-${ouvrage.objetCommande ?? ouvrage.ouvrageDe}`, kind: 'produitFini', label: titre, icon, actor, difficulty: regleDuTest.difficulty,
-      ligne: { test, surLaCible: atelier ? [atelier] : [] }, stake: stakeRef('activite', produitFini.id, undefined, cat), meta: { source: { kind: 'activite', id: produitFini.id }, ...ouvrage },
+      ligne: { test, surLaCible: mods }, stake: stakeRef('activite', produitFini.id, undefined, cat), meta: { source: { kind: 'activite', id: produitFini.id }, ...ouvrage },
     }, cat);
     return etape ? [etape] : [];
   });
@@ -1438,7 +1456,7 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
     const jete = garanti(paire[role === 'savant' ? 0 : 1], role, 'Test du créateur');
     const actor = garanti(herosDeLInterlude(get()).find((x) => x.id === jete.actorId), role, 'créateur de l’artefact');
     const test = garanti(jete.teste, role, 'Test du créateur');
-    return { actor, test, titre: dataLabel(label), atelier: modDeLAtelier(get(), actor.id, test) };
+    return { actor, test, titre: dataLabel(label), mods: [...[modDeLAtelier(get(), actor.id, test) ?? []].flat(), ...soutienDInterlude(get(), actor, test)] };
   }, cat);
   return { applique, insert };
 };
@@ -1656,7 +1674,7 @@ function reputationSansTest(get: Get, set: Set, heroId: string, def: ActivityDef
   const h = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’interlude');
   const source: EffectSource = { kind: 'activite', id: def.id };
   const r = depenserPourLaReputation(get, set, h, coutDeReputation(get(), h, def.id), 1, { entite: source });
-  differerALaCloture(get, set, heroId, { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source }) });
+  differerALaCloture(get, set, heroId, { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, auteurId: null, label: def.label, source }) });
   depenserDesActivites(get, set, heroId, def);
   set(touchActors(get()));
   for (const l of r.lines) get().ecrireAuJournal(l);
@@ -1814,14 +1832,14 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // (op existant, MÊME canal que « Observer une cible »).
       const competence = pa.teste.skill;
       if (!competence || !pa.success) return { lines: [] };
-      return { lines: appliquerLesOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
+      return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
     }
     case 'punchausen': {
       // AA 12 l.45-49
       const competence = pa.teste.skill;
       if (!pa.success || !competence) return { lines: [] };
       const ops: GameOp[] = [{ op: 'grantReverseToken', skill: competence }, { op: 'money', montant: { brass: { times: { of: { dice: { n: 2, sides: 10 } }, factor: PA_PER_SC } } } }];
-      return { lines: jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: pa.label, source: activitySource(pa), catalogue: cat }) };
+      return { lines: jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
     }
     case 'reputation': {
       const entite = activitySource(pa);
@@ -2066,7 +2084,7 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   const lines: EntreeDuJournal[] = [];
   const sansObjet = reussiteSansObjet(h, ops, { issue, source });
   if (sansObjet) lines.push(entreeSansObjet(h, sansObjet));
-  lines.push(...jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, source, issue, catalogue: get().catalogue }));
+  lines.push(...jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, label: def.label, source, issue, catalogue: get().catalogue }));
   return lines;
 }
 
@@ -2121,10 +2139,10 @@ function appliquerLActivite(get: Get, set: Set): void {
   // MSRC 16 l.152 ; LDB 17 l.81) se joue AVANT l'écriture UNIQUE, qui capte ses mutations. CADENCE-AWARE : `set` threadé → le
   // sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène (`routeTriggeredTest` hors combat), qui SURVIT à
   // l'écriture interlude/party finale (clés disjointes).
-  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, jet: { porteur: pa.heroId, teste: pa.teste }, rng: battleRng(), set }));
+  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, jet: { porteur: pa.heroId, teste: pa.teste }, set }));
   lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
-  differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, issue }) });
+  differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, auteurId: null, label: def.label, source, issue }) });
   depenserDesActivites(get, set, pa.heroId, def, def.resolver === 'mecenat' ? { ...patch, aBanque: true } : patch, pa.sourceId);
   if (patch.didRevenus) set(leverLeTirage(get(), h, get().catalogue));
   set(touchActors(get()));
@@ -2388,8 +2406,9 @@ function cloreLInterlude(get: Get, set: Set): void {
 }
 
 /** Les suites de la clôture de l'interlude, sur ses héros vivants (`membreParId`) : le palier de la table des impayés
- *  (`TABLE_DES_IMPAYES`) de chaque intérêt manqué, puis les Tests de gain des devoirs du rang (`etapeDesChargesDuPouvoir`)
- *  par la porte des jets (`openSequence`). ADE3 07 l.27-29 ; CRB 048 l.19 */
+ *  (`TABLE_DES_IMPAYES`) de chaque intérêt manqué, le personnel parti remplacé (`remplacerLePersonnel`), puis les Tests de gain
+ *  des devoirs du rang (`etapeDesChargesDuPouvoir`) par la porte des jets (`openSequence`). ADE3 07 l.27-29 ; ADE3 09 l.59 ;
+ *  CRB 048 l.19 */
 function jouerLesSuitesDeCloture(get: Get, set: Set, suites: Pick<SuiteDuReposDInterlude, 'impayes' | 'testsDeGain'>): void {
   for (const { heroId, entreprise } of suites.impayes) {
     const h = membreParId(get(), heroId);
@@ -2398,6 +2417,7 @@ function jouerLesSuitesDeCloture(get: Get, set: Set, suites: Pick<SuiteDuReposDI
     const rangee = findTableEntry(findEffectTableById(TABLE_DES_IMPAYES, get().catalogue).entries, impayes);
     for (const l of jouerLaRangee(get, set, rangee, [h], 'chaqueHeros')) get().ecrireAuJournal(l);
   }
+  remplacerLePersonnel(get, set);
   const etapes = suites.testsDeGain.flatMap((id) => {
     const h = membreParId(get(), id);
     const etape = h && !h.dead ? etapeDesChargesDuPouvoir(get(), h) : undefined;
@@ -2414,7 +2434,7 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
     for (const { heroId, lots } of suite.lots) {
       const h = membreParId(get(), heroId);
       if (!h || h.dead) continue;
-      for (const lot of lots) after.push(...jouerDesOps(get, set, h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), catalogue: get().catalogue }));
+      for (const lot of lots) after.push(...jouerDesOps(get, set, h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, catalogue: get().catalogue }));
     }
     set(touchActors(get()));
     for (const l of after) get().ecrireAuJournal(l);

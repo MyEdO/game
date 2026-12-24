@@ -26,6 +26,7 @@ import { siegeDuHeros } from './sieges';
 import { passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
+import { passifsDuPersonnel } from './entreprises';
 import type { Combatant } from '../engine/types';
 
 /**
@@ -50,7 +51,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
 }
 
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`). */
-const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'lightLevel', 'vessel', 'travelPlan', 'tourDeCampagne'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'lightLevel', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'ravitaillementEchange', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
  * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398) : une écriture qui change l'heure,
@@ -89,7 +90,8 @@ const circonstancesDuGroupe = (s: EtatDeJeu): CirconstancesDeLaMagie =>
  * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
  * Chaque héros placé hors de la file, ou reporté d'elle (`apresLeReport`), reçoit l'aura de ses bêtes liées qui sont avec
- * lui (`avec-son-proprietaire`, comme `compagnonsDuHeros`) : il est copié (`combattantsReecrits`). ADE3 70 l.27 ; ADE3 71 l.15
+ * lui (`avec-son-proprietaire`, comme `compagnonsDuHeros`), et l'aide des employés de son Entreprise
+ * (`passifsDuPersonnel`) : il est copié (`combattantsReecrits`). ADE3 70 l.27 ; ADE3 71 l.15 ; ADE3 11 l.21
  */
 function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   if (ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
@@ -121,12 +123,14 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
       (!enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat) ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
     return aurasDuCombat(null, [c, ...betes].map((x) => ({ ...x, pos: undefined })), siennes);
   };
-  // Sans navire, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace : aucun rôle à bord ne dépend des autres.
+  const duPersonnel = passifsDuPersonnel(s);
+  const memeAide = JSON.stringify([...duPersonnel]) === JSON.stringify([...passifsDuPersonnel(prev)]);
+  // Sans navire et à même aide du personnel, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
     if (!libres.has(c.id)) return c;
-    const voulus = voulusPour(c, seul(c));
+    const voulus = voulusPour(c, seul(c), duPersonnel);
     return memes(c, voulus) ? c : { ...c, passifsProjetes: voulus };
-  }, !battle && !s.vessel && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
+  }, !battle && !s.vessel && memeAide && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
   return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
 }
 

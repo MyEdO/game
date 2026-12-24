@@ -10,7 +10,7 @@ import { auDRRequis, type JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { isOutOfAction, mettreEnTete, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
-import { appliquerLesOps, type GameOp } from '../../engine/ops';
+import { applyOps, type GameOp } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -129,7 +129,7 @@ export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: stri
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
     ...(!tentative.success && entrave?.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1, ...imposee }] : []),
   ];
-  return ops.length ? appliquerLesOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceId, catalogue, source: geste }) : [];
+  return ops.length ? applyOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceId, catalogue, source: geste }) : [];
 }
 
 /** L'étape du Test qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet

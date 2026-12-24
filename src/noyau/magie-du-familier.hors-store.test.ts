@@ -6,7 +6,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
-import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { castLandProbability, incantationArcane } from '../engine/magic';
 import type { Possession } from '../engine/possession';
@@ -64,7 +63,7 @@ const poser = (fiches: readonly (typeof POUVOIR | typeof COMBAT)[], valeur = 35)
   banc.setState({ battle: null, party: [{ ...maitre, aiControlled: true }, autre], possessions: [] });
   for (const id of fiches) {
     applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domaine: { id: 'feu' }, traits: [] } }] },
-      { idNeuf: idsDeTest, rng: desDuTest, auteurId: maitre.id });
+      { idNeuf: idsDeTest, auteurId: maitre.id });
   }
   banc.setState({ party: g().party.map(({ aiControlled: _, ...h }) => h as Combatant) });
   return { maitre, autre, betes: (g().possessions as Bete[]).map((p) => p.uid) };

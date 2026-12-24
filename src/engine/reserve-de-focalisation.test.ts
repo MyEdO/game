@@ -25,7 +25,6 @@ import { loadoutSetSlot, recomputeLoadout } from './items';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from './idsDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 
 const RULE = 'magie-vdm-incantation';
 const LU_AU_GRIMOIRE: CastingNumberMod[] = [{ multiply: 2, source: { book: 'VDM', page: 162 }, desc: 'grimoire' }];
@@ -241,7 +240,7 @@ describe('bâton enchanté tenu : −1 au NI (VDM 12 l.48)', () => {
   const muni = (spec: string, cat = au4e, enMain = true) => {
     const c = wiz();
     c.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     const baton = c.items![0];
     baton.spec = spec;
     c.loadouts = [enMain ? { main: baton.uid } : {}] as Combatant['loadouts'];
@@ -276,7 +275,7 @@ describe('bâton enchanté tenu : −1 au NI (VDM 12 l.48)', () => {
   it('donné à un lanceur, il naît lié au Domaine qu’il pratique', () => {
     const c = wiz();
     c.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: au4e });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: au4e });
     expect(c.items?.map((i) => [i.trappingId, i.spec])).toEqual([['baton-enchante', DOMAINE_A.id]]);
   });
 });

@@ -430,8 +430,12 @@ export interface Scene {
   batiments?: Batiment[];
   /** Le lit du fleuve, au plan relevé (`origineDuReleve`). */
   fleuve?: z.output<typeof sceneSchema.shape.fleuve>;
-  /** Les courbes de niveau du sol, que lève `altitudeDeLaScene`. */
+  /** Ce que lève `altitudeDeLaScene` : les courbes de niveau du terrain, ses terrasses et ses montées. */
   courbesDeNiveau?: z.output<typeof sceneSchema.shape.courbesDeNiveau>;
+  terrasses?: z.output<typeof sceneSchema.shape.terrasses>;
+  montees?: z.output<typeof sceneSchema.shape.montees>;
+  /** Les sols tracés entre les maisons, chacun couvrant ceux qui le précèdent. */
+  sols?: z.output<typeof sceneSchema.shape.sols>;
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
   quais?: z.output<typeof sceneSchema.shape.quais>;
   pontons?: z.output<typeof sceneSchema.shape.pontons>;

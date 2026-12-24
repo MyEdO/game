@@ -2367,6 +2367,8 @@ export type UpkeepDeferTest = (spec: {
 ))
   /** Aucun Test : le dé du temps d'une maladie. LDB 20 l.10-14, l.200 */
   | SansTest & { kind: 'temps-de-maladie'; de: { spec: DiceSpec; unite: string }; tirage?: never }
+  /** Aucun Test : le dé d'un facteur que tire le recalcul d'une jauge. MDG 14 l.143 */
+  | SansTest & { kind: 'echeance-de-jauge'; de: { spec: DiceSpec }; tirage?: never }
   /** Aucun Test encore : l'épreuve que la maladie `epreuve` tire. Lustria 79 l.111-126 */
   | SansTest & { kind: 'epreuve-de-maladie'; tirage: { epreuve: string }; de?: never }
 )) => void;

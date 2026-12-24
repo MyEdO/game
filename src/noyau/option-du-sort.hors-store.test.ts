@@ -11,7 +11,6 @@ import { projeter } from '../hote/projection';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
 import type { Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { CastResult } from '../engine/magic';
@@ -208,7 +207,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     setState({ mode: 'exploration', battle: null });
     const [lanceur, cible] = jeu().party;
     routeTriggeredTest(jeu, setState, cible, lanceur, DANS_L_ECHEC.effects as Flow, {
-      catalogue: jeu().catalogue, auteurId: lanceur.id, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(7), drDIncantation: 7, drDOption: 4,
+      catalogue: jeu().catalogue, auteurId: lanceur.id, idNeuf: idsDeTest, issue: issueDeMarge(7), drDIncantation: 7, drDOption: 4,
     });
     expect(jeu().pendingTest?.actorId).toBe('cible');
     jeu().jetLancer('test');

@@ -14,7 +14,6 @@ import { resoudreFlowTest } from './decisionDuTest';
 import { easeDifficulty } from './tests';
 import { TAILLES_DOSEES } from './tailles.testkit';
 import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 /** Construit un `TriggeredEffect` onHit→victim portant `ops` (forme unifiée des onHit d'arme). */
@@ -80,7 +79,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     expect(c.weapons[0]?.uid).toBe(item.uid);
     expect(opSansObjet(c, { op: 'augmentWeapon', ...enchantement }, {})).toEqual(admis ? null : { op: 'augmentWeapon' });
     applyOps(c, [{ op: 'augmentWeapon', ...enchantement }], { auteurId: null,
-      idNeuf: idsDeTest, rng: desDuTest, label: miracle, defaultDurationRounds: 4,
+      idNeuf: idsDeTest, label: miracle, defaultDurationRounds: 4,
     });
     expect(item.enchants?.map((e) => e.addQualities) ?? []).toEqual(admis ? [enchantement.addQualities] : []);
     expect(c.weapons[0]?.qualities.map((q) => q.id)).toEqual([
@@ -90,7 +89,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
 
   it('B. de Droiture : l’arme tenue devient Magique (estMagique → touche l’Éthéré), objet non muté', () => {
     const c = wielder(weaponItem('w', 'Épée'));
-    applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bénédiction de Droiture', defaultDurationRounds: 6 });
+    applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'] }], { auteurId: null, idNeuf: idsDeTest, label: 'Bénédiction de Droiture', defaultDurationRounds: 6 });
     expect(estMagique(c.weapons[0])).toBe(true); // arme active enchantée
     expect(heldEnchants(c)).toHaveLength(1); // l'enchant vit sur l'OBJET
     expect(c.items![0].qualities).toEqual([]); // les qualités de base de l'objet ne sont pas mutées
@@ -102,23 +101,22 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     applyOps(fighter, [{
       op: 'augmentWeapon', addQualities: ['magique'], damageBonus: { bonusOf: 'sociabilite' },
       onHitEffects: [onHitFlow([{ op: 'condition', id: { id: 'en-flammes' } }, { op: 'condition', id: { id: 'a-terre' } }])],
-    }], { auteurId: priest.id, idNeuf: idsDeTest, rng: desDuTest, label: 'Marteau ardent de Sigmar', caster: priest, defaultDurationRounds: 4 });
+    }], { auteurId: priest.id, idNeuf: idsDeTest, label: 'Marteau ardent de Sigmar', caster: priest, defaultDurationRounds: 4 });
     expect(effectiveWeaponDamage(fighter.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 4 + 4); // BF 3 + arme 4 + BSoc 4 du prêtre
     expect(estMagique(fighter.weapons[0])).toBe(true);
     // L'onHit est replié sur l'arme (weapon.onHitEffects) ; exécuté par le dispatcher → 2 États sur la cible.
     const victim = dummy({ id: 'v' });
-    runPureFlowLines(victim, fighter, fighter.weapons[0].onHitEffects![0].flow, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    runPureFlowLines(victim, fighter, fighter.weapons[0].onHitEffects![0].flow, { auteurId: null, idNeuf: idsDeTest });
     expect(victim.conditions.map((c) => c.id).sort()).toEqual(['en-flammes', 'a-terre'].sort());
   });
 
   it('Épée ardente de Rhuin : +6 et Percutante s’apposent, et l’enchantement EXPIRE (objet nettoyé)', () => {
     const c = wielder(weaponItem('w', 'Épée'));
-    applyOps(c, [{ op: 'augmentWeapon', addQualities: ['percutante'], damageBonus: 6, onHitEffects: [onHitFlow([{ op: 'condition', id: { id: 'en-flammes' } }])] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      label: 'Épée ardente de Rhuin', defaultDurationRounds: 1,
+    applyOps(c, [{ op: 'augmentWeapon', addQualities: ['percutante'], damageBonus: 6, onHitEffects: [onHitFlow([{ op: 'condition', id: { id: 'en-flammes' } }])] }], { auteurId: null, idNeuf: idsDeTest, label: 'Épée ardente de Rhuin', defaultDurationRounds: 1,
     });
     expect(c.weapons[0].qualities.some((q) => q.id === 'percutante')).toBe(true);
     expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 4 + 6);
-    endOfRound(c, desDuTest, idsDeTest); // Round écoulé → dissipation
+    endOfRound(c, idsDeTest); // Round écoulé → dissipation
     expect(c.weapons[0].qualities.some((q) => q.id === 'percutante')).toBe(false);
     expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 4);
     expect(heldEnchants(c)).toBeUndefined(); // enchant retiré de l'objet
@@ -126,21 +124,21 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
 
   it.each([['épée', 4], ['lourde', 9]] as const)('les Dégâts de l’enchantement remplacent ceux de l’arme (%s), le bonus s’y ajoute : CRB 071 l.195', (_nom, flat) => {
     const c = wielder({ ...weaponItem('w', 'Épée'), damage: { plusBF: true, flat } } as never);
-    applyOps(c, [{ op: 'augmentWeapon', damage: 6 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Lame', defaultDurationRounds: 1 });
+    applyOps(c, [{ op: 'augmentWeapon', damage: 6 }], { auteurId: null, idNeuf: idsDeTest, label: 'Lame', defaultDurationRounds: 1 });
     expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 6);
-    applyOps(c, [{ op: 'augmentWeapon', damageBonus: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Autre', defaultDurationRounds: 1 });
+    applyOps(c, [{ op: 'augmentWeapon', damageBonus: 2 }], { auteurId: null, idNeuf: idsDeTest, label: 'Autre', defaultDurationRounds: 1 });
     expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 6 + 2);
-    endOfRound(c, desDuTest, idsDeTest);
+    endOfRound(c, idsDeTest);
     expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + flat);
   });
 
   it('Épée de justice : bypass « all » lie l’ÉPÉE tenue (requiresWeapon) ; un marteau tenu → fizzle', async () => {
     const { woundsFromHit } = await import('./combat');
     const c = wielder({ ...itemFromGive({ trappingId: 'arme-simple' }, idsDeTest), uid: 'w' });
-    applyOps(c, [{ op: 'augmentWeapon', requiresWeapon: ['epee'], addQualities: ['magique'], bypass: 'all' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Épée de justice', defaultDurationRounds: 4 });
+    applyOps(c, [{ op: 'augmentWeapon', requiresWeapon: ['epee'], addQualities: ['magique'], bypass: 'all' }], { auteurId: null, idNeuf: idsDeTest, label: 'Épée de justice', defaultDurationRounds: 4 });
     expect(c.weapons[0].bypass).toBe('all'); // épée tenue → enchantée
     const hammerGuy = wielder({ ...itemFromGive({ trappingId: 'marteau-de-guerre' }, idsDeTest), uid: 'w' }, { id: 'h' });
-    applyOps(hammerGuy, [{ op: 'augmentWeapon', requiresWeapon: ['epee'], addQualities: ['magique'], bypass: 'all' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Épée de justice', defaultDurationRounds: 4 });
+    applyOps(hammerGuy, [{ op: 'augmentWeapon', requiresWeapon: ['epee'], addQualities: ['magique'], bypass: 'all' }], { auteurId: null, idNeuf: idsDeTest, label: 'Épée de justice', defaultDurationRounds: 4 });
     expect(hammerGuy.weapons[0].bypass).toBeUndefined(); // pas d'épée tenue → fizzle
     expect(heldEnchants(hammerGuy)).toBeUndefined();
     const armored = dummy({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 5, jambeG: 0, jambeD: 0 } }); // 5 PA corps, BE 3
@@ -163,14 +161,14 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     applyOps(c, [{
       op: 'augmentWeapon', addQualities: ['magique'],
       onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: justiceTest }],
-    }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Épée de justice', defaultDurationRounds: 4 });
+    }], { auteurId: null, idNeuf: idsDeTest, label: 'Épée de justice', defaultDurationRounds: 4 });
     const node = c.weapons[0].onHitEffects![0].flow;
     expect(node.kind).toBe('test');
     if (node.kind === 'test') {
       expect(node.test.skill).toEqual({ id: 'resistance' });
       expect(node.test.onlyGroups).toEqual(['criminel']); // gate porté par le FlowTest
     }
-    endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest);
+    endOfRound(c, idsDeTest); endOfRound(c, idsDeTest); endOfRound(c, idsDeTest); endOfRound(c, idsDeTest);
     expect(heldEnchants(c)).toBeUndefined(); // dissipé avec l'enchantement
   });
 });
@@ -183,7 +181,7 @@ describe('augmentWeapon — doses d’un même poison sur une lame (CRB 040 l.11
     alors: { kind: 'test', test: resister, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
   } }] };
   const enduire = (c: Combatant, id: string) => applyOps(c, [poison], {
-    auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: id, source: { kind: 'objet', id }, defaultDurationRounds: 4, catalogue: cat,
+    auteurId: null, idNeuf: idsDeTest, label: id, source: { kind: 'objet', id }, defaultDurationRounds: 4, catalogue: cat,
   });
   /** Les Tests que l'arme qui frappe impose à la touche. */
   const testsDe = (c: Combatant): FlowTest[] => c.weapons.flatMap((x) => (x.onHitEffects ?? []).flatMap((e) => {

@@ -18,7 +18,6 @@ import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { applyOps } from './ops';
 import { faitsDe, type Applique, type EtapeDeConvalescence } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import type { HitLocation } from './types';
 import type { UpkeepDeferTest } from './types';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -241,7 +240,7 @@ describe('séquelle guérie : le fait `sequelle` −1 de la fiche posée', () =>
     const dechirure = tk('dechirure', 'mineur', 'brasG');
     const fracture = tk('fracture', 'majeur', 'jambeD');
     const c = C({ traumas: avecSequelles([], [dechirure, plaieDAmputation('brasD', cat), fracture]), criticalWounds: 3 });
-    const a = applyOps(c, [{ op: 'cureCriticalWound', count: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat });
+    const a = applyOps(c, [{ op: 'cureCriticalWound', count: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect(faitsDe(a)).toEqual([guerie(dechirure.traumaId!, 'brasG'), guerie(fracture.traumaId!, 'jambeD')]);
     expect(c.traumas!.map((t) => t.traumaId)).toEqual(['amputation-plaie']);
   });

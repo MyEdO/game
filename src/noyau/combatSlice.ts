@@ -839,7 +839,7 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   const inst = c.conditions.find((x) => x.id === conditionName);
   const src = inst?.derivedFrom?.src;
   const rechute = !src && inst && entreeDe('etats', conditionName, cat)?.revientSiSaCauseTient && raisonVerrouEtat(inst, c, cat);
-  const fenetre = src || rechute ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
+  const fenetre = src || rechute ? fenetreDetermination(c, conditionName, now, cat) : undefined;
   const miseDeCote = rechute && fenetre && inst ? { label: 'Détermination (conscience)', bonus: 0, duration: fenetre, effectId: determinationWindowId(conditionName), etatMisDeCote: structuredClone(inst) } : undefined;
   if (miseDeCote) applyActiveEffect(c, miseDeCote, retrait, cat);
   if (src && fenetre) {
@@ -939,7 +939,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   emitCombatEvent('onCombatStart', {
     get, set, battle, sink: auJournal,
     audience: battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)),
-    triggerCtx: { rng: battleRng() },
+    
   });
   stampEnvWeatherAtCombatStart(get, set);
   windsOfMagicAtCombatStart(get, set);
@@ -1108,7 +1108,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
       const lines = lance.hit && lance.damage != null
         ? resolveWeaponArea(get, set,
           { attacker, weapon, damage: lance.damage, jet: jetPourToucherDe(lance), location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },
-          battleAreaTargets(get), battleRng()).lines
+          battleAreaTargets(get)).lines
         : [];
       set({ battle: { ...markActed(get, set), action: null, preview: null, log: prolonger(get(), get().battle!.log, evLines(lines, 'tir', attacker.id)) } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -1836,7 +1836,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active || cout == null || !allie) return;
       payerLaReaction(get, active, cout);
       const sortie: EntreeDuJournal[] = [];
-      emitCombatEvent('onProtectionPretee', { get, set, battle: get().battle, self: active, audience: [active], sink: (e) => sortie.push(e), triggerCtx: { victim: allie, rng: battleRng() } });
+      emitCombatEvent('onProtectionPretee', { get, set, battle: get().battle, self: active, audience: [active], sink: (e) => sortie.push(e), triggerCtx: { victim: allie } });
       journaliser(get, set, sortie, 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'protection-du-bouclier' } })] });
       bus.emit(EVT.SCENE_DIRTY);
     },

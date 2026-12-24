@@ -69,7 +69,6 @@ import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { emitCombatEvent } from '../combatEvents';
-import { battleRng } from '../battleRng';
 import { effetsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
@@ -480,7 +479,7 @@ export const TABLES = {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
           ecrire: ({ get, set }) => {
             const lignes = retirerLEtat(target, COND.inconscient, 1, catalogueDu(etat));
-            emitCombatEvent('onReveilDuDormeur', { get, set, battle: get().battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: attacker, rng: battleRng() } });
+            emitCombatEvent('onReveilDuDormeur', { get, set, battle: get().battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: attacker } });
             return lignes;
           },
         };

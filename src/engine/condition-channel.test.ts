@@ -10,7 +10,6 @@ import type { Combatant } from './types';
 import { applyOps, type GameOp } from './ops';
 import { hasCondition, releaseConditionLocks, COND, poserLEtat } from './conditions';
 import type { FaitApplique } from './faits';
-import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -33,7 +32,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-const appliquer = (c: Combatant, ops: GameOp[]) => applyOps(c, ops, { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, now: 0 });
+const appliquer = (c: Combatant, ops: GameOp[]) => applyOps(c, ops, { auteurId: null, catalogue: cat, idNeuf: idsDeTest, now: 0 });
 const etats = (faits: FaitApplique[]) => faits.filter((f) => f.genre === 'etat');
 
 describe("op 'condition' → fait `etat`", () => {

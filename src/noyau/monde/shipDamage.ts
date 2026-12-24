@@ -12,18 +12,18 @@
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
-import { appliquerLesOps, type OpsCtx } from '../../engine/ops';
+import { applyOps, type OpsCtx } from '../../engine/ops';
 
 /** Inflige `amount` Dégâts de coque (valeur finale, ignore BE+PA) au Combattant-coque. Mute `hull` en
  *  place ; renvoie le journal `applyOps`, ses faits sous la source de `lot` (`sourceDuLot`). */
 export function damageHull(hull: Combatant, amount: number, lot: Pick<OpsCtx, 'idNeuf' | 'label' | 'source'>): EntreeDuJournal[] {
   if (amount <= 0) return [];
-  return appliquerLesOps(hull, [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }], { ...lot, auteurId: null });
+  return applyOps(hull, [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }], { ...lot, auteurId: null });
 }
 
 /** Restaure `amount` Blessures de coque (plafonné au max) au Combattant-coque. Mute `hull` en place ;
  *  renvoie le journal `applyOps`, ses faits sous la source de `lot` (`sourceDuLot`). */
 export function healHull(hull: Combatant, amount: number, lot: Pick<OpsCtx, 'idNeuf' | 'label' | 'source'>): EntreeDuJournal[] {
   if (amount <= 0) return [];
-  return appliquerLesOps(hull, [{ op: 'heal', amount }], { ...lot, auteurId: null });
+  return applyOps(hull, [{ op: 'heal', amount }], { ...lot, auteurId: null });
 }

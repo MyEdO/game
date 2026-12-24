@@ -23,7 +23,6 @@ import { MAIN_RENDUE, applyLeafOps } from './combatEffects';
 import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { clore, pratiquer } from './interlude.testkit';
 import { jouerLaRangee } from './rangeesDeTable';
-import { battleRng } from './battleRng';
 import { possesses } from '../engine/skills';
 import { castPenaltyMod, prayerTalentMissing } from '../engine/magic';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
@@ -244,7 +243,7 @@ describe('le report « pendant la prochaine aventure » (Lustria 86 l.82 ; LDB 2
     const fuites = ops.flatMap((op) => {
       const banc = ouvrir(monter([]));
       const avant = JSON.stringify(h(banc));
-      const rendu = applyLeafOps(banc.getState, banc.setState, h(banc), { type: 'ops', ops: [op] }, { idNeuf: banc.getState().forgerUnId, rng: battleRng(), auteurId: null, label: 'Fixture' });
+      const rendu = applyLeafOps(banc.getState, banc.setState, h(banc), { type: 'ops', ops: [op] }, { idNeuf: banc.getState().forgerUnId, auteurId: null, label: 'Fixture' });
       const lots = banc.getState().interlude!.perHero.a.closeOps ?? [];
       return JSON.stringify(h(banc)) === avant && rendu !== MAIN_RENDUE && lots.length === 1 && JSON.stringify(lots[0].ops) === JSON.stringify([op]) ? [] : [op];
     });
@@ -256,7 +255,7 @@ describe('le report « pendant la prochaine aventure » (Lustria 86 l.82 ; LDB 2
     const ops = opsDeLaBase('jusquALaFin');
     const reportees = ops.filter((op) => {
       const banc = ouvrir(monter([]));
-      applyLeafOps(banc.getState, banc.setState, h(banc), { type: 'ops', ops: [op] }, { idNeuf: banc.getState().forgerUnId, rng: battleRng(), auteurId: null, label: 'Fixture' });
+      applyLeafOps(banc.getState, banc.setState, h(banc), { type: 'ops', ops: [op] }, { idNeuf: banc.getState().forgerUnId, auteurId: null, label: 'Fixture' });
       return (banc.getState().interlude!.perHero.a.closeOps ?? []).length > 0;
     });
     expect(ops.length, 'témoin : la base porte des ops « jusqu’à la fin de la prochaine aventure »').toBeGreaterThan(0);

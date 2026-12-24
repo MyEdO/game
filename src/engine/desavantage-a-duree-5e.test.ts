@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { ecoulerLeTourDe, tickDurations } from './conditions';
-import { deFixe } from './dice.testkit';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
@@ -17,7 +16,7 @@ const catalogue = composer({
     ...LIVRE_D_EXPOSITION['skills.json'][0], id, label: id, characteristic: 'agilite', movement: id !== 'discretion',
   })),
 }, { coeur: '5e', regles: {} });
-const contexte = { catalogue, idNeuf: idsDeTest, rng: deFixe(5), auteurId: 'autre', label: 'Désavantage temporaire' };
+const contexte = { catalogue, idNeuf: idsDeTest, auteurId: 'autre', label: 'Désavantage temporaire' };
 const desavantage = { op: 'grantReverseToken', sens: 'desavantage', illimite: true } as const;
 const cible = cibleDuTest(30, undefined, 0, getTestPolicy(catalogue));
 const solde = (h: Combatant, q: ReverseQuery) => avantageDuTest(h, q, 19, cible, catalogue)?.solde ?? 0;

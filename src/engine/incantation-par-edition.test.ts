@@ -16,7 +16,6 @@ import { politiqueDIncantation } from './politiqueDIncantation';
 import { slBonus } from './formule';
 import { applyOps, type GameOp } from './ops';
 import { fabriqueLocale } from './fabriqueDId';
-import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import type { TestResult } from './tests';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -115,7 +114,7 @@ describe('Option d’un Sort payée en Surincantation (`PerSL.de: \'option\'`, C
   const flux = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: FORTUNE } } as const;
   const chance = ({ sl, ...drs }: { sl: number; drDOption?: number }) => {
     const c = mage({ fortune: 0, fate: 3 } as Partial<Combatant>);
-    applyOps(c, FORTUNE, { idNeuf: fabriqueLocale('option'), rng: makeRNG(1), caster: c, auteurId: c.id, source: undefined, catalogue: CRB, issue: issueDeMarge(sl), ...drs });
+    applyOps(c, FORTUNE, { idNeuf: fabriqueLocale('option'), caster: c, auteurId: c.id, source: undefined, catalogue: CRB, issue: issueDeMarge(sl), ...drs });
     return c.fortune;
   };
 

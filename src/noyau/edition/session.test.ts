@@ -824,13 +824,18 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     expect(ids(identifier(ponton, 'teubrucke', 'halage'))).toEqual([['halage'], ['passeur'], ['halage']]);
   });
 
-  it('une courbe de niveau s’ajoute au formulaire de la scène, à zéro, et se renomme sauf vers l’identifiant d’une autre', () => {
-    const identifier = (s: SessionDEdition, de: string, vers: string) => editer(s, gesteDuFormulaire(zones(s), { type: 'identifier', args: ['courbesDeNiveau', de, vers] })!);
+  it.each([
+    ['courbesDeNiveau', { altitudeM: 3 }, 'courbe-2', { altitudeM: 0 }],
+    ['terrasses', { altitudeM: 3 }, 'terrasse-2', { altitudeM: 0 }],
+    ['montees', { marches: true }, 'montee-2', {}],
+    ['sols', { terrain: { id: 'dalle' }, usure: 0 }, 'sol-2', { usure: 0.5 }],
+  ] as const)('un tracé du terrain s’ajoute au formulaire de la scène à sa valeur neuve, et se renomme sauf vers l’identifiant d’un autre : %s', (liste, premier, id, neuf) => {
+    const identifier = (s: SessionDEdition, de: string, vers: string) => editer(s, gesteDuFormulaire(zones(s), { type: 'identifier', args: [liste, de, vers] })!);
     const contour = [{ x: 2, y: 2 }, { x: 3, y: 2 }, { x: 3, y: 3 }, { x: 2, y: 3 }];
-    const s = ajouter(ouverteSur({ ...emptyScene('session', 4, 4), courbesDeNiveau: [{ id: 'butte', altitudeM: 3, contour }] }), 'valeur/courbesDeNiveau/ajouter');
-    expect(sceneEditee(s).courbesDeNiveau).toMatchObject([{ id: 'butte', altitudeM: 3 }, { id: 'courbe-2', altitudeM: 0 }]);
-    expect(sceneEditee(identifier(s, 'courbe-2', 'pied')).courbesDeNiveau?.map((c) => c.id)).toEqual(['butte', 'pied']);
-    expect(identifier(s, 'courbe-2', 'butte')).toEqual(s);
+    const s = ajouter(ouverteSur({ ...emptyScene('session', 4, 4), [liste]: [{ id: 'premier', ...premier, contour }] }), `valeur/${liste}/ajouter`);
+    expect(sceneEditee(s)[liste]).toMatchObject([{ id: 'premier', ...premier }, { id, ...neuf }]);
+    expect(sceneEditee(identifier(s, id, 'autre'))[liste]?.map((x) => x.id)).toEqual(['premier', 'autre']);
+    expect(identifier(s, id, 'premier')).toEqual(s);
   });
 });
 

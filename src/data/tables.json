@@ -12679,8 +12679,14 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "demarquer",
+            "auHasard": true,
+            "absents": true
+          }
+        ],
+        "maison": "L’état qu’y gagne un employé de l’Entreprise l’éloigne de son poste jusqu’à l’interlude suivant (ADE3 09 l.27). Une Possession ne s’y dégrade pas tant que le lot F (#5481) ne les pose pas : écart au manifeste RAW."
       },
       {
         "id": "entreprise-new-competition",
@@ -12710,9 +12716,18 @@
           {
             "op": "revenusObliges",
             "parLEntreprise": true
+          },
+          {
+            "op": "rivalite",
+            "geste": "ouvrir"
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "entreprise-rival-debauche",
+            "quand": "chaqueInterlude"
           }
         ],
-        "maison": "Nouvelle concurrence : la menace durable de l’affaire rivale est narrative"
+        "maison": "« The rival business remains an ongoing threat » (ADE3 09 l.31) : le concurrent est un établissement de la même sorte, ouvert dans la ville au niveau de l’Entreprise, avec ses gens ; tiré de nouveau, l’Événement le fait monter d’un niveau. Il ne ferme que réduit à rien."
       },
       {
         "id": "entreprise-forced-to-diversify",
@@ -12981,8 +12996,13 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "demarquer",
+            "auHasard": true
+          }
+        ],
+        "maison": "Un des employés de l’Entreprise la quitte, tiré au dé ; elle le remplace à la clôture de l’interlude (ADE3 09 l.59)."
       },
       {
         "id": "entreprise-new-creditor",
@@ -13089,8 +13109,13 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "marquer",
+            "compte": 1
+          }
+        ],
+        "maison": "La recrue prend le premier poste de l’Entreprise, en plus de ceux que son niveau emploie, et tire sa Conscience professionnelle là où ce poste en a une (ADE3 09 l.75)."
       },
       {
         "id": "entreprise-breakup-opportunity",
@@ -13273,7 +13298,7 @@
           ]
         },
         "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "maison": "La Compétence qu’y gagne un employé et l’état dont il guérit restent sans effet joué : ses gens n’ont pas de profil, et un absent revient de lui-même à l’interlude suivant. Une Possession ne s’y améliore pas tant que le lot F (#5481) ne les pose pas : écart au manifeste RAW."
       },
       {
         "id": "entreprise-merger-opportunity",
@@ -13610,8 +13635,8 @@
     "label": "Suites des Événements d’Entreprise",
     "source": {
       "book": "archives-de-l-empire-3",
-      "page": 14,
-      "note": "ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
+      "page": 9,
+      "note": "ADE3 09 l.31 ; ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
     },
     "entries": [
       {
@@ -13783,6 +13808,81 @@
             "parLEntreprise": true
           }
         ]
+      },
+      {
+        "id": "entreprise-rival-debauche",
+        "min": 7,
+        "max": 7,
+        "label": "Le concurrent débauche",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "14-16-new-competition",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "45f5ca9b19031f8c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "rival": "ouvert"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "gereUneEntreprise",
+              "employes": true
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "commandement"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rivalite",
+                      "geste": "subir"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "suiteLevee",
+                  "rangee": "entreprise-rival-debauche"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "« may even interfere with the Character's adventures » (ADE3 09 l.31) : à chaque interlude, tant que le concurrent est ouvert et que l’Entreprise a des employés, un Test de Commandement Intermédiaire raté en fait partir un, tiré au dé ; le concurrent l’engage s’il lui manque quelqu’un à ce poste."
       }
     ]
   },
@@ -29385,10 +29485,6 @@
                   },
                   "marques": [
                     "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller",
                     "contremaitre",
                     "ingenieur",
                     "alchimiste",
@@ -29450,11 +29546,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "n": {
                     "tire": "menaces",
@@ -29569,10 +29661,6 @@
                       },
                       "marques": [
                         "mineurs",
-                        "mineurs-aux-jours-chomes",
-                        "mineurs-exigeants",
-                        "mineurs-tire-au-flanc",
-                        "mineurs-a-surveiller",
                         "contremaitre",
                         "ingenieur",
                         "alchimiste",
@@ -29610,50 +29698,6 @@
                             "duHeros": true,
                             "marque": {
                               "id": "mineurs"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-aux-jours-chomes"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-exigeants"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-tire-au-flanc"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-a-surveiller"
                             }
                           },
                           {
@@ -29902,64 +29946,15 @@
             "kind": "all",
             "of": [
               {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-aux-jours-chomes"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-exigeants"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-tire-au-flanc"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-a-surveiller"
-                    }
-                  }
-                ]
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "mineurs"
+                }
               },
               {
                 "kind": "not",
@@ -30174,50 +30169,6 @@
                     "min": 1,
                     "duHeros": true,
                     "marque": {
-                      "id": "mineurs-aux-jours-chomes"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-exigeants"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-tire-au-flanc"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-a-surveiller"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
                       "id": "contremaitre"
                     }
                   },
@@ -30343,11 +30294,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "chance": 65
                 }
@@ -30366,11 +30313,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "chance": 35
                 }
@@ -30428,11 +30371,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "n": {
                     "tire": "perdus",
@@ -30520,11 +30459,7 @@
                               "id": "mine"
                             },
                             "marques": [
-                              "mineurs",
-                              "mineurs-aux-jours-chomes",
-                              "mineurs-exigeants",
-                              "mineurs-tire-au-flanc",
-                              "mineurs-a-surveiller"
+                              "mineurs"
                             ],
                             "n": {
                               "tire": "ensevelis",
@@ -30567,11 +30502,7 @@
                             "id": "mine"
                           },
                           "marques": [
-                            "mineurs",
-                            "mineurs-aux-jours-chomes",
-                            "mineurs-exigeants",
-                            "mineurs-tire-au-flanc",
-                            "mineurs-a-surveiller"
+                            "mineurs"
                           ],
                           "n": {
                             "tire": "ensevelis"
@@ -30608,11 +30539,7 @@
                           "id": "mine"
                         },
                         "marques": [
-                          "mineurs",
-                          "mineurs-aux-jours-chomes",
-                          "mineurs-exigeants",
-                          "mineurs-tire-au-flanc",
-                          "mineurs-a-surveiller"
+                          "mineurs"
                         ],
                         "n": {
                           "tire": "ensevelis"
@@ -31101,7 +31028,7 @@
             }
           ]
         },
-        "maison": "Conscience professionnelle (AA 09 l.462) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à l’ouverture du prochain interlude ; à la mine, son congé ne coûte rien."
+        "maison": "Conscience professionnelle (AA 09 l.462) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à l’ouverture du prochain interlude ; à chaque investisseur, quand son Entreprise congédie."
       },
       {
         "id": "conscience-diligent",

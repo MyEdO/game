@@ -170,7 +170,7 @@ import {
   soloPayer,
   totalDesBourses,
 } from './bourseFlow';
-import { conscienceDe, gagesHebdo, semaineCourante } from '../engine/gages';
+import { gagesHebdo, semaineCourante } from '../engine/gages';
 import {
   entreeDeFait,
   faitDAcquis,
@@ -247,7 +247,7 @@ import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf, followsCharacterRules } from '../engine/relations';
 import { nomDe } from '../engine/nom';
-import { tirerLaConscienceDuMembre } from './conscience';
+import { subirUnConge, tirerLaConscienceDuMembre } from './conscience';
 
 /** Les clés des emplacements de carrière du héros, Compétences puis Talents (`contexteDeCarriere`), que `designerLeCreneau`
  *  désigne. */
@@ -1633,13 +1633,10 @@ export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
 }
 
 /** Ce que le renvoi des membres à gages de `places` vaut au premier vivant de la compagnie `compagnie` qui les employait
- *  (`conscienceDe`, `conge`). AA 09 l.462 */
+ *  (`subirUnConge`). AA 09 l.462 */
 function subirLesConges(get: Get, set: Set, places: readonly PlaceDuHeros[], compagnie: IdDeCompagnie): void {
   const employeur = effectifDeLaCompagnie(get(), compagnie).find((h) => !h.dead && !h.gages);
-  if (employeur) for (const { heros: parti } of places) {
-    const conge = parti.dead ? undefined : conscienceDe(parti.conscience, catalogueDu(get()))?.conge;
-    if (conge) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: employeur.id, ops: conge, label: t('gages.renvoi', { name: nomDe(parti) }) }], undefined, undefined, { heroId: employeur.id }));
-  }
+  if (employeur) for (const { heros: parti } of places) if (!parti.dead) subirUnConge(get, set, employeur.id, parti.conscience, nomDe(parti));
 }
 
 /** MyEdO/game#5219 */

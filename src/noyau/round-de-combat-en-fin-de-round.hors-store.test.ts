@@ -10,7 +10,6 @@ import { heroDuDuel, heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { fireTriggers } from './triggeredEffects';
 import { collectRoundEndTestSteps } from './combat/triggeredTest';
-import { battleRng } from './battleRng';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { retirerLEtat } from '../engine/conditions';
@@ -45,7 +44,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const pions = (c: Combatant | undefined): number => c?.conditions.find((x) => x.id === TEMOIN)?.value ?? 0;
 const marquer = (c: Combatant, n: number): void => {
-  applyOps(c, [{ op: 'condition', id: { id: TEMOIN }, value: n }], { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+  applyOps(c, [{ op: 'condition', id: { id: TEMOIN }, value: n }], { auteurId: null, idNeuf: banc.getState().forgerUnId });
 };
 
 describe('#6156 — `roundDeCombat` dans l’effet de fin de Round d’un État', () => {
@@ -63,7 +62,7 @@ describe('#6156 — `roundDeCombat` dans l’effet de fin de Round d’un État'
     draineCascade(banc.getState);
     expect(banc.getState().battle?.over, 'prémisse : le combat tourne').toBeNull();
     marquer(H, 3);
-    fireTriggers(banc.getState, H, 'onRoundEnd', { rng: battleRng(), set: banc.setState, deferInteractiveTest: true });
+    fireTriggers(banc.getState, H, 'onRoundEnd', { set: banc.setState, deferInteractiveTest: true });
     const apres = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(pions(apres), 'la branche hors combat ne joue pas').toBe(3);
     expect(collectRoundEndTestSteps(banc.getState, apres), 'le Test gardé s’ouvre en combat').toHaveLength(1);
@@ -77,11 +76,11 @@ describe.each(['4e', '5e'] as const)('en combat au cœur %s, l’État que seule
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     draineCascade(banc.getState);
     const porteur = () => banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    const finDuRound = () => { fireTriggers(banc.getState, porteur(), 'onRoundEnd', { rng: battleRng(), set: banc.setState, deferInteractiveTest: true }); };
+    const finDuRound = () => { fireTriggers(banc.getState, porteur(), 'onRoundEnd', { set: banc.setState, deferInteractiveTest: true }); };
     const porte = () => (porteur().activeEffects ?? []).some((e) => e.effectId === effet);
     porteur().skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 30 });
     const { tirage, ops } = tirerAuDe('colere', de, catalogue, { peche });
-    applyOps(porteur(), ops, { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng(), source: miscastRowSource(tirage.rangee.id), catalogue });
+    applyOps(porteur(), ops, { auteurId: null, idNeuf: banc.getState().forgerUnId, source: miscastRowSource(tirage.rangee.id), catalogue });
     finDuRound();
     expect([porte(), collectRoundEndTestSteps(banc.getState, porteur()).length]).toEqual([true, 1]);
     retirerLEtat(porteur(), id, 'tous', catalogue, undefined, 'verrouCompris');

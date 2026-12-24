@@ -439,7 +439,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
 describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 02 l.751)', () => {
   const REPAS: GameOp = { op: 'nourrir' };
   const EN_CAS: GameOp = { op: 'nourrir', enCas: true };
-  const ctx = { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue };
+  const ctx = { auteurId: null, idNeuf: idsDeTest, catalogue };
   const manger = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, ctx);
   const jour = (c: Combatant) => jourDeVivres(c, rationsDuSac(c), 30, fixed(100), catalogue);
 
