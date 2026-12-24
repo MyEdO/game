@@ -373,14 +373,14 @@ const formuleParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1
 });
 export type FormuleParDR = z.output<typeof formuleParDRSchema>;
 
-const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeMeters: { label: 'Portée fixe (m)' }, affects: { label: 'Cibles affectées' }, sourceUnique: { label: 'Une seule source' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
+const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeMeters: { label: 'Portée fixe (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, affects: { label: 'Cibles affectées' }, sourceUnique: { label: 'Une seule source' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
 /** AURA de combat, une définition pour ses porteurs : `TraitData.aura`, `TalentData.aura` et l'op `aura`, dont `tete` et
  *  `metaDeTete` posent les champs propres. `maitre` : le propriétaire lié de la bête porteuse ; `chacun` : tous, le porteur compris.
  *  `sourceUnique` : qui la reçoit de plusieurs porteurs ne la reçoit que d'un. LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; VDM 13 l.469 */
 export const champsDAura = <P extends z.ZodType, T extends z.ZodRawShape = Record<never, never>>(passive: P, tete: T = {} as T, metaDeTete: MetaDesChamps<T> = {} as MetaDesChamps<T>) => marquerProduit(nommerChamps(z.strictObject({
   ...tete,
   rangeChar: charKeySchema.optional(),
-  rangeMeters: z.number().positive().optional(),
+  rangeMeters: formuleSansTirageSchema.refine((m) => typeof m !== 'number' || m > 0, '>0').optional(),
   affects: enumNomme({ ennemis: 'les ennemis', allies: 'les alliés', tous: 'tous les autres', maitre: 'le maître lié', chacun: 'tous, le porteur compris' }).optional(),
   sourceUnique: z.literal(true).optional(),
   passive,
@@ -939,8 +939,11 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
   damageArmour: nommerChamps(z.strictObject({
     op: z.literal('damageArmour'),
-    material: z.literal('cuir'),
-  }), { op: { label: "opération" }, material: { label: "matière" } }),
+    material: z.literal('cuir').optional(),
+    loc: hitLocationSchema.optional(),
+    atHitLocation: z.literal(true).optional(),
+  }).refine((o) => [o.material, o.loc, o.atHitLocation].filter((v) => v !== undefined).length === 1, { path: ['material'], message: 'damageArmour vise une matière, une Localisation ou celle de la touche : exactement l’une des trois.' }),
+  { op: { label: "opération" }, material: { label: "matière" }, loc: { label: "localisation" }, atHitLocation: { label: "à la localisation touchée" } }),
   endTransform: nommerChamps(z.strictObject({
     op: z.literal('endTransform'),
     tag: z.string(),
@@ -1261,11 +1264,10 @@ const DECLARATIONS_D_OPS = {
     loc: hitLocationSchema.optional(),
     amount: formulaSchema,
     noDeviation: z.boolean().optional(),
-    atHitLocation: z.boolean().optional(),
     /** PA qui ne valent que contre ce type d'attaque (« contre les Attaques de Corps à corps », LDB 48 l.134). */
     attackType: genreDArmeSchema.optional(),
     ...CHAMPS_D_ECHEANCE,
-  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { ...META_D_ECHEANCE, op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" }, attackType: { label: "contre les attaques" } }),
+  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { ...META_D_ECHEANCE, op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, attackType: { label: "contre les attaques" } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)" } }),
   gainResource: nommerChamps(z.strictObject({
     op: z.literal('gainResource'),
@@ -2188,6 +2190,9 @@ const DECLARATIONS_D_OPS = {
   /** Le porteur ne prononce aucun mot : ni Sort, ni Prière, ni ordre (`sansVoix`, `engine/voix.ts`) ; `finDeRencontre` : au plus
    *  jusqu'à la fin de la rencontre. ZI 13 l.905 ; LDB 40 l.17 */
   sansVoix: nommerChamps(z.strictObject({ op: z.literal('sansVoix'), durationRounds: formulaSchema.optional(), finDeRencontre: z.literal(true).optional() }), { op: { label: "opération" }, durationRounds: META_D_ECHEANCE.durationRounds, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' } }),
+  /** Ce que l'aura fait du son : aucun ne s'en échappe, aucun n'y entre, aucun n'y naît ; lu par `sonParvient` (`engine/voix.ts`).
+   *  VDM 08 l.301-303 */
+  sonEtouffe: nommerChamps(z.strictObject({ op: z.literal('sonEtouffe'), sens: enumNomme({ sortie: 'aucun son ne s’en échappe', entree: 'aucun son n’y entre', interieur: 'aucun son n’y est produit' }) }), { op: { label: "opération" }, sens: { label: "sens" } }),
   /** Aucun pion de l'État `etat` ne se retire du porteur tant que l'effet dure (`raisonVerrouEtat`). ZI 13 l.972 */
   etatRetenu: nommerChamps(z.strictObject({ op: z.literal('etatRetenu'), etat: ref('etat') }), { op: { label: "opération" }, etat: { label: "État" } }),
   /** Des pièces de créature du porteur, `enc` unités au plus, restent à jamais à leur état Conservé (`maintenirLesPieces`,
@@ -2654,10 +2659,11 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   /** Table en ligne ou référencée. Une table référencée dont l'enjeu et toutes les rangées sont identifiés passe par la porte. */
   rollTable: rollTableDe(liens.op()),
   perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }).superRefine(refusDuDRPerduAuRound('ops')), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
-  atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
+  atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow(), durationRounds: formulaSchema.optional(), effet: effetDurableSchema.optional() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "à l’expiration" }, durationRounds: META_D_ECHEANCE.durationRounds, effet: { label: "effet durable" } }), 'declarationsDOpsRecursives', 'atExpiry'),
   /** Le Test que le porteur tente à son gré pour se remettre de ce que l'origine lui a posé, tant que l'effet dure ; ce qu'il
-   *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles. MSRC 04 l.211 */
-  rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" } }), 'declarationsDOpsRecursives', 'rachat'),
+   *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles ; `effet` : l'effet durable que
+   *  `leverLEffetDurable` lève. MSRC 04 l.211 */
+  rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional(), durationRounds: formulaSchema.optional(), effet: effetDurableSchema.optional() }).refine((o) => !(o.sansEcheance && o.durationRounds !== undefined), { path: ['durationRounds'], message: 'Un rachat a une seule échéance.' }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, durationRounds: META_D_ECHEANCE.durationRounds, effet: { label: "effet durable" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" } }), 'declarationsDOpsRecursives', 'rachat'),
   /** Les effets déclenchés que le porteur porte pour la durée du contexte, ou jusqu'à l'échéance que l'op dit (VDM 10 l.518 ;
    *  VDM 11 l.280) ; `effet` : l'effet durable qui les porte, que
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
@@ -4337,6 +4343,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   sortOuvert: 'Sort ouvert sans Talent',
   retraitParDetermination: 'Tous les pions d’un État retirés par la Détermination',
   sansVoix: 'Privé de voix',
+  sonEtouffe: 'Sons étouffés (aura)',
   etatRetenu: 'État impossible à retirer',
   piecesMaintenues: 'Pièces de créature conservées à jamais',
   entrerEnCarriere: 'Entrer dans une Carrière sans PX',
@@ -4556,7 +4563,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   weatherWard: 'Immunité aux intempéries',
   deathWard: 'Suspendre la mort',
   conditionWard: 'Immunité à des États',
-  damageArmour: 'Pourrir le cuir (−1 PA)',
+  damageArmour: 'User l’armure (−1 PA)',
   damageWornGear: 'Endommager Armures et Armes portées (1 Dégât)',
   reduceToZero: 'Réduire les Blessures à 0',
   banish: 'Bannir (retirer du jeu)',

@@ -17,7 +17,7 @@ import { isOutOfAction, stacks } from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
-import { sansVoix } from '../../engine/voix';
+import { sansVoix, sonParvient } from '../../engine/voix';
 import { distanceEntre } from '../../engine/grid';
 import { evalCondition } from '../../engine/flowCore';
 import { effectiveTalents } from '../../engine/talentsPossedes';
@@ -40,9 +40,9 @@ export function voiceCommandRangeM(): number {
   return rule('combat-portee-voix-m') as number;
 }
 
-/** Deux combattants sont-ils à portée de voix l'un de l'autre ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). */
+/** La voix de `a` parvient-elle à `b` : à portée, et qu'aucune aura n'étouffe (`sonParvient`) ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). */
 function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
-  return !!a.pos && !!b.pos && distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM();
+  return !!a.pos && !!b.pos && distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() && sonParvient(a, b);
 }
 
 /** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la
@@ -88,7 +88,7 @@ interface CapaciteDeChef {
 /** Le Commandant d'équipe se tient à portée de voix de la pièce. AA 13 l.29-35 */
 const COMMANDANT_D_EQUIPE: CapaciteDeChef = {
   porte: (c, cat) => hasCommandTeam(c, cat),
-  tient: (chef, commande, scene) => withinVoice(scene, commande, chef),
+  tient: (chef, commande, scene) => withinVoice(scene, chef, commande),
 };
 
 type ChefDeGuerre = NonNullable<EntreeDuDataset<'talents'>['chefDeGuerre']>;

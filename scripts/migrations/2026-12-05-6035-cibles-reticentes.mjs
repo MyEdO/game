@@ -78,7 +78,10 @@ const APRES = {
       options: [
         { id: 'charme', label: 'Augmenter son charme (+10 de Sociabilité)', flow: charmeDe(10) },
         { id: 'laideur', label: 'Réduire son charme (−10 de Sociabilité)', flow: charmeDe(-10) },
-        { id: 'mort', label: 'Elle semble être morte', flow: opsSur('target', [narratif('Charme changeant : La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler.'), { op: 'sansVoix' }]) },
+        { id: 'mort', label: 'Elle semble être morte', flow: opsSur('target', [
+          narratif('Charme changeant : La cible semble être morte, même avec un examen minutieux.'), { op: 'sansVoix' }, { op: 'moveScale', num: 0, den: 1 }, { op: 'loseTurn' },
+          { op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: opsSur('target', [{ op: 'loseTurn' }]) }] },
+        ]) },
         { id: 'meconnaissable', label: 'Elle devient méconnaissable', flow: opsSur('target', [narratif('Charme changeant : La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu\'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**.')]) },
       ],
     }] },

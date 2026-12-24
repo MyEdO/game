@@ -187,6 +187,7 @@ import {
 import { acquerirTalent, refKey } from './careerSlots';
 import {
   contexteDeNaissanceDObjet,
+  damageArmour,
   damageLeatherArmour,
   cuirAUser,
   endommagerLEquipementPorte,
@@ -246,7 +247,7 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
 import { ajouteAuTest } from './reverseToken';
-import { reecrireFlow, type ActorView, type TriggeredEffect } from './flowCore';
+import { reecrireFlow, reecrireLesOps, type ActorView, type TriggeredEffect } from './flowCore';
 import { dosageDe, effectiveSize, possessionASaTaille, type SizeCategory } from './size';
 import type { FlowTestNode } from './flowCore';
 import {
@@ -1501,15 +1502,15 @@ export type RaisonSansObjet =
   /** Le porteur n'a ni l'effet durable `effet`, ni rien que l'op puisse lever de l'objet `origine`. CRB 047 l.89 ; ZI 13 l.519 */
   | { op: 'leverLEffetDurable'; effet: Extract<GameOp, { op: 'leverLEffetDurable'; effet: unknown }>['effet'] }
   | { op: 'leverLEffetDurable'; origine: string }
-  | { op: 'augmentWeapon' | 'damageArmour' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
+  /** Aucun cuir ; ou aucun Point d'Armure à perdre à `loc`, `null` sans touche. */
+  | { op: 'damageArmour'; loc?: HitLocation | null }
+  | { op: 'augmentWeapon' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
   | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
   /** Le porteur suit déjà la Carrière, ou aucune des listées n'est de son édition. LSS 42 l.122-128 */
   | { op: 'entrerEnCarriere' }
   /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.738) ; absente, la main était vide. */
   | { op: 'disarm'; fixee?: ObjetTenu }
-  /** Protection à la Localisation touchée, sans Localisation dans le contexte. VDM 05 */
-  | { op: 'ap' }
   /** Aucune divinité à qui rattacher l'interdit (#6733). LDB 40 l.64 ; Lustria 86 l.82 */
   | { op: 'deityBan' }
   /** Aucun lanceur pour recevoir les Dégâts. */
@@ -1731,7 +1732,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const arme = armeAEnchanter(c, o, ctx.source, cat);
       return arme && (!o.auChoix || choixDeLaQualite(arme, o, cat).length) ? null : { op: 'augmentWeapon' };
     }
-    case 'damageArmour': return cuirAUser(c, cat) ? null : { op: 'damageArmour' };
+    case 'damageArmour': return !o.material || cuirAUser(c, cat) ? null : { op: 'damageArmour' };
     case 'interruptFocus': return focaliseEncore(c) ? null : { op: 'interruptFocus' };
     case 'taillerLObjet': return !o.armures || armuresARajuster(c, o).length ? null : { op: 'taillerLObjet' };
     case 'suppressPsych':
@@ -2174,12 +2175,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // CRB 021 l.592 ; CRB 087 l.38
         const bouclier = typeof o.amount === 'object' && 'paDuBouclier' in o.amount ? bouclierQuiCompte(ref, undefined, 'melee', cat) : undefined;
         const n = bouclier?.pa ?? formuleDuCtx(o.amount, sujets, ctx);
-        // VDM 05
-        const loc = o.atHitLocation ? ctx.location : o.loc;
-        if (o.atHitLocation && loc == null) {
-          lines.push(entreeSansObjet(target, { op: 'ap' }));
-          break;
-        }
+        const { loc } = o;
         if (loc && bouclier?.localisations && !bouclier.localisations.includes(loc)) break;
         const lieux = loc ? [loc] : bouclier?.localisations;
         const dur = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
@@ -2188,7 +2184,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           label: nomDeSource(ctx), bonus: 0, duration: dur, ...(lieux ? { apAt: tableTotale(lieux, () => n) } : { apAll: n }),
           ...(o.noDeviation ? { noDeviation: true } : {}), ...(o.attackType ? { apContre: o.attackType } : {}),
         });
-        const { atHitLocation: _aLaTouche, loc: _loc, durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
+        const { loc: _loc, durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
         if (lieux) for (const lieu of lieux) appliquer({ ...charge, amount: n, loc: lieu }, dur);
         else appliquer({ ...charge, amount: n }, dur);
         break;
@@ -2704,7 +2700,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'damageArmour':
-        endommager(target, damageLeatherArmour(target, cat)!); // `opSansObjet` : un cuir à user
+        if (o.material) { endommager(target, damageLeatherArmour(target, cat)!); break; } // `opSansObjet` : un cuir à user
+        {
+          const loc = o.atHitLocation ? ctx.location : o.loc;
+          const fait = loc && damageArmour(target, loc, cat);
+          if (fait) endommager(target, fait);
+          else lines.push(entreeSansObjet(target, { op: 'damageArmour', loc: loc ?? null }));
+        }
         break;
       case 'damageWornGear': {
         for (const fait of endommagerLEquipementPorte(target, cat)) endommager(target, fait);
@@ -2918,12 +2920,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'atExpiry': {
-        poserUnPorteur(target, { flowAtExpiry: o.flow }, ctx);
+        // VDM 05 l.397
+        const flow = ctx.location ? reecrireLesOps(o.flow, (op) => {
+          if (op.op !== 'damageArmour' || !op.atHitLocation) return op;
+          return { op: op.op, loc: ctx.location };
+        }) : o.flow;
+        poserUnPorteur(target, { flowAtExpiry: flow, ...(o.effet ? { effectId: o.effet } : {}) }, ctx, dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)));
         break;
       }
       case 'rachat': {
-        const duree: Duration = o.sansEcheance ? { scale: 'permanent' } : durationFromCtx(ctx);
-        poserUnPorteur(target, { rachat: { flow: o.flow, ...(o.minutes !== undefined ? { minutes: o.minutes } : {}) } }, ctx, garanti(o.sansEcheance || duree.scale === 'clock' ? duree : undefined, 'rachat', 'échéance d’horloge de la source'));
+        const duree: Duration = o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
+        poserUnPorteur(target, { rachat: { flow: o.flow, ...(o.minutes !== undefined ? { minutes: o.minutes } : {}) }, ...(o.effet ? { effectId: o.effet } : {}) }, ctx, garanti(o.sansEcheance || o.durationRounds !== undefined || duree.scale === 'clock' ? duree : undefined, 'rachat', 'échéance de l’op ou d’horloge de la source'));
         break;
       }
       case 'fermerLeRachat': {
@@ -3328,11 +3335,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'aura': {
-        const { op: _op, ...aura } = o;
+        const { op: _op, rangeMeters, ...reste } = o;
+        const aura = { ...reste, ...(rangeMeters !== undefined ? { rangeMeters: formuleDuCtx(rangeMeters, sujets, ctx) } : {}) };
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, aura });
-        appliquer(o, duree);
+        appliquer({ op: 'aura', ...aura }, duree);
         break;
       }
       case 'skillMod': {
@@ -3645,6 +3653,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'tailleEnForceOpposee':
       case 'incomingTestMod':
       case 'sentinelle':
+      case 'sonEtouffe':
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
         // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
@@ -3657,7 +3666,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).
         // `peurInspiree` : lu par `fearSourceFor` ; `tailleEnForceOpposee` : par `issuesSelonLaTaille`.
         // `immunitePsy` : lu par `psychImmuneToFrom` ; `incomingTestMod` : par
-        // `incomingTestLines` ; `sentinelle` : par `sentinelleQuiAlerte` (`noyau/combat/sentinelle.ts`).
+        // `incomingTestLines` ; `sentinelle` : par `sentinelleQuiAlerte` (`noyau/combat/sentinelle.ts`) ;
+        // `sonEtouffe` : passif d'aura, lu par `sonParvient` (`engine/voix.ts`).
         break;
       case 'spendAdvantage': {
         const avant = elanDe(target);

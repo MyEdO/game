@@ -4,7 +4,7 @@
  * porter son op, ou si le moteur cesse de l'appliquer, le test rougit.
  *
  * Familles couvertes :
- *  1. `ap` à montant NÉGATIF (retrait de Points d'Armure) + `atHitLocation`.
+ *  1. `ap` à montant NÉGATIF (retrait de Points d'Armure) ; `damageArmour` `atHitLocation` à l'échéance (`atExpiry`).
  *  2. `augmentWeapon` DÉGRADANT (retrait d'Atouts par TYPE + passif d'arme conféré).
  *  3. `corruptionExposure` `easeSteps` (atténuation d'une Influence corruptrice, en crans).
  *  4. `Formula` `times` à FACTEUR formulable (produit de deux formules).
@@ -60,17 +60,25 @@ describe('1 — op `ap` à montant NÉGATIF : Armure de fer blanc (VDM 05)', () 
   });
 });
 
-describe('1 bis — `ap` `atHitLocation` : Inscription, volet acide (VDM 05)', () => {
-  it('le PA est détruit à la Localisation TOUCHÉE, et nulle part ailleurs', () => {
+/** Ce que joue la fin des effets que porte `c`, sans touche en cours. */
+const auTerme = (c: Combatant) => {
+  for (const e of [...(c.activeEffects ?? [])]) if (e.flowAtExpiry) applyOps(c, spellEffectOps(e.flowAtExpiry), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Inscription' });
+};
+
+describe('1 bis — `damageArmour` `atHitLocation` : Inscription, volet acide (VDM 05)', () => {
+  it('au terme, le PA est détruit à la Localisation TOUCHÉE, et nulle part ailleurs', () => {
     const c = dummy({ armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } });
     applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Inscription', location: 'tete' });
+    expect(effectiveArmourAt(c, 'tete')).toBe(2);
+    auTerme(c);
     expect(effectiveArmourAt(c, 'tete')).toBe(1);
     expect(effectiveArmourAt(c, 'corps')).toBe(2);
   });
 
-  it('hors contexte de touche, RIEN n’est posé (jamais un repli sur « toutes les Localisations »)', () => {
+  it('hors contexte de touche, RIEN n’est détruit (jamais un repli sur « toutes les Localisations »)', () => {
     const c = dummy({ armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } });
     applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Inscription' });
+    auTerme(c);
     expect(effectiveArmourAt(c, 'tete')).toBe(2);
     expect(effectiveArmourAt(c, 'corps')).toBe(2);
   });

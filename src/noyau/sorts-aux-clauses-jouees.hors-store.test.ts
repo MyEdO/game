@@ -4,15 +4,23 @@
  */
 import { describe, expect, it } from 'vitest';
 import { REGIMES_DE_CRITIQUE } from '../engine/critical';
-import { encumbrancePenalties } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { cibleDuTest, jeterLeDe, relancer, type JetDeTest } from '../engine/tests';
-import { drDesEffets, testStatePenaltyParts } from '../engine/conditions';
+import { COND, drDesEffets, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { armeDeTest } from '../engine/objetsDeTest.testkit';
+import { effectiveMovement, encumbrancePenalties } from '../engine/encumbrance';
+import { rachatsPortes } from '../engine/rachat';
+import { sansVoix, sonParvient } from '../engine/voix';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { castCommitZone } from './combatFlow';
+import { applyAttackResult, castCommitZone } from './combatFlow';
 import { contexteDeQuiSOppose } from './combat/triggeredTest';
+import { draineEtapes } from './cascade.testkit';
+import { jouerLeRachat } from './consumableFlow';
 import { actionDePlusOfferte } from './endTurnGuard';
+import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { auCombat, CAT, incanter, MORT_VIVANT, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 import type { Banc } from './banc.testkit';
 
@@ -193,8 +201,94 @@ describe('Ce que la cible subit ou charge', () => {
   });
 });
 
+describe('Les clauses sous un choix', () => {
+  /** Le Round suivant s'ouvre, les Tours de tous passés. */
+  const roundSuivant = ({ banc }: ReturnType<typeof auCombat>) => {
+    const depart = banc.getState().battle!.round;
+    for (let i = 0; i < 12 && banc.getState().battle!.round === depart; i++) { banc.getState().terminerLeTour(); draineEtapes(banc.getState); }
+    lancerLeRoundDu(banc);
+    draineEtapes(banc.getState);
+    expect(banc.getState().battle!.round).toBe(depart + 1);
+  };
+  const etats = (c: Combatant) => (c.conditions ?? []).map((e) => e.id);
+
+  it('Charme changeant, l’air mort : ni pas, ni Action, ni parole, les sens intacts (VDM 08 l.286)', () => {
+    const combat = lancer(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'charme-changeant', 'c', 'mort');
+    const c = combat.qui('c');
+    expect([effectiveMovement(c, CAT), !!sansVoix(c, CAT), !!c.loseNextAction, !!c.loseNextMovement, etats(c)]).toEqual([0, true, true, true, []]);
+    combat.banc.getState().terminerLeTour();
+    expect(combat.qui('c').activeEffects?.flatMap((e) => e.effects ?? []).map((e) => e.trigger)).toEqual(['onRoundStart']);
+  });
+
+  /** Chut ! sur `c`, un allié contigu et un tiers à l'écart. */
+  const chut = (forme: string) => {
+    const combat = auCombat({ id: 'c', x: 3, kind: 'heros' }, { id: 'loin', x: 8, kind: 'heros' });
+    combat.qui('l').characteristics['force-mentale'] = 40;
+    return choisir(combat, 'chut', 'c', forme);
+  };
+  const deplacer = ({ banc, qui }: ReturnType<typeof auCombat>, id: string, x: number) => { qui(id).pos = { x, y: 4 }; banc.setState({ battle: { ...banc.getState().battle! } }); };
+
+  it('Chut !, aucun son à l’intérieur : muet qui est dans l’aura, tant qu’il y est ; elle suit la cible (VDM 08 l.299-303)', () => {
+    const combat = chut('interieur');
+    const muets = () => ['l', 'c', 'loin'].filter((id) => sansVoix(combat.qui(id), CAT) !== null);
+    expect(muets()).toEqual(['l', 'c']);
+    deplacer(combat, 'c', 7);
+    expect(muets()).toEqual(['c', 'loin']);
+  });
+
+  it('Chut ! : ce qu’un son traverse selon la forme retenue (VDM 08 l.301-303)', () => {
+    const sons = (forme: string) => { const { qui } = chut(forme); return (['c>loin', 'loin>c', 'c>l'] as const).filter((p) => { const [de, vers] = p.split('>'); return sonParvient(qui(de), qui(vers)); }); };
+    expect([sons('sortie'), sons('entree'), sons('interieur')]).toEqual([['loin>c', 'c>l'], ['c>loin', 'c>l'], ['loin>c']]);
+  });
+
+  it('Chut ! : un ordre ne s’entend pas au travers', () => {
+    const ordres = (forme: string) => { const { banc, qui } = chut(forme); return alliesAPorteeDeVoix(banc.getState().scene, qui('c'), banc.getState().battle!.combatants).map((x) => x.id); };
+    expect([ordres('sortie'), ordres('entree'), ordres('interieur')]).toEqual([['l'], ['l', 'loin'], []]);
+  });
+
+  it('Chut ! : un coup de feu n’effraie pas au travers la bête Nerveuse (LDB 85 l.249)', () => {
+    const brises = (forme: string) => {
+      const { banc, qui } = chut(forme);
+      qui('loin').traits = [{ id: 'nerveux' }];
+      applyAttackResult(banc.getState, banc.setState, qui('c'), qui('l'), armeDeTest('pistolet'), { hit: false, attackerRoll: 72, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST });
+      draineEtapes(banc.getState);
+      return stacks(qui('loin'), COND.brise);
+    };
+    expect([brises('sortie'), brises('entree'), brises('interieur')]).toEqual([0, 3, 0]);
+  });
+
+  it('Chut ! ne prend pas sur qui ne le souhaite pas (VDM 08 l.299)', () => {
+    const { qui } = choisir(auCombat({ id: 'c', x: 3 }), 'chut', 'c', 'interieur');
+    expect(sansVoix(qui('c'), CAT)).toBeNull();
+  });
+
+  const cuirasse = () => auCombat({ id: 'c', x: 3, plus: { armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } } });
+  const armure = (c: Combatant) => Object.values(c.armour).reduce((n, v) => n + v, 0);
+
+  it('Inscription, le jet d’acide : le Point d’Armure tombe au bout de 10 Rounds (VDM 05 l.397)', () => {
+    const combat = choisir(cuirasse(), 'inscription', 'c', 'projeter');
+    expect(combat.qui('c').wounds.current).toBeLessThan(60);
+    for (let n = 0; n < 9; n++) roundSuivant(combat);
+    expect(armure(combat.qui('c'))).toBe(12);
+    roundSuivant(combat);
+    expect(armure(combat.qui('c'))).toBe(11);
+    expect(rachatsPortes(combat.qui('c'))).toEqual([]);
+  });
+
+  it('Inscription : l’acide enlevé à temps ne ronge rien', () => {
+    const combat = choisir(cuirasse(), 'inscription', 'c', 'projeter');
+    const [acide] = rachatsPortes(combat.qui('c'));
+    expect(acide.id).toBe('spells/inscription');
+    jouerLeRachat(combat.banc.getState, combat.banc.setState, combat.qui('c'), acide);
+    draineEtapes(combat.banc.getState, 1);
+    expect(rachatsPortes(combat.qui('c'))).toEqual([]);
+    for (let n = 0; n < 11; n++) roundSuivant(combat);
+    expect(armure(combat.qui('c'))).toBe(12);
+  });
+});
+
 describe('Plus de clause de règle en texte', () => {
-  it.each(['poids-des-annees', 'methode-essai-erreur', 'refraction-prismatique-de-habermas', 'intention-inspiree', 'traversee-rapide', 'amarante', 'plume-de-plomb', 'l-appel-de-vanhel'])(
+  it.each(['poids-des-annees', 'methode-essai-erreur', 'refraction-prismatique-de-habermas', 'intention-inspiree', 'traversee-rapide', 'amarante', 'plume-de-plomb', 'l-appel-de-vanhel', 'chut'])(
     '%s n’a plus de `narrative`', (id) => { expect(JSON.stringify(sort(id).effects)).not.toContain('"narrative"'); });
 
   it('Cautériser ne redit pas l’Inconscient que le Sort pose (LDB 48)', () => {

@@ -255,6 +255,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
+    case 'sonEtouffe': return { op: 'sonEtouffe', sens: 'interieur' };
     case 'sansVoix': return { op: 'sansVoix' };
     case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };

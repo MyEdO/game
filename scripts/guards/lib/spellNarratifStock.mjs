@@ -42,7 +42,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'caresse-maudite', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'cercueil-de-jade', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'chevaucher-l-obscurite', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'chut', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'coffre-en-bois', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'commander-la-legion', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'comprehension-parfaite', occurrence: 1 },

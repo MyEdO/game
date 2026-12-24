@@ -9723,17 +9723,54 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "ap",
-                    "amount": -1,
-                    "atHitLocation": true
+                    "op": "atExpiry",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "damageArmour",
+                            "atHitLocation": true
+                          }
+                        ]
+                      }
+                    },
+                    "durationRounds": 10,
+                    "effet": "acide-sur-l-armure"
                   },
                   {
-                    "op": "narrative",
-                    "text": "Inscription : Le jet est un *Projectile magique* avec Dégâts +2."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Inscription : Une attaque réussie détruit 1 Point d'Armure à la Localisation touchée si l'acide n'est pas enlevé au bout de 10 rounds."
+                    "op": "rachat",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "difficulty": "intermediaire",
+                        "label": "Enlever l’acide"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "acide-sur-l-armure"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    },
+                    "durationRounds": 10,
+                    "effet": "acide-sur-l-armure"
                   }
                 ]
               }
@@ -11763,64 +11800,137 @@
     "avant": "8a752f4252a4cfa2",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Quel silence imposer à la Zone d'Effet ?",
+        "options": [
           {
-            "kind": "choix",
-            "invite": "Quel silence imposer à la Zone d'Effet ?",
-            "options": [
-              {
-                "id": "sortie",
-                "label": "Aucun son ne s'en échappe",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Chut ! : Aucun son ne s'échappe de la Zone d'Effet, mais ils peuvent toujours y entrer."
-                      }
-                    ]
-                  }
+            "id": "sortie",
+            "label": "Aucun son ne s'en échappe",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
                 }
               },
-              {
-                "id": "entree",
-                "label": "Aucun son n'y entre",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Chut ! : Aucun son n'entre dans la Zone d'Effet, mais ceux produits à l'intérieur peuvent être entendus."
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "interieur",
-                "label": "Aucun son n'est produit à l'intérieur",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Chut ! : Aucun son n'est produit à l'intérieur de la Zone d'Effet."
-                      }
-                    ]
-                  }
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "aura",
+                      "rangeMeters": {
+                        "times": {
+                          "of": {
+                            "bonusOf": "force-mentale"
+                          },
+                          "factor": 0.5
+                        }
+                      },
+                      "affects": "chacun",
+                      "passive": [
+                        {
+                          "op": "sonEtouffe",
+                          "sens": "sortie"
+                        }
+                      ]
+                    }
+                  ]
                 }
               }
-            ]
+            }
+          },
+          {
+            "id": "entree",
+            "label": "Aucun son n'y entre",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "aura",
+                      "rangeMeters": {
+                        "times": {
+                          "of": {
+                            "bonusOf": "force-mentale"
+                          },
+                          "factor": 0.5
+                        }
+                      },
+                      "affects": "chacun",
+                      "passive": [
+                        {
+                          "op": "sonEtouffe",
+                          "sens": "entree"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "interieur",
+            "label": "Aucun son n'est produit à l'intérieur",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "aura",
+                      "rangeMeters": {
+                        "times": {
+                          "of": {
+                            "bonusOf": "force-mentale"
+                          },
+                          "factor": 0.5
+                        }
+                      },
+                      "affects": "chacun",
+                      "passive": [
+                        {
+                          "op": "sansVoix"
+                        },
+                        {
+                          "op": "sonEtouffe",
+                          "sens": "interieur"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
           }
         ]
       }

@@ -267,7 +267,7 @@ const doc = document(
           if (forme.duration != null && forme.duration.kind !== 'instant' && forme.duration.kind !== 'special') continue;
           const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [...forme.chemin, 'effects'], message });
           // #6043
-          if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry').next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
+          if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry' && n.durationRounds === undefined).next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
           // LRCC 23 l.245 ; VDM 11 l.280 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
           if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches' && !n.jusquADissipation && !n.jusquALaFinDuTourDuPorteur).next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf « jusquADissipation » ou « jusquALaFinDuTourDuPorteur ».');
           // #1695 ; #6723

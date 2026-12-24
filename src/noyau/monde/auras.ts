@@ -7,6 +7,7 @@
 import { campOf } from '../../engine/relations';
 import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
+import { valeurSansTirage } from '../../engine/formule';
 import type { PassiveMod } from '../../engine/ops';
 import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -48,7 +49,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
     if (isOutOfAction(src)) continue;
     for (const { aura, src: emetteur } of aurasEmises(src)) {
       const auMaitre = aura.affects === 'maitre';
-      const rangeM = aura.rangeMeters ?? bonusDe(src, aura.rangeChar!);
+      const rangeM = aura.rangeMeters !== undefined ? valeurSansTirage(aura.rangeMeters, src) : bonusDe(src, aura.rangeChar!);
       for (const c of combatants) {
         if ((c.id === src.id && aura.affects !== 'chacun') || isOutOfAction(c) || (auMaitre && c.id !== maitres.get(src.id))) continue;
         if (aura.sourceUnique && out.get(c.id)?.some((m) => memeSource(m.src, emetteur))) continue;
