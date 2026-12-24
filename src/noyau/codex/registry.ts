@@ -99,6 +99,7 @@ import { attackKindSchema } from '../../data/schemas/grammaire/valeurs';
 import { graviteSchema } from '../../data/schemas/grammaire/campagne';
 import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
+import { commandementsDe } from '../../engine/magic';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { garanti } from '../../lib/garanti';
 import { rangeeDuSigne } from '../../engine/creation';
@@ -2129,10 +2130,12 @@ const CODEX_SPECS = {
       sub: c.title,
       sections: sections(
         chips(tr('codex.fiche.aspectDe'), c.aspectDe ? [idRefRow('gods', c.aspectDe.id, undefined, undefined, cat)] : []),
+        { title: tr('codex.fiche.commandements'), rows: commandementsDe(c.id, cat).map((k) => ({ t: 'kv' as const, k: k.label, v: tr('codex.fiche.peche', { n: k.peche }) })) },
         chips(tr('codex.fiche.benedictions'), c.blessings.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
+        chips(tr('codex.fiche.benedictionsAuChoix'), c.prieresAuChoix ? [{ t: 'text', text: tr('codex.fiche.parTalentDePriere', c.prieresAuChoix) }] : []),
         chips(tr('codex.fiche.miracles'), c.miracles.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.sortsDuChaos'), (c.chaosSpells ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),
-        chips(tr('codex.fiche.competencesAssociees'), (c.associatedSkills ?? []).map((id) => idRefRow('skills', id, undefined, undefined, cat))),
+        chips(tr('codex.fiche.competencesAssociees'), c.associatedSkills.map((id) => idRefRow('skills', id, undefined, undefined, cat))),
       ),
     }, cat)),
   },

@@ -11222,6 +11222,65 @@
     "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83)."
   },
   {
+    "id": "legitime-defense",
+    "type": "regles",
+    "label": "Légitime défense",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "c-est-un-peche",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "732909d851855861"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 217,
+      "note": "LDB 40 l.29"
+    },
+    "condition": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "relation",
+          "who": "target",
+          "is": "hostile"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "inconscient"
+            },
+            "op": ">",
+            "value": 0
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "surpris"
+            },
+            "op": ">",
+            "value": 0
+          }
+        }
+      ]
+    },
+    "maison": "Plusieurs dieux admettent la violence en légitime défense (LDB 29 l.41 ; LDB 31 l.36 ; LDB 33 l.47) sans que le livre la définisse : le prêtre se défend quand sa victime est du camp hostile, consciente et sur ses gardes. S’en prendre à un allié, à un neutre, à un Inconscient ou à un Surpris n’est jamais se défendre."
+  },
+  {
     "id": "chasse-a-l-homme",
     "type": "regles",
     "label": "La chasse à l’homme",

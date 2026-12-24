@@ -435,7 +435,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
 });
 
 describe('createHero — sorts de Magie mineure par id (LDB 10 l.714)', () => {
-  const sorcier = (pettySpells: string[]) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'sorcier', label: 'S', seed: 3, careerTalent: { id: 'magie-mineure' }, pettySpells }, cat);
+  const sorcier = (sortsChoisis: string[]) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'sorcier', label: 'S', seed: 3, careerTalent: { id: 'magie-mineure' }, sortsChoisis }, cat);
   it('un sort mineur choisi est appris par son id', () => {
     expect(sorcier(['alerte']).spells).toContain('alerte');
   });

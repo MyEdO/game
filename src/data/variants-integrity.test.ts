@@ -37,6 +37,7 @@ import * as symptomsDef from './schemas/defs/symptoms';
 import * as drunkennessDef from './schemas/defs/drunkenness';
 import * as oupsDef from './schemas/defs/oups';
 import * as activitiesDef from './schemas/defs/activities';
+import * as godsDef from './schemas/defs/gods';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -89,6 +90,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [drunkennessDef.file, [...drunkennessDef.cles]],
   [oupsDef.file, [...oupsDef.cles]],
   [activitiesDef.file, [...activitiesDef.cles]],
+  [godsDef.file, [...godsDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -312,6 +314,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
   [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
   [activitiesDef.file, activitiesDef.VARIANT_RESOLVED_FIELDS],
+  [godsDef.file, godsDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */

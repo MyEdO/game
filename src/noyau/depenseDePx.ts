@@ -16,7 +16,7 @@ import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires'
 import { ligneDuHeros, niveauVise, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import { talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
-import { eligibleTalent, spellCost, verdictApprentissage } from '../engine/grimoire';
+import { eligibleTalent, spellCost, talentRepris, verdictApprentissage } from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -102,7 +102,7 @@ export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts:
 }
 
 /** Refus d'apprendre le sort `spellId` : sort introuvable, déjà connu ou inapprenable, PX (remise `opts` comprise,
- *  `prixDuSort`), puis Maxi du Talent de Magie du Chaos qui le paie (LDB 10 l.704-708) — ou `null`. Verdict UNIQUE
+ *  `prixDuSort`), puis Maxi du Talent qui se reprend à chaque sort (`talentRepris`) — ou `null`. Verdict UNIQUE
  *  d'`acheterLeSort` et de son offre (`gesteDAchatDuSort`) ; le combat se refuse à part (`refusDepensePx`). */
 export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { discountXp?: number } = {}, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const sp = entreeDe('spells', spellId, cat);
@@ -112,7 +112,7 @@ export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { disc
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
   const talent = eligibleTalent(hero, sp, cat)!;
-  return talent.kind === 'chaos' && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
+  return talentRepris(talent.talentId, cat) && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
 }
 
 /** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */

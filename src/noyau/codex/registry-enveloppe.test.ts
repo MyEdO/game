@@ -101,7 +101,7 @@ const CLES: Record<string, string> = {
   "psychologie": 'bbc92b778bdff0c9',
   "domains": 'de1aa7f76f613e28',
   "spells": '5837eb6693a3d9e3',
-  "gods": 'e4610b46055d1cf2',
+  "gods": '5e3143486cd735bd',
   "ventsTourbillonnants": 'cc7975018f78a439',
   "creatures": '8e0b815c42656405',
   "traits": '5837eb6693a3d9e3',

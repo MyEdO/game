@@ -6595,6 +6595,43 @@
     },
     "grantGroups": [
       "veritables-fideles"
+    ],
+    "baremeDesSorts": {
+      "offerts": 1,
+      "px": 100,
+      "bande": 1
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "invoke-deity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "0299e9b9d1b2c62a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.346-358"
+        },
+        "baremeDesSorts": {
+          "offerts": 1,
+          "px": 100,
+          "bande": 5,
+          "bandes": 5
+        }
+      }
     ]
   },
   {
@@ -7027,7 +7064,45 @@
     },
     "combat": {
       "castingKind": "arcane"
-    }
+    },
+    "baremeDesSorts": {
+      "px": 100,
+      "bande": {
+        "bonusOf": "intelligence"
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "arcane-magic-lore",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "cde7441f45a3c866"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.33-43"
+        },
+        "baremeDesSorts": {
+          "offerts": 1,
+          "px": 100,
+          "bande": 5,
+          "bandes": 5
+        }
+      }
+    ]
   },
   {
     "id": "magie-du-chaos",
@@ -7048,7 +7123,45 @@
     "combat": {
       "castingKind": "chaos"
     },
-    "grantSpecGroups": true
+    "grantSpecGroups": true,
+    "baremeDesSorts": {
+      "offerts": 1,
+      "parPrise": true,
+      "px": 100
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "chaos-magic-lore",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "c8f84b69777e27bc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.117-129"
+        },
+        "max": 1,
+        "baremeDesSorts": {
+          "offerts": 1,
+          "px": 100,
+          "bande": 5,
+          "bandes": 5
+        }
+      }
+    ]
   },
   {
     "id": "magie-mineure",
@@ -7081,7 +7194,48 @@
     },
     "combat": {
       "castingKind": "mineure"
-    }
+    },
+    "baremeDesSorts": {
+      "offerts": {
+        "bonusOf": "force-mentale"
+      },
+      "px": 50,
+      "bande": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "petty-magic",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "c28f94bd8fd48d78"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.468-480"
+        },
+        "baremeDesSorts": {
+          "offerts": 3,
+          "px": 50,
+          "bande": 5,
+          "bandes": 5
+        }
+      }
+    ]
   },
   {
     "id": "magnum-opus",

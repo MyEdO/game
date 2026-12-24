@@ -61,7 +61,7 @@ describe('emblème des porteurs (#3155)', () => {
     const cat = composer({ ...BIBLIOTHEQUE, 'factions.json': [
       { type: 'factions', id: GUILDE, label: 'La guilde', source: { book: 'livre-de-base', page: 1 }, embleme: taureau },
     ], 'gods.json': [...BIBLIOTHEQUE['gods.json'] as object[],
-      { type: 'gods', id: 'culte-de-test', label: 'Culte de test', source: { book: 'livre-de-base', page: 1 }, blessings: [], miracles: [], embleme: crane },
+      { type: 'gods', id: 'culte-de-test', label: 'Culte de test', source: { book: 'livre-de-base', page: 1 }, blessings: [], miracles: [], associatedSkills: ['priere'], embleme: crane },
     ] }, { regles: {} });
     const pretre = combattantDeTest({ id: 'pretre', talents: [{ talentId: 'beni', spec: 'culte-de-test', times: 1 }] });
     expect(emblemeDe(pretre, cat)).toEqual(crane);

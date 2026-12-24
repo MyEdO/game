@@ -194,6 +194,9 @@ export interface EnemyTurnInput {
   /** La cible que le geste d'attaque du joueur a refusée à une décision précédente du tour : ni mêlée ni tir sur elle.
    *  ABSENT = aucune. */
   attaqueRetenue?: (cibleId: string) => boolean;
+  /** La cible dont le dieu de l'acteur le détourne, une autre lui restant : ni attaque, ni sort, ni approche. Posé par
+   *  l'appelant ; ABSENT = aucune. LDB 40 l.25-31 */
+  cibleInterdite?: (cibleId: string) => boolean;
   /** L'attaque de l'arme `w` sur `cible` que la porte d'attaque du joueur refuse (`firedAttackBlock` : munition, portée
    *  minimale, arc, effectif, arme qui entrave, attaque interdite). Posé par l'appelant ; ABSENT = aucun refus. */
   attaqueRefusee?: (w: Weapon, cible: Combatant) => boolean;
@@ -1290,8 +1293,9 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // MÊLÉE + APPROCHE — UN vivier hate-restreint (LDB 21) ; MÊLÉE pour les cibles au contact, APPROCHE
   // (suspendue en PRÉPARATION) pour les cibles non attaquables ce tour.
   const heldInMelee = hasRanged && adjacentFoes.length > 0;
-  const here = heldInMelee ? adjacentFoes : heroes.filter(meleeReachableNow);
-  const baseVivier = here.length ? here : heroes;
+  const permise = (t: Combatant): boolean => !input.cibleInterdite?.(t.id);
+  const here = (heldInMelee ? adjacentFoes : heroes.filter(meleeReachableNow)).filter(permise);
+  const baseVivier = here.length ? here : heroes.filter(permise);
   const vivier = restrict(fpick ? [fpick] : baseVivier);
   // Estimation d'attaque pour scorer une cible (utilité d'arme de mêlée si on en a une, sinon menace seule
   // — un caster hors de portée qui s'approche n'a pas de dégât d'arme mais score la menace/fragilité).
@@ -1399,6 +1403,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // TRACE (DEV gated) : classement des candidats (top 8 par utilité décroissante) = l'« intention » du tour.
   if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
+    && !input.cibleInterdite?.(c.targetId)
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)));
   const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells)) : jouables);
   if (chosen) return { action: chosen.action, utilite: chosen.utility };

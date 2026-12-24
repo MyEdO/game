@@ -31,6 +31,16 @@ export interface VolleyShot {
   reload: number;
 }
 
+/** Qui sert la pièce `poste` parmi l'équipage `crew` : son tireur (`VolleyShot.tireur`), ses servants, et si l'équipage
+ *  abstrait la sert ; `null` d'une pièce que nul ne sert. MDG 14 l.39 */
+export function equipeDeLaPiece(poste: ShipPoste, crew: Combatant[], merScale = false): { tireur: Combatant; servants: Combatant[]; abstract: boolean } | null {
+  const parId = (id: string | undefined): Combatant | undefined => crew.find((c) => c.id === id);
+  const servants = exposedCrew((poste.crewIds ?? []).map(parId).filter((c): c is Combatant => !!c));
+  const abstraits = merScale && !servants.length ? exposedCrew(crew) : [];
+  if (!servants.length && !abstraits.length) return null;
+  return { tireur: parId(poste.crewIds?.[0]) ?? [...servants, ...abstraits][0], servants, abstract: abstraits.length > 0 };
+}
+
 /**
  * Résout la volée d'une bordée. `firingShip` = navire tireur ; `postes` = pièces du bord qui porte ;
  * `dr` = DR partagé du Test d'équipage ; `success` = ce Test est-il réussi (`crewTestSuccess`, MDG 14 l.13) ;
@@ -44,16 +54,13 @@ export function resolveVolley(
   opts: { merScale?: boolean } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): VolleyShot[] {
-  const byId = new Map(crew.map((c) => [c.id, c] as const));
-  const shipCrew = exposedCrew(crew);
   const shots: VolleyShot[] = [];
   for (const poste of postes) {
-    const servants = exposedCrew((poste.crewIds ?? []).map((id) => byId.get(id)).filter((c): c is Combatant => !!c));
-    const abstract = !!opts.merScale && !servants.length && shipCrew.length > 0; // MDG 14 l.39
-    if (!servants.length && !abstract) continue;
+    const servie = equipeDeLaPiece(poste, crew, opts.merScale);
+    if (!servie) continue;
+    const { tireur, servants, abstract } = servie;
     let weapon = mannedPosteWeapon(firingShip, poste, cat);
     if (!weapon) continue;
-    const tireur = byId.get((poste.crewIds ?? [])[0]) ?? (abstract ? shipCrew[0] : servants[0]);
     const ammo = loadedAmmo((id) => entreeDe('trappings', id, cat), tireur, weapon, cat);
     if (ammo) weapon = weaponWithAmmo(weapon, ammo, cat);
     const presents = abstract ? crewedTeamIndice(weapon, cat) : servants.length;

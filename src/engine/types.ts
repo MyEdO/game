@@ -608,7 +608,7 @@ export interface CastPenalty {
 export type EffectSourceKind =
   | 'sort' | 'priere' | 'talent' | 'trait' | 'objet' | 'qualite' | 'maladie' | 'symptome'
   | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle' | 'regleOptionnelle'
-  | 'jeuDeTaverne' | 'action' | 'domaine' | 'motivation' | 'ambition' | 'jauge'
+  | 'jeuDeTaverne' | 'action' | 'domaine' | 'motivation' | 'ambition' | 'jauge' | 'dieu'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
   | 'imparfaite';
 
@@ -620,7 +620,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   sort: 'spells', priere: 'spells', talent: 'talents', trait: 'traits', objet: 'trappings',
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
-  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges',
+  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', motivation: 'motivations', dieu: 'gods', ambition: 'sortesDAmbition', jauge: 'jauges',
   imparfaite: 'imparfaiteRows',
 } as const satisfies Record<EffectSourceKind, string>;
 
@@ -1937,9 +1937,12 @@ export interface Combatant {
    *  premier pas d'horloge qui la voit (`releverLesCadences`, `noyau/clockHooks.ts`) ; un effet actif porte la sienne
    *  (`ActiveEffect.cadenceDepuis`). */
   cadences?: Record<string, number>;
-  /** La minute où chaque acte de sa Motivation a payé pour la dernière fois, par clé (`ActeReconnu`), tant que sa période
-   *  court (`payerLActe`, `noyau/triggeredEffects.ts`). LDB 17 l.83 */
+  /** La minute où chaque acte reconnu a payé pour la dernière fois, par clé (`ActeReconnu`), tant que sa période court
+   *  (`payerLActe`, `noyau/triggeredEffects.ts`). LDB 17 l.83 ; LDB 40 l.25-31 */
   actesReconnus?: Record<string, number>;
+  /** Les commandements que le porteur, averti, a choisi d'enfreindre, par clé et par victime
+   *  (`cleDuConsentement`), jusqu'à l'acte accompli ou abandonné. LDB 40 l.25-31 */
+  infractionsConsenties?: string[];
   /** Faim (LDB 18 l.337-343) : jours sans manger, Tests tentés (−10 cumulatif), échecs (malus de
    *  caracs lus par `hungerCharPenalties`). Absent = nourri. Entretien quotidien : `dailyFoodUpkeep`. */
   hunger?: import('./provisions').HungerState;

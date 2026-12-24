@@ -4,7 +4,7 @@
  */
 import { RNG, roll, totalDuDe, type DiceSpec } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex, type DeDeTable } from './tables';
-import { CharKey, CHAR_KEYS, Characteristics, Combatant, type CouleursDesYeux, type HeroDetails, type ReferenceDeCouleur } from './types';
+import { CharKey, CHAR_KEYS, Characteristics, type CouleursDesYeux, type HeroDetails, type ReferenceDeCouleur } from './types';
 import { Money, gainDeStatut, enPieces, type Status } from './money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -20,7 +20,6 @@ import {
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RaisonDuRefus } from './journal';
-import { bonus, caracDeProfil } from './characteristics';
 
 // Bonus de PX des choix aléatoires acceptés.
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91
@@ -231,14 +230,4 @@ export function applyStarOps(starId: string, chars: Characteristics, caracs: rea
     if (op.op === 'charMod' && caracs.includes(op.characteristic)) chars[op.characteristic] += op.mod;
     else if (op.op === 'grantTalent') addTalent(op.talent, k);
   });
-}
-
-/** Quota de Sorts de Magie mineure INCLUS AU TALENT (LDB 10 l.714 : « vous mémorisez… un nombre de
- *  Sorts égal à votre Bonus de Force Mentale ») — 0 sans un Talent de `castingKind:'mineure'`
- *  (Magie mineure/Béni…) parmi ceux du héros. Le BFM passe par `caracDeProfil` (source unique des
- *  +5 de Talent), jamais une relecture manuelle des Caractéristiques brutes. Fonction PURE partagée
- *  par `createHero`, les sorts d'un PNJ (`sortsDuPnj`) et le créateur joueur (`src/noyau/creation/brouillon.ts`). */
-export function pettySpellQuotaFor(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!(hero.talents ?? []).some((t) => entreeDe('talents', t.talentId, cat)?.combat?.castingKind === 'mineure')) return 0;
-  return bonus(caracDeProfil(hero, 'force-mentale', cat));
 }

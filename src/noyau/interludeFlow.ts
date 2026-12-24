@@ -276,7 +276,9 @@ import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTe
 import { ritualReduction } from '../engine/grimoire';
 import { focusSkillFor, consumeMalepierre } from '../engine/magic';
 import { crochetsDeCorruption } from './corruptionFlow';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { accomplirLActe, jouerLAugmentation, jouerLIssueDuTest } from './triggeredEffects';
+import { retenuParLInfraction } from './infraction';
+import type { FaitAccompli } from '../engine/actesReconnus';
 import { applyMiscast } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { depenserPx, jouerAchatDeProgression } from './partyFlow';
@@ -1976,6 +1978,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
   payerLeTuteur(get, set, h.id, tuteur, source);
   depenserDesActivites(get, set, heroId, def);
   get().ecrireAuJournal(entreeDeFait(h, faitDAcquis(h, opt.kind === 'caracteristique' ? { quoi: 'caracteristique', caracteristique: { id: opt.id } } : { quoi: 'competence', competence: { id: opt.id, ...(opt.spec === undefined ? {} : { spec: opt.spec }) } }, true), source));
+  if (opt.kind === 'caracteristique') accomplirLActe(get, set, heroId, (c) => jouerLAugmentation(get, set, c, opt.id));
 }
 
 /** Ce que le tuteur d'une Activité enseigne : un Talent, ou l'option d'Entraînement (`cleDEntrainement`). */
@@ -2409,12 +2412,19 @@ export function creerActionsDInterlude(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
+/** Ce qu'accomplirait `heros` à pratiquer l'Activité composée `c` : elle, et l'Augmentation qu'elle lui donne. LDB 40 l.25-31 */
+export function faitsDeLaPratique(heros: Combatant, c: CompositionDActivite, cat: Catalogue): FaitAccompli[] {
+  const augmente = c.entrainement === undefined ? undefined : optionDEntrainement(heros, c.entrainement, cat);
+  return [{ trigger: 'onActivite', activite: c.activite }, ...(augmente?.kind === 'caracteristique' ? [{ trigger: 'onAugmentation', caracteristique: augmente.id } as const] : [])];
+}
+
 /** Pratique l'Activité `c` que compose le héros `heroId`, que le choix `pratiquer` a jugée (`refusDeLaComposition`) :
  *  engage l'ouvrage d'Artisanat qu'il n'a pas en cours, suit l'Entraînement, sinon ouvre l'Activité sur ses cibles.
  *  LDB 23 l.5 */
 function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite): void {
   const def = activiteALaPeriode(get(), heroId, garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée'));
   const heros = garanti(herosDeLInterlude(get()).find((h) => h.id === heroId), heroId, 'héros de l’interlude');
+  if (retenuParLInfraction(get, set, heros, faitsDeLaPratique(heros, c, get().catalogue), { verbe: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, heroId] })) return;
   if (def.flow) {
     // L'entrée d'offre se prend par le cœur de l'offre, qui paie le prix de la composition, portée par le héros qui la
     // pratique ; puis elle se décompte de son budget. LDB 23 l.5, l.197 ; `docs/plans/2026-12-01-lieu-unique.md` § 7.4

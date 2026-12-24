@@ -1805,6 +1805,12 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
+/** Le geste qu'une étape retient et rejoue par son verbe : celui du joueur, ou un commit de clic de la machinerie. */
+export interface GesteRetenu {
+  verbe: keyof import('./actionsDuNoyau').ActionsDuNoyau | keyof import('./machinerieDuNoyau').MachinerieDuNoyau;
+  args: import('./etat').ValeurJson[];
+}
+
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -1836,6 +1842,7 @@ export interface CascadeStepMeta {
     | FreeAttackFreeze
     | readonly import('./etatsDesLieux').FretDuPrix[]
     | GameOp[]
+    | GesteRetenu
     | IdentitesDuChoix
     | IssueDeTest
     | import('../engine/rest').JourneeVecue
@@ -1947,6 +1954,9 @@ export interface CascadeStepMeta {
   colonnes?: ColonnesDeMutation;
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 14 l.163-165 */
   bande?: import('../engine/relations').Camp;
+  /** Le geste que retient l'étape `infraction`, et ce que persister consent (`cleDuConsentement`). LDB 40 l.25-31 */
+  geste?: GesteRetenu;
+  consentements?: string[];
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;

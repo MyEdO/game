@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { gods, cultIds, blessingsOf, miraclesOf, findGodById, godLabel } from './index';
+import { gods, cultIds, blessingsOf, miraclesOf, findGodById, godLabel, SPEC_SOURCES } from './index';
+import { validateDataset } from './schemas/validate';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { slugId } from './schemas/slug';
 
 /** Invariants STRUCTURELS du dataset, joués sur TOUTES les entrées (la donnée est éditable au Codex). Trois familles :
- *  les dieux À PRIÈRES (LDB 41-42 + NADJ — six Bénédictions chacun), leurs ASPECTS (DSLF 005 l.3), cultes rattachés à
+ *  les dieux À PRIÈRES (LDB 41-42 + NADJ : six Bénédictions chacun, ou celles que le fidèle choisit à son nombre,
+ *  `prieresAuChoix`, ADE3 53 l.13-15), leurs ASPECTS (DSLF 005 l.3), cultes rattachés à
  *  leur dieu par `aspectDe`, qui n'ont que leurs Miracles (DSLF 016 l.37) quand le prêtre bénit au nom du dieu
  *  (DSLF 016 l.31), et les fiches de SAVEUR (dieux nains/elfes/halflings LDB 36-39, provinciaux LDB 24, Puissances de
  *  la Ruine), « sans Bénédictions ni Miracles » (LDB 37 l.17 ; LDB 36 l.9). */
@@ -24,6 +27,24 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
   it('dieu à Miracles = dieu à prières : six Bénédictions chacun (LDB 41 « reçoit les SIX »)', () => {
     for (const g of dieux.filter((x) => x.miracles.length > 0)) expect(g.blessings, g.id).toHaveLength(6);
   });
+  it('dieu à Bénédictions au choix : le nombre choisi tient dans la liste, aucun Miracle, et Invocation l’offre aussi (ADE3 53 l.13-15)', () => {
+    const auChoix = dieux.filter((g) => g.prieresAuChoix);
+    expect(auChoix.length).toBeGreaterThan(0);
+    for (const g of auChoix) {
+      const { beni, invocation } = g.prieresAuChoix!;
+      expect(g.blessings.length, g.id).toBeGreaterThan(beni + invocation);
+      expect(g.miracles, g.id).toEqual([]);
+      expect(SPEC_SOURCES.cultMiracles.pool(), g.id).toContain(g.id);
+      expect(SPEC_SOURCES.cultBlessings.pool(), g.id).toContain(g.id);
+    }
+  });
+  it('un dieu sans Compétences associées se refuse à la donnée (LDB 40 l.61, l.70)', () => {
+    const sans = { id: 'dieu-de-test', type: 'gods', label: 'Dieu de test', blessings: [], miracles: [], source: { book: 'livre-de-base', page: 202 } };
+    const juge = (dieu: object) => validateDataset('gods.json', [dieu], catalogueDuProcessus());
+    expect(juge({ ...sans, associatedSkills: ['savoir'] })).toBeNull();
+    expect(juge(sans)).toContain('Compétences associées');
+    expect(juge({ ...sans, associatedSkills: [] })).toContain('Compétences associées');
+  });
   it('aspect : ses Miracles, aucune Bénédiction, rattaché à un dieu (pas un aspect) qui porte les Bénédictions (DSLF 016 l.31, l.37)', () => {
     for (const a of aspects) {
       expect(a.blessings, a.id).toEqual([]);
@@ -40,7 +61,7 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
   });
   it('cultIds() = cultes à Bénédictions, choix « Béni (Au choix) » : les dieux à prières, jamais un aspect', () => {
     expect(cultIds()).toEqual(gods.filter((g) => g.blessings.length > 0).map((g) => g.id).sort());
-    expect(cultIds()).toEqual(dieux.filter((g) => g.miracles.length > 0).map((g) => g.id).sort());
+    expect(cultIds()).toEqual(dieux.filter((g) => g.miracles.length > 0 || g.prieresAuChoix).map((g) => g.id).sort());
   });
   it('façade : blessingsOf/miraclesOf rendent les IDS de sort du culte, godLabel son libellé ; culte inconnu → [] / l’id', () => {
     for (const g of gods) {

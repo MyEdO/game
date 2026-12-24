@@ -192,18 +192,19 @@ function apercuDuSort(p: Entite, nature: string, vers: 'droite' | 'bas'): string
 }
 
 /** L'aperçu de la cible survolée (`combat.apercu`) : son nom, ses Blessures en jauge, l'arme et le jet d'attaque qu'il
- *  prépare (son seuil, chacun de ses modificateurs), chaque autre fait en ligne, sa note au pied. */
+ *  prépare (son seuil, chacun de ses modificateurs), chaque autre fait en ligne, ce qu'il coûte à la foi de l'attaquant, sa note au pied. */
 function apercuDeLaCible(p: Entite): string {
   const pv = p.elements.find((e) => e.type === 'jauge');
   const arme = p.elements.find((e) => e.type === 'ligne' && e.id === 'arme');
   const note = p.elements.find((e) => e.type === 'ligne' && e.id === 'note');
+  const infraction = p.elements.find((e) => e.type === 'ligne' && e.id === 'infraction');
   const lignes = p.elements.map((e) => {
     if (e.type === 'jet') {
       return regle({ libelle: esc(e.libelle), valeur: esc(e.cible ?? ''), variante: 'tabulaire', etat: 'seuil' })
         + e.modificateurs.map((m) => regle({ libelle: esc(m.libelle), valeur: esc(m.valeur ?? ''), variante: 'tabulaire', format: enNombre(m.valeur ?? '') })).join('');
     }
     return e.type === 'puce' ? regle({ libelle: esc(e.libelle), valeur: esc(e.valeur ?? ''), variante: 'tabulaire', format: enNombre(e.valeur ?? '') }) : '';
-  }).join('');
+  }).join('') + (infraction?.type === 'ligne' ? glose({ texte: esc(infraction.texte), variante: 'avertissement' }) : '');
   return `<div id="apercu-cible">${apercuDuTour({ nom: esc(p.nom), nature: MOTS.cible, corps: corpsDuTour({
     pv: pv?.type === 'jauge' ? `${jauge(pv.courant / pv.max, { taille: 'forte' })}<b>${pv.courant} / ${pv.max}</b>` : '',
     titre: `${MOTS.attaque}${arme?.type === 'ligne' ? `${separateur()}${esc(arme.texte)}` : ''}`, lignes, pied: note?.type === 'ligne' ? `${esc(note.texte)}. ${MOTS.confirmer}` : '',

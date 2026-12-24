@@ -10,7 +10,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "commandement",
+      "intuition",
+      "savoir"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Toute création, les cieux » et des Adorateurs « Dirigeants, juges, juristes »."
   },
   {
     "id": "atharti",
@@ -23,7 +29,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "charme",
+      "emprise-sur-les-animaux",
+      "representation"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Plaisir, séduction, serpents » et des Adorateurs « Hédonistes, racoleurs »."
   },
   {
     "id": "bogenauer",
@@ -36,7 +48,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "ramer",
+      "natation",
+      "marchandage"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de la Sphère « Rivière Bögen » et des Adorateurs « Bateliers, marchands »."
   },
   {
     "id": "borchbach",
@@ -49,7 +67,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "charme",
+      "commandement",
+      "subornation"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de la Sphère « Rhétorique » et des Adorateurs « Agitateurs, politiciens, juristes »."
   },
   {
     "id": "clio",
@@ -62,7 +86,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "savoir",
+      "recherche",
+      "langue"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de la Sphère « Histoire » et des Adorateurs « Érudits »."
   },
   {
     "id": "deesse-araignee",
@@ -107,7 +137,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "intuition",
+      "guerison",
+      "ragot"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de la Sphère « Femmes » et du culte secret des villages."
   },
   {
     "id": "esmeralda",
@@ -120,7 +156,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "metier",
+      "charme",
+      "resistance-a-l-alcool"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Terre, foyer, hospitalité » et des Offrandes « Nourriture, feu, confort »."
   },
   {
     "id": "evawn",
@@ -167,7 +209,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "ramer",
+      "natation",
+      "marchandage",
+      "survie-en-exterieur"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de la Sphère « Fleuve Reik » et des Adorateurs « Marchands, mariniers, pêcheurs »."
   },
   {
     "id": "grimnir",
@@ -180,7 +229,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "calme",
+      "resistance",
+      "intimidation"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Guerrier, courage » et des Adorateurs « Soldats, tueurs »."
   },
   {
     "id": "grungni",
@@ -193,7 +249,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "metier",
+      "evaluation",
+      "resistance"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Exploitation minière, travail des métaux, travail de la pierre » et des Adorateurs « Artisans, mineurs »."
   },
   {
     "id": "handrich",
@@ -227,6 +289,24 @@
         "page": 47,
         "quote": "Priests of Handrich can access the following Blessings"
       }
+    ],
+    "associatedSkills": [
+      "marchandage",
+      "evaluation",
+      "charme",
+      "intuition"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de son commerce et des vertus qu’il prise, esprit et négoce (ADE3 31). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (ADE3 31 l.25).",
+    "commandements": [
+      {
+        "id": "rumeurs",
+        "label": "Répandre des rumeurs",
+        "trigger": "onActivite",
+        "activites": [
+          "campagne-de-rumeurs"
+        ],
+        "peche": 1
+      }
     ]
   },
   {
@@ -240,7 +320,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "savoir",
+      "recherche",
+      "langue"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Sagesse, connaissance, apprentissage » et des Adorateurs « Érudits, mages »."
   },
   {
     "id": "hyacinthe",
@@ -253,7 +339,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "guerison",
+      "charme",
+      "resistance-a-l-alcool"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Naissance, fertilité, sexe » et des Adorateurs « Sages-femmes, femmes enceintes, fêtards »."
   },
   {
     "id": "isha",
@@ -266,7 +358,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "guerison",
+      "soin-aux-animaux",
+      "survie-en-exterieur"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Fertilité, vie » et des Adorateurs « Populations rurales »."
   },
   {
     "id": "josias",
@@ -279,7 +377,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "soin-aux-animaux",
+      "dressage",
+      "conduite-d-attelage",
+      "metier"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Agriculture, animaux domestiques » et des Adorateurs « Fermiers, bergers, jardiniers »."
   },
   {
     "id": "katya",
@@ -292,7 +397,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 203
-    }
+    },
+    "associatedSkills": [
+      "charme",
+      "representation",
+      "divertissement"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de la Sphère « Beauté désarmante » et des Adorateurs « Racoleurs, amoureux »."
   },
   {
     "id": "khaine",
@@ -305,7 +416,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "discretion",
+      "intimidation"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Guerre, sang versé, violence » et du meurtre patient que prise son culte (ADE3 40)."
   },
   {
     "id": "khorne",
@@ -322,7 +439,13 @@
     },
     "grantGroups": [
       "khorne"
-    ]
+    ],
+    "associatedSkills": [
+      "corps-a-corps",
+      "intimidation",
+      "resistance"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de son Épithète « Dieu de la Rage » et de son nom de « dieu du Sang »."
   },
   {
     "id": "kurnous",
@@ -335,7 +458,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "pistage",
+      "survie-en-exterieur",
+      "projectiles",
+      "emprise-sur-les-animaux"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Animaux, régions sauvages, chasse » et des Adorateurs « Chasseurs, hommes des bois »."
   },
   {
     "id": "mabyn",
@@ -430,7 +560,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "voile",
+      "natation",
+      "orientation"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de la Sphère « Océans » et des Adorateurs « Tous les peuples liés à la mer »."
   },
   {
     "id": "morai-heg",
@@ -443,7 +579,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "intuition",
+      "calme",
+      "perception"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Mort, destin, corbeaux » et des Adorateurs « Les endeuillés »."
   },
   {
     "id": "morr",
@@ -530,7 +672,117 @@
       "corps-a-corps",
       "projectiles"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Stratégie martiale » et des Adorateurs « stratèges »."
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Stratégie martiale » et des Adorateurs « stratèges ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (LDB 28 l.37-41 ; AA 06 l.223).",
+    "commandements": [
+      {
+        "id": "sans-defense",
+        "label": "Frapper un ennemi sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "inconscient"
+              },
+              "op": ">",
+              "value": 0
+            },
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "humain"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "nain"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "elfe"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "halfling"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "chaos"
+                }
+              }
+            }
+          ]
+        },
+        "peche": 3
+      },
+      {
+        "id": "neutre",
+        "label": "S’en prendre à qui ne se bat pas",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "relation",
+              "who": "target",
+              "is": "neutre"
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "vol",
+        "label": "Voler ou extorquer",
+        "trigger": "onActivite",
+        "activites": [
+          "extorsion",
+          "vol-a-la-tire",
+          "cambriolage",
+          "grand-larcin"
+        ],
+        "peche": 1
+      }
+    ]
   },
   {
     "id": "nurgle",
@@ -550,7 +802,13 @@
     },
     "grantGroups": [
       "nurgle"
-    ]
+    ],
+    "associatedSkills": [
+      "resistance",
+      "calme",
+      "guerison"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de son Épithète « Dieu du Désespoir » et des maladies qu’il répand."
   },
   {
     "id": "quinsberry",
@@ -563,7 +821,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "savoir",
+      "recherche",
+      "langue"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Connaissance, tradition ancestrale » et des Adorateurs « Érudits »."
   },
   {
     "id": "ranald",
@@ -608,7 +872,62 @@
       "pari",
       "charme"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Duperie, voleurs, chance » et des Adorateurs « Voleurs, parieurs »."
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Duperie, voleurs, chance » et des Adorateurs « Voleurs, parieurs ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (LDB 29 l.40-41).",
+    "commandements": [
+      {
+        "id": "violence",
+        "label": "S’en prendre à autrui hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "sans-defense",
+        "label": "Frapper une victime sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "condition": "inconscient"
+          },
+          "op": ">",
+          "value": 0
+        },
+        "peche": 3
+      },
+      {
+        "id": "denonciation",
+        "label": "Livrer autrui aux autorités",
+        "trigger": "onActivite",
+        "activites": [
+          "rejoindre-la-guilde-des-chasseurs"
+        ],
+        "peche": 2
+      }
+    ]
   },
   {
     "id": "ranald-le-joueur",
@@ -651,7 +970,13 @@
       "book": "deft-steps-light-fingers",
       "page": 5,
       "note": "DSLF 005 l.15"
-    }
+    },
+    "associatedSkills": [
+      "pari",
+      "charme",
+      "intuition"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de l’aspect du joueur, qui tente sa chance contre ses rivaux (DSLF 005)."
   },
   {
     "id": "ranald-le-protecteur",
@@ -695,7 +1020,13 @@
       "book": "deft-steps-light-fingers",
       "page": 5,
       "note": "DSLF 005 l.23"
-    }
+    },
+    "associatedSkills": [
+      "ragot",
+      "commandement",
+      "discretion"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de l’aspect du défenseur des pauvres, agitateur et meneur d’opprimés (DSLF 005)."
   },
   {
     "id": "ranald-le-rodeur-nocturne",
@@ -739,7 +1070,14 @@
       "book": "deft-steps-light-fingers",
       "page": 5,
       "note": "DSLF 005 l.7"
-    }
+    },
+    "associatedSkills": [
+      "discretion",
+      "crochetage",
+      "escamotage",
+      "escalade"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de l’aspect du patron des voleurs, contrebandiers et coupe-bourses (DSLF 005)."
   },
   {
     "id": "ranald-le-trompeur",
@@ -782,7 +1120,13 @@
       "book": "deft-steps-light-fingers",
       "page": 5,
       "note": "DSLF 005 l.31"
-    }
+    },
+    "associatedSkills": [
+      "charme",
+      "divertissement",
+      "representation"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de l’aspect du menteur, patron des charlatans, espions et amuseurs (DSLF 005)."
   },
   {
     "id": "rhya",
@@ -827,7 +1171,53 @@
       "soin-aux-animaux",
       "survie-en-exterieur"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Fertilité, vie, été » et des Adorateurs « Fermiers, herboristes, sages-femmes »."
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Fertilité, vie, été » et des Adorateurs « Fermiers, herboristes, sages-femmes ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (LDB 30 l.39).",
+    "commandements": [
+      {
+        "id": "violence",
+        "label": "S’en prendre à autrui hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "sans-defense",
+        "label": "Frapper une victime sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "condition": "inconscient"
+          },
+          "op": ">",
+          "value": 0
+        },
+        "peche": 3
+      }
+    ]
   },
   {
     "id": "ringil",
@@ -900,7 +1290,150 @@
       "intuition",
       "calme"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Miséricorde et guérison » et des Adorateurs « médecins, malades »."
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Miséricorde et guérison » et des Adorateurs « médecins, malades ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (LDB 31 l.36-39).",
+    "commandements": [
+      {
+        "id": "violence",
+        "label": "S’en prendre à autrui hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "nurgle"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "fideles-mortels-de-nurgle"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "sans-defense",
+        "label": "Frapper une victime sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "inconscient"
+              },
+              "op": ">",
+              "value": 0
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "nurgle"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "fideles-mortels-de-nurgle"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "peche": 3
+      },
+      {
+        "id": "armes",
+        "label": "Prendre une arme autre qu’un bâton",
+        "trigger": "onPort",
+        "objets": {
+          "groupes": [
+            "armes-d-hast",
+            "bagarre",
+            "base",
+            "cavalerie",
+            "deux-mains",
+            "escrime",
+            "fleau",
+            "parade",
+            "arbalete",
+            "arc",
+            "entraves",
+            "explosifs",
+            "fronde",
+            "lancer",
+            "ingenierie",
+            "catapulte",
+            "poudre-noire",
+            "armes-de-siege",
+            "machine-de-guerre"
+          ],
+          "sauf": [
+            "baton-de-combat",
+            "baton-enchante",
+            "baton-interdit",
+            "baton-de-corruption"
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "oisivete",
+        "label": "Se laisser aller au tripot",
+        "trigger": "onActivite",
+        "activites": [
+          "tripot"
+        ],
+        "peche": 1
+      }
+    ]
   },
   {
     "id": "sigmar",
@@ -941,7 +1474,23 @@
       "calme",
       "intimidation"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « L'Empire, Reikland » : le dieu guerrier, protecteur du peuple de l'Empire."
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « L'Empire, Reikland » : le dieu guerrier, protecteur du peuple de l'Empire. Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (LDB 32 l.26).",
+    "commandements": [
+      {
+        "id": "nain",
+        "label": "S’en prendre à un Nain",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "nain"
+          }
+        },
+        "peche": 2
+      }
+    ]
   },
   {
     "id": "slaanesh",
@@ -963,7 +1512,14 @@
     },
     "grantGroups": [
       "slaanesh"
-    ]
+    ],
+    "associatedSkills": [
+      "charme",
+      "representation",
+      "divertissement",
+      "musicien"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de son Épithète « Dieu de l’Excès »."
   },
   {
     "id": "solkan",
@@ -1010,7 +1566,26 @@
       "book": "archives-de-l-empire-3",
       "page": 52,
       "note": "ADE3 43 l.3"
-    }
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "intimidation",
+      "calme",
+      "intuition"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de la juste vengeance et de la traque des corrompus que prêche son culte (ADE3 43). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (ADE3 45 l.8).",
+    "commandements": [
+      {
+        "id": "amusement",
+        "label": "Se livrer aux amusements",
+        "trigger": "onActivite",
+        "activites": [
+          "tripot",
+          "divertir-les-colons"
+        ],
+        "peche": 1
+      }
+    ]
   },
   {
     "id": "stromfels",
@@ -1053,7 +1628,16 @@
       "intimidation",
       "corps-a-corps"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite du « Dieu Requin, le prédateur […] le Naufrageur, la fureur de la mer » et de ses fidèles « pirates, pillards ou naufrageurs » (MDG 11)."
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite du « Dieu Requin, le prédateur […] le Naufrageur, la fureur de la mer » et de ses fidèles « pirates, pillards ou naufrageurs » (MDG 11). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (MDG 11 l.72-74).",
+    "commandements": [
+      {
+        "id": "force",
+        "label": "Augmenter une autre Caractéristique avant la Force",
+        "trigger": "onAugmentation",
+        "avantLaCaracteristique": "force",
+        "peche": 1
+      }
+    ]
   },
   {
     "id": "taal",
@@ -1101,7 +1685,73 @@
       "emprise-sur-les-animaux",
       "soin-aux-animaux"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Régions sauvages, printemps » et des Adorateurs « Bergers, forestiers »."
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Régions sauvages, printemps » et des Adorateurs « Bergers, forestiers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (LDB 33 l.45-47).",
+    "commandements": [
+      {
+        "id": "bete",
+        "label": "Blesser une bête hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "bete"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "animaux"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "armure-de-metal",
+        "label": "Porter une armure de métal",
+        "trigger": "onPort",
+        "objets": {
+          "groupes": [
+            "mailles",
+            "plate",
+            "brigandine"
+          ]
+        },
+        "peche": 1
+      },
+      {
+        "id": "poudre",
+        "label": "Prendre une arme à poudre ou technologique",
+        "trigger": "onPort",
+        "objets": {
+          "groupes": [
+            "poudre-noire",
+            "ingenierie",
+            "explosifs"
+          ]
+        },
+        "peche": 1
+      }
+    ]
   },
   {
     "id": "tzeentch",
@@ -1136,7 +1786,13 @@
     },
     "grantGroups": [
       "tzeentch"
-    ]
+    ],
+    "associatedSkills": [
+      "focalisation",
+      "savoir",
+      "charme"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite de son Épithète « Dieu de l’Ambition » et du changement qu’il sert."
   },
   {
     "id": "ulric",
@@ -1177,7 +1833,80 @@
       "resistance",
       "intimidation"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Guerre, hiver, loups » et des Adorateurs « Guerriers »."
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Guerre, hiver, loups » et des Adorateurs « Guerriers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (LDB 34 l.41-43).",
+    "commandements": [
+      {
+        "id": "armes-indignes",
+        "label": "Porter une arme à poudre, une arbalète ou un heaume",
+        "trigger": "onPort",
+        "objets": {
+          "groupes": [
+            "poudre-noire",
+            "ingenierie",
+            "arbalete"
+          ],
+          "objets": [
+            "heaume",
+            "heaume-ouvert",
+            "bassinet",
+            "armet",
+            "salade"
+          ]
+        },
+        "peche": 1
+      },
+      {
+        "id": "duperie",
+        "label": "Mentir, duper ou voler",
+        "trigger": "onActivite",
+        "activites": [
+          "identite-d-emprunt",
+          "campagne-de-rumeurs",
+          "vol-a-la-tire",
+          "cambriolage",
+          "grand-larcin"
+        ],
+        "peche": 1
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 213,
+          "note": "CRB 060 l.41"
+        },
+        "commandements": [
+          {
+            "id": "armes-indignes",
+            "label": "Prendre une arme à poudre",
+            "trigger": "onPort",
+            "objets": {
+              "groupes": [
+                "poudre-noire"
+              ]
+            },
+            "peche": 1
+          },
+          {
+            "id": "duperie",
+            "label": "Mentir, duper ou voler",
+            "trigger": "onActivite",
+            "activites": [
+              "identite-d-emprunt",
+              "campagne-de-rumeurs",
+              "vol-a-la-tire",
+              "cambriolage",
+              "grand-larcin"
+            ],
+            "peche": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "valaya",
@@ -1190,7 +1919,13 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "associatedSkills": [
+      "metier",
+      "guerison",
+      "resistance-a-l-alcool"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite des Sphères « Brassage, terre, guérison » et des Adorateurs « Artisans, érudits, médecins »."
   },
   {
     "id": "verena",
@@ -1230,7 +1965,183 @@
       "recherche",
       "intuition"
     ],
-    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Apprentissage, justice, sagesse » et des Adorateurs « Scribes, juristes, érudits »."
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Apprentissage, justice, sagesse » et des Adorateurs « Scribes, juristes, érudits ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (LDB 35 l.32-35).",
+    "commandements": [
+      {
+        "id": "violence",
+        "label": "S’en prendre à autrui hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "inconscient"
+                },
+                "op": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "sans-defense",
+        "label": "Frapper une victime sans défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "condition": "inconscient"
+          },
+          "op": ">",
+          "value": 0
+        },
+        "peche": 3
+      },
+      {
+        "id": "injustice",
+        "label": "Se faire l’outil d’une injustice",
+        "trigger": "onActivite",
+        "activites": [
+          "extorsion"
+        ],
+        "peche": 2
+      },
+      {
+        "id": "mensonge",
+        "label": "Mentir ou répandre des rumeurs",
+        "trigger": "onActivite",
+        "activites": [
+          "identite-d-emprunt",
+          "campagne-de-rumeurs"
+        ],
+        "peche": 1
+      }
+    ]
+  },
+  {
+    "id": "vieille-foi",
+    "type": "gods",
+    "label": "Vieille Foi",
+    "grantGroups": [
+      "religion"
+    ],
+    "blessings": [
+      "benediction-de-bataille",
+      "benediction-de-chance",
+      "benediction-de-charisme",
+      "benediction-de-conscience",
+      "benediction-de-convalescence",
+      "benediction-de-courage",
+      "benediction-de-droiture",
+      "benediction-de-finesse",
+      "benediction-de-grace",
+      "benediction-de-guerison",
+      "benediction-de-la-chasse",
+      "benediction-de-protection",
+      "benediction-de-puissance",
+      "benediction-de-sagesse",
+      "benediction-de-sauvagerie",
+      "benediction-de-souffle",
+      "benediction-de-tenacite",
+      "benediction-de-vigueur",
+      "benediction-de-vivacite"
+    ],
+    "miracles": [],
+    "prieresAuChoix": {
+      "beni": 6,
+      "invocation": 1
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "worshippers",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "holy-sites",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "cab3fb27bfc5d25a"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 58,
+      "note": "ADE3 53 l.5"
+    },
+    "associatedSkills": [
+      "survie-en-exterieur",
+      "soin-aux-animaux",
+      "orientation",
+      "savoir"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#7680, 2026-12-23), révisable, déduite du respect de la nature, des lieux sacrés à retrouver et des traditions à garder (ADE3 51-52). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points selon l’ampleur (LDB 40 l.29), sont une adaptation (#7680, 2026-12-23), révisable, de ceux de son culte (ADE3 52 l.5-6).",
+    "commandements": [
+      {
+        "id": "bete",
+        "label": "Blesser une bête hors légitime défense",
+        "trigger": "onAgression",
+        "cible": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "bete"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "animaux"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "legitimeDefense"
+              }
+            }
+          ]
+        },
+        "peche": 2
+      },
+      {
+        "id": "deforestation",
+        "label": "Abattre la forêt",
+        "trigger": "onActivite",
+        "activites": [
+          "deforestation"
+        ],
+        "peche": 2
+      }
+    ]
   },
   {
     "id": "chotec",
@@ -1256,7 +2167,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "athletisme",
+      "resistance",
+      "commandement"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : le soleil, le feu, l’énergie et la vigueur."
   },
   {
     "id": "tzunki",
@@ -1282,7 +2199,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "natation",
+      "esquive",
+      "survie-en-exterieur"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : l’eau, les rivières et l’agilité de ses élus."
   },
   {
     "id": "tepok",
@@ -1308,7 +2231,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "focalisation",
+      "intuition",
+      "savoir"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : l’air, la sagesse et la contemplation mystique."
   },
   {
     "id": "tlazcotl",
@@ -1334,7 +2263,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "calme",
+      "perception",
+      "intuition"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : l’impassibilité, la patience et le regard de la lune."
   },
   {
     "id": "huanchi",
@@ -1360,7 +2295,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "discretion",
+      "pistage",
+      "perception"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la chasse nocturne et silencieuse."
   },
   {
     "id": "quetzl",
@@ -1386,7 +2327,13 @@
     "source": {
       "book": "lustria",
       "page": 118
-    }
+    },
+    "associatedSkills": [
+      "resistance",
+      "calme",
+      "corps-a-corps"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la résistance, la défense et la protection."
   },
   {
     "id": "itzl",
@@ -1413,7 +2360,14 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.65"
-    }
+    },
+    "associatedSkills": [
+      "dressage",
+      "emprise-sur-les-animaux",
+      "chevaucher",
+      "soin-aux-animaux"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : les bêtes et les montures."
   },
   {
     "id": "sotek",
@@ -1440,7 +2394,13 @@
       "book": "lustria",
       "page": 120,
       "note": "Lustria 50 l.100"
-    }
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "intimidation",
+      "priere"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la vengeance sanglante et le sacrifice."
   },
   {
     "id": "axlberyn",
@@ -1467,7 +2427,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.81"
-    }
+    },
+    "associatedSkills": [
+      "savoir",
+      "orientation",
+      "perception"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : le ciel nocturne et les constellations."
   },
   {
     "id": "caxuatn",
@@ -1494,7 +2460,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.82"
-    }
+    },
+    "associatedSkills": [
+      "discretion",
+      "calme",
+      "perception"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : l’immobilité du prédateur à l’affût."
   },
   {
     "id": "conalxa",
@@ -1521,7 +2493,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.83"
-    }
+    },
+    "associatedSkills": [
+      "discretion",
+      "piegeage",
+      "perception"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la dissimulation."
   },
   {
     "id": "inhamex",
@@ -1548,7 +2526,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.84"
-    }
+    },
+    "associatedSkills": [
+      "intimidation",
+      "commandement",
+      "corps-a-corps"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la droiture et la colère contre les envahisseurs."
   },
   {
     "id": "potec",
@@ -1575,7 +2559,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.85"
-    }
+    },
+    "associatedSkills": [
+      "calme",
+      "priere",
+      "savoir"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la protection contre le surnaturel."
   },
   {
     "id": "quatl",
@@ -1602,7 +2592,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.86"
-    }
+    },
+    "associatedSkills": [
+      "recherche",
+      "savoir",
+      "intuition"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : l’obscur, dont on ne sait rien que son nom sur les plaques."
   },
   {
     "id": "quetli",
@@ -1629,7 +2625,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.87"
-    }
+    },
+    "associatedSkills": [
+      "orientation",
+      "commandement",
+      "corps-a-corps"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la voie que ce dieu guerrier trace vers le but."
   },
   {
     "id": "rigg",
@@ -1656,7 +2658,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.88"
-    }
+    },
+    "associatedSkills": [
+      "survie-en-exterieur",
+      "corps-a-corps",
+      "projectiles"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la bannie, mère des Amazones."
   },
   {
     "id": "tlanxa",
@@ -1683,7 +2691,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.89"
-    }
+    },
+    "associatedSkills": [
+      "commandement",
+      "corps-a-corps",
+      "savoir"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la tactique et la stratégie."
   },
   {
     "id": "tzcalli",
@@ -1710,7 +2724,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.90"
-    }
+    },
+    "associatedSkills": [
+      "commandement",
+      "intimidation",
+      "charme"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : le pouvoir d’influer sur les événements."
   },
   {
     "id": "tzcatli",
@@ -1737,7 +2757,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.91"
-    }
+    },
+    "associatedSkills": [
+      "corps-a-corps",
+      "intimidation",
+      "resistance"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la force de l’attaque et la férocité."
   },
   {
     "id": "uxmac",
@@ -1764,7 +2790,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.92"
-    }
+    },
+    "associatedSkills": [
+      "langue",
+      "athletisme",
+      "representation"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : le messager des Anciens."
   },
   {
     "id": "xapati",
@@ -1791,7 +2823,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.93"
-    }
+    },
+    "associatedSkills": [
+      "commandement",
+      "intuition",
+      "calme"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : le rétablissement de l’ordre."
   },
   {
     "id": "xhotl",
@@ -1818,7 +2856,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.94"
-    }
+    },
+    "associatedSkills": [
+      "intuition",
+      "perception",
+      "commandement"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : le destin qui choisit ses élus."
   },
   {
     "id": "xholanka",
@@ -1845,7 +2889,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.95"
-    }
+    },
+    "associatedSkills": [
+      "orientation",
+      "survie-en-exterieur",
+      "perception"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : l’égaré, parti au commencement du temps."
   },
   {
     "id": "xokha",
@@ -1872,7 +2922,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.96"
-    }
+    },
+    "associatedSkills": [
+      "resistance",
+      "metier",
+      "calme"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la pierre et le devoir."
   },
   {
     "id": "xoloc",
@@ -1899,7 +2955,13 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.97"
-    }
+    },
+    "associatedSkills": [
+      "projectiles",
+      "perception",
+      "metier"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : la précision."
   },
   {
     "id": "yuxa",
@@ -1926,6 +2988,12 @@
       "book": "lustria",
       "page": 119,
       "note": "Lustria 50 l.98"
-    }
+    },
+    "associatedSkills": [
+      "langue",
+      "charme",
+      "savoir"
+    ],
+    "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (#6721, 2026-12-23), révisable, déduite du domaine que lui prête Lustria 50 : le langage et la parole."
   }
 ]

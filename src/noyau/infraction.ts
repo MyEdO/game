@@ -1,0 +1,124 @@
+/**
+ * LA PORTE D'INFRACTION (MyEdO/game#7680) : le geste d'un prêtre qui enfreindrait un commandement reconnu de son dieu attend
+ * qu'il renonce ou persiste. Persister note son consentement et rejoue le geste ; ses Points de Péché tombent à l'acte
+ * accompli (`sourceDeLaFoi`, `noyau/triggeredEffects.ts`). LDB 40 l.25-31
+ */
+import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { cleDuConsentement, type FaitAccompli } from '../engine/actesReconnus';
+import { culteDe, infractionsDuGeste, type CommandementReconnu } from '../engine/magic';
+import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
+import { spellOpsVisees } from '../engine/flowCore';
+import { campOf } from '../engine/relations';
+import type { Combatant } from '../engine/types';
+import { pluriel, t } from '../i18n';
+import { garanti } from '../lib/garanti';
+import { chainStep } from './enchainerEtape';
+import type { Get, Set as SetFn } from './flowTypes';
+import { ecrireActeur } from './monde/combatants';
+import { withActingSeat } from './netOwnership';
+import type { GesteRetenu } from './pendings';
+import { choiceStep, idDansLaSequence, ouvrirLEtape, surfaceOf } from './rollSeam';
+import { siegeDe } from './sieges';
+import { spellAffinity } from './targetingModes';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+
+/** Le geste rejoué est-il en train de se jouer (`rejouer`) ? */
+let auRejeu = false;
+
+/** Les commandements que `faits` enfreindraient, chacun une fois, la clé de ce que `c` y consentirait. */
+function infractionsDesFaits(c: Combatant, faits: readonly FaitAccompli[], now: number, cat: Catalogue): { commandement: CommandementReconnu; consentement: string }[] {
+  const dieu = culteDe(c, cat);
+  return dieu === undefined ? [] : faits.flatMap((fait) => infractionsDuGeste(c, dieu, fait, now, cat)
+    .map((commandement) => ({ commandement, consentement: cleDuConsentement(commandement.cle, fait.victime) })));
+}
+
+/** `faits` enfreindraient-ils un commandement reconnu du dieu de `c` ? LDB 40 l.25-31 */
+export const enfreint = (c: Combatant, faits: readonly FaitAccompli[], now: number, cat: Catalogue): boolean => infractionsDesFaits(c, faits, now, cat).length > 0;
+
+/** Le dieu que `faits` trahiraient et les Points de Péché qu'ils vaudraient, `null` sans commandement enfreint. LDB 40 l.31 */
+export function avertissementDInfraction(c: Combatant, faits: readonly FaitAccompli[], now: number, cat: Catalogue): { dieu: string; peche: number } | null {
+  const commandements = distincts(infractionsDesFaits(c, faits, now, cat));
+  return commandements.length ? { dieu: nomDuDieu(commandements, cat), peche: pecheDe(commandements) } : null;
+}
+
+const distincts = (infractions: readonly { commandement: CommandementReconnu }[]): CommandementReconnu[] =>
+  [...new Map(infractions.map(({ commandement }) => [commandement.cle, commandement])).values()];
+const pecheDe = (commandements: readonly CommandementReconnu[]): number => commandements.reduce((n, k) => n + k.peche, 0);
+const nomDuDieu = ([premier]: readonly CommandementReconnu[], cat: Catalogue): string => refLabel('gods', { id: premier.dieu }, undefined, cat);
+
+/** Retire de `acteurId` tous ses consentements. LDB 40 l.25-31 */
+export const retirerLesConsentements = (get: Get, set: SetFn, acteurId: string): void =>
+  set(ecrireActeur(get(), acteurId, (h) => (h.infractionsConsenties ? { ...h, infractionsConsenties: undefined } : h)));
+
+/** Le geste `geste` de `c` attend-il son choix : `faits`, ce qu'il accomplirait, enfreint un commandement auquel il n'a pas
+ *  consenti, et un joueur tient `c` ? Hors combat, un consentement ne vaut que pour le geste rejoué. LDB 40 l.25-31 */
+export function retenuParLInfraction(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], geste: GesteRetenu): boolean {
+  const s = get();
+  const { catalogue: cat, battle } = s;
+  const vaut = battle || auRejeu;
+  if (!vaut) retirerLesConsentements(get, set, c.id);
+  const infractions = infractionsDesFaits(c, faits, s.gameTime, cat).filter((i) => !vaut || !c.infractionsConsenties?.includes(i.consentement));
+  if (!infractions.length || !surfaceOf(get, c.id)) return false;
+  const commandements = distincts(infractions);
+  const dieu = nomDuDieu(commandements, cat);
+  const n = pecheDe(commandements);
+  const step = choiceStep({
+    id: idDansLaSequence(get, 'infraction'), kind: 'infraction', label: t('fenetre.infraction'), actorId: c.id,
+    options: [
+      { key: 'renoncer', label: t('infraction.renoncer'), detail: t('infraction.renoncer.detail', { dieu }) },
+      { key: 'persister', label: t('infraction.persister'), detail: t('infraction.persister.detail', { dieu, commandements: commandements.map((k) => k.label).join(' ; '), n, s: pluriel(n) }) },
+    ],
+    defaultChoice: 'renoncer',
+    stakeRule: { category: 'gods', id: commandements[0].dieu },
+    meta: { geste, consentements: infractions.map((i) => i.consentement) },
+  });
+  if (step) ouvrirLEtape(get, set, step, t('fenetre.infraction'));
+  return true;
+}
+
+/** Le sort `spell` de `lanceur` s'en prend-il à `cible` : `spellAffinity`, et, quand il vise tout le monde, une opposition ou une
+ *  op hostile à qui n'est pas de son camp. Un sort bienfaisant jamais. LDB 40 l.25-31 */
+export function sortSEnPrendA(lanceur: Combatant, cible: Combatant, spell: EntreeDuDataset<'spells'>, cat: Catalogue): boolean {
+  const vise = spellAffinity(spell, cat);
+  if (vise !== 'tout') return vise === 'ennemi';
+  return campOf(cible) !== campOf(lanceur)
+    && (!!spell.opposed || spellOpsVisees(spell.effects, 'target').some((op) => opIsDamage(op) || opIsHostileControl(op, cat)));
+}
+
+/** Ce que `spell`, lancé par `lanceur` sur `cibles`, accomplirait : s'en prendre à celles qu'il attaque (`sortSEnPrendA`). */
+export const agressionsDuSort = (lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue): FaitAccompli[] =>
+  cibles.filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe);
+
+/** S'en prendre à `victime`. */
+export const agressionDe = (victime: Combatant): FaitAccompli => ({ trigger: 'onAgression', victime });
+
+/** Joue `geste` au siège qui tient `acteurId`, ses consentements retenus ; hors combat, ils s'effacent avec le verbe, sauf
+ *  s'il attend la fenêtre qu'il vient d'ouvrir. */
+function rejouer(get: Get, set: SetFn, acteurId: string, { verbe, args }: GesteRetenu): void {
+  auRejeu = true;
+  try {
+    withActingSeat(siegeDe(get(), acteurId), () => (get()[verbe] as (...a: unknown[]) => void)(...args));
+  } finally {
+    auRejeu = false;
+  }
+  const s = get();
+  if (!s.battle && !s.pendingCascade && !s.pendingActivity) retirerLesConsentements(get, set, acteurId);
+}
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = ['infraction'] as const;
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** LDB 40 l.25-31 */
+    infraction: (get, set, step) => {
+      if (step.chosen !== 'persister') return;
+      const acteurId = garanti(step.actorId, step.id, 'prêtre qui persiste');
+      const { geste, consentements } = step.meta ?? {};
+      set(ecrireActeur(get(), acteurId, (c) => ({ ...c, infractionsConsenties: [...new Set([...c.infractionsConsenties ?? [], ...garanti(consentements, step.id, 'consentements de la porte')])] })));
+      chainStep(get, () => rejouer(get, set, acteurId, garanti(geste, step.id, 'geste retenu')));
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;

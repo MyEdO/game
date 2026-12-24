@@ -76,6 +76,8 @@ import {
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import { retenuParLInfraction, retirerLesConsentements } from './infraction';
+import { accomplirLActe, jouerLAugmentation, jouerLePort } from './triggeredEffects';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
 import {
@@ -121,13 +123,13 @@ import {
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
-import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
-import { castingKindOf } from '../engine/combatFeatures/dispatch';
+import { blessuresReconciliees } from '../engine/characteristics';
 import { add, toMoney, Money, toBrass, type Status } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
-import { auDomaineDuLancement, eligibleTalent } from '../engine/grimoire';
+import { auDomaineDuLancement, eligibleTalent, talentRepris } from '../engine/grimoire';
+import { choixDeSorts, cleDeLaListe } from '../engine/sortsDuPnj';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -356,7 +358,8 @@ export const TABLES = {
       set(ecrireLesPorteurs(s, { [hero.id]: (items) => items.map((i) => (i.uid === it.uid ? { ...i, mesures } : i)) }, s.catalogue));
       const applique = [entreeDeFait(hero, faitDeConnaissance(hero, objetTenu(it), { issue, valeur: 0 }))];
       get().ecrireAuJournal(applique);
-      if (issue !== 'non') equiperLObjet(get, set, it.uid, true);
+      if (issue !== 'non') mettreEnUsage(get, set, hero.id, it.uid, true);
+      else retirerLesConsentements(get, set, hero.id);
       return { applique, dejaDites: true };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
@@ -379,8 +382,15 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
   })) return;
   if (porte && porteur?.kind === 'heros') {
     const it = garanti(porteur.hero.items?.find((i) => i.uid === uid), uid, 'objet à porter');
+    if (!it.equipped && retenuParLInfraction(get, set, porteur.hero, [{ trigger: 'onPort', objets: [it] }], { verbe: 'equiperLObjet', args: [uid, true] })) return;
     if (essaiPour(it, porteur.hero, etat.catalogue) === undefined) return essayerLArmure(get, set, porteur.hero, it);
   }
+  mettreEnUsage(get, set, carrierId, uid, porte);
+}
+
+/** Écrit le port de l'objet `uid` de son porteur `carrierId`, que le geste a admis, et le joue (`jouerLePort`). */
+function mettreEnUsage(get: Get, set: Set, carrierId: string, uid: string, porte: boolean): void {
+  const enUsage = !!objetDuPorteur(get(), carrierId, uid)?.equipped;
   let msg: EntreeDuJournal | null = null;
   set((s: Jeu & Partial<CatalogueDeLaPartie>) => {
     const carrier = resolveCarrier(s, carrierId);
@@ -404,7 +414,14 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
     };
   });
   if (msg) get().ecrireAuJournal(msg);
+  const porteApres = objetDuPorteur(get(), carrierId, uid);
+  if (!enUsage && porteApres?.equipped) accomplirLActe(get, set, carrierId, (h) => jouerLePort(get, set, h, [porteApres]));
 }
+
+const objetDuPorteur = (s: Jeu, carrierId: string, uid: string): ItemInstance | undefined => {
+  const c = resolveCarrier(s, carrierId);
+  return (c?.kind === 'heros' ? c.hero.items : c?.possession.items)?.find((i) => i.uid === uid);
+};
 
 /** Range (`containerUid` non-null) ou sort (null) un objet d'un PORTEUR d'un contenant (LDB 64). Ranger
  *  vérifie la capacité (`canStow`) et met l'objet à l'état « rangé » (ni porté ni tenu) ; sortir le remet
@@ -533,8 +550,12 @@ export function refusEmplacementDeMain(
 export function garnirLaPanoplie(get: Get, set: Set, heroId: string, id: string, slot: Main, uid: string | null): void {
   const hero = membreParId(get(), heroId);
   const refus: RaisonDuRefus | null = hero ? refusEmplacementDeMain(get(), hero, id, slot, uid) : { motif: 'horsDesPlaces' };
-  if (refus) return void refuserGeste(get, set, refus);
+  if (refus || !hero) return void refuserGeste(get, set, refus ?? { motif: 'horsDesPlaces' });
+  const lo = hero.activeLoadoutId === id ? hero.loadouts?.find((l) => l.id === id) : undefined;
+  const pris = lo && uid !== lo.main && uid !== lo.secondaire ? hero.items?.find((i) => i.uid === uid) : undefined;
+  if (pris && retenuParLInfraction(get, set, hero, [{ trigger: 'onPort', objets: [pris] }], { verbe: 'garnirLaPanoplie', args: [heroId, id, slot, uid] })) return;
   mutLoadout(set, heroId, (c, cat) => loadoutSetSlot(c, id, slot, uid, cat));
+  if (pris) accomplirLActe(get, set, heroId, (h) => jouerLePort(get, set, h, [pris]));
 }
 
 /** Donne un objet de son PORTEUR (héros ou possession) à un autre — #620 généralise le don héros→héros
@@ -730,7 +751,11 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
 }
 
 export function acheterLaCaracteristique(get: Get, set: Set, heroId: string, char: CharKey): void {
-  jouerAchatDeProgression(get, set, { verbe: 'acheterLaCaracteristique', args: [heroId, char] });
+  const geste: GesteDAchatDeProgression = { verbe: 'acheterLaCaracteristique', args: [heroId, char] };
+  const heros = membreParId(get(), heroId);
+  if (heros && simulerAchatsDeProgression(get(), heros, [geste]).refus === null && retenuParLInfraction(get, set, heros, [{ trigger: 'onAugmentation', caracteristique: char }], geste)) return;
+  if (!jouerAchatDeProgression(get, set, geste)) return;
+  accomplirLActe(get, set, heroId, (h) => jouerLAugmentation(get, set, h, char));
 }
 
 function resoudreAchatDeCaracteristique(s: EtatDAvancement, heros: Combatant, char: CharKey): ResolutionDAchat {
@@ -838,8 +863,9 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   cocherUnAchat(clone); // CRB 045 l.62
   applyTalentAcquisition(clone, talentId, spec, cat);
   reporterLaHausseDesMaxima(clone, maximaAvant, cat);
-  const q = castingKindOf(talentId, cat) === 'mineure' ? bonus(effectiveChar(clone, 'force-mentale', cat)) : 0;
-  return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'talent', talent, ...(q > 0 ? { sortsMineurs: q } : {}) }, false) };
+  const liste = choixDeSorts(clone, clone.spells ?? [], cat).find((l) => l.cle === cleDeLaListe(talentId, spec));
+  const sortsOfferts = liste ? liste.quota - liste.retenus.length : 0;
+  return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'talent', talent, ...(sortsOfferts > 0 ? { sortsOfferts } : {}) }, false) };
 }
 
 /** LDB 46 l.14-20 ; LDB 10 l.704-708, l.714 ; ACE 12 l.55 */
@@ -850,11 +876,10 @@ function resoudreAchatDuSort(heros: Combatant, spellId: string, opts: OptionsDAc
   const clone: Combatant = structuredClone(heros);
   const { full, cout } = prixDuSort(clone, sp, opts, cat)!;
   const talent = eligibleTalent(clone, sp, cat)!;
-  const chaos = talent.kind === 'chaos';
-  if (chaos && full > 0) acquerirTalent(clone, { id: talent.talentId, spec: talent.spec }, cat);
+  if (talentRepris(talent.talentId, cat) && full > 0) acquerirTalent(clone, { id: talent.talentId, spec: talent.spec }, cat);
   engineBuySpell(clone, sp.id, cout);
   const acquis = faitDAcquis(clone, { quoi: 'sort', sort: { id: sp.id }, ...(full === 0 ? { inclus: true } : cout < full ? { remise: full - cout } : {}) }, false);
-  return { heros: clone, cout, acquis, ...(chaos ? { corruption: 1 } : {}) };
+  return { heros: clone, cout, acquis, ...(talent.kind === 'chaos' ? { corruption: 1 } : {}) };
 }
 
 /** L'offre d'apprendre le sort `spellId` au héros `heroId` (`acheterLeSort`), `null` sans lui : son refus est celui de

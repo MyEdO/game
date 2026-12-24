@@ -29,7 +29,7 @@ import {
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { ref, refs } from '../grammaire/ref';
-import { surincantationDuDomaineSchema } from '../grammaire/sort';
+import { baremeDesSortsSchema, surincantationDuDomaineSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
 /** Les déclencheurs dont l'émetteur pose `elanEnJeu`. CRB 021 l.518 ; CRB 021 l.522 */
@@ -102,7 +102,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'baremeDesSorts', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite'] as const;
 
 const doc = document(
   'talents',
@@ -129,6 +129,8 @@ const doc = document(
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
     combat: combatFeatureSchema.optional(),
+    /** Exigé de tout Talent de lanceur dont un sort s'achète (`affinerEntree`). */
+    baremeDesSorts: baremeDesSortsSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
     surincantation: surincantationDuDomaineSchema.optional(),
@@ -163,6 +165,7 @@ const doc = document(
       label: 'Fonction de combat',
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',
     },
+    baremeDesSorts: { label: 'Barème des sorts', hint: 'Ce que coûtent en PX les Sorts ou les Miracles que le Talent ouvre' },
     chefDeGuerre: { label: 'Chef de guerre', hint: 'Forme `resiste` : les alliés commandés résistent à une Psychologie par le Commandement du porteur ; forme `niveauAuDR` : les alliés en vue ajoutent son Niveau au DR d’un Test de la Caractéristique nommée' },
     surincantation: { label: 'Options de Surincantation', hint: 'Options que le Talent ouvre aux sorts d’un Domaine' },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
@@ -178,6 +181,10 @@ const doc = document(
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
+      const { combat, baremeDesSorts } = v as { combat?: { castingKind?: string }; baremeDesSorts?: unknown };
+      if (combat?.castingKind && combat.castingKind !== 'beni' && !baremeDesSorts) {
+        ctx.addIssue({ code: 'custom', path: ['baremeDesSorts'], message: 'Un Talent de lanceur porte le barème des sorts qu’il ouvre.' });
+      }
       type AEffets = { effects?: { trigger: string; flow: unknown }[] };
       for (const e of [v as AEffets, ...((v as { variants?: AEffets[] }).variants ?? [])].flatMap((x) => x.effects ?? [])) {
         if (porteLaCondition(e.flow, 'elanEnJeu') && !DECLENCHEURS_DE_L_ELAN_EN_JEU.includes(e.trigger)) {

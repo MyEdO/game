@@ -47,6 +47,7 @@ import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
 import { activeLoadout, formeResolue, isWearable, itemLabel, unitesDeLObjet, type SourceDeForme } from '../engine/items';
+import { commandementsDe, culteDe } from '../engine/magic';
 import { itemCapability } from '../engine/capabilities';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
@@ -173,6 +174,9 @@ export interface FicheDuPorteur {
   talents: TalentDeLaFiche[];
   sorts: EntreeDeLaFiche[];
   prieres: EntreeDeLaFiche[];
+  /** Son dieu (`culteDe`), ses Points de Péché, et les commandements que le jeu lui reconnaît, chacun à son prix ; `null`
+   *  sans dieu. LDB 40 l.25-31 */
+  foi: { culte: Renvoyable; peche: number; commandements: { id: string; libelle: string; peche: number }[] } | null;
   possessions: PossessionDeLaFiche[];
   /** Ses mentions (`Combatant.mentions`), par nature. */
   mentions: MentionsDeLaFiche[];
@@ -197,6 +201,15 @@ const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaF
     const sp = entreeDe('spells', id, cat);
     return sp && isPrayerFamily(sp.family) === priere ? [{ libelle: sp.label, renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null }] : [];
   });
+
+/** La foi de `c` (`FicheDuPorteur.foi`). */
+function foiDe(c: Combatant, cat: Catalogue): FicheDuPorteur['foi'] {
+  const dieu = culteDe(c, cat);
+  return dieu === undefined ? null : {
+    culte: renvoyable('gods', dieu, refLabel('gods', { id: dieu }, undefined, cat), cat), peche: c.sinPoints ?? 0,
+    commandements: commandementsDe(dieu, cat).map((k) => ({ id: k.id, libelle: k.label, peche: k.peche })),
+  };
+}
 
 /** L'entrée `id` de la catégorie `categorie`, nommée `libelle`. */
 export const renvoyable = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, undefined, bibliothequeDe(cat), cat) });
@@ -367,6 +380,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     })),
     sorts: sortsConnus(c, false, cat),
     prieres: sortsConnus(c, true, cat),
+    foi: foiDe(c, cat),
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),
     source: source ? instance('books', source.book, sourceRefLabel(source, cat), cat) : null,

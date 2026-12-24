@@ -77,7 +77,7 @@ describe('Magie des Arcanes et Traits de lanceur : rien d’office, l’auteur c
         source: { book: 'livre-de-base', page: 1 }, specsSource: 'arcaneDomains', capabilities: { spellcaster: true },
       }],
       'gods.json': [{
-        id: 'nurgle', type: 'gods', label: 'Divinité de composition', blessings: [], miracles: [], chaosSpells: ['flot-de-corruption'],
+        id: 'nurgle', type: 'gods', label: 'Divinité de composition', blessings: [], miracles: [], associatedSkills: ['priere'], chaosSpells: ['flot-de-corruption'],
       }],
     });
     const c = pnj([], [{ id, arg: 'nurgle' }]);

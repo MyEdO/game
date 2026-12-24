@@ -1,10 +1,11 @@
 /**
  * Ce qu'un SORT compose et que d'autres défs relisent : sa Portée, sa Cible, sa Durée, le Flow de ses effets et ses
- * options de Surincantation. Lu par `spells.json` et `talents.json`.
+ * options de Surincantation ; et ce que les Talents et les dieux disent des sorts qu'ils ouvrent. Lu par `spells.json`,
+ * `talents.json` et `gods.json`.
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
-import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
+import { nommerChamps, nommerNoeud } from './meta';
+import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema, termeBonusDe } from './valeurs';
 import { conditionSchema, executeesDe, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
@@ -213,3 +214,32 @@ export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.s
   domaine: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
   groupes: { label: 'Groupes d’options' },
 }), { raison: 'le Domaine dont un Talent ouvre les options de Surincantation : seul le def des Talents la compose', ticket: 7492 });
+
+/** Une quantité que le livre écrit en nombre ou en Bonus de Caractéristique. */
+const quantiteDuBareme = z.union([nommerNoeud(z.number().int().min(1), { label: 'nombre' }), termeBonusDe]);
+
+/** LDB 10 l.625, l.682-689, l.704-708, l.714-722 ; CRB 021 l.35-43, l.117-129, l.346-358, l.470-480 */
+export const baremeDesSortsSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  offerts: quantiteDuBareme.optional(),
+  parPrise: z.literal(true).optional(),
+  px: z.number().int().min(1),
+  bande: quantiteDuBareme.optional(),
+  bandes: z.number().int().min(1).optional(),
+}), {
+  offerts: { label: 'Offerts', hint: 'Sorts ou Prières que le Talent donne à son acquisition ; absent : aucun' },
+  parPrise: { label: 'Par prise du Talent', hint: 'Chaque prise offre son sort ; un sort de plus est une prise de plus' },
+  px: { label: 'PX par bande', hint: 'Prix d’un sort de la première bande, multiplié par le rang de la bande' },
+  bande: { label: 'Largeur d’une bande', hint: 'Nombre de sorts connus qu’une bande couvre, borne haute comprise ; absent : prix constant' },
+  bandes: { label: 'Dernière bande', hint: 'Rang de la bande qui ne finit pas ; absent : sans fin' },
+}), { raison: 'ce que coûtent les Sorts et Prières qu’un Talent ouvre : seul le Talent les vend', ticket: 6721 });
+
+/** Un nombre par Talent de Prière. */
+const parTalentDePriere = <V extends z.ZodType>(valeur: V) =>
+  nommerChamps(z.strictObject({ beni: valeur, invocation: valeur }), { beni: { label: 'Béni' }, invocation: { label: 'Invocation' } });
+
+/** ADE3 53 l.13-15 */
+export const prieresAuChoixSchema = structureDuDomaine(parTalentDePriere(z.number().int().min(0)),
+  { raison: 'les Prières qu’un fidèle choisit à chaque Talent de Prière : seuls les dieux en laissent le choix', ticket: 6721 });
+
+/** MDG 11 l.148 */
+export const verrousDePecheSchema = parTalentDePriere(z.number().optional());

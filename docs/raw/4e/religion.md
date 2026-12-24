@@ -321,6 +321,16 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 | Ulric | Bataille, Courage, Puissance, Sauvagerie, Ténacité, Vigueur |
 | Verena | Chance, Conscience, Courage, Droiture, Sagesse, Vivacité |
 
+**Vieille Foi** (`vieille-foi`, `ADE3 53 l.5-15`, livre VO) — un panthéon sans liste de culte :
+
+| Talent | Ce qu'il donne |
+|---|---|
+| Béni | six Bénédictions au choix, parmi toutes `ADE3 53 l.13` |
+| Invocation | aucun Miracle ; une Bénédiction de plus au choix `ADE3 53 l.15` |
+| Prière suivante, avec Invocation | une Bénédiction, au prix qu'Invocation donne aux Miracles (`LDB 10`) `ADE3 53 l.15` |
+
+Carrières : Nonne, Prêtre, Prêtre guerrier. `ADE3 53 l.5-9`
+
 ---
 
 ## Commandements — système (renvoi)
@@ -328,6 +338,33 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 **Sources RAW** : `LDB 40 l.23-31`, `LDB 41 l.76` (Bénédiction de Conscience), ch. 26-39 (un culte par chapitre)
 
 Les commandements sont les préceptes spécifiques à chaque culte dont la violation génère des Points de Péché. Chaque culte (ch. 26-39) liste ses propres commandements. La **Bénédiction de Conscience** oblige à réussir un Test de Force Mentale pour briser un commandement de la divinité du prêtre. Catalogue séparé : commandements de chaque culte (ch. 26-39).
+
+**Ce que le jeu reconnaît** — les actes jouables, au champ `commandements` du dieu (`src/data/gods.json`), leur prix en valeur maison (`LDB 40 l.25-31` laisse le nombre de Points au MJ) :
+
+| Dieu | Acte | Péché | Réf |
+|---|---|---|---|
+| Myrmidia | s'en prendre à un humain, nain, elfe ou halfling Inconscient, hors Chaos ; à un neutre éveillé | 3 ; 2 | `LDB 28 l.38` ; `LDB 28 l.41` |
+| Myrmidia | extorquer, voler | 1 | `LDB 28 l.37` |
+| Ranald | violence hors légitime défense ; sur un Inconscient | 2 ; 3 | `LDB 29 l.41` |
+| Ranald | rejoindre la guilde des chasseurs de primes | 2 | `LDB 29 l.40` |
+| Rhya | violence hors légitime défense ; sur un Inconscient | 2 ; 3 | `LDB 30 l.39` |
+| Shallya | violence hors légitime défense, sur un Inconscient, hors suivant de Nurgle | 2 ; 3 | `LDB 31 l.36-37` |
+| Shallya | prendre une arme autre qu'un bâton ; tripot | 2 ; 1 | `LDB 31 l.39` ; `LDB 31 l.38` |
+| Sigmar | s'en prendre à un Nain | 2 | `LDB 32 l.26` |
+| Taal | blesser une bête hors légitime défense | 2 | `LDB 33 l.47` |
+| Taal | porter une armure de métal ; prendre une arme à poudre ou technologique | 1 | `LDB 33 l.45-46` |
+| Ulric | porter poudre, arbalète, heaume | 1 | `LDB 34 l.43` |
+| Ulric | mentir, duper, voler | 1 | `LDB 34 l.41` |
+| Verena | violence hors légitime défense ; sur un Inconscient | 2 ; 3 | `LDB 35 l.34` |
+| Verena | extorquer ; mentir ou répandre des rumeurs | 2 ; 1 | `LDB 35 l.35` ; `LDB 35 l.32` |
+| Handrich | répandre des rumeurs | 1 | `ADE3 31 l.25` |
+| Solkan | se livrer aux amusements | 1 | `ADE3 45 l.8` |
+| Stromfels | augmenter une autre Caractéristique avant la Force | 1 | `MDG 11 l.72-74` |
+| Vieille Foi | blesser une bête hors légitime défense ; abattre la forêt | 2 | `ADE3 52 l.6` ; `ADE3 52 l.5` |
+
+- Le prêtre est averti avant l'acte et renonce ou persiste (`LDB 40 l.25-31`) ; le Péché tombe à l'acte accompli, une fois par jour et par commandement (maison).
+- « Légitime défense » : la règle `legitime-defense` (`src/data/regles.json`, `LDB 40 l.29`, maison).
+- Un prêtre que nul joueur ne tient n'enfreint jamais de plein gré : il choisit une autre cible s'il lui en reste une, et ne pèche pas (maison).
 
 ---
 
@@ -339,6 +376,10 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | Test de Prière et évaluation | `src/engine/magic.ts` | `resolveCasting()`, `evaluateCasting()` |
 | Péché et Colère Divine (dé unités ≤ sinPoints) | `src/engine/magic.ts` | `uniteDeLaColere(roll, sinPoints)` |
 | « Pensez à vos actes » (0 DR plafonné) | `src/engine/magic.ts` | `prayerMaxZeroDR(c)` |
+| Prières au choix (Vieille Foi) : quota par Talent, prix | `src/engine/sortsDuPnj.ts`, `src/engine/grimoire.ts` | `choixDeSorts()`, `spellCost()` ; quota au `prieresAuChoix` du dieu |
+| Commandements reconnus, culte du prêtre, infractions d'un geste | `src/engine/magic.ts` | `commandementsDe()`, `culteDe()`, `infractionsDuGeste()` |
+| Avertissement avant l'infraction (renoncer, persister) | `src/noyau/infraction.ts` | `retenuParLInfraction()` |
+| Péché à l'acte accompli | `src/noyau/triggeredEffects.ts` | `jouerLAgression()`, `jouerLePort()`, `jouerLActivite()`, `jouerLAugmentation()` |
 | Talent Prière (+1 DR / acquisition) | `src/engine/magic.ts` | `castTestTalentDR(c, 'Prière')` |
 | Table Colère des dieux (d100 + +10/Péché) | `src/engine/miscast.ts` | `rollMiscast('colere', sinPoints, domainId, pose, cat)` |
 | Expiation Péché (−1 après jet Colère) | `src/noyau/combatFlow.ts` | `finishMiscast()` |

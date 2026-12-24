@@ -39,6 +39,7 @@ import { t } from '../../i18n';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
+import { retirerLesConsentements } from '../infraction';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { effetsAgissants } from '../../engine/suspension';
 
@@ -61,11 +62,14 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
 
 /** Effets « fin de tour » authorés du combattant qui CESSE d'être actif — appelé par `advanceTurn` au passage au
  *  combattant suivant. Même canal/garde que `onTurnStart` : `onCorpseFound` une fois s'il tombe sur un cadavre récent
- *  (`tombeSurDesCadavresRecents`), puis `onTurnEnd`, puis l'Interruption de la Focalisation (`rompreLaFocalisationEnFinDeTour`). */
+ *  (`tombeSurDesCadavresRecents`), puis `onTurnEnd`, puis l'Interruption de la Focalisation (`rompreLaFocalisationEnFinDeTour`) ; ce qu'il a consenti sans l'accomplir s'efface
+ *  (`retirerLesConsentements`). */
 export function fireTurnEndTriggers(get: Get, set: SetFn, c: Combatant | undefined): void {
   if (c && tombeSurDesCadavresRecents(get(), c)) fireTurnEdgeTriggers(get, set, c, 'onCorpseFound');
   fireTurnEdgeTriggers(get, set, c, 'onTurnEnd');
-  if (c) rompreLaFocalisationEnFinDeTour(get, set, c);
+  if (!c) return;
+  rompreLaFocalisationEnFinDeTour(get, set, c);
+  if (c.infractionsConsenties) retirerLesConsentements(get, set, c.id);
 }
 
 /** Le Test d'Interruption (`checkFocusInterruption`) du focaliseur dont l'Action du Tour, lue à sa fin, a fait autre

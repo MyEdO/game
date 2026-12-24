@@ -952,8 +952,8 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
   it.each<[string, FaitApplique, string]>([
     ['la Caractéristique hors carrière', acquis({ quoi: 'caracteristique', caracteristique: { id: 'intelligence' } }, true), 'Cobaye : Intelligence +1, hors carrière.'],
     ['la Compétence', acquis({ quoi: 'competence', competence: { id: 'competence-du-banc' } }), 'Cobaye : competence-du-banc +1.'],
-    ['le Talent et ses sorts de Magie mineure', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsMineurs: 2 }),
-      'Cobaye : Talent talent-du-banc. 2 sorts de Magie mineure inclus — à mémoriser (Avancement).'],
+    ['le Talent et ses sorts au choix', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsOfferts: 2 }),
+      'Cobaye : Talent talent-du-banc. 2 au choix inclus — à apprendre (Avancement).'],
     ['le Talent hors carrière', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' } }, true), 'Cobaye : Talent talent-du-banc, hors carrière.'],
     ['le Sort et sa remise', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, remise: 100 }), 'Cobaye apprend sort-du-banc, remise de 100 PX — Recherche universitaire.'],
     ['le Sort inclus au Talent', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, inclus: true }), 'Cobaye reçoit sort-du-banc (inclus au Talent).'],

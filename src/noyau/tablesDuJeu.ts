@@ -61,6 +61,7 @@ import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
 import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
 import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
+import { TABLES as infraction } from './infraction';
 import { TABLES as grappins } from './grappins';
 import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
@@ -122,6 +123,7 @@ function assembler() {
     engendrer.appliers,
     gages.appliers,
     gesteDArete.appliers,
+    infraction.appliers,
     initiativeDeCombat.appliers,
     innFlow.appliers,
     instructionDeDestinee.appliers,

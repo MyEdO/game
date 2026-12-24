@@ -121,6 +121,7 @@ import {
   payerLeTirRapide,
   defenseEnv,
   tenirLaPanoplie,
+  objetsPrisEnMain,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -129,6 +130,7 @@ import {
   avantageDebite,
   availableAttacks,
   attaqueImmediate,
+  ciblesDeManoeuvre,
   startBattement,
   startDistraire,
   startDesarmer,
@@ -171,6 +173,7 @@ import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSour
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import { agressionDe, retenuParLInfraction } from './infraction';
 import type { GesteFermable } from './actionsDuNoyau';
 import { refuseSi } from './verrousDeFiche';
 import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './objetsAuSol';
@@ -344,7 +347,7 @@ import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { facingToward, type Dir8 } from '../geometry/dir8';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
-import { resolveVolley } from '../engine/volley';
+import { equipeDeLaPiece, resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
 import { estNavire, isVehicle, milieuDeLaCoque } from '../engine/coque';
 import { estAmarree, poserLesGrappins } from './grappins';
@@ -1387,7 +1390,10 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active) return;
       // Les attaques IMMÉDIATES que l'offre `attaque-zone` énumère (`attaques-de-zone`), abordables (`availableAttacks`).
-      if (!availableAttacks(get().scene, active, battle, get().catalogue).some((x) => x.kind === kind && attaqueImmediate(x))) return;
+      const offre = availableAttacks(get().scene, active, battle, get().catalogue).find((x) => x.kind === kind && attaqueImmediate(x));
+      if (!offre?.def) return;
+      const { affected } = ciblesDeManoeuvre(get().scene, battle, active, offre.def, undefined, get().catalogue);
+      if (retenuParLInfraction(get, set, active, affected.map(agressionDe), { verbe: 'lancerLAttaqueDeZone', args: [kind] })) return;
       set({ battle: { ...battle, action: null } }); // referme le menu avant la résolution
       // Hurlement (LDB 85 l.170) : PAS de jet d'attaquant — chaque cible tire son 1d10 + Test de
       // Résistance (jets SUBIS montrés au feed). Aucune modale différable → résolution immédiate (le
@@ -1490,6 +1496,10 @@ export function createCombatSlice(get: Get, set: Set) {
       const block = batteryBlock(get, ship, target);
       if (block) return void refuserGeste(get, set, block.refus);
       const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
+      // Chaque prêtre qui tire une pièce du bord répond de son coup.
+      const equipage = (ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []);
+      const tireurs = new Set(bearingPostes(ship, side).flatMap((p) => equipeDeLaPiece(p, equipage, isMerScene(get().scene))?.tireur ?? []));
+      if ([...tireurs].some((tireur) => retenuParLInfraction(get, set, tireur, [agressionDe(target)], { verbe: 'ouvrirLaBordee', args: [shipId, targetId] }))) return;
       const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
       if (!opened) return; // aucun Artilleur apte → pas de bordée
       const modsDR = visibiliteDeLaBordee(get, ship, target);
@@ -1801,6 +1811,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
       if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
       if (blocked) return void refuserGeste(get, set, { motif: 'ligneDeVueMasquee' });
+      if (retenuParLInfraction(get, set, hero, [agressionDe(target)], { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
       // Le tir se résout par la modale de jet NORMALE (jetLancer('attaque')/jetValider('attaque')) ; le tireur n'est PAS actif.
       // `pendingAttack.interrupt` → jetValider('attaque') applique le tir sans avancer le tour + épuise son tour normal.
       // La modale d'attaque est rendue par la CASCADE (CascadeModal → useAttackJetProps), comme TOUTE attaque :
@@ -1869,6 +1880,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const refus = refusDePrendreLaPanoplie(s, hero, loadoutId);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       if (hero.activeLoadoutId === loadoutId) return;
+      const pris = objetsPrisEnMain(hero, loadoutId, new Set(hero.weapons.map((w) => w.uid)));
+      if (retenuParLInfraction(get, set, hero, [{ trigger: 'onPort', objets: pris }], { verbe: 'prendreLaPanoplie', args: [heroId, loadoutId] })) return;
       tenirLaPanoplie(get, set, hero, loadoutId);
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -2065,7 +2078,9 @@ export function createCombatSlice(get: Get, set: Set) {
     },
     frapperEnBalayage: (targetId: string) => {
       const pc = get().pendingCleave;
-      if (!pc || !ciblesDuBalayage(get()).some((t) => t.id === targetId)) return;
+      const cible = ciblesDuBalayage(get()).find((t) => t.id === targetId);
+      const attaquant = inBattleId(get().battle, pc?.attackerId);
+      if (!pc || !cible || !attaquant || retenuParLInfraction(get, set, attaquant, [agressionDe(cible)], { verbe: 'frapperEnBalayage', args: [targetId] })) return;
       set({ pendingAttack: { attackerId: pc.attackerId, targetId, location: null, result: null, cleave: true } }); // sur l'offre du coup précédent (#5636)
     },
     frapperDeLaSecondeArme: (targetId: string) => frapperDeLaSeconde(get, set, targetId, false),

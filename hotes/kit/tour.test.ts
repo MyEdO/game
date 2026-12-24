@@ -48,6 +48,12 @@ describe('la fenêtre de combat du kit', () => {
     expect(jeuDuClic(avec.querySelector('#rapides [data-id="confirmer"]')!)).toEqual(geste.jeu);
   });
 
+  it('l’aperçu de la cible dit ce que l’attaque coûterait à la foi de l’attaquant (LDB 40 l.31)', () => {
+    const cible = (elements: Element[]) => poser(tourDeCombat({ 'combat.apercu': [{ ...ligne('apercu', 'Orc'), page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: 'Orc', elements } }] }, dessins)).querySelector('#apercu-cible')!.textContent;
+    expect(cible([ligne('infraction', 'Trahit Ranald : 3 Péché', 'alerte')])).toContain('Trahit Ranald : 3 Péché');
+    expect(cible([])).not.toContain('Trahit');
+  });
+
   it('la fin du tour armée par un premier geste le dit en bulle à son rond, et rien d’autre de l’avis', () => {
     const fin = { ...geste, id: 'fin-de-tour', libelle: 'Fin de tour', place: 'fin' as const };
     const avis = [ligne('raison', 'une fenêtre tient la main', 'alerte'), ligne('finDeTourArmee', 'Finir quand même ?', 'alerte')];

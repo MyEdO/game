@@ -146,7 +146,7 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   const tirage = offre('skills.talents', 'tirage');
   if (tirage) lever(tirage, 'tirage des Talents');
   for (const id of identite.sortsMineurs ?? []) {
-    const sort = options('skills.talents', 'sorts').find(({ geste }) => geste.geste === 'sortMineur' && geste.args[0] === id);
+    const sort = options('skills.talents', 'sorts').find(({ geste }) => geste.geste === 'sortChoisi' && geste.args[0] === id);
     if (sort?.refus) continue;
     jouer(sort, `Sort mineur ${id}`);
   }

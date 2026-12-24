@@ -5,10 +5,9 @@
  *
  * Contrat : la liste du dieu du prêtre (`GodData.associatedSkills`, maison, arbitrage #1653) porte le malus ;
  * 26-30 les frappe toutes pour des HEURES, 56-60 une seule tirée au hasard pour des JOURS ; à l'échéance
- * d'horloge, le malus tombe. Sans divinité ou sans liste, la rangée tirée par une Prière est sans effet et le dit.
+ * d'horloge, le malus tombe. Sans divinité, la rangée tirée par une Prière est sans effet et le dit.
  */
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -50,7 +49,7 @@ const pretre = (): Combatant => herosDeScenario(idsDeTest, 'pretre') as Combatan
 function associees(p: Combatant): string[] {
   const cat = banc.getState().catalogue;
   const dieu = entreeDe('gods', priestCult(p, cat), cat);
-  return dieu!.associatedSkills!;
+  return dieu!.associatedSkills;
 }
 
 /** Tire la rangée de Colère dont le dé NATUREL est `de` sous `peche` Points de Péché, puis l'applique. */
@@ -112,7 +111,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
   it('la Bénédiction du Monument priée sans culte : 26-30 frappe les Compétences de la divinité du Monument (Lustria 86 l.82 ; #6733)', () => {
     const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
     soldat.wounds.current = soldat.wounds.max - 5;
-    const skills = entreeDe('gods', 'shallya', banc.getState().catalogue)!.associatedSkills!;
+    const skills = entreeDe('gods', 'shallya', banc.getState().catalogue)!.associatedSkills;
     const avant = valeurs(soldat, skills);
     ouvrirAuMonument(banc, soldat, GUERISON, 'shallya');
     const journal = prierSousLaColere(banc, soldat, soldat, GUERISON, { peche: 1, deDeTable: 16 }); // 16 + 10 × 1 = 26
@@ -130,24 +129,5 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     expect(rangeeTiree(journal)).toBe('colere-vous-ne-comprenez-pas-ma-volonte');
     expect(heros(soldat.id).activeEffects ?? []).toEqual(effets);
     expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(soldat), raison: { op: 'deitySkillMod' }, deFixe: true }]);
-  });
-
-  it('dieu sans liste : la rangée tirée par la Prière est sans effet, et le journal le dit', () => {
-    const catalogueDuPretre = banc.getState().catalogue;
-    const p = pretre();
-    const culte = priestCult(p, catalogueDuPretre);
-    const cat = catalogueDeTest({
-      ...livreDe(catalogueDuPretre),
-      'gods.json': collectionDuCatalogue('gods', catalogueDuPretre)
-        .map((g) => g.id === culte ? { ...g, associatedSkills: undefined } : g),
-    });
-    banc = ouvrirLeBanc({ catalogue: cat });
-    banc.setState({ gameTime: MAINTENANT });
-    p.wounds.current = p.wounds.max - 5;
-    const effets = structuredClone(p.activeEffects ?? []);
-    const journal = prierSousLaColere(banc, p, p, GUERISON, { peche: 3, deDeTable: 26 }); // 26 + 10 × 3 = 56
-    expect(rangeeTiree(journal)).toBe('colere-je-ne-vous-aiderai-pas');
-    expect(heros(p.id).activeEffects ?? []).toEqual(effets);
-    expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(p), raison: { op: 'deitySkillMod' }, deFixe: true }]);
   });
 });

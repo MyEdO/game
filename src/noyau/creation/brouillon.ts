@@ -13,6 +13,7 @@
  * GESTE du joueur, et la validation d'étape EXIGE le geste d'un tirage qu'elle attend.
  */
 import type { RaisonDuRefus } from '../../engine/journal';
+import { choixDeSorts, sortsRetenus, type ChoixDeSorts } from '../../engine/sortsDuPnj';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
@@ -40,7 +41,6 @@ import {
   traitsDuPhysique,
   rangeeDuSigneAuJet,
   signeAuJet,
-  pettySpellQuotaFor,
   applyStarOps,
 } from '../../engine/creation';
 import {
@@ -138,7 +138,7 @@ interface JetDeCarriere { roll: number; id: string; second?: { roll: number; id:
 
 /** Le brouillon = les choix de création (`ChoixDeCreation`, en ids) + l'état de l'assistant. */
 export interface CreatorDraft
-  extends Required<Pick<ChoixDeCreation, 'seed' | 'specChoices' | 'speciesTalentChoices' | 'randomSpecPicks' | 'skillAdvances' | 'pettySpells'>>,
+  extends Required<Pick<ChoixDeCreation, 'seed' | 'specChoices' | 'speciesTalentChoices' | 'randomSpecPicks' | 'skillAdvances' | 'sortsChoisis'>>,
     Pick<ChoixDeCreation, 'careerTalent' | 'trappingChoices'>,
     Pick<HeroDetails, 'age' | 'height' | 'eyes' | 'hair'> {
   /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle de la règle `creation-5e` active,
@@ -255,7 +255,7 @@ export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()):
     facesDeLaBourse: [],
     specChoices: {},
     skillAdvances: {},
-    pettySpells: [],
+    sortsChoisis: [],
     label: '',
     motivation: '',
     apparence: { sex: 'M' },
@@ -430,7 +430,7 @@ export function withSpecies(d: CreatorDraft, id: string, cat: Catalogue = catalo
     randomSpecPicks: {},
     jetsDesTalents: {},
     specChoices: horsAdresses(d.specChoices, (a) => deFamille(a, 'espece', 'ajout')),
-    pettySpells: [],
+    sortsChoisis: [],
     careerRolls: [],
     trappingChoices: {},
     ...(!memeRace && { jetsDuNom: undefined, age: undefined, height: undefined, eyes: undefined, hair: undefined, jetsDuPhysique: undefined }),
@@ -588,7 +588,7 @@ export function withCareer(d: CreatorDraft, id: string): CreatorDraft {
     skillAdvances: {},
     specChoices: horsAdresses(d.specChoices, (a) => deFamille(a, 'carriere', 'ajout')),
     careerTalent: undefined,
-    pettySpells: [],
+    sortsChoisis: [],
     charAdvancesAlloc: {},
     trappingChoices: {},
     jetsDesDotations: undefined,
@@ -816,7 +816,7 @@ export function tiragesSansUtilisation(d: CreatorDraft, cat: Catalogue = catalog
 
 /** Probe : héros partiel (caracs + talents d'espèce acquis (`speciesTalentsAcquis`) + talent de carrière + effet du signe, dans l'ordre de
  *  `heroDesChoix`) pour Maxi/additions. `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis
- *  par `pettySpellQuota`) — n'affecte QUE les Caractéristiques du probe, pas sa sémantique pour les autres appelants
+ *  par `choixDeSortsDuBrouillon`) — n'affecte QUE les Caractéristiques du probe, pas sa sémantique pour les autres appelants
  *  (Maxi de talent, additions de carrière). ADE II 03 l.38 */
 export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc = false, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const characteristics = draftChars(d, cat);
@@ -930,18 +930,27 @@ export function withSpeciesSkillSpec(d: CreatorDraft, ref: RefASpecialisation, s
 /** Une Compétence retenue attend-elle sa spécialisation sous `cat` (joker, LDB 09 l.38) ? */
 export const attendSaSpec = (r: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean => r.spec == null && estSpecialisable('skill', r.id, cat);
 
-/** Sorts de Magie mineure INCLUS au Talent (LDB 10 l.714) : quota à choisir = BFM FINAL du probe
- *  (Augmentations gratuites + talents « +5 FM » appliqués, même pipeline que createHero) — 0 sans
- *  Talent de `castingKind:'mineure'`. Délègue à `pettySpellQuotaFor` (engine, source UNIQUE), le probe portant déjà les talents résolus en id. */
-export function pettySpellQuota(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number {
-  return pettySpellQuotaFor(probeHero(d, true, true, cat), cat);
+/** Les listes de sorts et de Prières où le brouillon choisit, une par Talent qui en donne au choix (`choixDeSorts`), sur le
+ *  probe aux Augmentations gratuites et aux Talents résolus. LDB 10 l.625, l.714 ; ADE3 53 l.13 */
+export const choixDeSortsDuBrouillon = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): ChoixDeSorts[] =>
+  choixDeSorts(probeHero(d, true, true, cat), d.sortsChoisis, cat);
+
+/** Le brouillon `d` dont chaque liste de sorts ou de Prières est au quota (`choixDeSortsDuBrouillon`) : ce qu'elle retient,
+ *  complété des premiers qu'elle offre. */
+export function withSortsParDefaut(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const sortsChoisis = choixDeSortsDuBrouillon(d, cat).reduce<string[]>((choisis, l) =>
+    [...choisis, ...l.retenus, ...l.offerts.filter((id) => !l.retenus.includes(id) && !choisis.includes(id)).slice(0, l.quota - l.retenus.length)], []);
+  return { ...d, sortsChoisis };
 }
 
-/** Retient ou bascule le sort de Magie mineure `id` (LDB 10 l.714) : retenu, il se retire ; sinon il s'ajoute tant que
- *  le quota (`pettySpellQuota`) a de la place — au-delà, le brouillon est INCHANGÉ. */
-export function withPettySpellToggled(d: CreatorDraft, id: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  if (d.pettySpells.includes(id)) return { ...d, pettySpells: d.pettySpells.filter((x) => x !== id) };
-  return d.pettySpells.length < pettySpellQuota(d, cat) ? { ...d, pettySpells: [...d.pettySpells, id] } : d;
+/** Retient ou bascule le sort ou la Prière `id` : retenu, il se retire ; sinon il s'ajoute tant qu'une liste qui l'admet
+ *  (`choixDeSortsDuBrouillon`) a de la place ; au-delà, le brouillon est INCHANGÉ. */
+export function withSortChoisi(d: CreatorDraft, id: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const probe = probeHero(d, true, true, cat);
+  const retenus = sortsRetenus(probe, d.sortsChoisis, cat);
+  if (retenus.includes(id)) return { ...d, sortsChoisis: retenus.filter((x) => x !== id) };
+  const sortsChoisis = sortsRetenus(probe, [...retenus, id], cat);
+  return sortsChoisis.includes(id) ? { ...d, sortsChoisis } : d;
 }
 
 /** Refus du Talent de carrière du brouillon, ou `null` : même lecture des emplacements du Niveau 1
@@ -1271,7 +1280,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => RaisonDuRefus | null> = {
   },
   skills: ({ d, sp, cat }) => {
     if (!sp) return { motif: 'creationInachevee', reste: 'race' };
-    return refusDesCompetencesDeRace(d, cat) ?? refusDesTalentsDeRace(d, cat) ?? refusDesCompetencesDeCarriere(d, cat) ?? refusDuTalentDeCarriere(d, cat) ?? refusDeMagieMineure(d, cat);
+    return refusDesCompetencesDeRace(d, cat) ?? refusDesTalentsDeRace(d, cat) ?? refusDesCompetencesDeCarriere(d, cat) ?? refusDuTalentDeCarriere(d, cat) ?? refusDesSortsAuChoix(d, cat);
   },
   trappings: ({ d, cat }) => {
     if (ilManqueUnDe(d, 1, cat)) return { motif: 'creationInachevee', reste: 'bourse' };
@@ -1364,7 +1373,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
     starId: d.star,
     xpBonus: xpTotal(d, cat),
     dotations: { objets: dotations.flatMap((r) => r.objets), sommes: dotations.flatMap((r) => r.sommes), mentions: dotations.flatMap((r) => r.mentions) },
-    pettySpells: d.pettySpells,
+    sortsChoisis: sortsRetenus(probeHero(d, true, true, cat), d.sortsChoisis, cat),
     variante: d.variante ? garanti(poseDeLaVariante(sp, d.variante, cat), d.variante.facultatif, 'variante offerte') : undefined,
     details: {
       age: d.age,
@@ -1516,10 +1525,10 @@ function refusDesCompetencesDeCarriere(d: CreatorDraft, cat: Catalogue): RaisonD
   }
   return null;
 }
-/** Sorts de Magie mineure : exactement le quota (LDB 10 l.714). */
-function refusDeMagieMineure(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
-  const quota = pettySpellQuota(d, cat);
-  return quota && d.pettySpells.length !== quota ? { motif: 'sortsDeMagieMineure', n: quota, actuel: d.pettySpells.length } : null;
+/** Les sorts et les Prières au choix : exactement le quota de chaque liste (`choixDeSortsDuBrouillon`). */
+function refusDesSortsAuChoix(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
+  const liste = choixDeSortsDuBrouillon(d, cat).find((l) => l.retenus.length !== l.quota);
+  return liste ? { motif: 'sortsAChoisir', liste: liste.libelle, n: liste.quota, actuel: liste.retenus.length } : null;
 }
 
 /** Trois sous-écrans de l'étape 5 (charte Atelier, dock d'onglets « a/b/c »). */
@@ -1532,6 +1541,6 @@ export function refusDuSousEcran(d: CreatorDraft, sub: SkillsSub, cat: Catalogue
   switch (sub) {
     case 'race': return refusDesCompetencesDeRace(d, cat);
     case 'career': return refusDesCompetencesDeCarriere(d, cat);
-    case 'talents': return refusDesTalentsDeRace(d, cat) ?? refusDuTalentDeCarriere(d, cat) ?? refusDeMagieMineure(d, cat);
+    case 'talents': return refusDesTalentsDeRace(d, cat) ?? refusDuTalentDeCarriere(d, cat) ?? refusDesSortsAuChoix(d, cat);
   }
 }

@@ -3,7 +3,8 @@
  * racine, `fichier#…` pour une collection nichée (`skills.json#[art].specs`, `sizes.json#cranCRB`),
  * suffixée d'un FILTRE : `?champ=valeur` (les éléments dont le champ DISCRIMINANT vaut la valeur,
  * `materials.json?domain=prop`), `?champ` (les éléments qui PORTENT le champ MARQUEUR,
- * `props.json?volume`) ou `?!champ,…` (la `SousListeMarquee` : ceux qui ne portent aucun de ces marqueurs,
+ * `props.json?volume`), `?champ|champ` (ceux qui portent l'UN de ces marqueurs,
+ * `gods.json?miracles|prieresAuChoix`) ou `?!champ,…` (la `SousListeMarquee` : ceux qui ne portent aucun de ces marqueurs,
  * `marqueurPorte`). Les filtres sont les paramètres `espace` de la marque de la collection
  * (`grammaire/collection-cle.ts`) ; la table `IDS_PAR_ESPACE` (`_ids.generated.ts`) est keyée ici.
  *
@@ -26,10 +27,11 @@ export const champsDiscriminants = (espace: EspaceDeNoms): readonly string[] =>
 export type SousListeMarquee = { readonly horsMarqueurs: readonly string[] };
 
 /** Filtre d'une clé d'espace : `vaut` posé = discriminant ; sinon marqueur ; `horsMarqueurs` = une
- *  `SousListeMarquee`. */
+ *  `SousListeMarquee` ; `unDesMarqueurs` = l'union des espaces de ces marqueurs. */
 export type FiltreDEspace =
-  | { readonly champ: string; readonly vaut?: string; readonly horsMarqueurs?: undefined }
-  | (SousListeMarquee & { readonly champ?: undefined; readonly vaut?: undefined });
+  | { readonly champ: string; readonly vaut?: string; readonly horsMarqueurs?: undefined; readonly unDesMarqueurs?: undefined }
+  | (SousListeMarquee & { readonly champ?: undefined; readonly vaut?: undefined; readonly unDesMarqueurs?: undefined })
+  | { readonly unDesMarqueurs: readonly string[]; readonly champ?: undefined; readonly vaut?: undefined; readonly horsMarqueurs?: undefined };
 
 /** Une clé d'espace lue : son fichier, sa suite nichée (après `#`), son filtre (après `?`), et
  *  `libelles` pour une clé de LIBELLÉS — les champs nommés, vide pour ceux que l'espace déclare. */
@@ -41,7 +43,7 @@ export interface CleLue {
 }
 
 /** Caractères qu'un pas `[clé]`, une valeur de discriminant ou un marqueur ne portent jamais. */
-export const HORS_DE_LA_GRAPHIE = /[?=#!]/;
+export const HORS_DE_LA_GRAPHIE = /[?=#!|]/;
 
 /** Suffixe d'une clé de LIBELLÉS. */
 const SUFFIXE_DES_LIBELLES = '!libellés';
@@ -146,10 +148,14 @@ export function baseDe(lue: CleLue): string {
 /** Préfixe du filtre d'une SOUS-LISTE MARQUÉE. */
 const PREFIXE_DE_SOUS_LISTE = '!';
 
+/** Séparateur des marqueurs d'une union. */
+const SEPARATEUR_D_UNION = '|';
+
 /** Clé d'espace filtrée d'un espace `base` ; d'une `SousListeMarquee` de `grammaire/sousListes.ts`, la clé
  *  de la sous-liste. */
 export function cleFiltree(base: string, filtre: FiltreDEspace): string {
   if (filtre.horsMarqueurs) return `${base}?${PREFIXE_DE_SOUS_LISTE}${filtre.horsMarqueurs.join(',')}`;
+  if (filtre.unDesMarqueurs) return `${base}?${filtre.unDesMarqueurs.join(SEPARATEUR_D_UNION)}`;
   return filtre.vaut === undefined ? `${base}?${filtre.champ}` : `${base}?${filtre.champ}=${filtre.vaut}`;
 }
 
@@ -159,11 +165,11 @@ export function cleDeLaLecture(lue: CleLue): string {
   return lue.libelles ? cleDesLibelles(cle, lue.libelles) : cle;
 }
 
-/** Les marqueurs d'un filtre de sous-liste (après `?!`) : chacun non vide, sans `=`. */
-function lireLesMarqueurs(cle: string, liste: string): readonly string[] {
-  const marqueurs = liste.split(',');
+/** Les marqueurs d'un filtre de sous-liste (après `?!`) ou d'union, séparés par `separateur` : chacun non vide, sans `=`. */
+function lireLesMarqueurs(cle: string, liste: string, separateur: string): readonly string[] {
+  const marqueurs = liste.split(separateur);
   if (marqueurs.some((m) => m === '' || m.includes('=')))
-    throw new Error(`clé d'espace « ${cle} » : une sous-liste ne nomme que des marqueurs, chacun non vide.`);
+    throw new Error(`clé d'espace « ${cle} » : une sous-liste ou une union ne nomme que des marqueurs, chacun non vide.`);
   return marqueurs;
 }
 
@@ -184,7 +190,8 @@ export function lireCleDEspace(cle: string): CleLue {
   const suite = cle.slice(q + 1);
   const e = suite.indexOf('=');
   const filtre: FiltreDEspace = suite.startsWith(PREFIXE_DE_SOUS_LISTE)
-    ? { horsMarqueurs: lireLesMarqueurs(cle, suite.slice(PREFIXE_DE_SOUS_LISTE.length)) }
+    ? { horsMarqueurs: lireLesMarqueurs(cle, suite.slice(PREFIXE_DE_SOUS_LISTE.length), ',') }
+    : suite.includes(SEPARATEUR_D_UNION) ? { unDesMarqueurs: lireLesMarqueurs(cle, suite, SEPARATEUR_D_UNION) }
     : e < 0 ? { champ: suite } : { champ: suite.slice(0, e), vaut: suite.slice(e + 1) };
   return niche === undefined ? { fichier, filtre } : { fichier, niche, filtre };
 }
@@ -216,6 +223,7 @@ export function valeurDuDiscriminant(e: Readonly<Record<string, unknown>>, champ
 /** L'élément `e` est-il retenu par le filtre ? SEUL prédicat de filtre, lu par `idsDeCollection`. */
 export function retenuParFiltre(filtre: FiltreDEspace, e: Readonly<Record<string, unknown>>): boolean {
   if (filtre.horsMarqueurs) return marqueurPorte(filtre, e) === undefined;
+  if (filtre.unDesMarqueurs) return filtre.unDesMarqueurs.some((m) => porteLeChampMarqueur(e, m));
   return filtre.vaut === undefined ? porteLeChampMarqueur(e, filtre.champ) : valeurDuDiscriminant(e, filtre.champ) === filtre.vaut;
 }
 

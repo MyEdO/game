@@ -1,25 +1,12 @@
 /**
- * Grimoire — apprentissage et mémorisation des sorts (LDB 46 « Mémoriser des
- * Sorts » l.16-20, 47 « Grimoires » l.19-21, et Talents de lanceur, LDB 10) :
- *
- *  - Magie mineure : « mémorise de façon permanente un nombre de Sorts égal à
- *    votre Bonus de Force Mentale » au Talent (LDB 10 l.714) → GRATUITS tant que
- *    le héros en connaît moins que BFM ; ensuite par bandes INCLUSIVES
- *    (« Jusqu'à Bonus FM ×1 : 50 PX », ×2 : 100…).
- *  - Magie des Arcanes (Domaine) : sorts du Domaine + Sorts d'Arcane communs,
- *    par bandes de Bonus d'Intelligence à 100/200/300… PX (mêmes bandes
- *    inclusives — aucun sort inclus au Talent, LDB 10 l.680-686).
- *  - Invocation (Culte) : « l'un des Miracles de son culte » au Talent (le 1er
- *    est inclus) ; suivants à 100 PX × Miracles connus.
- *  - Béni (Culte) : « reçoit les SIX Bénédictions de son culte » (LDB 41,
- *    Bénédictions par culte — table verbatim ci-dessous), aucun achat.
- *  - Magie du Chaos : chaque sort = reprise du Talent (100 PX + 1 Corruption).
+ * Grimoire : apprentissage et mémorisation des sorts, au barème du Talent de lanceur (`talents.json › baremeDesSorts`).
+ * LDB 10 l.105-109, l.625, l.680-722 ; LDB 46 l.16-20 ; LDB 47 l.19-21 ; CRB 021
  *
  * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et NI de lecture
  * (`GRIMOIRE_NI_MODS`), mains qu'elle prend (`refusDeLireAuGrimoire`).
  */
-import { Combatant, type ItemInstance } from './types';
-import { bonus, effectiveChar } from './characteristics';
+import { Combatant, type CharKey, type ItemInstance } from './types';
+import { bonus, caracDeProfil } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentEffects';
@@ -104,14 +91,21 @@ function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
   return spell.family === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
 }
 
-/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 */
+/** Le nombre de Bénédictions au choix que donne chaque Talent de Prière du culte de `t` (`gods.json › prieresAuChoix`),
+ *  `undefined` si son culte n'en donne pas au choix. ADE3 53 l.13-15 */
+function prieresAuChoixDe(t: Pick<CasterTalent, 'kind' | 'spec'>, cat: Catalogue): { beni: number; invocation: number } | undefined {
+  return (t.kind === 'beni' || t.kind === 'invocation') && t.spec ? entreeDe('gods', t.spec, cat)?.prieresAuChoix : undefined;
+}
+
+/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 ; ADE3 53 l.13-15 */
 export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   const fam = familyOf(spell);
   if (t.kind === 'chaos') {
     if (fam === 'arcane') return spell.commun === true;
     return fam === 'chaos' && (t.spec == null || estArcaneDuChaos(spell, cat) || entreeDe('gods', t.spec, cat)?.chaosSpells?.includes(spell.id) === true);
   }
-  if (fam !== t.kind) return false;
+  const benitAuChoix = t.kind === 'invocation' && prieresAuChoixDe(t, cat) !== undefined;
+  if (fam !== (benitAuChoix ? 'beni' : t.kind)) return false;
   if (fam === 'arcane') {
     const allowed = arcaneDomainsOf(spell, cat);
     return allowed == null || t.spec == null || allowed.includes(t.spec);
@@ -134,12 +128,6 @@ export function ouvertAuxGroupes(groupes: readonly string[], spell: SpellData, c
   if (listants.length) return listants.some((g) => groupMatch(g.id, groupes, cat));
   if (spell.family !== 'mineure' && spell.commun !== true) return true;
   return !aListesPropres.some((g) => groupMatch(g.id, groupes, cat)) || regle('magie-skaven-sorts-ordinaires', cat);
-}
-
-/** Ids des sorts de Magie mineure que `c` peut apprendre (`ouvertAuxGroupes`). LDB 10 l.714 ; LRCC 23 l.37 */
-export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  const groupes = groupesDe(c, cat);
-  return collectionDuCatalogue('spells', cat).filter((sp) => sp.family === 'mineure' && ouvertAuxGroupes(groupes, sp, cat)).map((sp) => sp.id);
 }
 
 /**
@@ -172,7 +160,7 @@ export const domaineDeLaFamille = (famille: CastingKind | undefined, cat: Catalo
 export const domaineAssocie = (spell: SortAuDomaine & { family?: CastingKind }, cat: Catalogue): string | undefined =>
   spell.domainId?.id ?? domaineDeLaFamille(spell.family, cat);
 
-/** Sorts connus que seule la Magie du Chaos ouvre : un par prise du Talent (LDB 10 l.706-708). */
+/** Sorts connus que seule la Magie du Chaos ouvre : ceux des prises du Talent. LDB 10 l.706-708 */
 function sortsDesPrises(c: Combatant, cat: Catalogue): number {
   const talents = casterTalents(c, cat);
   return (c.spells ?? []).map((id) => entreeDe('spells', id, cat)).filter((sp): sp is SpellData =>
@@ -180,11 +168,62 @@ function sortsDesPrises(c: Combatant, cat: Catalogue): number {
     && !talents.some((t) => t.kind !== 'chaos' && talentOuvre(t, sp, cat))).length;
 }
 
-/** Le Talent du héros qui rend CE sort apprenable (`talentOuvre`). */
-export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): CasterTalent | undefined {
-  if (!ouvertAuxGroupes(groupesDe(c, cat), spell, cat)) return undefined;
-  return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
+/** Une quantité du barème pour `c` : son nombre, ou le Bonus de la Caractéristique de son profil. */
+const quantiteDuBareme = (c: Combatant, q: number | { bonusOf: CharKey }, cat: Catalogue): number =>
+  (typeof q === 'number' ? q : bonus(caracDeProfil(c, q.bonusOf, cat)));
+
+/** Le nombre de sorts que le Talent `t` donne à `c` au choix : celui de son culte (`prieresAuChoixDe`), sinon du barème du
+ *  Talent (`baremeDesSorts › offerts`) ; `undefined` s'il n'en chiffre aucun. */
+export function offertsDuTalent(c: Combatant, t: CasterTalent, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  const auChoix = prieresAuChoixDe(t, cat);
+  if (auChoix) return t.kind === 'beni' ? auChoix.beni : auChoix.invocation;
+  const bareme = entreeDe('talents', t.talentId, cat)?.baremeDesSorts;
+  return bareme?.offerts === undefined ? undefined : quantiteDuBareme(c, bareme.offerts, cat) * (bareme.parPrise ? t.niveau : 1);
 }
+
+/** Les sorts de `c` que compte le barème de `t` : ceux de sa famille, ceux des prises du Chaos (`sortsDesPrises`), ou, sous
+ *  Invocation d'un culte à Bénédictions au choix, celles que Béni ne donne pas. ADE3 53 l.15 */
+function connusAuBareme(c: Combatant, t: CasterTalent, cat: Catalogue): number {
+  if (t.kind === 'chaos') return sortsDesPrises(c, cat);
+  if (t.kind !== 'invocation' || !prieresAuChoixDe(t, cat)) return knownCount(c, t.kind, cat);
+  const deBeni = casterTalents(c, cat).reduce((n, x) => n + (x.kind === 'beni' ? offertsDuTalent(c, x, cat) ?? 0 : 0), 0);
+  return Math.max(0, knownCount(c, 'beni', cat) - deBeni);
+}
+
+/** Le prix en PX que le Talent `t` donne à `spell` pour `c`, `null` s'il ne l'ouvre pas ou n'en donne plus : les PX
+ *  imprimés d'un Rituel (VDM 02 l.383, `ritualReduction`), rien sous ce qu'il offre (`offertsDuTalent`), puis son
+ *  barème, `null` d'un Talent sans barème qui a tout donné. LDB 10 l.625, l.682-722 ; CRB 021 l.35-43 ; ADE3 53 l.13-15 */
+function prixParLeTalent(c: Combatant, t: CasterTalent, spell: SpellData, cat: Catalogue): number | null {
+  if (!talentOuvre(t, spell, cat)) return null;
+  if (spell.ritual) return ritualReduction(c, spell, cat)?.xp ?? spell.ritual.xp;
+  const offerts = offertsDuTalent(c, t, cat);
+  const connus = connusAuBareme(c, t, cat);
+  const bareme = entreeDe('talents', t.talentId, cat)?.baremeDesSorts;
+  if (!bareme) return connus < (offerts ?? Number.POSITIVE_INFINITY) ? 0 : null;
+  if (connus < (offerts ?? 0)) return 0;
+  const rang = bareme.bande === undefined ? 1 : Math.max(1, Math.ceil(connus / Math.max(1, quantiteDuBareme(c, bareme.bande, cat))));
+  return bareme.px * Math.min(rang, bareme.bandes ?? Number.POSITIVE_INFINITY);
+}
+
+/** Le Talent de `c` par lequel `spell` s'apprend quand il connaît les sorts `connus`, et son prix (`prixParLeTalent`) ;
+ *  `undefined` sans Talent qui l'ouvre, ou d'un sort fermé à ses Groupes (`ouvertAuxGroupes`). */
+function apprentissageDuSort(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue): { talent: CasterTalent; prix: number } | undefined {
+  if (!ouvertAuxGroupes(groupesDe(c, cat), spell, cat)) return undefined;
+  const avecLesConnus: Combatant = { ...c, spells: connus.filter((id) => id !== spell.id) };
+  for (const talent of casterTalents(c, cat)) {
+    const prix = prixParLeTalent(avecLesConnus, talent, spell, cat);
+    if (prix !== null) return { talent, prix };
+  }
+  return undefined;
+}
+
+/** Le Talent du héros qui rend CE sort apprenable (`apprentissageDuSort`). */
+export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): CasterTalent | undefined {
+  return apprentissageDuSort(c, spell, c.spells ?? [], cat)?.talent;
+}
+
+/** Le Talent `talentId` se reprend-il à chaque sort acheté (`baremeDesSorts › parPrise`) ? LDB 10 l.708 */
+export const talentRepris = (talentId: string, cat: Catalogue): boolean => entreeDe('talents', talentId, cat)?.baremeDesSorts?.parPrise === true;
 
 /** Valeur réduite d'un Rituel (`SpellData['ritual']['reduced']`) et la clause qui l'ouvre. */
 export type RitualReduced = NonNullable<NonNullable<SpellData['ritual']>['reduced']>;
@@ -213,49 +252,16 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
   return eligibleTalent(c, spell, cat) ? 'eligible' : 'nonEligible';
 }
 
-/**
- * Coût en PX pour APPRENDRE `spell` maintenant (LDB 10 — Talents de lanceur) ;
- * null si `verdictApprentissage` n'est pas `eligible`.
- *  - Bénédictions : 0 (« reçoit les six Bénédictions de son culte »).
- *  - Rituels : les PX IMPRIMÉS par la rubrique **PX d'apprentissage** (`VDM 02 l.383` : « Un
- *    lanceur de sorts peut acquérir un Rituel en dépensant le nombre de PX indiqués »), réduits
- *    pour les lanceurs que la rubrique **Type** désigne (`ritualReduction`) — aucune bande.
- *  - Magie mineure : BFM sorts INCLUS au Talent (l.714 « vous mémorisez… un
- *    nombre de Sorts égal à votre Bonus de Force Mentale ») → 0 PX tant que
- *    connus < BFM ; ensuite 50 × bande (« Jusqu'à BFM ×N » — bande INCLUSIVE :
- *    à exactement BFM×N connus, le suivant est encore dans la bande N).
- *  - Arcanes : 100 × bande de BInt (mêmes bandes inclusives, rien d'inclus).
- *  - Invocation : le 1er Miracle est inclus au Talent (0), puis 100 × connus.
- *  - Chaos : le Sort de chaque prise du Talent est inclus (0, `sortsDesPrises`) ; au-delà, 100 PX, une prise
- *    de plus (LDB 10 l.706-708), et +1 Point de Corruption dans les deux cas — appliqués par l'acheteur.
- */
+/** Coût en PX pour apprendre `spell` maintenant (`prixDuSort`) ; `null` si `verdictApprentissage` n'est pas `eligible`. */
 export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (verdictApprentissage(c, spell, cat) !== 'eligible') return null;
   return prixDuSort(c, spell, c.spells ?? [], cat);
 }
 
-/** Le prix en PX de `spell` pour `c` quand il connaît déjà les sorts `connus`, dans l'ordre d'achat (bandes de la Magie
- *  mineure, prises du Chaos) ; `null` sans Talent qui l'ouvre (`eligibleTalent`). Le barème est celui de `spellCost`. */
+/** Le prix en PX de `spell` pour `c` quand il connaît déjà les sorts `connus`, dans l'ordre d'achat ; `null` sans Talent
+ *  par lequel l'apprendre (`apprentissageDuSort`). */
 export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue = catalogueDuProcessus()): number | null {
-  const talent = eligibleTalent(c, spell, cat);
-  if (!talent) return null;
-  if (spell.ritual) return ritualReduction(c, spell, cat)?.xp ?? spell.ritual.xp;
-  const fam = talent.kind;
-  if (fam === 'beni') return 0;
-  const avecLesConnus: Combatant = { ...c, spells: [...connus] };
-  if (fam === 'chaos') return sortsDesPrises(avecLesConnus, cat) < talent.niveau ? 0 : 100;
-  const known = knownCount(avecLesConnus, fam, cat);
-  if (fam === 'mineure') {
-    const band = Math.max(1, bonus(effectiveChar(c, 'force-mentale', cat)));
-    if (known < band) return 0; // inclus au Talent (LDB 10 l.714)
-    return 50 * Math.ceil(known / band);
-  }
-  if (fam === 'arcane') {
-    const band = Math.max(1, bonus(effectiveChar(c, 'intelligence', cat)));
-    return 100 * Math.max(1, Math.ceil(known / band));
-  }
-  // Invocation
-  return known === 0 ? 0 : 100 * known;
+  return apprentissageDuSort(c, spell, connus, cat)?.prix ?? null;
 }
 
 /** Tous les sorts apprenables MAINTENANT par le héros, avec leur coût. */

@@ -109,6 +109,21 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     expect(banc.getState().pendingShipBattery).toBeNull();
   });
 
+  it('l’Artilleur prêtre est averti avant de tirer sur un navire neutre, jamais sur l’ennemi (LDB 40 l.31)', () => {
+    const artilleur = () => ({ ...gunnerPJ(), talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }] }) as Combatant;
+    const face = (cible: Combatant) => {
+      banc.setState({ battle: { combatants: [firingShip(), artilleur(), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [artilleur()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, scene: null as never });
+      banc.getState().ouvrirLaBordee('ship', 'target');
+      return [banc.getState().pendingCascade?.participants[0].kind ?? null, banc.getState().pendingShipBattery !== null];
+    };
+    expect(face(enemyHull()), 'contre l’ennemi').toEqual([null, true]);
+    expect(face({ ...firingShip(), id: 'target', crewIds: [], postes: [], pos: { x: 9, y: 5 } } as Combatant), 'contre un neutre').toEqual(['infraction', false]);
+    banc.getState().jetRegler('cascade', 'choix', 'persister', banc.getState().pendingCascade!.participants[0].id);
+    banc.getState().jetValider('cascade');
+    banc.avancer(1);
+    expect(banc.getState().pendingShipBattery).not.toBeNull();
+  });
+
   it('équipage-ressource : après une bordée, les contributeurs sont marqués « engagés ce Round » (crewActed)', () => {
     seedBattleRng(7);
     banc.setState({ battle: { combatants: [firingShip(), gunnerPJ(), enemyHull()], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, scene: null as never });

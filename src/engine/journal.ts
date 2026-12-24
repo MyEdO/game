@@ -533,7 +533,8 @@ export type RaisonDuRefus =
       | 'bourse' | 'nom' }
   | { motif: 'carriereSansNiveau1' | 'carriereHorsEspece' | 'reassignationUnique' | 'competenceDEspeceDouble' }
   | { motif: 'dotationsDuNiveauSuivant' | 'augmentationsDeCaracteristiques' | 'bonusDeCaracteristiques' | 'destinEtResilience'
-      | 'augmentationsDeCarriere' | 'sortsDeMagieMineure'; n: number; actuel: number }
+      | 'augmentationsDeCarriere'; n: number; actuel: number }
+  | { motif: 'sortsAChoisir'; liste: NomDeDonnee; n: number; actuel: number }
   | { motif: 'optionAChoisir'; option: NomDeDonnee }
   | { motif: 'competencesDEspece'; plus5: number; plus3: number }
   | { motif: 'specialisationAChoisir'; competence: NomDeDonnee }

@@ -27,7 +27,7 @@ function optionsDuHeros4e(carriere: string, graine: number) {
   const { identite } = identiteDuProfil(PROFILS.find((x) => x.id === carriere)!, composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4e' }));
   return {
     idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: identite.talent,
-    ...(identite.sortsMineurs ? { pettySpells: [...identite.sortsMineurs] } : {}),
+    ...(identite.sortsMineurs ? { sortsChoisis: [...identite.sortsMineurs] } : {}),
   };
 }
 

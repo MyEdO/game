@@ -458,6 +458,8 @@ const STAKE_ENTRY_POOLS = {
   activities: (id) => ACTIVITIES.some((a) => a.id === id),
   // L'acte d'une Motivation (`motivations.json`, source `motivation`) : sa fiche porte la règle. LDB 05 l.431-443
   motivations: (id) => motivations.some((m) => m.id === id),
+  // Le dieu dont un commandement est enfreint (source `dieu`) : sa fiche porte la règle. LDB 40 l.25-31
+  gods: (id) => findGodById(id) !== undefined,
   sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
   jauges: (id) => jauges.some((j) => j.id === id),
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
@@ -1466,10 +1468,9 @@ export function findManeuverById(id: string): ManeuverDef | undefined {
 export function traitProjectingManeuver(id: string): TraitData | undefined {
   return traitProjectingManeuverSousCatalogue(id, catalogueDuProcessus());
 }
-const dieuParId = indexParId('gods', gods);
-/** Résout un Culte/Dieu par son id STABLE (« sigmar »). */
+/** Le Culte/Dieu `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
 export function findGodById(id: string): GodData | undefined {
-  return dieuParId(id);
+  return entreeDe('gods', id, catalogueDuProcessus());
 }
 /** Libellé affiché d'un Culte/Dieu (id → « Sigmar ») ; id inconnu → l'id lui-même. */
 export function godLabel(id: string): PlayerText {

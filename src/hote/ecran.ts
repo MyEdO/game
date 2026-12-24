@@ -98,6 +98,8 @@ import {
   banqueDInterlude,
   type LieuDInterlude,
   porteurParId,
+  agressionDe,
+  faitsDeLaPratique,
   locationLabel,
   refLabel,
   traumaFicheById,
@@ -196,7 +198,7 @@ import { textesDuChapitre, zonesDuChapitre, type ZonesDuChapitre } from './chapi
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import { apercuDuRenvoyable } from './ficheDePnj';
-import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
+import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, trahison, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
@@ -1022,6 +1024,8 @@ const CATEGORIE_DE_L_AXE: Readonly<Partial<Record<string, string>>> = { activite
 function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, h: NonNullable<Projection['interlude']>['heros'][number]): Element[] {
   const cat = catalogueDu(etat);
   const apercu = (categorie: string | undefined, id: unknown, nom: string) => (categorie && typeof id === 'string' ? apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) : undefined);
+  const heros = porteurParId(etat, h.id);
+  const composition = etat.interlude?.perHero[h.id]?.composition;
   const aSonLieu = (id: string, forces: ReturnType<typeof forcesAPreparer> = null) => ({ dessin: entreeDe('activities', id, cat)?.icon, ...lieuDUneActivite(etat, h.id, id, forces) });
   return [
     ...h.composition.map((c): Choix | Formulaire => c.quantite ? formulaireDuNoyau(
@@ -1033,10 +1037,11 @@ function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogu
       type: typeDuChoix(c.valeurs.length), id: c.axe, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
       valeurs: c.valeurs.map((v, i) => ({
         ...boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, humanizeRefus(v.refus, cat), v.choisie), apercu: apercu(CATEGORIE_DE_L_AXE[c.axe], v.geste.args[2], v.libelle),
+        ...(c.axe === 'activite' && typeof v.geste.args[2] === 'string' ? { detail: trahison(etat, heros, [{ trigger: 'onActivite', activite: v.geste.args[2] }]) } : {}),
         ...(c.axe === 'activite' ? aSonLieu(String(v.geste.args[2])) : {}),
       })),
     })),
-    ...(h.pratiquer ? [boutonDuNoyau('pratiquer', h.pratiquer, cat)] : []),
+    ...(h.pratiquer ? [{ ...boutonDuNoyau('pratiquer', h.pratiquer, cat), detail: heros && composition ? trahison(etat, heros, faitsDeLaPratique(heros, composition, cat)) : null }] : []),
     ...h.activites.map((a): Bouton | Choix => {
       const fiche = { apercu: apercu('activities', a.activite, a.libelle) };
       return a.cible
@@ -1926,13 +1931,14 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
 /** La ligne de l'aperçu du premier clic : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`), ouverte sur
  *  les Blessures de la cible en vue (`porteurEnVue`) en jauge, l'arme et le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le
  *  nombre à atteindre, ses modificateurs et la composition de sa cible (`jetDuDuel`), avant le dé, ses Dégâts
- *  (`AttackPreview.dmg`), et l'élan qu'une Charge gagne (`chargeAdvantage`, `libelleDElan`) en note ; `null` sans aperçu. */
+ *  (`AttackPreview.dmg`), et l'élan qu'une Charge gagne (`chargeAdvantage`, `libelleDElan`) en note, et
+ *  ce que l'attaque coûterait à un prêtre qu'elle ferait pécher (`trahison`) ; `null` sans aperçu. */
 function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Ligne | null {
   const a = c.apercu;
   if (!a) return null;
-  if (a.cout !== null) return ligne('apercu', t('ecran.apercu', { cout: estContinue(echelleDe(etat.scene)) ? distanceEnMots(a.cout, echelleDe(etat.scene)) : a.cout }));
+  const cout = a.cout === null ? null : t('ecran.apercu', { cout: estContinue(echelleDe(etat.scene)) ? distanceEnMots(a.cout, echelleDe(etat.scene)) : a.cout });
   const cible = a.cible === null ? null : nomEnVue(etat, a.cible);
-  if (!cible) return null;
+  if (!cible) return cout === null ? null : ligne('apercu', cout);
   const attaque = apercuDuPreview(() => etat);
   const actif = c.actif && porteurParId(etat, c.actif.id);
   const sujet = attaque && actif && attackTestOf(actif, attaque.weapon, attaque.kind, { cat: catalogueDu(etat) });
@@ -1941,14 +1947,17 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
     cible: attaque.target, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
   });
   const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
+  const victime = a.cible === null ? undefined : porteurParId(etat, a.cible);
+  const infraction = victime ? trahison(etat, actif ?? undefined, [agressionDe(victime)]) : null;
   const preview = etat.battle?.preview;
   const charge = preview?.kind === 'charge' ? preview.adv : 0;
   return {
-    ...ligne('apercu', t('ecran.apercu.cible', { cible })),
-    ...(page ? { page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: cible, elements: [
+    ...ligne('apercu', cout ?? t('ecran.apercu.cible', { cible }), 'neutre', infraction),
+    ...(page || infraction ? { page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: cible, elements: [
       ...(visee ? [jauge('blessures', t('ecran.jauge.blessures'), [visee.wounds.current, visee.wounds.max])] : []),
-      ligne('arme', attaque.weapon.label), page, puce('degats', t('ecran.degats'), avecSigne(attaque.dmg)),
+      ...(attaque && page ? [ligne('arme', attaque.weapon.label), page, puce('degats', t('ecran.degats'), avecSigne(attaque.dmg))] : []),
       ...(charge ? [ligne('note', t('ecran.apercu.charge', { gain: libelleDElan('fragmentDeGain', { n: charge }, catalogueDu(etat)) }))] : []),
+      ...(infraction ? [ligne('infraction', infraction, 'alerte')] : []),
     ] } } : {}),
   };
 }

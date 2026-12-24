@@ -310,6 +310,7 @@ describe('compendium', () => {
       zonesDe(appel('compendium', { compendium: { geste: 'enregistrement', reussi: true } }));
       const dieu = creer(appel, 'gods', DIEU, 'Dieu du Compendium', (z) => {
         zonesDe(appel('compendium', { type: 'valeur', args: ['gods', ['maison'], 'Dieu de fixture du pont.'] }));
+        zonesDe(appel('compendium', boutonDe(z, `valeur/associatedSkills/ajouter/${JSON.stringify('savoir')}`).jeu));
         return zonesDe(appel('compendium', boutonDe(z, `valeur/grantGroups/ajouter/${JSON.stringify(GROUPE)}`).jeu));
       });
       expect(dieu.donnees.fichier).toBe('gods.json');

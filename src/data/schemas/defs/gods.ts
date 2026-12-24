@@ -1,11 +1,13 @@
-import { nommerChamps } from '../grammaire/meta';
 /**
  * Schéma de `gods.json` — dérivé du contenu RÉEL (script d'inventaire) et de
  * `GodData` (`src/data/index.ts`). `blessings`/`miracles`/`chaosSpells` = ids de sort (`refs('spell')`).
  */
 import { z } from 'zod';
+import { listeCle } from '../grammaire/collection-cle';
 import { document } from '../grammaire/document';
+import { commandementSchema } from '../grammaire/motivation';
 import { ref, refs } from '../grammaire/ref';
+import { prieresAuChoixSchema, verrousDePecheSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { emblemeSchema } from '../grammaire/valeurs';
 
@@ -24,12 +26,14 @@ const doc = document(
     aspectDe: ref('god').optional(),
     blessings: refs('spell'),
     miracles: refs('spell'),
+    prieresAuChoix: prieresAuChoixSchema.optional(),
     /** LDB 10. */
     chaosSpells: refs('spell').optional(),
-    /** MDG 11 l.148. */
-    sinLocks: nommerChamps(z.strictObject({ beni: z.number().optional(), invocation: z.number().optional() }), { beni: { label: 'Béni' }, invocation: { label: 'Invocation' } }).optional(),
+    sinLocks: verrousDePecheSchema.optional(),
     /** LDB 40 l.61, l.70 : liste maison, sa raison au `maison` de l'entrée. */
-    associatedSkills: refs('skill', { min: 1 }).optional(),
+    associatedSkills: refs('skill', { min: 1 }),
+    /** LDB 40 l.25-31 */
+    commandements: listeCle(commandementSchema, 'id').optional(),
     /** Le symbole sacré du culte (`emblemeDe`). LDB 26-35 */
     embleme: emblemeSchema.optional(),
   },
@@ -39,6 +43,7 @@ const doc = document(
     aspectDe: { label: 'Aspect de', hint: 'Dieu dont ce culte est un aspect : l’aspect porte ses Miracles, le dieu ses Bénédictions' },
     blessings: { label: 'Bénédictions', inverseCodex: { detail: 'Bénédiction' } },
     miracles: { label: 'Miracles', inverseCodex: { detail: 'Miracle' } },
+    prieresAuChoix: { label: 'Bénédictions au choix', hint: 'Nombre de Bénédictions que le fidèle choisit parmi celles du culte à chaque Talent de Prière ; absent : Béni les donne toutes' },
     chaosSpells: { label: 'Sorts du Chaos accordés', inverseCodex: { detail: 'Sort du Chaos' } },
     sinLocks: {
       label: 'Verrou de Péché',
@@ -48,6 +53,10 @@ const doc = document(
       label: 'Compétences associées',
       hint: 'Compétences que la Colère du dieu pénalise (liste maison : le livre laisse le choix au MJ)',
     },
+    commandements: {
+      label: 'Commandements reconnus',
+      hint: 'Les actes du fidèle qui enfreignent un commandement, chacun puni une fois par jour ; les autres commandements se lisent au texte du dieu',
+    },
     embleme: { label: 'Emblème', hint: 'Symbole sacré du culte, emblème de la garde-robe que portent ses fidèles' },
   },
   {
@@ -55,10 +64,13 @@ const doc = document(
     edit: { dataset: 'gods' },
   },
   // Pools des sources `cultBlessings`/`cultMiracles`/`cultChaos` (`grammaire/sourcesDeSpecs.ts`).
-  { espace: { marqueurs: ['blessings', 'miracles', 'chaosSpells'] } },
+  { espace: { marqueurs: ['blessings', 'miracles', 'chaosSpells', 'prieresAuChoix'] }, variantes: ['commandements', 'source'] },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+
+export const cles = doc.cles;
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;

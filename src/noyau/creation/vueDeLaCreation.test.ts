@@ -23,7 +23,7 @@ import {
   especesOffertes,
   languesDEspece,
   newDraft,
-  pettySpellQuota,
+  choixDeSortsDuBrouillon,
   avecLeJetDeCarriere,
   avecLeSecondLancer,
   avecLeJetDEspece,
@@ -700,9 +700,9 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
   it('les sorts de Magie mineure : leur quota au sujet, au-delà plus rien à répartir', () => {
     const d = withCareerTalent(withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'sorcier'), { id: 'magie-mineure' });
     const sorts = (x: CreatorDraft) => du(rubriquesDeLaPage(x, 'skills.talents', undefined, cat), 'sorts', 'choix');
-    const quota = pettySpellQuota(d, cat);
-    expect(sorts(d).sujet).toEqual({ genre: 'sorts', quota });
-    expect(sorts(d).options.map(nomDe)).toEqual(sorts(d).options.map((o) => (o.geste.geste === 'sortMineur' ? dataLabel(findSpellById(o.geste.args[0])!.label) : null)));
+    const quota = choixDeSortsDuBrouillon(d, cat)[0].quota;
+    expect(sorts(d).sujet).toEqual({ genre: 'sorts', liste: 'Magie mineure', prieres: false, quota });
+    expect(sorts(d).options.map(nomDe)).toEqual(sorts(d).options.map((o) => (o.geste.geste === 'sortChoisi' ? dataLabel(findSpellById(o.geste.args[0])!.label) : null)));
     expect(sorts(d).options.length).toBeGreaterThan(quota);
     const pleins = sorts(d).options.slice(0, quota).reduce((x, o) => apresLeGeste(x, o.geste, cat), d);
     expect(sorts(pleins).options.slice(0, quota + 1).map((o) => [o.choisie, o.refus !== null]))

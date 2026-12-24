@@ -13,6 +13,7 @@
  * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
  */
 import { elanDe, poserLElan } from '../engine/elan';
+import { ancreDeLaZdE } from '../engine/spellRange';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
@@ -59,6 +60,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { BuiltCascadeStep } from './stepBrand';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import type { GesteRetenu } from './pendings';
+import { agressionDe, agressionsDuSort, retenuParLInfraction } from './infraction';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -84,6 +87,8 @@ import {
   ciblesDeLaDoubleFrappe,
   etapeDeProtection,
   castZoneSpell,
+  visesAutourDuLanceur,
+  souffleDuSort,
   castSpell,
   sortElu,
   spellSightOf,
@@ -110,6 +115,7 @@ import {
   maneuverAttackerDifficulty,
   refusDeCibleDeManoeuvre,
   type AttackOption,
+  ciblesDeManoeuvre,
 } from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
 import { displaceSmaller, applyZoneCrossings } from './combatPlacement';
@@ -635,11 +641,16 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     bus.emit(EVT.SCENE_DIRTY);
     return;
   }
+  // L'intention voyage avec le clic rejoué (`retenuParLInfraction`), et la cible du couple monté y reste choisie.
+  const infractionRetenue = (victimes: readonly Combatant[] = [target]): boolean => retenuParLInfraction(get, set, active, victimes.map(agressionDe),
+    { verbe: 'cliquerLeCombattant', args: [id, { confirm: true, ...(opts?.skipMountChoice ? { skipMountChoice: true } : {}), ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) }] });
+  if ((option.targeting === 'aucontact' || option.targeting === 'grapple') && infractionRetenue()) return;
   // « Au Contact » (LDB 62 l.176) : action de Test opposé (pas une frappe) → flux dédié, jamais l'approche-puis-frappe.
   if (option.targeting === 'aucontact') return get().ouvrirLAuContact(target.id);
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
   if (option.targeting === 'zone') {
+    if (option.def && infractionRetenue(ciblesDeManoeuvre(scene, battle, active, option.def, target, cat).affected)) return;
     set({ battle: { ...battle, action: null, selectedAttack: undefined } });
     const etape = etapeDeManoeuvre(get, active, option, target, option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage);
     if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
@@ -666,6 +677,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       return;
     }
   }
+  if (infractionRetenue()) return;
   // Peur (LDB 21 l.27) : charger / rejoindre une source de Peur = s'en RAPPROCHER (`retenuParLaPeur`).
   if ((plan.kind === 'charge' || plan.kind === 'deplacementEtAttaque') && retenuParLaPeur(get, set, active, plan.dest, { kind: 'entity', id, intentionId: opts?.intentionId })) return;
   if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
@@ -761,6 +773,19 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   armerLaSuite(get, set, active, { kind: 'frappePilotee', pa }, 0, apresDeplacement);
 }
 
+/** Le sort `spell` que `active` lancerait sur `cibles` attend-il la porte d'infraction ? LDB 40 l.25-31 */
+const incantationRetenue = (get: Get, set: Set, active: Combatant, spell: EntreeDuDataset<'spells'>, cibles: readonly Combatant[], geste: GesteRetenu): boolean =>
+  retenuParLInfraction(get, set, active, agressionsDuSort(active, cibles, spell, get().catalogue), geste);
+
+/** Ceux que `spell`, lancé d'un clic sur `cible`, viserait : elle, ceux du Souffle qu'il délivre, ou les occupants de la zone ancrée au lanceur ; personne
+ *  encore pour la zone d'un point, que sa pose juge (`castCommitZone`). LDB 47 l.28 */
+const visesDuClic = (s: Jeu & CatalogueDeLaPartie, active: Combatant, spell: EntreeDuDataset<'spells'>, cible: Combatant): Combatant[] => {
+  const ancrage = ancreDeLaZdE(spell);
+  if (ancrage === 'point') return [];
+  if (ancrage === 'caster') return visesAutourDuLanceur(s, active, spell);
+  return spell.breathAttack && s.battle ? ciblesDeManoeuvre(s.scene, s.battle, active, souffleDuSort(undefined, s.catalogue), cible, s.catalogue).affected : [cible];
+};
+
 /** CAST : un token n'est pas une cible de ZONE (la zone se pose après le jet) → modale ; sinon
  *  l'incantation vise l'allié/ennemi/soi. */
 function castClickCommit(get: Get, set: Set, active: Combatant, id: string): void {
@@ -774,6 +799,7 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   const spell = entreeDe('spells', battle.selectedSpellId, cat);
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
   if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
+  if (spell && incantationRetenue(get, set, active, spell, visesDuClic(get(), active, spell, target), { verbe: 'cliquerLeCombattant', args: [id, { confirm: true }] })) return;
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
   if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
@@ -812,9 +838,11 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
 
 /** Sort de ZONE sélectionné : le clic-case OUVRE la modale — le centre se choisit APRÈS le jet.
  *  Sort non-zone : clic-sol sans effet en mode cast. */
-function castCommitTile(get: Get, set: Set, active: Combatant, _pt: Pt): void {
-  const battle = get().battle;
+function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
+  const { battle, catalogue: cat } = get();
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && !battle.acted && !get().pendingCast) {
+    const spell = entreeDe('spells', battle.selectedSpellId, cat);
+    if (spell && incantationRetenue(get, set, active, spell, visesAutourDuLanceur(get(), active, spell), { verbe: 'cliquerLaCaseDuCombat', args: [{ ...pt }] })) return;
     castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid);
   }
 }
@@ -889,7 +917,15 @@ const OVERCAST_MODE = {
     if (!pc || !caster || !spell) return [];
     return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat);
   },
-  commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
+  commitCombatant: (get, set, _active, id) => {
+    const s = get();
+    const pc = s.pendingCast;
+    const [caster, cible] = [pc ? actorIn(s, pc.casterId) : undefined, actorIn(s, id)];
+    const spell = pc && effectiveSpellOf(pc, caster, s.catalogue);
+    if (caster && cible && spell && !pc.extraTargetIds?.includes(id)
+      && incantationRetenue(get, set, caster, spell, [cible], { verbe: 'cliquerLeCombattant', args: [id] })) return;
+    get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(pc?.extraTargetIds, id));
+  },
 } satisfies TargetingMode;
 const CLEAVE_MODE = {
   id: 'frappeMortelle', label: 'Frappe Mortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance, anneauCandidats: 'hostile',

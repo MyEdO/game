@@ -41,10 +41,10 @@ import type {
   flowTestDeSceneSchema,
   testFixeSchema,
   testDeSceneSchema,
-  TestVise,
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import type { Offre } from '../data/schemas/grammaire/offre';
+import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from './catalogueDu';
@@ -646,6 +646,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'environnement': return ctx.monde?.environnement === cond.est;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
+    case 'legitimeDefense': return evalCondition(garanti(entreeDe('regles', 'legitime-defense', cat)?.condition, 'legitime-defense', 'Condition définie par la règle'), ctx, cat);
     case 'etapeEnSaisonFroide': {
       const saison = ctx.enRoute?.etape?.saison;
       return !!saison && entreeDe('weather', saison, cat)?.froide === true;
@@ -836,8 +837,9 @@ export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUIT
 export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestPassed'] as const satisfies readonly EffectTrigger[];
 
 /** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), le gain de Corruption
- *  (`jouerLeGainDeCorruption`), et l'issue d'un Test (`jouerLIssueDuTest`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onGainDeCorruption', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST] as const satisfies readonly EffectTrigger[];
+ *  (`jouerLeGainDeCorruption`), l'acte accompli (`jouerLAgression`, `jouerLePort`, `jouerLActivite`, `jouerLAugmentation`) et
+ *  l'issue d'un Test (`jouerLIssueDuTest`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onGainDeCorruption', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST] as const satisfies readonly EffectTrigger[];
 
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
@@ -849,13 +851,15 @@ export type TriggeredEffect = EffetDeclencheMoteur & {
    *  (`src/noyau/triggeredEffects.ts`), qui seule sait de quelle entité l'effet est tiré. Voyage jusqu'à
    *  l'`OpsCtx` du dispatch → ancre les `ActiveEffect` posés sur leur fiche de règle. */
   source?: EffectSource;
-  /** L'acte où le jeu reconnaît la Motivation du porteur (`effectSourcesOf`). LDB 17 l.81-83 */
+  /** L'acte où le jeu reconnaît la Motivation du porteur, ou l'infraction à un commandement de son dieu
+   *  (`effectSourcesOf`). LDB 17 l.81-83 ; LDB 40 l.25-31 */
   acte?: ActeReconnu;
 };
 
-/** Un acte reconnu : sa clé dans `Combatant.actesReconnus`, le Test qu'il exige, la période où il ne paie qu'une fois, et
- *  s'il compte à nouveau dans un autre lieu. LDB 17 l.81-83 */
-export interface ActeReconnu { cle: string; test?: TestVise; uneFoisPar: PeriodeDHorloge; parLieu?: true }
+/** Un acte reconnu : ce qu'il vise (`acteReconnuSchema`), sa clé dans `Combatant.actesReconnus`, la période où il ne paie
+ *  qu'une fois, et `consenti` : il ne paie que si le porteur y a consenti (`Combatant.infractionsConsenties`).
+ *  LDB 17 l.81-83 ; LDB 40 l.25-31 */
+export type ActeReconnu = Omit<z.output<typeof acteReconnuSchema>, 'id' | 'label' | 'maison'> & { cle: string; uneFoisPar: PeriodeDHorloge; consenti?: true };
 
 /** Enveloppe une liste d'effets-feuilles (`Effect[]`) en un Flow `sequence` de `effet` — pont de
  *  migration des consommateurs (`Trigger.effects`, `DialogueChoice.effects`) vers le Flow, sans réécrire

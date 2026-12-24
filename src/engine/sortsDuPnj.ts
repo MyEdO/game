@@ -1,15 +1,14 @@
 /**
- * LES SORTS D'UN PNJ (#3715) : ceux que l'auteur choisit (`SceneEntity.combat.spells`), puis ce que les Talents de
- * lanceur donnent d'office au nombre que le livre chiffre, tiré sur une graine stable, l'id du porteur : Magie mineure
- * (LDB 10 l.714), Invocation (LDB 10 l.625), Magie du Chaos (LDB 10 l.704-708, listes EDOC 13 l.262). Magie des
- * Arcanes et les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent aucun : arbitrage du
- * 2026-11-08 au ticket #3715. Une liste imprimée au profil fait foi.
+ * LES SORTS QU'UN LANCEUR CHOISIT : les listes qu'ouvrent ses Talents et ses Traits, chacune au nombre que le livre
+ * chiffre (`offertsDuTalent`). Un héros les choisit à sa création (`choixDeSorts`) ; un PNJ (#3715) porte ceux de son
+ * auteur (`SceneEntity.combat.spells`), puis ce qui reste à chaque nombre, tiré sur une graine stable, l'id du porteur.
+ * Les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent aucun : arbitrage du 2026-11-08 au ticket
+ * #3715. Une liste imprimée au profil fait foi.
  */
 import type { ActiveEffect, Combatant } from './types';
 import { profilDuPorteur, type PorteurDeFiche } from './statblock';
-import { arcaneDomainsOf, casterTalents, ouvertAuxGroupes, talentOuvre } from './grimoire';
+import { arcaneDomainsOf, casterTalents, offertsDuTalent, ouvertAuxGroupes, talentOuvre, type CasterTalent } from './grimoire';
 import { groupesDe } from './groups';
-import { pettySpellQuotaFor } from './creation';
 import { hashSeed, makeRNG } from './dice';
 import { sameInstance } from './grantedTraits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -48,15 +47,12 @@ export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = ca
   return imprimes?.length ? imprimes : undefined;
 }
 
-/** Le quota d'un Talent de lanceur de `c` : le Bonus de Force Mentale pour Magie mineure, un Miracle pour Invocation,
- *  un Sort par prise de Magie du Chaos ; ceux des `quotas` d'un gabarit pour Magie mineure et un Domaine. */
-function quotaDuTalent(c: Combatant, kind: string, niveau: number, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
-  if (quotas && kind === 'mineure') return quotas.mineure;
-  if (quotas && (kind === 'arcane' || kind === 'chaos')) return quotas.domaine;
-  if (kind === 'mineure') return pettySpellQuotaFor(c, cat);
-  if (kind === 'invocation') return 1;
-  if (kind === 'chaos') return niveau;
-  return undefined;
+/** Le quota du Talent de lanceur `t` de `c` : celui des `quotas` d'un gabarit pour Magie mineure et un Domaine, sinon ce
+ *  que le Talent offre (`offertsDuTalent`). */
+function quotaDuTalent(c: Combatant, t: CasterTalent, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
+  if (quotas && t.kind === 'mineure') return quotas.mineure;
+  if (quotas && (t.kind === 'arcane' || t.kind === 'chaos')) return quotas.domaine;
+  return offertsDuTalent(c, t, cat);
 }
 
 /** LDB 85 l.207 ; LDB 47 l.5-11 ; EDOC 13 l.262-266. */
@@ -113,15 +109,18 @@ export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProce
   return [...new Set([...sortsConnus(c, cat), ...sortsOuverts(c).map((o) => o.spell)])];
 }
 
+/** La clé de la liste qu'ouvre le Talent ou le Trait `id` spécialisé en `spec` (`ListeDeSorts.cle`). */
+export const cleDeLaListe = (id: string, spec: string | undefined): string => `${id}:${spec ?? ''}`;
+
 /** Les listes de sorts que les Talents de lanceur (`casterTalents`) et les Traits Lanceur de Sorts (`spellcaster`) ou
  *  d'une famille d'incantation (`castingKind`, l'`arg` en spécialisation) ouvrent à `c`, sous les listes propres de
  *  ses Groupes (`ouvertAuxGroupes`). Un quota exclut les Rituels. */
 export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): ListeDeSorts[] {
   const parTalent = casterTalents(c, cat).map((ct): ListeDeSorts => {
-    const quota = quotaDuTalent(c, ct.kind, ct.niveau, cat, quotas);
+    const quota = quotaDuTalent(c, ct, cat, quotas);
     return {
       libelle: refLabel('talents', { id: ct.talentId, spec: ct.spec }, undefined, cat),
-      cle: `${ct.talentId}:${ct.spec ?? ''}`,
+      cle: cleDeLaListe(ct.talentId, ct.spec),
       ...(quota === undefined ? {} : { quota }),
       admet: (sp) => talentOuvre(ct, sp, cat) && (quota === undefined || !sp.ritual),
     };
@@ -137,25 +136,25 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
       : kind ? (sp: SpellData) => talentOuvre({ kind, spec: tr.arg }, sp, cat)
       : undefined;
     const libelle = cap?.spellcaster ? dataLabel(traitLisible(tr, undefined, cat)) : refLabel('traits', { id: tr.id, spec: tr.arg }, undefined, cat);
-    return admet ? [{ libelle, cle: `${tr.id}:${tr.arg ?? ''}`, admet }] : [];
+    return admet ? [{ libelle, cle: cleDeLaListe(tr.id, tr.arg), admet }] : [];
   });
   const groupes = groupesDe(c, cat);
   return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => ouvertAuxGroupes(groupes, sp, cat) && l.admet(sp) }));
 }
 
 /** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota qui l'admet, sinon sur la
- *  première qui l'admet sous son quota. `pris`, le nombre de choix par liste ; `admis`, les choix placés ; `refus`, la
+ *  première qui l'admet sous son quota. `pris`, les choix de chaque liste ; `admis`, les choix placés ; `refus`, la
  *  raison du premier choix qu'aucune ne prend. */
-function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], cat: Catalogue): { pris: number[]; admis: string[]; refus?: RaisonDuRefus } {
-  const pris = listes.map(() => 0);
+function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], cat: Catalogue): { pris: string[][]; admis: string[]; refus?: RaisonDuRefus } {
+  const pris = listes.map((): string[] => []);
   const admis: string[] = [];
   let refus: RaisonDuRefus | undefined;
   for (const id of choisis) {
     const sp = entreeDe('spells', id, cat);
     const ouvertes = sp ? listes.flatMap((l, i) => (l.admet(sp) ? [i] : [])) : [];
-    const i = ouvertes.find((k) => listes[k].quota === undefined) ?? ouvertes.find((k) => pris[k] < listes[k].quota!);
+    const i = ouvertes.find((k) => listes[k].quota === undefined) ?? ouvertes.find((k) => pris[k].length < listes[k].quota!);
     if (i !== undefined) {
-      pris[i]++;
+      pris[i].push(id);
       admis.push(id);
       continue;
     }
@@ -164,6 +163,29 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
       : { motif: 'horsListes', sort: { id } };
   }
   return { pris, admis, refus };
+}
+
+/** Une liste à quota où un héros choisit : ce qu'il en retient, et ce qu'elle lui offre hors des choix d'une autre. */
+export interface ChoixDeSorts extends ListeDeSorts {
+  quota: number;
+  retenus: readonly string[];
+  offerts: readonly string[];
+}
+
+/** Les listes où `c` choisit les sorts que ses Talents lui donnent (`listesDeSorts` à quota), ses choix `choisis` répartis. */
+export function choixDeSorts(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus()): ChoixDeSorts[] {
+  const listes = listesDeSorts(c, cat).filter((l): l is ListeDeSorts & { quota: number } => !!l.quota);
+  const { pris } = repartir(listes, choisis, cat);
+  return listes.map((l, i) => {
+    const ailleurs = pris.flatMap((ids, k) => (k === i ? [] : ids));
+    return { ...l, retenus: pris[i], offerts: collectionDuCatalogue('spells', cat).filter((sp) => l.admet(sp) && !ailleurs.includes(sp.id)).map((sp) => sp.id) };
+  });
+}
+
+/** Les sorts de `choisis` que retiennent les listes de `c` (`choixDeSorts`), dans l'ordre du choix. */
+export function sortsRetenus(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus()): string[] {
+  const retenus = choixDeSorts(c, choisis, cat).flatMap((l) => l.retenus);
+  return choisis.filter((id) => retenus.includes(id));
 }
 
 /** Le refus des sorts `choisis` par l'auteur pour `c`, qui applique les gabarits `gabarits`, `undefined` s'il les
@@ -192,7 +214,7 @@ export function sortsDuPnj(c: Combatant, choisis: readonly string[], cat: Catalo
   listes.forEach((l, i) => {
     const rng = makeRNG(hashSeed(`sorts:${c.id}:${l.cle}`));
     const offerts = collectionDuCatalogue('spells', cat).filter((sp) => l.admet(sp) && !connus.includes(sp.id)).map((sp) => sp.id);
-    for (let n = (l.quota ?? 0) - pris[i]; n > 0 && offerts.length; n--) connus.push(...offerts.splice(rng.int(0, offerts.length - 1), 1));
+    for (let n = (l.quota ?? 0) - pris[i].length; n > 0 && offerts.length; n--) connus.push(...offerts.splice(rng.int(0, offerts.length - 1), 1));
   });
   return connus;
 }

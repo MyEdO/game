@@ -39,7 +39,7 @@ export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
-export { previewAttack, activeCombatant, aAgiCeRound, ordreDuRoundSuivant } from './combatFlow';
+export { previewAttack, activeCombatant, aAgiCeRound, objetsPrisEnMain, ordreDuRoundSuivant } from './combatFlow';
 export {
   AVAILABILITIES,
   CHAR_KEYS,
@@ -771,6 +771,8 @@ export {
   type Renvoyable,
 } from './ficheDuPorteur';
 export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
+export { agressionDe, avertissementDInfraction } from './infraction';
+export type { FaitAccompli } from '../engine/actesReconnus';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { objetsPrevusEnVue } from './objetPrevu';
 export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
@@ -879,7 +881,7 @@ export {
   type InterludeEnVue,
   type LieuDInterlude,
 } from './interludeEnVue';
-export { RYTHME_DES_ACTIVITES } from './interludeFlow';
+export { faitsDeLaPratique, RYTHME_DES_ACTIVITES } from './interludeFlow';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';

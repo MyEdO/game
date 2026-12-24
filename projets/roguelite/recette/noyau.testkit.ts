@@ -69,8 +69,9 @@ export function ouvrirLeBancDesRegles(cat: Catalogue): PartieOuverte {
   return ouvrirEnAuto(1, () => ({ party: [], scene, projet: null }), cat).partie;
 }
 
+/** Le banc des achats du héros `c`, sous le cœur de sa progression. */
 export function ouvrirLeBancDesAchats(c: Combatant) {
   return creerPartie({ ...etatInitialDuJeu(), party: [structuredClone(c)], flags: {} }, {
-    graine: 7, catalogue: composerLeJeu(JEU_DU_ROGUELITE.composition), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
+    graine: 7, catalogue: composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: c.progression ?? '4e' }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
   });
 }

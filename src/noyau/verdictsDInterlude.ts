@@ -1754,8 +1754,8 @@ function refusDeLaBenediction(s: EtatDInterlude, c: CompositionDActivite, conclu
 }
 
 /** Les divinités que choisit la composition d'une structure qui lit la Bénédiction : celles qui en donnent
- *  (`gods.json › blessings`). #6733 ; LDB 41 l.5 */
-export const divinitesABatir = (cat: Catalogue): Id<'god'>[] => collectionDuCatalogue('gods', cat).filter((g) => g.blessings.length > 0).map((g) => g.id);
+ *  (`gods.json › blessings`) sans les laisser au choix du fidèle (`prieresAuChoix`). #6733 ; LDB 41 l.5 ; ADE3 53 l.11-13 */
+export const divinitesABatir = (cat: Catalogue): Id<'god'>[] => collectionDuCatalogue('gods', cat).filter((g) => g.blessings.length > 0 && !g.prieresAuChoix).map((g) => g.id);
 
 /** Les Bénédictions de la divinité `dieu` que choisit la composition d'une structure qui la lit (`gods.json › blessings`).
  *  Lustria 86 l.82 ; #6733 ; LDB 41 l.5 */

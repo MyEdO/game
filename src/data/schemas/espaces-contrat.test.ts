@@ -126,7 +126,7 @@ describe('INDEX DES IDS — chaque cible a son espace', () => {
     const fautes = CLES.flatMap((cle) => {
       const lue = lireCleDEspace(cle);
       const pas = pasDeLaSuite(lue.niche ?? '').flatMap((p) => ('cle' in p ? [p.cle] : []));
-      const filtre = lue.filtre ? (lue.filtre.horsMarqueurs ?? [lue.filtre.champ, lue.filtre.vaut ?? '']) : [];
+      const filtre = lue.filtre ? (lue.filtre.horsMarqueurs ?? lue.filtre.unDesMarqueurs ?? [lue.filtre.champ, lue.filtre.vaut ?? '']) : [];
       const ennemis = [...pas, ...filtre, ...(lue.libelles ?? [])].filter((p) => HORS_DE_LA_GRAPHIE.test(p) || /[[\],]/.test(p));
       return cleDeLaLecture(lue) !== cle || ennemis.length ? [cle] : [];
     });
@@ -145,6 +145,18 @@ describe('INDEX DES IDS — chaque cible a son espace', () => {
     expect(lireCleDEspace('groups.json?!matchesAll,relatif').filtre).toEqual({ horsMarqueurs: ['matchesAll', 'relatif'] });
     expect(() => lireCleDEspace('groups.json?!relatif=x')).toThrow(/sous-liste/);
     for (const vide of ['groups.json?!', 'groups.json?!relatif,,inclut', 'groups.json?!relatif,']) expect(() => lireCleDEspace(vide), vide).toThrow(/non vide/);
+  });
+
+  it('une UNION de marqueurs (`?champ|champ`) rend les éléments qui en portent un, dans l’ordre de la donnée', () => {
+    const unions = CLES.filter((c) => lireCleDEspace(c).filtre?.unDesMarqueurs);
+    expect(unions.length, 'aucune union à l’index : la preuve serait vacante').toBeGreaterThan(0);
+    for (const cle of unions) {
+      const lue = lireCleDEspace(cle);
+      const parMarqueur = lue.filtre!.unDesMarqueurs!.map((champ) => IDS_PAR_ESPACE[cleFiltree(baseDe(lue), { champ })]);
+      expect(IDS_PAR_ESPACE[cle], cle).toEqual(IDS_PAR_ESPACE[baseDe(lue)].filter((id) => parMarqueur.some((ids) => ids.includes(id))));
+      for (const ids of parMarqueur) expect(IDS_PAR_ESPACE[cle].length, cle).toBeGreaterThan(ids.length);
+    }
+    expect(() => lireCleDEspace('gods.json?miracles|')).toThrow(/non vide/);
   });
 
   it('une SOUS-LISTE MARQUÉE indexée (`?!champ,…`) a pour ids les entrées du document qu’admet `dansLaSousListe`, dans l’ordre de la donnée', () => {

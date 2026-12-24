@@ -27,6 +27,7 @@ import {
   sourceRefSchema,
   gainsDeCorruptionSchema,
 } from '../grammaire/valeurs';
+import { walkConditionLeaves } from '../../../engine/flowCore';
 import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
@@ -35,6 +36,7 @@ import { preparationsSchema } from '../grammaire/fabrication';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
+  conditionSurLaVue,
   sensDuJetonSchema,
   testFixeSchema,
   porteurDeTestFixe,
@@ -184,6 +186,10 @@ const doc = document(
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
     /** LDB 17 l.81-83 */
     acteReconnu: gainDActeReconnuSchema.optional(),
+    /** `target` : la victime ; `caster` : l'auteur. LDB 40 l.25-31 */
+    condition: conditionSurLaVue('Condition de la règle').superRefine((v, ctx) => walkConditionLeaves(v, (c) => {
+      if (c.kind === 'legitimeDefense') ctx.addIssue({ code: 'custom', message: 'La Condition que la règle définit ne se lit pas elle-même.' });
+    })).optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
     /** AA 10 l.306-421 */
@@ -228,6 +234,7 @@ const doc = document(
     epreuvesDePoursuite: { label: 'Épreuves de la poursuite', hint: 'Ce que chaque manche fait tester selon le lieu ; absentes : chaque manche se court' },
     opinionsExtremes: { label: 'Opinions extrêmes', hint: 'Ce que devient la ligne de Statut face à un interlocuteur aux opinions extrêmes' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    condition: { label: 'Condition définie', hint: 'Ce que vérifient la victime (cible) et l’auteur (lanceur) pour que la règle s’applique' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },

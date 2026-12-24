@@ -97,7 +97,7 @@ const TEMOINS: Record<string, () => CreatorDraft> = {
     speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } },
     specChoices: { [adresseDeCreation.carriereCompetence(3)]: 'cieux' },
     careerTalent: { id: 'magie-mineure' },
-    pettySpells: ['putrefaction', 'choc'],
+    sortsChoisis: ['putrefaction', 'choc'],
   }),
   'Béni': () => brouillon(55, 'humains-reiklander', 'pretre', {
     speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } },

@@ -67,8 +67,11 @@ import {
   type Combatant,
   type EntreeDeLaFiche,
   type FicheDuPorteur,
+  type FaitAccompli,
   type GesteAChoix,
+  avertissementDInfraction,
   objetsPrevusEnVue,
+  objetsPrisEnMain,
   type GesteFermable,
   type Jeu,
   type PossessionDeLaFiche,
@@ -147,7 +150,9 @@ export interface ZonesDeLaFiche {
    * bouton qui en achète une (`acheter`, son coût en PX au détail, refusé avec sa raison), puis l'intertitre
    * `groupe/offerts` et chaque Compétence de carrière qu'il n'a pas ; Talents (`talent/<id>`) et son niveau, le bouton
    * qui le reprend en `page`, puis l'intertitre et chaque Talent à apprendre ; Sorts, puis l'intertitre et chaque sort
-   * à apprendre (`sort/offert/<id>`), son bouton en `page` ; Prières ; Possessions, chaque possession en bouton qui la
+   * à apprendre (`sort/offert/<id>`), son bouton en `page` ; Prières, d'abord la foi du porteur : son dieu
+   * (`foi/culte`), ses Points de Péché (`foi/peche`) et chaque commandement reconnu (`foi/commandement/<id>`), son prix
+   * en valeur ; Possessions, chaque possession en bouton qui la
    * nomme, son nombre quand il y en a
    * plusieurs, les équipées d'abord (une arme : tenue dans le set actif) ; il la choisit, `{ fiche }` portant son
    * `objet`, la choisie pressée la laisse ; puis une puce par nature de ses mentions (`mention/<nature>`), la nature
@@ -521,7 +526,8 @@ const aApprendre = (puces: Puce[]): Element[] => (puces.length ? [ligne('groupe/
  *  Traits et ses Mutations ; ses Compétences par nom, la valeur de leur Test, leur Caractéristique et leurs
  *  Augmentations au détail et en `page` (`caracteristique`, `augmentations`), le geste qui en achète une au bout de
  *  leur ligne (`acheter`), puis celles que sa carrière offre sans qu'il en ait (`aApprendre`) ; ses Talents et leur
- *  niveau, le geste qui en reprend un, puis ceux à apprendre ; ses sorts, puis ceux qu'il peut apprendre ; ses
+ *  niveau, le geste qui en reprend un, puis ceux à apprendre ; ses sorts, puis ceux qu'il peut apprendre ; sa
+ *  foi (`FicheDuPorteur.foi`), son dieu, ses Points de Péché et le prix de chaque commandement reconnu, puis ses
  *  prières ; chacune de ses possessions en bouton qui la nomme, les équipées d'abord : il la choisit
  *  (`ouverte.objet`) ; la choisie, pressée, se laisse ; puis ses mentions, une puce par nature. L'achat est celui de la
  *  vue d'avancement d'un héros de la compagnie (`achats`). LDB 07 ; CRB 045 */
@@ -609,7 +615,13 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
         return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_SORT, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o, cat)]) };
       })),
     ],
-    prieres: entrees('priere', f.prieres, ICONE_DE_SORT),
+    prieres: [
+      ...(f.foi ? [ouvrir(terme(puce('foi/culte', t('ecran.fiche.culte'), f.foi.culte.libelle), f.foi.culte, cat), () => voletDuTerme('foi/culte', f.foi!.culte, ICONE_DE_REGLE, cat)),
+        puce('foi/peche', t('ecran.fiche.pointsDePeche'), String(f.foi.peche)),
+        ...(f.foi.commandements.length ? [ligne('groupe/commandements', t('codex.fiche.commandements')), ...f.foi.commandements.map((k) => puce(`foi/commandement/${k.id}`, k.libelle, t('codex.fiche.peche', { n: k.peche })))] : []),
+        ...(f.prieres.length ? [ligne('groupe/prieres', t('ecran.statbloc.prieres'))] : [])] : []),
+      ...entrees('priere', f.prieres, ICONE_DE_SORT),
+    ],
     possessions: [
       ...boutonsDesPossessions(f, ouverte, cat),
       ...possessionsEnVue(etat, f.id).map((b): Entite => ({
@@ -628,6 +640,12 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       ...f.mentions.map((m) => puce(`mention/${m.nature}`, m.titre, m.mentions.map((x) => (x.nombre > 1 ? t('ecran.fiche.possession', { libelle: x.libelle, nombre: x.nombre }) : x.libelle)).join(', '))),
     ],
   };
+}
+
+/** « Trahit <dieu> : N Péché », ce que `faits` coûteraient à `c` (`avertissementDInfraction`), `null` sans infraction. LDB 40 l.31 */
+export function trahison(etat: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant | undefined, faits: readonly FaitAccompli[]): string | null {
+  const a = c && avertissementDInfraction(c, faits, etat.gameTime, catalogueDu(etat));
+  return a ? t('infraction.trahit', { dieu: a.dieu, n: a.peche }) : null;
 }
 
 /** Les Atouts et Défauts de l'arme `a`, la `i`-ième de la fiche, chacun en puce (`qualite/<j>`) qui s'ouvre au volet
@@ -731,7 +749,8 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
       return entite(`panoplie/${lo.id}`, loadoutLabel(lo, heros, cat), [
         main('main', lo.main),
         main('secondaire', lo.secondaire, setADeuxMains(heros, lo, cat) ? 'ferme' : 'neutre'),
-        boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: NOM_DE_VERBE.prendreLaPanoplie, args: [f.id, lo.id] }, null, tenue),
+        { ...boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: NOM_DE_VERBE.prendreLaPanoplie, args: [f.id, lo.id] }, null, tenue),
+          detail: tenue ? null : trahison(etat, heros, [{ trigger: 'onPort', objets: objetsPrisEnMain(heros, lo.id, new Set(heros.weapons.map((w) => w.uid))) }]) },
         boutonDeGeste('oter', t('ecran.fiche.oter'), { verbe: NOM_DE_VERBE.supprimerLaPanoplie, args: [f.id, lo.id] }, humanizeRefus(refusDeSupprimerSet(etat, heros, lo.id), cat)),
       ], tenue ? 'reussite' : 'neutre');
     }),
@@ -748,7 +767,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     if (!it) {
       const candidats = e.candidats.flatMap((x) => {
         const porter = gestesDeLObjet(etat, f.id, x.uid)?.porter;
-        return porter ? [{ ...boutonDeGeste(`porter/${x.uid}`, itemLabel(x, cat), porter.geste, humanizeRefus(porter.refus, cat)), detail: x.pa ? `${t('ecran.fiche.pa')} ${paDeLaPiece(x, cat)}` : null }] : [];
+        return porter ? [{ ...boutonDeGeste(`porter/${x.uid}`, itemLabel(x, cat), porter.geste, humanizeRefus(porter.refus, cat)), detail: [x.pa ? `${t('ecran.fiche.pa')} ${paDeLaPiece(x, cat)}` : null, trahison(etat, heros, [{ trigger: 'onPort', objets: [x] }])].filter((y) => y !== null).join(' · ') || null }] : [];
       });
       return ouvrir(puce(id, libelle, null), () => voletDuTerme(ou, { libelle: lieu.nom, renvoi: null }, ICONE_DE_LOCALISATION, cat, {
         sous: couche === null ? undefined : t('ecran.fiche.coucheVide', { couche }),
@@ -1020,6 +1039,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
   };
   const heros = placeDuHeros(etat, f.id)?.heros;
   const objet = heros?.items?.find((i) => i.uid === p.uid);
+  const prise = objet ? trahison(etat, heros, [{ trigger: 'onPort', objets: [objet] }]) : null;
   const essai = heros && objet ? essaiPour(objet, heros, cat) ?? 'aEssayer' : 'bien';
   const elements: (Element | null)[] = [
     ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
@@ -1034,9 +1054,12 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
       boutonDeGeste('mecanisme/reparer', t('ecran.objet.mecanisme.reparer'), g.mecanisme.reparer.geste, humanizeRefus(g.mecanisme.reparer.refus, cat)),
       boutonDeGeste('mecanisme/forcer', t('ecran.objet.mecanisme.forcer'), g.mecanisme.forcer.geste, humanizeRefus(g.mecanisme.forcer.refus, cat)),
     ] : []),
-    simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter')),
+    ...[simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter'))].map((b) => b && { ...b, detail: g.porter?.porte ? null : prise }),
     g.visiere && boutonDeGeste('visiere', t(g.visiere.ouverte ? 'ecran.objet.visiere.fermer' : 'ecran.objet.visiere.ouvrir'), g.visiere.geste, humanizeRefus(g.visiere.refus, cat)),
-    ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue)) : []),
+    ...(g.mains ? (['main', 'secondaire'] as const).map((m) => ({
+      ...boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue),
+      detail: g.mains!.main.tenue || g.mains!.secondaire.tenue || g.mains!.set !== heros?.activeLoadoutId ? null : prise,
+    })) : []),
     g.utiliser && ('choix' in g.utiliser
       ? listeDObjet('utiliser', t('ecran.objet.utiliser'), g.utiliser, cat)
       : boutonDeGeste('utiliser', t(g.utiliser.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),

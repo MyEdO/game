@@ -702,6 +702,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'infestation'
   | 'infirmerie'
   | 'information'
+  | 'infraction'
   | 'ingredient'
   | 'initiative'
   | 'inspecter'

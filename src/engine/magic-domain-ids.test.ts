@@ -35,9 +35,9 @@ const CATALOGUE = catalogueDeTest({
     { id: 'magie-du-chaos', label: 'Magie du Chaos', type: 'talents', specsSource: 'cultChaos', source, max: 1, test: null, desc: '' },
   ],
   'gods.json': [
-    { id: 'sigmar', label: 'Sigmar', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], source, desc: '' },
-    { id: 'manann', label: 'Manann', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], source, desc: '' },
-    { id: 'tzeentch', label: 'Tzeentch', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], source, desc: '' },
+    { id: 'sigmar', label: 'Sigmar', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },
+    { id: 'manann', label: 'Manann', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },
+    { id: 'tzeentch', label: 'Tzeentch', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },
   ],
   'spells.json': [{
     id: 'sort-de-la-bete-temoin', label: 'Sort d’épreuve', domainId: { id: 'bete' }, type: 'spells',

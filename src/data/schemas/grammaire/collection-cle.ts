@@ -837,8 +837,8 @@ export type LectureDEspace = { readonly ids: readonly string[] } | { readonly un
 
 /** Le filtre est-il un paramètre `espace` déclaré par la marque ? */
 const filtreDeclare = (espace: EspaceDeNoms, filtre: FiltreDEspace): boolean =>
-  filtre.horsMarqueurs
-    ? filtre.horsMarqueurs.every((m) => (espace.marqueurs ?? []).includes(m))
+  filtre.horsMarqueurs || filtre.unDesMarqueurs
+    ? (filtre.horsMarqueurs ?? filtre.unDesMarqueurs).every((m) => (espace.marqueurs ?? []).includes(m))
     : filtre.vaut === undefined ? (espace.marqueurs ?? []).includes(filtre.champ) : champsDiscriminants(espace).includes(filtre.champ);
 
 /** La SOURCE de spécialisations au catalogue (`grammaire/sourcesDeSpecs.ts`) dont l'espace lu `lue` est l'espace des

@@ -22,7 +22,7 @@ import { runFlow } from './combatEffects';
 import { commitPlacedZone } from './combatFlow';
 import { testFlow } from './monde/flow';
 import { cleDeFixture } from './noyau.testkit';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
 
 const cat = catalogueDuProcessus();
 let banc: Banc;
@@ -114,6 +114,32 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     expect(banc.getState().battle!.combatants.find((c) => c.id === heros().id)!.resolve).toBe(1);
+  });
+});
+
+describe('la foi et la Motivation du même prêtre (LDB 17 l.81-83 ; LDB 40 l.25-31)', () => {
+  const pecher = (): void => {
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, infractionsConsenties: ['gods/shallya/oisivete'] })) }));
+    jouerLActivite(banc.getState, banc.setState, heros(), 'tripot');
+  };
+  const PRETRE: Partial<Combatant> = { motivation: 'curieux', talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }], sinPoints: 0 };
+
+  it('un Péché du jour n’oublie pas l’acte payé dans la semaine : chaque clé garde sa période', () => {
+    const [lundi] = echeancesFranchies(0, 60 * MINUTES_PER_DAY, { semaines: 1 }, 0, cat);
+    seul(PRETRE);
+    banc.setState({ gameTime: lundi });
+    test('ragot');
+    banc.setState({ gameTime: lundi + 2 * MINUTES_PER_DAY });
+    pecher();
+    test('ragot');
+    expect([heros().sinPoints, heros().resolve]).toEqual([1, 1]);
+  });
+
+  it('sa Détermination à son maximum n’empêche pas le Péché', () => {
+    seul(PRETRE);
+    heros().resolve = resolveMax(heros(), cat);
+    pecher();
+    expect(heros().sinPoints).toBe(1);
   });
 });
 

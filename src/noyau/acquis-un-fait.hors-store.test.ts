@@ -23,7 +23,7 @@ const SORT = 'sort-du-banc';
 const PROTHESE = 'prothese-du-banc';
 
 const CATALOGUE = catalogueDeTest({
-  'talents.json': [{ id: TALENT_ARCANE, type: 'talents', label: 'Arcanes du banc', source, max: null, test: null, specs: [], combat: { castingKind: 'arcane' } }],
+  'talents.json': [{ id: TALENT_ARCANE, type: 'talents', label: 'Arcanes du banc', source, max: null, test: null, specs: [], combat: { castingKind: 'arcane' }, baremeDesSorts: { px: 100 } }],
   'spells.json': [{ id: SORT, type: 'spells', label: 'Sort du banc', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5, range: null, target: null, duration: null, desc: 'Sort de test.', source }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: PROTHESE, type: 'trappings', label: 'Prothèse du banc', accord: 'feminin', categorie: 'trapping', subType: null,

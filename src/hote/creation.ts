@@ -240,7 +240,7 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>, cat: Catalogue): string 
     case 'competence': case 'talent': case 'dotation': return s.nom;
     case 'specialite': return t('crea.vue.specialite', { nom: deElide(s.competence.nom) });
     case 'utilisation': return t('crea.vue.utilisation', { nom: s.talent.nom });
-    case 'sorts': return t('crea.vue.sortsMineurs', { n: s.quota });
+    case 'sorts': return t(s.prieres ? 'crea.vue.prieresDuTalent' : 'crea.vue.sortsDuTalent', { liste: s.liste, n: s.quota, s: pluriel(s.quota) });
     case 'dotationsDuNiveauSuivant': return t('crea.vue.dotationsDuNiveauSuivant', { n: s.quota });
     case 'branche': return t('crea.vue.auChoix');
   }
@@ -345,8 +345,8 @@ function noteDuCompteur(s: Rubrique<'choix'>['sujet']): string | null {
   }
 }
 
-/** La page d'un compteur qui n'est pas une Caractéristique (une Augmentation, Destin, Résilience, les sorts de Magie
- *  mineure) : ce qu'il règle (la Caractéristique entière et son abréviation, sinon son libellé), la valeur qu'il fait
+/** La page d'un compteur qui n'est pas une Caractéristique (une Augmentation, Destin, Résilience, les sorts
+ *  au choix) : ce qu'il règle (la Caractéristique entière et son abréviation, sinon son libellé), la valeur qu'il fait
  *  quand il en publie une, ce qu'il reste à répartir, sa note (`noteDuCompteur`). */
 function pageDuCompteur(r: Rubrique<'choix'>, libelle: string, cat: Catalogue): Entite | undefined {
   const c = r.compteur;

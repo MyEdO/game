@@ -57,6 +57,9 @@ import { t } from '../i18n';
 import { nomDe } from './nom';
 import { resolveFormula, skillDRBonusLines, offTerrainTestDRLines, type OpPassive } from './ops';
 import { valeurSansTirage } from './formule';
+import { acteVise, periodeEcoulee, type FaitAccompli } from './actesReconnus';
+import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
 import {
@@ -346,10 +349,10 @@ export function diviniteDeLaPriere(c: Combatant, spellId: string | undefined, ca
   return sortsOuverts(c).find((o) => o.spell === spellId && o.dieu)?.dieu ?? priestCult(c, cat);
 }
 
-/** Compétences associées à la divinité `dieu` (`GodData.associatedSkills`, liste maison du culte) ; vide sans divinité
- *  ou sans liste. LDB 40 l.61, l.70 */
+/** Compétences associées à la divinité `dieu` (`GodData.associatedSkills`, liste maison du culte) ; vide sans divinité.
+ *  LDB 40 l.61, l.70 */
 export function deitySkills(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return (dieu ? entreeDe('gods', dieu, cat)?.associatedSkills : undefined) ?? [];
+  return dieu ? garanti(entreeDe('gods', dieu, cat), dieu, 'dieu').associatedSkills : [];
 }
 
 /** VERROU de Péché du culte (MDG 11 l.148 : « Stromfels retire à un suivant la capacité d'utiliser le
@@ -713,6 +716,38 @@ export function ciblesDejaPriees(c: PorteurDePrieres, spellId: string, cibleIds:
 /** La Prière `spellId` de `c` sur `cibleId` lui vaudrait-elle du Péché ? Faux pour un sort d'arcane. LDB 41 l.17 ; #5056 */
 export function priereFeraitPecher(c: PorteurDePrieres, spellId: string, cibleId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   return regle('priere-repetee-peche', cat) > 0 && ciblesDejaPriees(c, spellId, [cibleId]).length > 0;
+}
+
+/** Le dieu dont `c` a juré les commandements : la spécialisation de son Talent de Prière POSSÉDÉ, fût-il suspendu ; qui
+ *  peut prier se lit à `priestCult`. LDB 40 l.25-31, l.86 */
+export function culteDe(c: Pick<Combatant, 'talents'>, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return c.talents.find(({ talentId, spec }) => {
+    const genre = entreeDe('talents', talentId, cat)?.combat?.castingKind;
+    return !!spec && (genre === 'beni' || genre === 'invocation');
+  })?.spec;
+}
+
+/** Un commandement que le jeu reconnaît au dieu `dieu`, sa clé de paiement et la période où il ne pèse qu'une fois. */
+export type CommandementReconnu = NonNullable<EntreeDuDataset<'gods'>['commandements']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
+
+/** Une infraction pèse une fois par jour et par commandement : `docs/plans/2026-12-23-vivre-sa-foi.md` § A. LDB 40 l.29 */
+const UNE_FOIS_PAR_JOUR: PeriodeDHorloge = { jours: 1 };
+
+/** Les commandements que le jeu reconnaît au dieu `dieu` ; un aspect a ceux de son dieu (`aspectDe`). LDB 40 l.25-31 ;
+ *  DSLF 005 l.3 */
+export function commandementsDe(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): CommandementReconnu[] {
+  const culte = entreeDe('gods', dieu, cat);
+  const porteur = culte?.commandements ? culte : entreeDe('gods', culte?.aspectDe?.id, cat);
+  return (porteur?.commandements ?? []).map((c) => ({ ...c, dieu: porteur!.id, cle: `gods/${porteur!.id}/${c.id}`, uneFoisPar: UNE_FOIS_PAR_JOUR }));
+}
+
+/** Les commandements de `dieu` que le geste `fait` de `c` enfreindrait à la minute `now`, hors ceux qui ont déjà pesé de la
+ *  période. LDB 40 l.25-31 ; CRB 065 l.27 */
+export function infractionsDuGeste(c: Combatant, dieu: string | undefined, fait: FaitAccompli, now: number, cat: Catalogue = catalogueDuProcessus()): CommandementReconnu[] {
+  return commandementsDe(dieu, cat).filter((k) => {
+    const paye = c.actesReconnus?.[k.cle];
+    return (paye === undefined || periodeEcoulee(paye, now, k.uneFoisPar, cat)) && acteVise(k, c, fait, cat);
+  });
 }
 
 /** Consigne sur `c` les cibles `cibleIds` de sa Prière réussie `spellId`. LDB 41 l.17 ; #5056 */
