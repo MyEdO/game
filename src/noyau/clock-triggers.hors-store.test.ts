@@ -6,7 +6,7 @@ import { runDailyUpkeep } from './upkeep';
 import { sleepParty } from './restFlow';
 import { spellEffectOps, flowHasTest } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { attachMutation } from '../engine/corruption';
+import { attacherLaMutation } from '../engine/items';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -45,7 +45,7 @@ const HAINE_SPORADIQUE = 'haine-sporadique';
 const mutInstance = (id: string, over: Partial<Mutation> = {}): Mutation =>
   ({ id, type: 'mutations', label: id, desc: '', kind: 'mentale', roll: 1, ...over });
 
-/** Fiche TIRÉE du catalogue, telle que le chemin de Corruption la passe à `attachMutation`, qui en pose la copie (#2097). */
+/** Fiche TIRÉE du catalogue, telle que le chemin de Corruption la passe à `attacherLaMutation`, qui en pose la copie (#2097). */
 const mutFromCatalog = (id: string): Mutation => {
   const fiche = findMutationById(id);
   if (!fiche) throw new Error(`mutation « ${id} » absente du catalogue`);
@@ -85,7 +85,7 @@ const ecart = (): number => extenue(get().party[0]) - extenue(get().party[1]);
 describe('effet quotidien (`onHorloge`) — une émission PAR JOUR franchi (rattrapage compris)', () => {
   it('trois jours sautés = trois re-ciblages de Haine sporadique (EDOC 12 l.217)', () => {
     const h = hero('Rattrapage');
-    attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7));
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7), []);
     const lines = passerLesJours([h], 0, 3);
 
     const gains = lines.filter(({ entree }) => opPoseeDe(entree)?.op === 'grantTrait');
@@ -94,7 +94,7 @@ describe('effet quotidien (`onHorloge`) — une émission PAR JOUR franchi (ratt
 
   it('aucun jour franchi (même journée) = aucune émission', () => {
     const h = hero('MemeJour');
-    attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7));
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7), []);
     atDays([h], 3, 3);
     get().avancerLHorloge(60);
 
@@ -106,7 +106,7 @@ describe('effet quotidien (`onHorloge`) — une émission PAR JOUR franchi (ratt
 describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
   it('après trois jours, le porteur a UNE seule instance du Trait Haine (pas une par jour)', () => {
     const h = hero('Sporadique');
-    attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(11));
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(11), []);
     expect(haineTraits(h)).toHaveLength(1); // attache : la mutation confère le Trait immédiatement
     passerLesJours([h], 0, 3);
 
@@ -118,7 +118,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
 
   it('la Cible est RE-TIRÉE : le Trait porté après l’entretien porte un `arg` (Tableau des Obsessions)', () => {
     const h = hero('Cible');
-    attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(3));
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(3), []);
     passerLesJours([h], 0, 1);
 
     expect(haineTraits(get().party[0])[0].arg).toBeTruthy();
@@ -126,7 +126,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
 
   it('le retrait ne touche QUE l’instance de la mutation : les Haine accordées par un TIERS survivent (Vaincre les impies, LDB 226)', () => {
     const h = hero('Béni');
-    attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(11));
+    attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(11), []);
     const priere = findSpellById('vaincre-les-impies')!;
     applyOps(h, spellEffectOps(priere.effects), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(5), label: priere.label, source: { kind: 'priere', id: priere.id } });
     expect(haineTraits(h)).toHaveLength(4); // 3 du prêtre + 1 de la mutation
@@ -223,9 +223,9 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
 
   it('une mutation MAISON (hors catalogue) qui porte des `effects` sur l’instance n’en déclenche aucun', () => {
     const h = hero('Maison');
-    attachMutation(h, mutInstance('mutation-maison-sans-fiche', {
+    attacherLaMutation(h, mutInstance('mutation-maison-sans-fiche', {
       effects: findMutationById(HAINE_SPORADIQUE)!.effects,
-    }), makeRNG(1));
+    }), makeRNG(1), []);
     const lines = passerLesJours([h], 0, 1);
 
     expect(lines.some(({ entree }) => opPoseeDe(entree)?.op === 'grantTrait')).toBe(false);

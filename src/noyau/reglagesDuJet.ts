@@ -88,8 +88,12 @@ export interface ReglagesDuJet {
     effetAuChoix: boolean;
     /** Le cap des poussées au choix du Sort, `loin` : à l'opposé du lanceur (`effectiveSpellOf`). VDM 06 l.427 */
     directionDePoussee: IdDeCapDePoussee;
+    /** Le lanceur et ceux qui l'assistent (`CascadeStep.candidats`). ADE3 71 l.11 ; LDB 12 l.187-200 */
+    participants: readonly IdDeCombattant[];
     /** LDB 40 l.42 */
     discret: boolean;
+    /** Les Blessures que le lanceur d'un Sort échoué perd, une par DR ajouté (op `blessuresContreDR`). ADE II 04 l.452 */
+    blessuresContreDR: number;
     /** EDOC 13 l.276 */
     jetsDeTable: number;
     /** Les pas alloués à chaque axe de la Surincantation (`REGLAGE_DE_L_AXE`). LDB 47 l.15-17 ; LDB 41 l.21-27 ; VDM 02 l.201-215 */
@@ -246,7 +250,9 @@ export const REGLAGES_DU_JET = {
     effetCritique: offertDuSort(apres, 'effetCritique'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
     choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
     directionDePoussee: offertDuSort(avant, 'directionDePoussee'),
+    participants: { ...avant, offre: offreDesParticipants },
     discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
+    blessuresContreDR: offertDuSort(apres, 'blessuresContreDR'),
     surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres, surincantationOption: apres,
     optionsDeSurincantation: apres, ciblesSupplementaires: apres,
     carte: horsDuJet,

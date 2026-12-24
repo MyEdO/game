@@ -8,7 +8,8 @@ import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../banc.testkit';
 import { raceDetailSection } from '../codex/registry';
-import { draftSpecies, newDraft, rollDraftDetails, withSpecies } from './brouillon';
+import { draftSpecies, newDraft, withSpecies } from './brouillon';
+import { avecLePhysique } from './remplir.testkit';
 
 const livre = livreDe(catalogueDuBanc());
 const source = { book: 'livre-de-base', page: 40 };
@@ -33,7 +34,7 @@ const PROCEDURES: readonly (readonly [string, Catalogue])[] = [
 ];
 
 /** Les espèces du catalogue que la procédure de `cat` sait jouer, chacune à sa race. */
-const especesJouees = (cat: Catalogue) => collectionDuCatalogue('species', cat).flatMap(({ id }) => {
+const especesJouees = (cat: Catalogue) => collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation).flatMap(({ id }) => {
   const espece = draftSpecies(withSpecies(newDraft(1, cat), id), cat);
   return espece ? [{ id, race: espece.refChar }] : [];
 });
@@ -44,7 +45,7 @@ describe('détails physiques au document de la race', () => {
     const especes = especesJouees(cat);
     expect(especes.length).toBeGreaterThan(0);
     for (const { id, race } of especes) {
-      const d = rollDraftDetails(withSpecies(newDraft(4242, cat), id), cat);
+      const d = avecLePhysique(withSpecies(newDraft(4242, cat), id), cat);
       const k = races.indexOf(race);
       const yeux = { id: 'yeux-de-test', colonne: race };
       expect({ age: d.age, taille: d.height, yeux: d.eyes, cheveux: d.hair }, id).toEqual({
@@ -64,7 +65,7 @@ describe('détails physiques au document de la race', () => {
 
   it('le Codex d’une espèce affiche l’Âge, la Taille et les couleurs du document de sa race', () => {
     const [, cat] = PROCEDURES[0];
-    for (const espece of collectionDuCatalogue('species', cat)) {
+    for (const espece of collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation)) {
       const k = races.indexOf(espece.refChar);
       const textes = raceDetailSection(espece, cat).rows.flatMap((r) => (r.t === 'text' ? [r.text] : []));
       expect(textes, espece.id).toEqual(expect.arrayContaining([

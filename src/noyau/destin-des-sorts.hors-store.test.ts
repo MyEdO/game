@@ -48,7 +48,7 @@ const BLESSE_ET_AVEUGLE = { kind: 'effet', effet: { type: 'ops', on: 'target', o
 /** Sort offensif non Projectile de fixture : 4 Blessures et Aveuglé. */
 const SORT = sortDeTest('sort-du-destin', { label: 'Sort du destin', effects: BLESSE_ET_AVEUGLE } as Partial<SpellData>) as SpellData;
 /** Le même, à Test opposé (Force Mentale). LDB 46 l.103 */
-const SORT_OPPOSE = sortDeTest('sort-oppose-du-destin', { label: 'Sort opposé du destin', effects: BLESSE_ET_AVEUGLE, opposed: { kind: 'resist', characteristic: 'force-mentale' } } as Partial<SpellData>) as SpellData;
+const SORT_OPPOSE = sortDeTest('sort-oppose-du-destin', { label: 'Sort opposé du destin', effects: BLESSE_ET_AVEUGLE, opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>) as SpellData;
 /** Sort offensif du Domaine du destin, sans autre effet que 4 Blessures. */
 const SORT_DU_DOMAINE = sortDeTest('sort-du-domaine-du-destin', {
   label: 'Sort du domaine', domainId: { id: DOMAINE }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 4 }] } },

@@ -173,6 +173,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
     poserLEtat(E, 'en-flammes', 2, catalogueDuProcessus(), { auteur: null });
     const avant = E.wounds.current;
     finDeRound();
+    draineCascade(banc.getState);
     expect(vivant(E.id).wounds.current).toBeLessThan(avant);
   });
 });
@@ -324,7 +325,7 @@ const corpsDeLaFenetre = (): string => {
 const JET = { roll: 21, target: 90, success: true, sl: 6, isDouble: false } as never;
 /** Le coup de `w` sur `cible`, jet réussi de 21, par la couture du jeu. */
 const coup = (w: Weapon, cible: Combatant, cat: CatalogueDeCoup): AttackResult =>
-  rederivePassiveAttack(attaquant(), cible, w, JET, w.type === 'distance' ? 'distance' : 'melee', { catalogue: cat }, 'corps');
+  rederivePassiveAttack(attaquant(), cible, w, JET, w.type === 'distance' ? 'distance' : 'melee', { catalogue: cat, deFace: false }, 'corps');
 
 describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB 85 l.174 ; CRB 115 l.142)', (coeur) => {
   /** L'Arme simple de forme `forme`, de la fenêtre d'attaque au journal. */
@@ -410,7 +411,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     banc.setState({ battle: { ...b, combatants: [H, E, visee, prise], order: [H.id, E.id, 'visee', 'prise'], turn: 0 } });
     const canon = arme('canon-ratling', cat);
     const ratling: Weapon = { ...canon, qualities: [...canon.qualities.filter((q) => q.id !== 'a-explosion'), { id: 'a-explosion', value: 8 }] };
-    const res = rederivePassiveAttack(H, visee, ratling, JET, 'distance', { catalogue: cat }, 'corps');
+    const res = rederivePassiveAttack(H, visee, ratling, JET, 'distance', { catalogue: cat, deFace: false }, 'corps');
     const avant = [visee, prise, E].map((c) => c.wounds.current);
     applyAttackResult(banc.getState, banc.setState, H, visee, ratling, res);
     const lignes = draineEtLit(banc.getState, texteRedige);
@@ -422,7 +423,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
 
   it('une touche sans jet n’ôte rien et nomme le Type (LDB 14 l.30, l.34)', () => {
     const cat = jeu(coeur);
-    const { entree, blessures } = coupSansJet(arme('arme-simple', cat, 'masse'), attaquant(), carcasse(cat), 'corps', 12, cat);
+    const { entree, blessures } = coupSansJet(arme('arme-simple', cat, 'masse'), attaquant(), carcasse(cat), 'corps', 12, { roll: 31, critical: false }, cat);
     expect(blessures).toBe(0);
     expect(entree).toMatchObject({ sansPrise: 'immunite', issue: { immunite: 'armes-contondantes' } });
   });

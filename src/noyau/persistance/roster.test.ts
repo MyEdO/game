@@ -10,8 +10,8 @@ import { nommerLesRetraits } from './elagage';
 import { t } from '../../i18n';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { buildHero, newDraft, rollDraftDetails, withCareer, withSpecies } from '../creation/brouillon';
-import { brouillonAuxJets } from '../creation/remplir.testkit';
+import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouillon';
+import { avecLePhysique, brouillonAuxJets } from '../creation/remplir.testkit';
 import { brouillonComplet } from '../creation/engagement.testkit';
 
 import { catalogueDuBanc } from '../banc.testkit';
@@ -44,7 +44,7 @@ describe('roster — lecture et écriture sous `FORMAT_ROSTER`', () => {
 
   it('restitue les couleurs tirées dans le héros et dans le brouillon du roster et de l’export', () => {
     const original = entry('elfe');
-    const draft = brouillonAuxJets(rollDraftDetails(withCareer(withSpecies(newDraft(7, cat), 'elfes-sylvains'), 'soldat'), cat), 'presentation', cat);
+    const draft = brouillonAuxJets(avecLePhysique(withCareer(withSpecies(newDraft(7, cat), 'elfes-sylvains'), 'soldat'), cat), 'presentation', cat);
     const personnage = buildHero(draft, idsDeTest, original.hero.id, cat);
     const porteur: RosterEntry = { ...original, hero: { ...personnage, id: original.hero.id }, draft };
     const dansLeRoster = lireLeRoster(ecrireLeRoster([porteur]), cat)?.heros[0];
@@ -129,18 +129,18 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
 });
 
 describe('roster — mise à jour d’une entrée (`rosterAvecLeHeros`)', () => {
-  it('porte le héros édité à son entrée, brouillon resynchronisé (motivation, ambitions), les autres intactes', () => {
-    const edited = { ...hero('h1'), motivation: 'Foi', details: { ambitionShort: 'Survivre', ambitionLong: 'Régner' } } as unknown as HerosDuRoster;
+  it('porte le héros édité à son entrée, brouillon resynchronisé (motivation), les autres intactes', () => {
+    const edited = { ...hero('h1'), motivation: 'sigmar' } as unknown as HerosDuRoster;
     const apres = rosterAvecLeHeros([entry('h1'), entry('h2')], edited);
     expect(apres?.map((e) => e.hero.id)).toEqual(['h1', 'h2']);
     expect(apres?.[0].hero).toEqual(edited);
-    expect(apres?.[0].draft).toMatchObject({ label: 'Brouillon', motivation: 'Foi', ambitionShort: 'Survivre', ambitionLong: 'Régner' });
+    expect(apres?.[0].draft).toMatchObject({ label: 'Brouillon', motivation: 'sigmar' });
     expect(apres?.[1]).toEqual(entry('h2'));
   });
 
-  it('héros 5e : le brouillon ne garde aucun champ d’historique que son modèle ferme (CRB 116 l.35 ; MyEdO/game#7315)', () => {
-    const edited = { ...hero('h1'), progression: '5e', motivation: 'Foi', details: { ambitionShort: 'Survivre', ambitionLong: 'Régner' } } as unknown as HerosDuRoster;
-    expect(rosterAvecLeHeros([entry('h1')], edited)?.[0].draft).toMatchObject({ motivation: '', ambitionShort: '', ambitionLong: '' });
+  it('héros 5e : le brouillon ne garde aucune Motivation, que son modèle ferme (CRB 116 l.35 ; MyEdO/game#7315)', () => {
+    const edited = { ...hero('h1'), progression: '5e', motivation: 'sigmar' } as unknown as HerosDuRoster;
+    expect(rosterAvecLeHeros([entry('h1')], edited)?.[0].draft).toMatchObject({ motivation: '' });
   });
 
   it('un héros absent du roster n’y entre pas : `null`', () => {
@@ -192,11 +192,11 @@ describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)'
   });
 });
 
-it('reconnaît le pré-tiré du roster selon le catalogue de la partie', () => {
-  const [pretire] = collectionDuCatalogue('pregens', cat);
-  const id = idDuPretire(pretire.id);
-  const membre = hero(id);
-  const sansPretire = catalogueDeTest({});
+it('l’id de roster d’un membre : celui qu’il désigne, que le roster le garde ou non, sinon celui de l’entrée sous son id ; un pré-tiré n’en a pas (#6079)', () => {
+  const pretire = hero(idDuPretire(collectionDuCatalogue('pregens', cat)[0].id));
+  const auRoster = entry('h1');
+  const edite = { ...pretire, idDeRoster: auRoster.hero.id };
 
-  expect([cat, sansPretire, cat].map((sous) => idDeRosterDuHeros([], membre, sous))).toEqual([id, undefined, id]);
+  expect([[auRoster], []].map((heros) => [pretire, auRoster.hero, edite].map((h) => idDeRosterDuHeros(heros, h))))
+    .toEqual([[undefined, 'h1', 'h1'], [undefined, undefined, 'h1']]);
 });

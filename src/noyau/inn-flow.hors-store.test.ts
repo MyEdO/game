@@ -36,15 +36,15 @@ function hero(advances: number): Combatant {
 
 const REGLE_DU_BANC = 'auberge-recueillir-informations-minutes';
 
-/** L'offre de rumeurs de l'auberge du banc, au temps `minutes`. */
-const informations = (minutes: FormuleSansTirage): Offre =>
-  ({ id: 'informations', flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'rumeurs' } }, temps: { minutes } });
+/** L'offre de rumeurs de l'auberge du banc, au temps `minutes`, à la Difficulté `difficulty` d'un client. */
+const informations = (minutes: FormuleSansTirage, difficulty?: Difficulty): Offre =>
+  ({ id: 'informations', flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'rumeurs', ...(difficulty ? { difficulty } : {}) } }, temps: { minutes } });
 
-function tavernMap(minutes: FormuleSansTirage): WorldMap {
+function tavernMap(minutes: FormuleSansTirage, difficulty?: Difficulty): WorldMap {
   return {
     id: 'm', label: 'Le Reik',
     places: [
-      { id: lieuDeTest('A'), label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: etablissementDeTest('cerf'), kind: { id: 'auberge' }, offres: [informations(minutes)] }] },
+      { id: lieuDeTest('A'), label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: etablissementDeTest('cerf'), kind: { id: 'auberge' }, offres: [informations(minutes, difficulty)] }] },
       { id: lieuDeTest('B'), label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'altdorf-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre'] } },
     ],
     routes: [],
@@ -54,11 +54,11 @@ function tavernMap(minutes: FormuleSansTirage): WorldMap {
 const scene = () => buildScene({ id: 'auberge-a', label: 'Auberge du Cerf', desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] });
 
 /** Le groupe à l'auberge du Cerf, dont l'offre de rumeurs prend `minutes`, l'écran du lieu ouvert. */
-function launch(advances: number, seed: number, minutes: FormuleSansTirage = { rule: REGLE_DU_BANC }): void {
+function launch(advances: number, seed: number, minutes: FormuleSansTirage = { rule: REGLE_DU_BANC }, difficulty?: Difficulty): void {
   seedBattleRng(seed);
   const g = get();
   g.fixerLeGroupe([hero(advances)]);
-  g.chargerLeProjet({ scenes: [scene()], entryId: 'auberge-a', worldMap: tavernMap(minutes), projet: null });
+  g.chargerLeProjet({ scenes: [scene()], entryId: 'auberge-a', worldMap: tavernMap(minutes, difficulty), projet: null });
   set({ tradeRumours: [], journal: [] });
   g.ouvrirLeLieu();
 }
@@ -78,6 +78,15 @@ function drainCascade(): void {
 describe('#352 — Recueillir des informations à l’auberge, par l’offre `informations` de l’établissement', () => {
   beforeEach(() => reglerLaPartie(REGLE_DU_BANC, 90));
   afterEach(() => retablirLaPartie(REGLE_DU_BANC));
+
+  it('le Ragot se jette à la Difficulté du client, sinon à celle de l’Activité', () => {
+    const jet = () => { get().prendreLOffre('cerf', 'informations'); return get().pendingCascade!.participants[0].difficulty; };
+    launch(60, 7);
+    const deLActivite = jet();
+    expect(deLActivite).not.toBe('tresDifficile');
+    launch(60, 7, 0, 'tresDifficile');
+    expect(jet()).toBe('tresDifficile');
+  });
 
   it('succès (Ragot élevé) : une rumeur ajoutée au board tradeRumours, aucun Exténué, l’horloge avance du temps de la règle', () => {
     launch(60, 7);

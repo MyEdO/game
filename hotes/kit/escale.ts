@@ -52,7 +52,7 @@ export function escale(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, { avis = ''
     nom: lieu.nom, classe: ESCALE.classe, decor,
     cadres: [
       cartoucheAuTitre({ icone: d.icone(lieu.icone ?? ESCALE.titre.icone), nom: esc(lieu.nom), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
-        sous: [auxSeparateurs(ligneDe(lieu, 'sous')?.texte ?? ''), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, '#c9b995') : ''} ${esc(ciel.libelle)}`] : [])] }),
+        sous: [auxSeparateurs(ligneDe(lieu, 'sous')?.texte ?? ''), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, 'var(--creme-2)') : ''} ${esc(ciel.libelle)}`] : [])] }),
       recitDeLaScene({ avis, ...(recit ? { sur: recit.detail ?? '', textes: [recit.texte], lieu: !!recit.detail } : {}) }),
       services.length ? `<div id="scene-du-commerce"${serre === 'hotes' ? '' : ' class="en-deux"'} data-piece="${serre}" ${place(CADRES[serre])}>${defile(services.map((e) => hoteDuLieu(e, d)).join(''), { liste: true })}</div>` : '',
       carte ? cadre(carte.dessin, { fond: 'parchemin', ...(carte.ruban ? { ruban: esc(carte.ruban) } : {}), attrs: `id="carte-du-lieu" data-piece="vignette" ${place(CADRES.vignette)}` }) : '',

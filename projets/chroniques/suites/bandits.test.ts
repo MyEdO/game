@@ -8,8 +8,7 @@ import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
-import { avecLaPosition } from '../../../src/noyau/compagnies';
-import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
+import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
@@ -27,8 +26,8 @@ const RUINE = lieuDeTest('sanglac-castle');
 const BANDIT = 'hors-la-loi';
 
 /** Le banc de Chroniques sans ses autres compagnies, dés fixés : un hors-la-loi de Niveau 2, qu'il a achevé, comme le suivant. */
-function ouvrir(): Banc {
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
+function ouvrir(graine = 7): Banc {
+  const banc = ouvrirLeBanc({ graine, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: BANDIT, label: 'Bandit', seed: 1, careerLevel: 4 }), careerLevel: 2, xp: 5000 };
   banc.actions.fixerLeGroupe([h]);
   expect(poserLaCampagne(banc.getState, campagneDuJeu(chroniques))).toBeNull();
@@ -44,12 +43,6 @@ function monter(banc: Banc, niveau: number): number {
   return lui(banc).careerLevel ?? 1;
 }
 
-/** Un interlude de `semaines` semaines au lieu `ici`, ses Événements tirés sans effet. */
-function interlude(banc: Banc, ici: typeof RUINE, semaines: number): void {
-  banc.setState((s) => ({ ...avecLaPosition(s, { lieu: ici }), screen: 'interlude' }));
-  banc.actions.ouvrirLInterlude(semaines);
-  tirerSansEffet(banc.getState);
-}
 /** Le bandit prend l'Activité `activite`, ses choix tranchés par « oui », son Test réussi. */
 function reussir(banc: Banc, activite: string): void {
   expect(refusDuChoix(banc.getState(), 'interlude', 'activite', activite, lui(banc).id)).toBeNull();
@@ -76,27 +69,27 @@ function gagner(banc: Banc, de?: number, tribut: 'oui' | 'non' = 'oui'): number 
 describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
   it('il rejoint une bande, au prix d’un délit, et perd au premier coup manqué le reste de son temps', () => {
     const banc = ouvrir();
-    interlude(banc, AUBERGE, 3);
+    interludeAuLieu(banc, AUBERGE, 3);
     reussir(banc, 'rejoindre-une-bande');
     expect([bande(banc, AUBERGE)?.membres?.map((m) => m.id), lui(banc).casier?.gravite]).toEqual([[lui(banc).id], 'grave']);
     expect([gagner(banc, 3), banc.getState().interlude!.perHero[lui(banc).id].didRevenus]).toEqual([0, true]);
   });
 
   it('il forme la sienne, en fait un fief et monte Roi des bandits, et le perd s’il le délaisse', () => {
-    const banc = ouvrir();
+    const banc = ouvrir(2); // le chef voisin perd son Test opposé
     const etat = () => [bande(banc, RUINE)?.niveau, bande(banc, RUINE)?.marques?.map((m) => m.id) ?? []];
-    interlude(banc, RUINE, 3);
+    interludeAuLieu(banc, RUINE, 3);
     expect(monter(banc, 3)).toBe(2);
     pratiquer(banc.getState, lui(banc).id, 'former-une-bande', { batiment: 'bande-de-hors-la-loi' });
     reussir(banc, 'amenager-un-antre');
     reussir(banc, 'soigner-le-camp');
     clore(banc);
-    interlude(banc, RUINE, 3);
+    interludeAuLieu(banc, RUINE, 3);
     expect([etat(), monter(banc, 3), monter(banc, 4)]).toEqual([[1, ['antre', 'bon-camp']], 3, 3]);
     reussir(banc, 'batir-un-fief');
     gagner(banc);
     clore(banc);
-    interlude(banc, AUBERGE, 1);
+    interludeAuLieu(banc, AUBERGE, 1);
     expect([etat(), monter(banc, 4)]).toEqual([[2, ['antre']], 4]);
     clore(banc);
     expect(etat()).toEqual([1, ['antre']]);
@@ -107,7 +100,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
     const effets = () => (lui(banc).activeEffects ?? []).map((e) => e.effectId);
     /** Un interlude de coup, la complication au dé `de`, son camp soigné et cinq couronnes en poche. */
     const coup = (de: number, tribut?: 'oui' | 'non') => {
-      interlude(banc, RUINE, 3);
+      interludeAuLieu(banc, RUINE, 3);
       reussir(banc, 'soigner-le-camp');
       banc.setState((s) => ({ party: s.party.map((h) => withBourseMoney(h, fromBrass(1200), idsDeTest)) }));
       gagner(banc, de, tribut);
@@ -115,7 +108,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
       clore(banc);
       return lu;
     };
-    interlude(banc, RUINE, 3);
+    interludeAuLieu(banc, RUINE, 3);
     pratiquer(banc.getState, lui(banc).id, 'former-une-bande', { batiment: 'bande-de-hors-la-loi' });
     reussir(banc, 'soigner-le-camp');
     clore(banc);
@@ -124,7 +117,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
     expect(coup(7, 'oui')).toEqual({ paye: true, niveau: 1 });
     coup(2);
     expect(effets()).toContain('camp-menace');
-    interlude(banc, RUINE, 3);
+    interludeAuLieu(banc, RUINE, 3);
     expect(refusDesRevenus(banc)).toBe('accesReserve');
     reussir(banc, 'lever-le-camp');
     expect([effets().includes('camp-menace'), refusDesRevenus(banc)]).toEqual([false, null]);
@@ -135,7 +128,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
 
   it('et finit par lui attirer un chasseur de primes, au premier combat venu', () => {
     const banc = ouvrir();
-    interlude(banc, RUINE, 3);
+    interludeAuLieu(banc, RUINE, 3);
     gagner(banc, 9);
     clore(banc);
     expect([lui(banc).casier?.gravite, lui(banc).casier?.mandats?.length]).toEqual(['grave', 1]);

@@ -47,7 +47,7 @@ const tableDeFixture = {
     { id: 'suite-fixture-maladie', min: 4, max: 5, label: 'Maladie', ops: [{ op: 'contractDisease', disease: { id: VEROLE } }], consequence: expose(VEROLE) },
     { id: 'suite-fixture-fer', min: 6, max: 7, label: 'Fer', ops: [{ op: 'sequelleDeMonte', incident: { id: 'perte-d-un-fer' } }] },
     { id: 'suite-fixture-parasites', min: 8, max: 9, label: 'Parasites', ops: [{ op: 'contractDisease', disease: { id: PARASITES } }], consequence: expose(PARASITES) },
-    { id: 'suite-fixture-fuite', min: 10, max: 10, label: 'Fuite', ops: [{ op: 'incidentDeBete', cible: 'animal', skill: { id: 'dressage' }, difficulty: 'accessible', issue: 'perdue' }] },
+    { id: 'suite-fixture-fuite', min: 10, max: 10, label: 'Fuite', ops: [{ op: 'incidentDeBete', cible: 'animal', skill: { id: 'dressage' }, difficulty: 'accessible' }] },
   ],
 } as const;
 const [RIEN, MALADIE, FER, PARASITE, FUITE] = tableDeFixture.entries.map((r) => r.min);

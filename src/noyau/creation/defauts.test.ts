@@ -14,6 +14,9 @@ import {
   withPettySpellToggled,
   withSpecies,
   caracteristiquesTirees,
+  refusDuTalentDeCarriere,
+  speciesTalentChoiceEntries,
+  withSpeciesTalentChoice,
 } from './brouillon';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -56,6 +59,16 @@ describe('remplirJusquAuTirage (#518 — recette DEV)', () => {
     const once = brouillonAuxJets(newDraft(99, cat), 'presentation', cat);
     const twice = brouillonAuxJets(once, 'presentation', cat);
     for (const s of stepIds(twice, cat)) expect(validateStep(twice, s, cat)).toBeNull();
+  });
+
+  it('un Talent de carrière qu’un Talent d’espèce tiré après lui porte au Maxi cède à la première option libre ; sous le Maxi, il reste (LDB 10 l.18)', () => {
+    const d = withCareerTalent(brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), 'humains-reiklander'), 'erudit'), 'skills', cat), { id: 'perspicace' });
+    const [option] = speciesTalentChoiceEntries(d, cat);
+    const auChoix = (id: 'perspicace' | 'affable') => brouillonAuxJets(withSpeciesTalentChoice(d, option.adresse, { id }), 'presentation', cat);
+    expect(refusDuTalentDeCarriere(withSpeciesTalentChoice(d, option.adresse, { id: 'perspicace' }), cat), 'témoin').toEqual({ motif: 'maxiAtteint', talent: { id: 'perspicace' } });
+    const cede = auChoix('perspicace');
+    expect([cede.careerTalent?.id === 'perspicace', validateStep(cede, 'skills', cat)]).toEqual([false, null]);
+    expect(auChoix('affable').careerTalent).toEqual({ id: 'perspicace' });
   });
 
   it('ne pré-tire rien au-delà de `upto` (étape "career" laisse chars non tiré)', () => {

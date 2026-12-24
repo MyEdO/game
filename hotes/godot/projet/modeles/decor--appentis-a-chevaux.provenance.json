@@ -1,0 +1,13 @@
+{
+  "model": "decor--appentis-a-chevaux.glb",
+  "model_sha256": "bb376489da3ff21ed0c3524bfe6a662740fe2c50e27489a3b035f5d02940dd06",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

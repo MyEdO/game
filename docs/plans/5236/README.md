@@ -11,7 +11,7 @@ Le projet fournit des données typées et les actions de jeu. L’hôte monte la
 | Chroniques | [page.ts](../../../projets/chroniques/page.ts) | [pageDeCampagne](../../../hotes/pions/pageDeCampagne.ts) | campagne |
 | Ubersreik | [page.ts](../../../projets/ubersreik/page.ts) | pageDeCampagne | campagne |
 | Malepierre | [page.ts](../../../projets/malepierre/page.ts) | [GestionDeCompagnie](../../../hotes/pions/partieDeGestion.ts) | gestion |
-| Atelier des PNJ | [page.ts](../../../projets/atelier-pnj/page.ts) | [pageDAtelier](../../../hotes/pions/pageDAtelier.ts) | atelier-classique ou atelier |
+| Atelier des PNJ | [page.ts](../../../projets/atelier-pnj/page.ts) | [pageDAtelier](../../../hotes/pions/pageDAtelier.ts) | atelier |
 | Lustrie | [page.ts](../../../projets/lustrie/page.ts) | [pageDeColonie](../../../hotes/pions/colonie.ts) | gestion |
 | Grisefosse (ancienne aventure) | [main.ts](../../../projets/roguelite/src/main.ts) et [projections](../../../projets/roguelite/src/ui) | [compositionDAventure](../../../hotes/pions/compositionDAventure.ts) | aventure |
 | Jeu de rôle | [godot.ts](../../../projets/jeu-de-role/godot.ts) | [demarrerLePont](../../../hotes/godot/pont/entree.ts) | thème natif Godot |

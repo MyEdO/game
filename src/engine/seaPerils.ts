@@ -43,19 +43,6 @@ export function strandingPenaltyLine(shipEnc: number, cargoEnc: number, ref: Cod
   return value ? { label: t('tp.modStranding'), value, famille: 'circonstance', ref } : null;
 }
 
-/** MDG 13 l.497, l.499 */
-export function strandingOccurs(hazard: SeaHazardDef, roll: number): boolean {
-  return hazard.strandChancePct != null && roll <= hazard.strandChancePct;
-}
-
-export interface EntangleResult { entangled: boolean; manDR: number; mMod: number }
-
-/** MDG 12 l.122-129 ; MDG 13 l.485-491 */
-export function debrisEntangleFor(hazard: SeaHazardDef, shipSize: ShipSize, roll: number): EntangleResult {
-  if (hazard.entangleChancePct == null || roll > hazard.entangleChancePct) return { entangled: false, manDR: 0, mMod: 0 };
-  return { entangled: true, ...penaliteDEmpetrement(hazard, shipSize) };
-}
-
 /** Les pénalités de Man et de M d'un navire de Taille `taille` empêtré dans le péril `peril`. MDG 13 l.487-489 */
 export function penaliteDEmpetrement(peril: SeaHazardDef, taille: ShipSize): { manDR: number; mMod: number } {
   const sizes = shipSizeSchema.options;

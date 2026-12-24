@@ -18,8 +18,8 @@ import type { BattleState } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
 import { Scene } from './monde/scene';
-import { occupied, tientDebout } from './monde/combatGeometry';
-import { footprintN, footprintTiles } from './monde/footprint';
+import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
+import { footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
 import { inBattleId } from './monde/combatants';
 import { sortirDeLOrdre } from './combatFlow';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
@@ -30,6 +30,7 @@ import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
 import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
+import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
@@ -45,9 +46,13 @@ export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: Porteur
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
  *  depuis `center`), parmi les cases `dans` (clés `x,y,z`) quand elles sont données, hors de toute empreinte en bataille et
- *  des empreintes déjà rendues. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
+ *  des empreintes déjà rendues. Au déplacement libre, `placesEnCercles`. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
 export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], cat: Catalogue, dans?: ReadonlySet<string>): Pt[] {
-  const blocked = occupied(battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
+  if (scene.deplacement === 'libre') {
+    const corps = corpsEnPlace(scene, battle.combatants, () => true, cat);
+    return placesEnCercles(scene, center, Array.from({ length: n }, () => rayonDuCorps(pose, sceneMetresPerTile(scene), cat)), corps, cat);
+  }
+  const blocked = occupied(scene, battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
   const cote = footprintN(pose, cat);
   const debout = tientDebout(scene, center, blocked, cat);
@@ -137,7 +142,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     placed.push(c);
   });
   set({ battle: { ...battle } });
-  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase' })];
+  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
   const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
   return placed.map((c) => entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source));
 }

@@ -97,10 +97,10 @@ describe('le banc de la tranche', () => {
     try {
       const debut = o.partie.etat();
       const designe = (id: string) => ({ id, nom: id });
-      const lieu = debut.worldMap!.places.find((p) => p.services?.some((e) => e.offres?.some((x) => objectifsDeLOffre(x).size > 0)))!;
-      const etablissement = lieu.services!.find((e) => e.offres?.some((x) => objectifsDeLOffre(x).size > 0))!;
-      const offre = etablissement.offres!.find((x) => objectifsDeLOffre(x).size > 0)!;
-      const [objectif] = objectifsDeLOffre(offre);
+      const lieu = debut.worldMap!.places.find((p) => p.services?.some((e) => e.offres?.some((x) => objectifsDeLOffre(x, debut.catalogue).size > 0)))!;
+      const etablissement = lieu.services!.find((e) => e.offres?.some((x) => objectifsDeLOffre(x, debut.catalogue).size > 0))!;
+      const offre = etablissement.offres!.find((x) => objectifsDeLOffre(x, debut.catalogue).size > 0)!;
+      const [objectif] = objectifsDeLOffre(offre, debut.catalogue);
       const rempli = (porteur: string, id = objectif): FaitDuTour => ({ genre: 'objectif-rempli', numero: 1, porteur: designe(porteur), objectif: designe(id), paye: 0, enEntier: true });
       const faits: FaitDuTour[] = [
         rempli('ia'),

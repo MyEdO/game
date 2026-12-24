@@ -38,9 +38,9 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
-import { applyOps, type GameOp } from '../engine/ops';
+import { appliquerLesOps, type GameOp } from '../engine/ops';
 import { panserLaPlaie, plaiesOuvertesActives } from '../engine/plaiesOuvertes';
-import { applyHealWounds, cappedHealAmount } from '../engine/healing';
+import { applyHealWounds, cappedHealAmount, raisonDeModeDeSoin } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
 import { COND, pionsRetirables, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
@@ -101,7 +101,7 @@ import {
 } from './rollSeam';
 import { postingTenu, type JetDEtendu } from '../engine/activities';
 import { refuserGesteDuSiege } from './refusVisible';
-import { ecrireActeur, porteurParId } from './monde/combatants';
+import { betesHorsRencontre, ecrireActeur, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { tenuParUnHumain } from './sieges';
@@ -727,11 +727,15 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
   return { applique: [...rations, ...nourris, ...prises, ...etendu, ...acheve], insert };
 }
 
+/** Les Blessures que rend un DR du camp de `campeur` à `patient`, son Bonus d'Intelligence compris au premier soin
+ *  (`soignes`). EDOC 08 l.180 */
 function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {
   return cappedHealAmount(patient, 1 + (soignes.includes(patient.id) ? 0 : bonusDe(campeur, 'intelligence', undefined, cat)), cat);
 }
 
-/** EDOC 08 l.180 · LDB 09 l.260 · #4158 */
+/** Le choix du camp : les patients sont les voyageurs et les bêtes qui les suivent (`betesHorsRencontre`) ; un blessé que
+ *  le camp ne soigne pas porte sa raison (`raisonDeModeDeSoin`). EDOC 08 l.180 ; LDB 09 l.260, l.521 ; VDM 13 l.548 ;
+ *  #4158 ; #7465 */
 function choixDuCamp(
   s: Jeu & { catalogue: Catalogue },
   voyageurs: VoyageursDuTrajet,
@@ -750,14 +754,16 @@ function choixDuCamp(
   // qui reçoit le plus de Blessures (`tenuParUnHumain`). MyEdO/game#7138 ; MyEdO/game#4158
   let extenue: string | undefined;
   let soin = { key: 'renoncer', pb: 0 };
-  for (const patient of voyageursEnRoute(s, voyageurs)) {
+  for (const patient of [...voyageursEnRoute(s, voyageurs), ...betesHorsRencontre(s, voyageurs).filter((b) => !b.dead)]) {
     if (pionsRetirables(patient, 'extenue', false, s.catalogue) > 0) {
       options.push({ key: `extenue:${patient.id}`, label: t('tp.campRemoveFatigue', { name: nomDe(patient) }) });
       extenue ??= `extenue:${patient.id}`;
     }
+    const refus = raisonDeModeDeSoin(patient, 'blessures', s.catalogue);
+    if (refus && refus.motif !== 'soinMagiqueSeul') continue;
     const pb = soinDuCamp(campeur, patient, soignes, s.catalogue);
-    if (pb > 0) options.push({ key: `guerison:${patient.id}`, label: t('tp.campHeal', { name: nomDe(patient), n: pb }) });
-    if (pb > soin.pb) soin = { key: `guerison:${patient.id}`, pb };
+    if (pb > 0) options.push({ key: `guerison:${patient.id}`, label: t('tp.campHeal', { name: nomDe(patient), n: pb }), ...(refus ? { refus } : {}) });
+    if (!refus && pb > soin.pb) soin = { key: `guerison:${patient.id}`, pb };
   }
   options.push({ key: 'renoncer', label: t('tp.campPass') });
   return choiceStep({
@@ -808,7 +814,7 @@ export const TABLES = {
         const res = part.result;
         if (!hero || !res || res.success) { part.outcome = []; continue; }
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 8 l.86/127
-        const applique = applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue });
+        const applique = appliquerLesOps(hero, [op], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue });
         for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree, part.id);
       }
       set(touchActors(get()));

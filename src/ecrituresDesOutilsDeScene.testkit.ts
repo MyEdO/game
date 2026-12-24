@@ -163,6 +163,21 @@ function personnage(depart: SessionDEdition, outils: OutilsDuBanc, out: Ecriture
   ajout(navire, b, [...cheminNavire, 'crewIds'], presser, out);
 }
 
+/** Le PNJ que tire un générateur, puis le dé que relance chacune de ses étapes, écrits au tirage du personnage. */
+function tirage(depart: SessionDEdition, { presser, cliquer }: OutilsDuBanc, out: EcritureDOutil[]): void {
+  const pnj = cliquer(presser(depart, 'outil/personnage'), 2, 2);
+  const chemin = ['entities', rangSelectionne(pnj, 'entities'), 'tirage'];
+  const generateur = Object.values(zonesDeLEditeur(pnj)).flat().find((e) => e.id.startsWith('tirage/tirer/'));
+  if (!generateur) throw new Error('aucun générateur de PNJ offert');
+  const lu = (s: SessionDEdition, pas: Segment[] = []): unknown => auChemin(sceneEditee(s), [...chemin, ...pas]);
+  const tire = presser(pnj, generateur.id);
+  out.push(consigner(pnj, tire, chemin, lu(tire)));
+  for (const etape of Object.keys(lu(tire, ['des']) as object)) {
+    const relance = presser(tire, `tirage/etape/${etape}/relancer`);
+    out.push(entree(tire, relance, [...chemin, 'des'], etape, lu(relance, ['des', etape])));
+  }
+}
+
 /** Une pièce de la même couche est offerte par les inspecteurs d'étage et de façade. */
 function architecture(depart: SessionDEdition, { presser, cliquer }: OutilsDuBanc, out: EcritureDOutil[]): void {
   const couche = presser(depart, 'couche/ajouter');
@@ -188,6 +203,6 @@ function architecture(depart: SessionDEdition, { presser, cliquer }: OutilsDuBan
 /** Les entrées que les outils de scène écrivent par leurs boutons et leurs positions. */
 export function ecrituresDesOutilsDeScene(depart: SessionDEdition, outils: OutilsDuBanc): EcritureDOutil[] {
   const out: EcritureDOutil[] = [];
-  for (const famille of [peindre, couvrir, drapeau, personnage, architecture]) famille(depart, outils, out);
+  for (const famille of [peindre, couvrir, drapeau, personnage, tirage, architecture]) famille(depart, outils, out);
   return out;
 }

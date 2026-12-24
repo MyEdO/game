@@ -52,7 +52,7 @@ const etat = (dlg: Dialogue, over: Partial<Jeu> = {}, cat: Catalogue = catalogue
     flags: {}, gameTime: 0, party: [hero(0)], catalogue: cat,
     compagnies: initial.compagnies, detenus: initial.detenus, compagnieDuGroupe: initial.compagnieDuGroupe,
     net: { mode: 'local', mySeat: 0, ownership: {} },
-    battle: null,
+    battle: null, possessions: [],
     ...over,
   }) as never;
 
@@ -110,6 +110,13 @@ describe('testAnnonce — le jet vient du FLUX, en ids stables', () => {
   it('effet `extendedTest` : Compétence spécialisée, difficulté par DÉFAUT de `resoudreFlowTest`, DR cumulé', () => {
     const flow = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'extendedTest', skill: { id: 'metier', spec: 'charpentier' }, label: 'Réparation', drCible: 5 } }] } as Flow;
     expect(testAnnonce(flow, contexte)).toEqual({ skill: { id: 'metier', spec: 'charpentier' }, difficulty: 'intermediaire', drCible: 5 });
+  });
+
+  it('Test que jette l’interlocuteur : l’annonce le dit', () => {
+    const flow = { ...testDIntuition, test: { ...(testDIntuition as { test: object }).test, interlocuteur: true } } as Flow;
+    const annonce = testAnnonce(flow, contexte);
+    expect(annonce).toEqual({ skill: { id: 'intuition' }, difficulty: 'difficile', interlocuteur: true });
+    expect(libelleDuTestAnnonce(annonce!)).not.toBe(libelleDuTestAnnonce({ ...annonce!, interlocuteur: undefined }));
   });
 
   it('flux SANS jet (ou absent) : aucun tag à annoncer', () => {

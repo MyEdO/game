@@ -19,7 +19,8 @@
  *           cyclopéen fimir, VDM 15 folio 217, vs le Sort du Domaine de la Sorcellerie homonyme, LDB 49 l.64),
  *           telepathie (le Trait de créature, Lustria 62 folio 151, vs le Sort homonyme).
  *       • qualité↔sort : maudit (l'Atout d'objet porté par tout objet maudit, VDM 12 folio 170, vs le
- *           Sort du Domaine des Cieux homonyme, LDB 48 l.187).
+ *           Sort du Domaine des Cieux homonyme, LDB 48 l.187, bouclier-magique (la capacité d'un bouclier, ADE II 04 l.391,
+ *           vs le Sort d'Arcane homonyme, LDB folio 243).
  *       • sort↔possession : un sort et l'objet homonyme (Carreau le sort vs le carreau) —
  *           broyeur-d-os, carreau, flechette, silence (l'arme de corps à corps « Silence » ZI folio 115 vs
  *           le Sort d'Arcane homonyme, VDM 02 folio 27).
@@ -40,7 +41,8 @@
  *           charrette.
  *       • décor↔trapping : un DÉCOR homonyme d'une POSSESSION ordinaire (le sac PORTE l'objet, la scène
  *           POSE le décor — deux entités, même mot) — rocher, tonneau, marmite, tente, hamac, coffre, etendard, bourse (la
- *           Bourse de sac, LDB folio 301, vs la bourse POSÉE au sol — #1680 ligne 14).
+ *           Bourse de sac, LDB folio 301, vs la bourse POSÉE au sol — #1680 ligne 14), grappin (le Grappin de sac, LDB folio 308, vs
+ *           celui qu'une ligne d'abordage plante, #6616).
  *       • décor↔sort : girouette — le Sort du Domaine des Cieux (ISS 12 l.23, folio 9) vs la girouette
  *           posée en décor (`props.json`) : même mot, deux entités.
  *       • décor↔qualité : siege — la qualité d'arme « Siège » (ADE II folio 89) vs le FAUTEUIL d'opéra
@@ -72,9 +74,9 @@ const CATEGORIES: Record<string, { id: string }[]> = {
 
 /** Ensemble VOULU des ids partagés entre ≥ 2 catalogues (cf. familles documentées ci-dessus). */
 const KNOWN_CROSS = [
-  'arme', 'beni', 'bourse', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'chute', 'coffre',
+  'arme', 'beni', 'bouclier-magique', 'bourse', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'chute', 'coffre',
   'cornes', 'corruption', 'effrayant', 'etendard', 'etreinte-glaciale',
-  'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
+  'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'marmite', 'maudit', 'mauvais-oeil',
   'morsure', 'mouvement', 'ogre', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',
   'protection', 'rapide', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',

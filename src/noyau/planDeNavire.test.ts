@@ -423,14 +423,14 @@ describe('le navire combattant ne tient pas ses propres ponts', () => {
     const c = combattant(bassinDeLaCaraque('O'));
     expect(c.surSesPonts).toBe(true);
     expect(casesTenues([c], () => true).size).toBe(0);
-    expect(combatantAtTile([c], 11, 3, 0)).toBeUndefined();
+    expect(combatantAtTile(null, [c], 11, 3, 0)).toBeUndefined();
   });
 
   it('en mer, il tient les 4 × 4 cases de son empreinte', () => {
     const c = combattant(authored('O', 10));
     expect(c.surSesPonts).toBeUndefined();
     expect(casesTenues([c], () => true).size).toBe(16);
-    expect(combatantAtTile([c], 11, 3, 0)?.id).toBe('c1');
+    expect(combatantAtTile(null, [c], 11, 3, 0)?.id).toBe('c1');
   });
 });
 

@@ -62,7 +62,7 @@ const jet = (roll: number, success = true) => ({ roll, target: 90, success, sl: 
 /** Une défense ratée de loin : aucun ajustement de DR ne la fait gagner. */
 const JET_PERDU = { roll: 93, target: 20, success: false, sl: -7, isDouble: false } as never;
 const frapper = ({ cat, H, v, epee }: Duel, roll: number, w: Weapon = epee): AttackResult =>
-  rederivePassiveAttack(H, v, w, jet(roll), w.type === 'distance' ? 'distance' : 'melee', { catalogue: cat });
+  rederivePassiveAttack(H, v, w, jet(roll), w.type === 'distance' ? 'distance' : 'melee', { catalogue: cat, deFace: false });
 /** Applique `res` par la couture du jeu ; `second` : la Localisation que rend le second tirage. */
 function appliquer({ H, v, epee }: Duel, res: AttackResult, second: HitLocation = 'corps', w: Weapon = epee) {
   const elans = [elanDe(H), elanDe(v)];

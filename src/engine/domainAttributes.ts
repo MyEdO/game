@@ -9,6 +9,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { applyOps } from './ops';
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
 import { resolveFormula } from './formule';
 import type { EntreeDuJournal } from './journal';
 
@@ -53,11 +54,9 @@ export function domainOnHitEffects(spell: SpellDomainRef, cat: Catalogue = catal
   return entreeDe('domains', spell.domainId?.id, cat)?.effects ?? [];
 }
 
-/** Bonus d'incantation lié à l'ENVIRONNEMENT (LDB 48 l.690 — Vie/Ghyran : « Recevez un bonus de +10 aux
- *  lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage »). Lu en DONNÉE
- *  (`DomainData.environmentBonus`) ; `env` = classification de la Scène (`Scene.environment`). 0 si le
- *  Domaine n'a pas d'attribut d'environnement ou si l'environnement courant n'y figure pas. */
-export function domainEnvironmentBonus(spell: SpellDomainRef, env: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+/** Le bonus d'incantation que le Domaine du Sort tire de l'environnement `env` de la Scène
+ *  (`DomainData.environmentBonus`), 0 hors de ceux qu'il nomme. LDB 48 l.690 */
+export function domainEnvironmentBonus(spell: SpellDomainRef, env: EnvironnementDeScene | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const eb = entreeDe('domains', spell.domainId?.id, cat)?.environmentBonus;
   if (!eb || !env) return 0;
   return eb.environments.includes(env) ? eb.mod : 0;
@@ -88,7 +87,7 @@ const VENT = { tempete: 'violente-tempete', calme: 'calme-plat' } as const satis
 
 /** Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR. »
  *  Omission ASSUMÉE (#337) : l'exception « +1 DR si le sort cible un vaisseau EN FLAMMES » (même
- *  ligne) n'est pas modélisée — `resolveFocus` n'a pas de cible physique (pas de `target: Combatant`),
+ *  ligne) n'est pas modélisée — le Test de Focalisation n'a pas de cible physique,
  *  donc rien à tester pour l'État *En flammes* d'une COQUE. Nécessiterait de faire porter une cible
  *  au Test de Focalisation (chantier hors périmètre #337). */
 export function domainSeaFocalisationDR(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): number {
@@ -130,8 +129,8 @@ export function domainSeaWidensCritFumble(spell: SpellDomainRef, atSea: boolean,
  * `VDM 07 l.42-48` (Azyr, 91) · `VDM 08 l.36-40` (Ulgu, 103) · `VDM 09 l.38-42` (Shyish, 115)
  * `VDM 10 l.38-42` (Aqshy, 127) · `VDM 11 l.38-44` (Ghur, 139).
  *
- * POINT DE LECTURE UNIQUE de la donnée : `resolveCasting`/`resolveFocus`/`castLandProbability`
- * (`engine/magic`) n'appellent que cette fonction, et aucun Domaine n'y est nommé.
+ * POINT DE LECTURE UNIQUE de la donnée : `castTestDRModsInconditionnels` (`engine/magic`)
+ * n'appelle que cette fonction, et aucun Domaine n'y est nommé.
  */
 export type WindTest = 'incantation' | 'focalisation' | 'seconde-vue';
 

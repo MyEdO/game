@@ -3,7 +3,8 @@ import { porteeEnCases } from '../../../engine/grid';
 import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import type { Emprise, Scene } from '../scene';
-import { contourAuRez, partsDesCases, RAYON_DE_L_OEIL_M, type ContourDeDecor } from '../volume/partsDesCases';
+import { RAYON_DE_L_OEIL_M } from '../relief';
+import { contourAuRez, partsDesCases, type DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, flush, type LotDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { battantDePorte, distanceAuDebattement, NB_PANS_CINTRE, vantauxDePorte } from './charniere';
@@ -125,8 +126,8 @@ function seuilDe(piece: PieceDeBati): PieceDeBati['seuil'] {
   return { centre: [(x + u) / 2, 0, (z + v) / 2], largeur: Math.hypot(u - x, v - z), hauteur: Math.min(2.35, face.pts[2][1]) };
 }
 
-/** Le chant ferme le panneau derrière les onze planches. La ferrure se retrouve sur les deux parements. */
-function vantailCintre(p: PorteDuBati, naissance: number, pieces: PieceDeBati[], ornements: PieceDeBati[]) {
+/** Le chant ferme le panneau derrière les planches. La ferrure se retrouve sur les deux parements. */
+function vantailDeLaPorte(p: PorteDuBati, naissance: number, pieces: PieceDeBati[], ornements: PieceDeBati[]) {
   const [x0, , z0] = p.seuil!.centre;
   const u = (x: number, z: number) => (x - x0) * p.nz - (z - z0) * p.nx;
   const rayon = p.largeur / 2;
@@ -146,7 +147,7 @@ function vantailCintre(p: PorteDuBati, naissance: number, pieces: PieceDeBati[],
   const contour = [[-rayon, 0], [rayon, 0]];
   for (let i = 0; i <= NB_PANS_CINTRE; i++) {
     const a = i * Math.PI / NB_PANS_CINTRE;
-    contour.push([rayon * Math.cos(a), naissance + rayon * Math.sin(a)]);
+    contour.push([rayon * Math.cos(a), naissance + (p.hauteur - naissance) * Math.sin(a)]);
   }
   contour.forEach(([x, y], i) => {
     const [v, h] = contour[(i + 1) % contour.length];
@@ -179,14 +180,12 @@ function degage(pans: Pan[], p: Omit<PorteDuBati, 'id'>) {
     || carreDeLaDistanceAuSegment(seuil, a, b) > (p.largeur / 2) ** 2);
 }
 
-/** L'écart (m) jusqu'auquel deux murs qui se font face sur toute leur longueur sont mitoyens. */
+/** L'écart (m) jusqu'auquel deux murs qui se font face se touchent. */
 const ECART_MITOYEN_M = 0.15;
 
-function mitoyens(p: Pan, q: Pan) {
-  if (p.milieu.emprise === q.milieu.emprise || p.milieu.nx * q.milieu.nx + p.milieu.nz * q.milieu.nz > -0.99) return false;
-  const longe = (r: Pan, s: Pan) => [r.a, r.b].every((bout) => carreDeLaDistanceAuSegment(bout, s.a, s.b) <= ECART_MITOYEN_M ** 2);
-  return longe(p, q) && longe(q, p);
-}
+/** Le mur `p` s'adosse-t-il de toute sa longueur au mur `q` d'une autre maison ? */
+const adosse = (p: Pan, q: Pan) => p.milieu.emprise !== q.milieu.emprise && p.milieu.nx * q.milieu.nx + p.milieu.nz * q.milieu.nz <= -0.99
+  && [p.a, p.b].every((bout) => carreDeLaDistanceAuSegment(bout, q.a, q.b) <= ECART_MITOYEN_M ** 2);
 
 function ouvertureExterieureLibre(p: PorteDuBati, portes: PorteDuBati[], rue: ReturnType<typeof rueDuPlateau>) {
   const dehors = { ...p, versDehors: true } as const;
@@ -228,7 +227,7 @@ function choisirLesGonds(portes: PorteDuBati[]) {
 }
 
 /** Les huisseries relevées, complétées d'un accès sur rue ou, pour une maison enclavée, d'une communication mitoyenne. */
-export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: readonly ContourDeDecor[]): PorteDuBati[] {
+export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: DecorsDuBati['auSol']): PorteDuBati[] {
   const emprises = emprisesDuBati({ ...scene, emprises: scene.emprises?.filter((e) => e.batisseur?.type === 'maisonMarchande') });
   if (!emprises.size) return [];
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, mpc = sceneMetresPerTile(scene);
@@ -237,12 +236,12 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   const surRue = ({ x, z, nx, nz }: Omit<PorteDuBati, 'id'>) => [0.58, 1].every((d) => rue(x + nx * d, z + nz * d));
   const pans = new Map([...emprises.values()].map((e) => [e.id, pansDe(planAuNiveau(e, 0))]));
   const murs = [...pans.values()].flat();
-  const voisins = (pan: Pan) => murs.filter((autre) => mitoyens(pan, autre));
+  const voisins = (pan: Pan) => murs.filter((autre) => adosse(pan, autre) && adosse(autre, pan));
   const releves = new Set<PieceDeBati['seuil']>();
   const vantaux = new Map<PieceDeBati['seuil'], PieceDeBati[]>();
   const ornements: PieceDeBati[] = [];
   const entreesTracees = new Set(scene.emprises!.filter((e) => e.ajouts?.some((a) =>
-    a.cote !== undefined && (a.type === 'porteCintree' || a.type === 'portail'))).map((e) => e.id));
+    a.cote !== undefined && (a.type === 'porteDeFacade' || a.type === 'portail'))).map((e) => e.id));
   for (const piece of pieces) {
     if (piece.cote === null) continue;
     if (piece.ornement) ornements.push(piece);
@@ -297,7 +296,8 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
       const passages = cotes.filter((pan) => pan.longueur >= 1.5 && degage(cotes, pan.milieu))
         .sort((a, b) => Math.round(b.longueur * 10) - Math.round(a.longueur * 10));
       for (const pan of passages) {
-        const autre = voisins(pan).find(({ milieu: m }) => accessibles.has(m.emprise) && degage(pans.get(m.emprise)!, m));
+        const autre = murs.find((q) => adosse(pan, q) && accessibles.has(q.milieu.emprise)
+          && degage(pans.get(q.milieu.emprise)!, { ...q.milieu, x: pan.milieu.x, z: pan.milieu.z, largeur: pan.milieu.largeur }));
         if (!autre) continue;
         const { emprise, cote } = autre.milieu;
         pan.portes.push({ ...pan.milieu, voisine: { emprise, cote } });
@@ -316,8 +316,8 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   }
   choisirLesGonds(portes);
   for (const p of portes) {
-    if (p.seuil?.deuxVantaux) p.vantail = vantailDuPortail(p.largeur / 2, p.hauteur, p.seuil.teinte!);
-    else if (p.seuil?.naissance !== undefined) p.vantail = vantailCintre(p, p.seuil.naissance, vantaux.get(p.seuil)!, ornements);
+    if (p.seuil?.deuxVantaux) p.vantail = vantailDuPortail(p.largeur / 2, p.hauteur, p.seuil.teinte!, p.seuil.modele);
+    else if (p.seuil?.naissance !== undefined) p.vantail = vantailDeLaPorte(p, p.seuil.naissance, vantaux.get(p.seuil)!, ornements);
   }
   return portes;
 }

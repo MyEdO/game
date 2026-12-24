@@ -15,14 +15,11 @@ import type { FenetreAValider } from './modalArbiter';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 
 const RECAP = { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] };
-/** La fin de séance qu'ouvre le récap de chapitre avec lui (`armChapterRecap`). */
-const SEANCE = { heros: {}, groupe: {} };
 
 /** Chaque fenêtre que le siège du monde valide, et l'état qui l'ouvre. */
 const FENETRES_DU_MONDE: readonly (readonly [FenetreAValider, Record<string, unknown>])[] = [
   ['ouverture', { pendingOuverture: { titre: 'O' } }],
-  ['finDeChapitre', { pendingChapterRecap: RECAP, finDeSeance: SEANCE }],
-  ['finDeSeance', { finDeSeance: SEANCE }],
+  ['finDeChapitre', { pendingChapterRecap: RECAP }],
   ['depart', { pendingDeparture: { mode: 'pied', cause: 'nuit', dawnAt: 0 } }],
   ['interlude', { interlude: { heroes: [] } }],
   ['marchand', { merchant: { pendingDistribution: [{ itemId: 'x' }] } }],
@@ -61,10 +58,9 @@ describe('fenetreValider', () => {
 
   it('l’hôte valide le récapitulatif du chapitre : la fenêtre se ferme', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ pendingChapterRecap: RECAP, finDeSeance: SEANCE });
+    banc.setState({ pendingChapterRecap: RECAP });
     banc.getState().fenetreValider('finDeChapitre');
     expect(banc.getState().pendingChapterRecap).toBeNull();
-    expect(banc.getState().finDeSeance, 'la séance du récap est terminée').toBeNull();
   });
 });
 

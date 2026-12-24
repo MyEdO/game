@@ -336,7 +336,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.party[0].traumas?.find((t) => t.traumaId === 'orteil-ampute')).toMatchObject({ location: 'jambeG', count: 1 });
   });
 
-  it('« Orteil contusionné » encaissé pendant la série : son Test est la seule fenêtre, sa clôture ouvre la Défense suivante, la série se ferme au compte juste : criticals.json `orteil-contusionne`, LDB 18 l.161 ; #4011', () => {
+  it('« Orteil contusionné » encaissé pendant la série : son Test est la seule fenêtre, sa clôture ouvre la Défense suivante, la série se ferme au compte juste : criticals.json `orteil-contusionne`, LDB 18 l.164 ; #4011', () => {
     const { banc, H } = serieOuverte([22, 23, 85, 20], 2);
     defendre(banc, 97);
     const etape = trancherLeCritique(banc, 1, 'subir');
@@ -679,7 +679,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   function serieSurLeBeni(des: number[], nombre: number) {
     const { banc, H } = horsBataille(testScene());
     const beni = structuredClone(garanti(banc.getState().party.find((h) => h.id === H.id), H.id, 'héros du banc'));
-    applyOps(beni, [{ op: 'attackWardFM' }], { source: { kind: 'sort', id: 'benediction-de-protection' }, defaultDurationRounds: 6, auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    applyOps(beni, [{ op: 'attackWardFM', difficulty: 'accessible' }], { source: { kind: 'sort', id: 'benediction-de-protection' }, defaultDurationRounds: 6, auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
     banc.setState({ party: banc.getState().party.map((h) => (h.id === H.id ? beni : h)) });
     applyEffects(banc.getState, banc.setState, [attaques('heros', H.id)]);
     const etape = banc.getState().pendingCascade!.participants[0];

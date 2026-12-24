@@ -95,6 +95,8 @@ const LARGEUR_DE_BULLE := 420.0
 const HAUTEUR_DU_NOM := 1.2
 ## Hauteur (m) d'où part un coup, au-dessus du sol de son auteur, et où il arrive sur sa cible.
 const HAUTEUR_DU_COUP := 1.1
+## Ce dont les mains d'un combattant qui tient une ligne sont devant lui (m).
+const DEVANT_DES_MAINS := 0.3
 ## La hauteur (m) au-dessus de son sol d'où part un flottant, et celle qu'il gagne en montant.
 const HAUTEUR_DU_FLOTTANT := 2.1
 const MONTEE_DU_FLOTTANT := 0.8
@@ -279,6 +281,17 @@ static func echelle_en_metres(metres_par_case: float) -> Vector3:
 ## au-dessus, sur le plateau d'une scène de `metres_par_case`.
 static func point_du_coup(sol: Vector3, metres_par_case: float) -> Vector3:
 	return sol + Vector3.UP * hauteur_au_plateau(HAUTEUR_DU_COUP, metres_par_case)
+
+
+## Où les mains d'un combattant tiennent une ligne qui vient de `cible`, dans son repère : à la hauteur d'un coup
+## (`point_du_coup`), `DEVANT_DES_MAINS` mètres devant lui vers elle, sur le plateau d'une scène de `metres_par_case`.
+static func mains_tendues(cible: Vector3, metres_par_case: float) -> Vector3:
+	return point_du_coup(Vector3(cible.x, 0.0, cible.z).normalized() * hauteur_au_plateau(DEVANT_DES_MAINS, metres_par_case), metres_par_case)
+
+
+## L'étendue d'une corde de rayon `rayon`, du repère de son premier bout à l'autre, `bout`.
+static func etendue_de_la_corde(bout: Vector3, rayon: float) -> Vector3:
+	return Vector3(rayon, bout.length(), rayon)
 
 
 ## Le point d'où part le flottant du combattant ou de la case dont le sol est en `sol`, `HAUTEUR_DU_FLOTTANT`

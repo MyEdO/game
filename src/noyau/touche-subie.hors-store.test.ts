@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combatFlow';
-import { applyManeuverEffects } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { resolveWeaponArea, areaTargets } from './combatArea';
 import { makeRNG } from '../engine/dice';
 import { createHero } from '../engine/character';
@@ -140,7 +140,7 @@ describe('#6026 — une manœuvre de mêlée qui touche est un contact du corps'
 
   it.each<['melee' | 'distance', boolean]>([['melee', true], ['distance', false]])('ciblage %s : effet du touché exercé = %s', (ciblage, attendu) => {
     const { H, E } = combatAvecPorteur({ kind: 'armeAdverse', is: 'corps' });
-    applyManeuverEffects(banc.getState, banc.setState, E, manoeuvre(ciblage), H, 0, { attaquant: issueDeMarge(1), cible: issueDeMarge(-1) }, makeRNG(1));
+    appliquerLaManoeuvreSurCible(banc.getState, banc.setState, { attackerId: E.id, targetId: H.id, def: manoeuvre(ciblage), indice: 0, issues: { attaquant: issueDeMarge(1), cible: issueDeMarge(-1) } });
     expect(hasCondition(enCombat(E), COND.empetre)).toBe(attendu);
   });
 });
@@ -149,7 +149,7 @@ describe('#6026 — une cible secondaire d’une aire est touchée', () => {
   it('l’Explosion qui touche le porteur déclenche son effet, sur l’attaquant', () => {
     const { H, E } = combatAvecPorteur();
     const arme = epee({ label: 'Grenade de fixture', type: 'distance', qualities: [{ id: 'a-explosion', value: 4 }] } as Partial<Weapon>);
-    resolveWeaponArea(banc.getState, banc.setState, { attacker: E, weapon: arme, damage: 1, location: 'corps', distanceTiles: 3, center: H.pos, issue: issueDeMarge(0) }, areaTargets([E, H], 2), makeRNG(1));
+    resolveWeaponArea(banc.getState, banc.setState, { attacker: E, weapon: arme, damage: 1, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 3, center: H.pos }, areaTargets(null, [E, H], 2), makeRNG(1));
     expect(hasCondition(enCombat(E), COND.empetre)).toBe(true);
   });
 });

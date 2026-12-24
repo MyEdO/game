@@ -1,6 +1,6 @@
 /**
  * Règles des gabarits de Troll jouées par le noyau (TT 10 l.153, l.167, l.181, l.227) : le Trait que l'attaque de zone
- * confère tire à ses touches (`applyManeuverEffects`), le dé d'un Trait divisé par un passif (`jetDeTraitDivise`), un Trait
+ * confère tire à ses touches (`appliquerLaManoeuvreSurCible`), le dé d'un Trait divisé par un passif (`jetDeTraitDivise`), un Trait
  * accordé tant que le porteur n'a ni bougé ni agi (`aBougeOuAgi`), un Trait accordé hors de son terrain
  * (`horsDeSonTerrain`). Les Traits du livre sont des fixtures de même forme, posées au catalogue du banc.
  */
@@ -8,7 +8,7 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyManeuverEffects } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { fireTriggers } from './triggeredEffects';
 import { fireTurnEndTriggers } from './combat/turnHooks';
 import { placeCombatant } from './monde/spawn';
@@ -78,7 +78,7 @@ describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à 
   const vomir = (traits: Combatant['traits']) => {
     const troll = combat(traits);
     const def = attaqueDeCle(troll.traits!, 'vomissement', CAT)!.def;
-    applyManeuverEffects(get, banc.setState, troll, def, relu('h'), 9, { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) }, makeRNG(3));
+    appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: troll.id, targetId: 'h', def, indice: 9, issues: { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) } });
     return get().pendingCorruption;
   };
 

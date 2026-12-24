@@ -99,6 +99,20 @@ describe('Course (Courir) : étape du Test de Course', () => {
     expect(banc.getState().battle!.runBudget).toBe(metresEnCases(8 + 14));
   });
 
+  it('sur une couche d’étage, la Course court à son étage', () => {
+    const { H } = setup();
+    const sc = banc.getState().scene!;
+    banc.setState({ scene: { ...sc, layers: [...sc.layers, { z: 1, tiles: sc.layers[0].tiles }] } });
+    H.pos = { x: 10, y: 10, z: 1 };
+    banc.getState().ouvrirLaCourse({ x: 16, y: 10, z: 1 });
+    const st0 = course()!;
+    banc.getState().jetLancer('cascade', st0.id);
+    banc.getState().jetImposerLeResultat('cascade', deAuDR(st0, -2), st0.id);
+    banc.getState().jetValider('cascade');
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 16, y: 10, z: 1 });
+    expect(banc.getState().battle!.movementUsed).toBe(6);
+  });
+
   // LDB 17 l.24
   it('la Chance « +1 DR » allonge la Course d’un mètre', () => {
     const { H } = setup((hero) => { hero.fortune = 1; });

@@ -15,7 +15,7 @@ const angles = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }, { x: 0, y: 3 }];
 const tracee = trace.creerEmprise('maison', angles, repere, formulaire.empriseNeuve(catalogue));
 const maison = {
   ...tracee, batisseur: { ...tracee.batisseur!, floors: 2, story: 3, h: 6.2 },
-  ajouts: [{ type: 'porteCintree', cote: 2, x: 0, r: 0.5, naissance: 1.6, z: 0.1, couleur: '#999183', teinte: '#70472f' }],
+  ajouts: [{ type: 'porteDeFacade', modele: 'cintree', cote: 2, x: 0, largeur: 1, hauteur: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' }],
 } as Emprise;
 
 function monte() {

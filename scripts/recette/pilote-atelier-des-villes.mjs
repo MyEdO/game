@@ -6,7 +6,15 @@
 // Lot : un titre `<secteur> X Z L H` (secteur ouvert, centre et largeur du cadrage en mètres, hauteur de la fenêtre),
 // puis, dans l'ordre des gestes :
 //   cle <modèle> <points> / <toit> / <nom> / <tour>   une emprise tracée sur le modèle des nouveaux murs <modèle> ;
-//   > cle x,y x,y                                      le sommet de l'emprise `cle` tiré d'un point à l'autre ;
+//   > cle x,y|#rang [x,yl …] x,y                       le sommet de l'emprise `cle`, pris sous un point ou à son rang
+//                                                      dans le contour, tiré jusqu'au dernier point ; les points `l`
+//                                                      qui le précèdent prennent la référence, oubliée ensuite ;
+//   / cle neuve [x,yl …] x,y x,y / <toit> / <nom> / <tour>
+//                                                      l'emprise `cle` coupée d'un mur à l'autre ; la part à gauche du
+//                                                      trait naît sous la clé `neuve`, avec son toit, son nom, sa tour ;
+//   ^ cle <toit> / <nom> / <tour>                      l'emprise `cle`, coupée ou déjà présente, habillée ; ses valeurs
+//                                                      s'y règlent, et non à sa naissance ;
+//   - cle                                            l'emprise `cle` supprimée (une cour découpée dans l'îlot) ;
 //   = cle chemin=valeur …                              les valeurs de l'emprise `cle`, réglées au formulaire ; un choix
 //                                                      s'écrit par sa valeur au schéma (`false`, `clay`).
 // Points en pixels de la vue, suffixés `s` (Maj), `l` (Alt, référence), `a`, `r`, `p` ; marqueurs `b` (fermer), `o`
@@ -44,6 +52,15 @@ function points(texte) {
   });
 }
 
+/** Le toit `texte` d'une emprise du lot : sa forme et ses points. */
+function lireLeToit(texte) {
+  const [forme, ...faite] = texte.split(/ +/);
+  return { forme, faite };
+}
+
+/** La tour `texte` d'une emprise du lot, en mots ; nulle sans texte. */
+const lireLaTour = (texte) => (texte ? texte.split(/ +/) : null);
+
 /** Le lot `texte` lu entier : son titre, ses gestes dans l'ordre et l'id de chaque emprise ; deux emprises au même id
  *  le refusent. */
 function lireLeLot(texte) {
@@ -62,22 +79,32 @@ function lireLeLot(texte) {
   }
   const gestes = lignes.filter((l) => !l.startsWith('=')).map((l) => {
     if (l.startsWith('>')) {
-      const [, cle, de, vers] = l.split(/ +/);
-      return { sorte: 'tirer', cle, de: points(de)[0], vers: points(vers)[0] };
+      const [, cle, de, ...suite] = l.split(/ +/), references = points(suite.join(' ')), vers = references.pop();
+      if (!vers || references.some(([, , m]) => m !== 'l')) throw new RefusDuLot(`glisser illisible : « ${l} »`);
+      return { sorte: 'tirer', cle, de: /^#\d+$/.test(de) ? Number(de.slice(1)) : points(de)[0], references, vers };
     }
-    const [tete, toit = '', nom = '', tour = ''] = l.split('/').map((t) => t.trim());
-    const [cle, modele, ...trace] = tete.split(/ +/);
-    const [forme, ...faite] = toit.split(/ +/);
-    return { sorte: 'tracer', cle, modele, points: points(trace.join(' ')), toit: { forme, faite }, nom, tour: tour ? tour.split(/ +/) : null };
+    if (/^- \S+$/.test(l)) return { sorte: 'supprimer', cle: l.slice(2) };
+    if (l.startsWith('^')) {
+      const [tete, nom = '', tour = ''] = l.slice(1).split('/').map((t) => t.trim()), [cle, ...toit] = tete.split(/ +/);
+      return { sorte: 'habiller', cle, toit: lireLeToit(toit.join(' ')), nom, tour: lireLaTour(tour), valeurs: valeurs.get(cle) ?? [] };
+    }
+    const coupe = l.startsWith('/');
+    const [tete, toit = '', nom = '', tour = ''] = (coupe ? l.slice(1) : l).split('/').map((t) => t.trim());
+    const [premier, second, ...trace] = tete.split(/ +/);
+    const reste = { points: points(trace.join(' ')), toit: lireLeToit(toit), nom, tour: lireLaTour(tour) };
+    if (!coupe) return { sorte: 'tracer', cle: premier, modele: second, ...reste };
+    if (reste.points.length < 2 || reste.points.slice(0, -2).some(([, , m]) => m !== 'l')) throw new RefusDuLot(`coupe illisible : « ${l} »`);
+    return { sorte: 'couper', cle: second, de: premier, ...reste };
   });
-  const traces = gestes.filter((g) => g.sorte === 'tracer');
+  const habilles = new Set(gestes.filter((g) => g.sorte === 'habiller').map((g) => g.cle));
+  const traces = gestes.filter((g) => g.sorte === 'tracer' || g.sorte === 'couper');
   for (const t of traces) {
     const paire = (valeurs.get(t.cle) ?? []).find(([chemin]) => chemin === 'id');
     t.id = paire ? paire[1] : t.cle.startsWith('lieu-') ? t.cle : `${secteur}-${t.cle}`;
-    t.valeurs = (valeurs.get(t.cle) ?? []).filter(([chemin]) => chemin !== 'id');
+    t.valeurs = habilles.has(t.cle) ? [] : (valeurs.get(t.cle) ?? []).filter(([chemin]) => chemin !== 'id');
   }
-  const cles = new Set(traces.map((t) => t.cle));
-  for (const cle of valeurs.keys()) if (!cles.has(cle)) throw new RefusDuLot(`valeurs de « ${cle} », qui n'est tracée par aucune ligne du lot`);
+  const cles = new Set([...traces.map((t) => t.cle), ...habilles]);
+  for (const cle of valeurs.keys()) if (!cles.has(cle)) throw new RefusDuLot(`valeurs de « ${cle} », qu'aucune ligne du lot ne trace ni n'habille`);
   const vus = new Map();
   for (const t of traces) {
     if (vus.has(t.id)) throw new RefusDuLot(`id ${t.id} donné deux fois, par les clés ${vus.get(t.id)} et ${t.cle}`);
@@ -145,9 +172,9 @@ function gestesDeLaPage(p, zone) {
   return { point, outil, refus, finDuGeste, regler };
 }
 
-/** Trace l'emprise `t` du lot dans la page `p` sous son id, puis son toit, sa tour, son nom et ses valeurs. */
+/** Trace l'emprise `t` du lot dans la page `p` sous son id, puis l'habille. */
 async function tracer(p, zone, t) {
-  const { point, outil, refus, finDuGeste, regler } = gestesDeLaPage(p, zone);
+  const { point, outil, refus, finDuGeste } = gestesDeLaPage(p, zone);
   await p.locator('[data-modele]').selectOption(t.modele, { timeout: 2000 });
   await p.locator('[data-id-neuf]').fill(t.id);
   const rectangle = t.points[0]?.[2] === 'q';
@@ -158,17 +185,47 @@ async function tracer(p, zone, t) {
   await finDuGeste(t.id);
   const choisie = await p.locator('[data-choix]').inputValue();
   if (choisie !== t.id) throw new Error(`${t.id} : la sélection porte « ${choisie} » · ${await p.locator('footer [role=status]').innerText()}`);
-  const { forme, faite } = t.toit;
+  await habiller(p, zone, t);
+}
+
+/** Choisit l'emprise d'id `id` dans la page `p`, sous le cadrage du lot. */
+async function choisir(p, id) {
+  await p.locator('[data-choix]').selectOption(id, { timeout: 2000 });
+  await p.locator('[data-cadrer]').click();
+}
+
+/** Supprime l'emprise d'id `id` dans la page `p`. */
+async function supprimer(p, id) {
+  await p.locator('[data-choix]').selectOption(id);
+  await p.locator('[data-supprimer]').click();
+  if (await p.locator('[data-choix]').inputValue() === id) throw new Error(`${id} : suppression refusée · ${await p.locator('footer [role=status]').innerText()}`);
+}
+
+/** Coupe l'emprise d'id `de` dans la page `p` ; la part neuve `t` reçoit son toit, sa tour, son nom et ses valeurs. */
+async function couper(p, zone, de, t) {
+  const { point, outil, refus } = gestesDeLaPage(p, zone);
+  await choisir(p, de);
+  await p.locator('[data-id-neuf]').fill(t.id);
+  await outil('couper');
+  for (const v of t.points) await point(v);
+  await refus(t.id);
+  if (await p.locator('[data-id-neuf]').inputValue()) throw new Error(`${t.id} : coupe inachevée · ${await p.locator('footer [role=status]').innerText()}`);
+  await p.keyboard.press('Escape');
+  await choisir(p, t.id);
+  await habiller(p, zone, t);
+}
+
+/** Pose le toit `toit` de l'emprise choisie dans la page `p`, d'id `id`. */
+async function couvrir(p, zone, id, { forme, faite }) {
+  const { point, outil, finDuGeste, regler } = gestesDeLaPage(p, zone);
   if (forme === '-') {
     const [h, pierre, bois] = faite;
-    for (const [chemin, valeur] of [['batisseur.h', h], ['batisseur.pierre', pierre], ['batisseur.bois', bois]]) if (valeur) await regler(t.id, chemin, valeur);
+    for (const [chemin, valeur] of [['batisseur.h', h], ['batisseur.pierre', pierre], ['batisseur.bois', bois]]) if (valeur) await regler(id, chemin, valeur);
   } else if (forme === 't') {
     if (!(await p.locator('[data-avance]').evaluate((el) => el.open))) await p.locator('[data-avance] summary').click();
     await outil('pans');
     const sommet = points(faite.join(' '))[0];
-    const plan = await p.locator('.ae-plan').boundingBox();
-    const sommets = (await p.locator('.ae-dessin polygon.ae-choisi').getAttribute('points')).trim().split(/ +/)
-      .map((v) => v.split(',').map(Number)).map(([x, y]) => [plan.x - zone.x + x, plan.y - zone.y + y]);
+    const sommets = await sommetsChoisis(p, zone);
     for (let i = 0; i < sommets.length; i++) {
       await p.locator('[name=ae-hauteur][value="0"]').check();
       for (const j of [i, (i + 1) % sommets.length]) await point([...sommets[j], 'a']);
@@ -181,8 +238,14 @@ async function tracer(p, zone, t) {
     await outil(forme === 'p' ? 'pignon' : 'croupes');
     const [a, b] = points(faite.join(' '));
     await point(a); await point(b);
-  } else if (forme !== 'libres') throw new Error(`${t.id} : toit inconnu « ${forme} »`);
-  await finDuGeste(t.id);
+  } else if (forme !== 'libres') throw new Error(`${id} : toit inconnu « ${forme} »`);
+  await finDuGeste(id);
+}
+
+/** Donne à l'emprise choisie dans la page `p` le toit, la tour, le nom et les valeurs de `t`. */
+async function habiller(p, zone, t) {
+  const { point, outil, finDuGeste, regler } = gestesDeLaPage(p, zone);
+  await couvrir(p, zone, t.id, t.toit);
   if (t.tour) {
     const [coiffe, fut, fleche, ...coins] = t.tour;
     await outil('tourelle');
@@ -196,11 +259,21 @@ async function tracer(p, zone, t) {
   for (const [chemin, valeur] of t.valeurs) await regler(t.id, chemin, valeur);
 }
 
-/** Tire, dans la page `p`, le sommet de l'emprise d'id `id` du point `de` au point `vers`. */
-async function tirer(p, zone, id, de, vers) {
-  const { finDuGeste } = gestesDeLaPage(p, zone);
-  await p.locator('[data-choix]').selectOption(id, { timeout: 2000 });
-  await p.locator('[data-cadrer]').click();
+/** Les sommets de l'emprise choisie dans la page `p`, en pixels de la zone `zone`. */
+async function sommetsChoisis(p, zone) {
+  const plan = await p.locator('.ae-plan').boundingBox();
+  return (await p.locator('.ae-dessin polygon.ae-choisi').getAttribute('points')).trim().split(/ +/)
+    .map((v) => v.split(',').map(Number)).map(([x, y]) => [plan.x - zone.x + x, plan.y - zone.y + y]);
+}
+
+/** Tire, dans la page `p`, un sommet de l'emprise d'id `id`, pris au point ou au rang `de`, jusqu'au point `vers`, guidé
+ *  par les références `references`. */
+async function tirer(p, zone, id, { de: depart, references, vers }) {
+  const { point, finDuGeste } = gestesDeLaPage(p, zone);
+  await choisir(p, id);
+  for (const r of references) await point(r);
+  const de = typeof depart === 'number' ? (await sommetsChoisis(p, zone))[depart] : depart;
+  if (!de) throw new RefusDuLot(`${id} : aucun sommet de rang ${depart}`);
   const vue = await p.locator('.ae-sol').getAttribute('viewBox');
   const keys = touches(vers[2]);
   await p.mouse.move(zone.x + de[0], zone.y + de[1]);
@@ -211,6 +284,7 @@ async function tirer(p, zone, id, de, vers) {
   for (const k of keys) await p.keyboard.up(k);
   if (await p.locator('.ae-sol').getAttribute('viewBox') !== vue) throw new Error(`${id} : aucun sommet de l'emprise sous ${de.join(',')}`);
   await finDuGeste(id);
+  if (references.length) await p.locator('[data-oublier]').click({ timeout: 2000 });
 }
 
 /** La capture du mode `mode` dans le dossier `sortie`, sous le nom du lot `nom`. */
@@ -293,9 +367,7 @@ async function principal() {
     if (!cadre) throw new RefusDuLot(`la ville ${o.ville} n'a pas de relevé (releve/atelier.json) : le cadrage du titre ne s'y pose pas`);
     const zone = await p.locator('.ae-sol').boundingBox();
     for (const t of presents) {
-      await p.locator('[data-choix]').selectOption(t.id);
-      await p.locator('[data-supprimer]').click();
-      if (await p.locator('[data-choix]').inputValue() === t.id) throw new Error(`${t.id} : suppression refusée · ${await p.locator('footer [role=status]').innerText()}`);
+      await supprimer(p, t.id);
       console.log(`retiré : ${ou(t)}`);
     }
     if (presents.length) await p.locator('[data-cadrer]').click();
@@ -303,9 +375,13 @@ async function principal() {
     await p.locator('[data-secteur-ouvert]').dispatchEvent('change');
     const idDe = new Map(lot.traces.map((t) => [t.cle, t.id]));
     for (const g of lot.gestes) {
-      if (g.sorte === 'tirer') await tirer(p, zone, idDe.get(g.cle) ?? g.cle, g.de, g.vers);
+      const id = idDe.get(g.cle) ?? g.cle;
+      if (g.sorte === 'tirer') await tirer(p, zone, id, g);
+      else if (g.sorte === 'couper') await couper(p, zone, idDe.get(g.de) ?? g.de, g);
+      else if (g.sorte === 'supprimer') { await supprimer(p, id); await p.locator('[data-cadrer]').click(); }
+      else if (g.sorte === 'habiller') { await choisir(p, id); await habiller(p, zone, { ...g, id }); }
       else await tracer(p, zone, g);
-      console.log(g.sorte === 'tirer' ? `tiré : ${idDe.get(g.cle) ?? g.cle}` : `tracé : ${g.id}`);
+      console.log(`${{ tirer: 'tiré', couper: 'coupé', habiller: 'habillé', supprimer: 'supprimé', tracer: 'tracé' }[g.sorte]} : ${id}`);
     }
     try {
       await p.waitForSelector('footer[data-ecriture="a-jour"]', { timeout: 30000 });
