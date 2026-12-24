@@ -17,7 +17,6 @@ describe('SourceDeDes — les trois frappes de la porte (#7589)', () => {
     const flux = sourceDeLaGraine('flux');
     expect([flux({ ...DEUX_D10, plus: 20 }, QUOI), flux({ n: 1, sides: 6 }, QUOI)]).toEqual([roll(2, 10, rng), roll(1, 6, rng)]);
     expect(flux.parmi(['a', 'b', 'c'], QUOI)).toBe(['a', 'b', 'c'][rng.int(0, 2)]);
-    expect(flux.suite.int(1, 1000), 'la suite reprend après les jets').toBe(rng.int(1, 1000));
     expect(flux.parmi([], QUOI)).toBeUndefined();
   });
 
@@ -28,7 +27,6 @@ describe('SourceDeDes — les trois frappes de la porte (#7589)', () => {
     const { des } = sourceAuxFaces(new Map([[cleDeDe(0, 'flux'), posee]]));
     const flux = des('flux');
     expect([flux(DEUX_D10, QUOI), flux(DEUX_D10, QUOI)]).toEqual([posee, second]);
-    expect(flux.suite.int(1, 1000)).toBe(graine.suite.int(1, 1000));
   });
 
   it('la liste des jets demandés : chacun une fois, dans l’ordre, sa face de la graine gardée sous une face posée, qui le dit tombé', () => {
@@ -49,13 +47,12 @@ describe('SourceDeDes — les trois frappes de la porte (#7589)', () => {
     expect(jets()).toEqual([]);
     const rng = makeRNG(hashSeed('flux'));
     rng.int(1, 1);
-    expect(flux.suite.int(1, 1000)).toBe(rng.int(1, 1000));
+    expect(flux(DEUX_D10, QUOI)).toBe(roll(2, 10, rng));
     expect(sourceSansDe('flux').parmi(['seul'], QUOI)).toBe('seul');
   });
 
-  it('sans dé : le premier dé demandé lève, jet ou suite du flux', () => {
+  it('sans dé : le premier dé demandé lève', () => {
     expect(() => sourceSansDe('flux')(DEUX_D10, QUOI)).toThrow(DeSansPorte);
-    expect(() => sourceSansDe('flux').suite.int(1, 2)).toThrow(DeSansPorte);
   });
 
   it('une fiche aux Caractéristiques aléatoires demande un 2d10 par Caractéristique, et lit la face posée', () => {

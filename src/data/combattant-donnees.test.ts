@@ -35,7 +35,7 @@ describe('le dessin des créatures livrées', () => {
 
   it('toute espèce jouable a une portée qui colore la peau, les cheveux et les yeux (#5411)', () => {
     const cat = catalogueDuProcessus();
-    const especes = collectionDuCatalogue('species', cat);
+    const especes = collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation);
     const fautives = especes.flatMap((espece) => {
       const palette = porteeDuCombattant(combattantDeTest({ kind: 'heros', species: espece.id }), cat)?.palette ?? {};
       const manque = (['peau', 'cheveux', 'yeux'] as const).filter((slot) => palette[slot] === undefined);

@@ -16,14 +16,14 @@ const ENCEINTES: Record<string, string[]> = {
   'plateau-enceinte-naine': ['karak-azgaraz', 'karak-ziflin'],
 };
 
-/** Deux compagnies de la faction `assaillante` devant le lieu `lieu`, que tient la garnison de l'armée, à la graine `graine`. */
+/** Deux compagnies de la faction `assaillante` devant le lieu `lieu`, que tiennent des patrouilleurs routiers, à la graine `graine`. */
 const assaut = (id: string, assaillante: string, graine: number) => jouerUnAssaut(partie, {
   lieu: lieuDeTest(id),
   graine,
   camps: ({ data }) => {
-    const garnison = data.compagnies!.find((c) => c.faction === 'armee-reguliere-du-reikland')!;
-    data.tenants = { ...data.tenants, [cleDuNoeud({ lieu: lieuDeTest(id) })]: { faction: { id: 'armee-reguliere-du-reikland' } } };
-    return [data.compagnies!.filter((c) => c.faction === assaillante).slice(0, 2), [garnison]];
+    const patrouille = data.compagnies!.find((c) => c.faction === 'service-imperial-des-patrouilleurs-routiers')!;
+    data.tenants = { ...data.tenants, [cleDuNoeud({ lieu: lieuDeTest(id) })]: { faction: { id: 'service-imperial-des-patrouilleurs-routiers' } } };
+    return [data.compagnies!.filter((c) => c.faction === assaillante).slice(0, 2), [patrouille]];
   },
 });
 
@@ -34,7 +34,15 @@ describe('les places fortes de Chroniques (MyEdO/game#7594)', () => {
     expect(closes).toHaveLength(20);
   });
 
-  it.each(Object.entries(ENCEINTES).map(([scene, [lieu]]) => ({ scene, lieu })))('$scene : dix brigands en forcent la porte devant $lieu', ({ scene, lieu }) => {
-    expect(assaut(lieu, 'bandits', 7919)).toMatchObject({ scene, effectifs: [10, 5], issue: 'porteForcee' });
+  it('un lieu se défend par ses hommes (MyEdO/game#7672) : chaque lieu qui en compte a un tenant, et aucune compagnie de départ n’est la garnison du sien', () => {
+    const { places } = paquetDuJeu(chroniques).worldMap!;
+    const gardes = places.filter((p) => p.effectif);
+    expect(gardes.map((p) => p.id)).toEqual(expect.arrayContaining(['altdorf', 'helmgart', 'tour-noire', 'chateau-reikguard', 'chateau-grauenberg', 'karak-azgaraz', 'karak-ziflin']));
+    expect(gardes.filter((p) => !p.tenant).map((p) => p.id)).toEqual([]);
+    expect(places.flatMap((p) => p.compagnies ?? []).filter((c) => c.faction.id === 'armee-reguliere-du-reikland')).toEqual([]);
+  });
+
+  it.each(Object.entries(ENCEINTES).map(([scene, [lieu]]) => ({ scene, lieu })))('$scene : dix brigands l’emportent sur quatre patrouilleurs devant $lieu, la porte forcée ou eux seuls debout', ({ scene, lieu }) => {
+    expect(assaut(lieu, 'bandits', 7919)).toMatchObject({ scene, effectifs: [10, 4], issue: expect.stringMatching(/^(porteForcee|victoire)$/) });
   }, 240_000);
 });

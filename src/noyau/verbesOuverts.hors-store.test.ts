@@ -47,6 +47,7 @@ const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return compose
 function leDuel() {
   const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
   ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+  for (const type of ['jetLancer', 'fenetreFermer'] as const) ouverture.envoyer({ type, args: ['cascade'] }); // les dés de naissance des Mutants, à leur graine
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();
   ouverture.fermer();

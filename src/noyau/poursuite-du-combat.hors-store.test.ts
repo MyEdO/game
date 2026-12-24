@@ -223,7 +223,7 @@ describe('mettre l’adversaire en fuite offre sa poursuite', () => {
 
   it('la rencontre du tour garde ceux qui l’ont fuie, que son rapport rend au monde (MyEdO/game#7467)', () => {
     const banc = rencontre(['h1']);
-    banc.setState({ tourDeCampagne: { numero: 1, rencontres: [{ route: 'r', minute: 0, camps: [[], []], fait: 0 }] } } as never);
+    banc.setState({ tourDeCampagne: { numero: 1, trajets: {}, rencontres: [{ route: 'r', minute: 0, camps: [[], []], fait: 0 }] } } as never);
     mettreEnFuite(banc);
     jouer(banc, ['laisserPartir']);
     const [jouee] = banc.getState().tourDeCampagne!.rencontres;

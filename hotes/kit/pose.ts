@@ -9,13 +9,16 @@
 import { dialogue } from './dialogues';
 import { ajusterLaScene } from './ecran';
 import type { EcranMonte } from './gabarits';
+import { coins } from './kit';
 
 /** La hauteur de vue des maquettes. */
 const HAUTEUR = 720;
 
 /** `forcer` : les zones à redessiner même si leur chaîne est la même (un champ dont la valeur a été refusée au `change`
- *  la montre encore), ou `true`, toutes ; `apres` : ce qui suit la pose de chaque racine redessinée (`installerLaPage`). */
-export interface OptionsDePose { forcer?: readonly string[] | true; apres?: (racine: ParentNode) => void }
+ *  la montre encore), ou `true`, toutes ; `coin` : les ronds que la page pose au coin de la scène, sous les siens ;
+ *  `repartir` : l'écran repart de son haut, et `apres` cale ce qui garde son défilement ; `apres` : ce qui suit la pose de
+ *  chaque racine redessinée (`installerLaPage`). */
+export interface OptionsDePose { forcer?: readonly string[] | true; coin?: string; repartir?: true; apres?: (racine: ParentNode) => void }
 
 interface Zone { html: string; cle: string | undefined }
 interface Pose {
@@ -240,6 +243,22 @@ function fragment(html: string): DocumentFragment {
   return modele.content;
 }
 
+/** L'écran `ecran`, les ronds `coin` à la suite de ceux de sa scène, ou au coin qu'elle laisse libre ; sans scène, tel quel. */
+function avecLesRonds(ecran: string, coin: string): string {
+  const modele = document.createElement('template');
+  modele.innerHTML = ecran;
+  const scene = modele.content.querySelector('.ecran-plein > .scene-fixe');
+  const pile = scene?.querySelector(':scope > [data-primitive="coins"]');
+  (pile ?? scene)?.append(fragment(pile ? coin : coins(coin, 'data-piece="coins"')));
+  return modele.innerHTML;
+}
+
+/** Le décor de l'écran posé sous `racine`, à reprendre sous l'écran qui le remplace ; `undefined` s'il n'en a pas. */
+export function decorPose(racine: ParentNode): (() => string) | undefined {
+  const el = racine.querySelector('.decor-d-ecran, .surface-de-l-ecran');
+  return el ? () => el.innerHTML : undefined;
+}
+
 /** L'écran `ecran` en son squelette et ses zones. */
 function lire(ecran: string): { squelette: string; zones: Map<string, Zone>; montre: string | undefined } {
   const modele = document.createElement('template');
@@ -263,10 +282,10 @@ const identite = (racine: ParentNode): string => {
   return `${plein?.className} ${plein?.getAttribute('aria-label')}`;
 };
 
-/** Suit la taille de la vue tant que `racine` est à la page. */
+/** Suit la taille de la vue tant que `racine` est à la page ; vidée, elle laisse son échelle à l'écran qui la remplace. */
 function suivreLaVue(racine: HTMLElement): void {
   const suivre = () => {
-    if (racine.isConnected) return ajusterLaScene(HAUTEUR);
+    if (racine.isConnected) return void (racine.firstElementChild && ajusterLaScene(HAUTEUR));
     removeEventListener('resize', suivre);
     poses.delete(racine);
   };
@@ -275,14 +294,18 @@ function suivreLaVue(racine: HTMLElement): void {
 
 /** Pose l'écran `ecran` sous `racine`. Pendant un appui sous elle, la pose attend le clic qui le clôt ; une pose qui
  *  suit la remplace et reprend ses zones forcées. */
-export function poserLEcran(racine: HTMLElement, ecran: EcranMonte, { forcer = [], apres }: OptionsDePose = {}): void {
+export function poserLEcran(racine: HTMLElement, ecran: EcranMonte, { coin, ...o }: OptionsDePose = {}): void {
+  poserEntier(racine, coin ? avecLesRonds(ecran, coin) : ecran, o);
+}
+
+function poserEntier(racine: HTMLElement, ecran: string, { forcer = [], repartir, apres }: Omit<OptionsDePose, 'coin'>): void {
   installer();
   const dues = retenues.get(racine)?.forcer ?? [];
   const forcees = forcer === true || dues === true ? true : [...dues, ...forcer];
-  if (!retenir(racine, () => poserLEcran(racine, ecran, { apres }), forcees)) dUnBloc(() => poserLesZones(racine, ecran, forcees, apres));
+  if (!retenir(racine, () => poserEntier(racine, ecran, { repartir, apres }), forcees)) dUnBloc(() => poserLesZones(racine, ecran, forcees, { repartir, apres }));
 }
 
-function poserLesZones(racine: HTMLElement, ecran: EcranMonte, forcees: readonly string[] | true, apres: OptionsDePose['apres']): void {
+function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly string[] | true, { repartir, apres }: Pick<OptionsDePose, 'repartir' | 'apres'>): void {
   const { squelette, zones, montre } = lire(ecran);
   const avant = poses.get(racine);
   if (!avant) suivreLaVue(racine);
@@ -307,7 +330,7 @@ function poserLesZones(racine: HTMLElement, ecran: EcranMonte, forcees: readonly
   } else if (posee?.squelette !== squelette || forcees === true) {
     const identiteAvant = identite(racine);
     const neuve = fragment(ecran);
-    remplacer(racine, ecran, !!posee && identiteAvant === identite(neuve), (r) => {
+    remplacer(racine, ecran, !repartir && !!posee && identiteAvant === identite(neuve), (r) => {
       ajusterLaScene(HAUTEUR);
       apres?.(r);
     });

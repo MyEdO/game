@@ -52,7 +52,8 @@ import {
 import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
-import { refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
+import { ref, refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
+import { effectifDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
 import { coeurSchema, essaiDArmureSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { marqueDeLaSorte } from '../../engine/croissances';
@@ -124,7 +125,8 @@ const ouSeTientLaPartie = (etat: Pick<EtatDeJeu, 'scene'> & EtatDuLieuDuGroupe):
   nomDeLaScene(etat) ?? lieuDuGroupe(etat)?.label ?? designeLaCompagnie(etat, etat.compagnieDuGroupe).nom;
 
 /** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
- *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`). */
+ *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`) ; les auras reçues
+ *  (`Combatant.passifsProjetes`) se reprojettent à la reprise (`transitionDuJeu`). */
 export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: string): SaveGame {
   const data: Record<string, unknown> = {};
   for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
@@ -135,12 +137,13 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
   const copie = JSON.parse(JSON.stringify(data)) as DonneesDeSave;
   purgeFoldMemo(copie.pendingCascade);
   purgeFoldMemo(copie.suspendedCascades);
+  const sansAuras = combattantsReecrits(copie, ({ passifsProjetes: _derives, ...c }) => c);
   return {
     version: FORMAT_SAVE,
     savedAt,
     sceneLabel: ouSeTientLaPartie(etat),
     gameTime: etat.gameTime,
-    data: copie,
+    data: { ...copie, ...sansAuras },
     rules: { ...etat.catalogue.composition.regles },
     coeur: coeurDeLaPartie(etat.catalogue),
     tirage: battleRng().graine(),
@@ -224,7 +227,7 @@ const causeDuDecesSchema = z.discriminatedUnion('genre', [
   z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional() }),
   z.strictObject({ genre: z.literal('agonie') }),
   z.strictObject({ genre: z.literal('hemorragie') }),
-  z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1) }),
+  z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1).optional() }),
   z.strictObject({
     genre: z.literal('effet'),
     source: z.strictObject({ kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1) }).optional(),
@@ -306,17 +309,18 @@ const sejourDeLaReserveSchema = logementSchema.extend({ jusqua: z.number() })
 const lieuxDuMembreSchema = z.object({
   lieu: logementSchema.nullable(),
   sejoursPasses: z.array(sejourDeLaReserveSchema).min(1).optional(),
+  homme: ref('creature', { poste: posteDuLieuSchema }).optional(),
 }).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
   (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
 
 /** Ce que la partie écrit d'un établissement (`EtatDeLEtablissement`) à la frontière de la save. DSLF 060 ;
  *  DSLF 061 l.11 ; DSLF 066 l.31-35 */
 const etatDeLEtablissementSchema = z.object({
-  marques: listeCle(z.strictObject({ id: z.string(), compte: z.int().min(1).optional(), reste: z.int().min(1).optional(), attente: z.literal(true).optional() }), 'id').optional(),
+  marques: listeCle(z.strictObject({ id: z.string(), compte: z.int().min(1).optional(), reste: z.int().min(1).optional(), attente: z.literal(true).optional(), conscience: z.string().optional() }), 'id').optional(),
   dernierCout: z.int().nonnegative().optional(),
   membres: listeCle(z.strictObject({ id: z.string(), quota: z.int() }), 'id').optional(),
   recels: listeCle(z.strictObject({ id: z.string(), mois: z.int(), brass: z.int().min(1) }), 'id').optional(),
-  exploitation: z.array(z.strictObject({ marque: z.string(), ligne: z.string(), part: z.int().min(1).max(100).optional(), unites: z.int().min(1), brass: z.int().optional() })).min(1).optional(),
+  exploitation: z.array(z.strictObject({ marque: z.string(), ligne: z.string(), part: z.int().min(1).max(100).optional(), pct: z.int().min(1).optional(), unites: z.int().min(1), brass: z.int().optional() })).min(1).optional(),
   tiragesDus: z.int().min(1).optional(),
 });
 
@@ -346,9 +350,9 @@ const routesFiniesSchema = z.array(z.strictObject({ route: z.string(), jour: z.i
  *  présentes, jugés sous le catalogue de la partie. MyEdO/game#5587 */
 const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), presences: refs('faction').optional() });
 
-/** La tenue d'un lieu de la carte de l'état à la frontière de la save : celle d'un établissement, et ses compagnies de
- *  départ. MyEdO/game#5587 */
-const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compagnieDeDepartSchema).optional(), site: siteDuLieuSchema.optional() });
+/** La tenue d'un lieu de la carte de l'état à la frontière de la save : celle d'un établissement, ses compagnies de
+ *  départ et ses hommes en armes. MyEdO/game#5587 ; MyEdO/game#7672 */
+const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compagnieDeDepartSchema).optional(), site: siteDuLieuSchema.optional(), effectif: effectifDuLieuSchema.optional() });
 
 /** Une fouille close appartient à la rangée du site et ne s'y répète pas. La découverte d'un lieu reste attachée
  *  au site déclaré sur la carte, même lorsque celui-ci n'imposait pas de rangée. Lustria 84 l.9-11, l.44 */
@@ -672,7 +676,7 @@ function contactsRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolea
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),
@@ -817,7 +821,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success) return true;
-    if ([compagnie.vaincue, compagnie.cachee].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
+    if ([compagnie.vaincue, compagnie.cachee, compagnie.garde].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
+    if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     const motif = compagnie.pilotage?.motif;
     if (motif !== undefined && (!z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema }).safeParse(motif).success || !resolu(motif.cible))) return true;
@@ -852,8 +857,8 @@ export function exporterLaSauvegarde(save: SaveGame): string {
 }
 
 /** La save prête à charger sous `cat` : ses surcharges de règles, et chaque combattant de son état
- *  (`CHEMINS_DES_COMBATTANTS` : groupe, réserves des compagnies, fiches gardées des PNJ de scène, PNJ hébergés, rencontre…),
- *  élagués de ce que `cat` ne connaît pas (`elaguerLePersiste` : États, Cibles de Traits psychologiques, entrées de
+ *  (`CHEMINS_DES_COMBATTANTS` : groupe, réserves des compagnies, fiches gardées des PNJ de scène, PNJ hébergés, rencontre…)
+ *  et chaque corps de bête possédée, élagués de ce que `cat` ne connaît pas (`elaguerLePersiste` : États, Cibles de Traits psychologiques, entrées de
  *  dataset dont la faction d'un PNJ), et les ids retirés, à nommer au joueur. #2333 ; MyEdO/game#5251 ; MyEdO/game#5350 ;
  *  MyEdO/game#5587 */
 function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits: RetraitsDElagage } {
@@ -862,10 +867,12 @@ function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits
     portes.push(c);
     return c;
   });
-  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: portes }, cat);
+  const corps = (save.data.possessions ?? []).flatMap((p) => (p.nature === 'bete' && p.corps ? [p.corps] : []));
+  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: [...portes, ...corps] }, cat);
   let rang = 0;
-  const elagues = combattantsReecrits(save.data, () => porteurs[rang++]);
-  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
+  const elagues = combattantsReecrits(save.data, () => porteurs[rang++] as Combatant);
+  const possessions = save.data.possessions?.map((p) => (p.nature === 'bete' && p.corps ? { ...p, corps: porteurs[rang++] } : p));
+  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(possessions ? { possessions } : {}), ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
 }
 
 /** Une save chargée : l'état de jeu à ouvrir (`creerPartie`), ses règles maison, la graine de la partie qui l'ouvre

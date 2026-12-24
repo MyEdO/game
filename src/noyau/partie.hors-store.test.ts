@@ -472,7 +472,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
   });
 
   it('R4 : la fenêtre de l’hôte borne ce qui arrive entre deux instantanés', () => {
-    const lignes = Array.from({ length: 45 }, (_, i) => `Ligne ${i + 1}.`);
+    const lignes = Array.from({ length: 205 }, (_, i) => `Ligne ${i + 1}.`);
     const [zero, uneAUne, enUnAppel] = chezLHote(etatInitialDuJeu(), (hote, diffuser) => {
       diffuser();
       for (const ligne of lignes) hote.etat().ecrireAuJournal(entreeDeNarration(fixtureText(ligne)));
@@ -482,7 +482,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     });
     invite((partie) => {
       partie.recevoir(zero);
-      expect(textesDeLAppel(partie.recevoir(uneAUne))).toEqual(lignes.slice(-41));
+      expect(textesDeLAppel(partie.recevoir(uneAUne))).toEqual(lignes.slice(-201));
       expect(textesDeLAppel(partie.recevoir(enUnAppel))).toEqual(lignes);
     });
   });

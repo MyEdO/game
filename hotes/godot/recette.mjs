@@ -94,10 +94,10 @@
 //   Round ; « Résoudre » ouvre le jet de la première Scène à postes, lancé à l'Entrée puis appliqué : la Scène se
 //   ferme ; le Test spectaculaire ouvre l'entre-deux-Rounds, « Round suivant » le Round 2.
 // - `fiche` : la fenêtre du round à l'Entrée, puis le statbloc du premier héros ouvert par le bouton de son rang, la puce d'un de
-//   ses Talents pressée à son onglet ouvre le Compendium sur son entrée, l'atelier caché, et « Fermer » le cache sur la
+//   ses Talents pressée à son onglet ouvre son volet, dont le bouton ouvre le Compendium sur son entrée, l'atelier caché, et « Fermer » le cache sur la
 //   fiche ; puis le statbloc d'un ennemi de l'ordre du tour, donc en vue, dont la case montre le monde (`auMonde`), ouvert au clic droit sur elle, et la fiche fermée par son bouton « Fermer ».
 // - `inventaire` (`--scenario porte-close`) : l'entrée de la scène poursuivie à l'Entrée, le statbloc de Apothicaire, sa
-//   carte amenée à la molette dans la rangée du groupe, son armure choisie à l'onglet de ses possessions puis ôtée par « Ôter », sa potion choisie.
+//   carte amenée à la molette dans la rangée du groupe, son armure choisie à l'onglet de ses possessions puis ôtée par « Ôter », sa potion amenée à la molette et choisie.
 // - `creation` (`--scenario marche-equipement`) : l'entrée de la scène poursuivie à l'Entrée, « Nouveau héros », pressé
 //   au menu de la partie ouvert par sa pastille comme tout geste du groupe ou de la partie (`presserAuMenu`), ouvre
 //   la création sur la race, sans résultat ni suivante avant le d100 ; le d100 tiré, la suivante à l'Entrée ; la
@@ -1980,11 +1980,14 @@ async function parcoursFiche() {
   assert.ok(talent, `un Talent du héros désigne son entrée du Codex : ${JSON.stringify(talents?.elements.map((e) => [e.id, e.jeu]))}`)
   await cliquerBouton({ onglet: talents.nom })
   await cliquerBouton({ element: `puce/${talent.id}` })
+  await attendreLaVue(`v.zones['fiche.objet'][0]?.nom === ${JSON.stringify(talent.libelle)}`)
+  const renvoi = zone(await vue(), 'fiche.objet')[0].elements.find((e) => e.id === 'renvoi')
+  await cliquerBouton({ element: 'bouton/renvoi' })
   await waitFor(session, `globalThis.wfrpEcran?.compendium?.zones?.['compendium.fiche']?.[0]?.nom === ${JSON.stringify(talent.libelle)}`, { timeoutMs: 30000 })
   const [, atelier] = await attendreALEcran((e) => e.boutons.some((b) => b.element === 'bouton/compendium/fermer') && { offert: e.compendium.zones['compendium.atelier'].some((b) => b.id === 'modifier'), modifier: e.boutons.find((b) => b.element === 'bouton/modifier') })
   assert.ok(atelier?.offert, `la session offre « Modifier » : ${JSON.stringify(atelier)}`)
   assert.equal(atelier.modifier, undefined, 'au combat, le Compendium s’ouvre en consultation : l’atelier caché')
-  noter(`la puce « ${talent.libelle} » de la fiche ouvre le Compendium sur son entrée (${JSON.stringify(talent.jeu.compendium)})`)
+  noter(`la puce « ${talent.libelle} » de la fiche ouvre son volet, dont le bouton ouvre le Compendium sur son entrée (${JSON.stringify(renvoi.jeu.compendium)})`)
   await capturer('4020-compendium-depuis-la-fiche')
   await cliquerBouton({ element: 'bouton/compendium/fermer' })
   await waitFor(session, `Object.keys(globalThis.wfrpEcran?.compendium?.zones ?? { x: 1 }).length === 0`)
@@ -2028,6 +2031,7 @@ async function parcoursInventaire() {
   noter('« Ôter » pressé : l’armure ôtée')
   await capturer('3328-inventaire-2-armure-otee')
   v = await vue()
+  await amenerDansLaListe(bouton(possession('Potion de guérison')), (b) => b.element?.startsWith('bouton/possession/'), 'la liste des possessions')
   await cliquerBouton(bouton(possession('Potion de guérison')))
   await attendreLaVue(`v.zones['fiche.objet'][0]?.nom === 'Potion de guérison'`)
   v = await vue()
@@ -3547,7 +3551,7 @@ async function parcoursEditeur() {
   await waitFor(session, `globalThis.wfrpEcran?.editeur?.calque_pose === true && wfrpEcran.editeur.zones['editeur.calque'].some((l) => l.id === 'calque/echelle')`, { timeoutMs: 30000 })
   e = await editeur()
   const ligneDuCalque = (e, id) => e.zones['editeur.calque'].find((l) => l.id === id)?.texte
-  const echelle = (e) => Number(ligneDuCalque(e, 'calque/echelle').split(' ')[0])
+  const echelle = (e) => Number(ligneDuCalque(e, 'calque/echelle').split(' ')[0].replace(',', '.'))
   const avantLeCalage = echelle(e)
   noter(`« Charger une planche… » : ${ligneDuCalque(e, 'calque')}, coins ${JSON.stringify(e.calque.coins)}, ${ligneDuCalque(e, 'calque/opacite')}, ${ligneDuCalque(e, 'calque/echelle')}`)
   await capturer('3508-l1b-1-planche-posee')

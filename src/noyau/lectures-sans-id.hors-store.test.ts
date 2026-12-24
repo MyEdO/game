@@ -6,7 +6,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { attacherLaMutation, giveTrappingQualities, itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { makeRNG } from '../engine/dice';
 import { mutationById } from '../data/mutations';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { apercuDuHeros } from './creation/brouillon';
@@ -44,7 +43,7 @@ describe('une lecture ne forge aucun id (#2907)', () => {
 
   it('la recomposition de l’équipement d’un porteur d’arme naturelle (`recomputeLoadout`)', () => {
     const c = herosDeScenario(idsDeTest, 'soldat');
-    attacherLaMutation(c, mutationById('griffes')!, makeRNG(1), []);
+    attacherLaMutation(c, mutationById('griffes')!, [], []);
     recomputeLoadout(c);
     expect(c.weapons.some((w) => w.natural)).toBe(true);
     expect(idsConsommesPar(() => recomputeLoadout(c))).toBe(0);
@@ -71,7 +70,7 @@ describe('une lecture ne forge aucun id (#2907)', () => {
 describe('l’arme re-dérivée garde son uid (#2907)', () => {
   it('l’arme naturelle choisie par uid se retrouve après `recomputeLoadout`', () => {
     const c = herosDeScenario(idsDeTest, 'soldat');
-    attacherLaMutation(c, mutationById('griffes')!, makeRNG(1), []);
+    attacherLaMutation(c, mutationById('griffes')!, [], []);
     recomputeLoadout(c);
     const choisie = c.weapons.find((w) => w.natural)!;
     recomputeLoadout(c);

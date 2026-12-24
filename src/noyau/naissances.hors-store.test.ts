@@ -67,7 +67,7 @@ const poserAu = (choisi: (x: CascadeStep) => boolean, face: (x: CascadeStep) => 
   return poses;
 };
 /** L'entité dont l'étape `x` est un dé de naissance. */
-const entiteDe = ({ meta }: CascadeStep): string | undefined => (meta?.naissance && 'entite' in meta.naissance ? meta.naissance.entite : undefined);
+const entiteDe = ({ meta }: CascadeStep): string | undefined => (meta?.deDeNaissance && 'entite' in meta.deDeNaissance ? meta.deDeNaissance.entite : undefined);
 const premierDe = (id: string) => (x: CascadeStep): boolean => x.id === naissancesDe(id)[0];
 let naissancesDe: (id: string) => string[];
 beforeEach(() => {
@@ -107,7 +107,7 @@ describe('dés fixés allumés, le siège du monde', () => {
     entrer();
     const dues = naissances();
     expect(dues.length).toBeGreaterThan(20);
-    expect(dues.every((x) => x.actorId === undefined && x.de!.forcedRoll === x.meta!.naissance!.graine)).toBe(true);
+    expect(dues.every((x) => x.actorId === undefined && x.de!.forcedRoll === x.meta!.deDeNaissance!.graine)).toBe(true);
     expect(poserAu(() => false)).toBe(0);
     expect(s().fichesDesPnj).toEqual([]);
     expect([fiche(GARDE), tirages()[0].entrees.length]).toEqual([ficheDeLaGraine(GARDE), dues.length]);

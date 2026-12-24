@@ -7,7 +7,14 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, horsBataille } from './coupHorsBataille.testkit';
-import { avanceEtapeCascade, draineCascade, jouerLaMaladresse, tirerLesLocalisations } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  jouerLaMaladresse,
+  tirerLesLocalisations,
+  poseLeMaximum,
+  poseSurDeNonTombe,
+} from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { applyEffects, rendreALEquipage } from './combatEffects';
@@ -847,18 +854,23 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   /** L'attaque qui touche (5) contre la Défense d'office perdue (99), autant de fois que la série en joue. */
   const touches = Array.from({ length: 20 }, (_, i) => [5, 99][i % 2]);
 
+  /** L'étape au curseur de la séquence ouverte. */
+  const courante = (banc: Banc) => {
+    const p = garanti(banc.getState().pendingCascade, 'pendingCascade', 'séquence ouverte');
+    return p.participants[p.cursor];
+  };
+
   /** Le héros du groupe à bord d'une Cogue aux `registres` ; l'op `o` sur `membreAuHasard`, le membre tiré
-   *  au d100 100 (le dernier inscrit), puis le dé `nombre` posé à `nombre` et les d100 de la série
+   *  à la plus haute face (le dernier inscrit), puis le dé `nombre` posé à `nombre` et les d100 de la série
    *  imposés. Rend le banc, le héros et le membre à son dernier état dans la série. */
   function serieSurLeMembre(registres: Partial<CampaignVessel>, des: number[], nombre: number, o = op, { catalogue }: { catalogue?: EntreesDuBanc['catalogue'] } = {}) {
     const { banc, H } = horsBataille(testScene(), catalogue);
     banc.setState({ vessel: { vehicleId: 'cogue', jauges: moralDeTest(), ...registres, uid: 'navire-1' } });
-    imposerLesD100(100);
     applyEffects(banc.getState, banc.setState, [auHasard(o)]);
-    const etape = banc.getState().pendingCascade!.participants[0];
+    avanceEtapeCascade(banc.getState, poseLeMaximum);
+    const etape = courante(banc);
     expect(etape).toMatchObject({ kind: 'nombreDAttaquesSubies', worldOwner: true });
     expect(etape.actorId).toBeUndefined();
-    vi.restoreAllMocks();
     let membre: Combatant | undefined;
     banc.subscribe((e) => { if (e.serieSubie?.membre) membre = structuredClone(e.serieSubie.membre.combattant); });
     imposerLesD100(...des);
@@ -894,9 +906,8 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     setDesFixes(true);
     try {
       banc.setState({ vessel: { vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'timonier', count: 15 }], uid: 'navire-1' } });
-      imposerLesD100(100);
       applyEffects(banc.getState, banc.setState, [auHasard(op)]);
-      vi.restoreAllMocks();
+      avanceEtapeCascade(banc.getState, poseLeMaximum);
       let membre: Combatant | undefined;
       banc.subscribe((e) => { membre ??= e.serieSubie?.membre && structuredClone(e.serieSubie.membre.combattant); });
       avanceEtapeCascade(banc.getState, () => 1);
@@ -912,51 +923,50 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('chaque personne à bord pèse une part égale du tirage, un héros comme un inscrit ; parmi les inscrits, un rôle pèse son compte (MDG 15 l.161, l.176 ; MDG 14 l.293-302)', () => {
     const { banc } = horsBataille(testScene());
-    /** Le tirage du membre aux `registres`, énuméré sur tous ses indices : combien de fois chaque cible est atteinte. */
+    /** Le dé du membre aux `registres`, posé tour à tour sur chacune de ses faces : combien désignent chaque cible. */
     const avant = banc.getState();
     const repartition = (registres: Partial<CampaignVessel>) => {
       const n: Record<string, number> = {};
-      let indices = 1;
-      for (let i = 0; i < indices; i++) {
+      let faces = 1;
+      for (let face = 1; face <= faces; face++) {
         banc.setState({ ...avant, vessel: { vehicleId: 'cogue', jauges: moralDeTest(), ...registres, uid: 'navire-1' } });
-        let tire = false;
-        vi.spyOn(battleRng(), 'int').mockImplementation((min, max) => {
-          if (tire) return min;
-          tire = true;
-          indices = max - min + 1;
-          return min + i;
-        });
         applyEffects(banc.getState, banc.setState, [auHasard(op)]);
-        vi.restoreAllMocks();
-        const etape = banc.getState().pendingCascade!.participants[0];
+        const de = courante(banc);
+        expect(de).toMatchObject({ kind: 'effetDe', worldOwner: true });
+        faces = de.de!.spec.sides;
+        avanceEtapeCascade(banc.getState, poseSurDeNonTombe(face));
+        const etape = courante(banc);
         const k = etape.actorId ? 'heros' : `${etape.meta?.roleDuMembre}@${etape.meta?.registreDuMembre ?? ''}`;
         n[k] = (n[k] ?? 0) + 1;
       }
       return n;
     };
-    // 1 héros, 4 inscrits : 4 postes.
     expect(repartition({ crew: [{ roleId: 'timonier', count: 3 }, { roleId: 'chirurgien', count: 1 }] }))
-      .toEqual({ heros: 4, 'timonier@crew': 3 * 4, 'chirurgien@crew': 4 });
-    // 1 héros, 30 inscrits dont le chirurgien en tête : 30 postes.
+      .toEqual({ heros: 1, 'timonier@crew': 3, 'chirurgien@crew': 1 });
     expect(repartition({ crew: [{ roleId: 'chirurgien', count: 1 }, { roleId: 'timonier', count: 29 }] }))
-      .toEqual({ heros: 30, 'chirurgien@crew': 30, 'timonier@crew': 29 * 30 });
-    // Les recueillis sans solde après les salariés : 3 postes.
+      .toEqual({ heros: 1, 'chirurgien@crew': 1, 'timonier@crew': 29 });
+    // Les recueillis sans solde après les salariés.
     expect(repartition({ crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }] }))
-      .toEqual({ heros: 3, 'timonier@crew': 2 * 3, 'navigateur@recueillisSansSolde': 3 });
+      .toEqual({ heros: 1, 'timonier@crew': 2, 'navigateur@recueillisSansSolde': 1 });
   });
 
-  it.each<[string, Partial<CampaignVessel> | null, [number, number], string]>([
-    ['sans inscrit : un poste, le héros', {}, [0, 0], 'heros'],
-    ['sans navire : un poste, le héros', null, [0, 0], 'heros'],
-    ['3 inscrits : 3 postes, le dernier inscrit', { crew: [{ roleId: 'timonier', count: 3 }] }, [0, 4 * 3 - 1], 'timonier'],
-  ])('bornes du tirage, %s (MDG 15 l.161 ; MDG 14 l.293-302)', (_, registres, bornes, cible) => {
-    const { banc } = horsBataille(testScene());
+  it('à deux héros, chaque face désigne le sien, dans l’ordre du groupe (MDG 15 l.161)', () => {
+    const { banc, H } = horsBataille(testScene());
+    const party = [H, { ...structuredClone(H), id: 'second' }];
+    const designes = [1, 2].map((face) => {
+      banc.setState({ party, vessel: null, pendingCascade: null });
+      applyEffects(banc.getState, banc.setState, [auHasard(op)]);
+      avanceEtapeCascade(banc.getState, poseSurDeNonTombe(face));
+      return courante(banc).actorId;
+    });
+    expect(designes).toEqual([H.id, 'second']);
+  });
+
+  it.each<[string, Partial<CampaignVessel> | null]>([['sans inscrit', {}], ['sans navire', null]])('%s, le seul héros à bord est désigné sans dé (MDG 15 l.161)', (_, registres) => {
+    const { banc, H } = horsBataille(testScene());
     banc.setState({ vessel: registres && { vehicleId: 'cogue', jauges: moralDeTest(), ...registres, uid: 'navire-1' } });
-    imposerLesD100(100);
     applyEffects(banc.getState, banc.setState, [auHasard(op)]);
-    expect(vi.mocked(battleRng().int).mock.calls[0]).toEqual(bornes);
-    const etape = banc.getState().pendingCascade!.participants[0];
-    expect(etape.actorId ? 'heros' : etape.meta?.roleDuMembre).toBe(cible);
+    expect(courante(banc)).toMatchObject({ kind: 'nombreDAttaquesSubies', actorId: H.id });
   });
 
   it('`combat-mort-subite` figurants : le membre tombe Inconscient et revient à l’équipage, effectif et registre inchangés (LDB 18 l.46)', () => {

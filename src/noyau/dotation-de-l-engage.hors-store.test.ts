@@ -9,6 +9,7 @@ import { bourseOf } from '../engine/bourse';
 import { gainDeStatut, toBrass } from '../engine/money';
 import { makeRNG, rollDice } from '../engine/dice';
 import { campOf } from '../engine/relations';
+import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { statutTenu } from '../engine/social';
 import type { Combatant } from '../engine/types';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
@@ -69,11 +70,13 @@ describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
 
   it('deux recrues d’une compagnie de l’IA : aucune fenêtre, les mêmes dés, au même point du tirage', () => {
     const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: 60, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: BETE_DE_FIXTURE } }] };
-    const banc = ouvrirLeBanc({ catalogue: catalogueAvec(LIVRE_DE_LA_BETE), etat: { tientUneReserve: true, profilsDeCompagnie: { bande: profil } } });
+    // Sans la Conscience professionnelle, dont l'escroc quitte sa compagnie. AA 09 l.450-471
+    const catalogue = catalogueAvec(LIVRE_DE_LA_BETE, { regles: { [CONSCIENCE_PROFESSIONNELLE]: false } });
+    const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { bande: profil } } });
     banc.getState().creerLaCompagnie('Bande', 'bande');
     const { id } = banc.getState().compagnies.find((c) => c.label === 'Bande')!;
     poserLesPretires([ANNA, BERT]);
-    banc.recomposer(catalogueAvec(LIVRE_DE_LA_BETE));
+    banc.recomposer(catalogue);
     recruterLesDeux(banc, id);
     expect(banc.getState().pendingCascade).toBeNull();
     const { recus, suivant } = temoin(31);

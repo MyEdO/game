@@ -28,6 +28,7 @@ import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
 import type { Geste } from '../../src/hote/geste';
 import { casesAtteignables, projeter as projeterLaPartie } from '../../src/hote/projection';
 import { BORNES, borner, ligneDeCombattant, pageDeLaCarte, projeter, rendreLaCarte, rendreLaVue, rendreLeJournal, rendreLesCases } from './vue';
+import { initialNet } from '../../src/noyau/etat';
 import { fermerLaTable, partie, verbe } from './hote.testkit';
 import { t } from '../../src/i18n';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
@@ -166,6 +167,9 @@ describe('le champ et l’exploration se lisent', () => {
   });
 });
 
+/** La table d'un seul siège, sans MJ. */
+const SEUL = { net: initialNet() };
+
 describe('le journal', () => {
   it('la défaite ne recopie pas le journal du combat (`defaite-dome.jsonl`)', { timeout: 240_000 }, () => {
     aLaFixture('defaite-dome.jsonl', (r) => {
@@ -182,27 +186,27 @@ describe('le journal', () => {
     const entree = (n: number, texte: string): LigneNumerotee => ({ n, pas: 1, ligne: { de: 'journal', entree: entreeDeNarration(fixtureText(texte)), heure: 0 }, differee: false });
     const haute = Array.from({ length: 20 }, (_, i) => `l${i}`).join('\n');
     const journal = [entree(0, 'A'), entree(1, haute), entree(2, 'C')];
-    expect(rendreLeJournal(journal, 0)).toEqual(['0 [pas 1] A', '+2 : `lire {"quoi":"journal","depuis":1}`']);
-    const premiere = rendreLeJournal(journal, 1);
+    expect(rendreLeJournal(SEUL, journal, 0)).toEqual(['0 [pas 1] A', '+2 : `lire {"quoi":"journal","depuis":1}`']);
+    const premiere = rendreLeJournal(SEUL, journal, 1);
     expect(premiere[0]).toBe('1 [pas 1] l0');
     const suite = /`lire \{"quoi":"journal","depuis":1,"ligne":(\d+)\}`$/.exec(premiere[premiere.length - 1]);
     expect(suite, premiere.join('\n')).not.toBeNull();
     const m = Number(suite![1]);
     expect(premiere.slice(0, -1).map((l) => l.replace(/^1 \[pas 1\] /, ''))).toEqual(haute.split('\n').slice(0, m));
-    expect(rendreLeJournal(journal, 1, m)).toEqual([...haute.split('\n').slice(m), '2 [pas 1] C']);
+    expect(rendreLeJournal(SEUL, journal, 1, m)).toEqual([...haute.split('\n').slice(m), '2 [pas 1] C']);
   });
   it('une page se compte en lignes à lire : ce qui arrive loin du groupe ne la vide pas (MyEdO/game#7574)', () => {
     const entree = (n: number, ailleurs: boolean): LigneNumerotee => ({ n, pas: 1, ligne: { de: 'journal', entree: { ...entreeDeNarration(fixtureText(`l${n}`)), ...(ailleurs ? { ailleurs: true as const } : {}) }, heure: 0 }, differee: false });
     const loin = 2 * BORNES.page;
     const journal = Array.from({ length: loin + 2 }, (_, n) => entree(n, n < loin));
     const lues = [`${loin} [pas 1] l${loin}`, `${loin + 1} [pas 1] l${loin + 1}`];
-    expect([rendreLeJournal(journal, 0), rendreLeJournal(journal)]).toEqual([lues, lues]);
-    expect(rendreLeJournal(journal.slice(0, loin))).toEqual(['journal vide']);
+    expect([rendreLeJournal(SEUL, journal, 0), rendreLeJournal(SEUL, journal)]).toEqual([lues, lues]);
+    expect(rendreLeJournal(SEUL, journal.slice(0, loin))).toEqual(['journal vide']);
   });
   it('les dés d’une levée se lisent sous leur entrée, un par ligne (MyEdO/game#7529)', () => {
     const de = (roll: number): EntreeDuJournal => ({ sorte: 'de', nom: null, roll, total: roll });
     const journal: LigneNumerotee[] = [{ n: 0, pas: 1, ligne: { de: 'journal', entree: { sorte: 'tirages', qui: fixtureText('Elsa'), entrees: [de(3), de(8)] }, heure: 0 }, differee: false }];
-    expect(rendreLeJournal(journal)).toEqual(['0 [pas 1] Elsa : 2 tirages de création.', 'Tirage : dé 3, soit 3.', 'Tirage : dé 8, soit 8.']);
+    expect(rendreLeJournal(SEUL, journal)).toEqual(['0 [pas 1] Elsa : 2 tirages de création.', 'Tirage : dé 3, soit 3.', 'Tirage : dé 8, soit 8.']);
   });
   it('un saut de ligne interne se coupe comme une ligne', () => {
     expect(borner(['un\ndeux', 'trois'], 'journal')).toEqual(['un', 'deux', 'trois']);

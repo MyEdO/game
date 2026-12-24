@@ -51,7 +51,7 @@ export function randomSpeciesTable(
   ouvertes: readonly EntreeDuDataset<'species'>[] | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): { die: DeDeTable; entries: RangeeDeRaces[] } {
-  const especes = ouvertes ?? collectionDuCatalogue('species', cat).filter((e) => ouvertParSaRegle(e, cat));
+  const especes = ouvertes ?? collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
   const table = tableDesRacesAleatoires(new Set(especes.map((s) => s.refChar)), cat);
   return {
     die: deDeLaTableTiree(table),

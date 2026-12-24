@@ -51,8 +51,8 @@ import { gesteDAchatDuSort, simulerAchatsDeProgression, type GesteDAchatDeProgre
 import { buildAdvancementView, type EtatDAvancement } from './advancement';
 import { sourceAuxFaces, type JetDeSource } from '../rollSeam';
 
-/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau. */
-export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, horsPartie: true };
+/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau, aucun porteur. */
+export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, party: [], compagnies: [], detenus: [], possessions: [], horsPartie: true };
 
 type PlanDeCarriere = EntreeDuDataset<'plansDeCarriere'>;
 

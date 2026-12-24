@@ -358,7 +358,7 @@ function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie
     nom: nomDe(h),
     espece: entreeDe('species', h.species, cat)?.label ?? null,
     carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
-    gages: gagesHebdo(actorStatus(h, cat), cat),
+    gages: gagesHebdo(actorStatus(h, cat), cat, h.conscience),
     engagement: { type: 'changerDeCompagnie', args: [h.id, compagnie, options] },
     refus: refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, h.id, compagnie, options))) ?? refusDeTransfererLeReserviste(s, h.id, compagnie, options),
   };

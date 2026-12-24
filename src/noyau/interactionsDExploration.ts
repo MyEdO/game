@@ -21,7 +21,7 @@ import { ramasserHorsCombat } from './objetsAuSol';
 import { type SceneEntity, Scene, dialoguesDeLaScene } from './monde/scene';
 import { ouvrirDialogue } from './dialogue';
 import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type SeatPose, assignSeat } from './monde/seating';
-import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
+import { meneurDuMonde, poserCapDuGroupe, possessionEnJeu } from './monde/combatants';
 import { referentDeScene } from './navireOps';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
 import { fromBrassParCle, montantAuPct } from '../engine/money';
@@ -181,9 +181,10 @@ export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow,
 }
 
 /** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné,
- *  sous le contexte de sa compagnie (`ccDuHeros`). PUR. MyEdO/game#7105 */
+ *  sous le contexte de sa compagnie (`ccDuHeros`) ; une bête possédée l'est sur son propriétaire. PUR. MyEdO/game#7105 ; #7465 */
 export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise, 'when' | 'refus'>, preneur?: Combatant): RaisonDuRefus | null {
-  return refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
+  const id = preneur && (possessionEnJeu(s, preneur.id)?.ownerId ?? preneur.id);
+  return refusDAcces(acces, id === undefined ? conditionCtxDe(s) : ccDuHeros(s, garanti(placeDuHeros(s, id), id, 'place du preneur')));
 }
 
 /** Refus du `preneur` imposé au premier Test de `flow` qu'il jette seul (sans `chacun`) : la première de ses voies (`voiesDuTestDeFlux`), quand il n'en

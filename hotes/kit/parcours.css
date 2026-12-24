@@ -36,6 +36,8 @@
 .parcours-par-etapes #registre-des-etapes .registre-d-etapes{flex:1;min-height:0}
 /* le groupe en bande, dans la hauteur de son cadre */
 .parcours-par-etapes #groupe-en-bande>.fond{padding:4px 16px}
+/* la fenêtre qui tient la main, devant toutes les pièces du parcours */
+.parcours-par-etapes[inert]~#jet{z-index:5}
 /* sur un écran étroit : la frise dans le flux de son cadre, la croix à son bout ; les gestes de pas tenus au bas de la
    vue */
 @media (max-width:899px){
@@ -43,5 +45,5 @@
   .parcours-par-etapes #etapes .croix{top:12px}
   .parcours-par-etapes .place-cadre:has(>#pas){position:sticky;bottom:0;z-index:4;margin-bottom:0}
   .parcours-par-etapes #choix .tete-l{height:auto}
-  .parcours-par-etapes[inert]~.fenetre-au-role{position:sticky;bottom:0;z-index:5;margin-bottom:0}
+  .parcours-par-etapes[inert]~:is(.fenetre-au-role,#jet){position:sticky;bottom:0;order:1;margin-bottom:0}
 }
