@@ -781,18 +781,18 @@ const etapesDesVisites = (participants: readonly Combatant[], cat: Catalogue): C
     return etapeDeLaSuite(hero, garanti(table.entries[0]?.id, visite, 'première rangée de la visite'), dataLabel(table.label));
   });
 
-/** Les étapes des suites que les Entreprises gardent pour l'interlude qui s'ouvre (`quand: 'interludeSuivant'`), chacune
- *  retirée de son Entreprise : jouée pour son tireur s'il est des `participants`, sinon, hors `duTireur`, pour
- *  l'investisseur que désigne `porteurDuPalier` ; sans porteur, elle tombe. ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
+/** Les étapes des suites que les Entreprises gardent pour l'interlude qui s'ouvre (`quand`), chacune retirée de son
+ *  Entreprise, hors `chaqueInterlude` : jouée pour son tireur s'il est des `participants`, sinon, hors `duTireur`, pour
+ *  l'investisseur que désigne `porteurDuPalier` ; sans porteur, elle ne se joue pas. ADE3 09 l.31 ; ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
  *  ADE3 16 l.29 ; ADE3 19 l.33 */
 function etapesDesSuites(get: Get, set: Set, participants: readonly Combatant[]): CascadeStep[] {
   return etablissementsDEntreprise(get()).flatMap((ref) => {
     const suites = (entrepriseDe(get(), ref)?.suites ?? []).flatMap((x) => ('quand' in x ? [x] : []));
     if (!suites.length) return [];
     const palier = participants.find((h) => h.id === porteurDuPalier(get(), ref, participants));
-    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseSansSuites(e, (x) => 'quand' in x)));
+    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseSansSuites(e, (x) => 'quand' in x && x.quand === 'interludeSuivant')));
     return suites.flatMap((x) => {
-      const porteur = participants.find((h) => h.id === x.heroId) ?? (x.duTireur ? undefined : palier);
+      const porteur = participants.find((h) => h.id === x.heroId) ?? ('duTireur' in x ? undefined : palier);
       return porteur ? [etapeDeLaSuite(porteur, x.rangee)] : [];
     });
   });

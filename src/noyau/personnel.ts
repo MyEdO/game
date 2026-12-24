@@ -23,12 +23,12 @@ import { congedier, ecrireLesMarques, marquer, pertesDepuis } from './marques';
 import { dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
-/** Le premier des gens de l'établissement `ref` dont la Conscience professionnelle reste à tirer ; `undefined` : aucun, ou
- *  règle éteinte. */
+/** Le premier des gens de l'établissement `ref` dont la Conscience professionnelle reste à tirer ; `undefined` : aucun,
+ *  règle éteinte, ou aucun héros ne les emploie (`employeursDe`). */
 function aTirer(get: Get, ref: RefDeLieu): MarquePosee | undefined {
   const cat = catalogueDu(get());
   const service = etablissementDe(get().worldMap, ref);
-  if (!service || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return undefined;
+  if (!service || !regle(CONSCIENCE_PROFESSIONNELLE, cat) || !employeursDe(get(), ref).length) return undefined;
   return service.marques?.find((m) => m.conscience === undefined && marqueDeLaSorte(service.kind.id, m.id, cat)?.poste?.conscience);
 }
 

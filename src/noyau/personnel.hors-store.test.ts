@@ -6,100 +6,45 @@
  * héros DÉCLARÉS par la suite. ADE3 06 l.42 ; ADE3 09 l.11, l.27, l.59, l.75 ; ADE3 11 l.21-23 ; AA 09 l.450-471
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade, type PoseDe } from './cascade.testkit';
+import { mettreLeMJ, type Banc } from './banc.testkit';
 import { applyEffects, runFlow } from './combatEffects';
 import { avecLaPosition } from './compagnies';
-import { developper } from './developpement';
 import { domainesEnVue } from './domainesEnVue';
-import { niveauxEffectifs } from './entreprises';
 import { clore, tirerSansEffet } from './interlude.testkit';
+import {
+  AILLEURS,
+  ASSOCIE,
+  BIEN,
+  CATALOGUE,
+  CLAN,
+  FORGE,
+  LIVRE,
+  PATRON,
+  PLEINE,
+  VILLE,
+  gens,
+  honnetes,
+  humeurs,
+  jouerOps,
+  monte,
+  monter,
+  niveauAtteint,
+  service,
+} from './personnel.testkit';
 import { refusDePrendreLOffre } from './lieuFlow';
 import { testFlow } from './monde/flow';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { OFFRE_QUI_MET_AU_TRAVAIL } from './worldMap';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
-import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
-
-const [FORGE, CLAN] = ['forge-de-fixture', 'clan-de-fixture'];
-const [PATRON, ASSOCIE] = ['patron', 'associe'];
-const [VILLE, AILLEURS] = [lieuDeTest('ville'), lieuDeTest('ailleurs')];
-const BIEN = etablissementDeTest('forge-du-patron');
-const REF = { lieu: VILLE, etablissement: BIEN };
-const source = { book: 'archives-de-l-empire-3', page: 6 };
-const RAGOT = { skill: { id: 'ragot' } };
-const niveau = (plus: object) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, credit: { minimum: 0, interet: 1 }, source, ...plus });
-
-const LIVRE = {
-  'lieux-services.json': [{
-    id: FORGE, type: 'lieux-services', label: 'Forge de fixture', icon: 'objet/dague', source, creanciers: ['Prêteur de fixture'],
-    niveaux: [
-      niveau({}),
-      niveau({ personnel: [{ id: 'arpetes', nombre: 1, parInvestisseur: true }, { id: 'veilleurs', nombre: 2 }], apporte: { assistance: { poste: 'arpetes', tests: [RAGOT] } } }),
-      niveau({ personnel: [{ id: 'maitres', nombre: 1, parInvestisseur: true }, { id: 'arpetes', nombre: 1 }, { id: 'veilleurs', nombre: 2 }], apporte: { assistance: { poste: 'maitres', tests: [RAGOT], bonus: 20 } } }),
-    ],
-    marques: [
-      { id: 'arpetes', label: 'Arpètes', poste: { conscience: true } },
-      { id: 'maitres', label: 'Maîtres', poste: { conscience: true, promu: 'arpetes' } },
-      { id: 'veilleurs', label: 'Veilleurs', poste: {} },
-    ],
-  }, {
-    id: CLAN, type: 'lieux-services', label: 'Clan de fixture', icon: 'objet/dague', source, creanciers: ['Prêteur de fixture'],
-    niveaux: [niveau({ personnel: [{ id: 'novices', nombre: 6 }], apporte: { assistance: { poste: 'novices', aidants: 1, tests: [RAGOT] } } }), niveau({ personnel: [{ id: 'freres', nombre: 6 }, { id: 'novices', nombre: 6 }] })],
-    marques: [{ id: 'novices', label: 'Novices', poste: {} }, { id: 'freres', label: 'Frères', poste: { promu: 'novices' } }],
-  }] as never, // ids de fixture hors de l'index des ids (`catalogueAvec`)
-};
-const CATALOGUE = catalogueAvec(LIVRE);
 
 const ESCROC = refLabel('effectTableRows', { id: 'conscience-escroc' }, undefined, CATALOGUE);
-
-/** La Conscience professionnelle que tire chaque dé, par son nom. */
-const DE = { honnete: 1, rancunier: 31, escroc: 56, exigeant: 61, paresseux: 73, improductif: 96 };
-type Humeur = keyof typeof DE;
-
-interface Monte { periode?: object[]; catalogue?: typeof CATALOGUE; sorte?: string; niveau?: number; marques?: object[]; investisseurs?: string[]; ici?: typeof VILLE; dette?: object }
-/** Le banc : l'Entreprise de la sorte `sorte` au niveau `niveau`, ses gens `marques`, où investissent `investisseurs`, le
- *  groupe au lieu `ici` ; le MJ siège, ses dés tombent en étapes. */
-function monter({ catalogue = CATALOGUE, sorte = FORGE, niveau: n = 1, marques = [], investisseurs = [PATRON], ici = VILLE, dette, periode }: Monte = {}): Banc {
-  const heros = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'ragot', advances: 5, characteristic: 'sociabilite' }] });
-  const banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { party: [PATRON, ASSOCIE].map(heros) } });
-  const lieu = (id: typeof VILLE) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id } });
-  banc.setState((s) => ({
-    worldMap: { id: 'w', label: 'W', routes: [], places: [{ ...lieu(VILLE), services: [{ id: BIEN, kind: { id: sorte }, niveau: n, ...(marques.length ? { marques } : {}) }] }, lieu(AILLEURS)] } as never,
-    tenants: { [cleDuNoeud(REF)]: { heros: { id: PATRON } } } as never,
-    entreprises: { [cleDuNoeud(REF)]: { investi: Object.fromEntries(investisseurs.map((id) => [id, 100])), ...(dette ? { dette } : {}), ...(periode ? { periode } : {}) } } as never,
-    ...avecLaPosition(s, { lieu: ici }),
-  }));
-  mettreLeMJ(banc);
-  return banc;
-}
-const service = (banc: Banc) => banc.getState().worldMap!.places[0].services?.[0];
-/** Les gens de l'établissement, par poste, ou par poste et Conscience professionnelle (`humeurs`). */
-const gens = (banc: Banc) => (service(banc)?.marques ?? []).reduce<Record<string, number>>((n, m) => ({ ...n, [m.id]: (n[m.id] ?? 0) + (m.compte ?? 1) }), {});
-const humeurs = (banc: Banc, id: string) => (service(banc)?.marques ?? []).filter((m) => m.id === id).map((m) => [m.conscience?.replace('conscience-', ''), m.compte ?? 1, ...(m.attente ? ['absent'] : [])]);
-/** Joue `geste`, les dés des Consciences aux humeurs `tirees` dans l'ordre, honnêtes au-delà, tout autre dé sur `puis`. */
-function jouer(banc: Banc, geste: () => void, tirees: Humeur[] = [], puis = 1): Banc {
-  const reste = [...tirees];
-  geste();
-  const pose: PoseDe = (e) => (e.kind === 'conscienceDUnEmploye' ? DE[reste.shift() ?? 'honnete'] : puis);
-  draineCascade(banc.getState, 200, pose);
-  return banc;
-}
-const monte = (banc: Banc, tirees?: Humeur[]) => jouer(banc, () => developper(banc.getState, banc.setState, REF), tirees);
-const jouerOps = (banc: Banc, ops: object[], tirees?: Humeur[], puis?: number) =>
-  jouer(banc, () => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: PATRON, ops } as never], undefined, undefined, { heroId: PATRON } as never), tirees, puis);
-const niveauAtteint = (banc: Banc) => niveauxEffectifs(banc.getState())[cleDuNoeud(REF)];
-const honnetes = (id: string, compte: number) => ({ id, compte, conscience: 'conscience-honnete' });
-const PLEINE = [honnetes('arpetes', 1), { id: 'veilleurs', compte: 2 }];
 
 beforeEach(resetSceneRegistry);
 

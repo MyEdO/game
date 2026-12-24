@@ -757,7 +757,7 @@ function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<
  *  qu'un d'eux a tiré sa Conscience professionnelle sans qu'un poste le tienne (`tenuALOeuvre`) ni qu'on le leur ait
  *  ordonné (`ordre`) : un Test de Commandement, à la Difficulté que fixe leur table, quoi qu'ils aient tiré. AA 09 l.467 */
 function offreQuiMetAuTravail(place: MapPlace, service: PlaceService, cat: Catalogue): Offre[] {
-  const libres = marquesActives(service).some((m) => marqueDeLaSorte(service.kind.id, m.id, cat)?.poste?.conscience && !tenuALOeuvre(service, m.id, cat));
+  const libres = marquesActives(service).some((m) => m.conscience !== undefined && marqueDeLaSorte(service.kind.id, m.id, cat)?.poste?.conscience && !tenuALOeuvre(service, m.id, cat));
   if (!libres || service.ordre || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return [];
   const difficulty = findEffectTableById(CONSCIENCE_PROFESSIONNELLE, cat).entries.flatMap((r) => r.conscience?.bacle?.ordre ?? [])[0];
   return difficulty

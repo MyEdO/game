@@ -352,6 +352,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'marquer': return { op: 'marquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marque: marqueSemee(cat)?.marque ?? '' };
     case 'demarquer': return { op: 'demarquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marques: [marqueSemee(cat)?.marque ?? ''] };
     case 'mettreAuTravail': return { op: 'mettreAuTravail', etablissement: { lieu: { id: '' } } };
+    case 'rivalite': return { op: 'rivalite', geste: 'ouvrir' };
     case 'adherer': return { op: 'adherer', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
     case 'quotaAcquitte': return { op: 'quotaAcquitte', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
     // L'op exige l'un de ses effets : la neuve naît par le premier, `mod`.

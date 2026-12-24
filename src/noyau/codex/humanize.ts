@@ -596,7 +596,9 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'gereUneEntreprise': return (c.expansee
       ? t(neg ? 'codex.c.gereUneEntreprise.expansee.non' : 'codex.c.gereUneEntreprise.expansee')
       : t(neg ? 'codex.c.gereUneEntreprise.non' : 'codex.c.gereUneEntreprise'))
-      + (c.sorte ? t('codex.c.gereUneEntreprise.sorte', { sorte: refLabel('lieuxServices', c.sorte, undefined, cat) }) : '');
+      + (c.sorte ? t('codex.c.gereUneEntreprise.sorte', { sorte: refLabel('lieuxServices', c.sorte, undefined, cat) }) : '')
+      + (c.employes ? t('codex.c.gereUneEntreprise.employes') : '')
+      + (c.rival ? t(`codex.c.gereUneEntreprise.rival.${c.rival}`) : '');
     case 'devoirDIntermede': return t(neg ? 'codex.c.devoirDIntermede.non' : 'codex.c.devoirDIntermede');
     case 'blocus': return t(neg ? 'codex.c.blocus.non' : 'codex.c.blocus', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'jungle': return t(neg ? 'codex.c.jungle.non' : 'codex.c.jungle', { lieu: lieuDeLaConditionEcrit(c.lieu) });
@@ -1048,6 +1050,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         + (['oisifs', 'absents', 'renvoi'] as const).map((k) => (o[k] ? t(`codex.op.demarquer.${k}`) : '')).join('');
     }
     case 'mettreAuTravail': return t('codex.op.mettreAuTravail');
+    case 'rivalite': return t(`codex.op.rivalite.${o.geste}`);
     case 'adherer': return t('codex.op.adherer', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) });
     case 'quotaAcquitte': return t('codex.op.quotaAcquitte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) });
     case 'creancierChange': return t('codex.op.creancierChange');
@@ -1059,7 +1062,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'sourceInventee': return (o.source ? t('codex.op.sourceInventee.source', { source: o.source.label })
       : o.deNiveauSuivant ? t('codex.op.sourceInventee.deNiveauSuivant') : t('codex.op.sourceInventee'))
       + (o.jusqua ? t(`codex.op.jusqua.${o.jusqua}`) : '');
-    case 'suiteDEvenement': return t(o.apres ? 'codex.op.suiteDEvenement.apres' : o.duTireur ? 'codex.op.suiteDEvenement.duTireur' : 'codex.op.suiteDEvenement', {
+    case 'suiteDEvenement': return t(o.apres ? 'codex.op.suiteDEvenement.apres' : o.quand === 'chaqueInterlude' ? 'codex.op.suiteDEvenement.interlude' : o.duTireur ? 'codex.op.suiteDEvenement.duTireur' : 'codex.op.suiteDEvenement', {
       rangee: libelleDeLaRangee(o.rangee, cat),
       table: o.apres ? refLabel('effectTables', o.apres, undefined, cat) : '',
     });

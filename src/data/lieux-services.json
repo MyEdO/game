@@ -1928,20 +1928,55 @@
           "kind": "choix",
           "invite": "Riposter contre la bande rivale, plutôt que reculer ?",
           "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "extenue"
-                  },
-                  "pourLaProchaineAventure": "pendant"
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "pourLaProchaineAventure": "pendant"
+                    },
+                    {
+                      "op": "testMod",
+                      "amount": 20,
+                      "groupes": [
+                        "criminel"
+                      ],
+                      "pourLaProchaineAventure": "jusquALaFin"
+                    }
+                  ]
                 }
-              ]
-            }
+              },
+              {
+                "kind": "choix",
+                "invite": "Porter la guerre jusqu’à son repaire ? Sinon, le conflit s’arrête là.",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rivalite",
+                        "geste": "ouvrir"
+                      },
+                      {
+                        "op": "suiteDEvenement",
+                        "rangee": "entreprise-rival-debauche",
+                        "quand": "chaqueInterlude"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           },
           "non": {
             "kind": "effet",
@@ -1957,7 +1992,8 @@
               ]
             }
           }
-        }
+        },
+        "maison": "Le bonus de +20 aux interactions avec les criminels n’a pas de terme (ADE3 12 l.35) : il dure jusqu’à la fin de la prochaine aventure, envers tout criminel, d’ici ou d’ailleurs. Porter la guerre, second règlement du conflit (ADE3 12 l.59), installe la bande rivale en ville, un concurrent comme un autre."
       },
       {
         "id": "bande-gros-coup",

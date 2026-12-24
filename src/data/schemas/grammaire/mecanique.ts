@@ -523,6 +523,13 @@ function refuserLaMarqueInconnue(sortes: readonly string[], marque: string, cat:
   ctx.addIssue({ code: 'custom', path, message: `« ${marque} » n’est une marque d’aucune des sortes ${sortes.join(', ')}.` });
 }
 
+/** Ce qui se joue entre une Entreprise et son concurrent (op `rivalite`). ADE3 09 l.31 (maison) */
+const gesteDeRivaliteSchema = enumNomme({ ouvrir: 'un concurrent s’installe ou grandit', debaucher: 'ses gens débauchés', menacer: 'ses gens intimidés', subir: 'un employé perdu à cause de lui' });
+
+/** Le concurrent d'une Entreprise, dans sa ville : ouvert, ou ayant des gens qu'elle, bâtie, peut engager (`rivalDe`,
+ *  `aDesGens`). ADE3 09 l.31 */
+const etatDuRivalSchema = enumNomme({ ouvert: 'ouvert', peuple: 'qui a des gens à prendre' });
+
 /** Refuse une `sorte` sans ce qu'elle déclare (`dElle`), ou l'inverse : l'op qui n'a ni l'une ni l'autre vise l'Entreprise du
  *  héros. */
 function refuserSansSaSorte(sorte: unknown, dElle: unknown, ctx: z.RefinementCtx, champ: string): void {
@@ -692,7 +699,7 @@ const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op 
 const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ctx) => {
   const refuser = (champ: string, message: string) => ctx.addIssue({ code: 'custom', path: [champ], message });
   if (o.groupes && o.groupesAdverses) refuser('groupesAdverses', '`groupes` nomme les Groupes visés, `groupesAdverses` les lit à l’événement : l’un ou l’autre');
-  for (const champ of ['groupes', 'groupesAdverses']) if (o[champ] && o.unite !== 'dr' && o.contexte !== 'psych') refuser(champ, `\`${champ}\` borne un \`testMod\` en DR ou de contexte \`psych\``);
+  for (const champ of ['groupes', 'groupesAdverses']) if (o[champ] && o.contexte !== 'psych' && o.unite !== 'dr' && (o.unite || o.characteristic)) refuser(champ, `\`${champ}\` borne un \`testMod\` en DR, de contexte \`psych\`, ou en pourcentage à tout Test`);
   if (!uneSeuleEcheance(o as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
   if (o.durationDays !== undefined && (o.durationRounds !== undefined || o.jusquALaFinDuProchainTour)) refuser('durationDays', ECHEANCE_UNIQUE.message);
   if (o.psych && o.contexte !== 'psych') refuser('psych', '`psych` borne un `testMod` de contexte `psych`');
@@ -1727,6 +1734,12 @@ const DECLARATIONS_D_OPS = {
   /** Les gens de l'établissement `etablissement` que leur Conscience professionnelle rend oisifs faute d'un ordre travaillent
    *  jusqu'à la clôture de l'interlude (`EtatDeLEtablissement.ordre`). AA 09 l.467 */
   mettreAuTravail: nommerChamps(z.strictObject({ op: z.literal('mettreAuTravail'), etablissement: refDeLieuSchema }), { op: { label: "opération" }, etablissement: { label: "établissement" } }),
+  /** Un geste entre l'Entreprise du héros visé et son concurrent en ville (`rivalDe`) : il s'y installe, ou y gagne un niveau
+   *  (`ouvrir`) ; un de ses gens par DR du Test passe à l'Entreprise (`debaucher`) ; chaque DR en fait fuir un dixième, ou lui
+   *  coûte un niveau quand il n'a personne (`menacer`) ; un employé de l'Entreprise, tiré au dé, s'en va, chez
+   *  lui s'il lui manque (`subir`).
+   *  `noyau/rivaux.ts`. ADE3 09 l.31 (maison) */
+  rivalite: nommerChamps(z.strictObject({ op: z.literal('rivalite'), geste: gesteDeRivaliteSchema }), { op: { label: "opération" }, geste: { label: "geste" } }),
   /** Le héros visé devient membre de l'établissement `etablissement` de la sorte `sorte`, que la composition de l'Activité
    *  pose (`flowDeLActivite`), et quitte celui dont il l'était. DSLF 061 l.11 */
   adherer: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('adherer'), sorte: ref('serviceDeLieu'), etablissement: refDeLieuSchema.optional() }), (lire) => {
@@ -1770,21 +1783,21 @@ const DECLARATIONS_D_OPS = {
     .refine((o) => (o.jusqua !== undefined) === (o.source !== undefined || o.deNiveauSuivant !== undefined), { path: ['jusqua'], message: 'sourceInventee : une Source fixe ou du niveau suivant porte sa borne `jusqua` ; l’Innovation est durable.' }),
   { op: { label: "opération" }, source: { label: "Source" }, deNiveauSuivant: { label: "du niveau suivant, pour le héros visé" }, jusqua: { label: "jusqu’à" } }),
   /** Une suite de l'Événement sur l'Entreprise du héros visé (`Entreprise.suites`) : la rangée `rangee` jouée à
-   *  l'ouverture de l'interlude suivant (`quand`), pour lui ou, sauf `duTireur`, pour un autre investisseur qui y prend
-   *  part ; ou après chaque tirage futur de la table `apres` par un de ses investisseurs. ADE3 11 l.27 ; ADE3 12 l.39 ;
+   *  l'ouverture de l'interlude suivant ou de chacun jusqu'à sa levée (`quand`), pour lui ou, sauf `duTireur`, pour un autre
+   *  investisseur qui y prend part ; ou après chaque tirage futur de la table `apres` par un de ses investisseurs. ADE3 11 l.27 ; ADE3 12 l.39 ;
    *  ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33 */
   suiteDEvenement: nommerChamps(affinerAvecCatalogues(z.strictObject({
     op: z.literal('suiteDEvenement'),
     rangee: z.string().min(1),
-    quand: enumNomme({ interludeSuivant: 'à l’ouverture de l’interlude suivant' }).optional(),
+    quand: enumNomme({ interludeSuivant: 'à l’ouverture de l’interlude suivant', chaqueInterlude: 'à l’ouverture de chaque interlude' }).optional(),
     apres: ref('table', undefined, 'tiree').optional(),
     duTireur: z.literal(true).optional(),
   }).refine((o) => (o.quand === undefined) !== (o.apres === undefined), { message: 'suiteDEvenement : exactement l’un de `quand` et `apres`.' })
-    .refine((o) => !o.duTireur || o.quand !== undefined, { path: ['duTireur'], message: 'suiteDEvenement : `duTireur` vaut pour une suite de l’interlude suivant.' }), (lire) => {
+    .refine((o) => !o.duTireur || o.quand === 'interludeSuivant', { path: ['duTireur'], message: 'suiteDEvenement : `duTireur` vaut pour une suite de l’interlude suivant.' }), (lire) => {
     const catalogue = lire.catalogueLu('table');
     return (o, ctx) => refuserLaRangeeInconnue(o.rangee, catalogue(), ctx);
   }), { op: { label: "opération" }, rangee: { label: "rangée", texte: { regime: "technique" } }, quand: { label: "quand" }, apres: { label: "après chaque tirage de la table", texte: { regime: "technique" } }, duTireur: { label: "pour le seul tireur" } }),
-  /** Lève la suite de l'Entreprise du héros visé dont la rangée est `rangee` (`suiteDEvenement`). ADE3 18 l.31 */
+  /** Lève la suite de l'Entreprise du héros visé dont la rangée est `rangee` (`suiteDEvenement`). ADE3 09 l.31 ; ADE3 18 l.31 */
   suiteLevee: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('suiteLevee'), rangee: z.string().min(1) }), (lire) => {
     const catalogue = lire.catalogueLu('table');
     return (o, ctx) => refuserLaRangeeInconnue(o.rangee, catalogue(), ctx);
@@ -3398,7 +3411,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // Lustria 87 l.83
     variante('Faveur due par le groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('faveurDue'), niveaux: z.array(favorLevelSchema).min(1), continent: z.literal(true).optional() }), { kind: { label: "type" }, niveaux: { label: "niveaux" }, continent: { label: "sur le continent du lieu" } }), 'conditionDe', 'condition.faveurDue')),
     // ADE3 09 l.5, l.11, l.79
-    variante('Le héros gère une Entreprise', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('gereUneEntreprise'), expansee: z.literal(true).optional(), sorte: ref('serviceDeLieu').optional() }), { kind: { label: "type" }, expansee: { label: "développée au-delà du premier niveau" }, sorte: { label: "de la sorte" } }), 'conditionDe', 'condition.gereUneEntreprise')),
+    variante('Le héros gère une Entreprise', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('gereUneEntreprise'), expansee: z.literal(true).optional(), sorte: ref('serviceDeLieu').optional(), employes: z.literal(true).optional(), rival: etatDuRivalSchema.optional() }), { kind: { label: "type" }, expansee: { label: "développée au-delà du premier niveau" }, sorte: { label: "de la sorte" }, employes: { label: "qui a des employés" }, rival: { label: "son concurrent en ville" } }), 'conditionDe', 'condition.gereUneEntreprise')),
     // LDB 23 l.54-56 ; ADE3 11 l.29
     variante('Le héros doit un devoir cet intermède', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('devoirDIntermede') }), { kind: { label: "type" } }), 'conditionDe', 'condition.devoirDIntermede')),
     // Lustria 87 l.75
@@ -4404,6 +4417,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   marquer: 'Marque ou gens ajoutés à l’établissement du héros',
   demarquer: 'Marque levée, ou gens perdus, de l’établissement du héros',
   mettreAuTravail: 'Personnel d’un établissement mis au travail',
+  rivalite: 'Geste entre une Entreprise et son concurrent',
   adherer: 'Établissement rejoint par le héros',
   quotaAcquitte: 'Quota du héros à son établissement acquitté',
   detteReduite: 'Dette de l’Entreprise réduite',

@@ -12535,9 +12535,18 @@
           {
             "op": "revenusObliges",
             "parLEntreprise": true
+          },
+          {
+            "op": "rivalite",
+            "geste": "ouvrir"
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "entreprise-rival-debauche",
+            "quand": "chaqueInterlude"
           }
         ],
-        "maison": "Nouvelle concurrence : la menace durable de l’affaire rivale est narrative"
+        "maison": "« The rival business remains an ongoing threat » (ADE3 09 l.31) : le concurrent est un établissement de la même sorte, ouvert dans la ville au niveau de l’Entreprise, avec ses gens ; tiré de nouveau, l’Événement le fait monter d’un niveau. Il ne ferme que réduit à rien."
       },
       {
         "id": "entreprise-forced-to-diversify",
@@ -13446,7 +13455,7 @@
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 14,
-      "note": "ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
+      "note": "ADE3 09 l.31 ; ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
     },
     "entries": [
       {
@@ -13618,6 +13627,81 @@
             "parLEntreprise": true
           }
         ]
+      },
+      {
+        "id": "entreprise-rival-debauche",
+        "min": 7,
+        "max": 7,
+        "label": "Le concurrent débauche",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "14-16-new-competition",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "45f5ca9b19031f8c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "rival": "ouvert"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "gereUneEntreprise",
+              "employes": true
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "commandement"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rivalite",
+                      "geste": "subir"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "suiteLevee",
+                  "rangee": "entreprise-rival-debauche"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "« may even interfere with the Character's adventures » (ADE3 09 l.31) : à chaque interlude, tant que le concurrent est ouvert et que l’Entreprise a des employés, un Test de Commandement Intermédiaire raté en fait partir un, tiré au dé ; le concurrent l’engage s’il lui manque quelqu’un à ce poste."
       }
     ]
   },

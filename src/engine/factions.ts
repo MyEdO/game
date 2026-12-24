@@ -106,6 +106,18 @@ const batisDeLaCarte = (monde: VilleEnLecture, sortes: readonly string[], lieu?:
   (monde.worldMap?.places ?? []).filter((p) => lieu === undefined || memeVille(monde, p.id, lieu))
     .flatMap((p) => etablissementsBatis(p, sortes, monde.cat).map((service) => ({ ref: { lieu: p.id, etablissement: service.id }, service })));
 
+/** Le premier concurrent de l'Entreprise de l'établissement `ref` : un établissement bâti de sa sorte, dans sa ville
+ *  (`memeVille`), qui n'est l'Entreprise de personne, et que ni un héros ni le groupe (`tenuParLeGroupe`) ne tient ;
+ *  `undefined` : aucun. PUR. ADE3 09 l.31 */
+export function rivalDe(monde: VilleEnLecture & VueDuGroupe & Pick<MondeEnLecture, 'entreprises'>, ref: RefDeLieu): RefDeLieu | undefined {
+  const sorte = etablissementDe(monde.worldMap, ref)?.kind.id;
+  return sorte === undefined ? undefined : batisDeLaCarte(monde, [sorte], ref.lieu).map((b) => b.ref)
+    .find((x) => {
+      const tenant = tenantDe(monde, x);
+      return cleDuNoeud(x) !== cleDuNoeud(ref) && monde.entreprises[cleDuNoeud(x)] === undefined && !(tenant && 'heros' in tenant) && !tenuParLeGroupe(monde, tenant);
+    });
+}
+
 /** L'un des héros `heroIds` tient-il l'établissement `ref` ? */
 const tenuParUnHeros = (monde: VilleEnLecture, ref: RefDeLieu, heroIds: readonly string[]): boolean => {
   const tenant = tenantDe(monde, ref);

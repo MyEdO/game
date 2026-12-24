@@ -518,6 +518,7 @@ const entrepriseSchema = z.strictObject({
   modDeGain: z.strictObject({ mod: z.int(), rangee: z.string().min(1) }).optional(),
   suites: z.array(z.union([
     z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), quand: z.literal('interludeSuivant'), duTireur: z.literal(true).optional() }),
+    z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), quand: z.literal('chaqueInterlude') }),
     z.strictObject({ rangee: z.string().min(1), apres: z.string().min(1) }),
   ])).min(1).optional(),
   competence: refOuSpec('skill').optional(),

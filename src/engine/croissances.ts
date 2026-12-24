@@ -57,6 +57,10 @@ export const marqueDeLaSorte = (sorte: string, id: string, cat: Catalogue): Marq
 /** Les marques de l'établissement `s` qui agissent. DSLF 060 */
 export const marquesActives = (s: Pick<EtablissementCompte, 'marques'>): readonly MarquePosee[] => (s.marques ?? []).filter((m) => !m.attente);
 
+/** L'établissement `s` a-t-il des gens à l'un de ses postes (`MarqueDeSorte.poste`) ? PUR. ADE3 06 l.42 */
+export const aDesGens = (s: Pick<EtablissementCompte, 'kind' | 'marques'>, cat: Catalogue): boolean =>
+  (s.marques ?? []).some((m) => marqueDeLaSorte(s.kind.id, m.id, cat)?.poste);
+
 /** Les places de l'établissement `s` aux avantages du niveau `niveau` : celles du dernier niveau atteint qui en ouvre, et
  *  celles de chaque unité de ses marques agissantes (`places`) ; `undefined` : aucun niveau n'en compte. PUR. Salzenmund 65 l.57-66 */
 function placesDeLEtablissement(s: Pick<EtablissementCompte, 'kind' | 'marques'>, niveau: number, cat: Catalogue): number | undefined {

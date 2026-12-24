@@ -76,11 +76,13 @@ export interface SourceInventee {
 }
 
 /** Une suite d'un Événement que l'Entreprise garde (`suiteDEvenement`) : la rangée de table `rangee`, jouée à
- *  l'ouverture de l'interlude suivant pour son tireur `heroId` (`interludeSuivant`), qui tombe avec lui sous `duTireur` ;
- *  ou après chaque tirage de la table `apres` par l'un de ses investisseurs. ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
+ *  l'ouverture de l'interlude suivant pour son tireur `heroId` (`interludeSuivant`), qui tombe avec lui sous `duTireur`,
+ *  ou de chaque interlude jusqu'à sa levée (`chaqueInterlude`) ;
+ *  ou après chaque tirage de la table `apres` par l'un de ses investisseurs. ADE3 09 l.31 ; ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
  *  ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33 */
 export type SuiteDEntreprise =
   | { rangee: string; heroId: IdDeHeros; quand: 'interludeSuivant'; duTireur?: true }
+  | { rangee: string; heroId: IdDeHeros; quand: 'chaqueInterlude' }
   | { rangee: string; apres: string };
 
 /** Une Entreprise : ce que chaque héros y a investi, en sous de cuivre, ses investisseurs étant ses clés (un apport nul
@@ -169,8 +171,8 @@ export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue
 export const entrepriseDe = (s: Pick<Jeu, 'entreprises'>, ref: RefDeLieu): Entreprise | undefined => s.entreprises[cleDuNoeud(ref)];
 
 
-/** Le nombre d'investisseurs de l'Entreprise `e`. PUR. */
-export const nombreDInvestisseurs = (e: Pick<Entreprise, 'investi'> | undefined): number => Object.keys(e?.investi ?? {}).length;
+/** Le nombre d'investisseurs de l'Entreprise `e` ; un seul pour l'établissement qui n'est celle de personne. PUR. */
+export const nombreDInvestisseurs = (e: Pick<Entreprise, 'investi'> | undefined): number => (e ? Object.keys(e.investi).length : 1);
 
 /** Les établissements de la carte de l'état qui portent une Entreprise. PUR. */
 export const etablissementsDEntreprise = (s: EtatDesEntreprises): RefDeLieu[] =>
@@ -210,6 +212,9 @@ function niveauxDe(s: EtatDesEntreprises, ref: RefDeLieu): { niveaux: readonly N
   const atteint = Math.max(0, Math.min(niveaux.length, propre + ecart));
   return { niveaux, reel, atteint, prete: Math.max(0, atteint - propre) };
 }
+
+/** Le niveau dont l'établissement `ref` a les avantages (`niveauxDe`). PUR. ADE3 09 l.11, l.115 */
+export const niveauAtteint = (s: EtatDesEntreprises, ref: RefDeLieu): number => niveauxDe(s, ref).atteint;
 
 /** Le niveau dont chaque établissement marqué (`niveauSousLesMarques`) ou d'Entreprise (`niveauxDe`) a les avantages, par
  *  clé de nœud : ce que lisent les apports de niveau (`VueDuRavitaillement.niveauxEffectifs`). PUR. ADE3 09 l.11, l.115 ;
