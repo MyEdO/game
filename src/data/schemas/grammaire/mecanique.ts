@@ -1047,10 +1047,10 @@ const DECLARATIONS_D_OPS = {
   deathWard: nommerChamps(z.strictObject({ op: z.literal('deathWard') }), { op: { label: "opération" } }),
   /** La prochaine Blessure critique que subit le porteur est la rangée du « 00 » de son tableau. VDM 07 l.368 */
   critiqueFatal: nommerChamps(z.strictObject({ op: z.literal('critiqueFatal') }), { op: { label: "opération" } }),
-  /** La cible est tenue à `metres` du sol, chaque pose du même lancer s'ajoutant, et tombe quand l'effet s'achève.
+  /** La cible est tenue à `metres` du sol, chaque pose du même lancer s'ajoutant jusqu'à `max`, et tombe quand l'effet s'achève.
    *  `tantQueEtat` : la cible est relâchée quand elle n'a plus cet État ; `attireA` : au début du Round suivant, elle est tenue à tant de
-   *  mètres au-dessus du lanceur, et le suit. VDM 04 l.306 */
-  soulever: nommerChamps(z.strictObject({ op: z.literal('soulever'), metres: z.number().positive(), tantQueEtat: ref('etat').optional(), attireA: z.number().positive().optional() }), { op: { label: "opération" }, metres: { label: "mètres" }, tantQueEtat: { label: "tant qu’elle a l’État" }, attireA: { label: "tenue au-dessus du lanceur (m)", hint: "Au début du Round suivant ; elle se déplace avec lui" } }),
+   *  mètres au-dessus du lanceur, et le suit. VDM 04 l.316 */
+  soulever: nommerChamps(z.strictObject({ op: z.literal('soulever'), metres: z.number().positive(), max: z.number().positive().optional(), tantQueEtat: ref('etat').optional(), attireA: z.number().positive().optional() }), { op: { label: "opération" }, metres: { label: "mètres" }, max: { label: "hauteur maximale (m)" }, tantQueEtat: { label: "tant qu’elle a l’État" }, attireA: { label: "tenue au-dessus du lanceur (m)", hint: "Au début du Round suivant ; elle se déplace avec lui" } }),
   /** CRB 036 l.183 ; CRB 074 l.83 ; EDOC 13 l.574 */
   sansDefense: nommerChamps(z.strictObject({ op: z.literal('sansDefense') }), { op: { label: "opération" } }),
   /** Les États que le porteur ne reçoit pas (`immuniseALEtat`). EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */

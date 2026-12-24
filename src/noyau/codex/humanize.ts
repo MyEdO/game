@@ -1028,6 +1028,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'deathWard': return t('codex.op.mortSuspendue');
     case 'critiqueFatal': return t('codex.op.critiqueFatal');
     case 'soulever': return t('codex.op.soulever', { m: o.metres })
+      + (o.max === undefined ? '' : t('codex.op.soulever.max', { m: o.max }))
       + (o.attireA === undefined ? '' : t('codex.op.soulever.lanceur', { m: o.attireA }))
       + (o.tantQueEtat ? t('codex.op.soulever.etat', { etat: refLabel('etats', o.tantQueEtat, undefined, cat) }) : '');
     case 'sansDefense': return t('codex.op.sans.defense');

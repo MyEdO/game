@@ -6991,6 +6991,7 @@ export const fr = {
   'codex.op.relanceGratuite.surEchec.competence': 'peut relancer son prochain Test raté ({noms})',
   'codex.op.critiqueFatal': 'subit son prochain Coup Critique au résultat « 00 »',
   'codex.op.soulever': 'est soulevé de {m} m, et tombe quand il est relâché',
+  'codex.op.soulever.max': ' (hauteur maximale {m} m)',
   'codex.op.soulever.lanceur': ' ; au Round suivant, il est tenu à {m} m au-dessus du lanceur, qu’il suit',
   'codex.op.soulever.etat': ' ; il est relâché dès qu’il perd l’État {etat}',
   'codex.op.critiqueDouble': 'lance deux fois ses Blessures critiques et garde le meilleur',
