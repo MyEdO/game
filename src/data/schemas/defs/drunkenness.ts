@@ -4,16 +4,7 @@ import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { executeesDe, flowSchema } from '../grammaire/mecanique';
-import { enumNomme, plageSchema } from '../grammaire/valeurs';
-
-/** Les 5 issues du Tableau d'Ivresse, affichées par la fiche de la rangée. */
-export const drunkennessOutcomeSchema = enumNomme({
-  bravoure: 'Bravoure du Marienburgher',
-  ami: 'Meilleur ami',
-  staggering: 'La pièce tourne',
-  belligerent: 'Tous, un par un',
-  blackout: 'Trou noir (gueule de bois)',
-});
+import { drunkennessOutcomeSchema, plageSchema } from '../grammaire/valeurs';
 
 export const file = 'drunkenness.json';
 export const famille = 'config';

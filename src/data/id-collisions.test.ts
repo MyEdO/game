@@ -60,6 +60,8 @@
  *           vs le Miracle homonyme (MDG folio 91), qui y renvoie.
  *       • cargaison↔trapping : pieces-detachees-de-navire — la possession de bord (MDG 14 l.255, l.281)
  *           vs la cargaison en vrac du tableau des cargaisons (MDG 15 l.418, l.434).
+ *       • créature↔sort : rebouteux — le PNJ rebouteux vs le Sort *Bonesetter* de la Magie naturelle (RM 48 l.23).
+ *       • sort↔trapping : malveillance — le Sort *Badwill* (RM 48 l.9) vs l'arme nommée du ZI (folio 109).
  *       • caractéristique↔trait : corruption — le compteur de Points de Corruption (LDB 19 l.7 folio
  *           182) vs le Trait de créature « Corruption (Degré) » (LDB 85 l.85 folio 338).
  */
@@ -77,9 +79,9 @@ const KNOWN_CROSS = [
   'arme', 'beni', 'bouclier-magique', 'bourse', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'chute', 'coffre',
   'cornes', 'corruption', 'effrayant', 'etendard', 'etreinte-glaciale',
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
-  'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'marmite', 'maudit', 'mauvais-oeil',
+  'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'malveillance', 'marmite', 'maudit', 'mauvais-oeil',
   'morsure', 'mouvement', 'ogre', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',
-  'protection', 'rapide', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
+  'protection', 'rapide', 'rebouteux', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
   'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',
   'vision-nocturne', 'vomi-bileux', 'vomissement',
 ].sort();

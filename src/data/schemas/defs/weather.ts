@@ -1,21 +1,25 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-import { META_PROSE, proseAdressable } from '../grammaire/prose';
 /** EDOC 8 */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import {
   charKeySchema,
-  difficultySchema,
+  idDeCoucheSchema,
+  idDIconeSchema,
   jourDuCalendrierSchema,
+  maisonSchema,
   plageOuverteSchema,
   saisonSchema,
   sourceRefSchema,
 } from '../grammaire/valeurs';
+import { integriteDuLieuSchema } from '../grammaire/integrite';
 import { temperatureSchema } from '../grammaire/temperature';
 import { ecartsDeCouvertureDeclaree } from '../grammaire/couverture-table';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { listeCle } from '../grammaire/collection-cle';
-import { ref } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
+import { mecaniqueDe, passifsDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { estRegleAUneRangee } from '../../../engine/ruleRefs';
 
@@ -37,8 +41,10 @@ const doc = document(
           id: z.string(),
           label: z.string().min(1),
           /** Le jour où la saison s'ouvre (`periodeALaDate`). EDO 12 l.66-181 */
-          debut: jourDuCalendrierSchema,
-          provenanceDuDebut: provenanceDeValeurSchema,
+          debut: jourDuCalendrierSchema.optional(),
+          provenanceDuDebut: provenanceDeValeurSchema.optional(),
+          /** Le lieu où l'Étape tire sa météo à cette table (`saisonDuProfil`). LSS 35 l.9-13 */
+          lieu: ref('milieu').optional(),
           /** EDOC 08 l.92 */
           froide: z.literal(true).optional(),
           source: sourceRefSchema.optional(),
@@ -48,6 +54,7 @@ const doc = document(
           label: { label: 'Libellé' },
           debut: { label: 'Début' },
           provenanceDuDebut: { label: 'Provenance du début' },
+          lieu: { label: 'Lieu', hint: 'Le milieu que porte la région de la route pour que l’Étape tire sa météo à cette table ; absent, la table vaut partout ailleurs' },
           froide: { label: 'Saison froide' },
           source: { label: 'Source' },
         },
@@ -65,6 +72,9 @@ const doc = document(
        *  patron de l'enveloppe (`grammaire/document.ts`) : tant que le nom venait du catalogue i18n, le
        *  non-vide était acquis par construction — la donnée reprend la garantie avec la charge. */
       label: z.string().min(1),
+      icon: idDIconeSchema,
+      /** Ce que ce temps pose devant le paysage du voyage. */
+      couche: idDeCoucheSchema.optional(),
       /** Visibilité en mètres (0 ≈ nulle) — plafonne la portée du tir en combat. */
       visibiliteM: z.number().optional(),
       /** Armes à distance INUTILES (blizzard). */
@@ -82,16 +92,28 @@ const doc = document(
       /** Règle chiffrée à une rangée qui pénalise les attaques sous ce temps, sur le canal de sa rangée. LDB 14 l.76 ;
        *  EDOC 08 l.76, l.82 */
       attaque: ref('regle').optional(),
-      /** Test de Résistance de traversée (ou État) — DISTINCT de l'Exposition de fin d'Étape.
-       *  `enjeu` = énoncé VERBATIM de la source (ce que l'échec coûte), rendu sous le titre d'étape. */
-      resistanceTest: nommerChamps(z
-        .strictObject({ difficulty: difficultySchema, onFail: z.enum(['extenue']), enjeu: z.string().optional() }), { difficulty: { label: 'Difficulté' }, onFail: { label: 'À l’échec' }, enjeu: { label: 'Enjeu' } })
-        .optional(),
+      /** Ce que joue l'ouverture de l'Étape sous ce temps, un Flow de la famille de scène (`etapeEpreuve`,
+       *  `src/noyau/travelPostes.ts`). EDOC 08 l.86, l.127 ; LSS 35 l.65, l.75-77 */
+      epreuve: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
+      /** L'énoncé VERBATIM de l'enjeu de l'épreuve, que nomme la clé `meteo` d'un Test (`texteDeLEnjeu`). */
+      enjeu: z.string().optional(),
+      /** Les passifs des voyageurs tant que l'Étape est ouverte sous ce temps (`passifsDuTemps`). LSS 35 l.55 */
+      passive: passifsDe().optional(),
+      /** Les tirages de la rencontre d'Étape sous ce temps, dont les voyageurs retiennent un. LSS 35 l.35 */
+      rencontresTirees: z.number().int().min(2).optional(),
+      /** Les Activités de voyage que ce temps ferme à l'Étape (`posteDuMoment`). LSS 35 l.35, l.45 ; LSS 36 l.39 */
+      activitesFermees: refs('activity', { min: 1 }).optional(),
+      /** L'Intégrité du lieu traversé sous ce temps, à l'ouverture de l'Étape. LSS 35 l.41, l.49, l.59, l.69, l.79 */
+      integrite: integriteDuLieuSchema.optional(),
       source: sourceRefSchema.optional(),
-    }), { type: 'weather', exigeProse: false }), {
+      maison: maisonSchema.optional(),
+    }), { type: 'weather', exigeProse: false, porteurs: ['descRef'] }), {
       id: { label: 'Identifiant' },
       label: { label: 'Libellé' },
       ...META_PROSE,
+      icon: { label: 'Icône' },
+      couche: { label: 'Couche du paysage', hint: 'Ce que ce temps pose devant le paysage du voyage' },
+      maison: { label: 'Arbitrage maison' },
       visibiliteM: { label: 'Visibilité (m)' },
       rangedUseless: { label: 'Tir inutilisable' },
       powderUseless: { label: 'Poudre inutilisable' },
@@ -100,7 +122,12 @@ const doc = document(
       lightningNervous: { label: 'Nervosité face à la foudre' },
       temperature: { label: 'Température' },
       attaque: { label: 'Règle d’attaque' },
-      resistanceTest: { label: 'Test de résistance' },
+      epreuve: { label: 'Épreuve de traversée', hint: 'Ce que le groupe joue à l’ouverture de l’Étape sous ce temps' },
+      enjeu: { label: 'Enjeu de l’épreuve' },
+      passive: { label: 'Effets passifs', hint: 'Ce que subit chaque voyageur jusqu’à l’Étape suivante' },
+      rencontresTirees: { label: 'Rencontres tirées', hint: 'Combien de rencontres se tirent à l’Étape, le groupe retenant la sienne ; absent : une seule' },
+      activitesFermees: { label: 'Activités fermées', hint: 'Les Activités de voyage qu’on ne peut pas tenir à l’Étape sous ce temps' },
+      integrite: { label: 'Intégrité', hint: 'La règle et le score du lieu traversé ; absente : rien n’y tombe' },
       source: { label: 'Source' },
     }),
     'id',
@@ -119,7 +146,7 @@ const doc = document(
       label: 'Caractéristiques physiques',
       hint: 'Liste MAISON des Caractéristiques réputées « physiques » (non définie par la source)',
     },
-    conditions: { label: 'Conditions météo', hint: 'Effets par météo : visibilité, pénalités, température, Test de Résistance de traversée' },
+    conditions: { label: 'Conditions météo', hint: 'Effets par météo : visibilité, pénalités, température, épreuve de traversée' },
     temperatures: { label: 'Températures', hint: 'Catalogue des températures, terre et mer, et de leur exigence de Test d’Exposition' },
   },
   {
@@ -129,7 +156,7 @@ const doc = document(
     // COUVERTURE du dé de chaque saison, sa borne haute DÉCLARÉE ouverte (`ecartsDeCouvertureDeclaree`) : les bornes
     //    étant éditables au Codex, le schéma vérifie qu'à chaque jet correspond une seule météo, la dernière
     //    au-delà de la dernière face. EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.175
-    // SAISONS : chacune de `saisonSchema` a son entrée, que le calendrier date (`currentSeason`).
+    // SAISONS : chacune de `saisonSchema` a son entrée, que le calendrier date (`currentSeason`) ; une autre n'est datée que si elle suit l'année.
     // RÈGLE D'ATTAQUE : une règle chiffrée à une seule rangée, la ligne que `weatherAttackLine` (engine) émet.
     // Refus NOMINATIF dans chaque cas, aux deux portes (CI `schema-contract`, `validerMutation` du Compendium).
     affinerEntree: (entree) =>
@@ -145,17 +172,24 @@ const doc = document(
           }
         }
 
-        const saisons = (v as { seasons: { id: string; die: DiceSpec; entries: { min: number | null; max: number | null; weather: { id: string } }[] }[] }).seasons;
+        const saisons = (v as { seasons: { id: string; debut?: unknown; provenanceDuDebut?: unknown; die: DiceSpec; entries: { min: number | null; max: number | null; weather: { id: string } }[] }[] }).seasons;
         for (const id of saisonSchema.options) {
-          if (!saisons.some((s) => s.id === id)) {
+          if (!saisons.some((s) => s.id === id && s.debut)) {
             ctx.addIssue({
               code: 'custom',
               path: ['seasons'],
-              message: `weather.json : la saison « ${id} » manque ; le calendrier en date chacune (saisonSchema).`,
+              message: `weather.json : la saison « ${id} » manque ou n'a pas de début ; le calendrier en date chacune (saisonSchema).`,
             });
           }
         }
         for (const [i, s] of saisons.entries()) {
+          if (!s.debut !== !s.provenanceDuDebut) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['seasons', i, 'provenanceDuDebut'],
+              message: `weather.json › saison « ${s.id} » : un début et sa provenance vont ensemble.`,
+            });
+          }
           const ecarts = ecartsDeCouvertureDeclaree(s, 'ouverte', (r) => `« ${r.weather.id} » (${r.min}-${r.max})`);
           if (ecarts.length) {
             ctx.addIssue({

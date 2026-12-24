@@ -11,7 +11,16 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { noeudTestNeuf } from '../data/valeursNeuves';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { contactSeme, marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
+import {
+  contactSeme,
+  marchandiseSemee,
+  marqueSemee,
+  objetSeme,
+  rangeeSemee,
+  sorteAQuotaSemee,
+  sorteDAmbitionSemee,
+  sorteSemee,
+} from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -200,6 +209,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
     case 'horsLaLoi': return { op: 'horsLaLoi' };
     case 'etablirUnContact': return { op: 'etablirUnContact', sortes: [contactSeme(cat) ?? ''] };
+    case 'accorderUneAmbition': return { op: 'accorderUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
+    case 'accomplirUneAmbition': return { op: 'accomplirUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
     case 'contactEvolue': return { op: 'contactEvolue', relation: 1 };
     case 'liberer': return { op: 'liberer' };
     case 'mandat': return { op: 'mandat', vivant: { brass: 240 } };
@@ -266,6 +277,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'aideMedicale': return { op: 'aideMedicale' };
     case 'nourrir': return { op: 'nourrir' };
     case 'blessureCritique': return { op: 'blessureCritique', lieu: 'jambe' };
+    case 'fracturer': return { op: 'fracturer', gravite: 'mineur' };
+    case 'abregerLaFracture': return { op: 'abregerLaFracture', dice: { n: 1, sides: 10 } };
+    case 'dissiperLesMalefices': return { op: 'dissiperLesMalefices' };
     case 'cureCriticalWound': return { op: 'cureCriticalWound', count: 1 };
     case 'amputer': return { op: 'amputer', sequels: [] };
     case 'suppressPsych': return { op: 'suppressPsych' };
@@ -289,7 +303,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'giveTrapping': return { op: 'giveTrapping' };
     case 'perRound': return { op: 'perRound', ops: [] };
     case 'incantationImparfaite': return { op: 'incantationImparfaite', gravite: 'mineure' };
-    case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, allyOfCaster: true };
+    case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, camp: 'lanceur' };
     case 'zone': return { op: 'zone', shape: 'disc', radiusMeters: { bonusOf: 'force-mentale' } };
     case 'push': return { op: 'push', meters: { bonusOf: 'force-mentale' } };
     case 'teleport': return { op: 'teleport', meters: { bonusOf: 'force-mentale' } };
@@ -310,7 +324,16 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // Terrain d'ÉLECTION : le SENS de l'op est « hors de l'élément où l'on se meut », donc le premier
     // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
     case 'offTerrainMod': return { op: 'offTerrainMod', terrain: { id: terrainDElectionParDefaut(cat) }, mSet: 1, testDR: -2 };
+    case 'etatTenace': return { op: 'etatTenace', etat: { id: '' } };
+    case 'marcheSousEtat': return { op: 'marcheSousEtat', etat: { id: '' } };
+    case 'esquiveInterdite': return { op: 'esquiveInterdite' };
     case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
+    case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
+    case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };
+    case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
+    case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
+    case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
+    case 'detourneDuLanceur': return { op: 'detourneDuLanceur' };
     case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };
     case 'desertionALaRelache': return { op: 'desertionALaRelache', seuil: 1 };
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };
@@ -351,7 +374,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'suiteLevee': return { op: 'suiteLevee', rangee: rangeeSemee(cat) ?? '' };
     case 'marquer': return { op: 'marquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marque: marqueSemee(cat)?.marque ?? '' };
     case 'demarquer': return { op: 'demarquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marques: [marqueSemee(cat)?.marque ?? ''] };
-    case 'tirerLaConscience': return { op: 'tirerLaConscience', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marque: marqueSemee(cat)?.marque ?? '' };
+    case 'mettreAuTravail': return { op: 'mettreAuTravail', etablissement: { lieu: { id: '' } } };
+    case 'rivalite': return { op: 'rivalite', geste: 'ouvrir' };
     case 'adherer': return { op: 'adherer', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
     case 'quotaAcquitte': return { op: 'quotaAcquitte', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
     // L'op exige l'un de ses effets : la neuve naît par le premier, `mod`.

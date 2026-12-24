@@ -21,7 +21,7 @@ import { maladieDeclaree, type Disease } from './disease';
 import { effectiveTalents } from './talentEffects';
 
 /** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 12 l.56, l.181. */
-const GROUPE_DES_MUTANTS = 'mutants';
+export const GROUPE_DES_MUTANTS = 'mutants';
 
 /** Groupe de tout combattant monté (`Combatant.mountId`, `groups.json`). AA 04 l.204 ; Q13 A, #3045 */
 const GROUPE_DE_LA_CAVALERIE = 'cavalerie';

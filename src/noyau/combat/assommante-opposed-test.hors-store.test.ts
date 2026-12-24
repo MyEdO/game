@@ -4,7 +4,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { fireTriggers } from '../triggeredEffects';
 import { createHero } from '../../engine/character';
-import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
 import { hasCondition } from '../../engine/conditions';
 import { resolveOpposed } from '../../engine/tests';
@@ -62,7 +61,7 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     wielder.characteristics.force = 55;
 
     // onHit à la TÊTE → l'Atout Assommante teste Force(attaquant) vs Résistance(victime).
-    fireTriggers(banc.getState, wielder, 'onHit', { victim: H, weapon: assommante(), location: 'tete', rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, wielder, 'onHit', { victim: H, weapon: assommante(), location: 'tete', set: banc.setState });
 
     const casc = banc.getState().pendingCascade!;
     expect(casc).toBeTruthy();
@@ -87,7 +86,7 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     wielder.characteristics.force = 60;
     H.characteristics.endurance = 30; // Résistance basse → l’attaquant l’emporte probablement
 
-    fireTriggers(banc.getState, wielder, 'onHit', { victim: H, weapon: assommante(), location: 'tete', rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, wielder, 'onHit', { victim: H, weapon: assommante(), location: 'tete', set: banc.setState });
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
     const aT = step.meta!.opposed!.aT; // attaquant figé
 
@@ -122,7 +121,7 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     // seed POSÉ ICI (après le spawn qui consomme le RNG d’initiative) : la 1ʳᵉ consommation est le jet de
     // l’ATTAQUANT, la 2ᵉ celui du défenseur (jetLancer('cascade', id)). seed 113 → deux d100 IDENTIQUES → ÉGALITÉ stricte.
     seedBattleRng(113);
-    fireTriggers(banc.getState, wielder, 'onHit', { victim: H, weapon: assommante(), location: 'tete', rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, wielder, 'onHit', { victim: H, weapon: assommante(), location: 'tete', set: banc.setState });
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
     const aT = step.meta!.opposed!.aT;
     // L'étape et le jet figé portent chacun LEUR nue — c'est par elles que passe le départage.
@@ -151,7 +150,7 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     wielder.characteristics.force = 90; // Force élevée
     prey.characteristics.endurance = 1;     // Résistance minimale → l’attaquant l’emporte
 
-    fireTriggers(banc.getState, wielder, 'onHit', { victim: prey, weapon: assommante(), location: 'tete', rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, wielder, 'onHit', { victim: prey, weapon: assommante(), location: 'tete', set: banc.setState });
 
     expect(banc.getState().pendingCascade).toBeNull(); // ennemi → jamais d’étape influençable
     const live = banc.getState().battle!.combatants.find((c) => c.id === prey.id)!;
@@ -172,7 +171,7 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     wielder.characteristics.force = 90;
     prey.characteristics.endurance = 1;
 
-    fireTriggers(banc.getState, wielder, 'onHit', { victim: prey, weapon: assommante(), location: 'corps', rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, wielder, 'onHit', { victim: prey, weapon: assommante(), location: 'corps', set: banc.setState });
 
     expect(banc.getState().pendingCascade).toBeNull();
     const live = banc.getState().battle!.combatants.find((c) => c.id === prey.id)!;

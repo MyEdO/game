@@ -18,7 +18,7 @@ import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { infectionsActives } from '../../../src/engine/disease';
-import { appliquerLesOps } from '../../../src/engine/ops';
+import { applyOps } from '../../../src/engine/ops';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { garanti } from '../../../src/lib/garanti';
 import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
@@ -110,7 +110,7 @@ function poserLApresBataille(party: readonly Combatant[], cas: ApresLaBataille, 
   }
   if (cas.chefTombe) chef.misHorsDeCombat!.push(chefAdverse);
   if (cas.destinDepense) garanti(party.find((h) => !h.dead && h.fate), 'groupe', 'héros vivant à Destin').fate! -= 1;
-  if (cas.sequelle) appliquerLesOps(chef, [{ op: 'amputer', sequels: ['oreille-perdue'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
+  if (cas.sequelle) applyOps(chef, [{ op: 'amputer', sequels: ['oreille-perdue'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
 }
 
 /** La première bataille gagnée des graines, dans le cas `cas` (`poserLApresBataille`), et le Destin de chaque héros alors. */

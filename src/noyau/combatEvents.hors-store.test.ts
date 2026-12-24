@@ -5,7 +5,6 @@ import { emitCombatEvent } from './combatEvents';
 import { avecLesTables } from './noyau.testkit';
 import type { Combatant } from '../engine/types';
 import { entreeDeNarration } from '../engine/journal';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -23,7 +22,7 @@ describe('emitCombatEvent — bus unique (machinerie PUIS données)', () => {
   it('joue les hooks MACHINERIE de l’événement via le bus', () => {
     const log: string[] = [];
     avecLesTables({ crochetsDeCombat: [{ id: 'evt-test-hook', phase: 'onMiscast', run: ({ sink }) => sink(entreeDeNarration(fixtureText('machinerie'))) }] });
-    emitCombatEvent('onMiscast', { triggerCtx: { rng: desDuTest },
+    emitCombatEvent('onMiscast', { triggerCtx: {},
       get: (() => ({ battle: undefined })) as never, set: (() => {}) as never,
       battle: {} as never, sink: (e) => log.push(texteRedige(e)),
     });
@@ -33,7 +32,7 @@ describe('emitCombatEvent — bus unique (machinerie PUIS données)', () => {
   it('diffuse à `audience` ; une entité SANS effet ne produit AUCUNE ligne (inerte)', () => {
     const log: string[] = [];
     const c = bare();
-    emitCombatEvent('onCombatStart', { triggerCtx: { rng: desDuTest },
+    emitCombatEvent('onCombatStart', { triggerCtx: {},
       get: (() => ({ battle: { combatants: [c] } })) as never, set: (() => {}) as never,
       battle: { combatants: [c] } as never, sink: (e) => log.push(texteRedige(e)), audience: [c],
     });
@@ -42,7 +41,7 @@ describe('emitCombatEvent — bus unique (machinerie PUIS données)', () => {
 
   it('sans audience ni self : no-op total', () => {
     let n = 0;
-    emitCombatEvent('onTurnEnd', { triggerCtx: { rng: desDuTest },
+    emitCombatEvent('onTurnEnd', { triggerCtx: {},
       get: (() => ({})) as never, set: (() => {}) as never, battle: {} as never, sink: () => { n += 1; },
     });
     expect(n).toBe(0);

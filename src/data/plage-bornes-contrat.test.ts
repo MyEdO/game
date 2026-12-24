@@ -73,7 +73,7 @@ type Site = { doc: string; chemin: string; cles: string[] };
 type BandeOuverte = { doc: string; chemin: string; adresse: readonly (string | number)[]; min: number | null };
 
 const POSITIONS_OUVERTES = [
-  'advancementCosts.json::[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
+  'advancementCosts.json::[]', 'crew-morale.json::.encadrement.paliers[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
   'miscast.json::[].entries[]',
   'naval-progression.json::.entries[]', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
   'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
@@ -298,6 +298,11 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     const ouverte = { ...table, borneHauteOuverte: true };
     expect(validateDataset('tables.json', [ouverte], catalogueDuProcessus())).toMatch(REFUS_DU_PLAFOND);
     expect(validateDataset('tables.json', [{ ...ouverte, entries: [{ ...rangee, max: null }] }], catalogueDuProcessus())).toBeNull();
+
+    const sansPlancher = { ...table, entries: [{ ...rangee, min: null }] };
+    expect(validateDataset('tables.json', [sansPlancher], catalogueDuProcessus())).toMatch(/commence à null au lieu de 1/);
+    expect(validateDataset('tables.json', [{ ...sansPlancher, borneBasseOuverte: true }], catalogueDuProcessus())).toBeNull();
+    expect(validateDataset('tables.json', [{ ...table, borneBasseOuverte: true }], catalogueDuProcessus())).toMatch(/sa borne basse reste OUVERTE/);
   });
 
   it('F — aucun schéma de document n’admet une paire de nombres en TUPLE hors d’une recette de RENDU (`detailRecipeSchema`)', () => {

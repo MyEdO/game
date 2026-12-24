@@ -75,7 +75,7 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .dialogues .dialogue:has(.projet-des-plateaux) > .corps > .titre { display: none; }
 .dialogues .projet-des-plateaux { margin-top: 26px; }
 .dialogues .plateaux-de-projet { justify-content: center; }
-.dialogues :is(.plateau-de-projet, .plateau-de-projet > .vue) { max-width: 100%; }
+.dialogues .plateau-de-projet { max-width: 100%; }
 @media (max-width: 899px) {
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .atelier :is(button.plaque, .segments > button), .dialogues button.plaque { min-height: 40px; }
