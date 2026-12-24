@@ -116,6 +116,20 @@ describe('en scène', () => {
     expect(g().compagnies.flatMap((c) => c.reserve).map((m) => m.heros.passifsProjetes?.length)).toEqual([2]);
   });
 
+  it('une écriture du groupe ne relit pas les héros en réserve ; une écriture des possessions les relit tous (MyEdO/game#7689)', () => {
+    const [maitre, autre] = [heros('Maître', 1), heros('Autre', 2)];
+    let lectures = 0;
+    const suivi = new Proxy(autre, { get: (h, champ) => { if (champ === 'talents') lectures++; return Reflect.get(h, champ); } });
+    const avant: Etat = {
+      ...g(), party: [maitre], possessions: [familier(maitre.id), familier(autre.id, { uid: 'pos-b' })],
+      compagnies: g().compagnies.map((c) => (c.id === ID_DE_LA_COMPAGNIE_DU_GROUPE ? { ...c, reserve: [{ heros: suivi, lieu: null }] } : c)),
+    };
+    expect(transitionDuJeu(avant, { ...avant, party: [{ ...maitre }] })?.party?.[0].passifsProjetes?.length, 'le maître réécrit reçoit l’aura').toBe(2);
+    expect(lectures).toBe(0);
+    expect(transitionDuJeu(avant, { ...avant, possessions: [...avant.possessions] })?.compagnies?.flatMap((c) => c.reserve).map((m) => m.heros.passifsProjetes?.length)).toEqual([2]);
+    expect(lectures).toBeGreaterThan(0);
+  });
+
   it('rejouée sans changement, l’observation ne rend rien', () => {
     const maitre = heros('Maître', 1);
     poser(maitre, familier(maitre.id));
