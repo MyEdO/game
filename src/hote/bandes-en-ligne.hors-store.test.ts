@@ -30,7 +30,9 @@ import { engage } from '../noyau/creation/engagement.testkit';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from '../noyau/branchement';
 import { runFlow, relireLesConditionsDEtat } from '../noyau/combatEffects';
-import { draineCascade } from '../noyau/cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from '../noyau/cascade.testkit';
+import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
+import type { Combatant } from '../engine/types';
 import { imposerLesD100, lesDesA } from '../noyau/battleRng.testkit';
 import { runDailyUpkeep } from '../noyau/upkeep';
 import { jouerLaCompagnie } from '../noyau/partyFlow';
@@ -198,6 +200,30 @@ const relire = (save: SaveGame, jeu = JEU_A_RESERVE): PartieAuGroupe => {
   if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
   return tenue(rouvrirLaSauvegarde(lue, jeu, () => {}));
 };
+/** Les nuits de cauchemar que l'entretien ouvre, un id par nuit (`nuits`), et l'horloge qui les fait venir (`jusquA`). */
+function veilleur() {
+  const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+  const nuits: string[] = [];
+  /** Passe à la minute `gameTime` par l'entretien, relève chaque nuit due, remise ou ouverte à l'écran, et joue ses fenêtres. */
+  const jusquA = (gameTime: number) => {
+    get().avancerLHorloge(gameTime - get().gameTime);
+    runDailyUpkeep(get, set, { onDeferTest: (x) => { if (x.kind === 'cauchemar') nuits.push(x.heroId); }, onContagion: () => {} });
+    const { pendingCascade, suspendedCascades } = get();
+    for (const etape of [pendingCascade, ...suspendedCascades].flatMap((c) => c?.participants ?? [])) {
+      if (etape.kind === 'cauchemar') nuits.push(...(etape.participants ?? []).map((r) => r.id));
+    }
+    draineCascade(get);
+  };
+  return { nuits, jusquA };
+}
+/** Donne des cauchemars à tout membre de toute bande. */
+function troublerLesNuits(): void {
+  const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+  set({
+    party: get().party.map((h) => ({ ...h, nightmares: true })),
+    compagnies: get().compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, nightmares: true } })) })),
+  });
+}
 /** Tue les héros `ids`, où qu'ils se tiennent, leur Destin dépensé d'abord, par le Flow que chacun porte. */
 const tuer = (o: PartieAuGroupe, ...ids: string[]) => {
   const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
@@ -267,24 +293,11 @@ describe('la nuit de chaque bande', () => {
   it('entre minuit et l’aube, chaque dormeur d’un siège fait une nuit et une seule, la compagnie du groupe changée entre les deux', () => {
     const { bande } = session();
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
-    const nuits: string[] = [];
-    /** Passe à la minute `gameTime` par l'entretien, relève chaque nuit due, remise ou ouverte à l'écran, et joue ses fenêtres. */
-    const jusquA = (gameTime: number) => {
-      get().avancerLHorloge(gameTime - get().gameTime);
-      runDailyUpkeep(get, set, { onDeferTest: (x) => { if (x.kind === 'cauchemar') nuits.push(x.heroId); }, onContagion: () => {} });
-      const { pendingCascade, suspendedCascades } = get();
-      for (const etape of [pendingCascade, ...suspendedCascades].flatMap((c) => c?.participants ?? [])) {
-        if (etape.kind === 'cauchemar') nuits.push(...(etape.participants ?? []).map((r) => r.id));
-      }
-      draineCascade(get);
-    };
+    const { nuits, jusquA } = veilleur();
     const jour = dayIndex(get().gameTime);
     const [minuit, aube] = [120, dawnMinute() + 60].map((m) => (jour + 2) * MINUTES_PER_DAY + m);
     jusquA((jour + 1) * MINUTES_PER_DAY + 12 * 60);
-    set({
-      party: get().party.map((h) => ({ ...h, nightmares: true })),
-      compagnies: get().compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, nightmares: true } })) })),
-    });
+    troublerLesNuits();
     jusquA(minuit);
     expect(nuits, 'prémisse : l’aube n’est pas passée').toEqual([]);
     jouerLaCompagnie(get, set, bande);
@@ -292,6 +305,16 @@ describe('la nuit de chaque bande', () => {
     jusquA(aube + 120);
     expect(nuits.sort(), 'à l’écran de son siège').toEqual(['anna', 'garde']);
     expect([get().lastUpkeepDay, get().derniereAubeDeLaReserve]).toEqual([jour + 2, jour + 2]);
+  });
+
+  it('une campagne ouverte après l’aube : une seule nuit à chacun en un jour', () => {
+    session();
+    const { nuits, jusquA } = veilleur();
+    troublerLesNuits();
+    const debut = garanti(jeuBranche(), 'jeu', 'partie branchée').get().gameTime;
+    expect(debut % MINUTES_PER_DAY, 'prémisse').toBeGreaterThan(dawnMinute());
+    for (const heures of [1, 12, 24]) jusquA(debut + heures * 60);
+    expect(nuits.sort()).toEqual(['anna', 'garde', 'meneur', 'second']);
   });
 });
 
@@ -415,6 +438,50 @@ describe('les minuteries d’une session', () => {
     const tous = { avant: true, apres: true, fin: true, ensuite: true };
     expect([o.partie.etat().flags, drapeaux(o, bande)]).toEqual([tous, tous]);
     expect(participants(o)).toEqual([0, undefined]);
+  });
+
+  it('commune, la partie sauvée et relue à chaque étape du tour qu’elle suspend finit au même monde que jouée d’un trait : son Test, son reste, l’entretien et la nuit des deux bandes, une fois chacun', () => {
+    preferenceDef('combat-cadence')!.set('manuel');
+    onTestFinished(() => preferenceDef('combat-cadence')!.set('auto'));
+    const unJour = { ...JEU_A_RESERVE, reglageDuTour: { ...REGLAGE, duree: MINUTES_PER_DAY } };
+    const issue = { kind: 'sequence', etapes: [lever('apres'), { kind: 'effet', effet: { type: 'delayedEffect', afterDays: 9, flow: lever('loin') } }] };
+    const jouer = (relue: boolean) => {
+      const s = session(E, [], () => {
+        effet(minuterie(60, { kind: 'sequence', etapes: [lever('avant'), { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, succes: issue, echec: issue }, lever('fin')] }));
+        effet(minuterie(60, lever('ensuite')));
+      }, unJour);
+      let o: PartieAuGroupe = s.o;
+      effet(minuterie(20 * MINUTES_PER_DAY, lever('a-marc')));
+      const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+      const malade = <H extends Combatant>(h: H): H => ({ ...h, nightmares: true, activeEffects: [effetDIvresseDeTest(1)] });
+      set({
+        party: get().party.map(malade),
+        compagnies: get().compagnies.map((c) => (c.id === s.bande ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: malade(m.heros) })) } : c)),
+      });
+      for (const siege of [0, 1]) tenirAuSiege(o, siege);
+      expect(geste(o, 'resoudreLeTour')).toBeNull();
+      const etapes: unknown[] = [];
+      while (o.partie.etat().pendingCascade) {
+        if (relue) {
+          const save = snapshotSave(o.partie.etat(), QUAND);
+          fermer(o);
+          o = relire(save, unJour);
+          ouvrirLaSession(o, 'Marc', 'Anna');
+          expect(geste(o, 'affecterLeParticipantAuSiege', 1, 1)).toBeNull();
+        }
+        const { participants, cursor } = o.partie.etat().pendingCascade!;
+        etapes.push([participants[cursor]?.kind, participants[cursor]?.participants?.map((r) => r.id)]);
+        avanceEtapeCascade(() => o.partie.etat());
+      }
+      return { etapes, drapeaux: [o.partie.etat().flags, drapeaux(o, s.bande)], minuteries: participants(o), numero: o.partie.etat().tourDeCampagne!.numero, monde: monde(o) };
+    };
+    const dUnTrait = jouer(false);
+    const tous = { avant: true, apres: true, fin: true, ensuite: true };
+    expect(dUnTrait).toMatchObject({ drapeaux: [tous, tous], minuteries: [0, undefined], numero: 2 });
+    expect(new Set(dUnTrait.etapes.map((e) => String(e))), 'chaque Test du tour, aux deux bandes').toEqual(new Set([
+      'jetDeTestDeScene,', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
+    ]));
+    expect(jouer(true)).toEqual(dUnTrait);
   });
 
   it('celle d’un joueur sans bande attend qu’il en retrouve une', () => {

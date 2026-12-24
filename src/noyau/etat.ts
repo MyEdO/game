@@ -1268,7 +1268,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     screen: 'menu',
     gameTime: debut,
     lastUpkeepDay: jour,
-    derniereAubeDeLaReserve: jour - 1,
+    derniereAubeDeLaReserve: jour,
     etatDeContagion: { fenetres: [], sources: [] },
     travelDayHours: { day: jour, foot: 0, mount: 0, marched: false },
     lastNightDay: jour,

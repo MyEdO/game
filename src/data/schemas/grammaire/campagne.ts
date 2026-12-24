@@ -198,8 +198,7 @@ export const ouvertureSchema = proseNommee(nommerChamps(z.strictObject({
   titre: z.string().min(1, 'titre vide.'),
   sousTitre: sousTitreOuvertureSchema.optional(),
   chapitre: z.string().optional(),
-  ambiance: z.enum(['veillee', 'parchemin']).optional(),
-}), { surtitre: { label: "surtitre" , texte: { regime: "designation"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" }, chapitre: { label: "chapitre" , texte: { regime: "designation"} }, ambiance: { label: "ambiance"  } }), 'narratif.ouverture.pitch');
+}), { surtitre: { label: "surtitre" , texte: { regime: "designation"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" }, chapitre: { label: "chapitre" , texte: { regime: "designation"} } }), 'narratif.ouverture.pitch');
 
 /** Une FIN de la campagne (#717, `ClotureBlock`), la première atteinte dans l'ordre de `narratif.clotures` fermant le
  *  chapitre (`termeDUneBande`) ; `pendantJours`, la tenue de `when` avant elle (`Jeu.finsTenues`) ; `perdue`, la bande qui

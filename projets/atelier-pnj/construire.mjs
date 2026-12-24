@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lireLesPaquets } from '../../scripts/source/projetLivre.mjs';
+import { chargerAssets } from '../../hotes/godot/asset/charger.mjs';
 import { construireUnePage } from '../../scripts/web/construire-une-page.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -19,5 +19,6 @@ if (import.meta.main) {
     titre: 'Atelier des PNJ',
     theme: 'atelier',
   });
-  writeFileSync(join(SORTIE, 'paquets.json'), JSON.stringify(await lireLesPaquets()));
+  const { PAQUETS_LUS } = await chargerAssets(["export { PAQUETS_LUS } from '/scripts/source/paquetsLus.mjs';"]);
+  writeFileSync(join(SORTIE, 'paquets.json'), JSON.stringify(PAQUETS_LUS));
 }

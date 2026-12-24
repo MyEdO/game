@@ -15,7 +15,6 @@ import {
   reponseDonnee,
   jetFigeRevele,
 } from './netOwnership';
-import { spectatorSeatOfModal } from './combatAuto';
 import { modalOwnerOf } from './modalArbiter';
 import { fermerLeSiege, seatOwns } from './sieges';
 import { setCadence, resetCadence } from '../engine/cadence';
@@ -144,24 +143,6 @@ describe('reponseDonnee et jetFigeRevele (#990) — le calendrier d’un Test op
   });
 });
 
-describe('spectatorSeatOfModal — le siège attendu sur la modale prioritaire', () => {
-  const defense = (over: Partial<Jeu>) => base({
-    pendingDefense: { attackerId: 'e1', defenderId: 'h2' } as Jeu['pendingDefense'],
-    pendingCascade: cascadeDeTest([{ id: 'd', jet: 'defense', kind: 'jetDeDefense', actorId: 'h2' }]),
-    ...over,
-  });
-
-  it('la Défense du héros de l’invité : l’hôte et le spectateur attendent le siège 1, l’invité aucun', () => {
-    expect(spectatorSeatOfModal(defense({}))).toBe(1);
-    expect(spectatorSeatOfModal(defense({ net: { ...base({}).net, mode: 'invite', mySeat: 1 } }))).toBeNull();
-    expect(spectatorSeatOfModal(defense({ net: { ...base({}).net, mode: 'invite', mySeat: 2 } }))).toBe(1);
-  });
-
-  it('solo, ou aucune modale : aucun siège attendu', () => {
-    expect(spectatorSeatOfModal(defense({ net: { ...base({}).net, mode: 'local' } }))).toBeNull();
-    expect(spectatorSeatOfModal(base({}))).toBeNull();
-  });
-});
 describe('possession réseau (netOwnership)', () => {
   it('sans modale : seul le propriétaire du combattant ACTIF agit', () => {
     const s = base({}); // actif = h1 (non attribué → hôte)

@@ -50,6 +50,8 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   recrues: readonly RecrueDuProfil<L>[];
   periode: number;
   recompense: TermeDeBareme;
+  /** Les recrues que la compagnie engage au plus à une période (`jouerLesToursDesCompagnies`) ; absent : une. MyEdO/game#5215 */
+  renforts?: number;
   /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne.ts`) ;
    *  absent : aucun. MyEdO/game#7632 */
   engins?: readonly IdDuJeu<'engin', L>[];
@@ -123,7 +125,7 @@ function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): Rai
 }
 
 /** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), engagée pour la faction `faction`, un effectif non
- *  entier, nul ou au-delà de ses recrues, chacune une place, une troupe non entière ou nulle, une période non entière ou non positive, un terme de récompense
+ *  entier, nul ou au-delà de ses recrues, chacune une place, une troupe non entière ou nulle, des renforts non entiers ou nuls, une période non entière ou non positive, un terme de récompense
  *  refusé (`refusDuTermeDeBareme`), un engin inconnu, des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
  *  (`allureRefusee`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null, faction?: Id<'faction'>): RaisonDuRefus | null {
@@ -132,6 +134,7 @@ export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte
   return p.recrues.map((r) => refusDeLaRecrue(r, cat, faction)).find((refus) => refus !== null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : { motif: 'profilEffectif', recrues: p.recrues.length, effectif: p.effectif })
     ?? (p.troupe === undefined || (Number.isInteger(p.troupe) && p.troupe >= 1) ? null : { motif: 'profilTroupe', troupe: p.troupe })
+    ?? (p.renforts === undefined || (Number.isInteger(p.renforts) && p.renforts >= 1) ? null : { motif: 'profilRenforts', renforts: p.renforts })
     ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : { motif: 'profilPeriode', periode: p.periode })
     ?? (enginInconnu === undefined ? null : { motif: 'enginInconnu' as const, id: enginInconnu })
     ?? refusDuTermeDeBareme(p.recompense)

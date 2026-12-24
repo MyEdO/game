@@ -278,6 +278,19 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
     }
   });
 
+  it('les renforts d’une même période prennent chacun leur homme à la garnison de leur lieu', () => {
+    const recruteurs = { ...RECRUTEURS, effectif: 3, renforts: 3, recrues: [...RECRUTEURS.recrues, ...RECRUTEURS.recrues] };
+    const o = partie({ [A]: garnison(5) }, { ...RESUMEES, profilsDeCompagnie: { ...RESUMEES.profilsDeCompagnie, recruteurs } } as never);
+    try {
+      const id = poserSous(o, 'Guilde', [], A, GUILDE, 'recruteurs');
+      o.partie.etat().avancerLeTemps(recruteurs.periode);
+      expect(o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map((m) => m.homme !== undefined)).toEqual([true, true, true]);
+      expect(auLieu(o, A)).toBe(2);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('l’IA ne marche pas sur un lieu dont la garde la surpasse sous le rapport de son profil', () => {
     const prudents = { ...RESUMEES, profilsDeCompagnie: { ...RESUMEES.profilsDeCompagnie, conquerants: { ...CONQUERANTS, ordres: { ...CONQUERANTS.ordres!, rapportMin: 0.5 } } } };
     for (const [n, but] of [[200, null], [0, D]] as const) {

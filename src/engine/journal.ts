@@ -420,6 +420,7 @@ type RefusPourLAuteur =
   | { motif: 'profilEffectif'; recrues: number; effectif: number }
   | { motif: 'profilTroupe'; troupe: number }
   | { motif: 'profilPeriode'; periode: number }
+  | { motif: 'profilRenforts'; renforts: number }
   | { motif: 'ordresPortee'; portee: number }
   | { motif: 'ordresSeuilDeRepli'; seuil: number }
   | { motif: 'ordresRapportMin'; rapport: number }

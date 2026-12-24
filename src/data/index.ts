@@ -1174,8 +1174,6 @@ export type GabaritDeCreature = EntreeDe<typeof creatureTemplatesDef>;
 export const creatureTemplates: readonly GabaritDeCreature[] = datasetDe<typeof creatureTemplatesDef>(creatureTemplatesJson);
 /** Les doctrines tactiques de l'IA de combat (`doctrines.json`, #5599). */
 export const doctrines = datasetDe<typeof doctrinesDef>(doctrinesJson);
-/** La doctrine d'id `id`, lue au registre vivant ; `undefined` hors du catalogue. */
-export const findDoctrineById = indexParId('doctrines', doctrines);
 export const books = datasetDe<typeof booksDef>(booksJson);
 const livreParId = indexParId('books', books);
 /** Résout un Livre par son `id` STABLE (cible de `source.book`) — `abbr`/`label` ne servent qu'à l'affichage. */
@@ -1519,7 +1517,6 @@ export function entreeDeCategorie(category: string, id: string): { id: string; l
   const entrees = suivreLeChemin(RACINES_VIVANTES[d.fichier], d.chemin) as readonly { id: string; label: string }[] | undefined;
   return entrees && indexParId(d.cle, entrees)(id);
 }
-export { categorieDeLaNiche } from './schemas/catalogue/libelles';
 /** Résout une entrée de dataset par (catégorie, `id`) — rendu/lookup des refs structurées. Une catégorie
  *  sans `case` se lit par la porte générique `entreeDeCategorie`. */
 export function findById(category: string, id: string): { label: string } | undefined {

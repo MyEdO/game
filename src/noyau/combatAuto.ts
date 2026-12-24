@@ -26,7 +26,6 @@ import { harmOfOps, spellTargetHarm } from './monde/aiSpellValue';
 import {
   pickActiveModalKey,
   modalOwnerOf,
-  voyageHubActive,
   autoPolicyOf,
   modaleActive,
   pendingOuvert,
@@ -50,7 +49,7 @@ import {
 import { fermetureHoteDeToutResoudre, stepInteraction } from './cascade';
 import type { HostJet } from './slotsDeJet';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FlowVerbs } from './flowVerbs';
-import { aiDriven, decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, withActingSeat } from './netOwnership';
+import { aiDriven, decidingSeat, detientLAutoriteDuJeu, seatInfluences, withActingSeat } from './netOwnership';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { porteurParId } from './monde/combatants';
 import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
@@ -500,8 +499,7 @@ function stepAutoResolved(s: Jeu, step: CascadeStep, siege: number): boolean {
 }
 
 /**
- * La modale ACTIVE va-t-elle être auto-résolue par le driver ? PURE (zéro effet) — lue par `ActiveModal`
- * pour NE PAS la rendre du tout (fini le flash de quelques ms en Rapide/Auto). On NE masque PAS : le BILAN
+ * La modale ACTIVE va-t-elle être auto-résolue par le driver ? PURE (zéro effet). Ne s'y résout PAS : le BILAN
  * d'une cascade voyage/nuit (le joueur veut voir le résumé), ni un vrai choix laissé au joueur (surincantation
  * ou Destin en Rapide), ni les fenêtres que l'autorité laisse au joueur.
  */
@@ -528,23 +526,6 @@ export function willAutoResolve(s: Jeu): boolean {
  *  n'a alors que le journal pour surface. */
 export function fenetreSansTemoin(s: Jeu, porteurId: string): boolean {
   return !tenuParUnHumain(s, porteurId) || willAutoResolve(s);
-}
-
-/**
- * SIÈGE ATTENDU sur la modale prioritaire, vu de ce siège — `null` : aucun (solo, aucune modale, modale du
- * hub de voyage, modale que le pilote d'auto-cadence résout seul, modale à tous `'*'`, ou modale de ce
- * siège). Décision UNIQUE que lisent la puce de spectateur de la modale et la bande d'attente de la console.
- * Vit ici, avec `willAutoResolve` qu'elle compose : `netOwnership` est importé par ce module.
- */
-export function spectatorSeatOfModal(s: Jeu): number | null {
-  if (s.net.mode === 'local') return null;
-  const key = pickActiveModalKey(s);
-  if (!key) return null;
-  if ((key === 'cascade' || key === 'repos') && voyageHubActive(s)) return null;
-  if (willAutoResolve(s)) return null;
-  const ownerId = modalOwnerOf(s);
-  if (ownerId === '*' || ownerId === null || ownsLocal(s, ownerId)) return null;
-  return siegeDe(s, ownerId);
 }
 
 /**

@@ -76,10 +76,10 @@ const sansOrdres = (liste: readonly Recrue[]): Profil => ({
 });
 
 /** Un profil aux buts `buts`, de toutes ses recrues `liste` et des francs-tireurs `enPlus`, hors de son
- *  effectif : une portée qui couvre la cité, et un repli sous la moitié de
+ *  effectif : ses pertes remplacées chaque semaine, une portée qui couvre la cité, et un repli sous la moitié de
  *  son effectif. Valeur d'adaptation MyEdO/game#5215 */
 const profil = (buts: NonNullable<Profil['ordres']>['buts'], liste: readonly Recrue[], enPlus: readonly Recrue[]): Profil => ({
-  ...sansOrdres(liste), recrues: [...liste, ...enPlus], ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2 },
+  ...sansOrdres(liste), recrues: [...liste, ...enPlus], renforts: liste.length, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2 },
 });
 
 /** Chaque bande : les buts de l'IA qui la mène, les francs-tireurs qu'elle engage à la suite, et la liste entière de ses recrues, son chef au premier rang, longue de son

@@ -5360,6 +5360,7 @@ export const fr = {
   'refus.profilTroupe': 'troupe nulle ou non entière : {troupe}',
   'refus.profilEffectif': 'effectif hors de 1 à {recrues} recrues ou non entier : {effectif}',
   'refus.profilPeriode': 'période non entière ou non positive : {periode}',
+  'refus.profilRenforts': 'renforts nuls ou non entiers : {renforts}',
   'refus.ordresAllure': 'allure hors des heures de route par jour de la carte ou non entière : {heures}',
   'refus.ordresPortee': 'portée des ordres non finie ou non positive : {portee}',
   'refus.ordresPoids': 'poids du but {but} négatif ou non fini : {poids}',

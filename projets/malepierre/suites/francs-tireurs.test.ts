@@ -7,7 +7,7 @@ import {
 import { minutesParSemaine } from '../../../src/engine/clock';
 import type { GameOp } from '../../../src/engine/ops';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
-import { fromBrass } from '../../../src/engine/money';
+import { formatMoney, fromBrass } from '../../../src/engine/money';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import type { Combatant } from '../../../src/engine/types';
 import { contratDe, francTireur } from '../../../src/engine/gages';
@@ -107,6 +107,9 @@ describe('les fiches des francs-tireurs', () => {
       ['gladiateur-a-louer', 'gladiateur'], ['ogre-a-louer', undefined], ['halfling-a-louer', 'chasseur'], ['mage-a-louer', 'sorcier'], ['chevalier-solitaire', undefined],
       ['eclaireur-elfe', 'eclaireur'], ['tueur-de-trolls-a-louer', 'tueur'], ['aenur', 'duelliste'], ['johann-le-surin', undefined],
     ]);
+    // LDB 75 l.5 ; CRB 101 l.13 : 24 fois le Statut d'un Chevalier (Argent 5) et d'un Tueur à gages (Argent 4) ; HOW 05 l.7
+    expect(venus.filter((h) => !h.career).map((h) => [h.creatureId, formatMoney(contratDe(h, actorStatus(h, CATALOGUE), CATALOGUE).semaine)]))
+      .toEqual([['ogre-a-louer', '6 CO'], ['chevalier-solitaire', '6 CO'], ['johann-le-surin', '4 CO 16/–']]);
     expect(venus.find((h) => h.creatureId === 'mage-a-louer')!.spells).toEqual(['choc', 'flechette']);
     expect(s.possessions.filter((p) => p.nature === 'bete')).toEqual([]);
     for (const h of venus) {

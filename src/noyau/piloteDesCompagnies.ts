@@ -2,7 +2,7 @@
  * LE PILOTE DES COMPAGNIES DE L'IA (MyEdO/game#5214, design v3 D4) : à l'entretien de l'horloge, chaque compagnie pilotée
  * joue un tour par période échue depuis son dernier tour (`jouerLesToursDesCompagnies`). Un tour reçoit d'abord la
  * récompense de sa période, un fait du monde (l'op `px`, `jouerLesOpsDuMonde`), puis son pilote joue par les seuls verbes
- * du joueur (`jouerPourLIA`) : il engage la première recrue manquante que le recrutement admet, puis fait suivre son plan à
+ * du joueur (`jouerPourLIA`) : il engage les recrues manquantes que le recrutement admet, une par renfort de son profil, puis fait suivre son plan à
  * chaque membre (`suivreLePlanDuHeros`). Une compagnie de départ naît à son effectif par la même porte
  * (`engagerLEffectifDeDepart`), comme les candidats qu'un lieu présente au groupe (`offrirDesRecrues`).
  */
@@ -243,20 +243,15 @@ function leveUneRecrue(s: ReturnType<Get>, compagnie: IdDeCompagnie): boolean {
   return estUnLieuDeSaFaction(s, c, c.position.lieu) && hommesAMobiliser(s, c) > 0;
 }
 
-/** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : sous l'effectif de
- *  `p`, francs-tireurs non comptés, s'il lève une recrue (`leveUneRecrue`), il engage la première recrue manquante
- *  (`recruesManquantes`) hors les francs-tireurs, à l'effectif le premier franc-tireur manquant, que le
- *  recrutement admet (`engagerLaRecrue`, sous le marqueur du tour), puis fait suivre son plan à chaque membre vivant, à son siège. Il ne lit
- *  que l'état (`lire`) et ne joue que les verbes du joueur (`jouer`). */
-function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, tour: number): void {
-  const graine = battleRng().graine();
-  const vivants = vivantsDe(lire(), compagnie);
-  if (leveUneRecrue(lire(), compagnie)) {
-    const cat = lire().catalogue;
-    const complet = vivants.filter((h) => !francTireur(h, cat)).length >= p.effectif;
-    recruesManquantes(p, vivants, cat).some((r) => estFrancTireur(r, cat) === complet && engagerLaRecrue(lire, jouer, compagnie, p, r, graine, `${tour}`));
-  }
-  for (const { id } of vivantsDe(lire(), compagnie)) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));
+/** Engage un renfort à la compagnie `compagnie` sous le profil `p`, à son tour daté `tour`, si elle en lève un
+ *  (`leveUneRecrue`) : sous l'effectif de `p`, francs-tireurs non comptés, la première recrue manquante (`recruesManquantes`)
+ *  hors les francs-tireurs, à l'effectif le premier franc-tireur manquant, que le recrutement admet (`engagerLaRecrue`, sous
+ *  le marqueur du tour) ; faux : personne ne s'engage. */
+function engagerUnRenfort(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, tour: number): boolean {
+  if (!leveUneRecrue(lire(), compagnie)) return false;
+  const vivants = vivantsDe(lire(), compagnie), cat = lire().catalogue;
+  const complet = vivants.filter((h) => !francTireur(h, cat)).length >= p.effectif;
+  return recruesManquantes(p, vivants, cat).some((r) => estFrancTireur(r, cat) === complet && engagerLaRecrue(lire, jouer, compagnie, p, r, battleRng().graine(), `${tour}`));
 }
 
 /** La récompense `recompense` de la compagnie `compagnie` (l'op `px` de son terme de barème), un fait du monde joué sur
@@ -271,7 +266,9 @@ export function recompenserLaCompagnie(get: Get, set: Set, compagnie: IdDeCompag
 }
 
 /** Les tours dus des compagnies pilotées : pour chacune, un tour par période échue depuis `dernierTour`, qui avance d'une
- *  période AVANT le tour qu'il date (un verbe du tour qui fait passer le temps ne rejoue pas la même période) ; chaque
+ *  période AVANT le tour qu'il date (un verbe du tour qui fait passer le temps ne rejoue pas la même période) : la récompense
+ *  de la période, les renforts de son profil (`ProfilDeCompagnie.renforts`, `engagerUnRenfort`), chacun un homme de son lieu
+ *  (`mobiliser`), puis le plan suivi par chaque membre vivant, à son siège, par les seuls verbes du joueur ; chaque
  *  recrue que le tour engage loge au lieu de sa compagnie (`logerLaCompagnieASonLieu`). Le tour ne
  *  se joue que s'il est jouable (`tourJouable`), relu avant chaque tour : sinon ce tour et les suivants, de toutes les
  *  compagnies, attendent l'entretien suivant, leur date gardée. */
@@ -287,10 +284,16 @@ export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
       const dernierTour = pilotage.dernierTour + profil.periode;
       set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...pilotage, dernierTour } })) }));
       recompenserLaCompagnie(get, set, id, profil.recompense);
-      const avant = new Set(effectifDeLaCompagnie(get(), id).map((h) => h.id));
-      jouerLePilote(get, (acteurId, geste) => jouerPourLIA(get, acteurId, geste), id, profil, dernierTour);
-      const recrues = effectifDeLaCompagnie(get(), id).map((h) => h.id).filter((m) => !avant.has(m));
-      if (recrues.length) mobiliser(get, set, id);
+      const membres = () => effectifDeLaCompagnie(get(), id).map((h) => h.id);
+      const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);
+      const avant = new Set(membres());
+      for (let n = 0; n < (profil.renforts ?? 1); n++) {
+        const nombre = membres().length;
+        if (!engagerUnRenfort(get, jouer, id, profil, dernierTour)) break;
+        if (membres().length > nombre) mobiliser(get, set, id);
+      }
+      for (const h of vivantsDe(get(), id)) jouer(h.id, (actions) => actions.suivreLePlanDuHeros(h.id));
+      const recrues = membres().filter((m) => !avant.has(m));
       logerLaCompagnieASonLieu(get, set, id, recrues);
     }
   }

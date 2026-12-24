@@ -763,7 +763,7 @@ export const CONCEPTS: readonly Concept[] = [
     // `formeNarratif` sous la clé OPTIONNELLE `ouverture`.
     signatures: [
       { sig: 'pitch,titre', statut: 'cible' },
-      { sig: 'pitch,titre+…', statut: 'cible', note: '`surtitre`, `sousTitre`, `chapitre`, `ambiance` et `source` sont OPTIONNELS au schéma : ce que la projection replie en `+…` est la part facultative de la porte, pas une divergence' },
+      { sig: 'pitch,titre+…', statut: 'cible', note: '`surtitre`, `sousTitre`, `chapitre` et `source` sont OPTIONNELS au schéma : ce que la projection replie en `+…` est la part facultative de la porte, pas une divergence' },
     ],
     noyau: ['titre', 'pitch'],
   },

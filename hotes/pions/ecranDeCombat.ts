@@ -456,14 +456,14 @@ function garderLActifEnVue(anime = false) {
 }
 
 /** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
- *  dans le champ (`ouvertureDuPlateau`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise des
- *  pions. */
+ *  dans ce que le champ montre (`basDegage`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise
+ *  des pions. */
 function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }: SolDuCombat, zoom: ReturnType<typeof zoomDuChamp>) {
-  const champ = cadrePlateau.parentElement!;
-  const { emprise, k: ouverture } = ouvertureDuPlateau([...cadrePlateau.querySelectorAll<HTMLElement>('.pions > .pion')].map(piedDe), { largeur: champ.clientWidth, hauteur: champ.clientHeight }, { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES });
+  const champ = cadrePlateau.parentElement!, hauteur = basDegage(champ);
+  const { emprise, k: ouverture } = ouvertureDuPlateau([...cadrePlateau.querySelectorAll<HTMLElement>('.pions > .pion')].map(piedDe), { largeur: champ.clientWidth, hauteur }, { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES });
   const k = zoom.cadrer(ouverture);
   champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - champ.clientWidth / 2;
-  champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - champ.clientHeight / 2;
+  champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - hauteur / 2;
 }
 
 /** L'échelle du plateau à l'écran. */

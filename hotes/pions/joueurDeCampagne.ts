@@ -97,7 +97,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let engagee = !!reprise;
     // La faction regardée à l'écran du choix (`factionAChoisir`), l'id de son entité.
     let regardee: string | undefined;
-    // Quitter une création entamée attend une réponse, quand la partie ne s'est pas encore gardée.
+    // Vrai tant que quitter perdrait une création entamée, hors de toute sauvegarde : la page demande une réponse.
     let abandon = false;
     const retirees = avisDesRetraits(stockage, projet);
     let fermerLeLieu: Jeu | null = null;

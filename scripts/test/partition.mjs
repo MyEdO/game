@@ -471,15 +471,16 @@ const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).d
  *  des jobs `suite 1/3`..`suite 3/3` de la course 48190788691 (2026-12-09, PR #6564). Paramètre de
  *  BANC (#5037) : les 52 fichiers portent 4 198 s des 7 390 s de la suite ; sous la tête précédente, les parties en tenaient
  *  2 071, 3 074 et 2 245 s, sous celle-ci 2 467, 2 496 et 2 426 s. Committée, jamais rapatriée au moment de trancher : les K jobs tranchent la même partition.
+ *  La page de Malepierre, réécrite le 2026-12-23, porte sa mesure locale du 2026-12-24, un worker.
  *  Une durée périmée ne coûte que de l'équilibre ; elle se relève au mémo `durees-ci.json` (`rapatrierDureesCi`). */
 export const TETE_DE_LA_SUITE = Object.freeze({
   'src/carte-field-editability-guard.test.ts': 370_633,
   'src/scene-field-editability-guard.test.ts': 340_050,
-  'projets/malepierre/suites/page.test.ts': 248_849,
   'src/eslint-ordre-total-et-purete.test.ts': 204_569,
   'src/data/field-consumers.test.ts': 161_002,
   'projets/malepierre/suites/recette.test.ts': 155_730,
   'src/compendium-field-editability-guard-1.test.ts': 126_775,
+  'projets/malepierre/suites/page.test.ts': 117_906,
   'src/compendium-field-editability-guard-11.test.ts': 116_404,
   'src/narratif-field-editability-guard.test.ts': 114_179,
   'projets/chroniques/suites/page.test.ts': 106_749,

@@ -647,8 +647,7 @@ Deux clés du bloc narratif encadrent un chapitre. Sans `ouverture`, la campagne
 sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
 
 - **`ouverture`** (`OuvertureBlock`, `src/data/schemas/defs-scenes/narratif.ts`) : `surtitre?`, `titre`,
-  `sousTitre?`, `chapitre?`, `pitch` (Markdown), `source?`, `ambiance?` (`veillee` | `parchemin`,
-  défaut `veillee`). `chargerLeProjet` la pose dans `pendingOuverture` **après** `lancerLaScene` (qui remet
+  `sousTitre?`, `chapitre?`, `pitch` (Markdown), `source?`. `chargerLeProjet` la pose dans `pendingOuverture` **après** `lancerLaScene` (qui remet
   l'état à l'init), que tient la fenêtre `ouverture` (`src/noyau/modalArbiter.ts`). Le `pitch`
   est verbatim quand `source` est posé (règle stricte 5) ; sans `source`, texte maison (fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`) ;
   affiché par l'écran Godot `ouverture`. Un pitch sourcé se vérifie au fichier `Source/` — garde transverse sur tout paquet livré qui déclare un `source`

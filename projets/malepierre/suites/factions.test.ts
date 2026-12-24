@@ -289,6 +289,34 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
       semaine(o);
       expect(attitudes(o, bande)).toEqual(paix);
     }, 60_000);
+
+  it('n’écrit que leur avis sur les quatre bandes qu’ils peuvent laisser en paix, quel que soit celui d’avant', () => {
+    const o = ouvrirLaCampagne(3, ['peaux-vertes']);
+    parties.push(o);
+    for (const libre of ['fosse', 'quartier-pauvre']) tenir(o, libre, null);
+    const paires = BANDES.flatMap((de) => BANDES.filter((envers) => envers !== de).map((envers) => [de, envers] as const));
+    const ENPAIX = paires.filter(([de, envers]) => MATRICE[BANDES.indexOf(de)]![BANDES.indexOf(envers)] === 'n' && SIGMARITES.some((f) => f === de));
+    expect(ENPAIX).toHaveLength(6);
+    const avis = () => paires.map(([de, envers]) => [de, envers, (o.partie.etat().attitudes as Readonly<Record<string, Readonly<Record<string, string>>>>)[de]?.[envers]]);
+    for (const attitude of ['allie', 'neutre', 'rival', 'hostile', 'guerre'] as const) {
+      jouerLesOps(o, ...paires.map(([de, envers]): GameOp => ({ op: 'poserAttitude', faction: { id: faction(de).id }, relation: { faction: { id: faction(envers).id }, attitude } })));
+      semaine(o);
+      expect(avis(), attitude).toEqual(paires.map(([de, envers]) => [de, envers, ENPAIX.some(([d, e]) => d === de && e === envers) ? 'neutre' : attitude]));
+    }
+  }, 60_000);
+
+  it('marcher dans la Fosse ne le joue pas une fois la campagne ouverte : la semaine seule le relit', () => {
+    const marcher = (ouverte: boolean) => {
+      const o = ouvrirLaCampagne(3, ['peaux-vertes']);
+      parties.push(o);
+      leverLaBande(o, 1);
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: 'campagne-ouverte', value: ouverte }]) });
+      expect(o.partie.entrer({ scene: sceneDuPaquet('quartier-fosse') }).issue).toBe('appliquee');
+      o.partie.etat().deplacerLeGroupe({ x: 5, y: 4 });
+      return attitudes(o, 'bande-de-mordheim');
+    };
+    expect([marcher(true), marcher(false)]).toEqual([[undefined, undefined], ['neutre', 'neutre']]);
+  }, 60_000);
 });
 
 describe('une espèce que la bande n’admet pas', () => {

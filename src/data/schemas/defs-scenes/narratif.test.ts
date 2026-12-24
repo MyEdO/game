@@ -26,7 +26,7 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
     expect(parserSousCatalogue(narratifSchema, vide, catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('une ouverture COMPLÈTE parse (surtitre/sousTitre/chapitre/source/ambiance optionnels)', () => {
+  it('une ouverture COMPLÈTE parse (surtitre/sousTitre/chapitre/source optionnels)', () => {
     const r = parserSousCatalogue(narratifSchema, {
       ...vide,
       ouverture: {
@@ -35,7 +35,6 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
         sousTitre: { texte: 'Tome 1' },
         chapitre: 'Chapitre 1',
         source: { book: 'ennemi-dans-l-ombre', page: 12, note: 'EDO 01 l.5' },
-        ambiance: 'veillee',
       },
     }, catalogueDuProcessus());
     expect(r.success).toBe(true);
@@ -54,10 +53,6 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
     const vide2 = parserSousCatalogue(narratifSchema, { ...vide, ouverture: { titre: 'x', pitch: '' } }, catalogueDuProcessus());
     expect(vide2.success).toBe(false);
     expect(JSON.stringify(vide2.error?.issues)).toContain('pitch');
-  });
-
-  it('une ambiance hors des deux strates connues est refusée', () => {
-    expect(parserSousCatalogue(narratifSchema, { ...vide, ouverture: { ...ouverture, ambiance: 'aurore' } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('une clôture `flag` parse ; un kind INCONNU et un kind non évaluable hors combat sont refusés', () => {

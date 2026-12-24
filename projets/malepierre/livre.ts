@@ -2,7 +2,12 @@
  *  table des ruines et ses fouilles, les factions, les francs-tireurs, les plans des recrues et le prix de la malepierre, tout en donnée (`Livre`, `src/data/schemas/catalogue/composition.ts`). */
 import type { JeuOuvert } from '../../src/hote/partie';
 import { composerLeJeu } from '../../src/hote/catalogue';
-import { entreeDe, findCreatureById, type Id } from '../../src/noyau';
+import {
+  entreeDe,
+  findCreatureById,
+  type Id,
+  type Money,
+} from '../../src/noyau';
 import { garanti } from '../../src/lib/garanti';
 
 /** Un éclat de malepierre ramassé, et l'Exposition de la main qui le prend. LDB 19 l.51 ; CRB 043 l.35 */
@@ -132,18 +137,21 @@ const toutesSauf = (...servies: Bande[]) => IDS_DES_BANDES.filter((id) => !servi
 /** Les bandes que servent le chevalier, l'éclaireur elfe et le tueur nain. */
 const HONORABLES = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'repurgateurs'] as const;
 
-/** Ce qu'un franc-tireur a de propre : sa solde en couronnes quand sa fiche n'a pas de carrière, ses sorts, son service d'une
+/** Ce qu'un franc-tireur a de propre : sa solde de la semaine quand sa fiche n'a pas de carrière, ses sorts, son service d'une
  *  seule bataille, son engagement sans prime, son sexe quand son profil ne le dit pas. */
-type PropreAuFranc = { solde?: number; sorts?: readonly Id<'spell'>[]; sansRenouvellement?: true; sansPrime?: true; sexe?: 'F' };
+type PropreAuFranc = { solde?: Money; sorts?: readonly Id<'spell'>[]; sansRenouvellement?: true; sansPrime?: true; sexe?: 'F' };
+
+/** Les soldes d'un engagé d'Argent 5 et d'Argent 4, et celle d'un ogre. LDB 75 l.5 ; CRB 101 l.13 ; CRB 018 l.1605 ; HOW 05 l.7 */
+const ARGENT_5 = couronnes(6), ARGENT_4 = { gold: 4, silver: 16, brass: 0 }, SOLDE_D_UN_OGRE = couronnes(6);
 
 /** Les francs-tireurs : leur nom, le profil du bestiaire dont ils sont, les factions qu'ils refusent, puis ce
  *  qui leur est propre (`PropreAuFranc`). Valeurs d'adaptation MyEdO/game#5215 */
 const FRANCS_TIREURS = [
   ['gladiateur-a-louer', 'Gladiateur', 'humain', ['morts-vivants', 'clan-eshin'], {}],
-  ['ogre-a-louer', 'Ogre', 'ogre', ['clan-eshin'], { solde: 5 }],
+  ['ogre-a-louer', 'Ogre', 'ogre', ['clan-eshin'], { solde: SOLDE_D_UN_OGRE }],
   ['halfling-a-louer', 'Archer halfling', 'halfling', ['clan-eshin', 'morts-vivants', 'culte-des-possedes', 'peaux-vertes'], {}],
   ['mage-a-louer', 'Mage', 'humain', ['repurgateurs', 'soeurs-de-sigmar', 'peaux-vertes'], { sorts: ['choc', 'flechette'] }],
-  ['chevalier-solitaire', 'Chevalier solitaire', 'chevalier', toutesSauf(...HONORABLES), { solde: 6 }],
+  ['chevalier-solitaire', 'Chevalier solitaire', 'chevalier', toutesSauf(...HONORABLES), { solde: ARGENT_5 }],
   ['eclaireur-elfe', 'Éclaireur elfe', 'elfe-haut-et-sylvain', toutesSauf(...HONORABLES), {}],
   ['tueur-de-trolls-a-louer', 'Tueur de trolls', 'nain', toutesSauf(...HONORABLES), {}],
 ] as const;
@@ -151,9 +159,9 @@ const FRANCS_TIREURS = [
 /** Les francs-tireurs célèbres, un seul de chacun au monde, dans la même forme. Valeurs d'adaptation MyEdO/game#5215 */
 const CELEBRES = [
   ['aenur', 'Aenur, l’épée du crépuscule', 'elfe-haut-et-sylvain', ['clan-eshin', 'culte-des-possedes', 'morts-vivants', 'peaux-vertes'], { sansRenouvellement: true }],
-  ['johann-le-surin', 'Johann le Surin', 'tueur-a-gages', ['clan-eshin', 'culte-des-possedes', 'morts-vivants'], { solde: 6 }],
+  ['johann-le-surin', 'Johann le Surin', 'tueur-a-gages', ['clan-eshin', 'culte-des-possedes', 'morts-vivants'], { solde: ARGENT_4 }],
   ['bertha-bestraufrung', 'Bertha Bestraufrung', 'humain', toutesSauf('soeurs-de-sigmar'), { sansPrime: true, sexe: 'F' }],
-  ['veskit', 'Veskit', 'assassin', toutesSauf('clan-eshin'), { solde: 6 }],
+  ['veskit', 'Veskit', 'assassin', toutesSauf('clan-eshin'), { solde: ARGENT_4 }],
 ] as const;
 
 /** La prime d'un franc-tireur et d'un célèbre, en semaines de ses gages. Valeurs d'adaptation MyEdO/game#5215 */
@@ -169,7 +177,7 @@ const ficheDuFrancTireur = <I extends string>([id, label, base, refuse, { solde,
     trappings: trappings.filter((x) => !('nature' in x)), spells: sorts ? [...sorts] : spells,
     ...(appearance ? { appearance: { ...appearance, ...(sexe ? { sex: sexe } : {}) } } : {}), ...(followsCharacterRules ? { followsCharacterRules } : {}),
     embauche: {
-      ...(sansPrime ? {} : { semaines }), refuse: refuse as readonly Id<'faction'>[] as Id<'faction'>[], ...(solde ? { weekly: couronnes(solde) } : {}),
+      ...(sansPrime ? {} : { semaines }), refuse: refuse as readonly Id<'faction'>[] as Id<'faction'>[], ...(solde ? { weekly: solde } : {}),
       ...(sansRenouvellement ? { sansRenouvellement } : {}),
     },
   } as const;

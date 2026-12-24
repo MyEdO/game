@@ -4,6 +4,7 @@
  * (`evDuGeste`). Un gain d'Avantage calculé au geste est émis, et son annulation aussi. LDB 13 l.106, l.118 ; LDB 14 l.61 ;
  * LDB 15 l.35-37 ; LDB 17 l.25, l.59 ; LDB 62 l.298-300
  */
+import { doctrines } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -41,6 +42,7 @@ const arme = (id: string, categorie: 'melee' | 'distance'): ArmeDuBanc => ({
 } as ArmeDuBanc);
 
 const catalogue = catalogueDeTest({
+  'doctrines.json': doctrines,
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', ref: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond d’Avantage en BI', ref: 'LDB 14 l.197', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },

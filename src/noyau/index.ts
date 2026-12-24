@@ -961,7 +961,6 @@ export {
   composantsOfferts,
   gesteDAchatDuSort,
   partieEnCours,
-  refusDEngager,
   refusDeRecruter,
   refusDeLancer,
   refusDeMettreEnReserve,

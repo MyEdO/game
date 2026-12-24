@@ -33364,10 +33364,10 @@
      "facing": "N"
     },
     {
-     "id": "linge-tendu-etal-2",
+     "id": "portant-etal-2",
      "kind": "prop",
      "decor": {
-      "id": "linge-tendu"
+      "id": "portant-costumes"
      },
      "pos": {
       "x": 20,
@@ -134927,10 +134927,10 @@
      "facing": "N"
     },
     {
-     "id": "linge-tendu-etal-8",
+     "id": "portant-etal-8",
      "kind": "prop",
      "decor": {
-      "id": "linge-tendu"
+      "id": "portant-costumes"
      },
      "pos": {
       "x": 14,
