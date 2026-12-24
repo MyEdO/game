@@ -391,6 +391,9 @@ export function placeAssiseDe(prop: PropData, primitive: PropPrimitive): PropSea
  *  catalogue. */
 const SANS_PLACES: readonly PropSeatSlot[] = [];
 
+/** La hauteur (m) à partir de laquelle une pièce n'occupe plus la case qu'elle surplombe. */
+export const AU_DESSUS_DES_TETES_M = 2;
+
 /** Cache d'empreintes dérivées, de niveau CATALOGUE (au plus une recette × 4 caps par échelle jouée),
  *  jamais de niveau scène : l'empreinte d'un TYPE ne dépend d'aucune instance.
  *  Clé COMPOSÉE des DEUX données dont le résultat dépend, chacune par IDENTITÉ de référence (patron
@@ -405,7 +408,8 @@ const empreintesDerivees = new WeakMap<PropVolumeRecipe, WeakMap<readonly PropSe
 /**
  * EMPREINTE DÉRIVÉE d'un décor à recette : les cases que son CORPS occupe une fois TOURNÉ au cap de
  * l'instance — `w` = étendue en x arrondie au supérieur (plancher 1), `h` idem en y. Les SIÈGES sont
- * exclus du corps (`placeAssiseDe`) : la case qu'un tabouret effleure reste traversable, sinon les
+ * exclus du corps (`placeAssiseDe`), comme ce qui passe tout entier au-dessus des têtes (un houppier) :
+ * la case qu'un tabouret effleure reste traversable, sinon les
  * abords d'une table ronde seraient murés par ses propres tabourets.
  *
  * C'est l'empreinte qui TOURNE : une table 2×1 au cap E occupe 1×2. La dérivation dépend de l'ÉCHELLE
@@ -427,7 +431,7 @@ export function empreinteDeriveeDuProp(prop: PropData, orientation: OrientationD
   const cle = `${angleDuDecor(orientation)}|${mpt}`;
   const connue = parCap.get(cle);
   if (connue) return connue;
-  const corps = emprisePlanTournee(prop, orientation, (primitive) => !placeAssiseDe(prop, primitive));
+  const corps = emprisePlanTournee(prop, orientation, (primitive) => !placeAssiseDe(prop, primitive) && empriseLocaleM(primitive).bas < AU_DESSUS_DES_TETES_M);
   // LE site de conversion mètres → cases de ce module (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
   const enCases = (metres: number): number => Math.max(1, Math.ceil(metres / mpt - 1e-9));
   const val = corps ? { w: enCases(corps.x1 - corps.x0), h: enCases(corps.y1 - corps.y0) } : UNE_CASE;
