@@ -23,6 +23,8 @@ export function fromBrass(pa: number): Money {
   r -= silver * PA_PER_SC;
   return { gold, silver, brass: r };
 }
+/** Le montant `gold`, en couronnes, fractions comprises, en monnaie (`fromBrass`). */
+export const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
 /** Les montants `montants`, en sous de cuivre par clé, en monnaie (`fromBrass`). */
 export function fromBrassParCle(montants: Readonly<Record<string, number>>): Record<string, Money> {
   return Object.fromEntries(Object.entries(montants).map(([cle, brass]) => [cle, fromBrass(brass)]));

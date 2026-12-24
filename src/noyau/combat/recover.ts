@@ -8,8 +8,9 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSour
 import type { TestDesigne } from '../../engine/skills';
 import { auDRRequis, type JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
+import { issuesSelonLaTaille } from '../../engine/combat';
 import { isOutOfAction, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
-import { appliquerLesOps, type GameOp } from '../../engine/ops';
+import { applyOps, type GameOp } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -18,7 +19,8 @@ import { oppositionDeLEtape } from '../cascade';
 import type { Get } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import type { CascadeRoll, CascadeStep } from '../pendings';
-import { monoStep, rollSansPilote } from '../rollSeam';
+import { monoStep } from '../rollSeam';
+import { jetSansPorteur } from '../testSansFenetre';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { rollFrozenOpposedAttacker } from './triggeredTest';
@@ -105,7 +107,7 @@ export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: stri
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
     ...(!tentative.success && tentative.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1 }] : []),
   ];
-  return ops.length ? appliquerLesOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue, source: geste }) : [];
+  return ops.length ? applyOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue, source: geste }) : [];
 }
 
 /** L'étape du Test qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
@@ -118,13 +120,15 @@ export function etapeDeRecuperation(
   const cat = get().catalogue;
   const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat), etat, 'Test de récupération admis');
   const entrave = rt.opposition;
+  const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
+  const selonLaTaille = source && issuesSelonLaTaille(source, porteur, cat);
   const aT = entrave && (entrave.value !== undefined
-    ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
-    : rollFrozenOpposedAttacker(garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), 0, cat));
+    ? { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
+    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   return monoStep({
     ...carte, actor: porteur, ligne: { test: rt.teste }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
-    meta: { ...carte.meta, etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } : {}) },
+    meta: { ...carte.meta, etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) } } : {}) },
   }, cat);
 }
 

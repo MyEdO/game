@@ -199,9 +199,10 @@ Au moindre doute, **lire le \`.md\` et citer**
   texte ANGLAIS verbatim, extraction Marker paginée, découpe \`scripts/raw/decoupes/<id>.json\`.
   - **${abbr('archives-de-l-empire-3')}** (*Archives of the Empire, Volume III*) = \`${dir('archives-de-l-empire-3')}\` —
     périmètre : **Entreprises** (ch.I, fichiers 05-21 : fondation, créanciers, intérêts, Expansion, table
-    d'Événements d'Entreprise, types dont *Criminal Gang* et ses *Turf Wars*) — Atlas \`docs/raw/4e/entreprises.md\`.
-    Le reste (ch.II armures, ch.III-V cultes de Handrich, dieux mineurs et Rhya, ch.VI familiers, ch.VII Altdorf,
-    ch.VIII canalisation alternative, ch.IX PNJ) = hors périmètre de #5224, citable par passage.
+    d'Événements d'Entreprise, types dont *Criminal Gang* et ses *Turf Wars*) — Atlas \`docs/raw/4e/entreprises.md\` ;
+    **armures** (ch.II, fichiers 22-27, #7468) — Atlas \`docs/raw/4e/combat.md\`. Le reste (ch.III-V cultes de
+    Handrich, dieux mineurs et Rhya, ch.VI familiers, ch.VII Altdorf, ch.VIII canalisation alternative, ch.IX PNJ)
+    = hors périmètre de #5224, citable par passage.
   - **${abbr('deft-steps-light-fingers')}** (*Deft Steps, Light Fingers*) = \`${dir('deft-steps-light-fingers')}\` —
     périmètre : **crime organisé** (ch.IV « Organised Crime », fichiers 056-067 : *Running a Gang*, *Criminal Events*, *Large Scale Crime*) —
     Atlas \`docs/raw/4e/crime-organise.md\` ; et **chasse** (ch.VIII, fichiers 121-132) —
@@ -232,7 +233,7 @@ Au moindre doute, **lire le \`.md\` et citer**
   - **${abbr('corsairs-of-captain-flariel')}** (*The Corsairs of Captain Flariel*) = \`${dir('corsairs-of-captain-flariel')}\` — donnée seule, par passage : profils de corsaires et leur navire (fichiers 05-20), Traits et Talents (24).
   - **${abbr('night-parade')}** (*The Night Parade*) = \`${dir('night-parade')}\` — donnée seule, par passage : gabarits et profils de morts-vivants (fichiers 05-20), charrettes à cadavres (23).
   - **${abbr('warband-of-bayl')}** (*The Warband of Bayl of Many Eyes*) = \`${dir('warband-of-bayl')}\` — donnée seule, par passage : Guerrier du Chaos de Nurgle et Destrier du Chaos (fichiers 06-07), gabarits du Chaos (08-12, 15-16), Marque de Nurgle (17), profils de la bande (19-22), Talents et Traits (25).
-  - **${abbr('reikland-miscellanea')}** (*Reikland Miscellanea*) = \`${dir('reikland-miscellanea')}\` — **recueil** : ses chapitres reprennent des livrets parus à part. Aucune donnée ne le cite ; une réf vise le livret d'origine.
+  - **${abbr('reikland-miscellanea')}** (*Reikland Miscellanea*) = \`${dir('reikland-miscellanea')}\` — **recueil** : ses chapitres reprennent des livrets parus à part, et une réf vise le livret d'origine, sauf pour la magie de village (fichier 48), version corrigée de *Blood and Bramble* : donnée seule, par passage.
   - Scénarios VO, donnée seule et par passage : **${abbr('aventures-a-ubersreik-3')}** \`${dir('aventures-a-ubersreik-3')}\`, **${abbr('feast-of-blood')}** \`${dir('feast-of-blood')}\`, **${abbr('skarok-and-a-hard-place')}** \`${dir('skarok-and-a-hard-place')}\`, **${abbr('skeleton-crew')}** \`${dir('skeleton-crew')}\`, **${abbr('spirit-of-mondstille')}** \`${dir('spirit-of-mondstille')}\`.
 - **Tomes de campagne (règles ponctuelles)** : **${abbr('mort-sur-le-reik')}** (T2 base) — statblocs (\`creatures.json\`) ;
   **${abbr('pouvoir-derriere-le-trone')}** (T3 base) — 1 entrée de compétence (\`skills.json\`). Admis par l'arbitrage 2026-07-10, chaque

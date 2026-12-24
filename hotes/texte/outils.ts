@@ -15,6 +15,9 @@ export type Lecture = (typeof LECTURES)[number];
 /** Les gestes d'un appel de `jouer`, au plus. */
 export const GESTES_PAR_APPEL = 40;
 
+/** Le geste de l'hôte qui rend au tour de campagne la visite de site ouverte. MyEdO/game#7230 */
+export const RENDRE_LA_VISITE = 'rendreLaVisite';
+
 /** Le dossier des parties, à la racine du dépôt (ignoré de git) : une partie est un fichier `<nom>.jsonl`. */
 export const DOSSIER_DES_PARTIES = '.hote-texte';
 
@@ -111,6 +114,7 @@ export function outils({ scenarios, campagnes, cadences, coeurs }: Enumerations)
         'Joue une SUITE de gestes sur la partie, dans l’ordre ; chaque geste appliqué s’écrit au fichier. Un geste est',
         'un verbe du noyau, {"verbe":"<nom>","args":[…],"siege":0} : une offre de la barre de l’actif se joue par le verbe qu’elle déclare (`lire` {"quoi":"offres"} donne le geste de chacune, `lire` {"quoi":"offres","id":…} ceux de ses candidats) ; la ligne « verbes » de la vue donne la signature de ceux de la fenêtre qui tient la main, et l’id d’étape (pid) qu’ils attendent ; tout autre verbe du noyau se joue aussi (`lire` {"quoi":"verbes","id":"<morceau>"}).',
         '`args` est le tableau des arguments, contrôlé contre le type du verbe : un point s’écrit {"x":3,"y":6}, `null` saute un argument optionnel, une porte se désigne par son id. `siege` joue un verbe au nom d’un siège.',
+        `Une affaire du tour de campagne s’ouvre d’elle-même et se joue par les mêmes gestes : une rencontre se rend au tour à la fin du combat, une visite par le geste de l’hôte {"verbe":"${RENDRE_LA_VISITE}"}, une fois le site quitté.`,
         `Le premier geste refusé arrête la suite : rien de lui ne s’écrit, la réponse dit combien sont passés, et pourquoi. Une seule vue à la fin. Au plus ${GESTES_PAR_APPEL} gestes.`,
         'Une offre qui vise arme une intention : le clic du champ la commet sur sa cible (ligne « champ » de la vue, un id de la ligne « cibles » ou une case). Le premier clic d’une case montre l’aperçu, le même clic le confirme.',
         'Exemple, une offre qui vise, sa cible, le jet de la fenêtre, son dé posé à 11, et sa confirmation : {"gestes":[{"verbe":"<verbe de l’offre qui vise>","args":[…]},{"verbe":"<clic du champ>","args":["<cible>"]},{"verbe":"<jet>"},{"verbe":"<pose du dé>","args":[11]},{"verbe":"<confirmation>"}]}, chaque nom lu à `lire` {"quoi":"offres"} et aux lignes « champ », « cibles » et « verbes ».',

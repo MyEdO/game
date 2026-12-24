@@ -32,8 +32,8 @@ const RULE = 'magie-vdm-incantation';
 afterEach(() => resetRule(RULE));
 
 /** Porteurs de variante du catalogue — DÉRIVÉS de la donnée (une curation de plus entre seule). */
-const CARRIERS = (spells as unknown as { id: string; variants?: unknown[] }[])
-  .filter((s) => s.variants?.length).map((s) => s.id).sort();
+const CARRIERS = (spells as unknown as { id: string; variants?: { when: { rule?: string } }[] }[])
+  .filter((s) => s.variants?.some((v) => v.when.rule === RULE)).map((s) => s.id).sort();
 
 /** Sorcier de Shyish : Langue (Magick) + Focalisation, de quoi faire un vrai Test d'Incantation. */
 const sorcier = (): Combatant =>
@@ -56,7 +56,7 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
     ]);
     for (const id of CARRIERS) {
       const v = findSpellById(id)!.variants!;
-      expect(v.map((x) => x.when.rule), id).toEqual([RULE]);
+      expect(v.flatMap((x) => x.when.rule ?? []), id).toEqual([RULE]);
       expect(v[0].source?.book, id).toBe('vents-de-la-magie');
     }
   });
@@ -66,7 +66,7 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
     const porteur = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
     porteur.variants[0].missile = false; // `missile` n'est pas résolu → le schéma le rejette
     expect(parserSousCatalogue(spellsSchema, [porteur], catalogueDuProcessus()).success).toBe(false);
-    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'source', 'cn', 'duration', 'effects']);
+    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'source', 'cn', 'duration', 'effects', 'contactALaMain']);
   });
 
   it('chaque variante ne déclare que des champs de la liste blanche', () => {

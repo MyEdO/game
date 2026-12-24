@@ -1,11 +1,14 @@
 /**
  * `joinery` du POC d'Ubersreik (`joinery.js`), porté sur l'atelier injecté (conception V2a-1 § 3.1) : croisée
- * (`windowAt`), porte cintrée (`archedDoor`), retour étroit (`narrow`), travée de rue (`bay`), rive et pignon (`verge`),
- * écu (`comet`), lanterne murale (`lantern`), enseigne peinte (`fascia`). Le rôle et l'origine des pièces sont ceux que l'appelant rattache ; `canvasRoof` est injecté comme au POC.
+ * (`windowAt`), porte (`poseDesPortes`), retour étroit (`narrow`), travée de rue (`bay`), rive et pignon (`verge`),
+ * écu (`comet`), lanterne murale (`lantern`), enseigne peinte (`fascia`), auvent de bardeaux (`auvent`). Le rôle et l'origine des pièces sont ceux que l'appelant rattache ; `canvasRoof` est injecté comme au POC.
  */
-import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
-import { NB_PANS_CINTRE } from './charniere';
+import { type AtelierDeBati, type PointDeBati } from './atelier';
 import type { Plan } from './lot';
+import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
+import { fenetreDuRez, poseDesFenetres, type PoseDeFenetre } from './modelesDeFenetre';
+import { poseDesPortes } from './modelesDePorte';
+import type { MaisonMarchande } from './maison';
 
 export type Onglet = { profondeur: number; avance: number; bout: boolean };
 type RiveTracee = { debut: Onglet; fin: Onglet; planches: boolean };
@@ -14,25 +17,25 @@ export interface InjectionDeMenuiserie {
   canvasRoof(x: number, y: number, z: number, w: number, drop: number, reach: number, stripes: number, tint: number): void;
 }
 
+/** Les modèles qu'une maison impose à ses fenêtres et à ses auvents. */
+type ModelesDuLogis = Pick<MaisonMarchande, 'fenetres' | 'auvents'>;
+
 export interface Menuiserie {
-  windowAt(x: number, y: number, z: number, w: number, h: number, paint: number, seed?: number, open?: boolean): void;
-  fenetreCintree: Menuiserie['windowAt'];
-  archedDoor(x: number, z: number, r: number, spring: number, c: number, stain?: number): void;
-  narrow(w: number, story: number, floors: number, h: number, seed: number): void;
+  windowAt: PoseDeFenetre;
+  fenetreCintree: PoseDeFenetre;
+  porteDeFacade: ReturnType<typeof poseDesPortes>;
+  narrow(w: number, story: number, floors: number, h: number, seed: number, modeles?: ModelesDuLogis): void;
   /** `toile` faux : sans le bloc d'auvent de boutique (toile, chevrons, aisseliers, lisse), quand le côté porte un `auvent`. */
-  bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market?: boolean, toile?: boolean): void;
-  verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean): void;
+  bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market?: boolean, toile?: boolean, modeles?: ModelesDuLogis): void;
+  verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean, fenetres?: ModelesDuLogis['fenetres']): void;
   comet(u: number, y: number, z: number, width: number, colour: number, plain?: boolean): void;
-  lantern(x: number, y: number, z: number): void;
-  /** `fascia` de `joinery.js` : cadre, liteaux et panneau de la matière `enseigne-peinte:<words>`, que l'hôte peint. */
-  fascia(x: number, y: number, z: number, w: number, h: number, words: string, paint: number): void;
+  lantern: ReturnType<typeof poseDesLanternes>;
+  /** L'auvent de bardeaux, de `chute` et de `portee` données. */
+  auvent: ReturnType<typeof poseDesAuvents>;
+  fascia: ReturnType<typeof poseDesEnseignesPeintes>;
 }
 
 export const LARGEUR_MIN_BAIE = 0.5;
-export const DEBORD_APPUI = 0.435 / 2;
-const RETOMBEE = 0.196, EPAISSEUR = 0.063;
-export const BAS_APPUI = RETOMBEE + EPAISSEUR / 2;
-export const DEBORD_LINTEAU = 0.205 / 2;
 
 /** Place disponible entre les deux chevrons, linteau et appui compris. */
 export function baieDePignon(profil: readonly { p: Plan; y: number }[], j: number, h: number) {
@@ -48,137 +51,14 @@ export function baieDePignon(profil: readonly { p: Plan; y: number }[], j: numbe
 }
 
 export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenuiserie): Menuiserie {
-  const { box, cyl, face, panel, hoop } = atelier;
+  const { box, face, panel } = atelier;
   const PI = Math.PI, { sin, cos, hypot } = Math;
   const wood = 0x875b3e, dark = 0x523726, pale = 0xc6ac88, iron = 0x55493e, gold = 0xc28b46;
   const sides = [-1, 1];
+  const porteDeFacade = poseDesPortes(atelier);
+  const { windowAt, fenetreCintree, vitreCintree } = poseDesFenetres(atelier);
+  const lantern = poseDesLanternes(atelier), fascia = poseDesEnseignesPeintes(atelier), auvent = poseDesAuvents(atelier);
   const rod = (a: PointDeBati, b: PointDeBati, w: number, d: number, color = wood, mat = 'ash') => atelier.rod(a, b, w, d, color, mat);
-
-  function vitreCintree(a: number, b: number, front: number, radius: number, wh: number, glow: number, timber: number) {
-    const spring = b + wh - radius;
-    panel('lattice', glow, a, b, front + 0.065, radius * 2, spring - b, 1, 1 - radius / wh);
-    const p = (angle: number, r: number, d: number): PointDeBati => [a + r * cos(angle), spring + r * sin(angle), front + d];
-    const N = 7;
-    for (let f = 0; f < N; f++) {
-      const A = (f * PI) / N, B = ((f + 1) * PI) / N;
-      const paneTop: PointDeBati[] = [p(A, radius, 0.065), p(B, radius, 0.065), [a, spring, front + 0.065]];
-      face('lattice', glow, paneTop, 1, 1, 0, 0, paneTop.map(([X, Y]) => [0.5 + (X - a) / (radius * 2), (Y - b) / wh]));
-      face('ash', timber, [p(A, radius, 0.129), p(B, radius, 0.129), p(B, radius + 0.105, 0.129), p(A, radius + 0.105, 0.129)], 0.132, 0.071);
-      face('ash', dark, [p(A, radius, 0.04), p(B, radius, 0.04), p(B, radius, 0.129), p(A, radius, 0.129)], 0.105, 0.071);
-    }
-  }
-
-  const couleurDeVitre = (seed: number) => seed % 4 === 0 ? 0x51483e : 0xffcb88;
-
-  function fenetreCintree(x: number, y: number, z: number, w: number, h: number, paint: number, seed = 1, open = true) {
-    const rayon = w / 2, bas = y - h / 2, jambage = h - rayon, milieu = bas + jambage / 2;
-    vitreCintree(x, bas, z + 0.053, rayon, h, couleurDeVitre(seed), paint);
-    for (const s of sides) {
-      box(x + s * (rayon + 0.045), milieu, z + 0.142, 0.112, jambage + 0.119, 0.169, 'ash', paint);
-      box(x, milieu + s * jambage / 2, z + 0.142, w + 0.18, 0.094, 0.16, 'ash', paint);
-    }
-    box(x, milieu, z + 0.167, 0.078, jambage, 0.111, 'ash', paint);
-    appuiEtVolets(x, milieu, z, w, jambage, paint, seed, open);
-  }
-
-  function windowAt(x: number, y: number, z: number, w: number, h: number, paint: number, seed = 1, open = true) {
-    const t = w / 2, l = h / 2;
-    box(x, y, z + 0.04, w + 0.21, h + 2 * DEBORD_LINTEAU, 0.12, 'ash', dark);
-    const n = Math.max(1, Math.round(w / 0.78)), step = w / n;
-    for (let i = 0; i < n; i++) {
-      const u = x - t + step * (i + 0.5);
-      panel('lattice', couleurDeVitre(seed), u, y - l, z + 0.118, step, h);
-      if (i) box(u - step * 0.5, y, z + 0.167, 0.078, h + 0.08, 0.111, 'ash', wood);
-    }
-    for (const s of sides) {
-      box(x + t * s, y, z + 0.142, 0.082, h + 0.119, 0.169, 'ash', wood);
-      box(x, y + s * l, z + 0.138, w + 0.135, 0.094, 0.18, 'ash', wood);
-      box(x, y + l * s, z + 0.21, w + 0.186, 0.032, 0.062, 'ash', 0xb08a5e);
-    }
-    box(x, y + 0.166 * h, z + 0.139, w + 0.04, 0.066, 0.132, 'ash', dark);
-    appuiEtVolets(x, y, z, w, h, paint, seed, open);
-  }
-
-  function appuiEtVolets(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, open: boolean) {
-    const t = w / 2, l = h / 2;
-    box(x, y - l - 0.11, z + 0.132, w + 2 * DEBORD_APPUI, 0.142, 0.456, 'stone', pale);
-    box(x, y - l - RETOMBEE, z + 0.106, w + 0.286, EPAISSEUR, 0.323, 'stone', 0xd9c4a4);
-    if (!open) return;
-    for (const s of sides) {
-      const theta = 0.15 + 0.36 * (0.5 + 0.5 * sin(seed * 19 + s * 1.7)), breadth = Math.min(t + 0.05, 0.65);
-      const point = (u: number, v: number, o = 0): PointDeBati => [
-        x + s * (t + 0.067 + u * cos(theta) - o * sin(theta)),
-        y + v,
-        z + 0.15 + u * sin(theta) + o * cos(theta),
-      ];
-      for (let j = 0; j < 4; j++) {
-        const u = ((j + 0.5) * breadth) / 4;
-        const hue = patine(paint, 0.93 + 0.085 * sin(j * 4 + s * seed));
-        const a = point(u, -l), b = point(u, l);
-        const A = point(u - breadth * 0.12, -l), B = point(u + breadth * 0.12, -l), C = point(u + breadth * 0.12, l), D = point(u - breadth * 0.12, l);
-        face('ash', hue, [A, B, C, D], breadth * 0.24, h * 0.65);
-        if (j === 3) rod(a, b, breadth * 0.22, 0.054, paint);
-      }
-      for (const v of [-l + 0.148, l - 0.148]) {
-        rod(point(0, v, 0.035), point(breadth, v, 0.035), 0.092, 0.047, dark);
-        rod(point(-0.071, v, 0.067), point(breadth * 0.76, v, 0.067), 0.041, 0.039, 0x645346, 'iron');
-        for (const t of [0.09, 0.41]) if (t < breadth) box(...point(t, v, 0.092), 0.028, 0.028, 0.022, 'iron', gold);
-      }
-      rod(point(0.049, -l + 0.18, 0.018), point(breadth - 0.045, l - 0.18, 0.018), 0.077, 0.041, paint);
-    }
-  }
-
-  function archedDoor(x: number, z: number, r: number, spring: number, c: number, stain = wood) {
-    const debut = atelier.pieces.length;
-    const border = 0.244;
-    const arc = (a: number, R: number, d: number): PointDeBati => [x + R * cos(a), spring + R * sin(a), z + d];
-    const n = NB_PANS_CINTRE;
-    for (let j = 0; j < n; j++) {
-      const a = (j * PI) / n, b = a + PI / n;
-      const top = r + border + (j === 7 ? 0.108 : 0.022 * sin(j * 7)), Z = 0.337 + 0.027 * sin(j * 13) + (j === 7 ? 0.072 : 0);
-      const col = patine(c, 0.87 + 0.16 * cos(j * 22.87));
-      face('stone', 0x604e40, [arc(a, r - 0.032, 0.055), arc(b, r - 0.032, 0.055), arc(b, r + border, 0.055), arc(a, r + border, 0.055)], 0.13, 0.14);
-      face('stone', col, [arc(a + 0.005, r, Z), arc(b - 0.005, r, Z), arc(b - 0.005, top, Z), arc(a + 0.005, top, Z)], 0.14, 0.16);
-      for (const R of [top, r]) face('stone', col, [arc(a, R, 0.017), arc(b, R, 0.017), arc(b, R, Z), arc(a, R, Z)], 0.16, 0.19);
-      for (const t of [a + 0.005, b - 0.005]) face('stone', col, [arc(t, r, 0.018), arc(t, r, Z), arc(t, top, Z), arc(t, top, 0.018)], 0.156, 0.183);
-      face('ash', dark, [[x, spring, z + 0.097], arc(a, r, 0.097), arc(b, r, 0.097)]);
-    }
-    panel('ash', 0x38211b, x, 0, z + 0.097, r * 2, spring);
-    for (const s of sides) {
-      for (let j = 0; j < 6; j++) {
-        const h = spring / 6, w = border + 0.052 * (j % 2);
-        box(x + s * (r + w * 0.5), h * (j + 0.5), z + 0.146, w, h - 0.014, 0.371 + 0.018 * sin(j * 4 + s), 'stone', c, 1.46);
-      }
-      for (const y of [0.23, spring - 0.03]) box(x + s * (r + 0.138), y, z + 0.129, 0.364, 0.152, 0.531, 'stone', pale);
-    }
-    for (let j = 0; j < 11; j++) {
-      const X = (i: number) => -r + (2 * r * i) / 11;
-      const p = (u: number, v: number): PointDeBati => [x + u, v, z + 0.102];
-      const a = X(j) + 0.005, b = X(j + 1) - 0.005, H = (u: number) => spring + Math.sqrt(r * r - u * u);
-      const tone = patine(stain, 0.9 + 0.17 * Math.sin(j * 31.7));
-      face('ash', tone, [p(a, 0), p(b, 0), p(b, H(b)), p(a, H(a))], 0.098, 1.35);
-    }
-    for (const t of [0.49, spring - 0.22]) {
-      const left = x - r;
-      box(x - 0.18, t, z + 0.139, 2 * r - 0.33, 0.084, 0.057, 'iron', iron);
-      cyl(left + 0.051, t - 0.096, z + 0.178, 0.038, 0.203, 'iron', iron);
-      for (let u = 0; u < 5; u++) box(left + 0.118 + u * r * 0.32, t, z + 0.177, 0.032, 0.036, 0.023, 'iron', gold);
-      for (const s of sides) rod([x + 0.11, t, z + 0.146], [x + r * 0.62, t + 0.148 * s, z + 0.146], 0.045, 0.044, iron, 'iron');
-    }
-    const u = x + r * 0.55;
-    box(u, 1.19, z + 0.143, 0.166, 0.286, 0.067, 'iron', iron);
-    hoop(u, 1.127, z + 0.212, 0.088, gold, 0.016);
-    box(u, 1.225, z + 0.192, 0.057, 0.058, 0.099, 'iron', gold);
-    for (let i = 0; i < 2; i++) {
-      const talon = Math.max(0.054, z - 0.081 + i * 0.015), nez = z + 0.859 - i * 0.315;
-      box(x, 0.039 + i * 0.091, (talon + nez) / 2, 2 * r + 0.57 - i * 0.14, 0.094, nez - talon, 'stone', pale, 1.87);
-    }
-    atelier.marquerSeuil(x, z, 2 * r, spring + r, debut, { naissance: spring });
-    for (let i = debut; i < atelier.pieces.length; i++) {
-      const piece = atelier.pieces[i];
-      if (piece.faces[0].mat !== 'stone') piece.vantail = true;
-    }
-  }
 
   function comet(u: number, y: number, z: number, width: number, colour: number, plain = false) {
     const profile: Plan[] = [[-0.42, 0.51], [0, 0.6], [0.42, 0.51], [0.39, -0.07], [0.28, -0.35], [0, -0.61], [-0.28, -0.35], [-0.39, -0.07]];
@@ -212,14 +92,14 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     }
   }
 
-  function narrow(w: number, story: number, floors: number, h: number, seed: number) {
+  function narrow(w: number, story: number, floors: number, h: number, seed: number, { fenetres }: ModelesDuLogis = {}) {
     const timber = [0x66442d, 0x56372a, 0x7d5031][seed % 3];
     const colour = [0x455448, 0x7a3d2c, 0x3e5057, 0x69573d][seed % 4];
     const half = w * 0.5 - 0.096;
     const hasDoor = w > 3.01 && seed % 3 === 0;
     box(0, 0.224, 0.056, w - 0.04, 0.448, 0.184, 'stone', pale);
-    if (hasDoor) archedDoor(0, 0.09, 0.65, 1.77, pale, colour);
-    else if (w > 2.31) windowAt(0, 1.653, 0.095, Math.min(w * 0.425, 1.51), 1.102, colour, seed, false);
+    if (hasDoor) porteDeFacade(seed % 2 ? 'coupee' : 'linteau', { x: 0, z: 0.09, largeur: 1.16, hauteur: 2.1, pierre: pale, bois: colour });
+    else if (w > 2.31) windowAt(0, 1.653, 0.095, Math.min(w * 0.425, 1.51), 1.102, colour, seed, false, fenetreDuRez(fenetres));
     for (const s of sides) box(s * half, h / 2, 0.095, 0.135, h, 0.203, 'ash', timber);
     for (let i = 1; i < floors; i++) {
       const y = story * i + 0.23, top = i === floors - 1 ? h : y + story;
@@ -230,7 +110,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
           rod([a, y + 0.107, 0.067], [s * 0.55, top - 0.097, 0.067], 0.121, 0.133, timber);
         }
       }
-      if (w > 2.28) windowAt(0, story * i + 1.695, 0.109, 0.816, 1.19, colour, seed + i, w > 3.35 && (seed + i) % 3 !== 0);
+      if (w > 2.28) windowAt(0, story * i + 1.695, 0.109, 0.816, 1.19, colour, seed + i, w > 3.35 && (seed + i) % 3 !== 0, fenetres);
       else {
         panel('lattice', (seed + i) % 3 ? 0xb89264 : 0x493c30, 0, story * i + 1.115, 0.1, 0.699, 1.145);
         box(0, story * i + 1.062, 0.129, 1.032, 0.094, 0.302, 'ash', timber);
@@ -239,7 +119,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     }
   }
 
-  function bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market = false, toile = true) {
+  function bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market = false, toile = true, { fenetres, auvents }: ModelesDuLogis = {}) {
     const L = x - w / 2;
     const plaster = [0xe8c69e, 0xd19b6b, 0xeee4ca, 0xd0c3a9, 0xc37854, 0xc4b698][seed % 6];
     const paint = [0x675549, 0x825049, 0x3e6258, 0x775236, 0x78442f, 0x506355, 0x655737][seed % 7];
@@ -252,7 +132,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     const wall = ['fieldstone', 'mortar', 'clay', 'mortar', 'stone'][seed % 5];
     box(x, H * 0.5, 0.063, w - 0.012, H, 0.107, wall, 0xc9b79e, wall === 'clay' ? 2.97 : 3.794);
     box(x, 0.238, 0.09, w - 0.018, 0.448, 0.244, 'stone', 0x908371, 1.94);
-    archedDoor(door, 0.125, dw, 1.87 - 0.13 * (seed % 3), 0xc9b89d, paint);
+    porteDeFacade(shop ? 'vitree' : (['linteau', 'cintree', 'coupee'] as const)[seed % 3], { x: door, z: 0.125, largeur: 2 * dw, hauteur: 2.2, pierre: 0xc9b89d, bois: paint });
     const model = seed % 4;
     if (model === 1 && shop) {
       box(wx, 1.603, 0.238, glassW + 0.241, 1.794, 0.49, 'ash', post);
@@ -265,13 +145,16 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
       for (const s of sides) rod([wx + s * glassW * 0.36, 0.246, 0.116], [wx + s * glassW * 0.36, 0.832, 0.802], 0.116, 0.123, post);
       if (toile && !market && (model === 2 || model === 3)) {
         const awning = glassW + 0.841;
-        canvasRoof(wx, 2.951, 0.131, awning, 0.414, 1.423, 7, paint);
-        for (const s of sides) {
-          const u = wx + s * (awning * 0.5 - 0.16);
-          rod([u, 2.007, 0.143], [u, 2.476, 1.461], 0.068, 0.068);
-          box(u, 2.519, 0.884, 0.087, 0.085, 1.472, 'ash', wood);
+        if (auvents === 'bardeaux') auvent(wx, 2.951, 0.131, awning, 0.52, 1.3);
+        else {
+          canvasRoof(wx, 2.951, 0.131, awning, 0.414, 1.423, 7, paint);
+          for (const s of sides) {
+            const u = wx + s * (awning * 0.5 - 0.16);
+            rod([u, 2.007, 0.143], [u, 2.476, 1.461], 0.068, 0.068);
+            box(u, 2.519, 0.884, 0.087, 0.085, 1.472, 'ash', wood);
+          }
+          box(wx, 2.489, 1.518, awning, 0.089, 0.092, 'ash', post);
         }
-        box(wx, 2.489, 1.518, awning, 0.089, 0.092, 'ash', post);
       }
     }
     for (const s of sides) box(x + s * (w / 2 - 0.078), H * 0.5, 0.132, 0.155, H, 0.197, 'ash', post);
@@ -367,6 +250,10 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
         const glow = variant < 3 ? 0x483e30 : variant % 2 ? 0xffc475 : 0xf3cb8b;
         const arch = oriel || (merchant && (seed + j * 2) % 4 === 1) || (artisan && variant === 5);
         const twin = ww > 1.003 && arch;
+        if (fenetres && !oriel) {
+          (arch ? fenetreCintree : windowAt)(u, b + wh / 2, z, ww, wh, paint, seed + k + j, span > ww + 1.191, fenetres);
+          continue;
+        }
         if (arch) {
           const n = twin ? 2 : 1;
           for (let pane = 0; pane < n; pane++) {
@@ -447,7 +334,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     }
   }
 
-  function verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean) {
+  function verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean, fenetres?: ModelesDuLogis['fenetres']) {
     // le côté p → q du profil court de +len/2 (p) à −len/2 (q) au repère du côté ; un seul sommet intérieur : le pignon
     const p = profil[0].p, q = profil[profil.length - 1].p;
     const abscisse = (s: Plan) => len * 0.5 - ((s[0] - p[0]) * (q[0] - p[0]) + (s[1] - p[1]) * (q[1] - p[1])) / len;
@@ -490,7 +377,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
       box(0, h, z, len, 0.177, 0.322, 'ash', oak);
       for (let j = 1; j < profil.length - 1; j++) {
         const baie = baieDePignon(profil, j, h);
-        if (baie && !sansFenetres) windowAt(abscisse(profil[j].p), baie.bas + baie.hauteur / 2, z + 0.057, baie.largeur, baie.hauteur, oak, seed, false);
+        if (baie && !sansFenetres) windowAt(abscisse(profil[j].p), baie.bas + baie.hauteur / 2, z + 0.057, baie.largeur, baie.hauteur, oak, seed, false, fenetres);
       }
       return;
     }
@@ -510,35 +397,8 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof }: InjectionDeMenui
     box(x, y - rise * 0.197, offset + 0.041, 0.135, rise * 0.39, 0.193, 'ash', oak);
     const v = sill + wh + 0.121;
     box(x, v, offset + 0.064, Math.min(span * 1.41, wid + 1.452), 0.162, 0.224, 'ash', oak);
-    if (!sansFenetres) windowAt(x, sill + wh * 0.5, offset + 0.068, wid, wh, 0x694932, seed, seed % 3 === 1 && span > wid + 0.25);
+    if (!sansFenetres) windowAt(x, sill + wh * 0.5, offset + 0.068, wid, wh, 0x694932, seed, seed % 3 === 1 && span > wid + 0.25, fenetres);
   }
 
-  /** joinery.js — lantern. */
-  function lantern(x: number, y: number, z: number) {
-    rod([x, y + 0.56, z], [x, y + 0.56, z + 0.72], 0.055, 0.066, iron, 'iron');
-    rod([x, y + 0.17, z], [x, y + 0.56, z + 0.46], 0.046, 0.048, iron, 'iron');
-    const axe = z + 0.619, noir = 0x312c29, laiton = 0xa57a42;
-    cyl(x, y + 0.295, axe, 0.014, 0.272, 'iron', iron);
-    hoop(x, y + 0.264, axe, 0.043, laiton, 0.01);
-    cyl(x, y + 0.196, axe, 0.031, 0.04, 'iron', noir, 0.02);
-    cyl(x, y + 0.12, axe, 0.15, 0.08, 'iron', noir, 0.045, 8);
-    cyl(x, y + 0.101, axe, 0.133, 0.023, 'iron', laiton, 0.14, 8);
-    cyl(x, y - 0.176, axe, 0.103, 0.285, 'glow', 0xffb358, 0.103, 8);
-    for (let i = 0; i < 8; i++) {
-      const angle = i * PI / 4;
-      cyl(x + 0.105 * cos(angle), y - 0.18, axe + 0.105 * sin(angle), 0.009, 0.288, 'iron', noir, 0.009, 6);
-    }
-    cyl(x, y - 0.197, axe, 0.122, 0.026, 'iron', laiton, 0.128, 8);
-    cyl(x, y - 0.245, axe, 0.04, 0.052, 'iron', noir, 0.125, 8);
-    cyl(x, y - 0.27, axe, 0.018, 0.029, 'iron', noir, 0.036, 8);
-  }
-
-  /** `fascia` de `joinery.js`, sa géométrie : la toile peinte de `words` est la matière `enseigne-peinte:<words>` de l'hôte. */
-  function fascia(x: number, y: number, z: number, w: number, h: number, words: string, paint: number) {
-    box(x, y, z, w + 0.096, h + 0.083, 0.152, 'ash', paint, 1.7);
-    for (const s of sides) box(x, y + s * (h * 0.5 + 0.053), z, w + 0.184, 0.072, 0.237, 'ash', dark);
-    panel(`enseigne-peinte:${words}`, 0xffffff, x, y - h / 2, z + 0.081, w, h);
-  }
-
-  return { windowAt, fenetreCintree, archedDoor, narrow, bay, verge, comet, lantern, fascia };
+  return { windowAt, fenetreCintree, porteDeFacade, narrow, bay, verge, comet, lantern, auvent, fascia };
 }

@@ -1,12 +1,15 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { LISTES_DU_TERRAIN, refusDesCourbes, type ListeDuTerrain } from '../../data/schemas/grammaire/terrain';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { villeSchema } from '../../data/schemas/defs-scenes/ville';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { doublonDeVille, messageDuDoublon } from '../../lib/doublonsDeVille';
 import { nextEntityId } from '../../lib/entityId';
+import { tableTotale } from '../../lib/tableTotale';
 import { buildScene } from '../../noyau/mapSpec';
 import { lireEmprises } from '../../noyau/monde/bati/tracerEmprise';
+import type { Scene } from '../../noyau/monde/scene';
 import { herosDeScenario } from '../test-scenarios/_heros';
 import type { TestScenario } from '../test-scenarios/_shared';
 
@@ -23,6 +26,8 @@ export function lireVille(brut: unknown, cat: Catalogue) {
   if (!estUnRang(heroStart.x, dimensions.w) || !estUnRang(heroStart.y, dimensions.h)) throw new Error('Le départ du groupe est hors du plan de la ville.');
   const doublon = doublonDeVille(ville.secteurs);
   if (doublon) throw new Error(messageDuDoublon(doublon));
+  const refus = refusDesCourbes(ville.secteurs.flatMap((s) => s.courbesDeNiveau ?? []));
+  if (refus) throw new Error(refus);
   return ville;
 }
 
@@ -45,6 +50,7 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
       const batiments = secteurs.flatMap((s) => s.batiments ?? []);
       const quais = secteurs.flatMap((s) => s.quais ?? []);
       const pontons = secteurs.flatMap((s) => s.pontons ?? []);
+      const terrain = tableTotale(LISTES_DU_TERRAIN, (liste) => secteurs.flatMap((s): readonly unknown[] => s[liste] ?? [])) as Pick<Scene, ListeDuTerrain>;
       const decors = parserSousCatalogue(sceneEntitySchema.array(), secteurs.flatMap((s) => s.decors), cat);
       if (!decors.success) throw decors.error;
       // buildScene pose le départ après les entités et lui donnerait un autre id en cas de collision.
@@ -57,7 +63,7 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
       const { dimensions: { w, h }, heroStart: { x, y }, ...scene } = ville.scene;
       return {
         party,
-        scene: buildScene({ ...scene, size: [w, h], heroStart: [x, y], emprises, batiments, quais, pontons, entities: decors.data }, cat),
+        scene: buildScene({ ...scene, size: [w, h], heroStart: [x, y], emprises, batiments, quais, pontons, ...terrain, entities: decors.data }, cat),
       };
     },
   };

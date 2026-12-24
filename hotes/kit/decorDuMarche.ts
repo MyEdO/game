@@ -2,33 +2,7 @@
  * Les trois arches, les lumières reprennent la composition de commerce/commerce.js.
  * Les coordonnées des décors sont celles de la toile 1707 × 780, cadrée dans l'écran de service. */
 import { hasard } from './peinture';
-
-type Attributs = Record<string, string | number>;
-type Etapes = [number, string, number?][];
-interface Forme { tag: string; attrs: Attributs; enfants: (Forme | string)[] }
-
-/** Dessin statique, sans dépendance au DOM. Les attributs sont les seules constantes du dessin. */
-function el(parent: Forme, tag: string, attrs: Attributs = {}): Forme {
-  const enfant = { tag, attrs, enfants: [] };
-  parent.enfants.push(enfant);
-  return enfant;
-}
-
-function tracer({ tag, attrs, enfants }: Forme): string {
-  const attributs = Object.entries(attrs).map(([k, v]) => ` ${k}="${v}"`).join('');
-  return enfants.length
-    ? `<${tag}${attributs}>${enfants.map(e => typeof e === 'string' ? e : tracer(e)).join('')}</${tag}>`
-    : `<${tag}${attributs}/>`;
-}
-
-function lumiere(defs: Forme) {
-  function grad(id: string, stops: Etapes, attrs: Attributs = { x1: 0, y1: 0, x2: 0, y2: 1 }, type = 'linearGradient') {
-    const g = el(defs, type, { id, ...attrs });
-    for (const [offset, couleur, alpha] of stops) el(g, 'stop', { offset, 'stop-color': couleur, 'stop-opacity': alpha ?? 1 });
-  }
-  const radial = (id: string, stops: Etapes, attrs = { cx: .5, cy: .5, r: .5 }) => grad(id, stops, attrs, 'radialGradient');
-  return { grad, radial };
-}
+import { el, lumiere, tracerSous, type Forme } from './traceDeDecor';
 
 const ballot = (g: Forme, x: number, y: number, w = 70, h = 42, fill = '#8f8468') => {
   el(g, 'rect', { x, y: y - h, width: w, height: h, rx: 9, fill });
@@ -208,11 +182,8 @@ export function decorDuMarche(port: boolean): string {
     xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 1280 720', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true',
   }, enfants: [] };
   const defs = el(cadre, 'defs');
-  const { grad, radial } = lumiere(defs);
-  for (const d of port ? [8] : [2, 4]) {
-    const flou = el(defs, 'filter', { id: 'f' + d, x: '-40%', y: '-40%', width: '180%', height: '180%' });
-    el(flou, 'feGaussianBlur', { stdDeviation: d });
-  }
+  const { grad, radial, flous } = lumiere(defs);
+  flous(port ? [8] : [2, 4]);
   radial('vignette', [[.5, '#000', 0], [.82, '#000', .4], [1, '#000', .8]], { cx: .5, cy: .44, r: .74 });
   grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const toile = el(cadre, 'svg', { width: 1280, height: 720, viewBox: '0 0 1707 780', preserveAspectRatio: 'xMidYMid slice' });
@@ -221,6 +192,5 @@ export function decorDuMarche(port: boolean): string {
   el(cadre, 'rect', { width: 1280, height: 720, fill: 'url(#vignette)' });
   el(cadre, 'rect', { y: 460, width: 1280, height: 260, fill: 'url(#bas)' });
   // Les deux décors peuvent être présentés sur la même planche.
-  const prefixe = port ? 'quai-' : 'halle-';
-  return tracer(cadre).replace(/ id="/g, ' id="' + prefixe).replace(/url\(#(?!f-acier\))/g, 'url(#' + prefixe);
+  return tracerSous(port ? 'quai-' : 'halle-', cadre);
 }

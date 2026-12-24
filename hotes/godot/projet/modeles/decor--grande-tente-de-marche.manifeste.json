@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "grande-tente-de-marche"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "rayure",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleu-vert"
+    },
+    {
+      "nom": "fond",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "osier",
+      "palette": "bois",
+      "matiere": "prop--osier"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "fromage",
+      "palette": "corps",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "pain",
+      "palette": "cuir",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "pomme",
+      "palette": "accent",
+      "matiere": "prop--chapeau-rouge"
+    }
+  ],
+  "glb": {
+    "sha256": "232cff8fdbaa25ec65489b887131663a8db108cfc23bf65eabbf19cd779b6e3e",
+    "octets": 371716
+  }
+}

@@ -240,7 +240,7 @@ describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LD
     reussite: { kind: 'sequence', etapes: [] },
     echec: {
       kind: 'si', condition: { kind: 'maladresse' },
-      alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table: { id: 'vdm-catastrophes-de-brassage' }, addNegativeSL: true }] } },
+      alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table: { id: 'vdm-catastrophes-de-brassage' }, drAjoute: 'negatif' }] } },
       sinon: { kind: 'effet', effet: { type: 'journal', desc: 'Le procédé n’a pas fonctionné.' } },
     },
   };

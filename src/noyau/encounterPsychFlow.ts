@@ -58,6 +58,7 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyOps } from '../engine/ops';
+import { eviterLePremier } from '../engine/premierEvite';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
 import { startCascade, denouerLaRangee, libererLesPnjsHeberges } from './cascade';
@@ -66,7 +67,6 @@ import { porteurParId } from './monde/combatants';
 import { subirLaTerreur } from './cibleAcquise';
 import { touchActors } from './combatOrParty';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { battleRng } from './battleRng';
 import { type Applique } from '../engine/faits';
 
 /** Les fiches des PNJ « personnage » présents dans la scène (`ficheDuPnjDeScene` : groups/causesPeur/Terreur/size), sous
@@ -180,7 +180,7 @@ export function openEncounterPsych(get: Get, set: Set): void {
     });
   }
   dues.push(...calmesDesGensDuLieu(get, set, s.scene.id, npcs));
-  const steps = psychBands(get, cat)(dues);
+  const steps = psychBands(get, cat)(aJouer(get, set, dues));
   if (!steps.length) return;
   openSequence(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
   libererLesPnjsHeberges(get, set);
@@ -233,7 +233,7 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
       label: stepDetail(stepPsych(kind, indice), dataLabel(label)),
     });
   }
-  const steps = psychBands(get, s.catalogue)(dues);
+  const steps = psychBands(get, s.catalogue)(aJouer(get, set, dues));
   if (!steps.length) return;
   startCascade(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
 }
@@ -243,7 +243,25 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
  *  résolveurs de combat et de rencontre. LDB 21 l.9 */
 export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake: PsychStake, outcome: Parameters<typeof psychBranchOps>[1], issue: IssueDeTest | undefined, sourceName: PlayerText): Applique {
   const { catalogue, forgerUnId } = get();
-  return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, issue, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
+  return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, auteurId: null, issue, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
+}
+
+/** Le Test de Psychologie `stake` que `hero` réussit sans le jouer, premier de sa période (`eviterLePremier`), et ce que la
+ *  réussite a fait ; `null`, le Test se joue. RM 48 l.153 */
+export function reussirLePremierTest(get: Get, hero: Combatant, stake: PsychStake & { indice: number; sourceName: PlayerText }, round?: number): Applique | null {
+  if (!eviterLePremier(hero, { quoi: 'testDePsy', id: stake.kind }, get().catalogue)) return null;
+  return appliquerLaBrancheDePsychologie(get, hero, stake, { success: true, calmeDR: stake.indice, surmontee: true, round }, undefined, stake.sourceName);
+}
+
+/** Les Tests de `dues` qui restent à jouer : chaque premier évité (`reussirLePremierTest`) est réussi sur-le-champ. */
+function aJouer(get: Get, set: Set, dues: readonly PsychDue[]): PsychDue[] {
+  const restent = dues.filter(({ porteur, decl }) => {
+    const reussi = reussirLePremierTest(get, porteur, decl);
+    if (reussi) get().ecrireAuJournal(reussi);
+    return !reussi;
+  });
+  if (restent.length !== dues.length) set(touchActors(get()));
+  return restent;
 }
 
 /**

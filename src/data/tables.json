@@ -4237,10 +4237,15 @@
         },
         "ops": [
           {
-            "op": "ambitionDePlus"
+            "op": "accorderUneAmbition",
+            "sortes": [
+              "ambition-courte",
+              "ambition-longue",
+              "rancune"
+            ]
           }
         ],
-        "maison": "Météo radieuse : l’Ambition s’ajoute à celle que le héros a en cours, à court ou à long terme, quand il veut ; une fois l’une des deux accomplie, la place n’en tient de nouveau qu’une"
+        "maison": "Météo radieuse : l’Ambition s’ajoute à celle que le héros a en cours, à court ou à long terme, quand il veut ; une fois l’une des deux accomplie, la place n’en tient de nouveau qu’une ; à un Nain qui tient ses Rancunes, une Rancune de plus"
       },
       {
         "id": "mauvaise-recolte",
@@ -4631,7 +4636,8 @@
               "id": "soin-aux-animaux"
             },
             "difficulty": "intermediaire",
-            "issue": "morte"
+            "issue": "morte",
+            "deces": "maladie"
           }
         ],
         "enGeole": {
@@ -12499,8 +12505,14 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "demarquer",
+            "auHasard": true,
+            "absents": true
+          }
+        ],
+        "maison": "L’état qu’y gagne un employé de l’Entreprise l’éloigne de son poste jusqu’à l’interlude suivant (ADE3 09 l.27). Une Possession ne s’y dégrade pas tant que le lot F (#5481) ne les pose pas : écart au manifeste RAW."
       },
       {
         "id": "entreprise-new-competition",
@@ -12530,9 +12542,18 @@
           {
             "op": "revenusObliges",
             "parLEntreprise": true
+          },
+          {
+            "op": "rivalite",
+            "geste": "ouvrir"
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "entreprise-rival-debauche",
+            "quand": "chaqueInterlude"
           }
         ],
-        "maison": "Nouvelle concurrence : la menace durable de l’affaire rivale est narrative"
+        "maison": "« The rival business remains an ongoing threat » (ADE3 09 l.31) : le concurrent est un établissement de la même sorte, ouvert dans la ville au niveau de l’Entreprise, avec ses gens ; tiré de nouveau, l’Événement le fait monter d’un niveau. Il ne ferme que réduit à rien."
       },
       {
         "id": "entreprise-forced-to-diversify",
@@ -12801,8 +12822,13 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "demarquer",
+            "auHasard": true
+          }
+        ],
+        "maison": "Un des employés de l’Entreprise la quitte, tiré au dé ; elle le remplace à la clôture de l’interlude (ADE3 09 l.59)."
       },
       {
         "id": "entreprise-new-creditor",
@@ -12909,8 +12935,13 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "marquer",
+            "compte": 1
+          }
+        ],
+        "maison": "La recrue prend le premier poste de l’Entreprise, en plus de ceux que son niveau emploie, et tire sa Conscience professionnelle là où ce poste en a une (ADE3 09 l.75)."
       },
       {
         "id": "entreprise-breakup-opportunity",
@@ -13093,7 +13124,7 @@
           ]
         },
         "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "maison": "La Compétence qu’y gagne un employé et l’état dont il guérit restent sans effet joué : ses gens n’ont pas de profil, et un absent revient de lui-même à l’interlude suivant. Une Possession ne s’y améliore pas tant que le lot F (#5481) ne les pose pas : écart au manifeste RAW."
       },
       {
         "id": "entreprise-merger-opportunity",
@@ -13430,8 +13461,8 @@
     "label": "Suites des Événements d’Entreprise",
     "source": {
       "book": "archives-de-l-empire-3",
-      "page": 14,
-      "note": "ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
+      "page": 9,
+      "note": "ADE3 09 l.31 ; ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
     },
     "entries": [
       {
@@ -13603,6 +13634,81 @@
             "parLEntreprise": true
           }
         ]
+      },
+      {
+        "id": "entreprise-rival-debauche",
+        "min": 7,
+        "max": 7,
+        "label": "Le concurrent débauche",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "14-16-new-competition",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "45f5ca9b19031f8c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "rival": "ouvert"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "gereUneEntreprise",
+              "employes": true
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "commandement"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rivalite",
+                      "geste": "subir"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "suiteLevee",
+                  "rangee": "entreprise-rival-debauche"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "« may even interfere with the Character's adventures » (ADE3 09 l.31) : à chaque interlude, tant que le concurrent est ouvert et que l’Entreprise a des employés, un Test de Commandement Intermédiaire raté en fait partir un, tiré au dé ; le concurrent l’engage s’il lui manque quelqu’un à ce poste."
       }
     ]
   },
@@ -16672,7 +16778,7 @@
                                   "id": "chasseur-de-primes-dslf"
                                 },
                                 "count": 1,
-                                "allyOfCaster": false
+                                "camp": "adverse"
                               },
                               {
                                 "op": "leverLEffetDurable",
@@ -19647,7 +19753,7 @@
                           "id": "hors-la-loi-dslf"
                         },
                         "count": 2,
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       },
                       {
                         "op": "leverLEffetDurable",
@@ -19699,7 +19805,7 @@
                           "id": "chef-de-hors-la-loi-dslf"
                         },
                         "count": 1,
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       },
                       {
                         "op": "summon",
@@ -19707,7 +19813,7 @@
                           "id": "hors-la-loi-dslf"
                         },
                         "count": 4,
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       },
                       {
                         "op": "leverLEffetDurable",
@@ -21097,7 +21203,7 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "Pris avec la contrebande",
-    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.247, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
+    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.247, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné ; d’un Test raté, elle s’ajoute à la saisie, et une Maladresse mène en plus au poste. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
     "source": {
       "book": "salzenmund",
       "page": 136,
@@ -21431,9 +21537,6 @@
               "kind": "any",
               "of": [
                 {
-                  "kind": "maladresse"
-                },
-                {
                   "kind": "casier",
                   "condamne": true
                 },
@@ -21466,38 +21569,74 @@
               }
             },
             "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "money",
-                    "montant": {
-                      "brass": {
-                        "times": {
-                          "of": {
-                            "parTranche": 10,
-                            "of": {
-                              "valeurCargaison": "illicite"
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": {
+                            "times": {
+                              "of": {
+                                "parTranche": 10,
+                                "of": {
+                                  "valeurCargaison": "illicite"
+                                }
+                              },
+                              "factor": -1
                             }
-                          },
-                          "factor": -1
-                        }
+                          }
+                        },
+                        "groupe": true
+                      },
+                      {
+                        "op": "lotsIllicites",
+                        "sort": "saisis"
                       }
-                    },
-                    "groupe": true
-                  },
-                  {
-                    "op": "lotsIllicites",
-                    "sort": "saisis"
-                  },
-                  {
-                    "op": "delitSolde",
-                    "issue": "coupable"
+                    ]
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "maladresse"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "justice-du-lieu"
+                          },
+                          "valeur": 1
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "delitSolde",
+                          "issue": "coupable"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           }
         }
@@ -25317,6 +25456,1001 @@
     ]
   },
   {
+    "id": "rencontres-souterraines",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres souterraines",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.9-22"
+    },
+    "die": {
+      "n": 2,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "etape-rencontre"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 2,
+        "max": 2,
+        "id": "mal-oublie",
+        "label": "Mal oublié",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Encounter",
+              "sum": "37a82fc4fc75d653"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "corruptionExposure",
+            "level": "moderee",
+            "nature": "physique"
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 4,
+        "id": "passage-bouche",
+        "label": "Passage bouché",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "3–4",
+              "col": "Encounter",
+              "sum": "dd7fc0735c209590"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "La voie est bouchée. La dégager à la force des bras plutôt que de chercher un autre chemin, une Étape de plus ?",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "chacun": "pourSoi",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-passage-bouche",
+                  "entryId": "passage-bouche",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "etapes",
+                  "n": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "danger-tapi",
+        "label": "Danger tapi",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "5–6",
+              "col": "Encounter",
+              "sum": "ac7094766907d699"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "groupeAuxAguets"
+                },
+                "mod": 20,
+                "label": "Le groupe fait le guet"
+              }
+            ],
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-danger-tapi",
+                "entryId": "danger-tapi",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 8,
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "min": 1,
+                  "localisationAuHasard": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 8,
+        "id": "marche-penible",
+        "label": "Marche pénible",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "7–8",
+              "col": "Encounter",
+              "sum": "bf3c708e0ab4a329"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "ou": [
+              {
+                "skill": {
+                  "id": "survie-en-exterieur"
+                }
+              }
+            ],
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-marche-penible",
+                "entryId": "marche-penible",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 12,
+        "id": "sens-perdu",
+        "label": "Sens perdu",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "9–12",
+              "col": "Encounter",
+              "sum": "e52900a8423bf587"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "orientation"
+            },
+            "difficulty": "intermediaire",
+            "ou": [
+              {
+                "skill": {
+                  "id": "signes-secrets",
+                  "spec": "mineur"
+                }
+              }
+            ],
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sens-perdu",
+                "entryId": "sens-perdu",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "etapes",
+                  "n": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 13,
+        "max": 14,
+        "id": "terre-empoisonnee",
+        "label": "Terre empoisonnée",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "13–14",
+              "col": "Encounter",
+              "sum": "df8014102f8a762b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "complexe",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-terre-empoisonnee",
+                "entryId": "terre-empoisonnee",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "sum": [
+                      1,
+                      {
+                        "times": {
+                          "of": {
+                            "sl": true
+                          },
+                          "factor": -1
+                        }
+                      }
+                    ]
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 15,
+        "max": 16,
+        "id": "gouffre-beant",
+        "label": "Gouffre béant",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "15–16",
+              "col": "Encounter",
+              "sum": "d46f189eb2286ed9"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "escalade"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-gouffre-beant",
+                "entryId": "gouffre-beant",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "plusPrecieux"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Le bien perdu est le plus précieux du Personnage ; l’aller chercher au fond n’est pas joué."
+      },
+      {
+        "min": 17,
+        "max": 18,
+        "id": "detour-possible",
+        "label": "Détour possible",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "17–18",
+              "col": "Encounter",
+              "sum": "0e17657e577db669"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un tunnel récent s’ouvre à côté de la route. L’explorer, une Étape de plus ?",
+          "oui": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "etapes",
+                      "n": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "savoir",
+                    "spec": "geologie"
+                  },
+                  "difficulty": "accessible",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "orientation"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-detour-possible",
+                      "entryId": "detour-possible",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 480
+                        },
+                        "groupe": true
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            ]
+          },
+          "non": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "LSS 37 l.20 laisse au MJ la trouvaille : des minéraux rares pour 2 CO. Valeur maison révisable."
+      },
+      {
+        "min": 19,
+        "max": 19,
+        "id": "vestiges",
+        "label": "Vestiges",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "19",
+              "col": "Encounter",
+              "sum": "4602ebb115339afc"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des guerriers gisent là. Les fouiller plutôt que de leur donner une sépulture ?",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "evaluation"
+              },
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-vestiges",
+                  "entryId": "vestiges",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": 240
+                    },
+                    "groupe": true
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          },
+          "non": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "LSS 37 l.21 laisse au MJ le butin et le réveil des morts : 1 CO d’objets de valeur, et les morts reposent. Valeur maison révisable."
+      },
+      {
+        "min": 20,
+        "max": 20,
+        "id": "raccourci",
+        "label": "Raccourci",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "37",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "delving-encounters-table",
+              "secOcc": 1,
+              "row": "20",
+              "col": "Encounter",
+              "sum": "1595f2accfe5de0d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "orientation"
+            },
+            "difficulty": "accessible",
+            "ou": [
+              {
+                "skill": {
+                  "id": "signes-secrets",
+                  "spec": "mineur"
+                }
+              }
+            ],
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-raccourci",
+                "entryId": "raccourci",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "etapes",
+                  "n": -1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "essayage-cuir",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Essayage : cuir et doublure",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.13-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bien",
+        "min": 1,
+        "max": 6,
+        "label": "Bien ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suitable-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd38eab933014d8c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mal",
+        "min": 7,
+        "max": 8,
+        "label": "Mal ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poor-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f8fc58c629a0be71"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "non",
+        "min": 9,
+        "max": 10,
+        "label": "Ne va pas",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "won-t-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "382599d1cadafa5e"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "essayage-mailles",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Essayage : brigandine et mailles",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.13-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bien",
+        "min": 1,
+        "max": 4,
+        "label": "Bien ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suitable-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd38eab933014d8c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mal",
+        "min": 5,
+        "max": 8,
+        "label": "Mal ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poor-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f8fc58c629a0be71"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "non",
+        "min": 9,
+        "max": 10,
+        "label": "Ne va pas",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "won-t-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "382599d1cadafa5e"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "essayage-plate",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Essayage : plate",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.13-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bien",
+        "min": 1,
+        "max": 2,
+        "label": "Bien ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suitable-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd38eab933014d8c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mal",
+        "min": 3,
+        "max": 6,
+        "label": "Mal ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poor-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f8fc58c629a0be71"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "non",
+        "min": 7,
+        "max": 10,
+        "label": "Ne va pas",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "won-t-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "382599d1cadafa5e"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "degats-de-l-armet",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Dégâts de l’armet",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.21-28"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "usee",
+        "min": 1,
+        "max": 5,
+        "label": "Abîmé",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "armet",
+              "secOcc": 1,
+              "row": "1-5",
+              "col": "Effect",
+              "sum": "45e78cf8cf912f57"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "intacte",
+        "min": 6,
+        "max": 9,
+        "label": "Épargné",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "armet",
+              "secOcc": 1,
+              "row": "6-9",
+              "col": "Effect",
+              "sum": "0b1871724575fc85"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "bloquee",
+        "min": 10,
+        "max": 10,
+        "label": "Mécanisme bloqué",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "armet",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Effect",
+              "sum": "78c0e2683609a3f1"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
     "id": "evenements-de-contrebande",
     "type": "tables",
     "kind": "tiree",
@@ -26568,6 +27702,7 @@
             },
             "difficulty": "accessible",
             "issue": "morte",
+            "deces": "maladie",
             "convalescence": true
           }
         ]
@@ -27049,8 +28184,15 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "A Grudge to Bear : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+        "ops": [
+          {
+            "op": "accorderUneAmbition",
+            "sortes": [
+              "rancune"
+            ]
+          }
+        ],
+        "maison": "A Grudge to Bear : la Rancune gagnée est une place de plus au carnet du héros, que le joueur remplit d’une Rancune de la campagne"
       },
       {
         "id": "karak-jours-sombres",
@@ -27443,8 +28585,15 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Personal Satisfaction : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+        "ops": [
+          {
+            "op": "accomplirUneAmbition",
+            "sortes": [
+              "rancune"
+            ]
+          }
+        ],
+        "maison": "Personal Satisfaction : la Rancune réglée est la plus ancienne en cours du héros, jamais une Rancune de sang"
       },
       {
         "id": "karak-une-bonne-cuvee",
@@ -27631,8 +28780,185 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Ancestral Satisfaction : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+        "ops": [
+          {
+            "op": "accomplirUneAmbition",
+            "sortes": [
+              "rancune",
+              "rancune-de-sang"
+            ],
+            "partout": true
+          }
+        ],
+        "maison": "Ancestral Satisfaction : la Rancune réglée est la plus ancienne en cours du héros, de sang ou non, chez tous ceux qui la portent"
+      }
+    ]
+  },
+  {
+    "id": "humeur-des-nains",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Humeur des Nains",
+    "maison": "Tirée quand les Royaumes nains tiennent le lieu. Le dé bouge d’un point par Rancune du groupe ou de l’un de ses héros réglée depuis le dernier intermède, et d’un point en moins par Rancune perdue, de deux points au plus.",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 74,
+      "note": "LSS 48 l.39-48"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-humeur-des-nains"
+      }
+    },
+    "tirageDuGroupe": {
+      "quand": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "regle",
+            "regle": {
+              "id": "humeur-des-nains"
+            },
+            "valeur": true
+          },
+          {
+            "kind": "tenant",
+            "tenant": {
+              "faction": {
+                "id": "royaumes-nains"
+              }
+            }
+          }
+        ]
+      },
+      "modDesAmbitions": {
+        "sortes": [
+          "rancune",
+          "rancune-de-sang",
+          "rancune-de-groupe",
+          "rancune-de-groupe-de-sang"
+        ],
+        "borne": 2
+      }
+    },
+    "entries": [
+      {
+        "id": "humeur-la-rancune-de-trop",
+        "min": -1,
+        "max": -1,
+        "label": "La Rancune de trop",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reckoning-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3304d2d49f19b21b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": -10,
+            "characteristic": "sociabilite",
+            "groupes": [
+              "nain"
+            ],
+            "pourLaProchaineAventure": "pendant"
+          }
+        ],
+        "maison": "A Grudge Too Far : le PNJ connu du groupe qui se fait Tueur reste au récit, dit par le texte de la rangée"
+      },
+      {
+        "id": "humeur-coleriques",
+        "min": 0,
+        "max": 2,
+        "label": "Colériques",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reckoning-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3304d2d49f19b21b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": -5,
+            "characteristic": "sociabilite",
+            "groupes": [
+              "nain"
+            ],
+            "pourLaProchaineAventure": "pendant"
+          }
+        ]
+      },
+      {
+        "id": "humeur-bougons",
+        "min": 3,
+        "max": 9,
+        "label": "Bougons",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reckoning-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3304d2d49f19b21b"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "humeur-satisfaits",
+        "min": 10,
+        "max": 12,
+        "label": "Satisfaits",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reckoning-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3304d2d49f19b21b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "attrMod",
+            "attr": "fortune",
+            "mod": 1,
+            "pourLaProchaineAventure": "pendant"
+          }
+        ],
+        "maison": "Satisfied : les +5 de Sociabilité des Nains du lieu restent au récit, dits par le texte de la rangée"
       }
     ]
   },
@@ -28074,10 +29400,6 @@
                   },
                   "marques": [
                     "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller",
                     "contremaitre",
                     "ingenieur",
                     "alchimiste",
@@ -28139,11 +29461,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "n": {
                     "tire": "menaces",
@@ -28258,10 +29576,6 @@
                       },
                       "marques": [
                         "mineurs",
-                        "mineurs-aux-jours-chomes",
-                        "mineurs-exigeants",
-                        "mineurs-tire-au-flanc",
-                        "mineurs-a-surveiller",
                         "contremaitre",
                         "ingenieur",
                         "alchimiste",
@@ -28299,50 +29613,6 @@
                             "duHeros": true,
                             "marque": {
                               "id": "mineurs"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-aux-jours-chomes"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-exigeants"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-tire-au-flanc"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-a-surveiller"
                             }
                           },
                           {
@@ -28591,64 +29861,15 @@
             "kind": "all",
             "of": [
               {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-aux-jours-chomes"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-exigeants"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-tire-au-flanc"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-a-surveiller"
-                    }
-                  }
-                ]
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "mineurs"
+                }
               },
               {
                 "kind": "not",
@@ -28863,50 +30084,6 @@
                     "min": 1,
                     "duHeros": true,
                     "marque": {
-                      "id": "mineurs-aux-jours-chomes"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-exigeants"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-tire-au-flanc"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-a-surveiller"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
                       "id": "contremaitre"
                     }
                   },
@@ -29032,11 +30209,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "chance": 65
                 }
@@ -29055,11 +30228,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "chance": 35
                 }
@@ -29117,11 +30286,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "n": {
                     "tire": "perdus",
@@ -29209,11 +30374,7 @@
                               "id": "mine"
                             },
                             "marques": [
-                              "mineurs",
-                              "mineurs-aux-jours-chomes",
-                              "mineurs-exigeants",
-                              "mineurs-tire-au-flanc",
-                              "mineurs-a-surveiller"
+                              "mineurs"
                             ],
                             "n": {
                               "tire": "ensevelis",
@@ -29256,11 +30417,7 @@
                             "id": "mine"
                           },
                           "marques": [
-                            "mineurs",
-                            "mineurs-aux-jours-chomes",
-                            "mineurs-exigeants",
-                            "mineurs-tire-au-flanc",
-                            "mineurs-a-surveiller"
+                            "mineurs"
                           ],
                           "n": {
                             "tire": "ensevelis"
@@ -29297,11 +30454,7 @@
                           "id": "mine"
                         },
                         "marques": [
-                          "mineurs",
-                          "mineurs-aux-jours-chomes",
-                          "mineurs-exigeants",
-                          "mineurs-tire-au-flanc",
-                          "mineurs-a-surveiller"
+                          "mineurs"
                         ],
                         "n": {
                           "tire": "ensevelis"
@@ -29701,14 +30854,14 @@
     ]
   },
   {
-    "id": "conscience-des-mineurs",
+    "id": "conscience-professionnelle",
     "type": "tables",
     "kind": "tiree",
-    "label": "Conscience professionnelle des mineurs",
+    "label": "Conscience professionnelle",
     "source": {
       "book": "aux-armes",
       "page": 116,
-      "note": "AA 09 l.454-471"
+      "note": "AA 09 l.450-471"
     },
     "die": {
       "n": 1,
@@ -29755,7 +30908,11 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "conscience": {
+          "sedentaire": true
+        },
+        "maison": "Conscience professionnelle (AA 09 l.461) : l’engagé quitte sa compagnie quand elle prend la route. À l’établissement ou à la ville où il est embauché, il sert normalement."
       },
       {
         "id": "conscience-rancunier",
@@ -29776,7 +30933,17 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "conscience": {
+          "conge": [
+            {
+              "op": "statusMod",
+              "amount": -1,
+              "pourLaProchaineAventure": "pendant"
+            }
+          ]
+        },
+        "maison": "Conscience professionnelle (AA 09 l.462) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à l’ouverture du prochain interlude ; à chaque investisseur, quand son Entreprise congédie."
       },
       {
         "id": "conscience-diligent",
@@ -29797,7 +30964,8 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "maison": "Conscience professionnelle (AA 09 l.463) : il fait son travail comme un travailleur honnête."
       },
       {
         "id": "conscience-jours-chomes",
@@ -29819,33 +30987,10 @@
           ]
         },
         "ops": [],
-        "consequence": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "demarquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marques": [
-                  "mineurs"
-                ],
-                "n": 1
-              },
-              {
-                "op": "marquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marque": "mineurs-aux-jours-chomes",
-                "compte": 1
-              }
-            ]
-          }
-        }
+        "conscience": {
+          "paiePct": 125
+        },
+        "maison": "Conscience professionnelle (AA 09 l.464) : le double les Marktags et les Festags, 2 jours sur 8, vaut un quart de paie en plus par semaine. L’avance de la première semaine et le prix d’un travail à l’interlude, convenus avant le tirage, ne changent pas."
       },
       {
         "id": "conscience-escroc",
@@ -29867,43 +31012,10 @@
           ]
         },
         "ops": [],
-        "consequence": {
-          "kind": "si",
-          "condition": {
-            "kind": "not",
-            "of": {
-              "kind": "etablissements",
-              "sortes": [
-                "mine"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "contremaitre"
-              }
-            }
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "demarquer",
-                  "sorte": {
-                    "id": "mine"
-                  },
-                  "marques": [
-                    "mineurs"
-                  ],
-                  "n": 1
-                }
-              ]
-            }
-          }
+        "conscience": {
+          "absent": true
         },
-        "maison": "Conscience professionnelle (AA 09 l.454-471) : l’escroc disparaît avec le prix de son embauche, sauf quand un contremaître tient l’équipe (Salzenmund 65 l.77)."
+        "maison": "Conscience professionnelle (AA 09 l.465) : il disparaît aussitôt avec l’avance de sa première semaine ou le prix de son travail, sauf le mineur qu’un contremaître tient à son poste (Salzenmund 65 l.77)."
       },
       {
         "id": "conscience-exigeant",
@@ -29925,33 +31037,10 @@
           ]
         },
         "ops": [],
-        "consequence": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "demarquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marques": [
-                  "mineurs"
-                ],
-                "n": 1
-              },
-              {
-                "op": "marquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marque": "mineurs-exigeants",
-                "compte": 1
-              }
-            ]
-          }
-        }
+        "conscience": {
+          "paiePct": 110
+        },
+        "maison": "Conscience professionnelle (AA 09 l.466) : l’avance de la première semaine et le prix d’un travail à l’interlude, convenus avant le tirage, ne changent pas."
       },
       {
         "id": "conscience-tire-au-flanc",
@@ -29973,34 +31062,13 @@
           ]
         },
         "ops": [],
-        "consequence": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "demarquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marques": [
-                  "mineurs"
-                ],
-                "n": 1
-              },
-              {
-                "op": "marquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marque": "mineurs-tire-au-flanc",
-                "compte": 1
-              }
-            ]
+        "conscience": {
+          "bacle": {
+            "mod": -20,
+            "ordre": "difficile"
           }
         },
-        "maison": "Conscience professionnelle (AA 09 l.454-471) : bâcler vaut ne rien extraire, son salaire toujours dû."
+        "maison": "Conscience professionnelle (AA 09 l.467) : bâcler vaut −20 à ses Tests, et à son aide d’être perdue ; au mineur, de ne rien extraire, son salaire toujours dû. L’ordre se donne à l’ouverture d’une rencontre, ou en lui payant un travail à l’interlude."
       },
       {
         "id": "conscience-tatillon",
@@ -30021,7 +31089,8 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "maison": "Conscience professionnelle (AA 09 l.468) : le contrat se tient pour écrit, il fait son travail comme un travailleur honnête."
       },
       {
         "id": "conscience-distrait",
@@ -30043,34 +31112,12 @@
           ]
         },
         "ops": [],
-        "consequence": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "demarquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marques": [
-                  "mineurs"
-                ],
-                "n": 1
-              },
-              {
-                "op": "marquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marque": "mineurs-a-surveiller",
-                "compte": 1
-              }
-            ]
+        "conscience": {
+          "bacle": {
+            "mod": -20
           }
         },
-        "maison": "Conscience professionnelle (AA 09 l.454-471) : sans personne pour le tenir à son poste, le mineur n’extrait rien, son salaire toujours dû."
+        "maison": "Conscience professionnelle (AA 09 l.469) : sans son employeur auprès de lui, il quitte son poste et bâcle, −20 à ses Tests ; le mineur n’extrait rien, son salaire toujours dû."
       },
       {
         "id": "conscience-dos-tourne",
@@ -30092,34 +31139,12 @@
           ]
         },
         "ops": [],
-        "consequence": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "demarquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marques": [
-                  "mineurs"
-                ],
-                "n": 1
-              },
-              {
-                "op": "marquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marque": "mineurs-a-surveiller",
-                "compte": 1
-              }
-            ]
+        "conscience": {
+          "bacle": {
+            "mod": -20
           }
         },
-        "maison": "Conscience professionnelle (AA 09 l.454-471) : l’employeur a le dos tourné quand il ne dirige pas la mine ; le mineur n’extrait alors rien, son salaire toujours dû."
+        "maison": "Conscience professionnelle (AA 09 l.470) : l’employeur a le dos tourné quand il n’est pas de la rencontre, qu’il confie une Activité ou ne dirige pas la mine ; le travail bâclé vaut −20 à ses Tests, et au mineur de ne rien extraire, son salaire toujours dû."
       }
     ]
   },
@@ -30456,7 +31481,13 @@
               {
                 "id": "magie-ephemere"
               }
-            ]
+            ],
+            "jours": {
+              "dice": {
+                "n": 1,
+                "sides": 100
+              }
+            }
           }
         ]
       },
@@ -30929,6 +31960,52 @@
     ]
   },
   {
+    "id": "farfadet-libere",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le farfadet libéré",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.179"
+    },
+    "maison": "« S’il est libéré, il peut décider de tourmenter ses sauveurs » (ADE II 04 l.179), sans chances ni effet : une fois sur deux, −10 à tous les Tests du groupe pendant 24 heures, la durée de l’emprise du farfadet sur l’objet.",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "farfadet-envole",
+        "min": 1,
+        "max": 5,
+        "label": "Il s’envole sans se retourner",
+        "ops": []
+      },
+      {
+        "id": "farfadet-tourmenteur",
+        "min": 6,
+        "max": 10,
+        "label": "Il tourmente ses sauveurs",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "pendantJours": 1,
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": -10
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "creature-aleatoire",
     "type": "tables",
     "kind": "tiree",
@@ -30956,6 +32033,7 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
+    "maison": "Le livre écrit « 0–19 » pour un d100 qui ne rend pas 0 : la rangée va de 01 à 19 (ADE II 04 l.124).",
     "entries": [
       {
         "min": 1,
@@ -45325,6 +46403,980 @@
           ]
         },
         "ops": []
+      }
+    ]
+  },
+  {
+    "id": "reclamation-du-nain",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Réclamation du nain",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.160, l.361"
+    },
+    "maison": "Le livre dit la réclamation probable, sans chiffre (ADE II 04 l.160) : 1 chance sur 10 à l’ouverture de chaque interlude, une visite par porteur, pour tous ses objets que les nains réclament. Rendus, ils sont perdus sans contrepartie ; gardés, le grief demeure.",
+    "entries": [
+      {
+        "id": "nain-en-chemin",
+        "min": 1,
+        "max": 1,
+        "label": "Un nain cherche son œuvre",
+        "ops": [
+          {
+            "op": "parChance",
+            "chance": 10,
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "reclamation-du-nain"
+                },
+                "valeur": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nain-qui-reclame",
+        "min": 2,
+        "max": 2,
+        "label": "Un nain réclame son œuvre",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un nain vous tient pour un voleur et réclame l’œuvre des siens. La garder ?",
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "reclames",
+                  "peuple": {
+                    "id": "nain"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "artefacts-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Trouver un artefact magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.23-36, l.154"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 43,
+        "id": "artefact-trouve-arme",
+        "label": "Une arme magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût de l'arme) × 50 (par capacité)",
+              "col": "Résultat",
+              "sum": "57f973ca16076169"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "armes-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-arme-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "histoires-d-arme-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 44,
+        "max": 45,
+        "id": "artefact-trouve-fleche",
+        "label": "Une flèche magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût des flèches) × 30",
+              "col": "Résultat",
+              "sum": "a0a3c8437940fa18"
+            }
+          ]
+        },
+        "maison": "Le livre ne dit pas combien de flèches on trouve : six, le lot qu’il fabrique (ADE II 04 l.28).",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "fleche"
+            },
+            "count": 6,
+            "aLUnite": true,
+            "identified": false
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-de-munition-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 51,
+        "id": "artefact-trouve-armure",
+        "label": "Une armure magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût de l'armure) × 50 (par capacité)",
+              "col": "Résultat",
+              "sum": "56765f0b5581ad70"
+            }
+          ]
+        },
+        "maison": "Les pièces trouvées ensemble sont un seul ouvrage : même taille, même capacité, même Particularité (ADE II 04 l.314-317, l.353).",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "armures-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "especes-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "tailles-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 55,
+        "id": "artefact-trouve-bouclier",
+        "label": "Un bouclier magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût du bouclier) × 50 (par capacité)",
+              "col": "Résultat",
+              "sum": "5123ffbbab509caa"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "boucliers-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-de-bouclier-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 56,
+        "max": 60,
+        "id": "artefact-trouve-parchemin",
+        "label": "Un parchemin",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "NI de sort × 10",
+              "col": "Résultat",
+              "sum": "70a427905a65210b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "parchemins-magiques"
+            },
+            "nonIdentifie": true
+          }
+        ]
+      },
+      {
+        "min": 61,
+        "max": 65,
+        "id": "artefact-trouve-baguette",
+        "label": "Une baguette",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "NI de sort × 50",
+              "col": "Résultat",
+              "sum": "f98df30bc1a780b8"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "baguettes-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 70,
+        "id": "artefact-trouve-baton",
+        "label": "Un bâton",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "66–70",
+              "col": "Résultat",
+              "sum": "e146b57ceb2b850f"
+            }
+          ]
+        },
+        "maison": "« La plupart des bâtons ne sont pas maudits » (ADE II 04 l.154) : seul un bâton de magie noire, de sorcellerie ou du Chaos tire une Particularité, sur sa propre table.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "batons-magiques"
+            },
+            "nonIdentifie": true
+          }
+        ]
+      },
+      {
+        "min": 71,
+        "max": 89,
+        "id": "artefact-trouve-anneau",
+        "label": "Un anneau",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "NI de sort × 200",
+              "col": "Résultat",
+              "sum": "eea1aa77ac90dc06"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "anneaux-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 97,
+        "id": "artefact-trouve-talisman",
+        "label": "Un talisman",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "8 semaines",
+              "col": "Résultat",
+              "sum": "8a96f2f8820ebb9d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "talismans-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 98,
+        "max": 100,
+        "id": "artefact-trouve-insolite",
+        "label": "Un objet insolite",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "98–00",
+              "col": "Résultat",
+              "sum": "d14862da03507223"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "objets-insolites-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "invocations-sans-nom",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Invocations sans nom",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nameless-summons-table",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a467a65c746b9171"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.437-445"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "borneHauteOuverte": true,
+    "borneBasseOuverte": true,
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "invocations-sans-nom"
+      }
+    },
+    "entries": [
+      {
+        "id": "invocation-membre-de-demon",
+        "min": null,
+        "max": -5,
+        "label": "Membre d’un Démon majeur",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "–5 or worse",
+              "col": "Entity",
+              "sum": "24269a9787b68f3e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "kill"
+          }
+        ]
+      },
+      {
+        "id": "invocation-hostile",
+        "min": -4,
+        "max": 0,
+        "label": "Entité hostile",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "–4 to –0",
+              "col": "Entity",
+              "sum": "41f8bc30f0080279"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "entite-sans-nom"
+            }
+          }
+        ]
+      },
+      {
+        "id": "invocation-neutre",
+        "min": 1,
+        "max": 4,
+        "label": "Entité neutre",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "+0 to +4",
+              "col": "Suitable Gift",
+              "sum": "fbd59f7c6945b953"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "entite-sans-nom-neutre"
+            }
+          }
+        ],
+        "maison": "Un total nul vient toujours d’un DR négatif : il se lit « –0 »."
+      },
+      {
+        "id": "invocation-favorable",
+        "min": 5,
+        "max": 9,
+        "label": "Entité favorable",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "+5 to +9",
+              "col": "Suitable Gift",
+              "sum": "39060d9950ebe12a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "entite-sans-nom-favorable"
+            }
+          }
+        ]
+      },
+      {
+        "id": "invocation-demon-majeur",
+        "min": 10,
+        "max": null,
+        "label": "Démon majeur",
+        "descRef": {
+          "book": "reikland-miscellanea",
+          "ch": "48",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nameless-summons-table",
+              "secOcc": 1,
+              "row": "+10 or better",
+              "col": "Entity",
+              "sum": "1d6e27dc2729fde3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demons-majeurs-profil-generique"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ],
+        "maison": "Le Démon majeur vient parler : il arrive neutre, et la scène le rend hostile si son exigence est refusée."
+      }
+    ]
+  },
+  {
+    "id": "entite-sans-nom",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Entité sans nom",
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.442-444"
+    },
+    "maison": "Démon mineur ou esprit : tiré au sort entre les quatre que le livre nomme ou que le bestiaire porte.",
+    "die": {
+      "n": 1,
+      "sides": 4
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": 1,
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": 1,
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "spectre-de-cairn"
+            },
+            "count": 1,
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "banshee"
+            },
+            "count": 1,
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entite-sans-nom-neutre",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Entité sans nom, neutre",
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.442-444"
+    },
+    "maison": "Démon mineur ou esprit : tiré au sort entre les quatre que le livre nomme ou que le bestiaire porte.",
+    "die": {
+      "n": 1,
+      "sides": 4
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "spectre-de-cairn"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "banshee"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entite-sans-nom-favorable",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Entité sans nom favorable",
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.442-444"
+    },
+    "maison": "Démon mineur ou esprit : tiré au sort entre les quatre que le livre nomme ou que le bestiaire porte.",
+    "die": {
+      "n": 1,
+      "sides": 4
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "spectre-de-cairn"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "banshee"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
       }
     ]
   },

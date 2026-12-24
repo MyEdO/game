@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { barrierTilesFor, zonesRoundTick, type BattleZone } from './monde/zones';
+import { barrierTilesFor, type BattleZone } from './monde/zones';
 import { isProfane } from '../engine/corruption';
 import { hasCondition, stacks, COND } from '../engine/conditions';
 import { makeRNG } from '../engine/dice';
@@ -14,6 +14,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { passerUnRoundDansLesZones } from './monde/zones.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,19 +67,19 @@ describe('Protection de Phâ — barrière : seuls les profanes ne peuvent entre
 describe('Protection de Phâ — Brisé entretenu aux profanes présents (sans empiler)', () => {
   it('un profane dans la Zone gagne 1 Brisé ; re-tick → reste à 1 (unlessCondition)', () => {
     const demon = mk({ id: 'd', traits: [{ id: 'demoniaque' }] as never, pos: { x: 5, y: 5 } as never });
-    zonesRoundTick([ward()], [demon], makeRNG(1), idsDeTest);
+    passerUnRoundDansLesZones([ward()], [demon], makeRNG(1));
     expect(stacks(demon, COND.brise)).toBe(1);
-    zonesRoundTick([ward()], [demon], makeRNG(1), idsDeTest);
+    passerUnRoundDansLesZones([ward()], [demon], makeRNG(1));
     expect(stacks(demon, COND.brise)).toBe(1); // entretenu, pas empilé
   });
   it('un vivant dans la Zone ne gagne PAS de Brisé (gate profane)', () => {
     const hero = mk({ id: 'h', kind: 'heros', pos: { x: 5, y: 5 } as never });
-    zonesRoundTick([ward()], [hero], makeRNG(1), idsDeTest);
+    passerUnRoundDansLesZones([ward()], [hero], makeRNG(1));
     expect(hasCondition(hero, COND.brise)).toBe(false);
   });
   it('un profane HORS de la Zone n’est pas affecté', () => {
     const demon = mk({ id: 'd', traits: [{ id: 'demoniaque' }] as never, pos: { x: 99, y: 99 } as never });
-    zonesRoundTick([ward()], [demon], makeRNG(1), idsDeTest);
+    passerUnRoundDansLesZones([ward()], [demon], makeRNG(1));
     expect(hasCondition(demon, COND.brise)).toBe(false);
   });
 });

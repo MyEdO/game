@@ -41,7 +41,7 @@ import type { PorteurDeFiche } from '../../engine/statblock';
 import { porteurDuProfil } from '../../engine/trappingChoices';
 import { spawnEnemy } from '../monde/spawn';
 import { individuDeRace, nomSurLaGraine } from '../monde/sceneNpc';
-import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
+import { armuresSousLesRegles, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ExpertConnu, executantSchema } from '../../data/schemas/grammaire/mecanique';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -196,13 +196,13 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
  *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
- *  (`armuresRapides`), le combattant de la fiche (`spawnEnemy`), membre du groupe sous son nom et son sexe, à l'édition de
+ *  (`armuresSousLesRegles`), le combattant de la fiche (`spawnEnemy`), membre du groupe sous son nom et son sexe, à l'édition de
  *  son engagement (`editionDeLEngagement`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 ;
  *  MyEdO/game#5958 ; #7129 */
 export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if ('pretire' in h) {
     const hero = pretire(idNeuf, h.pretire, cat);
-    hero.items = armuresRapides([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), hero, rng, idNeuf, cat)], cat);
+    hero.items = armuresSousLesRegles([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), hero, rng, idNeuf, cat)], cat);
     recomputeLoadout(hero, cat);
     return hero;
   }
@@ -380,7 +380,7 @@ function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie
     nom: nomDe(h),
     espece: entreeDe('species', h.species, cat)?.label ?? null,
     carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
-    gages: gagesHebdo(actorStatus(h, cat), cat),
+    gages: gagesHebdo(actorStatus(h, cat), cat, h.conscience),
     engagement: { type: 'changerDeCompagnie', args: [h.id, compagnie, options] },
     refus: refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, h.id, compagnie, options))) ?? refusDeTransfererLeReserviste(s, h.id, compagnie, options),
   };

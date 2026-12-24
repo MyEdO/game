@@ -8,7 +8,6 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { alcoholFailures } from '../engine/passifsDIvresse';
 import { tickDurations } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { applyOps } from '../engine/ops';
@@ -28,7 +27,7 @@ const attable = (cat: Catalogue, ivre = true) => {
   const banc = ouvrirLeBanc({ catalogue: cat });
   const { H } = heroFaceAUnEnnemi(banc, testScene());
   H.resolve = 1;
-  if (ivre) applyOps(H, [{ op: 'intoxicate' }], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, catalogue: cat, issue: issueDeMarge(-1) });
+  if (ivre) applyOps(H, [{ op: 'intoxicate' }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat, issue: issueDeMarge(-1) });
   const vif = () => banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
   const offre = () => {
     const s = banc.getState();

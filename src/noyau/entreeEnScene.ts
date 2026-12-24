@@ -94,6 +94,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       flags: { ...scene.flags },
       campaignSceneId: scene.id,
       journal,
+      reperesDuJournal: journal.map((_, i) => ({ rang: lignesAuJournal + i, heure: neuf.gameTime })),
       campaignNarratif: narratif ?? null,
     });
     for (const entree of journal) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });
@@ -249,9 +250,9 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       set(avecLaPosition(get(), lieu === undefined ? null : { lieu }));
       if (!departPose(get())) get().poserLesCompagniesDeDepart();
     },
-    entrerDansLaScene: (scene, combat) => {
+    entrerDansLaScene: (scene, combat, entree) => {
       registerScene(scene, get().catalogue);
-      get().quitterLaScene(scene.id);
+      get().quitterLaScene(scene.id, entree);
       set({ screen: 'campaign' });
       if (combat) get().lancerLeCombat(...combat);
     },

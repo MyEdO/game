@@ -9,6 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { draineCascade } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
 import { castSpell, isDispellableCast } from './combatFlow';
 import { ruleDef } from '../engine/policy';
@@ -52,7 +53,7 @@ const FIXTURES = {
     isRitual: true,
     ritual: {
       type: 'Rituel témoin', domains: [], xp: 200, reduced: { domains: ['feu'], cn: 4, xp: 200 },
-      components: '', conditions: '', sacrifices: '', consequences: '',
+      components: '', conditions: '', sacrifices: '', consequences: '', echec: { kind: 'sequence', etapes: [] },
     },
   }),
   degats: epreuve('epreuve-degats', { cn: 0, missile: false, effects: BLESSURES }),
@@ -308,6 +309,7 @@ describe('le NI d’un Sort se lit à un seul site, `castingNumberOf` (B3)', () 
     L.spells = [FIXTURES.rituel.id];
     banc.setState({ battle: null, party: [L] });
     banc.getState().incanterLeSort(L.id, FIXTURES.rituel.id, L.id);
+    avanceEtapeCascade(banc.getState, undefined, () => 'incanter');
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', 3);
     expect(banc.getState().pendingCast!.result, 'chemin : le Rituel part au NI réduit').toMatchObject({ cast: true, niRequired: 4 });

@@ -9,7 +9,6 @@ import type { Applique } from '../engine/faits';
 import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { battleRng } from './battleRng';
 import { touchActors } from './combatOrParty';
 import { MAIN_RENDUE, applyEffects, applyLeafOps, jouerFlowEntier, runFlow } from './combatEffects';
 import type { Get, Set } from './flowTypes';
@@ -33,12 +32,12 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
   if (!heros.length) return [];
   const source = ev.id ? { source: ev.id } : {};
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, {
-    label: ev.label, rng: battleRng(), referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),
+    label: ev.label, referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),
   });
   const sortie: Applique = [...lignes];
   if (bete !== undefined && reste.length) {
     const laBete = garanti(porteurParId(get(), bete), bete, 'bête liée de la rangée');
-    const issue = applyLeafOps(get, set, laBete, { type: 'ops', ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null });
+    const issue = applyLeafOps(get, set, laBete, { type: 'ops', ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }, { idNeuf: get().forgerUnId, auteurId: null });
     if (issue !== MAIN_RENDUE) sortie.push(...issue);
     set(touchActors(get()));
   }

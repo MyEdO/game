@@ -9,6 +9,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../geometry/contour';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { boiteDe, indexDeBoites, type BoiteDuPlan } from '../../geometry/indexDeBoites';
+import { altitudeDeLaScene } from './altitude';
 import { atelierDuMonde, decorsDuBati } from './bati/atelierDuMonde';
 import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './bati/charniere';
 import { combleHabitable, MARGE_SOUS_TOIT_M } from './bati/combleHabitable';
@@ -73,7 +74,7 @@ const decorsDe = (scene: Scene, cat: Catalogue) => decorsRetenus(scene.entities,
 }));
 /** Ce dont le bâti et la marche d'une scène dépendent, par identité. */
 const appuis = (scene: Scene, cat: Catalogue): readonly unknown[] => [
-  scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, scene.origineDuReleve?.x, scene.origineDuReleve?.z, scene.metresPerTile, cat, ...decorsDe(scene, cat),
+  scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.courbesDeNiveau, scene.terrasses, scene.montees, scene.layers, scene.origineDuReleve?.x, scene.origineDuReleve?.z, scene.metresPerTile, cat, ...decorsDe(scene, cat),
 ];
 const batis = memoByRefDeps<object, BatiDeLaScene>(), socles = memoByRefDeps<object, Socle>();
 const cleDe = (scene: Scene): object => scene.emprises ?? scene.layers;
@@ -129,6 +130,9 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
   const bornes = scene.origineDuReleve ? boiteDe([...plateau, ...emprises.flatMap((e) => e.contour.map(enReleve)), ...fleuve.flatMap(({ x, nord, sud }) => [{ x, y: nord }, { x, y: sud }])], MARGE_DES_BORNES_M) : boiteDe(plateau);
   const unOuvrage = indexDeBoites(solsFluviaux.map((s) => [boiteDe(s.contour), s] as const), CELLULE_M);
   const relief = !!scene.layers.find((l) => l.z === 0)?.height?.some(Boolean);
+  /** Les murs de terrasse qu'un pas n'enjambe pas. */
+  const soutenements = (altitudeDeLaScene(scene, bati.portes)?.soutenements ?? [])
+    .filter(({ hauts, bas }) => Math.max(hauts[0] - bas[0], hauts[1] - bas[1]) > ENJAMBEE_M).map(({ a, b }): [Point, Point] => [a, b]);
 
   function dansLeLit({ x, y }: Point, marge: number) {
     const i = fleuve.findIndex((s, j) => j > 0 && s.x >= x);
@@ -270,7 +274,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       ...auxCoins(emprises.map((e) => contourAuRez(e, sceneMetresPerTile(scene)).map(enReleve))),
       ...auxCoins(contoursDesDecors(scene, cat, 0, EYE_H).map((c) => c.map(enReleve))),
       ...auxCoins(bati.courtines),
-      ...auxCoins(marchesDesVis(bati.escaliers, EYE_H).map(([a, b]) => bande(a, b, 0.01))),
+      ...auxCoins([...marchesDesVis(bati.escaliers, EYE_H), ...soutenements].map(([a, b]) => bande(a, b, 0.01))),
       ...auxCoins(solsFluviaux.map((s) => s.contour)),
       ...solsFluviaux.map(({ contour, hauteur }): SourceDEbauches => [boiteDe(contour), () => ebauchesDesCoins(contour, rayonM, hauteur, true)]),
       ...fleuve.map(({ x, nord, sud }): SourceDEbauches => {
@@ -282,13 +286,13 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       ...bati.escaliers.filter((v) => v.baseM === undefined).map((v): SourceDEbauches => { const paliers = paliersDe(v); return [boiteDe(paliers), () => paliers]; }),
     ])).get(rayonM)!;
   }
-  const corps = new Map<string, { passages: ReturnType<typeof passagesDuCorps>; surLesMarches: ReturnType<typeof segmentsHeurtes> }>();
+  const corps = new Map<string, { passages: ReturnType<typeof passagesDuCorps>; surLesMurets: ReturnType<typeof segmentsHeurtes> }>();
   /** Ce qu'un corps de rayon `rayonM`, haut de `oeilM`, rencontre au rez hors des plans. */
   function encombres(rayonM: number, oeilM: number) {
     const cle = `${rayonM},${oeilM}`;
     return corps.get(cle) ?? corps.set(cle, {
       passages: passagesDuCorps(scene, cat, 0, oeilM, { portes: portesDuRez, courtines: bati.courtines.map((c) => c.map(enScene)), conduits: bati.conduits, escaliers: bati.escaliers, rayonM }),
-      surLesMarches: segmentsHeurtes(marchesDesVis(bati.escaliers, oeilM), rayonM),
+      surLesMurets: segmentsHeurtes([...marchesDesVis(bati.escaliers, oeilM), ...soutenements], rayonM),
     }).get(cle)!;
   }
   const { pieceA } = espaceLibre(plans, { ouverte: () => false });
@@ -322,8 +326,8 @@ export interface CorpsEnPlace { p: Pt; rayonM: number }
 
 /** La marche d'un corps de rayon `rayonM`, haut de `oeilM`, les portes de `ouvertes` ouvertes. */
 function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe }: Socle, ouvertes: ReadonlySet<string>, rayonM: number, oeilM: number) {
-  const { plans, conduits } = bati, { passages, surLesMarches } = encombres(rayonM, oeilM), passage = passages((p) => ouvertes.has(p.id));
-  const passeAuRez = (de: Point, vers: Point, hors?: HorsDuTrajet) => passage(enScene(de), enScene(vers), hors) && !surLesMarches(de, vers);
+  const { plans, conduits } = bati, { passages, surLesMurets } = encombres(rayonM, oeilM), passage = passages((p) => ouvertes.has(p.id));
+  const passeAuRez = (de: Point, vers: Point, hors?: HorsDuTrajet) => passage(enScene(de), enScene(vers), hors) && !surLesMurets(de, vers);
   const libre = espaceLibre(plans, {
     rayonM, ouverte: (id) => ouvertes.has(id), obstacles: [...conduits, ...vis, ...meubles], comble: ({ emprise }) => combleDe(emprise!),
     dehors: (p, y) => dehors(p, rayonM, y), passeAuRez: (de, vers) => passeAuRez(de, vers, { murs: auPlan }),

@@ -9,6 +9,9 @@ export function findTableEntry<T extends { min: number; max: number }>(table: re
   return garanti(table.find((e) => roll >= e.min && roll <= e.max), roll, 'rangée de table');
 }
 
+/** Le dé `de` divisé par `diviseur`, arrondi au supérieur ; tel quel sans diviseur. ADE II 04 l.293 */
+export const deDivise = (de: number, diviseur: number | undefined): number => (diviseur === undefined ? de : Math.ceil(de / diviseur));
+
 /**
  * Lookup PARTAGÉ d'une table à PALIERS (`palierSchema`, `src/data/schemas/grammaire/valeurs.ts`) —
  * SOURCE UNIQUE du « plus haut palier atteint » : la rangée de plus grand `seuil` ≤ `valeur`,

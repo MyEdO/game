@@ -7,3 +7,6 @@ import type { Catalogue } from './catalogue';
 export function deDesVents(cat: Catalogue): DeDeTable {
   return deDeTirageDe<typeof vents>(cat['vents-tourbillonnants.json']);
 }
+
+/** Le document de la table des Vents Tourbillonnants : l'id et le libellé de son tirage. LDB 46 l.183-190 */
+export const documentDesVents = (cat: Catalogue) => cat['vents-tourbillonnants.json'];

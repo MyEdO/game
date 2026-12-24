@@ -187,7 +187,6 @@ it('prévision et résolution rouvrent seulement les plaies antérieures du lieu
   poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2), plaie('corps', 2, 'degats'), plaie('brasG')]);
   const { crit } = resolveCritSeverity(cible, 'corps', 0, undefined, 50, { get });
   crit.traumas = [plaie('corps')];
-  crit.localisationEffets = 'brasG';
   const prevus = faitsPrevusDuCritique(get(), {
     mode: 'self', attackerId: 'a', targetId: cible.id, crit, location: 'corps', origine: 'coup-critique',
     overkill: 0, reveal: previewCritEntry(cible, crit, 'coup-critique'), resumeAfter: true, ctx: {},
@@ -341,12 +340,14 @@ it('Sauvagerie sous AA conserve la fracture CRB jusqu’au Test de convalescence
   const get = banc.getState;
   const { crit } = resolveCritSeverity(cible, 'brasG', 0, 'auChoix', 16, { get });
   applyCriticalToTarget(cible, 'brasG', 0, [], banc.setState, { get, ctx: { critTwice: 'auChoix' }, prerolled: crit, suppressReveal: true });
-  const fracture = cible.traumas![0];
+  draineEtapes(get, 10, poseSurDeNonTombe(4));
+  const victime = get().battle!.combatants.find((c) => c.id === cible.id)!;
+  const fracture = victime.traumas![0];
   expect(fracture).toMatchObject({ crb: true, ops: [{ op: 'maxWeaponHands', hands: 1 }] });
   expect(fracture.needsSurgery).toBeFalsy();
   const suites: boolean[] = [];
-  tickTraumaRecovery(cible, fracture.recoveryDays!, (spec) => suites.push(spec.meta?.crb === true), aa);
+  tickTraumaRecovery(victime, fracture.recoveryDays!, (spec) => suites.push(spec.meta?.crb === true), aa);
   expect(suites).toEqual([true]);
-  applyFractureEnd(cible, false, 'majeur', 'brasG', aa, suites[0]);
-  expect(cible.traumas).toContainEqual(expect.objectContaining({ crb: true, fractureMalRessoudee: 'majeur' }));
+  applyFractureEnd(victime, false, 'majeur', 'brasG', aa, suites[0]);
+  expect(victime.traumas).toContainEqual(expect.objectContaining({ crb: true, fractureMalRessoudee: 'majeur' }));
 });

@@ -41,7 +41,7 @@ export function tirageDeLEtape({ tirage, mod }: Etape, rangees: Rangees, cat: Ca
     switch (tirage.sur) {
       case 'table': return tirage.table.id;
       case 'selon': return valeurLue(tirage.etape.id, tirage.tables, rangees).id;
-      case 'carrieres': return garanti(entreeDe('species', rangees[tirage.etape.id], cat), rangees[tirage.etape.id], 'espèce tirée').refCareer;
+      case 'carrieres': return garanti(entreeDe('species', rangees[tirage.etape.id], cat)?.refCareer, rangees[tirage.etape.id], 'espèce tirée');
     }
   };
   return { tableId: table(), clamp: 'plage', ...(mod ? { mod: valeurLue(mod.etape.id, mod.parRangee, rangees) } : {}) };

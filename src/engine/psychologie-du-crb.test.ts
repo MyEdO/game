@@ -33,7 +33,6 @@ import { ciblePsy } from './psych/ciblage';
 import { opPsy } from './psych/opsPsy';
 import { idsDeTest } from './idsDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
-import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import type { Combatant, Weapon } from './types';
 import type { PsychAffliction } from './psychology';
@@ -91,7 +90,7 @@ const porteur = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =
   combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(20), ...over });
 const skaven = (): Combatant => combattantDeTest({ id: 'skaven', kind: 'ennemi', wounds: blessuresDeBase(10), groups: ['skaven'] });
 const appliquer = (c: Combatant, ops: Parameters<typeof applyOps>[1], cat: Catalogue, sl?: number) =>
-  applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: sl === undefined ? undefined : issueDeMarge(sl) });
+  applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: sl === undefined ? undefined : issueDeMarge(sl) });
 const peurDe = (source: string, over: Partial<PsychAffliction> = {}): PsychAffliction => ({ type: 'peur', sourceId: source, indice: 2, calmeDR: 0, ...over });
 const lignes = (c: Combatant, mode: 'melee' | 'distance', par: Combatant, cat: Catalogue) =>
   incomingAttackLines(c, mode, { attaquant: par }, cat).map((l) => ('sens' in l ? l.sens : 'dr' in l ? `dr${l.dr}` : `v${l.value}`));

@@ -113,6 +113,13 @@ describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
     expect(puissancesDeDepart(membres(3, cc(50)), [membre(cc(50)), ...membres(2)], cat)).toEqual({ allie: 40, ennemi: 40, decided: false });
   });
 
+  it('sous une part, un aspect attend assez de membres pour faire une unité', () => {
+    const livre = livreDe(cat);
+    const sousPart = catalogueDeTest({ ...livre, 'mass-battle.json': { ...livre['mass-battle.json']!, mightModifiers: livre['mass-battle.json']!.mightModifiers.map((m) => (m.id === 'elites' ? { ...m, part: 10 } : m)) } } as LivreDeTest);
+    const allie = (hommes: number) => puissancesDeDepart([membre(cc(65)), ...membres(hommes)], membres(hommes + 1), sousPart).allie;
+    expect([allie(9), allie(10)]).toEqual([50, 30]);
+  });
+
   it('Mal équipée (`all`) tombe dès qu’un membre ne la remplit pas', () => {
     const sansArmure = { items: [armure(0)] };
     expect(puissancesDeDepart(membres(2, sansArmure), [membre(sansArmure), membre()], cat)).toEqual({ allie: 20, ennemi: 30, decided: false });

@@ -3,7 +3,7 @@
  *  Atouts et défauts, niveaux de carrière, texte, source), ou depuis l'aide de création qu'elle désigne. Aucun texte de
  *  livre ici : tout vient du catalogue. MyEdO/game#5814 */
 import { t } from '../../src/i18n';
-import { codexLookupById, entreesDeNiveau, estEquipee, refKey, type PossessionDeLaFiche } from '../../src/noyau';
+import { codexLookupById, entreesDeNiveau, estEquipee, parseRefKey, refKey, type PossessionDeLaFiche } from '../../src/noyau';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
   aidesDeCreation, carrieresOuvertes, catalogue, entreesDuCodex, especesDeCreation, especesDuProfil, libelleDe, niveauxDeLaCarriere, personnageDuProfil,
@@ -49,33 +49,39 @@ const livre = (abr: string): string => entreesDuCodex('books').find((b) => b.sub
 /** La clé du profil « Aucun » : un statbloc à partir de rien, hors du bestiaire. MyEdO/game#5815 */
 export const AUCUN_PROFIL = '(aucun)';
 
-/** Les profils du bestiaire, par livre puis par chapitre, après « Aucun » (`AUCUN_PROFIL`). */
-export const arbreDesProfils = (): Branche => {
-  const profils = entreesDuCodex('creatures');
-  const branche = arbre(profils, (id) => {
-    const p = entreeDuCodex('creatures', id)!;
-    return [p.source?.book && livre(p.source.book), p.group];
+/** Les `profils` du bestiaire, chacun à sa clé `cle`, rangés par livre, puis par chapitre dans un livre qui en a plusieurs. */
+function parLivre(profils: readonly CodexItem[], cle: (id: string) => string = (id) => id): Branche {
+  const chapitres = new Map<string | undefined, Set<string | undefined>>();
+  for (const { source, group } of profils) chapitres.set(source?.book, (chapitres.get(source?.book) ?? new Set()).add(group));
+  const deCle = new Map(profils.map((p) => [cle(p.id), p]));
+  return arbre(profils.map((p) => ({ id: cle(p.id), label: p.label })), (k) => {
+    const { source, group } = deCle.get(k)!;
+    return [source?.book && livre(source.book), chapitres.get(source?.book)!.size > 1 ? group : undefined];
   });
+}
+
+/** Les profils du bestiaire (`parLivre`), après « Aucun » (`AUCUN_PROFIL`). */
+export const arbreDesProfils = (): Branche => {
+  const branche = parLivre(entreesDuCodex('creatures'));
   return { ...branche, entrees: [{ cle: AUCUN_PROFIL, nom: 'Aucun (à partir de rien)' }, ...(branche.entrees ?? [])] };
 };
 
 /** La clé d'une aide de création dans son menu. */
 export const cleDAide = (a: Aide): string => `${a.sorte}:${a.id}`;
 
-/** Les PNJ que « Quel PNJ ? » offre, par source : les profils du bestiaire sous leur livre (clé `profil|<id>`), chaque
- *  Niveau des carrières qu'ouvre une espèce de création que désigne un profil du bestiaire (`<niveau>|<carrière>`), et
+/** Les PNJ que « Quel PNJ ? » offre, par source : les profils du bestiaire (`parLivre`, clé `profil|<id>`), chaque
+ *  Niveau, sous sa classe et sa carrière, des carrières qu'ouvre une espèce de création que désigne un profil du bestiaire (`<niveau>|<carrière>`), et
  *  les modèles de carrière (`cleDAide`) ; les deux premières clés de `refKey`. MyEdO/game#6554 */
 export function arbreDesPnj(): Branche {
   const profils = profilsDuBestiaire();
-  const livres = new Map(profils.map((p) => [refKey('profil', p.id), p.source?.book && livre(p.source.book)]));
   const auBestiaire = new Set(profils.flatMap((p) => especesDuProfil(personnageDuProfil(p.id)).map((s) => s.id)));
   const prenables = new Set(especesDeCreation().filter((s) => auBestiaire.has(s.id)).flatMap((s) => carrieresOuvertes(s.id, false).map((c) => c.id)));
   const niveaux = carrieresOuvertes(undefined, true).filter((c) => prenables.has(c.id)).flatMap((c) =>
     niveauxDeLaCarriere(c.id).map((n) => ({ id: refKey(String(n.niveau), c.id), label: n.label, precision: `${c.label}, Niveau ${n.niveau}` })));
   const modeles = aidesDeCreation().filter((a) => a.sorte === 'modele');
   return { groupes: [
-    { nom: 'Bestiaire', ...arbre(profils.map((p) => ({ id: refKey('profil', p.id), label: p.label })), (cle) => [livres.get(cle)]) },
-    { nom: 'Carrières', ...arbre(niveaux) },
+    { nom: 'Bestiaire', ...parLivre(profils, (id) => refKey('profil', id)) },
+    { nom: 'Carrières', ...arbre(niveaux, (cle) => { const c = entreeDuCodex('careers', parseRefKey(cle).spec!)!; return [c.group, c.label]; }) },
     { nom: 'Modèles', ...arbre(modeles.map((a) => ({ id: cleDAide(a), label: a.label }))) },
   ] };
 }

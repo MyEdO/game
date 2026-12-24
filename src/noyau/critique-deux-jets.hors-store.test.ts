@@ -13,7 +13,8 @@ import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { emptyScene } from './monde/scene';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult, applyCoupCritiqueSec } from './combatFlow';
+import { jeuDeCritique, resolveCritique } from '../engine/critical';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { DEUX_JETS, stepDetail, type TableSpec } from './rollSeam';
@@ -22,7 +23,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { BattleState } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AttackResult } from '../engine/combat';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, HitLocation, Weapon } from '../engine/types';
 
 const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
 const AU_PLUS_BAS = 'qualite-critique-au-plus-bas-de-fixture';
@@ -54,18 +55,18 @@ const coupCritique: AttackResult = {
 };
 
 /** Le héros `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
-function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: boolean }, faces: readonly number[]): Banc {
+function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: boolean; lieu?: HitLocation }, faces: readonly number[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
   const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
   const c = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 } });
-  if (opts.benit) applyOps(a, [{ op: 'critTwice' }], { auteurId: a.id, idNeuf: idsDeTest, rng: battleRng(), caster: a, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat });
+  if (opts.benit) applyOps(a, [{ op: 'critTwice' }], { auteurId: a.id, idNeuf: idsDeTest, caster: a, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat });
   const battle = {
     combatants: [a, c], order: ['a', 'c'], baseOrder: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: [a], pendingCascade: null, suspendedCascades: [] });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
-  applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), coupCritique);
+  applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), { ...coupCritique, ...(opts.lieu ? { location: opts.lieu, critLocation: opts.lieu } : {}) });
   return banc;
 }
 
@@ -134,5 +135,37 @@ describe('Sévérité inversible : le jet ou ses chiffres inversés, au choix du
   });
   it('avec une arme au plus bas, les deux s’annulent : un seul jet (CRB 024 l.54)', () => {
     expect(genres(frapper(CAT_5E, { qualites: [INVERSIBLE, AU_PLUS_BAS] }, [28]))).not.toContain(DEUX_JETS);
+  });
+});
+
+describe('Massue brise-tibias : +20 au Tableau des Critiques sur les jambes (ADE II 04 l.147)', () => {
+  const total = (banc: Banc) => draineEtapes(banc.getState, 50).find((e) => e.kind === 'deviation')?.table?.result?.die;
+  const subie = (cat: Catalogue, opts: Parameters<typeof frapper>[1]) => {
+    const banc = frapper(cat, opts, [45]);
+    draineEtapes(banc.getState, 50);
+    return banc.getState().battle!.combatants.find((c) => c.id === 'c')!.critEntriesSuffered;
+  };
+  const rangeeDe = (cat: Catalogue, jet: number, lieu: HitLocation) => {
+    const cible = combattantDeTest({ id: 'c', kind: 'ennemi' });
+    return resolveCritique(jeuDeCritique(false, cat), cible, lieu, battleRng(), { forcedRoll: jet }, cat).critique.rangee.id;
+  };
+  it('le jet de la jambe prend 20 de plus, celui du corps rien', () => {
+    expect(total(frapper(CAT_4E, { qualites: ['brise-tibias'], lieu: 'jambeG' }, [45]))).toBe(65);
+    expect(total(frapper(CAT_4E, { qualites: ['brise-tibias'], lieu: 'corps' }, [45]))).toBe(45);
+    expect(total(frapper(CAT_4E, { lieu: 'jambeG' }, [45]))).toBe(45);
+  });
+  it.each([['4e', CAT_4E], ['5e', CAT_5E]])('cœur %s : la Blessure subie est celle de la rangée 65', (_coeur, cat) => {
+    expect(rangeeDe(cat, 65, 'jambeG')).not.toBe(rangeeDe(cat, 45, 'jambeG'));
+    expect(subie(cat, { qualites: ['brise-tibias'], lieu: 'jambeG' })).toEqual([rangeeDe(cat, 65, 'jambeG')]);
+  });
+  it('la Blessure critique sans touche, à la jambe tirée, la prend aussi', () => {
+    const banc = frapper(CAT_4E, {}, [50]);
+    draineEtapes(banc.getState, 50);
+    const [a, c] = ['a', 'c'].map((id) => banc.getState().battle!.combatants.find((x) => x.id === id)!);
+    c.critEntriesSuffered = [];
+    poserBattleRng(deDeLaPartie(desEnSuite([95, 45], { ensuite: 50 })));
+    applyCoupCritiqueSec(banc.getState, banc.setState, c, 44, 'double', { attackerId: 'a', weapon: 'Lame', weaponObj: arme(['brise-tibias']) }, [], a, structuredClone(c));
+    draineEtapes(banc.getState);
+    expect(banc.getState().battle!.combatants.find((x) => x.id === 'c')!.critEntriesSuffered).toEqual([rangeeDe(CAT_4E, 65, 'jambeD')]);
   });
 });

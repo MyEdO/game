@@ -19,7 +19,7 @@ import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { accueilDuGroupe, haisDeLInterlocuteur, refusDInteragir, visiteursEnVue } from './accueil';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import { EFFECT_HANDLERS } from './combatEffects';
@@ -180,7 +180,7 @@ describe('l’accueil est dérivé : rien n’en reste', () => {
     seedBattleRng(777);
     banc.getState().lancerLeCombat('enc-dame', undefined, { noSurprise: true });
     banc.abandonner();
-    applyOps(inBattleId(banc.getState().battle, 'dame')!, [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    applyOps(inBattleId(banc.getState().battle, 'dame')!, [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: banc.getState().forgerUnId });
     banc.setState(touchActors(banc.getState()));
     pendant();
     finalizeBattle(banc.getState, banc.setState);

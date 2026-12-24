@@ -168,7 +168,7 @@ Ce qui modifie le nombre ou le coût :
 
 > « Because of this need to maintain a sense of spiritual and psychological balance, an elf Character must spend one of their Endeavours ensuring that they keep control of their psyches, using at least some of their time away from adventuring to meditate, pray, and attain a state of harmonious *yenlui*. » — `CRB 048 l.35`
 
-Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à dépenser cette Endeavour (`CRB 048 l.37`).
+Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à dépenser cette Endeavour (`CRB 048 l.37`). Ces règles : [`../4e/psychologie.md`](../4e/psychologie.md#yenlui), sous la règle optionnelle `yenlui`.
 
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitesduties-responsibilities-burdens-of-power-elves-and-yenlui)
 

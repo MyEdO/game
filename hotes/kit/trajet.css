@@ -1,7 +1,7 @@
 /* Le trajet au kit (`trajet`, `trajet.ts`) : le temps au cartouche, le récit, la carte, l'état du navire et la cadence, la
    frise, le carton d'un arrêt. MyEdO/game#7160, #4411 */
 .trajet .temps>.fond>div>svg{width:56px;height:31.5px;margin:-1.25px 0}
-.trajet .temps .m{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13.5px;color:#e6dabd}
+.trajet .temps .m{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13.5px;color:var(--creme-3)}
 #trajet .fond{overflow:hidden}
 #trajet .fond>svg{position:absolute;inset:0;width:100%;height:100%}
 #frise{position:absolute}
@@ -10,6 +10,7 @@
 /* le panneau : l'état du navire en deux colonnes, la cadence au pied, ses plaques côte à côte */
 .trajet .bord{position:absolute}
 .etat-du-navire{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.etat-du-navire>.glose{grid-column:1 / -1}
 .cadence{flex:none;margin-top:4px}
 .cadence>div{display:flex;gap:8px;margin-top:3px}
 .cadence .plaque{flex:1}
@@ -35,7 +36,7 @@
 #evenement [data-place$="/parts"]>.cadre{position:relative;height:100%;padding:4px}
 #evenement [data-place$="/parts"] .qui-paie.parts .q{grid-auto-rows:minmax(18px,auto)}
 #evenement [data-place$="/parts"] .qui-paie .total{margin-top:2px;padding-top:2px}
-#evenement [data-place$="/parts"] .cadre .fond{position:static;height:100%;padding:3px 12px 2px;color:#eadfc4}
+#evenement [data-place$="/parts"] .cadre .fond{position:static;height:100%;padding:3px 12px 2px;color:var(--creme-4)}
 /* la réserve qui reste, au pied de l'aperçu d'un Test (`apercuDuTest`) */
 .apercu table{margin-top:5px}
 .apercu .chance{display:flex;align-items:center;gap:14px;font-style:normal}
@@ -44,13 +45,18 @@
 @media (max-width:899px){
   .trajet .scene-fixe{display:flex;flex-direction:column;gap:12px}
   .trajet .scene-fixe>*{flex:none;min-width:0;max-width:100%}
-  .trajet :is(#recit,#trajet,#navire,#evenement){position:relative;margin-inline:16px}
+  .trajet :is(#recit,#trajet,#navire,#evenement,#frise){position:relative;margin-inline:16px}
+  .trajet .scene-fixe>.decision-en-scene{order:-1}
   #trajet{height:200px!important}
-  .trajet .scene-fixe>#frise{order:4;height:64px!important;margin-inline:16px;padding-top:20px}
-  #frise>svg{display:block;width:100%;height:44px}
+  .trajet .scene-fixe>#frise{order:4;height:auto!important;padding-top:20px}
+  #frise>svg{display:block;width:100%;height:44px;overflow:visible}
+  #frise>svg text{font-size:29px;translate:0 14px}
+  #frise>svg circle{r:11px}
   #frise .reste{position:static;width:auto}
   #evenement .vignette{width:96px;height:96px;margin-bottom:8px}
   #evenement .tete{flex-wrap:wrap;padding-right:60px}
   #evenement .choix{flex-direction:column;height:auto;margin-block:8px}
-  #evenement .plaque.carte{height:auto;min-height:76px;flex:none}
+  #evenement .plaque.carte{display:flex;height:auto;min-height:76px;max-width:none;flex:none}
+  #evenement .plaque.carte>div{flex:1;height:auto}
+  #evenement .choix.paies .plaque.carte :is(.n,.c){white-space:normal;-webkit-line-clamp:none}
 }

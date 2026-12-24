@@ -7,7 +7,18 @@ import { isOutOfAction, sourcesDAvantage } from './conditions';
 import { soldeDuTest } from './reverseToken';
 import { getTestPolicy } from './testPolicy';
 import { avecSource, cibleDuTest, probabiliteDeReussite } from './tests';
-import { aidantsEligibles, peutTenter, soutienDe, testValue, type CandidatDuGroupe, type OptionsDuGroupe, type VoieDuTest } from './skills';
+import {
+  aidantsEligibles,
+  assistantsDe,
+  assiste,
+  employesQuiAssistent,
+  peutTenter,
+  soutienDe,
+  testValue,
+  type CandidatDuGroupe,
+  type OptionsDuGroupe,
+  type VoieDuTest,
+} from './skills';
 
 /** Ce que l'Avantage ou le Désavantage net de `c` au Test de la voie `voie`, de valeur `valeur` ajoute à ses chances, en points de
  *  pourcentage ; 0 à l'équilibre. CRB 024 l.50-54 ; CRB 021 l.5 */
@@ -36,7 +47,7 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
     const v = typeof voies === 'function' ? voies(actor) : voies;
     return sontDesVoies(v) ? v : [{ test: v } as V];
   };
-  const valeurSeule = (c: Combatant, test: SujetDuJet): number => testValue(c, test, opts.sense, cat) + (opts.extraMod?.(c) ?? 0);
+  const valeurSeule = (c: Combatant, test: SujetDuJet): number => (c === opts.impose ? opts.valeurEtrangere : undefined) ?? testValue(c, test, opts.sense, cat) + (opts.extraMod?.(c) ?? 0);
   const chance = (c: Combatant, v: V): number => {
     const valeur = valeurSeule(c, v.test) + (v.surLaCible ?? []).reduce((n, l) => n + l.value, 0);
     return valeur + gainDuSolde(c, v, valeur, opts, cat);
@@ -48,10 +59,14 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
     const rang = liste.indexOf(voie);
     const valeur = valeurSeule(actor, voie.test);
     const eligible = opts.eligible;
+    const { test } = voie;
+    // ADE3 71 l.11 ; ADE3 11 l.21
+    const horsDesMembres = opts.soutiens || eligible ? employesQuiAssistent(actor, test) : assistantsDe(actor, test).filter((id) => !membres.some((c) => c.id === id));
     const eligibles = opts.sansSoutien ? [] : [
       ...(opts.dresses ?? []).map((id) => ({ id, valeur: 0 })),
-      ...aidantsEligibles(opts.soutiens?.(actor) ?? membres, actor, voie.test, eligible && ((c) => eligible(c, actor)), cat)
-        .map((c) => ({ id: c.id, valeur: valeurSeule(c, listeDe(c)[rang].test) })),
+      ...aidantsEligibles(opts.soutiens?.(actor, test) ?? membres, actor, test, eligible && ((c) => eligible(c, actor, test)), cat)
+        .map((c) => ({ id: c.id, valeur: assiste(actor, c, test) ? valeur : valeurSeule(c, listeDe(c)[rang].test) })),
+      ...horsDesMembres.map((id) => ({ id, valeur })),
     ];
     // LDB 12 l.189
     const support = opts.sansSoutien ? undefined : soutienDe(actor, voie.test, eligibles.filter((a) => a.valeur <= valeur).map((a) => a.id).slice(0, opts.aidantsMax), cat);

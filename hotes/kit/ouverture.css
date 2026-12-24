@@ -14,10 +14,10 @@
 [data-piece="entrees"] [data-place="entrees/autres"]>.plaque{flex:0 1 52px;min-height:40px}
 [data-piece="entrees"] [data-place="entrees/autres"]>:not(.plaque){flex:none}
 [data-piece="entrees"] .plaque>div{justify-content:flex-start}
-[data-piece="entrees"] :is(.reprise,.dernier){font-style:italic;font-size:14px;line-height:18px;color:#e6dabd;white-space:nowrap}
+[data-piece="entrees"] :is(.reprise,.dernier){font-style:italic;font-size:14px;line-height:18px;color:var(--creme-3);white-space:nowrap}
 [data-piece="entrees"] .reprise .rubrique{font-style:normal;color:var(--ivoire-doux)}
 [data-piece="entrees"] .filet{margin:8px 0}
-[data-piece="entrees"] .dernier{margin:2px 0 0 4px;color:#cfc2a4}
+[data-piece="entrees"] .dernier{margin:2px 0 0 4px;color:var(--creme-6)}
 [data-piece="outils"]{display:flex;gap:6px;justify-content:flex-end}
 [data-piece="outils"] .outil{gap:6px;width:92px}
 /* sur un écran étroit, dans le flux de la scène : le titre à la largeur de l'écran, les entrées l'une sous l'autre */

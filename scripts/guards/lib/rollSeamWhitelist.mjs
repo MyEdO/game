@@ -11,7 +11,7 @@
 //     fichiers est rouge, et un site migré exige de mettre le compte à jour ICI. Cette liste décroît
 //     jusqu'à disparaître ; on n'y ajoute pas de fichier.
 //     DEUX sorties LÉGITIMES du stock, pas une seule : (a) `openRoll` — le jet est SURFACÉ (policy
-//     M/V/I) ; (b) `rollSansPilote` (`rollSeam.ts`) — le call-site a DÉJÀ établi qu'aucun humain ne
+//     M/V/I) ; (b) `rollSansPilote` (`testSansFenetre.ts`) — le call-site a DÉJÀ établi qu'aucun humain ne
 //     contrôle l'acteur, le jet reste inline mais l'invariant (« pas de jet silencieux d'un acteur
 //     `humanControlled` ») est asserté dans le noyau au lieu d'être bricolé au call-site. La phase 2a
 //     a fait 51 → 39 par la voie (b) sur 12 sites (roundHooks 4→1, turnHooks 1→0, combatFlow 10→5,
@@ -30,6 +30,7 @@
 /** Le seam lui-même — exclusion de principe, sans compte. @type {Set<string>} */
 export const ROLL_SEAM_CORE = new Set([
   'src/noyau/rollSeam.ts',
+  'src/noyau/testSansFenetre.ts',
   'src/noyau/rollFlowFactory.ts',
   'src/noyau/cascade.ts',
   'src/noyau/rollFlowSpecs.ts',
@@ -40,7 +41,6 @@ export const ROLL_SEAM_CORE = new Set([
 export const ROLL_SEAM_PHASE2_STOCK = new Map([
   ['src/noyau/combat/roundHooks.ts', 1],
   ['src/noyau/combatEffects.ts', 1],
-  ['src/noyau/combatManeuvers.ts', 2],
   ['src/noyau/seaVoyageFlow.ts', 1], // le jet de l'adversaire d'une Poursuite (`rollTest` de `VOILE_DU_POURSUIVANT`), #1508
   ['src/noyau/shipManeuver.ts', 1],
   ['src/noyau/triggeredEffects.ts', 1],
@@ -162,62 +162,44 @@ export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
  * @type {Map<string, StockEntry>}
  */
 export const DES_HORS_PORTE_STOCK = new Map([
-  ['src/data/schemas/catalogue/mutations.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['rollDice'] } }],
-  ['src/data/schemas/catalogue/obsessions.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['rollDice'] } }],
   ['src/data/pregens.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['buildInventory', 'rollDice'] } }],
-  ['src/noyau/activityIssue.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
-  ['src/noyau/monde/aiSpellValue.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
-  ['src/noyau/combat/flowEval.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
-  ['src/noyau/combat/roundHooks.ts', { n: 4, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll', 'endOfRound', 'rollTest', 'rollWindsOfMagic'] } }],
-  ['src/noyau/combatEffects.ts', { n: 11, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'd100', 'tirerLaReactionAuStatut', 'tirerLeCapricieux'], '#7587': ['applyOps', 'resolveFormula', 'rng.int', 'rollDice', 'tirerLaTable'] } }],
-  ['src/noyau/combatFlow.ts', { n: 31, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'], '#7587': ['applyOps', 'domainCasterOps', 'durationClockMinutes', 'resolveFormula'] } }],
-  ['src/noyau/critiqueDeNavire.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['appliquerCritiqueDeNavire'] } }],
-  ['src/noyau/combatManeuvers.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
+  ['src/noyau/combat/roundHooks.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll', 'rollTest', 'rollWindsOfMagic'] } }],
+  ['src/noyau/combatEffects.ts', { n: 4, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'd100', 'tirerLaReactionAuStatut', 'tirerLeCapricieux'] } }],
+  ['src/noyau/combatFlow.ts', { n: 18, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'] } }],
   ['src/noyau/combatSetup.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['initiativeOrder', 'rng.int'] } }],
-  ['src/noyau/combatSlice.ts', { n: 5, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'fenetreDetermination', 'resolveCrewTestByRoles', 'resolveVolley', 'structureCombatant'] } }],
-  ['src/noyau/corruptionFlow.ts', { n: 1, kind: 'dette', porteurs: { '#6080': ['attacherLaMutation'] } }],
-  ['src/noyau/navireOps.ts', { n: 5, kind: 'dette', porteurs: { '#7587': ['jouerLOpDeJauge', 'resolveFormula', 'tirerLaTable'], '#7588': ['cargoBasePrice', 'rollRandomCargo'] } }],
-  ['src/noyau/encounterPsychFlow.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
+  ['src/noyau/combatSlice.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'resolveCrewTestByRoles', 'resolveVolley'] } }],
+  ['src/noyau/navireOps.ts', { n: 2, kind: 'dette', porteurs: { '#7588': ['cargoBasePrice', 'rollRandomCargo'] } }],
   ['src/noyau/monde/etalLot.ts', { n: 2, kind: 'dette', porteurs: { '#7588': ['rng.int'] } }],
-  ['src/noyau/interludeFlow.ts', { n: 4, kind: 'dette', porteurs: { '#7587': ['applyOps', 'roll'] } }],
-  ['src/noyau/justiceFlow.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['resolveFormula'] } }],
-  ['src/noyau/opsDuMonde.ts', { n: 3, kind: 'dette', porteurs: { '#7587': ['resolveFormula'] } }],
   ['src/noyau/landMarketFlow.ts', { n: 13, kind: 'dette', porteurs: { '#7588': ['landCargoBasePrice', 'rng.int', 'rollCargoQuantity', 'rollDice', 'rollFindMerchant', 'rollMerchantOpposition', 'rollMerchantSkill', 'rollPresence', 'rollRandomLandCargo', 'rollTradeRumour'] } }],
   ['src/noyau/lieuFlow.ts', { n: 2, kind: 'dette', porteurs: { '#7588': ['rollMerchantOpposition', 'rollMerchantSkill'] } }],
-  ['src/noyau/medicFlow.ts', { n: 4, kind: 'dette', porteurs: { '#7587': ['applyOps', 'd10', 'rng.int'] } }],
   ['src/noyau/merchantFlow.ts', { n: 3, kind: 'dette', porteurs: { '#7588': ['fullStock', 'rollMerchantOpposition', 'rollStock'] } }],
-  ['src/noyau/outOfCombatUpkeep.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll', 'endOfRound'] } }],
+  ['src/noyau/outOfCombatUpkeep.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll'] } }],
   ['src/noyau/portFlow.ts', { n: 11, kind: 'dette', porteurs: { '#7588': ['cargoBasePrice', 'rng.int', 'rollCargoAvailability', 'rollMerchantOpposition', 'rollMerchantSkill', 'rollRandomCargo'] } }],
   ['src/noyau/possessionsFlow.ts', { n: 1, kind: 'dette', porteurs: { '#7588': ['possessionGrantsFromRefs'] } }],
-  ['src/noyau/restFlow.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['restRecovery'], '#7587': ['applyOps'] } }],
-  ['src/noyau/seaVoyageFlow.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['rollTest'], '#7587': ['resolveFormula'] } }],
-  ['src/noyau/sequenceCore.ts', { n: 2, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
-  ['src/noyau/shipCrew.ts', { n: 4, kind: 'dette', porteurs: { '#7587': ['applyOps', 'recalculer', 'reglerLesJauges'] } }],
+  ['src/noyau/restFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['restRecovery'] } }],
+  ['src/noyau/seaVoyageFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
   ['src/noyau/shipManeuver.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
-  ['src/noyau/monde/spawn.ts', { n: 9, kind: 'dette', porteurs: { '#6080': ['attacherLaMutation'], '#7589': ['argentDuPnj', 'porterAuParcours', 'randomizeChars', 'rng.int', 'rollDice', 'sortsDuPnj', 'tirerLaFourchette'] } }],
+  ['src/noyau/lienDeLaBete.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['naitreEnPersonnage'] } }],
+  ['src/noyau/monde/spawn.ts', { n: 10, kind: 'dette', porteurs: { '#7589': ['argentDuPnj', 'porterAuParcours', 'randomizeChars', 'rng.int', 'rollDice', 'sortsDuPnj', 'tirerLaFourchette'] } }],
   ['src/noyau/monde/planDuNiveau.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['sortsDuPnj', 'tirerUn'] } }],
   ['src/noyau/monde/sceneNpc.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['generateName', 'tirerLesDetails'] } }],
-  ['src/noyau/summonFlow.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['resolveFormula'] } }],
-  ['src/noyau/tavernFlow.ts', { n: 7, kind: 'dette', porteurs: { '#1474': ['avantageDeCampSansFiche', 'rollTavernTest'], '#7587': ['applyOps'], '#7588': ['rng.int'] } }],
-  ['src/noyau/problemeDeVehicule.ts', { n: 2, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
+  ['src/noyau/tavernFlow.ts', { n: 5, kind: 'dette', porteurs: { '#1474': ['rollTavernTest'], '#7588': ['rng.int'] } }],
   ['src/noyau/travelFlow.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['forcedPaceBeastCheck'], '#5859': ['forcedMarchTest'] } }],
   ['src/noyau/triggeredEffects.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
-  ['src/noyau/upkeep.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['reglerLesJauges'] } }],
   ['src/noyau/verdictsDInterlude.ts', { n: 1, kind: 'dette', porteurs: { '#7588': ['statusIncome'] } }],
-  ['src/noyau/monde/zones.ts', { n: 4, kind: 'dette', porteurs: { '#7587': ['applyOps', 'resolveFormula'] } }],
   ['src/noyau/creation/engagement.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['rollInitialWealth'] } }],
-  ['src/noyau/consumableFlow.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['consumableUntilTime'] } }],
   ['src/scenes/test-scenarios/14-voyage-maritime.ts', { n: 4, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/15-commerce-fluvial.ts', { n: 4, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/21-chute-du-greement.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/bestiaire.ts', { n: 1, kind: 'dette', porteurs: { '#6080': ['attacherLaMutation'] } }],
   ['src/scenes/test-scenarios/embleme-au-combat.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/entrainement.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/entre-deux-aventures.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
+  ['src/scenes/test-scenarios/familiers.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/marche-equipement.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/teinte-au-combat.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/voyage.ts', { n: 4, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/noyau/tourDeCampagne.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['tirerUn'] } }],
+  ['src/noyau/bandeDeRencontre.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['tirerUn'] } }],
 ]);
 
 /**

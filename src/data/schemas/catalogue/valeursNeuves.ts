@@ -9,14 +9,17 @@ import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '..
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 import {
   actionSemee,
-  activiteSemee,
+  astreSeme,
   classeSemee,
   croissanceSemee,
+  dieuSeme,
   factionSemee,
   objetSeme,
   regleSemee,
   sorteSemee,
   contactSeme,
+  activiteSemee,
+  groupeSeme,
 } from './semences';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
@@ -62,11 +65,23 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
+    case 'astreVisible': {
+      if (cond.kind === kind) return cond;
+      const id = astreSeme(cat);
+      return id === undefined ? undefined : { kind, astre: { id } };
+    }
+    case 'objetIdentifie': return { kind };
+    case 'respectDesExigences': {
+      if (cond.kind === kind) return cond;
+      const id = dieuSeme(cat);
+      return id === undefined ? undefined : { kind, dieu: { id }, jours: 1 };
+    }
     case 'interlocuteur': return cond.kind === kind ? cond : { kind, groupes: [] };
     case 'ecartAvecLInterlocuteur': return cond.kind === kind ? cond : { kind, ecart: 'echelon', op: '>=', value: 1 };
     case 'environnement': return cond.kind === kind ? cond : { kind, est: 'sauvage' };
     case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
+    case 'groupeAuxAguets': return { kind: 'groupeAuxAguets' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'testDAction': {
       if (cond.kind === kind) return cond;
@@ -144,6 +159,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'mecene': return cond.kind === kind ? cond : { kind };
     case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
     case 'groupeEnSelle': return { kind };
+    case 'abattu': {
+      if (cond.kind === kind) return cond;
+      const id = groupeSeme(cat);
+      return id === undefined ? undefined : { kind, cible: { id } };
+    }
     case 'faveurDue': return cond.kind === kind ? cond : { kind, niveaux: ['majeure'] };
     case 'gereUneEntreprise': return cond.kind === kind ? cond : { kind };
     case 'devoirDIntermede':

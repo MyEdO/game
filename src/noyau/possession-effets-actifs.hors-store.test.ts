@@ -5,7 +5,6 @@
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
@@ -29,7 +28,7 @@ describe('effets actifs d’une bête possédée hors rencontre (#6159)', () => 
     get().lancerLeCombat('enc-mutants');
     const enCombat = inBattleId(get().battle!, p.uid)!;
     applyOps(enCombat, [{ op: 'grantTrait', trait: { id: TRAIT_ARME_DE_LA_FIXTURE, value: 5 } }], {
-      auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Effet de la fixture', defaultUntilTime: get().gameTime + 60, catalogue,
+      auteurId: null, idNeuf: idsDeTest, label: 'Effet de la fixture', defaultUntilTime: get().gameTime + 60, catalogue,
     });
     finalizeBattle(get, set);
     set({ battle: null });

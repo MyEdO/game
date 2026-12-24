@@ -32,7 +32,6 @@
  *     DÉJÀ CHIFFRÉS par le flux propriétaire via `meta` NEUTRE (`aggregateFlatDR`/`aggregateCapTo`/
  *     `aggregateOpposeSl`, `CascadeStepMeta`) ; par défaut 0/absent.
  */
-import { issueDeTest } from '../engine/issueDeTest';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
@@ -68,7 +67,11 @@ import {
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
-import { contexteDuJet, type VainqueurOppose, jeterLeTest, type Cible, type JetDeTest, type Verdict } from '../engine/tests';
+import {
+  contexteDuJet,
+  type VainqueurOppose,
+  type CadreDuTest,
+} from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -76,6 +79,7 @@ import {
   cranDuSoutien,
   peutTenter,
   testValue,
+  employesQuiAssistent,
   soutienDe,
   soutienDuMeneurEtendu,
   type OptionsDuGroupe,
@@ -91,6 +95,7 @@ import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
+import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings';
 import { cadenceAuto } from '../engine/cadence';
@@ -106,7 +111,6 @@ import {
   cibleDe,
   cibleDuTest,
   cibleMesuree,
-  rollTest,
   ligneSansJet,
   probabiliteDeReussite,
   refusSansJet,
@@ -115,9 +119,9 @@ import {
   type CibleMesuree,
   type EchecSansJet,
 } from '../engine/tests';
-import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
-import { type RNG, type DiceSpec } from '../engine/dice';
-import type { TestResult } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
+import type { DiceSpec } from '../engine/dice';
+import { rollDice } from '../engine/dice';
 import { battleRng } from './battleRng';
 import { PSY, sansPeurLabel } from '../engine/psychology';
 import type { MenaceId } from '../engine/menace';
@@ -711,6 +715,7 @@ export function candidatsDuTest(
         difficulty,
         ...(ligne.combat ? { combat: ligne.combat } : {
           valeur: value,
+          ...(options.valeurEtrangere !== undefined ? { valeurEtrangere: true } : {}),
           ...(soutien ? { soutien } : {}),
           ...(fondues.length ? { dansLaValeur: fondues } : {}),
         }),
@@ -733,8 +738,9 @@ export function candidatsDuTest(
       crans[s ? cranDuSoutien(s) : 0] ??= auCran(s);
     }
     // CRB 076 l.115
-    const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
-      const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
+    const employes = employesQuiAssistent(actor, test);
+    const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.filter((id) => !employes.includes(id)).map((id) => {
+      const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
       const sesDR = surLeDRDe(aidant);
       return { id, ...cibleMesuree(rollStep({
@@ -832,7 +838,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
@@ -1011,12 +1017,12 @@ export function openWorldTest(
  *     qu'AUCUN siège humain ne tient se résout d'office. Le choix est ici, pas dans l'oubli d'un `if`.
  * ───────────────────────────────────────────────────────────────────────────────────────────────── */
 
-/** Politique de garde de la porte, calque de `rollLine`/`rollSansPilote` : en DEV la violation THROW
+/** Politique de garde de la porte, calque de `rollLine` : en DEV la violation THROW
  *  (elle se voit au premier passage), en PROD elle se journalise — l'appelant de la garde décide
  *  alors de la DÉGRADATION (fenêtre ouverte diminuée, rangée écartée), jamais du silence.
  *
  *  EXPORTÉ pour les fabriques qui montent PAR les mints sans être des mints (`nightBands` : elle
- *  regroupe des déclarations et appelle `bandStep`) — elles refusent par le MÊME canal, jamais par un
+ *  regroupe des déclarations et appelle `bandStep`) et la porte sans fenêtre (`rollSansPilote`) — elles refusent par le MÊME canal, jamais par un
  *  `console.warn` local qui ne casserait rien en DEV. */
 export function refusePorte(msg: string): void {
   const m = `[seam] ${msg}`;
@@ -1054,8 +1060,8 @@ interface BandPorteurBase {
   menace?: MenaceId;
   /** Contribue DOUBLE à l'agrégat sommé (MDG 14 l.19). */
   essential?: boolean;
-  /** +DR ajouté au DR d'un jet réussi (Talent baké à la construction). */
-  bonusSlOnSuccess?: number;
+  /** Le cadre du Test de CETTE rangée (`RollParticipant.cadreDuTest`). */
+  cadreDuTest?: CadreDuTest;
   /** Paramètres sérialisables de la conséquence PROPRE à cette rangée (jumeau du `meta` d'étape). */
   meta?: CascadeStepMeta;
 }
@@ -1080,7 +1086,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
     ...(menace ? { menace } : {}),
     teste,
     ...(p.essential ? { essential: true } : {}),
-    ...(p.bonusSlOnSuccess ? { bonusSlOnSuccess: p.bonusSlOnSuccess } : {}),
+    ...(p.cadreDuTest ? { cadreDuTest: p.cadreDuTest } : {}),
     ...(p.meta ? { meta: p.meta } : {}),
   };
 }
@@ -1350,10 +1356,12 @@ interface MonoBase {
   menace?: MenaceId;
   /** Contexte du Test (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
+  /** Le Domaine du Sort lancé ou focalisé (`CascadeStepCore.domaine`). */
+  domaine?: string;
   /** Le DR exigé du Test (`CascadeStepCore.requireSL`). */
   requireSL?: number;
-  /** +DR d'un jet réussi (`RollParticipant.bonusSlOnSuccess`). */
-  bonusSlOnSuccess?: number;
+  /** Le cadre du Test (`RollParticipant.cadreDuTest`). */
+  cadreDuTest?: CadreDuTest;
   /** Valeur cible d'un Test étendu (`RollParticipant.extendedDrTarget`). */
   extendedDrTarget?: number;
   /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ est requis, une
@@ -1471,8 +1479,9 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     result: parts.result ?? null,
     ...(menace ? { menace } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
+    ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
-    ...(spec.bonusSlOnSuccess ? { bonusSlOnSuccess: spec.bonusSlOnSuccess } : {}),
+    ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.second ? { second: spec.second } : {}),
@@ -1712,6 +1721,7 @@ function etapeDeGarde(
     options: options.map((label, i) => ({ key: String(i), label })),
     defaultChoice: String(garde),
     deuxJets,
+    ...(etape.meta?.differeLaSuite ? { meta: { differeLaSuite: true } } : {}),
   });
 }
 
@@ -1722,7 +1732,7 @@ export const GENRES_D_ETAPE = [DEUX_JETS] as const;
 export const TABLES = {
   appliers: {
     /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
-     *  unique de pose (`tableStepResolved`, pli post-dé compris). MSRC 17 l.307 */
+     *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 17 l.307 */
     [DEUX_JETS]: (get, _set, step, porteur) => {
       const charge = step.deuxJets;
       const gardeAt = Number(step.chosen);
@@ -1738,7 +1748,11 @@ export const TABLES = {
         // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — l'étape mintée par `tableStep` reçoit le jet gardé tiré par la porte.
         suivante = pose && (tableStepResolved(pose, charge.etape.table, charge.jets[gardeAt], get) as BuiltCascadeStep);
       }
-      return { applique, ...(suivante ? { insert: [suivante] } : {}) };
+      if (!suivante) return { applique };
+      const suite = step.meta?.apresSuite;
+      if (!suivante.meta?.differeLaSuite || !suite) return { applique, insert: [suivante] };
+      // eslint-disable-next-line murs/marques -- #1508 : porte de garde du seam — l'étape doublée reçoit la suite qu'elle fait attendre.
+      return { applique, insert: [{ ...suivante, meta: { ...suivante.meta, apresSuite: suite } } as BuiltCascadeStep], suite: [] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
@@ -1887,7 +1901,6 @@ export interface DieStepSpec {
   actorId?: string;
   worldOwner?: boolean;
   mod?: number;
-  modPerActor?: CascadeTableDecl['modPerActor'];
   /** Dé IMPOSÉ par le producteur (injection d'un résolveur moteur) — le tirage n'en est pas moins
    *  posé par la porte : l'étape naît NON RÉSOLUE, la fenêtre la joue. */
   forcedRoll?: number;
@@ -1898,6 +1911,8 @@ export interface DieStepSpec {
   seuil?: SeuilDeSauvegarde;
   /** LECTURE DÉ PAR DÉ d'un lot (`CascadeDeDecl.chacunSous`). MDG 14 l.187-202 */
   chacunSous?: number;
+  /** Tirage que seul le siège MJ lit (`CascadeDeDecl.auMJ`). MyEdO/game#7472 */
+  auMJ?: true;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
    *  l'applier ré-entre : la donnée vit SUR l'étape. */
   wardSave?: PendingWardSave;
@@ -1934,11 +1949,11 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
     de: {
       spec: { ...spec.spec }, // #2097
       ...(spec.mod != null ? { mod: spec.mod } : {}),
-      ...(spec.modPerActor ? { modPerActor: spec.modPerActor } : {}),
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
       ...(spec.unite ? { unite: spec.unite } : {}),
       ...(spec.seuil ? { seuil: spec.seuil } : {}),
       ...(spec.chacunSous !== undefined ? { chacunSous: spec.chacunSous } : {}),
+      ...(spec.auMJ ? { auMJ: spec.auMJ } : {}),
     },
     ...(spec.wardSave ? { wardSave: spec.wardSave } : {}),
     ...(spec.absorption ? { absorption: spec.absorption } : {}),
@@ -1948,6 +1963,9 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
   // eslint-disable-next-line murs/marques -- #1262 : porte `dieStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
+
+/** Le total du dé du monde `spec` tombé en silence, sans étape ; `undefined` quand le siège MJ doit le voir (`tirageVisible`). MyEdO/game#7472 */
+export const deEnSilence = (get: Get, spec: DiceSpec): number | undefined => (tirageVisible(get()) ? undefined : rollDice(spec, battleRng()));
 
 /**
  * APPEND d'une étape à DÉ NU dans la séquence en cours (#1508) — patron de `pushReveal` : une
@@ -2140,51 +2158,4 @@ export function pushDisplay(set: Set, spec: Declaree<DisplaySpec>): void {
 /** APPEND d'une étape HÔTE à la séquence de combat. */
 export function pushHost(get: Get, set: Set, spec: Declaree<HostSpec>): void {
   pushStep(set, (index) => hostStep(get, declare(spec, index)), 'combat');
-}
-
-/**
- * PORTE DE REPLI SANS-PILOTE (#918 phase 2a) — l'autre sortie du seam, jumelle d'`openRoll` : quand
- * AUCUN siège humain ne tient l'acteur, il n'y a rien à surfacer, le Test se roule et se rend BRUT.
- * Les flux bricolaient chacun le même invariant au call-site, donc rien n'empêchait qu'un chemin
- * voisin y amène un acteur piloté. L'invariant vit ICI, une fois.
- *
- * Prédicat : `surfaceOf` — LA définition de surface, la MÊME que `surfaceDeLEtape` (surface M), donc
- * SEAT-AGNOSTIQUE (le héros d'un AUTRE siège a un pilote : son jet n'a rien à faire ici) et
- * CADENCE-AWARE (en Rapide/Auto les jets se lancent sans influence, ce repli est alors la voie
- * normale d'un héros). `actor` absent (côté monde, conducteur sans acteur joueur) : aucun pilote
- * possible, invariant vide.
- *
- * DEV : la violation THROW (le jet silencieux se voit au premier passage) ; en PROD elle se journalise
- * en `console.error` et le jet est rendu quand même — jamais casser une partie en cours.
- *
- * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`/`modifier` : la
- * forme de `rollTest` (`engine/tests.ts`), passés tels quels ; `support` : le soutien de `value`, son aide au `5e`
- * (`SupportDetail.avantage`).
- */
-export function rollSansPilote(
-  get: Get,
-  actor: Combatant | undefined,
-  teste: CeQueTeste,
-  value: number,
-  difficulty: Difficulty,
-  rng: RNG,
-  modifier = 0,
-  policy?: TestPolicy,
-  support?: SupportDetail,
-): TestResult {
-  if (actor && surfaceOf(get, actor.id)) {
-    const msg = `[seam] jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`;
-    console.error(msg);
-    if (import.meta.env?.DEV) throw new Error(msg);
-  }
-  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy, catalogueDu(get()), support?.avantage);
-}
-
-/**
- * PORTE DU TEST SECRET (`FlowTest.secret`) — le Test que la règle demande de tirer à l'insu des joueurs, piloté ou non :
- * aucune surface, aucune influence, aucun événement de Test, et l'appelant n'apprend que s'il est réussi au DR `requis`.
- * LDB 23 l.118 ; CRB 048 l.90
- */
-export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat: Catalogue): Verdict {
-  return issueDeTest(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), { requis }, cat).reussi;
 }

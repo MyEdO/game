@@ -643,3 +643,34 @@ export function poserLesMarques(hote: HTMLElement, marques: readonly MarqueAPein
   hote.append(noms);
   POSES.set(hote, { cle, noms, calque });
 }
+
+/** Ce qu'une pile de noms couvre au plan de tous les porteurs : son axe, son pied, sa taille. */
+interface PileDeNoms { x: number; y: number; largeur: number; hauteur: number }
+
+/** De combien chaque pile de `piles` monte pour qu'aucune n'en recouvre une autre : la plus basse à l'écran reste à sa
+ *  place, chaque suivante passe au-dessus de celles qu'elle couperait. */
+function monteesDesNoms(piles: readonly PileDeNoms[]): number[] {
+  const posees: PileDeNoms[] = [];
+  const montees = new Map<PileDeNoms, number>();
+  for (const pile of [...piles].sort((a, b) => b.y - a.y)) {
+    const posee = { ...pile };
+    const coupee = () => posees.find((q) => Math.abs(q.x - posee.x) < (q.largeur + posee.largeur) / 2 && posee.y > q.y - q.hauteur && q.y > posee.y - posee.hauteur);
+    for (let q = coupee(); q; q = coupee()) posee.y = q.y - q.hauteur;
+    posees.push(posee);
+    montees.set(pile, pile.y - posee.y);
+  }
+  return piles.map((pile) => montees.get(pile)!);
+}
+
+/** Écarte les noms des marques posées (`poserLesMarques`) sur les `porteurs` d'un même plan, où l'origine de l'élément de
+ *  chacun est en `origine`, à l'échelle `echelle` : aucun n'en recouvre un autre (`monteesDesNoms`). */
+export function ecarterLesNoms(porteurs: readonly { hote: HTMLElement; origine: Point; echelle: number }[]): void {
+  const nommes = porteurs.flatMap((p) => {
+    const noms = POSES.get(p.hote)?.noms;
+    return noms ? [{ ...p, noms }] : [];
+  });
+  const montees = monteesDesNoms(nommes.map(({ noms, origine: [x, y], echelle: k }) => ({
+    x: x + parseFloat(noms.style.left) * k, y: y + parseFloat(noms.style.top) * k, largeur: noms.offsetWidth * k, hauteur: noms.offsetHeight * k,
+  })));
+  nommes.forEach(({ noms, echelle: k }, i) => { noms.style.marginTop = `${-montees[i] / k}px`; });
+}

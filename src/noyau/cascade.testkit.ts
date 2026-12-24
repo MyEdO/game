@@ -20,6 +20,7 @@ import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
 import type { IdDeCombattant } from './designations';
 import { findEffectTableById } from '../data/effectTables';
+import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -120,6 +121,9 @@ export function jetSansEffet(tableId: string): number {
   if (n === undefined) throw new Error(`${tableId} : aucune rangée sans effet`);
   return n;
 }
+
+/** Le geste `corps`, chaque d100 tombé sur la rangée sans effet du tableau des événements d'interlude. LDB 22 */
+export const sansEvenementDInterlude = (corps: () => void): void => lesDesA(5, jetSansEffet('tableau-des-evenements'), corps);
 
 /** Pose, sur chaque dé de table non tombé dont les rangées déclarent leurs effets (une table d'effets du catalogue), la
  *  rangée sans effet de sa table (`rangeeSansEffet`) ; le dé d'une autre table, ou d'une table dont chaque rangée a son
@@ -238,6 +242,18 @@ export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?
   return etapes;
 }
 
+/** La plus haute face de tout dé nu non tombé. */
+export const poseLeMaximum: PoseDe = ({ de }) => (de && !de.result ? de.spec.n * de.spec.sides : undefined);
+
+/** Fait tomber les dés nus au curseur (`poser`, lancés par défaut) jusqu'à la première étape qui n'en est pas un. */
+export function tomberLesDes(get: () => Jeu, poser?: PoseDe): void {
+  for (let i = 0; i < 200; i++) {
+    const p = get().pendingCascade;
+    if (!p?.participants[p.cursor]?.de) return;
+    avanceEtapeCascade(get, poser);
+  }
+}
+
 /** Joue la cascade ouverte jusqu'au bout, le d100 de chaque risque de contagion posé à `de` ; rend les héros exposés à
  *  `maladie`, dans l'ordre des Tests de Contraction ouverts. */
 export function exposesAuRisque(get: () => Jeu, maladie: string, de: number): string[] {
@@ -340,4 +356,15 @@ export function spyApplier<T>(
 export function deAuDR(st: { target?: number }, dr: number) {
   if (st.target == null) throw new Error('Test de Course sans cible');
   return (Math.floor(st.target / 10) - dr) * 10 + 5;
+}
+
+/** Joue `jouer` ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, est drainée, chaque dé de table
+ *  d'effets qui a une rangée sans effet posé sur elle (`poseSansEffet`), les autres et les Tests tirés. MyEdO/game#7221 */
+export function drainerCeQuiArrete(get: Get, jouer: () => void): void {
+  try {
+    jouer();
+  } catch (erreur) {
+    if (!get().pendingCascade) throw erreur;
+    draineCascade(get, 200, poseSansEffet);
+  }
 }

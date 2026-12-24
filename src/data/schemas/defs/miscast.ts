@@ -1,9 +1,9 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** LDB 46 ; VDM 02 ; LDB 40. */
+/** LDB 46 ; VDM 02 ; CRB 070 ; LDB 40. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
-import { refs } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
 import { plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { conditionAuxKinds, graviteSchema, relanceSchema, remplacementDeTableSchema } from '../grammaire/campagne';
 import type { Condition } from '../../../engine/flowCore';
@@ -60,16 +60,21 @@ export const rangee = nommerChamps(z.strictObject({
 const doc = document(
   'miscast',
   famille,
-  // La gravité qu'elle tire (`gravite`), et les tables qu'elle remplace (`remplace`), lues par `miscastTableId`.
+  // La gravité qu'elle tire (`gravite`), les tables qu'elle remplace (`remplace`) et la table d'une autre édition dont elle
+  // tient la place dans la sienne (`aLaPlaceDe`, `editionExclusive`, `entreeDeLEdition`), lues par `miscastTableId`.
   {
     gravite: graviteSchema.optional(),
     remplace: remplacementDeTableSchema(refs('tableDImparfaite', { min: 1 }), conditionAuxKinds(KINDS_DES_IMPARFAITES, (hors) =>
       `table d'Incantations Imparfaites : « ${hors.join(' », « ')} » n'est pas évaluable au tirage : le remplacement ne se ferait ` +
       `jamais, en silence. Kinds admis : ${[...KINDS_DES_IMPARFAITES].join(', ')}.`)).optional(),
+    aLaPlaceDe: ref('tableDImparfaite').optional(),
+    editionExclusive: z.literal(true).optional(),
   },
   {
     gravite: { label: 'Gravité', hint: 'La gravité dont elle est la table ; vide, elle ne se tire qu’en remplaçant une autre' },
     remplace: { label: 'Remplace', hint: 'Les tables qu’elle remplace, quand la condition est vraie au tirage' },
+    aLaPlaceDe: { label: 'À la place de', hint: 'La table d’une autre édition qu’elle remplace dans la sienne' },
+    editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source tire cette table' },
   },
   {
     // La vue `imparfaiteRows` : les rangées de toutes les tables, une fiche chacune.
@@ -77,6 +82,7 @@ const doc = document(
     edit: { dataset: 'imparfaites' },
   },
   {
+    exiges: ['source'],
     rangee,
     deDeTirage: true,
     // LDB 40 l.89.
@@ -84,14 +90,14 @@ const doc = document(
     // Une seule table normale par gravité, et des remplacements dont l'issue ne dépend pas de l'ordre du document : sans
     // cycle, et deux remplaçantes d'une même table se remplacent l'une l'autre.
     affinerDataset: (dataset) => dataset.superRefine((valeur, ctx) => {
-      const tables = valeur as readonly { id: string; gravite?: MiscastSeverity; remplace?: { tables: readonly string[] }; entries: readonly { id: string }[] }[];
+      const tables = valeur as readonly { id: string; gravite?: MiscastSeverity; remplace?: { tables: readonly string[] }; aLaPlaceDe?: { id: string }; entries: readonly { id: string }[] }[];
       const ids = tables.flatMap((t) => t.entries.map((r) => r.id));
       const remplace = (a: string, b: string) => tables.some((t) => t.id === a && t.remplace?.tables.includes(b));
       const atteint = (de: string, vers: string, vues: readonly string[] = []): boolean => remplace(vers, de)
         || tables.some((t) => !vues.includes(t.id) && remplace(t.id, de) && atteint(t.id, vers, [...vues, t.id]));
       for (const gravite of graviteSchema.options) {
-        const normales = tables.filter((t) => t.gravite === gravite && !t.remplace);
-        if (normales.length !== 1) ctx.addIssue({ code: 'custom', message: `${file} : la gravité « ${gravite} » a ${normales.length} table sans « remplace », il en faut une et une seule.` });
+        const normales = tables.filter((t) => t.gravite === gravite && !t.remplace && !t.aLaPlaceDe);
+        if (normales.length !== 1) ctx.addIssue({ code: 'custom', message: `${file} : la gravité « ${gravite} » a ${normales.length} table sans « remplace » ni « aLaPlaceDe », il en faut une et une seule.` });
       }
       // La fiche d'une rangée s'ouvre par son seul id : il est unique dans tout le document.
       for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) {

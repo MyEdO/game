@@ -1,13 +1,12 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { Combatant, ItemInstance } from './types';
-import { isConsumable, consumableUntilTime, bakeConsumableFlow, consumableOps } from './consumables';
+import { isConsumable, dureeDeLUsage, bakeConsumableFlow, consumableOps } from './consumables';
 import { type Flow } from './flowCore';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { itemFromTrappingById } from './items';
-import { makeRNG } from './dice';
-import { desDuTest } from './dice.testkit';
+import { valeurAuxDes } from './formule';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const user = (over: Partial<Combatant> = {}): Combatant =>
@@ -61,26 +60,17 @@ describe('consommables — effet en FLOW (#50 : migration GameOp[] → Flow)', (
     expect(consumableOps(undefined)).toEqual([]);
   });
 
-  it('consumableUntilTime : « Durée : 2d10 minutes » résolue AU BOIRE depuis now (dés tirés une fois)', () => {
-    const it2 = item({ consumableDuration: { minutes: { dice: { n: 2, sides: 10 } } } });
-    const until = consumableUntilTime(it2, 1000, user(), makeRNG(7), cat);
-    expect(until).toBeGreaterThanOrEqual(1002);
-    expect(until).toBeLessThanOrEqual(1020);
-  });
-  it('consumableUntilTime : « 1d10 × 10 minutes » (Formula `times`, LDB 71 l.33) → multiples de 10 min', () => {
-    const it2 = item({ consumableDuration: { minutes: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 10 } } } });
-    const until = consumableUntilTime(it2, 0, user(), makeRNG(3), cat)!;
-    expect(until % 10).toBe(0);
-    expect(until).toBeGreaterThanOrEqual(10);
-    expect(until).toBeLessThanOrEqual(100);
-  });
-  it('consumableUntilTime : heures/jours convertis en minutes ; sans durée → undefined', () => {
-    expect(consumableUntilTime(item({ consumableDuration: { hours: 3 } }), 100, user(), desDuTest, cat)).toBe(100 + 180);
-    expect(consumableUntilTime(item({ consumableDuration: { days: 1 } }), 0, user(), desDuTest, cat)).toBe(24 * 60);
-    expect(consumableUntilTime(item(), 0, user(), desDuTest, cat)).toBeUndefined();
-  });
-  it('consumableUntilTime : une durée tirée sous zéro échoit aussitôt, jamais absente (#6723)', () => {
-    expect(consumableUntilTime(item({ consumableDuration: { minutes: -5 } }), 100, user(), desDuTest, cat)).toBe(100);
+  it('dureeDeLUsage : la durée en minutes, ses dés demandés à qui la lie (LDB 71 l.20-35 ; #7587)', () => {
+    const duree = (consumableDuration: Parameters<typeof dureeDeLUsage>[0]['consumableDuration'], naturel = 0) => {
+      const formule = dureeDeLUsage({ consumableDuration });
+      return formule === undefined ? undefined : valeurAuxDes(formule, user(), () => naturel, cat);
+    };
+    expect(duree({ minutes: { dice: { n: 2, sides: 10 } } }, 13)).toBe(13);
+    expect(duree({ minutes: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 10 } } }, 7)).toBe(70);
+    expect(duree({ hours: 3 })).toBe(180);
+    expect(duree({ days: 1 })).toBe(24 * 60);
+    expect(duree(undefined)).toBeUndefined();
+    expect(duree({ minutes: -5 }), 'tirée sous zéro, elle échoit aussitôt, jamais absente (#6723)').toBe(0);
   });
 
   it('bakeConsumableFlow : chaque feuille (branches de test comprises) est ciblée sur le buveur et porte untilTime/label', () => {

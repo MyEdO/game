@@ -364,7 +364,8 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
                             page de `PAGES` nomme le script qui la construit, projet, planche du kit, galerie des pions ou planche avant/après, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
-                            épinglés, #5792), publié sur GitHub Pages par `pages.yml` à chaque push sur `main`
+                            épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/`),
+                            publié sur GitHub Pages par `pages.yml` à chaque push sur `main`
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
                             `.claude/rules/*.md` à `paths:` sur les lectures lean-ctx et `ctx_patch` (#2683),
@@ -805,7 +806,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
                             du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans : `lieu`, `combat`,
                             `fenetreDeCombat`, `hameau`, `voyage`, `gestion`,
-                            `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre ; chaque cadre
+                            `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre, et `atelier`, un outil à barre,
+                            liste et fiche sur sa vue en données (`atelier.ts`, `VueDeLAtelier`), à taille réelle ; chaque cadre
                             à son rôle de `CADRES`, son ruban (vide, aucun), son `fond` (celui de `cadreA`) et les zones de
                             `ZonesDeLEcran`, `ZonesDuSalon`, `ZonesDuRecit` et `ZonesDeLEditeur` qu'il porte,
                             chaque entité d'un cadre à son rang, son contenu en liste qui défile ou, cadre `rangee`, dans
@@ -813,6 +815,10 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre, s'il
                             en a un, par `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
                             qui fait avancer l'écran, que le projet décrit par son id, son libellé et son refus, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran, lieu compris).
+                            Il rend un `EcranMonte`, seule chaîne que `poserLEcran` (`pose.ts`) accepte : la pose
+                            remplace zone par zone et garde clic, frappe, focus et défilement ; `poserLesCouches`, `poserLeDialogue` et
+                            `poserLImpression` posent le reste d'une page. Le mur `murs/dom-projet` (`oxlint.config.mjs`) refuse à
+                            `hotes/pions` d'écrire son HTML, hors les fichiers qu'il nomme.
                             `ecran.css` porte aussi l'écran à surface (`.ecran-a-surface`, `.surface-de-l-ecran`) : une
                             surface vivante plein écran, sœur de l'écran plein `lieu` qui la couvre et jamais dans sa scène
                             fixe, que la carte des pions monte (`hotes/pions/ecranDeLaCarte.ts`) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
@@ -829,16 +835,20 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Le [guide du kit](plans/5236/README.md) recense les cinq configurations web, le projet natif et leurs recettes. Un projet web déclare son titre et son thème
                             à `construireUnePage` (`scripts/web/construire-une-page.mjs`). Elle produit le document et
                             sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
+                            La matière des primitives se choisit (`hotes/kit/themes.ts`) : bois, ou matière unie claire ou sombre
+                            (`themes/uni.css`), posée à la racine du document par `installerLaPage` et
+                            choisie aux options de chaque page (`choisirLeTheme`, `hotes/pions/page.ts`).
                             La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
                             le panneau ou les onglets et transmet les gestes au projet.
                             `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.
                             En campagne, le kit compose la barre, les volets, les couches du plan et l'inspecteur.
                             La vue de dessus (`planDeScene.ts`) montre la couche active, la carte (`carteDEdition.ts`)
-                            affiche les lieux et les distances. Le placement de rencontre conserve la vue isométrique.
+                            affiche les lieux et les distances. Le placement de rencontre montre
+                            le plateau et les figurines du combat (`pionPose`, `fondDeGroupe.ts`).
                             Les cadres se renouvellent sans perdre la surface. Les planches de référence passent par
                             `hotes/kit/fichier.ts` et restent dans le stockage local du navigateur via `calquesDEdition.ts`.
                             Pour une rencontre, l'Atelier demande une session `placementDePersonnages`. Le noyau limite
-                            les gestes aux personnages. L'hôte ajoute les commandes de rencontre par `placementDeRencontre.ts`.
+                            les gestes aux personnages. L'hôte ajoute le nom de la rencontre, son terrain et « Terminé » (`pageDAtelier.ts`).
                             La page d'aventure (`hotes/pions/pageDAventure.ts`) garde la position du panorama, pose
                             les aperçus du livre (`bulles.ts`), cadre le groupe sur son plateau (`fondDeGroupe.ts`)
                             et transmet les gestes du carton ouvert ou de la page.
@@ -855,11 +865,11 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
                             sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
                             (`src/hote/ficheDePnj.ts`). L'Atelier (`hotes/pions/pageDAtelier.ts`) affiche l'encadré en
-                            Alegreya. Dans `projets/atelier-pnj/construire.mjs`, `atelier-classique` choisit la palette
-                            claire de la v1 et `atelier` garde les cadres communs. L'impression et la copie Word emportent la charte Georgia de la v1 (`7ce0a72a6`,
-                            `SBI`) par `hotes/kit/encadreImprime.ts`. À 196 mm de large, au-delà de 60 % des 283 mm utiles,
-                            la fiche passe en paysage sur deux colonnes. La recette `node scripts/recette/impression-atelier.mjs`
-                            compare les encadrés des deux thèmes et écrit leurs PDF dans `dist/impression-atelier/`.
+                            Alegreya (`hotes/pions/ficheDePnj.css`), dans la matière du kit ; `hotes/kit/themes/atelier.css` place
+                            ses pièces. L'impression et la copie Word emportent la charte Georgia de la v1 (`7ce0a72a6`, `SBI`) par
+                            `hotes/kit/encadreImprime.ts`, dont l'encadré lit aussi les teintes (`PAPIER`). À 196 mm de large, au-delà
+                            de 60 % des 283 mm utiles, la fiche passe en paysage sur deux colonnes. La recette
+                            `node scripts/recette/impression-atelier.mjs` joue la page et écrit ses PDF dans `dist/impression-atelier/`.
                             Les maquettes chargent le kit
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`

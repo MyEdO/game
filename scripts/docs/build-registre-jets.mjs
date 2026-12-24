@@ -166,7 +166,7 @@ function rendu() {
     bandeTriggeredTest: 'MÊME porte, N TESTEURS (#1657) : une BANDE de N rangées pour les porteurs surfacés.',
     collectRoundEndTestSteps: 'Tests de FIN DE ROUND d\'un porteur surfacé : une étape influençable par source d\'effet.',
     routeTriggeredTest: 'Porte canonique des Tests déclenchés en et hors combat. Un Test subi simple et autonome hors rencontre conserve sa modale. Les Tests de gain d’État et d’entretien à l’horloge rejoignent la cascade par `runCombatFlow`.',
-    ouvrirLActiviteConfiee: 'Test de l’Activité confiée à un exécutant payé : une étape de l’interlude jetée par lui, ou, secret, tiré sans fenêtre (`tirerEnSecret`).',
+    jouerLActiviteConfiee: 'Test de l’Activité confiée à un exécutant payé : une étape de l’interlude jetée par lui, ou, secret, tiré sans fenêtre (`tirerEnSecret`).',
     CORPS_DU_FRANCHISSEMENT: 'escalade d\'une arête : modale restreinte au grimpeur en combat, testeur proposé au groupe en exploration.',
   }
   const routeurs = new Map()
@@ -264,8 +264,7 @@ function rendu() {
   out += `- **(D)** indexe les fonctions de \`src/engine\` par nom **à plat** : deux homonymes dans deux modules se\n`
   out += `  confondent, et un homonyme local d'un rouleur peut faire entrer un export au titre de la transitivité.\n`
   out += `- **(D)** scanne \`src/noyau\` (les consommateurs de flux) ; **(F)** scanne tout \`src\`.\n`
-  out += `- **Un tirage qui n'appelle ni \`rollTest\` ni \`d100\` n'est vu par AUCUN des trois scanners** — ex. le \`rollDice\` de\n`
-  out += `  \`combatEffects.ts\` (\`scheduleDelayedOps\`, le délai d'une op différée que nulle étape n'a tiré) ; le scanner des dés\n`
+  out += `- **Un tirage qui n'appelle ni \`rollTest\` ni \`d100\` n'est vu par AUCUN des trois scanners** (\`rollDice\`) : le scanner des dés\n`
   out += `  hors porte (\`scanDesHorsPorte\`) le voit, et son stock (\`DES_HORS_PORTE_STOCK\`) en nomme le ticket.\n`
   out += `- Les formes **(S)** « position de spec » et **(M)** « dé de monde » restent des exclusions par FORME du garde\n`
   out += `  d'exclusivité (critères et angles morts : en-tête de \`scripts/guards/lib/rollSeamExclusivity.mjs\`).\n`
