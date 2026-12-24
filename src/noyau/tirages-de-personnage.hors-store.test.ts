@@ -1,11 +1,12 @@
 /** Le caractère et les liens tirés sur la fiche d'un héros, et le caractère d'un PNJ tiré. GMB 36 l.154-209 ; GMI 01 l.38-64 */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { effectSchema } from '../data/schemas/defs-scenes/effets';
 import { CARACTERE, ETAPES, LIEN, LIVRE_DU_GENERATEUR, PNJ_A_CARACTERE } from '../data/schemas/defs/generateurDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
@@ -64,6 +65,15 @@ describe('sur la fiche d’un héros', () => {
     draineEtapes(b.getState, 5, face(1));
     expect([vues(b, 'a'), vues(b, 'b')]).toEqual([[[ETAPES.lieu.label, 'B', 'Rangée 0']], [[ETAPES.lieu.label, 'A', 'Rangée 0']]]);
     expect(persistes).toEqual(['a', 'b', 'b', 'a']);
+  });
+
+  it('le compagnon parti tandis que le dé du lien attend : la fenêtre se ferme, la perte se dit, aucun lien ne reste', () => {
+    const b = banc();
+    b.actions.tirerSurLaFiche('a', LIEN.id, 'b');
+    b.setState((s) => ({ party: s.party.filter((h) => h.id !== 'b') }));
+    draineEtapes(b.getState, 5, face(3));
+    expect([b.getState().pendingCascade, vues(b, 'a') ?? []]).toEqual([null, []]);
+    expect(b.getState().journal.filter((e) => e.sorte === 'consequencePerdue')).toHaveLength(1);
   });
 
   it('les refus : soi-même, un inconnu, un compagnon en trop ou absent, un générateur d’une autre sortie, un tirage en cours, un combat', () => {
@@ -165,6 +175,24 @@ describe('ce que la sortie d’un PNJ tait', () => {
     expect([jet(b.getState()), jet(auJoueur(b.getState()))]).toEqual([[true], [false]]);
     expect(cles(draineEtapes(b.getState, 5))).toEqual(['endroit']);
     expect([rangeesLues(b.getState()), rangeesLues(auJoueur(b.getState()))]).toEqual([[true, true, true, true, true], [true, true, true, true, false]]);
+  });
+
+  it('le dé qu’un meneur pose à une étape tue se tait au journal d’un joueur', () => {
+    const b = tirerLeVoyageur(true);
+    setDesFixes(true);
+    onTestFinished(resetDesFixes);
+    const poser = () => {
+      const { participants, cursor } = b.getState().pendingCascade!;
+      b.getState().jetLancer('cascadeTirage', participants[cursor].id);
+      b.getState().jetImposerLeResultat('cascadeTirage', 1, participants[cursor].id);
+    };
+    const poses = (s: Jeu) => s.journal.filter((e) => e.sorte === 'dePose').map((e) => texteAuSiege(e, s) !== null);
+    poser();
+    expect([poses(b.getState()), poses(auJoueur(b.getState()))]).toEqual([[true], [true]]);
+    draineEtapes(b.getState, 4, face(1));
+    const avant = poses(b.getState()).length;
+    poser();
+    expect([poses(b.getState()).slice(avant), poses(auJoueur(b.getState())).slice(avant)]).toEqual([[true], [false]]);
   });
 
   it('sans meneur, elle tombe en silence, se garde, et le journal la tait', () => {

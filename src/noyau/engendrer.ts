@@ -186,8 +186,8 @@ function ecrireLaSortie(get: Get, set: Set, gen: Generateur, lus: Des, effet: En
   }
   const perdue = [entreeDeConsequencePerdue({ libelle: dataLabel(gen.label) }, 'cible')];
   if (sortie.genre === 'heros') {
-    if (porteurId === undefined || !placeDuHeros(get(), porteurId) || refusDEngendrer(get(), effet)) return perdue;
     const { avec } = effet;
+    if (porteurId === undefined || !placeDuHeros(get(), porteurId) || (avec !== undefined && !placeDuHeros(get(), avec)) || refusDEngendrer(get(), effet)) return perdue;
     const neuf: TirageDePersonnage = { ...tirage, ...(avec === undefined ? {} : { avec }) };
     const sansLui = (h: Combatant, lie: string | undefined): TirageDePersonnage[] => (h.tirages ?? []).filter((x) => x.generateur.id !== gen.id || x.avec !== lie);
     if (avec !== undefined) set((s) => ecrireActeur(s, avec, (h) => (h.tirages ? { ...h, tirages: sansLui(h, porteurId) } : h)));
