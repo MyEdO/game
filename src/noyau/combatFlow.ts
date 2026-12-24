@@ -10819,16 +10819,18 @@ export function jouerLaFinDuRound(get: Get, set: SetFn, { round, lignes: dites, 
  * Fin de Round, RÉSUMABLE : (1) résout les morts lentes une par une — pour un combattant à Destin,
  * suspend (pendingFateSave 'slow') ; (2) finalise les morts restantes ; (3) décrément d'Avantage
  * + Engagement (une seule fois, après toutes les morts) ; (4) pré-emption d'initiative (Chance,
- * 3e usage) sinon sélection de l'acteur + IA. Rappelée par fate* après résolution d'une mort lente.
+ * 3e usage) sinon sélection de l'acteur + IA. Une fenêtre de Destin, déjà ouverte par un crochet de fin de Round ou
+ * ouverte ici, la suspend (`limiteDuRound`) ; `reprendreLaLimiteDuRound` la rejoue.
  */
 export function resolveRoundBoundary(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
   if (!battle || battle.over) return;
+  if (get().pendingFateSave) return suspendreLaLimiteDuRound(set, 'morts');
   // (1) Un mourant à Destin non résolu → suspend : la RESSOURCE en décide, comme au coup (`finalizeHeroDeath`). LDB 17 l.9, l.29
   const dying = battle.combatants.find((c) => (c.fate ?? 0) > 0 && (c.mortEnSuspens || inDeathCondition(c, catalogue)));
   if (dying) {
     ouvrirLaFenetreDuDestin(get, set, { heroId: dying.id, source: 'slow', cause: dying.mortEnSuspens?.cause ?? causeDeLaMortLente(dying) });
-    return;
+    return suspendreLaLimiteDuRound(set, 'morts');
   }
   // (2) Finaliser les morts lentes restantes (sans Destin) ; leurs déclencheurs suivent au balayage (`constaterLesMisesHorsDeCombat`).
   for (const c of battle.combatants) {
@@ -10844,7 +10846,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   const bleedFate = doomedBleed.find((d) => (d.c.fate ?? 0) > 0);
   if (bleedFate) {
     ouvrirLaFenetreDuDestin(get, set, { heroId: bleedFate.c.id, source: 'slow', cause: { genre: 'hemorragie' } });
-    return;
+    return suspendreLaLimiteDuRound(set, 'morts');
   }
   for (const d of doomedBleed) {
     const a: Applique = [];
@@ -10886,11 +10888,33 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   }
   // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).
   if (battle.domainCasts?.length) battle.domainCasts = undefined;
+  ouvrirLeRoundSuivant(get, set);
+}
+
+function suspendreLaLimiteDuRound(set: SetFn, limiteDuRound: NonNullable<BattleState['limiteDuRound']>): void {
+  set((s: Jeu) => ({ battle: s.battle && { ...s.battle, limiteDuRound } }));
+}
+
+/** Reprend la limite de Round que la file du Destin tenait ; rend `false` quand elle n'en tenait aucune. LDB 17 l.29 */
+export function reprendreLaLimiteDuRound(get: Get, set: SetFn): boolean {
+  const limite = get().battle?.limiteDuRound;
+  if (!limite) return false;
+  set((s: Jeu) => ({ battle: s.battle && { ...s.battle, limiteDuRound: undefined } }));
+  if (limite === 'morts') resolveRoundBoundary(get, set);
+  else ouvrirLeRoundSuivant(get, set);
+  return true;
+}
+
+/** La fin de la limite de Round, ses décomptes joués : l'issue du combat, les Tests de fin de Round, la pause du Round neuf. */
+function ouvrirLeRoundSuivant(get: Get, set: SetFn): void {
   // (4) Le combat est-il terminé à ce franchissement ? (morts lentes finalisées ci-dessus → victoire/défaite,
   //     capture des récompenses incluse). On tranche AVANT de proposer la fenêtre d'initiative.
-  if (checkBattleOver(get, set)) return;
-  // (4bis) Psychologie de FIN de Round (LDB 21 l.19, l.25, l.39). APRÈS le Destin (résolu en (1), peut avoir suspendu/re-rappelé) ET les
-  //     décomptes UNE-FOIS-PAR-ROUND ci-dessus (Avantage/Nuée/Engagement/zones — DÉJÀ appliqués), on
+  if (checkBattleOver(get, set)) {
+    if (get().pendingFateSave) suspendreLaLimiteDuRound(set, 'ouverture');
+    return;
+  }
+  // (4bis) Psychologie de FIN de Round (LDB 21 l.19, l.25, l.39). APRÈS le Destin et les décomptes UNE-FOIS-PAR-ROUND
+  //     de `resolveRoundBoundary` (Avantage/Nuée/Engagement/zones — DÉJÀ appliqués), on
   //     ouvre UNE cascade (une BANDE par entrée de règle, applier 'psychologieDeCombat') qui SUSPEND la suite jusqu'à
   //     résolution. À sa fermeture (`roundBoundary`), le store enchaîne DIRECTEMENT sur `enterRoundStartPause`
   //     — surtout PAS `resolveRoundBoundary` (qui re-jouerait ces décomptes). Sinon (aucune séquence due), on

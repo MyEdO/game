@@ -290,6 +290,7 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     'en-selle': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
     'a-l-attelage': { skill: 'conduite-d-attelage', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
   },
+  'guerison-des-blessures': { 'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.306-312 ; CRB 038 l.82 (maison)' } },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
   'creation-d-artefact': {
     enchanter: { skill: 'savoir', difficulty: 'tresDifficile', ref: 'ADE II 04 l.94' },
@@ -301,6 +302,7 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
 
 const CRB_TESTS: TestsDuCoeur = {
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },
+  'guerison-des-blessures': { 'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.306-312 ; CRB 038 l.82 (maison)' } },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'CRB 039 l.201' } },
 };
 

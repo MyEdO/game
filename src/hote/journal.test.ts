@@ -320,7 +320,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
   it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
     const cas: [ContexteDuJet, CampDuJet, string, string][] = [
       [{ id: 'marcheForcee' }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC (DR +2).'],
-      [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots (noyé).`],
+      [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots.`],
       [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],
       [{ id: 'ambitionAneantie' }, campDe('force-mentale'), 'Brawn — Ambition anéantie (Force Mentale) : 45/60, réussite, sans sombrer (DR +2).', 'Brawn — Ambition anéantie (Force Mentale) : 45/60, échec : il développe un Trauma psychologique, un Trait à choisir (DR +2).'],
       [{ id: 'beteExtenuee', etats: 1, blessures: 0 }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée (DR +2)."],

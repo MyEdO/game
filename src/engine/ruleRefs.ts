@@ -194,6 +194,7 @@ export const TESTS_DE_REGLE = {
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
+  'guerison-des-blessures': ['aide-medicale'],
   'traitement-des-maladies': ['protection-du-soignant'],
   'creation-d-artefact': ['enchanter', 'achever-la-magie', 'achever-l-ouvrage'],
   'sort-de-contact': ['toucher'],

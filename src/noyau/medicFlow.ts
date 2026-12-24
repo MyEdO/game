@@ -171,7 +171,8 @@ export function plaiesNommees(s: Jeu): { uid: IdDePlaieDeLOperation; libelle: st
  *  conséquence, puis joue le Round de la passe et sa suite (`poursuivreLOperation`, LDB 12 l.172).
  *  - `kind:'chirurgie'` : chaque passe inflige 1 Hémorragie et 1d10 PB par `perdreDesBlessures`, à la Localisation de la
  *    plaie opérée, le Corps pour une opération interne (LDB 10 l.184 ; #5173 c.7261759180 Q2, valeur maison).
- *  - `kind:'reeducation'` (« Épaule luxée »/« Genou démis », LDB 18 l.120/179) : AUCUN dégât.
+ *  - `kind:'reeducation'` (« Épaule luxée »/« Genou démis », LDB 18 l.120/179) : la seule suite d'un échec
+ *    (`resolveSoinDEtat`, LDB 09 l.263).
  *  Une Blessure critique létale ouvre le Destin du patient (`finalizeHeroDeath`) : la passe s'arrête là, et sa suite se
  *  joue à sa résolution (`reprendreLOperationApresLeDestin`). */
 export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMaladresse?: number): void {
@@ -209,7 +210,10 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
   const avant = comptePorteursDeSuite(get());
   if (recovery) {
     // CRB 038 l.19+142+192
-    if (deMaladresse !== undefined) maladresseDeSoin(patient, deMaladresse, log, get().catalogue);
+    if (!ps.success) {
+      const { catalogue, gameTime } = get();
+      log.push(...avecLesTemps(get, set, (ouvrir) => resolveSoinDEtat(patient, 'reeducation', sl, false, { test: ps.test ?? 'guerison', bandages: false, roll }, catalogue, ps.intBonus, ouvrir, dayIndex(gameTime), deMaladresse, crochetsDeBlessure(get, set).onPerteHorsCoup))); // LDB 09 l.263
+    }
   } else { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
     const { catalogue } = get();

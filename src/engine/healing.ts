@@ -42,6 +42,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { EtatData } from '../data';
 import { bornerLeReleveDExposition } from './passifsDePrivation';
 import { regimeDesBlessures } from './regimeDesBlessures';
+import { testDeRegle } from './reglesChiffrees';
 import { garanti } from '../lib/garanti';
 
 /** Id STABLE de la Compétence des actes de soin — source unique des sites qui la testent ou la lisent. */
@@ -339,11 +340,12 @@ export function availableHealModes(target: Combatant, cat: Catalogue = catalogue
 }
 
 /** CRB 038 l.17. À défaut de circonstance aggravante, Intermédiaire (+0 DR)
- *  respecte aussi la limite en combat. LDB 09 l.269. L'Aide Médicale : Intermédiaire, valeur maison (MyEdO/game#4841).
+ *  respecte aussi la limite en combat. LDB 09 l.269. L'Aide Médicale : celle de sa règle (`aide-medicale`).
  *  L'acte d'un État : la Difficulté que sa source lui a
  *  posée (`ConditionInstance.difficulte`), sinon celle de `retireParSoins`. LDB 16 l.70 ; CRB 042 l.105 */
 export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant): Difficulty {
   if (mode === 'infection') return 'complexe'; // CRB 038 l.31
+  if (mode === 'aideMedicale') return testDeRegle('guerison-des-blessures', 'aide-medicale', cat).difficulty;
   const traitement = mode === 'maladie' && patient ? maladieATraiter(patient, cat) : undefined;
   if (traitement) return garanti(entreeDe('maladies', traitement.id, cat)?.traitement, traitement.id, 'Difficulté du traitement');
   const retrait = retraitParSoins(mode, cat);

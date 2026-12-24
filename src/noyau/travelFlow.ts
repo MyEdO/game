@@ -1386,9 +1386,10 @@ export const TABLES = {
       switch (step.meta?.phaseDuTrajet) {
         case 'rounds': {
           const fin = get().gameTime + minutes;
-          // Le pilote suspend la journée si l'entretien confie sa suite à un jet.
-          return { insert: jouerLEntretienDesRoundsEcoules(get, set, minutes, fin) === MAIN_RENDUE
-            ? [phaseDeTrajet('horloge', trajet, minutes, fin)] : avancerAvecExposition(get, set, minutes, trajet) };
+          if (jouerLEntretienDesRoundsEcoules(get, set, minutes, fin) !== MAIN_RENDUE) return { insert: avancerAvecExposition(get, set, minutes, trajet) };
+          // L'horloge attend derrière l'étape à qui l'entretien a confié sa suite.
+          pushStep(set, phaseDeTrajet('horloge', trajet, minutes, fin), purposeDeLaCascadeEnCours);
+          return;
         }
         case 'horloge': return { insert: avancerAvecExposition(get, set, minutes, trajet) };
         case 'jour': return { insert: preparerLEntretienQuotidien(get, set, minutes).steps };

@@ -153,7 +153,7 @@ describe.each(CHEMINS)('$nom', (chemin) => {
     const banc = chemin.lancer(blesseDeTest(10, enRoute({ characteristics: { endurance: 65 }, conditions: [{ id: 'empoisonne', value: 1 }] })));
     expect(etapeCourante(banc)).toMatchObject({ kind: 'testDeclenche', actorId: 'h' });
     expect(porteur(banc).wounds.current).toBe(9);
-    expect(chemin.fini(banc)).toBe(false);
+    expect([chemin.fini(banc), banc.getState().gameTime], 'l’horloge attend derrière le Test').toEqual([false, DEPART]);
     const jouees = draineEtapes(banc.getState, 200, () => 5);
     expect(jouees.filter((e) => e.kind === 'testDeclenche')).toHaveLength(1);
     expect(hasCondition(porteur(banc), 'empoisonne', banc.getState().catalogue)).toBe(false);
@@ -166,6 +166,17 @@ describe.each(CHEMINS)('$nom', (chemin) => {
     ]);
     for (let n = 0; n < 40 && !banc.getState().battle && banc.getState().pendingCascade; n++) draineEtapes(banc.getState, 1);
     expect(banc.getState().battle?.combatants.find((c) => c.id === 'h')?.activeEffects).toEqual([]);
+  });
+
+  it('un Empoisonné et un effet programmé : la Résistance se joue, puis le combat s’ouvre', () => {
+    const banc = chemin.lancer(blesseDeTest(10, enRoute({ characteristics: { endurance: 65 }, conditions: [{ id: 'empoisonne', value: 1 }] })), [
+      { executeAt: DEPART + 60, flow: flowFromEffects([{ type: 'startCombat', encounter: { id: 'enc-guet-apens' } }]) },
+    ]);
+    const jouees: string[] = [];
+    for (let n = 0; n < 40 && !banc.getState().battle && banc.getState().pendingCascade; n++) jouees.push(...draineEtapes(banc.getState, 1, () => 5).map((e) => e.kind));
+    expect(jouees.filter((k) => k === 'testDeclenche')).toHaveLength(1);
+    const h = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
+    expect(hasCondition(h, 'empoisonne', banc.getState().catalogue)).toBe(false);
   });
 
   it('une durée « + » échue reçoit son offre de prolongation, puis le chemin reprend (LDB 47 l.311 ; LRCC 23 l.107)', () => {

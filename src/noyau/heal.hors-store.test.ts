@@ -700,6 +700,18 @@ describe('Échec d’un Test de Guérison, quel que soit l’acte (LDB 09 l.263)
     return avant - lePatient().wounds.current;
   };
 
+  it('une passe de rééducation : BI 4 et DR −6 coûtent 2 Blessures et l’Infection mineure ; DR −4, rien', () => {
+    const passe = (dr: number) => {
+      aLInfirmerie(hero({ id: 'doc' }), luxe({ traumas: [{ ...structuredClone(LUXATION), awaitingMedicalAid: false } as never] }));
+      banc.getState().jetLancer('soins');
+      banc.getState().jetLancer('chirurgie');
+      banc.setState({ pendingSurgery: { ...banc.getState().pendingSurgery!, roll: 98, success: verdictFixe(false), sl: drFixe(dr) } });
+      banc.getState().jetValider('chirurgie');
+      return [40 - lePatient().wounds.current, infecte()];
+    };
+    expect([passe(-4), passe(-6)]).toEqual([[0, false], [2, true]]);
+  });
+
   it.each(ACTES)('%s : BI 4 et DR −6 coûtent 2 Blessures et l’Infection mineure ; DR −4, rien', (acte, mal) => {
     expect([rate(acte, mal(), -4), infecte()]).toEqual([0, false]);
     expect([rate(acte, mal(), -6), infecte()]).toEqual([2, true]);

@@ -63,7 +63,7 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
-/** `survivre` : LDB 17 l.31 ; LDB 16 l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
+/** `survivre` : LDB 17 l.31 ; LDB 16 l.74, l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
  *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; émis dans `a`, dans l'ordre : le Point de Destin
  *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. */
 export function survivreParLeDestin(
@@ -77,7 +77,7 @@ export function survivreParLeDestin(
   delete c.suffocationCountdown;
   delete c.thirst?.joursAvantMort;
   a.push(entreeDeFait(c, sacrifice));
-  a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique, cat));
+  a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique || x.id === COND.empoisonne, cat));
   if (c.wounds.current < 1) applyHealWounds(c, 1 - c.wounds.current, a, { wake: false }, cat);
   a.push(...poserInconscientSiAbsent(c, auteur, cat));
   if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur, a, cat);

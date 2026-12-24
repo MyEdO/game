@@ -33,6 +33,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   },
   detroussement: { menacer: ['commandement', 'difficile'], 'tenir-bon': ['resistance', 'complexe'] },
   poursuite: { 'a-pied': ['chevaucher', 'difficile'], 'en-selle': ['athletisme', 'complexe'], 'a-l-attelage': ['escalade', 'complexe'] },
+  'guerison-des-blessures': { 'aide-medicale': ['soin-aux-animaux', 'complexe'] },
   'traitement-des-maladies': { 'protection-du-soignant': ['soin-aux-animaux', 'difficile'] },
   'creation-d-artefact': { enchanter: ['recherche', 'difficile'], 'achever-la-magie': ['evaluation', 'complexe'], 'achever-l-ouvrage': ['perception', 'difficile'] },
   'sort-de-contact': { toucher: ['escamotage', 'complexe'] },

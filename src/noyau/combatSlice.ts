@@ -75,7 +75,7 @@ import {
   advanceTurn,
   franchirLeTour,
   jouerLaFinDuRound,
-  resolveRoundBoundary,
+  reprendreLaLimiteDuRound,
   enterRoundStartPause,
   lancerLeRound,
   inFiringBand,
@@ -168,7 +168,7 @@ import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
-import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
+import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../engine/fortune';
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -616,12 +616,11 @@ function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, 
   }
 }
 
-/** La bataille reprend après le Destin : la limite de Round pour une mort lente ; sinon l'issue, que le Destin différait
+/** La bataille reprend après le Destin : la limite de Round qu'il tenait ; sinon l'issue, que le Destin différait
  *  (`checkBattleOver`, #4860), puis le tour adverse (`resumeEnemyTurn`). Avant les Dégâts, la touche suspendue a d'abord
  *  rejoué son coup entier, après-coup compris (`reprendreApresSauvegarde`). */
-function reprendreApresLeDestin(get: Get, set: Set, source: FateSaveSource): void {
-  if (source === 'slow') resolveRoundBoundary(get, set);
-  else if (!checkBattleOver(get, set)) resumeEnemyTurn(get, set);
+function reprendreApresLeDestin(get: Get, set: Set): void {
+  if (!reprendreLaLimiteDuRound(get, set) && !checkBattleOver(get, set)) resumeEnemyTurn(get, set);
 }
 
 /** OUVERTURE partagée d'un Test d'équipage MULTI (MDG 14) : contributeurs par rôle (`crewTestContributors` —
@@ -2622,7 +2621,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       set(touchActors(get()));
       return;
     }
-    if (get().battle) reprendreApresLeDestin(get, set, p.source);
+    if (get().battle) reprendreApresLeDestin(get, set);
     else if (p.source === 'avantLesDegats') set(touchActors(get()));
     else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, issue, defaite);
   };
