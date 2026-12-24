@@ -11,23 +11,25 @@ import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
 import { fromBrass, toBrass } from '../engine/money';
 import type { GameOp } from '../engine/ops';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
-import { ouvrirLeLancement, type JeuOuvert } from '../hote/partie';
+import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert } from '../hote/partie';
 import { resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, porteurDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import type { IdDeCompagnie } from './designations';
 import { affichesLues } from './compagnieRejointe';
 import type { Jeu } from './etat';
 import { lieuEnVue } from './lieuEnVue';
 import { lancementDuProjet } from './lancementDeScenario';
+import { snapshotSave } from './persistance/save';
 import {
   afficheDe,
   candidatEnVue,
@@ -43,6 +45,8 @@ import {
 import { A, B, C, carte, CONQUERANTS, ENTREES, enVilleSur, JEU_D_UN_JOUR, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import { profilDeVoyageDeLaRoute, type WorldMap } from './worldMap';
 
+/** L'objet d'une livraison. */
+const BALLOT = 'marchandises';
 /** Une valeur qu'aucun candidat n'atteint, et une que beaucoup passent, un soldat non. */
 const HORS_DE_PORTEE = 999;
 const A_SA_PORTEE = 34;
@@ -214,4 +218,35 @@ describe('la compagnie de l’IA à qui manque un poste de son profil', () => {
     });
     expect(Math.max(...issues), 'au moins un engagé').toBeGreaterThan(0);
   }, 240_000);
+
+  /** Qui reste d'une compagnie d'un chef et de deux gens à gages, l'effectif de son profil à un, après un tour qu'elle commence au lieu `lieu` ; `h2` porte `charge` à livrer. */
+  function restes(lieu: IdDeLieu, charge = 0): string[] {
+    const voyageurs = { ...CONQUERANTS, ordres: { buts: { conquerir: 1 }, portee: 10 } };
+    const jeuDuBanc = { ...JEU_D_UN_JOUR, profilsDeCompagnie: { conquerants: CONQUERANTS, voyageurs } } as JeuOuvert;
+    const o = ouvrirLeLancement({ ...ENTREES } as unknown as typeof ENTREES, jeuDuBanc,
+      () => lancementDuProjet({ scenes: [...CARTE.places.map((p) => p.id), 'route'].map((l) => sceneDu(l)), worldMap: CARTE }, [], `scene-${A}`, null), () => {});
+    const id = poserSous(o, 'Voyageurs', ['v1'], lieu, GUILDE, 'voyageurs') as IdDeCompagnie;
+    o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'money', montant: { brass: 24_000 } } as GameOp] } } });
+    for (const h of ['h1', 'h2']) o.partie.etat().recruterLeHeros(engage(h), id, { aGages: true });
+    const save = snapshotSave(o.partie.etat(), '2026-12-24T00:00:00.000Z');
+    const porteur = porteurDeLaCompagnie(o.partie.etat(), id);
+    o.partie.fermer();
+    const ballots = Array.from({ length: charge }, (_, i) => ({ ...garanti(itemFromTrappingById(BALLOT, idsDeTest), BALLOT, 'ballot'), uid: `ballot-${i}` }));
+    const quand = { kind: 'all', of: [{ kind: 'hasItem', objet: { id: BALLOT }, count: charge }, { kind: 'position', lieu: { lieu: { id: C } } }] };
+    const p = rouvrirLaSauvegarde({ ...save, data: {
+      ...save.data,
+      compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'h2' ? { ...m, heros: { ...m.heros, items: [...(m.heros.items ?? []), ...ballots] } } : m)) })),
+      objectives: charge ? [...save.data.objectives, { id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand, porteur } as never] : save.data.objectives,
+    } }, jeuDuBanc, () => {});
+    try {
+      resoudreLeTour(p);
+      return effectifDeLaCompagnie(p.partie.etat(), id).map((h) => h.id);
+    } finally { p.partie.fermer(); }
+  }
+
+  it('plus nombreuse que son profil, elle se sépare de ses gens à gages où l’on recrute, jamais en chemin ni de qui porte sa cargaison (MyEdO/game#7625)', () => {
+    expect(restes(A), 'à l’auberge').toEqual(['v1']);
+    expect(restes(B), 'où nul ne recrute').toEqual(['v1', 'h1', 'h2']);
+    expect(restes(A, 1), 'la cargaison à livrer').toEqual(['v1', 'h2']);
+  }, 120_000);
 });

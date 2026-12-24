@@ -503,6 +503,21 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
     } finally { o.partie.fermer(); }
   }, 60_000);
 
+  it('un contrat exclusif n’attire que la première ordonnée ; ouvert à tous, il les attire toutes (MyEdO/game#7625)', () => {
+    const but = (exclusif: boolean) => {
+      const places = carteDuTour.places.map((p) => ({ ...p, services: p.services?.map((x) => ({ ...x, offres: [{ ...MISSION, ...(exclusif && { exclusif }) }] })) }));
+      const o = lancer({ ...carteDuTour, places } as WorldMap);
+      try {
+        const ids = ['s1', 's2'].map((h) => poserSous(o, `Servants ${h}`, [h], HAMEAU, null, 'servants'));
+        o.partie.etat().recruterLeHeros(engage('a1'));
+        o.partie.etat().ouvrirLeLieu();
+        resoudreLeTour(o);
+        return ids.map((id) => compagnieParId(o.partie.etat(), id)?.position?.lieu === BOURG);
+      } finally { o.partie.fermer(); }
+    };
+    expect([but(true), but(false)]).toEqual([[true, false], [true, true]]);
+  }, 60_000);
+
   /** L'objet que cherche un objectif, l'état qui le dit vendu et son prix. MyEdO/game#7312 */
   const PLAN = 'plan-de-test';
   const VENTE = 'vente-du-plan';
