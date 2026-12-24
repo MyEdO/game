@@ -13,7 +13,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe, poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
-import { applyRecoveryDay, restRecovery } from '../engine/rest';
+import {
+  applyRecoveryDay,
+  nuitDuDormeur,
+} from '../engine/rest';
 import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
@@ -21,16 +24,16 @@ const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocatio
 import { contractDisease } from '../engine/disease';
 import { hasCondition, stacks } from '../engine/conditions';
 import { dayPhase, MINUTES_PER_DAY } from '../engine/clock';
-import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { FIN, SANS_ISSUE } from '../engine/journal.testkit';
+import { FIN } from '../engine/journal.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
 import { garanti } from '../lib/garanti';
 import { scenario as scenarioDeVoyage } from '../scenes/test-scenarios/voyage';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,24 +47,34 @@ const hero = (p: Partial<Combatant>): Combatant =>
     ...p,
   }) as Combatant);
 
-const journee = (repos: boolean) => (repos ? { jour: 0, reposDepuis: 0 } : { jour: 0 });
+/** Le Test de récupération d'un héros d'Endurance 40, difficulté Accessible (cible 60) : 30 y réussit de 3 DR, 95 le rate. LDB 18 l.296 */
+const REUSSI = { sl: 3, success: true };
+const RATE = { sl: -3, success: false };
+/** Une nuit de `c`, son Test de récupération lu, `null` quand aucun n'est dû. */
+const dormir = (c: Combatant, jet: { sl: number; success: boolean } | null, repos = false): void =>
+  applyRecoveryDay(c, jet, [], undefined, { journeesDeRepos: Number(repos) });
+/** Ce que la nuit de `c` dit et les Tests qu'elle lui demande (`nuitDuDormeur`). */
+const nuitDe = (c: Combatant) => {
+  const tests: string[] = [];
+  return { log: nuitDuDormeur(c, (test) => { tests.push(test.kind); }, { jour: 0 }), tests };
+};
 
-describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)', () => {
+describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)', () => {
   it('retire TOUS les États Exténué (cadence « nuit complète »)', () => {
     const c = hero({ conditions: [{ id: 'extenue', value: 2 }] });
-    restRecovery(c, deFixe(1), SANS_ISSUE);
+    dormir(c, null);
     expect(hasCondition(c, 'extenue')).toBe(false);
   });
 
-  // E 40 → BE 4 ; Résistance Accessible (+20) : cible 60 ; 30 → DR 3, 95 → échec. LDB 18 l.296
+  // E 40 → BE 4. LDB 18 l.296
   it.each([
-    { de: 30, repos: false, gain: 7 },
-    { de: 30, repos: true, gain: 11 },
-    { de: 95, repos: false, gain: 0 },
-    { de: 95, repos: true, gain: 4 },
-  ])('jet $de, journée de repos $repos : $gain Blessures rendues (LDB 18 l.296)', ({ de, repos, gain }) => {
+    { jet: REUSSI, repos: false, gain: 7 },
+    { jet: REUSSI, repos: true, gain: 11 },
+    { jet: RATE, repos: false, gain: 0 },
+    { jet: RATE, repos: true, gain: 4 },
+  ])('Test $jet.success, journée de repos $repos : $gain Blessures rendues (LDB 18 l.296)', ({ jet, repos, gain }) => {
     const c = hero({ wounds: blessuresDeBase(20, 4) });
-    restRecovery(c, deFixe(de), SANS_ISSUE, [journee(repos)]);
+    dormir(c, jet, repos);
     expect(c.wounds.current).toBe(4 + gain);
   });
 
@@ -104,20 +117,13 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('trois nuits, deux journées de repos : le Test chaque nuit, le BE de repos deux fois (LDB 18 l.296)', () => {
     const c = hero({ wounds: blessuresDeBase(100, 0) });
-    restRecovery(c, deFixe(30), SANS_ISSUE, [false, true, true].map(journee));
+    for (const repos of [false, true, true]) dormir(c, REUSSI, repos);
     expect(c.wounds.current).toBe(3 * 7 + 2 * 4);
-  });
-
-  it('cauchemars : un héros marqué qui échoue regagne l’Exténué malgré le repos (l’ironie du trauma)', () => {
-    const c = hero({ nightmares: true, conditions: [{ id: 'extenue', value: 1 }] });
-    const fail: RNG = deFixe(90); // Calme +40 : cible 75 ; 90 > 75 → échec
-    restRecovery(c, fail, SANS_ISSUE);
-    expect(stacks(c, 'extenue')).toBe(1); // l’ancien dissipé, un nouveau gagné
   });
 
   it('un héros Inconscient soigné > 0 PB reprend connaissance (LDB 18 l.15)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 0), conditions: [{ id: 'inconscient', value: 1 }], roundsAtZero: 3 });
-    restRecovery(c, deFixe(30), SANS_ISSUE); // Résistance réussie → soigne 7 PB (>0)
+    dormir(c, REUSSI);
     expect(c.wounds.current).toBeGreaterThan(0);
     expect(hasCondition(c, 'inconscient')).toBe(false);
     expect(c.roundsAtZero).toBe(0);
@@ -125,15 +131,14 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('un héros Hémorragique ne trouve pas le repos (LDB 16 l.105) — pas de récup, pas de mort', () => {
     const c = hero({ conditions: [{ id: 'hemorragique', value: 1 }, { id: 'extenue', value: 1 }], fate: 0 });
-    const log = restRecovery(c, deFixe(1), SANS_ISSUE);
-    expect(log).toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'instable' } }]);
+    expect(nuitDe(c)).toEqual({ log: [{ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'instable' } }], tests: [] });
     expect(hasCondition(c, 'extenue')).toBe(true); // pas dissipé (repos refusé)
-    expect(c.dead).not.toBe(true); // restRecovery ne tue pas
+    expect(c.dead).not.toBe(true);
   });
 
   it('un héros À Terre soigné au réveil se relève (≥1 PB)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 0), conditions: [{ id: 'a-terre', value: 1 }] });
-    restRecovery(c, deFixe(30), SANS_ISSUE); // Résistance réussie → soigne, >0 PB
+    dormir(c, REUSSI);
     expect(c.wounds.current).toBeGreaterThan(0);
     expect(hasCondition(c, 'a-terre')).toBe(false);
   });
@@ -143,7 +148,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('un mort ne se repose pas', () => {
     const c = hero({ dead: true, conditions: [{ id: 'extenue', value: 1 }] });
-    restRecovery(c, deFixe(1), SANS_ISSUE);
+    dormir(c, REUSSI);
     expect(hasCondition(c, 'extenue')).toBe(true);
   });
 
@@ -153,7 +158,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
     vivreUnJour(c, auxDes(deFixe(10)), () => {}); // jour 1 (cascade #T3) → symptômes déclarés → +1 Exténué (malaise)
     expect(c.diseases![0].phase).toBe('active');
     expect(stacks(c, 'extenue')).toBe(1);
-    restRecovery(c, deFixe(10), SANS_ISSUE); // la nuit de sommeil ne dissipe PAS l'Exténué du malaise
+    dormir(c, null); // la nuit de sommeil ne dissipe PAS l'Exténué du malaise
     expect(stacks(c, 'extenue')).toBe(1);
   });
 
@@ -174,15 +179,15 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('munition Empaleuse logée bloque la récupération naturelle (LDB 62 l.250, plafonné SOURCE UNIQUE `applyHealWounds`)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 8), conditions: [{ id: 'munition-logee', value: 1 }] }); // E 40 → BE 4
-    restRecovery(c, deFixe(30), SANS_ISSUE); // Résistance réussie : 7 SANS plafond → 15 (>max)
+    dormir(c, REUSSI); // 7 SANS plafond → 15 (>max)
     expect(c.wounds.current).toBe(11); // plafonné à max(12) − 1 munition logée
   });
 
   it('maladie : un symptôme « blessé » bloque la guérison d’1 PB (LDB 20 l.110)', () => {
     const base = hero({ wounds: blessuresDeBase(20, 4) }); // E 40 → BE 4 ; sans maladie
-    restRecovery(base, deFixe(30), SANS_ISSUE);
+    dormir(base, REUSSI);
     const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!] });
-    restRecovery(sick, deFixe(30), SANS_ISSUE); // blessé Accessible réussi (d100=30 ≤ 60) → pas de Blessure Purulente
+    dormir(sick, REUSSI);
     expect(sick.wounds.current).toBe(base.wounds.current - 1); // exactement 1 PB de moins (1 symptôme « blessé »)
   });
 });
@@ -209,36 +214,35 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     });
     banc.setState({ party: [h1, h2], gameTime: 12 * 60, lastUpkeepDay: 0 });
 
-    const bilan = sleepParty(banc.getState, banc.setState);
+    sleepParty(banc.getState, banc.setState);
+    const { journal } = banc.getState();
     const repas = faitDePrivation(h2, 'faim', { valeur: -1 });
 
-    expect(bilan.filter((ligne) => faitsDe(ligne.issue ?? []).some((f) => isDeepStrictEqual(f, repas)))).toMatchObject([{ actorId: 'b' }]);
-    expect(bilan.filter((ligne) => (ligne.issue ?? []).some((x) => isDeepStrictEqual(x, FIN(h2, 'Pensez à vos actes'))))).toMatchObject([{ actorId: 'b' }]);
-    expect(faitsDe(banc.getState().journal).filter((f) => isDeepStrictEqual(f, repas))).toHaveLength(1);
+    expect(repas.cible).toBe('b');
+    expect(faitsDe(journal).filter((f) => isDeepStrictEqual(f, repas))).toHaveLength(1);
+    expect(journal.filter((x) => isDeepStrictEqual(x, FIN(h2, 'Pensez à vos actes')))).toHaveLength(1);
   });
 
-  it('la ration prise au sac se dit au bilan du héros qui la porte, sous la Faim et la Soif (LDB 66 l.20)', () => {
+  it('la ration prise au sac se dit au journal, au nom du héros qui la porte, sous la Faim et la Soif (LDB 66 l.20)', () => {
     const ration = itemFromTrappingById('ration', () => 'r')!;
     const h = hero({ id: 'a', label: 'Le groupe', items: [ration] });
     banc.setState({ party: [h], gameTime: 12 * 60, lastUpkeepDay: 0 });
 
-    const bilan = sleepParty(banc.getState, banc.setState);
+    sleepParty(banc.getState, banc.setState);
 
-    const porteur = banc.getState().party[0];
-    expect(bilan.flatMap((ligne) => (ligne.issue ?? []).filter((x) => x.sorte === 'fait' && x.fait.genre === 'possession').map((entree) => [ligne.actorId, entree])))
-      .toEqual([['a', entreeDeFait(porteur, faitDePossession(porteur, objetPossede(ration), -1), { entite: { kind: 'regle', id: 'faim-et-soif' } })]]);
+    const { party: [porteur], journal } = banc.getState();
+    expect(journal.filter((x) => x.sorte === 'fait' && x.fait.genre === 'possession'))
+      .toEqual([entreeDeFait(porteur!, faitDePossession(porteur!, objetPossede(ration), -1), { entite: { kind: 'regle', id: 'faim-et-soif' } })]);
   });
 
-  it('dit l’Exténué dissipé par son fait, au bilan du héros et au journal sous le nom du héros', () => {
+  it('dit l’Exténué dissipé par son fait, au journal sous le nom du héros', () => {
     const h = hero({ id: 'a', conditions: [{ id: 'extenue', value: 1 }] });
     banc.setState({ party: [h], gameTime: 12 * 60, lastUpkeepDay: 0 });
     const autre = nomDe({ id: 'autre', label: 'Autre' });
     const ancien = poserLeNommeur((id) => id === 'a' ? autre : null);
     try {
-      const bilan = sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
+      sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
       const dissipe = { sorte: 'fait', fait: { genre: 'etat', cible: 'a', id: 'extenue', valeur: -1 } };
-      expect(bilan.filter((ligne) => (ligne.issue ?? []).some((x) => x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue')))
-        .toMatchObject([{ actorId: 'a', issue: [dissipe] }]);
       const auJournal = banc.getState().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'extenue');
       expect(auJournal).toMatchObject([{ ...dissipe, nom: 'Autre' }]);
     } finally {
@@ -259,6 +263,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     banc.setState({ party: [c], gameTime: 12 * 60 });
     const t0 = banc.getState().gameTime;
     banc.getState().reposerLeGroupe(3);
+    draineEtapes(banc.getState);
     const after = banc.getState();
     expect(after.gameTime - t0).toBeGreaterThanOrEqual(2 * 24 * 60); // au moins 2 jours pleins + la 1re nuit
     expect(after.party[0].wounds.current).toBeGreaterThan(2 + 4); // bien plus qu’un seul +BE
@@ -272,16 +277,13 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     expect(banc.getState().party[0].traumas!.length).toBe(0);
   });
 
-  /** MUTATION : pousser au bilan une autre entrée que celle du journal (`restRecovery`, `engine/rest.ts`). */
-  it('un Empoisonné à 0 Blessure ne récupère pas : le journal et le bilan portent la même entrée (LDB 16 l.74)', () => {
-    const c = hero({ conditions: [{ id: 'empoisonne', value: 1 }], fate: 0 });
+  it('un Empoisonné à 0 Blessure ne récupère pas, et la nuit dit pourquoi (LDB 16 l.74)', () => {
+    const c = hero({ conditions: [{ id: 'empoisonne', value: 1 }] });
     c.wounds.current = 0;
-    const bilan = { jets: [], constats: [] as EntreeDuJournal[] };
-    const journal = restRecovery(c, deFixe(1), SANS_ISSUE, [journee(false)], bilan);
     const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'soinBloque' } };
-    expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
-    expect(bilan.constats.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
+    expect(nuitDe(c)).toEqual({ log: [sans], tests: [] });
   });
+
   it('ne fait rien en plein combat', () => {
     banc.setState({ battle: { combatants: [], order: [], turn: 0, round: 1, log: [], over: null } as any, gameTime: 12 * 60 });
     const t0 = banc.getState().gameTime;
@@ -301,6 +303,7 @@ describe('sleepParty — le couvert du jour, offert ou payé par la compagnie (L
     const fauche = withBourseMoney(hero({ id: 'fauche', label: 'Fauché' }), fromBrass(0), idsDeTest, catalogue);
     b.setState({ party: [riche, fauche], gameTime: 12 * 60, lastUpkeepDay: 0 });
     sleepParty(b.getState, b.setState, NUITS, { fedDaily: couvert });
+    draineEtapes(b.getState);
     const s = b.getState();
     return {
       cout,
@@ -333,8 +336,8 @@ describe('sleepParty — le constat de nuit nomme son sujet par le nommeur (#401
     const autre = nomDe({ id: 'autre', label: 'Autre' });
     const pose = poserLeNommeur((id) => (id === 'a' ? autre : null));
     try {
-      const issues = sleepParty(banc.getState, banc.setState as never, 1).filter((e) => e.actorId === 'a').flatMap((e) => e.issue ?? []);
-      expect(issues).toContainEqual({ sorte: 'sansObjet', nom: fixtureText('Autre'), raison: { motif: 'sansRecuperation', cause: 'prive' } });
+      sleepParty(banc.getState, banc.setState, 1);
+      expect(banc.getState().journal).toContainEqual({ sorte: 'sansObjet', nom: fixtureText('Autre'), raison: { motif: 'sansRecuperation', cause: 'prive' } });
     } finally {
       poserLeNommeur(pose);
     }

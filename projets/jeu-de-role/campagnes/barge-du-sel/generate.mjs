@@ -252,7 +252,7 @@ const COTE = { id: 'cote-du-sel' };
 const worldMap = {
   id: 'carte-barge-du-sel',
   label: 'La Barge du Sel',
-  regions: [{ id: COTE.id, label: 'La côte du sel', milieux: ['regions-cotieres'], provenanceDesMilieux: { maison: 'un quai et un îlot de haute mer, valeur d’adaptation' } }],
+  regions: [{ id: COTE.id, label: 'La côte du sel', milieux: ['regions-cotieres'], provenanceDesMilieux: { maison: 'un quai et un îlot de haute mer, valeur d’adaptation' }, etendue: 'localite', provenanceDeLEtendue: { maison: 'un quai et un îlot, valeur d’adaptation' } }],
   places: [
     { id: 'quai-du-sel', region: COTE, label: 'Le quai de départ', pos: { x: 20, y: 60 }, scene: { id: 'barge-du-sel-quai' }, motif: 'lieu/port' },
     // GATING NARRATIF, les DEUX axes : tant que le cap n'est pas donné, l'îlot n'existe pas sur la

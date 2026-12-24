@@ -109,6 +109,7 @@ import {
   poseLeMaximum,
   tomberLesDes,
   TESTE_DE_TEST,
+  jouerLInitiative,
 } from './cascade.testkit';
 import { attendreLEvenementDePort } from './evenementDePort.testkit';
 import { jetsEnVue } from './jetsEnVue';
@@ -198,6 +199,11 @@ const reperesDe = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) =
  */
 
 let banc: Banc;
+
+/** Trois héros à l'Agilité distincte : l'ordre d'Initiative d'un abordage ne demande aucun départage. LDB 13 l.31 */
+const troisHeros = (): Combatant[] => tousLesHerosDeScenario(idsDeTest).slice(0, 3)
+  .map((h, i) => ({ ...h, characteristics: { ...h.characteristics, agilite: h.characteristics.agilite + i } }));
+
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
 beforeEach(() => {
   banc = ouvrirLeBanc();
@@ -258,7 +264,7 @@ const combatPeril: WorldMap = {
 function freshState() {
   seedBattleRng(1); // jour 1 navigable → le Test de Progression se joue
   set({
-    party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
+    party: troisHeros(),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null,
     worldMap: carteDeMer,
@@ -1796,7 +1802,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   function freshAmbush(worldMap: WorldMap = abordageMap, scene = abordageScene()) {
     seedBattleRng(1); // RNG semé : le jour joué directement à l'étape 'equipage-embuscade' ne tire AUCUN événement de bord
     set({
-      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), battle: null, travelPlan: null, travelRecap: null,
+      party: troisHeros(), battle: null, travelPlan: null, travelRecap: null,
       pendingRest: null, pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] }, journal: [],
     } as never);
@@ -2013,7 +2019,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   const JOUR_CLOS_RELEVE = [
     { id: 'mer-equipage-progression-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine ★', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 1, success: verdictFixe(true), sl: drFixe(3), difficulty: 'intermediaire' }, tone: 'reussite', group: 'Tests de Navigation pour la progression du bateau', stake: { key: { dataset: 'voyage', kind: 'equipage-progression' } } },
     { id: 'mer-equipage-embuscade-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Vigie ★', icon: 'voyage/ancre', d: { label: 'Perception', base: 37, modifier: 0, target: 37, roll: 53, success: verdictFixe(false), sl: drFixe(-2), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests de Perception', stake: { key: { dataset: 'voyage', kind: 'equipage-embuscade' } } },
-    { id: 'mer-equipage-orientation-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 29, success: verdictFixe(true), sl: drFixe(1), difficulty: 'intermediaire' }, tone: 'reussite', group: 'Tests d\'Orientation', stake: { key: { dataset: 'voyage', kind: 'equipage-orientation' } } },
+    { id: 'mer-equipage-orientation-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 99, success: verdictFixe(false), sl: drFixe(-6), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests d\'Orientation', stake: { key: { dataset: 'voyage', kind: 'equipage-orientation' } } },
   ];
 
   /**
@@ -2922,7 +2928,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
   beforeEach(() => {
     seedBattleRng(1);
     set({
-      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), battle: null, travelPlan: null, travelRecap: null,
+      party: troisHeros(), battle: null, travelPlan: null, travelRecap: null,
       pendingRest: null, pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] }, journal: [],
     } as never);
@@ -5603,6 +5609,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(etapeAuSlot(), `la sommation tient le slot (${cadence})`).toBe('merPiratesSommation');
       unPas(undefined, combattre);
       expect(get().battle, `prémisse (${cadence}) : « combattre » ouvre l’abordage`).toBeTruthy();
+      jouerLInitiative(get);
       expect(pile(), `le jour sous la carte d’abordage (${cadence})`).toEqual(['travelDay', 'affichage']);
       const battle = get().battle!;
       for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
@@ -6397,7 +6404,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
     });
     get().reparerLeNavire();
     expect(get().vessel!.criticals).toEqual([]);
-    set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 3) });
+    set({ party: troisHeros() });
     seedBattleRng(1);
     expect(jouerLaJourneeAvecCritique()).toEqual({ m: 5, milles: 90, dr: 0 });
   }

@@ -1189,6 +1189,23 @@
     }
   },
   {
+    "id": "mer-voile-du-poursuivant",
+    "type": "stakes",
+    "label": "Voile du poursuivant",
+    "cascade": "voyage",
+    "template": "Le DR du navire hostile décide du terrain qu'il reprend.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 109,
+      "note": "MDG 13 l.376"
+    }
+  },
+  {
     "id": "equipage-tourbillon",
     "type": "stakes",
     "label": "Manche de Tourbillon",
@@ -1567,7 +1584,7 @@
     "type": "stakes",
     "label": "Attelage à l'allure forcée",
     "cascade": "voyage",
-    "template": "Échec : les animaux repassent au pas et chacun teste sa Résistance ou gagne un État Exténué — Échec Impressionnant ou pire de la bête : un État Exténué supplémentaire ; Échec Stupéfiant de la bête : 1d10 Blessures en plus (modifiées par le Bonus d'Endurance, minimum 1). Échec Stupéfiant (−6 DR) du conducteur : tirage sur les Problèmes de véhicule.",
+    "template": "Échec : les animaux repassent au pas et chacun teste sa Résistance. Échec Stupéfiant (−6 DR) du conducteur : tirage sur les Problèmes de véhicule.",
     "form": "descripteur",
     "rule": {
       "id": "conduite-d-attelage",
@@ -1576,7 +1593,24 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 27,
-      "note": "EDOC 07 l.229 (Test par kilomètre, −10 par km déjà couru, Résistance des bêtes) et l.253 (Échec Stupéfiant du conducteur ; aggravation des Échecs de Résistance des bêtes)"
+      "note": "EDOC 07 l.229 (Test par kilomètre, −10 par km déjà couru, Résistance des bêtes) et l.253 (Échec Stupéfiant du conducteur)"
+    }
+  },
+  {
+    "id": "route-bete-au-pas",
+    "type": "stakes",
+    "label": "Bête d'attelage repassée au pas",
+    "cascade": "voyage",
+    "template": "Échec : un État Exténué, un de plus sur un Échec Impressionnant ou pire. Échec Stupéfiant : 1d10 Blessures en plus (modifiées par le Bonus d'Endurance, minimum 1).",
+    "form": "descripteur",
+    "rule": {
+      "id": "resistance",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 27,
+      "note": "EDOC 07 l.229 (Résistance des bêtes repassées au pas) et l.253 (aggravation de leurs Échecs)"
     }
   },
   {
@@ -2968,6 +3002,74 @@
     }
   },
   {
+    "id": "acquisition-animosite-test",
+    "type": "stakes",
+    "label": "Avoir frôlé la mort",
+    "cascade": "flux",
+    "template": "Échec : une Animosité envers ce qui a failli vous tuer, une Haine si vous l'aviez déjà.",
+    "form": "descripteur",
+    "rule": {
+      "id": "calme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 92,
+      "note": "ADE II 09 l.15"
+    }
+  },
+  {
+    "id": "acquisition-trauma-test",
+    "type": "stakes",
+    "label": "Ambition anéantie",
+    "cascade": "flux",
+    "template": "Échec : un Trauma psychologique, un Trait à choisir.",
+    "form": "descripteur",
+    "rule": {
+      "id": "calme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 92,
+      "note": "ADE II 09 l.21"
+    }
+  },
+  {
+    "id": "reaction-de-l-interlocuteur",
+    "type": "stakes",
+    "label": "Réaction au Statut",
+    "cascade": "flux",
+    "template": "1-2 : l'interlocuteur ignore le Statut. 9-10 : ses opinions extrêmes changent le Test de 10.",
+    "form": "descripteur",
+    "rule": {
+      "id": "statut",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 50,
+      "note": "LDB 08 l.38-46"
+    }
+  },
+  {
+    "id": "capricieux",
+    "type": "stakes",
+    "label": "Humeur capricieuse",
+    "cascade": "flux",
+    "template": "L'humeur de la créature change le DR du Test, de -2 à +2.",
+    "form": "descripteur",
+    "rule": {
+      "id": "sociabilite",
+      "type": "characteristic"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 90,
+      "note": "MSRC 15 l.149-159"
+    }
+  },
+  {
     "id": "etal-lot",
     "type": "stakes",
     "label": "Les dés de l’étal",
@@ -3101,6 +3203,23 @@
     }
   },
   {
+    "id": "combat-agonie",
+    "type": "stakes",
+    "label": "Agonie",
+    "cascade": "combat",
+    "template": "Jusqu'à 10 par État Hémorragique : la mort. Un double vous fait perdre un État Hémorragique.",
+    "form": "descripteur",
+    "rule": {
+      "id": "hemorragique",
+      "type": "etat"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 169,
+      "note": "LDB 16 l.105 ; AA 07 l.7"
+    }
+  },
+  {
     "id": "combat-crb-hemorragie",
     "type": "stakes",
     "label": "Perte de sang",
@@ -3115,6 +3234,23 @@
       "book": "core-rulebook-5e",
       "page": 185,
       "note": "CRB 042 l.53-55"
+    }
+  },
+  {
+    "id": "combat-crb-agonie",
+    "type": "stakes",
+    "label": "Agonie",
+    "cascade": "combat",
+    "template": "Jusqu'au nombre de vos États Hémorragique : la mort. Un 10 vous fait perdre un État Hémorragique.",
+    "form": "descripteur",
+    "rule": {
+      "id": "hemorragique",
+      "type": "etat"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 185,
+      "note": "CRB 042 l.55"
     }
   },
   {
@@ -3497,6 +3633,23 @@
     }
   },
   {
+    "id": "vents-reperes",
+    "type": "stakes",
+    "label": "Vents repérés",
+    "cascade": "combat",
+    "template": "Réussite : la force des Vents vous est connue, à vous et à votre camp.",
+    "form": "descripteur",
+    "rule": {
+      "id": "seconde-vue",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 238,
+      "note": "LDB 46 l.181"
+    }
+  },
+  {
     "id": "vents-tourbillonnants-table",
     "type": "stakes",
     "label": "Force des Vents",
@@ -3824,6 +3977,38 @@
       "book": "livre-de-base",
       "page": 157,
       "note": "LDB 13 l.67"
+    }
+  },
+  {
+    "id": "initiative-test-dr",
+    "type": "stakes",
+    "label": "Initiative — Test d’Initiative",
+    "cascade": "combat",
+    "template": "Le DR obtenu donne l’ordre du combat, du plus haut au plus bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "initiative",
+      "type": "characteristic"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 156,
+      "note": "LDB 13 l.39"
+    }
+  },
+  {
+    "id": "initiative-test-agilite",
+    "type": "stakes",
+    "label": "Égalité d’Initiative — Test d’Agilité opposé",
+    "cascade": "combat",
+    "rule": {
+      "id": "tests-opposes",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 156,
+      "note": "LDB 13 l.31"
     }
   },
   {

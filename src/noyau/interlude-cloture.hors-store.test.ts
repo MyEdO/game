@@ -97,7 +97,6 @@ describe('Clôture — le devis est ce que le geste applique', () => {
       retrogradations: [{ heroId: c, niveau: 2 }], // le mort ne poursuit pas sa Carrière
       conserve: 1200,
       commandes: ['dague'],
-      ouvrages: [],
       testsDeGain: [],
       lots: [{ heroId: c, lots: [{ ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], ctx: { auteurId: null, label: 'Faire jaser la cour' } }] }],
       jours: 16,

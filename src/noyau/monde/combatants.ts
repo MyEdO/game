@@ -274,7 +274,7 @@ export interface BeteEntretenue { heros: Combatant; possession: Possession & { n
 /** Les bêtes que l'entretien suit, chacune une fois, en rencontre comme hors d'elle, leur propriétaire placé
  *  (`placeDuHeros`) : déposées à un lieu, ou avec un maître qu'il suit lui-même, engagé au groupe, en réserve (`membreSoumisALEntretien`) ou détenu. AA 09 l.15 ; LDB 20 l.12-13 ;
  *  #7726 ; #6307 */
-export function betesEntretenues(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): BeteEntretenue[] {
+export function betesEntretenues(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne' | 'travelPlan'>): BeteEntretenue[] {
   return s.possessions.flatMap((possession) => {
     const porteuse = possession.nature === 'bete' ? possessionQuiPorte(s, possession) : undefined;
     if (possession.nature !== 'bete' || !porteuse || !placeDuHeros(s, possession.ownerId)) return [];
@@ -288,7 +288,7 @@ export function betesEntretenues(s: Parameters<typeof betesHorsRencontre>[0] & P
  *  (`partageLaCorruption`, ADE3 70 l.47, distance maison), les mortes que le balayage doit constater
  *  (`constaterLesMisesHorsDeCombat`) et, après le report, celles de la file : les bêtes qu'un porteur résout (`porteurParId`) et dont
  *  `touchActors` écrit le corps. MyEdO/game#7127 */
-export function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {
+export function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne' | 'travelPlan'>): Combatant[] {
   const entretenues = betesEntretenues(s);
   const ids = new Set(entretenues.map(({ possession }) => possession.uid));
   const reportee = (p: Possession) => apresLeReport(s) && !p.destroyed && !!inBattleId(s.battle, p.uid);
@@ -314,7 +314,7 @@ export const porteursDuGroupe = (s: Parameters<typeof porteursDeLaCompagnie>[0])
 /** Le registre des possessions où chaque bête suivie (`betesSuivies`) hors de la file, ou reportée d'elle, a repris
  *  l'état de corps de sa projection (`ecrireLeCorpsDeLaBete`), et garde cette projection (`laBeteHorsRencontre`) ; le même tableau si aucune n'a bougé. Écrit par
  *  `touchActors`. #4804 #6143 #7726 */
-export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<CatalogueDeLaPartie>): Possession[] {
+export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'> & Partial<CatalogueDeLaPartie>): Possession[] {
   const projections = new Map(betesSuivies(s).filter((c) => apresLeReport(s) || !inBattleId(s.battle, c.id)).map((c) => [c.id, c]));
   if (!projections.size) return s.possessions;
   const suivantes = s.possessions.map((p) => {

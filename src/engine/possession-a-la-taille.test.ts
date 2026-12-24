@@ -16,6 +16,7 @@ import { horsDeSaTailleMods } from './wearPenalty';
 import { lignesDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { REGLES_DU_COMBAT } from './armesDeTest.testkit';
+import { BAREME_DE_TEST } from './ouvrages.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import type { SizeCategory } from './size';
 import type { ItemInstance, Weapon } from './types';
@@ -41,7 +42,7 @@ const livre = (coeur: '4e' | '5e'): LivreDeTest => ({
   'regles.json': [{
     id: 'possession-pas-a-sa-taille', type: 'regles', label: 'Possession pas prévue pour sa taille', source,
     rangees: [{ id: 'possession-pas-a-sa-taille', label: 'Possession pas à sa taille', valeur: -20, famille: 'jet' }],
-  }],
+  }, BAREME_DE_TEST],
   'reglesOptionnelles.json': REGLES_DU_COMBAT,
   'skills.json': [{ id: 'langue', type: 'skills', label: 'Langue', source, characteristic: 'intelligence', acces: 'avancee' }],
   'sizes.json': {

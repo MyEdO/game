@@ -73,7 +73,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsPosesSur } from './suspension';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -457,7 +457,8 @@ export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut
     return { lignes: [...(nommee ? [source ? sansPenalite(nommee) : nommee] : []), ...(source ? [source] : [])] };
   });
   const { lignes } = parStatut.reduce((a, b) => (faveurDe(b.lignes) > faveurDe(a.lignes) ? b : a));
-  verser(m, ...lignes.map((l) => (ignoree ? sansPenalite(l) : l)));
+  const double = passifsPosesSur(testeur).some((o) => o.op === 'statutDouble');
+  verser(m, ...lignes.map((l) => (double ? doublee(l) : l)).map((l) => (ignoree ? sansPenalite(l) : l)));
   return m;
 }
 
@@ -473,6 +474,12 @@ function sousUneOpinionExtreme(ligne: LigneDeModificateur | null, test: TestFace
   const avis = { favorable: 1, hostile: -1, 'non-renseigne': 0 }[test.avisSurLeStatut ?? regleActive('social-opinions-extremes-avis-par-defaut', cat) ?? 'non-renseigne'];
   const value = viseLaCompetence(opinionsExtremes.inverse, test) ? -base : base + avis * opinionsExtremes.avis;
   return value ? { label: libelleDeValeur(issueDeReactionSchema, 'opinions-extremes'), famille: 'jet', ref: refDeRegle(REGLE_DU_STATUT), value } : null;
+}
+
+/** ADE3 17 l.19 */
+function doublee(ligne: LigneDeModificateur): LigneDeModificateur {
+  if ('value' in ligne) return { ...ligne, value: 2 * ligne.value };
+  return 'dr' in ligne ? { ...ligne, dr: 2 * ligne.dr } : ligne;
 }
 
 /** ADE3 17 l.33 */

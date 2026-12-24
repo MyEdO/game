@@ -160,7 +160,7 @@ import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { Jeu, Logement, MembreDeLaReserve } from './etat';
+import type { Compagnie, Jeu, Logement, MembreDeLaReserve } from './etat';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
@@ -701,6 +701,30 @@ export function reglerLesJaugesDe(c: Combatant, now: number, defer: (de: DeDuRec
   return recalculs.flatMap((r) => faitsDuRecalcul(c, r));
 }
 
+/** Le membre `membre` de la réserve d'une compagnie au monde, vivant et sans logement à l'aube `aube`, campe. LDB 09 l.554 */
+const campe = (s: Jeu, membre: MembreDeLaReserve, aube: number): boolean => !membre.heros.dead && !attendSonDestin(s, membre.heros) && !lieuALaBorne(membre, aube);
+
+const compagnieDuGroupe = (s: Jeu): Compagnie => garanti(compagnieParId(s, s.compagnieDuGroupe), s.compagnieDuGroupe, 'compagnie du groupe');
+
+/** Le groupe engagé dort-il où sa compagnie se tient, sous un tour de campagne ? Plan
+ *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; LDB 18 l.296 ; MyEdO/game#7163 */
+const groupeDortAuMonde = (s: Jeu): boolean => !!s.tourDeCampagne && compagnieAuMonde(s, compagnieDuGroupe(s)) && s.party.some((h) => !h.dead);
+
+/** Les réservistes de la compagnie du groupe qui campent à l'aube `aube` (`campe`) ; aucun hors du monde
+ *  (`compagnieAuMonde`) ni en mer. LDB 09 l.554 ; MyEdO/game#5859 */
+export function reservistesAuCamp(s: Jeu, aube: number): Combatant[] {
+  const compagnie = compagnieDuGroupe(s);
+  return compagnieAuMonde(s, compagnie) && !s.travelPlan?.sea ? compagnie.reserve.flatMap((m) => (campe(s, m, aube) ? [m.heros] : [])) : [];
+}
+
+/** La prochaine aube si un membre de la compagnie du groupe y campe au pas d'horloge (`onCamp`). LDB 09 l.554 ; MyEdO/game#5859 */
+export function prochaineAubeDuCamp(s: Jeu & CatalogueDeLaPartie): number | undefined {
+  const groupe = groupeDortAuMonde(s);
+  if (!groupe && !compagnieDuGroupe(s).reserve.length) return undefined;
+  const aube = aubeApresNuits(s.gameTime, 1, s.catalogue);
+  return groupe || reservistesAuCamp(s, aube).length ? aube : undefined;
+}
+
 /** Traite les journées écoulées depuis le dernier entretien (rations/faim, maladies, convalescence)
  *  + nuits de la réserve et purge des effets d'horloge. Appelé par le pas
  *  d'horloge (`preparerLEntretienQuotidien`), la nuit (`buildNightCascade`) et le sommeil d'office (`sleepParty`).
@@ -709,8 +733,9 @@ export function reglerLesJaugesDe(c: Combatant, now: number, defer: (de: DeDuRec
  *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906), hors des jours d'une semaine
  *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585), le groupe engagé compris sous un tour
- *  de campagne, hors combat, sa dernière aube dormie posée en `lastNightDay` (MyEdO/game#7163) ; celui d'une compagnie autre que celle du
- *  groupe y campe, les Tests du camp joués d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803, MyEdO/game#6112). Les Tests vont à `onDeferTest`, les
+ *  de campagne, hors combat, sa dernière aube dormie posée en `lastNightDay` (MyEdO/game#7163) ; il y campe, les Tests du camp après sa nuit (`etapesDuCamp`,
+ *  MyEdO/game#5803, MyEdO/game#6112) : joués d'office dans l'itération de l'aube pour une autre compagnie que celle du groupe, remis à `onCamp` pour
+ *  la sienne (MyEdO/game#5859). Les Tests vont à `onDeferTest`, les
  *  Contractions des couchages pris à `onContagion` ; ceux d'un membre hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
  *  Une bête du groupe (`betesALEntretien`) dort avec lui ; toute autre bête entretenue, à l'aube (LDB 18 l.296, MyEdO/game#7726).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
@@ -719,7 +744,9 @@ export function reglerLesJaugesDe(c: Combatant, now: number, defer: (de: DeDuRec
  *  (`repas`) n'ouvrent aucune révélation au pas d'horloge. */
 export function runDailyUpkeep(
   get: Get, set: Set,
-  opts: { fedDaily?: CouvertDuJour; nuitPayee?: Readonly<Record<string, Money>>; reposDepuis?: number; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void },
+  opts: { fedDaily?: CouvertDuJour; nuitPayee?: Readonly<Record<string, Money>>; reposDepuis?: number; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void;
+    /** Le camp de la compagnie du groupe à l'aube du jour `day` : ses `campeurs`. LDB 09 l.554 ; MyEdO/game#5859 */
+    onCamp: (campeurs: Combatant[], day: number) => void },
 ): LigneDEntretien[] {
   const absent = (c: Readonly<Combatant>): boolean => !!c.dead || attendSonDestin(get(), c);
   // Dissipations d'effets d'horloge : au FRANCHISSEMENT de jour, elles font partie du rapport
@@ -773,9 +800,7 @@ export function runDailyUpkeep(
     const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat)] as const));
     return { membre, services };
   });
-  // Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; LDB 18 l.296 ; MyEdO/game#7163
-  const groupeDortAuMonde = !!etat.tourDeCampagne
-    && compagnieAuMonde(etat, garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe'));
+  const groupeDort = groupeDortAuMonde(etat);
   const nuitDuGroupe = etat.lastNightDay;
   const minuteDAube = dawnMinute(cat);
   const jourDeLaDerniereAube = dayIndex(gameTime - minuteDAube);
@@ -786,7 +811,6 @@ export function runDailyUpkeep(
     ...etat.detenus.map((d) => [d.heros.id, d.compagnie] as const),
   ]);
   const compagniesAuMonde: ReadonlySet<IdDeCompagnie> = new Set(etat.compagnies.filter((c) => compagnieAuMonde(etat, c)).map((c) => c.id));
-  const compagniesQuiCampent = etat.compagnies.filter((c) => c.id !== etat.compagnieDuGroupe && compagniesAuMonde.has(c.id)).map((c) => c.id);
   const veilleursDuGroupe = veilleursDeLaScene(etat);
   const veilleursDuLieu = (sceneId: string | undefined) => {
     const sceneDuLieu = sceneId === undefined ? undefined : sceneDuRegistre(sceneId);
@@ -1084,7 +1108,7 @@ export function runDailyUpkeep(
       lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), { jour: d - 1 }, cat), heros.id));
       dormeurs.push(heros);
     }
-    if (groupeDortAuMonde && d > nuitDuGroupe) {
+    if (groupeDort && d > nuitDuGroupe) {
       if (party.some((membre) => inBattleId(bataille, membre.id))) nuitsManquees++;
       else {
         for (const h of party) {
@@ -1105,16 +1129,22 @@ export function runDailyUpkeep(
     set({ possessions: possessionsDesBetesTouchees(get()) });
     lines.push(...fireWakeTriggers(get, dormeurs));
     // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
-    for (const compagnie of compagniesQuiCampent) {
-      const campeurs = membresNonLoges(servicesDeLaReserve.map(({ membre }) => ({ heros: membre.heros, lieu: lieuALaBorne(membre, aube) })), idsAuMonde)
-        .filter((h) => compagnieParHeros.get(h.id) === compagnie && !absent(h));
-      if (campeurs.length) openSequence(get, set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep', steps: etapesDuCamp(campeurs, d, cat) });
+    for (const compagnie of compagniesAuMonde) {
+      const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
+        (compagnieParHeros.get(membre.heros.id) === compagnie && campe(get(), membre, aube) ? [membre.heros] : []));
+      if (compagnie === etat.compagnieDuGroupe) {
+        if (derniereNuitDuGroupe === d && d > nuitDuGroupe) campeurs.unshift(...party.filter((h) => !absent(h)));
+        if (campeurs.length && !aBord) opts.onCamp(campeurs, d);
+      } else if (campeurs.length) {
+        openSequence(get, set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep',
+          steps: nightBands(etapesDuCamp(campeurs, { day: d, difficulte: regle('campement-difficulte', cat) }, cat)) });
+      }
     }
   }
   // LDB 16 l.92
   const privation = 'voyage-privation-de-sommeil';
   if (regle(privation, cat) === true) {
-    const missed = groupeDortAuMonde ? nuitsManquees : Math.max(0, today - Math.max(last, get().lastNightDay));
+    const missed = groupeDort ? nuitsManquees : Math.max(0, today - Math.max(last, get().lastNightDay));
     if (missed > 0) {
       for (const membre of party) {
         const h = quotidien ? inBattleId(bataille, membre.id) ?? membre : membre;

@@ -9,7 +9,7 @@ import type { Formula } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { noeudTestNeuf } from '../data/valeursNeuves';
-import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema, type FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
 import {
   contactSeme,
@@ -320,6 +320,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'martyr': return { op: 'martyr' };
     case 'giveTrapping': return { op: 'giveTrapping' };
     case 'perRound': return { op: 'perRound', ops: [] };
+    case 'oups': return { op: 'oups' };
     case 'incantationImparfaite': return { op: 'incantationImparfaite', gravite: 'mineure' };
     case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, camp: 'lanceur' };
     case 'zone': return { op: 'zone', shape: 'disc', radiusMeters: { bonusOf: 'force-mentale' } };
@@ -347,6 +348,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'etatTenace': return { op: 'etatTenace', etat: { id: '' } };
     case 'marcheSousEtat': return { op: 'marcheSousEtat', etat: { id: '' } };
     case 'esquiveInterdite': return { op: 'esquiveInterdite' };
+    case 'competenceAuChoix': return { op: 'competenceAuChoix', skills: [''], effet: effetDurableSchema.options[0] };
+    case 'statutDouble': return { op: 'statutDouble' };
+    case 'disponibilite': return { op: 'disponibilite', mod: 10 };
+    case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
     case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };
     case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
@@ -368,6 +373,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'weaponRollMod': return { op: 'weaponRollMod', phase: 'attaque', drMod: -1 };
     case 'weaponDamageMod': return { op: 'weaponDamageMod', mode: 'maxUnits' };
     case 'armourPierce': return { op: 'armourPierce', amount: 1 };
+    case 'parerLesTirs': return { op: 'parerLesTirs' };
     case 'multiplieLesBlessures': return { op: 'multiplieLesBlessures', facteur: 2, envers: { id: '' } };
     case 'critOnRoll': return { op: 'critOnRoll', mod: 10, equals: 0 };
     case 'spendAdvantage': return { op: 'spendAdvantage', amount: 1 };

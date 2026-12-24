@@ -333,12 +333,9 @@ export interface BattleState {
    *  seulement quand la règle `combat-aa-avantage-groupe` est active. SOURCE DE VÉRITÉ de l'Avantage ;
    *  chaque `Combatant.advantage` en est la PROJECTION du camp (`mirrorPools`). Absent en mode Livre de base. */
   advantagePools?: import('../engine/advantagePool').AdvantagePools;
-  /** Mort par Hémorragique (LDB 16 l.105) — combattants pour qui le jet de fin de Round (10 %/pion) a
-   *  donné la MORT ce Round : marqués par le hook `bleed-death` (jet RNG, une fois), FINALISÉS par
-   *  `resolveRoundBoundary` (qui peut SUSPENDRE pour un héros à Destin). `annonce` = le jet d'agonie qui l'a
-   *  donnée, annoncé APRÈS la décision de Destin ; absente pour une mort sans jet (CRB 042 l.55). Purgé une fois
-   *  tous finalisés. */
-  bleedDoomed?: { id: string; annonce?: EntreeDuJournal }[];
+  /** Les combattants que leur Hémorragique tue ce Round, posés par le hook `bleed-death` et le dé d'agonie, tués au
+   *  franchissement par `resolveRoundBoundary`, le Destin d'un héros offert avant. LDB 16 l.105 ; CRB 042 l.55 */
+  bleedDoomed?: string[];
   /** La limite de Round qu'une fenêtre de Destin tient, par où la reprendre une fois la file tranchée
    *  (`reprendreLaLimiteDuRound`) : aux `morts`, ou à l'`ouverture` du Round, ses décomptes joués. LDB 17 l.29 */
   limiteDuRound?: 'morts' | 'ouverture';
@@ -635,6 +632,27 @@ export interface EtatDesPostes {
   readonly manquants?: EffectifDuLieu;
   readonly travaux?: Readonly<Record<string, ChantierDuLieu>>;
   readonly jauges?: import('../engine/jauges').JaugesPortees;
+}
+
+/** Une délibération ouverte à une ville : la minute où elle se tranche, et l'issue que chaque voix dit soutenir, par id de siège ou de héros,
+ *  `seigneur` pour le sien ; absente : ses penchants. MyEdO/game#7769 */
+export interface DeliberationEnCours { readonly echeance: number; readonly dites?: Readonly<Record<string, string>> }
+
+/** Une ville gouvernée telle que la partie l'a changée (`noyau/villes.ts`) : sa caisse, en sous de cuivre ; son impôt, absent :
+ *  ordinaire ; `rues`, absent : tenues ; `corvee` : son conseil a mis la milice aux travaux ; ses affaires en cours, par id, et la minute où chacune a été
+ *  tranchée ; ses élections, par siège, et leur candidat ; les héros qui y siègent, par siège ; les tentatives faites sur chaque voix ; la
+ *  minute de la dernière proposition d'un élu. MyEdO/game#7769 */
+export interface EtatDeVille {
+  readonly caisse: number;
+  readonly impot?: import('../engine/gouvernement').NiveauDImpot;
+  readonly rues?: import('../engine/gouvernement').SoinDesRues;
+  readonly corvee?: true;
+  readonly affaires?: Readonly<Record<string, DeliberationEnCours>>;
+  readonly tranchees?: Readonly<Record<string, number>>;
+  readonly scrutins?: Readonly<Record<string, DeliberationEnCours & { readonly candidat: { readonly id: string } }>>;
+  readonly tenus?: Readonly<Record<string, readonly { readonly id: string }[]>>;
+  readonly tentatives?: Readonly<Record<string, number>>;
+  readonly proposition?: number;
 }
 
 /** Un membre de la réserve : le héros, et son logement (`null` : sans logement, il est à la position de sa compagnie, et
@@ -1188,6 +1206,8 @@ export interface EtatDeJeu {
   /** Les chefs que la partie a perdus ou remplacés et les morts à remplacer des lieux de la carte, par id de lieu
    *  (`noyau/garde.ts`, `noyau/chefsDePoste.ts`). MyEdO/game#7672 */
   postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
+  /** Les villes gouvernées telles que la partie les a changées, par id de lieu (`noyau/villes.ts`). MyEdO/game#7769 */
+  villes: Record<import('../lib/idDeLieu').IdDeLieu, EtatDeVille>;
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
   recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
@@ -1298,6 +1318,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     blocus: {},
     guetRenforce: {},
     postesDesLieux: {},
+    villes: {},
     recherchesDuMilieu: {},
     jungle: {},
     worldMapOpen: false,

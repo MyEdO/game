@@ -2,7 +2,8 @@
 // publie sur GitHub Pages : l'accueil (`accueil/`, par `construireUnePlanche`) à la racine, et chaque page de `PAGES`
 // (`accueil/accueil.ts`), construite par son script (`construire`) sous `dist/<dossier>/`, sous `<dossier>/`. Les sons d'effet du registre vont une fois sous
 // `sons/`, que le lecteur du kit lit à côté de chaque page (`hotes/kit/sons.ts`, `deposerLesSons`), et l'image de chaque
-// plateau de combat une fois sous `images-des-plateaux/` (`deposerLesPlateaux`, par le navigateur épinglé). #5804 #5971 #5792
+// plateau de combat une fois sous `images-des-plateaux/` (`deposerLesPlateaux`, par le navigateur épinglé) ; la ville
+// d'Ubersreik y reçoit le relevé de son bâti (`releves-du-bati.mjs`). #5804 #5971 #5792 #7374
 // Usage : node scripts/web/construire-le-site.mjs
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
@@ -72,4 +73,5 @@ if (import.meta.main) {
     execFileSync(process.execPath, [join(DEPOT, construire)], { stdio: 'inherit' });
     cpSync(join(DEPOT, 'dist', dossier), join(SORTIE, dossier), { recursive: true });
   }
+  execFileSync(process.execPath, [join(ICI, 'releves-du-bati.mjs'), join(SORTIE, 'ubersreik'), join(DEPOT, 'projets/ubersreik')], { stdio: 'inherit' });
 }

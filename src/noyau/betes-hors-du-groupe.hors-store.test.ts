@@ -130,6 +130,11 @@ const corps = (b: Banc, uid: string) => possession(b, uid).corps;
 const extenue = (b: Banc, uid: string): number => corps(b, uid)?.conditions?.find((c) => c.id === 'extenue')?.value ?? 0;
 const jeune = (b: Banc, uid: string): number => corps(b, uid)?.hunger?.days ?? 0;
 const bourse = (b: Banc, id: string): number => toBrass(bourseOf(placeDuHeros(b.getState(), id)!.heros));
+/** Une nuit du groupe, nourri, tout dé à `d100`. */
+const dormir = (b: Banc, d100: number): void => lesDesA(5, d100, () => {
+  sleepParty(b.getState, b.setState, 1, { fedDaily: 'offert' });
+  draineEtapes(b.getState, 400, () => d100);
+});
 /** Fait passer `minutes`, tout dé à `d100`, et rend les étapes montrées. */
 function passer(b: Banc, minutes: number, d100 = ECHEC) {
   let montrees: ReturnType<typeof draineEtapes> = [];
@@ -199,7 +204,7 @@ describe.each(['4e', '5e'] as const)('la négligence, la récupération et la nu
       party: [heros('temoin', SOIGNEUR)], autre: { membres: [heros('maitre'), heros('palefrenier', SOIGNEUR)], position: { lieu: DESERT } },
       betes: [blessee('ici', 'temoin'), blessee('ailleurs', 'maitre')],
     }, coeur);
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    dormir(b, REUSSITE);
     const lire = (uid: string) => [possession(b, uid).blessures, extenue(b, uid), jeune(b, uid)];
     expect(lire('ailleurs')).toEqual(lire('ici'));
     expect(lire('ailleurs').slice(1)).toEqual([0, 0]);
@@ -223,7 +228,7 @@ describe('la nuit des bêtes hors du groupe (LDB 18 l.296)', () => {
 
   it('la nuit dormie avec le groupe, puis déposée : l’heure qui passe ne la recouche pas', () => {
     const b = monter({ party: [heros('maitre', SOIGNEUR)], position: { lieu: DESERT }, betes: [bete('chien', 'maitre', { blessures: 1 })] });
-    lesDesA(5, PETIT_SUCCES, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    dormir(b, PETIT_SUCCES);
     const apres = possession(b, 'chien').blessures!;
     expect(apres, 'prémisse : la nuit la soigne').toBeGreaterThan(1);
     b.setState((s) => ({ possessions: s.possessions.map((p) => ({ ...p, ...auLieu(LIEU) })) }));

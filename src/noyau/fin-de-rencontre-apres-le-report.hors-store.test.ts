@@ -487,7 +487,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
     const dus: string[] = [];
     banc.setState({ gameTime: g().gameTime + 24 * 60 });
     expect(betesALEntretien(g()).map((b) => b.id)).toEqual(['pos-a']);
-    runDailyUpkeep(g, banc.setState, { fedDaily: 'offert', onDeferTest: ({ heroId }) => { dus.push(heroId); }, onContagion: () => {} });
+    runDailyUpkeep(g, banc.setState, { fedDaily: 'offert', onDeferTest: ({ heroId }) => { dus.push(heroId); }, onContagion: () => {}, onCamp: () => {} });
     if (coeur === '5e') expect(dus).toEqual(expect.arrayContaining(ids));
     expect(possession().corps!.recuperationsEnAttente ?? []).toHaveLength(coeur === '5e' ? 1 : 0);
     expect(ids.map((id) => deTerrain(id).recuperationsEnAttente ?? [])).toEqual([[], []]);

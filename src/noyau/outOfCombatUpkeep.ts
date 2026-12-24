@@ -5,13 +5,9 @@ import type { TriggeredEffect } from '../engine/flowCore';
 import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps } from '../engine/flowCore';
 import {
   endOfRound,
-  bleedDeathRoll,
   tickDeath,
   hemorragieImmediate,
   inDeathCondition,
-  causeDeLaMortLente,
-  sourceDeLEtat,
-  COND,
   echuAHorloge,
   pendingPlusExtensions,
   prolongationDue,
@@ -26,16 +22,20 @@ import { suffocationAuRound } from '../engine/suffocation';
 import { escaladeEnCours } from '../engine/trauma';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { testDePerteDeSang } from './combat/turnHooks';
+import { etapeDAgonie, finDuRoundDAgonie } from './combat/agonie';
 import { etapeDeLiberation } from './combat/recover';
 import { refusHorsDEtatDAgir } from './refusDuTour';
-import { idDansLaSequence, openSequence, surfaceOf } from './rollSeam';
+import {
+  jouerLaSequence,
+  openSequence,
+  surfaceOf,
+  idDansLaSequence,
+} from './rollSeam';
 import { soignerDOffice } from './medicFlow';
 import { attendSonDestin } from './combat/hitModifiers';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { fateSaveOrDie } from '../engine/fortune';
-import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
@@ -67,6 +67,8 @@ interface EntretienDuPorteur {
   /** Le délai a été décompté et le Test de Résistance confié à la cascade. CRB 038 l.92 ; CRB 042 l.53 */
   perteDeSangTraitee?: true;
   escaladeTraitee?: true;
+  /** Le dé d'agonie du Round a été confié à la cascade (`etapeDAgonie`), sa suite comprise. LDB 16 l.105 */
+  agonieTraitee?: true;
   effetsRestants?: EffetDEtatEnFinDeRound[];
 }
 
@@ -140,15 +142,6 @@ function escaladeHorsCombat(c: Combatant): boolean {
 
 function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly EntreeDuJournal[]): void {
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
-}
-
-/** LDB 16 l.105 ; LDB 18 l.15, l.34 */
-function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
-  const { died, log } = bleedDeathRoll(c, battleRng(), catalogue);
-  const sortie: Applique = [...log];
-  if (!died && regimeDesBlessures(catalogue).regime !== 'crb') tickDeath(c, sortie, catalogue);
-  if (died || inDeathCondition(c, catalogue)) fateSaveOrDie(c, died ? { genre: 'hemorragie' } : causeDeLaMortLente(c), died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue);
-  return sortie;
 }
 
 /** Les Rounds muets devant `c` d'ici la minute `fin`, que son entretien (`reprendreEntretienDesRounds`) passerait sans dé,
@@ -313,7 +306,16 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         }
       }
       if (attendSonDestin(get(), c)) continue;
-      if (avecAgonie || c.roundsAvantMortParCritiques === 0) direLEntretien(get, set, c, traiterLAgonie(c, get().catalogue));
+      if (!entretien.agonieTraitee && (avecAgonie || c.roundsAvantMortParCritiques === 0)) {
+        const de = etapeDAgonie(get, c);
+        if (de) {
+          const avant = comptePorteursDeSuite(get());
+          jouerLaSequence(get, set, { title: t('fenetre.agonie'), icon: de.icon, purpose: 'upkeep', steps: [de] });
+          if (comptePorteursDeSuite(get()) > avant) {
+            return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true } }));
+          }
+        } else direLEntretien(get, set, c, finDuRoundDAgonie(c, hemorragieImmediate(c, get().catalogue), get().catalogue));
+      }
       const avantLesOffres = comptePorteursDeSuite(get());
       direLEntretien(get, set, c, offrirLesProlongations(get, set, c, pendingPlusExtensions(c).filter((o) => prolongationDue(o, instant))));
       if (comptePorteursDeSuite(get()) > avantLesOffres) return rendreLaMain(get, set, enCours({ index: index + 1, entretien: undefined }));

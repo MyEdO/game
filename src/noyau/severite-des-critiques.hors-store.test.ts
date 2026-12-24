@@ -1,0 +1,60 @@
+/**
+ * Ce qu'un coup ajoute au Tableau des Critiques (`severiteDesCritiques`) : l'arme altérée par *Morsure du loup*, le Projectile
+ * magique *Broyeur d'os*. PDTC 35 l.59 ; ADE II 02 ; HEPG 30 l.45 ; #7492
+ */
+import { beforeEach, expect, it } from 'vitest';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { rederivePassiveAttack } from '../engine/combat';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { evaluateMissile, type CastResult, type SpellLike } from '../engine/magic';
+import { drFixe } from '../engine/tests.testkit';
+import type { Combatant } from '../engine/types';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { tirerLesLocalisations } from './cascade.testkit';
+import { applyAttackResult, applyCast } from './combatFlow';
+import { runCombatFlow } from './combat/triggeredTest';
+import type { BattleState } from './etat';
+import { emptyScene } from './monde/scene';
+
+let banc: Banc;
+let H: Combatant;
+let E: Combatant;
+beforeEach(() => {
+  banc = ouvrirLeBanc({ cadence: 'manuel' });
+  [H, E] = (['heros', 'ennemi'] as const).map((kind, x) => combattantDeTest({ id: kind, label: kind, kind, pos: { x, y: 0 }, weapons: [] }));
+  E.items = [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'arme', equipped: true, hand: 'main' } as never];
+  recomputeLoadout(E, banc.getState().catalogue);
+  H.wounds = { ...blessuresDeBase(12, 12, H), current: 1 };
+  const battle: BattleState = { combatants: [H, E], order: [E.id, H.id], baseOrder: [E.id, H.id], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null };
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('severite'), party: [H] });
+});
+const sort = (id: string): SpellLike => entreeDe('spells', id, banc.getState().catalogue)! as never;
+/** Le modificateur du Tableau des Critiques qu'ouvre le coup que vient de recevoir H. */
+function modificateur(): number {
+  tirerLesLocalisations(banc.getState);
+  return banc.getState().pendingCascade!.participants.find((s) => s.kind === 'deviation')!.table!.mod!;
+}
+function frapper(): number {
+  const arme = E.weapons[0];
+  applyAttackResult(banc.getState, banc.setState, E, H, arme, rederivePassiveAttack(E, H, arme, { roll: 44, target: 90, success: true, sl: 5, isDouble: true } as never, 'melee', {}, 'corps'));
+  return modificateur();
+}
+function lancer(spell: SpellLike): number {
+  const cr: CastResult = { cast: true, roll: 41, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
+  applyCast(banc.getState, banc.setState, E, [H], spell as never, evaluateMissile(E, H, spell as never, cr, 'corps'), true, undefined, undefined);
+  return modificateur();
+}
+
+it('Morsure du loup : +20 aux Critiques que l’arme inflige', () => {
+  runCombatFlow({ get: banc.getState, set: banc.setState, target: E, caster: E, label: 'Morsure du loup', opsCtx: { source: { kind: 'sort', id: 'morsure-du-loup' } } as never }, (sort('morsure-du-loup') as unknown as { effects: never }).effects);
+  expect(frapper()).toBe(20);
+});
+it('sans elle, aucun', () => { expect(frapper()).toBe(0); });
+it('Broyeur d’os : +20 aux Critiques du Projectile, et à eux seuls', () => {
+  expect(lancer(sort('broyeur-d-os'))).toBe(20);
+});
+it('un autre Projectile, aucun', () => {
+  expect(lancer({ ...sort('broyeur-d-os'), severiteDesCritiques: undefined } as never)).toBe(0);
+});

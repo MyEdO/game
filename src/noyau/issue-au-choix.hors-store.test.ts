@@ -101,6 +101,22 @@ describe('l’issue décidée selon le contexte du Test', () => {
     expect(issue(b)).toEqual({ success: true, sl: 3 });
   });
 
+  it('la réussite d’office aux Tests d’une Compétence se décide sans compte, à chaque Test et sans clore d’usage (ADE3 16 l.19)', () => {
+    const b = banc();
+    lui(b).activeEffects = [{ label: 'Promesse', bonus: 0, duration: { scale: 'adventure' }, passive: [{ op: 'reussiteDOffice', skills: ['ragot'] }] }] as never;
+    const ouvrirAu = (id: string) => runFlow(b.getState, b.setState, testFlow({ skill: { id }, difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW as never, EMPTY_FLOW as never));
+    for (const _ of [1, 2]) {
+      ouvrirAu('ragot');
+      expect(offertes(b)).toEqual([null, 'sansIssueOfferte']);
+      b.getState().jetDeciderLIssue('test', 'reussite');
+      expect(issue(b)).toEqual({ success: true, sl: 0 });
+      b.getState().jetValider('test');
+    }
+    expect([lui(b).usagesDeSeance, lui(b).conditions]).toEqual([undefined, []]);
+    ouvrirAu('charme');
+    expect(offertes(b)).toEqual(['sansIssueOfferte', 'sansIssueOfferte']);
+  });
+
   it.each([
     ['4e', { sl: 1, drDeSequelle: -1, drDeReussite: 2 }, { sl: -1, drDeSequelle: -1, drDeReussite: 2 }],
     // CRB 024 l.58-63

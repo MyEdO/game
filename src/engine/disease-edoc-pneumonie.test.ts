@@ -14,7 +14,7 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { REGLES_DES_FLUX, catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { faitsDe, type Applique } from './faits';
 import { nomDe } from './nom';
@@ -37,6 +37,7 @@ const rhume: NonNullable<LivreDeTest['maladies.json']>[number] = {
   reExposition: { prolonge: { dice: { n: 1, sides: 10 }, unit: 'days' } },
 };
 const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   'maladies.json': [
     rhume,
     {
