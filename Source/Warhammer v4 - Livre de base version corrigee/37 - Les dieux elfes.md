@@ -1,4 +1,4 @@
-*Pages PDF 217*
+*Pages PDF 217-218*
 
 # <span id="page-216-0" data-folio="215"></span>**LES DIEUX ELFES**
 
@@ -15,3 +15,19 @@ Selon certains théologiens, principalement elfes, les divinités de ce panthéo
 # **Les prêtres elfes**
 
 Les hauts elfes et les elfes sylvains ont des clergés pour leurs dieux, mais sans Bénédictions ni Miracles. Les elfes ne croient pas que ces derniers se manifestent de la sorte, mais considèrent par contre la magie comme un cadeau divin. Donc, si vous souhaitez jouer un prêtre elfe, utilisez la Carrière de Sorcier, et choisissez un Domaine approprié pour représenter la magie que votre dieu vous a offerte. Ainsi, un « prêtre » de Kurnous peut utiliser le Domaine des Bêtes, un adorateur d'Isha, le Domaine de la Vie, et les dévots d'Asuryan les Domaines de la Lumière ou du Feu.
+
+# <span id="page-217-0" data-folio="216"></span>PRINCIPAUX DIEUX ELFES
+
+| Dieu | Sphère | Adorateurs | Offrandes | Remarques |
+|---|---|---|---|---|
+| Cadai |  |  |  |  |
+| Asuryan | Toute création, les cieux, phénix | Dirigeants, juges, juristes en général | Plumes blanches, masques, cristaux blancs | Créateur et roi de tous les dieux. Asuryan a créé le royaume des mortels et le royaume divin, puis les a séparés. |
+| Hoeth | Sagesse, connaissance, apprentissage | Érudits, mages, perfectionnistes | Ouvrages, épées, cristaux jaunes | Le Seigneur de la Sagesse. Hoeth a élevé les elfes à la conscience. |
+| Isha | Fertilité, vie | Populations rurales de tous genres | Nourriture, larmes, cristaux verts | La Mère. Femme de Kurnous. Elle a créé les elfes |
+| Kurnous | Animaux, régions sauvages, chasse | Chasseurs, hommes des bois et ceux travaillant avec les animaux | Animaux, sang ennemi, cristaux ambre | Le Roi de la Chasse sauvage, Seigneur des Bêtes et mari de Isha. Kurnous a créé tous les animaux |
+| Cytharai |  |  |  |  |
+| Atharti | Plaisir, séduction, serpents, l'esprit | Hédonistes, racoleurs, et ceux perdus dans leurs émotions | Serpents, gemmes, cristaux rose pâle | La Dame du Désir. Atharti a libéré les émotions des elfes après leur création. Les hauts elfes interdisent largement son culte. |
+| Khaine | Guerre, sang versé, violence | Guerriers et tous les soldats | Sang, armes, cristaux rouges | La Main sanglante |
+| Mathlann | Océans | Tous les peuples liés à la mer | Or, poisson, cristaux turquoise | Le Seigneur des Profondeurs. A peu d'affection pour tout ce qui est lié à la terre, y compris les elfes |
+| Non aligné |  |  |  |  |
+| Morai-Heg | Mort, destin, corbeaux | Les endeuillés | Os, plumes noires, cristaux noirs | L'Aïeule. Son culte est généralement évité car il est imprudent d'attirer son attention |

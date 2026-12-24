@@ -13438,5 +13438,81 @@
       "page": 196,
       "note": "CRB 048 l.33-37"
     }
+  },
+  {
+    "id": "dieux-de-l-empire",
+    "type": "regles",
+    "label": "Les dieux de l'Empire",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "les-dieux-du-chaos",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ff0db34e43bdfa9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 202,
+      "note": "LDB 24 l.3-55"
+    }
+  },
+  {
+    "id": "principaux-cultes-de-l-empire",
+    "type": "regles",
+    "label": "Les principaux cultes de l'Empire",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-principaux-cultes-de-l-empire",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-de-l-empire",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "58e1d066b76fb8bd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 204,
+      "note": "LDB 25 l.26-51"
+    }
+  },
+  {
+    "id": "dieux-du-chaos",
+    "type": "regles",
+    "label": "Les dieux du Chaos",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-chaos",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "12d9eddb37f84178"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 217,
+      "note": "LDB 39 l.3-11"
+    }
   }
 ]

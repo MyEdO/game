@@ -2,9 +2,9 @@
 
 ## **Dragon**
 
-De toutes les créatures qui peuplent le Vieux Monde, aucune n'est aussi impressionnante que les dragons. Ils sont aussi l'une des plus vieilles espèces à y
 
-vivre : ils étaient déjà vénérables bien avant que Sigmar ne récupère Ghal-Maraz. Certaines légendes elfiques racontent que les dragons étaient les serviteurs des mythiques Grands Anciens. D'autres les décrivent plutôt comme leurs ennemis et la cause de leur chute. Aujourd'hui, il ne reste que peu de ces puissants reptiles. Le battement de leurs ailes s'est fait rare dans l'Empire. Et encore heureux : même s'ils ne peuvent pas décimer des armées entières, les plus faibles d'entre eux restent de formidables adversaires. Les effets de leur célèbre souffle sont aussi variés que leur apparence, mais suffisent à écraser la plupart de leurs ennemis. Et c'est sans compter leurs griffes et leurs dents plus aiguisées qu'une épée ensorcelée, et leur peau bardée d'écailles capable d'amortir un boulet de canon.
+
+De toutes les créatures qui peuplent le Vieux Monde, aucune n'est aussi impressionnante que les dragons. Ils sont aussi l'une des plus vieilles espèces à y vivre : ils étaient déjà vénérables bien avant que Sigmar ne récupère Ghal-Maraz. Certaines légendes elfiques racontent que les dragons étaient les serviteurs des mythiques Grands Anciens. D'autres les décrivent plutôt comme leurs ennemis et la cause de leur chute. Aujourd'hui, il ne reste que peu de ces puissants reptiles. Le battement de leurs ailes s'est fait rare dans l'Empire. Et encore heureux : même s'ils ne peuvent pas décimer des armées entières, les plus faibles d'entre eux restent de formidables adversaires. Les effets de leur célèbre souffle sont aussi variés que leur apparence, mais suffisent à écraser la plupart de leurs ennemis. Et c'est sans compter leurs griffes et leurs dents plus aiguisées qu'une épée ensorcelée, et leur peau bardée d'écailles capable d'amortir un boulet de canon.
 
 Tous les récits concordent : aucun dragon n'est jamais mort de vieillesse. Au contraire, ils ne deviennent que plus gros et plus rusés au fil des siècles. Les plus jeunes ne sont guère plus que des monstres et ne sont pas plus intelligents que des chiens un peu malins. Mais les plus vieux et les plus gros, sont des créatures brillantes, capables de parler de nombreuses langues et de manier la magie aussi bien qu'un Maître sorcier. Pourtant, le temps des dragons est révolu et ils n'ont plus leur place dans notre monde. Pour les nains, la plupart des derniers « drakks » passent ce qui reste de leur vie à dormir, cachés dans des cavernes au plus profond des chaînes de montagnes. Cependant, le long du Talabec, nous avons croisé plusieurs chasseurs qui nous ont affirmé avoir vu des traces du passage de grosses créatures sinueuses dans l'ombre des forêts de l'Empire. Ils nous ont aussi parlé de clairières inexplicablement récentes où tout indiquait que des hardes entières d'hommes-bêtes étaient arrivées, mais n'en étaient jamais reparties.
 
@@ -30,7 +30,7 @@ Bien que je n'aie guère de source crédible, il semblerait que certains cultes 
 
 **Facultatif :** Dressé (Monture), Lanceur de Sorts ( Jade), Magique, Venin
 
-**30**
+
 
 <span id="page-33-0" data-folio="31"></span>
 *Les dragons sont des créatures profondément magiques. Je pense que s'ils sont si différents les uns des autres, c'est parce qu'ils ne subsistent pas grâce au même Vent, vous savez, les courants de puissance mystique qui parcourent le monde. Aujourd'hui, les Vents soufflent bien moins fort que par le passé. C'est sans doute pour cela que les dragons dorment. Si cela venait à changer, nous risquerions de nous rendre compte qu'il reste bien plus de dragons que nous ne l'imaginions.*
@@ -47,7 +47,7 @@ Aucun dragon n'est plus présent dans les contes du Reikland que Caledair, la Fa
 
 **Talents :** Diction instinctive, Menaçant 3
 
-M
+
 
 **Traits :** Armure 6 (15), Endurant, Immunité (Feu), Immunité Psychologique, Lanceur de Sorts (Feu), Magique, Redoutable 3, Taille (Monstrueuse), Vision nocturne, Vol 90
 
@@ -58,13 +58,13 @@ M
 <span id="page-34-0" data-folio="32"></span>
 ### **Vouivre**
 
-Les vouivres, ou wyverns, sont des monstres de mauvais augure qui rôdent dans les hauteurs des Montagnes du Bord du Monde. Elles vivent dans
 
-des grottes sombres et humides, dont elles ne sortent que lorsque la faim les y pousse, pour chasser dans les collines et les plaines à l'est des montagnes. Ce sont des reptiles charognards ailés qui ne ressemblent à des dragons que lorsqu'on les observe de loin. Elles sont généralement bien plus petites qu'eux et n'ont pas de pattes avant. Elles sont solidement bâties, comme des taureaux à écailles et leur caractère est aussi mauvais que leur vue. Les plus dangereux des seigneurs de guerre orques chevauchent parfois des vouivres qu'ils ont personnellement dressées, ou au moins battues jusqu'à ce qu'elles se laissent faire. Les nains racontent de nombreuses histoires amusantes dans lesquelles une vouivre se retourne contre son maître à un moment « inopportun », comme en plein milieu d'un duel.
+
+Les vouivres, ou wyverns, sont des monstres de mauvais augure qui rôdent dans les hauteurs des Montagnes du Bord du Monde. Elles vivent dans des grottes sombres et humides, dont elles ne sortent que lorsque la faim les y pousse, pour chasser dans les collines et les plaines à l'est des montagnes. Ce sont des reptiles charognards ailés qui ne ressemblent à des dragons que lorsqu'on les observe de loin. Elles sont généralement bien plus petites qu'eux et n'ont pas de pattes avant. Elles sont solidement bâties, comme des taureaux à écailles et leur caractère est aussi mauvais que leur vue. Les plus dangereux des seigneurs de guerre orques chevauchent parfois des vouivres qu'ils ont personnellement dressées, ou au moins battues jusqu'à ce qu'elles se laissent faire. Les nains racontent de nombreuses histoires amusantes dans lesquelles une vouivre se retourne contre son maître à un moment « inopportun », comme en plein milieu d'un duel.
 
 D'aucuns soutiennent que certaines vouivres sont, en fait, des créatures rusées, débordant à égale mesure de poison et de cruauté. Tandis qu'elles paraissent souvent veules et promptes à prendre la fuite, elles sont aussi capables de tendre des embuscades meurtrières dans les cols étroits où leurs proies ne peuvent pas se défendre efficacement. Les descriptions que j'en ai eues à Karak Kadrin n'allaient jamais dans le même sens, ce qui n'a pas manqué de causer des disputes.
 
-VOUIVRE
+#### VOUIVRE
 
 | M | CC CT |   | F  | E  | I  | Ag | Dex | Int |    | FM Soc | B  |
 |---|-------|---|----|----|----|----|-----|-----|----|--------|----|
@@ -91,4 +91,4 @@ Les vouivres ne résident pas que dans les hauteurs. Certaines ont élu domicile
 <span id="page-35-0" data-folio="33"></span>
 Le venin de vouivre est difficile à extraire. Pas seulement parce que ces bêtes ne s'en sépareront jamais d'elles-mêmes, mais aussi parce qu'il perd rapidement de sa puissance une fois exposé à l'air libre. Heureusement, les plus habiles peuvent extraire le sac venimeux de la queue d'une vouivre sans le percer. Les propriétés médicinales de ce venin le rendent efficace pour alléger certaines douleurs. Cependant, d'après mon expérience, la plupart de ceux qui cherchent à s'en procurer ne sont pas à la recherche d'un médicament.
 
-<span id="page-36-0" data-folio="34"></span>
+

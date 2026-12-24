@@ -81,6 +81,7 @@ export function vuesDuTrace(e: Emprise, { metresPerTile: m }: RepereTrace, aspec
   const x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
   let rayon = Math.max(...e.contour.map((p) => Math.hypot(p.x - x, p.y - y))) * m;
   let h = e.batisseur?.type === 'cloture' ? e.batisseur.h
+    : e.batisseur?.type === 'monument' ? Math.max(...e.batisseur.volumes.map((v) => v.y + (v.type === 'etendard' || v.type === 'trompe' ? 0 : v.h) + (v.type === 'tour' ? v.flecheM ?? 0 : 0)))
     : e.batisseur && 'h' in e.batisseur ? e.batisseur.h + e.batisseur.rise : (e.levels ?? 1) * (e.hauteurDEtageM ?? 3) + 3;
   if (e.batisseur?.type === 'maisonMarchande') {
     for (const t of e.batisseur.tourelles ?? []) {

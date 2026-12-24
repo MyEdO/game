@@ -785,6 +785,7 @@ describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () =
   it('la bataille soldée, la bande est constatée anéantie, ses morts au groupe : « Le groupe a péri » prend la main, jamais une bande vide', () => {
     const o = ouvrir(12);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
+    for (const h of o.partie.etat().party) h.fate = 0;
     const { entree, terminer } = gestion.bataille.ouvrir(o);
     jouerLeCombat(o, [entree]);
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE]) });
