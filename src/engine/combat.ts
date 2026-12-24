@@ -98,7 +98,9 @@ import { maniementRetenu, opposeSansMainSecondaire, sansAugmentationDuGroupe, sp
 import { profilDuPorteur } from './statblock';
 import { cibleSansVue, drDePrise } from './sequellesDuTest';
 import { perteDeLaMainPrincipale } from './bras';
+import { groupMatch, groupesDe } from './groups';
 import { sansEsquive } from './jambes';
+import { effectivelyHostile } from './relations';
 import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveMods, passiveTestModParts, passivePartLine } from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
@@ -1126,10 +1128,13 @@ export function paireTenue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
 /** L'arme de la main principale de `c`, une arme de profil sans main à défaut. */
 const armePrincipale = (c: Combatant): Weapon | undefined => c.weapons.find((w) => w.hand === 'main') ?? c.weapons.find((w) => w.hand === undefined);
 
-/** La Caractéristique d'Initiative de `c` en combat : sa base, ses Traits et l'ajout de son arme principale.
- *  LDB 13 l.29 ; CRB 033 l.29 ; ADE II 04 l.224 */
-export function initiativeEnCombat(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return caracDeProfil(c, 'initiative', cat) + ajoutALInitiativeEnCombat(armePrincipale(c), cat);
+/** La Caractéristique d'Initiative de `c` en combat contre les adversaires qu'il a dans `tous` : sa base, ses Traits, l'ajout
+ *  de son arme principale et ce que valent ces adversaires (`initiativeContre`).
+ *  LDB 13 l.29 ; CRB 033 l.29 ; ADE II 04 l.224 ; SHP 06 l.23 */
+export function initiativeEnCombat(c: Combatant, tous: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
+  const contre = passiveMods(c, cat).reduce((n, { op }) => (op.op === 'initiativeContre'
+    && tous.some((x) => effectivelyHostile(c, x) && groupMatch(op.groupe.id, groupesDe(x, cat), cat)) ? n + op.amount : n), 0);
+  return caracDeProfil(c, 'initiative', cat) + ajoutALInitiativeEnCombat(armePrincipale(c), cat) + contre;
 }
 
 /** Le bonus d'Initiative de combat (`initiativeAdjust`) de l'arme principale (`armePrincipale`) de `c` ; nul quand `c` tient
@@ -1736,6 +1741,15 @@ export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, mi
   return ordre.indexOf(cur) < ordre.indexOf(minBand);
 }
 
+/** L'arme arrose-t-elle en jet (capacité `jet`) ? EW 19 l.66 */
+export const enJet = (weapon: Weapon, cat: Catalogue): boolean => resolveQualities(weapon, cat).some((r) => r.caps?.jet);
+
+/** Les Dégâts de l'arme de `attaquant` au jet `roll` gagné de `dr`. LDB 13 l.153 ; LDB 62 l.244, l.266 */
+export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr: number, cat: Catalogue): number {
+  const { dmgDR, bonus: plus } = qualityDamageStep(arme, { effDR: dr, units: roll % 10, charged: !!attaquant.chargedThisTurn }, [], cat);
+  return effectiveWeaponDamage(arme, { bf: bonusDeForce(attaquant, cat), passif: bonusPassifDeForce(attaquant, cat) }, cat) + Math.max(0, dmgDR) + plus;
+}
+
 /**
  * Modes de défense AUTORISÉS contre une attaque à DISTANCE. Défaut RAW : AUCUN (LDB 13 l.135, le tir
  * est un Test de Projectiles non opposé). Trois exceptions, indépendantes (le défenseur choisit parmi
@@ -1745,7 +1759,8 @@ export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, mi
  *  - Parade : tireur **Engagé** avec sa cible (tir au contact) → « n'importe quelle Corps à corps » (LDB 14 l.44) ;
  *  - Esquive : tir à **Bout Portant** (LDB 14 l.40), ou bouclier qui compte (`bouclierQuiCompte`) de 2 PA ou plus, à
  *    toute portée (CRB 087 l.36).
- * Une arme dont une qualité porte `sansOpposition` n'en offre aucun.
+ * Une arme en jet (`enJet`) n'offre que l'Esquive, à toute portée (EW 19 l.66) ; une arme dont une qualité porte
+ * `sansOpposition` n'en offre aucun.
  * `[]` = tir non défendable → résolution non opposée habituelle.
  */
 export function rangedDefenseModes(
@@ -1760,6 +1775,7 @@ export function rangedDefenseModes(
   cat: Catalogue = catalogueDuProcessus(),
 ): ('parade' | 'esquive')[] {
   if (cannotDefend(defender, cat)) return []; // Surpris / À Terre… : pas de réaction (LDB 16)
+  if (enJet(weapon, cat)) return sansEsquive(defender) ? [] : ['esquive']; // EW 19 l.66
   if (resolveQualities(weapon, cat).some((r) => r.caps?.sansOpposition)) return []; // CRB 086 l.212
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (l.70) : toute Corps à corps

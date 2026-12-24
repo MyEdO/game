@@ -15,6 +15,7 @@
  * LIMITE MESURÉE : seules les sources qui s'ANNONCENT (`PassiveMod.src`) sont suspendables. Les
  * séquelles émettent SANS `src` (`engine/trauma.ts`) — rien ne les suspend par ce canal.
  */
+import type { OpPassive } from '../data/schemas/grammaire/mecanique';
 import { effectRef, type Combatant, type ActiveEffect } from './types';
 import type { Duration } from './duration';
 import type { CodexTarget } from './ruleRefs';
@@ -36,10 +37,11 @@ export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSusp
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
-/** Le Trait `traitId` de `c` est-il suspendu par un passif qu'un autre porteur lui projette (op `traitSuspendu`) ?
- *  TNP 23 l.25 */
-export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes'>, traitId: string): boolean {
-  return (c.passifsProjetes ?? []).some(({ op }) => op.op === 'traitSuspendu' && op.trait.id === traitId);
+/** Le Trait `traitId` de `c` est-il suspendu (op `traitSuspendu`), par un passif qu'un autre porteur lui projette ou par un
+ *  de ses effets ? TNP 23 l.25 ; FOB 23 l.15 */
+export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes' | 'activeEffects'>, traitId: string): boolean {
+  const vise = (op: OpPassive): boolean => op.op === 'traitSuspendu' && op.trait.id === traitId;
+  return !!c.passifsProjetes?.some(({ op }) => vise(op)) || effetsAgissants(c).some((e) => e.passive?.some(vise));
 }
 
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */

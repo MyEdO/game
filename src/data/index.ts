@@ -30,7 +30,7 @@ import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { trappingsInstanciables as trappingsInstanciablesSousCatalogue } from './schemas/catalogue/trappingsInstanciables';
 import { premierOffert } from './schemas/catalogue/semences';
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
-import { cibleCodex, traitProjectingManeuver as traitProjectingManeuverSousCatalogue } from './schemas/catalogue/references';
+import { cibleCodex, type PorteurDeManoeuvre, porteurDeLaManoeuvre as porteurDeLaManoeuvreSousCatalogue } from './schemas/catalogue/references';
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
 import type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
@@ -1463,8 +1463,8 @@ export function findSpellById(id: string): SpellData | undefined {
 export function findManeuverById(id: string): ManeuverDef | undefined {
   return entreeDe('maneuvers', id, catalogueDuProcessus());
 }
-export function traitProjectingManeuver(id: string): TraitData | undefined {
-  return traitProjectingManeuverSousCatalogue(id, catalogueDuProcessus());
+export function porteurDeLaManoeuvre(id: string): PorteurDeManoeuvre | undefined {
+  return porteurDeLaManoeuvreSousCatalogue(id, catalogueDuProcessus());
 }
 const dieuParId = indexParId('gods', gods);
 /** Résout un Culte/Dieu par son id STABLE (« sigmar »). */

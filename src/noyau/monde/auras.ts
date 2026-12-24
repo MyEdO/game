@@ -20,14 +20,14 @@ import type { CodexTarget } from '../../engine/ruleRefs';
 import { distanceDeCombat } from './footprint';
 import { type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { effetsAgissants } from '../../engine/suspension';
+import { effetsAgissants, traitSuspendu } from '../../engine/suspension';
 
 type AuraPortee = NonNullable<Combatant['activeEffects']>[number]['aura'] & {};
 
 /** Les auras qu'émet `c` : celles de ses traits, celles de ses Talents effectifs, puis celles de ses effets actifs. */
 function aurasEmises(c: Combatant): { aura: AuraPortee; src: CodexTarget | undefined }[] {
   return [
-    ...traitAuras(c.traits).map(({ traitId, aura }) => ({ aura: aura as AuraPortee, src: { category: 'traits', id: traitId } as CodexTarget })),
+    ...traitAuras(c.traits?.filter((t) => !traitSuspendu(c, t.id))).map(({ traitId, aura }) => ({ aura: aura as AuraPortee, src: { category: 'traits', id: traitId } as CodexTarget })),
     ...effectiveTalents(c).flatMap(({ talentId }) => {
       const aura = entreeDe('talents', talentId, catalogueDuProcessus())?.aura;
       return aura ? [{ aura: aura as AuraPortee, src: { category: 'talents', id: talentId } as CodexTarget }] : [];

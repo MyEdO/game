@@ -10,6 +10,7 @@
  * joue par `jetLancer('soins')`. Acte PAYANT (PNJ `medicalAid`, LDB 75 : l'aide médicale se paie à l'acte, 4-6
  * pistoles) : débit au lancer ; arrêter une opération jamais commencée rembourse.
  */
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../engine/journal';
 import {
   campDuJet,
@@ -39,7 +40,7 @@ import {
   IDS_DU_TEST_DE_SOIN, retraitParSoins, type HealMode,
 } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
-import { removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid, treatTrauma } from '../engine/trauma';
+import { extractionDe, removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid, treatTrauma } from '../engine/trauma';
 import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
@@ -173,7 +174,8 @@ export function plaiesNommees(s: Jeu): { uid: IdDePlaieDeLOperation; libelle: st
  *  conséquence, puis joue le Round de la passe et sa suite (`poursuivreLOperation`, LDB 12 l.172).
  *  - `kind:'chirurgie'` : chaque passe inflige 1 Hémorragie et 1d10 PB par `perdreDesBlessures`, à la Localisation de la
  *    plaie opérée, le Corps pour une opération interne (LDB 10 l.184 ; #5173 c.7261759180 Q2, valeur maison).
- *  - `kind:'reeducation'` (« Épaule luxée »/« Genou démis », LDB 18 l.120/179) : AUCUN dégât.
+ *  - `kind:'reeducation'` (« Épaule luxée »/« Genou démis », LDB 18 l.120/179), ou une extraction (`extractionDe`,
+ *    RM 31 l.33) : AUCUN dégât.
  *  Une Blessure critique létale ouvre le Destin du patient (`finalizeHeroDeath`) : la passe s'arrête là, et sa suite se
  *  joue à sa résolution (`reprendreLOperationApresLeDestin`).
  *  `de` : le d10 tombé, de la Maladresse ou des Blessures de la passe (`ouvrirLeDeDuSoin`). */
@@ -205,11 +207,11 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: nu
   set({ pendingSurgery: null, medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll, sl } } } });
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);
-  const recovery = sg.kind === 'reeducation';
+  const extraction = extractionDe(patient, sg.traumaUid, get().catalogue);
   const passe = { sorte: 'etendu', test: sg.kind, porteur: sg.healerName, objet: nomDe(patient), cumul: cum, cible: sg.drCible } as const;
   const log: EntreeDuJournal[] = [echoue && passe.test === 'reeducation' ? { ...passe, test: passe.test, cumul: 0, echoue: true } : passe]; // CRB 076 l.113 ; CRB 038 l.88
   const avant = comptePorteursDeSuite(get());
-  if (recovery) {
+  if (!passeQuiBlesse(patient, sg, get().catalogue)) {
     // CRB 038 l.19+142+192
     if (de !== undefined) maladresseDeSoin(patient, de, log, get().catalogue);
   } else { // LDB 10 l.184
@@ -221,13 +223,18 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: nu
   }
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   if (destinEnAttente(get(), patient.id)) return;
-  suivreLaPasse(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined);
+  suivreLaPasse(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, extraction?.minutes);
 }
 
-/** Le Round de la passe écoulé (LDB 12 l.172), puis l'opération poursuivie (`poursuivreLOperation`), du bon côté d'un dé
+/** La passe de l'opération `sg` sur `patient` lui inflige-t-elle Hémorragie et Blessures ? Ni la rééducation, ni l'extraction, ni la
+ *  Chirurgie au seul verdict du Test. LDB 10 l.184 ; LDB 18 l.120, l.179 ; CRB 038 l.19 ; RM 31 l.33 */
+const passeQuiBlesse = (patient: Combatant, sg: NonNullable<MedicState['surgery']>, cat: Catalogue): boolean =>
+  sg.drCible != null && sg.kind !== 'reeducation' && !extractionDe(patient, sg.traumaUid, cat);
+
+/** Le Round de la passe écoulé (LDB 12 l.172), ou ses `minutes` (RM 31 l.33), puis l'opération poursuivie (`poursuivreLOperation`), du bon côté d'un dé
  *  que la passe a ouvert (`cloturer`). */
-function suivreLaPasse(get: Get, set: Set, applique: SignalDeSuite): void {
-  cloturer(get, set, applique, [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLOperation' }]);
+function suivreLaPasse(get: Get, set: Set, applique: SignalDeSuite, minutes: number = TIME_COST.combatRound): void {
+  cloturer(get, set, applique, [{ verbe: 'avancerHorloge', minutes }, { verbe: 'poursuivreLOperation' }]);
 }
 
 /** Ferme l'opération armée et sa passe (`retirerLOperation`) : le cumul du Test étendu est perdu (LDB 12 l.170-174),
@@ -278,9 +285,10 @@ function poursuivreLOperation(get: Get, set: Set): void {
     if (peine !== MAIN_RENDUE) poserLaPeineDeReeducation(get, set, peine);
     return;
   }
+  const extraction = extractionDe(patient, sg.traumaUid, get().catalogue);
   reparerLaPlaie(get, patient, sg, log);
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
-  openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
+  if (!extraction) openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
 }
 
 /** Pose la peine `c` du membre rééduqué, la même échéance à toutes ses ops, puis solde la Blessure critique qui la laisse.
@@ -333,12 +341,13 @@ function abandonnerLOperation(get: Get, set: Set): void {
 /** L'opération que le brouillon `p` arme. */
 function operationArmee(s: EtatDesPatients & Pick<JeuDuNoyau, 'catalogue'>, p: PendingHeal, kind: ActeOperatoire): NonNullable<MedicState['surgery']> {
   const drCible = cibleDeLOperation(s, p, kind, s.catalogue);
+  const enjeu = extractionDe(garanti(patientDe(s, p.targetId), p.targetId, 'patient de l’opération'), p.plaie, s.catalogue) ? 'chirurgie-extraction' : HEAL_STAKE[kind];
   return {
     kind, difficulty: p.difficulty, healerId: p.healerId, healerName: p.healerName, skill: p.skillValue, support: p.support,
     intBonus: p.intBonus, ...(p.plaie ? { traumaUid: p.plaie } : {}), cumDR: 0,
     ...(drCible == null
       ? { test: p.test, stake: stakeRef('flux', 'chirurgie-simple', undefined, s.catalogue) }
-      : { drCible, ...(p.test === 'soin-aux-animaux' && { test: p.test }), stake: stakeRef('flux', HEAL_STAKE[kind], { values: { drCible } }, s.catalogue) }),
+      : { drCible, ...(p.test === 'soin-aux-animaux' && { test: p.test }), stake: stakeRef('flux', enjeu, { values: { drCible } }, s.catalogue) }),
   };
 }
 
@@ -547,9 +556,9 @@ export function cloturesDuMedecin(get: Get, set: Set) {
     chirurgie: () => {
       const ps = garanti(get().pendingSurgery, 'pendingSurgery', 'passe validée');
       const sg = garanti(get().medic?.surgery, ps.targetId, 'opération de la passe');
-      const passeQuiBlesse = sg.drCible != null && sg.kind !== 'reeducation';
-      if (passeQuiBlesse) ouvrirLeDeDuSoin(set, 'blessuresDeChirurgie', t('medic.blessuresDeChirurgie'), ps);
-      if (passeQuiBlesse || ouvrirLaMaladresseDeSoin(get, set, ps, sg.kind)) set({ pendingSurgery: null });
+      const blesse = passeQuiBlesse(garanti(patientDe(get(), ps.targetId), ps.targetId, 'patient de l’opération'), sg, get().catalogue);
+      if (blesse) ouvrirLeDeDuSoin(set, 'blessuresDeChirurgie', t('medic.blessuresDeChirurgie'), ps);
+      if (blesse || ouvrirLaMaladresseDeSoin(get, set, ps, sg.kind)) set({ pendingSurgery: null });
       else appliquerLaPasse(get, set, ps);
     },
   } satisfies Partial<CloturesDuJet>;

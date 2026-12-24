@@ -756,7 +756,7 @@ function posesDeSortie(id: string, portes: ReadonlySet<string>, cat: Catalogue):
 }
 
 /** LA SORTIE des États `ids`, dont la dernière instance vient de quitter `c`, qui portait `portesAvant` : la
- *  conséquence que chacun déclare (`posesDeSortie`) est posée, chaque pose émise dans `a`, hors celle que `garde`
+ *  conséquence que chacun déclare est jouée, un effet durable levé (TT 04 l.221), un État (`posesDeSortie`) posé, chaque pose émise dans `a`, hors celle que `garde`
  *  refuse au porteur. LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
 function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue): void {
   for (const id of ids) {
@@ -767,6 +767,9 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
       if (c.conditions.some((x) => x.reveilALArretDuSaignement)) reprendreConnaissance(c, a, undefined, cat);
     }
     if (id === COND.inconscient) delete c.roundsAvantMortParCritiques; // CRB 038 l.92
+    for (const o of entreeDe('etats', id, cat)?.aLaSortie ?? []) {
+      if (o.op === 'leverLEffetDurable' && o.effet) removeActiveEffects(c, (e) => e.effectId === o.effet, a, cat);
+    }
     for (const pose of posesDeSortie(id, portesAvant, cat)) {
       if (!garde({ id: pose, value: 1 })) continue;
       a.push(...poserLEtat(c, pose, 1, cat, { auteur: null, ...(etatReserveALaMagie(c, id, cat) && { pose: { magique: true } }) }));

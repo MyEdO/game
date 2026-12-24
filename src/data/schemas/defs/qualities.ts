@@ -24,7 +24,7 @@ import {
   griefDeQualiteSchema,
   protectriceMajoreeSchema,
   porteeDeLaQualiteSchema,
-  sauvegardeDObjetSchema,
+  sauvegardeSchema,
   clauseDObjetDe,
   donsDeLaQualite,
   LIBELLES_DES_DONS,
@@ -86,6 +86,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   explosion: enumNomme({ radius: 'rayon', diameter: 'diamètre' }).optional(),
   /** CRB 086 l.212 */
   sansOpposition: z.boolean().optional(),
+  /** Prend aussi ce qui se tient entre le tireur et la cible ; chacun, la cible comprise, y oppose son Esquive. EW 19 l.66 */
+  jet: z.boolean().optional(),
+  /** EW 19 l.66 */
+  sansAvantage: z.boolean().optional(),
   /** Arme d'équipe : sous-effectif (Indice), pénalité par Défaut redoublé. */
   crewedTeam: z.number().optional(),
   /** Protectrice : Indice PA en opposant. */
@@ -117,7 +121,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   /** ADE II 04 l.366 */
   attenue: refs('damageType', { min: 1 }).optional(),
   /** ADE II 04 l.368, l.370, l.395 */
-  sauvegarde: sauvegardeDObjetSchema.optional(),
+  sauvegarde: sauvegardeSchema.optional(),
   /** ADE II 04 l.395 */
   drContreLesProjectilesMagiques: z.number().optional(),
   /** ADE II 04 l.164 */
@@ -184,6 +188,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
   areaFire: { label: 'Tir de zone' },
   explosion: { label: 'Explosion', hint: 'Ce que l’Indice chiffre de l’aire : son rayon ou son diamètre' },
+  jet: { label: 'Jet', hint: 'L’aire prend aussi ce qui se tient entre le tireur et la cible, et chacun l’esquive' },
+  sansAvantage: { label: 'Sans Avantage', hint: 'L’attaquant ne gagne ni ne perd d’Avantage à cette attaque' },
   sansOpposition: { label: 'Sans opposition', hint: 'L’attaque de l’arme n’offre aucun mode de défense' },
   crewedTeam: { label: 'Équipe de servants', hint: 'Pénalité par Défaut redoublé du sous-effectif' },
   parryAP: { label: 'Armure de parade' },
@@ -309,7 +315,7 @@ const doc = document(
         const qualites = lire.catalogueLu('quality');
         return (v, ctx) => {
           const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
-          if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
+          if (!v.indice && litLIndiceDeLInstance([v.effects, v.passive, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
           if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, v.magieSi, variants]))
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });

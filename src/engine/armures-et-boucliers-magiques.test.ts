@@ -33,6 +33,8 @@ const porteur = (...items: ItemInstance[]): Combatant => {
 };
 /** Un porteur qui tient `items` dans son set, comme l'écran de fiche les range : aucun n'est `equipped`. */
 const tenant = (...items: ItemInstance[]): Combatant => porteur(...items.map((i) => ({ ...i, equipped: false })));
+/** Un coup d'arme ordinaire. */
+const ARME = { projectileMagique: false, magique: false };
 const PLATES = ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'];
 const plates = (...qualites: string[]) => PLATES.map((id) => objet(id, ...qualites));
 const MAILLES = ['cotte-de-mailles', 'chausses-de-mailles', 'coiffe-de-mailles'];
@@ -115,8 +117,8 @@ describe('les atouts d’armure (ADE II 04 l.364-370)', () => {
   });
   it.each([['armure-du-farceur', 10], ['armure-de-chance', 9]])('%s : 1d10, le coup s’ignore à partir de %i, là où elle est portée', (id, indice) => {
     const c = porteur(objet('plastron', id));
-    expect(sauvegardesDesObjets(c, 'corps', false)).toEqual([{ id, sauvegarde: { faces: 10, sens: 'auMoins', indice } }]);
-    expect(sauvegardesDesObjets(c, 'tete', false)).toEqual([]);
+    expect(sauvegardesDesObjets(c, 'corps', ARME)).toEqual([{ id, sauvegarde: { faces: 10, sens: 'auMoins', indice } }]);
+    expect(sauvegardesDesObjets(c, 'tete', ARME)).toEqual([]);
   });
 });
 
@@ -151,8 +153,8 @@ describe('les atouts de bouclier (ADE II 04 l.392-396)', () => {
   it('le bouclier de sort tenu dans le set : 30 % d’arrêter un Projectile magique, partout, et +3 DR pour en dissiper un', () => {
     const c = tenant(objet('bouclier', 'bouclier-de-sort'));
     expect(c.items![0].equipped).toBe(false);
-    expect(sauvegardesDesObjets(c, 'jambes-gauche' as HitLocation, true)).toEqual([{ id: 'bouclier-de-sort', sauvegarde: { faces: 100, sens: 'auPlus', indice: 30, contre: 'projectileMagique' } }]);
-    expect(sauvegardesDesObjets(c, 'corps', false)).toEqual([]);
+    expect(sauvegardesDesObjets(c, 'jambes-gauche' as HitLocation, { projectileMagique: true, magique: true })).toEqual([{ id: 'bouclier-de-sort', sauvegarde: { faces: 100, sens: 'auPlus', indice: 30, contre: 'projectileMagique' } }]);
+    expect(sauvegardesDesObjets(c, 'corps', ARME)).toEqual([]);
     const dissipe = (id: string) => castTestDRModsInconditionnels(c, 'dissipation', { env: {}, dissipe: garanti(findSpellById(id), id, 'sort') });
     expect([dissipe('tete-enflammee'), dissipe('embrasement')]).toEqual([3, 0]);
   });

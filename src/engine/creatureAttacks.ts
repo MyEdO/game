@@ -8,6 +8,7 @@
  * Le trait `Souffle` octroie la manœuvre `souffle`, que `souffleDuType` compose avec les règles de son
  * Type (`breath-types.json`).
  */
+import { activeSymptoms } from './passifsDeMaladie';
 import { traitLisible } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -256,14 +257,15 @@ export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAtta
 // Capacités SUR SOI (ciblage:'soi') — transformation/mue/auto-buff octroyées par un trait
 // ---------------------------------------------------------------------------
 
-/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par les traits de `c` (Métamorphose humain↔hybride de
- *  l'Enfant d'Ulric…). SÉPARÉ de `creatureAttacks` (orienté attaque : une manœuvre par trait). PUR. */
+/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par les traits et les symptômes actifs de `c` (Métamorphose humain↔hybride de
+ *  l'Enfant d'Ulric ; FOH 48 l.23). SÉPARÉ de `creatureAttacks` (orienté attaque : une manœuvre par trait). PUR. */
 export function selfManeuversOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
-  const out: ManeuverDef[] = [];
-  for (const tr of c.traits ?? [])
-    for (const r of entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []) {
-      const def = entreeDe('maneuvers', r.id, cat);
-      if (def?.ciblage === 'soi') out.push(def);
-    }
-  return out;
+  const octrois = [
+    ...(c.traits ?? []).flatMap((tr) => entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []),
+    ...activeSymptoms(c).flatMap((s) => entreeDe('symptoms', s.inst.symptomId, cat)?.grantsManeuvers ?? []),
+  ];
+  return octrois.flatMap((r) => {
+    const def = entreeDe('maneuvers', r.id, cat);
+    return def?.ciblage === 'soi' ? [def] : [];
+  });
 }

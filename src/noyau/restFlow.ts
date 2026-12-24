@@ -1137,7 +1137,7 @@ export function contagionsDesCouchages(
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
   return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (expositionDue(h, maladie, jour, cat)
-    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, cat), nombre: 1, jour, pourcent }]
+    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, h, cat), nombre: 1, jour, pourcent }]
     : []));
 }
 

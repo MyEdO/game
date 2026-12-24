@@ -240,6 +240,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'sortDeLOccupant': return { op: 'sortDeLOccupant', valeur: 50, parmi: [{ sort: { id: '' }, cible: 'adversaire' }] };
     case 'immunitePsy': return { op: 'immunitePsy', psych: [''] };
     case 'peurInspiree': return { op: 'peurInspiree', indice: 1, creatures: [''] };
+    case 'initiativeContre': return { op: 'initiativeContre', groupe: { id: '' }, amount: 10 };
     case 'tailleEnForceOpposee': return { op: 'tailleEnForceOpposee', crans: 1 };
     case 'deitySkillMod': return { op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 };
     case 'deityBan': return { op: 'deityBan', durationDays: 1 };
@@ -251,6 +252,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'reduceDiseaseDays': return { op: 'reduceDiseaseDays', days: 1 };
     case 'diseaseTestMod': return { op: 'diseaseTestMod', amount: 10 };
     case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
+    case 'remedeDeMaladie': return { op: 'remedeDeMaladie', disease: { id: '' }, evite: 'prolongation' };
+    case 'muerLaMaladie': return { op: 'muerLaMaladie', disease: { id: '' }, into: { id: '' } };
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
     case 'sansVoix': return { op: 'sansVoix' };
@@ -270,6 +273,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'abregerLaFracture': return { op: 'abregerLaFracture', dice: { n: 1, sides: 10 } };
     case 'dissiperLesMalefices': return { op: 'dissiperLesMalefices' };
     case 'cureCriticalWound': return { op: 'cureCriticalWound', count: 1 };
+    case 'poserLaSequelle': return { op: 'poserLaSequelle', trauma: { id: '' } };
     case 'amputer': return { op: 'amputer', sequels: [] };
     case 'suppressPsych': return { op: 'suppressPsych' };
     case 'suffocate': return { op: 'suffocate' };

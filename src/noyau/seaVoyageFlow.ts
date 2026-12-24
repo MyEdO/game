@@ -1957,8 +1957,9 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
     const bande = buildBand(get, {
       id: 'mer-tonneau-expose', kind: 'mer-tonneau-expose', label: t('sv.waterBarrelTainted'),
       stake: stakeRef('voyage', 'mer-tonneau-expose', { values: { disease } }, catalogue), meta: { diseaseId },
-      difficulty: difficulteDeContraction(diseaseId, catalogue),
-      porteurs: aBord.filter(({ porteur }) => expositionDue(porteur, diseaseId, dayIndex(get().gameTime), catalogue)).map((p) => p.contraction(diseaseId)),
+      difficulty: 'intermediaire',
+      porteurs: aBord.filter(({ porteur }) => expositionDue(porteur, diseaseId, dayIndex(get().gameTime), catalogue))
+        .map((p) => ({ ...p.contraction(diseaseId), difficulty: difficulteDeContraction(diseaseId, p.porteur, catalogue) })),
     });
     return bande ? [bande] : [];
   }
@@ -1988,19 +1989,19 @@ function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): BuiltCa
   const badWeather = forces.indexOf(meteoDuJour(sea).weather.vent) >= forces.indexOf('vent-violent');
   const contexte = badWeather ? 'tempeteEnMer' as const : 'premierJourEnMer' as const;
   const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => {
-    const difficulty = difficulteDeContraction(diseaseId, catalogue);
     const porteurs = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && expositionDue(h, diseaseId, dayIndex(get().gameTime), catalogue)).flatMap((h) => {
       const ligne = ligneDeContraction(h, diseaseId, catalogue);
+      const difficulty = difficulteDeContraction(diseaseId, h, catalogue);
       const test = { ...ligne.test, contexte, menace: 'maladie' as const };
       const talent = talentQuiDispense(h, test, difficulty, conditionsTenues(get()), catalogue);
-      if (!talent) return [{ actor: h, ligne: { ...ligne, test }, menace: test.menace }];
+      if (!talent) return [{ actor: h, ligne: { ...ligne, test }, menace: test.menace, difficulty }];
       tell(get, set, [entreeDeSansObjet(nomDe(h), { motif: 'dispenseDuTest', talent })]);
       return [];
     });
     return buildBand(get, {
       id, kind: 'mer-mal-de-mer', label,
       stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
-      difficulty, meta: { diseaseId }, porteurs,
+      difficulty: 'intermediaire', meta: { diseaseId }, porteurs,
     });
   };
   const out: BuiltCascadeStep[] = [];

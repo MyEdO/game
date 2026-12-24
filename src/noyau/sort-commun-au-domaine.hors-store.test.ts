@@ -254,7 +254,7 @@ describe('la zone d’un sort commun garde le Domaine de son lanceur', () => {
       return { zone, ghur: combattantDeTest({ traits: [{ id: 'manifestation-de-ghur' }] }) };
     };
     const bete = poser('bete');
-    expect(zoneSansEffetSur(bete.zone, bete.ghur)).toEqual({ motif: 'immuniteAuDomaine', sort: BRASIER_COMMUN.id });
+    expect(zoneSansEffetSur(bete.zone, bete.ghur)).toEqual({ motif: 'immuniteAuxSorts', sort: BRASIER_COMMUN.id });
     expect(zonesQuiDurentEnVue(etat())).toEqual([expect.objectContaining({ couleur: couleurDe('bete') })]);
     const feu = poser('feu');
     expect(zoneSansEffetSur(feu.zone, feu.ghur)).toBeNull();

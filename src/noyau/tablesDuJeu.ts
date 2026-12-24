@@ -26,6 +26,7 @@ import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as seaVoyageFlow } from './seaVoyageFlow';
+import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
@@ -114,6 +115,7 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 function assembler() {
   const appliers = disjointes('appliers',
     authorPerils.appliers,
+    combatArea.appliers,
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,

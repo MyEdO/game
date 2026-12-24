@@ -89,6 +89,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   /** Ces Types, quel que soit l'argument de l'instance. CRB 040 l.23 */
   damageImmunity: refs('damageType').optional(),
   spellDomainImmunity: ref('domain').optional(),
+  /** RM 06 l.119-121 */
+  spellImmunity: z.boolean().optional(),
   /** LDB 85 */
   counterOnDefenseWin: z.boolean().optional(),
   counterRequiresFastParry: z.boolean().optional(),
@@ -180,6 +182,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   damageImmunityByArg: { label: 'Immunité au Type de l’argument' },
   damageImmunity: { label: 'Immunité aux Dégâts' },
   spellDomainImmunity: { label: 'Immunité aux domaines magiques' },
+  spellImmunity: { label: 'Immunité à tout Sort' },
   counterOnDefenseWin: { label: 'Riposte après défense réussie' },
   counterRequiresFastParry: { label: 'Riposte avec parade rapide' },
   counterDeclaredPerLevel: { label: 'Riposte déclarée, plafond par Niveau' },

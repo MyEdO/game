@@ -7190,6 +7190,19 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "marque-du-mutin"
+              }
+            ]
+          }
+        },
+        {
           "kind": "si",
           "condition": {
             "kind": "compare",
@@ -7674,6 +7687,19 @@
             "on": "target",
             "ops": [
               {
+                "op": "leverLEffetDurable",
+                "effet": "marque-du-mutin"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
                 "op": "heal",
                 "amount": {
                   "bonusOf": "intelligence"
@@ -7737,6 +7763,19 @@
         "effects": {
           "kind": "sequence",
           "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "marque-du-mutin"
+                  }
+                ]
+              }
+            },
             {
               "kind": "effet",
               "effet": {

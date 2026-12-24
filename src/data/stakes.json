@@ -2510,6 +2510,23 @@
     }
   },
   {
+    "id": "chirurgie-extraction",
+    "type": "stakes",
+    "label": "Extraction d’un corps étranger — une passe",
+    "cascade": "flux",
+    "template": "Test étendu de Guérison : le DR cumule vers {drCible}, une demi-heure par passe, sans aucun dégât pour le patient. Cible atteinte : le corps étranger est retiré. Arrêter : le cumul est perdu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "chirurgie",
+      "type": "talent"
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33"
+    }
+  },
+  {
     "id": "evaluation-evaluer",
     "type": "stakes",
     "label": "Évaluation",
@@ -2921,6 +2938,23 @@
       "book": "livre-de-base",
       "page": 85,
       "note": "LDB 85"
+    }
+  },
+  {
+    "id": "esquive-du-jet",
+    "type": "stakes",
+    "label": "Esquive d’un jet",
+    "cascade": "combat",
+    "template": "Test opposé d’Esquive contre le tir — vous l’emportez : le jet vous manque. Le tireur l’emporte : le jet vous touche, d’autant plus fort que sa marge de DR est grande.",
+    "form": "descripteur",
+    "rule": {
+      "id": "esquive",
+      "type": "skill"
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.66"
     }
   },
   {

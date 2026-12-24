@@ -32,7 +32,7 @@ import {
   testSkillLabel as testSkillLabelAuCatalogue, trappingRefLabel, weaponGroupLabel, type AdvancementRef,
 } from '../../data/schemas/catalogue/libelles';
 import { estMention, groupeDeLArme, groupeDeSiege, groupeLuSous, mentionsParNature } from '../../data/schemas/catalogue/objets';
-import { cibleCodex, traitProjectingManeuver } from '../../data/schemas/catalogue/references';
+import { cibleCodex, porteurDeLaManoeuvre } from '../../data/schemas/catalogue/references';
 import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/grammaire/valeurs';
 import {
   availabilitySchema,
@@ -189,6 +189,7 @@ import {
   effetDeContrecoup,
   humanizeDonneDuTest,
   humanizeNiMod,
+  humanizeOp,
   humanizeScopeDeMagie,
   humanizePerSL,
 } from './humanize';
@@ -1967,19 +1968,28 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.traitement'), m.traitement ? [refLabelAuCatalogue('skills', { id: HEAL_SKILL }, undefined, cat), libelleDeDifficulte(m.traitement, coeurDeLaPartie(cat))].join(' ') : null),
         fact(tr('codex.fiche.neToucheQue'), m.neToucheQue ? humanizeCondition(m.neToucheQue, [], false, cat) : null),
         fact(tr('codex.fiche.epargne'), m.epargne ? humanizeCondition(m.epargne, [], false, cat) : null),
+        fact(tr('codex.fiche.prolongations'), m.prolongations?.map((p) => tr('codex.fiche.prolongation', {
+          n: p.fois, ops: p.ops.map((o) => humanizeOp(o, cat)).join(', '),
+        })).join(' ; ') ?? null),
         fact(tr('codex.fiche.phasesSuivantes'), m.suite?.map((p) => tr('codex.fiche.phase', {
           symptomes: p.symptoms.map((id) => refLabelAuCatalogue('symptoms', { id }, undefined, cat)).join(', '),
           duree: formatDiseaseTime(p.duree),
         })).join(' ; ') ?? null),
       ),
-      sections: sections({
-        title: tr('codex.fiche.symptomes'), layout: 'list',
-        rows: m.symptoms.map((s) => ({
+      sections: sections(...[
+        { titre: tr('codex.fiche.symptomes'), symptoms: m.symptoms },
+        ...(m.selonLePorteur ?? []).map((r) => ({
+          titre: tr('codex.fiche.symptomesChez', { porteur: humanizeCondition(r.porteur, [], false, cat), contraction: libelleDeDifficulte(r.contractDifficulty, coeurDeLaPartie(cat)) }),
+          symptoms: r.symptoms,
+        })),
+      ].map(({ titre, symptoms }) => ({
+        title: titre, layout: 'list' as const,
+        rows: symptoms.map((s) => ({
           // `spec` = localisation/précision imprimée de l'instance (« Gonflement (Visage et tête) », EDO 11 l.119).
           t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptomId }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
           v: [s.severity ? libelleDeValeur(symptomSeveritySchema, s.severity) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
-      }),
+      }))),
     }, cat)),
   },
   symptoms: {
@@ -2057,10 +2067,10 @@ const CODEX_SPECS = {
   },
   maneuvers: {
     label: 'codex.fiche.manoeuvres', genre: 'codex.genre.manoeuvres', group: 'effets',
-    // Une manœuvre est la PROJECTION mécanique d'un Trait de créature (#1226) : la prose affichée est le
-    // VERBATIM du trait projetant (`traitProjectingManeuver`), jamais un résumé recopié dans la manœuvre.
+    // Une manœuvre est la PROJECTION mécanique d'un Trait de créature ou d'un symptôme (#1226) : la prose affichée est le
+    // VERBATIM de son porteur (`porteurDeLaManoeuvre`), jamais un résumé recopié dans la manœuvre.
     build: (bibliotheque, cat) => collectionDuCatalogue('maneuvers', cat).map((m) => depuisEnveloppe(m, {
-      sub: libelleDeValeur(attackKindSchema, m.kind), desc: traitProjectingManeuver(m.id, cat)?.desc,
+      sub: libelleDeValeur(attackKindSchema, m.kind), desc: porteurDeLaManoeuvre(m.id, cat)?.desc,
       meta: facts(
         fact(tr('codex.fiche.activation'), valeurFR(fichierManoeuvres, 'activation', m.activation)),
         fact(libelleDElan('enTeteDeCout', undefined, cat), m.coutEnAvantage),

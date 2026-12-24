@@ -9932,5 +9932,116 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "coeur-cloue",
+    "type": "traits",
+    "label": "Cœur cloué",
+    "descRef": {
+      "book": "feast-of-blood",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-scarecrows",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "910760f437fa296b"
+        }
+      ]
+    },
+    "source": {
+      "book": "feast-of-blood",
+      "page": 9,
+      "note": "FOB 15 l.9"
+    },
+    "rendu": null,
+    "effects": [
+      {
+        "trigger": "onCritSubi",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "location",
+            "is": "corps"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "banish"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "neant",
+    "type": "traits",
+    "label": "Néant",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-creature-trait-null",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "99ddf7a63c66e025"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 20,
+      "note": "RM 06 l.119-121"
+    },
+    "passive": [
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "langue"
+        },
+        "blocked": true
+      },
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "focalisation"
+        },
+        "blocked": true
+      }
+    ],
+    "capabilities": {
+      "spellImmunity": true
+    },
+    "aura": {
+      "rangeMeters": 10,
+      "affects": "chacun",
+      "passive": [
+        {
+          "op": "castingNumberMod",
+          "modificateur": {
+            "multiply": 2,
+            "min": 4,
+            "source": {
+              "book": "reikland-miscellanea",
+              "page": 20,
+              "note": "RM 06 l.121"
+            }
+          }
+        }
+      ]
+    }
   }
 ]

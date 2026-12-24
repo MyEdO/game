@@ -1268,6 +1268,11 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     delete pose.argDifficulty;
     return difficulte ? { ...pose, difficulte } : pose;
   }
+  if (op.op === 'grantTrait' && op.indice) {
+    if (valeur === undefined) return null;
+    const { indice: _gabarit, ...octroi } = op;
+    return { ...octroi, trait: { ...op.trait, value: valeur } };
+  }
   if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
     return arg === undefined ? null : { ...op, disease: { id: arg } };
   }

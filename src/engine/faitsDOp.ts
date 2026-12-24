@@ -11,7 +11,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { deDivise, findTableEntry } from './tables';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import { cibleTiree, deDeCible } from '../data/schemas/catalogue/obsessions';
-import { mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catalogue/mutations';
+import { mutationById, mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catalogue/mutations';
 import { deDeTirageDe } from '../data/schemas/rangees';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -323,6 +323,7 @@ interface ChampsDOp {
   grantTrait: `cible${number}`;
   giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort';
   rollMutation: string;
+  effetDurable: `cible${number}`;
   deitySkillMod: 'competence';
   jauge: 'jauge';
 }
@@ -589,6 +590,10 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     }, cat);
     return m ? [...des, ...desDesCibles(tablesDeCiblesDe(m), cat)] : des;
   },
+  effetDurable: (o, _target, ctx) => {
+    const cat = catalogueDu(ctx);
+    return o.mutation ? desDesCibles(tablesDeCiblesDe(garanti(mutationById(o.mutation.id, cat), o.mutation.id, 'mutation')), cat) : [];
+  },
   deitySkillMod: (o, target, ctx) => {
     const cat = catalogueDu(ctx);
     const { length } = o.pick === 'all' ? [] : deitySkills(ctx.divinite ?? priestCult(target, cat), cat);
@@ -762,6 +767,7 @@ export function opDemandeUnDe(op: GameOp): boolean {
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'deitySkillMod': return op.pick !== 'all';
+    case 'effetDurable': return op.mutation !== undefined || desDesFormules(op).length > 0;
     case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || desDesFormules(op).length > 0;
     case 'giveTrapping': return op.cible !== undefined || op.sortTire !== undefined || desDesFormules(op).length > 0;
     default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE || desDesFormules(op).length > 0;

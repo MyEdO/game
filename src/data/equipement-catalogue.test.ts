@@ -42,6 +42,7 @@ import {
   loadedAmmo,
   chargeLArme,
   ammoFamily,
+  libelleMunitionRequise,
 } from '../engine/items';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
@@ -510,6 +511,14 @@ describe('Munitions & rechargement', () => {
     it('une arme qui nomme ses munitions charge exactement sa liste, siège compris (AA 10 l.150 ; MDG 12 l.410-424)', () => {
       for (const a of distances.filter((t) => t.munitions))
         expect(munitions.filter((m) => charge(a.id, m.id)).map((m) => m.id).sort(), a.id).toEqual([...a.munitions!].sort());
+    });
+    it('aucune arme, siège compris, ne réclame une munition que nulle entrée ne lui fournit', () => {
+      const cat = catalogueDuProcessus();
+      const armes = [...distances, ...collectionDuCatalogue('siegeEngines', cat).filter((a) => a.categorie === 'distance')]
+        .map((a) => ({ trappingId: a.id, subType: a.subType?.id }));
+      const affamees = armes.filter((a) => libelleMunitionRequise(findTrappingById, a, cat)
+        && !munitions.some((m) => chargeLArme(findTrappingById, { trappingId: m.id, subType: m.subType?.id }, a, cat)));
+      expect(affamees.map((a) => a.trappingId)).toEqual([]);
     });
     it('une arme sans liste charge sa famille moins les munitions qu’une arme nomme', () => {
       const nommees = new Set(trappings.flatMap((t) => t.munitions ?? []));

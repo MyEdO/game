@@ -33,6 +33,7 @@ import type { VerdictDePoursuite } from '../engine/pursuit';
 import type { BatailleRendue, SuiteDeBataille } from './massBattleFlow';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
+import type { JetPourToucher } from '../engine/items';
 import type { Pt } from './monde/path';
 import type { EscaladeEnAttente } from './monde/climbMove';
 import type { ModeDeMarche } from './merchantFlow';
@@ -1632,6 +1633,16 @@ export interface ManeuverDefenseFreeze {
   /** L'Incantation du Projectile magique que la manœuvre délivre (Sort Souffle). LDB 47 l.509 ; LDB 51 l.17 */
   projectile?: IncantationDuProjectile;
 }
+/** La touche d'une arme en jet, figée pour ceux qu'elle prend : l'arme effective, son jet pour toucher, la Localisation, le
+ *  DR du tir et la qualité au nom de laquelle elle blesse. EW 19 l.66 */
+export interface ToucheDuJet {
+  attaquantId: string;
+  arme: Weapon;
+  jet: JetPourToucher;
+  location: HitLocation;
+  qualite: string;
+  margin?: number;
+}
 /** Le Souffle d'un Sort dont l'étape `souffleDeSort` jette le Test : la cible au centre de sa zone, l'Incantation qui le
  *  porte, les Dégâts de son option, son Type. LDB 47 l.509 ; LDB 51 l.17 ; LDB 85 l.318 */
 export interface SouffleDeSort {
@@ -1933,6 +1944,7 @@ export interface CascadeStepMeta {
     | import('../engine/rest').JourneeVecue
     | LigneDeDR[]
     | ManeuverDefenseFreeze
+    | ToucheDuJet
     | ModLine[]
     | MunitionPerdue
     | NaissanceEnCours
@@ -2223,6 +2235,8 @@ export interface CascadeStepMeta {
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +
    *  l'indice/l'Avantage. Le jet d'attaquant FIGÉ voyage à côté dans `opposed.aT`. */
   defenseDeManoeuvre?: ManeuverDefenseFreeze;
+  /** Ce que prend chaque rangée qui n'esquive pas un jet (applier `esquiveDuJet`) ; le jet d'attaque voyage dans `opposed.aT`. */
+  esquiveDuJet?: ToucheDuJet;
   /** RÉFÉRENT des Formules de la branche (« votre Force Mentale » — Forêt d'épines LDB 48 l.749) quand
    *  il DIFFÈRE du combattant qui jette (`hero`) — le LANCEUR d'un effet posé par un tiers (zone de
    *  Sort, Trait déclenché d'un attaquant). Id sérialisable : la bande (`testDeclencheEnBande`) le résout

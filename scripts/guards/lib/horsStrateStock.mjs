@@ -96,7 +96,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#maladies', ref: '[].dailyTest', occurrence: 1 },
   { fichier: 'src/data#maladies', ref: '[].mutation', occurrence: 1 },
   { fichier: 'src/data#maladies', ref: '[].reExposition', occurrence: 1 },
-  { fichier: 'src/data#maladies', ref: '[].symptoms[]', occurrence: 1 },
   { fichier: 'src/data#maneuvers', ref: '[].blast', occurrence: 1 },
   { fichier: 'src/data#mass-battle', ref: '.hazards.entries[]', occurrence: 1 },
   { fichier: 'src/data#mass-battle', ref: '.mightModifiers[]', occurrence: 1 },

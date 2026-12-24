@@ -13509,7 +13509,42 @@
         }
       }
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "infusion",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "remedeDeMaladie",
+                "disease": {
+                  "id": "fievre-des-yeux-suintants"
+                },
+                "evite": "prolongation"
+              },
+              {
+                "op": "remedeDeMaladie",
+                "disease": {
+                  "id": "peste-bilieuse"
+                },
+                "evite": "prolongation"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "forest-of-hate",
+        "page": 33,
+        "quote": "Moonflower"
+      }
+    ]
   },
   {
     "id": "lotus-noir",
@@ -14170,6 +14205,47 @@
     ],
     "saisons": [
       "automne"
+    ],
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "infusion",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "aggravateSymptom",
+                "disease": {
+                  "id": "fievre-des-yeux-suintants"
+                },
+                "symptom": {
+                  "id": "toxine"
+                },
+                "severity": "grave"
+              },
+              {
+                "op": "aggravateSymptom",
+                "disease": {
+                  "id": "peste-bilieuse"
+                },
+                "symptom": {
+                  "id": "toxine"
+                },
+                "severity": "grave"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "forest-of-hate",
+        "page": 33,
+        "quote": "Belladonna"
+      }
     ]
   },
   {
@@ -40354,6 +40430,1134 @@
           "sum": "b4fd3cbf74eab6a2"
         }
       ]
+    }
+  },
+  {
+    "id": "jacinthe-sauvage",
+    "type": "trappings",
+    "label": "Jacinthe sauvage",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d5431e20cd7eb423"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.29 ; prix : FOH 35 l.17 ; récolte : FOH 35 l.17"
+    },
+    "maison": "Le livre ne dit pas combien dure une dose : un jour, comme les remèdes du Livre de base (LDB 20 l.159). Il ne dit pas non plus la Disponibilité.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "attenuateSymptom",
+            "disease": {
+              "id": "fievre-des-yeux-suintants"
+            },
+            "symptom": {
+              "id": "ecoulement-oculaire"
+            },
+            "otherwise": [
+              {
+                "op": "suppressSymptom",
+                "symptom": {
+                  "id": "ecoulement-oculaire"
+                }
+              }
+            ]
+          },
+          {
+            "op": "attenuateSymptom",
+            "disease": {
+              "id": "peste-bilieuse"
+            },
+            "symptom": {
+              "id": "ecoulement-oculaire"
+            },
+            "otherwise": [
+              {
+                "op": "suppressSymptom",
+                "symptom": {
+                  "id": "ecoulement-oculaire"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "days": 1
+    },
+    "dose": "jour",
+    "milieux": [
+      "prairie"
+    ],
+    "saisons": [
+      "printemps"
+    ]
+  },
+  {
+    "id": "ortie-de-feu",
+    "type": "trappings",
+    "label": "Ortie de feu",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d5431e20cd7eb423"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.29 ; prix : FOH 19 l.22 ; Encombrement : FOH 37 l.21"
+    },
+    "maison": "Prix du bourg le moins cher ; le livre ne dit pas la Disponibilité. Trois doses font 1 d’Encombrement : une dose seule n’encombre pas.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "remedeDeMaladie",
+            "disease": {
+              "id": "fievre-des-yeux-suintants"
+            },
+            "evite": "suites"
+          },
+          {
+            "op": "remedeDeMaladie",
+            "disease": {
+              "id": "peste-bilieuse"
+            },
+            "evite": "suites"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nez-de-moine",
+    "type": "trappings",
+    "label": "Nez de moine",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a112a3d706f80f16"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.33 ; prix : FOH 19 l.25"
+    },
+    "maison": "Prix du bourg le moins cher ; le livre ne dit pas la Disponibilité.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "muerLaMaladie",
+            "disease": {
+              "id": "fievre-des-yeux-suintants"
+            },
+            "into": {
+              "id": "peste-bilieuse"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "trottine",
+    "type": "trappings",
+    "label": "Trottine",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "black-lotus-skitter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "09752381c5c5e728"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 6,
+      "note": "RM 04 l.73"
+    },
+    "shape": {
+      "id": "herbes"
+    },
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "origine": {
+                  "id": "trottine"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "immunity",
+              "ref": {
+                "id": "poison"
+              }
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "difficulty": "tresDifficile",
+              "menace": "poison",
+              "label": "Trottine"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "level": "mineure"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "inconscient"
+                        },
+                        "durationHours": {
+                          "minimum": 4,
+                          "of": {
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -2
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "op": "delayed",
+                        "afterMinutes": 0,
+                        "forHours": {
+                          "minimum": 4,
+                          "of": {
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -2
+                            }
+                          }
+                        },
+                        "ops": [
+                          {
+                            "op": "atExpiry",
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "characteristic": "endurance",
+                                "difficulty": "difficile",
+                                "menace": "poison",
+                                "label": "Trottine"
+                              },
+                              "reussite": {
+                                "kind": "sequence",
+                                "etapes": []
+                              },
+                              "echec": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "ops": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "extenue"
+                                      },
+                                      "value": 1,
+                                      "carried": true,
+                                      "durationHours": 72
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -5
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "level": "moderee"
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "level": "mineure"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "fleau-encensoir",
+    "type": "trappings",
+    "label": "Fléau-encensoir",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "fleau"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 5
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "perturbante"
+      },
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "epuisante"
+      },
+      {
+        "id": "a-enroulement"
+      }
+    ],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "hands": 2,
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "censer-flail",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a34e27406462154d"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 33,
+      "note": "RM 07 l.237-239"
+    },
+    "shape": {
+      "id": "fleau"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "balle-anti-magie",
+    "type": "trappings",
+    "label": "Balle anti-magie",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "anti-magie"
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33 ; Atouts : LDB 62 l.121"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "31",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "for-want-of-a-nail",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "27c20ea8d5ba84df"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fleche-au-venin-d-araignee",
+    "type": "trappings",
+    "label": "Flèche au venin d’araignée",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "arc"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "venin-d-araignee"
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 29,
+      "note": "TT 04 l.219-221"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spider-venom-arrows",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7cc7c0eba97cbfce"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tir-du-traitre",
+    "type": "trappings",
+    "label": "Le Tir du traître",
+    "accord": "masculin",
+    "categorie": "distance",
+    "subType": {
+      "id": "poudre-noire"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "magique"
+      },
+      {
+        "id": "marque-du-mutin"
+      },
+      {
+        "id": "pistolet"
+      },
+      {
+        "id": "recharge",
+        "value": 3
+      }
+    ],
+    "price": null,
+    "range": 15,
+    "descRef": {
+      "book": "skeleton-crew",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-arch-traitor",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "1a29bffd87db4140"
+        }
+      ]
+    },
+    "source": {
+      "book": "skeleton-crew",
+      "page": 22,
+      "note": "SKC 23 l.51, l.61-65"
+    },
+    "shape": {
+      "id": "pistolet"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "munitions": []
+  },
+  {
+    "id": "potion-de-beaute",
+    "type": "trappings",
+    "label": "Potion de beauté",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "feast-of-blood",
+      "page": 16,
+      "note": "FOB 27 l.13 ; FOB 23 l.15"
+    },
+    "descRef": {
+      "book": "feast-of-blood",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-day-of-the-party",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6b380f2fe6b30e1c"
+        }
+      ]
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "apparence-embellie",
+            "passive": [
+              {
+                "op": "traitSuspendu",
+                "trait": {
+                  "id": "peur"
+                }
+              },
+              {
+                "op": "traitSuspendu",
+                "trait": {
+                  "id": "perturbant"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "potion-de-realite",
+    "type": "trappings",
+    "label": "Potion de réalité",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "feast-of-blood",
+      "page": 16,
+      "note": "FOB 27 l.13"
+    },
+    "descRef": {
+      "book": "feast-of-blood",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-day-of-the-party",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6b380f2fe6b30e1c"
+        }
+      ]
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "leverLEffetDurable",
+            "effet": "apparence-embellie"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "epee-malum",
+    "type": "trappings",
+    "label": "Épée « Malum »",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "precise"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "solide",
+        "value": 1
+      }
+    ],
+    "price": null,
+    "descRef": {
+      "book": "skarok-and-a-hard-place",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mayor-maximillian-schmaling-human-village-elder-silver-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "43b5771253163ef7"
+        }
+      ]
+    },
+    "source": {
+      "book": "skarok-and-a-hard-place",
+      "page": 7,
+      "note": "SHP 06 l.23 ; profil d’une Arme simple : LDB 62 l.32"
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "amulette-de-sainte-demetra",
+    "type": "trappings",
+    "label": "Amulette de sainte Demetra",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "raffine"
+      }
+    ],
+    "price": null,
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "passive": [
+      {
+        "op": "skillMod",
+        "skill": {
+          "id": "guerison"
+        },
+        "mod": 20
+      },
+      {
+        "op": "initiativeContre",
+        "groupe": {
+          "id": "demon"
+        },
+        "amount": 20
+      }
+    ],
+    "descRef": {
+      "book": "skarok-and-a-hard-place",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mayor-maximillian-schmaling-human-village-elder-silver-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "43b5771253163ef7"
+        }
+      ]
+    },
+    "source": {
+      "book": "skarok-and-a-hard-place",
+      "page": 7,
+      "note": "SHP 06 l.23"
+    }
+  },
+  {
+    "id": "anneau-d-obsidienne",
+    "type": "trappings",
+    "label": "Anneau d’obsidienne",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "lecture": {
+      "sansTest": true,
+      "sort": {
+        "id": "portail-d-ombre"
+      },
+      "condition": {
+        "kind": "not",
+        "of": {
+          "kind": "astreVisible",
+          "astre": {
+            "id": "soleil"
+          }
+        }
+      },
+      "imparfaite": "mineure"
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "descRef": {
+      "book": "skarok-and-a-hard-place",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mayor-maximillian-schmaling-human-village-elder-silver-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "43b5771253163ef7"
+        }
+      ]
+    },
+    "source": {
+      "book": "skarok-and-a-hard-place",
+      "page": 7,
+      "note": "SHP 06 l.23"
+    }
+  },
+  {
+    "id": "missile-tonnerre-de-feu",
+    "type": "trappings",
+    "label": "Missile de batterie tonnerre de feu",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.204"
+    }
+  },
+  {
+    "id": "balle-de-canon-a-repetition",
+    "type": "trappings",
+    "label": "Balle et poudre de canon à répétition",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 3,
+      "brass": 3
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.209"
+    }
+  },
+  {
+    "id": "balle-de-feu-d-enfer",
+    "type": "trappings",
+    "label": "Balle et poudre de canon à répétition feu d’enfer",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 2
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.211"
+    }
+  },
+  {
+    "id": "rocher-de-catapulte",
+    "type": "trappings",
+    "label": "Rocher",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.215"
     }
   }
 ]

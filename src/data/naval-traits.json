@@ -1648,5 +1648,37 @@
         }
       ]
     }
+  },
+  {
+    "id": "a-demi-reel",
+    "type": "naval-traits",
+    "label": "À demi réel",
+    "icon": "objet/bouclier",
+    "kind": "trait",
+    "sauvegarde": {
+      "faces": 10,
+      "sens": "auPlus",
+      "indice": 6,
+      "contre": "nonMagique"
+    },
+    "source": {
+      "book": "skeleton-crew",
+      "page": 21,
+      "note": "SKC 23 l.33"
+    },
+    "descRef": {
+      "book": "skeleton-crew",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-shadewraith",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "08847bf2447dc4a7"
+        }
+      ]
+    }
   }
 ]
