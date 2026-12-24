@@ -83,6 +83,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   vue.blessuresCritiques = c.criticalWounds ?? 0;
   if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   if (c.details?.age !== undefined) vue.age = c.details.age;
+  if (c.fate !== undefined) vue.destin = c.fate;
   if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
   return vue;
 }

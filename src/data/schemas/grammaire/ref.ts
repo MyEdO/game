@@ -80,6 +80,7 @@ export const TYPES = {
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
   apparenceAppareillee: { espace: 'structureAppearance.json?detail', catalogue: 'apparences appareillées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
+  optionDeCreation: { espace: 'options-de-creation.json', catalogue: 'options de création' },
   careerLevel: { espace: 'careerLevels.json', catalogue: 'niveaux de carrière' },
   // #5600
   planDeCarriere: { espace: 'plans-de-carriere.json', catalogue: 'plans de carrière' },
@@ -204,6 +205,8 @@ export const TYPES = {
   voieDeDeplacement: { espace: 'voies-de-deplacement.json', catalogue: 'voies de déplacement' },
   // EDOC 08 l.25 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
+  // HEPG 51
+  methodeDIntrigue: { espace: 'methodes-d-intrigue.json', catalogue: 'méthodes d’intrigue' },
   // MyEdO/game#7489
   generateur: { espace: 'generateurs.json', catalogue: 'générateurs' },
   especesAleatoires: { espace: 'especes-aleatoires.json', catalogue: 'Tableaux des Races aléatoires' },

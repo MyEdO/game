@@ -328,7 +328,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   (état `meuble-chef-de-piece` de l'écran `tour-de-combat`) : Blessures, « Chargé 1 / 1 », Action, Avantage et médaillon de Détermination
   (`depenserLaDetermination`), « Quitter la pièce » ; plaques
   « Manœuvrer », « Bordée », « Attaque » ; conditionnelles « Recharger » (fermée, la pièce est chargée), « Diriger
-  l'équipe », « Chanson de marin » ; la pastille « Munition » ouverte sur « Approvisionner la pièce », deux cartes
+  l'équipe », « Chanson de marin » ; la pastille « Munition » ouverte sur « Choisir la munition », deux cartes
   et leur stock en soute.
 - Verbes : `servirLePoste(posteUid?)` (`:98`), `quitterLePoste()` (`:100`), `approvisionnerLaPiece(posteUid,
   ammoUid | null)` (`:317`), `manoeuvrerLeNavire` (`:110`) ; `src/noyau/combatSlice.ts:1222-1250`,

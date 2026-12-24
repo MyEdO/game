@@ -101,8 +101,8 @@ import { file as fichierCommerceTerrestre } from '../../data/schemas/defs/land-c
 import { file as fichierContrebande } from '../../data/schemas/defs/contrebande';
 import { file as fichierMoral } from '../../data/schemas/defs/crew-morale';
 import { constatDuBordSchema } from '../../data/schemas/grammaire/moralDuBord';
-import { file as fichierCommerceMaritime, issueDuTestSchema } from '../../data/schemas/defs/sea-cargo';
-import { attackKindSchema } from '../../data/schemas/grammaire/valeurs';
+import { file as fichierCommerceMaritime } from '../../data/schemas/defs/sea-cargo';
+import { attackKindSchema, issueDuTestSchema } from '../../data/schemas/grammaire/valeurs';
 import { graviteSchema } from '../../data/schemas/grammaire/campagne';
 import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
@@ -1815,6 +1815,41 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  optionsDeCreation: {
+    label: 'codex.fiche.optionsDeCreation', genre: 'codex.genre.optionsDeCreation', group: 'personnage',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('optionsDeCreation', cat).map((o) => {
+      const condition = (when: Parameters<typeof humanizeCondition>[0] | undefined) => (when ? humanizeCondition(when, ETATS_DU_CODEX, false, cat) : tr('codex.fiche.sinon'));
+      const { augmentations, acces } = o;
+      return depuisEnveloppe(o, {
+        sub: condition(o.when),
+        meta: facts(
+          fact(tr('codex.fiche.regleRequise'), o.gatedByRule ? refLabelAuCatalogue('reglesOptionnelles', o.gatedByRule, undefined, cat) : null),
+          fact(tr('codex.fiche.augmentationsParRangee'), augmentations ? tr('codex.fiche.augmentationsParRangee.v', augmentations) : null),
+          fact(tr('codex.fiche.priseEnJeu'), o.enJeu ? tr('codex.fiche.priseEnJeu.v') : null),
+        ),
+        sections: sections(
+          acces && {
+            title: tr('codex.fiche.jetDAcces'), layout: 'list',
+            rows: [
+              ...acces.chances.map((c): CodexRow => ({ t: 'kv', k: condition(c.when), v: tr('codex.fiche.pourcentage', { pct: c.pct }) })),
+              ...(acces.libreSous ? [{ t: 'kv', k: tr('codex.fiche.libreSous'), v: refLabelAuCatalogue('reglesOptionnelles', acces.libreSous, undefined, cat) } as CodexRow] : []),
+            ],
+          },
+          ...o.rangees.map((r): CodexSection => ({
+            title: r.label, layout: 'list',
+            rows: [
+              ...(r.age ? [{ t: 'kv', k: tr('codex.fiche.age'), v: join(fourchette(r.age.min, r.age.max), r.age.de ? formatDice(r.age.de) : null) } as CodexRow] : []),
+              ...opRows([...(r.ops ?? [])], undefined, cat),
+              ...(r.aLaCreation ?? []).flatMap((b, i): CodexRow[] => [{ t: 'sub', label: b.when || i ? condition(b.when) : tr('codex.fiche.aLaCreation') }, ...opRows([...b.ops], undefined, cat)]),
+              ...(r.reserves?.supplementairesAuPlus === undefined ? [] : [{ t: 'kv', k: tr('codex.fiche.pointsSupplementairesAuPlus'), v: String(r.reserves.supplementairesAuPlus) } as CodexRow]),
+              ...(r.reserves?.sansSupplementaire ? [{ t: 'sub', label: tr('codex.fiche.sansPointsSupplementaires') } as CodexRow, ...opRows([...r.reserves.sansSupplementaire], undefined, cat)] : []),
+              ...(r.reserves?.plafond === undefined ? [] : [{ t: 'kv', k: tr('codex.fiche.plafondDesReserves'), v: String(r.reserves.plafond) } as CodexRow]),
+            ],
+          })),
+        ),
+      }, cat);
+    }),
+  },
   motivations: {
     label: 'codex.fiche.motivations', genre: 'codex.genre.motivations', group: 'personnage',
     // Les actes où le jeu la reconnaît et ce que chacun rend (la règle `motivation`), puis ce qui la nomme. LDB 17 l.79-83
@@ -1883,6 +1918,7 @@ const CODEX_SPECS = {
         careerGrantSection(e.passive, undefined, cat),
         // `talentPassiveMods` répète les ops par niveau ; celle qui n'a aucun paramètre n'a rien à cumuler.
         passiveSection(e.passive, e.max !== 1 && e.passive?.some((o) => Object.keys(o).length > 1) ? tr('codex.describe.modificateursPassifsParNiveau') : undefined, cat),
+        ...(e.passiveParSpec ?? []).map((p) => passiveSection(p.passive, p.specs.map((s) => specLabel('talents', e.id, s, cat)).join(', '), cat)),
         passiveSection(e.aura && [{ op: 'aura', ...e.aura }], tr('codex.fiche.aura'), cat),
         effectsSection(e.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
         surincantationSection(e.surincantation?.groupes, ETATS_DU_CODEX, cat),
@@ -2359,6 +2395,11 @@ const CODEX_SPECS = {
     label: 'codex.fiche.generateurs', genre: 'codex.genre.generateurs', group: 'tables',
     // Ce qui nomme le générateur, en références inverses. MyEdO/game#7489
     build: (bibliotheque, cat) => collectionDuCatalogue('generateurs', cat).map((g) => depuisEnveloppe(g, { sections: sections(...reverseSections('generateurs', g.id, bibliotheque, cat)) }, cat)),
+  },
+  methodesDIntrigue: {
+    label: 'codex.fiche.methodesDIntrigue', genre: 'codex.genre.methodesDIntrigue', group: 'tables',
+    // Ce qui nomme la méthode, en références inverses. HEPG 51
+    build: (bibliotheque, cat) => collectionDuCatalogue('methodesDIntrigue', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('methodesDIntrigue', m.id, bibliotheque, cat)) }, cat)),
   },
   lisieres: {
     label: 'codex.fiche.lisieres', genre: 'codex.genre.lisieres', group: 'monde',

@@ -177,6 +177,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
   rachatFerme: [{ rouvre: 1450 }],
+  intrigueTropTot: [{ a: 1450 }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],
   progressionRefusee: [
     { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },
@@ -185,6 +186,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 } }],
   poseEnDouble: [{ pose: 'zone' }, { pose: 'chain' }],
   editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
+  refuseDInteragir: [{ qui: HILDA, psychologie: { id: 'haine' } }],
   careerRefused: [{ qui: HILDA, raison: { motif: 'sameLevel' } }],
   designateRefused: [{ qui: HILDA, raison: { motif: 'alreadyDesignated' } }],
   sellRefused: [{ raison: { motif: 'talentMax' } }],
@@ -242,6 +244,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   parcoursDotationHorsValeurs: [{ valeur: 'rapiere', adresse: 'dotation/0' }, { valeur: 3, adresse: 'dotation/0' }],
   ficheEspeceInconnue: [{ espece: 'absente' }],
   ficheVarianteNonOfferte: [{ variante: 'absente' }],
+  ficheOptionNonOfferte: [{ option: 'absente' }],
   ficheTalentAuDelaDuMaxi: [{ ref: 'petit' }],
   baremePosteFixe: [{ poste: 'survie', px: 50 }],
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
@@ -375,7 +378,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ],
   creationInachevee: [
     { reste: 'race' }, { reste: 'variante' }, { reste: 'mutation' }, { reste: 'carriere' }, { reste: 'caracteristiques' }, { reste: 'talents' },
-    { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' },
+    { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' }, { reste: 'age' },
   ],
   reussiteSansObjet: [{ qui: HILDA, activite: CALFATAGE, sansObjet: { op: 'removeCondition' } }],
   incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'blessure-purulente' } }],

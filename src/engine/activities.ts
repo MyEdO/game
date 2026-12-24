@@ -33,6 +33,7 @@ import {
   DIFFICULTY_LADDER,
 } from './tests';
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
+import { estDansLaBande } from './tables';
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -206,10 +207,8 @@ export function matchOutcomes(
     const fb = bands.filter((b) => b.on === 'maladresse');
     if (fb.length) return fb;
   }
-  const on = issue.reussi ? 'reussite' : 'echec';
   const palier = palierDuJet(issue.sl, roll, cat);
-  return bands.filter((b) => b.on !== 'maladresse' && (b.on == null || b.on === on)
-    && (b.minSL == null || issue.sl >= b.minSL) && (b.maxSL == null || issue.sl <= b.maxSL)
+  return bands.filter((b) => estDansLaBande(b, issue)
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
 }
 

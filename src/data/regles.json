@@ -7203,7 +7203,7 @@
   {
     "id": "blessures-critiques",
     "type": "regles",
-    "label": "Tableau des Critiques",
+    "label": "Blessures critiques",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",

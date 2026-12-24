@@ -22,7 +22,7 @@ import { Combatant, type ItemInstance } from './types';
 import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { effectiveTalents } from './talentEffects';
+import { effectiveTalents, prixRemise } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
@@ -264,7 +264,8 @@ export function plafondDesSorts(c: Pick<Combatant, 'species'>, maitre: MaitreDes
  */
 export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): number | null {
   if (verdictApprentissage(c, spell, cat, maitre) !== 'eligible') return null;
-  return prixDuSort(c, spell, c.spells ?? [], cat);
+  const px = prixDuSort(c, spell, c.spells ?? [], cat);
+  return px === null ? null : prixRemise(c, px, (o) => o.sorts === true, cat); // HEPG 19 l.23
 }
 
 /** Le prix en PX de `spell` pour `c` quand il connaît déjà les sorts `connus`, dans l'ordre d'achat (bandes de la Magie

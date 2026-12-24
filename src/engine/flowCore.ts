@@ -54,7 +54,7 @@ import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import { isNight, rangDuMois, toDate } from './clock';
 import type { Status } from './money';
-import type { CharKey, Combatant, Difficulty, EffectSource, HitLocation } from './types';
+import type { CharKey, Combatant, ContexteDeTest, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -110,6 +110,7 @@ import {
   estUneAgglomeration,
 } from './croissances';
 import { faveursDuesDe } from './favor';
+import { intrigueRepond } from './intrigues';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
@@ -193,7 +194,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -262,6 +263,8 @@ export interface ActorView {
   blessuresCritiques?: number;
   /** Âge en années (`HeroDetails.age`), absent d'une fiche qui n'en dit pas. LDB 05 l.711 */
   age?: number;
+  /** Points de Destin (`Combatant.fate`), absents d'un porteur qui n'en a pas. LDB 17 l.9 */
+  destin?: number;
   /** Score de chaque jauge de personnage (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
   /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
@@ -595,6 +598,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.rival && (!rival || (cond.rival === 'peuple' && (!geree?.niveau || !aDesGens(rival, ctx.monde.cat))))) return false;
       return !!ref && geree !== undefined && (!cond.employes || aDesGens(geree, ctx.monde.cat)) && (!cond.expansee || (geree.niveau ?? 0) - (ctx.monde.entreprises[cleDuNoeud(ref)]?.dette?.niveauSuspendu ? 1 : 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
     }
+    case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
@@ -743,7 +747,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
           : !!niveau?.avocat && !!m.casier?.gravite && rangDeGravite(m.casier.gravite) <= rangDeGravite(niveau.avocat);
       }));
     }
-    case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
+    case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu !== undefined && (!cond.trompeur || !!m.expertConnu.trompeur));
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (m.spells ?? []).filter((id) => cond.sorts.some((x) => x === id)).length >= cond.min);
@@ -771,9 +775,9 @@ export function tableQuiRemplace(
 /** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
  *  accès réservé (`Acces`), route, établissement, offre et Activité de voyage ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
 export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx, cat: Catalogue = catalogueDu({ catalogue: ctx.monde?.cat })): Extract<RaisonDuRefus, { motif: 'accesReserve' }> | null {
-  return acces.when !== undefined && !evalCondition(acces.when, ctx, cat)
-    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
-    : null;
+  if (acces.when === undefined || evalCondition(acces.when, ctx, cat)) return null;
+  const refus = garanti(acces.refus, 'refus', 'accès réservé');
+  return { motif: 'accesReserve', texte: dataLabel((refus.cas?.find((c) => evalCondition(c.when, ctx, cat)) ?? refus).texte) };
 }
 
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
@@ -798,6 +802,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; #7491 */
   jeteur?: 'auteur';
+  /** Tiré par le noyau sans fenêtre ni influence. LDB 23 l.118 ; CRB 048 l.90 */
+  secret?: z.output<typeof testDeSceneSchema>['secret'];
   /** Les cases que le Test examine à la vue, dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
   regarde?: z.output<typeof testDeSceneSchema>['regarde'];
   /** Le Trait Psychologique auquel le Test résiste sous le contexte `psych`, et les Groupes de sa source : le moteur les
@@ -1466,6 +1472,19 @@ export function* opsRetenues(noeud: unknown, retenue: (n: Record<string, unknown
   for (const v of Object.values(n)) yield* opsRetenues(v, retenue, ferme);
 }
 
+/** Une feuille d'ops de `branche`, Tests imbriqués exclus, porte-t-elle l'op `op` sur le testeur ? */
+function branchePorteSurLeTesteur(branche: unknown, op: 'condition' | 'removeCondition', horsDe: 'caster' | undefined): boolean {
+  return !opsRetenues(branche, (n) => n.op === op, (n) => n.kind === 'test' || (horsDe !== undefined && n.type === 'ops' && n.on === horsDe)).next().done;
+}
+
+/** Le nœud `test` à son contexte : celui que sa donnée déclare, sinon `etat` quand son échec pose un État au testeur ou que sa
+ *  réussite en retire un. DPG 19 l.103 */
+export function avecLeContexteDEtat<N extends { test: { contexte?: ContexteDeTest }; reussite: unknown; echec: unknown }>(noeud: N): N {
+  if (noeud.test.contexte !== undefined) return noeud;
+  const vise = branchePorteSurLeTesteur(noeud.echec, 'condition', 'caster') || branchePorteSurLeTesteur(noeud.reussite, 'removeCondition', undefined);
+  return vise ? { ...noeud, test: { ...noeud.test, contexte: 'etat' } } : noeud;
+}
+
 /** Visite RÉCURSIVE de tous les nœuds d'un Flow (branches `si`/`test` comprises) — pour la validation
  *  (effets référencés, bornes des conditions horaires) sur l'arbre ENTIER, pas seulement le 1er niveau.
  *  `visit` reçoit aussi le CHEMIN du nœud depuis `flow`, pour qui doit nommer un nœud fautif.
@@ -1535,7 +1554,7 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: C
       case 'sequence': pile.unshift(...noeud.etapes); continue;
       case 'effet': pas = hote.feuille(noeud, reste); break;
       case 'si': pas = hote.avantDecision?.(noeud, reste) ?? (evalCondition(noeud.condition, hote.conditions(), cat) ? noeud.alors : noeud.sinon); break;
-      case 'test': pas = hote.avantDecision?.(noeud, reste) ?? hote.test(noeud, reste); break;
+      case 'test': pas = hote.avantDecision?.(noeud, reste) ?? hote.test(avecLeContexteDEtat(noeud), reste); break;
       case 'choix': pas = hote.avantDecision?.(noeud, reste) ?? hote.choix(noeud, reste); break;
       case 'pourChaque':
         if (!hote.pourChaque) throw new Error('executerFlow : « pourChaque » ne se joue qu’en combat.');

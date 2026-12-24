@@ -23,6 +23,7 @@
  *
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
+import { accueilDuGroupe } from './accueil';
 import { avecSigne } from '../lib/avecSigne';
 import { libelleDeDifficulte, type Combatant, type Difficulty, type LigneDeSource } from '../engine/types';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -205,7 +206,7 @@ export function tavernGameValue(hero: Combatant, game: TavernGame, cat: Catalogu
  *  SOURCE UNIQUE — sans elle, un site lirait `party` seul et le PNJ à fiche redeviendrait anonyme. */
 function tavernActor(get: Get<Jeu>, id: string | undefined): Combatant | undefined {
   if (!id) return undefined;
-  return acteurOuPnjDeScene(get(), id);
+  return acteurOuPnjDeScene(get(), id, accueilDuGroupe(get()));
 }
 
 /**
@@ -485,7 +486,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.kind, opp.id, cat);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };
   const opponentActor = opp.kind === 'heros' ? s.party.find((h) => h.id === opp.id && h.id !== challenger.id)
-    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id)
+    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id, accueilDuGroupe(s))
       : pnjAuProfil(opp.id, HABITUE, cat);
   if (!!game.team !== (opts.allyProfil !== undefined)) {
     return { refus: { motif: game.team ? 'equipeSansCoequipier' : 'coequipierHorsEquipe', jeu: { id: game.id } } };

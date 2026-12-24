@@ -157,6 +157,9 @@ type DetailDeDonnee =
   /** Un Contact du héros `nom` au lieu `lieu` : établi ou retrouvé, ses qualités changées, absent, parti s'établir à `lieu`,
    *  ou perdu de vue. DSLF 052 ; DSLF 053 */
   | { nature: 'contact'; fait: 'etabli' | 'change' | 'absent' | 'parti' | 'perdu' | 'mort'; nom: PlayerText; lieu: PlayerText; service: ServiceDuContact; relation: RelationDuContact }
+  /** L'expert `expert` que le héros `nom` vient de connaître, son métier (`cible`, au sexe de l'expert : `metier`).
+   *  LDB 23 l.126 ; CRB 048 l.88 */
+  | { nature: 'expert'; nom: PlayerText; expert: string; metier: PlayerText }
   /** Le héros `nom` rejoint un établissement, ou son quota : payé ou resté dû de `montant` sous de cuivre, ou acquitté par
    *  son travail. DSLF 061 l.11 ; MCLB 06 l.88 */
   | { nature: 'adhesion'; nom: PlayerText; lieu: PlayerText; fait: 'rejoint' | 'acquitte' }
@@ -192,7 +195,7 @@ type DetailDeDonnee =
   /** La rangée de Repères (`cible` : seaNavigation) au DR `dr` du Test, signal du port compris (`phare`). MDG 13 l.307-331 */
   | { nature: 'reperes'; dr: number; phare?: { signal: SignalDuPort; dr: number }; repere: PlayerText }
   /** Le changement de cap (`cible` : seaNavigation), la dérive à `cote`, sa `rangee`. MDG 13 l.307-331 */
-  | { nature: 'changementDeCap'; cote?: 'tribord' | 'babord'; rangee: PlayerText }
+  | { nature: 'changementDeCap'; cote?: 'tribord' | 'babord'; dejaCompte?: true; rangee: PlayerText }
   /** Le `palier` de surcharge de la cale, à `pct` % de sa Contenance. MDG 12 l.70-75 */
   | { nature: 'caleSurchargee'; palier: PlayerText; pct: number; m: number; dr: number };
 
@@ -548,7 +551,7 @@ export type RaisonDuRefus =
   | { motif: 'offrandeExigee' | 'achatsOuverts' | 'activiteSansCible' | 'detteEnCours' | 'financementInterdit' | 'apportInvalide'
       | 'talentInconnu' | 'sansMaisonDeBanque' | 'mecenatHorsLieu' | 'bankIndiceHorsPlacement' | 'faveurDueAuHeros'
       | 'faveurImportanteHorsActivite' }
-  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'revenusInterditsIci' | 'dissensionNotReady' | 'sansCompetenceDeGain'
+  | { motif: 'sansExpert' | 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'revenusInterditsIci' | 'dissensionNotReady' | 'sansCompetenceDeGain'
       | 'sourceSansCompetenceDeGain' | 'sourceInconnue' | 'sansEntreprise' | 'sansDetteDEntreprise' | 'dejaInvestisseur'
       | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'rituelEntame' | 'noSavoirMagie'
       | 'noPsychTrait' | 'psychTraitNotTarget' | 'sansArme' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
@@ -601,7 +604,7 @@ export type RaisonDuRefus =
   | { motif: 'ecartDeTailleImpayable' | 'ecartDeTailleIrremboursable'; objet: NomDeDonnee; cout: Money }
   | { motif: 'contrepartieInsolvable'; compagnie: NomDeDonnee; montant: Money }
   | { motif: 'creationInachevee'; reste: 'race' | 'variante' | 'mutation' | 'carriere' | 'caracteristiques' | 'talents' | 'talentDeCarriere'
-      | 'bourse' | 'nom' }
+      | 'bourse' | 'nom' | 'age' }
   | { motif: 'carriereSansNiveau1' | 'carriereHorsEspece' | 'reassignationUnique' | 'competenceDEspeceDouble' }
   | { motif: 'dotationsDuNiveauSuivant' | 'augmentationsDeCaracteristiques' | 'bonusDeCaracteristiques' | 'destinEtResilience'
       | 'augmentationsDeCarriere' | 'sortsDeMagieMineure'; n: number; actuel: number }
@@ -666,6 +669,9 @@ export type RaisonDuRefus =
   | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'sortInconnuDuMaitre' | 'grimoireRefuse' | 'grimoireMainsPrises' | 'supportSansCeSort' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'sortsDuMaitreAtteints'; qui: NomDeDonnee; n: number }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
+  /** HEPG 51 l.170, l.187, l.210 ; SWC 07 l.177 */
+  | { motif: 'sansIntrigue' | 'intrigueHorsContexte' | 'intrigueReponseAttendue' | 'intrigueRienASonder' | 'intrigueDejaALInterlude' }
+  | { motif: 'intrigueTropTot'; a: number }
   | { motif: 'offreRetiree' }
   | { motif: 'contenance'; porteur: NomDeDonnee; libre: number; capacite: number }
   | { motif: 'enCombat'; effet: Effect['type'] }
@@ -777,6 +783,7 @@ export type RaisonDuRefus =
   | { motif: 'actionHorsDePortee'; action: NomDeDonnee }
   | { motif: 'aucunChemin'; x: number; y: number; etage: number | null }
   | { motif: 'figurantMuet'; qui: NomDeDonnee }
+  | { motif: 'refuseDInteragir'; qui: NomDeDonnee; psychologie: { id: string } }
   | { motif: 'propInerte' | 'toutTrouve'; objet: NomDeDonnee | null }
   | { motif: 'modificateurDuSite' | 'poursuivantsASemer' | 'fouilleEnCours' | 'horsSite' | 'autreSite' | 'autreRangee' | 'horsPiste'
       | 'fouilleClose' | 'defensesAFranchir' | 'sansGarde' | 'aucunCombattant' | 'siteDejaOuvert' }
@@ -879,6 +886,8 @@ export type EntreeDuJournal = HabitCommun & (
   | ({ sorte: 'etendu'; test: EtenduCollectif; echoue?: never } & CumulDeLEtendu)
   | ({ sorte: 'etendu'; test: Extract<EtenduRompu, EtenduMene>; porteur: PlayerText; echoue: true } & CumulDeLEtendu)
   | ({ sorte: 'etendu'; test: Extract<EtenduRompu, EtenduCollectif>; echoue: true } & CumulDeLEtendu)
+  /** Le Test secret que `nom` a jeté : ce qu'il teste, sans dé ni issue. LDB 23 l.118 ; CRB 048 l.90 */
+  | { sorte: 'jetCache'; nom: PlayerText; test: TestDesigne }
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'recolteVide'; preneur: PlayerText }
   /** Le repas que le Talent de `porteur` donne aux `siens`, et à lui s'il en est `nourri`. LDB 10 l.864, l.915 */
@@ -989,6 +998,9 @@ export type JalonDeFlux =
   | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'exposition'; niveau: ExposureLevel }
   | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'seuil'; sujet: SujetDuCamp };
 
+/** L'entrée du Test secret `test` que `nom` a jeté. LDB 23 l.118 ; CRB 048 l.90 */
+export const entreeDuJetCache = (nom: PlayerText, test: TestDesigne): EntreeDuJournal => ({ sorte: 'jetCache', nom, test });
+
 /** L'entrée du jalon de flux `jalon`. */
 export const entreeDeJalon = (jalon: JalonDeFlux): EntreeDuJournal => ({ sorte: 'jalon', jalon });
 
@@ -1087,7 +1099,7 @@ export type GesteJoue =
   | { verbe: 'seDesengager'; voie: 'plusPetits' | 'couvert' }
   | { verbe: 'seDesengager'; voie: 'fuite'; cible: Designe }
   | { verbe: 'seDesengager'; voie: 'esquive'; cible: Designe; reussi: boolean }
-  | { verbe: 'repousserAuBouclier' | 'entrainer' | 'surgir' | 'briserLEmpoignade' | 'empoigner' | 'lacherPrise' | 'poursuivre'; cible: Designe }
+  | { verbe: 'repousserAuBouclier' | 'entrainer' | 'surgir' | 'briserLEmpoignade' | 'empoigner' | 'lacherPrise' | 'poursuivre' | 'insulter' | 'toiser'; cible: Designe }
   | { verbe: 'percuter'; cible: Designe; deFront?: true }
   | { verbe: 'placerUnCritique'; cible: Designe; circonstance: 'enDefense' | 'malgreLaDefaite'; piege?: { parade: ObjetTenu; lame: ObjetTenu } }
   | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }

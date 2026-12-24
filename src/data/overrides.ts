@@ -53,6 +53,7 @@ import {
   lisieres,
   profilsDeVoyage,
   generateurs,
+  methodesDIntrigue,
   plansDeCarriere,
   creatureTemplates,
   books,
@@ -71,6 +72,7 @@ import {
   pregens,
   oups,
   talentsAleatoires,
+  optionsDeCreation,
   carrieresAleatoires,
   especesAleatoires,
   cargaisonsAleatoires,
@@ -236,7 +238,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, generateurs, croissances, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, generateurs, croissances, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -256,7 +258,7 @@ const ARRAYS = {
   lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
   actions: ACTIONS,
-  pregens, oups, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
+  pregens, oups, talentsAleatoires, optionsDeCreation, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
   // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
   axes: allAxes,
   // Apparences d'objet (#2948) : catalogue d'art, édité au fichier.

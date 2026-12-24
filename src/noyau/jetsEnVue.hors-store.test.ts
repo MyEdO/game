@@ -284,6 +284,12 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
       { genre: 'test', qui: H.id, test: 'Esquive', cible: null, jet: null, etat: 'aJouer' },
     ] }]);
   });
+
+  it('au bilan, une ligne dit ce que son étape résolvait quand son Test ne le dit pas (MyEdO/game#7160)', () => {
+    const etape = (id: string, label: string): CascadeStep => ({ id, kind: 'testDeclenche', actorId: H.id, label: fixtureText(label), rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45), committed: true });
+    const lignes = (cursor: number) => jetsEnVue({ ...BASE, pendingCascade: { ...cascade(etape('a', 'Plaie ouverte'), cursor), participants: [etape('a', 'Plaie ouverte'), etape('b', 'Infection')] } }).flatMap((v) => v.lignes).map((l) => l.objet);
+    expect([lignes(2), lignes(0)]).toEqual([['Plaie ouverte', 'Infection'], [undefined]]);
+  });
 });
 
 describe('jetsEnVue — les deux témoins du dôme, par la surface de la partie', () => {

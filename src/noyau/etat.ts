@@ -5,6 +5,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
+import type { EtatDIntrigue } from '../data/schemas/grammaire/intrigue';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
@@ -74,6 +75,7 @@ import type {
   PendingCorruption, ExpositionDUnLie,
   PendingCastOpposition,
   PendingCascade,
+  PertesDuMembre,
   ScheduledEffect,
   EtatDialogue,
   SauvegardeSuite,
@@ -278,6 +280,9 @@ export interface BattleState {
   stances?: Record<string, ShootingStance>;
   log: JournalDeCombat;
   over: null | IssueDuGroupe;
+  /** Les pertes du groupe à la défaite ou à la fuite, que son récit dit (`cloreSansHeros`) ; celles de la victoire à
+   *  `PendingVictory.pertes`. MyEdO/game#6891 */
+  pertes?: PertesDuMembre[];
   onVictory?: Flow;
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
@@ -406,6 +411,9 @@ export interface Objective {
    *  `setObjective` ; `piste`, le porteur sait où il se cache (`Compagnie.cachee`) ; `refus`, il ne s'est pas rendu et se
    *  bat (`noyau/chasse.ts`). Le mandat clos, l'objectif échoue. MyEdO/game#7467 */
   mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
+  /** L'intrigue que mène l'objectif, et le Flow de l'intrigant démasqué ; seul écrivain, `noyau/intrigueFlow.ts`.
+   *  Démasquée, l'objectif échoue. HEPG 51 ; MyEdO/game#7489 */
+  intrigue?: EtatDIntrigue & { demasque?: Flow };
 }
 
 /** Une Condition relue `vraie` ou fausse à la minute `maintenant`, à tenir `minutes`, vraie depuis `depuis` à la relecture

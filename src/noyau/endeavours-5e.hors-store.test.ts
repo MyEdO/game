@@ -21,7 +21,7 @@ import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, jetSansEffet } from './cascade.testkit';
-import { clore, confirmerLeTestDuFlow, offreALOp, outiller, pratiquer } from './interlude.testkit';
+import { clore, offreALOp, outiller, pratiquer, expertDeTest, chercherUnExpert } from './interlude.testkit';
 import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
@@ -170,30 +170,19 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
   const hB = (banc: Banc) => banc.getState().party.find((h) => h.id === 'B')!;
   const hA = (banc: Banc) => banc.getState().party.find((h) => h.id !== 'B')!;
 
-  it('réussite au Test de Ragot de B : B connaît l’expert, lui doit la Faveur, et a l’Expert Reroll de Savoir ; A rien', () => {
-    expect(NIVEAU, 'témoin : la branche de réussite doit une Faveur').toBeDefined();
-    const banc = banc2();
-    ouvrir(banc);
-    pratiquer(banc.getState, 'B', CONSULTER.id);
-    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet]).toEqual(['B', { skill: { id: 'ragot' } }]);
-    confirmerLeTestDuFlow(banc, true, 1);
-    expect([hB(banc).expertConnu, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir', true)])
-      .toEqual([true, [['B', NIVEAU, 'due']], true]);
-    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir', true)]).toEqual([undefined, false]);
-  });
-
-  it('échec : ni expert, ni Faveur, ni relance (maison), l’Endeavour dépensé', () => {
+  it.each([true, false])('Test secret réussi (%s) ou non : B connaît l’expert, lui doit la Faveur, et a l’Expert Reroll de Savoir ; A rien', (reussi) => {
+    expect(NIVEAU, 'témoin : la consultation doit une Faveur').toBeDefined();
     const banc = banc2();
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
-    pratiquer(banc.getState, 'B', CONSULTER.id);
-    confirmerLeTestDuFlow(banc, false, -1);
-    expect([hB(banc).expertConnu, banc.getState().favors ?? [], freeRerollOf(hB(banc), 'savoir', true), banc.getState().interlude!.perHero.B.left])
-      .toEqual([undefined, [], false, avant - 1]);
+    chercherUnExpert(banc, 'B', CONSULTER.id, reussi);
+    expect([hB(banc).expertConnu?.niveau, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir', true), avant - banc.getState().interlude!.perHero.B.left])
+      .toEqual([3, [['B', NIVEAU, 'due']], true, 1]);
+    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir', true)]).toEqual([undefined, false]);
   });
 
   it('expert déjà connu de B : sans Test, un Endeavour, la Faveur et la relance sur B', () => {
-    const banc = banc2({ ...heros('soldat-5e', '5e'), expertConnu: true });
+    const banc = banc2({ ...heros('soldat-5e', '5e'), expertConnu: expertDeTest() });
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
     pratiquer(banc.getState, 'B', CONSULTER.id);
@@ -213,7 +202,7 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
   });
 
   it('héros 5e qui connaît un expert : la commande part, un Endeavour', () => {
-    const banc = bancDe({ ...heros('soldat-5e', '5e'), expertConnu: true });
+    const banc = bancDe({ ...heros('soldat-5e', '5e'), expertConnu: expertDeTest() });
     ouvrir(banc);
     banc.actions.commanderLObjet(lui(banc).id, OBJET);
     expect([banc.getState().pendingOrders, accordees(banc) - restantes(banc)]).toEqual([[{ genre: 'commande', heroId: lui(banc).id, articleId: OBJET }], 1]);
@@ -232,8 +221,7 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
     const banc = bancDe(heros('soldat'));
     ouvrir(banc, undefined, 3);
     expect(refusDeCommande(banc.getState(), lui(banc).id, OBJET)).toEqual({ motif: 'expertRequis', qui: 'H', activite: commande.label });
-    pratiquer(banc.getState, lui(banc).id, consulter.id);
-    confirmerLeTestDuFlow(banc, true, 1);
+    chercherUnExpert(banc, lui(banc).id, consulter.id, true);
     const avant = restantes(banc);
     banc.actions.commanderLObjet(lui(banc).id, OBJET);
     expect([banc.getState().pendingOrders, avant - restantes(banc), banc.getState().interlude!.perHero[lui(banc).id].activitesPrises])
@@ -297,7 +285,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
 
   /** Un héros 5e Métier (Ingénieur), 200 CO, qui connaît un expert, l'intermède ouvert sur deux semaines. */
   function inventeur(): Banc {
-    const h = withBourseMoney({ ...heros('soldat-5e', '5e'), expertConnu: true as const }, { gold: 200, silver: 0, brass: 0 }, idsDeTest);
+    const h = withBourseMoney({ ...heros('soldat-5e', '5e'), expertConnu: expertDeTest() }, { gold: 200, silver: 0, brass: 0 }, idsDeTest);
     h.skills.push({ id: 'metier', spec: 'ingenieur', characteristic: 'dexterite', advances: 10 });
     const banc = bancDe(outiller(h));
     ouvrir(banc, () => undefined, 2);

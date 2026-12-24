@@ -50,7 +50,8 @@
     "label": "Psychologie (P1-P4)",
     "modules": [
       "src/engine/psychology.ts",
-      "src/noyau/encounterPsychFlow.ts"
+      "src/noyau/encounterPsychFlow.ts",
+      "src/noyau/accueil.ts"
     ],
     "etat": "complet",
     "ticket": null,
@@ -157,6 +158,18 @@
     "etat": "partiel",
     "ticket": null,
     "notes": "Refonte UX différée (session dédiée) — backend fini, RAW « assister coûte-t-il un créneau ? » à trancher."
+  },
+  {
+    "id": "intrigue",
+    "type": "systemes.manifest",
+    "label": "Intrigue menée contre un puissant",
+    "modules": [
+      "src/noyau/intrigueFlow.ts",
+      "src/engine/intrigues.ts"
+    ],
+    "etat": "complet",
+    "ticket": null,
+    "notes": "HEPG 51-52, SWC 07 ; `docs/raw/4e/intrigue.md`. La méthode et ses tables : `methodes-d-intrigue.json`."
   },
   {
     "id": "commerce",
@@ -269,7 +282,9 @@
       "src/noyau/lieuFlow.ts",
       "src/noyau/innFlow.ts",
       "src/noyau/tavernFlow.ts",
-      "src/noyau/tenueFlow.ts"
+      "src/noyau/tenueFlow.ts",
+      "src/noyau/accueil.ts",
+      "src/noyau/monde/accueil.ts"
     ],
     "etat": "partiel",
     "ticket": "#5064 (lieu unique)",

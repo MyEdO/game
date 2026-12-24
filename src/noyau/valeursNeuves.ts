@@ -233,6 +233,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
     case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'accessible' };
+    case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
+    case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, sorts: true };
     case 'avantageCompte': return { op: 'avantageCompte', amount: 1 };
     case 'actionSupplementaire': return { op: 'actionSupplementaire', round: 1 };
     case 'grantWeapon': return { op: 'grantWeapon', label: '', damage: { bonusOf: 'force-mentale' } };

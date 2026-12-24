@@ -71,6 +71,12 @@
         },
         {
           "files": [
+            "options-de-creation.json"
+          ],
+          "desc": "Options de création (`when` pour qui, `rangees` au choix et leurs `ops`, `aLaCreation`, `reserves`, `augmentations` par rangée vécue, `acces` au jet, `enJeu` contre un Point de Destin)"
+        },
+        {
+          "files": [
             "classes.json"
           ],
           "desc": "Classes (regroupements de carrières)"
@@ -263,6 +269,12 @@
             "localisation.json"
           ],
           "desc": "Tables de localisation d100 d'un personnage, par forme du corps (`shapes`)"
+        },
+        {
+          "files": [
+            "methodes-d-intrigue.json"
+          ],
+          "desc": "Méthodes d'intrigue (`complexites`, `adhesions`, `tactiques`, `leviers` au d100, `actes` et leurs `issues` au DR, `complications` au d100, `demasque`) ; jouées par `src/engine/intrigues.ts`"
         },
         {
           "files": [

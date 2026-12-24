@@ -21,6 +21,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
+import type { Stockage } from '../lib/stockage';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
 import { lignesDuJournal } from './ecran';
@@ -29,6 +30,8 @@ import { graineDEntropie, idDEntropie } from './entropie';
 import { jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
 import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
+import { jouerUnReglage } from './reglages';
+import { reglesDuStockage } from './reglesMaison';
 import { chargerLeRoster, engagerLeHeros, type RosterDuJeu } from './roster';
 
 /** La partie que tient un hôte : la partie au groupe, le rang de la prochaine ligne du journal et le jour de la
@@ -226,3 +229,11 @@ export const jouerLeResultat = (o: PartieDeLHote, r: ResultatDeLAppel, panneau: 
   hote.apresLAppel(r);
   return panneau;
 }, ecouter);
+
+/** Joue sur la partie `o` le réglage `reglage` pressé aux options, persisté à `stockage` (`jouerUnReglage`), et la reprise
+ *  de sa cadence quand il la change : un jeton qu'elle programme et que nul ne reprend tient l'automate arrêté
+ *  (`planifierLeTickAuto`) ; `null` quand rien ne se joue. */
+export function jouerLeReglage(o: PartieDeLHote, stockage: Stockage | null, reglage: Appel, panneau: PanneauDeLHote): CoupJoue | null {
+  const { reprise } = jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, o.partie);
+  return reprise && jouerLeResultat(o, reprise, panneau);
+}

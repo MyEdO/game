@@ -14,6 +14,7 @@ import {
   type ModulationDuJet,
 } from '../engine/tests';
 import type { Combatant } from '../engine/types';
+import { accueilDuGroupe } from './accueil';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
@@ -47,7 +48,7 @@ function adversaireDeLaPartie(s: Pick<EtatDeJeu, 'sequence'>, id: string): Comba
 /** Le porteur du jet `jet` dans `s` : acteur en jeu, PNJ de scène à sa fiche (`ficheDuPnjDeScene`) ou adversaire de la
  *  partie en cours ; `null` sans fiche. */
 export const porteurDuJet = (s: PartieLue, { porteur }: Pick<JetDeTest, 'porteur'>): Combatant | null =>
-  (porteur === null ? null : porteurParId(s, porteur) ?? ficheDuPnjDeScene(s, porteur) ?? adversaireDeLaPartie(s, porteur) ?? null);
+  (porteur === null ? null : porteurParId(s, porteur) ?? ficheDuPnjDeScene(s, porteur, accueilDuGroupe(s)) ?? adversaireDeLaPartie(s, porteur) ?? null);
 
 /** L'Activité d'interlude que le héros `heroId` jette : celle du porteur de son jet d'Activité ou du Flow qu'il porte. */
 const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>

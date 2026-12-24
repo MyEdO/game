@@ -46,19 +46,19 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
  *  local, et son refus. MSRC 13 l.160 ; MDG 15 l.399 */
 export interface TermesDeBradage { pct: number | null; facteur: number; refus: RaisonDuRefus | null }
 
-/** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par le groupe,
- *  contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
+/** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par les
+ *  `soutiens`, le groupe par défaut, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
  *  « Conclure », son défaut, ou « Refuser le marché » (`step.chosen`) ; avant le dé, elle s'annule (`annulable`).
  *  MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ; LDB 12 l.187-200 ; CRB 028 l.182 */
 export function etapeDeMarchandage(
   s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
-  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(),
+  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(), soutiens: readonly Combatant[] = s.party,
 ): BuiltCascadeStep {
   return garanti(monoStep({
     id: `${kind}-${compteurDeSequence(s, 'test')}`,
     kind,
     label: composeRollLabel(undefined, actionLabel, MARCHANDAGE, cat),
-    groupe: { membres: marchandeurs, soutiens: () => s.party },
+    groupe: { membres: marchandeurs, soutiens: () => soutiens },
     test: MARCHANDAGE,
     difficulty: 'intermediaire',
     stake,

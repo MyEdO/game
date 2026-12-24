@@ -111,6 +111,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
     const originales = [...mutationNature];
     setDataset('mutationNature', [table]);
     onTestFinished(() => setDataset('mutationNature', originales));
+    banc.recomposerSurLaBase();
 
     const { membre } = commencerUneRencontre({
       statblock: { type: 'statblock', char: { endurance: 20, 'force-mentale': 20 }, label: 'PNJ nain', followsCharacterRules: true },

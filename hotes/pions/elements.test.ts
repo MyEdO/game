@@ -486,6 +486,21 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     racine.remove();
   });
 
+  it('un nom ne se coupe que dans une case serrée du bandeau : à quatre héros, à la ligne d’un lanceur, au titre du round, il se lit entier (#7160)', () => {
+    const style = document.createElement('style');
+    style.textContent = feuilleAvecSesImports(join(RACINE, 'hotes/kit/kit.css'));
+    document.head.append(style);
+    const page = document.createElement('div');
+    page.innerHTML = '<div id="bandeau"><div class="case-du-heros"><div class="nom-propre">Quintus</div></div></div><div class="cases-du-bandeau"><div class="case-du-heros"><div class="nom-propre">Quintus</div></div></div>'
+      + '<div id="verdict" class="tests"><button class="lanceur"><span><b></b><i>Changements du vent</i></span></button></div><div id="round"><div class="titre">Round 10</div></div>';
+    document.body.append(page);
+    const calcule = (selecteur: string) => getComputedStyle(page.querySelector(selecteur)!);
+    expect([calcule('#bandeau .nom-propre').whiteSpace, calcule('.cases-du-bandeau .nom-propre').whiteSpace, calcule('.lanceur i').whiteSpace, calcule('#round .titre').whiteSpace])
+      .toEqual(['normal', 'nowrap', 'normal', 'nowrap']);
+    style.remove();
+    page.remove();
+  });
+
   it('le bandeau de la page de gestion, au dessin de la page (`dessinsDeLaPage`), allume la case ET le portrait du héros dont la fiche est ouverte, comme la maquette (#7160)', () => {
     const { getState, setState } = ouvrirLeBanc();
     lancerLeScenario(getState, setState, lancementDuScenario(voyageMaritime, idsDeTest, getState().catalogue));
