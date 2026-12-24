@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import { OP_DEFS, conditionSchema, flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
@@ -63,6 +64,7 @@ const CAT = catalogueDeTest({
     indice: { label: 'Indice' }, source,
   }],
   'etats.json': [{ id: 'etat-de-l-atelier', type: 'etats', label: 'État de l’atelier', marqueCouleur: '#775533', source }],
+  'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
   'talents.json': [{
     id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1, test: null,
@@ -135,6 +137,7 @@ const CAT = catalogueDeTest({
     portEvents: { die: DE, entries: [ENTREE_EN_MER] },
     fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },
   },
+  'localisations-de-coque.json': [{ id: 'coque', type: 'localisations-de-coque', label: 'coque du banc', source }],
   'tables-de-coque.json': [{
     id: 'navire', type: 'tables-de-coque', label: 'Table de coque de l’atelier', source, critiqueAZero: 'toutCoup',
     tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],
@@ -149,6 +152,10 @@ const CAT = catalogueDeTest({
   }] as never,
   'cargoes.json': [{
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
+  }],
+  'spells.json': [{
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
+    range: null, target: null, duration: null, desc: 'Sort de test.', source,
   }],
   'maladies.json': [{
     id: 'maladie-de-l-atelier', type: 'maladies', label: 'Maladie de l’atelier', source,
@@ -213,7 +220,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
   });
 
   it('formulaForShape : chaque forme rend une formule de cette forme, conforme à `formulaSinSchema`', () => {
-    const formes: FormulaShape[] = ['lit', 'bonus', 'char', 'dice', 'times', 'rolled', 'indice', 'pions', 'ecartAvantage', 'blessuresInfligees', 'blessuresMax', 'bareme', 'dr', 'regle', 'minimum', 'tranches', 'somme', 'peche'];
+    const formes: FormulaShape[] = ['lit', 'bonus', 'char', 'dice', 'times', 'rolled', 'indice', 'pions', 'ecartAvantage', 'blessuresInfligees', 'degatsDuCoup', 'blessuresMax', 'bareme', 'dr', 'regle', 'minimum', 'tranches', 'somme', 'peche'];
     expect(paramsDeRegle(CAT).length, 'aucune règle optionnelle numérique : `{rule}` sans défaut').toBeGreaterThan(0);
     for (const s of formes) {
       const f = formulaForShape(s, undefined, CAT);
@@ -242,6 +249,14 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
       ]);
       for (const v of variantes) expect(refusHorsSentinelle(schema, v.valeur, CAT), v.cle).toEqual([]);
     }
+  });
+
+  it('un record neuf porte les clés que son schéma exige, et elles seules', () => {
+    const cle = z.enum(['a', 'b']);
+    const [exigees, libres] = [z.record(cle, z.number().min(1)), z.partialRecord(cle, z.number())];
+    expect(valeurNeuveDe(exigees, CAT)).toEqual({ a: 1, b: 1 });
+    expect(exigees.safeParse(valeurNeuveDe(exigees, CAT)).success).toBe(true);
+    expect([valeurNeuveDe(libres, CAT), valeurNeuveDe(z.record(z.string(), z.number()), CAT)]).toEqual([{}, {}]);
   });
 
   it('carte du monde : carte, péripétie, port et marché neufs sont conformes à leurs schémas ; le libellé de la carte vient de la semence', () => {

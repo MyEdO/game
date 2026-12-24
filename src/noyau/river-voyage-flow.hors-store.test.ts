@@ -109,12 +109,12 @@ const savoirFluvial = (dr: number) => ({ label: refLabel('skills', { id: 'savoir
 
 /** Un équipage de barge : Gunnar le batelier (Ramer/Voile), plus deux passagers sans compétence de marin. */
 function crew(withSavoir = false): Combatant[] {
-  const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', motivation: 'x', seed: 11, id: 'r-gunnar' });
+  const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
   skill(gunnar, 'ramer', 50);
   skill(gunnar, 'voile', 45, 'chaland');
   skill(gunnar, 'metier', 40, 'construction-de-bateaux'); // spec par ID (#1341) — la donnée en stocke un
-  const otto = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto', motivation: 'x', seed: 12, id: 'r-otto' });
-  const lise = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Lise', motivation: 'x', seed: 13, id: 'r-lise' });
+  const otto = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto', seed: 12, id: 'r-otto' });
+  const lise = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Lise', seed: 13, id: 'r-lise' });
   const trio = [gunnar, otto, lise];
   if (withSavoir) for (const h of trio) skill(h, 'savoir', 40, 'voies-fluviales');
   return trio;
@@ -1581,7 +1581,7 @@ describe('#1111 — le libellé de l’étape de Navigation est celui de `compos
 describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke un), jamais par LABEL', () => {
   /** Un charpentier : Dextérité figée à 30, +30 avances en Métier (Charpentier) → 60 s'il est TROUVÉ. */
   function charpentier(): Combatant {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Bran', motivation: 'x', seed: 21, id: 'r-bran' });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Bran', seed: 21, id: 'r-bran' });
     h.characteristics.dexterite = 30;
     skill(h, 'metier', 30, 'charpentier');
     return h;
@@ -1881,6 +1881,25 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       jouer('fleuveReparationDeCommande', reussi);
       expect(get().vessel!.criticals).toEqual(['coque-fluvial']);
       expect(coque().critEntriesSuffered).toEqual(['coque-fluvial']);
+    });
+
+    it('arrivé la commande brisée, il repart à la dérive tant qu’elle n’est pas réparée ; réparée, il repart libre (MSRC 07 l.78-82)', () => {
+      subir('greement');
+      const repartir = () => { set({ travelPlan: null }); embarquer(); };
+      const etats = () => coque().conditions.map((e) => e.id);
+      repartir();
+      expect(etats()).toEqual(['derive']);
+      expect(voyageShip(get, 'fluvial')!.hull.conditions.map((e) => e.id)).toEqual(['derive']);
+      jouer('fleuveReparationDeCommande', reussi);
+      repartir();
+      expect(etats()).toEqual([]);
+    });
+
+    it('le gouvernail brisé l’est encore au départ suivant (MSRC 07 l.86)', () => {
+      subir('gouvernail');
+      set({ travelPlan: null });
+      embarquer();
+      expect(coque().conditions.map((e) => e.id)).toEqual(['gouvernail-brise']);
     });
 
     it('la superstructure ne laisse pas d’avarie : rien au registre, aucune réparation à payer au port (MSRC 07 l.92-94)', () => {

@@ -16,6 +16,11 @@ import { deriveManeuverFromCrew, maneuverCrewTotal, shipManeuverParams } from '.
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { ouvrirLesCritiques } from './critiqueDeNavire';
+import { intentAllowedFor } from './netOwnership';
+import { voyageShip } from './seaVoyageFlow';
+import { makeRNG } from '../engine/dice';
 import { emptyScene } from './monde/scene';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -54,7 +59,7 @@ const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().bat
 const critiquesDits = (banc: Banc) => critiquesDeNavireDe(banc.getState().battle!.log.map((l) => l.entree));
 /** Un Critique porté sur `cible` par le corps du jeu, ses dés posés à `des`. */
 const critiquer = (banc: Banc, cible: Combatant, des: DesDuCritiqueDeNavire, auteur?: Combatant): string[] => {
-  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, jet, 2, {}) };
+  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, jet, 2, { deFace: false }) };
   applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, {
     get: banc.getState, origine: 'coup-critique', ...(auteur ? { ctx: { attackerId: auteur.id, attackerKind: auteur.kind, weapon: hache.label, coup } } : {}),
   });
@@ -320,5 +325,71 @@ describe('un véhicule d’auteur tire sa table et ses Critiques, sans une ligne
     const banc = enBataille([ballon(cat, 'ballon-de-route')], null, cat);
     expect(critiquer(banc, enJeu(banc, 'ballon'), { localisation: 61 })).toEqual(['localisationDeNavire']);
     expect(enJeu(banc, 'ballon').critEntriesSuffered).toEqual(['nacelle-crevee']);
+  });
+});
+
+describe('un navire sans visée, à graine égale (MDG 13 l.571-584, l.656-664)', () => {
+  it('le d100 puis le d10 tombent dans l’ordre de la graine, et désignent les rangées que la table lit', () => {
+    const banc = enBataille([ship()]);
+    const rng = makeRNG(4);
+    const attendus = [rng.int(1, 100), rng.int(1, 10)];
+    seedBattleRng(4);
+    const des: (number | undefined)[] = [];
+    applyCriticalToTarget(enJeu(banc, ship().id), 'corps', 0, [], banc.setState, { get: banc.getState, origine: 'coup-critique' });
+    for (let n = 0; n < 2; n++) avanceEtapeCascade(banc.getState, undefined, undefined, () => {
+      const p = banc.getState().pendingCascade!;
+      des.push(p.participants[p.cursor].table?.result?.die);
+    });
+    expect(des).toEqual(attendus);
+    expect(critiquesDits(banc)).toHaveLength(1);
+  });
+});
+
+describe('les Critiques qui réduisent la Manœuvrabilité (MDG 13 l.732-738)', () => {
+  it.each([[4, -1], [5, -1], [7, -3]] as const)('coque, %i : %i', (critique, dr) => {
+    const banc = enBataille([ship()]);
+    const man = () => shipManeuverParams(enJeu(banc, ship().id), 'maritime').manoeuvre;
+    const avant = man();
+    subirLesCritiques(banc, { coqueId: ship().id, file: [{ id: 'coque' }] }, { critique });
+    expect(man() - avant).toBe(dr);
+  });
+});
+
+describe('le siège d’une étape de Critique de coque (#7491)', () => {
+  /** La table à deux sièges, le MJ au 1. */
+  const aDeux = (banc: Banc) => banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: 1, seatNames: { 0: 'Hôte', 1: 'MJ' }, ownership: { alliee: 0 } } as never });
+  const quiJette = (banc: Banc) => [0, 1].map((siege) => intentAllowedFor(banc.getState(), siege, 'jetLancer', ['cascade']));
+
+  it('en bataille, le siège qui tient la coque jette ; celle d’un ennemi revient au MJ', () => {
+    const alliee: Combatant = { ...ship(), id: 'alliee' };
+    const ennemie: Combatant = { ...ship(), id: 'ennemie', kind: 'ennemi' };
+    const siegeDe = (id: string) => {
+      const banc = enBataille([alliee, ennemie]);
+      aDeux(banc);
+      ouvrirLesCritiques(banc.getState, banc.setState, { coqueId: id, file: ['aTirer'] });
+      return quiJette(banc);
+    };
+    expect(siegeDe('alliee')).toEqual([true, false]);
+    expect(siegeDe('ennemie')).toEqual([false, true]);
+  });
+
+  it('hors de la scène, le navire de campagne revient au siège du monde', () => {
+    const banc = enBataille([sailor('marin')], { uid: 'c', vehicleId: 'cogue', jauges: moralDeTest() });
+    aDeux(banc);
+    ouvrirLesCritiques(banc.getState, banc.setState, { file: ['aTirer'] });
+    expect(quiJette(banc)).toEqual([false, true]);
+  });
+});
+
+describe('l’incendie n’est pas une avarie (MDG 13 l.586-601, l.699)', () => {
+  it('le navire ne le mémorise pas et ne repart pas en flammes', () => {
+    const s: Combatant = { ...ship(), id: 'de-campagne' };
+    const vessel = { uid: 'cogue-de-campagne', vehicleId: 'cogue', jauges: moralDeTest() };
+    lierLaCoqueDeCampagne(s, vessel);
+    const banc = enBataille([s], vessel);
+    subirLesCritiques(banc, { coqueId: s.id, file: [{ id: 'cargaison' }] }, { critique: 3 });
+    expect(stacks(enJeu(banc, s.id), 'en-flammes-navire')).toBe(1);
+    expect(banc.getState().vessel!.criticals ?? []).toEqual([]);
+    expect(voyageShip(banc.getState, 'maritime')!.hull.conditions).toEqual([]);
   });
 });

@@ -1,0 +1,494 @@
+[
+  {
+    "id": "ambition-courte",
+    "type": "sortesDAmbition",
+    "label": "Ambition à court terme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambitions-a-court-terme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0a994188c7616c8d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "realiser-vos-ambitions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3158cc39a7235d30"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 39,
+      "note": "LDB 05 l.738-740, l.773-777, l.795"
+    },
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/courte"
+            }
+          }
+        ],
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "aLaPlaceDe": {
+          "id": "ambition-longue"
+        },
+        "auProgres": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/progres"
+            }
+          }
+        ],
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/accomplie"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ambition-longue",
+    "type": "sortesDAmbition",
+    "label": "Ambition à long terme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambitions-a-long-terme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "5aab5015542097e6"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 41,
+      "note": "LDB 05 l.779-787, l.797-799"
+    },
+    "alsoIn": [
+      {
+        "book": "core-rulebook-5e",
+        "page": 41,
+        "note": "CRB 017 l.9-25",
+        "quote": "An Ambition is your Character's goal in life"
+      }
+    ],
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/longue"
+            }
+          }
+        ],
+        "retraite": true,
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "auProgres": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/progres"
+            }
+          }
+        ],
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/accomplie"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ambition-de-groupe-courte",
+    "type": "sortesDAmbition",
+    "label": "Ambition de groupe à court terme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambitions-de-groupe-a-court-terme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c74e6856cc36f56b"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 41,
+      "note": "LDB 05 l.814-823, l.837"
+    },
+    "portee": "groupe",
+    "coeurs": {
+      "4e": {
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/courte"
+            }
+          }
+        ],
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "aLaPlaceDe": {
+          "id": "ambition-de-groupe-longue"
+        },
+        "auSolde": [
+          {
+            "op": "gainResource",
+            "resource": "fate",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ambition-de-groupe-longue",
+    "type": "sortesDAmbition",
+    "label": "Ambition de groupe à long terme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambitions-de-groupe-a-long-terme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3fe6d9f59f0865b2"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 42,
+      "note": "LDB 05 l.825-833, l.839-841"
+    },
+    "alsoIn": [
+      {
+        "book": "core-rulebook-5e",
+        "page": 42,
+        "note": "CRB 017 l.66-70",
+        "quote": "A Party Ambition is a long-term goal shared by the whole group"
+      }
+    ],
+    "portee": "groupe",
+    "coeurs": {
+      "4e": {
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/longue"
+            }
+          }
+        ],
+        "retraite": true,
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "auSolde": [
+          {
+            "op": "gainResource",
+            "resource": "fate",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "rancune",
+    "type": "sortesDAmbition",
+    "label": "Rancune",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recording-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "dcd2520319709e30"
+        },
+        {
+          "kind": "blocs",
+          "sec": "new-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "763b00e645592efb"
+        },
+        {
+          "kind": "blocs",
+          "sec": "resolving-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a2922ee1dcf1d3d2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 84,
+      "note": "DPG 22 l.7, l.11-23, l.33, l.39-49, l.53-55, l.67, l.73"
+    },
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "when": {
+          "kind": "race",
+          "id": "nain"
+        },
+        "exclusiveDe": [
+          "ambition-courte",
+          "ambition-longue"
+        ],
+        "places": {
+          "auDepart": 3,
+          "parSeance": 1,
+          "auDela": 1
+        },
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "animosite"
+          }
+        },
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": 25
+          }
+        ],
+        "retenueAuDeces": 25,
+        "commune": true,
+        "repriseParUnParent": true
+      }
+    }
+  },
+  {
+    "id": "rancune-de-sang",
+    "type": "sortesDAmbition",
+    "label": "Rancune de sang",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blood-grudge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a70750bea78fbc7b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "interacting-with-perpetrators",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "092d7652fc762351"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 85,
+      "note": "DPG 22 l.31, l.33, l.49, l.53-55, l.67, l.73 ; DPG 21 l.39-49"
+    },
+    "maison": "Le Talent Rancune ancestrale compte pour une Rancune de sang sans dire ce qu’il devient à la mort de son porteur : chaque achat retient 50 PX, mais aucun parent ne le reprend, faute d’offense inscrite à venger ; la lignée humaine à 100 PX attend qu’un livre en nomme une parmi les Groupes",
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "aLaPlaceDe": {
+          "id": "rancune"
+        },
+        "places": {
+          "auDepart": 1
+        },
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "haine"
+          }
+        },
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": 50
+          }
+        ],
+        "retenueAuDeces": 50,
+        "commune": true,
+        "repriseParUnParent": true,
+        "talents": [
+          {
+            "talent": {
+              "id": "rancune-ancestrale"
+            },
+            "victoire": {
+              "px": 50,
+              "pxSurUneTribu": 75
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "rancune-de-groupe",
+    "type": "sortesDAmbition",
+    "label": "Rancune de groupe",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "party-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "27af3156d222f23b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 86,
+      "note": "DPG 22 l.59-69, l.7, l.73"
+    },
+    "portee": "groupe",
+    "coeurs": {
+      "4e": {
+        "when": {
+          "kind": "race",
+          "id": "nain",
+          "who": "majorite"
+        },
+        "exclusiveDe": [
+          "ambition-de-groupe-courte",
+          "ambition-de-groupe-longue"
+        ],
+        "places": {
+          "auDepart": 3
+        },
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "animosite"
+          },
+          "when": {
+            "kind": "race",
+            "id": "nain"
+          }
+        },
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": 25
+          }
+        ],
+        "retenueAuDeces": 25
+      }
+    }
+  },
+  {
+    "id": "rancune-de-groupe-de-sang",
+    "type": "sortesDAmbition",
+    "label": "Rancune de sang de groupe",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blood-grudge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a70750bea78fbc7b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "party-grudges",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "a4ee06c16dc42ade"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 86,
+      "note": "DPG 22 l.61-67, l.31, l.49, l.73"
+    },
+    "portee": "groupe",
+    "coeurs": {
+      "4e": {
+        "aLaPlaceDe": {
+          "id": "rancune-de-groupe"
+        },
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "haine"
+          },
+          "when": {
+            "kind": "race",
+            "id": "nain"
+          }
+        },
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": 50
+          }
+        ],
+        "retenueAuDeces": 50
+      }
+    }
+  }
+]

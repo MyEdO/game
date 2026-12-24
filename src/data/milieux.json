@@ -229,10 +229,27 @@
       "page": 88,
       "note": "MSRC 15 l.70"
     },
+    "motif": "eau/riviere",
+    "portee": 5,
     "couvert": "ouvert",
     "voie": {
       "id": "fluvial"
-    }
+    },
+    "maison": "À une heure de marche, 5 km, l’eau dessinée est encore celle du lieu ou de la route. Valeur maison révisable."
+  },
+  {
+    "id": "lac",
+    "type": "milieux",
+    "label": "Lacs",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 88,
+      "note": "MSRC 15 l.94"
+    },
+    "motif": "eau/lac",
+    "portee": 5,
+    "couvert": "ouvert",
+    "maison": "À une heure de marche, 5 km, l’eau dessinée est encore celle du lieu ou de la route. Valeur maison révisable."
   },
   {
     "id": "mer",
@@ -244,10 +261,12 @@
       "note": "MDG 16 l.7"
     },
     "motif": "eau/mer",
+    "portee": 5,
     "couvert": "ouvert",
     "voie": {
       "id": "maritime"
-    }
+    },
+    "maison": "À une heure de marche, 5 km, l’eau dessinée est encore celle du lieu ou de la route. Valeur maison révisable."
   },
   {
     "id": "souterrain",
@@ -293,5 +312,31 @@
     },
     "motif": "vegetation/jungle",
     "couvert": "dense"
+  },
+  {
+    "id": "ungdrin-ankor",
+    "type": "milieux",
+    "label": "Ungdrin Ankor",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 53,
+      "note": "LSS 35 l.11"
+    },
+    "parent": {
+      "id": "souterrain"
+    }
+  },
+  {
+    "id": "frontiere-naine",
+    "type": "milieux",
+    "label": "Frontière naine",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 53,
+      "note": "LSS 35 l.11"
+    },
+    "parent": {
+      "id": "souterrain"
+    }
   }
 ]

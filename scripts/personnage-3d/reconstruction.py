@@ -10,6 +10,7 @@ import os
 import runpy
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import construire
@@ -64,12 +65,14 @@ class DUneFamille:
         change = changements()
         sujets = sujets_des_elements() + sujets_sans_base(**{self.FAMILLE: self.publie})
         dossier = (ICI / self.FAMILLE).relative_to(ICI.parents[1]).as_posix()
-        for modele in sorted(self.publie):
-            s = next(s for s in sujets if s['dossier'] == f'{dossier}/{modele}/')
+        du_modele = {modele: next(s for s in sujets if s['dossier'] == f'{dossier}/{modele}/') for modele in sorted(self.publie)}
+        with ThreadPoolExecutor(max_workers=os.cpu_count()) as file:
+            constructions = {m: file.submit(self.construire, m) for m, s in du_modele.items() if a_reconstruire(s, sujets, change)}
+        for modele, s in du_modele.items():
             with self.subTest(modele=modele):
-                if not a_reconstruire(s, sujets, change):
+                if modele not in constructions:
                     self.skipTest(f"aucune entrée de {modele} changée depuis {change['base']}")
-                produits, lus = self.construire(modele)
+                produits, lus = constructions[modele].result()
                 self.assertEqual(lectures_hors_entrees(lus, s, sujets, change['racines']), [], f'{modele} lit hors de ses entrées (`entrees.est_entree`)')
                 self.assertEqual(sorted(produits), sorted(self.publie[modele]))
                 for id_, sortie in produits.items():

@@ -9,8 +9,9 @@ import { hydratePoste, isUnarmed } from './items';
 import { faitsDe, surUnePieceDArmure } from './faits';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { campOf } from './relations';
-import { aucunDe, deFixe } from './dice.testkit';
+import { deFixe } from './dice.testkit';
 import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 /** Marin minimal — assez pour `testValue(c, { skill: { id: 'athletisme' } })` (Ag=36) + `applyOps` wounds (BE=3, PA=0). */
 const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
@@ -47,11 +48,10 @@ describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
     const chef = { id: 'chef', name: 'Canonnier', mannedPoste: p, weapons: [{ uid: 'p1', name: 'Pierrier', type: 'distance' }] } as unknown as Combatant;
     return { hull, chef, poste: p };
   };
-  const rng0 = deFixe(0); // tire le poste d'index 0
 
   it('retire le poste de la coque ET démancipe son chef (mannedPoste + arme du poste)', () => {
     const { hull, chef } = setup();
-    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0, catalogue: cat });
+    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], catalogue: cat });
     expect(hull.postes).toHaveLength(0); // passé par-dessus bord
     expect(chef.mannedPoste).toBeUndefined(); // il ne sert plus rien
     expect(chef.weapons.find((w) => w.uid === 'p1')).toBeUndefined(); // l'arme du poste disparaît du loadout
@@ -59,20 +59,20 @@ describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
 
   it('la pièce perdue se dit par EXACTEMENT un fait d’objet `perdue` sur la coque', () => {
     const { hull, chef } = setup();
-    const a = applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0, catalogue: cat });
+    const a = applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], catalogue: cat });
     expect(faitsDe(a)).toEqual([{ genre: 'objet', cible: 'hull', camp: campOf(hull), objet: { id: 'pierrier-de-fixture', nom: 'Pierrier' }, valeur: -1, issue: 'perdue' }]);
   });
 
   // `LDB 62 l.28` : le chef qui ne tenait que la pièce frappe aux Mains nues (`items.lacherLArme`).
   it('le chef qui ne tenait que la pièce tient les Mains nues', () => {
     const { hull, chef } = setup();
-    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0, catalogue: cat });
+    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], catalogue: cat });
     expect(chef.weapons.map(isUnarmed)).toEqual([true]);
   });
 
   it('coque sans poste → inerte (aucun retrait fantôme)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [] });
-    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [], rng: rng0, catalogue: cat });
+    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [], catalogue: cat });
     expect(hull.postes).toHaveLength(0);
   });
 
@@ -80,7 +80,7 @@ describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
   it('la pièce perdue est tirée dans la première famille que la coque porte ; sans aucune, rien n’est perdu', () => {
     const perdue = (ids: string[], de: number) => {
       const hull = combattantDeTest({ id: 'hull', label: 'Cogue', postes: ids.map((id, i) => poste(id, i)) });
-      const a = applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [], rng: deFixe(de), catalogue: cat });
+      const a = opsAuxDes(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [], catalogue: cat }, deFixe(de));
       return { faits: faitsDe(a).map((f) => (f.genre === 'objet' && !surUnePieceDArmure(f) ? f.objet.id : f.genre)), restent: (hull.postes ?? []).map((p) => p.item.uid) };
     };
     expect(perdue(['baliste-de-fixture', 'canon-de-fixture', 'pierrier-de-fixture'], 1)).toEqual({ faits: ['canon-de-fixture'], restent: ['p0', 'p2'] });
@@ -100,7 +100,7 @@ describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
     const { hull, chef } = setup();
     const autre = poste('canon-de-fixture', 2, ['chef']);
     chef.mannedPoste = autre; // le chef sert un AUTRE poste
-    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0, catalogue: cat }); // retire `poste` (p1)
+    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], catalogue: cat }); // retire `poste` (p1)
     expect(chef.mannedPoste).toBe(autre); // intact : il ne servait pas le poste perdu
     expect(chef.weapons.find((w) => w.uid === 'p1')).toBeDefined();
   });
@@ -119,7 +119,7 @@ const detachTest: ShipCrewHit = {
 };
 
 /** Coup à l'équipage SANS jet (MSRC 07 l.82 « les échardes infligent +5 Dégâts ») — la conséquence est
- *  CERTAINE, c'est le seul cas où `applyCrewHit` applique encore quelque chose. */
+ *  CERTAINE, rendue à la porte. */
 const echardes: ShipCrewHit = { crewTarget: { stations: ['avirons'] }, ops: [{ op: 'wounds', amount: 5, ignoreTB: false, ignoreAP: false }] };
 
 /**
@@ -135,17 +135,17 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () 
   it('l’équipage du poste est DÉSIGNÉ et le nœud RENDU — rien n’est appliqué, rien n’est jeté', () => {
     const { hull } = hullWith(['m1']);
     const m1 = sailor('m1');
-    const out = applyCrewHit(hull, [m1], detachTest, undefined, aucunDe, idsDeTest, null, cat);
+    const out = applyCrewHit(hull, [m1], detachTest, undefined, cat);
     expect(out.victims).toEqual(['m1']);
     expect(out.testFlow).toBe(detachTest.test); // le nœud AUTHORÉ part tel quel à la porte
-    expect(out.applique).toEqual([]);           // aucune conséquence : l'issue n'est pas encore jouée
+    expect(out.ops, 'l’épreuve porte seule la conséquence').toEqual([]);
     expect(m1.wounds.current).toBe(13);
   });
 
   it('le poste touché est celui que le dé désigne parmi les seuls canons (MDG 13 l.763)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [poste('pierrier-de-fixture', 0, ['pierrier']), poste('canon-de-fixture', 1, ['m1']), poste('canon-de-fixture', 2, ['m2'])] });
     const crew = ['pierrier', 'm1', 'm2'].map((id) => sailor(id));
-    const vises = (de: number | undefined) => applyCrewHit(hull, crew, detachTest, de, aucunDe, idsDeTest, null, cat).victims;
+    const vises = (de: number | undefined) => applyCrewHit(hull, crew, detachTest, de === undefined ? undefined : new Map([['equipage.poste', de]]), cat).victims;
     expect(vises(1)).toEqual(['m1']);
     expect(vises(2)).toEqual(['m2']);
     expect(() => vises(undefined), 'deux canons sans dé : anomalie nommée').toThrow('dé du poste touché');
@@ -153,26 +153,27 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () 
 
   it('sans canon, personne n’est touché, même aux autres pièces (MDG 13 l.763)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [poste('pierrier-de-fixture', 0, ['m1']), poste('baliste-de-fixture', 1, ['m2'])] });
-    expect(applyCrewHit(hull, [sailor('m1'), sailor('m2')], detachTest, undefined, aucunDe, idsDeTest, null, cat).victims).toEqual([]);
+    expect(applyCrewHit(hull, [sailor('m1'), sailor('m2')], detachTest, undefined, cat).victims).toEqual([]);
   });
 
   it('coque sans poste → personne de visé (rien à détacher)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [] });
-    expect(applyCrewHit(hull, [], detachTest, undefined, aucunDe, idsDeTest, null, cat).victims).toEqual([]);
+    expect(applyCrewHit(hull, [], detachTest, undefined, cat).victims).toEqual([]);
   });
 
   it('servants déjà hors de combat (mort / 0 PB) ignorés', () => {
     const { hull } = hullWith(['mort', 'ko']);
     const mort = sailor('mort', { dead: true });
     const ko = sailor('ko', { wounds: blessuresDeBase(13, 0) });
-    expect(applyCrewHit(hull, [mort, ko], detachTest, undefined, aucunDe, idsDeTest, null, cat).victims).toEqual([]);
+    expect(applyCrewHit(hull, [mort, ko], detachTest, undefined, cat).victims).toEqual([]);
   });
 
-  it('coup CERTAIN (`ops`, MSRC 07 l.82) : appliqué sur place au rameur ÉPINGLÉ, aucun nœud à ouvrir', () => {
+  it('coup CERTAIN (`ops`, MSRC 07 l.82) : ses ops sont rendues pour le rameur ÉPINGLÉ, aucun nœud à ouvrir', () => {
     const m1 = sailor('m1', { station: 'avirons' });
-    const out = applyCrewHit({ id: 'hull', creatureId: 'barque-fluviale' } as unknown as Combatant, [m1], echardes, undefined, aucunDe, idsDeTest, null);
+    const out = applyCrewHit({ id: 'hull', creatureId: 'barque-fluviale' } as unknown as Combatant, [m1], echardes, undefined);
     expect(out.testFlow).toBeUndefined();
     expect(out.victims).toEqual(['m1']);
-    expect(m1.wounds.current).toBe(13 - (5 - 3)); // 5 − BE(3) − PA(0) = 2 PB perdus
+    expect(out.ops).toBe(echardes.ops);
+    expect(m1.wounds.current, 'le noyau les joue par la porte').toBe(13);
   });
 });

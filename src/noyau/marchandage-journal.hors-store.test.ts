@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { journalDepuis, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
@@ -130,14 +130,14 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const H = marchandeur(45);
     const [, autre] = tousLesHerosDeScenario(idsDeTest);
     auPortDeTest(get, set, [H, autre]);
-    const j0 = get().journal.length;
+    const j0 = get().lignesAuJournal;
     acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20);
     const de = deDuMarchandeur(marchander(get), 3);
     poserLeDeDuMarchandeur(get, de);
     get().jetValider('cascade');
     reprendre();
     draineCascadeDifferee(get, reprendre);
-    const entrees = get().journal.slice(j0);
+    const entrees = journalDepuis(get(), j0);
     const [prix] = faitsDePrix(entrees);
     expect(prix).toMatchObject({ sens: 'achat', valeur: -10 });
     const { de: avant, vers } = garanti(prix.prix, 'achat', 'prix conclu');
@@ -155,14 +155,14 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
   it('vente au port : le fait de prix, puis le chargement vendu et l’argent que le Marchandage conclut', () => {
     const H = marchandeur(45);
     auPortDeTest(get, set, [H]);
-    const j0 = get().journal.length;
+    const j0 = get().lignesAuJournal;
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     ouvrirLeMarchandageDeVente(get, reprendre, 10, 100);
     poserLeDeDuMarchandeur(get, 1);
     get().jetValider('cascade');
     reprendre();
     draineCascadeDifferee(get, reprendre);
-    const entrees = get().journal.slice(j0);
+    const entrees = journalDepuis(get(), j0);
     const [prix] = faitsDePrix(entrees);
     expect(prix).toMatchObject({ sens: 'vente', valeur: 20 });
     const { de: avant, vers } = garanti(prix.prix, 'vente', 'prix conclu');
@@ -185,15 +185,15 @@ describe('Négoce de cargaison à la halle — la vente rend ses biens, puis son
     const H = marchandeur(45);
     const [, autre] = tousLesHerosDeScenario(idsDeTest);
     aLaHalleDeTest(get, set, [H, autre]);
-    const j0 = get().journal.length;
+    const j0 = get().lignesAuJournal;
     vendreALaHalle(get, set, 'lot-2');
     ouvrirLeMarchandageDeVente(get, reprendre, 10, 100);
     poserLeDeDuMarchandeur(get, 1);
     get().jetValider('cascade');
     reprendre();
     draineCascadeDifferee(get, reprendre);
-    const entrees = get().journal.slice(j0).filter((e) => e.sorte === 'fait' && e.fait.genre !== 'prix');
-    const [prix] = faitsDePrix(get().journal.slice(j0));
+    const entrees = journalDepuis(get(), j0).filter((e) => e.sorte === 'fait' && e.fait.genre !== 'prix');
+    const [prix] = faitsDePrix(journalDepuis(get(), j0));
     const vers = toBrass(garanti(prix.prix, 'vente', 'prix conclu').vers);
     const cat = get().catalogue;
     const convoi = garanti(get().possessions.find((p) => p.uid === CONVOI_DE_TEST), CONVOI_DE_TEST, 'convoi de la halle');
@@ -226,13 +226,13 @@ describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix
     it(`${marche.nom} : Marchandage perdu, la bourse un écu sous le prix plein — exactement un fait de prix, +10 % à l’achat`, () => {
       marche.poser(marchandeur(45));
       payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - (marche.plein() - PA_PER_CO)), { motif: 'perte' });
-      const j0 = get().journal.length;
+      const j0 = get().lignesAuJournal;
       marche.acheter();
       poserLeDeDuMarchandeur(get, 100);
       get().jetValider('cascade');
       reprendre();
       draineCascadeDifferee(get, reprendre);
-      expect(faitsDePrix(get().journal.slice(j0))).toEqual([expect.objectContaining({ sens: 'achat', valeur: 10 })]);
+      expect(faitsDePrix(journalDepuis(get(), j0))).toEqual([expect.objectContaining({ sens: 'achat', valeur: 10 })]);
     });
   }
 });
@@ -260,12 +260,12 @@ describe('Billet marchandé — son prix n’a qu’une voix, le paiement du pas
     creditBourse(get, set, H.id, { gold: 50, silver: 0, brass: 0 });
     lesDesA(1, 95, () => ouvrirMarchandage(get, set, { kind: 'billet', routeId: 'r', vehicule: 'diligence', depuis: lieuDeTest('A'), titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 45 }, get().party));
     expect(validerLeMarchandage(get, reprendre, 5).filter((e) => e.sorte === 'fait' || e.sorte === 'mefiance')).toEqual([]);
-    const j0 = get().journal.length;
+    const j0 = get().lignesAuJournal;
     const avant = toBrass(partyMoneyTotal(get));
     get().partirEnVoyage('r', 'diligence');
     const paye = avant - toBrass(partyMoneyTotal(get));
     expect(paye, 'billet plein de 48 sous marchandé').toBeLessThan(48);
-    expect(get().journal.slice(j0).map(redigerLEntree)).toEqual([
+    expect(journalDepuis(get(), j0).map(redigerLEntree)).toEqual([
       redigerLEntree(entreeDeFait(H, faitDArgent(H, -paye), { libelle: t('tour.journal.passage') })),
       redigerLEntree(entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: { id: lieuDeTest('B'), nom: 'B' }, distance: { valeur: 100, unite: 'km' }, moyen: { mode: 'diligence' } })),
     ]);
@@ -279,10 +279,10 @@ describe('Passage payé — un fait d’argent par part débitée, à la source 
     drainGroup(get, set, partyMoneyTotal(get));
     creditBourse(get, set, A.id, fromBrass(10));
     creditBourse(get, set, B.id, { gold: 1, silver: 0, brass: 0 });
-    const j0 = get().journal.length;
+    const j0 = get().lignesAuJournal;
     get().partirEnVoyage('r', 'diligence');
     const source = { libelle: t('tour.journal.passage') };
-    expect(get().journal.slice(j0)).toEqual([
+    expect(journalDepuis(get(), j0)).toEqual([
       entreeDeFait(A, faitDArgent(A, -10), source),
       entreeDeFait(B, faitDArgent(B, -86), source),
       entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: { id: lieuDeTest('B'), nom: 'B' }, distance: { valeur: 100, unite: 'km' }, moyen: { mode: 'diligence' } }),

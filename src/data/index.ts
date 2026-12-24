@@ -160,8 +160,11 @@ import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as generateursDef from './schemas/defs/generateurs';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as artefactsDef from './schemas/defs/artefacts';
+import type * as astresDef from './schemas/defs/astres';
 import type * as jaugesDef from './schemas/defs/jauges';
 import type * as contactsDef from './schemas/defs/contacts';
+import type * as motivationsDef from './schemas/defs/motivations';
+import type * as sortesDAmbitionDef from './schemas/defs/sortesDAmbition';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -287,8 +290,11 @@ import profilsDeVoyageJson from './profils-de-voyage.json';
 import generateursJson from './generateurs.json';
 import croissancesJson from './croissances.json';
 import artefactsJson from './artefacts.json';
+import astresJson from './astres.json';
 import jaugesJson from './jauges.json';
 import contactsJson from './contacts.json';
+import motivationsJson from './motivations.json';
+import sortesDAmbitionJson from './sortesDAmbition.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -460,6 +466,10 @@ const STAKE_ENTRY_POOLS = {
   regles: (id) => regles.some((r) => r.id === id),
   actions: (id) => findActionById(id) !== undefined,
   activities: (id) => ACTIVITIES.some((a) => a.id === id),
+  // L'acte d'une Motivation (`motivations.json`, source `motivation`) : sa fiche porte la règle. LDB 05 l.431-443
+  motivations: (id) => motivations.some((m) => m.id === id),
+  sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
+  jauges: (id) => jauges.some((j) => j.id === id),
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
@@ -473,6 +483,8 @@ const STAKE_ENTRY_POOLS = {
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
+  // Le temps d'Étape qui porte l'épreuve de traversée (`epreuve`) : le foyer de son enjeu. EDOC 08 l.86 ; LSS 35 l.65
+  weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
   stations: (id) => !!findStation(id),
@@ -518,8 +530,8 @@ function stakeEntry(key: StakeKey): { text?: string; rule?: { category: string; 
   const lu = texteDeLEnjeu(key, catalogueDuProcessus());
   if (!lu) return undefined;
   const text = lu.texte !== undefined ? { text: lu.texte } : {};
-  // MÉTÉO : la condition ne nomme aucun foyer.
-  if (key.dataset === 'meteo') return text;
+  // MÉTÉO : la condition `key.kind` est le foyer de la règle.
+  if (key.dataset === 'meteo') return { ...text, rule: { category: 'weatherConditions', id: key.kind } };
   // RÉCUPÉRATION d'un État : l'État `key.kind` est le foyer de la règle.
   if (key.dataset === 'etat') return { ...text, rule: { category: 'etats', id: key.kind } };
   if (key.dataset === 'activite') {
@@ -1165,10 +1177,17 @@ export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
 export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
+/** Les astres d'où un objet magique tire sa puissance (`astres.json`, MyEdO/game#738). */
+export const astres = datasetDe<typeof astresDef>(astresJson);
 /** Les jauges nommées (`jauges.json`). */
 export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
 /** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */
 export const contacts = datasetDe<typeof contactsDef>(contactsJson);
+
+/** Les Motivations (`motivations.json`). LDB 05 l.431-443 */
+export const motivations = datasetDe<typeof motivationsDef>(motivationsJson);
+/** Les sortes d'Ambition (`sortesDAmbition.json`). LDB 05 l.793-841 ; CRB 017 l.13-25, l.68-70 */
+export const sortesDAmbition = datasetDe<typeof sortesDAmbitionDef>(sortesDAmbitionJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */
@@ -1215,7 +1234,7 @@ export const tableDeTalents = (table: TirageDeTalents['table']) => creationSousC
  *  Codex (`setDataset`), même référence. */
 export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>(carrieresAleatoiresJson);
 /** LDB 05 l.210-214 ; MDG 09 l.9 */
-export function tableDeCarrieres(colonne: string, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
+export function tableDeCarrieres(colonne: string | undefined, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
   return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
 }
 /** ADE I 07 l.9-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */

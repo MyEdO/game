@@ -14,7 +14,6 @@ import { placeCombatant } from './monde/spawn';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { skillDRBonus } from '../engine/ops';
 import { bonus } from '../engine/characteristics';
-import { makeRNG } from '../engine/dice';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
@@ -96,7 +95,7 @@ describe('Régénération pourrie — le dé du Trait divisé, ses seuils au dé
   const regenerer = (traits: Combatant['traits'], n: number, blessures = 5) => {
     const troll = combat(traits, { kind: 'heros', wounds: blessuresDeBase(30, blessures), criticalWounds: 1, traumas: [{ uid: 'f', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG', kind: 'fracture' }] });
     setCadence('manuel');
-    fireTriggers(get, troll, 'onRoundStart', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(get, troll, 'onRoundStart', { set: banc.setState });
     draineEtapes(get, 50, poseSurDeNonTombe(n));
     return { soin: relu('t').wounds.current - blessures, critiques: relu('t').criticalWounds ?? 0 };
   };
@@ -120,7 +119,7 @@ describe('Pas une butte — Furtif tant que le Troll n’a ni bougé ni agi (TT 
   const discretion = (c: Combatant) => skillDRBonus(c, { id: 'discretion' }, undefined, CAT);
   const ouvrir = (traits: Combatant['traits']) => {
     const troll = combat(traits);
-    fireTriggers(get, troll, 'onCombatStart', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(get, troll, 'onCombatStart', { set: banc.setState });
     return relu('t');
   };
   const finirLeTour = (budget: { movementUsed?: number; acted?: boolean }) => {
@@ -157,8 +156,8 @@ describe('Sage des eaux — Stupide hors de l’eau seulement (TT 10 l.227)', ()
   const debutDeRound = (ici: { x: number; y: number }) => {
     const sorciere = combat([{ id: 'aquatique-de-test' }, { id: 'sage-de-test' }]);
     placeCombatant(sorciere, SCENE, ici, CAT);
-    fireTriggers(get, sorciere, 'onCombatStart', { rng: makeRNG(1), set: banc.setState });
-    fireTriggers(get, relu('t'), 'onRoundStart', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(get, sorciere, 'onCombatStart', { set: banc.setState });
+    fireTriggers(get, relu('t'), 'onRoundStart', { set: banc.setState });
     return get().pendingLogQueue.flatMap(({ entree }) => {
       const sujet = entree.sorte === 'jet' ? entree.camp.sujet : undefined;
       return sujet && 'teste' in sujet && sujet.precision?.entite?.id === 'stupide' ? [sujet.teste] : [];

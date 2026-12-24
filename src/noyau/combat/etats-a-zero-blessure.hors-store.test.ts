@@ -4,11 +4,11 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
 import { applyAttackResult, applyOups } from '../combatFlow';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
-import { draineCascade } from '../cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { applyOps, cleDeDe } from '../../engine/ops';
 import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { deDeLaPartie, desDuTest, deSelonLaPlage } from '../../engine/dice.testkit';
+import { deDeLaPartie, deSelonLaPlage } from '../../engine/dice.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
@@ -89,7 +89,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     g.station = 'greement' as never;
     const coque = combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
-    expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque, des }).map(donneeDe))
+    expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { auteurId: null, idNeuf: idsDeTest, hull: coque, des }).map(donneeDe))
       .toEqual([
         { genre: 'chute', cible: g.id, camp: 'hostile', valeur: 6, table: { id: 'tomberDuGreement' } },
         faitDePerte(g.id, 3, { pa: 'ignores', be: 'deduit' }),
@@ -162,6 +162,7 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
     banc.getState().jetLancer('chirurgie');
     banc.getState().jetImposerLeResultat('chirurgie', 85); // la cible manquée
     banc.getState().jetValider('chirurgie');
+    expect(avanceEtapeCascade(banc.getState)).toBe('blessuresDeChirurgie');
     expect(banc.getState().party.find((c) => c.id === 'p')!.conditions.find((c) => c.id === 'hemorragique')?.value, '1 porté, 1 de la passe, 2 de la Blessure critique').toBe(4);
     expect(banc.getState().journal.slice(1).map(donneeDe), 'après la ligne du dé imposé : la passe, ses États, la Critique de l’excédent (corps, 50), le Round').toEqual([
       { sorte: 'etendu', test: 'chirurgie', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 7 },

@@ -1,3 +1,4 @@
+import { offresDuLot } from './etalLotFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -53,7 +54,7 @@ const CARRIER_ID = 'convoi-1';
  *  POSSESSIONS #617/#618) — `launchAtA` le pose après `chargerLeProjet` (le registre est vidé+re-semé au
  *  démarrage de scène, `lancerLaScene`/`seedStartingPossessions`). */
 function trader(): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', motivation: 'x', seed: 11, id: 't-artur' });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 't-artur' });
   h.characteristics = { ...h.characteristics, Fel: 60 } as Combatant['characteristics'];
   skill(h, 'ragot', 60);
   skill(h, 'marchandage', 60);
@@ -220,6 +221,37 @@ describe('#3387 — la rumeur commerciale se joue en Ragot Complexe (MSRC 13 l.1
     const st = get().pendingCascade!.participants[0];
     expect(st.difficulty).toBe('complexe');
     expect(st.target).toBe(st.base! - 10);
+  });
+});
+
+describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
+  it('la halle rouverte le même jour rend l’étal laissé, sans dé ni Ragot ; le lendemain, ses dés retombent', () => {
+    launchAtA();
+    seedBattleRng(7);
+    ouvrirLeMarche(get, set);
+    get().jetValider('etalLot');
+    draineCascade(get);
+    const etal = get().landMarket!;
+    set({ landMarket: { ...etal, offers: etal.offers.slice(1) } });
+    get().fenetreFermer('marcheDeTerre');
+    expect(get().landMarket).toBeNull();
+    ouvrirLeMarche(get, set);
+    expect(get().pendingEtalLot).toBeNull();
+    expect(get().pendingCascade).toBeNull();
+    expect(get().landMarket).toEqual({ ...etal, offers: etal.offers.slice(1) });
+    get().fenetreFermer('marcheDeTerre');
+    set({ etalsDuJour: get().etalsDuJour.map((e) => ({ ...e, jour: e.jour - 1 })) });
+    ouvrirLeMarche(get, set);
+    expect(get().pendingEtalLot).not.toBeNull();
+  });
+
+  it('la fenêtre des dés dit ce qu’ils mettent à l’étal, et la validation pose cet étal', () => {
+    launchAtA();
+    seedBattleRng(7);
+    ouvrirLeMarche(get, set);
+    const dites = offresDuLot(get());
+    get().jetValider('etalLot');
+    expect(dites).toEqual(get().landMarket!.offers);
   });
 });
 

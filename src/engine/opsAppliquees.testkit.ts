@@ -4,7 +4,7 @@
  * la pose. Partagée par le contrat du moteur (`fait-d-effet.test.ts`) et celui de la rédaction de l'hôte
  * (`src/hote/effet-nomme-a-l-ecran.hors-store.test.ts`).
  */
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { type GameOp, type OpsCtx } from './ops';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { deitySkills, priestCult } from './magic';
@@ -15,6 +15,7 @@ import type { TriggeredEffect } from './flowCore';
 import type { Combatant, ItemInstance } from './types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { issueDeMarge } from './issueDeTest';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 /** Un fait `effet` attendu : son op appliquée, son sens, sa durée et l'arme qu'elle vise. */
 interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait; arme?: ObjetTenu }
@@ -36,10 +37,10 @@ export const porteurDeLaMatrice = (over: SurchargeDeCombattant = {}): Combatant 
 
 /** Joue le cas `cas` sur un porteur neuf : le porteur après la pose, et ce que l'application a rendu. */
 export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Applique } {
-  const porteur = porteurDeLaMatrice(cas.porteur);
-  const sortie = applyOps(porteur, cas.ops, {
-    rng: desEnSuite([1], { boucle: true }), idNeuf: () => 'neuf', auteurId: null, label: 'Sort de test', source: SOURCE, now: 0, ...cas.ctx,
-  });
+  const porteur = porteurDeLaMatrice(structuredClone(cas.porteur));
+  const sortie = opsAuxDes(porteur, cas.ops, {
+    idNeuf: () => 'neuf', auteurId: null, label: 'Sort de test', source: SOURCE, now: 0, ...cas.ctx,
+  }, desEnSuite([1], { boucle: true }));
   return { porteur, sortie };
 }
 
@@ -71,6 +72,8 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'corruptionExposure (abri)', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'corruptionExposure', easeSteps: 2 }], attendus: () => unique({ op: 'corruptionExposure', easeSteps: 2 }, { rounds: 3 }) },
   { nom: 'castPenalty', ops: [{ op: 'castPenalty', mod: -10, rounds: 4 }], attendus: () => unique({ op: 'castPenalty', mod: -10 }, { rounds: 4 }) },
   { nom: 'statusMod', ops: [{ op: 'statusMod', amount: -1 }], attendus: () => unique({ op: 'statusMod', amount: -1 }) },
+  { nom: 'dette', ops: [{ op: 'dette', montant: 30 }], attendus: () => unique({ op: 'dette', montant: 30 }) },
+  { nom: 'identiteDEmprunt', ops: [{ op: 'identiteDEmprunt', statut: { tier: 'or', standing: 1 } } as never], attendus: () => unique({ op: 'identiteDEmprunt', statut: { tier: 'or', standing: 1 } } as never) },
   { nom: 'grantReverseToken', ops: [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }], attendus: () => unique({ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }) },
   { nom: 'indiceMod', porteur: { traits: [{ id: 'demoniaque', value: 8 }] }, ops: [{ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: { dice: { n: 1, sides: 10 } }, max: 10, durationRounds: 1 }], attendus: () => unique({ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: 1, max: 10 }, { rounds: 1 }) },
   { nom: 'grantTrait', ops: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, durationRounds: 7 }], attendus: () => unique({ op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { rounds: 7 }) },
@@ -132,6 +135,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: (c) => deitySkills(priestCult(c)).map((id) => ({ op: { op: 'skillMod', skill: { id }, mod: -10 }, duree: { minutes: 60 } })),
   },
   { nom: 'skillDRBonus (Compétence)', ops: [{ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }], attendus: () => unique({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }) },
+  { nom: 'skillDRBonus à durée propre', ops: [{ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1, durationHours: 2 }], attendus: () => unique({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }, { minutes: 120 }) },
   { nom: 'skillDRBonus (type de Test)', ops: [{ op: 'skillDRBonus', testType: { id: 'progression' }, bonus: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'skillDRBonus', testType: { id: 'progression' }, bonus: 4 }) },
   { nom: 'crewTestMod', ops: [{ op: 'crewTestMod', mod: 10 }], attendus: () => unique({ op: 'crewTestMod', mod: 10 }) },
   { nom: 'light', ctx: { defaultUntilTime: 10 }, ops: [{ op: 'light', radiusM: 10 }], attendus: () => unique({ op: 'light', radiusM: 10 }, { minutes: 10 }) },
@@ -142,6 +146,12 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'senseLoss', ops: [{ op: 'senseLoss', sense: 'vue' }], attendus: () => unique({ op: 'senseLoss', sense: 'vue' }) },
   { nom: 'loseTurn', ops: [{ op: 'loseTurn', what: 'action' }], attendus: () => unique({ op: 'loseTurn', what: 'action' }) },
   { nom: 'premierEvite', ctx: { now: 600 }, ops: [{ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }], attendus: () => unique({ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }, { minutes: 840 }) },
+  { nom: 'premierEvite sous une durée', ctx: { now: 600, defaultUntilTime: 900 }, ops: [{ op: 'premierEvite', quoi: 'testDePsy', psych: { id: 'peur' }, periode: 'jour' }], attendus: () => unique({ op: 'premierEvite', quoi: 'testDePsy', psych: { id: 'peur' }, periode: 'jour' }, { minutes: 300 }) },
+  { nom: 'severiteSubie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'severiteSubie', amount: 20 }], attendus: () => unique({ op: 'severiteSubie', amount: 20 }, { rounds: 3 }) },
+  { nom: 'gainMultiplie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }], attendus: () => unique({ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }, { rounds: 3 }) },
+  { nom: 'psychDevient', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }], attendus: () => unique({ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }, { rounds: 3 }) },
+  { nom: 'reserveFermee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'reserveFermee', reserve: 'fortune' }], attendus: () => unique({ op: 'reserveFermee', reserve: 'fortune' }, { rounds: 3 }) },
+  { nom: 'detourneDuLanceur', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'detourneDuLanceur' }], attendus: () => unique({ op: 'detourneDuLanceur' }, { rounds: 3 }) },
   { nom: 'incomingAttackMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }], attendus: () => unique({ op: 'incomingAttackMod', mode: 'melee', amount: -10 }, { rounds: 3 }) },
   {
     nom: 'aura', ops: [{ op: 'aura', rangeChar: 'force-mentale', affects: 'ennemis', passive: [{ op: 'testMod', amount: -10 }] }],
@@ -153,6 +163,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     nom: 'effetDurable puis sa levée', ops: [{ op: 'effetDurable', effet: 'accuse-de-sorcellerie' }, { op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' }],
     attendus: () => [{ op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' } }, { op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' }, valeur: -1 }],
   },
+  { nom: 'premierCoupAmorti', ops: [{ op: 'premierCoupAmorti', durationHours: 2 }], attendus: () => unique({ op: 'premierCoupAmorti' }, { minutes: 120 }) },
   { nom: 'maladresseIgnoree', ops: [{ op: 'maladresseIgnoree' }], attendus: () => unique({ op: 'maladresseIgnoree' }) },
   { nom: 'expertTrouve', ops: [{ op: 'expertTrouve' }], attendus: () => unique({ op: 'expertTrouve' }) },
   {

@@ -90,6 +90,7 @@ import {
   D,
   E,
   ENTREES,
+  REGLES,
   JEU,
   JEU_D_UN_JOUR,
   LIEUX,
@@ -418,6 +419,23 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
+  it('Conscience professionnelle allumée, chaque recrue de départ tire la sienne, le chef et la créature exceptés, et l’effectif est complet (AA 09 l.450-471)', () => {
+    const recrue = CONQUERANTS.recrues[0];
+    const bande = { ...CONQUERANTS, effectif: 12, recrues: [...Array.from({ length: 11 }, () => recrue), { fiche: { ref: 'gor' as never } }] };
+    const o = lancerSur(carteDeDepart('bande'), jeuAuxProfils({ bande }), { 'conscience-professionnelle': true });
+    try {
+      const s = o.partie.etat();
+      const bandes = s.compagnies.filter((c) => c.pilotage).map(({ id }) => effectifDeLaCompagnie(s, id));
+      expect(bandes.map((b) => b.length)).toEqual([12, 12, 12]);
+      for (const [chef, ...suite] of bandes) {
+        expect(chef.conscience).toBeUndefined();
+        expect(suite.map((h) => [h.career !== undefined, h.conscience !== undefined])).toEqual(suite.map((h) => [h.career !== undefined, h.career !== undefined]));
+      }
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('une partie neuve pose les compagnies de départ de sa carte, posées, ralliées, pilotées et nées à leur effectif, aux mêmes ids et aux mêmes recrues à même graine ; une save rouverte ne les recrée pas', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
     const lancer = () => ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDeDepart('recruteurs'), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
@@ -518,7 +536,7 @@ const carteDuChemin = (km: number): WorldMap => ({
 /** La partie lancée sur la carte `carte`, le groupe vide, sous les règles maison `regles`. */
 const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU, regles: Record<string, unknown> = {}) => {
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles: { ...REGLES, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 };
 
 /** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements`
@@ -1671,6 +1689,25 @@ describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
       expect(visee(true, 'sage', ['l1', 'l2']), `${but} : clos, deux contre un`).toBe(D);
       expect(visee(true, 'waaagh', ['l1']), `${but} : clos, sans seuil`).toBe(D);
     }
+  });
+
+  it('une machine de siège que ses hommes servent lui ouvre le lieu clos à force égale ; sans la moitié de l’équipe, non (MyEdO/game#7632)', () => {
+    const sage = auxButs({ conquerir: 1 }, 12);
+    const profils = jeuAuxProfils({ sage: { ...sage, ordres: { ...sage.ordres!, rapportMin: 2 / 3 } } });
+    const visee = (hommes: number) => {
+      const o = lancerALEnceinte(undefined, profils);
+      try {
+        for (let i = 0; i < hommes; i++) poser(o, `Garde ${i}`, `g${i}`, D, GUILDE, false);
+        const membres = Array.from({ length: hommes }, (_, i) => `l${i}`);
+        const c = poserSous(o, 'Ligue', membres, E, LIGUE, 'sage');
+        const sans = choixDeLIA(o, c).motif?.cible.lieu;
+        o.partie.etat().ajouterLaPossession({ nature: 'engin', trappingId: 'belier-ade2', ownerId: 'l0', location: { kind: 'avec-son-proprietaire' }, items: [] });
+        return [sans, choixDeLIA(o, c).motif?.cible.lieu].map((l) => l === D);
+      } finally {
+        o.partie.fermer();
+      }
+    };
+    expect([visee(2), visee(3)]).toEqual([[false, false], [false, true]]);
   });
 });
 
@@ -2866,7 +2903,8 @@ describe('les causes du tour (MyEdO/game#7008)', () => {
       expect(etat.journal.some((e) => e.sorte === 'tour' && e.fait.genre === 'ordre' && e.fait.numero === 1), 'l’ordre a quitté la fenêtre').toBe(false);
       expect(remonter(p, arrivee).map((f) => f.genre)).toEqual(['arrivee', 'depart', 'ordre']);
     };
-    for (let tour = 0; tour < 20 && o.partie.etat().lignesAuJournal - rangDeLOrdre(o) <= 100; tour++) jouerLeTourDeCampagne(o, JEU);
+    const ordreEnVue = () => o.partie.etat().journal.some((e) => e.sorte === 'tour' && e.fait.genre === 'ordre' && e.fait.numero === 1);
+    for (let tour = 0; tour < 100 && ordreEnVue(); tour++) jouerLeTourDeCampagne(o, JEU);
     horsFenetre(o);
     const archive = o.partie.etat().faitsDuTour;
     const r = rouvertAvec(o, (h) => h);
@@ -2957,7 +2995,7 @@ const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants'
   })),
 });
 /** L'Ambition de groupe `id`, à long terme, à ses étapes `etapes`. */
-const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, groupe: 'ambitionLongue', etapes });
+const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, sorte: { id: 'ambition-de-groupe-longue' }, etapes });
 /** Une étape `id` qui ne se solde pas, à la conduite `conduite`. */
 const etape = (id: string, conduite?: Ambition['etapes'][number]['conduite']): Ambition['etapes'][number] =>
   ({ id, desc: `Étape ${id}.`, quand: { kind: 'flag', expr: 'jamais' }, ...(conduite ? { conduite } : {}) });
@@ -2982,7 +3020,7 @@ describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO
 
   it('l’ouverture refuse une Ambition de départ inconnue, personnelle, ou donnée sous un profil sans ordres', () => {
     const { ordres: _ordres, ...sansOrdres } = CONQUERANTS;
-    const personnelle: Ambition = { id: 'perso', titre: 'Ambition perso', desc: 'Ambition perso.', etapes: [etape('perso-1')] };
+    const personnelle: Ambition = { id: 'perso', titre: 'Ambition perso', desc: 'Ambition perso.', sorte: { id: 'ambition-longue' }, etapes: [etape('perso-1')] };
     const groupe = deGroupe('groupe', [etape('groupe-1', { but: 'explorer' })]);
     const refus = (motif: string, ambition: string) => ({ motif, lieu: 'Lieu 4', compagnie: 'Ligue 1', ambition });
     for (const [carteDuCas, attendu, jeuOuvert] of [

@@ -128,7 +128,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
   it('au combat, il lit la colonne et les Critiques de sa voie, et manœuvre à la Compétence de sa propulsion', () => {
     const coque = nacelle();
     expect(rigDuNavire(entreeDe('vehicles', NACELLE, CAT)!, CAT)).toBe('mixte');
-    expect(tableDeLaCoque(coque, null, CAT)?.id).toBe('navire');
+    expect(tableDeLaCoque(coque, CAT)?.id).toBe('navire');
     expect(shipManeuverParams(coque, CANAL, CAT)).toMatchObject({ baseM: 7, competence: { id: 'escalade' }, propulsionBloquee: false });
   });
 

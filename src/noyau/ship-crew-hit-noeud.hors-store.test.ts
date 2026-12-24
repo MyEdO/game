@@ -17,13 +17,10 @@
  *     catégorie Codex des rangées de coque.
  */
 import { elanFixe } from '../engine/elan.testkit';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 
 import { applyCrewHit, lireCritiqueDeNavire } from '../engine/shipCritical';
 import { spellOps } from '../engine/flowCore';
-import { aucunDe, desDuTest } from '../engine/dice.testkit';
-import { faitsDe } from '../engine/faits';
 import { hydratePoste } from '../engine/items';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import type { Combatant, ShipPoste } from '../engine/types';
@@ -72,7 +69,7 @@ const coqueAvecPostes = ([un, deux]: string[]): Combatant => combattantDeTest({
 describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#1657 B2c)', () => {
   it('les porteurs sont LUS par la grammaire partagée, et chacun dit ce qu’il est', () => {
     const tous = coups();
-    expect(tous.length, 'la sonde mesure quelque chose').toBe(16);
+    expect(tous.length, 'la sonde mesure quelque chose').toBe(19);
     expect(tous.filter((c) => c.hit.test).map((c) => c.id)).toEqual([
       // Les CINQ rangées du gréement MDG (l.711/l.714/l.715/l.717/l.718) : « sous peine de tomber »
       // — leur échec fait CHUTER (op `fall`, hauteur au livre l.684), #1657 B3-2b-c.
@@ -82,8 +79,8 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
       'greement-fluvial', 'superstructure-fluvial',
     ]);
     // Aucun Test appelé par le livre → pas de nœud : MSRC 07 l.82 « les échardes infligent +5 Dégâts
-    // aux rameurs », MSRC 07 l.86 « … au timonier ».
-    expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['rames-fluvial', 'gouvernail-fluvial']);
+    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347.
+    expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['rames-fluvial', 'gouvernail-fluvial', 'vehicule-renverse', 'siege-ou-chargement-troue', 'brancard-brise']);
 
     for (const { fichier, id, hit } of tous) {
       expect(Boolean(hit.test) !== Boolean(hit.ops), `${fichier}/${id} : XOR test ⊕ ops rompu`).toBe(true);
@@ -133,20 +130,21 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       // Chaque marin est ÉPINGLÉ à la station/au rôle que la rangée vise : la désignation se mesure
       // sur l'épinglage RÉEL, jamais sur une inférence (MDG 13 l.680, MSRC 07 l.78/l.82/l.86/l.94).
       const cible = hit.crewTarget;
-      const epingle = 'poste' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
+      const epingle = 'poste' in cible ? {} : 'occupants' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
       const equipage = ids.map((i) => Object.assign(sailor(i), epingle));
-      const attendues = 'poste' in cible ? ['m2'] : ids;
-      const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, 'poste' in cible ? 2 : undefined, hit.test ? aucunDe : desDuTest, idsDeTest, null, catalogue);
+      const designe = 'poste' in cible || ('occupants' in cible && cible.occupants === 'un');
+      const attendues = designe ? ['m2'] : ids;
+      const des = new Map(designe ? ['equipage.poste', 'equipage.occupant'].map((cle) => [cle, 2] as const) : []);
+      const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, des, catalogue);
 
       expect(out.victims, `${fichier}/${id} : victimes`).toEqual(attendues);
       if (hit.test) {
         expect(out.testFlow, `${fichier}/${id} : le nœud AUTHORÉ n’est pas rendu tel quel`).toBe(hit.test);
-        expect(out.applique, `${fichier}/${id} : une conséquence est appliquée avant la fenêtre`).toEqual([]);
-        expect(equipage.map((c) => c.wounds.current), `${fichier}/${id} : Blessures hors fenêtre`).toEqual([40, 40, 40]);
+        expect(out.ops, `${fichier}/${id} : une conséquence certaine double l’épreuve`).toEqual([]);
       } else {
-        // Coup CERTAIN (MSRC 07 l.82) : la conséquence tombe sur place, sans jet.
-        expect(faitsDe(out.applique).map((f) => f.cible), `${fichier}/${id}`).toEqual(attendues);
+        expect(out.ops, `${fichier}/${id} : la conséquence certaine n’est pas rendue telle quelle`).toBe(hit.ops);
       }
+      expect(equipage.map((c) => c.wounds.current), `${fichier}/${id} : Blessures hors de la porte`).toEqual([40, 40, 40]);
     }
   });
 

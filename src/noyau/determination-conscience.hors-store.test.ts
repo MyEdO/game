@@ -46,7 +46,7 @@ import { rule } from '../engine/policy';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
-import { desDuTest, desEnSuite } from '../engine/dice.testkit';
+import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 
@@ -277,7 +277,7 @@ describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille 
 describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (LDB 20 l.170 / LDB 16 l.117)', () => {
   it('Fièvre (Grave) : fenêtre d’HORLOGE, minutes prises à la règle maison', () => {
     const h = malade();
-    expect(fenetreDetermination(h, 'inconscient', 10_000, desDuTest)).toEqual({
+    expect(fenetreDetermination(h, 'inconscient', 10_000)).toEqual({
       scale: 'clock', until: 10_000 + (rule('maladie-conscience-determination-minutes') as number),
     });
   });
@@ -287,7 +287,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
   it('la règle maison PARAMÈTRE la fenêtre : à 7, la fenêtre dure 7 minutes', () => {
     const h = malade();
     reglerLaPartie('maladie-conscience-determination-minutes', 7);
-    expect(fenetreDetermination(h, 'inconscient', 10_000, desDuTest)).toEqual({ scale: 'clock', until: 10_007 });
+    expect(fenetreDetermination(h, 'inconscient', 10_000)).toEqual({ scale: 'clock', until: 10_007 });
   });
 
   /** Aucune op porteuse ne déclare de fenêtre → le DÉFAUT de LDB 16 l.117 (un Round), jamais un refus. */
@@ -295,7 +295,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
     const c = { id: 'x', label: 'Cobaye', conditions: [], activeEffects: [] } as unknown as Combatant;
     poserLEtat(c, 'sonne', 1, catalogueDuProcessus());
     projeterLesEtats(c, [{ ...c.conditions[0], derivedFrom: { stacks: 1, src: { category: 'symptoms', id: 'convulsions' } } }]);
-    expect(fenetreDetermination(c, 'sonne', 10_000, desDuTest)).toEqual({ scale: 'rounds', left: 1 });
+    expect(fenetreDetermination(c, 'sonne', 10_000)).toEqual({ scale: 'rounds', left: 1 });
   });
 
   /** LDB 20 l.188 : le Malaise déclare `resolveWindow: 'none'` → aucune fenêtre, la dépense est refusée. */
@@ -304,7 +304,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
       diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 5 })!] } as unknown as Combatant;
     syncDerivedConditions(c);
     expect(derivedStacks(c, 'extenue'), 'le Malaise ne porte pas l’Exténué').toBe(1);
-    expect(fenetreDetermination(c, 'extenue', 10_000, desDuTest)).toBeUndefined();
+    expect(fenetreDetermination(c, 'extenue', 10_000)).toBeUndefined();
     expect(raisonRefusDetermination(c, 'extenue')).toEqual({ motif: 'determinationSansFenetre', etat: { id: 'extenue' }, source: { category: 'symptoms', id: 'malaise' } });
   });
 });

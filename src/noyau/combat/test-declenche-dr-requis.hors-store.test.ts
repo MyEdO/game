@@ -110,7 +110,8 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
     const { E } = heroFaceAUnEnnemi(banc, testScene());
     E.characteristics.force = 80;
     const effet: TriggeredEffect = { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'test', test: BONUS, reussite: REUSSITE, echec: EMPTY_FLOW } as never };
-    applyTriggeredEffects(banc.getState, E, [effet], 'onRoundEnd', { rng: { int: () => 75 }, set: banc.setState, deferInteractiveTest: true });
+    imposerLesD100(75);
+    applyTriggeredEffects(banc.getState, E, [effet], 'onRoundEnd', { set: banc.setState, deferInteractiveTest: true });
     expect(hasCondition(E, MARQUE, banc.getState().catalogue), 'branche réussite jouée').toBe(true);
   });
 });
@@ -130,7 +131,7 @@ describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre
     const [porteur, adverse] = voie === 'sans fenêtre' ? [E, H] : [H, E];
     imposerLesD100(autre, sien);
     if (voie === 'bande') {
-      const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', SANS_CONDITION, 0, CAT);
+      const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', SANS_CONDITION, CAT);
       const step = frozenOpposedBatchStep([porteur], OPPOSE, { onSuccess: branches.reussite, onFail: branches.echec }, EMPTY_FLOW, adverse, aT, SANS_CONDITION, CAT)!;
       startCascade(banc.getState, banc.setState, { title: 'Opposé', purpose: 'test', steps: [step] });
     } else {

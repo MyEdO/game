@@ -1,19 +1,20 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps } from './ops';
 import { removeActiveEffects } from './conditions';
 import { attacherLaMutation } from './items';
-import { rollMutation } from '../data/schemas/catalogue/mutations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from './types';
-import { deFixe, desDuTest } from './dice.testkit';
+import { deFixe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
 import { issueDeMarge } from './issueDeTest';
+import { mutationAuxDes } from './mutationsDeTest.testkit';
+import { garanti } from '../lib/garanti';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 /**
  * Op `rollTable` variante `table` (dé-stub Allure démoniaque, EDOC 13) + multiplicité `extraRollsPerStep`
@@ -38,7 +39,7 @@ const catalogue = catalogueDuProcessus();
 describe('op rollTable — variante table (tables.json)', () => {
   it('résout la table référencée et applique les ops de la rangée (Nurgle 3 = Démoniaque (7))', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' } }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), defaultDurationRounds: 5 });
+    opsAuxDes(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' } }], { catalogue, auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 5 }, fixed(3));
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedTrait);
     expect(eff).toHaveLength(1);
     expect(eff[0].grantedTrait!.id).toBe('demoniaque');
@@ -51,29 +52,29 @@ describe('op rollTable — variante table (tables.json)', () => {
     const id = 'allure-demoniaque-nurgle';
     const prive = catalogueDeTest({});
     expect(entreeDe('effectTables', id, catalogue)).toBeDefined();
-    expect(() => applyOps(dummy(), [{ op: 'rollTable', table: { id } }], {
-      catalogue: prive, auteurId: null, idNeuf: idsDeTest, rng: fixed(1),
-    })).toThrow(/table d'effets « allure-demoniaque-nurgle » introuvable/);
+    expect(() => opsAuxDes(dummy(), [{ op: 'rollTable', table: { id } }], {
+      catalogue: prive, auteurId: null, idNeuf: idsDeTest,
+    }, fixed(1))).toThrow(/« allure-demoniaque-nurgle »/);
   });
 
   it('extraRollsPerStep : 1 jet + N par pas de Surincantation Durée (EDOC 13 l.270-276)', () => {
     const roll = (overcastDurationSteps: number, perStep: number) => {
       const c = dummy();
-      applyOps(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, extraRollsPerStep: perStep }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), overcastDurationSteps, defaultDurationRounds: 3 });
+      opsAuxDes(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, extraRollsPerStep: perStep }], { catalogue, auteurId: null, idNeuf: idsDeTest, overcastDurationSteps, defaultDurationRounds: 3 }, fixed(3));
       return (c.activeEffects ?? []).filter((e) => e.grantedTrait).length;
     };
     expect(roll(0, 1)).toBe(1); // 0 pas de Durée → 1 seul jet
     expect(roll(1, 1)).toBe(2); // 1 pas → +1 jet
     expect(roll(2, 1)).toBe(3); // 2 pas → +2 jets (RAW « à la fois prolonger la durée et refaire un jet »)
     const c = dummy();
-    applyOps(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, extraRollsPerStep: 1 }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), defaultDurationRounds: 3 }); // ctx sans overcastDurationSteps ≡ 0
+    opsAuxDes(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, extraRollsPerStep: 1 }], { catalogue, auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3 }, fixed(3)); // ctx sans overcastDurationSteps ≡ 0
     expect((c.activeEffects ?? []).filter((e) => e.grantedTrait)).toHaveLength(1);
   });
 
   it('chosenTableRolls DÉCLINE le jet (EDOC 13 l.276 « vous pouvez ») sans jamais dépasser les pas alloués', () => {
     const roll = (overcastDurationSteps: number, chosenTableRolls: number | undefined) => {
       const c = dummy();
-      applyOps(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, extraRollsPerStep: 1 }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), overcastDurationSteps, chosenTableRolls, defaultDurationRounds: 3 });
+      opsAuxDes(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, extraRollsPerStep: 1 }], { catalogue, auteurId: null, idNeuf: idsDeTest, overcastDurationSteps, chosenTableRolls, defaultDurationRounds: 3 }, fixed(3));
       return (c.activeEffects ?? []).filter((e) => e.grantedTrait).length;
     };
     expect(roll(2, undefined)).toBe(3); // chosen absent = tous les pas (comportement actuel/IA)
@@ -83,10 +84,10 @@ describe('op rollTable — variante table (tables.json)', () => {
     expect(roll(2, 5)).toBe(3); // clamp : jamais au-delà des pas RÉELLEMENT alloués
   });
 
-  it('addNegativeSL décale le jet vers le bas de |DR| (parité avec la forme inline)', () => {
+  it('drAjoute décale le jet vers le bas de |DR| (parité avec la forme inline)', () => {
     // die=3, |DR|=3 → lookup à 6 (Nurgle 6 = Peur (3))
     const c = dummy();
-    applyOps(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, addNegativeSL: true }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), issue: issueDeMarge(-3) });
+    opsAuxDes(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, drAjoute: 'negatif' }], { catalogue, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-3) }, fixed(3));
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedTrait);
     expect(eff[0].grantedTrait!.id).toBe('peur');
     expect(eff[0].grantedTrait!.value).toBe(3);
@@ -94,7 +95,7 @@ describe('op rollTable — variante table (tables.json)', () => {
 
   it('la forme inline `entries` tire sur ses rangées', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'wounds', amount: 4 }] }] }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3) });
+    opsAuxDes(c, [{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'wounds', amount: 4 }] }] }], { catalogue, auteurId: null, idNeuf: idsDeTest }, fixed(3));
     expect(c.wounds.current).toBe(16);
   });
 });
@@ -113,11 +114,12 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
           entries: [{ id: idDeFixtureSousCatalogue('mutation', id, undefined, vide), min: 1, max: 10 }],
         }],
         'mutations.json': [{ id, type: 'mutations', label, desc: '', kind: 'physique' }],
+        'stakes.json': [garanti(entreeDe('stakes', 'mutation-tableau', catalogue), 'mutation-tableau', 'enjeu')],
       });
       const c = dummy();
-      const lignes = applyOps(c, [{
+      const lignes = opsAuxDes(c, [{
         op: 'rollMutation', table: { id: idDeFixtureSousCatalogue('mutationTable', table, undefined, prive) },
-      }], { catalogue: prive, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), defaultDurationRounds: 5 });
+      }], { catalogue: prive, auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 5 }, fixed(3));
       expect(c.mutations).toMatchObject([{ id, label, roll: 3 }]);
       expect(c.activeEffects).toMatchObject([{ grantedMutation: { id }, duration: { scale: 'rounds', left: 5 } }]);
       expect(faitsDe(lignes)).toContainEqual(expect.objectContaining({ genre: 'mutation', id }));
@@ -129,7 +131,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
 
   it('ctx à durée → mutation attachée + ActiveEffect porteur qui la détache à l’expiration', () => {
     const c = dummy();
-    const lines = applyOps(c, [{ op: 'rollMutation', table: { id: 'edoc-phys-nurgle' } }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(1), defaultDurationRounds: 5 });
+    const lines = opsAuxDes(c, [{ op: 'rollMutation', table: { id: 'edoc-phys-nurgle' } }], { catalogue, auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 5 }, fixed(1));
     expect((c.mutations ?? []).length).toBe(1);
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedMutation);
     expect(eff).toHaveLength(1);
@@ -140,7 +142,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
 
   it('ctx SANS durée → mutation PERMANENTE (aucun ActiveEffect porteur) — parité chemin Corruption', () => {
     const c = dummy();
-    const lines = applyOps(c, [{ op: 'rollMutation', table: { id: 'edoc-phys-nurgle' } }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(1) });
+    const lines = opsAuxDes(c, [{ op: 'rollMutation', table: { id: 'edoc-phys-nurgle' } }], { catalogue, auteurId: null, idNeuf: idsDeTest }, fixed(1));
     expect((c.mutations ?? []).length).toBe(1);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false);
     expect(faitsDe(lines)[0]).toEqual({ genre: 'mutation', cible: 'x', camp: campOf(c), id: (c.mutations ?? [])[0].id, valeur: 1 });
@@ -148,7 +150,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
 
   it('`duration:"permanent"` force le permanent MÊME avec un ctx à durée', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'rollMutation', table: { id: 'edoc-phys-nurgle' }, duration: 'permanent' }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(1), defaultDurationRounds: 5 });
+    opsAuxDes(c, [{ op: 'rollMutation', table: { id: 'edoc-phys-nurgle' }, duration: 'permanent' }], { catalogue, auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 5 }, fixed(1));
     expect((c.mutations ?? []).length).toBe(1);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false);
   });
@@ -157,15 +159,15 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     const id = 'edoc-phys-nurgle';
     const prive = catalogueDeTest({});
     expect(entreeDe('mutationTables', id, catalogue)).toBeDefined();
-    expect(() => applyOps(dummy(), [{ op: 'rollMutation', table: { id } }], {
-      catalogue: prive, auteurId: null, idNeuf: idsDeTest, rng: fixed(1),
-    })).toThrow(/table « edoc-phys-nurgle » introuvable/);
+    expect(() => opsAuxDes(dummy(), [{ op: 'rollMutation', table: { id } }], {
+      catalogue: prive, auteurId: null, idNeuf: idsDeTest,
+    }, fixed(1))).toThrow(/« edoc-phys-nurgle »/);
   });
 
   it('mutation TEMPORISÉE détachée à l’expiration : instance ET Trait passif retirés', () => {
     const c = dummy();
     // d100=4 → sang-acide (edoc-phys-nurgle), passif grantTrait « sang-corrosif ».
-    applyOps(c, [{ op: 'rollMutation', table: { id: 'edoc-phys-nurgle' } }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(4), defaultDurationRounds: 2 });
+    opsAuxDes(c, [{ op: 'rollMutation', table: { id: 'edoc-phys-nurgle' } }], { catalogue, auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 2 }, fixed(4));
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(true);
     expect((c.traits ?? []).some((t) => t.id === 'sang-corrosif')).toBe(true);
     // Expiration = MÊME couture que fin de Round / horloge / dissipation (removeActiveEffects).
@@ -176,7 +178,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
 
   it('chemin CORRUPTION (attacherLaMutation direct) reste PERMANENT : aucun effet porteur, jamais détaché', () => {
     const c = dummy();
-    attacherLaMutation(c, rollMutation('edoc-phys-nurgle', fixed(4), undefined, catalogue), desDuTest, [], catalogue);
+    attacherLaMutation(c, mutationAuxDes('edoc-phys-nurgle', fixed(4), catalogue), [], [], catalogue);
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(true);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false); // permanent : pas de porteur
     removeActiveEffects(c, () => true, [], catalogue); // aucune expiration ne l'atteint

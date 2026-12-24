@@ -1769,24 +1769,6 @@
     "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
     "sha256": "c9e7c4d212771188f7e2d81d8b79c44cc5185f735269a23274307b93f7e743ce"
   },
-  "street.webp": {
-    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_diff_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/street.webp",
-    "licence": "CC0-1.0 (https://polyhaven.com/license)",
-    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1536x1536 LANCZOS, WebP qualité 86 method 5",
-    "sha256": "d3345fa213bce13135d461520d6933e37b19ca791b44cc3031103692a8332e43"
-  },
-  "rough.webp": {
-    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_nor_gl_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/rough.webp",
-    "licence": "CC0-1.0 (https://polyhaven.com/license)",
-    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1536x1536 LANCZOS, WebP qualité 87 method 5",
-    "sha256": "2483fe792c6ea2d4377d6b49559d4021fad9a5971cacda9a0f345c93e3a0f962"
-  },
-  "streetA.webp": {
-    "source": "https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/streetA.webp",
-    "licence": "CC0-1.0 (https://polyhaven.com/license)",
-    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1536x1536 LANCZOS, WebP qualité 87 method 5, canal bleu remplacé par la hauteur (streetD.jpg, déplacement de cobblestone_floor_05)",
-    "sha256": "34136871636f2ff024878f39cf14700e6e50139ec3e8be66a23851991a19332e"
-  },
   "mud.webp": {
     "source": "https://polyhaven.com/a/brown_mud_leaves_01 (brown_mud_leaves_01_diff_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/mud.webp",
     "licence": "CC0-1.0 (https://polyhaven.com/license)",
@@ -1822,5 +1804,65 @@
     "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-orange.jpg": {
+    "sha256": "1650e17055f2110166a833e8fa0e9568a45ee95ddf8db8e3edbd4454ec3f295f",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg) ; dérivée de prop--toile-orange.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#c46a2c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-orange.neutre.jpg": {
+    "sha256": "00f638fe4152b51ccd18bce2686674b7061d1245020769477a07e7021d28cc7d",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 35%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-orange.normale.jpg": {
+    "sha256": "adff653aa7e2462940f3896e84f7421a87c2695abbe6ac685c78d653639849a8",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
+  },
+  "prop--toile-bleu-vert.jpg": {
+    "sha256": "86ebe5759ce5a68fbc7edbd0ed8ba3ce2d9a653d51e4e3b9a6ab7a6c17468c88",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg) ; dérivée de prop--toile-bleu-vert.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#3f726c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-bleu-vert.neutre.jpg": {
+    "sha256": "00f638fe4152b51ccd18bce2686674b7061d1245020769477a07e7021d28cc7d",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 35%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-bleu-vert.normale.jpg": {
+    "sha256": "adff653aa7e2462940f3896e84f7421a87c2695abbe6ac685c78d653639849a8",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
+  },
+  "terrain--grandes-dalles.jpg": {
+    "source": "https://polyhaven.com/a/monastery_stone_floor (monastery_stone_floor_diff_2k.jpg, Amal Kumar)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -modulate 150,55,103 -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "12304541aa7dc9269263a9e23c503ad5a07723fb49add5903bd28915001d0183"
+  },
+  "terrain--grandes-dalles.normale.jpg": {
+    "source": "https://polyhaven.com/a/monastery_stone_floor (monastery_stone_floor_nor_gl_2k.jpg, Amal Kumar)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90",
+    "sha256": "be7eec924979c75b6ebb72993e54a8f569b9ac762412b7860fdb2c02dcef91b3"
+  },
+  "terrain--granit-appareille.jpg": {
+    "source": "https://polyhaven.com/a/rock_tile_floor (rock_tile_floor_diff_2k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -modulate 82,90 -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "4554e0e8ae24f54fb1698f6dd180ecf11cb7bfe3447c9d8c699caeed68e04002"
+  },
+  "terrain--granit-appareille.normale.jpg": {
+    "source": "https://polyhaven.com/a/rock_tile_floor (rock_tile_floor_nor_gl_2k.jpg, Charlotte Baglioni)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90",
+    "sha256": "bc7c688f83536c26151e647f6c771ce52f7d7c8039fd09477ffe82ff1b5326f2"
   }
 }

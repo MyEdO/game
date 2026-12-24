@@ -13,7 +13,6 @@ import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items';
 import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -82,7 +81,7 @@ const h = (banc: Banc) => banc.getState().party[0];
 const malus = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.bonus === -10 && !e.enchantRef);
 const pions = (c: Combatant, id: string): number => c.conditions.find((x) => x.id === id)?.value ?? 0;
 /** Le contexte d'ops de l'objet `id`, ou d'aucune entité. */
-const ctxDe = (id?: string) => ({ rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT, ...(id ? { source: { kind: 'objet' as const, id } } : {}) });
+const ctxDe = (id?: string) => ({ idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT, ...(id ? { source: { kind: 'objet' as const, id } } : {}) });
 /** Le Test ouvert de scène tombe à `roll`. */
 const jouerLeTest = (banc: Banc, roll: number): void => {
   banc.getState().jetLancer('test');
@@ -132,6 +131,13 @@ describe('verserLaDose (ZI 13 l.548)', () => {
     expect(gestesDeLObjet(banc.getState(), 'h', 's')!.verser).toEqual({ refus, choix: [] });
     expect(ditParLeGeste(banc, () => banc.actions.verserLaDose('s', 'e'))).toEqual({ journal: [], refus: refus });
     expect(h(banc).items).toHaveLength(2);
+  });
+
+  it('le porteur Inconscient ne verse rien (LDB 16 l.113 ; #7580)', () => {
+    const banc = bancDe({ ...heros(porte(SOLVANT, 's'), porte(POISON, 'p')), conditions: [{ id: 'inconscient', value: 1 }] });
+    const refus = { motif: 'unableToAct' } as never;
+    expect(gestesDeLObjet(banc.getState(), 'h', 's')!.verser!.refus).toEqual(refus);
+    expect(ditParLeGeste(banc, () => banc.actions.verserLaDose('s', 'p'))).toEqual({ journal: [], refus });
   });
 
   it('sans solvant, ou dans un antidote déjà fait, le verbe refuse et rien ne part', () => {
@@ -227,7 +233,7 @@ describe('les voies du Test de l’antidote, chacune à sa Difficulté (CRB 040 
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.skills = heros().skills;
     H.items = [antidoteDe(POISON)];
-    applyOps(H, [MALUS], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, label: POISON, source: { kind: 'objet', id: POISON }, defaultUntilTime: 99_999, now: 0, catalogue: CAT });
+    applyOps(H, [MALUS], { idNeuf: idsDeTest, auteurId: null, label: POISON, source: { kind: 'objet', id: POISON }, defaultUntilTime: 99_999, now: 0, catalogue: CAT });
     banc.setState(touchActors(banc.getState()));
     const soigne = () => banc.getState().battle!.combatants.find((x) => x.id === H.id)!;
     banc.setState({ battle: { ...banc.getState().battle!, action: 'soins' } });
@@ -249,7 +255,7 @@ describe('leverLEffetDurable par l’origine', () => {
       { label: 'Lame', bonus: 0, duration: { scale: 'permanent' }, source: { kind: 'objet', id: POISON }, enchantRef: { itemUid: 'x', enchantId: 'y' } },
     ] });
     expect(opSansObjet(c, lever(POISON), { catalogue: CAT })).toEqual({ op: 'leverLEffetDurable', origine: POISON });
-    applyOps(c, [lever(POISON)], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, catalogue: CAT });
+    applyOps(c, [lever(POISON)], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT });
     expect(c.activeEffects).toHaveLength(1);
   });
   const nu = () => combattantDeTest({ id: 'h', kind: 'heros' });
@@ -299,7 +305,7 @@ describe('leverLEffetDurable par l’origine', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros', activeEffects: [
       { label: POISON, bonus: -10, characteristic: 'agilite', duration: { scale: 'permanent' }, source: { kind: 'objet', id: POISON } },
     ] });
-    const dit = applyOps(c, [lever(POISON)], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, catalogue: CAT });
+    const dit = applyOps(c, [lever(POISON)], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT });
     expect(dit).toMatchObject([{ sorte: 'fait', fait: { genre: 'effet', valeur: -1, effetActif: { entite: { kind: 'objet', id: POISON } } } }]);
     expect(opSansObjet(c, { op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' }, { catalogue: CAT })).toEqual({ op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' });
   });

@@ -31,6 +31,10 @@ const LIVRE: Required<TableDuCoeur> = {
     'en-mer': { mod: -20, ref: 'MDG 15 l.302-306' },
     'chantier-specialise': { mod: 20, ref: 'MDG 15 l.302-306' },
   },
+  'cout-de-la-guerre': {
+    'demi-solde': { mod: -10, ref: 'ADE II 08 l.56' },
+    'solde-impayee': { mod: -20, ref: 'ADE II 08 l.56' },
+  },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
   'viser-une-localisation': { localisation: { mod: -20, ref: 'LDB 14 l.52-86' } },
   'superiorite-numerique': {
@@ -74,6 +78,7 @@ const LIVRE: Required<TableDuCoeur> = {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },
     noir: { mod: -30, ref: 'LDB 14 l.85' },
     'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
+    'regard-dans-le-noir': { mod: -30, ref: 'LSS 38 l.43' },
   },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
   'neige-eau-terrain-difficile': {
@@ -274,6 +279,7 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     initier: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
     'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
   },
+  'cout-de-la-guerre': { retenir: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56' } },
   'chasse-a-l-homme': {
     sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
     'sommer-sous-termes-favorables': { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 104 l.19' },
@@ -303,6 +309,7 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     'achever-la-magie': { skill: 'savoir', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
     'achever-l-ouvrage': { skill: 'metier', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
   },
+  'sort-de-contact': { toucher: { skill: 'corps-a-corps', difficulty: 'intermediaire', ref: 'LDB 46 l.105' } },
 };
 
 const CRB_TESTS: TestsDuCoeur = {

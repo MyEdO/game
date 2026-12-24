@@ -23,6 +23,7 @@ import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
+import { inBattleId } from './monde/combatants';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { capEnCombat } from './planDeNavire';
 import { pushChoice, surfaceOf } from './rollSeam';
@@ -79,7 +80,7 @@ export function avancerLaCoque(get: Get, set: Set, conducteur: Combatant): void 
 export function avancerLesCoquesLancees(get: Get, set: Set): void {
   for (const { id } of (get().battle?.combatants ?? []).filter((c) => isVehicle(c) && !!c.conduite?.allure)) {
     const battle = get().battle;
-    const coque = battle && !battle.over ? battle.combatants.find((c) => c.id === id) : undefined;
+    const coque = battle && !battle.over ? inBattleId(battle, id) : undefined;
     if (coque) avancer(get, set, coque);
   }
 }

@@ -7,6 +7,7 @@
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
+import type { IntegriteDuLieu } from '../../data/schemas/grammaire/integrite';
 import type {
   QualiteDeRepos,
   RectDeCases,
@@ -360,6 +361,8 @@ export interface Scene {
   weather?: { id: Id<'weatherCondition'> };
   /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
   visibilite?: { id: string };
+  /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
+  integrite?: IntegriteDuLieu;
   /** Son état magique (VDM 14 l.7-24 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
   magie?: MagicEnvironment;
   /** Niveau de lumière ambiante (brouillard de guerre) : `id` d'un `lightLevels` (jour/nuit/ténèbres…)
@@ -426,6 +429,12 @@ export interface Scene {
   batiments?: Batiment[];
   /** Le lit du fleuve, au plan relevé (`origineDuReleve`). */
   fleuve?: z.output<typeof sceneSchema.shape.fleuve>;
+  /** Ce que lève `altitudeDeLaScene` : les courbes de niveau du terrain, ses terrasses et ses montées. */
+  courbesDeNiveau?: z.output<typeof sceneSchema.shape.courbesDeNiveau>;
+  terrasses?: z.output<typeof sceneSchema.shape.terrasses>;
+  montees?: z.output<typeof sceneSchema.shape.montees>;
+  /** Les sols tracés entre les maisons, chacun couvrant ceux qui le précèdent. */
+  sols?: z.output<typeof sceneSchema.shape.sols>;
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
   quais?: z.output<typeof sceneSchema.shape.quais>;
   pontons?: z.output<typeof sceneSchema.shape.pontons>;
@@ -458,9 +467,9 @@ export const CHAMPS_DU_PLAN = [
 ] as const satisfies readonly (keyof Scene)[];
 
 /** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, et
- *  l'architecture, les emprises et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
+ *  l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
  *  (`SceneDuVolume`), sa projection et les dépendances de son mémo en sont tirés. */
-export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'emprises', 'roofDefaults'] as const;
+export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'emprises', 'roofDefaults'] as const;
 
 /** Les champs de la scène que lisent ses nappes de toit (`resolveNappes`, `buildRoofs`), corps et emprises, et ses couronnes
  *  (`couronnesDuMonde`, `src/noyau/monde/volume/volume.ts`) : le type de leur vue (`SceneDesToits`,

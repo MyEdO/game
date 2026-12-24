@@ -164,6 +164,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "chaise-et-litieres"
+    },
     "hull": {
       "char": {
         "endurance": 20,
@@ -225,6 +228,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "chaise-et-litieres"
+    },
     "hull": {
       "char": {
         "endurance": 30,
@@ -286,6 +292,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "chaise-et-litieres"
+    },
     "hull": {
       "char": {
         "endurance": 35,
@@ -829,6 +838,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "vehicule-a-deux-roues"
+    },
     "hull": {
       "char": {
         "endurance": 25,
@@ -908,6 +920,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "vehicule-a-deux-roues"
+    },
     "hull": {
       "char": {
         "endurance": 20,

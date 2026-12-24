@@ -184,6 +184,9 @@ export const facesDuD100 = (resultat: string | null): string[] => {
   return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
 };
 
+/** Ce que le jet `j` éprouve, en clair : le poste que tient le héros, puis son Test, dits une fois s'ils portent le même nom. */
+export const eprouve = (j: Pick<Jet, 'poste' | 'libelle'>): string[] => [...new Set([j.poste?.nom, j.libelle])].filter((t): t is string => !!t);
+
 /** Le seuil du jet `j` : survolé, il montre ce qui pèse sur le jet, une influence par ligne. */
 export const seuilDuJet = (j: Pick<Jet, 'cible' | 'modificateurs'>): string => (j.modificateurs.length
   ? `<span tabindex="0" data-bulle="${esc(j.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')).join('\n'))}">${esc(j.cible ?? '')}</span>`

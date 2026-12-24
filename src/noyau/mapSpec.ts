@@ -52,6 +52,7 @@ import { canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './mon
 // (`sceneRoofDefaultsSchema`/`roofDefaultsSchema`) — deux littéraux ici la feraient diverger en
 // silence de la porte qui refuse une scène authorée.
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+import { LISTES_DU_TERRAIN } from '../data/schemas/grammaire/terrain';
 import { sceneSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
@@ -187,7 +188,7 @@ export interface EncounterSpec {
   victoryCondition?: VictoryCondition;
   /** Cf. `EncounterDef.siege`. */
   siege?: EncounterDef['siege'];
-  /** Camp adverse tenu par une compagnie de héros, cf. `EncounterDef.adversaire`. */
+  /** Camp adverse que le lancement nomme, cf. `EncounterDef.adversaire`. */
   adversaire?: EncounterDef['adversaire'];
   /** Cf. `EncounterDef.butinDesVaincus`. */
   butinDesVaincus?: true;
@@ -229,6 +230,12 @@ export interface MapSpec {
   ambiance?: Scene['ambiance'];
   weather?: Scene['weather'];
   visibilite?: Scene['visibilite'];
+  integrite?: Scene['integrite'];
+  /** Le relief et les sols tracés, tels que la Scène les porte. */
+  courbesDeNiveau?: Scene['courbesDeNiveau'];
+  terrasses?: Scene['terrasses'];
+  montees?: Scene['montees'];
+  sols?: Scene['sols'];
   ambientLight?: string;
   metresPerTile?: number;
   /** Déplacement sans cases (`Scene.deplacement`). */
@@ -666,10 +673,12 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.ambiance !== undefined) s.ambiance = spec.ambiance;
   if (spec.weather !== undefined) s.weather = spec.weather;
   if (spec.visibilite !== undefined) s.visibilite = spec.visibilite;
+  if (spec.integrite !== undefined) s.integrite = spec.integrite;
   if (spec.music !== undefined) s.music = spec.music;
   if (spec.origineDuReleve !== undefined) s.origineDuReleve = spec.origineDuReleve;
   if (spec.batiments?.length) s.batiments = spec.batiments;
   if (spec.fleuve !== undefined) s.fleuve = spec.fleuve;
+  for (const liste of LISTES_DU_TERRAIN) if (spec[liste]?.length) Object.assign(s, { [liste]: spec[liste] });
   if (spec.quais?.length) s.quais = spec.quais;
   if (spec.pontons?.length) s.pontons = spec.pontons;
   if (spec.rest !== undefined) s.rest = spec.rest;

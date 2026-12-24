@@ -1,7 +1,6 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { groupeVitrineDeScenario } from './_heros';
 import { mutationAt } from '../../data/schemas/catalogue/mutations';
-import { battleRng } from '../../noyau/battleRng';
 import { attacherLaMutation } from '../../engine/items';
 import { makePriest } from './_casters';
 import type { Combatant } from '../../engine/types';
@@ -27,7 +26,7 @@ const LOTS: number[][] = [
 ];
 
 function mutate(c: Combatant, rolls: number[], cat: Catalogue): Combatant {
-  for (const r of rolls) attacherLaMutation(c, mutationAt('physique', r, cat), battleRng(), [], cat);
+  for (const r of rolls) attacherLaMutation(c, mutationAt('physique', r, cat), [], [], cat);
   return c;
 }
 

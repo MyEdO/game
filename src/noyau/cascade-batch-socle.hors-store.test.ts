@@ -11,7 +11,7 @@ import { VERBES_D_INTERACTION } from './combatAuto';
 import { frozenOpposedBatchStep } from './combat/triggeredTest';
 import type { CascadeStep, BatchParticipant } from './pendings';
 import type { Combatant } from '../engine/types';
-import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
+import { EMPTY_FLOW, type Flow, type FlowTest } from '../engine/flowCore';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -199,14 +199,17 @@ function commitRows(results: BatchParticipant['result'][]): void {
 const LOSE = (target: number) => ({ roll: 99, target, sl: drFixe(-2), success: verdictFixe(false) });
 const WIN = (target: number) => ({ roll: 1, target, sl: drFixe(2), success: verdictFixe(true) });
 
+/** L'issue ratée d'un Test que chacun fait : son porteur gagne un État Exténué. */
+const EXTENUE: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } };
+
 describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la Psychologie', () => {
-  it('bande de VOYAGE (`resistanceALaMeteo`, EDOC 8 l.86/127) : la rangée ratée déclenche les Crampes de SON porteur', () => {
+  it('bande d’un Test que chacun fait (`testDeChacun`, EDOC 8 l.86/127) : la rangée ratée déclenche les Crampes de SON porteur', () => {
     const h1 = bandHero('h1', { diseases: [{ ...COLIQUE }] });
     const h2 = bandHero('h2', { diseases: [{ ...COLIQUE }] });
     banc.setState({ party: [h1, h2] });
     startCascade(banc.getState, banc.setState, {
       title: 'Traversée', purpose: 'test',
-      steps: [band('resistanceALaMeteo', [row(h1.id), row(h2.id)])],
+      steps: [band('testDeChacun', [row(h1.id), row(h2.id)], { aggregate: 'none', meta: { flowLabel: 'Traversée', onFail: EXTENUE } })],
     });
     commitRows([LOSE(50), WIN(50)]);
     const [a, b] = banc.getState().party;
@@ -217,7 +220,7 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     expect(b.conditions.some((c) => c.id === 'extenue')).toBe(false);
   });
 
-  it('étampe `noOwnTestFailed` : au niveau de la BANDE elle coupe tout, au niveau d’une RANGÉE elle ne coupe QUE la sienne', () => {
+  it('étampe `issueTue` : au niveau de la BANDE elle coupe tout, au niveau d’une RANGÉE elle ne coupe QUE la sienne', () => {
     const h1 = bandHero('h1', { diseases: [{ ...COLIQUE }] });
     const h2 = bandHero('h2', { diseases: [{ ...COLIQUE }] });
     banc.setState({ party: [h1, h2] });
@@ -225,8 +228,8 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     startCascade(banc.getState, banc.setState, {
       title: 'X', purpose: 'test',
       steps: [
-        band('bande-seam', [row(h1.id), row(h2.id)], { meta: { noOwnTestFailed: true } }),
-        band('bande-seam', [row(h1.id, { meta: { noOwnTestFailed: true } }), row(h2.id)], { id: 'bande-2' }),
+        band('bande-seam', [row(h1.id), row(h2.id)], { meta: { issueTue: true } }),
+        band('bande-seam', [row(h1.id, { meta: { issueTue: true } }), row(h2.id)], { id: 'bande-2' }),
       ],
     });
     commitRows([LOSE(50), LOSE(50)]); // bande ENTIÈREMENT étampée → personne n'est Sonné

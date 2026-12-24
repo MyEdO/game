@@ -9,11 +9,11 @@ import type { Bouton, Choix, Element, Entite, Plan, PointDuPlan } from '../../sr
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';
 import { bouton, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { fenetreHorsDuCombat } from './epreuve';
 import type { Gabarit } from './gabarits';
 import { cadre, esc, medaillon, plaque, retour } from './kit';
 import { auxSeparateurs, separateur } from './listes';
 import { glose, nom, sousTitre, titre } from './textes';
-import { fenetreDeCombat } from './tour';
 
 export const CARTE_DU_MONDE = {
   titre: { icone: 'expedition/cartographie', zone: 'fenetre.corps' },
@@ -188,7 +188,7 @@ export function carteDuMonde(z: Zones, d: DessinsDeLHote, { avis = '', choisi, m
           : lieu === ici ? '' : glose({ texte: MOTS.sansRoute, variante: 'vide' })) + (reprendre ? `<div class="gestes">${bouton(reprendre, d)}</div>` : ''),
         geste: depart ? plaque(MOTS.partir, gesteDuBouton(depart), { armee: true, fermee: depart.refus !== null, titre: esc(depart.refus ?? ''), icone: d.icone('scenario/voyage') }) : '',
       }), { fond: 'bois', ruban: colonne.ruban, attrs: `id="destination" data-piece="${colonne.role}" ${place(CADRES[colonne.role])}` }) : avis,
-      fenetre ? fenetreDeCombat({ ...fenetre, 'fenetre.corps': fenetre['fenetre.corps'].map((e, k) => (e.type === 'ligne' ? { ...e, id: `consigne/${k}` } : e)) }, d) : bandeauDesHeros(heros, d),
+      fenetre ? fenetreHorsDuCombat(fenetre, d) : bandeauDesHeros(heros, d),
       sortie ? retour(esc(sortie.libelle), d.icone(sortie.icone ?? 'interface/sortir'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(sortie)}`) : '',
     ].join(''),
   })}</div>`;

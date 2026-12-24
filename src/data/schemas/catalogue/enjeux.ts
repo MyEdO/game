@@ -45,8 +45,8 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
  *  (`src/data/index.ts`). */
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables',
-  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'rangeesDeCritiqueDeCoque', 'imparfaiteRows', 'actions', 'domains',
-  'profilsDeVoyage', 'reglesOptionnelles', 'stations', 'lieuxServices',
+  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'rangeesDeCritiqueDeCoque', 'imparfaiteRows', 'actions', 'domains', 'motivations', 'sortesDAmbition', 'jauges',
+  'profilsDeVoyage', 'weatherConditions', 'reglesOptionnelles', 'stations', 'lieuxServices',
 ] as const satisfies readonly CleCodex[];
 
 export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];
@@ -117,7 +117,7 @@ export function texteDesIssues(enjeu: EnjeuParIssue): string {
  *  clé ne nomme aucune entrée d'enjeu. */
 export function texteDeLEnjeu(key: StakeKey, cat: Catalogue): { texte?: string; foyer?: FoyerDeclare } | undefined {
   if (key.dataset === 'meteo') {
-    const enjeu = entreeDe('weatherConditions', key.kind, cat)?.resistanceTest?.enjeu;
+    const enjeu = entreeDe('weatherConditions', key.kind, cat)?.enjeu;
     return enjeu ? { texte: enjeu } : undefined;
   }
   if (key.dataset === 'etat') {

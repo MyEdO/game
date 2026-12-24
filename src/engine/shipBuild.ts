@@ -37,7 +37,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { NavalTraitRef, VehicleData } from './types';
 import type { ShipRig } from './combat';
 import { navalTraitsDe } from './navalTraits';
-import { voieEnVigueur, type CoqueEnVoie, type TrajetEnVoie } from './coque';
+import { premiereVoie, type CoqueEnVoie } from './coque';
 import { dureeEnJours } from './clock';
 
 export { hullShipSize, shipSizeOfLength } from './coque';
@@ -68,17 +68,18 @@ export function rigDuNavire(vehicule: Pick<VehicleData, 'propulsions'>, cat: Cat
   return colonnes.size > 1 ? 'mixte' : [...colonnes][0] ?? null;
 }
 
-/** La table de coque d'un véhicule : la sienne, sinon celle de la voie du trajet quand il sait la lire, sinon celle de sa
- *  voie. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756. PUR. */
-export function tableDeLaCoque(
-  coque: CoqueEnVoie, trajet: TrajetEnVoie | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): EntreeDuDataset<'tablesDeCoque'> | undefined {
+/** La table de coque d'un véhicule : la sienne, sinon celle de la voie qu'il fait quand il sait la lire, sinon celle de sa
+ *  première voie. Une table sans tirage ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756 ;
+ *  EDOC 07 l.334. PUR. */
+export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'tablesDeCoque'> | undefined {
   const vehicule = entreeDe('vehicles', coque.creatureId, cat);
   if (vehicule?.tableDeCoque) return entreeDe('tablesDeCoque', vehicule.tableDeCoque.id, cat);
   const deLaVoie = (voie: string | undefined) => entreeDe('tablesDeCoque', entreeDe('voiesDeDeplacement', voie, cat)?.tableDeCoque?.id, cat);
-  const duTrajet = deLaVoie(trajet?.vehicle?.voie);
-  const lisible = duTrajet?.tirage?.selon !== 'propulsion' || (!!vehicule && rigDuNavire(vehicule, cat) !== null);
-  return (lisible ? duTrajet : undefined) ?? deLaVoie(voieEnVigueur(coque, undefined, cat));
+  const enVoie = deLaVoie(coque.voie);
+  const lisible = enVoie?.tirage
+    ? enVoie.tirage.selon !== 'propulsion' || (!!vehicule && rigDuNavire(vehicule, cat) !== null)
+    : !!vehicule?.voies.some((v) => v.voie.id === coque.voie);
+  return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
 }
 
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie

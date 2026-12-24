@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyBladeTrap, applyCriticalToTarget, openAttackCascade } from './combatFlow';
 import { resolveCritique } from '../engine/critical';
-import { desDuTest, desEnSuite } from '../engine/dice.testkit';
+import { desEnSuite } from '../engine/dice.testkit';
 import { seedBattleRng } from './battleRng';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { estEquipee, ficheDuPorteur } from './ficheDuPorteur';
@@ -16,7 +16,7 @@ import { activeCharTestMod, finDEffet, tickDurations } from '../engine/condition
 import type { Combatant, Main } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { BladeTrapFreeze } from './pendings';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 
 let banc: Banc;
@@ -69,7 +69,7 @@ function piegeALame(H: Combatant, E: Combatant, uid: string): void {
 
 /** Un Critique qui fait lâcher l'objet tenu au bras touché. */
 const critiqueQuiDesarme = (c: Combatant, main: Main): void => {
-  applyOps(c, [{ op: 'disarm' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: main === 'main' ? 'brasD' : 'brasG' });
+  applyOps(c, [{ op: 'disarm' }], { auteurId: null, idNeuf: idsDeTest, location: main === 'main' ? 'brasD' : 'brasG' });
 };
 
 describe('Gantelet verrouillé : la fiche le porte', () => {
@@ -261,7 +261,7 @@ it('la retenue levée par un second évènement dit sa fin', () => {
   const { H } = auCombat();
   critiqueQuiDesarme(H(), 'main');
   const retenue = H().activeEffects!.find((e) => e.testModHand === 'main')!;
-  const dit = applyOps(H(), [{ op: 'disarm' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
+  const dit = applyOps(H(), [{ op: 'disarm' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
   expect(dit.filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet')).toEqual([finDEffet(H(), retenue)]);
 });
 
@@ -283,7 +283,7 @@ describe('La retenue dure tant que dure la circonstance du lâcher, un Round au 
     expect(tient(H(), arme)).toBe(true);
     for (let i = 0; i < 5; i++) tickDurations(H());
     expect(malusCC(H(), 'main')).toBe(-20);
-    applyOps(H(), [{ op: 'aideMedicale' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(H(), [{ op: 'aideMedicale' }], { auteurId: null, idNeuf: idsDeTest });
     tickDurations(H());
     expect(malusCC(H(), 'main')).toBe(0);
   });
@@ -302,6 +302,7 @@ describe('La retenue dure tant que dure la circonstance du lâcher, un Round au 
     const { H } = auCombat();
     seedBattleRng(3);
     critiqueAuBras(H(), 43, 'clef-de-bras');
+    draineCascade(banc.getState);
     const bras = H().activeEffects!.find((e) => e.passive?.some((o) => o.op === 'maxWeaponHands'))!;
     const retenue = H().activeEffects!.find((e) => e.testModHand === 'main')!;
     expect(retenue.duration).toEqual({ scale: 'rounds', left: Math.max(2, bras.duration.scale === 'rounds' ? bras.duration.left : 0) });

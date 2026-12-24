@@ -7,12 +7,6 @@
     "bloque": "Corr-E, MDG 13 l.672-676 : phase d'inondation et d'écopage en Rounds hors combat, après la pose de l'État."
   },
   {
-    "id": "4e/combat#puissance-le-score-d-armee",
-    "type": "raw.manifest",
-    "label": "Puissance — le score d'armée",
-    "ticket": "#5349"
-  },
-  {
     "id": "4e/combat#detail-mecanique-de-chaque-miracle",
     "type": "raw.manifest",
     "label": "Détail mécanique de chaque Miracle",
@@ -68,10 +62,18 @@
     "ticket": "#1033"
   },
   {
-    "id": "4e/magie#sorts-de-contact-en-combat",
+    "id": "4e/magie#sorts-de-contact-baton-enchante-ajout-vdm",
     "type": "raw.manifest",
-    "label": "Sorts de Contact en Combat",
-    "ticket": "#2669"
+    "label": "Sorts de Contact — bâton enchanté (ajout VDM)",
+    "ticket": "#6925",
+    "bloque": "Le bâton qui attire Dhar donne son −1 au NI sans son coût, l’Exposition Mineure à la Corruption et son Test quotidien tant qu’il est porté (VDM 12 l.50) : un effet déclenché d’objet (`effects`, `onDayStart`) ne lit pas la spécialisation de l’objet porté, la Condition `hasItem` comparant l’objet par son seul id."
+  },
+  {
+    "id": "4e/magie#rituels-liste-vdm",
+    "type": "raw.manifest",
+    "label": "Rituels — liste (VDM)",
+    "ticket": "#6925",
+    "bloque": "Seuls « Créer un familier » (VDM 02 l.497-533), « Imprégner un bâton » et « Lien spirituel » (ADE3 70 l.9-23) se jouent. En dette, leurs sacrifices, épreuves de chaque Round, conditions de lieu, conséquences ou effets n’étant pas joués : Art de la malédiction, Corrompre une pierre gardienne, Créer un Fabriqué, Créer une pierre de pouvoir, Créer une propriété de pierre gardienne, Les Faux croisées, Graver une pierre d’ogham, Invocation de démon, Invocation de l’élémentaire incarné de la Mort, Invocation de Jack des Cendres, Invocation du Prédateur sanglant, Lever une malédiction, Lier une bête monstrueuse, Lier un esprit à une pierre de pouvoir, Matérialiser le marais-vivant, et les trois Rituels de Lords of Stone and Steel (LSS 55 l.29-43), Éveiller l’idole de Gork (ou Mork), Éveiller l’idole de Gork (ou Mork) (Énorme), Éveiller l’idole de Gork (ou Mork) (Monstrueuse). Les invocations n’ont aucune créature durable hors combat ; un Rituel ne se joue pas en combat (VDM 02 l.361-764)."
   },
   {
     "id": "4e/combat#tableau-des-incidents-de-tir-d-artillerie-par-salve",
@@ -128,7 +130,7 @@
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",
     "ticket": "#673",
-    "bloque": "Tir ciblé vers un emplacement du véhicule (Harnachement, Roues, Sièges/chargement, EDOC 07 l.334-347) : aucun producteur de visée d'emplacement sur une coque routière, l'effet de l'emplacement sur Critique n'est pas joué. Test de Conduite d'attelage Difficile (-20) du conducteur d'un véhicule en mouvement après un Critique ou à 0 Blessures (EDOC 07 l.334) : aucun état « en mouvement » d'une coque routière au combat. Le refus de la Blessure Critique est joué, et seuls les effets du Coup Critique (`coupCritique`) s'exercent"
+    "bloque": "Harnachement visé (EDOC 07 l.338) : la rangée du Critique se mémorise, son Problème Incontrôlable n'est pas joué, aucune coque routière ne bouge au combat. Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse. Test de Conduite d'attelage Difficile (-20) du conducteur d'un véhicule en mouvement après un Critique ou à 0 Blessures (EDOC 07 l.334) : aucun état « en mouvement » d'une coque routière au combat."
   },
   {
     "id": "4e/maladies#maladie-type",
@@ -136,12 +138,6 @@
     "label": "Maladie (Type)",
     "ticket": "#3040",
     "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
-  },
-  {
-    "id": "4e/activites#meteo-defavorable",
-    "type": "raw.manifest",
-    "label": "Météo défavorable",
-    "bloque": "Météo défavorable (LDB 22 l.56) : le −10 aux Tests de Compétences sociales pour la prochaine aventure attend un `GameOp` de Test filtré par groupe de Compétences. Le marché applique le +20 % au prix des aliments."
   },
   {
     "id": "4e/activites#semer-la-dissension-citadins-ruraux",
@@ -266,14 +262,14 @@
     "type": "raw.manifest",
     "label": "Événements d'Entreprise (table d100)",
     "ticket": "#5481",
-    "bloque": "Lot F : les rangées 06-08, 11-13, 37-39, 49-51, 67-69 et 92-94 (ADE3 09 l.17-19, l.25-27, l.57-59, l.73-75, l.97-99, l.129-131) lisent une Possession ou un employé de l’Entreprise, que les niveaux ne posent pas encore : prose et `ops: []`. La perte des Possessions de 01-02 et 52-54 (ADE3 09 l.11, l.79) attend le même lot."
+    "bloque": "Lot F : les rangées 06-08 et 92-94, et la part d’une Possession de 11-13 et 67-69 (ADE3 09 l.17-19, l.25-27, l.97-99, l.129-131) lisent une Possession que les niveaux ne posent pas encore ; la Compétence que gagne un employé en 67-69 attend un employé à profil : prose et `ops: []` pour 06-08, 67-69 et 92-94. La perte des Possessions de 01-02 et 52-54 (ADE3 09 l.11, l.79) attend le même lot."
   },
   {
     "id": "4e/entreprises#format-d-une-fiche-d-entreprise",
     "type": "raw.manifest",
     "label": "Format d'une fiche d'Entreprise",
     "ticket": "#5481",
-    "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Le bonus de +20 aux interactions avec les criminels du lieu de l’Événement alternatif 1 de la Bande (ADE3 12 l.35) attend le ciblage social par groupe du même lot. Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
+    "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Les améliorations au choix d’une Expansion et leurs gens attendent les Possessions du même lot : gardes (ADE3 12 l.27, 16 l.25), hommes d’armes (14 l.27), tailleur, valets et régiment (17 l.27). Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
   },
   {
     "id": "4e/chasse#chasse-noble-a-noble-pursuit",
@@ -324,34 +320,9 @@
     "bloque": "topic documentaire (conseils au MJ, sans Test ni valeur), aucune règle à implémenter"
   },
   {
-    "id": "4e/contacts#avantages-de-gang-et-autres-emplois-des-contacts",
-    "type": "raw.manifest",
-    "label": "Avantages de gang et autres emplois des Contacts",
-    "ticket": "#5966",
-    "bloque": "Le Marché noir n’a pas d’issue en jeu (DSLF 040 l.11), et le Contact charlatan du Contrefacteur n’est pas donné par sa carrière (DSLF 041 l.51-57)."
-  },
-  {
     "id": "4e/justice#qui-fait-la-loi-who-makes-the-law",
     "type": "raw.manifest",
     "label": "Qui fait la loi (Who Makes the Law)",
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
-  },
-  {
-    "id": "4e/familiers#naissance-d-un-familier-cree",
-    "type": "raw.manifest",
-    "label": "Naissance d'un familier créé",
-    "ticket": "#7465"
-  },
-  {
-    "id": "4e/familiers#comportement-et-communication",
-    "type": "raw.manifest",
-    "label": "Comportement et communication",
-    "ticket": "#7465"
-  },
-  {
-    "id": "4e/familiers#corruption-et-mort-d-un-familier",
-    "type": "raw.manifest",
-    "label": "Corruption et mort d'un familier",
-    "ticket": "#7465"
   }
 ]

@@ -7,7 +7,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combatFlow';
-import { castingNumberOf, niSansFocalisation } from '../engine/magic';
+import {
+  castingNumberOf,
+  niSansFocalisation,
+} from '../engine/magic';
 import { carriedGrimoire } from '../engine/grimoire';
 import { applyEffects } from './combatEffects';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';

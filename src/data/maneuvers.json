@@ -221,7 +221,8 @@
                       "indiceOf": true
                     },
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "min": 1
                   }
                 ]
               }
@@ -287,7 +288,8 @@
                           "bonusOf": "force"
                         },
                         "ignoreTB": false,
-                        "ignoreAP": false
+                        "ignoreAP": false,
+                        "min": 1
                       }
                     ]
                   }
@@ -598,7 +600,8 @@
                   "indiceOf": true
                 },
                 "ignoreTB": false,
-                "ignoreAP": false
+                "ignoreAP": false,
+                "min": 1
               }
             ]
           }
@@ -665,7 +668,8 @@
                       ]
                     },
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "min": 1
                   }
                 ]
               }
@@ -780,7 +784,8 @@
                   ]
                 },
                 "ignoreTB": false,
-                "ignoreAP": false
+                "ignoreAP": false,
+                "min": 1
               }
             ]
           }
@@ -995,7 +1000,7 @@
       "charOf": "initiative"
     },
     "cibleVivante": true,
-    "defense": "auto",
+    "defense": "resist",
     "effects": [
       {
         "trigger": "onHit",
@@ -1503,7 +1508,7 @@
                       "sides": 10
                     }
                   },
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -1555,7 +1560,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.103"
+      "note": "SWC 05 l.101-105"
     },
     "stake": "Le véhicule avance de son allure, le long de son cap, au prix du Mouvement : l’Action reste au conducteur.",
     "stakeForm": "descripteur",
@@ -1597,7 +1602,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.105"
+      "note": "SWC 05 l.101-105"
     },
     "stake": "Le véhicule avance de son allure, le long de son cap, puis le conducteur change une chose : virer de 90° au plus, accélérer, ou l’arrêter.",
     "stakeForm": "descripteur",

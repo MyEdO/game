@@ -37,7 +37,9 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
     case 'skill':
     case 'talent':
     case 'career':
-    case 'species': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
+    case 'species':
+    case 'race':
+    case 'motivation': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
     case 'domaineDeLObjet': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, parmi: [[...idsDe('domain', catalogueDuProcessus())][0]] }))];
     case 'has': {
       const ids = {
@@ -47,6 +49,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
         psych: [...idsDe('psychology', catalogueDuProcessus())],
         immunity: [...idsDe('damageType', catalogueDuProcessus())],
         arme: [...idsDe('trapping', catalogueDuProcessus())],
+        skill: [...idsDe('skill', catalogueDuProcessus())],
         objet: [...idsDe('trapping', catalogueDuProcessus())],
       } satisfies Record<typeof hasWhatSchema.options[number], readonly string[]>;
       return hasWhatSchema.options.map((what) => jugerSousCatalogue(catalogueDuProcessus(), () => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ref: { id: ids[what][0] } })));

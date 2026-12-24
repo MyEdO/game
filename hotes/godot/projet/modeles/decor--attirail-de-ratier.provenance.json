@@ -1,0 +1,13 @@
+{
+  "model": "decor--attirail-de-ratier.glb",
+  "model_sha256": "8e5974ffc6758c0c0f35cd5ff4290ae6f00c0b34f0aaf1dd9df5723ff42ec93b",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

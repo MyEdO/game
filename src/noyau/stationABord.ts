@@ -13,7 +13,6 @@ import { isVehicle } from '../engine/coque';
 import { campOf } from '../engine/relations';
 import { exposedCrew, stationOuverte } from '../engine/shipCritical';
 import type { Combatant } from '../engine/types';
-import { battleRng } from './battleRng';
 import { pointeurDeplace, type BattleState } from './etat';
 import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
@@ -30,7 +29,7 @@ export function accorderLaStation(combatants: readonly Combatant[], c: Combatant
   removeActiveEffects(c, (e) => e.source?.kind === 'station', a, catalogue);
   const station = stationTenue(combatants, c, catalogue);
   if (!station?.passive?.length) return a;
-  a.push(...applyOps(c, station.passive, { idNeuf, rng: battleRng(), auteurId: null, source: { kind: 'station', id: station.id }, label: station.label, catalogue }));
+  a.push(...applyOps(c, station.passive, { idNeuf, auteurId: null, source: { kind: 'station', id: station.id }, label: station.label, catalogue }));
   for (const e of c.activeEffects ?? []) if (e.source?.kind === 'station') e.finDeRencontre = true;
   return a;
 }

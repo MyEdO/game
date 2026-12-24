@@ -365,7 +365,7 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
         // LDB 12 l.102 : vérifier le DR de toute nouvelle valeur posée avant une éventuelle saisie.
         if (!binaire && proposition.roll !== avant?.roll) {
           expect(lire()?.roll).toBe(proposition.roll);
-          expect(lire()?.sl, 'DR du dé par défaut').toBe(drDuDe(proposition.roll, clampTarget(proposition.cible).target));
+          expect(lire()?.sl, 'DR du dé par défaut').toBe(Math.max(drDuDe(proposition.roll, clampTarget(proposition.cible).target), fx.plancherOppose ?? 1));
         }
 
         const palier = dizaines(Math.min(clampTarget(proposition.cible).target, 95)) * 10;

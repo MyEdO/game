@@ -19,7 +19,7 @@ import { garanti } from '../lib/garanti';
 import { difficultyFromModifier } from './tests';
 import { type Difficulty } from './types';
 import { deDeLaTableTiree, findTableEntry, findTierEntry, type DeDeTable } from './tables';
-import { evalCondition, type ActorView } from './flowCore';
+import { auQuantificateur, evalCondition, type ActorView } from './flowCore';
 
 /** ADE II 08 l.311-322 */
 export type HazardRow = EntreeDuDataset<'massBattleHazards'>;
@@ -53,14 +53,17 @@ export function normalizeMights(rawAlly: number, rawEnemy: number): Record<Equip
 }
 
 /** Puissance de départ de deux camps, de la vue de leurs membres debout (l.24-34) : la base de l.34, plus l'écart de la
- *  rangée de force relative à la rangée de force égale, plus chaque aspect (`mightModifiers`) qui tient, puis
+ *  rangée de force relative à la rangée de force égale, plus chaque aspect (`mightModifiers`) qui tient, plus son apport
+ *  (`apports`, les machines de guerre, l.304), puis
  *  `normalizeMights`. La rangée se lit au palier du rapport des effectifs du camp fort sur le faible, en pourcentage ;
  *  le camp faible la lit en miroir. Un aspect se juge sur chaque membre, vue en cible et en lanceur
- *  (`conditionLockCtx`), quantifié par `who`, et compte une fois par camp. */
+ *  (`conditionLockCtx`), quantifié par `who`, et compte une fois par camp ; sous `part`, il faut qu'autant pour cent du camp le
+ *  remplissent. */
 export function puissancesDeDepart(
   allies: readonly ActorView[],
   ennemis: readonly ActorView[],
   cat: Catalogue = catalogueDuProcessus(),
+  apports: Readonly<Record<Equipe, number>> = { allie: 0, ennemi: 0 },
 ): Record<Equipe, number> & { decided: boolean } {
   const base = garanti(cat['mass-battle.json'], 'mass-battle.json', 'document mass-battle.json').puissanceDeBase;
   const lignes = collectionDuCatalogue('massBattlePowerEstimate', cat);
@@ -71,12 +74,18 @@ export function puissancesDeDepart(
   const ligne = garanti(findTierEntry(paliers, rapport), rapport, 'palier de force relative');
   const aspects = (membres: readonly ActorView[]): number => collectionDuCatalogue('massBattleMightModifiers', cat)
     .filter((m) => {
-      const tient = (v: ActorView) => evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat);
-      return m.who === 'all' ? membres.every(tient) : membres.some(tient);
+      const lues = new Map<ActorView, boolean>();
+      const remplit = (v: ActorView): boolean => {
+        const lue = lues.get(v) ?? evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat);
+        lues.set(v, lue);
+        return lue;
+      };
+      return m.part === undefined ? auQuantificateur(m.who, membres, remplit) : 100 * membres.filter(remplit).length >= m.part * membres.length;
     })
     .reduce((n, m) => n + m.mod, 0);
-  const puissanceFort = base + ligne.allie - egale.allie + aspects(fort);
-  const puissanceFaible = base + ligne.ennemi - egale.ennemi + aspects(faible);
+  const [apportFort, apportFaible] = fort === allies ? [apports.allie, apports.ennemi] : [apports.ennemi, apports.allie];
+  const puissanceFort = base + ligne.allie - egale.allie + aspects(fort) + apportFort;
+  const puissanceFaible = base + ligne.ennemi - egale.ennemi + aspects(faible) + apportFaible;
   return fort === allies ? normalizeMights(puissanceFort, puissanceFaible) : normalizeMights(puissanceFaible, puissanceFort);
 }
 

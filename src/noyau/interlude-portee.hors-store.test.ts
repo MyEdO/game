@@ -16,6 +16,10 @@ import { blocageDeRevenus, devisDeDepot, revenusDeLaPeriode } from './verdictsDI
 import type { BankDeposit } from './interludeFlow';
 import { clore, pratiquer } from './interlude.testkit';
 import { fortuneMax } from '../engine/talentEffects';
+import { testValue } from '../engine/skills';
+import { hasCondition } from '../engine/conditions';
+import { applyOps } from '../engine/ops';
+import { makeRNG } from '../engine/dice';
 import { applierDe, runCascadeImmediate } from './cascade';
 import { tablesPosees } from './tablesPosees';
 import type { CascadeStep } from './pendings';
@@ -30,8 +34,8 @@ const ALTDORF = { id: 'w', label: 'Monde', places: [{ id: 'altdorf', label: 'Alt
 
 /** Dés d'Événement choisis dans la donnée (Tableau des Événements, `tables.json`). */
 const DE = {
-  sansEffet: jetSansEffet('tableau-des-evenements'), repression: 19, prevot: 22, fausseMonnaie: 26, profits: 30, averti: 34, festivites: 37,
-  mauvaiseRecolte: 49, complications: 57, nouvelleLune: 64, vieillesDettes: 66, opportunite: 68, miseASac: 77,
+  sansEffet: jetSansEffet('tableau-des-evenements'), repression: 19, prevot: 22, fausseMonnaie: 26, profits: 30, averti: 34, festivites: 37, meteo: 41,
+  mauvaiseRecolte: 49, complications: 57, nouvelleLune: 64, vieillesDettes: 66, opportunite: 68, serenite: 70, miseASac: 77,
   emeutes: 80, suspect: 89,
 };
 
@@ -170,7 +174,30 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
   });
 });
 
+describe('Météo défavorable : −10 aux Tests de Sociabilité de tout le groupe pendant la prochaine aventure (LDB 22 l.56)', () => {
+  const tests = (banc: Banc) => banc.getState().party.map((h) => (['sociabilite', 'force'] as const).map((c) => testValue(h, { characteristic: c })));
+
+  it.each([['A seul la tire', DE.sansEffet], ['A et B la tirent : une seule fois', DE.meteo]])('%s', (_nom, deB) => {
+    const { banc } = tirage(DE.meteo, 'soldat', deB);
+    const avant = tests(banc);
+    clore(banc);
+    expect(tests(banc)).toEqual(avant.map(([soc, force]) => [soc - 10, force]));
+  });
+});
+
 describe('Événements INDIVIDUELS tirés par A : B n’en subit rien', () => {
+  it('Paix et sérénité : seul A est en pleine forme au début de l’aventure, ses Blessures guéries et plus d’Exténué (LDB 22 l.95)', () => {
+    const { banc, a, b } = tirage(DE.serenite);
+    const dus = [a, b].map((id) => (banc.getState().interlude!.perHero[id].closeOps ?? []).flatMap((lot) => lot.ops));
+    clore(banc);
+    const las = { ...herosDe(banc, a), wounds: { ...herosDe(banc, a).wounds, current: 1 } };
+    const ctx = { idNeuf: idsDeTest, rng: makeRNG(1), auteurId: null };
+    applyOps(las, [{ op: 'condition', id: { id: 'extenue' }, value: 2 }], ctx);
+    expect([dus[1], hasCondition(las, 'extenue')]).toEqual([[], true]);
+    applyOps(las, dus[0], ctx);
+    expect([las.wounds.current, hasCondition(las, 'extenue')]).toEqual([las.wounds.max, false]);
+  });
+
   it.each([['Festivités', DE.festivites], ['Vieilles dettes', DE.vieillesDettes]])('%s : seul A perd une Activité (LDB 22 l.52, l.87)', (_nom, de) => {
     const { banc, a, b } = tirage(de);
     expect([restantes(banc, a), restantes(banc, b)]).toEqual([1, 2]);

@@ -39,6 +39,7 @@ import { creatureTemplates, psychologies } from './data';
 import { NATURE_DES_MOTIFS, type IdDeMotif } from './data/schemas/motifs';
 import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
+import { LISTES_DU_TERRAIN } from './data/schemas/grammaire/terrain';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { memoParIdentite } from './lib/memoParIdentite';
 import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
@@ -435,7 +436,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
   identifierChaque(jouerLInspecteur(s, out), out);
-  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter']), out);
+  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter', ...LISTES_DU_TERRAIN.map((liste) => `valeur/${liste}/ajouter`)]), out);
   const avecBatiment = ['valeur/emprises/ajouter', 'valeur/batiments/ajouter'].reduce((x, id) => presser(x, premierBouton(x, id)), s);
   jouerLInspecteur(avecBatiment, out, ['valeur/batiments']);
   const meuble = ['locaux', 'pieces', 'passages'].reduce((x, liste) => presser(x, premierBouton(x, `valeur/batiments/0/${liste}/ajouter`)), avecBatiment);
@@ -444,6 +445,9 @@ export function ecrituresJouees(): EcritureJouee[] {
   identifierChaque(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/type', (v) => estObjet(v) && v.type === 'volee')), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
   consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
+  const palier = premierBouton(s, 'scene/integrite/', '/aucune');
+  for (const champ of [['integrite'], ['integrite', 'regle', 'id'], ['integrite', 'score']]) consigner(s, palier, champ, out);
+  consigner(presser(s, palier), 'scene/effondre', ['integrite', 'effondre'], out);
   for (const [sorte, de, a, boutons] of ZONES) {
     s = presser(presser(s, 'outil/zone'), `zone/${sorte}`);
     const zone = boutons.reduce(presser, jouer(jouer(s, { geste: 'appui', point: point(de, de) }), { geste: 'relache', point: point(a, a) }));
@@ -530,9 +534,9 @@ function consigner(s: SessionDEdition, id: string, champ: Segment[], out: Ecritu
 /** Les ids des boutons des zones de la session `s` qui commencent par `prefixe`. */
 const boutonsDe = (s: SessionDEdition, prefixe: string): string[] => boutonsDesZones(zonesDeLEditeur(s)).map((b) => b.id).filter((id) => id.startsWith(prefixe));
 
-/** Le premier bouton des zones de la session `s` dont l'id commence par `prefixe`. */
-function premierBouton(s: SessionDEdition, prefixe: string): string {
-  const id = boutonsDe(s, prefixe)[0];
+/** Le premier bouton des zones de la session `s` dont l'id commence par `prefixe`, sans finir par `sauf`. */
+function premierBouton(s: SessionDEdition, prefixe: string, sauf?: string): string {
+  const id = boutonsDe(s, prefixe).find((b) => sauf === undefined || !b.endsWith(sauf));
   if (!id) throw new Error(`aucun bouton ${prefixe}… dans les zones de l’éditeur`);
   return id;
 }
@@ -564,6 +568,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
     ['poserEtat', ['etat', 'valeur']],
     ['designerHeros', ['etat']],
     ['poserAmbition', ['ambitionId']],
+    ['ambitionLost', ['ambitionId']],
     ['startMassBattle', ['battle/sceneEncounters']],
     ['startDialogue', ['dialogue/id', 'speakerId']],
     ['castSpell', ['casterId', 'targetId']],

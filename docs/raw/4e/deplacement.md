@@ -424,6 +424,12 @@ Blessures (−BE, min 1). Réparation obligatoire avant usage. EDOC 07 l.266-268
 | Roues | « Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route. Un véhicule à deux roues se renverse, se débarrasse de son chargement et projette ses passagers au sol dans une chute d'1 mètre. » — `EDOC 07 l.343` |
 | Sièges/chargement | « L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule. Une chaise ou une litière a l'un de ses brancards brisé, tombe au sol et demeure immobilisée. » — `EDOC 07 l.347` |
 
+Emplacements par véhicule : les trois à la diligence et aux chariots (roues qui se cassent), les trois aux charrettes à deux
+roues (roues qui renversent), Sièges/chargement seul à la chaise et aux litières. `EDOC 07 l.190, l.200, l.213, l.223, l.249`
+
+Le livre ne dit pas l'arrondi de « la moitié des Dégâts » (l.347) ni combien de roues portent les chariots (l.223) : deux
+valeurs maison, écrites au champ `maison` des entrées de `src/data/critiques-de-coque.json` et `src/data/tables-de-coque.json`.
+
 > « mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre - Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** (pour les Dégâts infligés aux navires). » — `AA 10 l.13-14`
 
 Navires : MDG 13 l.656.
@@ -523,7 +529,7 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
   lieu est celui que déclare une région de la lignée de la route (`Region.savoir`, « en rapport avec le lieu, comme
   Savoir (Reikland) ») : une voie par Savoir déclaré, à la même Difficulté. Le Test se jette sur une seule voie
   (LDB 12 l.195), que le groupe retient (réglage `voie`), celle du meilleur candidat présélectionnée.
-  En Lustrie, le Test est **Difficile (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
+  En Lustrie, le Test est **Complexe (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
 - Carte appropriée d'une région → Test **Accessible (+20)** (l.163). Joué : la Difficulté du Test du profil passe à
   Accessible quand un membre du groupe porte une carte dont le sujet est la route du trajet ou une région de sa lignée
   (Condition `hasItem` à `duTrajet`). Le sujet d'une carte est un lieu de la carte du monde, posé à la naissance de
@@ -588,10 +594,8 @@ résultat au-delà de 100 donne la météo la plus rude de la saison.
 > (`attackEnv`, `src/noyau/combatFlow.ts`). « Tests physiques » = liste MAISON éditable
 > (`weather.json` `physicalTestChars` : CC/CT/F/E/Ag/Dex). **Différé (STOP-and-report, seams identifiés) :**
 > (a) mod « Tests physiques » sur les Tests d'ACTIVITÉ non-combat (les rangées BATCH d'Activité n'exposent
-> pas de breakdown de mods — surface UI à créer) ; (b) Tests de Résistance Neige/Blizzard « ou Exténué »
-> au démarrage du jour (données posées, `weatherResistanceTest` ; reste un applier de cascade batch) ;
-> (c) éclairs → montures Nerveux (couture `fireTriggers(onStartled, 'noise')` existante, mais la CADENCE
-> d'un éclair est RAW-indéfinie et il n'y a pas de contexte de combat pendant la marche) ; (d) plafond de
+> pas de breakdown de mods — surface UI à créer) ; (b) éclairs → montures Nerveux (couture `fireTriggers(onStartled, 'noise')` existante, mais la CADENCE
+> d'un éclair est RAW-indéfinie et il n'y a pas de contexte de combat pendant la marche) ; (c) plafond de
 > visibilité en mètres sur la portée du tir (donnée `visibiliteM` posée ; le cap sur `porteeDeTir`
 > attend la résolution de l'échelle tuile↔mètre). Le Blizzard/la Pluie diluvienne (visibilité ≈ 0) sont
 > déjà neutralisés côté tir par `rangedUseless` / le −20.
@@ -779,6 +783,28 @@ Si un participant a un **M supérieur** aux autres, il gagne autant de **DR bonu
 > Exemple : Poursuivant M 5 vs poursuivi M 4 → +1 DR bonus au test de poursuite.
 > Exemple : Perdita (cheval M 8) vs Bandit 1 (M 7) vs Bandit 2 (M 9) → Perdita +1 DR, Bandit 2 +2 DR.
 
+### Option : complications de poursuite
+
+**Source :** LDB 15 l.113-119
+
+Deux options que le livre ajoute à la poursuite « sans hésiter à les modifier en fonction de vos envies » (`LDB 15 l.115`) :
+
+- **Esquive-moi ça !** — chaque Round, le Personnage au **DR le plus haut** peut créer un Obstacle (tonneaux renversés, appel à
+  l'aide) et choisit un Personnage : ce dernier subit **DR −1 au prochain Round**. `LDB 15 l.117`
+- **Prendre en compte l'environnement** — le MJ introduit **différents Tests au fil des Rounds** selon le lieu :
+
+  | Round de l'exemple | Test |
+  |---|---|
+  | 1 — chacun court | **Athlétisme** |
+  | 2 — une porte où se trouvent des gardes | **Commandement** ou **Intimidation** |
+  | 3 — sauter par-dessus un petit ruisseau | **Athlétisme** |
+  | 4 — courir dans un champ | **Athlétisme**, « modifié, une nouvelle fois, par le Mouvement » |
+
+  Le livre cite aussi un pont, une faille à sauter et une grille au-dessus de laquelle bondir. `LDB 15 l.119`
+
+*Aux Armes* porte une autre règle, individuelle et chiffrée en mètres :
+[Rompre le combat et Poursuites détaillées](combat.md#aa--rompre-le-combat-et-poursuites-détaillées).
+
 ---
 
 ## Calendrier Impérial (EDO)
@@ -861,7 +887,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | `src/engine/travel.ts` | Vitesse de groupe (`partyWalkSpeed`), `travelSpeed` (dont allures EDOC en selle / attelage forcé), `travelPlanCalc`, `transportCost`, `forcedMarchTest`/`applyForcedMarch`, `applyTravelFatigue`. Transports payants lus depuis `src/data/vehicles.json`. |
 | `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), heures de sur-endurance comptées sur le jour (`heuresDeSurEndurance`, l.146) et séquelles d'un Incident de monte (`ligneDeLaSequelle`, `lameLedCapKmh`, l.157-174). |
 | `src/noyau/journeeEnSelle.ts` | La journée en selle au-delà de l'endurance, en étapes (`rythmeEnSelle*`) : par heure de trop, un État Exténué de la bête et son Test de Résistance (l.146) ; échec → second Exténué et tirage des Incidents de monte (l.148-174), Test de Chevaucher du cavalier ou chute ; plus d'États Exténué que le BE → effondrement et dernier Test sans modificateur (l.146). |
-| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `WeatherCondition`, `weatherAttackLine`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, `weatherResistanceTest`, `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
+| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `WeatherCondition`, `weatherAttackLine`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, l'épreuve de traversée (`WeatherCondition.epreuve`, un Flow que joue l'étape `etapeEpreuve`), `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |

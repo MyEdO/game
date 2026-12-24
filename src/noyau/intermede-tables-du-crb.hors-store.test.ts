@@ -33,7 +33,6 @@ import {
   pctDuTuteur, revenusDeLaPeriode, devisDeDepot,
 } from './verdictsDInterlude';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -235,7 +234,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     const avecLicence = (competent: boolean): Combatant => {
       const h = heros('A', '5e');
       if (competent) h.skills = [...h.skills, { ...skill!, characteristic: 'intelligence', advances: 5 }];
-      applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Licence' });
+      applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { auteurId: null, idNeuf: idsDeTest, label: 'Licence' });
       return h;
     };
     const faveurs = (d100: number, competent = true) => {
@@ -286,7 +285,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
 
   it('Activité offerte : sans dépense d’Activité, l’offre consommée au premier usage (CRB 047 l.45)', () => {
     const r = rangee(PERSONNAGE, (x) => opsDuFlux(x).some((o) => o.op === 'activiteOfferte'));
-    const offerte = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activiteOfferte' }> => o.op === 'activiteOfferte')!.activites[0];
+    const offerte = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activiteOfferte' }> => o.op === 'activiteOfferte')!.activites![0];
     const def = activityById(offerte)!;
     const { banc, s } = intermede([heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r) }, () => 'oui');
     expect(coutDeLActivite(s(), 'A', def)).toBe(0);

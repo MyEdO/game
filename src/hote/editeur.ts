@@ -14,10 +14,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { villesParentesDe } from '../data/schemas/grammaire/region';
+import { GENRES_DU_TERRAIN, LISTES_DU_TERRAIN, type ListeDuTerrain } from '../data/schemas/grammaire/terrain';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { environnementDeSceneSchema } from '../data/schemas/grammaire/valeurs';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
+import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
@@ -36,7 +38,6 @@ import {
   capsDeLaPose,
   entiteDeLaSelection,
   fautesDeLEntite,
-  ficheEditee,
   ficheDePersonnage,
   fichesDePersonnage,
   nomDEntite,
@@ -83,6 +84,11 @@ import {
   lightLevels,
   reposDeScene,
   sceneMetresPerTile,
+  dansLaZoneJouable,
+  entiteFootTiles,
+  ficheEditee,
+  footprintN,
+  tientDebout,
   PENTE_TOIT_DEG,
   PROFILS_DE_TOIT,
   COTES_D_EGOUT,
@@ -145,6 +151,7 @@ import {
   objetDuNarratif,
   objetsInstanciablesDuProjet,
   candidatsDuSlot,
+  interditALEspece,
   carriereActuelle,
   designationsDeCarriere,
   dotationsDuPnj,
@@ -206,6 +213,7 @@ import {
   type OutilDuPlanDuLieu,
   type PlanDeLaCarte,
   idsDuBatiment,
+  integritesDeLieu,
   type SorteDeDocument,
   procedureDeLaVoie,
 } from '../noyau/index';
@@ -233,7 +241,7 @@ import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { ErreurDeGeste, valider } from './partie';
-import { terrainDeLaScene, type TerrainEnVue } from './projection';
+import { apparenceDuCombattant, cleDeLaCase, terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /**
  * L'éditeur de carte (#3508) est un état du pont, qu'aucune partie ne touche : la session d'édition du noyau
@@ -276,7 +284,8 @@ import { terrainDeLaScene, type TerrainEnVue } from './projection';
  * reponse, parent: noeud }` (`elementDuDialogueRenomme`), refusé de même, le refus du dialogue dit ;
  * ou d'une emprise de la scène sans sélection, `{ type: 'identifier', args: [emprise, id] }`, d'un de ses bâtiments,
  * `args: ['batiments', batiment, id]`, d'un local, d'une pièce ou d'un passage de celui-ci, `args: [batiment, element,
- * id]`, de ses quais, `args: ['quais', quai, id]`, ou de ses pontons, `args: ['pontons', ponton, id]`
+ * id]`, de ses quais, `args: ['quais', quai, id]`, de ses pontons, `args: ['pontons', ponton, id]`, ou d'un tracé
+ * de son terrain, `args: [liste, trace, id]`, `liste` de `LISTES_DU_TERRAIN`
  * (`elementDeLaSceneRenomme`), refusé de même ;
  * celui qui nomme une entrée sélectionnée du narratif lui donne cet identifiant, propagé aux scènes, à la carte et au
  * narratif sur un seul cran (`renommeAuProjet`), et celui d'un écart change son entrée vers une entrée libre ; celui qui
@@ -469,7 +478,8 @@ export interface ZonesDeLEditeur {
    * (`groupesDuLieu`), son ambiance (`AMBIANCES`), son échelle en mètres par case à la réglette (au moins 1), sa
    * lumière ambiante en liste, automatique ou l'une de `lightLevels`, son nord à la réglette au pas de 15° ou vers le
    * haut du plan, son environnement (`ENVIRONNEMENTS`), son temps (`weather.json › conditions`) et sa visibilité
-   * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, sa musique d'ambiance et de
+   * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, son Intégrité en liste, sans ou
+   * l'un des paliers des règles qui en ont (`regles.json › integrite`), sa musique d'ambiance et de
    * combat en liste, chacune automatique, silence ou l'une du catalogue
    * (`allMusicDefs`), le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'scene', id }`), son message de
    * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, puis son état
@@ -1065,7 +1075,7 @@ const formulaireDeLIdentifiant = (id: string): Formulaire =>
  *  sélectionné (`renommerElement`), l'élément désigné par son identifiant en vigueur, précédé de son parent `parent`
  *  quand sa clé n'est unique que dans lui (la réponse, dans son nœud ; le quai ou le ponton, dans sa liste), chacun en saisie fixe, son champ prérempli de
  *  lui, libellé `libelle`. */
-const identifiantsDesElements = (famille: 'action' | 'offre' | 'noeud' | 'choix' | 'stade' | 'etape' | 'valeur' | 'repere' | 'emprise' | 'batiment' | 'quai' | 'ponton', ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
+const identifiantsDesElements = (famille: 'action' | 'offre' | 'noeud' | 'choix' | 'stade' | 'etape' | 'valeur' | 'repere' | 'emprise' | 'batiment' | 'quai' | 'ponton' | (typeof GENRES_DU_TERRAIN)[ListeDuTerrain], ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
   const id = `identifier/${famille}/${parent === undefined ? '' : `${parent}/`}${el}`;
   return {
     type: 'formulaire', id, libelle: libelle(el), verbe: 'identifier', focus: false, refus: null,
@@ -1286,7 +1296,8 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
 /** Le parcours de carrière du personnage `ent`, s'il part d'une fiche du catalogue de la session `s`
  *  (`ficheDePersonnage`, EDO 11 l.19), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
  *  ou à retirer ; les Talents choisis de chacun de ses Niveaux atteints ; la Compétence de chacun de ses emplacements à
- *  choix ; une carrière à ajouter, qui devient l'actuelle ; chaque emplacement de dotation de l'actuelle, l'emplacement
+ *  choix ; une carrière à ajouter, qui devient l'actuelle, parmi celles qu'ouvre l'espèce de naissance de la fiche quand elle
+ *  en a une (`carriereOuverteA`, ADE3 68 l.5), qui n'offre ni Compétence ni Talent interdit à cette espèce (`interditALEspece`) ; chaque emplacement de dotation de l'actuelle, l'emplacement
  *  de la branche choisie dessous. Ce que l'auteur ne choisit pas se tire au spawn (« Tiré »).
  *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`) ; fermé, celui qui laisserait une carrière avant
  *  le rang de celle qu'elle prolonge (`refusDuParcours`, #7492). */
@@ -1296,6 +1307,8 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   if (ent.statblock || ent.presetId || !fiche) return [];
   const p: ParcoursDeCarriere = parcoursDe(ent) ?? { carrieres: {} };
   const porteur = porteurDuProfil(fiche, cat);
+  const espece = entreeDe('species', fiche.especeDeNaissance?.id, cat);
+  const permis = (quoi: 'skill' | 'talent') => (k: string): boolean => !interditALEspece({ species: espece?.id }, quoi, parseRefKey(k), cat);
   const ecrire = (q: ParcoursDeCarriere): GesteDEdition => ({ geste: 'entite', patch: { parcours: parcoursRetouche(q, porteur, cat) } });
   const actuelle = carriereActuelle(p);
   const refusDeTenue = ent.appearance?.tenue ? t('ecran.editeur.carriere.tenue') : null;
@@ -1322,7 +1335,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
         }),
         boutonDEdition(`${cle}/retirer`, t('ecran.editeur.carriere.retirer'), ecrire({ ...p, carrieres: sans(p.carrieres, id), ...(id === actuelle?.id ? { dotationsDeCarriere: undefined } : {}) }), false, refusDuRang(sans(p.carrieres, id))),
       ]),
-      ...parTalents[id].map(({ niveau: n, offerts }) => choix(`${cle}/talents/${n}`, t('ecran.editeur.carriere.talents', { n }), offerts.map((k) => {
+      ...parTalents[id].map(({ niveau: n, offerts }) => choix(`${cle}/talents/${n}`, t('ecran.editeur.carriere.talents', { n }), offerts.filter(permis('talent')).map((k) => {
           const pris = talents.some((r) => refKey(r.id, r.spec) === k);
           const autres = talents.filter((r) => refKey(r.id, r.spec) !== k);
           return boutonDEdition(`${cle}/talents/${n}/${k}`, libelleDeRefAuCatalogue('talents', parseRefKey(k), undefined, cat), ecrire({ ...p, talentsDeCarriere: { ...p.talentsDeCarriere, [id]: pris ? autres : [...talents, parseRefKey(k)] } }), pris);
@@ -1336,7 +1349,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
         const id_ = `${cle}/competence/${sl.key}`;
         return choix(id_, sl.entry, [
           tiree(id_, !designee, poser(autres)),
-          ...candidatsDuSlot(sl, cat).filter((k) => k === designee || !pris.has(k)).map((k) => boutonDEdition(`${id_}/${k}`, libelleDeRefAuCatalogue('skills', parseRefKey(k), undefined, cat), poser([...autres, parseRefKey(k)]), k === designee)),
+          ...candidatsDuSlot(sl, cat).filter(permis('skill')).filter((k) => k === designee || !pris.has(k)).map((k) => boutonDEdition(`${id_}/${k}`, libelleDeRefAuCatalogue('skills', parseRefKey(k), undefined, cat), poser([...autres, parseRefKey(k)]), k === designee)),
         ], 'liste');
       }),
     ];
@@ -1354,7 +1367,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   };
   return [
     ...etapes,
-    choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres))
+    choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres) && (!espece || carriereOuverteA(c, espece, cat)))
       .map((c) => {
         const carrieres = { ...p.carrieres, [c.id]: garanti(premierNiveau(c.id, cat), c.id, 'premier niveau de la carrière').level };
         return boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres, dotationsDeCarriere: undefined }), false, refusDeTenue ?? (c.prolonge ? refusDuRang(carrieres) : null));
@@ -1402,18 +1415,26 @@ function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
 export const retirerLEntite = (libelle = t('ecran.editeur.inspecteur.supprimer')) =>
   boutonDEdition('entite/supprimer', libelle, { geste: 'supprimer' });
 
-/** Les commandes du pion choisi, dans la seule rencontre que la page sert. MyEdO/game#6787 */
+/** Le pion choisi de la rencontre `combat` : son nom, son camp, le retirer de la scène. MyEdO/game#6787, MyEdO/game#7507 */
 export function inspecteurDuPion(s: SessionDEdition, combat: string | null): ZonesDeLEditeur['editeur.inspecteur'] {
-  const ent = entiteDeLaSelection(sceneEditee(s), s.sel);
-  if (ent?.kind !== 'personnage') return [];
-  return [...ligneDeLaSelection(s), ...rencontres(s, ent, combat), retirerLEntite(t('ecran.editeur.inspecteur.retirer'))];
+  const pion = pionsDuPlacement(s, combat).find((p) => p.choisi);
+  if (!pion) return [];
+  const camp = (cle: 'ennemi' | 'allie', libelle: string, presse: boolean) =>
+    boutonDEdition(`pion/${cle}`, libelle, { geste: 'membre', patch: { rencontre: combat, camp: cle } }, presse);
+  return [
+    ligne('pion', pion.nom),
+    choix('pion/camp', t('ecran.editeur.placement.camp'), [
+      camp('ennemi', t('ecran.editeur.placement.adversaire'), pion.camp === 'ennemi'), camp('allie', t('ecran.editeur.rencontre.allie'), pion.camp === 'heros'),
+    ]),
+    retirerLEntite(t('ecran.editeur.inspecteur.retirer')),
+  ];
 }
 
 /** Les rencontres du personnage `ent` de la session `s` : dans chacune, enrôlé ou non, ennemi ou allié, piloté par l'IA
  *  s'il est allié ; l'enrôler dans une rencontre neuve. */
-export function rencontres(s: SessionDEdition, ent: Scene['entities'][number], combat?: string | null): (Choix | Bouton)[] {
+export function rencontres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bouton)[] {
   return [
-    ...sceneEditee(s).encounters.filter((enc) => combat === undefined || enc.id === combat).map((enc) => {
+    ...sceneEditee(s).encounters.map((enc) => {
       const m = enc.members?.find((mm) => mm.entityId.id === ent.id);
       const membre = (patch: Omit<Extract<GesteDEdition, { geste: 'membre' }>['patch'], 'rencontre'>): GesteDEdition => ({ geste: 'membre', patch: { rencontre: enc.id, ...patch } });
       const id = `rencontre/${enc.id}`;
@@ -1426,7 +1447,7 @@ export function rencontres(s: SessionDEdition, ent: Scene['entities'][number], c
         ...(m?.side === 'allie' ? [boutonDEdition(`${id}/ia`, t('ecran.editeur.rencontre.ia'), membre({ ia: !m.ai }), !!m.ai)] : []),
       ]);
     }),
-    ...(combat === undefined ? [boutonDEdition('rencontre/neuve', t('ecran.editeur.rencontre.neuve'), { geste: 'membre', patch: { rencontre: null, enrole: true } })] : []),
+    boutonDEdition('rencontre/neuve', t('ecran.editeur.rencontre.neuve'), { geste: 'membre', patch: { rencontre: null, enrole: true } }),
   ];
 }
 
@@ -1726,6 +1747,10 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue, branches?: readonly
 /** Pourquoi rien ne se colle dans la session `s` : la case pointée n'est pas sur la couche éditée ; `null` si elle l'est. */
 const refusHorsCouche = (s: SessionDEdition): string | null => (s.pointee?.z !== s.z ? t('ecran.editeur.coller.horsCouche') : null);
 
+/** Dupliquer l'entité sélectionnée de la session `s`, refusé de `sansChoix` sans elle. */
+const dupliquer = (s: SessionDEdition, sansChoix: string): Bouton =>
+  boutonDEdition('dupliquer', t('ecran.editeur.dupliquer'), { geste: 'dupliquer' }, false, entiteDeLaSelection(sceneEditee(s), s.sel) ? null : sansChoix);
+
 /** Copier l'entité sélectionnée de la session `s`, la coller sur la case pointée, la dupliquer. */
 function presse(s: SessionDEdition): Bouton[] {
   const choisie = entiteDeLaSelection(sceneEditee(s), s.sel) ? null : t('ecran.editeur.presse.aucune');
@@ -1733,7 +1758,7 @@ function presse(s: SessionDEdition): Bouton[] {
   return [
     boutonDEdition('copier', t('ecran.editeur.copier'), { geste: 'copier' }, false, choisie),
     boutonDEdition('coller', t('ecran.editeur.coller'), { geste: 'coller' }, false, coller),
-    boutonDEdition('dupliquer', t('ecran.editeur.dupliquer'), { geste: 'dupliquer' }, false, choisie),
+    dupliquer(s, t('ecran.editeur.presse.aucune')),
   ];
 }
 
@@ -1799,7 +1824,7 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
         elements.push(
           allege === undefined
             ? ligne('arete/allege', t('ecran.editeur.inspecteur.allege.manquante'), 'alerte')
-            : ligne('arete/allege', t('ecran.editeur.inspecteur.allege', { m: allege })),
+            : ligne('arete/allege', t('ecran.editeur.inspecteur.allege', { m: String(allege) })),
           boutonDEdition('arete/allege/moins', t('ecran.editeur.inspecteur.moins', { pas: PAS_D_ALLEGE }), poserLAllege((allege ?? 0) - PAS_D_ALLEGE), false, allege ? null : t('ecran.editeur.inspecteur.auPlancher')),
           boutonDEdition('arete/allege/plus', t('ecran.editeur.inspecteur.plus', { pas: PAS_D_ALLEGE }), poserLAllege((allege ?? 0) + PAS_D_ALLEGE)),
         );
@@ -1808,7 +1833,7 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
         const suspendu = seg.suspendu;
         const poserLaChute = (m: number) => surLArete({ suspendu: arrondi(Math.max(PAS_DE_SUSPENSION, m)) });
         elements.push(
-          ligne('arete/suspendu', suspendu === undefined ? t('ecran.editeur.inspecteur.suspendu.aucune') : t('ecran.editeur.inspecteur.suspendu', { m: suspendu })),
+          ligne('arete/suspendu', suspendu === undefined ? t('ecran.editeur.inspecteur.suspendu.aucune') : t('ecran.editeur.inspecteur.suspendu', { m: String(suspendu) })),
           boutonDEdition('arete/suspendu/aucune', t('ecran.editeur.inspecteur.aucune'), surLArete({ suspendu: null }), false, suspendu === undefined ? t('ecran.editeur.inspecteur.suspendu.aucune') : null),
           boutonDEdition('arete/suspendu/moins', t('ecran.editeur.inspecteur.moins', { pas: PAS_DE_SUSPENSION }), poserLaChute((suspendu ?? 0) - PAS_DE_SUSPENSION), false, suspendu !== undefined && suspendu > PAS_DE_SUSPENSION ? null : t('ecran.editeur.inspecteur.auPlancher')),
           boutonDEdition('arete/suspendu/plus', t('ecran.editeur.inspecteur.plus', { pas: PAS_DE_SUSPENSION }), poserLaChute(suspendu === undefined ? PAS_DE_SUSPENSION : suspendu + PAS_DE_SUSPENSION)),
@@ -2134,6 +2159,14 @@ const PAS_DE_GRILLE: Pas = { pas: 1, unite: '', min: 5, max: Infinity };
 const PAS_D_ECHELLE: Pas = { pas: 1, unite: ' m', min: 1, max: Infinity };
 const PAS_DU_NORD: Pas = { pas: 15, unite: '°', min: 0, max: 345 };
 
+/** Le plafond de la scène `scene`, si elle dit son Intégrité : déjà tombé ou non. LSS 38 l.102-104 */
+const effondrementDeLaScene = ({ integrite }: Scene): Bouton[] => {
+  if (!integrite) return [];
+  const { effondre, ...debout } = integrite;
+  const sur: PatchDeScene = { scalaires: { integrite: effondre ? debout : { ...debout, effondre: true } } };
+  return [boutonDEdition('scene/effondre', t('ecran.editeur.scene.effondre'), { geste: 'scene', patch: sur }, !!effondre)];
+};
+
 /** Les pistes de la musique de la scène `scene`, chacune en liste : automatique, le silence ou chaque piste du
  *  registre (`allMusicDefs`), la courante pressée. */
 const musiqueDeLaScene = (scene: Scene): Choix[] => (['ambient', 'combat'] as const).map((piste) => {
@@ -2172,10 +2205,10 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
 
 /** L'inspecteur de la scène éditée de la session `s`, sans sélection : le formulaire qui la nomme, celui qui la décrit ;
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
- *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps et sa visibilité ; sa
+ *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps, sa visibilité et son Intégrité ; sa
  *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ et ses emprises ; de
  *  chacune de ses emprises, le formulaire qui change son identifiant (`identifiantsDesElements`) et le bouton qui la retire ; de
- *  chacun de ses bâtiments, de ses quais et de ses pontons, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
+ *  chacun de ses bâtiments, de ses quais, de ses pontons et de ses tracés du terrain, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
  *  défaut ; son repos sur place, et, s'il offre l'auberge, ses couchages (`boutonsDesCouchages`), ses couchages déclarés à retirer ;
  *  ses drapeaux de départ, et le
  *  formulaire qui en ajoute un ; ses ancres de bataille. */
@@ -2221,6 +2254,11 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
       boutonDEdition('scene/visibilite/aucune', nonDit, scalaire({ visibilite: null }), scene.visibilite === undefined),
       ...choixDeLaFeuilleDId({ type: 'visibilite' }, s.catalogue).map((v) => boutonDEdition(`scene/visibilite/${v.id}`, v.label, scalaire({ visibilite: { id: v.id } }), scene.visibilite?.id === v.id)),
     ], 'liste'),
+    choix('scene/integrite', t('ecran.editeur.scene.integrite'), [
+      boutonDEdition('scene/integrite/aucune', nonDit, scalaire({ integrite: null }), scene.integrite === undefined),
+      ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.regle.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),
+    ], 'liste'),
+    ...effondrementDeLaScene(scene),
     ...musiqueDeLaScene(scene),
     ...formulaireDuPorteur(s, { sorte: 'scene', id: scene.id }, scene, branches),
     ...(scene.emprises ?? []).flatMap(({ id }) => [
@@ -2231,6 +2269,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ...(scene.batiments ?? []).flatMap((b) => identifiantsDesElements('batiment', idsDuBatiment(b), (id) => t('ecran.editeur.batiment.element.identifier', { id, batiment: b.id }), b.id)),
     ...identifiantsDesElements('quai', (scene.quais ?? []).map((q) => q.id), (id) => t('ecran.editeur.quai.identifier', { id }), 'quais'),
     ...identifiantsDesElements('ponton', (scene.pontons ?? []).map((p) => p.id), (id) => t('ecran.editeur.ponton.identifier', { id }), 'pontons'),
+    ...LISTES_DU_TERRAIN.flatMap((liste) => identifiantsDesElements(GENRES_DU_TERRAIN[liste], (scene[liste] ?? []).map((c) => c.id), (id) => t(`ecran.editeur.${GENRES_DU_TERRAIN[liste]}.identifier`, { id }), liste)),
     ...PARTS_RELIEF.map((part) => choix(`scene/relief/${part}`, t(`ecran.editeur.scene.relief.${part}`), matieresDuCatalogue('relief', s.catalogue).map((m) => {
       const matiere: Scene['reliefDefaults'][typeof part] = { id: m.id };
       return boutonDEdition(`scene/relief/${part}/${m.id}`, m.label, sur({ relief: { [part]: matiere } }), scene.reliefDefaults[part].id === m.id);
@@ -2636,9 +2675,57 @@ export function reperesDuPlan(s: SessionDEdition) {
   return { titre: label || id, routes: routes.map((r) => ({ ...r, mer: procedureDeLaVoie(r.voie?.id) === 'mer' })), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
 }
 
-/** Les zones natives d'une composition. Le projet fournit le choix de la rencontre et l'inspecteur de ce pion. */
+/** Les zones natives du placement ; le projet y ajoute le titre, la sortie et l'inspecteur du pion choisi. */
 export function zonesDuPlacement(s: SessionDEdition): ZonesDeLEditeur {
-  return { ...ZONES_VIDES, 'editeur.historique': historique(s), 'editeur.presse': presse(s) };
+  return {
+    ...ZONES_VIDES, 'editeur.historique': historique(s), 'editeur.presse': [dupliquer(s, t('ecran.editeur.placement.aucun'))],
+    'editeur.pointee': [ligne('aide', t('ecran.editeur.placement.aide'))],
+  };
+}
+
+/** Un personnage de la rencontre à placer, tel que le combat le montre. */
+export interface PionDuPlacement extends ReturnType<typeof apparenceDuCombattant> {
+  id: string;
+  nom: string;
+  camp: 'heros' | 'ennemi';
+  x: number;
+  y: number;
+  z: number;
+  /** Le côté de son empreinte, en cases. */
+  empreinte: number;
+  choisi: boolean;
+}
+
+const figureDuPersonnage = memoParIdentiteEtDeps<Scene['entities'][number], Pick<PionDuPlacement, 'portee' | 'forme' | 'empreinte'> | undefined>(memoByRef);
+
+/** Les membres de la rencontre `combat` de la session `s`, chacun à l'apparence de sa fiche (`ficheEditee`,
+ *  `apparenceDuCombattant`) et à son camp. MyEdO/game#7507 */
+export function pionsDuPlacement(s: SessionDEdition, combat: string | null): PionDuPlacement[] {
+  const scene = sceneEditee(s);
+  const { narratif } = projetEdite(s);
+  return (scene.encounters.find((enc) => enc.id === combat)?.members ?? []).flatMap((m) => {
+    const ent = scene.entities.find((e) => e.id === m.entityId.id);
+    const figure = ent && figureDuPersonnage(ent, [narratif, s.catalogue], () => {
+      const fiche = ficheEditee(ent, narratif, s.catalogue);
+      return fiche && { ...apparenceDuCombattant(fiche, s.catalogue), empreinte: footprintN(fiche, s.catalogue) };
+    });
+    return figure ? [{
+      ...figure, id: ent.id, nom: nomALEcran(s, ent), camp: m.side === 'allie' ? 'heros' as const : 'ennemi' as const,
+      x: ent.pos.x, y: ent.pos.y, z: ent.z ?? 0, choisi: s.sel?.type === 'entity' && s.sel.id === ent.id,
+    }] : [];
+  });
+}
+
+/** Le personnage que glisse la session de placement `s` tient-il à la case `p` : toute son empreinte dans la zone
+ *  jouable, debout (`tientDebout`), hors des autres personnages ? */
+function tientALaCase(s: SessionDEdition, p: { x: number; y: number }): boolean {
+  const scene = vueDeLaScene(s);
+  const ent = entiteDeLaSelection(scene, s.sel);
+  if (!ent) return true;
+  const cases = (e: Scene['entities'][number]) => entiteFootTiles(e, sceneMetresPerTile(scene), s.catalogue);
+  const tenues = new Set(scene.entities.filter((e) => e.id !== ent.id && e.kind === 'personnage' && (e.z ?? 0) === s.z).flatMap(cases).map((c) => cleDeLaCase(c.x, c.y, s.z)));
+  const tient = tientDebout(scene, { ...p, z: s.z }, tenues, s.catalogue);
+  return cases({ ...ent, pos: p }).every((c) => dansLaZoneJouable(scene, c.x, c.y) && tient(c.x, c.y));
 }
 
 /** Les zones de l'éditeur de la session `s` : l'historique, le menu Fichier, la logique, l'inspecteur et la validation,
@@ -2863,8 +2950,8 @@ function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: 
  *  coller (`{ geste: 'coller', entite }`), refusée en `regle` sans case pointée sur la couche (`refusHorsCouche`) ou de sa
  *  première faute (`fautesDeLEntite`, dite par `refusDeValeurDit`), ou le geste d'un bouton des zones
  *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
- *  (`refusDeLaValeurDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`) ou un tirage qu'elle ne joue pas
- *  (`refusDuTirageDit`) se refuse en `regle`. Les
+ *  (`refusDeLaValeurDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`), un tirage qu'elle ne joue pas
+ *  (`refusDuTirageDit`), ou, au placement, une case où le personnage glissé ne tient pas (`tientALaCase`) se refuse en `regle`. Les
  *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
 export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdition {
   let geste: GesteDEdition;
@@ -2889,7 +2976,10 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
       const [faute] = fautesDeLEntite(edition.entite, s.catalogue);
       if (faute) throw new ErreurDeGeste('regle', refusDeValeurDit({ regle: faute.message }, faute.chemin));
     }
-    else if (!estUnGesteDuPointeur(edition)) {
+    else if (estUnGesteDuPointeur(edition)) {
+      if (s.placementDePersonnages && edition.geste === 'glisse' && s.geste && !tientALaCase(s, edition.point.case)) throw new ErreurDeGeste('regle', t('ecran.editeur.placement.refus'));
+    }
+    else {
       const b = boutonDeLEdition(zonesDeLEditeur(s), edition);
       valider(b, 'editer : edition, un geste du pointeur ({ geste: appui | glisse | relache, point: { case: { x, y }, f: { x, y } } }, la case en entiers), l’issue d’un enregistrement ({ geste: enregistrement, reussi }), celle d’un chargement de planche ({ geste: chargement, image: { largeur, hauteur } | null }), celle du chapitre attendu ({ geste: chapitre, book, ch, texte: texte | null }) ou le geste `{ edition }` d’un bouton des zones editeur.*');
       if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);

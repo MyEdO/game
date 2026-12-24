@@ -9,7 +9,7 @@ import { recomputeLoadout } from '../engine/items';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
 import { applyAttackResult } from './combatFlow';
 import { emptyScene } from './monde/scene';
@@ -54,7 +54,7 @@ const touche: AttackResult = {
 };
 const frapper = (H: Combatant, E: Combatant, uid: string) => applyAttackResult(banc.getState, banc.setState, H, E, arme(H, uid), touche);
 const debutDuRound = (H: Combatant) => emitCombatEvent('onRoundStart', {
-  get: banc.getState, set: banc.setState, battle: banc.getState().battle, audience: [H], sink: () => {}, triggerCtx: { rng: battleRng() },
+  get: banc.getState, set: banc.setState, battle: banc.getState().battle, audience: [H], sink: () => {}, 
 });
 const cles = (c: Combatant, uid?: string) =>
   effectSourcesOf(c, (id) => entreeDe('trappings', id, CATALOGUE), uid ? arme(c, uid) : undefined, CATALOGUE).map((s) => s.key).filter((k) => k.startsWith('qual:'));
@@ -79,7 +79,7 @@ describe('effet à la touche de la Qualité d’une arme tenue', () => {
   });
   it('un Critique sans arme (sort) ne tire pas la Qualité de l’arme tenue', () => {
     const { H, E } = combat(objet('dague', 'melee', ['critique-fx']));
-    emitCombatEvent('onCrit', { get: banc.getState, set: banc.setState, battle: banc.getState().battle, self: H, sink: () => {}, triggerCtx: { victim: E, rng: battleRng() } });
+    emitCombatEvent('onCrit', { get: banc.getState, set: banc.setState, battle: banc.getState().battle, self: H, sink: () => {}, triggerCtx: { victim: E } });
     expect(pions('e', 'hemorragique')).toBe(0);
   });
 });
