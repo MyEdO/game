@@ -390,7 +390,7 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
  */
 export function jetSurfaced(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): boolean {
   if (c.kind === 'heros') return !c.aiControlled && !(estMembreHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuHeros(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
-  if (c.kind === 'ennemi' && s.net.gmSeat != null) return !compagnieTenante(s, c.id);
+  if (c.kind === 'ennemi' && s.net.gmSeat != null) return !c.aiControlled && !compagnieTenante(s, c.id);
   const conducteur = inBattleId(s.battle, effetAgissant(c, 'allegeance')?.allegeance?.conducteur);
   return conducteur?.kind === 'heros' && !isOutOfAction(conducteur, catalogueDu(s)) && jetSurfaced(s, conducteur);
 }

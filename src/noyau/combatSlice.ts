@@ -121,7 +121,6 @@ import {
   sautVersLaCase,
   sealApproachMoves,
   clearApproachMoves,
-  frenzyTarget,
   finishCombatEnd,
   battleAreaTargets,
   siegeBlastRadiusTiles,
@@ -183,7 +182,7 @@ import { actionDePlusOfferte, endTurnArmed, turnEconomyStamp, wastesAction } fro
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects, flowFromEffects, testFlow } from '../engine/flowCore';
 import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
-import { sourcesDesGratuitesDArme, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
+import { cibleImposee, sourcesDesGratuitesDArme, refusActionDepensee, refusDAttaquer, refusDeCourse, refusDuMouvementImpose, refusHorsDEtatDAgir, refusHorsDeLaCibleImposee, refusSetDejaChange } from './refusDuTour';
 import {
   mountUp,
   harnacher,
@@ -850,12 +849,12 @@ function jouerLeSaut(get: Get, set: Set, c: Combatant, { arrivee, cases, plan, p
 const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: Combatant) => RaisonDuRefus>> = {
   horsDePortee: () => ({ motif: 'caseHorsDAtteinte' }),
   montureEnFuite: (_get, active) => ({ motif: 'montureEmportee', qui: nomDe(active) }),
-  mouvementEpuise: (_get, active) => ({ motif: 'mouvementEpuise', qui: nomDe(active) }),
+  mouvementEpuise: (get, active) => refusDuMouvementImpose(garanti(get().battle, active.id, 'combat du déplacement'), active, get().catalogue) ?? { motif: 'mouvementEpuise', qui: nomDe(active) },
   mouvementEntrelace: (_get, active) => ({ motif: 'mouvementEntrelace', qui: nomDe(active) }),
   piedATerreRequis: () => ({ motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } }),
   sansChemin: () => ({ motif: 'caseSansChemin' }),
   courseNonArmee: () => ({ motif: 'courseNonArmee' }),
-  frenesieEloigne: (get, active) => ({ motif: 'frenesieDoitCharger', qui: nomDe(active), cible: nomDe(garanti(frenzyTarget(get, active), active.id, 'cible de Frénésie')) }),
+  cibleImposee: (get, active) => refusHorsDeLaCibleImposee(active, garanti(cibleImposee(get(), active, get().catalogue), active.id, 'cible imposée'), 'frenesieDoitCharger', get().catalogue),
 };
 
 /**
@@ -1387,7 +1386,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
       const { active, battle } = barre;
       // Le Test opposé coûte l'Action.
-      const refus = refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, get().catalogue);
+      const refus = refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, get().catalogue) ?? refusDAttaquer(active, 'all', get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const foe = inBattleId(battle, targetId);
       if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });

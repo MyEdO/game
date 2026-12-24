@@ -103,6 +103,7 @@ import {
 } from './mount';
 import { inBattleId } from './monde/combatants';
 import {
+  cibleImposee,
   coutDeLAction,
   hasFreeWeaponAttack,
   refusActionDepensee,
@@ -112,6 +113,8 @@ import {
   refusDeCourse,
   refusDeMarcher,
   refusHorsDEtatDAgir,
+  refusHorsDeLaCibleImposee,
+  refusDuMouvementImpose,
   refusPriereImposee,
   refusSansMouvementIntact,
   refusSetDejaChange,
@@ -236,10 +239,10 @@ function prierePourLAction(ctx: ActionCtx): RaisonDuRefus | null {
 }
 
 /** Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —
- *  l'Esquive, l'Avantage ou le départ libre. Sa pertinence (être Engagé) est le gate `engage`. */
+ *  l'Esquive, l'Avantage ou le départ libre —, et si nul effet ne prend le Mouvement. Sa pertinence (être Engagé) est le gate `engage`. */
 function desengagementGate(ctx: ActionCtx): ActionGate {
-  const aBord = refusABord(ctx.battle.combatants, ctx.active, catalogueDu(ctx));
-  if (aBord) return no(aBord);
+  const cloue = refusABord(ctx.battle.combatants, ctx.active, catalogueDu(ctx)) ?? refusDuMouvementImpose(ctx.battle, ctx.active, catalogueDu(ctx));
+  if (cloue) return no(cloue);
   const refus = refusDEsquiveDeDesengagement(ctx, catalogueDu(ctx));
   return !refus || desengagementSansAction(ctx, catalogueDu(ctx)) ? ok : no(refus);
 }
@@ -290,8 +293,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'peut-agir-hors-empoignade': peutAgirHorsEmpoignade,
   'action-libre': actionLibre,
   'action-de-plus-offerte': (ctx) => (actionDePlusOfferte(ctx.active, ctx.battle, catalogueDu(ctx)) ? ok : no({ motif: 'noExtraAction' })),
-  'action-libre-hors-frenesie': (ctx) =>
-    isFrenzied(ctx.active) ? no({ motif: 'frenzyOnly' }) : actionLibre(ctx),
+  'action-libre-hors-frenesie': (ctx) => {
+    if (isFrenzied(ctx.active)) return no({ motif: 'frenzyOnly' });
+    const cible = cibleImposee(ctx, ctx.active, catalogueDu(ctx));
+    return cible ? no(refusHorsDeLaCibleImposee(ctx.active, cible, 'frenzyMustAttack', catalogueDu(ctx))) : actionLibre(ctx);
+  },
   'action-libre-hors-frenesie-fantassin': (ctx) =>
     et(fantassin, ACTION_GATES['action-libre-hors-frenesie'])(ctx),
   'mouvement-intact': mouvementIntact,

@@ -55,7 +55,6 @@ import {
   COND,
   cannotDefend,
   effetActif,
-  conditionGating,
 } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { isBestial, maneuverPaidByMovement } from '../engine/traits/dispatch';
@@ -140,6 +139,7 @@ import {
   refusActionDepensee,
   refusActionIndisponible,
   refusCoque,
+  refusDAttaquer,
   refusHorsDEtatDAgir,
   refusPriereImposee,
   refusSansFrappeDArme,
@@ -304,7 +304,7 @@ export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
 
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`) et l'Engagement où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; un effet interdit l'attaque qu'elle porte (`conditionGating`), sans jet ni contact seulement quand il
+ *  (`poserLeDelai`) ; un effet interdit l'attaque qu'elle porte (`refusDAttaquer`), sans jet ni contact seulement quand il
  *  interdit toute attaque ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
  *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; CRB 042 l.61 ; VDM 08 l.548 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
@@ -312,10 +312,8 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
     return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
   const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
   if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
-  const { interdit } = conditionGating(c, cat);
-  const portee = def.ciblage === 'melee' ? 'melee' : 'distance';
-  const source = def.ciblage === 'soi' || (def.ciblage !== 'melee' && !def.stat && interdit.size < 2) ? undefined : interdit.get(portee);
-  if (source) return { motif: 'attaqueInterdite', qui: nomDe(c), portee, source };
+  const interdite = def.ciblage === 'soi' ? null : refusDAttaquer(c, def.ciblage === 'melee' ? 'melee' : def.stat ? 'distance' : 'all', cat);
+  if (interdite) return interdite;
   return def.mouvement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
 }
 
@@ -357,10 +355,12 @@ export function gratuiteDeLaPrise(scene: Scene | null, battle: BattleState, c: C
 }
 
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : la prise déjà résolue ce tour
- *  (`cleDeLaPriseResolue`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
+ *  (`cleDeLaPriseResolue`), la mêlée interdite (`refusDAttaquer`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
  *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ; LDB 85 l.405 */
 export function refusDuPrixDeLEmpoignade(scene: Scene | null, battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (c.freeAttacksThisTurn?.[cleDeLaPriseResolue(foe)]) return { motif: 'grappleResolved' };
+  const interdite = refusDAttaquer(c, 'melee', cat);
+  if (interdite) return interdite;
   if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
   return gratuiteDeLaPrise(scene, battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : { motif: 'sansCandidatDuContexte' };
 }
@@ -524,9 +524,9 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   }
   // (3) « Au Contact » (LDB 62 l.176, Option « Longueur d'arme », règle optionnelle `combat-longueur-arme`) :
   //     Test opposé de Corps à corps pour entrer dans la longueur d'arme. Dispo si la règle est ON, l'Action
-  //     dispo, et un adversaire Engagé présente une différence d'allonge pertinente. Choix EXPLICITE de
+  //     dispo, l'attaque permise, et un adversaire Engagé présente une différence d'allonge pertinente. Choix EXPLICITE de
   //     l'« Attaque ▾ », pas une frappe.
-  if (regleActive('combat-longueur-arme', cat) && actionDispo && battle.combatants.some((c) => auContactEligible(active, c)))
+  if (regleActive('combat-longueur-arme', cat) && actionDispo && !refusDAttaquer(active, 'all', cat) && battle.combatants.some((c) => auContactEligible(active, c)))
     out.push({ id: 'aucontact', label: 'Au contact', icon: 'action/attaquer', targeting: 'aucontact', cost: { action: true, advantage: 0 } });
   // (4) Empoignade EN COURS : Test opposé de Force pour l'Action, ou « Briser » (Avantage supérieur, sans Action). LDB 14 l.161
   if (battle.combatants.some((c) => !refusDEmpoignade(scene, battle, active, c, undefined, cat)))

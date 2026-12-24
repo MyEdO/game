@@ -238,13 +238,13 @@ export function defenseSurfaced(s: Jeu, defender: Combatant): boolean {
 /**
  * Le combattant `c` est-il piloté À LA MAIN par un humain ? — CADENCE-AGNOSTIQUE (vrai même en Rapide/
  * Auto : décrit QUI possède le contrôle, pas s'il est déféré à un automate). Un HÉROS non-`aiControlled`
- * contrôlé localement → vrai ; un ENNEMI → vrai ssi un siège porte le rôle MJ (`gmSeat` — bac-à-sable ;
+ * contrôlé localement → vrai ; un ENNEMI non-`aiControlled` → vrai ssi un siège porte le rôle MJ (`gmSeat` — bac-à-sable ;
  * les jets du monde remontent au siège MJ) ; un combattant que conduit un héros local (`jetSurfaced`) → vrai ; un PNJ
  * neutre → faux. Prédicat de l'AFFORDANCE LOCALE
  * (qui a la main ICI) ; le SURFAÇAGE d'une défense, lui, passe par `defenseSurfaced` ci-dessus.
  */
 export function pilotedByHuman(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'ennemi' && s.net.gmSeat != null) return true; // conduit par le MJ (bac-à-sable)
+  if (c.kind === 'ennemi' && s.net.gmSeat != null) return !c.aiControlled; // conduit par le MJ (bac-à-sable)
   return jetSurfaced(s, c) && ownsLocal(s, c.id);
 }
 
@@ -334,13 +334,15 @@ export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
 }
 
 /** L'IA joue-t-elle le tour de `c` ? Sous une allégeance (`ActiveEffect.allegeance`), comme celui de son conducteur, et
- *  toujours quand il n'en a pas ou que ce conducteur n'est plus en action ; un PNJ neutre, toujours. Pilotage partagé par
+ *  toujours quand il n'en a pas ou que ce conducteur n'est plus en action ; un PNJ neutre et un combattant qui agit de
+ *  lui-même (`aiControlled`), toujours. Pilotage partagé par
  *  l'hôte et ses miroirs. */
 export function aiDriven(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): boolean {
   const { allegeance } = effetAgissant(c, 'allegeance') ?? {};
   const conducteur = allegeance ? inBattleId(s.battle, allegeance.conducteur) : c;
   if (!conducteur || (allegeance && isOutOfAction(conducteur, catalogueDu(s))) || !!compagnieTenante(s, conducteur.id)) return true;
-  if (conducteur.kind === 'heros') return !!conducteur.aiControlled || cadenceDeTable(s) === 'auto';
+  if (conducteur.aiControlled) return true;
+  if (conducteur.kind === 'heros') return cadenceDeTable(s) === 'auto';
   return conducteur.kind !== 'ennemi' || s.net.gmSeat == null;
 }
 
@@ -393,7 +395,7 @@ export function seatInfluences(s: Jeu, seat: number, ownerId: string | undefined
   const c = porteurParId(s, ownerId);
   const solo = s.net.mode === 'local';
   if (!c) return tenuParUnHumain(s, ownerId) && (solo || seatOwns(s, seat, ownerId));
-  if (c.kind === 'ennemi' && s.net.gmSeat != null) return solo || s.net.gmSeat === seat;
+  if (c.kind === 'ennemi' && s.net.gmSeat != null) return !c.aiControlled && (solo || s.net.gmSeat === seat);
   return jetSurfaced(s, c) && (solo || seatOwns(s, seat, c.id));
 }
 

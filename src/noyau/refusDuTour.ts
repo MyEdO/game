@@ -3,7 +3,7 @@
  * (`actionRegistry.ts`) et les verdicts de geste (`refusDeCourse`, `combat/desengagement.ts`) les composent :
  * chaque condition n'a qu'un site. Purs, ils ne lisent que l'acteur, son combat et sa scène ; imports du noyau :
  * `mount.ts` (`mountMovement`, `mountOf`, `isControlledMount`, l'Action de la monture), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
- * (`bouclierDuBinome`).
+ * (`bouclierDuBinome`), `monde/porteurs.ts` et `monde/lineOfSight.ts` (qui est en vue, à quelle distance).
  */
 import { vehiculeDeBord } from './monde/shipPostes';
 import type { Combatant, EffectSource } from '../engine/types';
@@ -12,7 +12,13 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
-import { canTakeAction, conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction } from '../engine/conditions';
+import { attaqueImposee, conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction, toursImposes } from '../engine/conditions';
+import { isInanimate } from '../engine/structures';
+import { isFrenzied } from '../engine/psychology';
+import { campOf } from '../engine/relations';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
+import { sourcesEnVue } from './monde/porteurs';
+import { distanceDeCombat } from './monde/lineOfSight';
 import { effetsAgissants } from '../engine/suspension';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
@@ -26,7 +32,7 @@ import {
   courtSansAction,
   refusDuMouvement,
 } from './mount';
-import { inBattleId } from './monde/combatants';
+import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
 import type { RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -56,10 +62,50 @@ export function refusSetDejaChange(battle: Pick<BattleState, 'loadoutSwapped'>):
 export const refusHorsDAction = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null =>
   (isOutOfAction(c, cat) ? { motif: 'unableToAct' } : null);
 
-/** Le porteur ne peut pas agir : hors de combat (`refusHorsDAction`), ou privé de son Action (`canTakeAction`). La porte de tout
- *  geste qu'un héros accomplit lui-même sans Test ; un Test a la sienne (`peutTenter`). LDB 16 l.113, l.125 */
+/** Le porteur ne peut pas agir : hors de combat (`refusHorsDAction`), ou privé de son Action par une source que le refus nomme
+ *  (`conditionGating`). La porte de tout geste qu'un héros accomplit lui-même sans Test ; un Test a la sienne
+ *  (`peutTenter`). LDB 16 l.113, l.125 */
 export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusHorsDAction(c, cat) ?? (canTakeAction(c, cat) ? null : { motif: 'unableToAct' });
+  const source = conditionGating(c, cat).noAction;
+  return refusHorsDAction(c, cat) ?? (source ? { motif: 'actionInterdite', qui: nomDe(c), source } : null);
+}
+
+/** Un statut ou un effet interdit à `c` l'attaque à la `portee`, toutes deux pour `all` (`conditionGating`), et le refus le
+ *  nomme. CRB 042 l.61 ; VDM 08 l.548 */
+export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalogue): Extract<RaisonDuRefus, { motif: 'attaqueInterdite' }> | null {
+  const { interdit } = conditionGating(c, cat);
+  const source = portee === 'all' ? interdit.get('melee') && interdit.get('distance') : interdit.get(portee);
+  return source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee, source } : null;
+}
+
+/** La cible que son tour impose à `c` (`attaqueImposee`) : la plus proche en Ligne de Vue, à distance égale la plus blessée,
+ *  parmi ses adversaires, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
+ *  État qui impose la fuite (`doitFuir`) passe avant l'effet. LDB 21 l.33 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 */
+export function cibleImposee({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, c: Combatant, cat: Catalogue): Combatant | null {
+  const imposee = attaqueImposee(c, cat);
+  if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
+  const couple = corpsDuCouple(battle, c);
+  const enVue = [...sourcesEnVue(battle, scene, c, (e) => !isOutOfAction(e, cat)
+    && (imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : campOf(e) !== campOf(c)), cat)];
+  return enVue.sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || a.wounds.current - b.wounds.current)[0] ?? null;
+}
+
+/** Le refus de tout autre geste que l'attaque de `cible` (`cibleImposee`) : il nomme l'effet qui l'impose, ou dit la Frénésie
+ *  par `sousLaFrenesie`. LDB 21 l.33 */
+export function refusHorsDeLaCibleImposee(c: Combatant, cible: Combatant, sousLaFrenesie: 'frenzyMustAttack' | 'frenesieDoitCharger', cat: Catalogue): RaisonDuRefus {
+  const source = attaqueImposee(c, cat)?.source;
+  return source ? { motif: 'attaqueImposee', qui: nomDe(c), cible: nomDe(cible), source } : { motif: sousLaFrenesie, qui: nomDe(c), cible: nomDe(cible) };
+}
+
+/** Le déplacement que son tour impose à `c` : `errer`, ou `rejoindre` (`toursImposes`) ; aucun sous un État qui impose la
+ *  fuite (`doitFuir`). LDB 16 l.52 ; VDM 08 l.345 ; PDTC 27 l.192 */
+export const mouvementImpose = (battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): ReturnType<typeof toursImposes>[number] | undefined =>
+  (doitFuir(battle, c, cat) ? undefined : toursImposes(c, cat).find(({ op }) => op.geste !== 'attaquer'));
+
+/** Le Mouvement de `c` est à l'effet qui l'impose (`mouvementImpose`), que le refus nomme. */
+export function refusDuMouvementImpose(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const impose = mouvementImpose(battle, c, cat);
+  return impose ? { motif: 'mouvementImpose', qui: nomDe(c), source: impose.source } : null;
 }
 
 /** Les sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`) sur SON tour,
@@ -137,7 +183,7 @@ export function doitFuir(battle: Pick<BattleState, 'combatants'>, c: Combatant, 
  *  sans Mouvement à prendre (`refusDuMouvement`). */
 export function refusDeMarcher(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
   const mouvement = refusDuMouvement(battle, c, echelleDe(scene), cat);
-  return refusABord(battle.combatants, c, cat) ?? refusDeLaMontureEmportee(battle, c, cat)
+  return refusABord(battle.combatants, c, cat) ?? refusDuMouvementImpose(battle, c, cat) ?? refusDeLaMontureEmportee(battle, c, cat)
     ?? (mouvement && mouvement !== 'piedATerreRequis' ? { motif: mouvement, qui: nomDe(c) } : null);
 }
 
@@ -177,7 +223,7 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), et du corps qui court, sa monture s'il est
  *  monté, hors de l'économie du Tour ; `gratuite` : elle ne prend pas l'Action qu'une Prière imposée retient. */
 function refusDeCourseDuPorteur(battle: BattleState, c: Combatant, gratuite: boolean, cat: Catalogue): RaisonDuRefus | null {
-  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSansCourse(mountOf(battle, c) ?? c, cat);
+  return refusCoque(c) ?? refusDuMouvementImpose(battle, c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSansCourse(mountOf(battle, c) ?? c, cat);
 }
 
 /** Une Course gratuite a déjà été courue ce Tour : une seule par Tour (`maison`, action `course`). CRB 034 l.39 */
@@ -208,8 +254,7 @@ export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Comba
 
 /** Verdict de la Charge (LDB 15 l.35-37), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  const source = conditionGating(c, cat).interdit.get('melee');
-  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee: 'melee', source } : null) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
+  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusDAttaquer(c, 'melee', cat) ?? refusDuMouvementImpose(battle, c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
     ?? (doitFuir(battle, c, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null);
 }
 

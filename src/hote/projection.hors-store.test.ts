@@ -18,7 +18,7 @@ import { placeCombatant } from '../noyau/monde/spawn';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { CLIC_DU_CHAMP } from '../noyau/index';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { frenzyTarget } from '../noyau/combatFlow';
+import { cibleImposee } from '../noyau/refusDuTour';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
@@ -202,7 +202,7 @@ describe('projection des cibles du Tab (`combat.cibles`)', () => {
       const autre = { ...modele, id: 'adverse-ouest', label: 'Ouest', pos: { x: 5, y: 6 }, engagedWith: [] } as Combatant;
       const combatants = [heros, proche, autre];
       const etat = { ...base, pendingRoundStart: null, battle: { ...base.battle!, combatants, order: combatants.map((c) => c.id), turn: 0, action: null, acted: false, movementUsed: 0, preview: null } };
-      const imposee = frenzyTarget(() => etat, heros)!;
+      const imposee = cibleImposee(etat, heros, etat.catalogue)!;
       expect([proche.id, autre.id], 'témoin : la Frénésie impose l’un des deux').toContain(imposee.id);
       const vue = projeter(etat, 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
       expect(vue.combat!.barre.forme, 'témoin : la barre du tour est ouverte').toBe('ouverte');
