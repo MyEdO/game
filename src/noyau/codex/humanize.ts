@@ -217,14 +217,18 @@ export function dureePropre(o: { durationRounds?: Formula; durationMinutes?: For
  *  pastille (`opRows`) et du résumé d'atelier (`opSummary`). */
 export const plancher = (o: { min?: number }): string | undefined => (o.min != null ? t('codex.plancher', { min: o.min }) : undefined);
 
-/** Fragment « pendant <durée propre> » d'une op qui en porte une (`dureePropre`). */
-const pendant = (o: Parameters<typeof dureePropre>[0], cat: Catalogue): string => {
+/** L'échéance d'un effet qui dure `n` Pénitences encore. LDB 40 l.81, l.85-86 */
+export const jusquAuxPenitences = (n: number): string => t(n > 1 ? 'codex.jusquAuxPenitences' : 'codex.jusquALaPenitence', { n });
+
+/** Fragment « pendant <durée propre> » d'une op qui en porte une (`dureePropre`), ou l'échéance de ses Pénitences. */
+const pendant = (o: Parameters<typeof dureePropre>[0] & { penitences?: number }, cat: Catalogue): string => {
+  if (o.penitences != null) return ` ${jusquAuxPenitences(o.penitences)}`;
   const duree = dureePropre(o, cat);
   return duree ? ` ${t('codex.pendant', { duree })}` : '';
 };
 
 /** Fragment de l'échéance qu'une op déclare en donnée : la fin du prochain Tour de son auteur, sinon sa durée propre. */
-const echeance = (o: { durationRounds?: Formula; durationMinutes?: Formula; durationHours?: Formula; jusquALaFinDuProchainTour?: true }, cat: Catalogue): string =>
+const echeance = (o: { durationRounds?: Formula; durationMinutes?: Formula; durationHours?: Formula; penitences?: number; jusquALaFinDuProchainTour?: true }, cat: Catalogue): string =>
   (o.jusquALaFinDuProchainTour ? ` ${t('codex.op.auProchainTour')}` : pendant(o, cat));
 
 /** Les environnements qui bornent l'op `o`, à la suite de sa phrase. */
@@ -249,6 +253,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   // Placeholder RUNTIME baké (`INDICE_TEMPLATE` — Redoutable ZI, substitué à l'attache) qui peut atteindre
   // l'affichage : jamais un objet Formula, donc gardé AVANT les `in` (mirroir de `resolveFormula`).
   if (typeof f !== 'object' || f === null) return String(f) === INDICE_TEMPLATE ? t('codex.f.indice') : String(f);
+  if ('sinPoints' in f) return t('codex.miscast.sinPoints');
   if ('bonusOf' in f) return t('codex.f.bonusOf', { car: deElide(CHAR_LABELS[f.bonusOf]) });
   if ('charOf' in f) return t('codex.f.charOf', { car: CHAR_LABELS[f.charOf] });
   if ('dice' in f) return formatDice(f.dice);
@@ -786,7 +791,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'removePsychTrait': return t('codex.op.perd', { quoi: o.psychType ? t('codex.op.psychologie', { nom: refLabel('psychologies', { id: o.psychType.id }, undefined, cat) }) : t('codex.op.psychologieAuChoix') });
     case 'grantTalent': return (o.enPlus ? t('codex.op.octroiDeTalent.enPlus', { n: o.enPlus, nom: refLabel('talents', o.talent, undefined, cat) }) : t('codex.op.octroiDeTalent', { nom: refLabel('talents', o.talent, undefined, cat), duree: o.jusquALaFinDuTourDuPorteur ? ` ${t('op.periode.tourPorteur')}` : '' })) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'deitySkillMod': return t(o.pick === 'all' ? 'codex.op.competenceDeDivinite.toutes' : 'codex.op.competenceDeDivinite.une', { mod: avecSigne(o.mod), duree: pendant(o, cat) });
-    case 'suppressTalents': return t('codex.op.suppressionDeTalents', { noms: o.talents.map((x) => refLabel('talents', x, undefined, cat)).join(', '), duree: pendant(o, cat) });
+    case 'suppressTalents': return t('codex.op.suppressionDeTalents', { noms: o.talents.map((x) => refLabel('talents', x, undefined, cat)).join(', '), duree: o.sansEcheance ? t('codex.sansEcheance') : pendant(o, cat) });
     case 'deityBan': return t('codex.op.interditDivin', { duree: pendant(o, cat) });
     case 'prayerForAction': return t('codex.op.priereContreAction', { duree: pendant(o, cat) });
     case 'forbidFlee': return t('codex.op.interditDeFuir');
@@ -911,7 +916,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
           : t('codex.op.remiseDObjet.sortDeLaTable', { table: refLabel('effectTables', o.sortTire.table, undefined, cat) }))
         + cibleLisible(o.cible && { pick: 1, table: o.cible });
     }
-    case 'confisquer': return t(o.tout ? 'codex.op.confisquer.tout' : 'codex.op.confisquer');
+    case 'confisquer': return t(o.tout ? 'codex.op.confisquer.tout' : 'codex.op.confisquer') + (o.magiquesParPenitence ? t('codex.op.confisquer.magiques') : '');
+    case 'penitenceAchevee': return t('codex.op.penitenceAchevee');
+    case 'augmentationsPerdues': return t('codex.op.augmentationsPerdues', { skill: refLabel('skills', o.skill, undefined, cat) });
+    case 'difficulteEnversLesFideles': return t('codex.op.difficulteEnversLesFideles', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) });
     case 'ecouler': return t('codex.op.ecouler', { pourcent: humanizeFormula(o.pourcent, cat) });
     case 'dette': return t('codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat) }) });
     case 'identiteDEmprunt': return (o.statut ? t('codex.op.identiteDEmprunt', { statut: libelleDuStatut(o.statut) }) : t('codex.op.identiteDEmprunt.auChoix')) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
@@ -958,7 +966,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'fermerLeRachat': return t('codex.op.fermerLeRachat');
     case 'gardeDesCommandements': return gardeDite(o.flow, t('codex.op.gardeDesCommandements.duLanceur'), cat);
     case 'rachat': return o.minutes === undefined ? t('codex.op.rachat.aVolonte', { flow: humanizeFlow(o.flow, [], cat) }) : t('codex.op.rachat', { flow: humanizeFlow(o.flow, [], cat), n: o.minutes });
-    case 'effetsDeclenches': return t('codex.op.effetsDeclenches', { effets: o.effects.map((e) => `${enteteDEffetDeclenche(e, cat)}, ${humanizeFlowSentence(e.flow, [], cat)}`).join(' ; ') }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'effetsDeclenches': return t('codex.op.effetsDeclenches', { effets: o.effects.map((e) => `${enteteDEffetDeclenche(e, cat)}, ${humanizeFlowSentence(e.flow, [], cat)}`).join(' ; ') }) + pendant(o, cat) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'aura': return t(o.affects === 'ennemis' ? 'codex.op.aura.ennemis' : o.affects === 'allies' ? 'codex.op.aura.allies' : 'codex.op.aura', { car: deElide(CHAR_LABELS[o.rangeChar]), ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'changerDeTenant': return o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) });
     case 'presenceDeFaction': return t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) });
@@ -1042,7 +1050,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'rabaisDIntermede': return t('codex.op.rabaisDIntermede');
     case 'effetDurable': {
       const effet = libelleDeValeur(effetDurableSchema, o.effet);
-      const borne = o.jusquALaFinDuProchainTour || o.durationRounds != null || o.durationMinutes != null || o.durationHours != null;
+      const borne = o.jusquALaFinDuProchainTour || o.penitences != null || o.durationRounds != null || o.durationMinutes != null || o.durationHours != null;
       return t(borne ? 'codex.op.effetDurable.pendant' : 'codex.op.effetDurable', { effet }) + echeance(o, cat)
         + (o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : '')
         + (o.passive?.length ? t('codex.op.effetDurable.passif', { effets: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') }) : '');
@@ -1483,6 +1491,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'endTransform': return t('op.horsDeLaForme', { name });
     case 'removePsychTrait': return t('op.sansPsychologieARetirer', { name });
     case 'sinMod': return t('op.sansPecheARetirer', { name });
+    case 'penitenceAchevee': return t('op.sansPenitenceDue', { name });
     case 'cureDisease': return t('op.sansMaladieAGuerir', { name });
     case 'cureCriticalWound': return t('op.sansCritiqueAGuerir', { name });
     case 'reduceDiseaseDays': return t('rest.noDiseaseToBless', { name, ciblee: r.ciblee ? t('rest.fragTargeted') : '', benie: r.benie ? t('rest.fragAlreadyBlessed') : '' });

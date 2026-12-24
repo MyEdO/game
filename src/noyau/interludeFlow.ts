@@ -279,7 +279,6 @@ import { crochetsDeCorruption } from './corruptionFlow';
 import { accomplirLActe, jouerLAugmentation, jouerLIssueDuTest } from './triggeredEffects';
 import { retenuParLInfraction } from './infraction';
 import type { FaitAccompli } from '../engine/actesReconnus';
-import { applyMiscast } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { depenserPx, jouerAchatDeProgression } from './partyFlow';
 import { peutTenter, refusNePeutTenter, type TestDesigne } from '../engine/skills';
@@ -1756,9 +1755,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (pa.sl <= -2) return apprend({ issue: 'meprise', valeur: 0 }); // ADE II 04 l.50-52
       return { lines: [] }; // ADE II 04 l.49
     }
-    case 'wrathOfTheGods':
-      // Point d'entrée hors-Prière sur la table existante (engine/miscast). ACE 12 l.15
-      return { lines: applyMiscast(get, set, h, 'colere') };
     case 'masterWeapon': {
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it?.trappingId) return { lines: [] };
@@ -2098,7 +2094,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   // MSRC 16 l.152 ; LDB 17 l.81) se joue AVANT l'écriture UNIQUE, qui capte ses mutations. CADENCE-AWARE : `set` threadé → le
   // sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène (`routeTriggeredTest` hors combat), qui SURVIT à
   // l'écriture interlude/party finale (clés disjointes).
-  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, jet: { porteur: pa.heroId, teste: pa.teste }, rng: battleRng(), set }));
+  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, de: pa.roll, jet: { porteur: pa.heroId, teste: pa.teste }, rng: battleRng(), set }));
   lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
   differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, issue }) });

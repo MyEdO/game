@@ -44,6 +44,8 @@ import {
   effetActif,
   pionsRetirables,
   reconcilierLesBlessures,
+  acheverUnePenitence,
+  effetsAPenitence,
 } from './conditions';
 import { mangerUnePortion } from './provisions';
 import {
@@ -101,6 +103,7 @@ import {
   qualiteSuperflue,
   hasQuality,
   resolveQualities,
+  estUnObjetMagique,
 } from './qualities/dispatch';
 import { qualitesAuChoix } from './qualities/craftEconomy';
 import { qualityInstance } from '../data/schemas/catalogue/objets';
@@ -190,6 +193,7 @@ import {
   weaponItem,
   activeLoadout,
   recevoirLObjet,
+  refusDOter,
   lacherLArme,
   lacherLaTenue,
   recevoirEnMainLibre,
@@ -1130,7 +1134,7 @@ export function durationFromCtx(ctx: OpsCtx): Duration {
 }
 
 /** Champs de DURÉE qu'une op peut porter — consommés à la pose par `durationFromOp`. */
-interface OpDuree { durationRounds?: Formula; durationMinutes?: Formula; durationHours?: Formula; durationDays?: Formula; durationWeeks?: Formula }
+interface OpDuree { durationRounds?: Formula; durationMinutes?: Formula; durationHours?: Formula; durationDays?: Formula; durationWeeks?: Formula; penitences?: number }
 
 /** L'op porte-t-elle une durée d'HORLOGE intrinsèque ? */
 function aUneHorloge(o: OpDuree): boolean {
@@ -1164,21 +1168,23 @@ function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, sujets: 
   return Math.max(0, formuleDuCtx(o.meters, sujets, ctx)) + parDR;
 }
 
-/** Durée INTRINSÈQUE portée par l'op (Rounds, sinon horloge depuis `ctx.now`), à défaut celle du
+/** Durée INTRINSÈQUE portée par l'op (Rounds, Pénitences, sinon horloge depuis `ctx.now`), à défaut celle du
  *  contexte — mêmes échelles exclusives que `durationFromCtx` (LDB 47). Un minimum de durée vit dans
  *  la FORMULE de l'entrée (`{minimum, of}`), jamais au site d'appel. */
 function durationFromOp(o: OpDuree, ctx: OpsCtx, sujets: SujetsDeFormule): Duration {
   if (o.durationRounds != null) return { scale: 'rounds', left: formuleDuCtx(o.durationRounds, sujets, ctx) };
+  if (o.penitences != null) return { scale: 'penitences', left: o.penitences };
   const minutes = minutesDHorloge(o, sujets, ctx);
   if (minutes != null) return { scale: 'clock', until: (ctx.now ?? 0) + minutes };
   return durationFromCtx(ctx);
 }
 
 /** La durée que l'op `o` déclare en donnée : jusqu'à la fin du prochain Tour de l'auteur des ops (`OpsCtx.tourDeLAuteur`),
- *  ses Rounds, ses heures, ses jours, sinon `sansEcheance`. CRB 047 l.89 ; CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
-function dureeDeclaree(o: { durationRounds?: Formula; durationMinutes?: Formula; durationHours?: Formula; durationDays?: Formula; jusquALaFinDuProchainTour?: true }, ctx: OpsCtx, sujets: SujetsDeFormule, sansEcheance: Duration): Duration {
+ *  ses Rounds, ses heures, ses jours, ses Pénitences, sinon `sansEcheance`. CRB 047 l.89 ; CRB 021 l.63 ; CRB 021 l.199 ;
+ *  CRB 021 l.592 ; LDB 40 l.85-86 */
+function dureeDeclaree(o: OpDuree & { jusquALaFinDuProchainTour?: true }, ctx: OpsCtx, sujets: SujetsDeFormule, sansEcheance: Duration): Duration {
   if (o.jusquALaFinDuProchainTour) return jusquALaFinDuProchainTourDe(garanti(ctx.auteurId, 'échéance', 'auteur de l’op'), !!ctx.tourDeLAuteur);
-  return o.durationRounds != null || aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : sansEcheance;
+  return o.durationRounds != null || o.penitences != null || aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : sansEcheance;
 }
 
 /** L'op telle qu'elle vit en PASSIF : ses champs de durée sont consommés à la pose (l'`ActiveEffect`
@@ -1190,6 +1196,7 @@ function sansDuree<T extends OpDuree>(o: T): T extends unknown ? Omit<T, keyof O
   delete passif.durationHours;
   delete passif.durationDays;
   delete passif.durationWeeks;
+  delete passif.penitences;
   return passif as unknown as T extends unknown ? Omit<T, keyof OpDuree> : never;
 }
 
@@ -1423,7 +1430,7 @@ export type RaisonSansObjet =
   | { op: 'transform' | 'endTransform' }
   /** La journée déjà couverte, ou le Bonus d'Endurance atteint en journées d'en-cas de suite. TAV 16 l.89 */
   | { op: 'nourrir'; cause: 'journeeCouverte' | 'enCasDeSuite' }
-  | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'preventInfection' | 'suppressSymptom' }
+  | { op: 'removePsychTrait' | 'sinMod' | 'penitenceAchevee' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'preventInfection' | 'suppressSymptom' }
   /** `perdues` : le genre d'Exposition dont l'op ne rend que les Blessures. MSRC 04 l.213 */
   | { op: 'heal'; perdues?: ExposureKind }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
@@ -1624,6 +1631,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'transform': return dansLaForme(c, o.tag) ? { op: 'transform' } : null;
     case 'endTransform': return dansLaForme(c, o.tag) ? null : { op: 'endTransform' };
     case 'removePsychTrait': return rangDuTraitARetirer(c, o) < 0 ? { op: 'removePsychTrait' } : null;
+    case 'penitenceAchevee': return effetsAPenitence(c).length ? null : { op: 'penitenceAchevee' };
     case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? { op: 'sinMod' } : null;
     case 'cureDisease':
       return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureDisease' };
@@ -1771,7 +1779,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // La durée d'une pose telle que le fait la porte : ses Rounds, ou ses minutes d'horloge depuis `ctx.now` ; une pose
   // permanente ou d'aventure n'en porte aucune (l'op dit « prochaine aventure »).
   const dureeDuFait = (d: Duration | undefined): { duree?: DureeDuFait } =>
-    d?.scale === 'rounds' ? { duree: { rounds: d.left } } : d?.scale === 'clock' && ctx.now != null ? { duree: { minutes: d.until - ctx.now } } : {};
+    d?.scale === 'rounds' ? { duree: { rounds: d.left } } : d?.scale === 'penitences' ? { duree: { penitences: d.left } } : d?.scale === 'clock' && ctx.now != null ? { duree: { minutes: d.until - ctx.now } } : {};
   // LA seule émission d'une op posée sur la cible (#4574) : le fait `effet` de l'op appliquée et de sa durée.
   const appliquer = (op: OpAppliquee, d?: Duration, arme?: ObjetTenu, envers?: Designe) =>
     emettre(target, { genre: 'effet', ...sur(target), op, valeur: 1, ...dureeDuFait(d), ...(arme ? { arme } : {}), ...(envers ? { envers } : {}) });
@@ -2239,12 +2247,32 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'confisquer': {
-        const objets = o.tout ? (target.items ?? []).filter((i) => i.money === undefined) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
+        const objets = o.tout ? (target.items ?? []).filter((i) => i.money === undefined && !refusDOter(i, cat)) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
+        const retenus = o.magiquesParPenitence ? objets.filter((i) => i.artefact !== undefined || estUnObjetMagique(i, cat)).map((i) => ({ ...structuredClone(i), equipped: false, inside: undefined })) : [];
         const bourse = bourseBrass(target);
         if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
         retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
+        // LDB 40 l.81
+        if (retenus.length) {
+          applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'penitences', left: retenus.length }, objetsRetenus: retenus, ...(source ? { source } : {}) }, sortie, cat);
+        }
         break;
       }
+      // LDB 40 l.78-88
+      case 'penitenceAchevee': {
+        if (!effetsAPenitence(target).length) break;
+        const rendus = effetsAPenitence(target).flatMap((e) => e.objetsRetenus?.splice(0, 1) ?? []);
+        appliquer(o);
+        const { journal } = acheverUnePenitence(target, cat);
+        absorber(journal);
+        for (const it of rendus) emettre(target, faitDePossession(target, objetPossede(recevoirLObjet(target, it, cat), cat), unitesDeLObjet(it)));
+        break;
+      }
+      // LDB 40 l.88
+      case 'augmentationsPerdues':
+        for (const s of target.skills) if (s.id === o.skill.id) s.advances = 0;
+        appliquer(o);
+        break;
       case 'ecouler': {
         const objet = objetsAPrix(target, cat).find((i) => i.uid === o.objet);
         if (!objet) break;
@@ -2480,9 +2508,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'suppressTalents': {
-        const duree = durationFromOp(o, ctx, sujets);
+        const duree: Duration = o.sansEcheance ? { scale: 'permanent' } : durationFromOp(o, ctx, sujets);
         for (const talent of o.talents) suspendSource(target, { category: 'talents', id: talent.id }, duree, nomDeSource(ctx));
-        appliquer(sansDuree(o), duree);
+        const { durationDays: _jours, penitences: _penitences, ...posee } = o;
+        appliquer(posee, o.sansEcheance ? undefined : duree);
         break;
       }
       case 'deityBan': {
@@ -2821,7 +2850,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
         poserUnPorteur(target, {
           effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)), ...(o.effet ? { effectId: o.effet } : {}),
-        }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' } : undefined);
+        }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' } : o.penitences !== undefined ? durationFromOp(o, ctx, sujets) : undefined);
         break;
       }
       case 'rollThreshold': {
@@ -3288,7 +3317,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
         }, remplaces, cat);
         absorber(remplaces);
-        const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
+        const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, penitences: _penitences, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
         appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
         break;
       }
@@ -3508,6 +3537,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'offTerrainMod':
       case 'jetDeTraitDivise':
       case 'statutAuxTests':
+      case 'difficulteEnversLesFideles':
       case 'desertionALaRelache':
       case 'visionNocturne':
       case 'echecDuSortHostile':
@@ -3521,6 +3551,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
         // `statutAuxTests` : lu par `statutAuTest` (`engine/social.ts`).
+        // `difficulteEnversLesFideles` : lu par `difficulteEnversLesFideles` (`engine/magic.ts`).
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
         // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).
         // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).

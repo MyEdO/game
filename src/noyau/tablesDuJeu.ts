@@ -220,6 +220,7 @@ function assembler() {
     lancerLeSort: combatFlow.lancerLeSort,
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
     jouerLOccupant,
+    jouerLaColereDuTest: combatFlow.jouerLaColereDuTest,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
     sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],

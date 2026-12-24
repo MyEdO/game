@@ -16,6 +16,9 @@
  *  - `tours`      : « jusqu'à la fin du prochain Turn de `par` » (CRB 021 l.63) — décrémentée à chaque fin d'un Turn de
  *                   `par`, joué ou sauté (`tickTurn`) ; 2 posée pendant son Turn, 1 sinon ; inerte au tick de Round.
  *
+ *  - `penitences` : « jusqu'à ce que vous ayez effectué N Pénitences » (LDB 40 l.81, l.85-86) — décrémentée à chaque
+ *                   Pénitence achevée (`tickPenitence`), inerte ailleurs.
+ *
  * Les échelles sont MUTUELLEMENT EXCLUSIVES par construction (un sort a une durée en Rounds OU en
  * minutes/heures/jours, jamais les deux — cf. `combatFlow` : `clockMin` n'est calculé que si `rounds`
  * est absent), ce que l'union discriminée reflète exactement.
@@ -25,7 +28,8 @@ export type Duration =
   | { scale: 'clock'; until: number }
   | { scale: 'permanent' }
   | { scale: 'adventure' }
-  | { scale: 'tours'; par: string; left: number };
+  | { scale: 'tours'; par: string; left: number }
+  | { scale: 'penitences'; left: number };
 
 /** Libellé CANONIQUE d'un RESTE de durée d'HORLOGE, en minutes de `gameTime` — vocabulaire UNIQUE de
  *  l'échelle `clock`. L'unité suit la grandeur (minutes < 1 h, heures < 1 j, sinon jours), arrondie au cran SUPÉRIEUR : une
@@ -56,7 +60,7 @@ function exactClockLabel(minutes: number): string {
   return parts.join(' ');
 }
 
-/** Avance une durée d'UN Round. Les échelles `clock`/`permanent`/`adventure`/`tours` sont inertes au tick de Round. */
+/** Avance une durée d'UN Round. Toute autre échelle est inerte au tick de Round. */
 export function tickRound(d: Duration): Duration {
   return d.scale === 'rounds' ? { scale: 'rounds', left: d.left - 1 } : d;
 }
@@ -71,4 +75,9 @@ export const jusquALaFinDuTourDe = (par: string): Duration => ({ scale: 'tours',
 /** Avance une durée de la fin d'UN Turn de `parId`, joué ou sauté : seule l'échelle `tours` de ce `par` bouge. CRB 021 l.63 */
 export function tickTurn(d: Duration, parId: string): Duration {
   return d.scale === 'tours' && d.par === parId ? { ...d, left: d.left - 1 } : d;
+}
+
+/** Avance une durée d'UNE Pénitence achevée : seule l'échelle `penitences` bouge. LDB 40 l.81, l.85-86 */
+export function tickPenitence(d: Duration): Duration {
+  return d.scale === 'penitences' ? { ...d, left: d.left - 1 } : d;
 }

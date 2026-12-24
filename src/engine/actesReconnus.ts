@@ -1,7 +1,7 @@
 /**
  * Les ACTES RECONNUS d'un porteur (`acteReconnuSchema`) : ce qu'un fait accompli vérifie, et la période où il a déjà payé.
- * PUR ; lu par la Motivation et par les commandements (`noyau/triggeredEffects.ts`, `infractionsDuGeste`).
- * LDB 17 l.81-83 ; LDB 40 l.25-31
+ * PUR ; lu par la Motivation, par les commandements et par les pénitences (`noyau/triggeredEffects.ts`, `infractionsDuGeste`).
+ * LDB 17 l.81-83 ; LDB 40 l.25-31, l.100
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { buildActorView } from './actorView';
@@ -15,7 +15,7 @@ import type { CharKey, Combatant, ItemInstance } from './types';
 /** Ce que le porteur vient de faire, ou ferait : le déclencheur, et ce que l'acte vise. */
 export interface FaitAccompli {
   trigger: EffectTrigger;
-  /** Celui à qui il s'en prend (`onAgression`). */
+  /** Celui à qui il s'en prend (`onAgression`), ou qu'il met hors de combat (`onKill`). */
   victime?: Combatant;
   /** Les objets qu'il met en usage (`onPort`). */
   objets?: readonly Pick<ItemInstance, 'trappingId' | 'subType'>[];
@@ -74,3 +74,9 @@ export function oublierLesGestesEnConscience(c: Pick<Combatant, 'infractionsCons
 /** La période `uneFoisPar` a-t-elle tourné depuis la minute `depuis` ? LDB 17 l.83 */
 export const periodeEcoulee = (depuis: number, now: number, uneFoisPar: ActeReconnu['uneFoisPar'], cat: Catalogue): boolean =>
   echeancesFranchies(depuis, now, uneFoisPar, depuis, cat).length > 0;
+
+/** L'acte de clé `cle` a-t-il déjà payé `c` de la période en cours à la minute `now` ? LDB 17 l.83 ; LDB 40 l.100 */
+export function acteDejaPaye(c: Pick<Combatant, 'actesReconnus'>, { cle, uneFoisPar }: Pick<ActeReconnu, 'cle' | 'uneFoisPar'>, now: number, cat: Catalogue): boolean {
+  const paye = c.actesReconnus?.[cle];
+  return paye !== undefined && !periodeEcoulee(paye, now, uneFoisPar, cat);
+}

@@ -57,7 +57,7 @@ import { t } from '../i18n';
 import { nomDe } from './nom';
 import { resolveFormula, skillDRBonusLines, offTerrainTestDRLines, type OpPassive } from './ops';
 import { valeurSansTirage } from './formule';
-import { acteVise, periodeEcoulee, type FaitAccompli } from './actesReconnus';
+import { acteVise, acteDejaPaye, type FaitAccompli } from './actesReconnus';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import type { SpellRange, SpellTarget } from './spellRange';
@@ -111,8 +111,10 @@ import {
   type LigneDeDR,
 } from './types';
 import { RULE_REF } from './ruleRefs';
+import { groupMatch } from './groups';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
+  collectionDuCatalogue,
   entreeDe,
   regle,
   type Catalogue,
@@ -132,7 +134,7 @@ import {
   type RitualReduced,
 } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
-import { passiveMods } from './trauma';
+import { passiveMods, passivePartLine } from './trauma';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { effetsAgissants } from './suspension';
@@ -728,18 +730,57 @@ export function culteDe(c: Pick<Combatant, 'talents'>, cat: Catalogue = catalogu
   })?.spec;
 }
 
+/** Les Groupes qui disent un fidèle du dieu `dieu`, ou du dieu dont il est un aspect : ceux qu'aucun autre dieu n'accorde.
+ *  LDB 40 l.86 */
+export function groupesDesFideles(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  const ancetre = (d: EntreeDuDataset<'gods'> | undefined): string | undefined => d?.aspectDe?.id ?? d?.id;
+  const souche = ancetre(entreeDe('gods', dieu, cat));
+  const [siens, autres] = [true, false].map((sien) => collectionDuCatalogue('gods', cat).filter((d) => (ancetre(d) === souche) === sien).flatMap((d) => d.grantGroups ?? []));
+  return [...new Set(siens)].filter((g) => !autres.includes(g));
+}
+
+/** La Difficulté qu'un passif de `c` impose à son Test face à un interlocuteur des Groupes `interlocuteur`, fidèle de son
+ *  dieu, et ce qui la porte ; `undefined` sans l'un ni l'autre. LDB 40 l.86, l.88 */
+export function difficulteEnversLesFideles(c: Combatant, interlocuteur: readonly string[] | undefined, cat: Catalogue): { difficulty: Difficulty; source: ReturnType<typeof passivePartLine> } | undefined {
+  if (!interlocuteur?.length) return undefined;
+  for (const mod of passiveMods(c, cat)) {
+    if (mod.op.op !== 'difficulteEnversLesFideles') continue;
+    if (!groupesDesFideles(culteDe(c, cat), cat).some((g) => groupMatch(g, interlocuteur, cat))) return undefined;
+    return { difficulty: mod.op.difficulty, source: passivePartLine(mod, 0, cat) };
+  }
+  return undefined;
+}
+
 /** Un commandement que le jeu reconnaît au dieu `dieu`, sa clé de paiement et la période où il ne pèse qu'une fois. */
 export type CommandementReconnu = NonNullable<EntreeDuDataset<'gods'>['commandements']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
 
 /** Une infraction pèse une fois par jour et par commandement : `docs/plans/2026-12-23-vivre-sa-foi.md` § A. LDB 40 l.29 */
 const UNE_FOIS_PAR_JOUR: PeriodeDHorloge = { jours: 1 };
 
+/** Le dieu dont `dieu` tient ses actes `champ` : lui-même, ou celui dont il est un aspect. DSLF 005 l.3 */
+function dieuQuiPorte(champ: 'commandements' | 'penitences', dieu: string | undefined, cat: Catalogue): EntreeDuDataset<'gods'> | undefined {
+  const culte = entreeDe('gods', dieu, cat);
+  return culte?.[champ] ? culte : entreeDe('gods', culte?.aspectDe?.id, cat);
+}
+
 /** Les commandements que le jeu reconnaît au dieu `dieu` ; un aspect a ceux de son dieu (`aspectDe`). LDB 40 l.25-31 ;
  *  DSLF 005 l.3 */
 export function commandementsDe(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): CommandementReconnu[] {
-  const culte = entreeDe('gods', dieu, cat);
-  const porteur = culte?.commandements ? culte : entreeDe('gods', culte?.aspectDe?.id, cat);
+  const porteur = dieuQuiPorte('commandements', dieu, cat);
   return (porteur?.commandements ?? []).map((c) => ({ ...c, dieu: porteur!.id, cle: `gods/${porteur!.id}/${c.id}`, uneFoisPar: UNE_FOIS_PAR_JOUR }));
+}
+
+/** Un acte de pénitence du dieu `dieu`, sa clé de paiement et la période où il ne vaut qu'une fois. */
+export type PenitenceReconnue = NonNullable<EntreeDuDataset<'gods'>['penitences']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
+
+/** Un acte de pénitence vaut une fois par semaine, tous actes du culte confondus : `docs/plans/2026-12-23-vivre-sa-foi.md` § B.
+ *  LDB 40 l.100 */
+const UNE_FOIS_PAR_SEMAINE: PeriodeDHorloge = { semaines: 1 };
+
+/** Les actes de pénitence du dieu `dieu` ; un aspect a ceux de son dieu (`aspectDe`). LDB 40 l.100 ; DSLF 005 l.3 */
+export function penitencesDe(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): PenitenceReconnue[] {
+  const porteur = dieuQuiPorte('penitences', dieu, cat);
+  return (porteur?.penitences ?? []).map((p) => ({ ...p, dieu: porteur!.id, cle: `gods/${porteur!.id}/penitence`, uneFoisPar: UNE_FOIS_PAR_SEMAINE }));
 }
 
 /** Les commandements de `dieu` que le geste `fait` de `c` trahirait. LDB 40 l.25-31 ; CRB 065 l.27 */
@@ -756,10 +797,7 @@ export function gardesDesCommandements(c: Combatant): { dieu: string; flow: Flow
 /** Les commandements de `dieu` que le geste `fait` de `c` enfreindrait à la minute `now`, hors ceux qui ont déjà pesé de la
  *  période. LDB 40 l.25-31 ; CRB 065 l.27 */
 export function infractionsDuGeste(c: Combatant, dieu: string | undefined, fait: FaitAccompli, now: number, cat: Catalogue = catalogueDuProcessus()): CommandementReconnu[] {
-  return commandementsTrahis(c, dieu, fait, cat).filter((k) => {
-    const paye = c.actesReconnus?.[k.cle];
-    return (paye === undefined || periodeEcoulee(paye, now, k.uneFoisPar, cat));
-  });
+  return commandementsTrahis(c, dieu, fait, cat).filter((k) => !acteDejaPaye(c, k, now, cat));
 }
 
 /** Consigne sur `c` les cibles `cibleIds` de sa Prière réussie `spellId`. LDB 41 l.17 ; #5056 */

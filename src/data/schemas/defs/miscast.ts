@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
 import { ref, refs } from '../grammaire/ref';
-import { plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { maisonSchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { conditionAuxKinds, graviteSchema, relanceSchema, remplacementDeTableSchema } from '../grammaire/campagne';
 import type { Condition } from '../../../engine/flowCore';
 import type { MiscastSeverity } from '../../../engine/miscast';
@@ -41,6 +41,7 @@ export const rangee = nommerChamps(z.strictObject({
   relance: relanceSchema.optional(),
   /** La table du Domaine que la rangée tire ; sans elle, sa `relance` se joue. VDM 02 l.238. */
   domainTable: cleDeTableDuDomaineSchema.optional(),
+  maison: maisonSchema.optional(),
   source: sourceRefSchema.optional(),
 }).refine(({ domainTable, relance }) => !domainTable || relance, {
   path: ['relance'],
@@ -54,6 +55,7 @@ export const rangee = nommerChamps(z.strictObject({
   test: { label: 'Test' },
   relance: { label: 'relance' },
   domainTable: { label: 'table du domaine' },
+  maison: { label: 'Arbitrage maison' },
   source: { label: 'source' },
 });
 

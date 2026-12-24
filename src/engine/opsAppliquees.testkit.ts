@@ -98,6 +98,13 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'grantTalent temporaire', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'grantTalent', talent: { id: 'sorcier' } }], attendus: () => unique({ op: 'grantTalent', talent: { id: 'sorcier' } }, { rounds: 3 }) },
   { nom: 'grantTalent renforçant le Talent possédé', ops: [{ op: 'grantTalent', talent: { id: 'sorcier' }, enPlus: 2 }], attendus: () => unique({ op: 'grantTalent', talent: { id: 'sorcier' }, enPlus: 2 }) },
   { nom: 'suppressTalents', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 }], attendus: () => unique({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }] }, { minutes: 3 * 24 * 60 }) },
+  { nom: 'suppressTalents à lever par Pénitence', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }], penitences: 2 }], attendus: () => unique({ op: 'suppressTalents', talents: [{ id: 'beni' }] }, { penitences: 2 }) },
+  { nom: 'suppressTalents sans échéance', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }], sansEcheance: true }], attendus: () => unique({ op: 'suppressTalents', talents: [{ id: 'beni' }], sansEcheance: true }) },
+  { nom: 'augmentationsPerdues', ops: [{ op: 'augmentationsPerdues', skill: { id: 'priere' } }], attendus: () => unique({ op: 'augmentationsPerdues', skill: { id: 'priere' } }) },
+  {
+    nom: 'penitenceAchevee', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }], penitences: 2 }, { op: 'penitenceAchevee' }],
+    attendus: () => [{ op: { op: 'suppressTalents', talents: [{ id: 'beni' }] }, duree: { penitences: 2 } }, { op: { op: 'penitenceAchevee' } }],
+  },
   { nom: 'prayerForAction', ops: [{ op: 'prayerForAction', durationRounds: 5 }], attendus: () => unique({ op: 'prayerForAction' }, { rounds: 5 }) },
   { nom: 'forbidFlee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'forbidFlee' }], attendus: () => unique({ op: 'forbidFlee' }, { rounds: 3 }) },
   { nom: 'ignoreStatePenalties', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'ignoreStatePenalties', count: 1 }], attendus: () => unique({ op: 'ignoreStatePenalties', count: 1 }, { rounds: 3 }) },

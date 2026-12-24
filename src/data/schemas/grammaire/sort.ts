@@ -11,6 +11,7 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
+import { marquerProduit } from './interne/produits';
 import { isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
@@ -235,7 +236,7 @@ export const baremeDesSortsSchema = structureDuDomaine(nommerChamps(z.strictObje
 
 /** Un nombre par Talent de Prière. */
 const parTalentDePriere = <V extends z.ZodType>(valeur: V) =>
-  nommerChamps(z.strictObject({ beni: valeur, invocation: valeur }), { beni: { label: 'Béni' }, invocation: { label: 'Invocation' } });
+  marquerProduit(nommerChamps(z.strictObject({ beni: valeur, invocation: valeur }), { beni: { label: 'Béni' }, invocation: { label: 'Invocation' } }), 'parTalentDePriere', 'talents');
 
 /** ADE3 53 l.13-15 */
 export const prieresAuChoixSchema = structureDuDomaine(parTalentDePriere(z.number().int().min(0)),

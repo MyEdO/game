@@ -651,10 +651,14 @@ const metaDeLaSuspensionDeTalents = { op: { label: "opération" }, talents: { la
 /** Passif (symptôme) : la suspension dure tant que la source émet, sans durée. CRB 039 l.187 */
 const suspensionDeTalentsPassiveSchema = structureDuDomaine(nommerChamps(z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)) }), metaDeLaSuspensionDeTalents),
   { raison: 'seul le passif d’un symptôme suspend des Talents sans durée (régime `suspensionsPassives`) : `passiveMods` lit `effectiveTalents`, aucun lecteur général ne peut la lire', ticket: 7310 });
-/** Exécuté : la suspension se pose pour une durée en jours. */
+/** L'échéance en Pénitences achevées de ce qu'une op pose (`Duration`, échelle `penitences`). LDB 40 l.81, l.85-86 */
+const champDEcheanceEnPenitences = { penitences: z.number().int().min(1).optional() };
+const metaDEcheanceEnPenitences = { penitences: { label: 'durée en Pénitences achevées' } } as const;
+/** Exécuté : la suspension se pose pour une durée en jours, jusqu'à N Pénitences, ou sans échéance. LDB 40 l.80, l.86, l.88 */
 const suspensionDeTalentsExecuteeSchema = nommerChamps(
-  z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)), durationDays: formulaSchema }),
-  { ...metaDeLaSuspensionDeTalents, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } },
+  z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)), durationDays: formulaSchema.optional(), ...champDEcheanceEnPenitences, sansEcheance: z.literal(true).optional() })
+    .refine((o) => [o.durationDays, o.penitences, o.sansEcheance].filter((d) => d !== undefined).length === 1, { path: ['durationDays'], message: 'Une suspension de Talents a une échéance et une seule, ou `sansEcheance`.' }),
+  { ...metaDeLaSuspensionDeTalents, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ...metaDEcheanceEnPenitences, sansEcheance: { label: 'sans échéance' } },
 );
 /** Exécuté (sort) : formule et échelle par DR, résolues en nombre à la pose (`applyOps`). LRCC 23 l.467 */
 const modDeMouvementExecuteSchema = nommerChamps(
@@ -669,8 +673,8 @@ const META_D_ECHEANCE = {
   durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
   jusquALaFinDuProchainTour: { label: 'jusqu’à la fin du prochain Tour de son auteur' },
 } as const;
-const uneSeuleEcheance = (o: { durationRounds?: unknown; durationMinutes?: unknown; durationHours?: unknown; jusquALaFinDuProchainTour?: true; finDeRencontre?: true }): boolean =>
-  [o.durationRounds, o.durationMinutes, o.durationHours, o.jusquALaFinDuProchainTour].filter((d) => d !== undefined).length <= 1
+const uneSeuleEcheance = (o: { durationRounds?: unknown; durationMinutes?: unknown; durationHours?: unknown; penitences?: unknown; jusquALaFinDuProchainTour?: true; finDeRencontre?: true }): boolean =>
+  [o.durationRounds, o.durationMinutes, o.durationHours, o.penitences, o.jusquALaFinDuProchainTour].filter((d) => d !== undefined).length <= 1
   && !(o.jusquALaFinDuProchainTour && o.finDeRencontre);
 const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op a une seule échéance ; celle au Turn finit avec la rencontre.' };
 
@@ -1234,6 +1238,13 @@ const DECLARATIONS_D_OPS = {
     attackType: genreDArmeSchema.optional(),
     ...CHAMPS_D_ECHEANCE,
   }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { ...META_D_ECHEANCE, op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" }, attackType: { label: "contre les attaques" } }),
+  /** `penitenceAchevee` — une Pénitence que la cible achève (`acheverUnePenitence`). LDB 40 l.78-88, l.100 */
+  penitenceAchevee: nommerChamps(z.strictObject({ op: z.literal('penitenceAchevee') }), { op: { label: "opération" } }),
+  /** `augmentationsPerdues` — toutes les Augmentations de la cible en `skill`. LDB 40 l.88 */
+  augmentationsPerdues: nommerChamps(z.strictObject({ op: z.literal('augmentationsPerdues'), skill: ref('skill') }), { op: { label: "opération" }, skill: { label: "Compétence" } }),
+  /** `difficulteEnversLesFideles` — passif : tout Test du porteur envers un fidèle de son dieu a cette Difficulté, sans rien
+   *  qui l'améliore (`difficulteEnversLesFideles`, `engine/magic.ts`). LDB 40 l.86, l.88 */
+  difficulteEnversLesFideles: nommerChamps(z.strictObject({ op: z.literal('difficulteEnversLesFideles'), difficulty: difficultySchema }), { op: { label: "opération" }, difficulty: { label: "Difficulté" } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)" } }),
   gainResource: nommerChamps(z.strictObject({
     op: z.literal('gainResource'),
@@ -1374,9 +1385,12 @@ const DECLARATIONS_D_OPS = {
   taillerLObjet: nommerChamps(z.strictObject({ op: z.literal('taillerLObjet'), pour: sizeCategorySchema.optional(), armures: z.literal(true).optional(), retire: refs('quality', { min: 1 }).optional() }), {
     op: { label: "opération" }, pour: { label: "Taille", hint: "Absente : celle du porteur" }, armures: { label: "ses armures", hint: "Chaque armure du porteur qui n’est pas à sa Taille, au lieu de l’objet en jeu" }, retire: { label: "Qualités retirées", texte: { regime: "technique" } },
   }),
-  /** `confisquer` — la bourse de la cible et son objet le plus précieux, ou tout ce qu'elle possède (`tout`). DSLF 085 l.9 ;
-   *  DSLF 090 l.33 */
-  confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional() }), { op: { label: "opération" }, tout: { label: "tous ses biens" } }),
+  /** `confisquer` — la bourse de la cible et son objet le plus précieux, ou tout ce qu'elle possède (`tout`) ;
+   *  `magiquesParPenitence` : ses objets magiques sont retenus (`ActiveEffect.objetsRetenus`), un rendu par Pénitence achevée.
+   *  DSLF 085 l.9 ; DSLF 090 l.33 ; LDB 40 l.81 */
+  confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional(), magiquesParPenitence: z.literal(true).optional() })
+    .refine((o) => !o.magiquesParPenitence || !!o.tout, { path: ['magiquesParPenitence'], message: '`magiquesParPenitence` rend ce que `tout` a pris.' }),
+  { op: { label: "opération" }, tout: { label: "tous ses biens" }, magiquesParPenitence: { label: "un objet magique rendu par Pénitence" } }),
   /** `ecouler` — l'objet `objet` de la cible (`ItemInstance.uid`), que la composition de l'Activité écrit
    *  (`flowDeLActivite`), part contre `pourcent` pour cent de sa valeur (`valeurDeLObjet`). DSLF 040 l.11 */
   ecouler: declarerPayload({ op: z.literal('ecouler'), pourcent: formulaSchema, objet: reserve(z.string().optional()) }, { op: { label: "opération" }, pourcent: { label: "part de la valeur (%)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objet: { label: "objet", texte: { regime: "technique" } } }),
@@ -2484,6 +2498,9 @@ const rollTableDe = <O,>(opDeRangee: z.ZodType<O>) => z.union([
       : messageDeFormes(iss),
   }).register(diagnosticsDeCharge, { branche: brancheDeRollTable });
 
+/** L'op `effetsDeclenches`, ses effets déclenchés `declenche`. */
+const effetsDeclenchesDe = <D,>(declenche: z.ZodType<D>) => marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(declenche).min(1), effet: effetDurableSchema.optional(), ...champDEcheanceEnPenitences, ...champsDuModExecute }).refine((o) => o.penitences === undefined || o.pourLaProchaineAventure === undefined, ECHEANCE_UNIQUE), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, ...metaDEcheanceEnPenitences, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches');
+
 /** L'op `delayed`, ses ops différées `opsDifferees`, programmées en feuille de scène (`scheduleDelayedOps`). */
 const delayedDe = <O,>(opsDifferees: z.ZodType<O>) => marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('delayed'),
@@ -2568,7 +2585,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   gardeDesCommandements: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('gardeDesCommandements'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'la garde s’ouvre par un Test') }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "avant de trahir un commandement" } }), 'declarationsDOpsRecursives', 'gardeDesCommandements'),
   /** Les effets déclenchés que le porteur porte pour la durée du contexte ; `effet` : l'effet durable qui les porte, que
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
-  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
+  effetsDeclenches: effetsDeclenchesDe(liens.declenche()),
   /** LRCC 23 l.411 */
   aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
@@ -2611,9 +2628,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
    *  ne sort pas de la rencontre, comme toute échéance au Turn. `passive` : ce que le porteur en tient tant qu'il dure.
    *  CRB 047 l.89 ; CRB 021 l.63 ; CRB 021 l.199 ; LDB 10 l.364 ; Salzenmund 65 l.90 */
   effetDurable: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), finDeRencontre: z.literal(true).optional(), passive: liens.passifs().optional(),
+    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, ...champDEcheanceEnPenitences, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), finDeRencontre: z.literal(true).optional(), passive: liens.passifs().optional(),
   }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), {
-    op: { label: "opération" }, effet: { label: "effet durable" }, ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, passive: { label: "passifs" },
+    op: { label: "opération" }, effet: { label: "effet durable" }, ...META_D_ECHEANCE, ...metaDEcheanceEnPenitences, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, passive: { label: "passifs" },
   }), 'declarationsDOpsRecursives', 'effetDurable'),
   augmentWeapon: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('augmentWeapon'),
@@ -2724,7 +2741,7 @@ type ModDesBlessures = Extract<SortiesDOps<Regimes>['attrMod'], { attr: 'wounds'
 type ChargePassiveDesBlessures = z.output<typeof modDesBlessuresPassifSchema>;
 type ModPassifDesBlessures = ChargePassiveDesBlessures & { auTotal?: never };
 type ModDeMouvementPassif = z.output<typeof modDeMouvementPassifSchema>;
-type SuspensionDeTalentsPassive = z.output<typeof suspensionDeTalentsPassiveSchema> & { durationDays?: never };
+type SuspensionDeTalentsPassive = z.output<typeof suspensionDeTalentsPassiveSchema> & { durationDays?: never; penitences?: never; sansEcheance?: never };
 type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod'] | SortiesDOps<Regimes>['suppressTalents'];
 /** Les charges que seule une feuille de scène joue : aucun passif (`gameOpPassif`) ni aucune liste d'auteur hors des
  *  familles de scène (`GameOpAuteur`) ne les porte. #5663 */
@@ -4261,6 +4278,9 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   attrMod: 'Modif. d’attribut secondaire',
   corruption: 'Points de Corruption',
   sinMod: 'Points de Péché (±)',
+  penitenceAchevee: 'Pénitence achevée',
+  augmentationsPerdues: 'Augmentations d’une Compétence perdues',
+  difficulteEnversLesFideles: 'Difficulté envers les fidèles de son dieu',
   corruptionExposure: 'Exposition corruptrice (Test différé)',
   castPenalty: 'Contrecoup d’incantation',
   money: 'Bourse personnelle (sous de cuivre, ±)',
@@ -4383,7 +4403,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   grantPsychTrait: 'Accorder un Trait psychologique',
   removePsychTrait: 'Retirer un Trait psychologique',
   grantTalent: 'Accorder un Talent',
-  suppressTalents: 'Suspendre des Talents (jours)',
+  suppressTalents: 'Suspendre des Talents',
   deitySkillMod: 'Modifier les Compétences du dieu',
   deityBan: 'Bannir des Prières du dieu (jours)',
   prayerForAction: 'Imposer la Prière pour l’Action (Rounds)',
@@ -4541,6 +4561,9 @@ const OPS_AU_REGIME_DU_NAVIRE = {
   }),
 };
 
+/** Les effets qu'une op au dialecte du Péché pose (`effetsDeclenches`) sont à ce dialecte. LDB 40 l.85 */
+const EFFETS_POSES_AU_PECHE = effetsDeclenchesDe(z.lazy((): z.ZodType<EffetDeclencheAuteur> => mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, formule: 'peche' }).triggeredEffect as z.ZodType<EffetDeclencheAuteur>));
+
 function payloadsDe<R extends Regimes>(regimes: R): CatalogueDePayloads<typeof CATALOGUE_DES_DECLARATIONS_D_OPS, R> {
   const auPeche = regimes.formule === 'peche';
   const feuille = (noeud: z.ZodType): z.ZodType => auPeche ? feuilleAuPeche(noeud) : noeud;
@@ -4560,7 +4583,8 @@ function payloadsDe<R extends Regimes>(regimes: R): CatalogueDePayloads<typeof C
   const navire = regimes.opsDuNavire === 'admis';
   const catalogue = Object.entries(CATALOGUE_DES_DECLARATIONS_D_OPS).map(([op, declaree]) => {
     const cle = op as keyof DeclarationsDOps;
-    const d = navire && Object.prototype.hasOwnProperty.call(OPS_AU_REGIME_DU_NAVIRE, op) ? OPS_AU_REGIME_DU_NAVIRE[op as keyof typeof OPS_AU_REGIME_DU_NAVIRE] as typeof declaree : declaree;
+    const d = navire && Object.prototype.hasOwnProperty.call(OPS_AU_REGIME_DU_NAVIRE, op) ? OPS_AU_REGIME_DU_NAVIRE[op as keyof typeof OPS_AU_REGIME_DU_NAVIRE] as typeof declaree
+      : auPeche && op === 'effetsDeclenches' ? EFFETS_POSES_AU_PECHE as typeof declaree : declaree;
     return [op, nommerNoeud(d instanceof PayloadDeclare ? ferme(cle, d) : auPeche ? payloadAuPeche(d, op) : d, { label: OP_LABEL[cle] })] as const;
   });
   // Object.fromEntries efface la correspondance entre chaque clé, sa forme et son régime.

@@ -1,10 +1,13 @@
 /** Ce que l'écran dit d'une infraction : son prix avant l'attaque, le port et l'Activité, et la foi du prêtre à sa fiche.
  *  LDB 40 l.25-31 ; MyEdO/game#7680 */
 import { describe, expect, it } from 'vitest';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { poserLEtat } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
+import { makeRNG } from '../engine/dice';
+import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from '../noyau/index';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
@@ -70,8 +73,23 @@ describe('la fiche', () => {
       ['foi/commandement/bete', 'Blesser une bête hors légitime défense', '2 Péché'],
       ['foi/commandement/armure-de-metal', 'Porter une armure de métal', '1 Péché'],
       ['foi/commandement/poudre', 'Prendre une arme à poudre ou technologique', '1 Péché'],
+      ['foi/penitence/mutants', 'Tuer un mutant', null], ['foi/penitence/escalade', 'Gravir une hauteur', null],
     ]);
     expect(boutons(fiche('taal', 'foi/culte')['fiche.objet']).map((b) => b.jeu)).toContainEqual({ compendium: { geste: 'suivre', categorie: 'gods', id: 'taal' } });
+  });
+
+  it('dit la Pénitence de la semaine faite, et ce que lève chaque Pénitence due', () => {
+    const banc = ouvrirLeBanc();
+    const h = { ...pretre('taal'), actesReconnus: { 'gods/taal/penitence': 0 } };
+    applyOps(h, [{ op: 'suppressTalents', talents: [{ id: 'beni' }], penitences: 1 }, { op: 'suppressTalents', talents: [{ id: 'invocation' }], penitences: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Excommunication' });
+    const dits = (gameTime: number) => {
+      banc.setState({ party: [h], battle: null, gameTime });
+      return zonesDeLaFiche(banc.getState(), { porteur: h.id })['fiche.sections'].find((s) => s.id === 'section/prieres')!.elements
+        .flatMap((e) => (e.type === 'puce' && /^foi\/(semaine|due)/.test(e.id) ? [[e.libelle, e.valeur]] : []));
+    };
+    const dues = [['Béni', 'jusqu’à la prochaine Pénitence achevée'], ['Invocation', 'jusqu’à 2 Pénitences achevées']];
+    expect(dits(1)).toEqual([['Pénitence de la semaine', 'Faite'], ...dues]);
+    expect(dits(30 * MINUTES_PER_DAY)).toEqual(dues);
   });
 
   it('« Porter » dit au détail ce que l’objet coûterait', () => {

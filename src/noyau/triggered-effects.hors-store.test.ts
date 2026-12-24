@@ -552,7 +552,7 @@ const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === n
 
 /** L'issue d'un Test de Résistance raté de `c`. */
 const testRate = (get: Banc['getState'], c: Combatant, o: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'sl' | 'rng' | 'set'>) =>
-  jouerLIssueDuTest(get, c, { reussi: false, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
+  jouerLIssueDuTest(get, c, { reussi: false, de: null, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
 
 describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('symptôme ACTIF = SOURCE du dispatcher (effectSourcesOf) : 3 effets, tous onOwnTestFailed', () => {

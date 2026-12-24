@@ -198,6 +198,7 @@ Règles précises :
 - Ne s'applique que si le personnage **a péché** (sinPoints > 0). À 0 Points de Péché, aucun déclenchement automatique.
 - Le **dé des unités** du jet d100 est comparé au total de Péché. Un résultat 00 compte comme unité = 0.
 - Se cumule avec la Maladresse : une Maladresse déclenche la Colère des dieux **indépendamment** du Péché.
+- « Chaque fois » : tout Test de Prière, incantation, scène, Activité ou acte de pénitence, est lu une fois, à son dénouement.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ereligionpeche-et-colere-divine-declenchement)
 
@@ -271,6 +272,31 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 **Sources RAW** : `LDB 40 l.98-100`
 
 Certaines entrées de la Colère des dieux exigent une Pénitence. Le MJ détermine une pénitence appropriée à la faute (ou laisse le joueur proposer, avec châtiment supplémentaire si non repentant). Des exemples typiques sont listés dans la description de chaque culte. Les Pénitences peuvent se manifester via des visions, de l'inspiration divine, un autre membre du culte, ou un Serviteur divin.
+
+**Ce que le jeu reconnaît** — les actes jouables, au champ `penitences` du dieu (`src/data/gods.json`) ; un aspect a ceux de son dieu :
+
+| Dieu | Acte | Réf |
+|---|---|---|
+| Manann | Test de Voile ; tuer un adorateur de Stromfels | `LDB 26 l.29` |
+| Morr | détruire un mort-vivant ou un nécromancien | `LDB 27 l.39` |
+| Myrmidia | Test de Commandement ; tuer un serviteur du Chaos | `LDB 28 l.35` |
+| Ranald | Test de Crochetage ; cambriolage | `LDB 29 l.37` |
+| Rhya | Test de Guérison ; Test de Soin aux animaux | `LDB 30 l.35` |
+| Shallya | Test de Guérison | `LDB 31 l.33` |
+| Sigmar | tuer un serviteur du Chaos | `LDB 32 l.23` |
+| Taal | tuer un mutant ; Test d'Escalade | `LDB 33 l.41` |
+| Ulric | tuer un homme-bête, un hors-la-loi ou un monstre | `LDB 34 l.37` |
+| Verena | rechercher un savoir perdu | `LDB 35 l.29` |
+| Solkan | tuer un serviteur du Chaos | `ADE3 44 l.5` |
+| Vieille Foi | Test de Survie en extérieur | `ADE3 51 l.5` |
+| Handrich, Stromfels, Evawn, Mabyn, Ringil, déesse-araignée | un acte de leur domaine (maison) | — |
+
+- **Une fois par semaine** pour le culte entier, tous actes confondus (maison).
+- **Pénitence due** : l'acte l'achève d'office, sans Test (`LDB 40 l.100`). Il avance d'un cran toutes les rangées de Colère qui en attendent.
+- **Aucune Pénitence due, mais un Péché** : l'acte offre le Test d'absolution de l'Activité Pénitence (`ACE 12 l.15`), 1 Point de Péché, 2 dès +4 DR. Accepter prend la semaine, réussi ou non ; refuser ne coûte rien. `LDB 40 l.50`
+- L'Activité Pénitence réussie achève aussi une Pénitence due. `ACE 12 l.15`
+- Rangées levées par des Pénitences : 96–100 (un Point de Péché de plus par semaine due, maison), 111–115, 131–135, 136–140. `LDB 40 l.78-86`
+- Les fidèles du dieu, pour les −30 de 136–140 et de 146–150 : les Groupes que ce dieu est seul à accorder. `LDB 40 l.86`, `LDB 40 l.88`
 
 **Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.94-96`
 
@@ -384,7 +410,11 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | Talent Prière (+1 DR / acquisition) | `src/engine/magic.ts` | `castTestTalentDR(c, 'Prière')` |
 | Table Colère des dieux (d100 + +10/Péché) | `src/engine/miscast.ts` | `rollMiscast('colere', sinPoints, domainId, pose, cat)` |
 | Expiation Péché (−1 après jet Colère) | `src/noyau/combatFlow.ts` | `finishMiscast()` |
-| Déclenchement Colère (Maladresse + Péché) | `src/noyau/combatFlow.ts` | `applyCast()` : `contrecoup('colere')` |
+| Colère au dé de tout Test de Prière (Maladresse + Péché) | `src/noyau/combatFlow.ts`, `src/noyau/triggeredEffects.ts` | `jouerLaColereDuTest()`, lue par `jouerLIssueDuTest()` et par l'incantation |
+| Actes de pénitence, une fois par semaine | `src/engine/magic.ts`, `src/engine/actesReconnus.ts` | `penitencesDe()`, `acteDejaPaye()` |
+| Offre d'absolution, Pénitence achevée par l'acte | `src/noyau/triggeredEffects.ts` | `sourceDesPenitences()`, `prendreLActe()` |
+| Ce que lève une Pénitence | `src/engine/conditions.ts` | `effetsAPenitence()`, `acheverUnePenitence()`, op `penitenceAchevee` |
+| Tests envers les fidèles (136–140, 146–150) | `src/engine/magic.ts` | `groupesDesFideles()`, `difficulteEnversLesFideles()` |
 | Petits soucis (Péché d'une Prière répétée sur la même cible) | `src/engine/magic.ts`, `src/noyau/combatFlow.ts` | `ciblesDejaPriees()`, `consignerLaPriere()`, `applyCast()`, règle `priere-repetee-peche` |
 | sinPoints persisté | `src/data/types` → `Combatant.sinPoints` | — |
 | Dissipation (Miracles NON dissipables) | `src/engine/magic.ts` | `isDispellableSpell()` : `castInfoIsPrayer` → `false` |

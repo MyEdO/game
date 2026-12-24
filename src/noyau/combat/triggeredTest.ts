@@ -84,6 +84,7 @@ import {
   poserEnjeu,
   EMPTY_FLOW,
   tiragesDuFlow,
+  type ActeReconnu,
 } from '../../engine/flowCore';
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
@@ -135,6 +136,7 @@ import {
   geometrieDuBrise,
   effectSourcesOf,
   jouerLIssueDuTest,
+  prendreLActe,
   ciblesDeLEffet,
   exercerSurLaCible,
   ouvrirLeDeDuCiblage,
@@ -200,6 +202,8 @@ export interface ExecCtx {
    *  (couche combatFlow) l'emploie quand `runCombatFlow` rencontre un `effet` portant `grantFreeAttack`. Tout
    *  est sérialisable (ids/nombres) → mirroir dans `meta.freeAttack` pour la voie cascade (héros manuel). */
   freeAttack?: FreeAttackFreeze;
+  /** L'acte reconnu qu'offre ce Flow, que son premier `choix` paie s'il est accepté (`prendreLActe`). LDB 40 l.100 */
+  acte?: ActeReconnu;
   /** Contexte de la CONSÉQUENCE d'un Test opposé de Piège-lame GAGNÉ (op `breakBlade`) : l'attaquant désarmé,
    *  la lame visée et le régime de la Qualité — le hook `piegeALame` (couche
    *  combatFlow) l'emploie quand `runCombatFlow` rencontre un `effet` portant `breakBlade`. Tout est sérialisable
@@ -831,7 +835,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     enfilerAuJournal(ctx.get, ctx.set, [entreeDOppositionFigee(gel, defenseur, o.winner, cat)], c.id);
     const lines = applyTriggeredTestBranch(c, issueDeTest(o.defender, { gagne: branchSuccess, net: o.defender.sl - o.attacker.sl }, cat), { onSuccess: node.reussite, onFail: node.echec }, exec);
     // L'issue du Test OPPOSÉ du porteur (combat, jet inline ennemi/auto) ; l'égalité parfaite, statu quo, n'en a pas.
-    if (o.winner !== 'egalite' && !oc.issueTue) lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: o.winner === 'defenseur', rng: battleRng(), sl: t.sl, jet }));
+    if (o.winner !== 'egalite') lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: o.winner === 'defenseur', rng: battleRng(), sl: t.sl, de: t.roll, jet, set: ctx.set, enLigne: true, tue: oc.issueTue }));
     ctx.set(touchActors(ctx.get()));
     enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
     playAfter(ctx.get, ctx.set, c, after, ctx.label, oc);
@@ -840,7 +844,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   enfilerAuJournal(ctx.get, ctx.set, [entreeDuTestDeclenche(c, teste, ft, difficulty, t, oc.source)], c.id);
   const lines = applyTriggeredTestBranch(c, issueDeTest(t, { requis: ft.requireSL ?? 0 }, cat), { onSuccess: node.reussite, onFail: node.echec }, exec);
   // L'issue du Test SIMPLE du porteur (combat, jet inline ennemi/auto).
-  if (!oc.issueTue) lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: t.success, rng: battleRng(), sl: t.sl, jet }));
+  lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: t.success, rng: battleRng(), sl: t.sl, de: t.roll, jet, set: ctx.set, enLigne: true, tue: oc.issueTue }));
   ctx.set(touchActors(ctx.get())); // les combattants ont muté (États retirés)
   enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
   playAfter(ctx.get, ctx.set, c, after, ctx.label, oc); // continuation APRÈS la branche (ordre du journal)
@@ -909,15 +913,17 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
         // posé, sa source et sa durée.
         opsDeCtx: porterOpsCtx({ idNeuf: ctx.get().forgerUnId, rng: battleRng(), caster: ctx.caster, ...ctx.opsCtx, auteurId: auteurDuFlow(ctx.opsCtx, ctx.caster) }),
         ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}),
+        ...(ctx.acte ? { acteOffert: ctx.acte } : {}),
       },
     }), ancreDuDeclencheur);
     return;
   }
   // Ennemi / héros rapide-auto : décision INLINE (oui si payable). Dépense le coût puis joue la branche.
-  const yes = choiceAffordable(ctx.get, decider, cout) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
+  const { acte, ...suite } = ctx;
+  const yes = choiceAffordable(ctx.get, decider, cout) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {}))) && (!acte || !decider || prendreLActe(ctx.get, decider, acte));
   if (yes && cout != null && decider) campSpend(ctx.get, decider, cout); // débite la réserve du camp (mode groupe) / le combattant (LDB)
-  runCombatFlow({ ...ctx }, yes ? node.oui : (node.non ?? EMPTY_FLOW));
-  if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
+  runCombatFlow({ ...suite }, yes ? node.oui : (node.non ?? EMPTY_FLOW));
+  if (after !== EMPTY_FLOW) runCombatFlow({ ...suite }, after);
 }
 
 /**
@@ -970,7 +976,7 @@ export function ligneDeDesignation(cible: Combatant, personne: Pick<Personne, 'i
  */
 export function routeTriggeredTest(
   get: Get, set: SetFn, target: Combatant, actor: Combatant, flow: Flow, opsCtx?: OpsCtx,
-  suiteEnCascade = false,
+  suiteEnCascade = false, acte?: ActeReconnu,
 ): void {
   const s = get();
   if (!suiteEnCascade && !rencontreEngagee(s) && !ancreDeLaCascade(s) && !s.pendingTest && flow.kind === 'test' && target.kind === 'heros' && surfaceOf(get, target.id)) {
@@ -998,7 +1004,7 @@ export function routeTriggeredTest(
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, issueTue: opsCtx?.issueTue, subi });
     return;
   }
-  runCombatFlow({ get, set, target, caster: actor, label: nomDeSource(opsCtx), opsCtx }, flow);
+  runCombatFlow({ get, set, target, caster: actor, label: nomDeSource(opsCtx), opsCtx, ...(acte ? { acte } : {}) }, flow);
 }
 
 /**
@@ -1191,7 +1197,8 @@ export const TABLES = {
       const freeAttack = fa && typeof fa === 'object' && 'targetId' in fa ? fa : undefined;
       const prix = yes ? prixDeLEtape(get(), step.meta, hero.id) : undefined;
       const prixRefuse = prix && choiceAffordable(get, hero, cost) ? payerLePrix(get, set, prix, { libelle: dataLabel(step.label) }) : null;
-      const can = yes && !prixRefuse && choiceAffordable(get, hero, cost);
+      const acte = step.meta?.acteOffert;
+      const can = yes && !prixRefuse && choiceAffordable(get, hero, cost) && (!acte || prendreLActe(get, hero, acte));
       if (yes && can && cost != null) { campSpend(get, hero, cost); set(touchActors(get())); } // débite la réserve du camp (mode groupe) / le combattant (LDB)
       // Le DÉCIDEUR (`hero`) est le `caster` (porteur). La branche vise `choiceTargetId` (la VICTIME, Déstabilisante ;
       // la cible d'un sort) si présent, sinon le décideur lui-même (Frappe réactive : Test sur soi).

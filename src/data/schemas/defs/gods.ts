@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { listeCle } from '../grammaire/collection-cle';
 import { document } from '../grammaire/document';
-import { commandementSchema } from '../grammaire/motivation';
+import { acteReconnuSchema, commandementSchema } from '../grammaire/motivation';
 import { ref, refs } from '../grammaire/ref';
 import { prieresAuChoixSchema, verrousDePecheSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -34,6 +34,8 @@ const doc = document(
     associatedSkills: refs('skill', { min: 1 }),
     /** LDB 40 l.25-31 */
     commandements: listeCle(commandementSchema, 'id').optional(),
+    /** LDB 40 l.100 */
+    penitences: listeCle(acteReconnuSchema, 'id').optional(),
     /** Le symbole sacré du culte (`emblemeDe`). LDB 26-35 */
     embleme: emblemeSchema.optional(),
   },
@@ -57,6 +59,10 @@ const doc = document(
       label: 'Commandements reconnus',
       hint: 'Les actes du fidèle qui enfreignent un commandement, chacun puni une fois par jour ; les autres commandements se lisent au texte du dieu',
     },
+    penitences: {
+      label: 'Pénitences reconnues',
+      hint: 'Les actes du fidèle qui valent pénitence, un par semaine pour tout le culte ; les autres pénitences se lisent au texte du dieu',
+    },
     embleme: { label: 'Emblème', hint: 'Symbole sacré du culte, emblème de la garde-robe que portent ses fidèles' },
   },
   {
@@ -64,7 +70,7 @@ const doc = document(
     edit: { dataset: 'gods' },
   },
   // Pools des sources `cultBlessings`/`cultMiracles`/`cultChaos` (`grammaire/sourcesDeSpecs.ts`).
-  { espace: { marqueurs: ['blessings', 'miracles', 'chaosSpells', 'prieresAuChoix'] }, variantes: ['commandements', 'source'] },
+  { espace: { marqueurs: ['blessings', 'miracles', 'chaosSpells', 'prieresAuChoix'] }, variantes: ['commandements', 'penitences', 'source'] },
 );
 
 export const schema = doc.schema;

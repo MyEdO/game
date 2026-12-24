@@ -33,6 +33,7 @@ import {
   LOCALISATIONS_DE_COUP,
   effectRef,
   locationLabel,
+  type ActiveEffect,
   type CharKey,
   type Combatant,
   type Destinee,
@@ -48,7 +49,9 @@ import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
 import { activeLoadout, formeResolue, isWearable, itemLabel, unitesDeLObjet, type SourceDeForme } from '../engine/items';
-import { commandementsDe, culteDe, gardesDesCommandements } from '../engine/magic';
+import { commandementsDe, culteDe, gardesDesCommandements, penitencesDe } from '../engine/magic';
+import { acteDejaPaye } from '../engine/actesReconnus';
+import { effetsAPenitence } from '../engine/conditions';
 import { itemCapability } from '../engine/capabilities';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
@@ -179,9 +182,13 @@ export interface FicheDuPorteur {
   talents: TalentDeLaFiche[];
   sorts: EntreeDeLaFiche[];
   prieres: EntreeDeLaFiche[];
-  /** Son dieu (`culteDe`), ses Points de Péché, et les commandements que le jeu lui reconnaît, chacun à son prix ; `null`
-   *  sans dieu. LDB 40 l.25-31 */
-  foi: { culte: Renvoyable; peche: number; commandements: { id: string; libelle: string; peche: number }[] } | null;
+  /** Son dieu (`culteDe`), ses Points de Péché, les commandements que le jeu lui reconnaît, chacun à son prix, ses actes de
+   *  pénitence, si l'un d'eux a déjà valu cette semaine, et ce que lèveront les Pénitences qu'il doit, chacun au nombre
+   *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.78-88, l.100 */
+  foi: {
+    culte: Renvoyable; peche: number; commandements: { id: string; libelle: string; peche: number }[];
+    penitences: { id: string; libelle: string }[]; penitenceFaite: boolean; dues: { leve: string; reste: number }[];
+  } | null;
   possessions: PossessionDeLaFiche[];
   /** Ses mentions (`Combatant.mentions`), par nature. */
   mentions: MentionsDeLaFiche[];
@@ -207,12 +214,20 @@ const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaF
     return sp && isPrayerFamily(sp.family) === priere ? [{ libelle: sp.label, renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null }] : [];
   });
 
-/** La foi de `c` (`FicheDuPorteur.foi`). */
-function foiDe(c: Combatant, cat: Catalogue): FicheDuPorteur['foi'] {
+/** Ce que lève la dernière Pénitence de l'effet `e` : le Talent qu'il suspend, les objets qu'il retient, sinon lui-même. */
+const leveParLaPenitence = (e: ActiveEffect, cat: Catalogue): string =>
+  e.suppressedSource ? refLabel(e.suppressedSource.category, { id: e.suppressedSource.id }, undefined, cat)
+    : e.objetsRetenus ? e.objetsRetenus.map((i) => i.label).join(', ') : e.label;
+
+/** La foi de `c` (`FicheDuPorteur.foi`) à la minute `now`. */
+function foiDe(c: Combatant, now: number, cat: Catalogue): FicheDuPorteur['foi'] {
   const dieu = culteDe(c, cat);
+  const penitences = penitencesDe(dieu, cat);
   return dieu === undefined ? null : {
     culte: renvoyable('gods', dieu, refLabel('gods', { id: dieu }, undefined, cat), cat), peche: c.sinPoints ?? 0,
     commandements: commandementsDe(dieu, cat).map((k) => ({ id: k.id, libelle: k.label, peche: k.peche })),
+    penitences: penitences.map((p) => ({ id: p.id, libelle: p.label })), penitenceFaite: penitences.some((p) => acteDejaPaye(c, p, now, cat)),
+    dues: effetsAPenitence(c).map((e) => ({ leve: leveParLaPenitence(e, cat), reste: e.duration.scale === 'penitences' ? e.duration.left : 0 })),
   };
 }
 
@@ -260,7 +275,7 @@ function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<De
 export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
   const cat = catalogueDu(s);
-  const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat);
+  const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat, s.gameTime);
   if (!c || !fiche) return null;
   const gestes = gestesDeLaDestinee(s, id);
   if (!c.destinee && !gestes) return fiche;
@@ -320,7 +335,7 @@ export function possessionsAvecCle(c: Combatant, cat: Catalogue): { it: ItemInst
 }
 
 /** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour une coque (`aUneFiche`). PUR. */
-export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus()): FicheDuPorteur | null {
+export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus(), now = 0): FicheDuPorteur | null {
   if (!aUneFiche(c)) return null;
   const items = c.items ?? [];
   const possessions: PossessionDeLaFiche[] = [];
@@ -390,7 +405,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     })),
     sorts: sortsConnus(c, false, cat),
     prieres: sortsConnus(c, true, cat),
-    foi: foiDe(c, cat),
+    foi: foiDe(c, now, cat),
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),
     source: source ? instance('books', source.book, sourceRefLabel(source, cat), cat) : null,

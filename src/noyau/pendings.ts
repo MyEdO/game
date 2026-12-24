@@ -21,7 +21,7 @@ import type {
   LigneDeModificateur,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
-import type { ActiviteDuTest } from '../engine/flowCore';
+import type { ActeReconnu, ActiviteDuTest } from '../engine/flowCore';
 import type { SaisonDeMeteo } from '../engine/travelStages';
 import type {
   EntreeDuJournal,
@@ -1636,7 +1636,7 @@ export type Cloture =
   | { verbe: 'marquerActionJouee'; entityId: string; actionId: string }
   /** L'issue d'un Test du héros (`jouerLIssueDuTest`) — elle APPLIQUE des ops, elle attend le dé. MSRC 16 l.152 ;
    *  LDB 17 l.81 */
-  | { verbe: 'issueDuTest'; actorId: string; reussi: boolean; sl: number; jet: JetDeTest }
+  | { verbe: 'issueDuTest'; actorId: string; reussi: boolean; sl: number; de: number | null; jet: JetDeTest; tue?: boolean }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   /** Échéances d'effets `onHorloge` du même pas d'horloge pas encore jouées, puis la purge de ses `minutes`
@@ -1821,6 +1821,7 @@ export interface CascadeStepMeta {
     | import('./embuscade').ActeDEmbuscade
     | import('./chasse').ActeDeTraque
     | BladeTrapFreeze
+    | ActeReconnu
     | boolean
     | import('./recolte').Chasse
     | ChuteVolontaire
@@ -2105,6 +2106,8 @@ export interface CascadeStepMeta {
   /** Contexte d'attaque gratuite (Frappe réactive : la branche success porte `grantFreeAttack`) — la frappe
    *  vise le tiers `targetId`. Reconstruit l'`exec` impur de l'applier. Absent ⇒ branche purement data. */
   freeAttack?: FreeAttackFreeze;
+  /** L'acte reconnu que paie le OUI d'un `choixDeclenche` (`prendreLActe`). LDB 40 l.100 */
+  acteOffert?: ActeReconnu;
   /** Contexte de Piège-lame GAGNÉ (la branche success porte `breakBlade`) — désarme/brise la lame de
    *  l'attaquant ciblé. Reconstruit l'`exec` impur de l'applier. Absent ⇒ branche purement data. */
   piegeALame?: BladeTrapFreeze;

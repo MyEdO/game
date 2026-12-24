@@ -1,0 +1,310 @@
+/** Les pénitences d'un dieu en jeu : l'acte offre l'absolution ou acquitte la Pénitence due, une fois par semaine pour le
+ *  culte, et la Colère suit le dé de tout Test de Prière. LDB 40 l.36, l.46, l.50, l.78-88, l.100 ; MyEdO/game#7680 */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { battleRng } from './battleRng';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { applyAttackResult, checkBattleOver } from './combatFlow';
+import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
+import { emptyScene } from './monde/scene';
+import { rollLine } from './ligneDeJet';
+import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
+import { resolveMelee } from '../engine/combat';
+import { effetsAPenitence, purgerLesEtats } from '../engine/conditions';
+import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { elanFixe } from '../engine/elan.testkit';
+import { resetCadence, setCadence } from '../engine/cadence';
+import { resetDesFixes } from '../engine/fixedDie';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { miscastRowSource } from '../engine/miscast';
+import { tirerAuDe } from '../engine/miscast.testkit';
+import { applyOps } from '../engine/ops';
+import { effectiveTalents } from '../engine/talentsPossedes';
+import { makeRNG } from '../engine/dice';
+import type { Combatant } from '../engine/types';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { avecLaPosition } from './compagnies';
+import { pratiquer, tirerSansEffet } from './interlude.testkit';
+
+const CAT = catalogueDuBanc();
+const [SEMAINE, SUIVANTE] = echeancesFranchies(0, 60 * MINUTES_PER_DAY, { semaines: 1 }, 0, CAT);
+const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
+const MAGIQUES = ['anneau-de-protection', 'baton-enchante'];
+const ARME = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'epee' }] as never;
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+afterEach(() => { resetDesFixes(); resetCadence(); });
+const g = () => banc.getState();
+
+function combattant(p: Partial<Combatant> & { id: string }): Combatant {
+  return blessuresSurLeProfil({
+    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+    weapons: ARME, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
+    skills: [], talents: [], fortune: 0, resilience: 0, ...structuredClone(p),
+  }) as Combatant;
+}
+const pretre = (dieu: string, p: Partial<Combatant> = {}) => combattant({
+  id: 'h', pos: { x: 2, y: 2 }, talents: ['beni', 'invocation'].map((talentId) => ({ talentId, spec: dieu, times: 1 })) as Combatant['talents'], ...p,
+});
+const ennemi = (id: string, x: number, groupe = 'cultiste') => combattant({ id, kind: 'ennemi', pos: { x, y: 3 }, groups: [groupe] } as never);
+
+/** `h` au combat contre deux serviteurs du Chaos et un humain. */
+function bataille(h: Combatant): void {
+  const tous = [h, ennemi('e1', 2), ennemi('e2', 3), ennemi('humain', 1, 'humain'), ennemi('loin', 9)];
+  banc.setState({
+    mode: 'battle', party: [h], scene: emptyScene('penitence'), pendingCascade: null, gameTime: SEMAINE,
+    battle: { combatants: tous, order: tous.map((c) => c.id), baseOrder: tous.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
+  });
+}
+const h = () => (g().battle?.combatants ?? g().party).find((c) => c.id === 'h')!;
+/** `h` tue `id` par le chemin du coup, au dé critique mortel. */
+function tuer(id: string): void {
+  const [auteur, cible] = [h(), g().battle!.combatants.find((c) => c.id === id)!];
+  cible.wounds.current = 1;
+  const jet = resolveMelee(auteur, cible, auteur.weapons[0], battleRng(), {}, CAT);
+  applyAttackResult(g, banc.setState, auteur, cible, auteur.weapons[0], { ...jet, hit: true, woundsLost: 12 });
+  for (let i = 0; i < 20; i++) {
+    checkBattleOver(g, banc.setState);
+    if (!g().pendingCascade || ouvertes('choixDeclenche').length) return;
+    avanceEtapeCascade(g, (e) => (e.kind === 'deviation' ? 100 : undefined));
+  }
+}
+/** Les étapes ouvertes du genre `kind`. */
+const ouvertes = (kind: string) => (g().pendingCascade?.participants ?? []).slice(g().pendingCascade?.cursor ?? 0).filter((e) => e.kind === kind);
+/** Répond à l'offre d'absolution, son Test de Prière au dé naturel `de`. */
+function repondre(cle: 'oui' | 'non', de = 1): void {
+  draineEtapes(g, 60, (e) => (e.kind === 'testDeclenche' ? de : undefined), (e) => (e.kind === 'choixDeclenche' ? cle : undefined));
+}
+
+describe('le Prêtre de Sigmar tue un serviteur du Chaos (LDB 32 l.23 ; LDB 40 l.50, l.100)', () => {
+  it('l’offre s’ouvre ; un humain tué n’en ouvre aucune, ni un prêtre sans Péché', () => {
+    bataille(pretre('sigmar', { sinPoints: 2 }));
+    tuer('humain');
+    expect(ouvertes('choixDeclenche')).toHaveLength(0);
+    tuer('e1');
+    expect(ouvertes('choixDeclenche')).toMatchObject([{ actorId: 'h', defaultChoice: 'non' }]);
+    bataille(pretre('sigmar'));
+    tuer('e1');
+    expect(ouvertes('choixDeclenche')).toHaveLength(0);
+  });
+
+  it('refuser ne paie rien : le suivant l’offre encore', () => {
+    bataille(pretre('sigmar', { sinPoints: 2 }));
+    tuer('e1');
+    repondre('non');
+    expect([h().sinPoints, h().actesReconnus]).toEqual([2, undefined]);
+    tuer('e2');
+    expect(ouvertes('choixDeclenche')).toHaveLength(1);
+  });
+
+  it('accepter paie la semaine ; à +4 DR, 2 Péchés tombent, et un second serviteur du Chaos n’offre rien avant la semaine suivante', () => {
+    bataille(pretre('sigmar', { sinPoints: 2, skills: [{ id: 'priere', advances: 40 }] as Combatant['skills'] }));
+    tuer('e1');
+    repondre('oui', 4);
+    expect([h().sinPoints, h().actesReconnus]).toEqual([0, { 'gods/sigmar/penitence': SEMAINE }]);
+    h().sinPoints = 1;
+    tuer('e2');
+    expect(ouvertes('choixDeclenche')).toHaveLength(0);
+    banc.setState({ gameTime: SUIVANTE });
+    tuer('loin');
+    expect(ouvertes('choixDeclenche')).toHaveLength(1);
+  });
+
+  it('un échec ne retire rien, coûte la semaine, et ne pose aucun État', () => {
+    bataille(pretre('sigmar', { sinPoints: 1 }));
+    tuer('e1');
+    repondre('oui', 85);
+    expect([h().sinPoints, h().actesReconnus, h().conditions]).toEqual([1, { 'gods/sigmar/penitence': SEMAINE }, []]);
+  });
+
+  it('en cadence automatique, l’offre se refuse au combat', () => {
+    bataille(pretre('sigmar', { sinPoints: 2 }));
+    setCadence('auto');
+    tuer('e1');
+    expect([ouvertes('choixDeclenche').length, h().sinPoints, h().actesReconnus]).toEqual([0, 2, undefined]);
+  });
+});
+
+/** Le groupe d'un seul prêtre, hors combat, à la minute `now`. */
+function horsCombat(p: Combatant, now = SEMAINE): void {
+  banc.setState({ party: [p], battle: null, pendingCascade: null, scene: emptyScene('penitence'), gameTime: now });
+}
+/** L'issue du Test de la Compétence `skill` de `h`, au dé naturel `de`. */
+const test = (skill: string, de: number, reussi = true, o: { tue?: true } = {}) =>
+  jouerLIssueDuTest(g, h(), { reussi, sl: reussi ? 1 : -1, de, jet: { porteur: 'h', teste: { skill: { id: skill } } }, rng: makeRNG(1), set: banc.setState, ...o });
+/** La rangée de Colère au dé naturel `de` sous `peche` Points de Péché, appliquée à `h`. */
+function subir(de: number, peche: number): void {
+  const m = tirerAuDe('colere', de, CAT, { peche });
+  applyOps(h(), m.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: g().gameTime, catalogue: CAT, source: miscastRowSource(m.tirage.rangee.id) });
+}
+const talents = () => effectiveTalents(h(), CAT).map((t) => t.talentId);
+
+
+describe('hors combat', () => {
+  it('l’acte au Test réussi du dieu, celui de la Compétence que l’acte nomme, offre l’absolution ; l’Activité aussi', () => {
+    horsCombat(pretre('ranald', { sinPoints: 1 }));
+    test('ragot', 9);
+    expect(ouvertes('choixDeclenche')).toHaveLength(0);
+    test('crochetage', 9);
+    expect(ouvertes('choixDeclenche')).toHaveLength(1);
+    horsCombat(pretre('ranald', { sinPoints: 1 }));
+    jouerLActivite(g, banc.setState, h(), 'cambriolage');
+    expect(ouvertes('choixDeclenche')).toHaveLength(1);
+  });
+
+  it('un aspect suit les pénitences de son dieu (DSLF 005 l.3)', () => {
+    horsCombat(pretre('ranald-le-trompeur', { sinPoints: 1 }));
+    test('crochetage', 9);
+    expect(ouvertes('choixDeclenche')).toHaveLength(1);
+  });
+
+  it('en cadence automatique, l’absolution se prend d’office, une fois', () => {
+    horsCombat(pretre('ranald', { sinPoints: 3 }));
+    setCadence('auto');
+    test('crochetage', 9);
+    draineEtapes(g, 60);
+    expect(h().actesReconnus).toEqual({ 'gods/ranald/penitence': SEMAINE });
+    const apres = h().sinPoints;
+    test('crochetage', 9);
+    draineEtapes(g, 60);
+    expect(h().sinPoints).toBe(apres);
+  });
+
+  it('deux offres ouvertes ensemble : la seconde acceptée ne donne rien', () => {
+    horsCombat(pretre('ranald', { sinPoints: 5, skills: [{ id: 'priere', advances: 40 }] as Combatant['skills'] }));
+    test('crochetage', 9);
+    test('crochetage', 9);
+    expect(ouvertes('choixDeclenche')).toHaveLength(2);
+    repondre('oui', 9);
+    expect(h().sinPoints).toBe(3);
+  });
+});
+
+describe('la Colère au dé de tout Test de Prière (LDB 40 l.36, l.46)', () => {
+  const colere = () => ouvertes('tableDIncantationImparfaite').length;
+  it('au dé des unités sous le Péché, réussi ou raté ; au-dessus, ou d’une autre Compétence, rien', () => {
+    for (const [skill, de, reussi, peche, attendu] of [
+      ['priere', 42, true, 2, 1], ['priere', 72, false, 2, 1], ['priere', 43, true, 2, 0], ['charme', 42, true, 2, 0], ['priere', 42, true, 0, 0],
+    ] as const) {
+      horsCombat(pretre('sigmar', { sinPoints: peche }));
+      test(skill, de, reussi);
+      expect(colere(), `${skill} ${de} ${peche}`).toBe(attendu);
+    }
+  });
+
+  it('une Maladresse la tire sans aucun Péché, une seule fois', () => {
+    horsCombat(pretre('sigmar', { sinPoints: 9 }));
+    test('priere', 88, false);
+    expect(colere()).toBe(1);
+    horsCombat(pretre('sigmar'));
+    test('priere', 88, false);
+    expect(colere()).toBe(1);
+  });
+
+  it('le Test que déclenche une issue de Test la tire aussi, sans jouer ses autres issues', () => {
+    horsCombat(pretre('sigmar', { sinPoints: 2 }));
+    test('priere', 42, true, { tue: true });
+    expect(colere()).toBe(1);
+    horsCombat(pretre('ranald', { sinPoints: 2 }));
+    test('crochetage', 42, true, { tue: true });
+    expect(ouvertes('choixDeclenche')).toHaveLength(0);
+  });
+});
+
+describe('la Colère que lèvent des Pénitences (LDB 40 l.78-88)', () => {
+  it('Excommunication : le premier acte rend Béni, le suivant, la semaine d’après, Invocation ; aucun Test', () => {
+    horsCombat(pretre('ranald'));
+    subir(66, 7);
+    expect(talents()).toEqual([]);
+    test('crochetage', 9);
+    expect([talents(), ouvertes('choixDeclenche').length]).toEqual([['beni'], 0]);
+    test('crochetage', 9);
+    expect(talents(), 'la même semaine').toEqual(['beni']);
+    banc.setState({ gameTime: SUIVANTE });
+    test('crochetage', 9);
+    expect([talents().sort(), effetsAPenitence(h())]).toEqual([['beni', 'invocation'], []]);
+  });
+
+  it('Je te chasse : ni pénitence ni temps ne rendent les Talents, et les Augmentations de Prière sont perdues', () => {
+    horsCombat(pretre('ranald', { skills: [{ id: 'priere', advances: 12 }, { id: 'crochetage', advances: 5 }] as Combatant['skills'] }));
+    subir(76, 7);
+    test('crochetage', 9);
+    banc.setState({ gameTime: SUIVANTE });
+    test('crochetage', 9);
+    expect([talents(), h().skills.map((s) => s.advances)]).toEqual([[], [0, 5]]);
+  });
+
+  it('Souffrez comme je souffre : 1 + Péché États Hémorragique chaque matin, le Péché du tirage, jusqu’à la Pénitence', () => {
+    horsCombat(pretre('ranald'));
+    subir(61, 7);
+    g().avancerLHorloge(MINUTES_PER_DAY);
+    expect(h().conditions.find((c) => c.id === 'hemorragique')?.value).toBe(8);
+    purgerLesEtats(h(), () => true, CAT);
+    test('crochetage', 9);
+    expect(effetsAPenitence(h())).toEqual([]);
+    g().avancerLHorloge(MINUTES_PER_DAY);
+    expect(h().conditions).toEqual([]);
+  });
+
+  it('Faites pénitence : un Péché de plus par semaine due, jusqu’à la Pénitence', () => {
+    horsCombat(pretre('ranald'));
+    subir(28, 7);
+    g().avancerLHorloge(SUIVANTE - SEMAINE);
+    expect(h().sinPoints).toBe(1);
+    test('crochetage', 9);
+    g().avancerLHorloge(SUIVANTE - SEMAINE);
+    expect(h().sinPoints).toBe(1);
+  });
+
+  it('Ne vous attachez pas aux futilités : tout est ôté, un Objet magique revient par Pénitence, dans l’ordre', () => {
+    const objet = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!;
+    const magiques = MAGIQUES.map(objet);
+    horsCombat(pretre('ranald', { items: [objet('corde'), ...magiques], weapons: [] }));
+    subir(43, 7);
+    expect(h().items).toEqual([]);
+    test('crochetage', 9);
+    expect(h().items!.map((i) => i.trappingId)).toEqual([MAGIQUES[0]]);
+    banc.setState({ gameTime: SUIVANTE });
+    test('crochetage', 9);
+    expect([h().items!.map((i) => i.trappingId), effetsAPenitence(h())]).toEqual([MAGIQUES, []]);
+  });
+});
+
+describe('l’Activité « Pénitence » (ACE 12 l.15)', () => {
+  /** L'interlude au temple d'Altdorf, l'Activité pratiquée, son Test de Prière au dé `roll`. */
+  const pratique = (p: Partial<Combatant>, roll: number, reussi: boolean) => {
+    horsCombat(pretre('ranald', { skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 5 }] as Combatant['skills'], ...p }));
+    if (!p.sinPoints) subir(66, 7);
+    banc.setState(avecLaPosition(g(), { lieu: lieuDeTest('altdorf') }));
+    g().ouvrirLInterlude(1);
+    tirerSansEffet(g);
+    pratiquer(g, 'h', 'penitence');
+    g().jetLancer('activite');
+    banc.setState({ pendingActivity: { ...g().pendingActivity!, roll, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -1) } });
+    g().jetValider('activite');
+  };
+
+  it('réussie, elle acquitte aussi une Pénitence due, même sans Péché', () => {
+    pratique({}, 9, true);
+    expect([talents(), h().actesReconnus]).toEqual([['beni'], undefined]);
+  });
+
+  it('sa Maladresse sous le Péché n’ouvre qu’une Colère', () => {
+    pratique({ sinPoints: 9 }, 88, false);
+    expect(ouvertes('tableDIncantationImparfaite')).toHaveLength(1);
+  });
+});
+
+describe('les fidèles du dieu qui a renié son prêtre (LDB 40 l.86, l.88)', () => {
+  const ligne = (vsGroups: string[]) => rollLine({ actor: h(), valeur: 70, valeurEtrangere: true, difficulty: 'facile', test: { skill: { id: 'charme' }, vsGroups }, surLaCible: [{ label: 'Bonus', famille: 'jet', value: 20 }, { label: 'Malus', famille: 'jet', value: -10 }] } as never, CAT);
+  it('envers un fidèle, Très difficile et rien n’améliore ; envers un autre, le Test déclaré', () => {
+    horsCombat(pretre('sigmar'));
+    const nue = ligne(['sigmarite']).target;
+    subir(66, 7);
+    expect([ligne(['sigmarite']).difficulty, ligne(['sigmarite']).target]).toEqual(['tresDifficile', 70 - 30 - 10]);
+    expect([ligne(['ulricain']).difficulty, ligne(['ulricain']).target]).toEqual(['facile', nue]);
+  });
+});

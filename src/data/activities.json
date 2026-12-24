@@ -1529,6 +1529,9 @@
           {
             "op": "sinMod",
             "amount": -2
+          },
+          {
+            "op": "penitenceAchevee"
           }
         ],
         "note": "Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux."
@@ -1540,6 +1543,9 @@
           {
             "op": "sinMod",
             "amount": -2
+          },
+          {
+            "op": "penitenceAchevee"
           }
         ],
         "note": "Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux."
@@ -1551,6 +1557,9 @@
           {
             "op": "sinMod",
             "amount": -1
+          },
+          {
+            "op": "penitenceAchevee"
           }
         ],
         "note": "Si vous réussissez, enlevez 1 point de Péché."
@@ -1562,6 +1571,9 @@
           {
             "op": "sinMod",
             "amount": -1
+          },
+          {
+            "op": "penitenceAchevee"
           }
         ],
         "note": "Si vous réussissez, enlevez 1 point de Péché."
@@ -1581,7 +1593,6 @@
       },
       {
         "on": "maladresse",
-        "resolver": "wrathOfTheGods",
         "note": "Si vous faites une Maladresse sur le jet, réalisez un Test sur le Tableau de la Colère des Dieux (WFJDR, p. 218) à la place."
       }
     ],

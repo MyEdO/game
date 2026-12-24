@@ -1,7 +1,7 @@
 /**
  * L'ACTE RECONNU (MyEdO/game#7318, MyEdO/game#7680) : ce que fait ou vit un héros et que le jeu reconnaît, à la Motivation
- * qu'il sert (`motivations.json`) ou au commandement qu'il enfreint (`gods.json`), et ce que rend l'acte de Motivation (la
- * règle `motivation` de `regles.json`). LDB 05 l.431-443 ; LDB 17 l.79-83 ; LDB 40 l.25-31
+ * qu'il sert (`motivations.json`), au commandement qu'il enfreint ou à la pénitence qu'il accomplit (`gods.json`), et ce que rend l'acte de Motivation (la
+ * règle `motivation` de `regles.json`). LDB 05 l.431-443 ; LDB 17 l.79-83 ; LDB 40 l.25-31, l.100
  */
 import { z } from 'zod';
 import { DECLENCHEURS_DE_L_ISSUE_D_UN_TEST } from '../../../engine/flowCore';
@@ -49,7 +49,7 @@ const META_DE_L_ACTE = {
 
 /** Les déclencheurs qui portent ce que vise chaque champ de l'acte. */
 const PORTEURS_DU_CHAMP = {
-  cible: { declencheurs: ['onAgression'], message: 'Seule une agression a une victime.' },
+  cible: { declencheurs: ['onAgression', 'onKill'], message: 'Seules une agression et une mise hors de combat ont une victime.' },
   test: { declencheurs: DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, message: 'Seule l’issue d’un Test nomme le Test visé.' },
   objets: { declencheurs: ['onPort'], message: 'Seul un objet mis en usage nomme les objets visés.' },
   activites: { declencheurs: ['onActivite'], message: 'Seule une Activité accomplie nomme les Activités visées.' },
@@ -66,8 +66,7 @@ function controlerLActe(acte: { trigger: string } & { [C in ChampPorte]?: unknow
 
 /** Un acte est un événement du porteur, borné à ce qu'il vise : sa victime, le Test joué, l'objet, l'Activité ou la
  *  Caractéristique ; `parLieu` : le même acte compte à nouveau dans un autre lieu. LDB 17 l.81-83 */
-export const acteReconnuSchema = structureDuDomaine(nommerChamps(z.strictObject(champsDeLActe).superRefine(controlerLActe), META_DE_L_ACTE),
-  { raison: 'l’acte où le jeu reconnaît une Motivation : seul le catalogue des Motivations le porte sans prix', ticket: 7318 });
+export const acteReconnuSchema = nommerChamps(z.strictObject(champsDeLActe).superRefine(controlerLActe), META_DE_L_ACTE);
 
 /** Un commandement que le jeu reconnaît : l'acte qui l'enfreint et les Points de Péché qu'il vaut. LDB 40 l.25-31 */
 export const commandementSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...champsDeLActe, peche: z.number().int().min(1).max(3) }).superRefine(controlerLActe),

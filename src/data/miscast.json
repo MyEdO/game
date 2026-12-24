@@ -3106,6 +3106,35 @@
         "min": 96,
         "max": 100,
         "label": "Faites pénitence",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effet": "penitence-due",
+            "penitences": 1,
+            "effects": [
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "semaines": 1
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "sinMod",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "maison": "LDB 40 l.100 : la Pénitence non effectuée expose à des châtiments supplémentaires que le livre ne chiffre pas ; un Point de Péché par semaine due.",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3176,6 +3205,14 @@
         "min": 111,
         "max": 115,
         "label": "Ne vous attachez pas aux futilités",
+        "ops": [
+          {
+            "op": "confisquer",
+            "tout": true,
+            "magiquesParPenitence": true
+          }
+        ],
+        "maison": "LDB 40 l.81 : quel Objet magique revient d’abord n’est pas dit ; un par Pénitence, dans l’ordre de l’inventaire.",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3258,6 +3295,44 @@
         "min": 131,
         "max": 135,
         "label": "Souffrez comme je souffre",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effet": "penitence-due",
+            "penitences": 1,
+            "effects": [
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "jours": 1
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "hemorragique"
+                        },
+                        "value": {
+                          "sum": [
+                            1,
+                            {
+                              "sinPoints": true
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ],
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3269,6 +3344,37 @@
         "min": 136,
         "max": 140,
         "label": "Excommunication",
+        "ops": [
+          {
+            "op": "suppressTalents",
+            "talents": [
+              {
+                "id": "beni"
+              }
+            ],
+            "penitences": 1
+          },
+          {
+            "op": "suppressTalents",
+            "talents": [
+              {
+                "id": "invocation"
+              }
+            ],
+            "penitences": 2
+          },
+          {
+            "op": "effetDurable",
+            "effet": "excommunie",
+            "penitences": 2,
+            "passive": [
+              {
+                "op": "difficulteEnversLesFideles",
+                "difficulty": "tresDifficile"
+              }
+            ]
+          }
+        ],
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3291,6 +3397,36 @@
         "min": 146,
         "max": 150,
         "label": "Je te chasse",
+        "ops": [
+          {
+            "op": "suppressTalents",
+            "talents": [
+              {
+                "id": "beni"
+              },
+              {
+                "id": "invocation"
+              }
+            ],
+            "sansEcheance": true
+          },
+          {
+            "op": "augmentationsPerdues",
+            "skill": {
+              "id": "priere"
+            }
+          },
+          {
+            "op": "effetDurable",
+            "effet": "chasse-par-son-dieu",
+            "passive": [
+              {
+                "op": "difficulteEnversLesFideles",
+                "difficulty": "tresDifficile"
+              }
+            ]
+          }
+        ],
         "source": {
           "book": "livre-de-base",
           "page": 218,

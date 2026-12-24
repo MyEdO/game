@@ -54,6 +54,7 @@ import {
   refKey,
   refusDeSupprimerSet,
   humanizeOp,
+  jusquAuxPenitences,
   humanizeRefus,
   ligneDuHeros,
   setADeuxMains,
@@ -152,7 +153,8 @@ export interface ZonesDeLaFiche {
    * qui le reprend en `page`, puis l'intertitre et chaque Talent à apprendre ; Sorts, puis l'intertitre et chaque sort
    * à apprendre (`sort/offert/<id>`), son bouton en `page` ; Prières, d'abord la foi du porteur : son dieu
    * (`foi/culte`), ses Points de Péché (`foi/peche`) et chaque commandement reconnu (`foi/commandement/<id>`), son prix
-   * en valeur ; Possessions, chaque possession en bouton qui la
+   * en valeur, chaque acte de pénitence (`foi/penitence/<id>`), la Pénitence de la semaine quand elle est faite
+   * (`foi/semaine`) et ce que lèvent celles qu'il doit (`foi/due/<rang>`) ; Possessions, chaque possession en bouton qui la
    * nomme, son nombre quand il y en a
    * plusieurs, les équipées d'abord (une arme : tenue dans le set actif) ; il la choisit, `{ fiche }` portant son
    * `objet`, la choisie pressée la laisse ; puis une puce par nature de ses mentions (`mention/<nature>`), la nature
@@ -528,7 +530,8 @@ const aApprendre = (puces: Puce[]): Element[] => (puces.length ? [ligne('groupe/
  *  Augmentations au détail et en `page` (`caracteristique`, `augmentations`), le geste qui en achète une au bout de
  *  leur ligne (`acheter`), puis celles que sa carrière offre sans qu'il en ait (`aApprendre`) ; ses Talents et leur
  *  niveau, le geste qui en reprend un, puis ceux à apprendre ; ses sorts, puis ceux qu'il peut apprendre ; sa
- *  foi (`FicheDuPorteur.foi`), son dieu, ses Points de Péché et le prix de chaque commandement reconnu, puis ses
+ *  foi (`FicheDuPorteur.foi`), son dieu, ses Points de Péché, le prix de chaque commandement reconnu, ses actes de
+ *  pénitence et les Pénitences qu'il doit, puis ses
  *  prières ; chacune de ses possessions en bouton qui la nomme, les équipées d'abord : il la choisit
  *  (`ouverte.objet`) ; la choisie, pressée, se laisse ; puis ses mentions, une puce par nature. L'achat est celui de la
  *  vue d'avancement d'un héros de la compagnie (`achats`). LDB 07 ; CRB 045 */
@@ -620,6 +623,9 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       ...(f.foi ? [ouvrir(terme(puce('foi/culte', t('ecran.fiche.culte'), f.foi.culte.libelle), f.foi.culte, cat), () => voletDuTerme('foi/culte', f.foi!.culte, ICONE_DE_REGLE, cat)),
         puce('foi/peche', t('ecran.fiche.pointsDePeche'), String(f.foi.peche)),
         ...(f.foi.commandements.length ? [ligne('groupe/commandements', t('codex.fiche.commandements')), ...f.foi.commandements.map((k) => puce(`foi/commandement/${k.id}`, k.libelle, t('codex.fiche.peche', { n: k.peche })))] : []),
+        ...(f.foi.penitences.length ? [ligne('groupe/penitences', t('codex.fiche.penitences')), ...f.foi.penitences.map((p) => puce(`foi/penitence/${p.id}`, p.libelle, null))] : []),
+        ...(f.foi.penitenceFaite ? [puce('foi/semaine', t('ecran.fiche.penitenceDeLaSemaine'), t('ecran.fiche.penitenceDeLaSemaine.faite'))] : []),
+        ...(f.foi.dues.length ? [ligne('groupe/dues', t('ecran.fiche.penitenceDue')), ...f.foi.dues.map((d, i) => puce(`foi/due/${i}`, d.leve, jusquAuxPenitences(d.reste)))] : []),
         ...(f.prieres.length ? [ligne('groupe/prieres', t('ecran.statbloc.prieres'))] : [])] : []),
       ...entrees('priere', f.prieres, ICONE_DE_SORT),
     ],

@@ -62,6 +62,7 @@ import {
   humanizeRefus,
   distanceEnMots,
   humanizeSansObjet,
+  jusquAuxPenitences,
   libelleDeLEntite,
   MINUTES_PER_DAY,
   type CritiqueDuCombattant,
@@ -1109,11 +1110,12 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
 }
 
 /** Le fragment « pendant <durée> » d'une durée bornée, vide sans durée ou pour une pose récurrente. */
-const fragmentPendant = (d?: DureeDuFait): string => (d && !('parRound' in d) ? t('op.frag.pendant', { dureeTxt: texteDeDuree(d) }) : '');
+const fragmentPendant = (d?: DureeDuFait): string => (!d || 'parRound' in d ? '' : t('penitences' in d ? 'op.frag.jusquALEcheance' : 'op.frag.pendant', { dureeTxt: texteDeDuree(d), echeance: texteDeDuree(d) }));
 
 /** Le fragment d'une durée bornée, en Rounds ou à l'horloge. */
 export function texteDeDuree(d: Exclude<DureeDuFait, { parRound: number }>): string {
   if ('rencontre' in d) return t('op.frag.finDeRencontre');
+  if ('penitences' in d) return jusquAuxPenitences(d.penitences);
   if ('minutes' in d) {
     const min = d.minutes;
     if (min >= MINUTES_PER_DAY) {

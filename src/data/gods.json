@@ -124,6 +124,19 @@
       "piegeage",
       "survie-en-exterieur"
     ],
+    "penitences": [
+      {
+        "id": "survie",
+        "label": "Vivre de la nature",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100, #7680, 2026-12-23), révisable, déduit de son domaine."
+      }
+    ],
     "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite du chamane gobelin des forêts qui la sert (ZI 01 : Arboricole, Bénédictions de La Chasse et de Sauvagerie)."
   },
   {
@@ -195,6 +208,28 @@
       "orientation",
       "escamotage",
       "evaluation"
+    ],
+    "penitences": [
+      {
+        "id": "larcin",
+        "label": "Vivre de larcins",
+        "trigger": "onActivite",
+        "activites": [
+          "vol-a-la-tire"
+        ],
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100, #7680, 2026-12-23), révisable, déduit de son domaine."
+      },
+      {
+        "id": "marchandage",
+        "label": "Conclure un marché avantageux",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "marchandage"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100, #7680, 2026-12-23), révisable, déduit de son domaine."
+      }
     ],
     "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Voyage, Commerce, Vol » et des Adorateurs « Marchands, mendiants, voleurs »."
   },
@@ -306,6 +341,19 @@
           "campagne-de-rumeurs"
         ],
         "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "marchandage",
+        "label": "Conclure un marché avantageux",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "marchandage"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100, #7680, 2026-12-23), révisable, déduit de son domaine."
       }
     ]
   },
@@ -498,6 +546,29 @@
       "pistage",
       "perception"
     ],
+    "penitences": [
+      {
+        "id": "discretion",
+        "label": "Passer inaperçu",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "discretion"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100, #7680, 2026-12-23), révisable, déduit de son domaine."
+      },
+      {
+        "id": "entrainement",
+        "label": "S’entraîner au combat",
+        "trigger": "onActivite",
+        "activites": [
+          "entrainement-au-combat",
+          "entrainement-au-combat-5e"
+        ],
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100, #7680, 2026-12-23), révisable, déduit de son domaine."
+      }
+    ],
     "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Ombres, Vengeance » et des Adorateurs « Assassins, victimes d'injustice »."
   },
   {
@@ -546,6 +617,31 @@
       "natation",
       "orientation",
       "ramer"
+    ],
+    "penitences": [
+      {
+        "id": "voile",
+        "label": "Mener un bateau à la voile",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "voile"
+          }
+        }
+      },
+      {
+        "id": "stromfelsien",
+        "label": "Tuer un adorateur de Stromfels",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "stromfelsien"
+          }
+        }
+      }
     ],
     "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Mers, océans » et des Adorateurs « Marins, pêcheurs »."
   },
@@ -623,6 +719,34 @@
       "calme",
       "intuition",
       "perception"
+    ],
+    "penitences": [
+      {
+        "id": "mort-vivant",
+        "label": "Détruire un mort-vivant ou un nécromancien",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "mort-vivant"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "necromancien"
+              }
+            }
+          ]
+        }
+      }
     ],
     "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Mort et rêves » et des Adorateurs « Fossoyeurs, endeuillés, chasseurs de morts-vivants, mystiques »."
   },
@@ -782,6 +906,31 @@
         ],
         "peche": 1
       }
+    ],
+    "penitences": [
+      {
+        "id": "commandement",
+        "label": "Commander une troupe",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          }
+        }
+      },
+      {
+        "id": "chaos",
+        "label": "Tuer un serviteur du Chaos",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "chaos"
+          }
+        }
+      }
     ]
   },
   {
@@ -926,6 +1075,26 @@
           "rejoindre-la-guilde-des-chasseurs"
         ],
         "peche": 2
+      }
+    ],
+    "penitences": [
+      {
+        "id": "crochetage",
+        "label": "Crocheter une serrure",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          }
+        }
+      },
+      {
+        "id": "cambriolage",
+        "label": "Mener un cambriolage",
+        "trigger": "onActivite",
+        "activites": [
+          "cambriolage"
+        ]
       }
     ]
   },
@@ -1217,6 +1386,28 @@
         },
         "peche": 3
       }
+    ],
+    "penitences": [
+      {
+        "id": "guerison",
+        "label": "Soigner un blessé",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          }
+        }
+      },
+      {
+        "id": "soin-aux-animaux",
+        "label": "Soigner une bête",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "soin-aux-animaux"
+          }
+        }
+      }
     ]
   },
   {
@@ -1250,6 +1441,19 @@
       "representation",
       "charme",
       "ragot"
+    ],
+    "penitences": [
+      {
+        "id": "divertissement",
+        "label": "Donner un spectacle",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "divertissement"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100, #7680, 2026-12-23), révisable, déduit de son domaine."
+      }
     ],
     "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Divertissement, Espionnage, Tromperie » et des Adorateurs « Charlatans, amuseurs, espions »."
   },
@@ -1433,6 +1637,18 @@
         ],
         "peche": 1
       }
+    ],
+    "penitences": [
+      {
+        "id": "guerison",
+        "label": "Soigner un blessé",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          }
+        }
+      }
     ]
   },
   {
@@ -1489,6 +1705,21 @@
           }
         },
         "peche": 2
+      }
+    ],
+    "penitences": [
+      {
+        "id": "chaos",
+        "label": "Tuer un serviteur du Chaos",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "chaos"
+          }
+        }
       }
     ]
   },
@@ -1585,6 +1816,21 @@
         ],
         "peche": 1
       }
+    ],
+    "penitences": [
+      {
+        "id": "chaos",
+        "label": "Tuer un serviteur du Chaos",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "chaos"
+          }
+        }
+      }
     ]
   },
   {
@@ -1636,6 +1882,19 @@
         "trigger": "onAugmentation",
         "avantLaCaracteristique": "force",
         "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "natation",
+        "label": "Affronter les eaux à la nage",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "natation"
+          }
+        },
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100, #7680, 2026-12-23), révisable, déduit de son domaine."
       }
     ]
   },
@@ -1750,6 +2009,31 @@
           ]
         },
         "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "mutants",
+        "label": "Tuer un mutant",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "mutants"
+          }
+        }
+      },
+      {
+        "id": "escalade",
+        "label": "Gravir une hauteur",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "escalade"
+          }
+        }
       }
     ]
   },
@@ -1867,6 +2151,42 @@
           "grand-larcin"
         ],
         "peche": 1
+      }
+    ],
+    "penitences": [
+      {
+        "id": "abattre",
+        "label": "Tuer un homme-bête, un hors-la-loi ou un monstre",
+        "trigger": "onKill",
+        "cible": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "homme-bete"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "hors-la-loi"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "monstres"
+              }
+            }
+          ]
+        }
       }
     ],
     "variants": [
@@ -2030,6 +2350,17 @@
         ],
         "peche": 1
       }
+    ],
+    "penitences": [
+      {
+        "id": "savoir",
+        "label": "Rechercher un savoir perdu",
+        "trigger": "onActivite",
+        "activites": [
+          "recherche-de-savoir",
+          "recherche-de-savoir-5e"
+        ]
+      }
     ]
   },
   {
@@ -2140,6 +2471,18 @@
           "deforestation"
         ],
         "peche": 2
+      }
+    ],
+    "penitences": [
+      {
+        "id": "survie",
+        "label": "Vivre de la nature",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          }
+        }
       }
     ]
   },

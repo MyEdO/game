@@ -131,7 +131,7 @@ export type ActivityResolver =
   | 'income' | 'craftExtended' | 'learnTalent' | 'identify' | 'entrainement' | 'mecenat'
   // Interlude — bespoke
   | 'ritualFocus' | 'masterWeapon' | 'identifyByResearch' | 'memorizeDiscount' | 'combatTraining'
-  | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'wrathOfTheGods' | 'dissensionScout'
+  | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'dissensionScout'
   | 'dissensionEmeute' | 'invention' | 'dressageAnimal' | 'reparationDArmure'
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
@@ -163,7 +163,7 @@ export const RESOLVER_OWNER = {
   entrainement: 'interlude', mecenat: 'interlude', ritualFocus: 'interlude', masterWeapon: 'interlude',
   identifyByResearch: 'interlude', memorizeDiscount: 'interlude', combatTraining: 'interlude',
   punchausen: 'interlude', knowledgeResearch: 'interlude', reputation: 'interlude',
-  wrathOfTheGods: 'interlude', dissensionScout: 'interlude', dissensionEmeute: 'interlude',
+  dissensionScout: 'interlude', dissensionEmeute: 'interlude',
   invention: 'interlude', dressageAnimal: 'interlude', reparationDArmure: 'interlude',
   passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
   evasion: 'interlude',

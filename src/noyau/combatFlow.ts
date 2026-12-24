@@ -4686,8 +4686,8 @@ function appliquerLaTouche(
   // Une passe d'armes porte deux Tests : l'attaque de l'ATTAQUANT et la défense du DÉFENSEUR, chacun jouant sa propre
   // issue. Cadence-aware (`set` → héros : le FM de palier 2 en cascade ; PNJ inline). MSRC 16 l.152 ; LDB 17 l.81
   const { attackerDetail: attaque, defenderDetail: parade } = res;
-  if (attaque) log.push(...evLines(jouerLIssueDuTest(get, attacker, { reussi: attaque.success, sl: attaque.sl, jet: { porteur: attacker.id, teste: attackTestOf(attacker, weapon, weapon.type, { cat }) }, set, rng: battleRng() }), 'etat', attacker.id));
-  if (parade?.mode) log.push(...evLines(jouerLIssueDuTest(get, target, { reussi: parade.success, sl: parade.sl, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.substituteSkillId, cat), target.id) }, set, rng: battleRng() }), 'etat', target.id));
+  if (attaque) log.push(...evLines(jouerLIssueDuTest(get, attacker, { reussi: attaque.success, sl: attaque.sl, de: attaque.roll, jet: { porteur: attacker.id, teste: attackTestOf(attacker, weapon, weapon.type, { cat }) }, set, rng: battleRng() }), 'etat', attacker.id));
+  if (parade?.mode) log.push(...evLines(jouerLIssueDuTest(get, target, { reussi: parade.success, sl: parade.sl, de: parade.roll, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.substituteSkillId, cat), target.id) }, set, rng: battleRng() }), 'etat', target.id));
   // Lignes différées par un hook profond déclenché depuis le premier drain → foldées dans le MÊME `log` réécrit,
   // avant que ce `set` ne le clobbere.
   log.push(...drainPendingLog(get, set));
@@ -7015,6 +7015,18 @@ export const applyMiscast = (get: Get, set: SetFn, caster: Combatant, severity: 
 
 type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; domainId?: string; targetIds?: string[]; divinite?: string; horsDuTest?: boolean } & Pick<PendingMiscastStep, 'inscription'>;
 
+/** LECTEUR UNIQUE de la Colère qu'appelle un Test de Prière de `c`, réussi ou non : sa Maladresse (`maladresse`), ou le dé des
+ *  unités de son dé naturel `de` (`null` : aucun dé) sous ses Points de Péché. LDB 40 l.36, l.46 */
+function jouerLaColereDuTest(get: Get, set: SetFn, c: Combatant, { de, maladresse }: { de: number | null; maladresse: boolean }, opts?: OptionsDeLImparfaite): EntreeDuJournal[] {
+  const peche = c.sinPoints ?? 0;
+  const unites = maladresse || !de ? null : uniteDeLaColere(de, peche);
+  if (!maladresse && unites === null) return [];
+  return [
+    ...(unites === null ? [] : [entreeDEtapeDuSort({ etape: 'colere', lanceur: { id: c.id, nom: nomDe(c) }, unites, peche })]),
+    ...applyMiscast(get, set, c, 'colere', opts),
+  ];
+}
+
 /** `applyMiscast`, et ce qu'il est advenu de l'Imparfaite : évitée, à décider par le lanceur (`imparfaiteAIgnorer`), ou subie. */
 function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): { lignes: EntreeDuJournal[]; issue: 'evitee' | 'aDecider' | 'subie' } {
   // LDB 46 l.111
@@ -8967,8 +8979,9 @@ export function applyCast(
   const divinite = diviniteDeLaPriere(caster, spell.id, get().catalogue);
   const inscription = spell.inscription === undefined ? undefined : { uid: spell.inscription, sort: { id: spell.id } };
   const imparfaites = new Set<ReturnType<typeof declencherLImparfaite>['issue']>();
+  const optionsDeSonContrecoup: OptionsDeLImparfaite = { targetIds: targets.map((t) => t.id), ...(divinite ? { divinite } : {}), ...(inscription ? { inscription } : {}) };
   const contrecoup = (severity: MiscastSeverity, opts: OptionsDeLImparfaite = {}): EntreeDuJournal[] => {
-    const { lignes, issue } = declencherLImparfaite(get, set, caster, severity, { ...opts, targetIds: targets.map((t) => t.id), ...(divinite ? { divinite } : {}), ...(inscription ? { inscription } : {}) });
+    const { lignes, issue } = declencherLImparfaite(get, set, caster, severity, { ...opts, ...optionsDeSonContrecoup });
     imparfaites.add(issue);
     return lignes;
   };
@@ -9091,7 +9104,6 @@ export function applyCast(
   }
 
   for (const severite of tirages) logLines.push(...contrecoup(severite, optsDuSort));
-  if (castInfoIsPrayer(spell) && res.isFumble) logLines.push(...contrecoup('colere')); // LDB 40 l.46
 
   if (inscription) {
     const perdue = !res.cast || imparfaites.has('subie');
@@ -9113,13 +9125,7 @@ export function applyCast(
     }
   }
 
-  // La Colère d'une Maladresse s'est jouée plus haut. LDB 40 l.36, l.46
-  const pecheDuLanceur = caster.sinPoints ?? 0;
-  const unites = castInfoIsPrayer(spell) && !res.isFumble && res.roll > 0 ? uniteDeLaColere(res.roll, pecheDuLanceur) : null;
-  if (unites !== null) {
-    logLines.push(entreeDEtapeDuSort({ etape: 'colere', lanceur: { id: caster.id, nom: nomDe(caster) }, unites, peche: pecheDuLanceur }));
-    logLines.push(...contrecoup('colere'));
-  }
+  if (castInfoIsPrayer(spell)) logLines.push(...jouerLaColereDuTest(get, set, caster, { de: res.roll, maladresse: res.isFumble }, optionsDeSonContrecoup));
   // Après la Colère de ce Test, qui lit le Péché d'avant. LDB 41 l.17 ; LDB 40 l.36 ; #5056
   if (castInfoIsPrayer(spell) && res.cast) {
     const cibleIds = targets.map((t) => t.id);
@@ -13527,6 +13533,7 @@ export const TABLES = {
   // (pas dans combatEffects.ts, module FEUILLE qui n'importe rien de combatFlow).
   lancerLeSort: castSpell,
   lancerLeSortGaranti,
+  jouerLaColereDuTest,
   // Câble la conséquence POST-TOUCHE (entraînement de la Langue) dans le résolveur feuille (inversion de
   // dépendance : combatManeuvers reste sans import de combatFlow). Enregistré à l'import, comme les appliers.
   apresToucheDeManoeuvre: jouerLApresToucheDeManoeuvre,

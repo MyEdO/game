@@ -113,7 +113,7 @@ export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entr
     const jet = { porteur: c.id, teste: PERCEPTION };
     const res = rollTest(jet, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
     if (res.success) connusDe.add(campOf(c));
-    jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c, issue: { reussi: res.success, sl: res.sl, jet } });
+    jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c, issue: { reussi: res.success, sl: res.sl, de: res.roll, jet } });
   }
   battle.windsOfMagic = { roll, mod, connusDe: [...connusDe] };
   return jets;
