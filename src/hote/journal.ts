@@ -2,9 +2,12 @@
 import { deElide, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   CHAR_KEYS,
   CHAR_LABELS,
+  charAbr,
+  type CharKey,
   conditionLabel,
   exposureFirstFailChars,
   findFallTable,
@@ -55,7 +58,6 @@ import {
   type IssueDObjet,
   type ChampDeReserve,
   type IconId,
-  penaliteDIvresse,
   rangeeDIvresse,
   humanizeLevee,
   humanizeOp,
@@ -99,6 +101,8 @@ import {
   riverForceLabel,
   type SeaWeather,
   type WindDirection,
+  estLeMJ,
+  type Jeu,
 } from '../noyau/index';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
@@ -154,9 +158,12 @@ export function redigerLEntree(e: EntreeDuJournal): string | null {
   return texte !== null && e.rattache ? t('journal.rattache', { texte }) : texte;
 }
 
-/** Le texte de l'entrée `e` au journal que lit le joueur : `null` sans texte, ou arrivée loin du groupe (`ailleurs`).
- *  MyEdO/game#7574 */
-export const texteAuJournal = (e: EntreeDuJournal): string | null => (e.ailleurs ? null : redigerLEntree(e));
+/** La phrase de l'entrée `e` pour le siège local de `s` : `null` sans texte, ou réservée au MJ (`auMJ`) quand il ne l'est pas. */
+export const texteAuSiege = (e: EntreeDuJournal, s: Pick<Jeu, 'net'>): string | null => (e.auMJ && !estLeMJ(s) ? null : redigerLEntree(e));
+
+/** Le texte de l'entrée `e` au journal que lit le siège local de `s` (`texteAuSiege`) : `null` aussi quand elle est arrivée
+ *  loin du groupe (`ailleurs`). MyEdO/game#7574 */
+export const texteAuJournal = (e: EntreeDuJournal, s: Pick<Jeu, 'net'>): string | null => (e.ailleurs ? null : texteAuSiege(e, s));
 
 /** La phrase d'une entrée sans la marque de son rattachement : celle qu'un hôte range sous l'entrée qu'elle détaille. */
 export function redigerSansRattache(e: EntreeDuJournal): string | null {
@@ -193,7 +200,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'tour': return texteDuTour(e.fait);
     case 'grappin': return texteDuGrappin(e.fait);
     case 'effondrementDeStructure': return t('structCrit.collapse', { name: e.structure });
-    case 'chuteDeLaPasserelle': return t(e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
+    case 'chuteDeLaPasserelle': return t(e.enVol ? 'cf.effondrementDeLaPasserelleEnVol' : e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
     case 'mefiance': return t('mefiance.marchand', { marchand: e.marchand });
     case 'recolteVide': return t('recolte.rien', { name: e.preneur });
     case 'repasDuTalent': return t(!e.siens.length ? 'journal.repasDuTalent' : e.nourri ? 'journal.repasDuTalent.siens' : 'journal.repasDuTalent.autres', { name: e.porteur, noms: listeEt(e.siens) });
@@ -263,7 +270,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       if (g.voie === 'esquive') return t(g.reussi ? 'journal.geste.seDesengager.esquive.reussi' : 'journal.geste.seDesengager.esquive.rate', { name, cible: g.cible.nom });
       if (g.voie === 'fuite') return t('journal.geste.seDesengager.fuite', { name, cible: g.cible.nom });
       return t(`journal.geste.seDesengager.${g.voie}`, { name });
-    case 'repousserAuBouclier': case 'entrainer': case 'surgir': case 'briserLEmpoignade': case 'empoigner': case 'lacherPrise': return t(`journal.geste.${g.verbe}`, { name, cible: g.cible.nom });
+    case 'repousserAuBouclier': case 'entrainer': case 'surgir': case 'briserLEmpoignade': case 'empoigner': case 'lacherPrise': case 'poursuivre': return t(`journal.geste.${g.verbe}`, { name, cible: g.cible.nom });
     case 'percuter': return t(g.deFront ? 'journal.geste.percuter.deFront' : 'journal.geste.percuter', { name, cible: g.cible.nom });
     case 'placerUnCritique': return g.piege
       ? t('journal.geste.placerUnCritique.piege', { name, cible: g.cible.nom, parade: g.piege.parade.nom, lame: g.piege.lame.nom })
@@ -655,6 +662,25 @@ function texteDuTour(f: FaitDuTour): string {
     case 'chasse': return t(`tour.journal.chasse.${f.issue}`, { chasseur: f.chasseur.nom, cible: f.cible.nom });
     case 'embuscade': return t(`tour.journal.embuscade.${f.issue}`, { de: deElide(f.route[0].nom), a: f.route[1].nom, bande: f.bande.nom, proie: f.proie.nom });
     case 'reponse-rentree': return t('tour.journal.reponseRentree', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
+    case 'pertes': return t('tour.journal.pertes', { compagnie: f.compagnie.nom, n: f.hommes });
+    case 'equipe-rentree': return t('tour.journal.equipeRentree', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, n: f.hommes });
+    case 'garnison-rejointe': return t('tour.journal.garnisonRejointe', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, n: f.hommes });
+    case 'garnison-repliee':
+      return f.refuge ? t('tour.journal.garnisonRepliee', { lieu: f.lieu.nom, n: f.hommes, refuge: f.refuge.nom })
+        : t('tour.journal.garnisonDispersee', { lieu: f.lieu.nom, n: f.hommes });
+    case 'poste-vacant': {
+      const ou = { lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) };
+      return f.chef === undefined ? t('tour.journal.posteVacant', ou) : t('tour.journal.posteVacantDe', { ...ou, chef: f.chef });
+    }
+    case 'poste-pris': {
+      const ou = { lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) };
+      return f.heros ? t('tour.journal.postePrisPar', { ...ou, heros: f.heros.nom }) : t('tour.journal.postePris', ou);
+    }
+    case 'releve': return t('tour.journal.releve', { lieu: f.lieu.nom, n: f.hommes });
+    case 'solde': return t(`tour.journal.solde.${f.etat}`, { compagnie: f.compagnie.nom, n: f.jours });
+    case 'troupe-partie':
+      return f.refuge ? t('tour.journal.troupePartieA', { compagnie: f.compagnie.nom, n: f.hommes, refuge: f.refuge.nom })
+        : t('tour.journal.troupePartie', { compagnie: f.compagnie.nom, n: f.hommes });
     case 'rapport': return t('tour.journal.rapport', { lieu: f.lieu.nom, compagnie: f.compagnie.nom });
     case 'bras-de-fer': {
       const sujet = { lieu: f.lieu.nom, camp: noms(f.camps[0]), nt: nt(f.camps[0]), adverse: noms(f.camps[1]), dr: f.dr[0], drAdverse: f.dr[1] };
@@ -1002,6 +1028,8 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case undefined: return libelle();
     case 'evenementRegional': return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
     case 'rangeeCommune': return ponctuee(t('eff.tirageCommun.ligne', { roll: detail.jet, label: detail.libelle }));
+    case 'employeDisparu': return t('gages.depart.escroc', { name: libelle() });
+    case 'conscienceTiree': return t('gages.conscience', { name: detail.nom, roll: detail.jet, label: libelle() });
     case 'recolteSansRegion': return t('if.marcheRegionInconnue');
     case 'prixDesAlimentsSansRegion': return t('refus.prixDesAlimentsRegionInconnue');
     case 'prose': return codexLookupById(cible.category, cible.id)?.desc ?? libelle();
@@ -1026,9 +1054,12 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'beteEnFuite': return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
     case 'beteConvalescente': return t(detail.guerie ? 'bete.guerie' : 'bete.convalescente', { animal: detail.animal });
     case 'objetAmeliore': return t('if.objetAmeliore', { name: detail.nom, objet: detail.objet, qualite: libelle() });
+    case 'activiteEnAttente': return t('if.activiteEnAttente', { name: detail.nom, activite: libelle(), autres: detail.autres.join(', ') });
     case 'accueilRefuse': return t(detail.exceptions ? 'if.accueilRestreint' : 'if.nonAccueilli', { name: detail.nom });
     case 'problemeDeVehicule': return t('tf.problemeDeVehicule', { vehicule: detail.vehicule, label: libelle() });
     case 'sequelleDeMonte': return t(detail.levee ? 'mt.incidentLeve' : 'mt.incident', { mount: detail.animal, label: libelle() });
+    case 'integrite': return t(`integrite.${detail.issue}`, { risque: detail.risque, jet: detail.jet, score: detail.score, total: detail.jet + detail.score, palier: detail.palier });
+    case 'degagement': return t(detail.reussi ? 'integrite.degage' : 'integrite.enseveli', { dr: detail.dr, cible: detail.cible });
     case 'occupantEnMain': return t('op.occupantEnMain', { bruit: detail.bruit, objet: libelle() });
     case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle() });
     case 'etablissementBati': return t('eff.batir.bati', { sorte: libelle(), lieu: detail.lieu });
@@ -1045,6 +1076,10 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'detteReduite': return t(detail.reste > 0 ? 'entreprise.detteReduite' : 'entreprise.detteEffacee', { entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });
     case 'entrepriseRachetee': return t(detail.nom === undefined ? 'entreprise.rachetee' : 'etablissement.rachete', { entreprise: libelle(), nom: detail.nom ?? '', montant: formatMoney(fromBrass(detail.montant)) });
     case 'marquePosee': return t(detail.compte === undefined ? 'marque.posee' : 'marque.comptee', { sorte: libelle(), marque: detail.marque, compte: detail.compte ?? '' });
+    case 'gensAbsents': return t('marque.absents', { sorte: libelle(), marque: detail.marque, n: detail.n });
+    case 'rival': return t(`entreprise.rival.${detail.etat}`, { sorte: libelle(), lieu: detail.lieu, niveau: detail.niveau });
+    case 'gensDuRival': return t(`entreprise.rival.${detail.geste}`, { sorte: libelle(), marque: detail.marque, n: detail.n });
+    case 'gensPromus': return t('marque.promus', { sorte: libelle(), marque: detail.marque, n: detail.n });
     case 'marqueLevee': return t(detail.reste === undefined ? 'marque.levee' : 'marque.reduite', { sorte: libelle(), marque: detail.marque, perdus: detail.perdus ?? '', reste: detail.reste ?? '' });
     case 'exploitationReglee': return t('exploitation.reglee', { sorte: libelle(), gains: formatMoney(fromBrass(detail.gains)), charges: formatMoney(fromBrass(detail.charges)) })
       + (detail.part ? t('exploitation.part', { part: formatMoney(fromBrass(detail.part)) }) : '') + (detail.impaye ? t('exploitation.impaye', { impaye: formatMoney(fromBrass(detail.impaye)) }) : '');
@@ -1279,7 +1314,10 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
   const ivre = f.ivre === undefined ? undefined : rangeeDIvresse(f.ivre);
   const etat = ivre && t('drunk.isDrunk', { name, desc: ivre.desc ?? ivre.label });
   if (f.valeur === 0) return garanti(etat, f.ivre, 'rangée d’un Ivre');
-  const echecs = t('drunk.failedTest', { name, n: f.total, malus: avecSigne(penaliteDIvresse(f.total)) });
+  const parMalus = new Map<number, CharKey[]>();
+  for (const key of CHAR_KEYS) if (f.malus[key]) parMalus.set(f.malus[key], [...(parMalus.get(f.malus[key]) ?? []), key]);
+  const malus = [...parMalus].map(([n, keys]) => t('drunk.malus', { malus: avecSigne(n), caracteristiques: listeEt(keys.map((k) => charAbr(k, catalogueDuProcessus()))) })).join('');
+  const echecs = t('drunk.failedTest', { name, n: f.total, malus });
   return etat ? `${echecs} ${etat}` : echecs;
 }
 
@@ -1303,6 +1341,9 @@ function texteDObjet(f: FaitDObjet, name: string): string | null {
     case 'menacee': return t('journal.objet.menacee', { name, objet, lieu: locationLabel(f.lieu) });
     case 'magique': return t('journal.objet.magique', { name, objet });
     case 'sansAura': return t('journal.objet.sansAura', { name, objet });
+    case 'dressageJuge': return f.dressages.length
+      ? t('journal.objet.dressageJuge', { name, objet, dressages: f.dressages.map((d) => refLabel('traits', d)).join(', ') })
+      : t('journal.objet.dressageJuge.aucun', { name, objet });
     case 'meprise': return f.soupcons
       ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesSoupcons(f.soupcons) })
       : t('journal.objet.meprise', { name, objet });
@@ -1384,7 +1425,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'standing': return t(f.raison ? `journal.standing.${f.raison}` : f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
     case 'niveauDeCarriere': return t(`journal.niveauDeCarriere.${f.raison}`, { name, level: f.niveau });
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
-    case 'gages': return f.depart ? t('gages.depart', { name }) : f.valeur === 0 ? t('gages.impayes', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
+    case 'gages': return f.depart ? t(`gages.depart.${f.depart}`, { name }) : f.valeur === 0 ? t('gages.impayes', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
     case 'logement': return f.depart ? t('logement.depart', { name }) : t(`logement.paye.${f.prise}`, { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'mort': return t(`journal.mort.${f.cause}`, { name, src: nomDeSource({ label: source }) });
     case 'mortSuspendue': return t('journal.mortSuspendue', { name });

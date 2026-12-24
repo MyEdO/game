@@ -51,8 +51,8 @@ describe('effets « lourds » présents dans le Flow éditable (données app-own
     for (const id of ['caresse-de-laniph', 'vol-de-vie']) {
       expect(opOf(id, 'lifeSteal'), id).toBeTruthy();
     }
-    // LDB 48 l.15-25 : la forme choisie ici est l’ours du Bestiaire.
-    expect(opOf('forme-bestiale', 'polymorph')?.creature.id).toBe('ours');
+    // LDB 48 l.23
+    expect(opOf('forme-bestiale', 'polymorph')?.creatures.length).toBeGreaterThan(1);
   });
 });
 

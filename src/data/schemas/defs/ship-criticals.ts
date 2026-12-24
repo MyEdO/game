@@ -2,7 +2,7 @@ import { nommerChamps } from '../grammaire/meta';
 /** MDG 13 ; MDG */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { executeesDe, shipCritEntrySchema } from '../grammaire/mecanique';
+import { executeesDe, refuserLesDes, shipCritEntrySchema } from '../grammaire/mecanique';
 import { deDeTirageSchema, formulaSchema, replisSansExposeSchema, shipSizeSchema } from '../grammaire/valeurs';
 import { recordDIds } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
@@ -62,6 +62,7 @@ const doc = document(
   {
     edit: { niche: { categories: { shipCriticalsCargaison: 'tables.cargaison', shipCriticalsGreement: 'tables.greement', shipCriticalsCoque: 'tables.coque', shipCriticalsAvirons: 'tables.avirons', shipCriticalsEquipements: 'tables.equipements' } } },
   },
+  { affinerEntree: (entree) => entree.superRefine((v, ctx) => refuserLesDes((v as { shrapnelHit?: unknown[] }).shrapnelHit, ctx, 'shrapnelHit')) },
 );
 
 export const schema = doc.schema;

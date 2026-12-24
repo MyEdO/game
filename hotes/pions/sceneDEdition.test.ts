@@ -17,8 +17,10 @@ const dessins: DessinsDeLHote = {
 const dimensions = { w: 6, h: 12 };
 const fermetures: (() => void)[] = [];
 
-function monter(placementDePersonnages = false, pions: readonly PionDuPlacement[] = []) {
-  const projet = { id: 'test', scenes: [emptyScene('arene', dimensions.w, dimensions.h)], narratif: emptyNarratif() } as ProjetDEdition;
+function monter(placementDePersonnages = false, pions: readonly PionDuPlacement[] = [], couches = 1) {
+  const arene = emptyScene('arene', dimensions.w, dimensions.h);
+  const layers = Array.from({ length: couches }, (_, z) => ({ ...arene.layers[0], z }));
+  const projet = { id: 'test', scenes: [{ ...arene, layers }], narratif: emptyNarratif() } as ProjetDEdition;
   const session = ouvrirLEdition(projet, { duDepot: false, placementDePersonnages });
   const surface = document.body.appendChild(document.createElement('div'));
   const jouer = vi.fn();
@@ -96,6 +98,13 @@ it('au placement, le vide glisse le plateau de tout bouton, un pion se prend san
   glisser(plateau, centre(4, 8, dimensions));
   expect([champ.scrollLeft, champ.scrollTop]).toEqual([80, 80]);
   expect(jouer).toHaveBeenCalledTimes(3);
+});
+
+it('au placement, prendre un pion d’une autre couche y mène d’abord la session', () => {
+  const { jouer, plateau } = monter(true, [{ id: 'a', nom: 'Anna', camp: 'heros', x: 2, y: 2, z: 1, empreinte: 1, choisi: false, portee: null, forme: null }], 2);
+  const [x, y] = centre(2, 2, dimensions);
+  plateau.querySelector('.pion .corps')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2, buttons: 1, clientX: x, clientY: y }));
+  expect(jouer.mock.calls.map(([j]) => j.edition)).toEqual([{ geste: 'couche', z: 1 }, expect.objectContaining({ geste: 'appui' })]);
 });
 
 it('termine une peinture annulée au dernier point connu et ignore le relâché d’un autre doigt', () => {

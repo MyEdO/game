@@ -110,8 +110,8 @@ function poserAuCamp(r: RencontreGardee, camp: Equipe, aPoser: readonly (APoser 
   for (const { entite: brute, fois, ia } of aPoser) {
     const entite = nomme(brute, brute.label ?? '');
     const cle = cleDe({ entite, membre: { entityId: { id: entite.id }, side: camp, ...(ia ? { ai: true } : {}) } });
-    const voisin = lignesDe(rencontre, camp).find((l) => cleDe(l[0]) === cle)?.slice(-1)[0].entite.pos;
-    const ancrage: Ancrage = voisin ? () => voisin : faceALAutreCamp;
+    const voisin = lignesDe(rencontre, camp).find((l) => cleDe(l[0]) === cle)?.slice(-1)[0].entite;
+    const ancrage: Ancrage = (s, ...ou) => (voisin && (voisin.z ?? 0) === s.z ? voisin.pos : faceALAutreCamp(s, ...ou));
     const posee = poser(editionDeLaRencontre(r.nom, rencontre.scene), exemplaires(rencontre.scene, entite, fois), { combat: rencontre.combat, camp, ancrage });
     const session = !ia ? posee.session : posee.ids.reduce((s, id) =>
       editer(editer(s, { geste: 'selectionner', porteur: { sorte: 'entite', id } }), { geste: 'membre', patch: { rencontre: posee.combat, camp, ia } }), posee.session);

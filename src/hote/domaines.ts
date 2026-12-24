@@ -3,7 +3,8 @@
 import { catalogueDu, humanizeRefus, type Catalogue, domainesEnVue, formatMoney, fromBrass, libelleDuStatut, type IconId, type Jeu } from '../noyau/index';
 
 interface FaitDuDomaine { libelle: string; valeur: string }
-export interface EtablissementEnVue { id: string; nom: string; sorte: string; icone?: IconId; vacant?: boolean; entreprise: boolean; faits: FaitDuDomaine[] }
+/** `duGroupe` : le bien d'un héros du groupe (`biensDesHeros`). */
+export interface EtablissementEnVue { id: string; nom: string; sorte: string; icone?: IconId; vacant?: boolean; entreprise: boolean; duGroupe?: true; faits: FaitDuDomaine[] }
 export interface DomaineEnVue { id: string; nom: string; colonie: boolean; ici: boolean; faits: FaitDuDomaine[]; etablissements: EtablissementEnVue[] }
 
 const fait = (libelle: string, valeur: string | number): FaitDuDomaine => ({ libelle, valeur: String(valeur) });
@@ -12,8 +13,9 @@ type MarqueEnVue = ReturnType<typeof domainesEnVue>[number]['etablissements'][nu
 const UNITES: Record<NonNullable<MarqueEnVue['borne']>, readonly [string, string]> = {
   cloture: ['interlude', 'interludes'], aventure: ['aventure', 'aventures'], semaine: ['semaine', 'semaines'], mois: ['mois', 'mois'],
 };
-const etatDeLaMarque = ({ nom, compte, reste, borne }: MarqueEnVue): FaitDuDomaine => fait(nom, [
-  ...(compte === undefined ? [] : [compte]),
+const etatDeLaMarque = ({ nom, conscience, compte, reste, borne, absents }: MarqueEnVue): FaitDuDomaine => fait(nom, [
+  ...(conscience === undefined ? [] : [conscience]),
+  ...(absents ? [`${compte ?? 1} en absence`] : compte === undefined ? [] : [compte]),
   ...(reste === undefined || !borne ? [] : [`encore ${reste} ${UNITES[borne][reste > 1 ? 1 : 0]}`]),
 ].join(', ') || 'Oui');
 const occupation = ({ tenant, factions }: { tenant: string | null; factions: string[] }): FaitDuDomaine[] => [
@@ -40,7 +42,7 @@ export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue 
     for (const lot of lieu.fret) faits.push(fait(lot.nom, lot.enc + ' Enc.'));
     return {
       id: lieu.id, nom: lieu.nom, ici: lieu.ici, colonie: !!colonie, faits,
-      etablissements: lieu.etablissements.map(({ id, nom, sorte, icone, tenue, niveau, effectif, places, marques, vacant, refus, desc, entreprise, offres }) => {
+      etablissements: lieu.etablissements.map(({ id, nom, sorte, icone, tenue, niveau, effectif, places, marques, vacant, refus, duGroupe, desc, entreprise, offres }) => {
         const lignes = tenue ? occupation(tenue) : [];
         if (desc) lignes.push(fait('Description', desc));
         if (refus) lignes.push(fait('Accès', humanizeRefus(refus, cat)));
@@ -61,7 +63,7 @@ export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue 
           for (const r of revenus) lignes.push(fait(r.nom, libelleDuStatut(r.statut)));
         }
         if (!lignes.length) lignes.push(fait('Prestations', 'Aucune offre disponible'));
-        return { id, nom, sorte, icone, vacant, entreprise: !!entreprise, faits: lignes };
+        return { id, nom, sorte, icone, vacant, entreprise: !!entreprise, ...(duGroupe ? { duGroupe } : {}), faits: lignes };
       }),
     };
   });

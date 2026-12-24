@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { t, interpolate, getLocale, compteEnLettres, contracter, deElide, enTete } from './index';
+import { t, accorder, interpolate, getLocale, compteEnLettres, contracter, deElide, enTete } from './index';
 import { fr } from './messages/fr';
 import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
 import { DEFENSE_LABEL } from '../engine/combat';
@@ -25,6 +25,16 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(interpolate('delà {a}, {a}', { a: 'Le Stockade' })).toBe('delà Le Stockade, Le Stockade');
     expect([deElide('Le Stockade'), deElide('Les Dalles'), deElide('La Playa'), deElide('Altdorf')]).toEqual(['du Stockade', 'des Dalles', 'de La Playa', 'd’Altdorf']);
     expect([contracter('À', 'Le Stockade'), contracter('à', 'Skeggi')]).toEqual(['Au Stockade', 'à Skeggi']);
+  });
+
+  it('un nombre s’écrit à la virgule ; « de » s’élide devant une voyelle, jamais devant « onze » (#7160)', () => {
+    expect(interpolate('{n} CO, {v}', { n: 1.5, v: '1.5' })).toBe('1,5 CO, 1.5');
+    expect(interpolate('Loin de {a}, près de {b}.', { a: 'Altdorf', b: 'onze lieues' })).toBe('Loin d’Altdorf, près de onze lieues.');
+  });
+
+  it('accorde chaque « (s) » au dernier nombre qui le précède (#7160)', () => {
+    expect(accorder('1 pistole(s), 3 sou(s) de cuivre, 1,5 couronne(s), 0 marin(s)')).toBe('1 pistole, 3 sous de cuivre, 1,5 couronne, 0 marin');
+    expect(accorder('héros(s) à table')).toBe('héros(s) à table');
   });
 
   it('locale par défaut = fr', () => {

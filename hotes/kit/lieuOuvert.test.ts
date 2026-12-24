@@ -64,7 +64,7 @@ describe('lieuOuvert', () => {
   it('la carte s’ouvre d’un rond, sauf quand la page pose sa sortie', () => {
     const carte = bouton('lieu/carte', 'Ouvrir la carte', 'ouvrirLaCarte');
     const ouvre = (o?: PagesDuLieu) => poser([carte], o).querySelectorAll('[data-jeu*="ouvrirLaCarte"]').length;
-    expect([ouvre(), ouvre({ sortie: '<button>Retour</button>' })]).toEqual([1, 0]);
+    expect([ouvre(), ouvre({ sortie: { libelle: 'Retour', attrs: '', icone: dessins.icone('interface/revenir') } })]).toEqual([1, 0]);
   });
 
   it('le journal prend la place de ce qu’on fait sur place, et la lui rend', () => {

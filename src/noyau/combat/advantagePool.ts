@@ -16,7 +16,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
-  elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
+  elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, priveDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
 } from '../../engine/elan';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -38,10 +38,10 @@ function poolsOf(battle: { advantagePools?: AdvantagePools }): AdvantagePools {
 
 /** Avantage DISPONIBLE pour dépense par `c` : en mode groupe, la réserve de SON camp (source de vérité) ;
  *  sinon son Avantage individuel (LDB). SOURCE UNIQUE des gardes d'abordabilité d'une dépense de camp.
- *  PUR : lit la bataille sans y créer de réserve. */
+ *  La monture privée d'élan n'en dépense pas. PUR : lit la bataille sans y créer de réserve. AA 09 l.57 */
 export function spendableAdvantage(battle: { advantagePools?: AdvantagePools } | null | undefined, c: Combatant): number {
   if (!groupAdvantage() || !battle) return elanDe(c);
-  return (battle.advantagePools ?? emptyPools())[advantageCampOf(c)];
+  return priveDElan(c) ? 0 : (battle.advantagePools ?? emptyPools())[advantageCampOf(c)];
 }
 
 /** La réserve des camps que lit un gain d'Avantage en mode groupe (copie), `null` hors de lui ou sans bataille. PUR. */
@@ -134,7 +134,7 @@ export function avantageDuCoup(
     else e.cible = f.total;
   };
   // AA 13 l.92-98 ; LDB 10 ; #4785 (arbitrage 2026-11-23).
-  const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, cat), cat));
+  const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, c, cat), cat));
   const vaincre = (gagnant: Combatant, perdant: Combatant, regle: RegleDElan): void => {
     const renverse = arme.type === 'melee' && !estDistrait(gagnant);
     const voler = (source: EffectSource, vol: () => void): void => {
@@ -151,7 +151,7 @@ export function avantageDuCoup(
       const gagner = (): void => poser(variation(gagnant, reserve[vers], elanApresGain(reserve[vers], 1, Number.POSITIVE_INFINITY, regle, gagnant, cat), cat));
       if (reserve[de] > 0 && de !== vers) {
         return voler(volDUn, () => {
-          poser(variation(perdant, reserve[de], elanApresPerte(reserve[de], 1, 'opposeDeMeleePerdu', cat), cat));
+          poser(variation(perdant, reserve[de], elanApresPerte(reserve[de], 1, 'opposeDeMeleePerdu', perdant, cat), cat));
           gagner();
         });
       }
@@ -354,7 +354,7 @@ export function perdreLElanDeLaManche(
 /** Avantage que `c` lira APRÈS `campSpend(get, c, n)` — le solde que le débit pose, SOURCE UNIQUE du
  *  débit et de l'aperçu d'un geste qui le paie (le jet se tire sur l'Avantage restant). */
 export function avantageApresDepense(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, c: Combatant, n: number): number {
-  return elanApresPerte(spendableAdvantage(get().battle, c), Math.max(0, n), 'contenu', catalogueDu(get()));
+  return elanApresPerte(spendableAdvantage(get().battle, c), Math.max(0, n), 'contenu', c, catalogueDu(get()));
 }
 
 /**
@@ -380,7 +380,7 @@ function campRestitue(get: Get, c: Combatant, n: number): void {
  */
 export function reconcileAdvantageToPool(get: Get, c: Combatant): void {
   const battle = get().battle;
-  if (!groupAdvantage() || !battle) return;
+  if (!groupAdvantage() || !battle || priveDElan(c)) return;
   const pools = poolsOf(battle);
   const camp = advantageCampOf(c);
   if (elanDe(c) !== pools[camp]) {
@@ -401,7 +401,7 @@ export function creditOpposingAdvantage(get: Get, c: Combatant, n: number): Entr
   if (!groupAdvantage() || !battle) return [];
   const pools = poolsOf(battle);
   const own = advantageCampOf(c);
-  if (elanDe(c) !== pools[own]) pools[own] = Math.max(0, elanDe(c));
+  if (!priveDElan(c) && elanDe(c) !== pools[own]) pools[own] = Math.max(0, elanDe(c));
   const opposing: AdvantageCamp = own === 'allies' ? 'adversaires' : 'allies';
   addToPool(pools, opposing, n);
   mirrorPools(pools, battle.combatants);

@@ -6,7 +6,7 @@
  */
 import {
   CHAR_KEYS, effectiveArmourAt, effectiveChar, effectiveMovement, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
-  LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
+  LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, placeById, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
   catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
@@ -31,9 +31,11 @@ import {
   type Projection,
   type ProprietaireDeLaFenetre,
 } from '../../src/hote/projection';
+import { refusDeRendreLaVisite } from '../../src/hote/tour';
+import type { IdDeLieu } from '../../src/lib/idDeLieu';
 import { avecSigne } from '../../src/lib/avecSigne';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
-import { appelEcrit } from './outils';
+import { appelEcrit, RENDRE_LA_VISITE } from './outils';
 
 /** Les bornes de chaque sortie (#2898, M2) : toute ligne tient en `largeur` caractères ; chaque commande a son nombre
  *  de lignes au plus, donc ses caractères au plus (`caracteresAuPlus`) ;
@@ -107,11 +109,13 @@ const BORNES_DE_LA_PROJECTION: BornesDeLaProjection = {
 interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: RaisonDuRefus | null }[] }
 
 type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
-type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
+/** Une projection de l'hôte texte, et la visite du tour en cours : son site, et ce qui la retient (`refusDeRendreLaVisite`). */
+type ProjectionTexte = Projection & { fenetre: FenetreTexte | null; visite?: { nom: string; refus: string | null } | null };
 
-/** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte. */
-export function projeter(etat: Jeu, pas: number, journal: number): ProjectionTexte {
-  const projection = projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION);
+/** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte, et la visite
+ *  du tour `visite` que la partie joue. */
+export function projeter(etat: Jeu, pas: number, journal: number, visite: IdDeLieu | null = null): ProjectionTexte {
+  const projection = { ...projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION), visite: visite && { nom: placeById(etat.worldMap!, visite)!.label, refus: refusDeRendreLaVisite(etat, visite) } };
   const { fenetre } = projection;
   const selection = fenetre && (fenetreDesParticipants(etat)?.participants ?? fenetreDIncantation(etat)?.options);
   if (fenetre && selection) return { ...projection, fenetre: { ...fenetre, selection } };
@@ -285,6 +289,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
       const x = p.exploration;
       lignes.push(`groupe ${pos(x.groupe)}${x.etage === null ? '' : ` étage ${x.etage}`}${x.cap ? ` · cap ${x.cap}` : ''} : ${x.heros.map((h) => h.nom).join(', ')}`);
     }
+    if (p.visite) lignes.push(...replier(`visite du tour, ${p.visite.nom} : ${p.visite.refus ?? appelEcrit('jouer', { gestes: [{ verbe: RENDRE_LA_VISITE }] })}`));
     if (p.site) lignes.push(...lignesDuSite(p.site));
     const g = p.gestes;
     if (g && (p.exploration || g.liste.length)) {
@@ -306,8 +311,8 @@ function lignesDuSite(v: SiteEnVue): string[] {
   return [`site ${v.rangee.id} « ${v.rangee.nom} »${v.surPiste ? ' · sur la piste' : ''}${v.regles.length ? ` · règles ${v.regles.join(', ')}` : ''}`, ...fouilles];
 }
 
-/** Le texte d'une ligne de journal ; `null` pour une entrée muette. */
-const texteDe = (l: LigneNumerotee): string | null => texteAuJournal(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
+/** Le texte d'une ligne de journal pour le siège local de `s` ; `null` pour une entrée muette. */
+const texteDe = (s: Pick<Jeu, 'net'>, l: LigneNumerotee): string | null => texteAuJournal(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree, s);
 
 /** Une page d'une liste : `BORNES.page` éléments depuis `depuis` (par défaut la fin, ou le début), et la suite. */
 function page<T>(liste: readonly T[], depuis: number | undefined, defaut: 'debut' | 'fin', suite: (k: number) => string): { elements: T[]; suite: string[] } {
@@ -326,9 +331,9 @@ export function rendreLesChoix(p: ProjectionTexte, depuis?: number): string[] {
 }
 
 /** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`. */
-export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: number, ligne = 0): string[] {
+export function rendreLeJournal(s: Pick<Jeu, 'net'>, journal: readonly LigneNumerotee[], depuis?: number, ligne = 0): string[] {
   const lisibles = journal.filter((l) => depuis === undefined || l.n >= depuis)
-    .flatMap((l) => { const redige = texteDe(l); return redige === null ? [] : [{ n: l.n, pas: l.pas, redige }]; });
+    .flatMap((l) => { const redige = texteDe(s, l); return redige === null ? [] : [{ n: l.n, pas: l.pas, redige }]; });
   const debut = depuis === undefined ? Math.max(0, lisibles.length - BORNES.page) : 0;
   const place = BORNES.lignes.journal - 1;
   // Une entrée à saut de ligne prend plusieurs lignes : la page s'arrête avant de déborder, la suite comprise. Une entrée
@@ -355,11 +360,11 @@ export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: num
 
 /** Les lignes de journal d'un geste, condensées : les détails (`detail`) tombent, une suite de lignes différées d'un
  *  même acteur (un tour de l'IA) tient en une ligne. */
-function condenser(lignes: readonly LigneNumerotee[]): { n: number; texte: string }[] {
+function condenser(s: Pick<Jeu, 'net'>, lignes: readonly LigneNumerotee[]): { n: number; texte: string }[] {
   const sortie: { n: number; texte: string; acteur?: string; plus: number }[] = [];
   for (const l of lignes) {
     if (l.ligne.de === 'combat' && l.ligne.evenement.kind === 'detail') continue;
-    const texte = texteDe(l);
+    const texte = texteDe(s, l);
     if (texte === null) continue;
     const acteur = l.differee && l.ligne.de === 'combat' ? l.ligne.evenement.actorId : undefined;
     const prec = sortie[sortie.length - 1];
@@ -371,9 +376,9 @@ function condenser(lignes: readonly LigneNumerotee[]): { n: number; texte: strin
 
 /** La réponse à `jouer` (`BORNES.lignes.jouer`) : l'issue de la suite, son journal condensé dans la place que l'issue et
  *  la vue laissent, au plus `BORNES.journalEnReponse` lignes, et la suite, puis la vue d'après. */
-export function rendreLaSuite(issue: readonly string[], lignes: readonly LigneNumerotee[], vue: readonly string[]): string[] {
+export function rendreLaSuite(s: Pick<Jeu, 'net'>, issue: readonly string[], lignes: readonly LigneNumerotee[], vue: readonly string[]): string[] {
   const sortie = [...issue];
-  const condensees = condenser(lignes);
+  const condensees = condenser(s, lignes);
   // Une entrée à saut de ligne compte plusieurs lignes ; la suite du journal en prend une.
   const place = Math.min(BORNES.journalEnReponse, BORNES.lignes.jouer - issue.flatMap((l) => l.split('\n')).length - vue.length - 1);
   let prises = 0;

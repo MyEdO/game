@@ -11,6 +11,7 @@ import {
   aidantsEligibles,
   assistantsDe,
   assiste,
+  employesQuiAssistent,
   peutTenter,
   soutienDe,
   testValue,
@@ -59,8 +60,8 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
     const valeur = valeurSeule(actor, voie.test);
     const eligible = opts.eligible;
     const { test } = voie;
-    // ADE3 71 l.11
-    const horsDesMembres = opts.soutiens || eligible ? [] : assistantsDe(actor, test).filter((id) => !membres.some((c) => c.id === id));
+    // ADE3 71 l.11 ; ADE3 11 l.21
+    const horsDesMembres = opts.soutiens || eligible ? employesQuiAssistent(actor, test) : assistantsDe(actor, test).filter((id) => !membres.some((c) => c.id === id));
     const eligibles = opts.sansSoutien ? [] : [
       ...(opts.dresses ?? []).map((id) => ({ id, valeur: 0 })),
       ...aidantsEligibles(opts.soutiens?.(actor, test) ?? membres, actor, test, eligible && ((c) => eligible(c, actor, test)), cat)

@@ -84,7 +84,7 @@ export function rollTavernTest(
   jet: JetDeTest, value: number, rng: RNG, cible: Cible = cibleDuTest(value, TAVERN_TEST_DIFFICULTY), second?: { jet: JetDeTest; cible: Cible },
 ): TestResult {
   const roll = d100(rng);
-  return { ...(second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible).a : jeterLeDe(jet, roll, cible)), base: value };
+  return { ...(second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible) : jeterLeDe(jet, roll, cible)), base: value };
 }
 
 /** Issue d'UNE manche entre deux `TestResult` DÉJÀ roulés — PUR (aucun rng, aucune décision de

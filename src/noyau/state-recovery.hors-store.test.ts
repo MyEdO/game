@@ -6,7 +6,6 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
@@ -102,7 +101,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   });
 
   it('Empêtré : Test OPPOSÉ de Force contre la source, que l’acteur doit remporter ; succès → se libère', () => {
-    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, sourceId: 'pieuvre' }] });
+    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'pieuvre' } }] }] });
     const src = enemy({ id: 'pieuvre', label: 'Pieuvre', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 20, endurance: 30, initiative: 20, agilite: 20, dexterite: 20, intelligence: 20, 'force-mentale': 20, sociabilite: 20 } as any });
     setBattle([h, src], 'h');
     deDeCombat(95); // le jet de l’entrave, figé à l’ouverture
@@ -114,7 +113,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   });
 
   it('Empêtré sans source vivante → Test simple (non opposé)', () => {
-    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, sourceId: 'parti' }] });
+    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'parti' } }] }] });
     setBattle([h], 'h'); // la source 'parti' n’est pas dans le combat
     banc.getState().seRemettre(actif(), ENTRAVE);
     expect(etape()!.meta?.opposed).toBeUndefined();
@@ -136,8 +135,8 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 25, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 55, sociabilite: 30 } as any });
     const h = hero({ id: 'h', conditions: [] });
     // L'op `condition` Empêtré avec escapeStrength = FM du lanceur (Enchevêtrement de Taal).
-    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
-    expect(h.conditions.find((c) => c.id === ENTRAVE)?.escapeStrength).toBe(55);
+    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CAT });
+    expect(h.conditions.find((c) => c.id === ENTRAVE)?.pionsLies?.[0].entrave?.escapeStrength).toBe(55);
     setBattle([h], 'h'); // pas de source vivante dans le combat → sans escapeStrength, ce serait un Test simple
     banc.getState().seRemettre(actif(), ENTRAVE);
     const opp = etape()!.meta?.opposed;
@@ -148,8 +147,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   it('entrave figée d’une source HORS DE COMBAT : l’entrave porte le NOM de sa source (#1882)', () => {
     const caster = enemy({ id: 'src', label: 'Liane', dead: true });
     const h = hero({ id: 'h', conditions: [] });
-    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: 40 }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
-    projeterLesEtats(h, h.conditions.map((c) => (c.id === ENTRAVE ? { ...c, sourceId: 'src' } : c)));
+    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: 40 }], { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CAT });
     setBattle([h, caster], 'h');
     banc.getState().seRemettre(actif(), ENTRAVE);
     const opp = etape()!.meta?.opposed;
@@ -162,9 +160,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     const caster = enemy({ id: 'src', label: 'Liane',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 80, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as any });
     const h = hero({ id: 'h', conditions: [] });
-    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
-    // L'op ne pose pas de sourceId — on simule une entrave dont la source serait aussi présente :
-    projeterLesEtats(h, h.conditions.map((c) => (c.id === ENTRAVE ? { ...c, sourceId: 'src' } : c)));
+    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CAT });
     setBattle([h, caster], 'h');
     banc.getState().seRemettre(actif(), ENTRAVE);
     // FM figée, PAS la Force 80 de la source vivante ; nom de la source si présente
@@ -172,7 +168,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   });
 
   it('Filet (ZI 02 l.176) : réussite du d100 SOUS le DR exigé → échec, entangleOnFail AGGRAVE (+1 État Empêtré)', () => {
-    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, escapeThreshold: 3, entangleOnFail: true }], armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 } });
+    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3, entangleOnFail: true } }] }], armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 } });
     setBattle([h], 'h');
     banc.getState().seRemettre(actif(), ENTRAVE);
     expect(etape()!.requireSL).toBe(3);
@@ -184,7 +180,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   });
 
   it('Immobilisante GÉNÉRIQUE (fouet/lasso, LDB 62 l.256-258) : échec = rien (pas d’entangleOnFail en donnée)', () => {
-    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, escapeStrength: 47 }] });
+    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { escapeStrength: 47 } }] }] });
     setBattle([h], 'h');
     deDeCombat(5); // l’entrave : DR +4
     banc.getState().seRemettre(actif(), ENTRAVE);
@@ -197,7 +193,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     const h = hero(blessuresSurLeProfil({ id: 'h', wounds: blessuresDeBase(12),
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 1, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as any,
       armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 },
-      conditions: [{ id: ENTRAVE, value: 1, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 }] }));
+      conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 } }] }] }));
     setBattle([h], 'h');
     banc.getState().seRemettre(actif(), ENTRAVE);
     jeterEtValider(10); // DR +7 ≥ 3
@@ -209,7 +205,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     const h = hero(blessuresSurLeProfil({ id: 'h', wounds: blessuresDeBase(12),
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 1, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as any,
       armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 },
-      conditions: [{ id: ENTRAVE, value: 1, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 }] }));
+      conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 } }] }] }));
     setBattle([h], 'h');
     banc.getState().seRemettre(actif(), ENTRAVE);
     jeterEtValider(75); // DR +1 < 3
@@ -218,7 +214,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   });
 
   it('Résilience sur une étape à DR exigé : au moins ce DR (LDB 17 l.68)', () => {
-    const h = hero({ id: 'h', resilience: 1, conditions: [{ id: ENTRAVE, value: 1, escapeThreshold: 3 }] });
+    const h = hero({ id: 'h', resilience: 1, conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3 } }] }] });
     setBattle([h], 'h');
     banc.getState().seRemettre(actif(), ENTRAVE);
     banc.getState().jetLancer('cascade', etape()!.id);
@@ -241,7 +237,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
 /** L'État `etat` : 1 pion NATIF sous 2 pions PORTÉS par un effet (LDB 16 l.11) — seul le natif se retire. */
 function sousLesFlammesPortees(c: Combatant, etat: string): Combatant {
   projeterLesEtats(c, [{ id: etat, value: 1 }]);
-  applyOps(c, [{ op: 'condition', id: { id: etat }, value: 2, carried: true, durationRounds: 3 }], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, label: 'Flammes portées', catalogue: CAT });
+  applyOps(c, [{ op: 'condition', id: { id: etat }, value: 2, carried: true, durationRounds: 3 }], { idNeuf: idsDeTest, auteurId: null, label: 'Flammes portées', catalogue: CAT });
   return c;
 }
 

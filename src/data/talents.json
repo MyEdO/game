@@ -57,7 +57,8 @@
     },
     "combat": {
       "reglesIgnorees": [
-        "esquive-montee"
+        "esquive-montee",
+        "tir-en-selle"
       ]
     },
     "variants": [
@@ -1110,85 +1111,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "littoral",
-        "label": "Littoral",
-        "milieux": [
-          "regions-cotieres"
-        ]
-      },
-      {
-        "id": "deserts",
-        "label": "Déserts",
-        "milieux": [
-          "desert"
-        ]
-      },
-      {
-        "id": "marecages",
-        "label": "Marécages",
-        "milieux": [
-          "marais"
-        ]
-      },
-      {
-        "id": "rocailleux",
-        "label": "Rocailleux",
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "toundra",
-        "label": "Toundra",
-        "milieux": [
-          "toundra"
-        ]
-      },
-      {
-        "id": "regions-boisees",
-        "label": "Régions boisées",
-        "milieux": [
-          "foret",
-          "jungle"
-        ]
-      },
-      {
-        "id": "montagnes",
-        "label": "Montagnes",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 36,
-          "note": "ADE II 02 l.962"
-        },
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "plaine",
-        "label": "Plaine",
-        "source": {
-          "book": "guide-frenchy",
-          "page": 184
-        },
-        "pool": false,
-        "milieux": [
-          "prairie"
-        ]
-      },
-      {
-        "id": "rural",
-        "label": "Rural",
-        "source": {
-          "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 114,
-          "note": "EDOC 16 l.493"
-        },
-        "pool": false
-      }
-    ],
+    "specsSource": "terrainsDElection",
     "source": {
       "book": "livre-de-base",
       "page": 133
@@ -1470,7 +1393,7 @@
             "spec": "cheval"
           },
           "when": {
-            "kind": "engaged"
+            "kind": "roundDeCombat"
           }
         }
       ]
@@ -1494,6 +1417,9 @@
       "book": "livre-de-base",
       "page": 134
     },
+    "combat": {
+      "dirigeSansAction": true
+    },
     "variants": [
       {
         "when": {
@@ -1507,7 +1433,7 @@
                 "id": "chevaucher"
               },
               "when": {
-                "kind": "engaged"
+                "kind": "roundDeCombat"
               }
             }
           ]
@@ -1531,7 +1457,8 @@
           "page": 140
         },
         "combat": {
-          "fearSizeAsMount": true
+          "fearSizeAsMount": true,
+          "dirigeSansAction": true
         }
       },
       {
@@ -1574,7 +1501,8 @@
               "id": "chevaucher"
             },
             "mouvement": 1
-          }
+          },
+          "dirigeSansAction": true
         }
       }
     ]
@@ -2291,7 +2219,9 @@
           "skill": {
             "id": "esquive"
           },
-          "manual": true
+          "when": {
+            "kind": "enEspaceClos"
+          }
         }
       ]
     },
@@ -4122,7 +4052,8 @@
           "domaine": {
             "id": "feu"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4206,7 +4137,8 @@
           "domaine": {
             "id": "cieux"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4282,7 +4214,8 @@
           "domaine": {
             "id": "ombres"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4359,7 +4292,8 @@
           "domaine": {
             "id": "metal"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4442,7 +4376,8 @@
           "domaine": {
             "id": "bete"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4543,7 +4478,8 @@
           "domaine": {
             "id": "vie"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4638,7 +4574,8 @@
           "domaine": {
             "id": "lumiere"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4715,7 +4652,8 @@
           "domaine": {
             "id": "mort"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -5883,6 +5821,7 @@
         "test": null,
         "combat": {
           "fuiteSansBrise": true,
+          "moveDeFuite": true,
           "poursuite": {
             "role": "fleeing",
             "dr": 1
@@ -6328,7 +6267,8 @@
     "type": "talents",
     "label": "Identité secrète",
     "max": {
-      "bonusOf": "intelligence"
+      "bonusOf": "intelligence",
+      "parSpecialisation": 1
     },
     "test": {
       "raw": "Tests de Divertissement (Interprétation) pour appuyer vos identités secrètes",
@@ -6627,6 +6567,7 @@
           "note": "CRB 021 l.510"
         },
         "combat": {
+          "poursuitQuiSeDesengage": true,
           "poursuite": {
             "role": "pursuing",
             "dr": 1
@@ -9330,6 +9271,7 @@
                   "colline",
                   "marais",
                   "riviere",
+                  "lac",
                   "mer",
                   "regions-cotieres"
                 ]
@@ -9348,6 +9290,7 @@
                   "colline",
                   "marais",
                   "riviere",
+                  "lac",
                   "mer",
                   "regions-cotieres"
                 ]
@@ -9376,13 +9319,14 @@
       "book": "livre-de-base",
       "page": 143
     },
-    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’une mer, d’une côte ou d’un marais, pas d’un lac ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
+    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’un lac, d’une mer, d’une côte ou d’un marais, celle que longe la route ou que la carte dessine à une heure de marche ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
     "passive": [
       {
         "op": "nourrirLesSiens",
         "autres": 1,
         "milieux": [
           "riviere",
+          "lac",
           "mer",
           "regions-cotieres",
           "marais"
@@ -9428,6 +9372,7 @@
             },
             "milieux": [
               "riviere",
+              "lac",
               "mer",
               "regions-cotieres",
               "marais"
@@ -10154,6 +10099,39 @@
         }
       }
     ]
+  },
+  {
+    "id": "rancune-ancestrale",
+    "type": "talents",
+    "label": "Rancune ancestrale",
+    "max": {
+      "bonusOf": "force-mentale",
+      "parSpecialisation": 1
+    },
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-willpower-bonus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "dddc82e23c43ef49"
+        }
+      ]
+    },
+    "specsSource": "ciblesPsy",
+    "confereTrait": {
+      "id": "haine"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.39-49"
+    }
   },
   {
     "id": "rat-d-egout",
@@ -14134,9 +14112,7 @@
           "skill": {
             "id": "commandement"
           },
-          "when": {
-            "kind": "crewTest"
-          }
+          "contexte": "equipage"
         }
       ]
     },

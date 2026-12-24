@@ -259,12 +259,12 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['water-exposure.json', WATER_EXPOSURE, ['diseases']],
     ['mutationTables.json', mutationTables],
     ['obsessions.json', obsessions],
-    ['miscast.json', miscast],
+    ['miscast.json', versDisque(miscast)],
     ['arcane-phenomena.json', versDisque(arcanePhenomena)],
     ['vents-tourbillonnants.json', ventsTourbillonnants],
     ['tables.json', versDisque(tables)],
     ['drunkenness.json', drunkenness],
-    ['weather.json', weather],
+    ['weather.json', versDisque(weather)],
     // Deux sites de rangée y composent (`table` d'un jeu à score par plage, `pot.rows` d'un jeu à mises) ;
     // sans descente, le parcours tomberait sur `pot.targetRange` — la plage adoptée NUE en P1-a.
     ['tavernGames.json', versDisque(tavernGames), [jeuDeTaverne('torchon'), 'table']],

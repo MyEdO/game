@@ -115,7 +115,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
   });
 
   it('seuls la Tête, le Bras gauche et la Jambe gauche manquent', () => {
-    const touches = ([[50, 'tete'], [1, 'brasG'], [52, 'brasD'], [5, 'corps'], [8, 'jambeG'], [9, 'jambeD']] as const).map(([roll, lieu]) => {
+    const touches = ([[50, 'tete'], [6, 'brasG'], [7, 'brasD'], [5, 'corps'], [8, 'jambeG'], [9, 'jambeD']] as const).map(([roll, lieu]) => {
       const res = frapper(ouvrirSur(coeur, 'carcasse-de-porc'), roll);
       expect(res.issue.id === 'localisationAbsente' ? res.issue.lieu : res.location).toBe(lieu);
       return [lieu, res.hit];

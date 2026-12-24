@@ -8,7 +8,7 @@ import { makeRNG } from '../../engine/dice';
 import { opposedTest, REPLIS_DEUX_CIBLES } from '../../engine/tests';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
-import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../../engine/types';
 import type { OpposedFreeze } from '../pendings';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -32,6 +32,8 @@ const catalogue = catalogueDeTest({
     id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', ref: 'VDM 02 l.5-7',
     group: 'Magie', kind: 'flag', default: false,
   }],
+  'regles.json': REGLES_DE_MAGIE,
+  'surincantation.json': TABLES_DE_SURINCANTATION,
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'terrains.json': LIVRE_DE_SCENE['terrains.json'],
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'],
@@ -74,7 +76,7 @@ function setBattle(activeId: string) {
   });
   const foe = combatant({
     id: 'e', label: 'Ronce', kind: 'ennemi', force: 60, pos: { x: 5, y: 5 }, movement: 0,
-    conditions: [{ id: 'empetre', value: 1, sourceId: 'h' }, { id: 'extenue', value: 3 }] as never,
+    conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }, { id: 'extenue', value: 3 }] as never,
   });
   const order = ['e', 'h'];
   banc.setState({

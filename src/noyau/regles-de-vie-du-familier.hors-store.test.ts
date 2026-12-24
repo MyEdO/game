@@ -95,7 +95,7 @@ describe('l’Encombrement doublé (VDM 13 l.501-505)', () => {
 
 describe('En flammes sous Empreint d’Aqshy (VDM 13 l.510)', () => {
   const enflammer = (c: Combatant, ctx: Partial<OpsCtx>) =>
-    applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, ...ctx });
+    applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, ...ctx });
   const sort = (id: string): Partial<OpsCtx> => ({ sourceSpellId: id, source: { kind: 'sort', id } });
   const brulures = (c: Combatant) => sourcesDEtats(c, cat).find((x) => x.key === 'cond:en-flammes')?.stacks ?? 0;
 

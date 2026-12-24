@@ -111,6 +111,7 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .ligne-de-liste.refusee{color:var(--encre-voile)}
 :where(.bois) .ligne-de-liste.refusee{color:var(--creme-voile)}
 :where(.bois .parchemin) .ligne-de-liste.refusee{color:var(--encre-voile)}
+.ligne-de-liste.choisie.refusee{color:var(--encre-2)}
 .ligne-de-liste.refusee .nom-propre{color:inherit}
 .ligne-de-liste.refusee :is(.etiquette,svg){opacity:.45}
 /* les options au bout d'une ligne de la fenêtre du bas (`fenetreDuBas`) : leurs plaques en rangée centrée, à 8, chacune
@@ -121,3 +122,10 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .separateur{display:contents}
 /* le journal dans un cadre (`journalAuPied`) : ses dernières lignes, le reste au défilement */
 [data-zone="journal.lignes"]>.defile.au-pied{max-height:168px}
+/* sous 900 px, un nom long se lit en entier, sa ligne à sa hauteur */
+@media (max-width:899px){
+  .ligne-de-liste.a-deux-lignes{height:auto;min-height:44px;padding-block:3px}
+  .ligne-de-liste.a-deux-lignes>.n{display:block}
+  .ligne-de-liste.a-precision{height:auto;min-height:44px;padding-block:3px}
+  .ligne-de-liste>.n>.precision{white-space:normal}
+}

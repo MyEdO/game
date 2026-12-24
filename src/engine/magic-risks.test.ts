@@ -53,8 +53,6 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}, coeur?: Livre
   ],
 });
 const CATALOGUE = catalogueDIncantation();
-const VDM_ACTIF = catalogueDIncantation({ 'magie-vdm-incantation': true });
-const COEUR_5E = catalogueDIncantation({}, '5e');
 
 function wiz(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -135,25 +133,22 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () =
     expect(armourCastDRPenalty(sorcier, undefined, CATALOGUE)).toBe(1);
     expect(armourCastDRPenalty(sorcier, [armureDuTest], CATALOGUE)).toBe(0);
   });
-  describe('Sorcier du Chaos ignore les armures du Chaos (VDM 02 l.169) — GATÉ par magie-vdm-incantation en 4e', () => {
-    it('ON + Talent Magie du Chaos : exemption', () => {
-      const chaosSorcerer = wiz({ items: [chaosArmour], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] });
-      expect(armourCastDRPenalty(chaosSorcerer, undefined, VDM_ACTIF)).toBe(0);
+  describe('Sorcier du Chaos et armure du Chaos (VDM 02 l.169 ; WBM 14 l.5)', () => {
+    const CHAOTIQUE = { talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] };
+    it('exempte le porteur du Talent Magie du Chaos', () => {
+      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], ...CHAOTIQUE }), undefined, CATALOGUE)).toBe(0);
     });
-    it('ON + Talent Magie du Chaos : le métal ordinaire reste pénalisé', () => {
-      expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }), undefined, VDM_ACTIF)).toBe(2);
+    it('exempte un lanceur du Groupe Chaos au Domaine d’Arcane (WBM 13 l.5)', () => {
+      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], groups: ['chaos'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] }), undefined, CATALOGUE)).toBe(0);
     });
-    it('ON, SANS le Talent Magie du Chaos : pénalisé même sous armure du Chaos (contrôle négatif)', () => {
-      expect(armourCastDRPenalty(wiz({ items: [chaosArmour] }), undefined, VDM_ACTIF)).toBe(2);
+    it('une mutation ne fait pas un Sorcier du Chaos', () => {
+      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], groups: ['mutants'] }), undefined, CATALOGUE)).toBe(2);
     });
-    it('cœur 5e, règle du VDM absente : exemption de l’armure du Chaos seule, au seul sorcier du Chaos (CRB 070 l.145)', () => {
-      const chaos = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
-      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], talents: chaos }), undefined, COEUR_5E)).toBe(0);
-      expect(armourCastDRPenalty(wiz({ items: [mailles], talents: chaos }), undefined, COEUR_5E)).toBe(2);
-      expect(armourCastDRPenalty(wiz({ items: [chaosArmour] }), undefined, COEUR_5E)).toBe(2);
+    it('le métal ordinaire reste pénalisé', () => {
+      expect(armourCastDRPenalty(wiz({ items: [mailles], ...CHAOTIQUE }), undefined, CATALOGUE)).toBe(2);
     });
-    it('OFF (défaut) : pénalisé même AVEC le Talent Magie du Chaos — la règle VDM est désactivée', () => {
-      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }), undefined, CATALOGUE)).toBe(2);
+    it('hors du Chaos, l’armure du Chaos pénalise', () => {
+      expect(armourCastDRPenalty(wiz({ items: [chaosArmour] }), undefined, CATALOGUE)).toBe(2);
     });
   });
   it('le DR d\'incantation est réduit par l\'armure (succès conservé)', () => {

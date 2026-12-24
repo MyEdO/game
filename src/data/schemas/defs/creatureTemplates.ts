@@ -8,8 +8,10 @@ import { document } from '../grammaire/document';
 import { idDe, refs } from '../grammaire/ref';
 import { charKeySchema } from '../grammaire/valeurs';
 import {
+  admissionDeGabaritSchema,
   competencesDeGabaritSchema,
   dotationsDeGabaritSchema,
+  moitieDeGabaritSchema,
   optionDeGabaritSchema,
   sortsDeGabaritSchema,
   talentDeGabaritSchema,
@@ -30,6 +32,7 @@ const doc = document(
     caracteristiques: z.partialRecord(charKeySchema, bonusSchema),
     /** EERC 027 l.17 */
     caracteristiquesFixees: z.partialRecord(charKeySchema, z.number().int().min(0)).optional(),
+    moitie: moitieDeGabaritSchema.optional(),
     /** TT 10 l.179, l.193, l.205 */
     mouvement: bonusSchema.optional(),
     competences: competencesDeGabaritSchema.optional(),
@@ -47,6 +50,7 @@ const doc = document(
     exclut: refs('creature', { min: 1 }).optional(),
     /** TT 10 l.97 */
     seulement: refs('creature', { min: 1 }).optional(),
+    admet: admissionDeGabaritSchema.optional(),
     /** TT 10 l.99 */
     exclusif: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
     /** TT 10 l.111 */
@@ -65,6 +69,8 @@ const doc = document(
     sortsConnus: { label: 'Sorts connus', hint: 'Sorts que le gabarit donne à la créature' },
     options: { label: 'Options', hint: 'Ce que l’auteur peut prendre en plus, option par option' },
     exclut: { label: 'Créatures exclues', hint: 'Créatures auxquelles le gabarit ne s’applique pas' },
+    moitie: { label: 'Réduit de moitié', hint: 'Caractéristiques et Indices de Traits de la créature de base, arrondis à l’inférieur' },
+    admet: { label: 'Admission par le profil', hint: 'Traits et Taille qu’il faut à la créature de base' },
     seulement: { label: 'Créatures admises', hint: 'Présentes : seules ces créatures prennent le gabarit' },
     exclusif: { label: 'Groupe exclusif', hint: 'Une créature prend au plus un gabarit de ce groupe' },
     requiert: { label: 'Gabarit requis', hint: 'Gabarit appliqué avant celui-ci' },
@@ -76,14 +82,14 @@ const doc = document(
   {
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const g = v as { id: string; caracteristiques: object; caracteristiquesFixees?: object; options?: readonly { id: string; dotations?: readonly unknown[]; competences?: readonly unknown[]; requiert?: string }[] };
+        const g = v as { id: string; caracteristiques: object; caracteristiquesFixees?: object; options?: readonly { id: string; dotations?: readonly unknown[]; competences?: readonly unknown[]; ajouteTraits?: readonly unknown[]; monture?: unknown; requiert?: string }[] };
         for (const k of Object.keys(g.caracteristiquesFixees ?? {})) {
           if (k in g.caracteristiques) ctx.addIssue({ code: 'custom', path: ['caracteristiquesFixees', k], message: `creatureTemplates.json : « ${g.id} » fixe et augmente la même Caractéristique « ${k} ».` });
         }
         const ids = (g.options ?? []).map((o) => o.id);
         for (const [i, o] of (g.options ?? []).entries()) {
           if (ids.indexOf(o.id) !== i) ctx.addIssue({ code: 'custom', path: ['options', i, 'id'], message: `creatureTemplates.json : « ${g.id} » porte deux options « ${o.id} ».` });
-          if (!o.dotations?.length && !o.competences?.length) ctx.addIssue({ code: 'custom', path: ['options', i], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » n’ajoute rien.` });
+          if (!o.dotations?.length && !o.competences?.length && !o.ajouteTraits?.length && !o.monture) ctx.addIssue({ code: 'custom', path: ['options', i], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » n’ajoute rien.` });
           if (o.requiert !== undefined && (o.requiert === o.id || !ids.includes(o.requiert))) ctx.addIssue({ code: 'custom', path: ['options', i, 'requiert'], message: `creatureTemplates.json : l’option « ${o.id} » de « ${g.id} » requiert « ${o.requiert} », qui n’est aucune autre de ses options.` });
         }
       }),

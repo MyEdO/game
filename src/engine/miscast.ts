@@ -25,12 +25,17 @@ import {
   type Catalogue,
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import type { GameOp } from './ops';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { dureeDuCtx, resolveFormula, type Formula, type GameOp, type OpsCtx } from './ops';
+import { opDeContrecoupSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from './types';
+import {
+  CATEGORY_BY_SOURCE_KIND,
+  type Combatant,
+  type EffectSource,
+} from './types';
 import { conditionCtx, poserEnjeu, tableQuiRemplace, type Flow } from './flowCore';
 import { deDeTirageDe, type RangeeDe } from '../data/schemas/rangees';
+import { datasetDe } from '../data/schemas/datasets';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as miscastDef from '../data/schemas/defs/miscast';
 import { garanti } from '../lib/garanti';
@@ -64,6 +69,10 @@ export interface MiscastResult {
   /** Nœud de Flow `test` imbriqué de l'entrée (« Résistance Accessible ou Sonné »), résolu CADENCE-AWARE
    *  par `applyMiscast`→`runCombatFlow` APRÈS les `ops` immédiats. Absent si l'entrée n'a pas de Test. */
   testFlow?: Flow;
+  /** Durée commune des ops et du Test de la rangée. CRB 070 l.177 */
+  duree?: { [U in keyof NonNullable<JsonRow['duree']>]?: Formula };
+  /** L'aire autour du lanceur où jouent les ops et le Test. CRB 070 l.173, l.196, l.207, l.209 */
+  autour?: Omit<NonNullable<JsonRow['autour']>, 'radiusMeters'> & { radiusMeters: Formula };
   /** RELANCE prescrite par la ligne tirée : le tirage s'ARRÊTE avant de relancer (`ops` vide, rien
    *  d'appliqué), et l'appelant pilote la relance niveau par niveau. LDB 46 l.54-55 ; VDM 02 l.238-240 */
   relance?: JsonRow['relance'];
@@ -86,27 +95,27 @@ function lierLePeche(valeur: unknown, sin: number): unknown {
 }
 
 /**
- * Les ops d'une rangée, le Péché lié à `sin`, lues par le vocabulaire canonique (`gameOpSchema`) sous `cat`. C'est le SEUL
+ * Les ops d'une rangée, le Péché lié à `sin`, lues par le vocabulaire canonique (`opDeContrecoupSchema`) sous `cat`. C'est le SEUL
  * endroit où le Péché entre dans la chaîne des ops : la liaison se fait à l'EXPANSION de la rangée
  * (`rollMiscast`), et non à l'application de l'op, car `noyau/combatFlow.ts` expie le Péché avant `applyOps`.
  * LDB 40 l.46
  */
 function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): GameOp[] {
   return ops.map((op) => {
-    const lu = parserSousCatalogue(gameOpSchema, lierLePeche(op, sin), cat);
+    const lu = parserSousCatalogue(opDeContrecoupSchema, lierLePeche(op, sin), cat);
     if (!lu.success) throw lu.error;
     return lu.data;
   });
 }
 
 const FICHIER_DES_MISCAST: typeof miscastDef.file = 'miscast.json';
-export const miscastTables = (cat: Catalogue) => cat[FICHIER_DES_MISCAST] ?? [];
+export const miscastTables = (cat: Catalogue) => datasetDe<typeof miscastDef>(cat[FICHIER_DES_MISCAST] ?? []);
 
 /** La table que tire la gravité `severity` parmi celles de l'édition de la partie (`entreeDeLEdition`) : celle qui la
  *  déclare (`gravite`) sans en remplacer aucune, ou la table qui la remplace (`tableQuiRemplace`), les tables `levees` n'en
  *  remplaçant aucune. LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 · CRB 070 l.161-209 */
 export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[]): string {
-  const toutes: EntreeDe<typeof miscastDef>[] = cat['miscast.json'] ?? [];
+  const toutes: EntreeDe<typeof miscastDef>[] = cat[FICHIER_DES_MISCAST] ?? [];
   const tables = toutes.filter((table) => entreeDeLEdition(table, toutes, coeurDeLaPartie(cat), cat));
   const { id } = garanti(tables.find((table) => table.gravite === severity && !table.remplace), severity, 'table de la gravité');
   return tableQuiRemplace(tables, id, conditionCtx({ flags: {}, gameTime: 0 }), cat, levees) ?? id;
@@ -203,16 +212,16 @@ function rowOps(row: Row, sin: number, tableId: ReturnType<typeof domainRowTable
 /**
  * Lit le dé POSÉ `pose.roll` sur la table `pose.tableId` d'Incantation Imparfaite / Colère des dieux et
  * renvoie les ops mécaniques et le tirage. `sinPoints` ajoute +10 par point au jet de Colère
- * (LDB 40 l.46). `domainId` = Domaine du Sort/de la Focalisation à l'origine du contrecoup, qui résout les
+ * (LDB 40 l.46) ; `pose.mod`, le modificateur de l'étape, à toute gravité (CRB 070 l.63). `domainId` = Domaine du Sort/de la Focalisation à l'origine du contrecoup, qui résout les
  * rangées à `domainTable`. Une rangée à RELANCE n'applique rien : elle rend `relance`, et l'appelant
  * insère l'étape suivante, chaque niveau pilotable.
  */
 export function rollMiscast(
   severity: MiscastSeverity, sinPoints: number, domainId: string | undefined,
-  pose: { tableId: string; roll: number }, cat: Catalogue,
+  pose: { tableId: string; roll: number; mod?: number }, cat: Catalogue,
 ): MiscastResult {
   const { tableId } = pose;
-  const roll = severity === 'colere' ? pose.roll + sinPoints * 10 : pose.roll;
+  const roll = pose.roll + (pose.mod ?? 0) + (severity === 'colere' ? sinPoints * 10 : 0);
   const row = miscastRowAt(tableId, roll, cat);
   const tirage: TirageDeFiasco = { gravite: severity, jet: roll, rangee: { category: CATEGORY_BY_SOURCE_KIND.imparfaite, id: row.id } };
   const tableDuDomaine = domainRowTable(row, domainId, cat);
@@ -223,5 +232,25 @@ export function rollMiscast(
   const ops = rowOps(row, sinPoints, tableDuDomaine, cat);
   const targetOps = lierLesOps(row.targetOps ?? [], sinPoints, cat);
   const testFlow = row.test ? mkTest(row.test, row.id, cat) : undefined;
-  return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}) };
+  const lie = <V>(v: V): V => lierLePeche(v, sinPoints) as V;
+  return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}), ...(row.duree ? { duree: lie(row.duree) as MiscastResult['duree'] } : {}), ...(row.autour ? { autour: lie(row.autour) as MiscastResult['autour'] } : {}) };
+}
+
+/** Le contrecoup `m`, la durée commune et le rayon de sa rangée posés en valeurs liées (`lierLesTirages`) : leurs dés
+ *  tombent une fois pour toute la rangée. CRB 070 l.177, l.196 */
+export function contrecoupALier(m: MiscastResult): MiscastResult {
+  return {
+    ...m,
+    ...(m.duree ? { duree: Object.fromEntries(Object.entries(m.duree).map(([unite, de]) => [unite, { tire: 'duree', de }])) as MiscastResult['duree'] } : {}),
+    ...(m.autour ? { autour: { ...m.autour, radiusMeters: { tire: 'rayon', de: m.autour.radiusMeters } } } : {}),
+  };
+}
+
+/** Le contexte `ctx` sous la durée commune du contrecoup `m`, et le rayon de son aire en mètres (0 sans aire), leurs dés
+ *  déjà tombés (`contrecoupALier`). CRB 070 l.177, l.196 */
+export function cadrerLeContrecoup(m: Pick<MiscastResult, 'duree' | 'autour'>, caster: Combatant, ctx: OpsCtx): { ctx: OpsCtx; metres: number } {
+  return {
+    ctx: m.duree ? { ...ctx, ...dureeDuCtx(m.duree, caster, ctx) } : ctx,
+    metres: m.autour ? resolveFormula(m.autour.radiusMeters, caster, undefined, undefined, undefined, undefined, undefined, undefined, ctx.catalogue) : 0,
+  };
 }

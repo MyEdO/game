@@ -1,5 +1,6 @@
 /**
- * Un lanceur incante et contre sur la Caractéristique que son Trait nomme (MDG 16 l.113 ; VDM 13 l.36 ; LDB 46 l.156), et
+ * Un lanceur incante et contre sur la Caractéristique que son Trait nomme (MDG 16 l.113 ; VDM 13 l.36 ; LDB 46 l.156), plus
+ * les 10 de sa Langue (Magick) au 5e (CRB 115 l.280), et
  * son jet porte celle de sa valeur ; la Bête des marais naît au profil de son cœur (LDB 79 l.14 ; CRB 106 l.183). Joués sur le
  * catalogue du jeu.
  */
@@ -44,18 +45,19 @@ describe.each(COEURS)('Lanceurs de sorts sur la Force, %s', (coeur) => {
     ['elementaire-de-mer', 59, 'lanceur-de-sorts-instinctif'],
     ['elementaire-incarne-du-feu', 55, 'lanceur-de-sorts-decerebre'],
   ])('%s', (creature, force, trait) => {
+    const valeur = force + (coeur === '5e' ? 10 : 0);
     const naitre = () => spawnEnemy({ ref: creature }, 'e', undefined, {}, cat);
     const incanter = (de: number) => resolveCasting(naitre(), entreeDe('spells', 'armure-aethyrique', cat)!, desEnSuite([de]), 'intermediaire', 0, {}, {}, {}, [], cat);
 
-    it('son Trait est celui du livre, et sa valeur d’incantation est sa Force', () => {
+    it('son Trait est celui du livre, et sa valeur d’incantation est sa Force, +10 au 5e', () => {
       const c = naitre();
       expect(c.traits!.map((t) => t.id)).toContain(trait);
-      expect(castingValue(c, incantationArcane(), cat)).toBe(force);
+      expect(castingValue(c, incantationArcane(), cat)).toBe(valeur);
     });
 
     it('dé 05 : le Sort part ; dé 99 : l’incantation échoue', () => {
-      expect(incanter(5)).toMatchObject({ cast: true, target: force });
-      expect(incanter(99)).toMatchObject({ cast: false, target: force });
+      expect(incanter(5)).toMatchObject({ cast: true, target: valeur });
+      expect(incanter(99)).toMatchObject({ cast: false, target: valeur });
     });
 
     it('le jet d’incantation teste la Force', () => {

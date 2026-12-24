@@ -17,7 +17,6 @@ import { mountMovement, movementRemaining } from './mount';
 import { seedBattleRng } from './battleRng';
 import { COND, stacks } from '../engine/conditions';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -29,11 +28,11 @@ const g = () => banc.getState();
 const SOURCE = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
 const CE_ROUND: GameOp = { op: 'loseTurn', ceRound: true };
 const EXTENUE: Flow = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: COND.extenue } }] } };
-const INVOQUER: Flow = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'summon', creature: { id: 'horreur-rose' }, count: 1, allyOfCaster: true }] } };
+const INVOQUER: Flow = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'summon', creature: { id: 'horreur-rose' }, count: 1, camp: 'lanceur' }] } };
 
 const relu = (c: Combatant) => reluDans(banc.getState, c);
 const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}) =>
-  applyOps(relu(c), ops, { auteurId: null, source: SOURCE, rng: desDuTest, idNeuf: idsDeTest, ...ctx });
+  applyOps(relu(c), ops, { auteurId: null, source: SOURCE, idNeuf: idsDeTest, ...ctx });
 /** La fin d'un geste : la couture que joue chaque verbe (`partie.ts`, `appeler`) et chaque résolution (`checkBattleOver`). */
 const finirLeGeste = () => constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
 const plein = (c: Combatant) => mountMovement(g().battle!, relu(c), sceneMetresPerTile(g().scene));
@@ -209,7 +208,7 @@ describe('hors du tour de combat', () => {
   it('hors combat : la fin d’effet joue au premier Round d’horloge, la dette reste sans lecteur et l’entrée en combat la garde', () => {
     const h = heroDuDuel();
     banc.setState({ party: [h] });
-    applyOps(g().party[0], [CE_ROUND, { op: 'atExpiry', durationRounds: 1, flow: EXTENUE }], { auteurId: null, source: SOURCE, rng: desDuTest, idNeuf: idsDeTest });
+    applyOps(g().party[0], [CE_ROUND, { op: 'atExpiry', durationRounds: 1, flow: EXTENUE }], { auteurId: null, source: SOURCE, idNeuf: idsDeTest });
     g().avancerLeTemps(1);
     expect(stacks(g().party[0], COND.extenue)).toBe(1);
     expect(g().party[0].loseNextAction).toEqual({ ...SOURCE, cause: 'perdue', ceRound: 'seule' });

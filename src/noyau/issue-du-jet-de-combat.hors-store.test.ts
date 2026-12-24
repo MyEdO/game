@@ -12,7 +12,6 @@ import { setGrapple } from '../engine/grapple';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import * as moteur from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import { cibleBrute, evaluateTest } from '../engine/tests';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -69,6 +68,13 @@ describe.each(COEURS)('l’issue de l’attaque, cœur %s', (_nom, catalogue) =>
     expect([d.flammes('a'), d.flammes('b')]).toEqual([attendu, 0]);
   });
 
+  it.each([['à 69', 69, 1], ['à 65', 65, 0]])('l’arme Dangereuse qui rate %s, LDB 62 l.315', (_cas, attaque, attendu) => {
+    const d = duel(catalogue(), [enflammeSi('onAttackResolved', MALADRESSE)]);
+    d.a.weapons[0].qualities.push({ id: 'dangereuse' } as never);
+    d.frappe(attaque, 5);
+    expect(d.flammes('a')).toBe(attendu);
+  });
+
   it('la touche d’un 66 raté qui gagne l’échange lit aussi la Maladresse', () => {
     const d = duel(catalogue(), [enflammeSi('onHit', MALADRESSE)]);
     d.frappe(66, 98);
@@ -77,7 +83,7 @@ describe.each(COEURS)('l’issue de l’attaque, cœur %s', (_nom, catalogue) =>
 
   it('un porteur qui ignore sa première Maladresse ne la lit pas ; il lit la suivante', () => {
     const d = duel(catalogue(), [enflammeSi('onAttackResolved', MALADRESSE)]);
-    moteur.applyOps(d.a, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Semaine calme' });
+    moteur.applyOps(d.a, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Semaine calme' });
     d.frappe(66, 5);
     expect(d.flammes('a')).toBe(0);
     d.frappe(66, 5);

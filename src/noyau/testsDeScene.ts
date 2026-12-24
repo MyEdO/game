@@ -5,7 +5,6 @@ import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { jouerLIssueDuTest } from './triggeredEffects';
-import { battleRng } from './battleRng';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
@@ -23,7 +22,6 @@ import { refuserGeste } from './refusVisible';
 import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
 import { bus, EVT } from './bus';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { placeCombatant } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -135,9 +133,9 @@ export const TABLES = {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par
      *  paliers de DR, MSRC 16 l.152), donc elle attend le dé comme le reste. */
     issueDuTest: (get, set, { actorId, issue, jet }) => {
-      const fired = jouerLIssueDuTest(get, actorId, { issue, jet, rng: battleRng(), set });
+      const fired = jouerLIssueDuTest(get, actorId, { issue, jet, set });
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });
-      set(touchActors(get()));
+      set(touchActors(get(), [actorId]));
     },
   },
 } satisfies FragmentDeTables;
@@ -186,13 +184,6 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       // Le Test EST une étape-hôte de sa séquence (rendue par CascadeModal) : la sortie d'hôte libère son slot et joue la
       // branche comme sa conséquence (ce qu'elle ouvre — combat, autre Test… — la suit), puis reprend la pile après la suite.
       sortirDeLHote(get, set, { pendingTest: null }, () => {
-        // Le DR d'un Chef de guerre en vue, pris par le Test réussi, ne se reprend pas ce Round. LDB 10 l.1085
-        const enCombat = get().battle;
-        const jeteur = enCombat && pt.success ? inBattleId(enCombat, pt.actorId) : undefined;
-        if (enCombat && jeteur && drDuChefDeGuerreEnVue(enCombat, get().scene, jeteur, pt.sujet ?? {}, get().catalogue)) {
-          jeteur.chefDeGuerreRound = enCombat.round;
-          set(touchActors(get()));
-        }
         const actor = get().party.find((c) => c.id === pt.actorId);
         const tool = pt.itemUid ? actor?.items?.find((i) => i.uid === pt.itemUid) : undefined;
         // LDB 60 l.50

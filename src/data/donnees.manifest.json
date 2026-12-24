@@ -178,7 +178,7 @@
           "files": [
             "surincantation.json"
           ],
-          "desc": "TABLEAU DE SURINCANTATION (VDM 02 l.207-215, folio 23) : palier de DR dépensés sur une colonne → Cible additionnelle, Dégât en plus, Portée/ZdE/Durée multipliées — lu par `src/engine/overcast.ts` sous l'option `magie-vdm-incantation`"
+          "desc": "Tableaux de Surincantation (VDM 02 l.207-215, folio 23 ; CRB 070 l.81-91, folio 236) : palier de DR dépensés sur une colonne → Cible additionnelle, Dégât en plus, Portée/ZdE/Durée multipliées. Lus par `src/engine/overcast.ts` ; la règle « Surincantation » de `regles.json` nomme la table en vigueur"
         }
       ]
     },
@@ -462,6 +462,12 @@
             "milieux.json"
           ],
           "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient ; `motif` : le motif de zone qui le dessine) ; désignés par `ref('milieu')` depuis les herbes, les potions, les régions de la carte et son décor"
+        },
+        {
+          "files": [
+            "terrains-d-election.json"
+          ],
+          "desc": "Terrains d'élection (`milieux` : les milieux que chacun couvre ; `auChoix` : proposé d'office au choix) ; la spécialisation du Talent « Bon marcheur » et du Trait « Démarche assurée » (`specsSource`), et le `terrain` d'un modificateur de Test"
         },
         {
           "files": [
