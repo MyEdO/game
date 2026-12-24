@@ -722,7 +722,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       if (o.groupe && typeof montant === 'number') return t(debit ? 'codex.op.argent.groupe.perd' : 'codex.op.argent.groupe.gagne', { valeur: formatMoney(fromBrass(montant)) });
       const { valeur, note } = humanizeQuantite(montant, cat);
       if (o.groupe) return `${t(debit ? 'codex.op.argent.groupe.perd' : 'codex.op.argent.groupe.gagne', { valeur: t('codex.op.argent.enSous', { valeur }) })}${note}`;
-      return `${t(debit ? 'codex.op.argent.perd' : 'codex.op.argent.gagne', { valeur })}${note}${o.pourLaProchaineAventure ? t('codex.op.auDebutDeLAventure') : ''}`;
+      return `${t(debit ? 'codex.op.argent.perd' : 'codex.op.argent.gagne', { valeur })}${note}${o.perSL ? t('codex.op.argent.parDR', { valeur: humanizeQuantite(o.perSL.montant.brass, cat).valeur, dr: o.perSL.every }) : ''}${o.jusquAuTerme ? t('codex.op.jusquAuTerme') : ''}${o.pourLaProchaineAventure ? t('codex.op.auDebutDeLAventure') : ''}`;
     }
     case 'statusMod': {
       const duree = o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : pendant(o, cat);
@@ -766,6 +766,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         ...(o.onHitEffects?.length ? [t('codex.op.armeAugmentee.aLaTouche')] : []),
         ...retraitsDits(o, cat),
         ...(o.suppressEnchants ? [t('op.frag.enchantementsSuspendus')] : []),
+        ...(o.fragile ? [t('op.frag.fragile')] : []),
         ...(o.passive?.length ? [t('op.frag.passifDArme')] : []),
         ...(o.durationRounds != null ? [t('codex.op.armeAugmentee.duree', { n: humanizeFormula(o.durationRounds, cat) })] : []),
       ];
@@ -849,9 +850,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'defricher': return t('codex.op.defricher');
     case 'tirageCommun': return t(o.cible === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.cible}`, { table: o.table ? refLabel('effectTables', o.table, undefined, cat) : t('codex.op.tirageCommun.evenements') });
     case 'giveTrapping': {
-      if (o.aComposer) return t('codex.op.objetAComposer');
+      const terme = o.jusquAuTerme ? t('codex.op.jusquAuTerme') : '';
+      if (o.aComposer || o.aChoisir) return t('codex.op.objetAComposer') + terme;
       const { compte, echelle } = quantiteRemise(o, cat);
-      return t('codex.op.remiseDObjet', { fois: compte && `${compte}× `, objet: giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat)), echelle });
+      return t('codex.op.remiseDObjet', { fois: compte && `${compte}× `, objet: giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat)), echelle }) + terme;
     }
     case 'confisquer': return t(o.tout ? 'codex.op.confisquer.tout' : 'codex.op.confisquer');
     case 'delit': return !o.gravite ? t('codex.op.delit.prison') : t(o.flagrant ? 'codex.op.delit.flagrant' : 'codex.op.delit', { gravite: libelleDeValeur(graviteSchema, o.gravite).toLowerCase() });

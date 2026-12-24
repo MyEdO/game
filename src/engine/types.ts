@@ -458,6 +458,8 @@ export interface WeaponEnchant {
   removeType?: 'atout' | 'defaut';
   /** Neutralise les AUTRES enchantements de l'arme (VDM 05 Défaut, clause gatée à +4 DR). */
   suppressEnchants?: boolean;
+  /** Son premier Dégât détruit l'objet. VDM 05 l.411 */
+  fragile?: true;
   /** Passifs d'ARME conférés — MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lu au MÊME
    *  point (`weaponPassiveOps`). VDM 05 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
   passive?: import('./ops').OpPassive[];

@@ -45,7 +45,6 @@ describe('Le journal dit la quantité obtenue', () => {
     ['invitation', 'systèmes de verrouillage', 1, 4, 3],
     ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
     ['denouer-les-noeuds', 'un indice', 1, 4, 3],
-    ['reproduction-de-levorg', "L'Encombrement maximum", 4, 6, 7],
     ['escalier-en-colimacon', 'dont la hauteur', 30, 6, 120],
     ['destin-eclairci', 'une question fermée', 1, 6, 4],
     ['poches-profondes', 'un Encombrement de 0 ou 1', 1, 4, 3],
@@ -120,14 +119,6 @@ describe('Une alternative se prend option par option', () => {
     prendre(banc, 'shyish-a-decouvert', 'question', 'question');
     banc.getState().jetRegler('incantation', 'surincantationOption', 4);
     expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(0);
-  });
-
-  it('Reproduction de Levorg : 1d10 Couronnes, et 1d10 de plus par prise', () => {
-    const tas = (...prises: string[]) => nombres('reproduction-de-levorg', '1d10 Couronnes', { prises });
-    expect(tas()).toHaveLength(1);
-    const trois = tas('couronnes', 'couronnes');
-    expect(trois).toHaveLength(3);
-    for (const n of trois) expect(n! >= 1 && n! <= 10).toBe(true);
   });
 });
 

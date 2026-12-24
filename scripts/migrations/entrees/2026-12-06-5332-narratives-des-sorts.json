@@ -6742,8 +6742,11 @@
               "on": "target",
               "ops": [
                 {
+                  "op": "weatherWard"
+                },
+                {
                   "op": "narrative",
-                  "text": "Abri de Rhya : Le coin est protégé de toutes les pluies et vents naturels et dure aussi longtemps que vous campez là. L'abri est suffisamment grand pour une personne."
+                  "text": "Abri de Rhya : Une association de terre et d'arbres a formé un endroit idéal pour camper pour la nuit."
                 }
               ]
             }
@@ -9714,21 +9717,42 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Malédiction de la rouille : Vous transformez un objet en métal non magique en rouille, le rendant définitivement inutilisable."
+            "kind": "choix",
+            "invite": "Quel objet en métal changer en rouille ?",
+            "options": [
+              {
+                "id": "objet",
+                "label": "Rouiller",
+                "parmi": {
+                  "de": "objetsDeLaCible",
+                  "metal": true,
+                  "enc": 1,
+                  "encParDR": {
+                    "every": 2,
+                    "amount": 1,
+                    "de": "option"
+                  }
                 },
-                {
-                  "op": "narrative",
-                  "text": "Malédiction de la rouille : Vous pouvez ainsi dégrader un objet dont l'Encombrement est au maximum de 1"
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "objetPerdu",
+                        "tirage": "designe",
+                        "objet": "$arg"
+                      }
+                    ]
+                  }
                 }
-              ]
-            }
+              },
+              {
+                "id": "aucun",
+                "label": "Aucun objet"
+              }
+            ]
           }
         ]
       }
@@ -9946,45 +9970,98 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Reproduction de Levorg : Vous invoquez n'importe quel objet non magique et inanimé provenant de nulle part."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Reproduction de Levorg : L'Encombrement maximum de l'objet est de 4, mais pour chaque +2 DR vous pouvez ajouter 1 Point d'Encombrement supplémentaire",
-                  "nombre": 4,
-                  "perSL": {
+            "kind": "choix",
+            "invite": "Que faire apparaître ?",
+            "options": [
+              {
+                "id": "objet",
+                "label": "Un objet",
+                "parmi": {
+                  "de": "objets",
+                  "enc": 4,
+                  "encParDR": {
                     "every": 2,
-                    "formule": 1,
+                    "amount": 1,
                     "de": "option"
+                  },
+                  "sauf": [
+                    "nourriture-boisson-et-hebergement",
+                    "drogues-et-poisons",
+                    "herbes-et-potions",
+                    "explosifs"
+                  ]
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "giveTrapping",
+                        "aChoisir": true,
+                        "jusquAuTerme": true
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Reproduction de Levorg : L'objet fonctionne normalement, toutefois un artisan compétent peut reconnaître qu'il s'agit d'une réplique."
+                      }
+                    ]
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Reproduction de Levorg : L'objet fonctionne normalement, toutefois un artisan compétent peut reconnaître qu'il s'agit d'une réplique. Lorsque le Sort prend fin, l'objet disparaît."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Reproduction de Levorg : Au lieu d'un seul objet, vous pouvez invoquer 1d10 Couronnes",
-                  "nombre": {
-                    "dice": {
-                      "n": 1,
-                      "sides": 10
-                    }
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Reproduction de Levorg : cette formule est interdite par le Collège Doré."
                 }
-              ]
-            }
+              },
+              {
+                "id": "couronnes",
+                "label": "Des Couronnes",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": {
+                            "times": {
+                              "of": {
+                                "dice": {
+                                  "n": 1,
+                                  "sides": 10
+                                }
+                              },
+                              "factor": 240
+                            }
+                          }
+                        },
+                        "perSL": {
+                          "every": 2,
+                          "montant": {
+                            "brass": {
+                              "times": {
+                                "of": {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                "factor": 240
+                              }
+                            }
+                          },
+                          "de": "option"
+                        },
+                        "jusquAuTerme": true
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Reproduction de Levorg : cette formule est interdite par le Collège Doré."
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       }

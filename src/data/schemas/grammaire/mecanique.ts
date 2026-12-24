@@ -705,6 +705,8 @@ const metaDeLaCotisation = { portee: { label: 'Cotisation de la compagnie' } };
 const metaDuMontant = { brass: { label: 'sous de cuivre', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } } as const;
 /** Un montant en sous de cuivre, l'unité de compte de `engine/money.ts`. */
 const montantSchema = nommerChamps(z.strictObject({ brass: formulaSchema }), metaDuMontant);
+/** Une somme de plus par tranche de DR, chacune tirée pour elle. VDM 05 l.506 */
+const montantParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), montant: montantSchema, de: drLuSchema.optional() }), { every: { label: 'intervalle' }, montant: { label: 'montant' }, de: { label: 'DR lu' } });
 /** Un montant lu avant tout jet : sa formule n'admet aucun terme de jet (`formuleSansTirageSchema`). */
 export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: formuleSansTirageSchema }), metaDuMontant);
 
@@ -1184,20 +1186,21 @@ const DECLARATIONS_D_OPS = {
    *  étalée parmi les clés de l'op (garde `src/data/monnaie-forme-unique.test.ts`, sonde A). La seule
    *  dénomination chiffrable est `brass`, l'unité de compte de `engine/money.ts`. `groupe` en fait une op du MONDE
    *  (`estOpDeLaBourseDuGroupe`) : champ réservé, admis par `REGIMES_DU_MONDE`. */
-  money: declarerPayload({ op: z.literal('money'), montant: montantSchema, groupe: reserve(z.union([z.literal(true), porteeDeCotisationSchema]).optional()), pourLaProchaineAventure: enumNomme({ pendant: 'au début de la prochaine aventure' }).optional() }, { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  money: declarerPayload({ op: z.literal('money'), montant: montantSchema, perSL: montantParDRSchema.optional(), groupe: reserve(z.union([z.literal(true), porteeDeCotisationSchema]).optional()), jusquAuTerme: z.literal(true).optional(), pourLaProchaineAventure: enumNomme({ pendant: 'au début de la prochaine aventure' }).optional() }, { op: { label: "opération"  }, montant: { label: "montant" }, perSL: { label: 'par DR' }, jusquAuTerme: { label: 'reprise au terme de la Durée' }, groupe: { label: "bourse du groupe" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** `px` — PX crédités aux héros visés, la moitié à leurs Hommes de main (op du monde, `crediterLesPx` du noyau).
    *  CRB 047 l.9 ; LDB 51 l.232-249 ; CRB 076 l.127-138 ; PDT 13 l.5 ; LDB 75 l.11 */
   px: nommerChamps(z.strictObject({ op: z.literal('px'), amount: formulaSchema }), { op: { label: "opération" }, amount: { label: "PX" , texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** CRB 047 l.41 */
   rabaisDIntermede: nommerChamps(z.strictObject({ op: z.literal('rabaisDIntermede') }), { op: { label: "opération" } }),
   /** `encGarde` : l'Encombrement total que le porteur garde quand il abandonne ses objets les plus lourds
-   *  (`objetsADelester`, `engine/items.ts`). CRB 047 l.69 ; Lustria 83 l.120 */
+   *  (`objetsADelester`, `engine/items.ts`) ; `objet`, l'instance désignée, dont une unité part. CRB 047 l.69 ; Lustria 83 l.120 ; VDM 05 l.411 */
   objetPerdu: nommerChamps(z.strictObject({
     op: z.literal('objetPerdu'),
-    tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds' }),
+    tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds', designe: 'l’objet désigné' }),
     encGarde: z.number().int().min(0).optional(),
-  }).refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' }),
-  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" } }),
+    objet: z.string().min(1).optional(),
+  }).refine((o) => (o.tirage === 'designe') === (o.objet !== undefined), { path: ['objet'], message: '`objet` va avec le tirage `designe`, et lui seul.' }).refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' }),
+  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, objet: { label: 'instance désignée', texte: { regime: 'technique' } } }),
   /** `confisquer` — la bourse de la cible et son objet le plus précieux, ou tout ce qu'elle possède (`tout`). DSLF 085 l.9 ;
    *  DSLF 090 l.33 */
   confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional() }), { op: { label: "opération" }, tout: { label: "tous ses biens" } }),
@@ -2017,7 +2020,9 @@ const DECLARATIONS_D_OPS = {
     price: nommerChamps(z.strictObject({ gold: formulaSchema, silver: formulaSchema, brass: formulaSchema }), { gold: { label: "couronnes d’or" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, silver: { label: "pistoles d’argent" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
     qualities: refs('quality').optional(),
     aComposer: nommerChamps(z.strictObject({ plafond: formuleSansActeurSchema }), { plafond: { label: "prix maximal en couronnes d’or" } }).optional(),
-  }).refine((o) => !o.aComposer || (!o.objet && o.custom === undefined && !o.qualities), { path: ['aComposer'], message: 'giveTrapping : l’objet à composer se choisit avec l’Activité, la donnée n’en nomme aucun.' })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, parTranche: { label: "un objet par tranche de" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" } }),
+    aChoisir: z.literal(true).optional(),
+    jusquAuTerme: z.literal(true).optional(),
+  }).refine((o) => !o.aChoisir || (!o.objet && o.custom === undefined && !o.aComposer), { path: ['aChoisir'], message: 'giveTrapping : l’objet à choisir se retient sous une option « parmi », la donnée n’en nomme aucun.' }).refine((o) => !o.aComposer || (!o.objet && o.custom === undefined && !o.qualities), { path: ['aComposer'], message: 'giveTrapping : l’objet à composer se choisit avec l’Activité, la donnée n’en nomme aucun.' })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, parTranche: { label: "un objet par tranche de" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" }, aChoisir: { label: 'objet choisi sous une option' }, jusquAuTerme: { label: 'repris au terme de la Durée' } }),
   summon: nommerChamps(z.strictObject({
     op: z.literal('summon'),
     creature: ref('creature'),
@@ -2361,9 +2366,12 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     suppressEnchants: z.boolean().optional(),
     passive: liens.passifs().optional(),
     onHitEffects: effetsDArmeDe(liens.declenche()).optional(),
+    /** L'instance désignée, tenue ou non ; absente, l'arme tenue. VDM 05 l.411 */
+    objet: z.string().min(1).optional(),
+    fragile: z.literal(true).optional(),
     /** ZI 13 l.476 ; LDB 42 l.145 */
     durationRounds: formulaSchema.optional(),
-  }), { op: { label: "opération"  }, durationRounds: { label: "durée en Rounds", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
+  }), { objet: { label: 'instance désignée', texte: { regime: 'technique' } }, fragile: { label: 'brisé au premier Dégât' }, op: { label: "opération"  }, durationRounds: { label: "durée en Rounds", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
   /** Le Groupe `subType` de l'arme invoquée fixe son registre : de mêlée (allonge, forme au choix) ou à distance
    *  (Portée exigée, résolue en mètres à la pose). LRCC 23 l.69 */
   grantWeapon: controlerSousPortee(z.union([
@@ -4342,6 +4350,7 @@ function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; quand?
   const derniere = options.length - 1;
   const fermante = (['quand', 'coutEnAvantage', 'prix'] as const).find((cle) => options[derniere]?.[cle] !== undefined);
   const source = options[derniere]?.parmi?.de;
+  if (source === 'objetsDeLaCible') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : une cible peut n’avoir aucun tel objet.' });
   if (source === 'defauts' || source === 'traitsFacultatifs') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : une arme peut n’avoir aucun Défaut, une forme plus aucun Trait facultatif.' });
   if (fermante) ctx.addIssue({ code: 'custom', path: [derniere, fermante], message: 'la dernière option d’un choix se joue quand les autres se ferment : sans condition, coût ni prix.' });
 }
@@ -4351,7 +4360,8 @@ const sousTypeDOptionSchema = enumNomme({ arme: 'd’arme', objet: 'd’objet' }
 /** Ce qu'une option propose, lu au catalogue et sur la cible (`deployerLesOptions`, `engine/optionsDuChoix.ts`) : une option
  *  par entrée, dont l'id remplit le gabarit `ARG_TEMPLATE` de ses effets, ou la spécialisation `choix` de son `grantTalent`.
  *  `defauts` : ceux de l'arme tenue par la cible ; `traitsFacultatifs` : ceux de sa forme (`liveMorphRef`) qu'elle n'a pas, chacun
- *  octroyé par le `grantTrait` au gabarit. LDB 48 l.23, l.134 */
+ *  octroyé par le `grantTrait` au gabarit ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie.
+ *  LDB 48 l.23, l.134 ; VDM 05 l.411, l.502-508 */
 const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Atouts', nommerChamps(z.strictObject({ de: z.literal('atouts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
   variante('Défauts de l’arme tenue', nommerChamps(z.strictObject({ de: z.literal('defauts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
@@ -4359,6 +4369,8 @@ const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Compétences de la cible', nommerChamps(z.strictObject({ de: z.literal('competences') }), { de: { label: 'source' } })),
   variante('Spécialisations d’un Talent', nommerChamps(z.strictObject({ de: z.literal('specialisations'), talent: ref('talent') }), { de: { label: 'source' }, talent: { label: 'Talent' } })),
   variante('Traits facultatifs de la forme prise', nommerChamps(z.strictObject({ de: z.literal('traitsFacultatifs') }), { de: { label: 'source' } })),
+  variante('Objets du catalogue', nommerChamps(z.strictObject({ de: z.literal('objets'), enc: z.number().int().min(0), encParDR: perSLSchema.optional(), sauf: refs('weaponGroup') }), { de: { label: 'source' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' }, sauf: { label: 'Groupes exclus', texte: { regime: 'technique' } } })),
+  variante('Objets de la cible', nommerChamps(z.strictObject({ de: z.literal('objetsDeLaCible'), metal: z.boolean(), enc: z.number().int().min(0), encParDR: perSLSchema.optional() }), { de: { label: 'source' }, metal: { label: 'en métal' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' } })),
   variante('Vents de Magie', nommerChamps(z.strictObject({ de: z.literal('vents') }), { de: { label: 'source' } })),
 ]);
 export type SourceDOptions = z.output<typeof sourceDOptionsSchema>;

@@ -816,7 +816,7 @@ function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCos
  *    avant elle (`payerLePrix`). L'option choisie est jouée par `runCombatFlow`, suivie de la continuation `after`.
  */
 export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow): void {
-  const node = choixDeploye(choix, ctx.target, ctx.get().catalogue);
+  const node = choixDeploye(choix, ctx.target, ctx.get().catalogue, ctx.opsCtx?.drDOption);
   const decider = ctx.caster ?? ctx.target;
   const horsCombat = !decider || !inBattleId(ctx.get().battle, decider.id);
   const cat = ctx.get().catalogue;

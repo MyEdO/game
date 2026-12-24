@@ -270,7 +270,6 @@ describe('Chaque prise joue la clause', () => {
   });
 
   it.each([
-    ['abri-de-rhya', 'individu', 'il autorise un individu supplémentaire'],
     ['dechirer-l-aethyr', 'rythme', 'augmenter le rythme d’arrivée des démons de +1'],
   ])('%s : la clause se dit une fois par prise, jamais sans prise', (id, option, clause) => {
     const fois = (...options: string[]) => {

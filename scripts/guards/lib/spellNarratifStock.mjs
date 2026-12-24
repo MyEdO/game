@@ -13,7 +13,6 @@
 
 export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'abondance-de-rhya', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'abri-de-rhya', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'alerte', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'almanach', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'ame-emprisonnee', occurrence: 1 },
@@ -61,7 +60,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'creer-une-pierre-de-pouvoir', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'creer-une-propriete-de-pierre-gardienne', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'crise-de-confiance', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'croissance-vitale', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'de-la-boue-jusqu-au-bout', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'dechirer-l-aethyr', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'degout', occurrence: 1 },
@@ -140,7 +138,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'maitre-de-la-bete', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'malediction-de-la-maitresse-cruelle', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'malediction-de-la-mer', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'malediction-de-la-rouille', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'malediction-de-tzeentch', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'malice-de-ranald', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'manteau-de-mathlann', occurrence: 1 },
@@ -189,7 +186,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'reperes', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'repousser-la-cruaute', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'repousser-une-creature-marine', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'reproduction-de-levorg', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'retour-a-l-envoyeur', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'revers-de-fortune', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'revigorer', occurrence: 1 },

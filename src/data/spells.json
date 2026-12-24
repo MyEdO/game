@@ -17953,11 +17953,11 @@
       "kind": "self"
     },
     "target": {
-      "kind": "self"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "untilDawn"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -17983,8 +17983,11 @@
             "on": "target",
             "ops": [
               {
+                "op": "weatherWard"
+              },
+              {
                 "op": "narrative",
-                "text": "Abri de Rhya : Le coin est protégé de toutes les pluies et vents naturels et dure aussi longtemps que vous campez là. L'abri est suffisamment grand pour une personne."
+                "text": "Abri de Rhya : Une association de terre et d'arbres a formé un endroit idéal pour camper pour la nuit."
               }
             ]
           }
@@ -18004,18 +18007,13 @@
             "label": "Abriter un individu supplémentaire",
             "dr": 2,
             "chaque": true,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Abri de Rhya : Pour chaque +2 DR, il autorise un individu supplémentaire."
-                  }
-                ]
+            "sort": {
+              "range": {
+                "kind": "touch"
               }
+            },
+            "ajoute": {
+              "cibles": 1
             }
           }
         ]
@@ -25093,21 +25091,42 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Malédiction de la rouille : Vous transformez un objet en métal non magique en rouille, le rendant définitivement inutilisable."
+          "kind": "choix",
+          "invite": "Quel objet en métal changer en rouille ?",
+          "options": [
+            {
+              "id": "objet",
+              "label": "Rouiller",
+              "parmi": {
+                "de": "objetsDeLaCible",
+                "metal": true,
+                "enc": 1,
+                "encParDR": {
+                  "every": 2,
+                  "amount": 1,
+                  "de": "option"
+                }
               },
-              {
-                "op": "narrative",
-                "text": "Malédiction de la rouille : Vous pouvez ainsi dégrader un objet dont l'Encombrement est au maximum de 1"
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "objetPerdu",
+                      "tirage": "designe",
+                      "objet": "$arg"
+                    }
+                  ]
+                }
               }
-            ]
-          }
+            },
+            {
+              "id": "aucun",
+              "label": "Aucun objet"
+            }
+          ]
         }
       ]
     },
@@ -25123,40 +25142,55 @@
       {
         "options": [
           {
-            "id": "encombrement",
-            "label": "+1 Point d’Encombrement",
-            "dr": 2,
-            "chaque": true,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Malédiction de la rouille : plus 1 Point d'Encombrement pour chaque +2 DR supplémentaire."
-                  }
-                ]
-              }
-            }
-          },
-          {
             "id": "non-metallique",
             "label": "Altérer également un objet non métallique",
             "dr": 4,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Malédiction de la rouille : le Sort peut également altérer un objet non métallique et le rendre aussi fragile que du verre pendant un nombre de minutes égal à votre Bonus de Force Mentale."
-                  }
-                ]
+            "sort": {
+              "duration": {
+                "kind": "clock",
+                "value": {
+                  "bonusOf": "force-mentale"
+                },
+                "unit": "minutes"
               }
+            },
+            "effects": {
+              "kind": "choix",
+              "invite": "Quel objet rendre fragile comme du verre ?",
+              "options": [
+                {
+                  "id": "objet",
+                  "label": "Fragiliser",
+                  "parmi": {
+                    "de": "objetsDeLaCible",
+                    "metal": false,
+                    "enc": 1,
+                    "encParDR": {
+                      "every": 2,
+                      "amount": 1,
+                      "de": "option"
+                    }
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "objet": "$arg",
+                          "fragile": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "aucun",
+                  "label": "Aucun objet"
+                }
+              ]
             }
           }
         ]
@@ -25555,45 +25589,98 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Reproduction de Levorg : Vous invoquez n'importe quel objet non magique et inanimé provenant de nulle part."
-              },
-              {
-                "op": "narrative",
-                "text": "Reproduction de Levorg : L'Encombrement maximum de l'objet est de 4, mais pour chaque +2 DR vous pouvez ajouter 1 Point d'Encombrement supplémentaire",
-                "nombre": 4,
-                "perSL": {
+          "kind": "choix",
+          "invite": "Que faire apparaître ?",
+          "options": [
+            {
+              "id": "objet",
+              "label": "Un objet",
+              "parmi": {
+                "de": "objets",
+                "enc": 4,
+                "encParDR": {
                   "every": 2,
-                  "formule": 1,
+                  "amount": 1,
                   "de": "option"
+                },
+                "sauf": [
+                  "nourriture-boisson-et-hebergement",
+                  "drogues-et-poisons",
+                  "herbes-et-potions",
+                  "explosifs"
+                ]
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "giveTrapping",
+                      "aChoisir": true,
+                      "jusquAuTerme": true
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Reproduction de Levorg : L'objet fonctionne normalement, toutefois un artisan compétent peut reconnaître qu'il s'agit d'une réplique."
+                    }
+                  ]
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Reproduction de Levorg : L'objet fonctionne normalement, toutefois un artisan compétent peut reconnaître qu'il s'agit d'une réplique. Lorsque le Sort prend fin, l'objet disparaît."
-              },
-              {
-                "op": "narrative",
-                "text": "Reproduction de Levorg : Au lieu d'un seul objet, vous pouvez invoquer 1d10 Couronnes",
-                "nombre": {
-                  "dice": {
-                    "n": 1,
-                    "sides": 10
-                  }
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "Reproduction de Levorg : cette formule est interdite par le Collège Doré."
               }
-            ]
-          }
+            },
+            {
+              "id": "couronnes",
+              "label": "Des Couronnes",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "factor": 240
+                          }
+                        }
+                      },
+                      "perSL": {
+                        "every": 2,
+                        "montant": {
+                          "brass": {
+                            "times": {
+                              "of": {
+                                "dice": {
+                                  "n": 1,
+                                  "sides": 10
+                                }
+                              },
+                              "factor": 240
+                            }
+                          }
+                        },
+                        "de": "option"
+                      },
+                      "jusquAuTerme": true
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Reproduction de Levorg : cette formule est interdite par le Collège Doré."
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -25604,38 +25691,7 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane",
-    "surincantation": [
-      {
-        "options": [
-          {
-            "id": "couronnes",
-            "label": "1d10 Couronnes de plus, à la place de l’objet",
-            "dr": 2,
-            "chaque": true,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Reproduction de Levorg : 1d10 Couronnes supplémentaires",
-                    "nombre": {
-                      "dice": {
-                        "n": 1,
-                        "sides": 10
-                      }
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      }
-    ]
+    "family": "arcane"
   },
   {
     "id": "almanach",
@@ -26327,12 +26383,28 @@
             "id": "doubler",
             "label": "Doubler sa hauteur naturelle",
             "dr": 2,
+            "sort": {
+              "duration": {
+                "kind": "rounds",
+                "value": 1
+              }
+            },
             "effects": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
                 "on": "caster",
                 "ops": [
+                  {
+                    "op": "perRound",
+                    "ops": [
+                      {
+                        "op": "loseTurn",
+                        "what": "action",
+                        "cause": "prise"
+                      }
+                    ]
+                  },
                   {
                     "op": "narrative",
                     "text": "Croissance vitale : la doubler en passant un Round supplémentaire à vous concentrer sur l'incantation de ce Sort et en obtenant +2 DR"
@@ -26345,12 +26417,28 @@
             "id": "tripler",
             "label": "Tripler sa hauteur naturelle",
             "dr": 4,
+            "sort": {
+              "duration": {
+                "kind": "rounds",
+                "value": 2
+              }
+            },
             "effects": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
                 "on": "caster",
                 "ops": [
+                  {
+                    "op": "perRound",
+                    "ops": [
+                      {
+                        "op": "loseTurn",
+                        "what": "action",
+                        "cause": "prise"
+                      }
+                    ]
+                  },
                   {
                     "op": "narrative",
                     "text": "Croissance vitale : la tripler avec deux Rounds de concentration et +4 DR"
@@ -26363,12 +26451,28 @@
             "id": "quadrupler",
             "label": "Quadrupler sa hauteur naturelle",
             "dr": 6,
+            "sort": {
+              "duration": {
+                "kind": "rounds",
+                "value": 3
+              }
+            },
             "effects": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
                 "on": "caster",
                 "ops": [
+                  {
+                    "op": "perRound",
+                    "ops": [
+                      {
+                        "op": "loseTurn",
+                        "what": "action",
+                        "cause": "prise"
+                      }
+                    ]
+                  },
                   {
                     "op": "narrative",
                     "text": "Croissance vitale : la quadrupler en passant trois Rounds à vous concentrer et en obtenant +6 DR"

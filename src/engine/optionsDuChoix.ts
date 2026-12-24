@@ -6,16 +6,21 @@ import { t } from '../i18n';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { specLabel } from '../data/schemas/catalogue/libelles';
+import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
+import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import { garanti } from '../lib/garanti';
 import { armeAEnchanter } from './ops';
 import type { SourceDOptions } from '../data/schemas/grammaire/mecanique';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { avecLArgument, type OptionDeChoix } from './flowCore';
-import { weaponFromItem } from './items';
+import { slBonus } from './formule';
+import { itemLabel, weaponFromItem } from './items';
 import { liveMorphRef } from './polymorph';
 import { cleDuTrait, facultatifsOfferts } from './statEntry';
 import { traitLisible } from './traits/dispatch';
-import type { Combatant } from './types';
+import { isMagicWeapon, isUnbreakable } from './qualities/dispatch';
+import type { Combatant, ItemInstance } from './types';
 
 /** Une entrée proposée ; `trait` : le Trait posé qu'elle octroie. */
 interface Entree { id: string; label: string; trait?: TraitPose }
@@ -28,9 +33,28 @@ function defautsPortes(cible: Combatant | undefined, cat: Catalogue): ReadonlySe
   return new Set((arme.qualities ?? []).map((q) => q.id).filter((id) => !arme.removedQualities?.includes(id)));
 }
 
+/** L'objet est-il en métal : sa fiche, sinon la matière de son Groupe d'armure ? */
+const enMetal = (i: ItemInstance, cat: Catalogue): boolean => (entreeDe('trappings', i.trappingId, cat)?.matiere ?? matiereDuGroupe(i.subType, cat)) === 'metal';
+
+/** L'objet de la fiche `f` se reproduit-il, hors des Groupes `sauf` ? VDM 05 l.502-508 */
+function imitable(f: TrappingData, sauf: readonly string[], cat: Catalogue): boolean {
+  const groupe = entreeDe('weaponGroups', f.subType?.id, cat);
+  return !f.qualities.some((q) => isMagicWeapon({ qualities: [q] }, cat)) && !(f.subType && sauf.includes(f.subType.id))
+    && !(groupe?.kind === 'ammo' && groupe.poudre) && !f.consumable && !f.aliment && !f.unarmed && f.niPerGram === undefined && !f.capabilities?.isSpellComponent;
+}
+
 /** Les entrées que propose `source` sur `cible`. */
-function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Catalogue): readonly Entree[] {
+function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Catalogue, drDOption: number): readonly Entree[] {
   switch (source.de) {
+    case 'objets': {
+      const max = source.enc + slBonus({ drDOption }, source.encParDR);
+      return trappingsInstanciables(cat).filter((f) => typeof f.enc === 'number' && f.enc <= max && imitable(f, source.sauf, cat));
+    }
+    case 'objetsDeLaCible': {
+      const max = source.enc + slBonus({ drDOption }, source.encParDR);
+      return (cible?.items ?? []).filter((i) => !i.destroyed && !i.conjured && !i.unarmed && i.money === undefined && i.enc <= max && !isMagicWeapon(i, cat) && !isUnbreakable(i, cat) && enMetal(i, cat) === source.metal)
+        .map((i) => ({ id: i.uid, label: itemLabel(i, cat) }));
+    }
     case 'atouts': return collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'atout' && q.subType === source.subType);
     case 'defauts': {
       const portes = defautsPortes(cible, cat);
@@ -51,12 +75,12 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
   }
 }
 
-/** Les options de `options` sur `cible`, chaque source remplacée par ses entrées. */
-export function deployerLesOptions<E>(options: readonly OptionDeChoix<E>[], cible: Combatant | undefined, cat: Catalogue): OptionDeChoix<E>[] {
+/** Les options de `options` sur `cible`, chaque source remplacée par ses entrées ; `drDOption`, les DR de l'échelle du sort. */
+export function deployerLesOptions<E>(options: readonly OptionDeChoix<E>[], cible: Combatant | undefined, cat: Catalogue, drDOption = 0): OptionDeChoix<E>[] {
   return options.flatMap((o) => {
     if (!o.parmi) return [o];
     const { parmi, ...reste } = o;
-    return entreesDe(parmi, cible, cat).map(({ id, label, trait }) => ({
+    return entreesDe(parmi, cible, cat, drDOption).map(({ id, label, trait }) => ({
       ...reste, id: `${o.id}/${id}`, label: t('opt.parmi', { option: o.label, entree: label }), ...(o.flow ? { flow: avecLArgument(o.flow, { arg: id, trait }) } : {}),
     }));
   });

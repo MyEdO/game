@@ -1201,7 +1201,9 @@ export const attendUnArgument = (op: GameOp): boolean =>
   op.op === 'polymorph' ? designeLArgument(op.creature)
     : op.op === 'grantTrait' ? designeLArgument(op.trait)
     : op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
-      : op.op === 'augmentWeapon' ? [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
+      : op.op === 'augmentWeapon' ? op.objet === ARG_TEMPLATE || [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
+      : op.op === 'objetPerdu' ? op.objet === ARG_TEMPLATE
+      : op.op === 'giveTrapping' ? op.aChoisir === true
         : op.op === 'grantTalent' && op.talent.choix === true;
 
 /** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option, celle d'une répartition. */
@@ -1252,6 +1254,12 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, trait, valeur,
     if (op.op === 'polymorph' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg } };
     if (op.op === 'grantTrait' && designeLArgument(op.trait)) return trait === undefined ? null : { ...op, trait: { ...op.trait, ...trait } };
     if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
+    if (op.op === 'objetPerdu' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
+    if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
+      const { aChoisir: _choisi, ...don } = op;
+      return { ...don, objet: { id: arg } };
+    }
+    if (op.op === 'augmentWeapon' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
     if (op.op === 'augmentWeapon' && attendUnArgument(op)) {
       return { ...op, ...(op.addQualities ? { addQualities: remplir(op.addQualities) } : {}), ...(op.removeQualities ? { removeQualities: remplir(op.removeQualities) } : {}) };
     }

@@ -1150,6 +1150,10 @@ function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRoun
   });
 }
 
+/** Joue `reprise` sur `c` au terme de la Durée du contexte. VDM 05 l.502-506 */
+const reprendreAuTerme = (c: Combatant, reprise: GameOp, ctx: OpsCtx): void =>
+  poserUnPorteur(c, { flowAtExpiry: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [reprise] } } }, ctx);
+
 /**
  * PROVENANCE d'effets déclenchés qu'une op FOND dans un objet (`augmentWeapon`/`grantWeapon` :
  * l'enchantement d'un sort, le poison d'un consommable, l'arme invoquée) — les effets gardent
@@ -1443,6 +1447,7 @@ export type RaisonSansObjet =
 /** L'arme tenue du set actif de `c` que l'enchantement `o` admet (`requiresWeapon`), ou `undefined`. LDB 42 l.145 ;
  *  LDB 43 l.252, l.281 */
 export function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, cat: Catalogue): ItemInstance | undefined {
+  if (o.objet !== undefined) return (c.items ?? []).find((i) => i.uid === o.objet);
   const lo = activeLoadout(c);
   return [lo?.main, lo?.secondaire]
     .map((u) => objetDeSlot(c, u, cat))
@@ -2046,6 +2051,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'objetPerdu': {
+        if (o.objet !== undefined) {
+          if (target.items?.some((i) => i.uid === o.objet)) retirerLesUnites(target, { [o.objet]: 1 }, sortie, sourceDuLot(ctx), cat);
+          break;
+        }
         const perdus = objetsPerdus(target, o, ctx.rng, cat);
         if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
         break;
@@ -2152,6 +2161,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             ...(o.removeQualities?.length ? { removeQualities: o.removeQualities } : {}),
             ...(o.removeType != null ? { removeType: o.removeType } : {}),
             ...(o.suppressEnchants ? { suppressEnchants: true } : {}),
+            ...(o.fragile ? { fragile: true } : {}),
             ...(o.passive?.length ? { passive: o.passive } : {}),
           },
         ];
@@ -2551,6 +2561,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           );
           if (o.aLUnite) objet.qty = n;
           recevoirLObjet(target, objet, cat);
+          if (o.jusquAuTerme) reprendreAuTerme(target, { op: 'objetPerdu', tirage: 'designe', objet: objet.uid }, ctx);
           unites += unitesDeLObjet(objet);
         }
         const nom = dataLabel(giveTrappingLabel(o, ctx.resolveTrapping, cat));
@@ -2559,13 +2570,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'money': {
         if (o.groupe) break;
-        const n = Math.round(formuleDuCtx(o.montant.brass, sujets, ctx));
+        const tranches = o.perSL ? slBonus(ctx, { every: o.perSL.every, amount: 1, de: o.perSL.de }) : 0;
+        const n = Math.round(formuleDuCtx(o.montant.brass, sujets, ctx) + Array.from({ length: tranches }, () => formuleDuCtx(garanti(o.perSL, o.op, 'somme par DR').montant.brass, sujets, ctx)).reduce((a, b) => a + b, 0));
         if (n === 0) break;
         const avant = bourseBrass(target);
         const apres = setBourseBrass(target, avant + n, ctx.idNeuf, cat); // plancher 0 : on ne doit jamais d'argent
         const delta = apres - avant;
         if (delta === 0) break;
         emettre(target, faitDArgent(target, delta));
+        if (o.jusquAuTerme) reprendreAuTerme(target, { op: 'money', montant: { brass: -delta } }, ctx);
         break;
       }
       case 'perRound': {
