@@ -101,7 +101,8 @@ describe('Les Dégâts rejoués chaque Round ajoutent le DR d’Incantation', ()
 
   it.each([
     ['le Trait de l’ancre ne réduit que pour elle (LDB 85 l.302)', { traits: [{ id: 'resistance-a-la-magie', value: 2 }] }, DR - 2, DR],
-    ['le plus haut Talent des occupants réduit pour tous (LDB 10 l.1026)', { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }] }, DR - 2, DR - 2],
+    // Son Contre-sort du Round déjà tenté. DPG 21 l.139 ; LDB 46 l.156
+    ['le plus haut Talent des occupants réduit pour tous (LDB 10 l.1026)', { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }], dispelledThisRound: true }, DR - 2, DR - 2],
   ])('zone ancrée sur un résistant : %s', (_nom, resistance, pourLAncre, pourLeVoisin) => {
     for (const [id, dr] of [['cible', pourLAncre], ['voisin', pourLeVoisin]] as const) {
       const banc = ouvrirLeCombat(resistance as Partial<Combatant>);

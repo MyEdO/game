@@ -531,9 +531,9 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.219, DPG 34 l.361, DPG 33 l.17, DPG 33 l.33, LDB 10 l.1026, LDB 46 l.156
+**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.109, DPG 34 l.167, DPG 34 l.219, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, LDB 10 l.1026, LDB 46 l.156, LSS 25 l.37
 
-Trois points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
+Dix points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -551,5 +551,19 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **2. Support voisin d'une forme** (*maison*). L'écart que DPG laisse au MJ (DPG 33 l.33) est admis pour un support voisin de la forme, avec -20 aux Tests de *Runesmithing*. Les trois exemples du livre en sont : la lance pour une rune d'arme, la cape pour un talisman, le canon à flammes pour une rune d'ingénierie. Le livre ne chiffre pas son *negative modifier*.
 
 **3. La quatrième rune** (*maison*). Elle est refusée avant d'engager l'Activité. DPG 33 l.17 fait échouer d'office tous ses Tests : le résultat est le même, sans dépenser d'Activité pour rien. L'exception du *once-in-a-generation talent* (DPG 33 l.17), que rien ne définit, ne se joue pas.
+
+**4. L'objet gravé posé au sol** (*maison*). Une rune de protection posée au sol sert le camp des héros, et celle d'un porteur hors de combat continue d'agir. DPG 34 l.265 ne nomme que les alliés du porteur.
+
+**5. Ceux que le nom de gobelin désigne** (*maison*). La Peur du vrai Ghal-Maraz ne touche que les gobelins nommés tels, ni les hobgobelins ni les orcs. La Rune maîtresse du Tueur de Gobelins vise le Groupe Gobelins et snotlings, le seul qui les nomme.
+
+**6. Qui déclenche une veille** (*maison*). Les runes d'Alarme et de Détection des Ennemis ne signalent que les adversaires du camp qui porte l'objet. Prises à la lettre, elles sonneraient à chaque pas du groupe (DPG 34 l.271, l.295).
+
+**7. Ce que vaut un signal** (*maison*). Un rôdeur déjà dans la zone au début de l'embuscade ne surprend personne : la rune l'a annoncé. Le livre donne un bruit ou une lueur, sans dire son effet sur la Surprise (DPG 34 l.271, l.295).
+
+**8. L'armure que rien n'abîme** (*maison*). Une pièce que porte la *Master Rune of Gromril* ne peut servir à dévier un Coup Critique : la Déviation coûte 1 PA, et cette armure n'en perd jamais (DPG 34 l.167).
+
+**9. Le double d'un Test sauvé** (*maison*). Avec la *Master Rune of Snorri Spangelhelm*, un Test de Corps à corps raté sur un double est une réussite à 0 DR sur un double : un Coup Critique, et plus une Maladresse (DPG 34 l.109).
+
+**10. L'équipage d'une pièce** (*maison*). Les servants d'une pièce gravée sont ceux qui la tiennent, le chef compris, tant que le chef est en état. La couverture de la *Master Rune of Defence* complète un couvert plus léger jusqu'à -30 sans s'y ajouter (DPG 34 l.407, l.419).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

@@ -1933,7 +1933,7 @@ const CODEX_SPECS = {
           passiveSection(q.passive, undefined, cat),
           degats ? { title: tr('codex.fiche.degats'), layout: 'list', rows: [{ t: 'text', text: degats }] } : null,
           ...(q.selonLObjet ?? []).flatMap((c) => {
-            const objet = [...(c.type ? [libelleDeValeur(genreDArmeSchema, c.type)] : []), ...(c.groupes ?? []).map((g) => weaponGroupLabel(g, cat)), ...(c.exemplaires ? [tr('codex.fiche.selonLObjet.exemplaires', { n: c.exemplaires })] : [])].join(', ');
+            const objet = [...(c.type ? [libelleDeValeur(genreDArmeSchema, c.type)] : []), ...(c.groupes ?? []).map((g) => weaponGroupLabel(g, cat)), ...(c.exemplaires ? [tr('codex.fiche.selonLObjet.exemplaires', { n: c.exemplaires })] : []), ...(c.exemplairesMax ? [tr('codex.fiche.selonLObjet.exemplairesMax', { n: c.exemplairesMax })] : [])].join(', ');
             return [
               chips(tr('codex.fiche.qualitesConfereesSelonLObjet', { objet }), rangeesDeQualites(c.confere, cat)),
               chips(tr('codex.fiche.qualitesRetireesSelonLObjet', { objet }), rangeesDeQualites(c.retire?.map((id) => ({ id })), cat)),

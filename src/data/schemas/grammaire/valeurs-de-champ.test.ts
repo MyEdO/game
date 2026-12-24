@@ -86,7 +86,7 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
   // `champsDAura.affects` : qui l'aura touche. LDB 85 l.262 ; ADE3 71 l.15
-  'ennemis|allies|tous|maitre|chacun',
+  'ennemis|allies|tous|maitre',
   // `reussiteDeMenaceSchema` : quand se prend la réussite d'office d'une menace. LDB 10 l.1016-1020 ; CRB 021 l.514
   'avantLeJet|toutMoment',
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
@@ -97,7 +97,9 @@ const NOMMES = [
   // `preparationDeBatailleSchema` : ce qu'une Activité de bataille exige de déjà réussi. ADE II 8
   'fleeing|pursuing',
   'planned|scouted',
-  'dr|avantage',
+  'dr|avantage|desavantage',
+  // `inversionPassiveSchema.incantationAdverse` : l'incantation ennemie qu'un passif inverse. DPG 34 l.237, l.349
+  'contreLePorteur|enVue',
   'couvert',
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
@@ -358,7 +360,7 @@ const NOMMES = [
   'presenceDuGuet',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|contact',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|contact|oppositionDeMelee',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
   'avantage|unites|dispense',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
@@ -389,9 +391,11 @@ const NOMMES = [
   'auMoins|auPlus',
   'projectileMagique',
   'distance',
+  // `mitigateIncoming.contre` (#7464). DPG 34 l.149
+  'distanceOuSort',
   'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
-  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest',
+  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest|critique',
   'attaque|defense',
   'available|immediate',
   // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
@@ -442,7 +446,7 @@ const NOMMES = [
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|runes|runesMajeures|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|age',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
+  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onSortDissipe|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
   'soi|victime|engages|empoigne|maitre|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -483,7 +487,9 @@ const NOMMES = [
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown|navalTrait',
   // `defs/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
   'rencontre',
-  'rencontre|jour',
+  'rencontre|jour|toujours',
+  // `aura.affects` (#7464). DPG 34 l.407
+  'ennemis|allies|tous|maitre|servants',
   'positives|fortuites|dangereuses',
   // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
@@ -545,8 +551,10 @@ const NOMMES = [
   // `detruireDesStructures.substitution` (#5480) : la substitution d'une Fortification, Lustria 87 l.23, l.27.
   'unique|aucune',
   'units-lowest|nul|remise',
-  // `castPenalty.sort` (#5480) : le malus qui ne vise qu'un sort ouvert par un effet `sortOuvert`, Lustria 87 l.143.
-  'ouvert',
+  // `castPenalty.sort` (#5480, #7464) : le malus qui ne vise qu'un sort, ouvert par un effet `sortOuvert` ou dissipé par le porteur. Lustria 87 l.143 ; DPG 34 l.225
+  'ouvert|dissipe',
+  // `imposeLeDe.test` (#7464) : le Test dont le dé est compté. DPG 34 l.219, l.383
+  'dissipation|tirCritique',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie.

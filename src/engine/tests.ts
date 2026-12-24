@@ -178,19 +178,23 @@ export function refusSansJet<R>(ligne: { result?: object | null; refus?: R }): R
 export type CeQueTeste = TestDesigne | { readonly puissance: true; readonly skill?: undefined; readonly characteristic?: undefined };
 
 /** Un jet de Test (#4848) : qui le jette (`null` : un porteur sans fiche), ce qu'il teste, son contexte et, sous le
- *  contexte `psych`, le Trait Psychologique résisté, sous le contexte `incantation`, le Domaine du lancement, et la menace à
- *  laquelle il résiste. LDB 09 l.126 ; CRB 028 l.220 ; HEPG 16 l.42 ; CRB 021 l.105 ; `malus`, les modificateurs négatifs que nomme sa ligne, quand elle est connue. CRB 021 l.652 */
-export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly domaine?: string; readonly menace?: MenaceId; readonly malus?: MalusDuJet }
+ *  contexte `psych`, le Trait Psychologique résisté, sous le contexte `incantation`, le Domaine du lancement, la menace à
+ *  laquelle il résiste, et les Groupes de l'interlocuteur qu'il vise. LDB 09 l.126 ; CRB 028 l.220 ; HEPG 16 l.42 ; CRB 021 l.105 ;
+ *  DPG 34 l.249 ; `malus`, les modificateurs négatifs que nomme sa ligne, quand elle est connue. CRB 021 l.652 */
+export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly domaine?: string; readonly menace?: MenaceId; readonly vsGroups?: readonly string[]; readonly malus?: MalusDuJet }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
  *  `difficulte`, ce que sa Difficulté ôte à la valeur. CRB 021 l.652 ; CRB 024 l.58-63 */
 export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: number; readonly dr: number; readonly apresLeDe?: number }
 
-/** Le contexte, le Trait Psychologique résisté, le Domaine du lancement et la menace que porte `p` (étape, rangée, Test de
- *  donnée, pending), pour son jet. */
-export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}) };
+/** Le contexte d'un jet de Test : ce qu'il est de plus que son porteur, ce qu'il teste et ses malus. */
+export type ContexteDuJet = Omit<JetDeTest, 'porteur' | 'teste' | 'malus'>;
+
+/** Le contexte, le Trait Psychologique résisté, le Domaine du lancement, la menace et les Groupes visés que porte `p` (étape,
+ *  rangée, Test de donnée, pending), pour son jet. */
+export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.vsGroups?.length ? { vsGroups: p.vsGroups } : {}) };
 }
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */
@@ -230,6 +234,16 @@ export function avecLaSourceDuPorteur<T>(porteur: string, source: SourceDuPorteu
   try { return fn(); } finally { sourcesDuPorteur = avant; }
 }
 
+let deImpose: { readonly porteur: string; readonly de: number } | undefined;
+
+/** Joue `fn` avec le dé `de` imposé à chaque jet NEUF de `porteur` (`jeterLeDe`), et à nul autre, au patron
+ *  d'`avecLaSourceDuPorteur`. DPG 34 l.219, l.437 */
+export function avecLeDeImpose<T>(porteur: string, de: number, fn: () => T): T {
+  const avant = deImpose;
+  deImpose = { porteur, de };
+  try { return fn(); } finally { deImpose = avant; }
+}
+
 function observer(jet: JetDeTest, r: TestResult): TestResult {
   observateur?.(jet, r, { ...(enRelance ? { relance: true as const } : {}), ...(r.forcee ? { forcee: true as const } : {}) });
   return r;
@@ -250,18 +264,21 @@ export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): Mod
   return precedent;
 }
 
-/** Le dé `roll` jeté pour `jet` contre `cibleDuJet` : l'issue d'un jet NEUF, modulée par l'Avantage et le Désavantage du
- *  porteur (`ModulateurDesJets`), la source de sa portée comprise (`avecLaSourceDuPorteur`), dont le DR entre dans la
+/** Le dé `tire` jeté pour `jet` contre `cibleDuJet` : l'issue d'un jet NEUF, le dé imposé (`avecLeDeImpose`) tenant
+ *  lieu de dé, que rien n'inverse, modulée par l'Avantage et le Désavantage du porteur (`ModulateurDesJets`), la source de sa portée comprise (`avecLaSourceDuPorteur`), dont le DR entre dans la
  *  cible avant l'évaluation, que l'observateur reçoit ; le dé naturel et le solde pris y restent (`deNaturel`,
  *  `soldeDAvantage`). Un dé déjà posé se relit par `evaluateTest`, qui n'observe rien. CRB 024 l.50-54 */
 export function jeterLeDe(
-  jet: JetDeTest, roll: number, cibleDuJet: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  jet: JetDeTest, tire: number, cibleDuJet: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
+  const impose = deImpose && jet.porteur === deImpose.porteur ? deImpose.de : undefined;
+  const roll = impose ?? tire;
   const cible = sourcesDuPorteur.filter((p) => p.porteur === jet.porteur).reduce((c, { source }) => {
     const s = typeof source === 'function' ? source(jet, c) : source;
     return s ? avecSource(c, s) : c;
   }, cibleDuJet);
-  const m = modulateur?.(jet, roll, cible);
+  const module = modulateur?.(jet, roll, cible);
+  const m = module && impose !== undefined ? { ...module, roll } : module;
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
   const c = m?.cible ?? cible;
   if (m?.reussite !== undefined) return observer(jet, { ...reussiteForcee(1, c, m.reussite, base, policy, cat), dOffice: true });

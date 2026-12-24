@@ -19,7 +19,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { sortirDeLHote } from './cascade';
-import { buildAiInput, castSpell, etapeDeDissipation, openCastCascade, pousserLeContreSort } from './combatFlow';
+import { buildAiInput, castSpell, ouvertureDeLaDissipation, openCastCascade, pousserLeContreSort } from './combatFlow';
 import { applyEffects } from './combatEffects';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
@@ -395,7 +395,7 @@ describe('Dissipation étendue (LDB 46 l.158-162)', () => {
     const dissiper = (magie: MagicEnvironment) => {
       const cible = combattantDeTest({ id: 'c', label: 'c', kind: 'pnj', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });
       entrer(magie, mage('m'), cible);
-      const etape = garanti(etapeDeDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
+      const etape = garanti(ouvertureDeLaDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
       g().dissiperLeSort('m', BETE.id, 'x');
       avanceEtapeCascade(g, () => DE);
       return { modsDR: etape.modsDR, dr: vivant('m').dispel?.total };

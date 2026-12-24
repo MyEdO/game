@@ -706,7 +706,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     displaceSmaller(get, geom); // charge d'un grand : idem dégage les plus petits (85 l.373-374)
     for (const c of corpsDuCouple(battle, active)) get().orienterSelonLeChemin(c.id, approachPath);
     apresDeplacement = emettreLApproche(battle, active, approachPath, 'charge');
-    applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
+    applyZoneCrossings(get, set, active, chargeFrom, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
     journaliserLEscalade(get, active, approachPath);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active, echelleDe(get().scene)), action: null, preview: null } });
@@ -727,7 +727,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       displaceSmaller(get, geom);
       for (const c of corpsDuCouple(b, active)) get().orienterSelonLeChemin(c.id, approachPath);
       apresDeplacement = emettreLApproche(b, active, approachPath);
-      applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11)
+      applyZoneCrossings(get, set, active, moveFrom, approachPath); // Mur de feu & co (L11)
       journaliserLEscalade(get, active, approachPath);
       noteApproachMove(active, moveFrom); // LDB 21 l.27 — événement EN ATTENTE, scellé par l'attaque qui suit
       set({ battle: { ...b, moveSnapshot: snapshot, movementUsed: (b.movementUsed ?? 0) + plan.cost, movedPreAction: b.movedPreAction || !b.acted, action: null, reachable: new Map(), preview: null } });

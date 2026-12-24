@@ -106,6 +106,7 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { appliquerLesOps } from '../engine/ops';
+import { rechargerPourLAventure } from '../engine/recharge';
 import { traitCapability } from '../engine/traits/dispatch';
 import { fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
@@ -257,11 +258,12 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
     h.castPenalties = h.castPenalties!.filter((p) => !contrecoupEchu(a)(p));
   }
   // CRB 037 l.57-59 ; #6164 c.7652158286. La protection peut elle-même expirer dans le lot.
-  if (h.activeEffects?.some(perilDExposition)) {
+  const volet = h.activeEffects?.find(perilDExposition)?.perilDExposition;
+  if (volet) {
     const { scene, party, battle } = get();
     const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id) || betesALEntretien(get()).some((b) => b.id === h.id);
     const { temps } = meteoDuLieu(get());
-    if (isWeatherWarded(h) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
+    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
     }
   }
@@ -371,7 +373,7 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
   return lignes;
 }
 
-/** Purge, sur chaque héros placé (`herosPlaces`) et chaque bête possédée, où qu'elle soit, les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
+/** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`) et de chaque bête possédée, où qu'elle soit, et purge leurs effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
@@ -386,16 +388,15 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   for (const h of [...herosPlaces(get()), ...betes]) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
+    for (const it of h.items ?? []) rechargerPourLAventure(it);
     const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
     if (contrecoups.length) h.castPenalties = h.castPenalties!.filter((p) => !p.aventure);
     for (const e of [...fx, ...contrecoups]) expiredLog.push(finDEffet(h, e));
     expiredLog.push(...porte);
   }
-  if (expiredLog.length) {
-    set(touchActors(get()));
-    set((s) => ecrireLePorteur(s, betes.map((b) => b.id), (c) => c));
-    get().ecrireAuJournal(expiredLog);
-  }
+  set(touchActors(get()));
+  set((s) => ecrireLePorteur(s, betes.map((b) => b.id), (c) => c));
+  if (expiredLog.length) get().ecrireAuJournal(expiredLog);
   return expiredLog;
 }
 

@@ -25,8 +25,10 @@ import {
   usageBrutDe,
   usageConsommeLObjet,
   usageDeLObjet,
+  type OpChargee,
   type UsageVise,
 } from '../engine/consumables';
+import type { OpPassive } from '../engine/ops';
 import { decharger } from '../engine/recharge';
 import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
@@ -135,13 +137,22 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
-  if (usageConsommeLObjet(item, resoudre)) {
+  if (usageConsommeLObjet(item, resoudre, catalogueDu(s))) {
     retirerLesUnites(hero, { [item.uid]: usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
-  const pouvoir = pouvoirDeLObjet(item, resoudre);
+  const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s));
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
   consignerLaDose(s, hero, item, vise);
-  return { perdu, suites: utiliserLObjetPorte(get, set, hero, item) };
+  return { perdu, suites: utiliserLObjetPorte(get, set, hero, item, pouvoir) };
+}
+
+/** PAIE l'op `charge` (`objetChargeDe`) dont `porteur` use : le pouvoir d'une fiche par l'usage de l'objet (`payerLUsage`), celui
+ *  d'une Qualité par lui seul. Rend les suites. ADE II 04 l.450 ; DPG 34 l.219, l.383, l.437 */
+export function payerLaCharge(get: Get, set: SetFn, porteur: Combatant, { objet, pouvoir }: Pick<OpChargee<OpPassive['op']>, 'objet' | 'pouvoir'>): EntreeDuJournal[] {
+  if (!pouvoir) return [];
+  if (pouvoir.src.kind === 'objet') return payerLUsage(get, set, porteur, objet).suites;
+  decharger(objet, pouvoir, get().gameTime);
+  return [];
 }
 
 /** Exécute le Flow d'un consommable, dans son usage `vise`, sur son buveur (durée résolue + bake, puis la voie du

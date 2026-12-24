@@ -61,6 +61,7 @@ import {
   relancer,
   jeterLeDe,
   avecLaSourceDuPorteur,
+  avecLeDeImpose,
   type CeQueTeste,
   type JetDeTest,
   type MalusDuJet,
@@ -234,6 +235,9 @@ export interface PendingBase {
   /** Le Test se joue sans modificateur négatif, posé par `jouerSansMalus` avant le jet : il vaut pour chaque jet du porteur
    *  de ce Test, relances comprises, et meurt avec lui. CRB 021 l.652 */
   sansMalus?: true;
+  /** Dé qu'un objet du porteur impose à ce Test, décidé avant le jet : il vaut pour chaque jet du porteur, relances comprises
+   *  (`avecLeDeImpose`). DPG 34 l.219, l.437 */
+  deImpose?: number;
   /** Réussite forcée, posée par `forcerLaReussite`, qui ouvre `imposerLeResultat`. LDB 17 l.68 ; CRB 025 l.32 */
   forcee?: true;
   /** MENACE à laquelle ce Test résiste, posée par le site qui ouvre le pending ou l'étape ; lue par le verbe
@@ -799,13 +803,16 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     return malusDeLaLigne({ mods, modsDR, difficultyParts, difficultyCombined, difficulty: difficulty ?? range.difficulty ?? (p as P & LigneRangee).difficulty }, catalogueDu(s));
   };
   /** Joue `fn`, un jet du slot, sous ce que son porteur a pris avant le jet, posé sur ses seuls jets : l'Avantage acheté
-   *  (`avantageAchete`), la levée des malus (`sansMalus`). CRB 025 l.9-10 ; CRB 024 l.52-54 ; CRB 021 l.652 */
+   *  (`avantageAchete`), la levée des malus (`sansMalus`), le dé imposé (`deImpose`). CRB 025 l.9-10 ; CRB 024 l.52-54 ; CRB 021 l.652 ;
+   *  DPG 34 l.219, l.437 */
   const sousLesPrises = <T>(s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P, get: Get, fn: () => T): T => {
-    const porteur = slot.avantageAchete || slot.sansMalus ? spec.actor(s, slot, p) : undefined;
+    const { deImpose } = slot;
+    const porteur = slot.avantageAchete || slot.sansMalus || deImpose !== undefined ? spec.actor(s, slot, p) : undefined;
     if (!porteur) return fn();
     const cat = catalogueDu(s);
+    const auDe = (): T => (deImpose === undefined ? fn() : avecLeDeImpose(porteur.id, deImpose, fn));
     const sansMalus = (): T => (slot.sansMalus
-      ? avecLaSourceDuPorteur(porteur.id, (jet, cible) => leveeDuJet(porteur, { ...jet, malus: jet.malus ?? malusDuSlot(s, slot, porteur, p, get) }, cible, cat), fn) : fn());
+      ? avecLaSourceDuPorteur(porteur.id, (jet, cible) => leveeDuJet(porteur, { ...jet, malus: jet.malus ?? malusDuSlot(s, slot, porteur, p, get) }, cible, cat), auDe) : auDe());
     return slot.avantageAchete ? avecLaSourceDuPorteur(porteur.id, sourceDeLAvantageAchete(cat), sansMalus) : sansMalus();
   };
   const reresolveOf = (s: Jeu, slot: Slot, actor: Combatant, get: Get, p: P) =>

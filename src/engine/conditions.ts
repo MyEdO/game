@@ -62,7 +62,7 @@ import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, 
 import { effetsAgissants, memeSource } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
-import { eviterLePremier } from './premierEvite';
+import { eviterLePremier, eviteToujours } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
 import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
@@ -352,9 +352,11 @@ function poserEtatSansBascule(
 }
 
 /** Les `value` pions de l'État `id` que gagne `c`, un de moins à chaque gain qu'une de ses capacités réduit (`gainReduit`),
- *  sinon au premier d'une période (`premierEvite`). CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 */
+ *  sinon au premier d'une période (`premierEvite`) ; aucun d'un État qu'il évite toujours. CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 ; DPG 34 l.201 */
 function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
-  if (value <= 0 || pose.derivedFrom) return value;
+  if (value <= 0) return value;
+  if (eviteToujours(c, { quoi: 'etat', id }, cat)) return 0;
+  if (pose.derivedFrom) return value;
   const reduit = featuresOf(c, cat).some(({ def }) => def.gainReduit?.etats.some((r) => r === id)) || eviterLePremier(c, { quoi: 'etat', id }, cat);
   return reduit ? value - 1 : value;
 }
@@ -1190,7 +1192,7 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
  *  porté, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent.
  *  CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
-  return [...passiveMods(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
+  return [...passiveMods(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !m.kind)].flatMap((m) => {
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
@@ -1267,7 +1269,7 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat:
   // Auras de combat (`passifsProjetes`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
   // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
   const auras: PoolCandidate[] = [];
-  for (const m of c.passifsProjetes ?? []) if (m.op.op === 'testMod' && m.op.unite == null && m.op.characteristic == null && etatScopeApplies(m.op, ctx, cat)) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
+  for (const m of c.passifsProjetes ?? []) if (!m.kind && m.op.op === 'testMod' && m.op.unite == null && m.op.characteristic == null && etatScopeApplies(m.op, ctx, cat)) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
   const out: ModLine[] = [];
   for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(auras)]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });

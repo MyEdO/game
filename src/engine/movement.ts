@@ -16,6 +16,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { issueDeMarge } from './issueDeTest';
 import { slBonus } from './formule';
+import { blessuresInfligeesPar } from './mitigation';
 
 /**
  * Le plus PETIT Mouvement effectif (`effectiveMovement`) des membres fournis ; liste vide → 0, plancher
@@ -134,6 +135,6 @@ export function applyFall(
   const { parMetre, auDelaDuBE } = degatsDeChute(cat);
   const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
   const blessures = Math.max(0, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de - be);
-  perdre(blessures, { pa: 'ignores', be: 'deduit' });
+  perdre(blessuresInfligeesPar(undefined, c, blessures, cat), { pa: 'ignores', be: 'deduit' });
   return blessures > be ? auDelaDuBE : null;
 }

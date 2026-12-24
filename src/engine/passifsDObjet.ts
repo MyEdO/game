@@ -37,9 +37,10 @@ export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
       ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }] : [];
   });
 
-/** Les ops passives que l'arme garde pour elle (`weaponPassiveOps`) : leur porteur n'en reçoit rien. */
-const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures']);
-const duPorteur = (op: OpPassive): boolean => !OPS_DE_L_ARME.has(op.op);
+/** Les ops passives que l'arme garde pour elle (`weaponPassiveOps`) : leur porteur n'en reçoit rien, hors ses
+ *  propres PA ajoutés à ses coups (`plusPA`, DPG 34 l.125). */
+const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures', 'confereDesQualites']);
+const duPorteur = (op: OpPassive): boolean => !OPS_DE_L_ARME.has(op.op) || (op.op === 'weaponDamageMod' && op.plusPA !== undefined);
 
 /** L'objet a-t-il une Qualité qui donne une op passive à son porteur ? */
 const sertSonPorteur = lecteurDeQualites((q) => [...(q.passive ?? []), ...(q.selonLObjet ?? []).flatMap((c) => c.passive ?? [])].some(duPorteur));

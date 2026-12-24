@@ -5,12 +5,12 @@
  * mutation. Accepte tout porteur de `qualities` (Weapon ou ItemInstance).
  *
  * La MÉCANIQUE de chaque qualité vit dans `qualities.json`, lue PAR ID —
- * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/multiplieLesBlessures/testMod) pour les
+ * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/multiplieLesBlessures/confereDesQualites/testMod) pour les
  * modificateurs, `capabilities` pour les drapeaux irréductibles.
  */
 import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
-import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, LigneDeDR } from '../types';
+import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, ModLine, LigneDeDR, LigneDeSource } from '../types';
 import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
@@ -19,6 +19,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
 import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
+import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
@@ -86,11 +87,23 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
   return [...resolveQualities(w, cat).flatMap((r) => r.passive), ...(w.passive ?? []), ...(w.passifDArme ?? [])].filter((op) => joueSurLeCoup(op, coup, cat));
 }
 
+/** Les Qualités que gagne l'arme `w` de `attaquant` sur ce coup : par ses propres passifs, et par `recus`, ceux du porteur.
+ *  EER 010 l.539 ; DPG 21 l.91 */
+export const qualitesGagnees = (w: QualityCarrier & Pick<Weapon, 'type'>, recus: readonly { op: OpPassive }[], coup: CoupPorte, cat: Catalogue): QualityRef[] =>
+  [...weaponPassiveOps(w, cat, coup), ...recus.map(({ op }) => op).filter((op) => joueSurLeCoup(op, coup, cat))]
+    .flatMap((op) => (op.op === 'confereDesQualites' && (op.genre ?? w.type) === w.type ? op.qualites : []));
+
+/** Les PA que l'arme `w` ignore en plus quand elle a déjà les Qualités que les passifs `recus` lui donnent sur ce coup.
+ *  DPG 21 l.91 */
+export const armureIgnoreeEnPlus = (w: QualityCarrier & Pick<Weapon, 'type'>, recus: readonly { op: OpPassive }[], coup: CoupPorte, cat: Catalogue): OpPassive[] =>
+  recus.flatMap(({ op }) => (op.op === 'confereDesQualites' && op.armureSiDeja !== undefined && (op.genre ?? w.type) === w.type && joueSurLeCoup(op, coup, cat)
+    && op.qualites.every((q) => hasQuality(w, q.id, cat)) ? [{ op: 'armourPierce', amount: 0, bypass: op.armureSiDeja }] : []));
+
 /** Aucun coup n'est porté : aucun passif qui vise une cible ne joue. */
 const HORS_DU_COUP: CoupPorte = { attaquant: undefined, cible: null };
 
 const joueSurLeCoup = (op: GameOp, coup: CoupPorte, cat: Catalogue): boolean =>
-  (op.op !== 'weaponRollMod' && op.op !== 'weaponDamageMod' && op.op !== 'multiplieLesBlessures') || viseParLePassif(op, coup, cat);
+  (op.op !== 'weaponRollMod' && op.op !== 'weaponDamageMod' && op.op !== 'multiplieLesBlessures' && op.op !== 'confereDesQualites') || viseParLePassif(op, coup, cat);
 
 /** Les Qualités propres de `w` qui agissent : toutes, hors celles d'objet magique quand sa magie dort. ADE II 04 l.159-172 */
 const propresEveillees = (w: QualityCarrier, cat: Catalogue): QualityInstance[] =>
@@ -193,7 +206,7 @@ function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Cata
   if (!q?.selonLObjet) return [];
   const type = w.kind ?? w.type;
   const groupe = groupeDeLArme(w, cat);
-  return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe)));
+  return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe)));
 }
 
 /** L'objet `w` ne peut-il pas recevoir la Qualité `id` : son Groupe l'exclut, ou une de ses Qualités ? ADE II 04 l.351, l.371 */
@@ -263,16 +276,19 @@ export function qualityArmourBypasses(w: QualityCarrier | undefined, cat: Catalo
 
 /** Les modificateurs au jet d'attaque que l'arme `w` donne sur le coup `coup` (`weaponRollMod` de phase `attaque`), une ligne par
  *  Qualité, ses exemplaires sommés, puis celle de l'arme pour ses propres passifs. LDB 62 l.292 ; DPG 34 l.53, l.71 */
-export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Catalogue = catalogueDuProcessus()): { label: string; value: number; ref?: LigneDeDR['ref'] }[] {
-  const plat = (ops: readonly GameOp[]): number =>
-    ops.reduce((n, op) => (op.op === 'weaponRollMod' && op.phase === 'attaque' && joueSurLeCoup(op, coup, cat) ? n + (op.flatMod ?? 0) : n), 0);
-  const parQualite = new Map<string, { label: string; value: number; ref: LigneDeDR['ref'] }>();
-  for (const r of resolveQualities(w, cat)) {
-    const ligne = parQualite.get(r.id) ?? { label: r.def.key, value: 0, ref: { category: 'qualities', id: r.id } };
-    parQualite.set(r.id, { ...ligne, value: ligne.value + plat(r.passive) });
-  }
-  const objet = w.trappingId ? { ref: { category: 'trappings', id: w.trappingId } } : {};
-  return [...parQualite.values(), { label: w.label, value: plat([...(w.passive ?? []), ...(w.passifDArme ?? [])]), ...objet }].filter((l) => l.value !== 0);
+export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+  const ligne = (label: string, ref: ModLine['ref'], ops: readonly GameOp[]): ModLine[] => {
+    const value = ops.reduce((n, op) => (op.op === 'weaponRollMod' && op.phase === 'attaque' && joueSurLeCoup(op, coup, cat) ? n + (op.flatMod ?? 0) : n), 0);
+    return value ? [{ label, famille: 'jet', value, ref }] : [];
+  };
+  const qualites = resolveQualities(w, cat);
+  return [
+    ...[...new Set(qualites.map((r) => r.id))].flatMap((id) => {
+      const siennes = qualites.filter((r) => r.id === id);
+      return ligne(siennes[0].def.key, { category: 'qualities', id }, siennes.flatMap((r) => r.passive));
+    }),
+    ...ligne(w.label, w.trappingId ? { category: 'trappings', id: w.trappingId } : undefined, [...(w.passive ?? []), ...(w.passifDArme ?? [])]),
+  ];
 }
 
 /** Une qualité de l'arme déclenche-t-elle un Critique pour ce jet ? (Empaleuse `critOnRoll` multiple de 10). */
@@ -287,6 +303,13 @@ function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalo
   let n = 0;
   for (const op of weaponPassiveOps(w, cat)) if (op.op === 'weaponRollMod' && op.phase === phase) n += (kind === 'drMod' ? op.drMod : op.flatMod) ?? 0;
   return n;
+}
+
+/** Les sources d'Avantage des passifs qui inversent le jet de `phase` de l'arme `w` sur le coup `coup`, une par Qualité.
+ *  ADE II 04 l.248 ; DPG 34 l.103 ; LSS 05 l.61 ; LSS 10 l.55 ; LSS 25 l.37 */
+export function inversionsDeLArme(w: QualityCarrier | undefined, phase: RollPhase, coup: CoupPorte, cat: Catalogue): LigneDeSource[] {
+  return resolveQualities(w, cat).filter((r) => r.passive.some((op) => op.op === 'weaponRollMod' && !!op.inversion && op.phase === phase && joueSurLeCoup(op, coup, cat)))
+    .map((r) => ({ label: r.def.key, famille: 'jet', ref: { category: 'qualities', id: r.id }, sens: 'avantage', cause: `qualities/${r.id}` }));
 }
 
 /** Ajustement de DR de la PARADE (Test opposé) : passifs de parade de l'arme du défenseur (Déséquilibrée −1) et de
@@ -326,6 +349,10 @@ export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, ca
 export function canFireWhileEngaged(w: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!w && w.type === 'distance' && resolveQualities(w, cat).some((r) => r.caps?.canFireWhileEngaged);
 }
+
+/** Un Test de Corps à corps raté avec l'arme `w` compte-t-il comme réussi à 0 DR ? DPG 34 l.109 */
+export const compteLEchecReussi = (w: QualityCarrier | undefined, cat: Catalogue): boolean =>
+  weaponPassiveOps(w, cat).some((op) => op.op === 'weaponRollMod' && !!op.reussiteANul);
 
 /** L'objet est-il insensible aux dégâts/destruction (Incassable) ? (remplace les regex /incassable/i). */
 export function isUnbreakable(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -381,15 +408,15 @@ export function reloadDRTarget(w: (QualityCarrier & { reload?: number }) | undef
   return (w?.reload ?? 0) * (crewedTeamIndice(w, cat) >= 2 ? 2 : 1);
 }
 
-/** Rapide (LDB 62 l.302) : −10 à la PARADE contre une arme Rapide si l'arme de parade n'est
- *  pas Rapide elle-même. 0 sinon (l'Esquive et les autres Compétences défendent normalement). */
+/** Ce que perd la PARADE contre l'arme de l'attaquant : −10 contre une arme Rapide si l'arme de parade ne l'est pas, ou ce
+ *  que ses propres passifs en retirent, le plus fort des deux. LDB 62 l.302 ; DPG 34 l.115 */
 export function rapideParryMod(
   attackerWeapon: QualityCarrier | undefined,
   parryWeapon: QualityCarrier | undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  if (!resolveQualities(attackerWeapon, cat).some((r) => r.caps?.fastStrike)) return 0;
-  return resolveQualities(parryWeapon, cat).some((r) => r.caps?.fastStrike) ? 0 : -10;
+  const rapide = (w: QualityCarrier | undefined): boolean => resolveQualities(w, cat).some((r) => r.caps?.fastStrike);
+  return Math.min(rapide(attackerWeapon) && !rapide(parryWeapon) ? -10 : 0, rollModSum(attackerWeapon, 'paradeAdverse', cat, 'flatMod'));
 }
 
 /** Lente (LDB 62 l.331) : le porteur d'une arme Lente (active) frappe en dernier dans le Round. */

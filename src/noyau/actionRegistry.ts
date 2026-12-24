@@ -109,8 +109,7 @@ import {
   castBlockedBy,
   castInfoIsPrayer,
   focusSkillFor,
-  incantationArcane,
-  knowsCastingSkill,
+  peutDissiper,
   reserveDUnAutreVent,
   reserveAEvacuer,
   type SpellLike,
@@ -249,7 +248,7 @@ const et =
 export function refusDeFocalisation(lanceur: Combatant, spell: SpellLike & { id: string }, cat: Catalogue): RaisonDuRefus | null {
   if (!isArcaneSpell(spell)) return { motif: 'spellNotFocusable' };
   if (!focusSkillFor(lanceur, spell, cat)) return { motif: 'noFocusSkill', qui: nomDe(lanceur), sort: { id: spell.id } };
-  const bloque = castBlockedBy(lanceur, 'focalisation', cat);
+  const bloque = castBlockedBy(lanceur, 'focalisation', cat, spell.id);
   if (bloque) return { motif: 'focusBlocked', par: dataLabel(bloque) };
   const vent = reserveDUnAutreVent(lanceur, spell, cat);
   return vent ? { motif: 'reserveDUnAutreVent', vent: dataLabel(vent) } : null;
@@ -542,10 +541,10 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
-/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`).
- *  LDB 46 l.158-162 */
+/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il le peut (`peutDissiper`).
+ *  LDB 46 l.158-162 ; DPG 34 l.361 */
 function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
-  return knowsCastingSkill(ctx.active, incantationArcane().skill, catalogueDuSelecteur(ctx)) ? dispellableSpellsOn(ctx.battle.combatants) : [];
+  return peutDissiper(ctx.active, catalogueDuSelecteur(ctx), true) ? dispellableSpellsOn(ctx.battle.combatants) : [];
 }
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */

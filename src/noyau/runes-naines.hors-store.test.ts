@@ -1,19 +1,27 @@
 /** Les runes naines d'arme et d'armure du catalogue, une par famille d'effet, jouées par le noyau. DPG 34 l.11-173 ;
  *  MDG 06 l.249-255 ; LRCC 71 l.27 ; EER 010 l.541 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { sourcesDArmureA } from '../engine/armourBypass';
 import { blessuresReconciliees, effectiveChar } from '../engine/characteristics';
-import { initiativeEnCombat, resolveMelee, type AttackResult } from '../engine/combat';
+import { defenseTargetMods, initiativeEnCombat, resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { combatTestPenalty, COND, drDesEtats, hasCondition, poserLEtat } from '../engine/conditions';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
+import { isWeatherWarded } from '../engine/exposure';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { damageArmour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { damageArmour, deviatableArmourAt, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { evaluateMissile } from '../engine/magic';
+import { applyFall } from '../engine/movement';
+import { applyOps, type OpsCtx } from '../engine/ops';
 import { fearSourceFor } from '../engine/psychology';
 import { lignesDAttaqueDeLObjet } from '../engine/qualities/dispatch';
 import { effectiveTalents } from '../engine/talentsPossedes';
-import type { Combatant, HitLocation, ItemInstance } from '../engine/types';
+import { drFixe } from '../engine/tests.testkit';
+import { montantDe, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
@@ -213,5 +221,102 @@ describe('les runes d’une armure en gromril', () => {
       const perdues = (rune?: string) => attaquer(porteur(grave('rapiere')), avecHeaume('heaume-en-gromril', rune), 11, 'tete').woundsLost!;
       expect(perdues()).toBeGreaterThan(perdues('rune-maitresse-de-gromril'));
     });
+  });
+});
+
+describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %s', (coeur) => {
+  const sous = catalogueAvec({}, { regles: {}, coeur });
+  const ctx = (location?: HitLocation): OpsCtx => ({ catalogue: sous, auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([], { ensuite: 5 }), ...(location ? { location } : {}) });
+  const coup = (a: Combatant, c: Combatant, jets: number[], defense: 'aucune' | 'parade' | 'esquive' = 'aucune', location: HitLocation = 'corps'): AttackResult =>
+    resolveMelee(a, c, a.weapons[0], desEnSuite(jets, { ensuite: 50 }), { defense, location }, sous);
+  const arme = (id: string, rune?: string, n = 1, reste: Partial<Combatant> = {}): Combatant => porteur(grave(id, rune, n), reste);
+  const enArmure = (rune: string | undefined, n = 1, reste: Partial<Combatant> = {}, ...autres: ItemInstance[]): Combatant =>
+    porteur(grave('epee'), { id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste }, [grave('plastron-en-gromril', rune, n), ...autres]);
+
+  it('Célérité : -30 à la parade de Corps à corps, l’arme de parade fût-elle Rapide ; rien à l’Esquive (DPG 34 l.115)', () => {
+    const cibleDe = (attaquante: Combatant, mode: 'parade' | 'esquive', parade = 'epee') => coup(attaquante, arme(parade, undefined, 1, { id: 'e' }), [12, 50], mode).defenderDetail!.target;
+    const perte = (mode: 'parade' | 'esquive', parade?: string) => cibleDe(arme('epee', 'rune-maitresse-de-celerite'), mode, parade) - cibleDe(arme('epee'), mode, parade);
+    expect([perte('parade'), perte('parade', 'rapiere'), perte('esquive')]).toEqual([-30, -30, 0]);
+  });
+  it('Snorri Spangelhelm : le Test de Corps à corps raté réussit à 0 DR, à l’attaque comme à la parade ; plus de DR en face l’emporte (DPG 34 l.109)', () => {
+    const SNORRI = 'rune-maitresse-de-snorri-spangelhelm';
+    const attaque = (rune?: string) => { const { hit, attackerDetail: d } = coup(arme('epee', rune), cible(), [97]); return [hit, d!.success, d!.sl]; };
+    expect([attaque(), attaque(SNORRI)]).toEqual([[false, false, expect.any(Number)], [true, true, 0]]);
+    const oppose = (def: number) => coup(arme('epee', SNORRI), arme('epee', undefined, 1, { id: 'e' }), [97, def], 'parade').hit;
+    expect([oppose(12), oppose(98)]).toEqual([false, true]);
+    const paradeur = (rune?: string) => arme('epee', rune, 1, { id: 'e', skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }] as Combatant['skills'] });
+    const parade = (rune: string | undefined, mode: 'parade' | 'esquive') => coup(arme('epee'), paradeur(rune), [12, 97], mode).defenderDetail!.success;
+    expect([parade(undefined, 'parade'), parade(SNORRI, 'parade'), parade(SNORRI, 'esquive')]).toEqual([false, true, false]);
+  });
+  it('Force : en Charge, le coup de mêlée gagne par rune les PA de la Localisation la mieux protégée (DPG 34 l.125)', () => {
+    const degats = (rune: string | undefined, n: number, chargedThisTurn: boolean) => coup(enArmure(rune, n, { chargedThisTurn }), cible(), [12]).damage!;
+    const pa = Math.max(...Object.values(enArmure(undefined).armour!));
+    expect(pa).toBeGreaterThan(0);
+    expect([[1, true], [2, true], [3, true], [3, false]].map(([n, charge]) => degats('rune-de-force', n as number, charge as boolean) - degats(undefined, 1, charge as boolean))).toEqual([pa, 2 * pa, 3 * pa, 0]);
+  });
+  it('Résistance : +10 par rune pour opposer une attaque de mêlée, parade ou Esquive, non un tir (DPG 34 l.143)', () => {
+    const total = (n: number, mode: 'parade' | 'esquive', contre: string) => {
+      const c = enArmure(n ? 'rune-de-resistance' : undefined, n);
+      const attaquante = porteur(grave(contre), { loadouts: [{ id: 'main', main: contre }] as Combatant['loadouts'] }).weapons[0];
+      return defenseTargetMods(c, mode, undefined, c.weapons[0], attaquante, sous).mods.reduce((s, m) => s + montantDe(m), 0);
+    };
+    const gain = (n: number, mode: 'parade' | 'esquive', contre = 'epee') => total(n, mode, contre) - total(0, mode, contre);
+    expect([gain(1, 'parade'), gain(2, 'esquive'), gain(3, 'parade'), gain(3, 'esquive', 'arc')]).toEqual([10, 20, 30, 0]);
+  });
+  it('Rempart : -2 Dégâts par rune au tir et au Sort, non à la mêlée ni à l’Invocation ; à 0 Dégât, aucune Blessure (DPG 34 l.149)', () => {
+    const nu = { characteristics: { 'capacite-de-combat': 60, endurance: 0 } as Combatant['characteristics'] };
+    const parTir = (n: number, force = 60) => {
+      const a = porteur(grave('epee'), { characteristics: { 'capacite-de-tir': 60, force } as Combatant['characteristics'] });
+      const arc = { label: 'Arc', type: 'distance', range: 50, damage: { plusBF: true, flat: 0 }, qualities: [] } as never;
+      return resolveRanged(() => undefined, a, enArmure(n ? 'rune-de-rempart' : undefined, n, nu), arc, desEnSuite([9], { ensuite: 50 }), 4, 'jambeG', undefined, undefined, 2, false, undefined, undefined, false, sous).woundsLost!;
+    };
+    const parSort = (id: string, n: number) => evaluateMissile(cible(), enArmure(n ? 'rune-de-rempart' : undefined, n, nu), { ...entreeDe('spells', id, sous)!, damage: 10 } as never, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, 'jambeG', 0, sous).woundsLost!;
+    const enMelee = (n: number) => coup(arme('epee'), enArmure(n ? 'rune-de-rempart' : undefined, n, nu), [12]).woundsLost!;
+    const ecart = (lire: (n: number) => number) => [1, 2, 3].map((n) => lire(0) - lire(n));
+    expect([ecart(parTir), ecart((n) => parSort('carreau', n)), ecart((n) => parSort('tempete-de-glace', n)), ecart(enMelee)]).toEqual([[2, 4, 6], [2, 4, 6], [0, 0, 0], [0, 0, 0]]);
+    expect(parTir(0, 0)).toBeGreaterThan(0);
+    expect(parTir(3, 0)).toBe(0);
+  });
+  it('Acier : 10 Blessures au plus à chaque fois, du coup comme de la chute (DPG 34 l.173)', () => {
+    const ACIER = 'rune-maitresse-d-acier';
+    const fort = () => arme('epee', undefined, 1, { characteristics: { 'capacite-de-combat': 60, force: 200 } as Combatant['characteristics'] });
+    const parCoup = (rune?: string) => coup(fort(), enArmure(rune), [12]).woundsLost!;
+    const parChute = (rune?: string) => { let n = 0; applyFall(enArmure(rune), 12, 10, (b) => { n = b; }, sous); return n; };
+    const parOp = (rune?: string) => { const c = enArmure(rune); applyOps(c, [{ op: 'wounds', amount: 25, ignoreTB: true, ignoreAP: true }], ctx()); return 60 - c.wounds.current; };
+    expect([parCoup(ACIER), parChute(ACIER), parOp(ACIER)]).toEqual([10, 10, 10]);
+    expect(Math.min(parCoup(), parChute(), parOp())).toBeGreaterThan(10);
+  });
+  it.each([['corps', []], ['tete', ['heaume-en-gromril']]] as const)('Gromril : rien n’abîme ni ne perce ses PA (%s), ce qui ignore l’armure les ignore (DPG 34 l.167)', (loc, autres) => {
+    const GROMRIL = 'rune-maitresse-de-gromril';
+    const c = (rune?: string) => enArmure(rune, 1, {}, ...autres.map((id) => grave(id)));
+    const pa = (x: Combatant) => x.armour![loc];
+    const uses = (x: Combatant) => { const avant = pa(x); damageArmour(x, loc, sous); return avant - pa(x); };
+    expect([uses(c()), uses(c(GROMRIL))]).toEqual([1, 0]);
+    expect([deviatableArmourAt(c(), loc, sous), deviatableArmourAt(c(GROMRIL), loc, sous)]).toEqual([true, false]);
+    const perdues = (x: Combatant, rune?: string, n = 1) => coup(arme('epee', rune, n), x, [12], 'aucune', loc).woundsLost!;
+    const perce = (x: Combatant) => perdues(x, 'rune-de-tranchant', 1) - perdues(x);
+    expect([perce(c()), perce(c(GROMRIL))]).toEqual([2, 0]);
+    const ignorant = (x: Combatant, ignoreAP: boolean) => { applyOps(x, [{ op: 'wounds', amount: 20, ignoreTB: true, ignoreAP }], ctx(loc)); return 60 - x.wounds.current; };
+    expect([ignorant(c(GROMRIL), true), ignorant(c(GROMRIL), false)]).toEqual([20, 20 - pa(c(GROMRIL))]);
+  });
+  it('Fournaise : ni En flammes ni chaleur, et 4 Dégâts de feu de moins (DPG 34 l.201)', () => {
+    const c = (rune?: string) => porteur(grave('amulette', rune), { wounds: blessuresDeBase(60) });
+    const FOURNAISE = 'rune-de-la-fournaise';
+    const flambe = (x: Combatant) => { poserLEtat(x, COND.enFlammes, 2, sous, { auteur: null }); return hasCondition(x, COND.enFlammes); };
+    expect([flambe(c()), flambe(c(FOURNAISE))]).toEqual([true, false]);
+    expect([c(), c(FOURNAISE)].map((x) => (['chaleur', 'froid'] as const).map((v) => isWeatherWarded(x, v, sous)))).toEqual([[false, false], [true, false]]);
+    const perdues = (x: Combatant, amount: number, type?: string) => { applyOps(x, [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true, ...(type ? { typeDeDegats: { id: type } } : {}) } as never], ctx()); return 60 - x.wounds.current; };
+    expect([perdues(c(), 9, 'feu'), perdues(c(FOURNAISE), 9, 'feu'), perdues(c(FOURNAISE), 3, 'feu'), perdues(c(FOURNAISE), 9)]).toEqual([9, 5, 0, 9]);
+  });
+  it('Inlassable : un pion d’Exténué ignoré au premier Niveau de plus que ses Niveaux, l’État demeurant (DPG 21 l.187)', () => {
+    const malus = (times: number, pions: number) => {
+      const x = porteur(grave('epee'), { talents: times ? [{ talentId: 'inlassable', times }] : [] });
+      poserLEtat(x, COND.extenue, pions, sous);
+      return [combatTestPenalty(x, { skill: 'corps-a-corps' }, sous) + drDesEtats(x, { skill: 'corps-a-corps' }, sous).reduce((n, l) => n + l.dr, 0), x.conditions[0].value];
+    };
+    const [un] = malus(0, 1);
+    expect(un).toBeLessThan(0);
+    const quatre = malus(0, 4)[0];
+    expect([malus(1, 4), malus(2, 4), malus(1, 2), malus(3, 4)]).toEqual([[quatre / 2, 4], [quatre / 4, 4], [0, 2], [0, 4]]);
   });
 });

@@ -283,6 +283,8 @@ export interface PendingTest extends CibleMesuree {
   contexte?: ContexteDeTest;
   /** Menace à laquelle le Test résiste (`FlowTest.menace`). CRB 021 l.105 */
   menace?: MenaceId;
+  /** Groupes de l'interlocuteur (`FlowTest.vsGroups`). DPG 34 l.249 */
+  vsGroups?: readonly string[];
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
@@ -427,6 +429,8 @@ export type PendingAttack = {
   withhold?: boolean;
   /** La feinte, déclarée AVANT le jet (`feinteDuCoupEnAttente`). CRB 021 l.262 */
   feinte?: boolean;
+  /** Le dé que l'arme impose au tir, déclaré AVANT le jet (`tirImposeEnAttente`, `PendingBase.deImpose`). DPG 34 l.437 */
+  deImpose?: number;
   /** « Empoignade » (LDB 14 l.159) : déclarée AVANT le lancer pour toucher — sur une touche, « au lieu
    *  d'infliger des Dégâts », pose l'Empoignade (les deux) + l'État *Empêtré* (cible), sans Dégâts. MAINS
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
@@ -1063,6 +1067,8 @@ export interface QueueDuCoup {
   elanAvantLaTouche?: true;
   /** Ceux de l'échange qui l'ont évité par le Destin : leur Maladresse ne se joue pas. LDB 17 l.32 */
   evitePar?: readonly string[];
+  /** Le choix d'annuler la Maladresse du temps `depuis` est fait (`maladresseAAnnuler`). DPG 34 l.383 */
+  maladresseDecidee?: true;
 }
 
 /** CE QUE LE DÉ D'UNE CASSE D'ARME RE-JOUE (#1508 T3b-4) — union par SITE DE REPRISE, patron
@@ -1412,8 +1418,10 @@ export interface NaissanceEnCours {
   recus?: ChoixDeNaissance['recus'];
 }
 
-/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 */
-export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
+/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, seul au dé que son objet impose (`imposeLeDe`), seul
+ *  en inversant son Test au lieu de celui du lanceur (`incantationAdverse`), s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 ;
+ *  DPG 34 l.219, l.237 */
+export type CounterDeclaration = 'solo' | 'imposer' | 'inverser' | 'soutenu' | 'passer';
 
 /** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré ; `soutient` : le
  *  jeteur que cet aidant assiste (`assiste`), sans pouvoir contrer lui-même. LDB 46 l.156, l.162 ; ADE3 71 l.11 */

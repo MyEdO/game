@@ -26,7 +26,16 @@ import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
 import { libelleDElan } from '../../engine/elan';
-import { humanizeFlow, humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, flowMuet } from './humanize';
+import {
+  humanizeFlow,
+  humanizeFlowSentence,
+  humanizeOp,
+  humanizeCondition,
+  dureeDeLaFeuille,
+  coutAvantageTexte,
+  flowMuet,
+  humanizeInversionPassive,
+} from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
  *  jamais comme « modificateur continu ». Filtrés ici pour ne pas doublonner avec `careerGrantSection`. */
@@ -37,7 +46,7 @@ const CAREER_GRANT_OPS = new Set<GameOp['op']>(['grantCareerSkill', 'grantCareer
 export function passiveSection(ops: GameOp[] | undefined, title: string = t('codex.describe.modificateursPassifs'), cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   const mods = (ops ?? []).filter((o) => !CAREER_GRANT_OPS.has(o.op));
   if (!mods.length) return null;
-  return { title, layout: 'list', rows: opRows(mods, undefined, cat) };
+  return { title, layout: 'list', rows: mods.flatMap((o): CodexRow[] => (o.op === 'grantReverseToken' ? [{ t: 'text', text: humanizeInversionPassive(o, cat) }] : opRows([o], undefined, cat))) };
 }
 
 /** Références du Codex aux Compétences et Talents octroyés. LDB 10 l.467, l.745 */

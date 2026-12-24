@@ -155,6 +155,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
     case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
     case 'imparfaiteMineureIgnoree': return { op: 'imparfaiteMineureIgnoree' };
+    case 'dissipeParForceMentale': return { op: 'dissipeParForceMentale' };
+    case 'dissipationSansPortee': return { op: 'dissipationSansPortee' };
+    case 'imposeLeDe': return { op: 'imposeLeDe', de: 1, test: 'dissipation' };
+    case 'maladresseEvitable': return { op: 'maladresseEvitable' };
     case 'ventsSurLesSorts': return { op: 'ventsSurLesSorts', radiusMeters: 10 };
     case 'blessuresContreDR': return { op: 'blessuresContreDR', plafond: 1 };
     case 'incomingSpellDRMod': return { op: 'incomingSpellDRMod', amount: -1 };
@@ -324,7 +328,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'weaponRollMod': return { op: 'weaponRollMod', phase: 'attaque', drMod: -1 };
     case 'weaponDamageMod': return { op: 'weaponDamageMod', mode: 'maxUnits' };
     case 'armourPierce': return { op: 'armourPierce', amount: 1 };
-    case 'multiplieLesBlessures': return { op: 'multiplieLesBlessures', facteur: 2, envers: { id: '' } };
+    case 'multiplieLesBlessures': return { op: 'multiplieLesBlessures', facteur: 2 };
+    case 'confereDesQualites': return { op: 'confereDesQualites', qualites: [{ id: '' }] };
     case 'critOnRoll': return { op: 'critOnRoll', mod: 10, equals: 0 };
     case 'spendAdvantage': return { op: 'spendAdvantage', amount: 1 };
     case 'rollThreshold': return { op: 'rollThreshold', sides: 10, thresholds: [] };

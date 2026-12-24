@@ -140,6 +140,16 @@ describe('Exposition et privations au cœur 5e', () => {
     expect(solde(porteur(), 'agilite')).toBe(0);
   });
 
+  it.each([['chaleur', false], ['froid', true]] as const)('une protection contre la seule chaleur, péril de %s : mort %s (DPG 34 l.201)', (volet, mort) => {
+    const h = heros();
+    const { get, porteur } = installer(h);
+    const t = get().gameTime;
+    applyExposureFailure(h, 3, d10(deMax), volet, t, catalogue);
+    h.activeEffects!.push({ label: 'Fournaise', bonus: 0, passive: [{ op: 'weatherWard', volet: 'chaleur' }], duration: { scale: 'clock', until: t + 600 } });
+    get().avancerLHorloge(180);
+    expect(!!porteur().dead).toBe(mort);
+  });
+
   it('la faim et la soif cumulent leurs Désavantages sans baisser le profil', () => {
     const h = heros();
     h.hunger = { days: 2, tests: 1, failures: 1 };

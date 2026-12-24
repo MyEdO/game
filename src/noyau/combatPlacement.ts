@@ -26,6 +26,7 @@ import { chebyshev } from '../engine/grid';
 import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testerLaTraverseeDeZone } from './combat/triggeredTest';
+import { franchirLesAuras } from './combat/entreeDansLAura';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
 import { mountOf } from './mount';
@@ -205,8 +206,10 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
  *  `condition` posé par `onCross`, `ref = ctx.caster ?? target` — LDB 48 l.749 : « qui utilise VOTRE
  *  Force Mentale », pas celle du traverseur) ; le référent EST le mover uniquement quand `casterId` est
  *  absent/introuvable dans la bataille (cf. `applyTriggeredTestBranch`/`CascadeStepMeta.casterId` pour
- *  le threading identique côté cascade héros — même fallback, même réf). */
-export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
+ *  le threading identique côté cascade héros — même fallback, même réf).
+ *  Les auras où ce déplacement fait entrer se jouent d'abord (`franchirLesAuras`), depuis la case `depart`. */
+export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[]): void {
+  franchirLesAuras(get, set, mover, depart, path);
   const battle = get().battle;
   if (!battle?.zones?.length || !path.length) return;
   const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);

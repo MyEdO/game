@@ -67,7 +67,7 @@ describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () =
   const genre = (id: string, champs: object = {}) => ({ id, type: 'artefacts', label: id, source, ...champs });
   const avec = catalogueDeTest({
     'books.json': [SUPPLEMENT],
-    'artefacts.json': [genre('genre-ordinaire'), genre('genre-runique', { runique: { supports: { groupes: ['base'] } } })] as never,
+    'artefacts.json': [genre('genre-ordinaire'), genre('genre-runique', { runique: { supports: { groupes: ['base'] } } }), genre('genre-a-rayon', { runique: { supports: { groupes: ['base'] }, rayonMeters: 6 } })] as never,
     'talents.json': [{ id: 'talent-7464', type: 'talents', label: 'Talent', max: 1, desc: '', source }] as never,
     'traits.json': [{ id: 'peur-7464', type: 'traits', label: 'Peur', desc: '', source, capabilities: { psychType: 'peur' } }, { id: 'vol-7464', type: 'traits', label: 'Vol', desc: '', source }] as never,
   });
@@ -76,6 +76,7 @@ describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () =
     return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
   };
   const PASSIF = { op: 'weaponRollMod', phase: 'attaque', flatMod: 10 };
+  const AURA = { op: 'aura', passive: [{ op: 'testMod', amount: 10 }] };
   const runique = { artefacts: ['genre-runique'], capabilities: { objetMagique: true } };
   it.each<[string, object, string[]]>([
     ['une rune d’un genre runique', { ...runique, rune: { dr: 10 } }, []],
@@ -92,6 +93,11 @@ describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () =
     ['une clause au troisième exemplaire d’une Qualité répétable', { selonLObjet: [{ exemplaires: 3, passive: [PASSIF] }], capabilities: { repetable: true } }, []],
     ['une clause au troisième exemplaire d’une Qualité qui ne se répète pas', { selonLObjet: [{ exemplaires: 3, passive: [PASSIF] }] }, ['0.selonLObjet.0.exemplaires']],
     ['une clause sans objet ni exemplaires', { selonLObjet: [{ passive: [PASSIF] }] }, ['0.selonLObjet.0']],
+    ['une aura au rayon de son genre', { ...runique, artefacts: ['genre-a-rayon'], rune: { dr: 10 }, passive: [{ ...AURA, rayonRunique: 1 }] }, []],
+    ['une aura au rayon d’un genre qui n’en a pas', { ...runique, rune: { dr: 10 }, passive: [{ ...AURA, rayonRunique: 1 }] }, ['0.passive']],
+    ['une aura au rayon runique, d’une Qualité sans genre', { passive: [{ ...AURA, rayonRunique: 1 }] }, ['0.passive']],
+    ['une aura à la Caractéristique du porteur', { passive: [{ ...AURA, rangeChar: 'endurance' }] }, []],
+    ['une aura sans portée', { passive: [AURA] }, ['0.passive.0.rangeMeters']],
     ['un Talent qui s’ajoute en passif', { passive: [{ op: 'grantTalent', talent: { id: 'talent-7464' }, sAjoute: true }] }, []],
     ['une Peur qui s’ajoute', { passive: [{ op: 'grantTrait', trait: { id: 'peur-7464', value: 1 }, sAjoute: true }] }, []],
     ['un autre Trait qui s’ajoute', { passive: [{ op: 'grantTrait', trait: { id: 'vol-7464' }, sAjoute: true }] }, ['0.passive.0.sAjoute']],

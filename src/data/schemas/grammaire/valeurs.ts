@@ -175,6 +175,8 @@ export const contexteDeTestSchema = enumNomme({
   contraction: 'pour éviter de contracter une maladie',
   document: 'face à un document présenté',
   contact: 'pour toucher un adversaire',
+  /** DPG 34 l.143 */
+  oppositionDeMelee: 'pour opposer une attaque de Corps à corps',
 } satisfies Record<ContexteDeTest, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */
@@ -1896,16 +1898,23 @@ export const periodeDeDoseSchema = enumNomme({
 });
 
 /** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
-export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour' });
+export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', /** DPG 34 l.201 */ toujours: 'à chaque fois' });
 
-/** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 */
-export const rechargeSchema = nommerChamps(z.strictObject({
+/** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 ; DPG 34 l.219, l.383, l.437 */
+export const rechargeSchema = z.union([nommerChamps(z.strictObject({
   usages: z.int().min(1).optional(),
   heures: z.int().min(1),
 }), {
   usages: { label: 'Usages', hint: 'Nombre d’usages par période ; un seul par défaut' },
   heures: { label: 'Période (heures)', hint: 'Durée que met un usage à se récupérer' },
-});
+}), nommerChamps(z.strictObject({
+  usages: z.int().min(1).optional(),
+  aventure: z.literal(true),
+}), {
+  usages: { label: 'Usages', hint: 'Nombre d’usages par aventure ; un seul par défaut' },
+  aventure: { label: 'Par aventure' },
+})]);
+
 /** `ExposureKind` (`src/engine/exposure.ts`). LDB 18 l.326-334 ; CRB 037 l.55-59 */
 export const genreDExpositionSchema = enumNomme({ chaleur: 'Chaleur', froid: 'Froid' });
 

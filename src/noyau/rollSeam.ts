@@ -67,7 +67,7 @@ import {
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
-import { contexteDuJet, type VainqueurOppose } from '../engine/tests';
+import { contexteDuJet, type ContexteDuJet, type VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -2155,14 +2155,14 @@ export function pushHost(get: Get, set: Set, spec: Declaree<HostSpec>): void {
  * DEV : la violation THROW (le jet silencieux se voit au premier passage) ; en PROD elle se journalise
  * en `console.error` et le jet est rendu quand même — jamais casser une partie en cours.
  *
- * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`/`modifier` : la
+ * `teste` : ce que le Test teste et son contexte, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`/`modifier` : la
  * forme de `rollTest` (`engine/tests.ts`), passés tels quels ; `support` : le soutien de `value`, son aide au `5e`
  * (`SupportDetail.avantage`).
  */
 export function rollSansPilote(
   get: Get,
   actor: Combatant | undefined,
-  teste: CeQueTeste,
+  { contexte, psych, menace, vsGroups, ...teste }: CeQueTeste & ContexteDuJet,
   value: number,
   difficulty: Difficulty,
   rng: RNG,
@@ -2175,5 +2175,5 @@ export function rollSansPilote(
     console.error(msg);
     if (import.meta.env?.DEV) throw new Error(msg);
   }
-  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy, catalogueDu(get()), support?.avantage);
+  return rollTest({ porteur: actor?.id ?? null, teste: teste as CeQueTeste, ...contexteDuJet({ contexte, psych, menace, vsGroups }) }, value, difficulty, rng, modifier, policy, catalogueDu(get()), support?.avantage);
 }

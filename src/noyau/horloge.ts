@@ -180,7 +180,7 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   // L'entretien du jour précède le prochain Test d'Exposition, même à heure égale.
   let fin = borne;
   for (const h of groupe) {
-    if (isWeatherWarded(h)) {
+    if (isWeatherWarded(h, def.exposure, s.catalogue)) {
       delete h.attenteExposee;
       for (const e of h.activeEffects ?? []) {
         if (e.weatherImmune && e.duration.scale === 'clock' && e.duration.until > s.gameTime) fin = Math.min(fin, e.duration.until);

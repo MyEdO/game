@@ -42,7 +42,7 @@ import { battleRng } from './battleRng';
 import {
   activeCombatant,
   ouvrirLaRecharge,
-  etapeDeDissipation,
+  ouvertureDeLaDissipation,
   etapeDeFocalisation,
   etapeDeFrenesie,
   entrerEnFrenesieSansTest,
@@ -89,6 +89,7 @@ import {
   overcastTargetCandidates,
   overcastReset,
   attackWeaponOf,
+  tirImposeEnAttente,
   victimeDuCoup,
   applyWail,
   spellSightOf,
@@ -210,8 +211,7 @@ import {
   reserveAEvacuer,
   isMagicMissile,
   castAfterCrit,
-  incantationArcane,
-  knowsCastingSkill,
+  peutDissiper,
 } from '../engine/magic';
 import { type OvercastAxis } from '../engine/overcast';
 import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
@@ -1308,7 +1308,7 @@ export function createCombatSlice(get: Get, set: Set) {
       displaceSmaller(get, geom); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
       for (const c of corps) get().orienterSelonLeChemin(c.id, path);
       for (const c of corps) bus.emit(EVT.ANIM_MOVE, { id: c.id, path });
-      applyZoneCrossings(get, set, active, path ?? [{ ...dest }]); // Mur de feu & co (L11) : traverser coûte
+      applyZoneCrossings(get, set, active, fromPos, path ?? [{ ...dest }]); // Mur de feu & co (L11) : traverser coûte
       journaliserLEscalade(get, active, path);
       noteApproachMove(active, fromPos); // LDB 21 l.27 — événement EN ATTENTE : scellé à l'Action ou à la fin du tour
       // Mouvement décomposable : cumule le coût du segment ; reste en mode neutre → le joueur peut
@@ -2529,7 +2529,7 @@ export function createCombatSlice(get: Get, set: Set) {
      *  aucune ressource : c'est un choix d'écran, annulable gratuitement. */
     designerLeSupport: (carrierId: string | null) => set({ dispelCarrierId: carrierId }),
     /** Dissipe le Sort permanent `spellId` que porte `porteurId` (LDB 46 l.158-160), pour l'Action de `lanceurId` et des
-     *  participants de son Test de groupe (`etapeDeDissipation`) : en combat comme hors combat (#461). Action RÉPÉTÉE
+     *  participants de son Test de groupe (`ouvertureDeLaDissipation`) : en combat comme hors combat (#461). Action RÉPÉTÉE
      *  chaque Round en combat ; le DR cumule sur le `dispel` de chaque participant jusqu'au NI. */
     dissiperLeSort: (lanceurId: string, spellId: string, porteurId: string) => {
       const s = get();
@@ -2542,10 +2542,10 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refuseParSonEntree(get, set, 'dissipation', lanceur, battle)) return;
       } else if (refuseSi(get, set, () => refusHorsDEtatDAgir(lanceur, s.catalogue))) return;
       // LDB 46 l.160 ; LDB 09 l.30
-      if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
+      if (!peutDissiper(lanceur, s.catalogue, true)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
       const target = dispellableSpellsOn([...acteursEnJeu(s)]).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
-      const step = etapeDeDissipation(get, lanceur, target);
+      const step = ouvertureDeLaDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
       // Le paramètre est choisi : le panneau borné qui l'a servi n'a plus lieu d'être.
       set({ dispelCarrierId: null });
@@ -2715,7 +2715,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       arme: (uid) => {
         const pa = get().pendingAttack;
         const weaponUid = uid ?? undefined;
-        if (pa) set({ pendingAttack: { ...pa, weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
+        if (pa) set({ pendingAttack: { ...pa, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
       },
       atoutOptionnel: (id) => {
         const { pendingAttack: pa, battle, scene } = get();
@@ -2735,11 +2735,16 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, a) : undefined;
         if (on && !paire) return;
         const weaponUid = paire && on ? paire.principale.uid : pa.weaponUid;
-        set({ pendingAttack: { ...pa, dualMode: on, weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
+        set({ pendingAttack: { ...pa, dualMode: on, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
       },
       sansLaCorde: attaque('harpoonRopeCut'),
       retenirSesCoups: attaque('withhold'),
       feinte: attaque('feinte'),
+      imposerLeDe: (on) => {
+        const pa = get().pendingAttack;
+        const deImpose = on ? tirImposeEnAttente(get())?.op.de : undefined;
+        if (pa) set({ pendingAttack: { ...pa, deImpose } });
+      },
       empoigner: attaque('grapple'),
       localisationDuCritique: (loc) => {
         const s = get();

@@ -172,6 +172,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   // VDM #734 : la variante révisée de Concocter ne touche aucune `CombatFeature` (elle republie
   // `desc`/`source`/`test`) — la forme effective reste sans capacité de combat dans les deux modes.
   'concocter': { off: undefined, on: undefined },
+  'resistance-a-la-magie': { off: undefined, on: undefined },
 };
 
 describe('provenance 4 — CombatFeature effective sous REPLACE, identique à la fusion d’avant (#564)', () => {

@@ -15,6 +15,7 @@ import {
   sangleDeBouclierSchema,
   polariteSchema,
   specsSourceSchema,
+  rechargeSchema,
 } from '../grammaire/valeurs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
@@ -29,6 +30,7 @@ import {
   severiteDesCritiquesSchema,
   voleeSchema,
 } from '../grammaire/objetMagique';
+import type { OpPassive } from '../grammaire/mecanique';
 import { runeSchema } from '../grammaire/fabrication';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { visiereSchema } from '../grammaire/casque';
@@ -69,8 +71,6 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   incidentSurDoublePair: z.boolean().optional(),
   /** Portée par une arme, ce qu'elle inflige ; par une armure, ce qui frappe où elle est portée. CRB 086 l.304 ; ADE II 04 l.364 */
   critiqueAuPlusBas: z.boolean().optional(),
-  /** ADE II 04 l.248 */
-  critiqueInversible: z.boolean().optional(),
   /** ADE II 04 l.287 */
   volee: voleeSchema.optional(),
   /** ADE II 04 l.269 */
@@ -151,6 +151,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   ram: z.boolean().optional(),
   /** Incassable : insensible aux dégâts et à la destruction. */
   unbreakable: z.boolean().optional(),
+  /** DPG 34 l.167 */
+  paIrreductibles: z.boolean().optional(),
   /** Attaques magiques, lues par `estMagique`. LRCC 21 l.19 ; LDB 85 l.134 */
   magic: z.boolean().optional(),
   /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
@@ -176,7 +178,6 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
   incidentSurDoublePair: { label: 'Incident de Tir sur double pair', hint: 'Seul un jet raté sur un double pair cause un Incident de Tir' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
-  critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
   echelonAuDessus: { label: 'Un Échelon de Statut au-dessus', hint: 'Aux Tests de ces Compétences, l’interlocuteur traite le porteur comme s’il était d’un Échelon au-dessus du sien' },
   magazine: { label: 'Chargeur' },
@@ -217,6 +218,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   siege: { label: 'Siège' },
   ram: { label: 'Éperonnage' },
   unbreakable: { label: 'Incassable' },
+  paIrreductibles: { label: 'PA irréductibles', hint: 'Ni un Talent ni un Atout de l’attaquant ne réduisent les PA de la pièce ; ce qui ignore toute l’armure les ignore' },
   magic: { label: 'Attaques magiques' },
   objetMagique: { label: 'Objet magique' },
   repetable: { label: 'Peut être pris plusieurs fois' },
@@ -261,6 +263,8 @@ const doc = document(
     agit: porteeDeLaQualiteSchema.optional(),
     /** La magie de l'objet ne s'éveille que sous cette Condition (`synchroniserLaMagieDesObjets`). ADE II 04 l.159-161, l.167 */
     magieSi: conditionDeMagieSchema.optional(),
+    /** `Recharge` (`src/engine/recharge.ts`), multipliée par les exemplaires de la Qualité sur l'objet. DPG 34 l.219, l.383, l.437 ; LSS 09 l.59 */
+    recharge: rechargeSchema.optional(),
     /** ADE II 04 l.172 */
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
@@ -289,6 +293,7 @@ const doc = document(
     exclut: { label: 'Qualités exclues', hint: 'Un objet qui en a une ne peut pas recevoir la Qualité' },
     agit: { label: 'Agit', hint: 'Vide : l’objet porté ou tenu ; au fourreau : l’arme rangée comprise ; au sac : où que le porteur l’ait' },
     magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
+    recharge: { label: 'Recharge', hint: 'Usages du pouvoir de la Qualité par période ou par aventure, pour chacun de ses exemplaires sur l’objet' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
     liberation: { label: 'Libération', hint: 'La table tirée quand le porteur libère ce que l’objet retient ; la Qualité quitte l’objet' },
@@ -330,6 +335,9 @@ const doc = document(
           });
           if (rune?.majeure && capabilities?.repetable)
             ctx.addIssue({ code: 'custom', path: ['capabilities', 'repetable'], message: `Qualité « ${v.id} » : une rune maîtresse ne se répète pas sur un objet.` });
+          const passifs = [v, ...(selonLObjet ?? [])].flatMap((d) => (d as { passive?: OpPassive[] }).passive ?? []);
+          if (passifs.some((op) => op.op === 'aura' && op.rayonRunique) && !artefacts?.every((id) => entreeDe('artefacts', id, genres())?.runique?.rayonMeters))
+            ctx.addIssue({ code: 'custom', path: ['passive'], message: `Qualité « ${v.id} » : une aura au rayon du genre runique exige que chacun de ses genres en ait un.` });
           const conferees = [
             { path: ['confere'], refs: confere }, ...(selonLObjet ?? []).map((c, i) => ({ path: ['selonLObjet', i, 'confere'], refs: c.confere })),
           ];

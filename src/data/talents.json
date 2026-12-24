@@ -4110,7 +4110,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4194,7 +4195,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4270,7 +4272,8 @@
     ],
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4347,7 +4350,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4430,7 +4434,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4531,7 +4536,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4626,7 +4632,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4703,7 +4710,8 @@
     },
     "aura": {
       "rangeMeters": 8,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "sourceUnique": true,
       "passive": [
         {
@@ -4762,7 +4770,7 @@
       "page": 79
     },
     "codexOnly": true,
-    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `chacun`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
+    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `porteurCompris`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
   },
   {
     "id": "ergoteur",
@@ -10643,6 +10651,22 @@
         "op": "incomingSpellDRMod",
         "amount": -2
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "resistance-a-la-magie-dissipe"
+        },
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -2
+          },
+          {
+            "op": "dissipeParForceMentale"
+          }
+        ]
+      }
     ]
   },
   {
@@ -14544,6 +14568,29 @@
       "page": 81,
       "note": "DPG 21 l.87"
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rangeChar": "force-mentale",
+        "affects": "allies",
+        "porteurCompris": true,
+        "siEngage": true,
+        "passive": [
+          {
+            "op": "confereDesQualites",
+            "qualites": [
+              {
+                "id": "perforante"
+              }
+            ],
+            "genre": "melee",
+            "armureSiDeja": {
+              "nonMetal": 1
+            }
+          }
+        ]
+      }
+    ],
     "races": [
       "nain"
     ]
@@ -14584,6 +14631,17 @@
       "page": 82,
       "note": "DPG 21 l.139"
     },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "menace": "magie"
+      },
+      {
+        "op": "grantReverseToken",
+        "characteristic": "force-mentale",
+        "contexte": "dissipation"
+      }
+    ],
     "races": [
       "nain"
     ]
@@ -14695,6 +14753,16 @@
     },
     "races": [
       "nain"
+    ],
+    "passive": [
+      {
+        "op": "ignoreStatePenalties",
+        "etats": [
+          "extenue"
+        ],
+        "pions": 1,
+        "pionsEnPlus": 1
+      }
     ]
   }
 ]

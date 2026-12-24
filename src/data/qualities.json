@@ -4267,9 +4267,15 @@
       "note": "ADE II 04 l.248"
     },
     "capabilities": {
-      "objetMagique": true,
-      "critiqueInversible": true
+      "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true
+      }
+    ],
     "artefacts": [
       "arme"
     ]
@@ -5024,6 +5030,19 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "confereDesQualites",
+        "qualites": [
+          {
+            "id": "percutante"
+          }
+        ],
+        "envers": {
+          "id": "peau-verte"
+        }
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -8333,6 +8352,25 @@
     "capabilities": {
       "objetMagique": true
     },
+    "specsSource": "ciblesPsy",
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "inversion": true,
+        "envers": {
+          "id": "$arg"
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true,
+        "envers": {
+          "id": "$arg"
+        }
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -8375,7 +8413,14 @@
     "rune": {
       "dr": 22,
       "majeure": true
-    }
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "testRate",
+        "reussiteANul": true
+      }
+    ]
   },
   {
     "id": "rune-maitresse-de-celerite",
@@ -8411,7 +8456,19 @@
     "rune": {
       "dr": 20,
       "majeure": true
-    }
+    },
+    "confere": [
+      {
+        "id": "rapide"
+      }
+    ],
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "paradeAdverse",
+        "flatMod": -30
+      }
+    ]
   },
   {
     "id": "rune-de-force",
@@ -8447,7 +8504,14 @@
     ],
     "rune": {
       "dr": 14
-    }
+    },
+    "passive": [
+      {
+        "op": "weaponDamageMod",
+        "plusPA": "melee",
+        "chargeGated": true
+      }
+    ]
   },
   {
     "id": "rune-de-robustesse",
@@ -8569,7 +8633,14 @@
     ],
     "rune": {
       "dr": 12
-    }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "contexte": "oppositionDeMelee"
+      }
+    ]
   },
   {
     "id": "rune-de-rempart",
@@ -8605,7 +8676,16 @@
     ],
     "rune": {
       "dr": 12
-    }
+    },
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 2,
+        "coupNulSansBlessure": true,
+        "contre": "distanceOuSort"
+      }
+    ]
   },
   {
     "id": "rune-maitresse-d-inflexibilite",
@@ -8688,7 +8768,9 @@
       "objetMagique": true,
       "beats": [
         "points-faibles"
-      ]
+      ],
+      "unbreakable": true,
+      "paIrreductibles": true
     },
     "artefacts": [
       "rune-d-armure"
@@ -8732,7 +8814,14 @@
     "rune": {
       "dr": 20,
       "majeure": true
-    }
+    },
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "plafond",
+        "blessures": 10
+      }
+    ]
   },
   {
     "id": "rune-de-pierre",
@@ -8809,6 +8898,19 @@
       "objetMagique": true,
       "repetable": true
     },
+    "selonLObjet": [
+      {
+        "exemplaires": 3,
+        "passive": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "infravision"
+            }
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "talisman-runique"
     ],
@@ -8930,7 +9032,29 @@
     ],
     "rune": {
       "dr": 10
-    }
+    },
+    "passive": [
+      {
+        "op": "premierEvite",
+        "quoi": "etat",
+        "etat": {
+          "id": "en-flammes"
+        },
+        "periode": "toujours"
+      },
+      {
+        "op": "weatherWard",
+        "volet": "chaleur"
+      },
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 4,
+        "typeDeDegats": {
+          "id": "feu"
+        }
+      }
+    ]
   },
   {
     "id": "rune-de-chance",
@@ -9066,6 +9190,16 @@
     ],
     "rune": {
       "dr": 10
+    },
+    "passive": [
+      {
+        "op": "imposeLeDe",
+        "de": 1,
+        "test": "dissipation"
+      }
+    ],
+    "recharge": {
+      "aventure": true
     }
   },
   {
@@ -9102,7 +9236,89 @@
     ],
     "rune": {
       "dr": 10
-    }
+    },
+    "selonLObjet": [
+      {
+        "exemplaires": 1,
+        "exemplairesMax": 1,
+        "effects": [
+          {
+            "trigger": "onSortDissipe",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true,
+                    "sort": "dissipe",
+                    "rounds": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "exemplaires": 2,
+        "exemplairesMax": 2,
+        "effects": [
+          {
+            "trigger": "onSortDissipe",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true,
+                    "sort": "dissipe",
+                    "hours": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "exemplaires": 3,
+        "effects": [
+          {
+            "trigger": "onSortDissipe",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true,
+                    "sort": "dissipe",
+                    "weeks": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-de-garde",
@@ -9175,6 +9391,12 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "incantationAdverse": "enVue"
+      }
+    ],
     "artefacts": [
       "talisman-runique"
     ],
@@ -9247,6 +9469,35 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "skill": {
+          "id": "charme"
+        },
+        "groupes": [
+          "nain"
+        ]
+      },
+      {
+        "op": "grantReverseToken",
+        "skill": {
+          "id": "intimidation"
+        },
+        "groupes": [
+          "nain"
+        ]
+      },
+      {
+        "op": "grantReverseToken",
+        "skill": {
+          "id": "commandement"
+        },
+        "groupes": [
+          "nain"
+        ]
+      }
+    ],
     "artefacts": [
       "talisman-runique"
     ],
@@ -9397,7 +9648,21 @@
     ],
     "rune": {
       "dr": 8
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "ennemis",
+        "passive": [
+          {
+            "op": "sentinelle",
+            "tailleMin": "petite",
+            "bruyante": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-de-bataille",
@@ -9428,51 +9693,39 @@
       "objetMagique": true,
       "repetable": true
     },
-    "effects": [
+    "passive": [
       {
-        "trigger": "onCombatStart",
-        "on": {
-          "near": "soi",
-          "radiusMeters": 6,
-          "centreCompris": true
-        },
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "all",
-            "of": [
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
               {
-                "kind": "has",
-                "who": "target",
-                "what": "group",
-                "ref": {
-                  "id": "nain"
-                }
-              },
-              {
-                "kind": "not",
-                "of": {
-                  "kind": "relation",
-                  "who": "target",
-                  "is": "adversaire"
+                "trigger": "onCombatStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "gainAdvantage",
+                        "amount": 1
+                      }
+                    ]
+                  }
                 }
               }
             ]
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "gainAdvantage",
-                  "amount": 1
-                }
-              ]
-            }
           }
-        }
+        ]
       }
     ],
     "artefacts": [
@@ -9511,6 +9764,24 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": 10,
+            "contexte": "psych"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -9602,7 +9873,24 @@
     ],
     "rune": {
       "dr": 8
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "ennemis",
+        "onlyGroups": [
+          "$arg"
+        ],
+        "passive": [
+          {
+            "op": "sentinelle",
+            "tailleMin": "minuscule"
+          }
+        ]
+      }
+    ],
+    "specsSource": "groupesDAppartenance"
   },
   {
     "id": "rune-de-verrouillage",
@@ -9748,6 +10036,25 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "force-mentale",
+            "amount": 10,
+            "contexte": "dissipation"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -9834,53 +10141,60 @@
       "objetMagique": true,
       "repetable": true
     },
-    "effects": [
+    "passive": [
       {
-        "trigger": "onRoundStart",
-        "on": {
-          "near": "soi",
-          "radiusMeters": 6,
-          "centreCompris": true
-        },
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "any",
-            "of": [
+        "op": "aura",
+        "rayonRunique": 1,
+        "onlyGroups": [
+          "skaven",
+          "rats"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
               {
-                "kind": "has",
-                "who": "target",
-                "what": "group",
-                "ref": {
-                  "id": "skaven"
+                "trigger": "onTurnStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 2,
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
                 }
               },
               {
-                "kind": "has",
-                "who": "target",
-                "what": "group",
-                "ref": {
-                  "id": "rats"
+                "trigger": "onEntreeDansLAura",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 2,
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
                 }
               }
             ]
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 2,
-                  "ignoreTB": true,
-                  "ignoreAP": true
-                }
-              ]
-            }
           }
-        }
+        ]
       }
     ],
     "artefacts": [
@@ -9926,6 +10240,34 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "avantageCompte",
+            "amount": 2,
+            "envers": {
+              "id": "demon"
+            }
+          },
+          {
+            "op": "grantReverseToken",
+            "menace": "corruption"
+          },
+          {
+            "op": "grantReverseToken",
+            "menace": "mutation"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -9962,6 +10304,25 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": 1,
+            "unite": "desavantage"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -9998,6 +10359,23 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "grantReverseToken",
+            "incantationAdverse": "contreLePorteur"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -10034,51 +10412,39 @@
     "capabilities": {
       "objetMagique": true
     },
-    "effects": [
+    "passive": [
       {
-        "trigger": "onCombatStart",
-        "on": {
-          "near": "soi",
-          "radiusMeters": 12,
-          "centreCompris": true
-        },
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "all",
-            "of": [
+        "op": "aura",
+        "rayonRunique": 2,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
               {
-                "kind": "has",
-                "who": "target",
-                "what": "group",
-                "ref": {
-                  "id": "nain"
-                }
-              },
-              {
-                "kind": "not",
-                "of": {
-                  "kind": "relation",
-                  "who": "target",
-                  "is": "adversaire"
+                "trigger": "onCombatStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "gainAdvantage",
+                        "amount": 1
+                      }
+                    ]
+                  }
                 }
               }
             ]
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "gainAdvantage",
-                  "amount": 1
-                }
-              ]
-            }
           }
-        }
+        ]
       }
     ],
     "artefacts": [
@@ -10117,6 +10483,27 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "grantReverseToken",
+            "characteristic": "force-mentale",
+            "contexte": "dissipation"
+          },
+          {
+            "op": "dissipationSansPortee"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -10260,6 +10647,14 @@
     ],
     "rune": {
       "dr": 10
+    },
+    "passive": [
+      {
+        "op": "maladresseEvitable"
+      }
+    ],
+    "recharge": {
+      "aventure": true
     }
   },
   {
@@ -10369,6 +10764,14 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "flatMod": 20,
+        "envers": "enVol"
+      }
+    ],
     "artefacts": [
       "rune-d-ingenierie"
     ],
@@ -10410,7 +10813,41 @@
     ],
     "rune": {
       "dr": 14
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "affects": "servants",
+        "onlyGroups": [
+          "nain"
+        ],
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCombatStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "gainAdvantage",
+                        "amount": 1,
+                        "tantQuAuPoste": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-du-vaillant",
@@ -10446,7 +10883,23 @@
     ],
     "rune": {
       "dr": 10
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "affects": "servants",
+        "onlyGroups": [
+          "nain"
+        ],
+        "passive": [
+          {
+            "op": "charMod",
+            "characteristic": "force-mentale",
+            "mod": 10
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-maitresse-de-defense",
@@ -10482,7 +10935,21 @@
     "rune": {
       "dr": 20,
       "majeure": true
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "affects": "servants",
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": -30,
+            "rangee": "couvert"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-maitresse-de-dissimulation",
@@ -10590,6 +11057,16 @@
     "rune": {
       "dr": 22,
       "majeure": true
+    },
+    "passive": [
+      {
+        "op": "imposeLeDe",
+        "de": 1,
+        "test": "tirCritique"
+      }
+    ],
+    "recharge": {
+      "aventure": true
     }
   },
   {
@@ -10657,6 +11134,14 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 4,
+        "coupNulSansBlessure": true
+      }
+    ],
     "artefacts": [
       "rune-d-armure"
     ],
@@ -10692,6 +11177,24 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "inversion": true,
+        "envers": {
+          "id": "geants"
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true,
+        "envers": {
+          "id": "geants"
+        }
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -10727,6 +11230,13 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "multiplieLesBlessures",
+        "facteur": 2,
+        "plus": 4
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -10767,7 +11277,60 @@
     ],
     "rune": {
       "majeure": true
-    }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": {
+          "near": "soi",
+          "radiusMeters": {
+            "times": {
+              "of": {
+                "charOf": "endurance"
+              },
+              "factor": 2
+            }
+          }
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "adversaire"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "immunitePsychologique",
+                  "who": "target"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "rune-de-parade",
@@ -10798,6 +11361,13 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "paradeDuDefenseur",
+        "inversion": true
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -10831,6 +11401,24 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "inversion": true,
+        "envers": {
+          "id": "gobelins-et-snotlings"
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true,
+        "envers": {
+          "id": "gobelins-et-snotlings"
+        }
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],

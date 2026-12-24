@@ -158,7 +158,7 @@ describe('les zones', () => {
       combatants: [e], order: ['e'], baseOrder: ['e'], turn: 0, round: 1, reachable: new Map(), log: [], over: null,
       zones: [zone(mur, { onCross: [{ op: 'condition', id: { id: 'empoisonne' } }] }), zone(mur, { crossTest: { characteristic: 'agilite', difficulty: 'intermediaire' } })],
     } as unknown as BattleState });
-    applyZoneCrossings(banc.getState, banc.setState, banc.getState().battle!.combatants[0], [en(3, 5), en(7, 5)].map((p) => ({ ...p, z: 1, h: 0.2 })));
+    applyZoneCrossings(banc.getState, banc.setState, banc.getState().battle!.combatants[0], en(3, 5), [en(3, 5), en(7, 5)].map((p) => ({ ...p, z: 1, h: 0.2 })));
     draineEtapes(banc.getState, 20, poseSurDeNonTombe(4));
     const { combatants, log } = banc.getState().battle!;
     expect(hasCondition(combatants[0], 'empoisonne')).toBe(true);
