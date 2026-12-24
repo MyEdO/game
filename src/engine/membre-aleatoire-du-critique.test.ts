@@ -11,10 +11,10 @@ import { desDuTest } from './dice.testkit';
 
 const source = { book: 'livre-des-temoins' };
 const cat = catalogueDeTest({
-  'localisation.json': { ...LOCALISATION_DU_COMBAT, personnage: { shapes: {
+  'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: {
     humanoide: [{ min: 1, max: 10, loc: 'brasG' }, { min: 11, max: 20, loc: 'brasD' }, { min: 21, max: 100, loc: 'corps' }],
     serpent: [{ min: 1, max: 100, loc: 'corps' }],
-  } } },
+  } },
   'stakes.json': [{ id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure',
     template: 'Résoudre le Critique.', form: 'descripteur', entryFromSource: true, source }],
   'criticals.json': [{

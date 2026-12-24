@@ -43,7 +43,7 @@ export function navalTraitsDe(vehicleId: string | undefined, upgrades: NavalTrai
 }
 
 /** Réfs navales EFFECTIVES d'une COQUE en jeu (`Combatant` : combat, manœuvre, Critiques, spawn). PUR. */
-export function hullNavalTraits(hull: Combatant, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
+export function hullNavalTraits(hull: Pick<Combatant, 'creatureId' | 'upgrades'>, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
   return navalTraitsDe(hull.creatureId, hull.upgrades, cat);
 }
 

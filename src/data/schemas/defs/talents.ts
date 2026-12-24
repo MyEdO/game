@@ -161,7 +161,7 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     passive: {
       label: 'Effets passifs',
-      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent' } },
+      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent', ouvrirDesTalents: 'talent' } },
     },
     aura: { label: 'Aura', hint: 'Effets passifs que le Talent projette autour de son porteur' },
     combat: {

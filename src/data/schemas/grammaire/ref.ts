@@ -94,7 +94,7 @@ export const TYPES = {
   navalTrait: { espace: 'naval-traits.json', catalogue: 'traits navals' },
   // PORT du catalogue naval : `MapPlace.port.ref` résout AU PARSE, toutes les réfs mortes nommées.
   navalPort: { espace: 'naval-ports.json', catalogue: 'ports' },
-  shipStation: { espace: 'ship-stations.json', catalogue: 'postes de navire' },
+  station: { espace: 'stations.json', catalogue: 'stations à bord' },
   crewRole: { espace: 'crew-roles.json', catalogue: 'rôles d’équipage' },
   crewTestType: { espace: 'crew-test-types.json#types', catalogue: 'types de Test d’équipage' },
   table: { espace: 'tables.json', catalogue: 'tables' },
@@ -130,7 +130,7 @@ export const TYPES = {
   steamBreakdown: { espace: 'steam-breakdown.json#entries', catalogue: 'pannes de navire à vapeur' },
   // MDG 13 l.475-499, l.514-537 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
-  fallHeightTable: { espace: 'ship-criticals.json#tablesDeChute', catalogue: 'tables de hauteur de chute' },
+  fallHeightTable: { espace: 'tables-de-coque.json#[navire].tablesDeChute', catalogue: 'tables de hauteur de chute' },
   // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjury`) et l'op `sequelleDeMonte` résolvent AU PARSE.
   incidentDeMonte: { espace: 'incidents-monture.json#entries', catalogue: 'incidents de monte' },
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
@@ -192,6 +192,12 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  // MDG 12 l.131-133 ; MDG 13 l.17-19 ; #7491
+  propulsion: { espace: 'propulsions.json', catalogue: 'propulsions' },
+  // MSRC 07 l.11-17 ; MDG 13 l.9 ; #7491
+  localisationDeCoque: { espace: 'localisations-de-coque.json', catalogue: 'localisations de coque' },
+  tableDeCoque: { espace: 'tables-de-coque.json', catalogue: 'tables de coque' },
+  voieDeDeplacement: { espace: 'voies-de-deplacement.json', catalogue: 'voies de déplacement' },
   // EDOC 08 l.25 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
   // MyEdO/game#7489

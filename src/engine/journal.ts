@@ -2,6 +2,7 @@ import type { IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
+import type { Condition } from './flowCore';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
@@ -21,7 +22,6 @@ import type {
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
-import type { Condition } from './flowCore';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
@@ -30,7 +30,7 @@ import type { Money, Status } from './money';
 import type { RaisonSansObjet } from './ops';
 import type { PeriodeDeDose } from './consumables';
 import type { Distance, TravelMode } from './travel';
-import type { MilieuDeNavigation } from './shipBuild';
+import type { ProcedureDeVoie } from './coque';
 import type { Allure } from './mountTravel';
 import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
@@ -459,6 +459,9 @@ export type RaisonDuRefus =
   | { motif: 'nonTentable'; qui: NomDeDonnee | null; quoi: QuoiRefuse }
   | { motif: 'reparationNonTentable'; reparation: 'greement' | 'breche' }
   | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: NomDeDonnee }
+  | { motif: 'manoeuvreFermee'; manoeuvre: NomDeDonnee; condition: Condition }
+  /** `minute` : celle de `gameTime` où elle rouvre. */
+  | { motif: 'manoeuvreEnDelai'; manoeuvre: NomDeDonnee; minute: number }
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'rachatFerme'; rouvre: number }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
@@ -938,8 +941,8 @@ export const entreeDePiste = (piste: Piste): EntreeDuJournal => ({ sorte: 'piste
  *  la durée d'une traversée rapide. MDG 15 l.21-37 */
 export type MoyenDuDepart =
   | { mode: TravelMode; allure?: Allure }
-  | { navire: Designe; eaux: Extract<MilieuDeNavigation, 'fluvial'> }
-  | { navire: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number };
+  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number };
 
 /** Un jalon de flux, par flux et moment fermés ; lieux, navires, armées, joueurs et rescapés désignés, une Scène de bataille
  *  par sa donnée, les nombres bruts. Corruption : LDB 19 l.29 ; LDB 19 l.70 */
@@ -957,8 +960,8 @@ export type JalonDeFlux =
   /** LDB 51 l.215 */
   | { flux: 'voyage'; moment: 'retard' }
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
-  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<MilieuDeNavigation, 'fluvial'> }
-  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }
   | { flux: 'voyage'; moment: 'naufrage' }
   | { flux: 'naufrage'; moment: 'ouverture' }
   | { flux: 'naufrage'; moment: 'cloture'; rescapes: readonly Designe[]; rivage: Designe }

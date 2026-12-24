@@ -82,6 +82,9 @@ export type VerdictGeste = { mobile: Combatant; case: Pt } | { refus: RaisonDuRe
 /** Geste accordé : le mobile, sa case, et le monde où il se joue — `battle` nul hors combat. */
 export type GesteOuvert = { mobile: Combatant; case: Pt; scene: Scene; battle: BattleState | null };
 
+/** Le geste d'arête exige d'être à pied : ni monté, ni à bord. */
+const PIED_A_TERRE = { motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } } as const satisfies RaisonDuRefus;
+
 /** Le motif d'un plan de franchissement refusé (`fallMove.ts:RefusFranchissement`). */
 const REFUS_FRANCHISSEMENT = {
   'non-adjacente': 'caseNonVoisine',
@@ -114,7 +117,7 @@ export function gesteDArete(s: Jeu): GesteOuvert | { refus: RaisonDuRefus } {
     : battle ? porteurDeCombat(s, battle) : { refus: { motif: 'niExplorationNiCombat' } };
   if ('refus' in v) return v;
   // LDB 14 l.179 ; CRB 032 l.53 ; #2205
-  if (isRider(v.mobile) || isMount(v.mobile)) return { refus: { motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } } };
+  if (isRider(v.mobile) || isMount(v.mobile)) return { refus: PIED_A_TERRE };
   return { ...v, scene, battle };
 }
 

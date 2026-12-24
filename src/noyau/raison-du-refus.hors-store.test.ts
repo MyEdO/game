@@ -310,6 +310,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   rencontreInconnue: [{ id: 'absent' }],
   adversaireAttendu: [{ id: 'absent' }],
   adversaireSansEmplacement: [{ id: 'absent' }],
+  manoeuvreFermee: [{ manoeuvre: DAGUE, condition: { kind: 'has', who: 'caster', what: 'arme', ref: { id: 'dague' } } }, { manoeuvre: DAGUE, condition: { kind: 'engaged' } }],
+  manoeuvreEnDelai: [{ manoeuvre: DAGUE, minute: 720 }],
   regleOptionnelleInconnue: [{ id: 'absent' }],
   ficheInconnue: [{ id: 'absent' }],
   pretireInconnu: [{ id: 'absent' }],
@@ -767,12 +769,12 @@ describe('les refus du tour, de l’Empoignade et de l’attaque rendent leur ra
     const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 } });
     poserLeCombat(banc, [heros, ennemi], heros.id);
     const battle = banc.getState().battle!;
-    const libre = [refusActionDepensee(battle), refusSetDejaChange(battle), refusEngage(battle.combatants, heros), refusDEmpoignade(battle, heros, ennemi, undefined)];
+    const libre = [refusActionDepensee(battle), refusSetDejaChange(battle), refusEngage(battle.combatants, heros), refusDEmpoignade(null, battle, heros, ennemi, undefined)];
     setEngaged(heros, ennemi);
     heros.freeAttacksThisTurn = { [cleDeLaPriseResolue(ennemi)]: 1 };
     expect([libre, [
       refusActionDepensee({ acted: true }), refusSetDejaChange({ loadoutSwapped: true }), refusEngage(battle.combatants, heros),
-      refusDEmpoignade(battle, heros, ennemi, undefined), refusDuPrixDeLEmpoignade(battle, heros, ennemi, undefined),
+      refusDEmpoignade(null, battle, heros, ennemi, undefined), refusDuPrixDeLEmpoignade(null, battle, heros, ennemi, undefined),
     ]]).toEqual([[null, null, null, { motif: 'sansCandidatDuContexte' }], [
       { motif: 'actionSpent' }, { motif: 'loadoutSwapped' }, { motif: 'alreadyEngaged' }, { motif: 'sansCandidatDuContexte' }, { motif: 'grappleResolved' },
     ]]);

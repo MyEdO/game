@@ -1,11 +1,22 @@
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 85. */
 import { z } from 'zod';
-import { attackKindSchema, charKeySchema, enumNomme, sizeCategorySchema, stakeFormSchema, weaponDamageSpecSchema } from '../grammaire/valeurs';
+import {
+  attackKindSchema,
+  charKeySchema,
+  difficultySchema,
+  enumNomme,
+  sizeCategorySchema,
+  stakeFormSchema,
+  weaponDamageSpecSchema,
+} from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
 import { document } from '../grammaire/document';
-import { mecaniqueDe, type triggeredEffectSchema } from '../grammaire/mecanique';
-import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
+import {
+  conditionSurLaVue,
+  effetDeclencheDeManoeuvreSchema,
+} from '../grammaire/mecanique';
+import { flowHasFreeAttack, flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../engine/flowCore';
 import { estNomDOpDuWalkerDeCombat } from '../../../engine/faitsDOp';
 
 export const file = 'maneuvers.json';
@@ -27,17 +38,32 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'ouverte', 'difficulty', 'ciblage', 'mouvement', 'delaiHeures'] as const;
+
+/** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`) et n'accorde de
+ *  frappe que contre chaque adversaire Engagé (`flowHasFreeAttack`). #7491 */
+const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour'];
+
+/** Les sujets que `ouverte` lit en plus de la vue de l'acteur : l'Engagement où son Tour l'a trouvé
+ *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). CRB 115 l.374 */
+const SUJETS_DE_L_OUVERTURE: ReadonlySet<string> = new Set(['engaged']);
 
 const doc = document(
   'maneuvers',
   famille,
   {
     kind: attackKindSchema,
+    ouverte: conditionSurLaVue('Ouverture de la manœuvre', SUJETS_DE_L_OUVERTURE).optional(),
     activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge' }),
     coutEnAvantage: z.number(),
+    /** CRB 115 l.374 */
+    mouvement: enumNomme({ entier: 'Tout le Mouvement du tour' }).optional(),
+    /** CRB 115 l.374 */
+    delaiHeures: z.number().int().positive().optional(),
     modeDAvantage: enumNomme({ fixe: 'Coût fixe', variable: 'Au choix (+1 DR/Av)', tout: 'Tout l’Avantage' }).optional(),
     stat: enumNomme({ 'capacite-de-combat': 'CC (mêlée)', 'capacite-de-tir': 'CT (distance)' }).optional(),
+    /** LDB 85 l.445 ; CRB 115 l.374 */
+    difficulty: difficultySchema.optional(),
     defense: enumNomme({ esquive: 'Esquive', parade: 'Parade', init: 'Initiative', resist: 'Résistance (cible)', auto: 'Meilleure (auto)' }).optional(),
     ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', soi: 'Sur soi' }),
     range: maneuverMeasure.optional(),
@@ -53,7 +79,7 @@ const doc = document(
     ecartDeTailleMin: z.number().int().min(1).optional(),
     subType: ref('weaponGroup').optional(),
     damage: weaponDamageSpecSchema.optional(),
-    effects: z.array<typeof triggeredEffectSchema>(mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).triggeredEffect),
+    effects: z.array(effetDeclencheDeManoeuvreSchema),
     /** ENJEU de l'ENTRÉE (#1117) — ce que la manœuvre met en jeu, COLLÉ à ses `effects` (éditable au
      *  Codex). Rendu par `resolveStake` et PRIORITAIRE sur le gabarit de l’enjeu `combat-manoeuvre-defense`. */
     stake: z.string().optional(),
@@ -61,11 +87,15 @@ const doc = document(
     rendu: ref('rendu').nullable(),
   },
   {
-    kind: { label: 'Type d’attaque', hint: 'Anime et illustre la manœuvre, fixe la Difficulté du jet d’attaquant et la file des attaques gratuites de l’IA' },
+    kind: { label: 'Type d’attaque', hint: 'Anime et illustre la manœuvre, et range la file des attaques gratuites de l’IA' },
+    ouverte: { label: 'Ouverture', hint: 'Condition sur le porteur, « Engagé » jugé au début de son tour ; tant qu’elle est fausse, la manœuvre se montre fermée avec sa raison' },
     activation: { label: 'Activation', hint: 'Action / gratuite / charge' },
     coutEnAvantage: { label: 'Coût en Avantage' },
+    mouvement: { label: 'Mouvement', hint: 'Le Mouvement que la manœuvre prend en plus de son activation' },
+    delaiHeures: { label: 'Délai (heures)', hint: 'Heures de jeu entre deux emplois' },
     modeDAvantage: { label: 'Mode de coût', hint: 'Fixe / variable / tout l’Avantage' },
     stat: { label: 'Caractéristique de test' },
+    difficulty: { label: 'Difficulté', hint: 'Difficulté du Test de l’attaquant, à défaut Intermédiaire' },
     defense: { label: 'Défense opposée' },
     ciblage: { label: 'Ciblage' },
     range: { label: 'Portée' },
@@ -91,16 +121,25 @@ const doc = document(
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; desc?: string; ciblage?: string; effects?: readonly { flow: Flow }[]; variants?: readonly { effects?: readonly { flow: Flow }[] }[] };
-        if (e.ciblage !== 'soi' && [e, ...(e.variants ?? [])].some((x) => x.effects?.some((eff) => flowPorteUneOp(eff.flow, (o) => estNomDOpDuWalkerDeCombat(o.op))))) {
-          ctx.addIssue({ code: 'custom', path: ['effects'], message: `${e.id} : une op du walker de combat ne se joue que d’une manœuvre sur soi (« ciblage: soi »)` });
-        }
+        const e = v as { id: string; desc?: string; activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: readonly { flow: Flow }[]; variants?: readonly { activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: readonly { flow: Flow }[] }[] };
         if (e.desc !== undefined) {
           ctx.addIssue({
             code: 'custom',
             path: ['desc'],
             message: `${e.id} : une manœuvre ne porte AUCUNE prose (#1226) — le verbatim vit sur le Trait qui la projette`,
           });
+        }
+        for (const [path, x] of [[[], e], ...(e.variants ?? []).map((v, i) => [['variants', i], v] as const)] as const) {
+          const [activation, stat, ciblage, effects] = [x.activation ?? e.activation, x.stat ?? e.stat, x.ciblage ?? e.ciblage, x.effects ?? e.effects];
+          if (path.length && x.activation === undefined && x.stat === undefined && x.ciblage === undefined && x.effects === undefined) continue;
+          if (ciblage !== 'soi' && effects?.some((y) => flowPorteUneOp(y.flow, (o) => estNomDOpDuWalkerDeCombat(o.op))))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : une op du walker de combat ne se joue que d’une manœuvre sur soi (« ciblage: soi »)` });
+          if (CIBLAGES_A_PLUSIEURS.includes(ciblage) && effects?.some((y) => isFlowNode(y.flow) && flowJeteParLAuteur(y.flow)))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : \`jeteur\` — l’auteur jette un Test contre une seule cible, jamais sous le ciblage « ${String(ciblage)} ».` });
+          if ((CIBLAGES_A_PLUSIEURS.includes(ciblage) || ciblage === 'soi') && effects?.some((y) => isFlowNode(y.flow) && flowHasFreeAttack(y.flow, true)))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : « grantFreeAttack » oppose l’auteur à une seule cible : sous le ciblage « ${String(ciblage)} », la frappe s’écrit sous « pourChaque ».` });
+          if (activation !== 'action' && stat !== undefined && ciblage === 'melee' && effects?.some((y) => isFlowNode(y.flow) && flowHasFreeAttack(y.flow)))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : « grantFreeAttack » — une attaque gratuite de mêlée (« stat ») est elle-même une frappe et n’en accorde aucune : l’activation est l’Action.` });
         }
       }),
   },

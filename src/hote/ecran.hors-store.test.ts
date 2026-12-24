@@ -160,7 +160,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
           { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
           { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
         ],
-        routes: [{ id: 'vers-b', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+        routes: [{ id: 'vers-b', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
       },
     });
     banc.getState().ensemencerLeTirage(1);

@@ -88390,7 +88390,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88418,7 +88420,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88446,7 +88450,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88474,7 +88480,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88502,7 +88510,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88530,7 +88540,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88558,7 +88570,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88586,7 +88600,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88614,7 +88630,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"

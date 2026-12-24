@@ -262,7 +262,7 @@
           "files": [
             "localisation.json"
           ],
-          "desc": "Tables de localisation d100 (`personnage`/`navire`/`navire-fluvial`)"
+          "desc": "Tables de localisation d100 d'un personnage, par forme du corps (`personnage.shapes`)"
         },
         {
           "files": [
@@ -465,6 +465,18 @@
         },
         {
           "files": [
+            "propulsions.json"
+          ],
+          "desc": "Ce qui meut un véhicule (`competence` de ses Tests de Navigation, prise au `vent`, `colonne` et `localisations` des coups, `forcerLeRythme`, `periodeDeTravail`) ; désigné par `ref('propulsion')` depuis `vehicles.json`, `ship-construction.json` et l'Amélioration qui l'apporte (`naval-traits.json › apporte`)"
+        },
+        {
+          "files": [
+            "voies-de-deplacement.json"
+          ],
+          "desc": "Ce qui porte un trajet et une coque (`procedure` du voyage, `tableDeCoque`, `decor` du paysage) ; désigné par `ref('voieDeDeplacement')` depuis `vehicles.json › voies` et les routes de la carte (`MapRoute.voie`)"
+        },
+        {
+          "files": [
             "profils-de-voyage.json"
           ],
           "desc": "Profils du voyage par Étapes (`modificateurs` : les modificateurs du nombre d'Étapes, sur une Condition du groupe en route ; `parDefaut` : le profil d'une route sans profil déclaré) ; désignés par `ref('profilDeVoyage')` depuis les régions de la carte"
@@ -591,17 +603,24 @@
         },
         {
           "files": [
-            "ship-construction.json",
-            "ship-criticals.json"
+            "ship-construction.json"
           ],
-          "desc": "Construction de navire · critiques de navire"
+          "desc": "Construction de navire"
+        },
+        {
+          "files": [
+            "localisations-de-coque.json",
+            "tables-de-coque.json",
+            "critiques-de-coque.json"
+          ],
+          "desc": "Les coups sur une coque : ses localisations (`frappeEquipage`) ; ses tables (`tirage` de la localisation, `parDefaut`, `critiqueAZero`, `shrapnelHit`, `tablesDeChute`), citées par `voies-de-deplacement.json` et `vehicles.json › tableDeCoque` ; ses Critiques, un document par localisation et par table"
         },
         {
           "files": [
             "crew-roles.json",
             "crew-morale.json",
             "crew-test-types.json",
-            "ship-stations.json"
+            "stations.json"
           ],
           "desc": "Rôles d'équipage · paies et constats du bord qui déplacent la jauge du Moral · types de Test d'équipage · stations à bord"
         },
@@ -630,10 +649,9 @@
         {
           "files": [
             "river-navigation.json",
-            "river-perils.json",
-            "river-criticals.json"
+            "river-perils.json"
           ],
-          "desc": "Navigation · périls · critiques fluviaux"
+          "desc": "Navigation · périls fluviaux"
         }
       ]
     },

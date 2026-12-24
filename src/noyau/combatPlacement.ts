@@ -26,7 +26,8 @@ import { casesDansLaPorteeSansPlancher, chebyshev } from '../engine/grid';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
-import { mountOf } from './mount';
+import { corpsQuiRecule } from './mount';
+import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import { estEntiteDeNavire } from './planDeNavire';
@@ -38,8 +39,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
  *  de la scène, sans la poser ; `bloque` quand elle s'arrête en deçà sans tomber. PUR. LDB 62 l.272-274 ; LDB 15 l.12 */
 export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, cible: Combatant, metres: number, cat: Catalogue): ReturnType<typeof pushAway> & { bloque: boolean } | null {
   const { scene, battle } = etat;
-  // Le couple de la cible recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
-  const target = battle && (mountOf(battle, cible) ?? cible);
+  const target = battle && corpsQuiRecule(battle.combatants, cible);
   if (!scene || !battle || !attacker.pos || !target?.pos) return null;
   const echelle = echelleDe(scene), cases = casesDansLaPorteeSansPlancher(metres, echelle);
   const recul = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelle), target.pos, cases, moveEnv(scene, battle, target, cat), cat);
@@ -61,6 +61,7 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   let moved = false;
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
+    if (vehiculeDeBord(battle.combatants, c)) continue;
     if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
     if (!seChevauchent(scene, mover, c, get().catalogue)) continue; // pas sous l'empreinte du mover
     const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);

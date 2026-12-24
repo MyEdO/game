@@ -590,7 +590,7 @@ export interface FaitDeChute extends FaitSurUneCible {
   genre: 'chute';
   /** Mètres. */
   valeur: number;
-  /** La table de hauteur de chute (`ship-criticals.json#tablesDeChute`). */
+  /** La table de hauteur de chute (`tables-de-coque.json › tablesDeChute`). */
   table?: { id: string };
 }
 

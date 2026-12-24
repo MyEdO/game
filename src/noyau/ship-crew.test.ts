@@ -4,13 +4,17 @@ import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { traumaById } from '../engine/trauma';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { Get } from './flowTypes';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { jaugeDuMoral } from '../engine/crewMorale';
+import {
+  crewRoleValue,
+  jaugeDuMoral,
+} from '../engine/crewMorale';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
-/** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
-const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 // Marin minimal (carac d'instance = Dex → valeur prévisible = Dex + avances), calqué sur crew-roles.test.ts.
 const mk = (id: string, dex: number, skills: { id: string; advances: number; spec?: string }[] = [], shipRole?: string): Combatant =>
@@ -114,6 +118,17 @@ describe('shipMoraleScore — pont campagne → combat', () => {
     };
     expect([101, 100, 51, 50].map((score) => dr(score))).toEqual([1, 0, 0, -1]);
     expect([101, 50].map((score) => dr(score, autre))).toEqual([0, 0]);
+  });
+});
+
+describe('la Compétence d’un rôle sous la propulsion en vigueur (MDG 13 l.17-19 ; MDG 14 l.24-32)', () => {
+  it('le Timonier teste celle de la propulsion ; le Mousse garde son choix de Voile ou de Ramer', () => {
+    const marin = mk('m', 30, [{ id: 'voile', spec: 'cogue', advances: 20 }, { id: 'ramer', advances: 5 }, { id: 'metier', spec: 'ingenieur', advances: 10 }]);
+    const teste = (roleId: string, competence: typeof NAVIGATION) => crewRoleValue(marin, entreeDe('crewRoles', roleId, catalogueDuProcessus())!, competence).used;
+    const chebec = propulsionsDuNavire('chebec-arabien', undefined, 'maritime', catalogueDuProcessus()).find((p) => p.propulsion.id === 'avirons')!.competence;
+    const vapeur = propulsionsDuNavire('cogue', [{ id: 'propulsion-a-vapeur' }], 'maritime', catalogueDuProcessus())[0].competence;
+    expect([NAVIGATION, chebec, vapeur].map((c) => teste('timonier', c))).toEqual([{ id: 'voile', spec: 'cogue' }, { id: 'ramer' }, { id: 'metier', spec: 'ingenieur' }]);
+    expect([NAVIGATION, chebec, vapeur].map((c) => teste('mousse', c)?.id)).toEqual(['voile', 'voile', 'voile']);
   });
 });
 

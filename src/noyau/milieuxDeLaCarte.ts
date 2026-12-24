@@ -12,9 +12,9 @@ import { longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Combatant } from '../engine/types';
-import { milieuDuVoyage } from '../engine/shipBuild';
 import { auCadre, cadreDe, milieuxDe, noeudsDuCadre, ouSeTient, placeById, regionDe, type OuSurLaCarte, type WorldMap } from './worldMap';
 import { trouveDans } from '../engine/milieux';
+import { procedureDeLaVoie } from '../engine/coque';
 import type { ActiviteDuTest } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estUneAgglomeration } from '../engine/croissances';
@@ -42,14 +42,14 @@ const milieuDuMotif = (motif: string, cat: Catalogue): string | undefined => col
 
 /** Le décor où se lit le site `ou` de la carte `carte`, celui de son cadre (`cadreDe`), les nœuds de ce cadre et les points du
  *  site : le lieu, ou le tracé de la route, celle de mer par la mer (`traceDansLaMer`) ; aucun sans décor ni nœud. */
-function dessinDuSite(carte: WorldMap, ou: OuSurLaCarte) {
+function dessinDuSite(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue) {
   const cadre = cadreDe(carte, ou);
   const decor = cadre === null ? carte.decor : carte.regions?.find((r) => r.id === cadre)?.plan?.decor;
   const route = 'lieu' in ou ? undefined : carte.routes.find((r) => r.id === ou.route);
   const noeuds = noeudsDuCadre(carte, cadre);
   const bouts = ('lieu' in ou ? [ou.lieu] : route ? [route.a.id, route.b.id] : []).flatMap((lieu) => noeuds.get(lieu)?.pos ?? []).map(auCadre);
   if (!decor || !bouts.length) return undefined;
-  return { decor, noeuds, points: route?.sea ? traceDansLaMer(decor, bouts[0], bouts[1]) : bouts };
+  return { decor, noeuds, points: procedureDeLaVoie(route?.voie?.id, cat) === 'mer' ? traceDansLaMer(decor, bouts[0], bouts[1]) : bouts };
 }
 
 /** Les milieux de terre du site `ou` de la carte `carte` : ceux que déclare sa région (`milieuxDe`) ; sinon ceux que dessinent,
@@ -58,7 +58,7 @@ function dessinDuSite(carte: WorldMap, ou: OuSurLaCarte) {
  *  route qu'aucune de ces zones ne couvre. MSRC 04 l.61 ; MyEdO/game#7466 */
 function terresDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   const declares = milieuxDe(carte, regionDe(carte, ou));
-  const dessin = !declares.length && carte && ou && dessinDuSite(carte, ou);
+  const dessin = !declares.length && carte && ou && dessinDuSite(carte, ou, cat);
   if (!dessin) return declares;
   const { decor, points } = dessin;
   const touchees = decor.zones.flatMap((z) => {
@@ -88,7 +88,7 @@ const cotesDe = (points: readonly Point[]): { a: Point; b: Point }[] =>
 /** Les milieux d'eau que le décor dessine à la `portee` du site `ou` de la carte `carte` : ceux de ses zones et de ses tracés dont
  *  le trait en est à cette distance (`kmParUnite`) ou dont la zone le touche. LDB 10 l.915 ; MyEdO/game#6808 */
 function eauxDessinees(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue): string[] {
-  const dessin = dessinDuSite(carte, ou);
+  const dessin = dessinDuSite(carte, ou, cat);
   if (!dessin) return [];
   const { decor, noeuds, points } = dessin;
   const echelle = kmParUnite(carte, noeuds);
@@ -106,13 +106,13 @@ function eauxDessinees(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue): strin
   });
 }
 
-/** Les milieux d'eau du site `ou` de la carte `carte` : celui dont la `voie` est l'eau de la route (`MapRoute.sea`,
- *  `MapRoute.river`), ou d'une route qui finit au lieu, et ceux que son décor dessine à portée (`eauxDessinees`). LDB 10 l.915 */
+/** Les milieux d'eau du site `ou` de la carte `carte` : celui dont la `voie` est celle de la route (`MapRoute.voie`),
+ *  ou d'une route qui finit au lieu, et ceux que son décor dessine à portée (`eauxDessinees`). LDB 10 l.915 */
 function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   if (!carte || !ou) return [];
-  const routes = carte.routes.filter((r) => (r.sea || r.river) && ('lieu' in ou ? r.a.id === ou.lieu || r.b.id === ou.lieu : r.id === ou.route));
-  const voies = new Set(routes.map(milieuDuVoyage));
-  return [...new Set([...collectionDuCatalogue('milieux', cat).filter((m) => m.voie && voies.has(m.voie)).map((m) => m.id), ...eauxDessinees(carte, ou, cat)])];
+  const routes = carte.routes.filter((r) => r.voie && ('lieu' in ou ? r.a.id === ou.lieu || r.b.id === ou.lieu : r.id === ou.route));
+  const voies = new Set(routes.map((r) => r.voie?.id));
+  return [...new Set([...collectionDuCatalogue('milieux', cat).filter((m) => m.voie && voies.has(m.voie.id)).map((m) => m.id), ...eauxDessinees(carte, ou, cat)])];
 }
 
 /** Les milieux du site `ou` de la carte `carte` : ceux de sa terre (`terresDuSite`) et de ses eaux (`eauxDuSite`).

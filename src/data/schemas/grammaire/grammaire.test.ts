@@ -731,6 +731,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'factions.json · source',
     'milieux.json · source',
     'profils-de-voyage.json · source',
+    'propulsions.json · source',
+    'voies-de-deplacement.json · source',
     'croissances.json · source',
     'artefacts.json · source',
     'astres.json · source',
@@ -792,11 +794,11 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'pregens.json · source',
     // #4898 — `especesCrb` naît adopté : chacune des espèces adresse son folio du CRB.
     'especesCrb.json · source',
-    // #1657 — `ship-stations` naît adopté : chacune des 5 présences porte le VERBATIM de la
+    // #1657 — `stations` naît adopté : chacune des 5 présences porte le VERBATIM de la
     // clause qui la nomme (MDG 13 l.714/730/751, MDG 12 l.303, MSRC 07 l.94), `desc` est donc exigible
     // dès la création. `source` ne l'est pas au def : c'est déjà l'enveloppe qui refuse une entrée sans
     // `source` NI `maison`.
-    'ship-stations.json · desc',
+    'stations.json · desc',
     // #1715 — les 7 types de bâtiment naissent en donnée : aucun folio n'imprime de catalogue de
     // bâtiments, chaque entrée dit ce qu'elle arbitre (empreinte, couverture, ornement).
     'buildings.json · maison',
@@ -810,6 +812,10 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'sortesDAmbition.json · source',
     // `modeles-de-batiment` : chaque modèle cite sa source.
     'modeles-de-batiment.json · source',
+    // coques (#7491)
+    'critiques-de-coque.json · source',
+    'localisations-de-coque.json · source',
+    'tables-de-coque.json · source',
     // Chaque table d'Imparfaites cite son tableau (LDB 46 ; VDM 02 ; CRB 070).
     'miscast.json · source',
   ];

@@ -372,14 +372,14 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
   if ('metres' in o.hauteur) return { hauteur: o.hauteur.metres };
   const cat = catalogueDu(ctx);
   const table = findFallTable(o.hauteur.table.id, cat);
-  if (!table) throw new Error(`op « fall » : table de hauteur inconnue « ${o.hauteur.table.id} » (tablesDeChute, ship-criticals.json).`);
+  if (!table) throw new Error(`op « fall » : table de hauteur inconnue « ${o.hauteur.table.id} » (tablesDeChute, tables-de-coque.json).`);
   const taille = ctx.hull ? hullShipSize(ctx.hull, cat) : undefined;
   if (!taille) throw new Error(`op « fall » (« ${table.label} ») : aucune Taille de coque au contexte (ctx.hull) — la hauteur se lit par la Taille du bateau (MDG 12 l.122-129).`);
   const bande = table.bandes.find((b) => b.tailles.includes(taille));
   if (!bande) throw new Error(`op « fall » (« ${table.label} ») : aucune bande ne couvre la Taille « ${taille} ».`);
-  const colonne = Object.entries(bande.hauteurs).find(([station]) => station === target.shipStation)?.[1];
+  const colonne = Object.entries(bande.hauteurs).find(([station]) => station === target.station)?.[1];
   const hauteur = colonne === undefined ? undefined : structuredClone(colonne); // #2097
-  if (hauteur === undefined) throw new Error(`op « fall » (« ${table.label} ») : ${target.label} n'a pas de colonne de hauteur pour la station « ${target.shipStation ?? '—'} ».`);
+  if (hauteur === undefined) throw new Error(`op « fall » (« ${table.label} ») : ${target.label} n'a pas de colonne de hauteur pour la station « ${target.station ?? '—'} ».`);
   return { hauteur, table: { id: table.id } };
 }
 

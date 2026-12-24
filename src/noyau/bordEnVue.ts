@@ -9,7 +9,7 @@ import { commerceDOpportunite } from '../engine/seaVoyage';
 import { scoreDuMoral } from '../engine/crewMorale';
 import { vesselNavalTraits } from '../engine/navalTraits';
 import { rationsDeCale } from '../engine/provisions';
-import { shipStationOuverte } from '../engine/shipCritical';
+import { stationOuverte } from '../engine/shipCritical';
 import { encLibreNominale, nomDuNavire } from './carriers';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { Jeu } from './etat';
@@ -46,7 +46,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const v = s.vessel;
   if (!v) return null;
   const traits = vesselNavalTraits(v, cat);
-  const stations = collectionDuCatalogue('shipStations', cat).filter((x) => shipStationOuverte(traits, x.id, cat));
+  const stations = collectionDuCatalogue('stations', cat).filter((x) => stationOuverte(v.vehicleId, traits, x.id, cat));
   const essentiels = (id: string) => collectionDuCatalogue('crewTestTypes', cat).filter((x) => x.essential.id === id).map((x) => dataLabel(x.label, x.id));
   const roles = collectionDuCatalogue('crewRoles', cat).map((r) => ({
     id: r.id, label: r.label, desc: r.desc, icone: r.icon, essentiel: essentiels(r.id),
@@ -54,11 +54,12 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   }));
   const coque = blessuresDeCoqueARestaurer(v, cat);
   const vehicule = coqueDuNavireDeCampagne(s.travelPlan, v);
-  const immobile = vehicule ? avarieImmobilisante(vehicule, cat) : null;
+  const navigation = () => ({ travelPlan: s.travelPlan, vessel: v, catalogue: cat });
+  const immobile = vehicule ? avarieImmobilisante(navigation, vehicule) : null;
   const journee = semaine || !vehicule ? [] : testsDeLaJournee(v.infestation, coque.missing > 0, immobile !== null).flatMap(({ test, enjeu }) => {
     const role = roles.find((r) => r.id === entreeDe('crewTestTypes', test, cat)?.essential.id);
     if (!role) return [];
-    const tenus = shipDefaultRoles(equipageApte(s.party), test, navigationDuNavire(() => ({ travelPlan: s.travelPlan, catalogue: cat }), vehicule), cat);
+    const tenus = shipDefaultRoles(equipageApte(s.party), test, navigationDuNavire(navigation, vehicule), cat);
     return [{ id: test, nom: refLabel('stakes', { id: enjeu }, undefined, cat), icone: role.icone, competence: role.competence, role: role.label, tenants: s.party.filter((h) => tenus.get(h.id) === role.id).map((h) => h.label) }];
   });
   const activites = semaine ? seaActivitiesCatalog(s.pendingSeaActivities?.escale, cat) : [];
@@ -71,7 +72,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
       const regler = (axe: 'activite' | 'investir' | 'cacher') => reglageDuChoixDeFenetre(s, 'activitesEnMer', axe, h.id, cat);
       const choix = semaine ? regler('activite') : null;
       return {
-        id: h.id, nom: h.label, role: h.shipRole, station: h.shipStation,
+        id: h.id, nom: h.label, role: h.shipRole, station: h.station,
         activites: (choix?.valeurs ?? []).map((a) => {
           const def = activites.find((x) => x.id === a.valeur);
           return { ...a, presse: choix?.courant === a.valeur, icone: def?.icon, desc: def?.stake ? texteDesIssues(def.stake) : def?.desc, ...(def ? testDeLActivite(def, cat) : {}) };
