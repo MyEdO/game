@@ -4837,8 +4837,9 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
      *  proposé (étape de CHOIX de fin de Round, skippable) ; IA / cadence auto → JAMAIS exercé (ni décision
      *  silencieuse ni jet caché). */
     optional: z.boolean().optional(),
-    /** Période de l'effet : en Rounds à `onRoundEnd`, comptée depuis la pose de l'État (`ConditionInstance.roundsDepuisLaPose`) et
-     *  lue par `sourcesDEtats` (CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
+    /** Période de l'effet : en Rounds à `onRoundEnd`, comptée depuis la pose de l'État, ou celle de l'État
+     *  que sa porte (`gate`) exige si elle la suit (`ConditionInstance.roundsDepuisLaPose`), et
+     *  lue par `sourcesDEtats` (LDB 16 l.74 ; CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
     tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
   }).superRefine((v, ctx) => {
     const { trigger } = v;

@@ -41,7 +41,7 @@ const documents = {
   })),
 } satisfies LivreDeTest;
 
-function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolean; inconscient?: boolean } = {}) {
+function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolean; inconscient?: boolean; autrePerte?: boolean } = {}) {
   const catalogue = composer(documents, { coeur: '5e', regles: {
     ...SANS_DEROUTE, 'combat-mort-subite': 'off', ...(choix.aa ? { 'combat-aa-blessures': 'aa' } : {}),
   } });
@@ -50,7 +50,7 @@ function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolea
   const h = blesseDeTest(pb, {
     id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, fate: 1, conditions: choix.ennemi ? [] : saigne(),
   });
-  if (choix.inconscient) projeterLesEtats(h, [...h.conditions, { id: 'inconscient', value: 1 }, { id: 'autre-perte', value: 1 }]);
+  if (choix.inconscient) projeterLesEtats(h, [...h.conditions, { id: 'inconscient', value: 1 }, ...(choix.autrePerte ? [{ id: 'autre-perte', value: 1 }] : [])]);
   const autre = combattantDeTest({ id: 'autre', kind: 'heros', pos: { x: 4, y: 3 } });
   if (choix.deux) { autre.wounds.current = 0; projeterLesEtats(autre, saigne()); }
   const e = blesseDeTest(choix.ennemi ? pb : 10, {
@@ -119,14 +119,11 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     expect([actif('h').wounds.current, bataille().round, tests().length]).toEqual([1, 2, 0]);
   });
 
-  it.each([
-    { aa: false, depart: 3, reste: 1 },
-    { aa: true, depart: 3, reste: 3 },
-  ])('Inconscient à PB positifs, Aux Armes $aa : seule la perte des deux pions du CRB reste due', ({ aa, depart, reste }) => {
-    const { avancer, actif, tests, getState } = duel(depart, { aa, inconscient: true });
+  it.each([{ aa: false }, { aa: true }])('Inconscient à PB positifs, Aux Armes $aa : la fin du Round prend la perte de chacun de ses États (AA 07 l.5)', ({ aa }) => {
+    const { avancer, actif, tests, getState } = duel(4, { aa, inconscient: true, autrePerte: true });
     deDeCombat(30);
     avancer();
-    expect([actif('h').wounds.current, tests().length, getState().pendingFateSave]).toEqual([reste, 0, null]);
+    expect([actif('h').wounds.current, tests().length, getState().pendingFateSave]).toEqual([1, 0, null]);
     expect(actif('h').conditions.find((e) => e.id === 'hemorragique')?.value).toBe(2);
   });
 

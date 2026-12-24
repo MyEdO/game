@@ -959,7 +959,7 @@
       "book": "livre-de-base",
       "page": 168
     },
-    "maison": "Inconscient et empoisonné : le Bonus d’Endurance en Rounds se compte depuis la pose de l’État, et le Test de Résistance revient à chaque échéance tant que les deux États durent (LDB 16 l.74 ; même lecture que CRB 042 l.103).",
+    "maison": "Inconscient et empoisonné : le Bonus d’Endurance en Rounds se compte depuis que les deux États sont réunis, et le Test de Résistance revient à chaque échéance tant qu’ils durent (LDB 16 l.74 ; même lecture que CRB 042 l.103).",
     "persistsAfterCombat": true,
     "aLaSortie": [
       {
@@ -1118,7 +1118,7 @@
           "page": 186,
           "note": "CRB 042 l.99-105"
         },
-        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis la pose, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
+        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis que les deux États sont réunis, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
         "passive": [
           {
             "op": "testMod",

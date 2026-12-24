@@ -366,6 +366,12 @@ function pionsDeLaSurcharge(c: Combatant, id: string, pose: PoseDEtat, cat: Cata
   return encumbrancePenalties(c, cat).extenueSupplementaire;
 }
 
+/** L'État `portant` compte-t-il ses Rounds (`roundsDepuisLaPose`) depuis la pose de l'État `id` : la porte d'un de ses
+ *  effets périodiques l'exige. LDB 16 l.74 ; CRB 042 l.103 */
+const compteDepuis = (portant: string, id: string, cat: Catalogue): boolean =>
+  !!entreeDe('etats', portant, cat)?.effects?.some(({ tousLes, flow }) => tousLes != null && flow.kind === 'test'
+    && flow.test.gate?.kind === 'compare' && 'condition' in flow.test.gate.subject && flow.test.gate.subject.condition === id);
+
 /** Les pions que pose `poserEtatSansBascule`, et leurs suites immédiates, versées à `suites`. */
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
@@ -429,6 +435,7 @@ function poserLesPions(
       amorcerLaMortParCritiques(c, cat);
     }
   }
+  if (!existing) for (const x of etats) if (x.roundsDepuisLaPose && compteDepuis(x.id, id, cat)) x.roundsDepuisLaPose = 0; // LDB 16 l.74 ; CRB 042 l.103
   if (pose.critiqueId && !derivedFrom && etatNonCumulable(id, cat)) {
     const inst = existing ?? etats[etats.length - 1];
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
