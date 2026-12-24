@@ -22,6 +22,7 @@ import { estContinue, sceneMetresPerTile, type Echelle } from '../../geometry/gr
 import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, NoeudDeRepartition, PartySelector } from '../../engine/flowCore';
 import type { CastingNumberMod, CastingNumberScope } from '../../engine/castingNumber';
+import { ajouteAuTest } from '../../engine/reverseToken';
 import type { PhenomenonScope } from '../../data/arcanePhenomena';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { graviteSchema } from '../../data/schemas/grammaire/justice';
@@ -789,6 +790,13 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         : o.skill ? refLabel('skills', o.skill, undefined, cat) : o.competenceDeGain ? t('codex.op.jetonDInversion.gain') : o.characteristic ? t('codex.op.jetonDInversion.car', { car: deElide(CHAR_LABELS[o.characteristic]) }) : t('codex.op.jetonDInversion.cible');
       const sort = o.sort ? t('codex.op.jetonDInversion.sort', { sort: refLabel('spells', o.sort, undefined, cat) }) : o.deLaBenediction ? t('codex.op.jetonDInversion.benediction') : '';
       const contexte = `${o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : ''}${sort}`;
+      if (ajouteAuTest(o)) {
+        const nommer = (ids: readonly string[], dataset: 'skills' | 'domains', aChoisir: string) => ids.map((id) => (designeLArgument({ id }) ? aChoisir : refLabel(dataset, { id }, undefined, cat))).join(t('codex.et'));
+        const vise = o.competences ? nommer(o.competences, 'skills', t('codex.op.prochainTest.competenceChoisie')) : quoi;
+        const domaine = !o.domaines ? '' : t('codex.op.prochainTest.domaine', { domaine: nommer(o.domaines, 'domains', t('codex.op.prochainTest.domaineChoisi')) });
+        return [...(o.dr !== undefined ? [t('codex.op.prochainTest.dr', { n: avecSigne(o.dr), quoi: vise, contexte, domaine })] : []),
+          ...(o.de !== undefined ? [t('codex.op.prochainTest.de', { n: avecSigne(o.de), quoi: vise, contexte, domaine })] : [])].join(', ');
+      }
       if (o.sens) {
         return t(o.sens === 'avantage' ? 'codex.op.avantageDeTest' : 'codex.op.desavantageDeTest', {
           quoi, contexte, fois: t(o.illimite ? 'op.inversionIllimitee' : 'op.inversionUneFois'),
@@ -877,7 +885,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const difficulte = libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat));
       return o.trait ? t('codex.op.protectionParFM.trait', { difficulte, trait: refLabel('traits', o.trait, undefined, cat) }) : t('codex.op.protectionParFM', { difficulte });
     }
-    case 'actionSupplementaire': return t('codex.op.actionSupplementaire', { n: o.round });
+    case 'actionSupplementaire': return o.round === undefined ? t('codex.op.actionSupplementaire.auProchainTour') : t('codex.op.actionSupplementaire', { n: o.round });
+    case 'severiteSubie': return t('codex.op.severiteSubie', { n: avecSigne(o.mod) });
+    case 'paliersDeCharge': return o.mod === undefined ? t('codex.op.paliersDeCharge.aucun') : t('codex.op.paliersDeCharge', { n: o.mod, s: plural(o.mod, '', 's') });
     case 'multiplieLesBlessures': return o.envers.id === ARG_TEMPLATE
       ? t('codex.op.multiplieLesBlessures.cible', { n: o.facteur })
       : t('codex.op.multiplieLesBlessures', { n: o.facteur, groupe: refLabel('groups', o.envers, undefined, cat) });

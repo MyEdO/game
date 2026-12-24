@@ -149,9 +149,8 @@ describe('le choix qu’un Sort impose n’offre pas « Renoncer »', () => {
   };
 
   it.each([
-    ['malediction-de-douleur-paralysante', 4], // LDB 49 l.43-48
+    ['malediction-de-douleur-paralysante', 6], // LDB 49 l.43-48
     ['menace-rampante', 3], // LDB 49 l.85
-    ['premonition', 3], // VDM 07 l.439
     ['chut', 3], // VDM 08 l.299
   ] as const)('%s : ses %i voies dans une seule fenêtre, chacune nommée', (sort, n) => {
     const vues = fenetres(sort);

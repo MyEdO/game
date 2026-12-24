@@ -36,7 +36,8 @@
             "kind": "test",
             "test": {
               "characteristic": "initiative",
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "contexte": "empetre"
             },
             "reussite": {
               "kind": "sequence",

@@ -5086,7 +5086,8 @@
         "ops": [
           {
             "op": "maxWeaponHands",
-            "hands": 1
+            "hands": 1,
+            "membreInutilisable": "bras"
           }
         ],
         "awaitingMedicalAid": true,
@@ -5161,7 +5162,8 @@
         "ops": [
           {
             "op": "maxWeaponHands",
-            "hands": 1
+            "hands": 1,
+            "membreInutilisable": "bras"
           }
         ],
         "awaitingMedicalAid": true,
@@ -5694,7 +5696,8 @@
               }
             ]
           }
-        }
+        },
+        "membreInutilisable": "main"
       }
     ],
     "traumas": [],
@@ -5767,7 +5770,8 @@
               }
             ]
           }
-        }
+        },
+        "membreInutilisable": "main"
       }
     ],
     "traumas": [],
@@ -7000,7 +7004,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -7108,7 +7113,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -7540,7 +7546,8 @@
         "ops": [
           {
             "op": "maxWeaponHands",
-            "hands": 1
+            "hands": 1,
+            "membreInutilisable": "bras"
           }
         ],
         "awaitingMedicalAid": true,
@@ -7615,7 +7622,8 @@
         "ops": [
           {
             "op": "maxWeaponHands",
-            "hands": 1
+            "hands": 1,
+            "membreInutilisable": "bras"
           }
         ],
         "awaitingMedicalAid": true,
@@ -10110,7 +10118,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -10160,7 +10169,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -10210,7 +10220,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -12836,7 +12847,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -12911,7 +12923,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -12986,7 +12999,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -13021,7 +13035,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -13305,7 +13320,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -13355,7 +13371,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -13405,7 +13422,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -16500,7 +16518,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -16575,7 +16594,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -16650,7 +16670,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -16685,7 +16706,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -20836,7 +20858,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -20886,7 +20909,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -20936,7 +20960,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -21720,7 +21745,8 @@
         "ops": [
           {
             "op": "maxWeaponHands",
-            "hands": 1
+            "hands": 1,
+            "membreInutilisable": "bras"
           }
         ],
         "awaitingMedicalAid": true,
@@ -21832,7 +21858,8 @@
         "ops": [
           {
             "op": "maxWeaponHands",
-            "hands": 1
+            "hands": 1,
+            "membreInutilisable": "bras"
           }
         ],
         "awaitingMedicalAid": true,
@@ -22382,7 +22409,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -22490,7 +22518,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -23817,7 +23846,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -23867,7 +23897,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],
@@ -23917,7 +23948,8 @@
             "n": 1,
             "sides": 10
           }
-        }
+        },
+        "membreInutilisable": "bras"
       }
     ],
     "traumas": [],

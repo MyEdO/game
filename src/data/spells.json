@@ -6026,7 +6026,7 @@
                         },
                         {
                           "op": "narrative",
-                          "text": "Cautériser : Si elle échoue de -6 DR ou plus, la cible gagne l'État *Inconscient* et est marquée à vie, se réveillant 1d10 heures plus tard."
+                          "text": "Cautériser : est marquée à vie"
                         }
                       ]
                     }
@@ -7372,7 +7372,8 @@
             },
             "difficulty": "intermediaire",
             "label": "La Gueule",
-            "menace": "magie"
+            "menace": "magie",
+            "contexte": "empetre"
           },
           "reussite": {
             "kind": "effet",
@@ -8992,8 +8993,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Plume de plomb : Considéré comme Surchargé de deux paliers supplémentaires"
+                  "op": "paliersDeCharge",
+                  "mod": 2
                 }
               ]
             }
@@ -9009,8 +9010,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Plume de plomb : N'est pas considéré comme Surchargé"
+                  "op": "paliersDeCharge",
+                  "aucun": true
                 }
               ]
             }
@@ -11853,8 +11854,8 @@
               }
             },
             {
-              "id": "bras",
-              "label": "Bras : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement",
+              "id": "bras-gauche",
+              "label": "Bras gauche : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement",
               "flow": {
                 "kind": "effet",
                 "effet": {
@@ -11862,19 +11863,24 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "disarm"
+                      "op": "disarm",
+                      "loc": "brasG"
                     },
                     {
-                      "op": "narrative",
-                      "text": "Malédiction de douleur paralysante : Bras : le bras devient inutilisable, comme s'il avait été amputé (voir page 180)."
+                      "op": "amputer",
+                      "sequels": [
+                        "main-bras-ampute"
+                      ],
+                      "loc": "brasG",
+                      "temporary": true
                     }
                   ]
                 }
               }
             },
             {
-              "id": "jambe",
-              "label": "Jambe : la jambe devient inutilisable, comme si elle avait été amputée (voir page 180)",
+              "id": "bras-droit",
+              "label": "Bras droit : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement",
               "flow": {
                 "kind": "effet",
                 "effet": {
@@ -11882,8 +11888,66 @@
                   "on": "target",
                   "ops": [
                     {
+                      "op": "disarm",
+                      "loc": "brasD"
+                    },
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "main-bras-ampute"
+                      ],
+                      "loc": "brasD",
+                      "temporary": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "jambe-gauche",
+              "label": "Jambe gauche : la jambe devient inutilisable, comme si elle avait été amputée (voir page 180)",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "membre-inferieur-ampute"
+                      ],
+                      "loc": "jambeG",
+                      "temporary": true
+                    },
+                    {
                       "op": "narrative",
-                      "text": "Malédiction de douleur paralysante : Jambe : la jambe devient inutilisable, comme si elle avait été amputée (voir page 180). Si la cible était en train de courir, elle subit un État À Terre et des Dégâts de chute"
+                      "text": "Malédiction de douleur paralysante : Si la cible était en train de courir, elle subit un État À Terre et des Dégâts de chute"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "jambe-droite",
+              "label": "Jambe droite : la jambe devient inutilisable, comme si elle avait été amputée (voir page 180)",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "membre-inferieur-ampute"
+                      ],
+                      "loc": "jambeD",
+                      "temporary": true
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Malédiction de douleur paralysante : Si la cible était en train de courir, elle subit un État À Terre et des Dégâts de chute"
                     }
                   ]
                 }
@@ -12911,8 +12975,7 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "L'appel de Vanhel : Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort."
+                    "op": "actionSupplementaire"
                   }
                 ]
               }
@@ -12939,8 +13002,10 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "L'appel de Vanhel : Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort."
+                    "op": "moveScale",
+                    "num": 2,
+                    "den": 1,
+                    "jusquALaFinDuTourDuPorteur": true
                   }
                 ]
               }
@@ -12973,7 +13038,8 @@
           }
         ]
       }
-    ]
+    ],
+    "maison": "Valeur maison : l’Action ou le Mouvement gratuits se jouent au prochain Tour de la cible (LDB 50 l.81)."
   },
   {
     "id": "reanimation",
@@ -23612,8 +23678,10 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Intention inspirée : Vous investissez de lucidité et de détermination une cible qui obtient +2 DR aux Tests pour résister au Charme et à l'Intimidation."
+                    "op": "testMod",
+                    "amount": 2,
+                    "unite": "dr",
+                    "contexte": "influence"
                   }
                 ]
               }
@@ -23628,8 +23696,10 @@
           "on": "target",
           "ops": [
             {
-              "op": "narrative",
-              "text": "Intention inspirée : Vous investissez de lucidité et de détermination une cible qui obtient +2 DR aux Tests pour résister au Charme et à l'Intimidation."
+              "op": "testMod",
+              "amount": 2,
+              "unite": "dr",
+              "contexte": "influence"
             }
           ]
         }
@@ -23868,7 +23938,8 @@
               "id": "esquive"
             },
             "difficulty": "intermediaire",
-            "menace": "magie"
+            "menace": "magie",
+            "contexte": "empetre"
           },
           "reussite": {
             "kind": "sequence",
@@ -25284,8 +25355,11 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Méthode essai-erreur : Choisissez une Compétence à améliorer au moment de l'incantation. Votre cible peut recevoir un bonus de +2 DR la prochaine fois qu'elle s'en sert."
+                      "op": "grantReverseToken",
+                      "competences": [
+                        "$arg"
+                      ],
+                      "dr": 2
                     }
                   ]
                 }
@@ -25484,8 +25558,17 @@
                           "on": "target",
                           "ops": [
                             {
-                              "op": "narrative",
-                              "text": "Réfraction prismatique de Habermas : Vous pouvez choisir une couleur de magie qui devient un fluide aethyrique en très petite quantité et qui ajoute +1 DR à un seul Test d'Incantation du Domaine qui y est lié. Le fluide aethyrique s'évapore au bout de 2 rounds s'il n'est pas utilisé."
+                              "op": "grantReverseToken",
+                              "skill": {
+                                "id": "langue",
+                                "spec": "magick"
+                              },
+                              "contexte": "incantation",
+                              "domaines": [
+                                "$arg"
+                              ],
+                              "dr": 1,
+                              "durationRounds": 2
                             }
                           ]
                         }
@@ -28270,8 +28353,11 @@
               }
             },
             {
-              "id": "lancer",
-              "label": "Modifier un prochain lancer de dés de + ou − 10",
+              "id": "lancer-moins",
+              "label": "Modifier un prochain lancer de dés de − 10",
+              "parmi": {
+                "de": "competences"
+              },
               "flow": {
                 "kind": "effet",
                 "effet": {
@@ -28279,8 +28365,34 @@
                   "on": "caster",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Prémonition : Modifier un prochain lancer de dés de + ou − 10. Vous devez être très précis quant aux conditions : par exemple la prochaine attaque qu'une créature portera contre vous ou bien le prochain Test d'Esquive que vous effectuerez. Vous ne pouvez avoir qu'un seul effet de ce type à la fois."
+                      "op": "grantReverseToken",
+                      "competences": [
+                        "$arg"
+                      ],
+                      "de": -10
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "lancer-plus",
+              "label": "Modifier un prochain lancer de dés de + 10",
+              "parmi": {
+                "de": "competences"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "grantReverseToken",
+                      "competences": [
+                        "$arg"
+                      ],
+                      "de": 10
                     }
                   ]
                 }
@@ -28297,7 +28409,8 @@
     "domainId": {
       "id": "cieux"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : le lancer annoncé est le prochain Test du lanceur sur la Compétence choisie (VDM 07)."
   },
   {
     "id": "projection-astrale",
@@ -30362,8 +30475,8 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Amarante : Le résultat obtenu sur l'un des Tableaux de Critique est diminué de 10 lorsque vous subissez un Coup Critique"
+                "op": "severiteSubie",
+                "mod": -10
               }
             ]
           }
@@ -32054,43 +32167,78 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Poids des années : Vous provoquez le vieillissement instantané d'un objet non magique et son effritement en poussière."
-              },
-              {
-                "op": "narrative",
-                "text": "Poids des années : L'Encombrement maximal de l'objet peut être de 2, plus 1 Point d'Encombrement pour chaque +2 DR obtenu lors de votre Test d'Incantation",
-                "nombre": 2,
-                "perSL": {
+          "kind": "choix",
+          "invite": "Que faire vieillir ?",
+          "options": [
+            {
+              "id": "objet",
+              "label": "Effriter",
+              "parmi": {
+                "de": "objetsDeLaCible",
+                "sans": {
+                  "id": "solide"
+                },
+                "enc": 2,
+                "encParDR": {
                   "every": 2,
-                  "formule": 1,
+                  "amount": 1,
                   "de": "option"
                 }
               },
-              {
-                "op": "narrative",
-                "text": "Poids des années : Les objets avec l'Atout *Solide* ne s'effritent pas, mais perdent tous leurs Atouts."
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "objetPerdu",
+                      "tirage": "designe",
+                      "objet": "$arg"
+                    }
+                  ]
+                }
               }
-            ]
-          }
-        },
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 4
-          },
-          "alors": {
-            "kind": "sequence",
-            "etapes": [
-              {
+            },
+            {
+              "id": "solide",
+              "label": "Ôter ses Atouts",
+              "parmi": {
+                "de": "objetsDeLaCible",
+                "avec": {
+                  "id": "solide"
+                },
+                "enc": 2,
+                "encParDR": {
+                  "every": 2,
+                  "amount": 1,
+                  "de": "option"
+                }
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "augmentWeapon",
+                      "objet": "$arg",
+                      "removeType": "atout"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "creature",
+              "label": "Vieillir la créature",
+              "quand": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 4
+              },
+              "flow": {
                 "kind": "test",
                 "test": {
                   "skill": {
@@ -32099,7 +32247,8 @@
                   "difficulty": "accessible",
                   "exceptGroups": [
                     "demon",
-                    "mort-vivant"
+                    "mort-vivant",
+                    "farfadets-dryades-lemures-et-hommes-arbres"
                   ],
                   "menace": "magie"
                 },
@@ -32136,22 +32285,13 @@
                     ]
                   }
                 }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Poids des années : Les démons, les morts-vivants et les créatures végétales sont immunisés contre cet effet."
-                    }
-                  ]
-                }
               }
-            ]
-          }
+            },
+            {
+              "id": "aucun",
+              "label": "Aucun objet"
+            }
+          ]
         }
       ]
     },
@@ -32162,7 +32302,8 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : les créatures végétales sont celles du Groupe des Farfadets, dryades, lémures et hommes-arbres (VDM 09 l.451)."
   },
   {
     "id": "shyish-a-decouvert",
@@ -34628,7 +34769,8 @@
             },
             "difficulty": "accessible",
             "label": "Éveil du bois",
-            "menace": "magie"
+            "menace": "magie",
+            "contexte": "empetre"
           },
           "reussite": {
             "kind": "sequence",
@@ -35811,8 +35953,9 @@
                       "mod": 1
                     },
                     {
-                      "op": "narrative",
-                      "text": "Traversée rapide : Vous bénéficiez également de +10 aux Tests pour éviter l'État *Empêtré*."
+                      "op": "testMod",
+                      "amount": 10,
+                      "contexte": "empetre"
                     }
                   ]
                 }

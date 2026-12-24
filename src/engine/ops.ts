@@ -245,6 +245,7 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
+import { ajouteAuTest } from './reverseToken';
 import { reecrireFlow, type ActorView, type TriggeredEffect } from './flowCore';
 import { dosageDe, effectiveSize, possessionASaTaille, type SizeCategory } from './size';
 import type { FlowTestNode } from './flowCore';
@@ -2393,13 +2394,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         // CRB 038 l.179+181+185. Le Tour est celui de la victime, même pendant son propre Tour.
         const duree: Duration = o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id)
-          : o.durationRounds != null ? durationFromOp(o, ctx, sujets) : { scale: 'adventure' };
+          : o.durationRounds != null ? durationFromOp(o, ctx, sujets) : ajouteAuTest(o) ? durationFromCtx(ctx) : { scale: 'adventure' };
+        if (ajouteAuTest(o)) removeActiveEffects(target, (e) => !!e.reverseToken && ajouteAuTest(e.reverseToken) && e.source?.kind === source?.kind && e.source?.id === source?.id, lines, cat); // VDM 07
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, reverseToken: {
           ...(o.movementOnly ? { movementOnly: true } : {}),
           skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}),
           ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}),
           ...(o.activite ? { activite: o.activite.id } : {}), ...(o.entreDeuxAventures ? { entreDeuxAventures: true } : {}),
           ...(o.sort ? { sort: o.sort.id } : {}), ...(o.competenceDeGain ? { competenceDeGain: true } : {}),
+          ...(o.competences ? { competences: [...o.competences] } : {}), ...(o.domaines ? { domaines: [...o.domaines] } : {}), ...(o.dr !== undefined ? { dr: o.dr } : {}), ...(o.de !== undefined ? { de: o.de } : {}),
         } });
         appliquer(sansDuree(o), duree.scale === 'adventure' ? undefined : duree);
         break;
@@ -3299,10 +3302,19 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'conditionWard':
+      case 'severiteSubie':
+      case 'paliersDeCharge':
       case 'incomingAttackMod': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o] });
+        appliquer(o, duree);
+        break;
+      }
+      // LDB 50 l.81
+      case 'actionSupplementaire': {
+        const duree = o.round === undefined ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o] });
         appliquer(o, duree);
         break;
       }
@@ -3528,7 +3540,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'moveScale': {
-        const duree = durationFromOp(o, ctx, sujets);
+        const duree = o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id) : durationFromOp(o, ctx, sujets);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -3572,7 +3584,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const declares = desDeclaresDe(o, target, ctx);
         const tenue = visee
           ? (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && w.uid === visee.uid)
-          : armeDeLaMain(target, mainDuBras(ctx.location) ?? (declares.length ? MAINS[lecteurDe(iOp, declares)('main') - 1] : 'main'));
+          : armeDeLaMain(target, mainDuBras(o.loc ?? ctx.location) ?? (declares.length ? MAINS[lecteurDe(iOp, declares)('main') - 1] : 'main'));
         if (tenue && fixeeALaMain(target, tenue, resoudreTrapping)) {
           // ADE II 02 l.738.
           lines.push(entreeSansObjet(target, { op: 'disarm', fixee: objetTenu(tenue) }));

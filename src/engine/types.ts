@@ -2257,14 +2257,14 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `tempeteEnMer` CRB 021 l.562 ; `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `detailPrecis` LDB 67 l.7 ; `equipage`, `apaiserLEquipage`, `endormissement` MDG 09 l.240-252 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
- *  `contact` LDB 10 l.741, CRB 021 l.250. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'detailPrecis' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | Amateur;
+ *  `contact` LDB 10 l.741, CRB 021 l.250 ; `influence` VDM 04 l.428 ; `empetre` VDM 11 l.475. */
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'detailPrecis' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'influence' | 'empetre' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `sort` : le sort dont c'est
  *  le Test de lancement. */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string }
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string; domaine?: string }
 
 /** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
 export type SensDuJeton = 'avantage' | 'desavantage';
@@ -2274,7 +2274,8 @@ export type SensDuJeton = 'avantage' | 'desavantage';
  *  offerte au joueur (LDB 23 l.209/218) ; avec `sens`, c'est une source d'Avantage ou de Désavantage que la porte des
  *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41).
  *  `sort` : il ne vaut qu'au Test de lancement de ce sort (Lustria 88 l.27). `competenceDeGain` : il ne vaut qu'aux Tests
- *  de la Compétence de gain du porteur (LSS 41 l.129). */
+ *  de la Compétence de gain du porteur (LSS 41 l.129). `competences` : qu'aux Tests de ces Compétences. `domaines` : qu'aux lancements de ces Domaines. `dr`, `de` : les DR et les
+ *  points de d100 qu'il ajoute d'office au Test, puis il est `entame` : il sert aux seules relances de ce Test. VDM 05 l.435, l.486 ; VDM 07 */
 export interface JetonDInversion extends SujetDuJet {
   /** CRB 038 l.181+185 */
   movementOnly?: true;
@@ -2285,6 +2286,11 @@ export interface JetonDInversion extends SujetDuJet {
   entreDeuxAventures?: true;
   sort?: string;
   competenceDeGain?: true;
+  competences?: readonly string[];
+  domaines?: readonly string[];
+  dr?: number;
+  de?: number;
+  entame?: true;
 }
 
 /** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;

@@ -19,9 +19,18 @@ import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { avecSource, poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
+import {
+  avecSource,
+  poserLObservateurDesJets,
+  poserLeModulateurDesJets,
+  type JetDeTest,
+  type Cible,
+  type ModulateurDesJets,
+  type OrigineDuJet,
+} from '../engine/tests';
+import type { ActiveEffect } from '../engine/types';
 import { avantageDuTest } from '../engine/reverseToken';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, porteurParId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
 import { nomEnVue } from './visionDuGroupe';
@@ -53,7 +62,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
   poserLObservateurDesJets((jet, r, origine) => bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine)));
-  poserLeModulateurDesJets((jet, roll, cible) => modulerLeJet(get, set, jet, roll, cible));
+  poserLeModulateurDesJets((jet, roll, cible, origine) => modulerLeJet(get, set, jet, roll, cible, origine));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 
@@ -61,7 +70,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
  *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
  *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
  *  ne tient y engage ses usages de séance (`usageDeLIA`). CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
-function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, lance: number, cible: Cible, { relance }: OrigineDuJet): ReturnType<ModulateurDesJets> {
   const { teste } = jet;
   if ('puissance' in teste) return undefined;
   const s = get();
@@ -69,12 +78,14 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   if (!c && !cible.sources.length) return undefined;
   const usage = c && usageDeLIA(s, c, jet, cible);
   if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.usage : { id: usage.id });
-  if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
-  const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
+  if (usage && 'reussite' in usage) return { roll: lance, dr: 0, solde: 0, reussite: usage.reussite.sl };
+  const { cible: cibleM, q, dr, echec, prochains, de } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible, !!relance);
+  const roll = Math.min(100, Math.max(1, lance + de));
   const changee = cibleM === cible ? {} : { cible: cibleM };
   if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
-  if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...changee };
+  if (c && !relance) entamer(get, set, c.id, prochains);
+  if (!m) return cibleM === cible && !dr && roll === lance ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...changee };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
   if (c && consommes.size) {
     let dit: Applique = [];
@@ -89,6 +100,19 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
     get().ecrireAuJournal(dit);
   }
   return { roll: m.roll, dr: m.dr, sequelles: dr, solde: m.solde, ...changee };
+}
+
+/** Au Test neuf du porteur `id`, les effets qu'un Test d'avant a entamés le quittent, et ceux que ce Test prend, `pris`, s'entament :
+ *  ses relances les gardent. VDM 05 l.435, l.486 */
+function entamer(get: Get, set: Set, id: string, pris: readonly ActiveEffect[]): void {
+  const effets = porteurParId(get(), id)?.activeEffects ?? [];
+  const rangs = new Set(pris.map((e) => effets.indexOf(e)));
+  if (!pris.length && !effets.some((e) => e.reverseToken?.entame)) return;
+  set(ecrireActeur(get(), id, (x) => {
+    const porteur = structuredClone(x);
+    porteur.activeEffects = (porteur.activeEffects ?? []).flatMap((e, i) => (e.reverseToken?.entame ? [] : [rangs.has(i) && e.reverseToken ? { ...e, reverseToken: { ...e.reverseToken, entame: true as const } } : e]));
+    return porteur;
+  }));
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */

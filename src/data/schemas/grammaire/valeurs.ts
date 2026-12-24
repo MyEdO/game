@@ -179,6 +179,8 @@ export const contexteDeTestSchema = enumNomme({
   contraction: 'pour éviter de contracter une maladie',
   document: 'face à un document présenté',
   contact: 'pour toucher un adversaire',
+  influence: 'pour résister au Charme et à l’Intimidation',
+  empetre: 'pour éviter l’État Empêtré',
 } satisfies Record<ContexteDeTest, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */

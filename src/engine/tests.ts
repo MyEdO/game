@@ -239,7 +239,7 @@ function observer(jet: JetDeTest, r: TestResult): TestResult {
  *  DR ajoutés, la cible que ses sources ont changée (`cible`), ou la réussite d'office que le porteur prend à ce DR
  *  (`reussite`, CRB 021 l.514), `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
  *  (`brancherLeJeu`). Absent ⇒ aucune modulation. */
-export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible) => { roll: number; dr: number; solde: number; sequelles?: number; echec?: true; reussite?: number; cible?: Cible } | undefined;
+export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible, origine: OrigineDuJet) => { roll: number; dr: number; solde: number; sequelles?: number; echec?: true; reussite?: number; cible?: Cible } | undefined;
 
 let modulateur: ModulateurDesJets | undefined;
 
@@ -261,7 +261,7 @@ export function jeterLeDe(
     const s = typeof source === 'function' ? source(jet, c) : source;
     return s ? avecSource(c, s) : c;
   }, cibleDuJet);
-  const m = modulateur?.(jet, roll, cible);
+  const m = modulateur?.(jet, roll, cible, enRelance ? { relance: true } : {});
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
   const c = m?.cible ?? cible;
   if (m?.reussite !== undefined) return observer(jet, { ...reussiteForcee(1, c, m.reussite, base, policy, cat), dOffice: true });

@@ -66,9 +66,9 @@ function partie(carteDuTour: WorldMap, des: DesDuBrasDeFer, options: { jeuOuvert
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
   const o = ouvrirLeLancement({ ...ENTREES, cadence, ...(coeur ? { coeur } : {}) }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
   const jets: { competence: string; porteur: string | null }[] = [];
-  const precedent: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible) => {
+  const precedent: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible, origine) => {
     const competence = 'skill' in jet.teste ? jet.teste.skill?.id : undefined;
-    if (competence !== 'intimidation' && competence !== 'calme') return precedent?.(jet, roll, cible);
+    if (competence !== 'intimidation' && competence !== 'calme') return precedent?.(jet, roll, cible, origine);
     jets.push({ competence, porteur: jet.porteur });
     const de = des[competence];
     return { roll: de === 'cible' ? cible.valeur : de, dr: 0, solde: 0 };

@@ -70,12 +70,22 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.movementOnly && !isMovementSkill(q.skill?.id, cat)) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.sort != null && tok.sort !== q.sort) return false;
+  if (tok.domaines && !(q.domaine && tok.domaines.includes(q.domaine))) return false;
+  if (tok.competences && !(q.skill && tok.competences.includes(q.skill.id))) return false;
   if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte)) return false;
   if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
   if (tok.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
   if (tok.skill == null) return true;
   return refCouvre(tok.skill, q.skill ?? {});
 }
+
+/** Le jeton ajoute-t-il d'office des DR ou des points de d100 au Test (`dr`, `de`) ? */
+export const ajouteAuTest = (tok: Pick<JetonDInversion, 'dr' | 'de'>): boolean => tok.dr !== undefined || tok.de !== undefined;
+
+/** Les effets de `c` qui ajoutent au Test `q` (`ajouteAuTest`) : ceux que nul Test n'a pris, ou, à une `relance`, ceux que ce Test a
+ *  pris. VDM 05 l.435, l.486 */
+export const apportsAuProchainTest = (c: Combatant, q: ReverseQuery, relance: boolean, cat: Catalogue): ActiveEffect[] =>
+  effetsAgissants(c).filter((e) => e.reverseToken && ajouteAuTest(e.reverseToken) && !!e.reverseToken.entame === relance && tokenMatches(c, e.reverseToken, q, cat));
 
 /** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte, Compétence, Spécialisation. */
 function specificite(tok: JetonDInversion): number {
@@ -87,7 +97,7 @@ function specificite(tok: JetonDInversion): number {
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue): ActiveEffect | undefined {
   let best: ActiveEffect | undefined;
   for (const e of effetsAgissants(c)) {
-    if (!e.reverseToken || e.reverseToken.sens || !tokenMatches(c, e.reverseToken, q, cat)) continue;
+    if (!e.reverseToken || e.reverseToken.sens || ajouteAuTest(e.reverseToken) || !tokenMatches(c, e.reverseToken, q, cat)) continue;
     if (!best || specificite(e.reverseToken) > specificite(best.reverseToken!)) best = e;
   }
   return best;

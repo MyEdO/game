@@ -91,7 +91,9 @@ describe('Le choix se fait au lancer, une fois', () => {
     expect(ids).toContain(`competence/${avancee[0].id}`);
     expect(ids).not.toContain(`competence/${avancee[1].id}`);
     jouer('methode-essai-erreur', 'c', 'competence/calme', 2);
-    expect(qui('c').activeEffects).toEqual([expect.objectContaining({ freeReroll: true, competencesDeRelance: ['calme'] })]);
+    expect(qui('c').activeEffects).toEqual([
+      expect.objectContaining({ reverseToken: { competences: ['calme'], dr: 2 } }), expect.objectContaining({ freeReroll: true, competencesDeRelance: ['calme'] }),
+    ]);
   });
 
   it('Traversée rapide : le terrain de Bon marcheur', () => {
@@ -124,13 +126,13 @@ describe('Le choix se fait au lancer, une fois', () => {
   });
 
   it.each([
-    ['l-appel-de-vanhel', ['action', 'mouvement']],
-    ['plume-de-plomb', ['surcharger', 'alleger']],
-    ['vaporisation-de-musc', ['asperger', 'territoire']],
-  ])('%s : %j', (id, options) => {
+    ['l-appel-de-vanhel', ['action', 'mouvement'], 'actionSupplementaire'],
+    ['plume-de-plomb', ['surcharger', 'alleger'], 'paliersDeCharge'],
+    ['vaporisation-de-musc', ['asperger', 'territoire'], 'narrative'],
+  ])('%s : %j', (id, options, op) => {
     const e = sort(id).effects;
     expect(e?.kind === 'choix' && e.options.map((o) => o.id)).toEqual(options);
-    expect(narratives(id, options[0])).toContain('narrative');
+    expect(narratives(id, options[0])).toContain(op);
   });
 });
 

@@ -19,7 +19,7 @@ import { itemLabel, weaponFromItem } from './items';
 import { liveMorphRef } from './polymorph';
 import { cleDuTrait, facultatifsOfferts } from './statEntry';
 import { traitLisible } from './traits/dispatch';
-import { estMagique, isUnbreakable } from './qualities/dispatch';
+import { estMagique, hasQuality, isUnbreakable } from './qualities/dispatch';
 import type { Combatant, ItemInstance } from './types';
 
 /** Une entrée proposée ; `trait` : le Trait posé qu'elle octroie. */
@@ -52,7 +52,8 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
     }
     case 'objetsDeLaCible': {
       const max = source.enc + slBonus({ drDOption }, source.encParDR);
-      return (cible?.items ?? []).filter((i) => !i.destroyed && !i.conjured && !i.unarmed && i.money === undefined && i.enc <= max && !estMagique(i, cat) && !isUnbreakable(i, cat) && enMetal(i, cat) === source.metal)
+      return (cible?.items ?? []).filter((i) => !i.destroyed && !i.conjured && !i.unarmed && i.money === undefined && i.enc <= max && !estMagique(i, cat) && !isUnbreakable(i, cat) && (source.metal === undefined || enMetal(i, cat) === source.metal)
+        && (!source.avec || hasQuality(i, source.avec.id, cat)) && (!source.sans || !hasQuality(i, source.sans.id, cat)))
         .map((i) => ({ id: i.uid, label: itemLabel(i, cat) }));
     }
     case 'atouts': return collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'atout' && q.subType === source.subType);

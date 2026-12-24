@@ -18,7 +18,7 @@ import { regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
-import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { contexteDeQuiSOppose, rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog } from './combatEffects';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
@@ -1009,7 +1009,7 @@ function etapeDIntimider(get: Get, mover: Combatant, action: IdDIntimidation, ci
   const { opposant, test: oppose } = opposition;
   // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
   const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
-  const aT = rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), 0, cat, ligne);
+  const aT = rollFrozenOpposedAttacker(opposant, { ...oppose, ...contexteDeQuiSOppose(test) }, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), 0, cat, ligne);
   return monoStep({
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: t('fenetre.intimider'), actor: mover,
     ligne: { test }, difficulty,

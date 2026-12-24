@@ -2,7 +2,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { activeDRDuBras, drDesTestsBruts, drDuPorteur, sourcesDAvantage } from '../engine/conditions';
 import { evalCondition, type ActiviteDuTest, type Condition } from '../engine/flowCore';
-import { soldeDuTest } from '../engine/reverseToken';
+import { apportsAuProchainTest, soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effetsAgissants } from '../engine/suspension';
 import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
@@ -15,7 +15,7 @@ import {
   type ModulationDuJet,
   drCompte,
 } from '../engine/tests';
-import { type Combatant, type ReverseQuery } from '../engine/types';
+import { type ActiveEffect, type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
 import { porteurParId } from './monde/combatants';
@@ -44,23 +44,24 @@ const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
  *  `sourcesDAvantage`), le Test que lisent ses jetons (`q`, entre deux aventures tant qu'un intermède est ouvert), et les
  *  DR que sa composition ne range pas : séquelles, bras, et hors attaque et parade États et passifs (`drDuPorteur`). Lue par le dé
  *  (`modulerLeJet`) et par ses chances (`chancesDuJet`). CRB 024 l.50-54, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ;
- *  CRB 087 l.85 ; CRB 021 l.5 ; `malus` : la part négative de ces DR, que la levée ôte (`drCompte`), CRB 021 l.652 */
-export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; malus: number; echec: boolean } {
+ *  CRB 087 l.85 ; CRB 021 l.5 ; `prochains` : les effets qui valent à ce seul Test ou à sa `relance` (`apportsAuProchainTest`), `de`, leurs points de d100, VDM 05 l.435 ; `malus` : la part négative de ces DR, que la levée ôte (`drCompte`), CRB 021 l.652 */
+export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible, relance = false): { cible: Cible; q: ReverseQuery; dr: number; malus: number; echec: boolean; prochains: ActiveEffect[]; de: number } {
   const cat = catalogueDu(s);
-  if (!c) return { cible, q: { ...jet.teste }, dr: 0, malus: 0, echec: false };
+  if (!c) return { cible, q: { ...jet.teste }, dr: 0, malus: 0, echec: false, prochains: [], de: 0 };
   const { teste, contexte, psych, domaine, menace } = jet;
   const carac = effectiveSkillCharKey(c, teste, undefined, cat);
   const atteintes = c.traumas?.some((t) => t.crb) || effetsAgissants(c).some((e) => e.testModHand && e.testModDR);
   const effets = atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, cible.combat) : undefined;
   const sources = [...sourcesDeMonture(s, c, cat), ...(effets?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, conditionsTenues(s), cat)];
   const activite = activiteJetee(s, c.id);
-  const q: ReverseQuery = { ...teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
+  const q: ReverseQuery = { ...teste, ...(contexte ? { contexte } : {}), ...(domaine ? { domaine } : {}), ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
   const bras = effets?.prise;
-  const drs = [drDesTestsBruts(c, q), effets?.dr ?? 0,
+  const prochains = apportsAuProchainTest(c, q, relance, cat);
+  const drs = [drDesTestsBruts(c, q), effets?.dr ?? 0, ...prochains.map((e) => e.reverseToken?.dr ?? 0),
     bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0,
     ...(cible.combat ? [] : drDuPorteur(c, { teste, contexte, psych, domaine }, cat).map((l) => l.dr))];
   return {
-    cible: sources.reduce(avecSource, cible), q, echec: !!effets?.echec,
+    cible: sources.reduce(avecSource, cible), q, echec: !!effets?.echec, prochains, de: prochains.reduce((n, e) => n + (e.reverseToken?.de ?? 0), 0),
     dr: drs.reduce((n, dr) => n + drCompte(cible, dr), 0), malus: drs.reduce((n, dr) => n + Math.min(0, dr), 0),
   };
 }
@@ -70,7 +71,7 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
 function jetModule(s: PartieLue, jet: JetDUneFiche, cible: Cible): { cible: Cible; modulation: ModulationDuJet; echec: boolean } {
   const c = porteurDuJet(s, jet);
   const a = apportsDuPorteur(s, jet, c, cible);
-  return { cible: a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr }, echec: a.echec };
+  return { cible: a.de ? { ...a.cible, valeur: a.cible.valeur - a.de } : a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr }, echec: a.echec };
 }
 
 /** Le solde net d'Avantage du jet neuf `jet` contre `cible` (`jetModule`), avant son dé. CRB 024 l.50-54 */

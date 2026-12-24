@@ -21,7 +21,7 @@ import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enj
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
-import { deDeConvalescence, traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
+import { deDeConvalescence, passiveMods, traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
 import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
@@ -136,9 +136,13 @@ export function findCritEntrySuffered(
   return undefined;
 }
 
+/** Ce que les passifs de `target` ajoutent au jet du Tableau des Critiques qu'il subit. VDM 09 l.254 */
+const severiteSubie = (target: Combatant, cat: Catalogue): number =>
+  passiveMods(target, cat).reduce((n, { op }) => n + (op.op === 'severiteSubie' ? op.mod : 0), 0);
+
 /** LDB 18 l.17 ; #1595 c.6222318751. */
 function severiteLdb(target: Combatant, overkill: number, cat: Catalogue): number {
-  return overkill > 0 && overkill < bonus(effectiveChar(target, 'endurance', cat)) ? -20 : 0;
+  return (overkill > 0 && overkill < bonus(effectiveChar(target, 'endurance', cat)) ? -20 : 0) + severiteSubie(target, cat);
 }
 
 /** AA 07 l.36 ; CRB 038 l.45 */
@@ -161,7 +165,7 @@ interface RegimeCritique {
  * sur les jeux : la séquence de résolution, le lookup, la lecture des id subis et l'exposition Codex sont pilotés par la
  * DONNÉE (les documents-tables de `criticals.json`).
  */
-const severiteParBlessure = (_target: Combatant, overkill: number): number => aaCriticalOffset(overkill);
+const severiteParBlessure = (target: Combatant, overkill: number, cat: Catalogue): number => aaCriticalOffset(overkill) + severiteSubie(target, cat);
 
 /** Rattache chaque jeu de tables au calcul de sévérité de ses rangées. */
 export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>> = {
