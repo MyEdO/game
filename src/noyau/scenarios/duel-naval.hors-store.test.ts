@@ -20,6 +20,8 @@ import { poseDuCritiqueDeNavire } from '../critiqueDeNavire.testkit';
 import { deDeLaLocalisation } from '../../engine/critical.testkit';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
+import { draineEtapes } from '../cascade.testkit';
+import type { BattleState } from '../etat';
 
 const CAT = catalogueDuBanc();
 
@@ -27,14 +29,16 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
-/** Lance le scénario duel dans le store (comme `__wfrp.scenario`), Round 1 acquitté, RNG SEMÉE. */
+/** Lance le scénario duel dans le store (comme `__wfrp.scenario`), Round 1 acquitté ; `seed` se sème une
+ *  fois l'Initiative départagée. */
 function launch(seed: number) {
   const g = banc.getState();
-  g.ensemencerLeTirage(seed);
-  seedBattleRng(seed);
+  g.ensemencerLeTirage(7);
   g.fixerLeGroupe(scenario.construire(idsDeTest, CAT).party);
   g.lancerLaScene(scenarioConstruit.scene);
   g.lancerLeCombat('duel');
+  draineEtapes(banc.getState);
+  seedBattleRng(seed);
   if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
 }
 
@@ -78,7 +82,7 @@ function shipAct(shipId: string, targetId: string): 'fire' | 'maneuver' {
 }
 
 describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-14)', () => {
-  beforeEach(() => launch(7));
+  beforeEach(() => launch(1767624623));
 
   it('scène MER : les COQUES ont un tour, l’équipage + les héros sont PASSAGERS (hors ordre)', () => {
     const b = banc.getState().battle!;
@@ -169,9 +173,11 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
 
 // LDB 63 l.30 ; MDG 13 l.584 ; #1595
 describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne se rejouent pas', () => {
+  /** Le tour de la cogue, la dernière de l'ordre. */
+  const laCogueFermeLeRound = (b: BattleState) => ({ order: [...b.order.filter((id) => id !== 'cogue-duel'), 'cogue-duel'], turn: b.order.length - 1 });
 
   it('Dévier : PA −1 par Déviation, deux tirs joués une fois, la main passe', () => {
-    launch(692);
+    launch(1767625308);
     const b = banc.getState().battle!;
     const grimm = ship('grimm-duel'), cogue = ship('cogue-duel');
     grimm.pos = { x: 8, y: 7 };
@@ -180,7 +186,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     grimm.crewIds = [marin, ...grimm.crewIds!.filter((id) => id !== marin)];
     const tribord = cogue.postes!.find((p) => p.side === 'tribord')!;
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
-    banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, turn: b.order.indexOf('cogue-duel') } });
+    banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, ...laCogueFermeLeRound(b) } });
     const bordees = vi.spyOn(banc.getState(), 'tirerLaBordee');
     const tirs = () => banc.getState().battle!.log.filter((l) => texteRedige(l.entree).includes(`touche ${grimm.label}`)).length;
     const paAvant = ship(marin).armour.corps;
@@ -211,7 +217,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
 
   // MDG 14 l.37 ; #1852 ; #1595
   it('un coup INTERMÉDIAIRE de la volée suspend : à la reprise, la cogue ne rejoue pas son tour', () => {
-    launch(2);
+    launch(1767624618);
     const b = banc.getState().battle!;
     const cogue = ship('cogue-duel');
     cogue.pos = { x: 8, y: 3 };
@@ -219,7 +225,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     const tribord = cogue.postes!.find((p) => p.side === 'tribord')!;
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
     const pirate = { ...structuredClone(ship('soldat-de-test')), id: 'pirate', label: 'Pirate', pos: { x: 8, y: 5 }, traits: [{ id: 'demoniaque', value: 9 }] } as unknown as Combatant;
-    banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, combatants: [...b.combatants, pirate], turn: b.order.indexOf('cogue-duel') } });
+    banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, combatants: [...b.combatants, pirate], ...laCogueFermeLeRound(b) } });
     const bordees = vi.spyOn(banc.getState(), 'tirerLaBordee');
     const pv = ship('pirate').wounds.current;
     const cap = banc.getState().facing['cogue-duel'];

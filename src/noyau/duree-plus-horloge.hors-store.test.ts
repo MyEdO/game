@@ -131,7 +131,7 @@ describe('au repos, une fin d’effet d’horloge à Test rend la main avant la 
     expect(etapeCourante(banc)).toMatchObject({ kind: 'testDeclenche', actorId: 'h' });
     expect(effetsDe(banc, 'h'), 'le Round 5 n’a pas encore décompté le témoin').toEqual([['Témoin', 56, false]]);
     banc.setState({ gameTime: t0 + MINUTES_PER_DAY });
-    const bilan = runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} }).map(({ entree }) => entree);
+    const bilan = runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} }).map(({ entree }) => entree);
     expect(bilan).toContainEqual(FIN(banc.getState().party[0], 'Veille'));
   });
 });

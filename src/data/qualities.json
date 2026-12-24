@@ -1879,7 +1879,9 @@
               },
               "opposed": {
                 "attacker": "force",
-                "attackerSkill": "athletisme",
+                "attackerSkill": {
+                  "id": "athletisme"
+                },
                 "attackerLabel": "Force/Athlétisme"
               }
             },
@@ -6561,7 +6563,7 @@
     "type": "qualities",
     "label": "Armure offerte",
     "polarite": "atout",
-    "subType": "objet",
+    "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "04",

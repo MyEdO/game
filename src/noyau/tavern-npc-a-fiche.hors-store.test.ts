@@ -293,12 +293,11 @@ describe('L2 #1548 — le PNJ de taverne RENOMMÉ garde son nom', () => {
 
 /**
  * LES TROIS LECTURES ÉLARGIES (`tavernActor`) — sans elles, un adversaire de SCÈNE n'est pas trouvé
- * dans `party`, la manche retombe sur le montage MONO à jet adverse figé, et le PNJ à fiche perd sa
- * rangée. La sonde mesure la RANGÉE, pas la valeur : c'est elle que le repli faisait disparaître.
+ * dans `party`, et la manche le joue en figurant, sans sa fiche ni son siège.
  */
 describe('#1279 S4-b — l’adversaire de scène GARDE sa rangée dans la manche', () => {
   
-  it('la manche ouvre une BANDE à deux rangées (challenger + PNJ), jamais un mono à jet figé', () => {
+  it('la manche ouvre une BANDE à deux rangées (challenger + PNJ)', () => {
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
     const challenger = get().party[0]!;
 

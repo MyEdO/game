@@ -17,7 +17,10 @@ import { fenetreDIncantation, type FenetreDIncantation } from '../../noyau/fenet
 import { etatInitialDuJeu, initialNet, type NetState } from '../../noyau/etat';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';
-import { naitreDOffice } from '../../noyau/cascade.testkit';
+import {
+  naitreDOffice,
+  draineEtapes,
+} from '../../noyau/cascade.testkit';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number, invite: string): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -46,6 +49,7 @@ describe('Incantation en coop : la même fenêtre des deux côtés, le choix au 
     banc.getState().lancerLaScene(testScene());
     naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     const lanceurEnCombat = banc.getState().battle!.combatants.find((c) => c.id === L.id)!;
     const recus: Record<string, unknown>[] = [];

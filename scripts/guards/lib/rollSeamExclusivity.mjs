@@ -29,7 +29,7 @@ import { ast, analyserCorpus, avecAnalyse } from './dialecte.mjs';
 //      lue sur la seule instruction, elle blanchit ce Test et un Test OPPOSÉ maison entier.
 //
 // ANGLE MORT de (M) : le critère est celui de la CONSOMMATION IMMÉDIATE. Un dé dont le
-// résultat transite par un appel intermédiaire (`mutationKindFor(roll)`, `petitePriereAnswered(roll,
+// résultat transite par un appel intermédiaire (`mutationKindFor(roll)`, `issueDuDe(roll,
 // seuil)`) reste une violation — resserrement délibéré : la forme relâchée blanchirait aussi le jet
 // de l'ADVERSAIRE d'un Test opposé passé à sa fabrique.
 //

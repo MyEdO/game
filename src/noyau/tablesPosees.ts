@@ -39,6 +39,8 @@ import type * as roundHooks from './combat/roundHooks';
 import type * as initiativeDeCombat from './combat/initiativeDeCombat';
 import type * as triggeredTest from './combat/triggeredTest';
 import type * as turnHooks from './combat/turnHooks';
+import type * as agonie from './combat/agonie';
+import type * as cibleAcquise from './cibleAcquise';
 import type * as combatEffects from './combatEffects';
 import type * as combatFlow from './combatFlow';
 import type * as critiqueDeNavire from './critiqueDeNavire';
@@ -83,6 +85,7 @@ import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
 import type * as amenagements from './amenagements';
+import type * as surmenage from './surmenage';
 import type * as personnel from './personnel';
 import type * as gages from './gages';
 import type * as gainDesRevenus from './gainDesRevenus';
@@ -131,6 +134,8 @@ export type GenreDEtape =
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]
   | (typeof triggeredTest.GENRES_D_ETAPE)[number]
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
+  | (typeof agonie.GENRES_D_ETAPE)[number]
+  | (typeof cibleAcquise.GENRES_D_ETAPE)[number]
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
@@ -174,6 +179,7 @@ export type GenreDEtape =
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof conscience.GENRES_D_ETAPE)[number]
+  | (typeof surmenage.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
   | (typeof gainDesRevenus.GENRES_D_ETAPE)[number]
   | (typeof rumeursDeCommerce.GENRES_D_ETAPE)[number]

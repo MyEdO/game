@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { fireConditionEffects } from './triggeredEffects';
 import { seedBattleRng } from './battleRng';
+import { etatInitialDuJeu } from './etat';
 import { stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from '../engine/combattantDeTest.testkit';
@@ -18,10 +19,10 @@ import { texteOuNomDe } from '../engine/journal.testkit';
 const scene = () =>
   ({ id: 's', label: '', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never);
 
-const getFn = (battle: unknown, scn: unknown) => () => ({ battle, scene: scn } as never);
+const getFn = (battle: unknown, scn: unknown) => () => ({ ...etatInitialDuJeu(), battle, scene: scn } as never);
 
 function broken(_over: Partial<Combatant>): Combatant {
-  return blessuresSurLeProfil({ id: 'h', kind: 'heros', name: 'H', pos: { x: 1, y: 1 }, conditions: [{ id: 'brise', value: 2 }], characteristics: profilDeTest({ 'force-mentale': 90 }), skills: [], weapons: [], engagedWith: [], wounds: blessuresDeBase(10) }) as unknown as Combatant;
+  return blessuresSurLeProfil({ id: 'h', kind: 'heros', aiControlled: true, name: 'H', pos: { x: 1, y: 1 }, conditions: [{ id: 'brise', value: 2 }], characteristics: profilDeTest({ 'force-mentale': 90 }), skills: [], weapons: [], engagedWith: [], wounds: blessuresDeBase(10) }) as unknown as Combatant;
 }
 const foe = (over: Partial<Combatant>): Combatant => (blessuresSurLeProfil({ id: 'e', kind: 'ennemi', name: 'E', pos: { x: 9, y: 9 }, conditions: [], weapons: [], wounds: blessuresDeBase(10), ...over }) as unknown as Combatant);
 

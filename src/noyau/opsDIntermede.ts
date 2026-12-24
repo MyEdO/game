@@ -7,7 +7,7 @@ import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
 import { objetDeLOuvrage, type ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
-import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe, rangeeDuModificateur } from './verdictsDInterlude';
+import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe, rangeeDuModificateur, type VoieDeLOffre } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
   entreeDeFait,
@@ -478,19 +478,18 @@ function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly st
   });
 }
 
-/** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), prise par la Source `sourceId` de son
- *  Entreprise s'il y a lieu, ou `cout` Activités, `patch` fusionné dans la même écriture : POINT UNIQUE d'écriture du
+/** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), prise par la voie `voie` s'il y a lieu, ou `cout` Activités, `patch` fusionné dans la même écriture : POINT UNIQUE d'écriture du
  *  budget de downtime et des Activités prises (`activitesPrises`). L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget ; elle
  *  use les modificateurs `uneFois` qui la touchent, et lève les marques qu'elle lève (`leverLesMarques`). Un budget
  *  insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ;
  *  ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
-export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, sourceId?: IdDeSource): void {
+export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, voie: VoieDeLOffre = {}): void {
   const itl = get().interlude;
   const st = itl?.perHero[heroId];
-  const n = typeof cout === 'number' ? cout : coutDeLActivite(get(), heroId, cout, sourceId);
+  const n = typeof cout === 'number' ? cout : coutDeLActivite(get(), heroId, cout, voie);
   const disponible = activitesNettes({ interlude: itl }, heroId);
   if (!itl || !st || disponible < n) throw new Error(`budget d'Activités insuffisant pour ${heroId} : ${disponible} < ${n}`);
-  const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id, sourceId);
+  const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id, voie);
   const uses = typeof cout === 'number' ? [] : modificateursDeLActivite(get(), heroId, cout.id).filter((m) => m.uneFois);
   const modificateurs = st.modificateurs?.filter((m, i) => i !== offre && !uses.some((x) => x === m));
   set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: {

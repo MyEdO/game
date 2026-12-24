@@ -4,7 +4,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyAttackResult, applyCast, applyCoupCritiqueSec, instantaneAvantLeCoup, resolveAttack } from './combatFlow';
 import type { CritChoice } from '../engine/magic';
-import { avanceEtapeCascade, draineCascade, naitreDOffice, type ChoisitCle } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  naitreDOffice,
+  type ChoisitCle,
+  draineEtapes,
+} from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { rederivePassiveAttack, coupAuJet, coupAApplique, causeDuCoupCritique, localisationRelanceeDe, type AttackResult } from '../engine/combat';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -40,18 +46,20 @@ const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }
 interface Coup { seed?: number; roll?: number; double?: boolean; current?: number; important?: boolean; chanceux?: boolean; pa?: number; endurance?: number; pieces?: ItemInstance[]; de?: number; tenu?: boolean; choisir?: ChoisitCle; martyr?: boolean; demoniaque?: number; arme?: Weapon; retenu?: boolean; vehicule?: string; grapple?: boolean; coque?: number; frappeBlessante?: boolean }
 
 /** Un coup (de double, sauf `double: false`) sur la cible, par la couture du jeu (`rederivePassiveAttack` → `applyAttackResult`),
- *  la cascade drainée au dé `de`, sauf la nouvelle Localisation, que tire la graine, et au choix `choisir`. `tenu` = un siège MJ tient la cible. `pieces` = l'armure portée par la cible, à la place de sa PA plate.
+ *  la cascade drainée au dé `de`, sauf la nouvelle Localisation, que tire la graine `seed`, semée une fois l'Initiative départagée, et au choix `choisir`. `tenu` = un siège MJ tient la cible. `pieces` = l'armure portée par la cible, à la place de sa PA plate.
  *  `martyr` = l'autre ennemi la garde (LDB 43 l.107) ; `demoniaque` = l'Indice de sa sauvegarde (LDB 85 l.98).
  *  `arme` = l'arme du coup ; `retenu` = Retenir ses coups (LDB 18 l.30 ; AA 07 l.59) ; `vehicule` = la cible est ce véhicule, tel que le jeu le fait naître ; `grapple` = une Empoignade (LDB 14 l.159).
  *  `coque` = les Blessures restantes du véhicule ; `frappeBlessante` = l'attaquant a Frappe blessante (LDB 10).
  *  Rend `res`, la touche appliquée qu'émet l'animation du coup, et `lieu`, sa nouvelle Localisation. */
-function coup({ seed = 7, roll = 44, double = true, current = 2, important = true, chanceux = false, pa = 0, endurance, pieces = [], de = 1, tenu = false, choisir, martyr = false, demoniaque, arme = epee, retenu = false, vehicule, grapple = false, coque, frappeBlessante = false }: Coup = {}) {
-  banc.getState().ensemencerLeTirage(seed);
+function coup({ seed = 1199730150, roll = 44, double = true, current = 2, important = true, chanceux = false, pa = 0, endurance, pieces = [], de = 1, tenu = false, choisir, martyr = false, demoniaque, arme = epee, retenu = false, vehicule, grapple = false, coque, frappeBlessante = false }: Coup = {}) {
+  banc.getState().ensemencerLeTirage(7);
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
   banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: tenu ? 'hote' : 'local', mySeat: 0, gmSeat: tenu ? 1 : undefined } });
   banc.getState().lancerLaScene(structuredClone(testScene()));
   naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
+  banc.getState().ensemencerLeTirage(seed);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
@@ -258,7 +266,7 @@ describe('le store joue le compte des Blessures critiques du coup', () => {
   });
 
   it("Impénétrable se lit à la Localisation RELANCÉE du Critique, pas à celle de la touche (LDB 63 l.78 ; LDB 18 l.53)", () => {
-    const { res, auJet, cible } = coup({ seed: 1, roll: 33, current: 20, pieces: [piece(['impenetrable'], 1, ['corps'])] });
+    const { res, auJet, cible } = coup({ seed: 1199730144, roll: 33, current: 20, pieces: [piece(['impenetrable'], 1, ['corps'])] });
     expect(auJet.critical, 'le double impair reste un Coup Critique au jet').toBe(true);
     expect(res.critLocation, 'la relance quitte la pièce Impénétrable').not.toBe('corps');
     expect(cible.criticalWounds).toBe(1);
@@ -537,6 +545,7 @@ function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   banc.getState().lancerLaScene(structuredClone(testScene()));
   naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   banc.getState().ensemencerLeTirage(7);
@@ -920,6 +929,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     banc.getState().lancerLaScene(structuredClone(testScene()));
     naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
@@ -950,6 +960,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     banc.getState().lancerLaScene(structuredClone(testScene()));
     naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;

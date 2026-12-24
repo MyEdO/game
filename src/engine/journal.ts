@@ -7,7 +7,7 @@ import type { Condition } from './flowCore';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
-import { palierDuJet, seuilDeReussite, type CeQueTeste, type TestResult, type VainqueurOppose, type VerdictDuJet } from './tests';
+import { palierDuJet, seuilDeReussite, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
 import type {
   Availability,
   CauseDuDeces,
@@ -18,7 +18,6 @@ import type {
   EffectSource,
   FireArc,
   HitLocation,
-  Combatant,
 } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
@@ -267,16 +266,13 @@ export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, ta
 
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
-  | { id: 'marcheForcee' | 'naufrage' | 'dansLeDos' }
-  | { id: 'ambitionAneantie' | 'calfatage' | 'detection' }
-  /** Une bête de trait forcée au pas de course : ses États Exténué et ses Blessures. EDOC 07 l.229, l.253 */
-  | { id: 'beteExtenuee'; etats: number; blessures: number }
+  | { id: 'naufrage' | 'dansLeDos' }
+  | { id: 'calfatage' | 'detection' }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
   | { id: 'disponibilite'; quantite: number }
   | { id: 'seuil'; verdict: PlayerText }
-  | { id: 'testDAgir' | 'secondeVue' | 'petitePriere' }
-  | { id: 'hemorragie'; suspendue?: true };
+  | { id: 'testDAgir' };
 
 /** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures ; une nouvelle
  *  Localisation encore à tirer tait le lieu, et ses Blessures sont celles de la touche. LDB 18 l.53, l.55 */
@@ -508,7 +504,7 @@ export type RaisonDuRefus =
   | { motif: 'parcoursSansTalent'; talent: { id: string } }
   | { motif: 'interditALEspece' | 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
   | { motif: 'domainCap'; cap: number }
-  | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number }
+  | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number; seuils: { augmentations: number; sorts: number } }
   | { motif: 'protectionInterdite'; qui: NomDeDonnee; carriere: { id: string } }
   | { motif: 'campSansCompagnie' | 'groupeEngage' }
   | { motif: 'sansBienDePrix' }
@@ -608,7 +604,6 @@ export type RaisonDuRefus =
   | { motif: 'mecenatMin'; min: Money }
   | { motif: 'etablissementSansCredit'; sorte: { id: string } }
   | { motif: 'bankIndiceHorsBornes'; indice: number }
-  | { motif: 'craftBusy'; qui: NomDeDonnee; ouvrage: { id: string } }
   | { motif: 'outilManquant'; qui: NomDeDonnee; objet: { id: string } }
   | { motif: 'equipementInconnu' | 'artefactSansTarif' | 'inventionSansRecette' | 'ouvrageHorsDuRegistre' | 'artefactSansCeGroupe'; objet: { id: string } }
   | { motif: 'ingredientsSansEmplacement' | 'ingredientsLoin'; objet: NomDeDonnee }
@@ -712,6 +707,8 @@ export type RaisonDuRefus =
   | { motif: 'sansNiveau' | 'autreSorte'; sorte: { id: string } }
   | { motif: 'contactDejaSolide'; contact: NomDeDonnee }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
+  | { motif: 'conditionsManquantes'; texte: NomDeDonnee; manque: Condition[] }
+  | { motif: 'plafondDeFocalisation'; domaine: { id: string }; augmentations: number }
   | { motif: 'sorteDAmbitionFermee'; sorte: { id: string } }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
@@ -971,9 +968,6 @@ export type EntreeDuJournal = HabitCommun & (
   /** La piste `piste` que le groupe suit. */
   | { sorte: 'piste'; piste: Piste }
 );
-
-/** Joue l'issue du Test `teste` que `porteur` a résolu sans fenêtre par `jet`, et rend ses entrées. */
-export type IssueSansFenetre = (porteur: Combatant, teste: CeQueTeste, jet: Pick<TestResult, 'success' | 'sl'>) => EntreeDuJournal[];
 
 /** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, ou dans `jours` jours. */
 export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number };

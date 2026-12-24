@@ -13,9 +13,7 @@
 //     DEUX sorties LÉGITIMES du stock, pas une seule : (a) `openRoll` — le jet est SURFACÉ (policy
 //     M/V/I) ; (b) `rollSansPilote` (`testSansFenetre.ts`) — le call-site a DÉJÀ établi qu'aucun humain ne
 //     contrôle l'acteur, le jet reste inline mais l'invariant (« pas de jet silencieux d'un acteur
-//     `humanControlled` ») est asserté dans le noyau au lieu d'être bricolé au call-site. La phase 2a
-//     a fait 51 → 39 par la voie (b) sur 12 sites (roundHooks 4→1, turnHooks 1→0, combatFlow 10→5,
-//     shipwreck 2→0, travelFlow 7→6).
+//     `humanControlled` ») est asserté dans le noyau au lieu d'être bricolé au call-site.
 //
 // Les formes (S) « position de spec » et (M) « dé de monde » ne sont pas des entrées de liste : elles
 // sont reconnues STRUCTURELLEMENT par le scanner (cf. en-tête de `rollSeamExclusivity.mjs`).
@@ -40,11 +38,6 @@ export const ROLL_SEAM_CORE = new Set([
 
 /** Stock à résorber (#918 phase 2) : fichier → nombre de sites MESURÉ. @type {Map<string, number>} */
 export const ROLL_SEAM_PHASE2_STOCK = new Map([
-  ['src/noyau/combat/roundHooks.ts', 1],
-  ['src/noyau/combatEffects.ts', 1],
-  ['src/noyau/seaVoyageFlow.ts', 1], // le jet de l'adversaire d'une Poursuite (`rollTest` de `VOILE_DU_POURSUIVANT`), #1508
-  ['src/noyau/shipManeuver.ts', 1],
-  ['src/noyau/triggeredEffects.ts', 1],
 ]);
 
 /**
@@ -124,15 +117,8 @@ export const PENDING_JET_FABRICATION_STOCK = new Map([
  * @type {Map<string, StockEntry>}
  */
 export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
-  ['src/noyau/combat/roundHooks.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll'] } }],
-  ['src/noyau/combatEffects.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition'] } }],
   ['src/noyau/combatFlow.ts', { n: 13, kind: 'mixte', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'rollMeleeDefender'] }, why: 'canonique pour les confrontations déjà affichées : `resolveRanged` et `resolveMelee` de `resolveAttack`, `rollDisengageAttack`, `rollGrappleForce` de `startGrapple`, `resolveMagicMissile` et `resolveCasting` de `lancerLIncantation`, `rollMeleeAttacker` de `maybeOpenDefense`, `rollRangedAttacker`.' }],
-  ['src/noyau/combatSetup.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['initiativeOrder'] } }],
-  ['src/noyau/combatSlice.ts', { n: 3, kind: 'mixte', porteurs: { '#1474': ['calmeDAcquisition'] }, why: 'canonique : la Volée en table (`resolveVolley` d\'`applyBatteryVolley`) et le Test d\'équipage d\'un navire piloté par l\'IA (`resolveCrewTestByRoles` de `tirerLaBordee`).' }],
-  ['src/noyau/outOfCombatUpkeep.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll'] } }],
-  ['src/noyau/restFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['restRecovery'] } }],
-  ['src/noyau/tavernFlow.ts', { n: 1, kind: 'canonique', why: 'canonique : `rollTavernTest` est la primitive `roll*` à UN SEUL jet extraite en #370 — elle ne roule QUE le côté ADVERSAIRE ABSTRAIT (la salle), et seulement quand aucun héros ne tient ce camp : deux héros ouvrent une BANDE où chacun joue SON jet par le seam (#1279 S1). Un site : le gel à l\'ouverture de la manche (fabrique du socle de séquence).' }],
-  ['src/noyau/travelFlow.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['forcedPaceBeastCheck'], '#5859': ['forcedMarchTest'] } }],
+  ['src/noyau/combatSlice.ts', { n: 2, kind: 'canonique', why: 'canonique : la Volée en table (`resolveVolley` d\'`applyBatteryVolley`) et le Test d\'équipage d\'un navire piloté par l\'IA (`resolveCrewTestByRoles` de `tirerLaBordee`).' }],
 ]);
 
 /**
@@ -159,18 +145,8 @@ export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
  * @type {Map<string, StockEntry>}
  */
 export const DES_HORS_PORTE_STOCK = new Map([
-  ['src/noyau/combat/roundHooks.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll', 'rollTest', 'rollWindsOfMagic'] } }],
-  ['src/noyau/combatEffects.ts', { n: 4, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'd100', 'tirerLaReactionAuStatut', 'tirerLeCapricieux'] } }],
   ['src/noyau/combatFlow.ts', { n: 18, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'] } }],
-  ['src/noyau/combatSetup.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['initiativeOrder', 'rng.int'] } }],
-  ['src/noyau/combatSlice.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'resolveCrewTestByRoles', 'resolveVolley'] } }],
-  ['src/noyau/outOfCombatUpkeep.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll'] } }],
-  ['src/noyau/restFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['restRecovery'] } }],
-  ['src/noyau/seaVoyageFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
-  ['src/noyau/shipManeuver.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
-  ['src/noyau/tavernFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTavernTest'] } }],
-  ['src/noyau/travelFlow.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['forcedPaceBeastCheck'], '#5859': ['forcedMarchTest'] } }],
-  ['src/noyau/triggeredEffects.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
+  ['src/noyau/combatSlice.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['resolveCrewTestByRoles', 'resolveVolley'] } }],
 ]);
 
 /**

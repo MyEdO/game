@@ -16,6 +16,7 @@ import {
   avanceJusquAuGenre,
   tirerLesLocalisations,
   draineEtapes,
+  poseSurDeNonTombe,
 } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { INCANTATION_CRITIQUE, SORT_A_DEGATS } from './combatDeTest.testkit';
@@ -47,6 +48,7 @@ function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3'
   naitreDOffice(banc.getState);
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
   return banc;
 }
 
@@ -139,14 +141,15 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
 
   it('l’éclat d’une Explosion qui met des membres à 0 Blessure éprouve chaque bande qu’il atteint : celle du lanceur teste, le Mutant resté seul debout fuit (LDB 18 l.46)', () => {
     const banc = rencontre();
-    const [m0] = mutants(banc);
+    const ids = mutants(banc);
+    const [m0] = ids;
     applyAttackResult(banc.getState, banc.setState, combattant(banc, 'b1'), combattant(banc, m0!), BOMBE, {
       hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 40, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
     });
     expect(combattant(banc, m0!).wounds!.current).toBeGreaterThan(0);
-    const bandes = draineEtapes(banc.getState).filter((e) => e.kind === 'deroute').map((e) => e.meta?.bande);
-    expect(bandes).toEqual(['groupe']);
-    expect(fuyards(banc)).toEqual([m0]);
+    const bandes = draineEtapes(banc.getState, 200, (e) => (e.kind === 'deroute' ? 1 : poseSurDeNonTombe(1)(e))).filter((e) => e.kind === 'deroute').map((e) => e.meta?.bande);
+    expect([...new Set(bandes)]).toEqual(['groupe']);
+    expect(fuyards(banc).filter((id) => ids.includes(id))).toEqual([m0]);
   });
 
   it('un sort qui vise un membre, le quart tombé, fait refaire le Test', () => {
@@ -296,6 +299,7 @@ describe('la bande du groupe', () => {
     for (const id of ['b1', 'b2', 'b3', 'b4']) banc.getState().recruterLeHeros(engage(id));
     banc.getState().party.find((h) => h.id === 'b2')!.wounds!.current = 0;
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     frolerSansPerte(banc, 'b1');
     expect(etapeDeDeroute(banc)).toBeUndefined();
   });

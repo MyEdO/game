@@ -6,7 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { engage } from '../creation/engagement.testkit';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
-import { draineCascade, naitreDOffice } from '../cascade.testkit';
+import {
+  draineCascade,
+  naitreDOffice,
+  draineEtapes,
+} from '../cascade.testkit';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { actionGate } from '../actionRegistry';
@@ -28,6 +32,7 @@ function rencontre(heros: string[]): Banc {
   naitreDOffice(banc.getState);
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
   heros.forEach((id, i) => { combattant(banc, id).pos = { x: CENTRE.x, y: CENTRE.y - i }; });
   aSonTour(banc, heros[0]);
   return banc;

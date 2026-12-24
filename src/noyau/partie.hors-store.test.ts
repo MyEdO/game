@@ -518,9 +518,11 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
       hote.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null });
       naitreDOffice(() => hote.etat());
       diffuser();
+      hote.etat().ensemencerLeTirage(7);
       hote.lancer(lancement);
       naitreDOffice(() => hote.etat());
       diffuser();
+      hote.etat().ensemencerLeTirage(7);
       hote.lancer(lancement);
       naitreDOffice(() => hote.etat());
       diffuser();

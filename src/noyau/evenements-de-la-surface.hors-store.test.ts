@@ -22,6 +22,7 @@ import { createHero } from '../engine/character';
 import { poserLElan } from '../engine/elan';
 import { aiCreatureFreeAttacks } from './combatFlow';
 import { naitreDOffice } from './cascade.testkit';
+import { estJete } from '../engine/tests';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -285,24 +286,23 @@ describe('événements du noyau — lus par la seule surface', () => {
     }
   });
 
-  it('une manche de Cerevis contre un habitué : son jet figé sort au jet du joueur, avant lui, chaque Test combiné sur ses deux lectures (NADJ 16 l.90 ; LDB 12 l.206)', () => {
+  it('une manche de Cerevis contre un habitué : son jet tombe seul à l’ouverture, chaque Test combiné sur ses deux lectures (NADJ 16 l.90 ; LDB 12 l.206)', () => {
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const partie = creerPartie({ ...etatInitialDuJeu(), party: heros }, { ...ENTREES, catalogue: composerLeJeu({ regles: { 'jeux-de-taverne': true } }) });
     try {
+      const pari = { genre: 'competence', id: 'pari' };
+      const initiative = { genre: 'caracteristique', id: 'initiative' };
       const ouverture = testsJetes(partie.envoyer({ type: 'jouerALaTaverne', args: [heros[0].id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'humain' } }] }));
       const pc = partie.etat().pendingCascade!;
-      const manche = pc.participants[pc.cursor];
-      const fige = manche.meta!.opposed!;
-      expect(ouverture, 'le jet de l’habitué ne sort pas avant celui du joueur').toEqual([]);
-      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', manche.id] }));
-      expect(jetes).toMatchObject([
-        { porteur: fige.attackerId, reference: { genre: 'competence', id: 'pari' }, issue: { roll: fige.aT.roll } },
-        { porteur: fige.attackerId, reference: { genre: 'caracteristique', id: 'initiative' }, issue: { roll: fige.aT.roll } },
-        { porteur: heros[0].id, reference: { genre: 'competence', id: 'pari' } },
-        { porteur: heros[0].id, reference: { genre: 'caracteristique', id: 'initiative' } },
+      const habitue = pc.participants[pc.cursor].participants!.find((r) => r.id !== heros[0].id)!;
+      const roll = estJete(habitue.result) ? habitue.result.roll : undefined;
+      expect(ouverture).toMatchObject([
+        { porteur: habitue.id, reference: pari, issue: { roll } }, { porteur: habitue.id, reference: initiative, issue: { roll } },
       ]);
-      expect(jetes.slice(2).map((j) => j.issue.roll), 'les deux lectures du joueur sur un seul dé').toEqual([jetes[2].issue.roll, jetes[2].issue.roll]);
-      expect(fige.attackerId, 'l’habitué a une fiche').toEqual(expect.any(String));
+      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascadeEnBande', heros[0].id] }));
+      expect(jetes).toMatchObject([
+        { porteur: heros[0].id, reference: pari }, { porteur: heros[0].id, reference: initiative, issue: { roll: jetes[0].issue.roll } },
+      ]);
     } finally {
       partie.fermer();
     }

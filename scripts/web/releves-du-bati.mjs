@@ -6,14 +6,14 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, totalmem } from 'node:os'
 import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import { build } from 'vite'
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs'
 import { villesDImmersion } from './construire-une-page.mjs'
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs'
 
-const DEPOT = join(import.meta.dirname, '../..')
+const DEPOT = fileURLToPath(new URL('../..', import.meta.url))
 const CACHE = join(DEPOT, 'node_modules/.cache/releves-du-bati')
 /** Le tas (Mo) d'un fil, et la mémoire (octets) qu'il prend avec ses tableaux. */
 const TAS_D_UN_FIL_MO = 2000, MEMOIRE_D_UN_FIL = 5e9

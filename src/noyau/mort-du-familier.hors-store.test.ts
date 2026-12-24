@@ -221,7 +221,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
     if (!parLaBete) maitre.diseases = [maladie];
     poser(maitre, sansDestin(familier(maitre.id), parLaBete ? { diseases: [maladie] } : {}));
     const mort = () => (parLaBete ? possession()!.corps : porteur(maitre.id));
-    for (let nuit = 0; nuit < 12 && !mort()?.dead; nuit++) lesDesA(9, 96, () => sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' }));
+    for (let nuit = 0; nuit < 12 && !mort()?.dead; nuit++) lesDesA(9, 96, () => { sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' }); draineEtapes(banc.getState, 40, undefined, PREMIER); });
     expect(mort()).toMatchObject({ dead: true, deces: { genre: 'maladie', maladieId: 'infection-du-sang' } });
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     const eprouve = parLaBete ? maitre.id : 'pos-a';

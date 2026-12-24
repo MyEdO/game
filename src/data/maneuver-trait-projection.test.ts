@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { maneuvers, symptoms, traits, porteurDeLaManoeuvre } from './index';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 
 /**
  * Une manœuvre est la PROJECTION mécanique d'un Trait de créature (#1226), ou d'un symptôme (FOH 48 l.23) : son porteur porte la prose
@@ -51,7 +53,8 @@ describe('manœuvre → Trait projetant : une entité, une prose (#1226)', () =>
   });
 
   it('le folio de la manœuvre est celui du trait projetant (aucune dérive entre les deux ancrages)', () => {
-    const derives = maneuvers.filter((m) => {
+    // L'ancrage d'une variante d'édition est celui du catalogue en vigueur, comme celui du trait.
+    const derives = collectionDuCatalogue('maneuvers', catalogueDuProcessus()).filter((m) => {
       const t = porteurDeLaManoeuvre(m.id);
       return JSON.stringify(m.source) !== JSON.stringify(t?.source);
     }).map((m) => `${m.id} : manœuvre ${JSON.stringify(m.source)} vs trait ${JSON.stringify(porteurDeLaManoeuvre(m.id)?.source)}`);

@@ -40,7 +40,7 @@ import { adversaireDeCourse } from '../noyau/pursuit.testkit';
 import { ouvrirLaPoursuite } from '../noyau/pursuitFlow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
-import { avanceEtapeCascade } from '../noyau/cascade.testkit';
+import { avanceEtapeCascade, naitreDOffice } from '../noyau/cascade.testkit';
 import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDeTest.testkit';
 import { setEngaged } from '../engine/engagement';
 import { applyOps } from '../engine/ops';
@@ -1048,11 +1048,12 @@ describe('les lignes du journal sur deux combats d’une partie (`journal.lignes
 
 describe('la phase d’Initiative à l’écran (CRB 033 l.29)', () => {
   it('le dé montre sa face et dit son total ; toutes ses étapes jouées, la fenêtre garde son titre', () => {
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), etat: { party: [heroDuDuel()] } });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), desFixes: true, etat: { party: [heroDuDuel()] } });
     const jouer = banc.getState;
     jouer().ensemencerLeTirage(11);
     jouer().lancerLaScene(testScene());
     jouer().lancerLeCombat('enc-mutants');
+    naitreDOffice(jouer);
     const lire = () => {
       const etat = jouer();
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);

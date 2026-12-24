@@ -42,6 +42,7 @@ const horsVolume = (rel: string) => !rel.startsWith(`${BUILDERS_DU_NOYAU}/`);
  * Les SIGNAUX STRUCTURELS des producteurs du noyau hors volume, chacun neutralisé par `codeSeul` — aucun nom de fichier,
  * aucune ligne : c'est la FORME qui dit qu'un littéral n'est pas une émission de matière.
  *  - la clé `scope:` porte la PORTÉE d'un avertissement de validation, où `plan` est le plan de scène ;
+ *  - la clé `tier:` porte le rang d'un Statut, où `argent` est l'échelon d'un bourgeois ;
  *  - une ligne faite des seuls membres d'une union de type (`| 'a' | 'b'`) déclare un vocabulaire, où `terre` est un
  *    mot du lexique (`MotDuLexique`, #3614) ;
  *  - un tableau tenu par le compilateur pour une liste de CLÉS d'un type (`[…] as const satisfies readonly (keyof X)[]`)
@@ -49,6 +50,7 @@ const horsVolume = (rel: string) => !rel.startsWith(`${BUILDERS_DU_NOYAU}/`);
  */
 const SIGNAUX_STRUCTURELS = [
   { nom: 'clé `scope:` (portée d’un avertissement)', re: /\bscope:/ },
+  { nom: 'clé `tier:` (rang d’un Statut)', re: /\btier:/ },
   { nom: 'ligne de membres d’une union de type', re: /^\s*(?:\|\s*'[^'\n]*'\s*)+;?\s*$/ },
   { nom: 'tableau de clés d’un type (`satisfies readonly (keyof X)[]`)', re: /\]\s*as\s+const\s+satisfies\s+readonly\s+\(keyof\s+\w+\)\[\]/ },
 ] as const;

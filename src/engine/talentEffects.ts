@@ -40,6 +40,7 @@ import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { effetsAgissants, passifsPosesSur } from './suspension';
+import { retenirLeSort } from './grimoire';
 
 export {
   effectiveTalents,
@@ -70,8 +71,10 @@ export function talentCharBonusById(talentId: string, cat: Catalogue = catalogue
 export function applyTalentAcquisition(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
   // LDB 10 l.105-109 ; LDB 41 l.5
   if (entreeDe('talents', talentId, cat)?.specsSource === 'cultBlessings' && spec) {
-    const six = (entreeDe('gods', spec, cat)?.blessings ?? []).filter((b) => !(hero.spells ?? []).includes(b));
-    if (six.length) hero.spells = [...(hero.spells ?? []), ...six];
+    for (const id of entreeDe('gods', spec, cat)?.blessings ?? []) {
+      const benediction = entreeDe('spells', id, cat);
+      if (benediction) retenirLeSort(hero, benediction, undefined, cat);
+    }
   }
 }
 
