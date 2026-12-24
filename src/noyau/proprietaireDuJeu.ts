@@ -20,6 +20,8 @@ import { brancherLeJeu, debrancherLeJeu, jeuBranche, suspendreLeJeuBranche, type
 import { tablesDuJeu } from './tablesDuJeu';
 import { jetonNeuf, poserLaPlateforme, retirerLaPlateforme, type Jeton, type Plateforme } from './plateforme';
 import { transitionDuJeu } from './transitionDuJeu';
+import { journaliser } from './combatLog';
+import type { EntreeDuJournal } from '../engine/journal';
 import { stabiliserLesPlaiesDuPatient } from './acteDeSoin';
 import { nouveauxDossiersDeDestinee, ouvrirLesInstructionsDeDestinee } from './instructionDeDestinee';
 import { patchAvecIdsNeufs } from './idsDuMonde';
@@ -101,8 +103,10 @@ export function ouvrirLeProprietaire(
     ouvrirLesInstructionsDeDestinee(etat, poserAvantPublication, publication.dossiers);
     if (etat.catalogue !== prev.catalogue && jeuBranche() === branchement) signalerLesRegles(etat.catalogue.composition.regles);
     for (const fn of abonnes) fn(etat, prev);
-    const transition = transitionDuJeu(prev, etat);
+    const dits: EntreeDuJournal[] = [];
+    const transition = transitionDuJeu(prev, etat, dits);
     if (transition) ecrire(transition);
+    journaliser(get, set, dits);
     planifierLeTickAuto(get, set);
   };
   const set = ecrire as SetDesClesReservees;

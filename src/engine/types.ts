@@ -278,6 +278,9 @@ export type AmmoRangeMod = { mult: number } | { add: number };
  *  `Weapon.minRangeBand` (PORTÉE MINIMALE d'une machine de guerre, ADE II 8 l.251/253). */
 export type RangeBandId = RangeeDe<'portee-d-une-arme'>;
 
+/** Pourquoi une rune dort : la règle, puis l'objet plus ancien qui l'éteint et son porteur, par leurs noms. DPG 33 l.37, l.43 */
+export interface SommeilDeRune { motif: 'orgueil' | 'jalousie'; objet: string; porteur?: string }
+
 /** Atout/Défaut d'arme ou d'armure PORTÉ par un objet/arme au runtime. Forme STRUCTURÉE (id stable du
  *  registre + Indice et argument éventuels) — miroir runtime de `QualityRef` de la donnée, sans l'aplatissement en
  *  chaîne « id value » re-parsée par regex. `value` = Indice (Solide N, Recharge N, Protectrice N).
@@ -294,6 +297,9 @@ export type QualityInstance = {
   /** La minute d'horloge où s'éteint une Qualité posée pour un temps (`poserDesQualites`) ; absente, elle dure. Lue par
    *  `synchroniserLaMagieDesObjets`. ADE II 04 l.163, l.293 */
   jusquA?: number;
+  /** Une rune gravée : la minute d'horloge où elle s'acheva, absente d'une rune plus ancienne que la partie, et ce qui l'endort,
+   *  écrit par le seul `jugerLesRunesVoisines`. DPG 33 l.37, l.43 */
+  rune?: { le?: number; dort?: SommeilDeRune };
   majoration?: never;
 } | {
   id: string;
@@ -303,6 +309,7 @@ export type QualityInstance = {
   value?: never;
   arg?: never;
   jusquA?: never;
+  rune?: never;
 };
 
 /** Les côtés de montage d'une pièce d'artillerie sur un navire (`FireArc`), dans l'ordre horaire depuis la proue. */

@@ -199,6 +199,13 @@ export const fr = {
   'prix.achatConclu': '{name} marchande le prix d’achat : {vers} au lieu de {de} ({variation} %).',
   'prix.venteConclu': '{name} marchande le prix de vente : {vers} au lieu de {de} ({variation} %).',
   // La ligne d'un marchand qui se méfie (entrée `mefiance`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43.
+  // Une rune endormie par une plus ancienne (`humanizeSommeil`, entrée `sommeilDeRune`). DPG 33 l.37, l.43.
+  'rune.sommeil.orgueil': 'Règle de l’Orgueil : {objet} porte les mêmes runes, gravées plus tôt.',
+  'rune.sommeil.jalousie': 'Règle de la Jalousie : {objet} porte la même rune maîtresse, gravée plus tôt.',
+  'rune.sommeil.objetPorte': '{objet} ({porteur})',
+  'journal.sommeilDeRune.orgueil': 'Les runes s’endorment : {objet}. {raison}',
+  'journal.sommeilDeRune.jalousie': 'La rune maîtresse s’endort : {objet}. {raison}',
+  'journal.sommeilDeRune.eveil': 'Les runes se réveillent : {objet}.',
   'mefiance.marchand': '{marchand} se méfie de vous : plus de Marchandage.',
   // La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux (entrée `fiasco`, `redigerLEntree`, `hote/journal.ts`).
   'fiasco.tirage': '{gravite} ({jet}) : {rangee}',
@@ -309,6 +316,7 @@ export const fr = {
   'verbe.resister': 'Résistance',
   'verbe.annuler': 'Annuler',
   'verbe.inverser': 'Inverser',
+  'verbe.inverser.compter': 'Compter {de}',
   'verbe.valider': 'Appliquer',
   'verbe.evaluerLObjet': 'Évaluer',
   'verbe.depenserLaDetermination': 'Détermination',

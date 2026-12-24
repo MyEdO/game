@@ -48,8 +48,9 @@ const GESTE_DE_FENETRE: Readonly<Record<string, string>> = { fenetreValider: 'va
  *  `verbe.<flux>.<verbe>All` pour sa rangée omise), sinon celle du verbe (`verbe.<verbe>`) ;
  *  tout autre geste, celui de son verbe (`libelleDuVerbe`). Sur l'étape-jet courante de `s` qui porte ses issues
  *  (`MonoSpec.issues`), la validation de la cascade et le réglage `cascade.issue` disent l'option qu'ils retiennent : son
- *  défaut, la valeur du réglage. */
-export function libelleDuGeste(g: GesteDuJeu, cat: Catalogue, s?: Pick<Jeu, 'interlude' | 'pendingCascade'>): string | null {
+ *  défaut, la valeur du réglage. Une inversion qui compte le dé `compte` le dit. DPG 34 l.447 */
+export function libelleDuGeste(g: GesteDuJeu, cat: Catalogue, s?: Pick<Jeu, 'interlude' | 'pendingCascade'>, compte?: number): string | null {
+  if (compte !== undefined) return t('verbe.inverser.compter', { de: String(compte).padStart(2, '0') });
   if (g.fenetre === 'interlude' && g.verbe === 'fenetreValider' && s?.interlude?.phase === 'achats')
     return t('verbe.interlude.ouvrirLesActivites');
   const etape = g.flux === 'cascade' && s?.pendingCascade ? s.pendingCascade.participants[s.pendingCascade.cursor] : undefined;

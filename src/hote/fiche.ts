@@ -917,7 +917,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
-    p.dort && puce('dort', t('ecran.objet.dort'), p.dort.particularite),
+    p.dort && puce('dort', t('ecran.objet.dort'), p.dort.cause),
     ...boutonDuRenvoi(p),
     simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter')),
     ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue)) : []),

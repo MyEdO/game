@@ -9518,5 +9518,40 @@
         }
       }
     ]
+  },
+  {
+    "id": "runes-naines-regles",
+    "type": "regles",
+    "label": "Règles des runes naines",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rule-of-pride",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "87d2f25172c3b22a"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rule-of-jealousy",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2adfa18745ecced8"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 126,
+      "note": "DPG 33 l.37, l.43"
+    },
+    "runesNaines": {
+      "voisinageMeters": 100
+    }
   }
 ]

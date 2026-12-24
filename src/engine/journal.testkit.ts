@@ -86,6 +86,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'faveur': return `${e.nom} ${e.owedTo}`;
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;
+    case 'sommeilDeRune': return e.objet;
     case 'recolteVide': return e.preneur;
     case 'sansObjet': case 'differe': return e.nom;
     case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : 'qui' in e.raison ? [e.raison.qui ?? ''].flat().join(', ') : '';

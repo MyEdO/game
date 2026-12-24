@@ -10,7 +10,7 @@
  */
 import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
-import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, ModLine, LigneDeDR, LigneDeSource } from '../types';
+import type { Combatant, ItemInstance, Weapon, QualityInstance, SommeilDeRune, ArmourBypass, ModLine, LigneDeDR, LigneDeSource } from '../types';
 import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
@@ -105,17 +105,26 @@ const HORS_DU_COUP: CoupPorte = { attaquant: undefined, cible: null };
 const joueSurLeCoup = (op: GameOp, coup: CoupPorte, cat: Catalogue): boolean =>
   (op.op !== 'weaponRollMod' && op.op !== 'weaponDamageMod' && op.op !== 'multiplieLesBlessures' && op.op !== 'confereDesQualites') || viseParLePassif(op, coup, cat);
 
-/** Les Qualités propres de `w` qui agissent : toutes, hors celles d'objet magique quand sa magie dort. ADE II 04 l.159-172 */
+/** La magie de l'objet `it` dort-elle, tout entière (`magieEndormie`) ou par une de ses runes (`QualityInstance.rune`) ?
+ *  ADE II 04 l.159-172 ; DPG 33 l.37, l.43 */
+export const uneMagieDort = (it: Pick<QualityCarrier, 'magieEndormie' | 'qualities'>): boolean =>
+  it.magieEndormie !== undefined || !!it.qualities?.some((q) => q.rune?.dort);
+
+/** Les Qualités propres de `w` qui agissent : toutes, hors une rune qui dort et celles d'objet magique quand sa magie dort.
+ *  ADE II 04 l.159-172 ; DPG 33 l.37, l.43 */
 const propresEveillees = (w: QualityCarrier, cat: Catalogue): QualityInstance[] =>
-  w.magieEndormie === undefined ? w.qualities ?? [] : (w.qualities ?? []).filter((q) => !entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique);
+  (uneMagieDort(w) ? w.qualities.filter((q) => !q.rune?.dort && (w.magieEndormie === undefined || !entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique)) : w.qualities ?? []);
+
+/** L'instance `q`, éveillée. */
+const reveillee = (q: QualityInstance): QualityInstance => (q.rune?.dort ? { ...q, rune: { ...q.rune, dort: undefined } } : q);
 
 /** La magie de la fiche de l'objet `it` dort-elle : un artefact du catalogue, sa magie endormie ? ADE II 04 l.25-36, l.159-172 */
 export const magieDeFicheEndormie = (it: Pick<ItemInstance, 'artefact' | 'magieEndormie'>): boolean =>
   it.artefact !== undefined && it.magieEndormie !== undefined;
 
-/** La Particularité qui endort la magie de l'objet `it`, si le groupe la connaît. */
-export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie'>): { id: string } | null =>
-  (it.magieEndormie === undefined || it.identified === false ? null : { id: it.magieEndormie });
+/** Ce qui endort la magie de l'objet `it`, si le groupe connaît l'objet : sa Particularité, sinon le sommeil d'une de ses runes. */
+export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie' | 'qualities'>): { id: string } | SommeilDeRune | null =>
+  (it.identified === false ? null : it.magieEndormie !== undefined ? { id: it.magieEndormie } : it.qualities.find((q) => q.rune?.dort)?.rune?.dort ?? null);
 
 /** Les griefs que valent à son porteur les Qualités de l'objet `it`, sa magie endormie comprise : aucun de celles qu'une
  *  Qualité `sauf` de l'objet délie. ADE II 04 l.160, l.361, l.363 */
@@ -131,21 +140,21 @@ export const passifsDeLaFiche = (it: Pick<ItemInstance, 'artefact' | 'magieEndor
 
 /** Les Qualités de l'arme `w` et celles qui dorment en l'objet `source` dont elle se projette : ce qu'elle est. */
 export const qualitesDeLArmeEtDeSonObjet = (w: QualityCarrier, source: QualityCarrier | undefined, cat: Catalogue): ResolvedQuality[] => {
-  if (source?.magieEndormie === undefined) return resolveQualities(w, cat);
+  if (!source || !uneMagieDort(source)) return resolveQualities(w, cat);
   const eveillees = new Set(propresEveillees(source, cat));
-  return resolveQualities({ ...w, qualities: [...w.qualities, ...source.qualities.filter((q) => !eveillees.has(q))] }, cat);
+  return resolveQualities({ ...w, qualities: [...w.qualities, ...source.qualities.filter((q) => !eveillees.has(q)).map(reveillee)] }, cat);
 };
 
 /** L'objet `it` tel que l'arme qu'il devient le lit : sans la magie qui y dort, ses Qualités d'objet magique et, pour un
  *  artefact, les effets d'arme de sa fiche. ADE II 04 l.159-172, l.214 */
 export function sansMagieEndormie<T extends Pick<ItemInstance, 'artefact' | 'magieEndormie' | 'onHitEffects' | 'passifDArme' | 'qualities'>>(it: T, cat: Catalogue): T {
-  if (it.magieEndormie === undefined) return it;
+  if (!uneMagieDort(it)) return it;
   return { ...it, qualities: propresEveillees(it, cat), ...(magieDeFicheEndormie(it) ? { onHitEffects: undefined, passifDArme: undefined } : {}) };
 }
 
 /** Les Qualités que l'objet `w` A, que sa magie dorme ou non : ce qu'il est, là où `resolveQualities` dit ce qui agit. */
 export const qualitesDeLObjet = (w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] =>
-  resolveQualities(w?.magieEndormie === undefined ? w : { ...w, magieEndormie: undefined }, cat);
+  resolveQualities(w && uneMagieDort(w) ? { ...w, magieEndormie: undefined, qualities: w.qualities.map(reveillee) } : w, cat);
 
 /** Qualités qui agissent sur l'objet, propres, de famille et conférées (`confere`), chacune une fois par argument (`refKey`) sauf
  *  `repetable`, avec sa définition du catalogue si elle existe, dépliées selon l'objet (`selonLObjet`). LDB 60 l.26 ;

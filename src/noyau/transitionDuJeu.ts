@@ -2,7 +2,7 @@
  *  par sa seule observation de l'état avant/après. */
 import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
-import { synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie } from '../engine/magieDesObjets';
+import { jugerLesRunesVoisines, synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie, type ObjetPresent } from '../engine/magieDesObjets';
 import { combattantsReecrits, type ChampAuxCombattants } from './combattantsDeLEtat';
 import { isIndoor } from './monde/scene';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -13,24 +13,34 @@ import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat, objetsPoses } from './monde/auras';
-import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
+import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, inBattleId } from './monde/combatants';
 import { siegeDuHeros } from './sieges';
+import { recomputeLoadout, rederiverLArmeTenue } from '../engine/items';
+import { possessionLabel } from '../engine/possession';
+import { nomDe } from '../engine/nom';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { ItemInstance } from '../engine/types';
+import { sceneMetresPerTile } from '../geometry/grid';
+import { distanceDeCombat } from './monde/footprint';
+import type { CibleVisee } from './monde/lineOfSight';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose neuf
- * observations de la même écriture : l'état des objets portés (`objetsSuivis`), les Blessures des combattants touchés
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null` ; ce qu'elle dit au journal va dans `dits`. Elle compose dix
+ * observations de la même écriture : l'état des objets portés (`objetsSuivis`), le sommeil des runes voisines
+ * (`runesSuivies`), les Blessures des combattants touchés
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
  * Blessures réconciliées), les auras (`aurasSuivies`), projetées sur le combat ou le groupe que ces écritures rendent,
- * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les sept premières rendent : la vision qu'elles changent est celle que le
+ * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
-export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
   const objets = objetsSuivis(prev, s);
+  Object.assign(objets, runesSuivies(prev, { ...s, ...objets }, dits));
   const scene = chaisesLevees(prev, s);
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
@@ -61,6 +71,55 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
     const valeur = s[champ];
     return [champ, Array.isArray(valeur) ? [...valeur] : { ...valeur }];
   }));
+}
+
+/** Les champs dont dépendent les objets runiques présents et leurs écarts. */
+const PLACES_DES_OBJETS = ['battle', 'scene', 'party', 'partyPos', 'objetsAuSol', 'possessions', 'compagnies', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
+
+/** Chaque objet de `s` et le corps auprès duquel il est, `null` loin de tous : ceux des combattants et leurs engins en poste, des
+ *  héros placés, des possessions, puis du sol. Hors combat, le groupe et ce qui le suit sont à sa case. DPG 33 l.37, l.43 */
+function objetsPresents(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): ObjetPresent<CibleVisee | null>[] {
+  const { battle, party, scene, objetsAuSol } = s;
+  const cat = catalogueDu(s);
+  const groupe: CibleVisee = { pos: s.partyPos, footprint: 1 };
+  const enJeu = (id: string): CibleVisee | undefined => inBattleId(battle, id);
+  const de = (objets: readonly ItemInstance[] | undefined, ou: CibleVisee | null, porteur?: string) =>
+    (objets ?? []).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }) }));
+  const combattants = battle?.combatants ?? [];
+  const auSol = Object.values(objetsAuSol).flat();
+  return [
+    ...combattants.flatMap((c) => [...de(c.items, c, nomDe(c)), ...de(c.postes?.map((p) => p.item), c, nomDe(c))]),
+    ...combattants.flatMap((c) => de(c.mannedPoste && [c.mannedPoste.item], c, nomDe(c))),
+    ...herosPlaces(s).flatMap((h) => de(h.items, battle ? enJeu(h.id) ?? null : party.includes(h) ? groupe : null, nomDe(h))),
+    ...s.possessions.flatMap((p) => {
+      const proprietaire = enJeu(p.ownerId);
+      const suit = possessionLaOuEstLeGroupe(s, p) || (!p.destroyed && !!proprietaire && p.location.kind === 'avec-son-proprietaire');
+      return de(p.items, enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), possessionLabel(p, cat));
+    }),
+    ...objetsPoses(scene, objetsAuSol, cat).filter(({ objet }) => auSol.includes(objet)).map(({ objet, pos }) => ({ objet, ou: { pos, footprint: 1 } })),
+    ...de(auSol, null),
+  ];
+}
+
+/**
+ * LES RUNES VOISINES SE TAISENT (DPG 33 l.35-43) : toute écriture qui déplace un porteur ou change ce qu'il porte, le sol ou une
+ * possession rejuge les objets runiques présents (`jugerLesRunesVoisines`, EN PLACE), et re-dérive les armes de leurs porteurs.
+ * Rejouée sans changement, l'observation ne rend rien.
+ */
+function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>, dits: EntreeDuJournal[]): Partial<EtatDeJeu> {
+  if (PLACES_DES_OBJETS.every((k) => s[k] === prev[k])) return {};
+  const cat = catalogueDu(s);
+  const { battle, scene, party, objetsAuSol, possessions, compagnies, detenus } = s;
+  const ecart = (a: CibleVisee | null, b: CibleVisee | null): number => (!a || !b ? Infinity : a === b ? 0 : distanceDeCombat(scene, a, b, cat) * sceneMetresPerTile(scene));
+  const juges = jugerLesRunesVoisines(objetsPresents(s), ecart, cat);
+  if (!juges.touches.size) return {};
+  dits.push(...juges.dits);
+  for (const c of [...(battle?.combatants ?? []), ...herosPlaces(s)]) {
+    if (c.items?.some((it) => juges.touches.has(it))) recomputeLoadout(c, cat);
+    const piece = c.mannedPoste && juges.touches.has(c.mannedPoste.item) ? c.weapons.find((w) => w.uid === c.mannedPoste!.item.uid) : undefined;
+    if (piece) rederiverLArmeTenue(c, piece, cat);
+  }
+  return { ...(battle ? { battle: { ...battle } } : {}), party: [...party], objetsAuSol: { ...objetsAuSol }, possessions: [...possessions], compagnies: [...compagnies], detenus: [...detenus] };
 }
 
 /** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */

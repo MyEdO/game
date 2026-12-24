@@ -162,15 +162,8 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.765-773)', () => {
         vus.push([c.weapon.uid, c.weapon.hand, c.result.attackerDetail?.drComptes]);
         opposees.push(!!c.result.defenderDetail);
       });
-      let offres = 0;
       attaquer(banc, 'h', 'e', enJeu(banc, 'h').weapons.find((w) => w.uid === 'epee')!, 12, undefined, null);
-      for (let i = 0; i < 20; i++) {
-        const p = banc.getState().pendingCascade;
-        const etape = p?.participants[p.cursor];
-        if (!etape) break;
-        if (etape.kind === 'choixDeclenche') { offres++; banc.getState().jetRegler('cascade', 'choix', 'oui', etape.id); }
-        banc.getState().jetValider('cascade');
-      }
+      const offres = draineCascade(banc.getState, 20, undefined, (etape) => (etape.kind === 'choixDeclenche' ? 'oui' : undefined)).filter((genre) => genre === 'choixDeclenche').length;
       lache();
       return { vus, offres, opposees, achetee: enJeu(banc, 'h').freeAttacksThisTurn?.momentum };
     };

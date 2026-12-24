@@ -66,6 +66,13 @@ export const runeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   exempteDOrgueil: { label: 'Exempte de la Règle de l’Orgueil' },
 }), admissionRunique('la rune naine : seule une Qualité la déclare'));
 
+/** Ce que les règles des runes chiffrent : l'écart où deux objets runiques se jugent. DPG 33 l.37, l.43 */
+export const runesNainesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  voisinageMeters: z.number().positive(),
+}), {
+  voisinageMeters: { label: 'Voisinage de deux objets runiques', hint: 'En mètres, l’écart jusqu’où la Règle de l’Orgueil et celle de la Jalousie les jugent' },
+}), admissionRunique('les nombres des règles des runes : seule leur fiche de `regles.json` les déclare'));
+
 /** Une forme de rune naine : ses supports, et la portée de son bienfait. DPG 33 l.29-33, 34 l.265 */
 export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   supports: supportsRuniquesSchema,
