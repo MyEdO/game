@@ -375,7 +375,7 @@ import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
-import { etapeDeRecuperation } from './combat/recover';
+import { etapeDeLiberation } from './combat/recover';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import type { CorpsDesReglages } from './reglagesDuJet';
@@ -576,12 +576,9 @@ export function gestesDeRachat(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId:
   })) : [];
 }
 
-/** Ouvre l'étape du Test qui retire l'État `etat` de l'actif `active`, (`etapeDeRecuperation`). LDB 16 l.66, l.84 */
+/** Ouvre l'étape du Test qui retire l'État `etat` de l'actif `active`, (`etapeDeLiberation`). LDB 16 l.66, l.84 */
 function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: string): void {
-  const step = etapeDeRecuperation(get, active, etat, {
-    id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'),
-    meta: { source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat)) }, annulable: {},
-  });
+  const step = etapeDeLiberation(get, active, etat, { id: idDansLaSequence(get, 'liberation'), annulable: {} });
   if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
 }
 

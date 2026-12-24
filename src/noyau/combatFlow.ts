@@ -13114,9 +13114,9 @@ export const TABLES = {
     },
     [COURSE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaCourse(get, set, { ...step, result: step.result }), dejaDites: true } : {}),
     // L'État `meta.etat` retiré (`issueDeLaRecuperation`), puis l'Action du porteur (`payerLesActions`). LDB 16 l.66, l.84 ; ZI 02 l.176
-    liberation: (get, set, step) => {
+    liberation: (get, set, step, hero) => {
       if (!estJete(step.result)) return {};
-      const porteur = garanti(inBattleId(get().battle, step.actorId ?? ''), step.id, 'porteur de la récupération');
+      const porteur = garanti(hero, step.id, 'porteur de la récupération');
       return { applique: [...issueDeLaRecuperation(get, set, porteur, { ...step, result: step.result }), ...payerLesActions(get, set, [porteur.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // `resolveDistraire` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).

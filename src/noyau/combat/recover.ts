@@ -14,7 +14,9 @@ import { appliquerLesOps, type GameOp } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { t } from '../../i18n';
 import { battleRng } from '../battleRng';
+import { entiteDAction } from '../combatLog';
 import { oppositionDeLEtape } from '../cascade';
 import type { Get, Set } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
@@ -28,7 +30,7 @@ import { rollFrozenOpposedAttacker } from './triggeredTest';
 import { garanti } from '../../lib/garanti';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Le Test de l'entrave : Force contre Force. LDB 16 l.66 */
 const FORCE = { characteristic: 'force' } as const satisfies TestDesigne;
@@ -132,6 +134,14 @@ export function etapeDeRecuperation(
     meta: { ...carte.meta, etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) } } : {}) },
   }, cat);
 }
+
+/** L'étape de l'Action par laquelle `porteur` retire son État `etat` (`etapeDeRecuperation`), d'id `id`, au combat comme aux
+ *  Rounds hors combat. LDB 16 l.66, l.84 */
+export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'meta' | 'annulable'>): BuiltCascadeStep | undefined =>
+  etapeDeRecuperation(get, porteur, etat, {
+    ...carte, kind: 'liberation', label: t('fenetre.recuperation'),
+    meta: { ...carte.meta, source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat)) },
+  });
 
 /** Ce que l'étape jetée `step` (`etapeDeRecuperation`) retire à `porteur`, au verdict du DR requis (`auDRRequis`) et aux DR
  *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 02 l.176 */
