@@ -11666,6 +11666,26 @@
           "note": "CRB 115 l.164"
         },
         "pool": false
+      },
+      {
+        "id": "culte-de-khaine",
+        "label": "Culte de Khaine",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 55,
+          "note": "TOS 17 l.323"
+        },
+        "pool": false
+      },
+      {
+        "id": "nobles-elfes-noirs",
+        "label": "Nobles elfes noirs",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 56,
+          "note": "TOS 17 l.369"
+        },
+        "pool": false
       }
     ],
     "source": {

@@ -481,13 +481,6 @@
     "bloque": "SWC 05 l.157-174 : bénéfices de la plate-forme et table de la mort d'une bête d'attelage, sans char au catalogue pour les jouer"
   },
   {
-    "id": "4e/elfes#corsaires-de-flariel-profil-et-gabarits",
-    "type": "raw.manifest",
-    "label": "Corsaires de Flariel : profil et gabarits",
-    "ticket": "#7494",
-    "bloque": "CCF 05 à 13 : ni l'Elfe noir ni les huit gabarits d'équipage au bestiaire"
-  },
-  {
     "id": "4e/elfes#cape-de-dragon-des-mers-4e",
     "type": "raw.manifest",
     "label": "Cape de dragon des mers (4e)",
@@ -499,41 +492,6 @@
     "type": "raw.manifest",
     "label": "Navire corbeau et équipage du Raptor's Talon (4e)",
     "bloque": "contenu de scénario (équipage nommé du Raptor's Talon, CCF 16 l.9) : il entre avec l’adaptation de ce scénario ; le navire est à `vehicles.json › navire-corbeau`"
-  },
-  {
-    "id": "5e/elfes-noirs#competences-et-talents-d-espece-des-elfes-noirs",
-    "type": "raw.manifest",
-    "label": "Compétences et Talents d'espèce des Elfes noirs",
-    "ticket": "#7494",
-    "bloque": "TOS 41 l.36-38 : aucune espèce jouable `species.json` pour l'Elfe noir ; la race et ses noms seuls existent"
-  },
-  {
-    "id": "5e/elfes-noirs#profils-elfe-noir-haut-ne-gens-de-peu",
-    "type": "raw.manifest",
-    "label": "Profils : Elfe noir, haut-né, gens de peu",
-    "ticket": "#7494",
-    "bloque": "TOS 14 l.7-103 : les quatre profils ne sont pas au bestiaire"
-  },
-  {
-    "id": "5e/elfes-noirs#oint-druchii-druchii-anointed",
-    "type": "raw.manifest",
-    "label": "Oint druchii (Druchii Anointed)",
-    "ticket": "#7494",
-    "bloque": "TOS 16 l.15-59 : l'Oint n'est pas au bestiaire"
-  },
-  {
-    "id": "5e/elfes-noirs#sorcier-de-feu-funeste-doomfire-warlock",
-    "type": "raw.manifest",
-    "label": "Sorcier de feu funeste (Doomfire Warlock)",
-    "ticket": "#7494",
-    "bloque": "TOS 17 l.11-39 : le sorcier n'est pas au bestiaire ; la perte de sa Protection contre un porteur de la Marque de Slaanesh n'a pas de vocabulaire vérifié"
-  },
-  {
-    "id": "5e/elfes-noirs#gabarits-d-elfe-noir-templates",
-    "type": "raw.manifest",
-    "label": "Gabarits d'Elfe noir (Templates)",
-    "ticket": "#7494",
-    "bloque": "TOS 17 l.49-417 : les quinze gabarits ne sont pas à `creatureTemplates.json`"
   },
   {
     "id": "5e/elfes-noirs#aborder-le-temple-of-spite",

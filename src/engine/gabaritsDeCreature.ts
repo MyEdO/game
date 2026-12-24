@@ -20,6 +20,7 @@ import {
 } from './trappingChoices';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
@@ -83,7 +84,10 @@ const competencesDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.comp
 /** Les Traits que pose le gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TNP 06 l.17 */
 const traitsPosesPar = (gabarit: Gabarit, g: GabaritApplique): TraitPose[] => [...gabarit.ajouteTraits ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.ajouteTraits ?? [])];
 
-/** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, ses Traits, puis ses Compétences à leur bonus. TT 03 l.425, l.443, l.537-565 ;
+/** Les Talents du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TOS 17 l.107-119 */
+const talentsDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.talents ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.talents ?? [])];
+
+/** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, ses Traits, ses Compétences à leur bonus, puis ses Talents. TT 03 l.425, l.443, l.537-565 ;
  *  MyEdO/game#6016 */
 export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat: Catalogue): string {
   const monture = o.monture === undefined ? [] : [entreeDe('creatures', o.monture.id, cat)?.label ?? o.monture.id];
@@ -91,7 +95,8 @@ export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat
   const traits = (o.ajouteTraits ?? []).map((x) => dataLabel(traitLisible(x, undefined, cat)));
   const competences = (o.competences ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
     ('id' in e ? [`${entreeDe('skills', e.id, cat)?.label ?? e.id}${e.spec ? ` (${e.spec})` : ''} +${plus}`] : [])));
-  return [...monture, ...objets, ...traits, ...competences].join(', ');
+  const talents = (o.talents ?? []).flatMap((x) => ('id' in x ? [refLabel('talents', x, undefined, cat)] : []));
+  return [...monture, ...objets, ...traits, ...competences, ...talents].join(', ');
 }
 
 /** Le gabarit `id` du catalogue ; lève s'il en est absent. */
@@ -191,7 +196,7 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
       const d = designer(e as Emplacement, g.choix?.competences ?? [], 'skills', cat);
       if ('faute' in d) fautes.push(t('gabarits.refus.competence', { gabarit: g.id, faute: d.faute }));
     }
-    for (const e of gabarit.talents ?? []) {
+    for (const e of talentsDe(gabarit, g)) {
       const d = designer(e as Emplacement, g.choix?.talents ?? [], 'talents', cat);
       if ('faute' in d) fautes.push(t('gabarits.refus.talent', { gabarit: g.id, faute: d.faute }));
     }
@@ -285,7 +290,7 @@ export function deplierLeProfil(
         }
       }
     }
-    for (const e of def.talents ?? []) {
+    for (const e of talentsDe(def, g)) {
       const d = designer(e as Emplacement, g.choix?.talents ?? [], 'talents', cat);
       if ('faute' in d) continue;
       for (const x of d.designations) {

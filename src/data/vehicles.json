@@ -6148,7 +6148,7 @@
         }
       ]
     },
-    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Il porte deux batteries de six balistes faucheuses à chaque bord, soit douze (TOS 23 l.9).",
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Il porte deux batteries de six balistes faucheuses à chaque bord, soit douze (TOS 23 l.9). Le livre n’imprime aucun plan : deux mâts et un château arrière (CCF 16 l.7), 25 cases pour ses 50 m, la cale et le pont de la Galère de guerre.",
     "voies": [
       {
         "voie": {
@@ -6218,7 +6218,179 @@
         "page": 10,
         "quote": "ravenship"
       }
-    ]
+    ],
+    "ponts": [
+      [
+        "+ + + + + + + + + + + + + + + + + + + + + + + + + +\n\n+ + +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ + + + +\n    |c c c c c c c c c c c c c c c c c c c|\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n    |c c c cHe c c c c c c c c c c c c c c|\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n    |c c c c c c c c c c c c c c c c c c c|\n+ + +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ + + + +\n\n+ + + + + + + + + + + + + + + + + + + + + + + + + +",
+        "+ + + + + + + + + + + + + + + + + + + + + + + + + +\n       e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n   e e e e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n e e e e e e   e e e e e e e e e e e eHa e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n   e e e e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n       e e e e e e e e e e e e e e e e e e e e\n+ + + + + + + + + + + + + + + + + + + + + + + + + +",
+        "+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +\n                                         a a a\n+ + + + + + + + + + + + + + + + + + + + + + + + + +"
+      ],
+      {
+        "c": -2,
+        "e": 0.3,
+        "a": 2.85
+      }
+    ],
+    "amenagement": {
+      "decors": [
+        {
+          "id": "mat-de-navire-1",
+          "kind": "prop",
+          "decor": {
+            "id": "mat-de-navire"
+          },
+          "pos": {
+            "x": 8,
+            "y": 2
+          },
+          "z": 1,
+          "facing": "E"
+        },
+        {
+          "id": "mat-de-navire-2",
+          "kind": "prop",
+          "decor": {
+            "id": "mat-de-navire"
+          },
+          "pos": {
+            "x": 14,
+            "y": 2
+          },
+          "z": 1,
+          "facing": "E"
+        },
+        {
+          "id": "coffre-1",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 4,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-2",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 4,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "coffre-3",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 10,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-4",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 10,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "coffre-5",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 12,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-6",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 12,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "coffre-7",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 16,
+            "y": 0
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "coffre-8",
+          "kind": "prop",
+          "decor": {
+            "id": "coffre"
+          },
+          "pos": {
+            "x": 16,
+            "y": 4
+          },
+          "z": 1,
+          "facing": "N"
+        },
+        {
+          "id": "ancre-de-navire-1",
+          "kind": "prop",
+          "decor": {
+            "id": "ancre-de-navire"
+          },
+          "pos": {
+            "x": 1,
+            "y": 1
+          },
+          "z": 1,
+          "facing": "S"
+        },
+        {
+          "id": "barre-de-navire-1",
+          "kind": "prop",
+          "decor": {
+            "id": "barre-de-navire"
+          },
+          "pos": {
+            "x": 23,
+            "y": 1
+          },
+          "z": 2,
+          "facing": "E"
+        }
+      ]
+    }
   },
   {
     "id": "barque-tempete",

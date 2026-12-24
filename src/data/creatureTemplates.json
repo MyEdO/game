@@ -5444,5 +5444,3577 @@
         ]
       }
     ]
+  },
+  {
+    "id": "capitaine-corsaire",
+    "type": "creatureTemplates",
+    "label": "Capitaine corsaire",
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 6,
+      "note": "CCF 06 l.5-17"
+    },
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reaver-captain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "baa6828c42d1890f"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 20,
+      "capacite-de-tir": 20,
+      "force": 10,
+      "endurance": 10,
+      "initiative": 20,
+      "agilite": 20,
+      "dexterite": 10,
+      "intelligence": 10,
+      "force-mentale": 20,
+      "sociabilite": 20
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "escalade"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "resistance"
+          },
+          {
+            "id": "orientation"
+          },
+          {
+            "id": "ramer"
+          },
+          {
+            "id": "natation"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "calme"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "commandement"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              }
+            ]
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "projectiles",
+            "choix": true
+          },
+          {
+            "id": "voile",
+            "choix": true
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "langue",
+            "choix": true
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "souplesse-feline"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "pilote"
+      },
+      {
+        "id": "orateur"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "pied-marin"
+      },
+      {
+        "id": "nageur-endurant"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "lot": [
+              {
+                "id": "veste-de-cuir"
+              },
+              {
+                "id": "jambieres-en-cuir"
+              }
+            ]
+          },
+          {
+            "lot": [
+              {
+                "id": "cotte-de-mailles"
+              },
+              {
+                "id": "chausses-de-mailles"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "arbalete"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "arc"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "lancer"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "fronde"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "poudre-noire"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "cape",
+        "dotations": [
+          {
+            "id": "cape-de-dragon-des-mers"
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 53,
+          "note": "TOS 17 l.121-143"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reaver-captain",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d6c54e3c93d53fc7"
+            }
+          ]
+        },
+        "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91).",
+        "caracteristiques": {
+          "capacite-de-combat": 20,
+          "capacite-de-tir": 20,
+          "force": 10,
+          "initiative": 20,
+          "agilite": 20,
+          "force-mentale": 15,
+          "sociabilite": 20
+        },
+        "talents": [
+          {
+            "id": "souplesse-feline"
+          },
+          {
+            "id": "combat-instinctif"
+          },
+          {
+            "id": "maniement-de-deux-armes"
+          },
+          {
+            "id": "assaut-feroce"
+          },
+          {
+            "id": "exaltant"
+          },
+          {
+            "id": "menacant"
+          },
+          {
+            "id": "loup-de-mer"
+          },
+          {
+            "id": "pilote"
+          },
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "nageur-endurant"
+          }
+        ],
+        "dotations": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          },
+          {
+            "id": "cotte-de-mailles"
+          },
+          {
+            "id": "chausses-de-mailles"
+          },
+          {
+            "id": "cape-de-dragon-des-mers"
+          },
+          {
+            "id": "epee",
+            "count": {
+              "fixed": 2
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "arbalete-de-poing",
+            "dotations": [
+              {
+                "id": "arbalete-de-poing-a-repetition"
+              },
+              {
+                "id": "carreau",
+                "count": {
+                  "fixed": 21
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "second-de-bord",
+    "type": "creatureTemplates",
+    "label": "Second de bord",
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 6,
+      "note": "CCF 07 l.5-17"
+    },
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chief-mate",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1784a93b0412f830"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 15,
+      "capacite-de-tir": 10,
+      "force": 10,
+      "endurance": 10,
+      "initiative": 15,
+      "agilite": 15,
+      "dexterite": 10,
+      "intelligence": 5,
+      "force-mentale": 10,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "calme"
+          },
+          {
+            "id": "resistance"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              }
+            ]
+          },
+          {
+            "id": "orientation"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "projectiles",
+            "choix": true
+          },
+          {
+            "id": "ramer"
+          },
+          {
+            "id": "natation"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "voile",
+            "choix": true
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "langue",
+            "choix": true
+          }
+        ]
+      }
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "lot": [
+              {
+                "id": "veste-de-cuir"
+              },
+              {
+                "id": "jambieres-en-cuir"
+              }
+            ]
+          },
+          {
+            "lot": [
+              {
+                "id": "cotte-de-mailles"
+              },
+              {
+                "id": "chausses-de-mailles"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "arbalete"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "arc"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "lancer"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "fronde"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "poudre-noire"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "maniement-de-deux-armes",
+        "talents": [
+          {
+            "id": "maniement-de-deux-armes"
+          }
+        ]
+      },
+      {
+        "id": "assaut-feroce",
+        "talents": [
+          {
+            "id": "assaut-feroce"
+          }
+        ]
+      },
+      {
+        "id": "combattant-au-contact",
+        "talents": [
+          {
+            "id": "combattant-au-contact"
+          }
+        ]
+      },
+      {
+        "id": "menacant",
+        "talents": [
+          {
+            "id": "menacant"
+          }
+        ]
+      },
+      {
+        "id": "pilote",
+        "talents": [
+          {
+            "id": "pilote"
+          }
+        ]
+      },
+      {
+        "id": "orateur",
+        "talents": [
+          {
+            "id": "orateur"
+          }
+        ]
+      },
+      {
+        "id": "lire-ecrire",
+        "talents": [
+          {
+            "id": "lire-ecrire"
+          }
+        ]
+      },
+      {
+        "id": "pied-marin",
+        "talents": [
+          {
+            "id": "pied-marin"
+          }
+        ]
+      },
+      {
+        "id": "nageur-endurant",
+        "talents": [
+          {
+            "id": "nageur-endurant"
+          }
+        ]
+      },
+      {
+        "id": "cape",
+        "dotations": [
+          {
+            "id": "cape-de-dragon-des-mers"
+          }
+        ]
+      }
+    ],
+    "maison": "Le livre range ses neuf Talents sous « Optional » (CCF 07 l.15) : chacun se prend à part."
+  },
+  {
+    "id": "corsaire",
+    "type": "creatureTemplates",
+    "label": "Corsaire",
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 6,
+      "note": "CCF 08 l.5-17"
+    },
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "corsair",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c73acbed77449496"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "capacite-de-tir": 5,
+      "force": 5,
+      "endurance": 5,
+      "initiative": 10,
+      "agilite": 5,
+      "dexterite": 5,
+      "force-mentale": 5,
+      "sociabilite": 5
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "orientation"
+          },
+          {
+            "id": "ramer"
+          },
+          {
+            "id": "voile",
+            "choix": true
+          },
+          {
+            "id": "natation"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          },
+          {
+            "id": "projectiles",
+            "choix": true
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "pied-marin"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "lot": [
+              {
+                "id": "veste-de-cuir"
+              },
+              {
+                "id": "jambieres-en-cuir"
+              }
+            ]
+          },
+          {
+            "lot": [
+              {
+                "id": "cotte-de-mailles"
+              },
+              {
+                "id": "chausses-de-mailles"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "arbalete"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "arc"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "lancer"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "fronde"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "poudre-noire"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "cape",
+        "dotations": [
+          {
+            "id": "cape-de-dragon-des-mers"
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 54,
+          "note": "TOS 17 l.145-167"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "corsair",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "085cf1341dba013f"
+            }
+          ]
+        },
+        "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91).",
+        "caracteristiques": {
+          "capacite-de-combat": 10,
+          "capacite-de-tir": 5,
+          "force": 5,
+          "initiative": 10,
+          "agilite": 10,
+          "force-mentale": 10
+        },
+        "competences": [
+          {
+            "plus": 5,
+            "emplacements": [
+              {
+                "id": "athletisme"
+              },
+              {
+                "id": "escalade"
+              },
+              {
+                "id": "orientation"
+              },
+              {
+                "id": "ramer"
+              },
+              {
+                "id": "voile",
+                "choix": true
+              },
+              {
+                "id": "natation"
+              }
+            ]
+          },
+          {
+            "plus": 10,
+            "emplacements": [
+              {
+                "id": "calme"
+              },
+              {
+                "id": "esquive"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "projectiles",
+                "spec": "arbalete"
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "id": "combat-instinctif"
+          },
+          {
+            "id": "maniement-de-deux-armes"
+          },
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "loup-de-mer"
+          }
+        ],
+        "dotations": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          },
+          {
+            "id": "cotte-de-mailles"
+          },
+          {
+            "id": "chausses-de-mailles"
+          },
+          {
+            "id": "cape-de-dragon-des-mers"
+          },
+          {
+            "id": "epee",
+            "count": {
+              "fixed": 2
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "arbalete-de-poing",
+            "dotations": [
+              {
+                "id": "arbalete-de-poing-a-repetition"
+              },
+              {
+                "id": "carreau",
+                "count": {
+                  "fixed": 21
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "matelot-corsaire",
+    "type": "creatureTemplates",
+    "label": "Matelot",
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 7,
+      "note": "CCF 09 l.5-17"
+    },
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ship-s-crew",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b1c24bc3055a2654"
+        }
+      ]
+    },
+    "caracteristiques": {},
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "resistance-a-l-alcool"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "resistance"
+          },
+          {
+            "id": "orientation"
+          },
+          {
+            "id": "divertissement",
+            "choix": [
+              "chant",
+              "narration"
+            ]
+          },
+          {
+            "id": "musicien",
+            "choix": true
+          },
+          {
+            "id": "ramer"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "voile",
+            "choix": true
+          },
+          {
+            "id": "natation"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "loup-de-mer"
+      },
+      {
+        "id": "pilote"
+      },
+      {
+        "id": "pied-marin"
+      },
+      {
+        "id": "nageur-endurant"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "seau"
+      },
+      {
+        "id": "couteau"
+      },
+      {
+        "id": "corde"
+      }
+    ],
+    "maison": "Le profil imprimé est celui de l’Elfe noir (CCF 05 l.11), sans bonus ; la ligne « Traits » porte ses Compétences (CCF 09 l.13)."
+  },
+  {
+    "id": "rameur",
+    "type": "creatureTemplates",
+    "label": "Rameur",
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 7,
+      "note": "CCF 10 l.5-17"
+    },
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "oarsman",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fe5ced78c36596e9"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "force": 10,
+      "endurance": 5,
+      "sociabilite": 5
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "resistance"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "ramer"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "loup-de-mer"
+      },
+      {
+        "id": "pied-marin"
+      },
+      {
+        "id": "brouet"
+      },
+      {
+        "id": "costaud"
+      }
+    ],
+    "dotations": [
+      {
+        "text": "Chaînes"
+      },
+      {
+        "text": "Haillons"
+      }
+    ]
+  },
+  {
+    "id": "vigie-corsaire",
+    "type": "creatureTemplates",
+    "label": "Vigie",
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 7,
+      "note": "CCF 11 l.5-17"
+    },
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lookout",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c365e9eaa4ccda7d"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "initiative": 10,
+      "agilite": 5,
+      "dexterite": 5
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "projectiles",
+            "choix": true
+          },
+          {
+            "id": "discretion",
+            "spec": "rurale"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "voile",
+            "choix": true
+          },
+          {
+            "id": "natation"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "fuite"
+      },
+      {
+        "id": "loup-de-mer"
+      },
+      {
+        "id": "pied-marin"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "couteau"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "arbalete"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "arc"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "lancer"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "fronde"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "poudre-noire"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dompteur",
+    "type": "creatureTemplates",
+    "label": "Dompteur",
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 7,
+      "note": "CCF 12 l.5-17"
+    },
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beastmaster",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c82f34be4941c07f"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 5,
+      "capacite-de-tir": 10,
+      "initiative": 5,
+      "agilite": 5,
+      "intelligence": 5,
+      "force-mentale": 5
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "intimidation"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "soin-aux-animaux"
+          },
+          {
+            "id": "conduite-d-attelage"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          },
+          {
+            "id": "projectiles",
+            "spec": "entraves"
+          },
+          {
+            "id": "pistage"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "dressage",
+            "choix": true
+          },
+          {
+            "id": "emprise-sur-les-animaux"
+          },
+          {
+            "id": "chevaucher",
+            "choix": true
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "affinite-avec-les-animaux"
+      },
+      {
+        "id": "claquer-le-fouet"
+      },
+      {
+        "id": "lire-ecrire"
+      }
+    ],
+    "dotations": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "text": "Cravache"
+          },
+          {
+            "id": "fouet"
+          }
+        ]
+      },
+      {
+        "id": "filet"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 56,
+          "note": "TOS 17 l.375-395"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "beastmaster",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8ad33130d30da943"
+            }
+          ]
+        },
+        "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91).",
+        "dotations": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          },
+          {
+            "id": "filet-a-une-main"
+          },
+          {
+            "pick": 1,
+            "of": [
+              {
+                "id": "epee"
+              },
+              {
+                "id": "lance"
+              }
+            ]
+          },
+          {
+            "id": "fouet"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sorciere-elfe-noire",
+    "type": "creatureTemplates",
+    "label": "Sorcière elfe noire",
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 7,
+      "note": "CCF 13 l.5-19"
+    },
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "druchii-sorceress",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "66082fb1c21c6d14"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 5,
+      "initiative": 10,
+      "agilite": 5,
+      "dexterite": 5,
+      "intelligence": 20,
+      "force-mentale": 20,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "commandement"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": "toutes"
+          },
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie-noire"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "attirant"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "sorts": {
+      "mineure": 5,
+      "domaine": 7
+    },
+    "dotations": [
+      {
+        "text": "Diadème"
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "robes"
+      }
+    ],
+    "maison": "Le gabarit tire ses Sorts d’un seul Domaine au choix ; le livre permet d’en mêler plusieurs.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 55,
+          "note": "TOS 17 l.249-273"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sorceress-of-the-dark-convent",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2df2634efafe3c41"
+            }
+          ]
+        },
+        "maison": "Le gabarit tire ses Sorts d’un seul Domaine au choix ; le livre permet d’en mêler plusieurs. Le Talent Pacte d’âme (TOS 17 l.265) relève de la Magie noire (TOS 27).",
+        "caracteristiques": {
+          "initiative": 10,
+          "intelligence": 15,
+          "force-mentale": 15,
+          "sociabilite": 10
+        },
+        "competences": [
+          {
+            "plus": 5,
+            "emplacements": [
+              {
+                "id": "intimidation"
+              }
+            ]
+          },
+          {
+            "plus": 10,
+            "emplacements": [
+              {
+                "id": "intuition"
+              },
+              {
+                "id": "commandement"
+              },
+              {
+                "id": "corps-a-corps",
+                "choix": [
+                  "base",
+                  "armes-d-hast"
+                ]
+              }
+            ]
+          },
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "focalisation",
+                "choix": "toutes"
+              },
+              {
+                "id": "calme"
+              },
+              {
+                "id": "esquive"
+              },
+              {
+                "id": "perception"
+              }
+            ]
+          },
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "langue",
+                "spec": "magick"
+              },
+              {
+                "id": "savoir",
+                "spec": "magie-noire"
+              },
+              {
+                "id": "savoir",
+                "spec": "magie"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sorciere-supreme",
+    "type": "creatureTemplates",
+    "label": "Sorcière suprême",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 55,
+      "note": "TOS 17 l.275-299"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "supreme-sorceress",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5ba3dd23d9c35830"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 5,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 10,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": "toutes"
+          },
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "commandement"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "langue",
+            "spec": "magick"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie-noire"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "attirant"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "sorts": {
+      "mineure": 5,
+      "domaine": 12
+    },
+    "dotations": [
+      {
+        "text": "Bâton de fonction noir"
+      },
+      {
+        "text": "Diadème"
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "robes"
+      }
+    ],
+    "maison": "Le gabarit tire ses Sorts d’un seul Domaine au choix ; le livre permet d’en mêler plusieurs. Les deux Talents Pacte d’âme (TOS 17 l.291) relèvent de la Magie noire (TOS 27)."
+  },
+  {
+    "id": "guerrier-elfe-noir",
+    "type": "creatureTemplates",
+    "label": "Guerrier elfe noir",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 53,
+      "note": "TOS 17 l.49-69"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "druchii-warrior",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "feb3c3701fa32c31"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "capacite-de-tir": 10,
+      "force": 5,
+      "initiative": 5,
+      "agilite": 10,
+      "force-mentale": 10
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "escalade"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "pick": 1,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "projectiles",
+                "spec": "arbalete"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "rechargement-rapide"
+          },
+          {
+            "id": "porte-bouclier"
+          }
+        ]
+      },
+      {
+        "id": "lire-ecrire"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "cape"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "jambieres-en-cuir"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "chausses-de-mailles"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "bouclier"
+          },
+          {
+            "lot": [
+              {
+                "id": "arbalete-a-repetition"
+              },
+              {
+                "id": "carreau",
+                "count": {
+                  "fixed": 21
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "epee"
+          },
+          {
+            "id": "lance"
+          }
+        ]
+      }
+    ],
+    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91)."
+  },
+  {
+    "id": "officier-elfe-noir",
+    "type": "creatureTemplates",
+    "label": "Officier elfe noir",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 53,
+      "note": "TOS 17 l.71-91"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "druchii-officer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9a118419d981ce78"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 20,
+      "force": 10,
+      "initiative": 20,
+      "agilite": 10,
+      "force-mentale": 15,
+      "sociabilite": 20
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "projectiles",
+            "spec": "arbalete"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "rechargement-rapide"
+          },
+          {
+            "id": "porte-bouclier"
+          }
+        ]
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "cape",
+        "qualityChoice": "qualite"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "jambieres-en-cuir"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "chausses-de-mailles"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "bouclier"
+          },
+          {
+            "lot": [
+              {
+                "id": "arbalete-a-repetition"
+              },
+              {
+                "id": "carreau",
+                "count": {
+                  "fixed": 21
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91)."
+  },
+  {
+    "id": "elite-elfe-noire",
+    "type": "creatureTemplates",
+    "label": "Élite elfe noire",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 53,
+      "note": "TOS 17 l.93-119"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "druchii-elite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e830207da4c74cfe"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 15,
+      "capacite-de-tir": 10,
+      "force": 15,
+      "initiative": 20,
+      "agilite": 10,
+      "force-mentale": 15
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "impitoyable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "cape",
+        "qualityChoice": "qualite"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "jambieres-en-cuir"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "chausses-de-mailles"
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "brassards"
+      },
+      {
+        "id": "jambieres-d-acier"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hallebarde"
+          },
+          {
+            "id": "lance-de-cavalerie"
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "options": [
+      {
+        "id": "chevalier",
+        "monture": {
+          "id": "sang-froid"
+        },
+        "dotations": [
+          {
+            "id": "vrasha"
+          }
+        ],
+        "competences": [
+          {
+            "plus": 10,
+            "emplacements": [
+              {
+                "id": "soin-aux-animaux"
+              },
+              {
+                "id": "emprise-sur-les-animaux"
+              }
+            ]
+          },
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "sang-froid"
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "id": "affinite-avec-les-animaux"
+          },
+          {
+            "id": "acrobaties-equestres"
+          }
+        ]
+      }
+    ],
+    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91)."
+  },
+  {
+    "id": "eclaireur-elfe-noir",
+    "type": "creatureTemplates",
+    "label": "Éclaireur elfe noir",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 54,
+      "note": "TOS 17 l.169-199"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "scout",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8c85b193dc6d492"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-tir": 15,
+      "initiative": 10,
+      "agilite": 15,
+      "force-mentale": 10
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              }
+            ]
+          },
+          {
+            "id": "projectiles",
+            "spec": "arbalete"
+          },
+          {
+            "id": "discretion",
+            "spec": "rurale"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "pistage"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "orientation"
+          },
+          {
+            "id": "survie-en-exterieur"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "grimpeur"
+      },
+      {
+        "id": "discret"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "cape"
+      },
+      {
+        "id": "arbalete-a-repetition"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 21
+        }
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "jambieres-en-cuir"
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "vetements"
+      }
+    ],
+    "options": [
+      {
+        "id": "cavalier-noir",
+        "monture": {
+          "id": "coursier-noir"
+        },
+        "dotations": [
+          {
+            "id": "lance"
+          }
+        ],
+        "competences": [
+          {
+            "plus": 10,
+            "emplacements": [
+              {
+                "id": "soin-aux-animaux"
+              },
+              {
+                "id": "emprise-sur-les-animaux"
+              }
+            ]
+          },
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "cheval"
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "id": "acrobaties-equestres"
+          }
+        ]
+      },
+      {
+        "id": "ombre",
+        "competences": [
+          {
+            "plus": 10,
+            "emplacements": [
+              {
+                "id": "discretion",
+                "spec": "rurale"
+              }
+            ]
+          },
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "signes-secrets",
+                "spec": "autarii"
+              }
+            ]
+          },
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "piegeage"
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "id": "rechargement-rapide"
+          },
+          {
+            "id": "bon-marcheur",
+            "spec": "regions-boisees"
+          }
+        ]
+      }
+    ],
+    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91). « Strider (Any) » de l’Ombre : Régions boisées, la Foulée du profil des terres sauvages (TOS 14 l.99). La Discrétion (Rurale) +20 de l’Ombre (TOS 17 l.185) remplace le +10 commun : son option en ajoute 10."
+  },
+  {
+    "id": "ombre-sanglante",
+    "type": "creatureTemplates",
+    "label": "Ombre sanglante",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 54,
+      "note": "TOS 17 l.201-221"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bloodshade",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7e80989b721af4e4"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "capacite-de-tir": 20,
+      "force": 10,
+      "initiative": 15,
+      "agilite": 20,
+      "force-mentale": 15,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "resistance"
+          },
+          {
+            "id": "orientation"
+          },
+          {
+            "id": "survie-en-exterieur"
+          },
+          {
+            "id": "signes-secrets",
+            "spec": "autarii"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "projectiles",
+            "spec": "arbalete"
+          },
+          {
+            "id": "piegeage"
+          },
+          {
+            "id": "discretion",
+            "spec": "rurale"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "commandement"
+          },
+          {
+            "pick": 1,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              }
+            ]
+          },
+          {
+            "id": "pistage"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "endurci"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "grimpeur"
+      },
+      {
+        "id": "discret"
+      },
+      {
+        "id": "bon-marcheur",
+        "choix": true
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "arbalete-a-repetition"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 21
+        }
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "jambieres-en-cuir"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91)."
+  },
+  {
+    "id": "assassin-elfe-noir",
+    "type": "creatureTemplates",
+    "label": "Assassin elfe noir",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 54,
+      "note": "TOS 17 l.223-247"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "assassin",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "682d759a6ac1792b"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 10,
+      "initiative": 20,
+      "agilite": 20,
+      "dexterite": 10,
+      "intelligence": 20,
+      "force-mentale": 20,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "subornation"
+          },
+          {
+            "id": "crochetage"
+          },
+          {
+            "id": "escamotage"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "charme"
+          },
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "divertissement",
+            "spec": "comedie"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "pick": 1,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              }
+            ]
+          },
+          {
+            "id": "projectiles",
+            "choix": true
+          },
+          {
+            "id": "metier",
+            "spec": "empoisonneur"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "savoir",
+            "spec": "chimie"
+          },
+          {
+            "id": "savoir",
+            "spec": "herbes"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "discretion",
+            "choix": "toutes"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "tir-precis"
+      },
+      {
+        "id": "frappe-precise"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "desarmer"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "maitre-en-deguisement"
+      },
+      {
+        "id": "imitation"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "discret"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "frappe-blessante"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "necessaire-de-deguisement"
+      },
+      {
+        "id": "arbalete-de-poing-a-repetition"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lotus-noir"
+          },
+          {
+            "id": "manbane"
+          },
+          {
+            "id": "sildru"
+          },
+          {
+            "id": "valikh"
+          }
+        ]
+      }
+    ],
+    "maison": "« Stealth +20 » sans spécialisation : toutes. Poison parmi ceux que les Elfes noirs emploient (TOS 21)."
+  },
+  {
+    "id": "furie-elfe-noire",
+    "type": "creatureTemplates",
+    "label": "Furie elfe noire",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 55,
+      "note": "TOS 17 l.307-327"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "witch-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "13fae053752f2392"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 10,
+      "initiative": 10,
+      "agilite": 10,
+      "force-mentale": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "representation",
+            "spec": "danser"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "pick": 1,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              }
+            ]
+          },
+          {
+            "id": "savoir",
+            "spec": "khaine"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "controle-de-la-frenesie"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "culte-de-khaine"
+      },
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "lire-ecrire"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "robes"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "epee",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "lotus-noir"
+      },
+      {
+        "id": "zha-kheril"
+      }
+    ]
+  },
+  {
+    "id": "matriarche-elfe-noire",
+    "type": "creatureTemplates",
+    "label": "Matriarche elfe noire",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 56,
+      "note": "TOS 17 l.329-351"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hag",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "628040745bfce845"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 20,
+      "force": 10,
+      "initiative": 20,
+      "agilite": 20,
+      "intelligence": 10,
+      "force-mentale": 20,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "commandement"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "representation",
+            "spec": "danser"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "savoir",
+            "spec": "khaine"
+          },
+          {
+            "id": "savoir",
+            "spec": "poison"
+          },
+          {
+            "pick": 1,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              }
+            ]
+          },
+          {
+            "id": "metier",
+            "spec": "empoisonneur"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "controle-de-la-frenesie"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "culte-de-khaine"
+      },
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "pharmacologie"
+      },
+      {
+        "id": "lire-ecrire"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "robes"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "epee",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "lotus-noir"
+      },
+      {
+        "id": "zha-kheril"
+      }
+    ]
+  },
+  {
+    "id": "courtisan-elfe-noir",
+    "type": "creatureTemplates",
+    "label": "Courtisan elfe noir",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 56,
+      "note": "TOS 17 l.353-373"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "highborn-entourage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2b1a73896debace0"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "capacite-de-tir": 5,
+      "initiative": 10,
+      "agilite": 5,
+      "dexterite": 5,
+      "intelligence": 10,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "subornation"
+          },
+          {
+            "id": "divertissement",
+            "spec": "raillerie"
+          },
+          {
+            "id": "pari"
+          },
+          {
+            "id": "intimidation"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          },
+          {
+            "id": "chevaucher",
+            "spec": "cheval"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "charme"
+          },
+          {
+            "id": "resistance-a-l-alcool"
+          },
+          {
+            "id": "ragot"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "suborneur"
+      },
+      {
+        "id": "noctambule"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "nobles-elfes-noirs"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "intrigant"
+      },
+      {
+        "id": "cooperatif"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "vetements",
+        "qualityChoice": "qualite"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "jambieres-en-cuir"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "chausses-de-mailles"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91). « Melee (Hand Weapon) » se lit Base, « Entertain (Wit) » Raillerie."
+  },
+  {
+    "id": "domestique-elfe-noir",
+    "type": "creatureTemplates",
+    "label": "Domestique elfe noir",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 56,
+      "note": "TOS 17 l.397-417"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "druchii-servant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "787a8719361ab024"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 5,
+      "force": 5,
+      "endurance": 5,
+      "initiative": 15,
+      "agilite": 10,
+      "dexterite": 5,
+      "intelligence": 5,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "soin-aux-animaux"
+          },
+          {
+            "id": "resistance"
+          },
+          {
+            "id": "evaluation"
+          },
+          {
+            "id": "marchandage"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "discretion",
+            "spec": "urbaine"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "ragot"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "ouie"
+      },
+      {
+        "id": "insignifiant"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "nobles-elfes-noirs"
+      },
+      {
+        "id": "flairer-les-ennuis"
+      },
+      {
+        "id": "intrigant"
+      },
+      {
+        "id": "cooperatif"
+      },
+      {
+        "id": "prevoyant"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "cape"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "livree"
+      }
+    ]
+  },
+  {
+    "id": "armure-elfe-noire",
+    "type": "creatureTemplates",
+    "label": "Armure elfe noire",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 45,
+      "note": "TOS 15 l.79-95"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-elf-armour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "821976827f448a89"
+        }
+      ]
+    },
+    "caracteristiques": {},
+    "options": [
+      {
+        "id": "legere",
+        "dotations": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          }
+        ]
+      },
+      {
+        "id": "moyenne",
+        "dotations": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          },
+          {
+            "id": "cotte-de-mailles"
+          },
+          {
+            "id": "chausses-de-mailles"
+          }
+        ]
+      },
+      {
+        "id": "heaume",
+        "dotations": [
+          {
+            "id": "heaume-elfe-noir"
+          }
+        ]
+      },
+      {
+        "id": "bouclier",
+        "dotations": [
+          {
+            "id": "bouclier"
+          }
+        ]
+      },
+      {
+        "id": "cape-de-dragon-des-mers",
+        "dotations": [
+          {
+            "id": "cape-de-dragon-des-mers"
+          }
+        ]
+      }
+    ],
+    "seulement": [
+      "elfe-noir",
+      "elfe-noir-de-haute-naissance",
+      "elfe-noir-des-cites",
+      "elfe-noir-des-terres-sauvages"
+    ],
+    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91)."
   }
 ]

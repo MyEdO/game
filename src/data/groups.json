@@ -1532,5 +1532,15 @@
       "note": "LDB 51 l.221"
     },
     "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 08 l.227), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
+  },
+  {
+    "id": "khaine",
+    "type": "groups",
+    "label": "Suivants de Khaine",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 51,
+      "note": "TOS 16 l.41"
+    }
   }
 ]

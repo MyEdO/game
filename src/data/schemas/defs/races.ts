@@ -67,7 +67,12 @@ const champs = {
   femaleFirstNames: z.array(z.string()),
   lastNames: z.array(z.string()),
   firstNamePrefixes: composantesDePrenoms.optional(),
+  /** TOS 41 l.9-13 */
+  firstNameMiddles: composantesDePrenoms.optional(),
   firstNameSuffixes: composantesDePrenoms.optional(),
+  /** TOS 41 l.17-28 */
+  lastNamePrefixes: composantesDePrenoms.optional(),
+  lastNameEndings: composantesDePrenoms.optional(),
   lastNameSuffixes: suffixesPatronymiquesSchema.optional(),
   /** ADE II 02 l.327 */
   nomDEmprunt: ref('race').optional(),
@@ -93,7 +98,10 @@ const doc = document(
       hint: 'Noms de famille tirés à la création (hors patronymes nains et noms ogres traditionnels)',
     },
     firstNamePrefixes: { label: 'Racines de prénoms' },
+    firstNameMiddles: { label: 'Composantes médianes de prénoms', hint: 'Composante facultative entre la racine et la terminaison : un prénom sur deux la porte' },
     firstNameSuffixes: { label: 'Terminaisons de prénoms' },
+    lastNamePrefixes: { label: 'Racines de noms', hint: 'Première moitié du nom qui suit un prénom composé' },
+    lastNameEndings: { label: 'Terminaisons de noms', hint: 'Seconde moitié du nom qui suit un prénom composé' },
     lastNameSuffixes: {
       label: 'Suffixes patronymiques',
       hint: "Suffixes sexués accolés au prénom d'un parent quand la race n'a pas de nom de famille (LDB 05 l.627-633)",
@@ -115,7 +123,13 @@ const doc = document(
     provenanceExclusive: true,
     affinerEntree: (entree) => entree.superRefine((valeur, ctx) => {
       const pool = valeur as z.output<z.ZodObject<typeof champs>>;
-      const { firstNamePrefixes, firstNameSuffixes } = pool;
+      const { firstNamePrefixes, firstNameMiddles, firstNameSuffixes, lastNamePrefixes, lastNameEndings } = pool;
+      if (!lastNamePrefixes !== !lastNameEndings) {
+        ctx.addIssue({ code: 'custom', path: [lastNamePrefixes ? 'lastNameEndings' : 'lastNamePrefixes'], message: 'Les racines et les terminaisons de noms vont de pair.' });
+      }
+      if ((firstNameMiddles || lastNamePrefixes) && !firstNamePrefixes) {
+        ctx.addIssue({ code: 'custom', path: ['firstNamePrefixes'], message: 'Une composante médiane ou un nom composé suit un prénom à racine et terminaison.' });
+      }
       if (firstNamePrefixes && firstNameSuffixes) {
         if (pool.maleFirstNames.length || pool.femaleFirstNames.length || pool.lastNames.length || pool.lastNameSuffixes) {
           ctx.addIssue({ code: 'custom', message: 'Les composantes de prénoms remplacent les listes de noms et les suffixes patronymiques.' });

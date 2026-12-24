@@ -9,7 +9,7 @@ import type { RNG } from './dice';
 
 /** La banque de noms de la race `race` au sexe `sex` : ses réservoirs dans l'ordre de leurs tirages, et le nom que
  *  composent les rangs tombés, un par réservoir, à compter de 1 ; `null` si la race n'a pas de document. LDB 05 l.621-633 ;
- *  NADJ 15 l.55-72 ; ADE II 02 l.325-382 */
+ *  NADJ 15 l.55-72 ; ADE II 02 l.325-382 ; TOS 41 l.9-28 */
 export function banqueDeNoms(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): {
   reservoirs: readonly (readonly string[])[];
   nomAuxRangs: (rangs: readonly number[]) => string;
@@ -23,7 +23,13 @@ export function banqueDeNoms(race: string, sex: Sexe, cat: Catalogue = catalogue
       return `${premier}${liaison}${suite.join('')}`;
     },
   });
-  if (pool.firstNamePrefixes && pool.firstNameSuffixes) return banque('', pool.firstNamePrefixes, pool.firstNameSuffixes);
+  if (pool.firstNamePrefixes && pool.firstNameSuffixes) {
+    // [maison] TOS 41 l.9-13 : le livre dit la composante médiane facultative sans fréquence ; un rang sur deux n'en pose aucune.
+    const mediane = pool.firstNameMiddles && [...pool.firstNameMiddles, ...pool.firstNameMiddles.map(() => '')];
+    const prenom = [pool.firstNamePrefixes, ...(mediane ? [mediane] : []), pool.firstNameSuffixes];
+    if (!pool.lastNamePrefixes || !pool.lastNameEndings) return banque('', ...prenom);
+    return banque('', ...prenom, pool.lastNamePrefixes.map((r) => ` ${r}`), pool.lastNameEndings);
+  }
   const prenoms = sex === 'F' ? pool.femaleFirstNames : pool.maleFirstNames;
   const suffixes = pool.lastNameSuffixes?.[sex];
   if (!pool.lastNames.length && suffixes?.length) {
