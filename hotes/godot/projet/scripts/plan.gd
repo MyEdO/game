@@ -369,10 +369,12 @@ func _dessiner_les_pions() -> void:
 			sommets.append(_au_plan(float(q.x), float(q.y)))
 		var teinte := _teinte(pion.teinte)
 		draw_polyline(sommets, Color(_teinte("carte-parchemin"), 0.75), 6.0, true)
-		for i in sommets.size() - 1:
-			draw_dashed_line(sommets[i], sommets[i + 1], teinte, 3.0, MiseEnPage.tiret_du_trajet(l), true, true)
-		var vers := sommets[-1]
-		var de := sommets[-2]
+		var de := sommets[0]
+		var vers := sommets[0]
+		for sommet in sommets.slice(1):
+			de = vers
+			vers = sommet
+			draw_dashed_line(de, vers, teinte, 3.0, MiseEnPage.tiret_du_trajet(l), true, true)
 		var pointe := PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, -1.0)])
 		draw_colored_polygon(pointe, teinte)
 	for pion in pions:
