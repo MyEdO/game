@@ -117,7 +117,9 @@ const CONTRAT_DE_BRUNNER = 20 * 240;
 /** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, troupe de l'armée de 5, répurgateurs de 4, harde
  *  de 6, bande de mutants de 4, bande de brigands de 5, équipage de pirates de 4, bande de gobelins de 6, cellule de culte
  *  de 4, chasseurs de primes à deux, Brunner seul (DSLF 105 l.21), chacun aux membres que la source de sa faction cite (`src/data/factions.json`) ; le
- *  recherché, seul, se terre, sans but. Valeur d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467 */
+ *  recherché, seul, se terre, sans but ; l'équipe du gang d'un héros, qui ne quitte pas sa
+ *  ville, ou de sa bande, à deux, vit de ses délits
+ *  (MyEdO/game#7728). Valeur d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier')),
   'patrouille-fluviale': profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')),
@@ -133,6 +135,8 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'chasseurs-de-primes': profil(LIMIER, creatures(2, 'chasseur-de-primes-dslf')),
   brunner: profil(LIMIER, creatures(1, 'brunner'), CONTRAT_DE_BRUNNER),
   recherche: profil({}, recrues(1, 'hors-la-loi')),
+  'equipe-de-gang': profil({ sevir: 1 }, creatures(2, 'racketteur-dslf')),
+  'equipe-de-bande': profil({ detrousser: 1.5, sevir: 1 }, creatures(2, 'hors-la-loi-dslf')),
 };
 
 /** Les rythmes de levée, en semaines du calendrier, par genre de profil : les pillards (`PILLARD`) chaque semaine, les gardiens et les
@@ -164,12 +168,18 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   },
 };
 
+/** L'équipe qu'envoie chaque repaire d'un héros. Valeur d'adaptation MyEdO/game#7728 */
+const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
+  gang: { poste: 'gros-bras', profil: 'equipe-de-gang', label: 'Gros bras du gang', faction: 'gangs-des-aventuriers', enVille: true },
+  'bande-de-hors-la-loi': { poste: 'hors-la-loi', profil: 'equipe-de-bande', label: 'Hommes de la bande', faction: 'bandes-des-aventuriers' },
+};
+
 /** Le tour d'un jour, la rencontre `rencontre` du plateau de chaque lieu (celui de sa nature : place de marché, quai ou
  *  venelle d'une ville, place, ferme ou orée d'un village, auberge, château, tour, forteresse naine, monastère, tombeau,
- *  cercle de pierres, col de montagne) et les levées (`LEVEES`) ; une rencontre de route se joue au plateau de son paysage
+ *  cercle de pierres, col de montagne), les levées (`LEVEES`) et les équipes des repaires (`EQUIPES`) ; une rencontre de route se joue au plateau de son paysage
  *  (`MapRoute.ambush` : route, campagne, forêt, collines, fleuve). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959,
  *  MyEdO/game#6082, MyEdO/game#6460 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, rencontres: 'jouees' };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, rencontres: 'jouees' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56), le plan du
