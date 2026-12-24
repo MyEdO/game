@@ -272,6 +272,8 @@ const DISPATCH = new Set<string>([
   'sans-bras', 'sans-parole',
   // Mâchoires distensibles (LSS 53 l.35) : `effects` onHit (Empêtré à la Force de la créature). Dispatché comme tout `effects`.
   'machoires-distensibles',
+  // Obsession (HEPG 17 l.40-42) : `passive` issueDeSeance, `effects` au choix de l'issue et à l'horloge.
+  'obsession',
 ]);
 
 /** Livres fan dont un Trait propre sans champ de mécanique reste au catalogue par son seul texte : fiche

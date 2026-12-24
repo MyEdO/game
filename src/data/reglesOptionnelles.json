@@ -1817,7 +1817,7 @@
     "id": "yenlui",
     "type": "reglesOptionnelles",
     "label": "Yenlui",
-    "ref": "HEPG 16 l.15-74",
+    "ref": "HEPG 16 l.15-74 ; HEPG 17 l.3-48 ; HEPG 18 l.3-32",
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 46
@@ -1825,7 +1825,7 @@
     "group": "Psychologie",
     "kind": "flag",
     "default": false,
-    "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude."
+    "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude. Il peut faire de son Ambition à long terme une Obsession, et un haut-elfe suivre un rêve prémonitoire."
   },
   {
     "id": "chirurgie-dr-cible",

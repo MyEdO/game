@@ -187,7 +187,7 @@ export type OpDesContacts = Extract<GameOp, { op: (typeof OPS_DES_CONTACTS)[numb
 export const estOpDesContacts = (o: GameOp): o is OpDesContacts => (OPS_DES_CONTACTS as readonly string[]).includes(o.op);
 /** Les ops des AMBITIONS : jouées sur les places et les Ambitions en cours de chaque héros visé (`noyau/combatEffects.ts`),
  *  inertes dans `applyOps`. LSS 41 l.73, l.105, l.133 ; LSS 42 l.118 */
-const OPS_DES_AMBITIONS = ['accorderUneAmbition', 'accomplirUneAmbition'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_AMBITIONS = ['accorderUneAmbition', 'accomplirUneAmbition', 'abandonnerLAmbition'] as const satisfies readonly GameOp['op'][];
 export type OpDesAmbitions = Extract<GameOp, { op: (typeof OPS_DES_AMBITIONS)[number] }>;
 export const estOpDesAmbitions = (o: GameOp): o is OpDesAmbitions => (OPS_DES_AMBITIONS as readonly string[]).includes(o.op);
 /** L'op de la RANGÉE LUE : une rangée de table lue par une valeur, jouée pour chaque héros visé ; inerte dans `applyOps`. */

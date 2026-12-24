@@ -186,12 +186,12 @@ exemple.
 - Le Test de Corruption tombé (LDB 19 l.47-53) : à gauche le héros et son jet de Résistance ; au centre ce que
   l'échec lui vaut, « +2 Points », et son total sur le seuil ; à droite la table de l'exposition modérée, la ligne
   tombée en cire ; `apresLeDe` du socle sur un échec (« Relancer », « Chance : +1 DR », « Pacte », « Résilience »
-  ouvertes), puis la plaque « Résistance » du flux, fermée ici : la raison se lit au survol (« Aucune Résistance
-  disponible contre cette menace. », `refus.jetFerme.sansResistance`).
-- Verbes : `jetResister('corruption')` (Talent Résistance, LDB 10 l.1016-1020 : le premier Test contre la menace
+  ouvertes), puis la plaque « Réussir d’office » du flux, fermée ici : la raison se lit au survol (« Rien ne
+  permet de décider l’issue de ce Test. », `refus.jetFerme.sansIssueOfferte`).
+- Verbes : `jetDeciderLIssue('corruption', 'reussite')` (Talent Résistance, LDB 10 l.1016-1020 : le premier Test contre la menace
   réussit d'office, une fois par séance), `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`,
   `jetValider` sur `'corruption'` (`src/noyau/flowVerbs.ts:84`).
-- À valider : la ligne tombée marquée dans la table ; « Résistance » en sixième plaque, à droite de « Résilience » ;
+- À valider : la ligne tombée marquée dans la table ; « Réussir d’office » en sixième plaque, à droite de « Résilience » ;
   la plaque ouverte est `test-de-corruption-resistance`.
 - À valider : la grande ligne dit « Échec », la conséquence `corruption` +2 dessous (aucune à la Résilience, qui dit
   « Réussite »), le DR du héros en petit (`combat.md`, « Bandeau du jet ») ; `corruption` n'a pas de pictogramme : son
@@ -199,8 +199,8 @@ exemple.
 
 ## test-de-corruption-resistance
 - Le même Test tombé pour un héros doté du Talent Résistance (Corruption) : le Talent nommé à côté du nom, la plaque
-  « Résistance » ouverte en sixième geste (LDB 10 l.1016-1020, `src/noyau/rollFlowFactory.ts:516-520`).
-- Verbes : `jetResister('corruption')` ; les autres gestes sont ceux de `test-de-corruption-tombe`.
+  « Réussir d’office » ouverte en sixième geste (LDB 10 l.1016-1020, `src/noyau/rollFlowFactory.ts:516-520`).
+- Verbes : `jetDeciderLIssue('corruption', 'reussite')` ; les autres gestes sont ceux de `test-de-corruption-tombe`.
 - À valider : le Talent écrit en étiquette à droite du nom ; Berta dotée du Talent pour l'exemple.
 
 ## test-de-corruption-resilience

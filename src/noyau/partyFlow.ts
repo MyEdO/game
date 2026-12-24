@@ -139,7 +139,7 @@ import {
 } from '../engine/grimoire';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { ambitionsDeLaPartie, objetDuNarratif } from './monde/resolveursDuNarratif';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer, niveauxDeCompetence } from '../data/schemas/catalogue/porteurs';
 import { idDObjet } from '../data/schemas/catalogue/objets';
@@ -1191,7 +1191,7 @@ function fixerLaDestinee(get: Get, set: Set, heroId: string, texteAttendu: strin
   if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
 
-type LectureDesAmbitions = Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'etapesFranchies' | 'campaignNarratif'>;
+type LectureDesAmbitions = Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'etapesFranchies' | 'campaignNarratif' | 'ambitionsPrises'> & Partial<CatalogueDeLaPartie>;
 
 /** L'objectif ou l'Ambition prise (`Jeu.ambitionsPrises`) est-il du porteur `porteur` (absent : la partie), à sa clé (`memeCleDObjectif`). */
 export const duPorteur = (porteur: PorteurDObjectif | undefined) => (o: Pick<Objective, 'porteur'>): boolean => memeCleDObjectif({ id: '', porteur: o.porteur }, { id: '', porteur });
@@ -1201,7 +1201,7 @@ export const duPorteur = (porteur: PorteurDObjectif | undefined) => (o: Pick<Obj
 export const ambitionAccomplie = (s: Pick<Jeu, 'etapesFranchies'>, ambition: Ambition, porteur: PorteurDObjectif | undefined): boolean =>
   ambition.etapes.every((e) => s.etapesFranchies.some((f) => memeCleDObjectif(f, { id: e.id, porteur })));
 
-/** Les Ambitions du narratif que porte `porteur` (absent : la partie), chacune avec ses étapes encore à sa pile
+/** Les Ambitions de la partie (`ambitionsDeLaPartie`) que porte `porteur` (absent : la partie), chacune à sa sorte (`sorteDe`), avec ses étapes encore à sa pile
  *  (`enPile`), ses étapes soldées atteintes depuis la dernière fin de séance (`soldees`), dans l'ordre de l'Ambition, et
  *  si elle est accomplie (`ambitionAccomplie`) ; seules celles qui ont l'une, l'autre ou les deux. Pile et archive lues à
  *  la clé du porteur (`memeCleDObjectif`). Lu aussi par le carnet (`carnetEnVue`).
@@ -1210,8 +1210,9 @@ export function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObje
   const sien = duPorteur(porteur);
   const pile = s.objectives.filter(sien);
   const soldes = s.objectifsSoldes.filter((o) => o.issue === undefined && sien(o));
-  return (s.campaignNarratif?.ambitions ?? []).map((ambition) => ({
+  return [...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()].map((ambition) => ({
     ambition,
+    sorte: sorteDe(ambition, s, porteur),
     enPile: ambition.etapes.filter((e) => pile.some((o) => o.id === e.id)),
     soldees: ambition.etapes.filter((e) => soldes.some((o) => o.id === e.id)),
     accomplie: ambitionAccomplie(s, ambition, porteur),
@@ -1229,9 +1230,12 @@ export function objectifsEnCours(s: LectureDesAmbitions, porteur: PorteurDObject
   });
 }
 
-/** La sorte de l'Ambition `ambition` (`sortesDAmbition.json`). */
-export const sorteDe = (ambition: Pick<Ambition, 'id' | 'sorte'>, cat: Catalogue): EntreeDuDataset<'sortesDAmbition'> =>
-  garanti(entreeDe('sortesDAmbition', ambition.sorte.id, cat), ambition.id, 'sorte de l’Ambition');
+/** La sorte de l'Ambition `ambition` pour `porteur` (absent : la partie) : celle sous laquelle il l'a prise
+ *  (`Jeu.ambitionsPrises`), sinon la sienne. Lecture UNIQUE. HEPG 17 l.11 */
+export const sorteDe = (ambition: Pick<Ambition, 'id' | 'sorte'>, s: Pick<Jeu, 'ambitionsPrises'> & Partial<CatalogueDeLaPartie>, porteur?: PorteurDObjectif): EntreeDuDataset<'sortesDAmbition'> => {
+  const prise = s.ambitionsPrises.find((p) => p.ambition === ambition.id && p.sorte !== undefined && duPorteur(porteur)(p));
+  return garanti(entreeDe('sortesDAmbition', prise?.sorte ?? ambition.sorte.id, catalogueDu(s)), ambition.id, 'sorte de l’Ambition');
+};
 
 /** L'id de la sorte dont la sorte `sorte` prend la place sous le cœur `coeur` : la sienne, ou celle qu'elle remplace. */
 export const placeDe = (sorte: EntreeDuDataset<'sortesDAmbition'>, coeur: Coeur): string => sorte.coeurs[coeur]?.aLaPlaceDe?.id ?? sorte.id;

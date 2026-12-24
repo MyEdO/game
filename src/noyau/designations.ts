@@ -85,6 +85,7 @@ import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
 import { nomEnVue } from './visionDuGroupe';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
+import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
 
@@ -155,6 +156,8 @@ export type IdDePorte = string;
 export type IdDIndice = string;
 /** Une Ambition du narratif de la campagne, par son `id`. */
 export type IdDAmbition = string;
+export type IdDEtapeDAmbition = string;
+export type IdDeSorteDAmbition = string;
 /** Un pré-tiré de la donnée (`pregens.json`), par son `id`. */
 export type IdDePretire = string;
 /** Une offre du registre des actions qui arme une intention (`run: armerLIntention`, `actions.json`), par son `id`. */
@@ -356,6 +359,8 @@ const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures'): Designati
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
+/** Les Ambitions de la partie (`ambitionsDeLaPartie`). */
+const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()];
 /** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 02 l.511 */
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
@@ -758,5 +763,11 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(lesOptionsDEtape(s), (o) => o.key, (o) => o.label),
   },
   IdDIndice: { mot: 'id d’indice', lire: (s) => Object.keys(s.clues), nom: (s) => indexe(s.campaignNarratif?.indices ?? [], (i) => i.id, (i) => i.titre) },
-  IdDAmbition: { mot: 'id d’Ambition', lire: (s) => (s.campaignNarratif?.ambitions ?? []).map((a) => a.id), nom: (s) => indexe(s.campaignNarratif?.ambitions ?? [], (a) => a.id, (a) => a.titre) },
+  IdDAmbition: { mot: 'id d’Ambition', lire: (s) => lesAmbitions(s).map((a) => a.id), nom: (s) => indexe(lesAmbitions(s), (a) => a.id, (a) => a.titre) },
+  IdDEtapeDAmbition: {
+    mot: 'id d’étape d’Ambition',
+    lire: (s) => lesAmbitions(s).flatMap((a) => a.etapes.map((e) => e.id)),
+    nom: (s) => indexe(lesAmbitions(s).flatMap((a) => a.etapes), (e) => e.id, (e) => e.desc ?? e.id),
+  },
+  IdDeSorteDAmbition: { mot: 'id de sorte d’Ambition', lire: (s) => ids(collectionDuCatalogue('sortesDAmbition', catalogueDu(s))), nom: (s) => parLabel(collectionDuCatalogue('sortesDAmbition', catalogueDu(s))) },
 } satisfies Record<string, Designation>;

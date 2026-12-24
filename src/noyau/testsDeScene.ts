@@ -4,7 +4,7 @@ import { entreeDeCompte } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
@@ -14,7 +14,7 @@ import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { issueAgregee } from '../engine/tests';
 import { t } from '../i18n';
-import { poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
+import { issueDecideeDe, poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
@@ -137,6 +137,11 @@ export const TABLES = {
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get(), [actorId]));
     },
+    issueChoisie: (get, set, c) => {
+      const fired = jouerLIssueChoisie(get, set, c.actorId, c.de);
+      journaliser(get, set, fired, 'etat', { actorId: c.actorId, extra: drainPendingLog(get, set) });
+      set(touchActors(get()));
+    },
   },
 } satisfies FragmentDeTables;
 
@@ -232,6 +237,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         //    Test ; celle d'un sous-Test d'issue (`issueTue`) se tait. MSRC 16 l.152 ; LDB 17 l.81
         const jet: JetDeTest = { porteur: pt.actorId, teste: designeGaranti(pt.sujet, pt.label), ...contexteDuJet(pt) };
         const clotures: Cloture[] = pt.issueTue ? [] : [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, jet }];
+        clotures.push(...issueDecideeDe(pt.actorId, pt));
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },

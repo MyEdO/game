@@ -20,6 +20,8 @@
   - [Phobie](#phobie)
   - [Trauma](#trauma)
   - [Yenlui](#yenlui)
+  - [Obsessions](#obsessions)
+  - [Rêves](#rêves)
 - [Traits de créature psychologiques](#traits-de-créature-psychologiques)
   - [Animosité (Cible) — créature](#animosité-cible--créature)
   - [Belliqueux](#belliqueux)
@@ -414,6 +416,59 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 - `HEPG 16 l.54-74` — elfes âgés
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologieyenlui)
+
+---
+
+### Obsessions
+
+Une Ambition à long terme prise comme une fixation (même règle optionnelle `yenlui`) : elle rapporte ce que rapporte l'Ambition à long terme, donne un bénéfice une fois par séance, et a son revers.
+
+> « When selecting a Long-term Ambition, you may, with the GM's approval, make it an Obsession instead. » — `HEPG 17 l.9`
+
+> « Once per session, a player may point out that passing or failing a Psychology Test would go against the spirit of their Obsession. Provided the GM agrees, the player may decide on the result of that Psychology Test without needing to roll. » — `HEPG 17 l.21`
+
+> « The GM may impose a penalty of –2 SL on any Test a Character takes that they feel ought to be compromised by the Obsession. » — `HEPG 17 l.42`
+
+| État de Yenlui (`HEPG 17 l.15-17`) | Bénéfice | Revers |
+|---|---|---|
+| Clair | oui | aucun |
+| Équilibré | oui | un pour chaque bénéfice pris |
+| Sombre | oui | possible même sans bénéfice pris |
+
+> « Unlike a Long-term Ambition, an Obsession cannot be freely discarded once a character has one. » — `HEPG 17 l.48`
+
+**Jeu sans meneur** (valeurs maison, `src/data/traits.json`, `src/data/sortesDAmbition.json`, `src/data/activities.json`) : tout Test de Psychologie se décide ainsi une fois par séance ; le Test compromis est le suivant du héros ; en Yenlui sombre, un de plus par semaine. S'en défaire coûte une Activité et un Test de **Calme Complexe (-10)** réussi.
+
+**Voir aussi** : Ambition à long terme, [`creation.md`](creation.md#ambitions)
+
+**Sources RAW** :
+- `HEPG 17 l.3-9` — nature, prise à la place d'une Ambition à long terme
+- `HEPG 17 l.11-21` — états et bénéfice
+- `HEPG 17 l.23-36` — dix exemples
+- `HEPG 17 l.40-44` — revers
+- `HEPG 17 l.46-48` — abandon
+
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologieobsessions)
+
+---
+
+### Rêves
+
+Le rêve prémonitoire d'un haut-elfe (même règle optionnelle `yenlui`) prend la place de son Ambition à court terme.
+
+> « If the Character chooses, they can replace their current Short-term Ambition with the Dream. Otherwise, it is forgotten. » — `HEPG 18 l.7`
+
+> « During the foretold events, any successful Tests made by the Character benefit from an additional +1 SL. The length of time this period lasts should be no shorter than an encounter and no longer than a day. » — `HEPG 18 l.9`
+
+> « After a Character's Dream comes true, they may choose a new Short-term Ambition at the end of the session. » — `HEPG 18 l.11`
+
+**Jeu sans meneur** (valeurs maison, `src/data/sortesDAmbition.json`) : le rêve s'offre au carnet, le joueur le prend ou non et dit quand il se réalise ; le bénéfice dure un jour. En 5e, qui n'a pas d'Ambition à court terme, il prend la place de l'Ambition à long terme.
+
+**Sources RAW** :
+- `HEPG 18 l.3-13` — règle
+- `HEPG 18 l.15-28` — dix exemples
+
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiereves)
 
 ---
 

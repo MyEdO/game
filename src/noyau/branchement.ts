@@ -80,7 +80,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const c = porteurDuJet(s, jet);
   if (!c && !cible.sources.length) return undefined;
   const usage = c && usageDeLIA(s, c, jet, cible);
-  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.usage : { id: usage.id });
+  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
   if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
   const { cible: cibleM, q, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
   const changee = cibleM === cible ? {} : { cible: cibleM };

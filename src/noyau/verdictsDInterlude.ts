@@ -580,12 +580,11 @@ export function inversionOfferte(s: Pick<Jeu, 'interlude'>, heroId: string, tabl
  *  perdues depuis le dernier interlude (`Jeu.ambitionsSoldees`), chacune comptée une fois, dans sa borne. LSS 48 l.39 */
 export function tablesDuGroupe(s: Jeu & Partial<CatalogueDeLaPartie>): { tableId: string; mod: number }[] {
   const cat = catalogueDu(s);
-  const sorteDe = new Map((s.campaignNarratif?.ambitions ?? []).map((a) => [a.id, a.sorte.id]));
   return collectionDuCatalogue('effectTables', cat).flatMap(({ id, tirageDuGroupe }) => {
     if (!tirageDuGroupe || s.interlude?.tablesTirees?.includes(id) || !evalCondition(tirageDuGroupe.quand, conditionCtxDe(s), cat)) return [];
     const { modDesAmbitions } = tirageDuGroupe;
     if (!modDesAmbitions) return [{ tableId: id, mod: 0 }];
-    const siennes = s.ambitionsSoldees.filter((x) => modDesAmbitions.sortes.some((sorte) => sorte === sorteDe.get(x.ambition)));
+    const siennes = s.ambitionsSoldees.filter((x) => modDesAmbitions.sortes.some((sorte) => sorte === x.sorte));
     const accomplies = new Set(siennes.filter((x) => !x.perdue).map((x) => x.ambition));
     const perdues = new Set(siennes.filter((x) => x.perdue && !accomplies.has(x.ambition)).map((x) => x.ambition));
     return [{ tableId: id, mod: Math.max(-modDesAmbitions.borne, Math.min(modDesAmbitions.borne, accomplies.size - perdues.size)) }];

@@ -91,7 +91,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onDesarmement: 'En désarmant un adversaire', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
     onObjetUtilise: 'En utilisant l’objet',
-    onGainDeCorruption: 'En gagnant un Point de Corruption',
+    onGainDeCorruption: 'En gagnant un Point de Corruption', onIssueChoisie: 'Après un Test dont il a décidé l’issue',
   }],
   ['op corruption.align', chaosAlignSchema, {
     toute: 'Toute Puissance', khorne: 'Khorne', nurgle: 'Nurgle', slaanesh: 'Slaanesh', tzeentch: 'Tzeentch',

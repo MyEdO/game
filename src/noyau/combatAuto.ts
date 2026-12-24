@@ -20,6 +20,7 @@ import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
 import type { CascadeStep, PendingCascade, SauvegardeSuite } from './pendings';
 import type { Combatant } from '../engine/types';
+import type { VerdictDuJet } from '../engine/tests';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { spellEffectOps } from '../engine/flowCore';
 import { harmOfOps, spellTargetHarm } from './monde/aiSpellValue';
@@ -163,11 +164,13 @@ const idDeLaRangeeDue = (rangees: readonly RangeeDeFenetre[] | undefined): strin
 /** Les gestes nommés par les seuls verbes `verbes` (aucun ne vise un flux de jet). */
 const nommes = (verbes: VerbesDeFenetre): GesteDuJeu[] => verbes.map((verbe) => ({ verbe }));
 
-/** Les gestes d'un flux de jet : chacun de ses verbes de jet sur lui (`NOM_DU_VERBE_DE_JET`), clôture comprise, puis
+const ISSUES: readonly VerdictDuJet[] = ['reussite', 'echec'];
+/** Les gestes d'un flux de jet : chacun de ses verbes de jet sur lui (`NOM_DU_VERBE_DE_JET`), clôture comprise, la décision
+ *  de l'issue en un geste par issue, puis
  *  chacun de ses réglages (`jetRegler`, `REGLAGES_DU_JET`). */
 const gestesDuFlux = (cle: FlowKey): GesteDuJeu[] => {
   const flux: FlowVerbs = FLOW_VERBS[cle];
-  return [...flux.verbs.map((v) => ({ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle })), ...reglagesDuFlux(cle).map((reglage) => ({ verbe: VERBE_DE_REGLAGE, flux: cle, reglage }))];
+  return [...flux.verbs.flatMap((v): GesteDuJeu[] => (v === 'deciderLIssue' ? ISSUES.map((issue) => ({ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle, issue })) : [{ verbe: NOM_DU_VERBE_DE_JET[v], flux: cle }])), ...reglagesDuFlux(cle).map((reglage) => ({ verbe: VERBE_DE_REGLAGE, flux: cle, reglage }))];
 };
 
 /** « Tout résoudre » : le jet sans rangée de la cascade, qui résout les étapes restantes et s'arrête sur un choix. */

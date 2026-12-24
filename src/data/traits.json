@@ -9932,5 +9932,157 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "obsession",
+    "type": "traits",
+    "label": "Obsession",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-rules-of-obsession",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "benefits-of-obsession",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9c86a93d2d0479dc"
+        },
+        {
+          "kind": "blocs",
+          "sec": "negative-effects-of-obsession",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "95f43c461ff6afd3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 48,
+      "note": "HEPG 17 l.11-21, l.40-42"
+    },
+    "maison": "Le livre laisse au meneur le choix du Test que l’Obsession compromet (HEPG 17 l.42) : ici, le prochain Test du porteur après en avoir tiré bénéfice, quand son yenlui n’est pas clair. En yenlui sombre, il en subit un de plus par semaine, même sans en tirer bénéfice (HEPG 17 l.17). Valeur maison révisable.",
+    "passive": [
+      {
+        "op": "issueDeSeance",
+        "issues": [
+          "reussite",
+          "echec"
+        ],
+        "contexte": "psych",
+        "moment": "toutMoment"
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onIssueChoisie",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "<=",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -2,
+                  "unite": "dr",
+                  "effet": "test-compromis"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "==",
+            "value": -1
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -2,
+                  "unite": "dr",
+                  "effet": "test-compromis"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onOwnTestPassed",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "test-compromis"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "test-compromis"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
   }
 ]
