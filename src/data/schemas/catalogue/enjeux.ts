@@ -47,7 +47,7 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
  *  (`src/data/index.ts`). */
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables',
-  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'imparfaiteRows', 'actions', 'domains', 'motivations', 'sortesDAmbition', 'jauges',
+  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'imparfaiteRows', 'actions', 'domains', 'motivations', 'sortesDAmbition', 'jauges', 'optionsDeCreation',
   'profilsDeVoyage', 'weatherConditions', 'reglesOptionnelles', 'lieuxServices',
 ] as const satisfies readonly CleCodex[];
 
