@@ -47,7 +47,7 @@ import type { GameOp } from '../engine/ops';
 import type { WorldMap } from '../noyau/worldMap';
 import type { Scene } from '../noyau/monde/scene';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { A, B, COMBAT_DE_ROUTE, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, REGLAGE, poserSous } from '../noyau/tourDeCampagne.testkit';
 
 /** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse` ; `cote` cases de
@@ -67,7 +67,7 @@ const carte = (): WorldMap => ({
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, ...LIVRE_DES_FACTIONS });
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, ...livreAugmente(BIBLIOTHEQUE, LIVRE_DES_FACTIONS) });
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
@@ -226,7 +226,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
 describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan § 3.13)', () => {
   /** La graine où la compagnie vaincue sur la route reste en état de combattre au lieu d'où elle venait : mesurée, la
    *  première de 1 à 40. */
-  const GRAINE_DE_LA_ROUTE = 1;
+  const GRAINE_DE_LA_ROUTE = 2;
   it('deux compagnies de l’IA qui se croisent sur la route se battent au combat de cette route, sa scène et sa rencontre, et l’issue désigne la route (MyEdO/game#6082)', () => {
     const [X, Y] = ['x', 'y'].map((id) => lieuDeTest(`chemin-${id}`));
     const carteDuChemin: WorldMap = {

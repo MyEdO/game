@@ -1122,7 +1122,8 @@
        "id": "cogue-pirate"
       },
       "atOrBelowPercent": 40
-     }
+     },
+     "butinDesVaincus": true
     }
    ],
    "flags": {},

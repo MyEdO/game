@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "table-de-des"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "tapis",
+      "palette": "vet1",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "os",
+      "palette": "corne",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    }
+  ],
+  "glb": {
+    "sha256": "29750bfe1372b62d9b706054c9b0b71b2d8d47878bdbfb69790c0c688821c44a",
+    "octets": 97764
+  }
+}

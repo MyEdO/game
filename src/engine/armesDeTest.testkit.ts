@@ -16,7 +16,7 @@ export const QUALITES_D_ARME: readonly Qualite[] = [
   qualite('a-enroulement', 'À Enroulement', 'atout', { passive: [{ op: 'weaponRollMod', phase: 'paradeAdverse', drMod: -1 }] }),
   qualite('a-repetition', 'À Répétition', 'atout', { capabilities: { magazine: true } }),
   qualite('assommante', 'Assommante', 'atout'),
-  qualite('defensive', 'Défensive', 'atout', { capabilities: { bonusDOpposition: true } }),
+  qualite('defensive', 'Défensive', 'atout', { capabilities: { bonusDOpposition: 1 } }),
   qualite('devastatrice', 'Dévastatrice', 'atout', { passive: [{ op: 'weaponDamageMod', mode: 'maxUnits' }] }),
   qualite('empaleuse', 'Empaleuse', 'atout', { passive: [{ op: 'critOnRoll', mod: 10, equals: 0 }] }),
   qualite('immobilisante', 'Immobilisante', 'atout'),
@@ -73,6 +73,5 @@ export const ETATS_DU_COMBAT: readonly Etat[] = [
 /** Une table de localisation humanoïde réduite à la Tête et au Corps. */
 export const LOCALISATION_DU_COMBAT: NonNullable<LivreDeTest['localisation.json']> = {
   type: 'localisation', id: 'localisation', label: 'Localisations de test',
-  personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] } },
-  navire: { source: SOURCE, entries: [] }, 'navire-fluvial': { source: SOURCE, entries: [] },
+  shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] },
 };

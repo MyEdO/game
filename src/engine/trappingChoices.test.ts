@@ -96,7 +96,7 @@ const catAtouts = construireCatalogue({
 
 const dotations = (catalogue: Catalogue) => dotationsDuHeros({}, CARRIERE_FIXTURE, 1, catalogue);
 const resoudre = (choices: ChoixDeDotation, catalogue: Catalogue = cat): TrappingRef[] =>
-  resolveTrappingChoices(dotations(catalogue), choices, catalogue);
+  resolveTrappingChoices(dotations(catalogue), choices, catalogue).map(({ ref }) => ref);
 
 describe('emplacementsDeDotation — énumération canonique (classe PUIS niveau, chemin des branches)', () => {
   it('adresse chaque emplacement par sa position dans les dotations (classe puis niveau), puis ses indices de branche', () => {
@@ -133,15 +133,15 @@ describe('resolveTrappingChoices — les choix par adresse', () => {
     const inventaire = (catalogue: Catalogue, resolues: TrappingRef[]) =>
       buildInventory(resolues, desDuTest, () => 'arme-dotee', undefined, (id) => entreeDe('trappings', id, catalogue));
 
-    const premier = resolveTrappingChoices(refs, choix, a);
+    const premier = resolveTrappingChoices(refs, choix, a).map(({ ref }) => ref);
     expect(premier).toEqual([{ id }]);
     expect(inventaire(a, premier)).toMatchObject([{ trappingId: id, label }]);
 
-    const autre = resolveTrappingChoices(refs, choix, b);
+    const autre = resolveTrappingChoices(refs, choix, b).map(({ ref }) => ref);
     expect(autre).toEqual(refs);
     expect(inventaire(b, autre)).toEqual([]);
 
-    const retour = resolveTrappingChoices(refs, choix, a);
+    const retour = resolveTrappingChoices(refs, choix, a).map(({ ref }) => ref);
     expect(retour).toEqual(premier);
     expect(inventaire(a, retour)).toEqual(inventaire(a, premier));
   });
@@ -314,7 +314,7 @@ describe('emplacement `atout` : les combinaisons d’Atouts de sa classe de qual
   const deQualite = () => atoutDe({ id: 'costume-de-cour', qualityChoice: 'qualite' });
   const deHauteQualite = () => atoutDe({ id: 'costume-de-cour', qualityChoice: 'haute' });
   const resolu = (ref: TrappingRef, v?: string, catalogue: Catalogue = catAtouts) =>
-    resolveTrappingChoices([ref], v === undefined ? {} : { [dot([0])]: v }, catalogue)[0];
+    resolveTrappingChoices([ref], v === undefined ? {} : { [dot([0])]: v }, catalogue)[0].ref;
 
   it('de Qualité : chaque Atout de Fabrication seul, dans l’ordre de la donnée', () => {
     expect(valeursDeLEmplacement(deQualite(), { size: 'moyenne' }, catAtouts)).toEqual(['raffine', 'zeta-unique', 'alpha-indice']);
@@ -353,7 +353,7 @@ describe('emplacement `atout` : les combinaisons d’Atouts de sa classe de qual
   });
 
   it('le choix « maudit » sur des vêtements de qualité pose le défaut : Maudit n’est pas un Atout de Fabrication', () => {
-    expect(resolveTrappingChoices([{ id: 'vetements', qualityChoice: 'qualite' }], { [dot([0])]: 'maudit' }, cat)).toEqual([{ id: 'vetements', qualities: [{ id: 'raffine' }] }]);
+    expect(resolveTrappingChoices([{ id: 'vetements', qualityChoice: 'qualite' }], { [dot([0])]: 'maudit' }, cat)).toEqual([{ adresse: dot([0]), ref: { id: 'vetements', qualities: [{ id: 'raffine' }] } }]);
   });
 
   it('un Habit de cour de Haute Qualité (LDB 65 l.21, Encombrement 1) offre huit paires d’Atouts, chacune de deux prises (arbitrage #4053)', () => {

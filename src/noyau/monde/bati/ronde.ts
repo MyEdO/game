@@ -20,9 +20,14 @@ export interface TraveeDeRonde {
   coupes: number[]; gauche: (z: number) => number; droite: (z: number) => number;
   l: number; r: number; courte?: true;
 }
-export interface PlanDeRonde { travees: TraveeDeRonde[]; baies: BaieDeRonde[] }
+/** Le tablier entre deux tours : son plancher, et l'axe de chacun de ses parapets. */
+export interface TablierDeRonde { emprise: string; niveau: number; sol: number; contour: Point[]; parapets: Point[][] }
+export interface PlanDeRonde { travees: TraveeDeRonde[]; baies: BaieDeRonde[]; tabliers: TablierDeRonde[] }
 
 export const DEMI_RONDE = 1.6;
+export const PARAPET = { axeM: DEMI_RONDE + 0.29, epaisseurM: 0.58, hauteurM: 0.81 };
+/** La hauteur (m) de la baie d'une ronde ou d'une vis extérieure. */
+export const HAUTEUR_DE_BAIE_M = 2.35;
 const demiBaie = 0.96;
 function contourDeTour(t: Tour) {
   const bords = t.plan.sens > 0 ? t.bords : t.bords.slice().reverse();
@@ -143,8 +148,11 @@ function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRo
   function raccorder(points: Point[]) {
     for (let i = 1; i < points.length; i++) suite.set(points[i - 1], points[i]);
   }
-  raccorder([a.debut, ...chemin(-DEMI_RONDE), b.fin]);
-  raccorder([b.debut, ...chemin(DEMI_RONDE), a.fin]);
+  const nord = [a.debut, ...chemin(-DEMI_RONDE), b.fin], sud = [b.debut, ...chemin(DEMI_RONDE), a.fin];
+  raccorder(nord);
+  raccorder(sud);
+  const parapets = [-PARAPET.axeM, PARAPET.axeM].map((z) => [debut.monde(g.x(z), z), ...(coude ? [debut.monde(joint(z), z)] : []), fin.monde(d.x(z), z)]);
+  plan.tabliers.push({ emprise: depart.plan.id, niveau: depart.niveau, sol, contour: [...nord, ...sud], parapets });
 }
 
 function assembler(composante: Set<Tour>, suite: Map<Point, Point>) {
@@ -178,7 +186,7 @@ function assembler(composante: Set<Tour>, suite: Map<Point, Point>) {
 }
 
 export function tracerRondes(scene: Scene, escaliers: readonly EscalierDuBati[]): PlanDeRonde {
-  const plan: PlanDeRonde = { travees: [], baies: [] };
+  const plan: PlanDeRonde = { travees: [], baies: [], tabliers: [] };
   const enceinte = toursDeLEnceinte(scene);
   const emprises = (scene.emprises ?? []).filter((e) => enceinte.has(e.id));
   const plans = emprisesDuBati({ ...scene, emprises });

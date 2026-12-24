@@ -6,8 +6,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { etats, seaEvents, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
 import { setDataset, resetData, datasetArray, ancetreDuDe, champDEnTete, deDeLaTable, setEnTete, type DatasetKey } from './overrides';
-import { SHIP_CRIT_SET, RIVER_CRIT_SET, findFallTable, shipCritSetIds } from './shipCriticals';
-import { rollPortEvent } from '../engine/seaVoyage';
+import { modDeLEvenementDePort } from '../engine/seaVoyage';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { versionDuDataset } from './versionDataset';
 import { critiqueDie } from './criticals';
 
@@ -63,16 +63,14 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
   });
 
   it('une racine partagée par N tables est UN nœud : écrite par l’une, lue par toutes, toutes versionnées', () => {
-    const cles = ['shipCriticalsCargaison', 'shipCriticalsGreement', 'shipCriticalsCoque', 'shipCriticalsAvirons', 'shipCriticalsEquipements'] as const;
-    expect(cles.map(ancetreDuDe)).toEqual(cles.map(() => ''));
+    const cles = ['seaBoardEvents', 'seaPortEvents', 'seaFastVoyage'] as const;
     const v0 = cles.map(versionDuDataset);
-    setEnTete('shipCriticalsAvirons', [{ ancetre: '', champ: 'die', valeur: { n: 1, sides: 6 } }]);
-    expect(cles.map(deDeLaTable)).toEqual(cles.map(() => ({ n: 1, sides: 6 })));
-    expect(SHIP_CRIT_SET.die, 'le lecteur de la racine suit l’écriture').toEqual({ n: 1, sides: 6 });
+    setEnTete('seaPortEvents', [{ ancetre: '', champ: 'label', valeur: 'Racine écrite' }]);
+    expect(cles.map((cle) => champDEnTete(cle, '', 'label'))).toEqual(cles.map(() => 'Racine écrite'));
     cles.forEach((c, i) => expect(versionDuDataset(c), c).toBeGreaterThan(v0[i]));
     const tableaux = cles.map((cle) => datasetArray(cle));
     const avantRangees = cles.map(versionDuDataset);
-    cles.forEach((cle, i) => setDataset(cle, [{ ...tableaux[i][0], id: `critique-de-test-${i}` }]));
+    cles.forEach((cle, i) => setDataset(cle, [{ ...tableaux[i][0], id: `rangee-de-test-${i}` } as never]));
     cles.forEach((cle, i) => {
       expect(versionDuDataset(cle)).toBeGreaterThan(avantRangees[i]);
       expect(datasetArray(cle), 'le tableau de la façade est muté en place').toBe(tableaux[i]);
@@ -118,16 +116,9 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
 describe('overrides — tout lecteur d’un champ d’en-tête le lit à l’appel (#1667)', () => {
   afterEach(() => resetData());
 
-  const chute = { id: 'chute-ecrite', label: 'Chute écrite', bandes: [] };
   const lecteurs: { fichier: string; cle: DatasetKey; ancetre: string; champ: string; valeur: unknown; lire: () => unknown; attendu: unknown }[] = [
-    { fichier: 'sea-events', cle: 'seaPortEvents', ancetre: '', champ: 'humeur', valeur: { ...seaEvents.humeur, modDePort: 3 }, lire: () => rollPortEvent(1, { int: () => 1 }).roll, attendu: 5 },
-    { fichier: 'ship-criticals', cle: 'shipCriticalsCoque', ancetre: '', champ: 'shrapnelHit', valeur: [], lire: () => SHIP_CRIT_SET.shrapnelHit, attendu: [] },
-    { fichier: 'ship-criticals', cle: 'shipCriticalsCoque', ancetre: '', champ: 'replisSansExpose', valeur: { cible: 'greement' }, lire: () => SHIP_CRIT_SET.replisSansExpose, attendu: { cible: 'greement' } },
-    { fichier: 'river-criticals', cle: 'riverCriticalsCoque', ancetre: '', champ: 'replisSansExpose', valeur: { cible: 'greement' }, lire: () => RIVER_CRIT_SET.replisSansExpose, attendu: { cible: 'greement' } },
-    { fichier: 'ship-criticals', cle: 'shipCriticalsCoque', ancetre: '', champ: 'tablesDeChute', valeur: [chute], lire: () => findFallTable(chute.id), attendu: chute },
+    { fichier: 'sea-events', cle: 'seaPortEvents', ancetre: '', champ: 'humeur', valeur: { ...seaEvents.humeur, modDePort: 3 }, lire: () => modDeLEvenementDePort(1, catalogueDuProcessus()), attendu: 3 },
     { fichier: 'weather', cle: 'weather', ancetre: '', champ: 'physicalTestChars', valeur: ['sociabilite'], lire: weatherPhysicalTestChars, attendu: ['sociabilite'] },
-    { fichier: 'ship-criticals', cle: 'shipCriticalsCoque', ancetre: '', champ: 'id', valeur: 'jeu-ecrit', lire: shipCritSetIds, attendu: ['jeu-ecrit', 'river-criticals'] },
-    { fichier: 'river-criticals', cle: 'riverCriticalsCoque', ancetre: '', champ: 'id', valeur: 'jeu-ecrit', lire: () => RIVER_CRIT_SET.id, attendu: 'jeu-ecrit' },
     { fichier: 'structure-criticals', cle: 'structureCriticals', ancetre: '', champ: 'label', valeur: 'Libellé écrit', lire: structureCriticalsLabel, attendu: 'Libellé écrit' },
   ];
 
@@ -144,13 +135,14 @@ describe('overrides — tout lecteur d’un champ d’en-tête le lit à l’app
 describe('overrides — `setEnTete` ne garde aucune référence de l’appelant (#1667)', () => {
   afterEach(() => resetData());
 
-  it('un même objet écrit sur deux racines : `resetData` rend à chacune SA graine', () => {
-    const graines = [structuredClone(SHIP_CRIT_SET.replisSansExpose), structuredClone(RIVER_CRIT_SET.replisSansExpose)];
-    const valeur = { cible: 'greement' };
-    setEnTete('shipCriticalsCoque', [{ ancetre: '', champ: 'replisSansExpose', valeur }]);
-    setEnTete('riverCriticalsCoque', [{ ancetre: '', champ: 'replisSansExpose', valeur }]);
+  it('un même objet écrit sur deux documents : `resetData` rend à chacun SA graine', () => {
+    const cles = ['criticalsCorps', 'criticalsTete'] as const;
+    const graines = cles.map(deDeLaTable);
+    const valeur = { n: 2, sides: 6 };
+    for (const cle of cles) setEnTete(cle, [{ ancetre: ancetreDuDe(cle)!, champ: 'die', valeur }]);
+    expect(cles.map(deDeLaTable)).toEqual([valeur, valeur]);
     resetData();
-    expect([SHIP_CRIT_SET.replisSansExpose, RIVER_CRIT_SET.replisSansExpose]).toEqual(graines);
-    expect(valeur, 'la valeur de l’appelant reste la sienne').toEqual({ cible: 'greement' });
+    expect(cles.map(deDeLaTable)).toEqual(graines);
+    expect(valeur, 'la valeur de l’appelant reste la sienne').toEqual({ n: 2, sides: 6 });
   });
 });

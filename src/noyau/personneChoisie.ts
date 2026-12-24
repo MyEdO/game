@@ -12,15 +12,18 @@ import { t } from '../i18n';
 import { EMPTY_FLOW, type EffectOp } from '../engine/flowCore';
 import type { GameOp } from '../engine/ops';
 import { campOf, relationBetween, type Camp } from '../engine/relations';
-import { chebyshev, type GridPt } from '../engine/grid';
+import { distanceEntre, type GridPt } from '../engine/grid';
+import { echelleDe } from '../geometry/grid';
 import { isOutOfAction } from '../engine/conditions';
+import { groupesDe } from '../engine/groups';
 import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { inBattleId } from './monde/combatants';
 import type { EtatDeJeu } from './etat';
-import type { SceneEntity } from './monde/scene';
-import { combattantEnVue, entiteConnue, nomDejaVu, nomObserve, personneDejaVue, type EntreesDeLaConnaissance } from './visionDuGroupe';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { Scene, SceneEntity } from './monde/scene';
+import { combattantEnVue, enEmbuscade, entiteConnue, nomDejaVu, nomObserve, personneDejaVue, type EntreesDeLaConnaissance } from './visionDuGroupe';
 
 /** Une personne désignable : son id de combattant (`Combatant.id`, celui d'une entité de scène hors combat),
  *  son nom, son camp et sa case. */
@@ -76,7 +79,7 @@ export function personnesConnues(s: EtatDesPersonnes, cible: Combatant): Personn
 /** Le choix connu par défaut quand un joueur délègue sa désignation (#4017). */
 export function personneConnueParDefaut(s: EtatDesPersonnes, cible: Combatant, personnes: readonly Personne[]): Personne | undefined {
   const cibleEnVue = !inBattleId(s.battle, cible.id) || combattantEnVue(s, cible);
-  return (cibleEnVue ? personneDuDecideurAuto(cible, personnes) : undefined) ?? personnes[0];
+  return (cibleEnVue ? personneDuDecideurAuto(s.scene, cible, personnes) : undefined) ?? personnes[0];
 }
 
 /** Les options de Colérique et la correspondance privée des clés pour la résolution (#4017). */
@@ -92,6 +95,20 @@ export function choixDesPersonnesConnues(s: EtatDesPersonnes, cible: Combatant) 
   };
 }
 
+/** Les Groupes de chaque autre personne présente auprès de `porteur` : au combat, les combattants en état ; sinon les
+ *  membres vivants du groupe et, hors d'un interlude et d'un voyage, les personnages de la scène, embusqués exceptés.
+ *  ADE II 04 l.168 */
+export function groupesDesPresents(s: EtatDesPersonnes & Pick<EtatDeJeu, 'interlude' | 'travelPlan'>, porteur: Combatant): string[][] {
+  const cat = catalogueDu(s);
+  const auCombat = s.battle && inBattleId(s.battle, porteur.id) ? s.battle.combatants.filter((c) => !isOutOfAction(c, cat)) : undefined;
+  const presents = auCombat ?? [
+    ...s.party.filter((c) => !c.dead),
+    ...(s.interlude || s.travelPlan ? [] : s.scene?.entities ?? []).flatMap((e) =>
+      (e.kind === 'personnage' && !enEmbuscade(e) ? ficheDuPnjDeScene(s, e.id) ?? [] : [])),
+  ];
+  return presents.filter((c) => c.id !== porteur.id && !isInanimate(c)).map((c) => groupesDe(c, cat));
+}
+
 /** La cible et la personne sont-elles amies (VDM 10 l.327) ? Même camp (`relationBetween`). #3045 */
 export function sontAmis(cible: Combatant, p: Personne): boolean {
   return relationBetween({ id: cible.id, camp: campOf(cible) }, p) === 'allie';
@@ -99,8 +116,8 @@ export function sontAmis(cible: Combatant, p: Personne): boolean {
 
 /** La personne que désigne un décideur NON surfacé (VDM 10 l.327, « nommer ou désigner ») : la plus proche
  *  de la cible dans son camp, la première à distance égale ; aucune s'il n'y en a pas. #3045 */
-export function personneDuDecideurAuto(cible: Combatant, candidates: readonly Personne[]): Personne | undefined {
-  const distance = (p: Personne): number => (cible.pos && p.pos ? chebyshev(cible.pos, p.pos) : Infinity);
+export function personneDuDecideurAuto(scene: Scene | null, cible: Combatant, candidates: readonly Personne[]): Personne | undefined {
+  const distance = (p: Personne): number => (cible.pos && p.pos ? distanceEntre(echelleDe(scene), cible.pos, p.pos) : Infinity);
   let retenue: Personne | undefined;
   for (const p of candidates) if (sontAmis(cible, p) && (retenue === undefined || distance(p) < distance(retenue))) retenue = p;
   return retenue;

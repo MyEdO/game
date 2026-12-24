@@ -27,6 +27,7 @@ import {
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from './nom';
+import { estUneDesCreatures } from '../data/schemas/catalogue/porteurs';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
 import type { PlayerText } from '../i18n/playerText';
@@ -38,9 +39,10 @@ import { groupMatch, groupesDe, groupesPercus, racesDe, selonLOrdreDesGroupes, t
 import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
 import { elanDe } from './elan';
-import { featuresOf } from './combatFeatures/dispatch';
+import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsPortes, varierLaReserve } from './talentEffects';
+import { passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
@@ -128,6 +130,13 @@ type Lecture = 'appartenance' | 'percu';
 /** Les Groupes de la source selon la `lecture` ; un interlocuteur ou une étiquette n'a que ceux qu'il déclare. */
 const groupesLus = (s: SourcePsy, lecture: Lecture, cat: Catalogue): readonly string[] =>
   s.genre !== 'combattant' ? s.groups : lecture === 'appartenance' ? groupesDe(s.c, cat) : groupesPercus(s.c, cat);
+
+/** Les Groupes que l'observateur perçoit de la source. GMB 23 l.23 */
+export const groupesDeSource = (s: SourcePsy, cat: Catalogue = catalogueDuProcessus()): readonly string[] => groupesLus(s, 'percu', cat);
+
+/** Les Groupes que `porteur` perçoit des sources `visible` que vise la Cible `cible`. GMB 23 l.23 */
+export const groupesDesVises = (cible: CiblePsy, visible: readonly SourceEnVue[], porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): readonly string[] =>
+  [...new Set(visible.filter((v) => vise(cible, v, 'percu', porteur, cat)).flatMap((v) => groupesDeSource(v, cat)))];
 
 /** La source est-elle le porteur lui-même ? */
 const estLePorteur = (s: SourcePsy, porteur: Combatant): boolean => s.genre === 'combattant' && s.c.id === porteur.id;
@@ -218,7 +227,8 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    if (foe.causesPeur) cands.push({ kind: PSY.peur, indice: foe.causesPeur });
+    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
+    if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
   cands.push(...targetCausedSourcesFor(self, s, cat));
@@ -278,7 +288,8 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
   }
   // CRB 115 l.19 ; CRB 021 l.258
   if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
-  if (featuresOf(self, cat).some(({ def, ctx }) => def.immunitePsyEnvers?.includes(channel) && specVise(ctx.spec, s, self, cat))) return true;
+  // ADE II 04 l.484 ; CRB 021 l.258 ; ZI 13 l.915
+  if (passiveMods(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psych.includes(channel) && specVise(m.spec, s, self, cat) && specVise(m.op.groupe?.id, s, self, cat))) return true;
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
 }
 

@@ -38,15 +38,18 @@ function correspondanceDuMouvement(mouvement, chemin, avant, apres) {
   return undefined;
 }
 
-/** L'offre au rang change une seule propriété scalaire du porteur, dans sa variante conservée. */
+/** L'écriture change une seule propriété scalaire du porteur, la sienne ou celle d'un objet qu'il tient (`statut.id`),
+ *  chaque objet traversé dans sa variante conservée. */
 function ecritUnePropriete(e, avant, apres, cheminAvant, chemin) {
-  const cle = e.chemin.at(-1);
-  return e.chemin.length === chemin.length + 1 && typeof cle === 'string' && estObjet(avant) && estObjet(apres)
-    && Object.hasOwn(avant, cle) && Object.hasOwn(apres, cle) && !conteneur(avant[cle]) && !conteneur(apres[cle])
-    && !isDeepStrictEqual(avant[cle], apres[cle]) && isDeepStrictEqual(e.valeur, apres[cle])
-    && memeVariante(e, avant, apres, cheminAvant, chemin)
-    && Object.keys(avant).length === Object.keys(apres).length
-    && Object.keys(avant).every((champ) => champ === cle || (Object.hasOwn(apres, champ) && isDeepStrictEqual(avant[champ], apres[champ])));
+  const cle = e.chemin[chemin.length];
+  if (typeof cle !== 'string' || !estObjet(avant) || !estObjet(apres)
+    || !Object.hasOwn(avant, cle) || !Object.hasOwn(apres, cle)
+    || !memeVariante(e, avant, apres, cheminAvant, chemin)
+    || Object.keys(avant).length !== Object.keys(apres).length
+    || !Object.keys(avant).every((champ) => champ === cle || (Object.hasOwn(apres, champ) && isDeepStrictEqual(avant[champ], apres[champ])))) return false;
+  if (e.chemin.length > chemin.length + 1) return ecritUnePropriete(e, avant[cle], apres[cle], [...cheminAvant, cle], [...chemin, cle]);
+  return !conteneur(avant[cle]) && !conteneur(apres[cle])
+    && !isDeepStrictEqual(avant[cle], apres[cle]) && isDeepStrictEqual(e.valeur, apres[cle]);
 }
 
 /** Correspondance d'une liste, du rang d'après à son porteur d'avant. Un rang sans correspondance ne prouve

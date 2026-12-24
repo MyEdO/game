@@ -114,6 +114,18 @@ describe('deux établissements d’un même type dans un lieu', () => {
   });
 });
 
+describe('une auberge sans lit', () => {
+  const [lieu] = worldMap.places;
+  const REPAS = { id: 'repas', source: { book: 'livre-de-base', page: 302 } } as const satisfies CouchageDAuberge;
+
+  it.each([['sans couchage', []], ['qui ne vend que des repas', [REPAS]]])('%s : la nuit est refusée, et le refus est dit', (_cas, couchages) => {
+    monter({ ...worldMap, places: [{ ...lieu, services: [{ id: etablissementDeTest('bouge'), kind: { id: 'auberge' }, rest: { couchages: [...couchages] } }] }] });
+    expect(lieuEnVue(g())!.services[0].gestes.map((x) => [x.id, x.refus])).toEqual([['dormir', { motif: 'sansRepos' }], ['informations', null]]);
+    g().ouvrirLeRepos('bouge');
+    expect([dernier(), g().pendingRest]).toEqual([{ motif: 'sansRepos' }, null]);
+  });
+});
+
 describe('une auberge sans nom d’auteur', () => {
   const [lieu] = worldMap.places;
   beforeEach(() => monter({ ...worldMap, places: [{ ...lieu, services: [{ id: etablissementDeTest('chambres'), kind: { id: 'auberge' } }] }] }));

@@ -94,7 +94,7 @@ const KIND_VOIT_LES_FLAGS = cleDeFixture('sonde-3981-voit-les-flags');
 
 /** Le Flow que joue l'applier `KIND_OUVRE_FLOW`, posé par chaque test. */
 let flowOuvert: Flow = { kind: 'sequence', etapes: [] };
-/** Les clôtures `testRateDeLActeur` jouées, avec la séquence qu'elles voient au fond de la pile. */
+/** Les clôtures `issueDuTest` jouées, avec la séquence qu'elles voient au fond de la pile. */
 let ratesVus: { actorId: string; sousLaPile: string | undefined }[] = [];
 /** Les flags que voit l'applier `KIND_VOIT_LES_FLAGS` à son application. */
 let flagsVus: Record<string, boolean>[] = [];
@@ -145,9 +145,9 @@ beforeEach(() => { avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND_
     displayStep({ id: 'i2', kind: KIND_INERTE, actorId: automate.id, label: fixtureText('Imbriquée 2') })!,
   ] });
   return {};
-} }, clotures: { ...tablesDuJeu().clotures, testRateDeLActeur: (g, s, c) => {
+} }, clotures: { ...tablesDuJeu().clotures, issueDuTest: (g, s, c) => {
   ratesVus.push({ actorId: c.actorId, sousLaPile: g().suspendedCascades[0]?.title });
-  tablesDuJeu().clotures.testRateDeLActeur(g, s, c);
+  tablesDuJeu().clotures.issueDuTest(g, s, c);
 } } }); });
 
 /** Les étapes d'AFFICHAGE de la sonde — porteur conduit par l'IA, donc AUCUN siège ne les tient. */
@@ -376,7 +376,7 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
     seedBattleRng(3);
     get().jetLancer('test');
     expect(get().pendingTest?.actorId, 'le Test externe est celui du Meneur').toBe(meneur.id);
-    expect(get().pendingTest?.success, 'précondition : le Test externe est raté (sa clôture `testRateDeLActeur` se joue)').toBe(false);
+    expect(get().pendingTest?.success, 'précondition : le Test externe est raté (sa clôture `issueDuTest` se joue)').toBe(false);
     get().jetValider('test');
     expect(get().flags.interne, 'le Test interne s’est joué d’office').toBe(true);
     expect(ratesVus.filter((r) => r.actorId === meneur.id), 'la clôture du Test externe voit encore la séquence parquée').toEqual([{ actorId: meneur.id, sousLaPile: 'Parquée' }]);

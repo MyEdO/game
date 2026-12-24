@@ -27,7 +27,7 @@ import { rigSchema } from './vehicles';
 import { posteSideSchema } from '../defs-scenes/scene';
 import { attackKindSchema } from '../grammaire/valeurs';
 import { trappingCategorieSchema } from './trappings';
-import { critTableSchema } from './criticals';
+import { critTableSchema } from '../grammaire/valeurs';
 import { favorLevelSchema } from '../grammaire/valeurs';
 import { roofProfileSchema } from '../defs-scenes/scene';
 import { entityKindSchema } from '../grammaire/entiteDeScene';

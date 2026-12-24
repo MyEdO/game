@@ -1,0 +1,44 @@
+/** La rencontre tirée au hasard de l'Atelier des PNJ : les milieux où tirer une bande (`tirerUneBande`), et la valeur d'un
+ *  camp dont on la vise. MyEdO/game#6553 */
+import { candidatsDesMilieux, type Candidat } from '../../src/noyau';
+import {
+  brouillonSuiviNeuf,
+  catalogue,
+  entreesDuCodex,
+  faconPJ,
+  personnageDuProfil,
+  profilDeLEspece,
+  tirageDuHasard,
+  valeurDuPersonnage,
+  type Choix,
+  type Equipe,
+  type Scene,
+} from './atelier';
+
+/** Les profils à tirer dans le milieu `milieu` : `candidatsDesMilieux`. */
+export const candidatsDuMilieu = (milieu: string): Candidat[] => candidatsDesMilieux([milieu], catalogue());
+
+/** Les milieux du Compendium où se trouve au moins un profil à tirer (`candidatsDuMilieu`). */
+export const milieuxATirer = (): Choix[] =>
+  entreesDuCodex('milieux').filter((m) => candidatsDuMilieu(m.id).length).map(({ id, label }) => ({ id, label }));
+
+/** La valeur du camp `camp` de la rencontre `combat` de la scène `scene` : la somme de celles de ses membres
+ *  (`valeurDuPersonnage`), un membre sans valeur ne comptant pas. */
+export function valeurDuCamp(scene: Scene, combat: string | null, camp: Equipe): number {
+  const membres = scene.encounters.find((r) => r.id === combat)?.members ?? [];
+  return membres.filter((m) => (m.side ?? 'ennemi') === camp).reduce((somme, m) => {
+    const ent = scene.entities.find((e) => e.id === m.entityId.id);
+    return somme + ((ent && valeurDuPersonnage(ent)) ?? 0);
+  }, 0);
+}
+
+/** L'effectif du groupe de Personnages Joueurs neufs que vise une rencontre sans allié : celui des campagnes. */
+const GROUPE_NEUF = 4;
+
+/** La valeur d'un groupe de `GROUPE_NEUF` Personnages Joueurs neufs, tirés au hasard (`tirageDuHasard`) sur les graines
+ *  `graine`, `graine + 1`… et créés à leur premier Niveau. */
+export const valeurDUnGroupeNeuf = (graine: number): number => Array.from({ length: GROUPE_NEUF }, (_, i) => {
+  const { espece, carriere, divinite } = tirageDuHasard(graine + i, {});
+  const base = personnageDuProfil(profilDeLEspece(espece)!);
+  return valeurDuPersonnage(faconPJ(base, brouillonSuiviNeuf(espece, carriere, graine + i, undefined, divinite), { [carriere]: 1 })) ?? 0;
+}).reduce((a, b) => a + b, 0);

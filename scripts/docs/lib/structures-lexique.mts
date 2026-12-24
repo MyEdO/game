@@ -136,7 +136,7 @@ export const MANDAT_SLOTS =
  */
 export const ANGLES_MORTS_SLOTS: readonly string[] = [
   'Une occurrence de référence dont AUCUNE case ne porte de chaîne (`{random:N}`, `{pick:N,of:[{…}]}`) n’ouvre aucune case (`inscrireReference`, `structures-scan.mts`) : un couple ne compte que ses occurrences à case, et les feuilles d’un choix comptent sous le couple du champ qui porte le choix (`careerLevels.json | trappings`, `parcourir`).',
-  'Une référence portée par une CLÉ de record (`z.record(idDe(…), …)`) est un slot `{}` du §6.1, jamais une case du scan, qui n’observe que des valeurs : mesuré le 2026-09-23, 6 slots `ship-criticals.json › tablesDeChute[].bandes[].hauteurs{}` (`station`), sans couple touché.',
+  'Une référence portée par une CLÉ de record (`z.record(idDe(…), …)`) est un slot `{}` du §6.1, jamais une case du scan, qui n’observe que des valeurs : mesuré le 2026-09-23, 6 slots `tables-de-coque.json › [].tablesDeChute[].bandes[].hauteurs{}` (`station`), sans couple touché.',
 ];
 
 /**
@@ -472,7 +472,7 @@ export const CONCEPTS: readonly Concept[] = [
     signatures: [
       { sig: 'sum', statut: 'cible' },
       { sig: 'sinPoints', statut: 'cible', note: 'terme « (Points de Péché) » — LDB 40 l.58/62/63/65/68/71/72/73/75/77' },
-      { sig: 'minimum,of', statut: 'cible', note: 'borne basse d’un terme — « (minimum de 1) », AA 07 l.113 / LDB 18 l.88' },
+      { sig: 'minimum,of', statut: 'cible', note: 'borne basse d’un terme — « (minimum de 1) », AA 07 l.113 / LDB 18 l.110' },
       { sig: 'of,parTranche', statut: 'cible', note: 'tranches entières d’un terme — « pour chaque tranche de 5 Blessures subies », LDB 85 l.324' },
     ],
     noyau: ['sum', 'sinPoints', 'minimum', 'parTranche'],

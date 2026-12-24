@@ -284,11 +284,11 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(banc.getState().battle!.acted, 'la bordée ne consomme pas l’Action du navire (MDG 14 l.37)').toBe(false);
   });
 
-  it('chariot : un double inflige des Blessures, et son Critique se dit « pas un navire » (EDOC 07 l.334)', () => {
+  it('chariot : un double inflige des Blessures, et son Critique se dit sans table', () => {
     const ship = monter(chariot());
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs(ship, 33) })).toBe(false);
     expect(cible().wounds.current).toBeLessThan(90);
-    expect(critiquesDites()).toEqual(['Chariot est un véhicule, pas un navire : il ne subit pas de Blessure Critique.']);
+    expect(critiquesDites()).toEqual(['Chariot n’a pas de table de Critiques : il ne subit pas de Blessure critique.']);
   });
 
   it('suspension : un coup qui ouvre une sauvegarde suspend, le coup suivant attend sa fermeture', () => {
@@ -299,7 +299,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: coups })).toBe(true);
     expect(banc.getState().pendingCascade, 'la sauvegarde du 1er coup est ouverte').not.toBeNull();
     expect(cible().wounds.current, 'aucune Blessure avant la sauvegarde').toBe(30);
-    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, {}).woundsLost!;
+    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, { deFace: false }).woundsLost!;
     draineCascade(banc.getState, 4, poseSurDeNonTombe(1)); // la fenêtre se ferme : dé raté (1 < 9) s'il reste à jeter
     expect(cible().wounds.current, 'les DEUX coups appliqués, le 2e après la reprise').toBe(30 - 2 * un);
     expect(banc.getState().pendingCascade).toBeNull();

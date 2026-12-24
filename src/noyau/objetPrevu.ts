@@ -29,6 +29,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { prixDAchat } from './merchantFlow';
 import { ecrireActeur } from './monde/combatants';
 import { refuserGeste } from './refusVisible';
+import { refusHorsDEtatDAgir } from './refusDuTour';
 
 /** Le Talent de `hero` qui porte `objetPrevu`, sa borne, et la Chance que coûte son prochain usage : 0 tant que la séance
  *  lui en laisse, `null` quand il n'en a plus. */
@@ -52,9 +53,11 @@ function prixDeLObjetPrevu(hero: Combatant, t: TrappingData, cat: Catalogue): Mo
 const tientDansLesPoches = (hero: Combatant, t: TrappingData, { borne }: Prevoyance, cat: Catalogue): boolean =>
   typeof t.enc === 'number' && t.enc <= borne.encMax && borne.disponibilites.some((d) => d === t.availability) && prixDeLObjetPrevu(hero, t, cat) !== null;
 
-/** Refus de tirer un objet, quel qu'il soit : sans le Talent, ou ses usages épuisés sans Chance qui les prolonge. */
+/** Refus de tirer un objet, quel qu'il soit : sans le Talent, hors d'état d'agir (`refusHorsDEtatDAgir`), ou ses usages épuisés sans Chance qui les prolonge. */
 function refusDeLaPrevoyance(hero: Combatant, p: Prevoyance | null, cat: Catalogue): RaisonDuRefus | null {
   if (!p) return { motif: 'objetPrevuSansTalent', qui: nomDe(hero) };
+  const horsDEtat = refusHorsDEtatDAgir(hero, cat);
+  if (horsDEtat) return horsDEtat;
   if (p.chance === 0) return null;
   return p.chance === null || !peutDepenserLaChance(hero, p.chance, cat) ? { motif: 'objetPrevuEpuise', qui: nomDe(hero) } : null;
 }

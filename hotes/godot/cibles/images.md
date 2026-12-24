@@ -86,8 +86,7 @@ Aucune cible écrite. Le contenu vient de `src/hote/accueil.ts`, `groupe.ts`, `s
 | `options-verrou` | état : règles fermées pendant un combat, raison au survol | aucun |
 | `options-chance` | état : signet « Destin & Résistance », « Regagner la Chance maintenant » | l'action de règle à servir par `zonesDesReglages` ; libellés `off / manual / auto` |
 | `ouverture-de-chapitre` | carton plein écran du chapitre, « Commencer » | compagnie affichée ; texte sur l'image |
-| `fin-de-seance` | par-dessus le jeu assombri : un feuillet par héros (ce qu'il a écrit, ses trois cases, son gain), les cases du groupe, « Terminer la séance » | croix plutôt que « Continuer » ; gain par héros à servir ; Ambition de groupe sans verbe d'écriture |
-| `fin-de-chapitre` | pendant de l'ouverture : la clôture, les objectifs soldés et les PX, les lieux, les tombés, puis les cases de la séance ; « Clore le chapitre », « Plus tard » | un écran au lieu de deux volets ; Ambitions écrites absentes des colonnes |
+| `fin-de-chapitre` | pendant de l'ouverture : la clôture, les objectifs soldés et les PX, les lieux, les tombés, la compagnie au bandeau ; « Clore le chapitre », « Plus tard » | un écran au lieu de deux volets |
 
 ## Héros : création et fiche (2026-11-16)
 
@@ -106,7 +105,7 @@ tient dans la fiche du héros (`propositions/heros.md`, section `fiche-augmentat
 | `creation-talents-doublon` | état : Talent tiré déjà possédé, « Relancer » | aucun |
 | `creation-talents-sorts-mineurs` | état : les Sorts de Magie mineure en pastilles, quota du Bonus de FM | liste servie par le noyau |
 | `creation-possessions` | la bourse au dé, le bagage en vignettes | pictogrammes d'objets neufs |
-| `creation-identite` | ce que les dés donnent, nom, Motivation et Ambitions à la plume | saisies non servies par la vue de l'hôte (#3009) |
+| `creation-identite` | ce que les dés donnent, nom à la plume, Motivation en liste | saisies non servies par la vue de l'hôte (#3009) |
 | `creation-caracteristiques-pressee` | état proposé (#6916) : une Caractéristique pressée autre que la première, sa page au centre | aucun |
 | `creation-talents-utilisation` | état proposé (#6916) : le Talent tiré pressé, ses utilisations en pastilles au centre, « Suivant » refusé tant qu'aucune n'est prise | l'utilisation au centre, comme les Sorts de Magie mineure |
 | `creation-identite-nom-en-saisie` | état proposé (#6916) : le nom en cours de saisie au champ du kit | aucun |

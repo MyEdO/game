@@ -2,7 +2,9 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { appliquerCritiqueDeNavire, exposedCrew, lireCritiqueDeNavire } from './shipCritical';
+import { appliquerCritiqueDeNavire, exposedCrew } from './shipCritical';
+import { critiqueLu } from './shipCritical.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
 import { makeRNG } from './dice';
@@ -21,7 +23,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
 const hull = () => vehicleCombatant(findVehicleById('cogue')!)!; // rig 'voile'
 
 /** La rangée 8 de la Coque (Éclats 6, Voie d'eau) appliquée à `ship` et `crew`. */
-const voieDEau = (ship: Combatant, crew: Combatant[]) => appliquerCritiqueDeNavire(ship, crew, lireCritiqueDeNavire('coque', 8), makeRNG(1), idsDeTest, null);
+const voieDEau = (ship: Combatant, crew: Combatant[]) => appliquerCritiqueDeNavire(ship, crew, critiqueLu('navire', 'coque', 8), makeRNG(1), idsDeTest, null, { shrapnelHit: entreeDe('tablesDeCoque', 'navire', catalogueDuProcessus())!.shrapnelHit });
 
 describe('appliquerCritiqueDeNavire — les Éclats touchent réellement l’équipage (MDG 13 l.664-668)', () => {
   it('Voie d’eau sur la coque et Éclats 6 : 6 marins encaissent l’effet (9 Dégâts − BE)', () => {

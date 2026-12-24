@@ -7,6 +7,6 @@ import type { BodyShape } from './types';
 
 /** LDB « Point d'Impact des Créatures » p.312. */
 export function hitLocationByShape(reversed: number, shape: BodyShape = 'humanoide', cat: Catalogue = catalogueDuProcessus()): HitLocation {
-  const { shapes } = garanti(cat['localisation.json']?.personnage, 'personnage', 'table de localisation');
+  const { shapes } = garanti(cat['localisation.json'], 'localisation', 'table de localisation');
   return findTableEntry(shapes[shape] ?? shapes.humanoide, reversed).loc;
 }

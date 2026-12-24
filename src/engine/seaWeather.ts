@@ -5,13 +5,10 @@ import { garanti } from '../lib/garanti';
 import { collectionDuCatalogue, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { directionDeLaRoseSchema, windAspectSchema } from '../data/schemas/defs/sea-weather';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
-import { deDeLaTableTiree, findTableEntry } from './tables';
-import { basculesDeForce } from './forceDuVent';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { d10, rollDice, type RNG } from './dice';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { temperatureDef, type Season } from './travelStages';
+import { temperatureDef } from './travelStages';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import type { LigneDeDR } from './types';
@@ -30,13 +27,13 @@ export interface SeaWeather {
   vent: string;
 }
 
-type WeatherRow = SeaWeatherData['table']['entries'][number];
 type PrecipitationDef = SeaWeatherData['precipitations'][number];
 type VisibilityDef = SeaWeatherData['visibilites'][number];
 /** Cellule du tableau EFFET DU VENT : % voiles / % autres, ou Encalminé / Affaler / Virement de bord. */
 export type WindEffectCell = SeaWeatherData['vents'][number]['effet'][WindAspect];
 
-const meteoDeMer = (cat: Catalogue, id = 'sea-weather.json') => garanti(cat['sea-weather.json'], id, 'document sea-weather.json');
+/** MDG 13 l.162-306 */
+export const meteoDeMer = (cat: Catalogue, id = 'sea-weather.json') => garanti(cat['sea-weather.json'], id, 'document sea-weather.json');
 
 /** MDG 13 l.272 */
 export const windForces = memoParIdentite((cat: Catalogue): string[] => meteoDeMer(cat).vents.map((v) => v.id));
@@ -82,52 +79,17 @@ export function seaWeatherLabel(w: Partial<SeaWeather>, cat: Catalogue): string 
   ].filter(Boolean).join(' · ');
 }
 
-/** MDG 13 l.162-170 */
-export function rollSeaWeather(season: Season, rng: RNG, warmSea = false, cat: Catalogue): SeaWeather {
-  const { seasonMod, warmSeaMod, table } = meteoDeMer(cat);
-  const mod = seasonMod.saisons[season];
-  const aspect = (warm: boolean): WeatherRow => {
-    let r = rollDice(deDeLaTableTiree(table), rng) + mod;
-    if (warm) r = Math.max(1, r + warmSeaMod);
-    return findTableEntry(table.entries, r);
-  };
-  return {
-    precipitations: aspect(false).precipitations.id,
-    temperature: aspect(warmSea).temperature.id,
-    visibilite: aspect(warmSea).visibilite.id,
-    vent: aspect(false).vent.id,
-  };
-}
-
 /** MDG 13 l.253-255 */
 export const VENT_DOMINANT: WindDirection = 'ouest';
 const OPPOSEE: Record<WindDirection, WindDirection> = { nord: 'sud', sud: 'nord', est: 'ouest', ouest: 'est' };
 /** La direction opposée à `dir`. PUR. */
 export const directionOpposee = (dir: WindDirection): WindDirection => OPPOSEE[dir];
 
-/** MDG 13 l.250-260 */
-export function rollWindDirection(rng: RNG, dominantDirection: WindDirection = VENT_DOMINANT, cat: Catalogue): WindDirection {
-  const { roseDesVents } = meteoDeMer(cat);
-  const dir = findTableEntry(roseDesVents.entries, rollDice(deDeLaTableTiree(roseDesVents), rng)).direction;
-  return dir === 'dominant' ? dominantDirection : dir;
-}
-
 /** Vent relatif pour un navire faisant route vers `heading` (l.262-270) : un vent du nord souffle
  *  DEPUIS le nord → cap au nord = vent de face ; cap au sud = vent arrière ; est/ouest = latéral. PUR. */
 export function windAspect(heading: WindDirection, windFrom: WindDirection): WindAspect {
   if (heading === windFrom) return 'face';
   return directionOpposee(heading) === windFrom ? 'arriere' : 'lateral';
-}
-
-/** MDG 13 l.272 */
-export function tickWindForce(current: string, rng: RNG, cat: Catalogue): string {
-  return basculesDeForce(windForces(cat), current, meteoDeMer(cat).windTickThreshold, 1, () => d10(rng));
-}
-
-/** MDG 13 l.272 */
-export function tickWindForceDay(current: string, rng: RNG, cat: Catalogue): string {
-  const { windTickThreshold, windTicksPerDay } = meteoDeMer(cat);
-  return basculesDeForce(windForces(cat), current, windTickThreshold, windTicksPerDay, () => d10(rng));
 }
 
 /** Gréement du navire modulant l'EFFET DU VENT : `clinfoc` = tableau ALTERNATIF de l'Amélioration Clinfoc

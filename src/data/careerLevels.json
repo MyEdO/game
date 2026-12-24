@@ -3528,7 +3528,8 @@
     ],
     "talents": [
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "lire-sur-les-levres"
@@ -5003,7 +5004,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       }
     ],
     "characteristics": [
@@ -7892,7 +7893,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Fabricant d'arcs"
+        "spec": "fabricant-d-arcs"
       }
     ],
     "characteristics": [
@@ -8566,7 +8567,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Bricoleur"
+        "spec": "bricoleur"
       }
     ],
     "characteristics": [
@@ -9576,7 +9577,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Cartographe"
+        "spec": "cartographe"
       }
     ],
     "characteristics": [
@@ -11705,7 +11706,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Boucher"
+        "spec": "boucher"
       }
     ],
     "characteristics": [
@@ -16062,7 +16063,8 @@
         "id": "criminel"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "mains-agiles"
@@ -17054,8 +17056,7 @@
         "id": "corde"
       },
       {
-        "id": "outils-professionnels",
-        "spec": "Voleur"
+        "id": "outils-professionnels-voleur"
       }
     ],
     "characteristics": [
@@ -18102,8 +18103,7 @@
     ],
     "trappings": [
       {
-        "id": "outils-professionnels",
-        "spec": "Voleur"
+        "id": "outils-professionnels-voleur"
       },
       {
         "id": "corde"
@@ -19078,7 +19078,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Cartographe"
+        "spec": "cartographe"
       }
     ],
     "characteristics": [
@@ -21157,7 +21157,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -21458,7 +21458,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -21766,7 +21766,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -22067,7 +22067,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -31140,7 +31140,8 @@
         "id": "discret"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "mage-de-guerre"
@@ -34160,7 +34161,8 @@
         "id": "imitation"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -36471,8 +36473,7 @@
         "id": "bache-de-toile"
       },
       {
-        "id": "outils-professionnels",
-        "spec": "voleur"
+        "id": "outils-professionnels-voleur"
       }
     ],
     "characteristics": [
@@ -38434,7 +38435,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "maréchal-ferrant"
+        "spec": "marechal-ferrant"
       }
     ],
     "characteristics": [
@@ -42979,7 +42980,8 @@
         "id": "imitation"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -46662,7 +46664,8 @@
         "id": "imitation"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "discret"
@@ -47228,14 +47231,16 @@
     "trappings": [
       {
         "label": "Contact chez un receleur",
-        "nature": "personne"
+        "nature": "personne",
+        "contact": {
+          "id": "receleur"
+        }
       },
       {
         "id": "corde"
       },
       {
-        "id": "outils-professionnels",
-        "spec": "voleur"
+        "id": "outils-professionnels-voleur"
       }
     ],
     "characteristics": [
@@ -47281,7 +47286,8 @@
         "id": "lire-sur-les-levres"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "pas-de-cote"
@@ -47305,7 +47311,13 @@
       },
       {
         "label": "Plusieurs contacts chez des receleurs",
-        "nature": "personne"
+        "nature": "personne",
+        "contact": {
+          "id": "receleur"
+        },
+        "count": {
+          "fixed": 2
+        }
       }
     ],
     "characteristics": [
@@ -48985,7 +48997,8 @@
         "id": "criminel"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "sorcier"
@@ -50781,7 +50794,8 @@
     ],
     "talents": [
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "savoir-vivre",
@@ -51197,7 +51211,8 @@
         "id": "intrigant"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -51357,7 +51372,8 @@
         "spec": "ranald-le-trompeur"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -51700,7 +51716,8 @@
         "id": "intrigant"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -51996,7 +52013,10 @@
       },
       {
         "label": "Contact charlatan",
-        "nature": "personne"
+        "nature": "personne",
+        "contact": {
+          "id": "charlatan"
+        }
       }
     ],
     "characteristics": [
@@ -55266,7 +55286,8 @@
         "id": "insignifiant"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "benediction-de-tzeentch"

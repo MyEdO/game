@@ -6,13 +6,14 @@
  *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
  *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`) ;
  *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit`, `onCharged` ou `onGainCondition` (`resolveFreeAttacks`), passif
- *    de Psychologie (`sourcesDesGratuitesDArme`) ;
+ *    de Psychologie (`sourcesDesGratuitesDArme`), effet d'une manœuvre (`poursuivreLesFrappes`, #7491) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
- *  - `summon`, `scheduleRespawn` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
+ *  - `summon`, `scheduleRespawn`, `incantationImparfaite` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
  *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés hors du combat, et manœuvre sur
  *    soi (`resolveManeuver`) ;
  *  - `push` (`poussees`, #5698) : les mêmes, et la rangée d'une table de `tables.json`, que seul l'un d'eux tire ;
- *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée ;
+ *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée, et
+ *    effet d'une manœuvre, dont le tour de l'auteur fait de même (#7491) ;
  *  - `chain` (`rebonds`, #5698) : sort, que `applyCast` lit à la touche d'un Projectile magique.
  * Tout autre conteneur la refuse au parse, nommément. Un témoin par conteneur, avec son contrôle positif.
  * La fin d'un sort (`atExpiry`, #6043) ne s'écrit que dans un sort qui dure, et ce qu'une op porte sans durée propre
@@ -74,6 +75,7 @@ const GRATUITE = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
 const MARQUEURS = [{ op: 'interruptFocus' }, { op: 'breakBlade' }];
 const INVOCATION = { op: 'summon', creature: { id: CREATURE }, count: 1 };
 const RECONSTITUTION = { op: 'scheduleRespawn', creature: { id: 'self' }, delayDays: 1 };
+const IMPARFAITE = { op: 'incantationImparfaite', gravite: 'mineure' };
 const POUSSEE = { op: 'push', meters: 2 };
 const TELEPORTATION = { op: 'teleport', meters: 2 };
 const REBOND = { op: 'chain', maxBounces: 1, hopMeters: 2 };
@@ -122,11 +124,11 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
   },
   {
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
-    ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'passif d’un État psychologique'],
+    ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
+  ...[INVOCATION, RECONSTITUTION, IMPARFAITE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
-  { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)'] },
+  { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’une Manœuvre'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
 ];
 
@@ -189,7 +191,7 @@ describe('#5698 — une table référencée ne se tire que d’un conteneur qui 
 
 describe('#5676 — le `delayed` d’une rangée en ligne ne se programme que dans une table du navire', () => {
   const NAVIRE = { op: 'equipage', delta: 1 };
-  const table = (...rangees: unknown[][]) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: rangees.map((ops, i) => ({ min: i + 1, max: i + 1, ops })) });
+  const table = (...rangees: unknown[][]) => ({ op: 'rollTable', die: { n: 1, sides: rangees.length }, entries: rangees.map((ops, i) => ({ min: i + 1, max: i + 1, ops })) });
   const MESSAGE = '« delayed » d’une rangée ne se programme que dans une table du navire, sous une feuille « on: navire ».';
 
   it('table du navire, sous une feuille du navire : admis', () => {
@@ -249,7 +251,7 @@ describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise,
   const effets = champ('traits.json', 'effects');
   const CHUTE = { op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } };
 
-  const OPS_A_DE = { chute: CHUTE, zone: ZONE };
+  const OPS_A_DE = { chute: CHUTE, zone: { ...ZONE, durationRounds: { dice: { n: 1, sides: 10 } } } };
   const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => Object.entries(OPS_A_DE).map(([nom, op]) => [nom, trigger, op] as const));
 
   it.each(cas(['onRoundStart', 'onHit', 'onSlain']))('%s à %s : admise', (_nom, trigger, op) => {

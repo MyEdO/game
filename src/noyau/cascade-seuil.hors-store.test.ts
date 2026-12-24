@@ -5,6 +5,7 @@
  *  - le seuil DÉCLARÉ à la porte voyage jusqu'à l'étape (`dieStep`), qui naît NON RÉSOLUE, puis jusqu'à la trace du dé
  *    qu'aucune fenêtre n'a montré.
  */
+import { D10_AU_MOINS } from '../engine/traits/dispatch';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -24,9 +25,9 @@ import { texteRedige } from '../hote/journal.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const PROTECTION: SeuilDeSauvegarde = { indice: 6, source: { kind: 'trait', id: 'protection' }, dome: false };
-const DOME: SeuilDeSauvegarde = { indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true };
-const DEMONIAQUE: SeuilDeSauvegarde = { indice: 8, source: { kind: 'trait', id: 'demoniaque' }, dome: false };
+const PROTECTION: SeuilDeSauvegarde = { ...D10_AU_MOINS, indice: 6, source: { kind: 'trait', id: 'protection' }, dome: false };
+const DOME: SeuilDeSauvegarde = { ...D10_AU_MOINS, indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true };
+const DEMONIAQUE: SeuilDeSauvegarde = { ...D10_AU_MOINS, indice: 8, source: { kind: 'trait', id: 'demoniaque' }, dome: false };
 
 describe('le seuil d’un dé d’étape', () => {
   it('TIENT au-dessus de l’Indice, et À l’Indice (LDB 85 l.278 : « supérieur ou égal »)', () => {

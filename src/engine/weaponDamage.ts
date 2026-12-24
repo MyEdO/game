@@ -63,7 +63,7 @@ export function effectiveWeaponRange(weapon: { range?: WeaponRangeSpec | null },
 
 /**
  * Replie les ALTÉRATIONS d'une arme (op `augmentWeapon` / arme invoquée) dans son profil de combat :
- * Atouts ajoutés (Magique → `isMagicWeapon` → touche l'Éthéré ; Percutante…), bonus de Dégâts (ajouté
+ * Atouts ajoutés (Magique → `estMagique` → touche l'Éthéré ; Percutante…), bonus de Dégâts (ajouté
  * au `flat` de la `WeaponDamageSpec`), ignorance de PA, effets « à la touche » (→ `w.onHitEffects`, lus par
  * `effectsOf`), et — sens DÉGRADANT (VDM 05, *Défaut*) — qualités retirées (`removeQualities`/`removeType`),
  * passifs d'arme conférés (`passive`) et neutralisation des enchantements pré-existants (`suppressEnchants`).

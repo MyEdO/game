@@ -38,7 +38,8 @@
 //    par une espace quand le bloc précédent ne finit pas par une ponctuation finale (`.!?»”:;`) —
 //    testée SOUS l'habillage markdown, un `…une autre.*` fermant une emphase étant bel et bien
 //    terminé (`05 - Humains (Reiklanders).md:438`) — et que le bloc suivant n'ouvre pas un paragraphe logique
-//    (emphase `*`/`**`, puce, table).
+//    (emphase `*`/`**`, puce, table). Une ligne à intitulé (`**Possessions :** …`) finit sans ponctuation : une
+//    majuscule après elle ouvre un paragraphe (`08 - Statut.md:841`).
 import { normalize as normalizeCitation, sansBr, brEnSaut } from './normalize.ts';
 import { hash32 } from '../../../lib/hash.ts';
 import { ANCRE_FOLIO, FOLIO_ATTR, ancreVide, foliosRoulants } from './ancre-vide.ts';
@@ -265,6 +266,8 @@ const TERMINAL = /[.!?»”:;]$/;
 const TRAILING_DECOR = /[*_`~\s]+$/;
 const OPENS_EMPHASIS = /^\s*\*/;
 const BULLET = /^\s*(?:[-*•]|\d+[.)])\s/;
+/** Intitulé en gras, deux-points dans le gras ou juste après lui (`**Possessions :**`, `**Trappings**:`). */
+const INTITULE = /\*\*[^*]+(?::\s*\*\*|\*\*\s*:)/;
 /** Clé de ligne de table trop positionnelle pour adresser (fourchette d100, numéro nu). */
 const RANGE_KEY = /^\d+\s*[-–—]?\s*\d*$/;
 
@@ -543,7 +546,9 @@ export function sumOf(md: string): string {
 /** Deux blocs coupés par un saut de folio sont-ils recollables ? */
 function recollable(prev: string, next: string): boolean {
   if (TERMINAL.test(prev.replace(TRAILING_DECOR, ''))) return false;
-  if (estLigneDeTable(prev.split('\n').pop() ?? '')) return false;
+  const derniere = prev.split('\n').pop() ?? '';
+  if (estLigneDeTable(derniere)) return false;
+  if (INTITULE.test(derniere) && /^\p{Lu}/u.test(next)) return false;
   if (estLigneDeTable(next) || OPENS_EMPHASIS.test(next) || BULLET.test(next)) return false;
   return true;
 }

@@ -1249,7 +1249,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 124
-    }
+    },
+    "specsDeBase": [
+      "reikspiel"
+    ]
   },
   {
     "id": "marchandage",

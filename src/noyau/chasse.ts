@@ -196,7 +196,7 @@ function semer(get: Get, c: Chasse, chasseur: IdDeCompagnie, fuir: Fuir): void {
 
 /** Juge la poursuite d'un recherché : semés, ses chasseurs le perdent (`semer`), sauf l'occasion de ceux qui ont continué
  *  seuls ; rejoint, il se rend ou se bat au choix du siège
- *  qui le tient ; sans siège, ou dernier vivant du groupe, il se bat (`refuser`). DSLF 104 l.17 ; LDB 15 l.94 ; CRB 032 l.126 */
+ *  qui le tient ; sans siège, ou dernier vivant du groupe dû à un poseur (`dernierDuGroupe`), il se bat (`refuser`). DSLF 104 l.17 ; LDB 15 l.94 ; CRB 032 l.126 */
 export function jugerLaTraque(get: Get, set: SetFn, { chasseur, objectif, verdict }: Extract<Cloture, { verbe: 'jugerLaTraque' }>, fuir: Fuir): void {
   const s = get();
   const chasse = chasseEnCours(s, chasseur, objectif);
@@ -204,7 +204,7 @@ export function jugerLaTraque(get: Get, set: SetFn, { chasseur, objectif, verdic
   const lances = verdict.abandonnes.flatMap((x) => x.face ?? []);
   if (!verdict.rejoints && lances.length) return void openSequence(get, set, { title: titreDeLaChasse(s), purpose: 'sequence', steps: paireDeLaChasse(s, chasse, chasseur, 'poursuite', ['poursuivre', 'fuir'], lances) });
   if (!verdict.rejoints) return semer(get, chasse, chasseur, fuir);
-  if (!jetSurfaced(s, cible) || dernierDuGroupe(s, cible)) return refuser(get, set, chasse, chasseur);
+  if (!jetSurfaced(s, cible) || dernierDuGroupe(s, chasse.vise)) return refuser(get, set, chasse, chasseur);
   openSequence(get, set, {
     title: titreDeLaChasse(s), purpose: 'sequence',
     steps: [garanti(choiceStep({
@@ -234,23 +234,24 @@ export function jugerLaChasse(get: Get, set: SetFn, step: CascadeStep, ctx: Para
   else if (chargeLegere(chasse)) {
     const fuyards = [{ id: chasse.vise.cible.id }];
     const poursuivants = membresDebout(s, chasseur).map((h) => ({ id: h.id, teste: testDuChasseur(h, catalogueDu(s)) }));
-    if (tenuParUnSiege(s, [...fuyards, ...poursuivants])) return void ouvrirLaPoursuite(get, set, { fuyards, poursuivants, distance: DISTANCE_DE_LA_FUITE, suite: { verbe: 'jugerLaTraque', chasseur, objectif } });
+    if (tenuParUnSiege(s, {}, [...fuyards, ...poursuivants])) return void ouvrirLaPoursuite(get, set, { fuyards, poursuivants, distance: DISTANCE_DE_LA_FUITE, suite: { verbe: 'jugerLaTraque', chasseur, objectif } });
     return { insert: paireDeLaChasse(s, chasse, chasseur, 'poursuite', ['poursuivre', 'fuir']) };
   } else refuser(get, set, chasse, chasseur);
   return undefined;
 }
 
-/** Le recherché `cible` est-il le dernier vivant du groupe engagé. MyEdO/game#7420 (maison) */
-const dernierDuGroupe = (s: Jeu, cible: Combatant): boolean => placeDuHeros(s, cible.id)?.ou === 'groupe' && !s.party.some((h) => h.id !== cible.id && !h.dead);
+/** Le recherché `cible`, que le mandat remet à la compagnie de son poseur, est-il le dernier vivant du groupe engagé.
+ *  MyEdO/game#7658 (maison) */
+const dernierDuGroupe = (s: Jeu, { cible, mandat }: Chasse['vise']): boolean => mandat.poseur !== undefined && placeDuHeros(s, cible.id)?.ou === 'groupe' && !s.party.some((h) => h.id !== cible.id && !h.dead);
 
 /** Remplit le mandat de la chasse `c` de la compagnie `chasseur` : l'objectif devient celui de toucher la prime, due selon
  *  que la cible vit, au lieu du mandat ; prise vivante, plus aucun mandat ne court contre elle, elle répond du délit qu'il
  *  porte, ou est remise à la compagnie qui paie. Tuée quand elle était due vivante, la prime est perdue. Rien contre le dernier
- *  vivant du groupe. DSLF 102 l.21-25 ; DSLF 104 l.24 */
+ *  vivant du groupe dû à un poseur (`dernierDuGroupe`). DSLF 102 l.21-25 ; DSLF 104 l.24 */
 function remplirLeMandat(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagnie): void {
   const s = get();
   const { objectif, vise: { cible, mandat } } = c;
-  if (!cible.dead && dernierDuGroupe(s, cible)) return;
+  if (!cible.dead && dernierDuGroupe(s, c.vise)) return;
   const prime = cible.dead ? mandat.mort : mandat.vivant;
   const justice = mandat.poseur === undefined ? { justice: true as const } : {};
   if (prime === undefined) return journaliser(get, c, chasseur, { issue: 'perdu', ...justice });
@@ -262,7 +263,7 @@ function remplirLeMandat(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagni
   journaliser(get, c, chasseur, cible.dead ? { issue: 'mort' } : { issue: 'pris', ...justice });
   if (cible.dead) return;
   const { gravite } = mandat;
-  ecrireLeCasier(get, set, cible, (casier) => (gravite ? avecLeDelit(sansMandat(casier), gravite) : sansMandat(casier)));
+  ecrireLeCasier(get, set, cible, (casier) => (gravite ? avecLeDelit(sansMandat(casier), { gravite }) : sansMandat(casier)));
   if (objectif.poseur !== undefined && compagnieParId(s, objectif.poseur)) remettreALaCompagnie(get, set, cible.id, objectif.poseur);
 }
 

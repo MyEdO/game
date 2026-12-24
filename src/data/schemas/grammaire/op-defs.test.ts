@@ -303,13 +303,25 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     const fantome = parserSousCatalogue(gameOpSchema, { ...op, hauteur: { table: { id: 'table-fantome-1468' } } }, catalogueDuProcessus());
     expect(fantome.error?.issues).toContainEqual(expect.objectContaining({
       path: ['hauteur', 'table', 'id'],
-      message: 'GameOp « fall » : « table-fantome-1468 » est absent du catalogue des tables de hauteur de chute (ship-criticals.json#tablesDeChute).',
+      message: 'GameOp « fall » : « table-fantome-1468 » est absent du catalogue des tables de hauteur de chute (tables-de-coque.json#[navire].tablesDeChute).',
     }));
   });
 
   it('`testMod.exceptSkills` exempte des Compétences ENTIÈRES (LDB 16 l.52) : `{ id }` strict, une spécialisation est refusée', () => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue' }] }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue', spec: 'bretonnien' }] }, catalogueDuProcessus()).success).toBe(false);
+  });
+
+  it('`testMod` : `domains` et `saufContexte` se bornent à un modificateur en DR, l’un sous le contexte `incantation`, l’autre sans contexte (HEPG 16 l.42)', () => {
+    const admis = (champs: object) => parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -1, ...champs }, catalogueDuProcessus()).success;
+    expect(admis({ unite: 'dr', contexte: 'incantation', domains: ['feu'] })).toBe(true);
+    expect(admis({ unite: 'dr', saufContexte: 'incantation' })).toBe(true);
+    expect(admis({ unite: 'dr', contexte: 'incantation', domains: [] }), 'aucun Domaine').toBe(false);
+    expect(admis({ unite: 'dr', domains: ['feu'] }), 'Domaines sans contexte').toBe(false);
+    expect(admis({ unite: 'dr', contexte: 'course', domains: ['feu'] }), 'Domaines d’un autre contexte').toBe(false);
+    expect(admis({ unite: 'dr', contexte: 'course', saufContexte: 'incantation' }), 'les deux contextes').toBe(false);
+    expect(admis({ contexte: 'incantation' }), 'Incantation en pourcentage').toBe(false);
+    expect(admis({ saufContexte: 'incantation' }), 'hors Incantation en pourcentage').toBe(false);
   });
 
   it('les CHAMPS D’OP À SLOT se lisent sur `OP_DEFS` : feuille `idDe` du champ, jamais celles d’une op imbriquée', () => {
