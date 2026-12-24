@@ -102,6 +102,7 @@ import {
   refusDuTrajet,
   vitesseAPied,
   seuilDEtape,
+  seuilPasse,
   travelArrivalCare,
   type DevisDeTrajet,
 } from './travelFlow';
@@ -1070,7 +1071,7 @@ const partFaite = (tr: MarcheDuTour, t: number): number =>
  *  ce seuil (`minuteDeMarche`) ; `null` s'il ne le passe pas avant son arrivée. PUR. */
 function minuteDuSeuil(tr: MarcheDuTour, seuil: number, total: number): number | null {
   let m = tr.depart + minuteDeMarche((seuil / total) * tr.heures, tr.H);
-  while (m < tr.arrivee && !(seuil < partFaite(tr, m) * total)) m++;
+  while (m < tr.arrivee && !seuilPasse(seuil, partFaite(tr, m) * total)) m++;
   return m < tr.arrivee ? m : null;
 }
 
