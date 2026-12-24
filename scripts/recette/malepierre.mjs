@@ -259,7 +259,7 @@ async function defenseEnPaysage(page, clic) {
 }
 
 try {
-  await partie(1, (o) => leverLesCandidats(o, 9), fondation)
+  await partie(2, (o) => leverLesCandidats(o, 9), fondation)
   console.log('Fondation, sauvegarde manuelle, reprise, combat et retour à la bande vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), echoppeALaSouris)
   console.log('Échoppes du bourg et répartition à la souris vérifiées.')
