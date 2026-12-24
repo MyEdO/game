@@ -939,11 +939,13 @@ export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: num
   return b;
 }
 
-const projectionHorsRencontre = memoParIdentite((cat: Catalogue) =>
-  memoParIdentite((p: Possession & { nature: 'bete' }) => projeterLaBete(p, undefined, cat)));
+const projectionHorsRencontre = memoParIdentite((_cat: Catalogue) => new WeakMap<Possession, Combatant>());
 
 /** La projection hors rencontre de la bête `p` (`projeterLaBete`, sans case), une par version de la possession
- *  et par catalogue. #4804 */
-export function laBeteHorsRencontre(p: Possession & { nature: 'bete' }, cat: Catalogue = catalogueDuProcessus()): Combatant {
-  return projectionHorsRencontre(cat)(p);
+ *  et par catalogue ; `ecrite`, celle dont `p` vient de reprendre le corps, reste la sienne. #4804 ; #7726 */
+export function laBeteHorsRencontre(p: Possession & { nature: 'bete' }, cat: Catalogue = catalogueDuProcessus(), ecrite?: Combatant): Combatant {
+  const projections = projectionHorsRencontre(cat);
+  const projection = ecrite ?? projections.get(p) ?? projeterLaBete(p, undefined, cat);
+  projections.set(p, projection);
+  return projection;
 }

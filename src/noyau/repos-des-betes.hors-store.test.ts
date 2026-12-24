@@ -8,6 +8,7 @@ import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { betesHorsRencontre } from './monde/combatants';
+import { lesDesA } from './battleRng.testkit';
 import { sleepParty, buildNightCascade } from './restFlow';
 import { runCascadeImmediate } from './cascade';
 import { createHero } from '../engine/character';
@@ -63,14 +64,15 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
   });
 
   it.each([
-    ['laissée au lieu', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } }],
-    ['détruite', { destroyed: true }],
-  ] as const)('une bête %s ne se repose pas avec le groupe', (_cas, extra) => {
+    ['laissée au lieu, dort là-bas à l’aube, pas avec le groupe (LDB 18 l.296)', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, convalescente: 'rangee-de-test' }, true],
+    ['détruite, ne se repose nulle part', { destroyed: true }, false],
+  ] as const)('une bête %s', (_cas, extra, dortALAube) => {
     const h = heros();
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [mule(h.id, extra as Partial<Possession & { nature: 'bete' }>)] } });
-    const bilan = sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: 'offert' });
-    expect(bilan.filter((e) => e.actorId === 'pos-mule')).toEqual([]);
-    expect(blessuresDe(banc.getState().possessions, 99)).toBe(1);
+    lesDesA(5, 1, () => {
+      expect(sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: 'offert' }).filter((e) => e.actorId === 'pos-mule')).toEqual([]);
+    });
+    expect(blessuresDe(banc.getState().possessions, 99) > 1).toBe(dortALAube);
   });
 });
 

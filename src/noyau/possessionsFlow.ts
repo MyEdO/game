@@ -4,7 +4,7 @@
  * `Jeu.possessions` est le SEUL foyer d'existence des possessions (bêtes/serviteurs/véhicules/
  * navires/engins) : aucun mirroir, aucune copie par kind.
  */
-import { membreParId, possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
+import { hoteDe, membreParId, possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -106,12 +106,6 @@ interface RegleDeGeste<G extends GesteDePossession> {
 }
 
 type EtatDAcces = Pick<EtatDesPossessions, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
-
-/** L'hôte intact sur lequel `p` est embarquée. */
-export function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
-  const l = p.location;
-  return l.kind === 'embarquee' ? s.possessions.find((h) => h.uid === l.hostUid && !h.destroyed) : undefined;
-}
 
 /** Une règle par geste. */
 const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePossession, { kind: K }>> } = {

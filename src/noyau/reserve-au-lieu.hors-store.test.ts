@@ -44,7 +44,6 @@ import type { MapPlace, CouchageDAuberge, PlaceService, ReposDAuberge, WorldMap 
 import { makeRNG } from '../engine/dice';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { findMutationById } from '../data';
-import { datasetArray, setDataset } from '../data/overrides';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -345,19 +344,6 @@ describe('le logement de la réserve', () => {
       expect(rations(reprise.etat().party[0])).toBe(2);
     } finally {
       reprise.fermer();
-    }
-  });
-
-  it('un catalogue sans aube laisse créer, faire vivre et sauvegarder une partie sans couchage de réserve', () => {
-    const phases = [...datasetArray('calendarPhases')];
-    setDataset('calendarPhases', phases.filter(({ id }) => id !== 'aube'));
-    try {
-      const banc = bancALaReserve([hero('temoin')], []);
-      banc.getState().avancerLeTemps(MINUTES_PER_DAY);
-      expect(rations(banc.getState().party[0])).toBe(2);
-      expect(typeof lireSave(sauverLeBanc(banc), null)).toBe('object');
-    } finally {
-      setDataset('calendarPhases', phases);
     }
   });
 

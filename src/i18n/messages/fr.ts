@@ -5248,6 +5248,7 @@ export const fr = {
   'upkeep.plaieOuverte': 'Plaie ouverte',
   'upkeep.infection': 'Infection',
   'upkeep.pitanceDesBetes': 'Pitance des bêtes',
+  'upkeep.ecurieDesBetes': 'Écurie des bêtes',
   'upkeep.sobering': 'Dessoûlage',
   'gages.payes': 'La compagnie de {name} lui paie ses gages : {cost}.',
   'gages.depart.impaye': '{name}, impayé, quitte sa compagnie.',

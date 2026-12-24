@@ -5020,6 +5020,8 @@ Tout le monde, ou presque, sait monter un cheval : **Chevaucher est une Compéte
 - Capacité de prise en charge : une seule personne peut s'occuper de **six animaux** dans de mauvaises conditions, ou **douze** avec une écurie bien approvisionnée.
 - **Soins négligés** : pour chaque jour où des soins nécessaires sont négligés, la monture effectue un Test de **Résistance Intermédiaire (+0)**. En cas d'Échec, premier Échec = État *Exténué* ; avec le temps, problèmes plus graves (maladie, perte d'un fer, parasites — le premier et le dernier cas potentiellement transmissibles au cavalier), voire fuite de la bête.
 
+**Dans le jeu**, ce jour vaut pour toute bête dont le maître vit le sien et pour toute bête déposée à un lieu, en rencontre comme hors d'elle (`src/noyau/upkeep.ts`, #7726, #6307). Ses soigneurs sont ceux de sa place : sa compagnie, ou le logement. Une bête logée, ou déposée à un lieu qui héberge, y est soignée contre une nuit d'écurie par jour (`ecurie-nuit`, `LDB 66 l.14`), que paie son maître logé, sinon la compagnie de son maître ; impayée, elle revient aux soigneurs présents au lieu, et n'est négligée que s'ils manquent (`LDB 09 l.523`, `AA 09 l.15`). Hors du groupe, elle dort à chaque aube (`LDB 18 l.296`).
+
 **Sources RAW** :
 - `AA 09 l.9-15` — Soin aux Animaux en campagne : Chevaucher = Compétence de Base ; entretien = Soin aux animaux ; 1 Augmentation suffit ; Tests Accessible (+20)/Intermédiaire (+0) par jour ; 6 / 12 animaux par soignant ; soins négligés → Résistance Intermédiaire (+0), 1er Échec = *Exténué*.
 

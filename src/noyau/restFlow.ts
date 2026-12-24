@@ -34,7 +34,7 @@ import { fireWakeTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
 import { issueSansFenetre } from './testSansFenetre';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
-import { membresDeLaCompagnieDuGroupe } from './compagnies';
+import { membresDeLaCompagnieDuGroupe, placeDuPorteur } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
@@ -446,7 +446,9 @@ function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): GroupeExpose[] {
   // MyEdO/game#5315
   const s = get();
   for (const { heros, lieu } of membresALaSceneDuGroupe(s)) {
-    const { couchage } = serviceDuLieu(heros, lieu.noeud, s);
+    const dormeur = placeDuPorteur(s, heros.id)?.heros ?? heros;
+    if (dormeur.dead) continue;
+    const { couchage } = serviceDuLieu(dormeur, lieu.noeud, s);
     if (couchage && !lireLaChambre(couchage)) parCouchage.set(couchage, [...(parCouchage.get(couchage) ?? []), ...exposer(s, [heros])]);
   }
   return [...parCouchage.values()];
@@ -808,7 +810,7 @@ function construireLesEtapesDeLaNuitReglee(
 }
 
 /** LDB 66 l.12-16 */
-function serviceBrass(id: string, cat: Catalogue): number {
+export function serviceBrass(id: string, cat: Catalogue): number {
   const service = entreeDe('trappings', id, cat);
   if (!service) throw new Error(`restCost : tarif de service introuvable au catalogue "${id}" (trappings.json).`);
   return toBrass(priceToMoney(service.price));

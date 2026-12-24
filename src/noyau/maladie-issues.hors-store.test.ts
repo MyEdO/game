@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import {
   catalogueDeTest,
   idDeFixtureSousCatalogue,
@@ -40,6 +41,7 @@ const suite = idDeFixtureSousCatalogue('maladie', 'suite-du-banc', undefined, vi
 const pied = idDeFixtureSousCatalogue('trauma', 'pied-du-banc', undefined, vide);
 const aLaJambe = { kind: 'any' as const, of: [{ kind: 'location' as const, is: 'jambeG' as const }, { kind: 'location' as const, is: 'jambeD' as const }] };
 const catalogue = catalogueDeTest({
+  'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', ref: 'LDB 18 l.340', source: { book: 'livre-de-base', page: 181 },
     group: 'Voyage', kind: 'flag', default: false,

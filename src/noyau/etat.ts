@@ -1194,7 +1194,7 @@ export interface EtatDeJeu {
   travelRecap: import('./travelFlow').TravelRecap | null;
   /** Dernier jour (index d'horloge) traité par l'entretien quotidien (rations/faim) — anti-double-comptage. */
   lastUpkeepDay: number;
-  /** Jour de la dernière aube traitée pour la réserve. */
+  /** Jour de la dernière aube traitée pour la réserve et les bêtes hors du groupe. */
   derniereAubeDeLaReserve: number;
   /** Fenêtres d'exposition ouvertes. LDB 20 l.206 */
   etatDeContagion: EtatDeContagion;

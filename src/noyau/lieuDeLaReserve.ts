@@ -12,6 +12,7 @@ import type { Jeu, Logement, MembreDeLaReserve, SejourDeLaReserve } from './etat
 import type { PendingRest, RestFood, RestLodging } from './restFlow';
 import type { IdDeCompagnie, IdDeMembre } from './designations';
 import type { IdDEtablissement } from '../lib/idDeLieu';
+import { betesALEntretien, betesEntretenues, type BeteEntretenue } from './monde/combatants';
 import {
   lieuDuGroupe,
   placeById,
@@ -27,8 +28,11 @@ import { estUneAgglomeration } from '../engine/croissances';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
 import {
   compagnieAuMonde,
+  compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
+  placeDuHeros,
+  possessionLaOuEstLeGroupe,
   reserveDuHeros,
   reserveSoumiseALEntretien,
   type EtatDesCompagniesEtPlaces,
@@ -147,28 +151,81 @@ export const reserveAuMonde = (s: Pick<Jeu, 'compagnies' | 'tourDeCampagne'>): R
 export const membresNonLoges = (membres: readonly PlaceDuMembre[], auMonde: ReadonlySet<string>): Combatant[] =>
   membres.filter(({ heros, lieu }) => !lieu && !heros.dead && auMonde.has(heros.id)).map(({ heros }) => heros);
 
+/** Une bête entretenue et sa place à une minute : le logement qui la tient, sinon la compagnie avec laquelle elle est. */
+export interface PlaceDeLaBete extends PlaceDuMembre, Pick<BeteEntretenue, 'possession'> {
+  compagnie: IdDeCompagnie;
+  /** Son lieu loge sous toit (`couchagesSousToit`) : il la soigne à l'écurie. LDB 66 l.14 */
+  heberge: boolean;
+  /** Son propriétaire est logé. */
+  maitreLoge: boolean;
+}
+
+/** La place de chaque bête entretenue (`betesEntretenues`) à la borne `minute` (absente : maintenant), les logements lus sur
+ *  `reserve` : avec un maître, le logement de celui-ci (`lieuALaBorne`), sinon sa compagnie ; déposée à un lieu, le logement
+ *  de ce lieu (`logementDuLieu`), sinon la compagnie de son maître si elle y campe, sinon le lieu. AA 09 l.15 ; #7726 */
+export function placesDesBetes(
+  s: Jeu & CatalogueDeLaPartie, reserve: readonly MembreDeLaReserve[] = reserveSoumiseALEntretien(s), minute = Infinity,
+): PlaceDeLaBete[] {
+  const betes = betesEntretenues(s);
+  if (!betes.length) return [];
+  const membres = new Map(reserve.map((m) => [m.heros.id, m]));
+  const logementDe = (id: string): Logement | null => {
+    const membre = membres.get(id);
+    return membre ? lieuALaBorne(membre, minute) : null;
+  };
+  const loge = (noeud: RefDeLieu): boolean => couchagesSousToit(nuitDuLogement(noeud, s)).length > 0;
+  return betes.map(({ heros, possession, porteuse }) => {
+    const auLieu = porteuse.location.kind === 'au-lieu' ? porteuse.location.ref.lieu : undefined;
+    const maitre = auLieu === undefined ? porteuse.ownerId : possession.ownerId;
+    const compagnie = compagnieDeLaPlace(s, garanti(placeDuHeros(s, maitre), maitre, 'place du maître'));
+    const commun = { heros, possession, compagnie, maitreLoge: logementDe(possession.ownerId) !== null };
+    if (auLieu === undefined) {
+      const lieu = logementDe(maitre);
+      return { ...commun, lieu, heberge: !!lieu && loge(lieu.noeud) };
+    }
+    const place = s.worldMap ? placeById(s.worldMap, auLieu) : undefined;
+    const noeud = place ? logementDuLieu(s, place, compagnie) : undefined;
+    const heberge = !!noeud && loge(noeud);
+    const auCamp = !heberge && possessionLaOuEstLeGroupe(s, possession, compagnie);
+    return { ...commun, heberge, lieu: auCamp ? null : { noeud: noeud ?? { lieu: auLieu }, depuis: -Infinity } };
+  });
+}
+
+/** Les bêtes suivies hors du groupe (`betesALEntretien`), à leur place présente. */
+function betesHorsDuGroupe(s: Jeu & CatalogueDeLaPartie): PlaceDeLaBete[] {
+  const duGroupe = new Set(betesALEntretien(s).map((b) => b.id));
+  return placesDesBetes(s).filter(({ heros }) => !duGroupe.has(heros.id));
+}
+
 /** L'id de la scène où le groupe engagé se tient depuis la minute `debut`, `undefined` hors d'elle. LDB 09 l.265 */
 export const sceneDuGroupeDepuis = (s: Pick<Jeu, 'scene' | 'enSceneDepuis'>, debut: number): string | undefined =>
   (s.enSceneDepuis !== null && s.enSceneDepuis <= debut ? s.scene?.id : undefined);
 
-/** Les membres de la réserve suivie logés à la scène où se tient le groupe engagé, à la minute courante. MyEdO/game#5315 */
-export function membresALaSceneDuGroupe(s: Jeu): MembreLoge[] {
+/** Les membres de la réserve suivie, et les bêtes hors du groupe, logés à la scène où se tient le groupe engagé, à la minute
+ *  courante. MyEdO/game#5315 ; #7726 */
+export function membresALaSceneDuGroupe(s: Jeu & CatalogueDeLaPartie): MembreLoge[] {
   const scene = sceneDuGroupeDepuis(s, s.gameTime);
-  return scene === undefined ? [] : membresALaScene(reserveSoumiseALEntretien(s), s.gameTime, scene, s);
+  return scene === undefined ? [] : membresALaScene([...reserveSoumiseALEntretien(s), ...betesHorsDuGroupe(s)], s.gameTime, scene, s);
 }
 
-/** Les membres de la réserve suivie qui partagent un lieu à la minute courante, par lieu : la scène de leur établissement,
- *  sinon leur nœud, et, non logés, la compagnie au monde qu'ils suivent. LDB 20 l.205-206 ; MyEdO/game#5315 */
-export function membresAuMemeLieu(s: Jeu): Combatant[][] {
+/** Les membres de la réserve suivie et les bêtes hors du groupe qui partagent un lieu à la minute courante, par lieu : la
+ *  scène de leur établissement, sinon leur nœud, et, non logés, la compagnie au monde qu'ils suivent. LDB 20 l.205-206 ;
+ *  MyEdO/game#5315 ; #7726 */
+export function membresAuMemeLieu(s: Jeu & CatalogueDeLaPartie): Combatant[][] {
   const reserve = reserveSoumiseALEntretien(s);
-  const noeuds = new Map(reserve.flatMap(({ lieu }) => (lieu ? [[cleDuNoeud(lieu.noeud), lieu.noeud] as const] : [])));
+  const betes = betesHorsDuGroupe(s);
+  const places = [...reserve, ...betes];
+  const noeuds = new Map(places.flatMap(({ lieu }) => (lieu ? [[cleDuNoeud(lieu.noeud), lieu.noeud] as const] : [])));
   const parLieu = new Map<string, Combatant[]>();
   for (const [cle, noeud] of noeuds) {
     const lieu = sceneDuLogement(noeud, s) ?? cle;
-    parLieu.set(lieu, [...(parLieu.get(lieu) ?? []), ...membresAuLogement(reserve, s.gameTime, noeud).map(({ heros }) => heros)]);
+    parLieu.set(lieu, [...(parLieu.get(lieu) ?? []), ...membresAuLogement(places, s.gameTime, noeud).map(({ heros }) => heros)]);
   }
   const nonLoges = new Set(membresNonLoges(reserve, reserveAuMonde(s)));
-  return [...parLieu.values(), ...s.compagnies.map((c) => c.reserve.map(({ heros }) => heros).filter((h) => nonLoges.has(h)))];
+  return [...parLieu.values(), ...s.compagnies.map((c) => [
+    ...c.reserve.map(({ heros }) => heros).filter((h) => nonLoges.has(h)),
+    ...(compagnieAuMonde(s, c) ? betes.flatMap((b) => (!b.lieu && b.compagnie === c.id ? [b.heros] : [])) : []),
+  ])];
 }
 
 /** Un séjour porte-t-il encore un minuit ou une aube à régler ? */

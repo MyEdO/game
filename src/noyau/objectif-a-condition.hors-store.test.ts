@@ -18,11 +18,19 @@ import { entreeDePiste, type EntreeDuJournal } from '../engine/journal';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { EtatDeJeu } from './etat';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 
 const cat = catalogueDeTest({
+  'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   ...LIVRE_DE_SCENE,
   'regles.json': REGLES_DE_GUERISON,
-  'reglesOptionnelles.json': LIVRE_D_INTERACTION['reglesOptionnelles.json'],
+  'reglesOptionnelles.json': [...LIVRE_D_INTERACTION['reglesOptionnelles.json'], {
+    type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', ref: 'LDB 18 l.340', source: { book: 'livre-de-base', page: 181 },
+    group: 'Voyage', kind: 'flag', default: false,
+  }, {
+    type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil', ref: 'LDB 18', source: { book: 'livre-de-base', page: 181 },
+    group: 'Voyage', kind: 'flag', default: false,
+  }],
   'calendarMonths.json': MOIS_DE_FIXTURE,
   'calendarWeekdays.json': [{ id: 'jour-du-test', type: 'calendarWeekdays', label: 'Jour du test', source: { book: 'livre-de-base', page: 1 } }],
 });
