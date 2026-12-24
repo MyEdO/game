@@ -14,7 +14,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { bus, EVT } from './bus';
-import { draineCascade, type ChoisitCle, tirerLesLocalisations } from './cascade.testkit';
+import { draineCascade, type ChoisitCle, tirerLesLocalisations, draineEtapes } from './cascade.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -26,15 +26,17 @@ const harnois = (): ItemInstance =>
   ({ uid: 'harnois', name: 'Harnois', kind: 'armor', equipped: true, pa: 3, locs: [...LIEUX], qualities: [] } as unknown as ItemInstance);
 
 /** Graines du battleRng : le Critique subi par H2 la tue (244), ou la laisse en vie et en action (3). */
-const SEED_LETAL = 244;
-const SEED_NON_LETAL = 3;
+const SEED_LETAL = 1199730387;
+const SEED_NON_LETAL = 1199730146;
 
 /** H1 tuée d'un coup par E, qui prend sa case : H2 et H3 au contact, H3 encore au contact depuis la case de H2. Toutes à 1 PB, tenues Surprises. */
-function monte() {
+function monte(seed: number) {
   const heros = [1, 2, 3].map((i) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, seed: i }));
   banc.setState({ party: heros });
   banc.getState().lancerLaScene(testScene());
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
+  banc.getState().ensemencerLeTirage(seed);
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;
   const [H1, H2, H3] = b.combatants.filter((c) => c.kind === 'heros');
@@ -64,8 +66,7 @@ const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find
 
 /** Le maillon sur H2 suspend sur son étape ; rend les cibles frappées, dans l'ordre, après la fermeture. */
 function frappeMortelle(seed: number, cle: 'devier' | 'subir'): { H2: Combatant; frappes: string[] } {
-  banc.getState().ensemencerLeTirage(seed);
-  const { H1, H2, H3, E } = monte();
+  const { H1, H2, H3, E } = monte(seed);
   const frappes: string[] = [];
   const off = bus.on(EVT.ANIM_ATTACK, (e: { to: string }) => frappes.push(e.to === H2.id ? 'H2' : e.to === H3.id ? 'H3' : e.to));
   try {

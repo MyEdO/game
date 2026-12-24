@@ -14,7 +14,7 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type { CascadeStep, PendingAttack, PendingCascade } from './pendings';
 import { fenetreDuJeu } from './combatAuto';
-import { rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
 import { makeRNG } from '../engine/dice';
 import { CRIT_TABLE_IDS } from './combatFlow';
 import { tableStepDef } from './cascade';

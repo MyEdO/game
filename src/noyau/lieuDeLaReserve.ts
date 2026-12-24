@@ -139,7 +139,7 @@ export const membresALaScene = (membres: readonly PlaceDuMembre[], debut: number
   logesDepuis(membres, debut, (noeud) => sceneDuLogement(noeud, s) === sceneId);
 
 /** Les ids des membres de la réserve des compagnies au monde (`compagnieAuMonde`). */
-export const reserveAuMonde = (s: Pick<Jeu, 'compagnies' | 'tourDeCampagne'>): ReadonlySet<string> =>
+export const reserveAuMonde = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>): ReadonlySet<string> =>
   new Set(s.compagnies.flatMap((c) => (compagnieAuMonde(s, c) ? c.reserve.map(({ heros }) => heros.id) : [])));
 
 /** Les vivants de `membres` sans logement dont la compagnie est au monde (`auMonde`) : ils se tiennent où elle se tient.

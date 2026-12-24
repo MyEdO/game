@@ -166,23 +166,19 @@ function enMarche(porteur: Porteur, profil = AU_TIRAGE): { o: PartieAuGroupe; c:
 
 const revenir = (o: PartieAuGroupe) => o.partie.etat().poserLeReseau({ ...o.partie.etat().net, presence: { 1: 'present' } });
 
-/** Ce que le tour résolu par le siège de l'hôte ouvre, avant que la séquence ouverte ne se draine : une séquence
- *  (`pendingCascade`) et la fenêtre du jeu (`fenetreDuJeu`), nulle quand celle d'avant le tour tient encore ; les genres
- *  des étapes montrées en la drainant, chaque verbe envoyé par le siège qui le peut, vont à `montrees`. */
-function ecranDuTour(o: PartieAuGroupe, montrees: string[] = []): { sequence: boolean; fenetre: string | null } {
+/** Le tour résolu par le siège de l'hôte puis joué jusqu'au repos, chaque verbe envoyé par le siège qui le peut : une
+ *  fenêtre s'est-elle montrée pour l'Étape, hors le camp du groupe à l'aube ? Les genres montrés vont à `montrees`. */
+function ecranDuTour(o: PartieAuGroupe, montrees: string[] = []): boolean {
   const avant = fenetreDuJeu(o.partie.etat() as Jeu)?.cle ?? null;
   auSiege(o, 'resoudreLeTour');
-  const s = o.partie.etat() as Jeu;
-  const apres = fenetreDuJeu(s)?.cle ?? null;
-  const ecran = { sequence: s.pendingCascade !== null, fenetre: apres === avant ? null : apres };
-  montrees.push(...draineCascade(() => new Proxy(o.partie.etat() as Jeu, {
+  const apres = fenetreDuJeu(o.partie.etat() as Jeu)?.cle ?? null;
+  expect([avant, 'cascade'], 'le tour n’ouvre pas d’autre fenêtre qu’une séquence').toContain(apres);
+  const vues = draineCascade(() => new Proxy(o.partie.etat() as Jeu, {
     get: (etat, cle: keyof Jeu) => (typeof etat[cle] === 'function' ? (...args: unknown[]) => [0, 1].some((siege) => !o.partie.envoyer({ type: cle, args, siege } as never).refus) : etat[cle]),
-  })));
-  return ecran;
+  }));
+  montrees.push(...vues);
+  return vues.some((kind) => !kind.startsWith('campement'));
 }
-
-const SANS_ECRAN = { sequence: false, fenetre: null };
-const A_L_ECRAN = { sequence: true, fenetre: 'cascade' };
 
 describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans siège, d’office et sans écran (MyEdO/game#7127, MyEdO/game#7138)', () => {
   /** Un siège tient-il la compagnie au premier tour, puis au second. */
@@ -212,7 +208,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     const effectif = effectifDeLaCompagnie(o.partie.etat() as Jeu, c);
     expect(effectif.map((h) => maladiesDe(h).map(([id]) => id)), 'la rangée tirée joue sur chaque voyageur').toEqual(effectif.map(() => [MALADIE]));
     expect(leFait(o, 'arrivee'), 'une seule arrivée').toHaveLength(1);
-    expect([premier, second], 'l’écran de chaque tour').toEqual(TENUE[porteur].map((tenue) => (tenue ? A_L_ECRAN : SANS_ECRAN)));
+    expect([premier, second], 'l’écran de chaque tour').toEqual([...TENUE[porteur]]);
   }, 120_000);
 
   it.each(PORTEURS)('%s : la rangée qui ajoute une Étape allonge son trajet d’autant, et sa branche `pourSoi` touche chacun de ses voyageurs (Lustria 83 l.114-127)', (porteur) => {
@@ -261,13 +257,13 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
   it('la reprise après une Étape muette ne lève pas : la première Étape jouée sans écran, siège absent, la suite à l’écran au retour du siège', () => {
     const { o, c } = enMarche('detache-absent-puis-revenu');
     const relevees = espionnerLesEtapes(o);
-    expect(ecranDuTour(o), 'siège absent : la première Étape muette').toEqual(SANS_ECRAN);
+    expect(ecranDuTour(o), 'siège absent : la première Étape muette').toBe(false);
     expect(trajetDe(o, c)?.stage?.index, 'la première Étape jouée').toBe(0);
     const muettes = relevees.length;
     revenir(o);
-    let ecran: ReturnType<typeof ecranDuTour> | undefined;
+    let ecran: boolean | undefined;
     expect(() => { ecran = ecranDuTour(o); }).not.toThrow();
-    expect(ecran, 'siège revenu : la suite à l’écran').toEqual(A_L_ECRAN);
+    expect(ecran, 'siège revenu : la suite à l’écran').toBe(true);
     expect(relevees.slice(muettes).filter((r) => r.kind === 'etape-meteo' || r.kind === 'etapeFinDEtape').map((r) => [r.kind, Number(r.meta.etape)]))
       .toEqual([['etapeFinDEtape', 0], ['etape-meteo', 1], ['etapeFinDEtape', 1]]);
   }, 120_000);

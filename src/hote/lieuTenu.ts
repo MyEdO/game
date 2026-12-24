@@ -46,6 +46,13 @@ const enScene = ({ postes }: Lieu): Entite[] => {
 
 const chefDit = ({ poste, chef }: Poste) => (poste === 'milice' ? t('ecran.lieuTenu.miliceAuLieu') : chef ? chef.nom ?? t('ecran.lieuTenu.sansChef') : t(`ecran.lieuTenu.metier.${poste}`));
 
+/** Le genre du lieu, clos ou ouvert, et sa région. */
+export const sousDuLieu = ({ clos, taille, region }: Pick<Lieu, 'clos' | 'taille' | 'region'>): string => [
+  clos ? t(taille === null ? 'ecran.lieuTenu.clos' : `ecran.lieuTenu.clos.${taille as 1 | 2 | 3 | 4}`) : taille === null ? null : t(`ecran.lieuTenu.taille.${taille as 1 | 2 | 3 | 4}`), region,
+].filter((x) => x !== null).join(t('ecran.separateur'));
+/** Le retour d'une page du lieu à son écran, que la page joue elle-même. */
+export const quitterLeLieu = (libelle: string): Bouton => bouton(NOM_DE_VERBE.fenetreFermer, libelle, { type: QUITTER, args: [] });
+
 export function zonesDuLieuTenu(etat: Partie, tenue: TenueAuCommerce): Partial<ZonesDeLEcran> | null {
   const { choisi, voie, hommes: combien } = tenue;
   const lieu = lieuTenuEnVue(etat, { troupe: choisi, hommes: combien, travail: voie, poste: choisi?.startsWith('chef/') ? choisi.slice('chef/'.length) : undefined });
@@ -58,19 +65,18 @@ export function zonesDuLieuTenu(etat: Partie, tenue: TenueAuCommerce): Partial<Z
     hommes: lesHommes(lieu, geste), ...(lieu.travaux ? { travaux: lesTravaux(lieu, lieu.travaux, geste) } : {}),
     ...(lieu.commandement ? { chefs: lesChefs(lieu, lieu.commandement, geste) } : {}), habitants: lesHabitants(lieu, geste),
   };
-  const { commandes, clos, taille } = lieu;
-  const genre = clos ? t(taille === null ? 'ecran.lieuTenu.clos' : `ecran.lieuTenu.clos.${taille as 1 | 2 | 3 | 4}`) : taille === null ? null : t(`ecran.lieuTenu.taille.${taille as 1 | 2 | 3 | 4}`);
+  const { commandes } = lieu;
   const pied = commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))), lieu: lieu.nom })
     : lieu.enPropre ? t('ecran.lieuTenu.tient', { lieu: lieu.nom })
       : lieu.tenant ? t('ecran.lieuTenu.tenant', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant');
   const siens = lieu.postes.flatMap(({ poste, chef }) => (chef?.heros !== undefined && commandes.includes(poste) ? [avecIcone(puce(chef.heros, t('ecran.lieuTenu.chef', { poste: t(`tour.poste.${poste}`) }), null), 'objet/couronne')] : []));
   return {
     'exploration.lieu': [avecIcone(entite('lieu', lieu.nom, [
-      ligne('sous', [genre, lieu.region].filter((x) => x !== null).join(t('ecran.separateur'))), ligne('services', t('ecran.lieuTenu.tenir')), ligne('pied', pied), ...siens,
+      ligne('sous', sousDuLieu(lieu)), ligne('services', t('ecran.lieuTenu.tenir')), ligne('pied', pied), ...siens,
     ]), 'scenario/siege')],
     'commerce.services': (Object.entries(SERVICES) as [keyof typeof SERVICES, IconId][]).flatMap(([id, icone]) => (contenu[id] ? [{ ...entite(id, t(`ecran.lieuTenu.service.${id}`), []), icone, ...contenu[id] }] : [])),
     'commerce.rumeur': [], 'commerce.main': [], 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [],
-    'fenetre.gestes': [bouton(NOM_DE_VERBE.fenetreFermer, t('ecran.lieuTenu.quitter'), { type: QUITTER, args: [] })],
+    'fenetre.gestes': [quitterLeLieu(t('ecran.lieuTenu.quitter'))],
   };
 }
 

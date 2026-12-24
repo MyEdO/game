@@ -1130,6 +1130,8 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
       default: return pz.source satisfies never;
     }
   }),
+  /** L'adversaire désigné sur la carte, validé dans la fenêtre de son étape. */
+  validerLaDesignation: horsDuTour(() => geste('jetValider', 'cascade')),
   desarmerLaBatterie: horsDuTour(() => geste('desarmerLeMode')),
   /** Téléportation (`crochetDeTeleportation` : `reachable` = `flyReachable` depuis la case du téléporté, qui contient donc
    *  SA case au coût 0) : la sortie de l'interlude est un ARRIVAGE sur place — le même clic que le clic-sol. */

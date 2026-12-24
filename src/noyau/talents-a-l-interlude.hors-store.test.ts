@@ -11,6 +11,8 @@ import { withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { fabriqueDuCatalogue } from '../engine/ouvrages';
+import { collectionDuCatalogue, offertASonEdition } from '../data/schemas/catalogue/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
@@ -20,11 +22,11 @@ import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { refusDuChoix } from './choixDeFenetre';
 import { avecLaPosition } from './compagnies';
-import { clore, outiller, participant, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { clore, outiller, ouvrageDe, participant, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 import { buildAdvancementView } from './monde/advancement';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { jouerLOpDIntermede } from './opsDIntermede';
-import { activiteDuVerbe, devisDeDepot, refusDuChangementDeCarriere } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER, activiteDuVerbe, devisDeDepot, refusDuChangementDeCarriere } from './verdictsDInterlude';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = sourceDuCoeur('5e');
@@ -82,7 +84,8 @@ function ouvert(talents: readonly (string | { id: string; spec: string })[], { c
   return banc;
 }
 const lui = (banc: Banc): Combatant => banc.getState().party.find((h) => h.id === LUI)!;
-const activite = (banc: Banc, resolver: 'income' | 'craftExtended') => garanti(activiteDuVerbe(lui(banc), resolver, CAT), resolver, 'Activité').id;
+const REVENUS = garanti(activiteDuVerbe({ progression: '5e' }, 'income', CAT), 'income', 'Activité').id;
+const ARTISANAT = garanti(collectionDuCatalogue('activities', CAT).find((d) => fabriqueDuCatalogue(d) && offertASonEdition(d, '5e', CAT)), 'artisanat', 'Activité').id;
 /** Le Test en cours, posé réussi ou raté de `sl` DR, puis validé. */
 function poser(banc: Banc, reussi: boolean, sl = 0): void {
   banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: reussi ? 10 : 95, success: verdictFixe(reussi), sl: drFixe(sl) } }));
@@ -94,7 +97,7 @@ beforeEach(() => resetSceneRegistry());
 describe('les Revenus', () => {
   const revenus = (talents: Parameters<typeof ouvert>[0], reussi: boolean, c: Composee = {}, career = ORDINAIRE) => {
     const banc = ouvert(talents, { career });
-    pratiquer(banc.getState, LUI, activite(banc, 'income'), c);
+    pratiquer(banc.getState, LUI, REVENUS, c);
     const { teste, difficulty } = banc.getState().pendingActivity!;
     poser(banc, reussi);
     return { gain: participant(banc, LUI).revenueBrass / COURONNE, teste: 'skill' in teste ? teste.skill?.id : undefined, difficulty };
@@ -117,7 +120,7 @@ describe('les Revenus', () => {
       const banc = ouvert([{ id: IDENTITE, spec: COURTISANE }]);
       jouerLOpDIntermede(banc.getState, banc.setState, op, [LUI]);
       const depot = devisDeDepot(banc.getState(), LUI, 'investir', 100).refus;
-      pratiquer(banc.getState, LUI, activite(banc, 'income'), c);
+      pratiquer(banc.getState, LUI, REVENUS, c);
       if (!banc.getState().pendingActivity) return { depot, gain: null };
       poser(banc, true);
       return { depot, gain: participant(banc, LUI).revenueBrass / COURONNE };
@@ -133,13 +136,13 @@ describe('les Revenus', () => {
   });
   it('le recours est refusé à qui n’a pas le Talent', () => {
     const banc = ouvert([RENTE]);
-    pratiquer(banc.getState, LUI, activite(banc, 'income'));
+    pratiquer(banc.getState, LUI, REVENUS);
     expect([RENTE, VOIE].map((id) => refusDuChoix(banc.getState(), 'interlude', 'parTalent', id as never, LUI) !== null)).toEqual([true, true]);
   });
   it('le Test d’une Carrière de mendicité porte l’Avantage de qui l’a en mendiant', () => {
     const sources = (talents: string[], career: string) => {
       const banc = ouvert(talents, { career });
-      pratiquer(banc.getState, LUI, activite(banc, 'income'));
+      pratiquer(banc.getState, LUI, REVENUS);
       return banc.getState().pendingActivity!.ligne.sources?.filter((s) => s.cause === `talents/${MENDIANT}`).length ?? 0;
     };
     expect([sources([MENDIANT], MENDIANTE), sources([MENDIANT], ORDINAIRE), sources([], MENDIANTE)]).toEqual([1, 0, 0]);
@@ -148,47 +151,67 @@ describe('les Revenus', () => {
 
 describe('l’ouvrage mené à la hâte', () => {
   const engager = (banc: Banc, ouvrage = REMEDE, parTalent: string | null = HATE) =>
-    pratiquer(banc.getState, LUI, activite(banc, 'craftExtended'), { ouvrage, ...(parTalent ? { parTalent: parTalent as never } : {}) });
+    pratiquer(banc.getState, LUI, ARTISANAT, { ouvrage, ...(parTalent ? { parTalent: parTalent as never } : {}) });
   it('sans atelier au village : par le Talent, une Activité lui est offerte ; sans y recourir, refusé', () => {
     const banc = ouvert([HATE]);
     const avant = participant(banc, LUI).left;
     engager(banc, REMEDE, null);
-    expect([lui(banc).craft, refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, LUI)?.motif]).toEqual([undefined, 'sansAtelier']);
+    expect([ouvrageDe(lui(banc)), refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, LUI)?.motif]).toEqual([undefined, 'sansAtelier']);
     engager(banc);
-    expect(lui(banc).craft).toMatchObject({ trappingId: REMEDE, concoction: HATE });
-    pratiquer(banc.getState, LUI, activite(banc, 'craftExtended'));
+    expect(ouvrageDe(lui(banc))?.objet).toMatchObject({ id: REMEDE, concoction: HATE });
+    pratiquer(banc.getState, LUI, ARTISANAT);
     poser(banc, true, 30);
-    expect([lui(banc).craft, participant(banc, LUI).left]).toEqual([undefined, avant]);
+    expect([ouvrageDe(lui(banc)), participant(banc, LUI).left]).toEqual([undefined, avant]);
     expect(lui(banc).items!.find((i) => i.trappingId === REMEDE)).toMatchObject({ concoction: HATE });
   });
   it('l’Activité offerte dépensée, l’ouvrage inachevé exige l’atelier', () => {
     const banc = ouvert([HATE], { semaines: 3 });
     engager(banc);
-    lui(banc).craft!.drTarget = 50;
-    pratiquer(banc.getState, LUI, activite(banc, 'craftExtended'));
+    ouvrageDe(lui(banc))!.cible = 50;
+    pratiquer(banc.getState, LUI, ARTISANAT);
     poser(banc, true, 1);
-    pratiquer(banc.getState, LUI, activite(banc, 'craftExtended'));
-    expect([lui(banc).craft?.concoction, banc.getState().pendingActivity]).toEqual([HATE, null]);
+    pratiquer(banc.getState, LUI, ARTISANAT);
+    expect([ouvrageDe(lui(banc))?.objet?.concoction, banc.getState().pendingActivity]).toEqual([HATE, null]);
   });
   it('une fois par séance, et du seul groupe qu’il vise', () => {
     const banc = ouvert([HATE]);
     outiller(lui(banc), 'atelier');
     engager(banc, OUTIL);
-    expect([lui(banc).craft, refusDuChoix(banc.getState(), 'interlude', 'parTalent', HATE as never, LUI)?.motif]).toEqual([undefined, 'ouvrageHorsDuTalent']);
+    expect([ouvrageDe(lui(banc)), refusDuChoix(banc.getState(), 'interlude', 'parTalent', HATE as never, LUI)?.motif]).toEqual([undefined, 'ouvrageHorsDuTalent']);
     engager(banc);
-    pratiquer(banc.getState, LUI, activite(banc, 'craftExtended'));
+    pratiquer(banc.getState, LUI, ARTISANAT);
     poser(banc, true, 30);
     engager(banc);
-    expect([lui(banc).craft, refusDuChoix(banc.getState(), 'interlude', 'parTalent', HATE as never, LUI)]).toEqual([undefined, { motif: 'jetFerme', fermeture: 'usageDeSeancePris' }]);
+    expect([ouvrageDe(lui(banc)), refusDuChoix(banc.getState(), 'interlude', 'parTalent', HATE as never, LUI)]).toEqual([undefined, { motif: 'jetFerme', fermeture: 'usageDeSeancePris' }]);
+  });
+  it('l’Activité offerte ne vaut que pour lui : un autre ouvrage dépense la sienne, et reste quand il se perd', () => {
+    const banc = ouvert([HATE], { semaines: 1 });
+    outiller(lui(banc), 'atelier');
+    engager(banc, OUTIL, null);
+    pratiquer(banc.getState, LUI, ARTISANAT, { ouvrage: REMEDE, chantier: NOUVEAU_CHANTIER, parTalent: HATE as never });
+    const [outil, remede] = lui(banc).ouvrages!;
+    expect([outil, remede].map((o) => [o.objet?.id, o.objet?.concoction])).toEqual([[OUTIL, undefined], [REMEDE, HATE]]);
+    outil.cible = remede.cible = 50;
+    const seance = (chantier: string) => {
+      pratiquer(banc.getState, LUI, ARTISANAT, { chantier });
+      const ouverte = banc.getState().pendingActivity !== null;
+      if (ouverte) poser(banc, true, 1);
+      return [ouverte, participant(banc, LUI).left];
+    };
+    expect([seance(outil.uid), seance(outil.uid), seance(remede.uid), seance(remede.uid)]).toEqual([[true, 0], [false, 0], [true, 0], [false, 0]]);
+    clore(banc);
+    banc.setState({ screen: 'interlude' });
+    banc.actions.ouvrirLInterlude(1);
+    expect(lui(banc).ouvrages?.map((o) => o.objet?.id)).toEqual([OUTIL]);
   });
   it.each([['achevé', 30], ['inachevé', 1]] as const)('%s, il se perd à l’ouverture de l’interlude suivant', (_cas, sl) => {
     const banc = ouvert([HATE]);
     engager(banc);
-    if (sl === 1) lui(banc).craft!.drTarget = 50;
-    pratiquer(banc.getState, LUI, activite(banc, 'craftExtended'));
+    if (sl === 1) ouvrageDe(lui(banc))!.cible = 50;
+    pratiquer(banc.getState, LUI, ARTISANAT);
     poser(banc, true, sl);
     clore(banc);
-    const tenus = () => [lui(banc).craft?.trappingId, lui(banc).items!.filter((i) => i.trappingId === REMEDE).length];
+    const tenus = () => [ouvrageDe(lui(banc))?.objet?.id, lui(banc).items!.filter((i) => i.trappingId === REMEDE).length];
     expect(tenus()).toEqual(sl === 1 ? [REMEDE, 0] : [undefined, 1]);
     const ecrites = capterLesEntrees(banc);
     banc.setState({ screen: 'interlude' });
@@ -200,7 +223,7 @@ describe('l’ouvrage mené à la hâte', () => {
     const doses = (talents: string[]) => {
       const banc = ouvert(talents);
       engager(banc);
-      pratiquer(banc.getState, LUI, activite(banc, 'craftExtended'));
+      pratiquer(banc.getState, LUI, ARTISANAT);
       poser(banc, true, 30);
       return lui(banc).items!.filter((i) => i.trappingId === REMEDE).reduce((n, i) => n + (i.qty ?? 1), 0);
     };

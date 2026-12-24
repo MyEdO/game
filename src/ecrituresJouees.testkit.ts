@@ -254,6 +254,13 @@ function renommer(s: SessionDEdition, out: EcritureJouee[], vers?: string): Sess
 /** Les ids des formulaires de l'inspecteur de la session `s` qui changent un identifiant. */
 const formulairesDIdentifiant = (s: SessionDEdition): string[] => inspecteur(s)['editeur.inspecteur'].filter((e) => e.type === 'formulaire' && e.verbe === 'identifier').map((e) => e.id);
 
+/** L'id du premier de ces formulaires dont l'id commence par `prefixe`. */
+const premierFormulaire = (s: SessionDEdition, prefixe: string): string => {
+  const id = formulairesDIdentifiant(s).find((x) => x.startsWith(prefixe));
+  if (!id) throw new Error(`aucun formulaire ${prefixe}… dans l’inspecteur`);
+  return id;
+};
+
 /** La session `s` où chaque élément qu'un formulaire de son inspecteur renomme (`formulairesDIdentifiant`) est renommé
  *  (`identifier`) en son identifiant suffixé de `-joue`, du dernier au premier : l'élément qu'un parent adresse (la
  *  réponse, dans son nœud) se renomme avant lui. */
@@ -499,7 +506,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   const decor = jouerLInspecteur(cliquer(presser(presser(pnj, 'outil/prop'), `prop/${DECOR}`), 3, 3), out);
   const action = presser(decor, choixDeLInspecteur(decor, ACTION_DU_DECOR).valeurs[0].id);
   jouerLInspecteur(action, out);
-  identifier(action, inspecteur(action)['editeur.inspecteur'].find((e) => e.id.startsWith(ACTION_RENOMMEE.famille))!.id, ACTION_RENOMMEE.vers, out);
+  identifier(action, premierFormulaire(action, ACTION_RENOMMEE.famille), ACTION_RENOMMEE.vers, out);
   jouerLesVariantes(action, FLUX_DU_DECOR, out);
   const effet = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLesVariantes(effet, EFFET_DU_DECOR, out);
@@ -794,6 +801,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   const neuf = selectionne(s);
   s = jouerLInspecteur(ajouter(presser(s, 'outil/select'), 'lieu', out), out);
   s = presser(presser(s, `logique/lieu/${neuf}`), 'lieu/plan');
+  identifier(s, premierFormulaire(s, 'identifier/siege/'), 'siege-joue', out);
   const sansPoi = s;
   s = jouer(jouer(presser(s, 'outil/epingler'), { geste: 'appui', point: point(30, 40) }), { geste: 'relache', point: point(30, 40) });
   const lieu = porteurDu(s, { sorte: 'lieu', id: neuf })!;
@@ -818,7 +826,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   jouerLInspecteur(souffleDOffre, opsDuSouffle, [`${OFFRE.effet.slice(0, -'type'.length)}ops/`]);
   out.push(...opsDuSouffle);
   jouerLesChargesEnContexte(souffleDOffre, `${OFFRE.effet.slice(0, -'type'.length)}ops/`, out);
-  identifier(offre, inspecteur(offre)['editeur.inspecteur'].find((e) => e.id.startsWith(OFFRE.identifier))!.id, 'offre-jouee', out);
+  identifier(offre, premierFormulaire(offre, OFFRE.identifier), 'offre-jouee', out);
   s = presser(jouerLInspecteur(presser(presser(s, 'outil/select'), `logique/lieu/${neuf}`), out), 'lieu/plan');
   const tiree = presser(s, `logique/route/ajouter/${depart.id}`);
   s = cree(s, tiree, 'route', out);

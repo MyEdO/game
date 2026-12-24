@@ -18,6 +18,7 @@ import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/cat
 import { ecrireAuLieu } from './etatsDesLieux';
 import { chefDuPoste, ecrireLEffectif, ecrireLEquipe, gardeDuLieu, postesRefuses, rappelerLesEquipes } from './garde';
 import { constaterAuLieu, noterAuLieu } from './humeurDesLieux';
+import { gouvernementEnPlace } from './villes';
 import { designeLeLieu, placeById } from './worldMap';
 
 type Travail = EntreeDuDataset<'massBattleTravaux'>;
@@ -84,14 +85,15 @@ const auxOrdresDUneFaction = (s: Jeu, { id: lieu, assaut, effectif }: MapPlace):
 
 /** Les travaux que chaque faction ordonne à ses lieux clos, à la clôture du tour : menacé (`menacee`, sur sa garde), le lieu met sa milice aux
  *  travaux qui lui restent, ceux qui rendent le plus de Puissance par journée d'abord ; la menace passée, ou ses habitants agités (`agite`), elle
- *  revient à son poste. Valeur maison. EERC 102 l.9-15 */
+ *  revient à son poste. Un lieu gouverné ne l'y met que si son conseil l'a votée (`EtatDeVille.corvee`). Valeur maison. EERC 102 l.9-15 */
 export function ordonnerLesTravaux(get: Get, set: Set, menacee: (garde: Compagnie, lieu: IdDeLieu) => boolean): void {
   const travaux = [...collectionDuCatalogue('massBattleTravaux', catalogueDu(get()))].sort((a, b) => b.puissance / b.journees - a.puissance / a.journees);
   for (const place of get().worldMap?.places ?? []) {
     const s = get();
     if (!auxOrdresDUneFaction(s, place)) continue;
     const garde = gardeDuLieu(s, place.id);
-    if (!garde || !menacee(garde, place.id) || agite(s, place.id) || postesRefuses(s, place.id).includes('milice')) rappelerLesEquipes(get, set, place.id, ['milice']);
+    const refusee = gouvernementEnPlace(s, place) !== undefined && !s.villes[place.id]?.corvee;
+    if (refusee || !garde || !menacee(garde, place.id) || agite(s, place.id) || postesRefuses(s, place.id).includes('milice')) rappelerLesEquipes(get, set, place.id, ['milice']);
     else for (const travail of travaux) if (journeesFaites(get(), place.id, travail) < travail.journees) mettreAuTravail(get, set, place.id, travail);
   }
 }

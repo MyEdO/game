@@ -155,12 +155,7 @@ describe('le compteur d’une manche de taverne part en donnée (C11-C15b ; NADJ
   it('C14 — la manche d’un jeu à côtés dit les prises de chaque côté', () => {
     const entrees = partie('cotes-fixture');
     choisir('defenseurs');
-    const pc = get().pendingCascade!;
-    const etape = pc.participants[pc.cursor];
-    const opposed = etape.meta!.opposed!;
-    const aT = { ...opposed.aT, roll: 21, target: 40, sl: drFixe(2), success: verdictFixe(true), isDouble: false };
-    banc.setState({ pendingCascade: { ...pc, participants: [{ ...etape, result: reussi(21, 50, 3), meta: { ...etape.meta!, opposed: { ...opposed, aT } } }] } });
-    get().jetValider('cascade');
+    validerLaBande((r) => (r.id === S0.id ? reussi(21, 50, 3) : reussi(21, 40, 2)));
     expect(entrees).toEqual([
       { sorte: 'geste', acteur: S0, geste: { verbe: 'menerLeCamp', camp: { id: 'defenseurs', nom: 'Défenseurs (fixture)' } } },
       C({

@@ -84,6 +84,7 @@ import {
   runFlow,
   jouerLOpDesAmbitions,
   refusDeLOpDesAmbitions,
+  jouerDesOps,
 } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -106,8 +107,9 @@ import {
   refusDeLEtatDuLieu,
 } from './etatsDesLieux';
 import { choixDesDestructions, dechoir, detruireDesStructures, detruireLesEtablissements, ravitaillementEnPlus } from './developpement';
+import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
 import {
-  avecLEntreprise, coutDeReference, dernierCout, ecrireLesEntreprises, entrepriseAuModDeGain, entrepriseAvecReleve, entrepriseAvecSuite, entrepriseCedee,
+  avecLEntreprise, competencesDeLAtelier, coutDeReference, dernierCout, ecrireLesEntreprises, entrepriseAuModDeGain, entrepriseAvecReleve, entrepriseAvecSuite, entrepriseCedee,
   entrepriseDe, entrepriseDesendettee, entrepriseDuHeros, entrepriseInnovante, entrepriseMajoree, entrepriseMultipliee, entrepriseSansSuites,
   entrepriseSuspendue, sorteDeLEntreprise, sourcesDeLEntreprise, sourcesDuNiveauSuivant, type BorneDeLaPeriode, type Entreprise,
 } from './entreprises';
@@ -117,6 +119,8 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { avancerLaPiste } from './chasse';
 import { jouerLaRangee } from './rangeesDeTable';
+import { amenager } from './amenagements';
+import { jouerSurUnBien, livrerLeBien, modelesAAcquerir, nomDuModele } from './biensDEntreprise';
 import { choiceStep } from './rollSeam';
 import { pushStep } from './cascade';
 import type {
@@ -417,8 +421,8 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
 /** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (intérêt majoré ou multiplié, Faveur due à
  *  son créancier, saisie, réduction, vente à un autre créancier), son niveau perdu ou suspendu, son rachat, l'Événement de sa
  *  sorte, le Statut de ses Sources, une Source inventée, le modificateur de ses Tests de gain, les suites de ses
- *  Événements, une Faveur rabaissée ; ses gens ; un geste envers son concurrent (`rivaux.ts`) ; un établissement mis au
- *  travail ; son adhésion à un établissement (`adhesions.ts`) ; une autre op à `sorte` nommée vise l'établissement qu'il en tient (`bienDuHeros`,
+ *  Événements, une Faveur rabaissée ; ses gens, ses biens (`biensDEntreprise.ts`) ; un geste envers son concurrent (`rivaux.ts`) ; un établissement mis au
+ *  travail ; son adhésion à un établissement (`adhesions.ts`) ; une autre op à `sorte` nommée vise son Entreprise quand elle en est, sinon l'établissement qu'il en tient (`bienDuHeros`,
  *  `jouerLOpDuBien`) ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
  *  une op de la dette. ADE3 07 l.27-29 ; ADE3 09 ; ADE3 10-19 ; DSLF 059 l.25 */
 function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
@@ -429,7 +433,8 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
     return [];
   }
   if (o.op === 'marquer' || o.op === 'demarquer' || ('sorte' in o && o.sorte)) {
-    const bien = o.sorte ? bienDuHeros(get(), heroId, o.sorte.id) : entrepriseDuHeros(get(), heroId);
+    const entreprise = entrepriseDuHeros(get(), heroId);
+    const bien = !o.sorte || (entreprise && etablissementDe(get().worldMap, entreprise)?.kind.id === o.sorte.id) ? entreprise : bienDuHeros(get(), heroId, o.sorte.id);
     return bien ? jouerLOpDuBien(get, set, o, heroId, bien, ctx) : [];
   }
   const ref = entrepriseDuHeros(get(), heroId);
@@ -459,7 +464,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
     case 'niveauPerdu':
       if (o.suspenduSousDette && dette) {
         ecrire(entrepriseSuspendue);
-        return entree({ nature: 'niveauPerdu', suspendu: true });
+        return [...entree({ nature: 'niveauPerdu', suspendu: true }), ...amenager(get, set, ref)];
       }
       return dechoir(get, set, ref);
     case 'detteReduite': {
@@ -469,6 +474,10 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
       return entree({ nature: 'detteReduite', montant, reste: entrepriseDe(get(), ref)?.dette?.montant ?? 0 });
     }
     case 'entrepriseRachetee': return racheterLEntreprise(get, set, ref, e, entree);
+    case 'bienDeLEntreprise': return o.geste === 'acquerir' ? choisirUnBien(get, set, ref, heroId)
+      : lignesOuDe(get, set, o, ctx, jouerSurUnBien(get, set, ref, o, garanti(ctx.source, o.op, 'rangée de l’Événement'), garanti(sourceDuLot({ label: ctx.label }), o.op, 'libellé de l’Événement'), ctx.des));
+    case 'graceDuCulte': return recevoirLaGrace(get, set, ref, o, heroId);
+    case 'competenceAuChoix': return choisirUneSpecialisation(get, set, heroId, o);
     case 'creancierChange': return dette ? lignesOuDe(get, set, o, ctx, cederLaDette(get, set, ref, sorte, dette.creancier, ctx.des, entree)) : [];
     case 'evenementDeLaSorte': {
       const rangee = entreeDe('lieuxServices', sorte, catalogueDu(get()))?.evenements?.[o.rang - 1];
@@ -506,7 +515,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
 
 /** Le genre de l'étape où le héros choisit ce que vise une op de son Entreprise : la Source dont `statutDeSource` change le
  *  Statut, la Compétence de gain de la Source qu'invente `sourceInventee` ou la Source du niveau suivant qu'elle lui
- *  ouvre, la Faveur que `faveurRabaissee` rabaisse ; son applier (`noyau/interludeFlow.ts`) est
+ *  ouvre, le bien qu'acquiert `bienDeLEntreprise`, le Miracle de `graceDuCulte`, la Faveur que `faveurRabaissee` rabaisse ; son applier (`noyau/interludeFlow.ts`) est
  *  `appliquerLeChoixDeLEntreprise`. */
 const CHOIX_DE_L_ENTREPRISE = 'choixDeLEntreprise' as const;
 
@@ -545,6 +554,45 @@ function choisirUneSourceDuNiveauSuivant(get: Get, set: Set, ref: RefDeLieu, her
   return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirSource'), options, { niveauSuivant: true, ...(jusqua ? { jusqua } : {}) });
 }
 
+/** Le choix, par le héros `heroId`, du bien qu'acquiert l'Entreprise de l'établissement `ref` (`modelesAAcquerir`).
+ *  ADE3 09 l.131 */
+function choisirUnBien(get: Get, set: Set, ref: RefDeLieu, heroId: string): [] {
+  const cat = catalogueDu(get());
+  const options = modelesAAcquerir(get(), ref).map((m) => ({ key: m.id, label: nomDuModele(m, cat) }));
+  return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirUnBien'), options, { acquis: true });
+}
+
+/** Joue `ops` sur le héros `heroId` au nom de la sorte d'Entreprise `sorte` ; rend les entrées du journal qui le disent. */
+function accorderPourLAventure(get: Get, set: Set, heroId: string, sorte: string, ops: GameOp[]): EntreeDuJournal[] {
+  const cat = catalogueDu(get());
+  const hero = garanti(membreParId(get(), heroId), heroId, 'héros exaucé');
+  return jouerDesOps(get, set, hero, ops, { idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(garanti(entreeDe('lieuxServices', sorte, cat), sorte, 'sorte de l’Entreprise').label), catalogue: cat });
+}
+
+/** Le choix, par le héros `heroId`, de la Spécialisation que l'op `o` ajoute à sa Carrière. ADE3 18 l.19 */
+function choisirUneSpecialisation(get: Get, set: Set, heroId: string, o: Extract<OpDeLEntreprise, { op: 'competenceAuChoix' }>): [] {
+  const cat = catalogueDu(get());
+  const options = competencesDeLAtelier({ competences: o.skills }, cat).map((x) => ({ key: refKey(x.id, x.spec), label: dataLabel(refLabel('skills', x, undefined, cat)) }));
+  return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirSpecialisation'), options, { effet: o.effet });
+}
+
+/** La faveur que le dieu du temple `ref` accorde au héros `heroId` par l'op `o`. ADE3 13 l.31 */
+function recevoirLaGrace(get: Get, set: Set, ref: RefDeLieu, o: Extract<OpDeLEntreprise, { op: 'graceDuCulte' }>, heroId: string): EntreeDuJournal[] {
+  const cat = catalogueDu(get());
+  const dieu = etablissementDe(get().worldMap, ref)?.dieu;
+  const siens = membreParId(get(), heroId)?.talents.filter((x) => x.talentId === o.talent.id);
+  if (!dieu || !siens) return [];
+  if (!siens.length) {
+    return accorderPourLAventure(get, set, heroId, sorteDeLEntreprise(get(), ref), [
+      { op: 'competenceDeBase', skill: { id: o.skill.id }, pourLaProchaineAventure: 'pendant' },
+      { op: 'grantTalent', talent: { id: o.talent.id, spec: dieu.id }, pourLaProchaineAventure: 'pendant' },
+    ]);
+  }
+  if (!siens.some((x) => x.spec === dieu.id)) return [];
+  const options = (entreeDe('gods', dieu.id, cat)?.miracles ?? []).map((id) => ({ key: id, label: dataLabel(refLabel('spells', { id }, undefined, cat)) }));
+  return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirUnMiracle'), options, { miracle: true });
+}
+
 /** Le choix, par le héros `heroId`, de la Faveur qu'il rabaisse (`rabaisserLaFaveur`) : l'une de celles qu'il doit, ou que
  *  doit au créancier `creancier` de la dette de son Entreprise l'un de ses `investisseurs` ; la seule, sans choix.
  *  ADE3 16 l.31 */
@@ -555,7 +603,8 @@ function choisirUneFaveur(get: Get, set: Set, heroId: string, investisseurs: rea
   return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirFaveur'), options, { faveur: true });
 }
 
-/** Ce qu'écrit le choix de l'étape `step` du héros `heroId` (`CHOIX_DE_L_ENTREPRISE`) : la Faveur choisie rabaissée ; la
+/** Ce qu'écrit le choix de l'étape `step` du héros `heroId` (`CHOIX_DE_L_ENTREPRISE`) : la Faveur choisie rabaissée ; le bien
+ *  choisi livré ; la Spécialisation choisie, ajoutée à la Carrière ; le Miracle choisi, ouvert pour la prochaine aventure ; la
  *  Source du niveau suivant choisie, ouverte à lui seul ; le Statut de la Source choisie changé ; ou la Source inventée
  *  sur la Compétence choisie, au Statut de la deuxième plus haute de ses Sources (la sienne s'il n'en a qu'une).
  *  ADE3 09 l.107, l.123, l.127 ; ADE3 16 l.31 ; ADE3 17 l.37 ; valeur maison (M25, #5481) */
@@ -565,6 +614,17 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
   if (chosen === undefined) return [];
   if (step.meta?.faveur) return [rabaisserLaFaveur(get, set, chosen)];
   if (!ref) return [];
+  if (step.meta?.miracle) {
+    const dieu = garanti(etablissementDe(get().worldMap, ref)?.dieu, ref.lieu, 'dieu du temple');
+    const id = garanti(entreeDe('gods', dieu.id, catalogueDu(get()))?.miracles.find((x) => x === chosen), chosen, 'Miracle du dieu');
+    return accorderPourLAventure(get, set, heroId, sorteDeLEntreprise(get(), ref), [{ op: 'sortOuvert', spell: { id }, dieu, pourLaProchaineAventure: 'pendant' }]);
+  }
+  const effet = effetDurableSchema.options.find((x) => x === step.meta?.effet);
+  if (effet) {
+    const { id, spec } = parseRefKey(chosen);
+    return accorderPourLAventure(get, set, heroId, sorteDeLEntreprise(get(), ref), [{ op: 'effetDurable', effet, passive: [{ op: 'grantCareerSkill', skill: { id, ...(spec ? { spec } : {}) } }] }]);
+  }
+  if (step.meta?.acquis) return livrerLeBien(get, set, ref, { modele: garanti(modelesAAcquerir(get(), ref).find((m) => m.id === chosen), chosen, 'bien acquis') }, heroId);
   const sorte = sorteDeLEntreprise(get(), ref);
   const entree = (detail: Parameters<typeof entreeDeDonnee>[1]) => [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, detail)];
   const sources = sourcesDeLEntreprise(get(), ref);
