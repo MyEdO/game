@@ -1117,6 +1117,23 @@
         }
       },
       {
+        "id": "magie-noire",
+        "label": "Lancer un Sort de Magie noire",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 63,
+          "note": "TOS 27 l.13"
+        }
+      },
+      {
         "id": "bonte-exceptionnelle",
         "label": "Faire preuve d’une bonté exceptionnelle",
         "effect": {

@@ -21,6 +21,7 @@ import { isPrayerFamily, type CastingKind } from './combatFeatures/types';
 import { auDomaineDuLancement } from './grimoire';
 import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
 import type { CastingNumberMod } from './castingNumber';
+import type { PorteurDeChiffres } from './contrecoup';
 import type {
   ArcanePhenomenon,
   ArcaneTableRow,
@@ -34,8 +35,9 @@ import { t } from '../i18n';
 
 export type { PhenomenonTest };
 
-/** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), sa famille. */
-type SpellDomainRef = { id?: string; domainId?: { id: string }; family?: CastingKind };
+/** Forme MINIMALE d'un sort pour la résolution : son id et son Domaine (`auDomaineDuLancement`), sa famille, et les Vents dont
+ *  le Test est celui de la Focalisation. */
+type SpellDomainRef = { id?: string; domainId?: { id: string }; family?: CastingKind; focalisation?: readonly string[] };
 
 /** État magique du LIEU courant, tel que la scène l'écrit et que l'appelant le fournit. Vide = aucun phénomène connu. */
 export type MagicEnvironment = z.input<typeof etatMagiqueSchema>;
@@ -58,6 +60,7 @@ function scopeMatches(
   const dominant = env.dominantWinds ?? [];
   if (scope.domains && domain != null && scope.domains.some((d) => d === domain)) return true;
   if (scope.domainsExcept && domain != null && !scope.domainsExcept.some((d) => d === domain)) return true;
+  if (scope.focalisation?.some((d) => spell.focalisation?.includes(d))) return true;
   if (scope.chaosMagic && estMagieDuChaos(spell, caster, cat)) return true;
   if (scope.dominantWinds && domain != null && dominant.includes(domain)) return true;
   if (scope.nonDominantWinds && domain != null && !dominant.includes(domain)) return true;
@@ -134,6 +137,14 @@ export function environmentNIMods(env: MagicEnvironment, cat: Catalogue = catalo
   return (env.phenomena ?? []).flatMap((occ) => {
     const phenomene = findArcanePhenomenonById(occ.id, cat);
     return phenomene && ouvertParSaRegle(phenomene, cat) ? phenomene.niMods ?? [] : [];
+  });
+}
+
+/** Les chiffres du dé que portent les phénomènes du lieu que leur règle ouvre. EDOC 13 l.258 */
+export function chiffresDuLieu(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): PorteurDeChiffres[] {
+  return (env.phenomena ?? []).flatMap((occ) => {
+    const phenomene = findArcanePhenomenonById(occ.id, cat);
+    return phenomene?.chiffres && ouvertParSaRegle(phenomene, cat) ? [{ chiffres: phenomene.chiffres, source: { kind: 'phenomene', id: phenomene.id } }] : [];
   });
 }
 

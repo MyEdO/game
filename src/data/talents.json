@@ -4597,6 +4597,48 @@
     ]
   },
   {
+    "id": "empreint-de-magie",
+    "type": "talents",
+    "label": "Empreint de Magie",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d707a5f10e401744"
+        }
+      ]
+    },
+    "specs": [],
+    "codexOnly": true,
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 79
+    },
+    "aura": {
+      "rangeChar": "force-mentale",
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
     "id": "empreint-de-shyish",
     "type": "talents",
     "label": "Empreint de Shyish",

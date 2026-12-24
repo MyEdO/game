@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
-import { catalogueDesVents, DOMAINE_A, DOMAINE_B, SORT_A, SORT_A_BIS, SORT_B } from '../engine/ventsDeTest.testkit';
+import { catalogueDesVents, CONTRECOUP_DE_SORCELLERIE, DOMAINE_A, DOMAINE_B, SORT_A, SORT_A_BIS, SORT_B } from '../engine/ventsDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { miscastTableRows } from '../engine/miscast';
@@ -26,7 +26,7 @@ function catalogueDesContrecoups(fond: Catalogue, regles: Record<string, boolean
   const livre = livreDe(catalogueDesVents(fond, regles));
   return catalogueDeTest({
     ...livre, coeur,
-    'domains.json': livre['domains.json']!.map((d) => (d.id === DOMAINE_B.id ? { ...d, sorcery: true } : d)),
+    'domains.json': livre['domains.json']!.map((d) => (d.id === DOMAINE_B.id ? { ...d, contrecoup: CONTRECOUP_DE_SORCELLERIE } : d)),
     'spells.json': livre['spells.json']!.map((s) => (s.id === SORT_B.id ? { ...s, cn: 12 } : s)),
   });
 }

@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { diceSpecSchema, palierSchema } from './valeurs';
+import { chiffresDuTestSchema } from './sort';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Le composant d'un Sort : son prix en sous de cuivre quand le NI est 0, la part du NI qu'il coûte au-delà en pistoles
@@ -22,6 +23,18 @@ export const perteDeFocalisationSchema = structureDuDomaine(nommerChamps(z.stric
   de: { label: 'dé de la perte' },
   modParDR: { label: 'ajout au jet par DR perdu' },
 }), { raison: 'la perte de Focalisation : seul le def des règles la compose', ticket: 7377 });
+
+/** Ce que fait la proximité d'une Influence corruptrice à un Test d'Incantation ou de Focalisation. LDB 46 l.89 ; VDM 02 l.157 ;
+ *  CRB 070 l.127-129 */
+export const influenceCorruptriceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  chiffres: chiffresDuTestSchema.optional(),
+  lanceurCompris: z.literal(true).optional(),
+  tableRelevee: z.literal(true).optional(),
+}), {
+  chiffres: { label: 'Chiffres du dé', hint: 'Ce que déclenche le dé du Test' },
+  lanceurCompris: { label: 'Le lanceur compris', hint: 'La Corruption que rayonne le lanceur compte pour lui' },
+  tableRelevee: { label: 'Table relevée', hint: 'La table mineure devient la majeure' },
+}), { raison: 'l’effet d’une Influence corruptrice sur l’incantation : seul le def des règles la compose', ticket: 7492 });
 
 /** Un palier (`palierSchema`) : `seuil` = DR dépensés sur UNE colonne. */
 export const rangeeDeSurincantationSchema = structureDuDomaine(nommerChamps(z.strictObject({

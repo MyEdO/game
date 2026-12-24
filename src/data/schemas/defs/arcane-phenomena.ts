@@ -5,6 +5,7 @@ import { document, tableTiree } from '../grammaire/document';
 import { ref, refs, type PorteeLocale } from '../grammaire/ref';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
+import { chiffresDuTestSchema } from '../grammaire/sort';
 import { diceSpecSchema, difficultySchema, enumNomme, maisonSchema, plageSchema, sourceRefSchema, castingNumberModSchema } from '../grammaire/valeurs';
 
 export const file = 'arcane-phenomena.json';
@@ -25,6 +26,8 @@ const scope = nommerChamps(z.strictObject({
   domains: refs('domain', { min: 1 }).optional(),
 
   domainsExcept: refs('domain', { min: 1 }).optional(),
+  /** Les Vents dont le Test est celui de leur Focalisation. EDOC 13 l.215 */
+  focalisation: refs('domain', { min: 1 }).optional(),
   /** Magie du Chaos, du sort ou de son lanceur (`estMagieDuChaos`, `src/engine/combatFeatures/dispatch.ts`). */
   chaosMagic: z.boolean().optional(),
 
@@ -34,6 +37,7 @@ const scope = nommerChamps(z.strictObject({
 }), {
   domains: { label: 'domaines' },
   domainsExcept: { label: 'domaines exclus' },
+  focalisation: { label: 'Focalisations testées', hint: 'Le Test est celui de la Focalisation de l’un de ces Vents, quel que soit le Domaine du Sort' },
   chaosMagic: { label: 'magie du Chaos' },
   dominantWinds: { label: 'Vents dominants' },
   nonDominantWinds: { label: 'Vents non dominants' },
@@ -195,6 +199,8 @@ const doc = document(
       testMods: z.array(testMod).optional(),
       /** VDM 14 l.353. */
       niMods: z.array(castingNumberModSchema).optional(),
+      /** EDOC 13 l.258 */
+      chiffres: chiffresDuTestSchema.optional(),
       saturation: saturationEffect.optional(),
       /** LDB 19 l.25-31. */
       influenceMalveillante: z.boolean().optional(),
@@ -239,6 +245,7 @@ const doc = document(
       gatedByRule: { label: 'règle optionnelle requise', hint: 'Présente : le phénomène ne joue que si cette règle optionnelle est active' },
       testMods: { label: 'modificateurs de Test' },
       niMods: { label: 'modificateurs du NI' },
+      chiffres: { label: 'chiffres du dé', hint: 'Ce que coûtent certains résultats d’un Test d’Incantation ou de Focalisation' },
       saturation: { label: 'saturation' },
       influenceMalveillante: { label: 'influence malveillante' },
       critOnTens: { label: 'critiques sur les dizaines' },

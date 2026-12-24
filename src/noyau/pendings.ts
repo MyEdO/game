@@ -1153,7 +1153,12 @@ export interface PendingMiscastStep {
   mod?: number;
   /** Le naturel imposé : l'excès au-delà de 100 d'une mineure reporté sur la majeure. CRB 070 l.184 */
   jetImpose?: number;
-  sorceryCorruption?: boolean;
+  /** Points de Corruption que chaque jet coûte au lanceur (`contrecoup.corruptionParTirage`). LDB 49 l.5 */
+  corruptionParTirage?: number;
+  /** Le dé naturel jusqu'auquel le composant utilisé allège ce tirage (`contrecoup.composantJusqua`). CRB 072 l.81 */
+  composantJusqua?: number;
+  /** Ceux qui subissent le tirage, le même pour tous ; absent : le lanceur seul. EDOC 13 l.232 */
+  sujets?: string[];
   suppressReveal?: boolean;
   /** Le dé effectif à partir duquel l'étape, née d'une relance bornée, se relance sur la même table (`relance.relancerDes`). LDB 46 l.54 */
   relancerDes?: number;

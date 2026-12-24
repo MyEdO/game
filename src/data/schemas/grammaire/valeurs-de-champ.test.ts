@@ -154,7 +154,6 @@ const NOMMES = [
   // Les réglages d'incantation de `regles.json` (#7377). LDB 46 ; VDM 02 ; CRB 070
   'lance|lanceEtDizaines',
   'net|incantation',
-  'unitesA8|testRate|tableRelevee',
   'parSort|parVentAuNi|parVentAuDr',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
   // `kitDEscalierSchema` (#4471) : la famille du kit 3D d'escalier d'un terrain bâti (`terrains.json`).
@@ -179,6 +178,8 @@ const NOMMES = [
   'mineure',
   'mineure|arcane|chaos',
   'mineure|majeure|importante',
+  // `chiffresDuTestSchema.imparfaite`, `contrecoupSchema.sansComposant` (#7492). EDOC 13 l.232 ; LDB 49 l.5
+  'mineure|majeure',
   // `graviteSchema`, `issueDuDelitSchema`, `geoleSchema` (#7420, #7658) : un délit, son issue et où il se purge. DSLF 084 l.37-41 ; DSLF 085 l.11
   'mineur|modere|grave|odieux',
   'ignore|coupable|acquitte',
@@ -427,7 +428,6 @@ const NOMMES = [
   // `perilDuLieu.acte`, `regles.integrite.risques` (#7490) : l'acte qui met un lieu en péril, l'issue de son tirage. LSS 38 l.96-118
   'attaque|sortDeZone|maladresse|course|renversement|traversee|secousse|seisme',
   'aucune|degradation|eboulement|effondrement',
-  'auteur',
   'available|immediate',
   // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
   'a|b|c',

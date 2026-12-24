@@ -731,7 +731,18 @@
       }
     ],
     "grimoireSurincante": true,
-    "influenceCorruptrice": "unitesA8",
+    "influenceCorruptrice": {
+      "chiffres": [
+        {
+          "quand": {
+            "unites": 8
+          },
+          "imparfaite": "mineure",
+          "aggrave": true
+        }
+      ],
+      "lanceurCompris": true
+    },
     "variants": [
       {
         "when": {
@@ -759,7 +770,17 @@
         "puissanceTotale": "lanceEtDizaines",
         "forceIneluctableExigeLeNi": false,
         "malepierreEpuisable": true,
-        "influenceCorruptrice": "testRate"
+        "influenceCorruptrice": {
+          "chiffres": [
+            {
+              "quand": {
+                "echec": true
+              },
+              "imparfaite": "mineure",
+              "aggrave": true
+            }
+          ]
+        }
       },
       {
         "when": {
@@ -795,7 +816,9 @@
         "drApresContreSort": "incantation",
         "niDuGrimoire": [],
         "grimoireSurincante": false,
-        "influenceCorruptrice": "tableRelevee"
+        "influenceCorruptrice": {
+          "tableRelevee": true
+        }
       }
     ]
   },

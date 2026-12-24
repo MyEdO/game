@@ -64,13 +64,13 @@ import {
   type FormeDeZdE,
   type SpellLike,
   castOvercastSurplus,
+  coutDuPasDeSurincantation,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
 import {
   cransDOption,
   missileOvercastDamageBonus,
   overcastSourceOf,
-  overcastStepCost,
   SANS_SURINCANTATION,
   type OvercastAxis,
   drRestantsDeSurincantation,
@@ -210,10 +210,10 @@ function etatDeLaSurincantation(s: EtatDIncantation, cat: Catalogue, pc: Pending
   if (!pc?.result || !sort || !lanceur) return null;
   const budget = castOvercastBudget(sort, pc.result, pc.critChoice, lanceur, cat);
   const surplus = castOvercastSurplus(sort, pc.result, pc.critChoice, lanceur, cat);
-  const coutDuPas = overcastStepCost(overcastSourceOf(sort), cat);
+  const coutDuPas = coutDuPasDeSurincantation(lanceur, sort, cat);
   const oc = pc.overcast ?? SANS_SURINCANTATION;
   const groupes = optionsDeSurincantationEnAttente(s);
-  const drRestants = drRestantsDeSurincantation(overcastSourceOf(sort), surplus, oc, optionsPrises(groupes, pc.optionsDeSurincantation), cat);
+  const drRestants = drRestantsDeSurincantation(coutDuPas, surplus, oc, optionsPrises(groupes, pc.optionsDeSurincantation));
   return { groupes, pc, resultat: pc.result, sort, lanceur, budget, surplus, coutDuPas, oc, drRestants, axes: castOvercastAxes(pc, sort, cat) };
 }
 

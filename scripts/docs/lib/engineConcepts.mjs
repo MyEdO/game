@@ -106,6 +106,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/grapple.ts', 'Empoignade, entrave'],
   ['src/engine/grimoire.ts', 'Grimoire, sorts connus'],
   ['src/engine/surmenage.ts', 'Surmenage magique d’un Domaine'],
+  ['src/engine/contrecoup.ts', 'Contrecoup d’un Vent : ce que coûtent le dé d’un Test de magie, son Imparfaite et son composant'],
   ['src/engine/indiceDeLInstance.ts', 'Indice de l’instance : jeton `$indice` d’un argument authoré'],
   ['src/engine/sortsDuPnj.ts', "Grimoire : sorts d'un PNJ, choix d'auteur et quotas du livre"],
   ['src/engine/groups.ts', 'Groupes de créatures/joueurs'],

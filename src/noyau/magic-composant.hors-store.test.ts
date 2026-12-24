@@ -152,7 +152,7 @@ describe('achat d’un composant (LDB 46 l.113 ; LDB 49 l.5)', () => {
         objet.id === composantId ? { ...objet, label: libelle } : objet),
       'spells.json': [...fond['spells.json'], sort],
       'domains.json': fond['domains.json'].map((domaine) =>
-        domaine.id === modele.domainId!.id ? { ...domaine, sorcery: true } : domaine),
+        domaine.id === modele.domainId!.id ? { ...domaine, composantEnSous: true } : domaine),
     });
     const ambiant = ouvrirLeBanc();
     banc.recomposer(catalogue);

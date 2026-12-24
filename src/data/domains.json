@@ -1401,10 +1401,36 @@
       "book": "livre-de-base",
       "page": 255
     },
-    "sorcery": true,
+    "alsoIn": [
+      {
+        "book": "core-rulebook-5e",
+        "page": 256,
+        "note": "CRB 072 l.81",
+        "quote": "Ingredients for Witchcraft only reduce Miscast level if you roll 01–40 on a Miscast table"
+      }
+    ],
+    "composantEnSous": true,
+    "contrecoup": {
+      "gatedByRule": {
+        "id": "magie-sorcellerie"
+      },
+      "sansComposant": "mineure",
+      "composantSansEffet": true,
+      "corruptionParTirage": 1
+    },
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
     "focalisation": [
       "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "contrecoup": {
+          "composantJusqua": 40
+        }
+      }
     ]
   },
   {
@@ -1414,6 +1440,9 @@
     "couleur": "#5a1a6a",
     "rendu": {
       "id": "sort-de-dhar"
+    },
+    "arcane": {
+      "id": "poison"
     },
     "wind": "Dhar",
     "descRef": {
@@ -1434,8 +1463,115 @@
       "book": "livre-de-base",
       "page": 44
     },
+    "alsoIn": [
+      {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 78,
+        "note": "EDOC 13 l.228-232"
+      },
+      {
+        "book": "temple-of-spite",
+        "page": 63,
+        "note": "TOS 27 l.11-13"
+      }
+    ],
     "famille": "chaos",
-    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident."
+    "contrecoup": {
+      "toutSortCanalise": true,
+      "pasDeSurincantation": 1,
+      "chiffres": [
+        {
+          "quand": {
+            "valeur": 88
+          },
+          "zone": {
+            "rayon": {
+              "charOf": "force-mentale"
+            },
+            "onlyGroups": [
+              "vivant"
+            ]
+          },
+          "ops": [
+            {
+              "op": "corruptionExposure",
+              "level": "majeure"
+            }
+          ],
+          "imparfaite": "majeure"
+        },
+        {
+          "quand": {
+            "contient": 8
+          },
+          "zone": {
+            "rayon": {
+              "charOf": "force-mentale"
+            },
+            "onlyGroups": [
+              "vivant"
+            ]
+          },
+          "ops": [
+            {
+              "op": "corruptionExposure",
+              "level": "mineure"
+            }
+          ],
+          "imparfaite": "mineure"
+        },
+        {
+          "quand": {
+            "double": true
+          },
+          "ops": [
+            {
+              "op": "corruptionExposure",
+              "level": "mineure"
+            }
+          ]
+        }
+      ]
+    },
+    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident. Type de Souffle, lecture révisable de LDB 47 l.509 (#3060, #7056) : celui de la Sorcellerie et de la Nécromancie, qui canalisent Dhar. Contrecoup (EDOC 13 l.228-232), lectures révisables : le 88 joue à la place du 8 et du double qu’il contient ; un composant utilisé allège le tirage pour toute la zone, l’Influence corruptrice restant due ; l’échelle qu’un Sort imprime garde son intervalle, seul le pas de Surincantation tombe à 1 DR. En 5e (TOS 27 l.13), un 88 raté tire deux fois : la Maladresse et le 8.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "casterOps": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "facteur": {
+              "id": "magie-noire"
+            }
+          }
+        ],
+        "contrecoup": {
+          "toutesMajeuresSauf": [
+            "diction-instinctive"
+          ],
+          "composantSansEffet": true,
+          "chiffres": [
+            {
+              "quand": {
+                "unites": 8
+              },
+              "ops": [
+                {
+                  "op": "corruption",
+                  "amount": 1
+                }
+              ],
+              "imparfaite": "majeure"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "necromancie",

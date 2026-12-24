@@ -254,3 +254,56 @@ export const surmenageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   definitif: { label: 'Au double', hint: 'Joué sur le lanceur' },
   marque: { label: 'À la place d’une Marque arcanique', hint: 'Joué sur le lanceur' },
 }), { raison: 'le surmenage magique d’un Domaine : seul le def des Domaines le compose', ticket: 7492 });
+
+/** Ce que coûtent certains résultats du dé d'un Test d'Incantation ou de Focalisation, au d100 lu de 01 à 00 : la première
+ *  rangée qui vaut joue seule. EDOC 13 l.230-232, l.258 ; LDB 46 l.89 ; VDM 02 l.157 ; TOS 27 l.13 */
+export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictObject({
+  quand: z.union([
+    nommerChamps(z.strictObject({ double: z.literal(true) }), { double: { label: 'double' } }),
+    nommerChamps(z.strictObject({ contient: z.number().int().min(0).max(9) }), { contient: { label: 'l’un des deux dés' } }),
+    nommerChamps(z.strictObject({ unites: z.number().int().min(0).max(9) }), { unites: { label: 'dé des unités' } }),
+    nommerChamps(z.strictObject({ valeur: z.number().int().min(1).max(100) }), { valeur: { label: 'résultat exact' } }),
+    nommerChamps(z.strictObject({ echec: z.literal(true) }), { echec: { label: 'Test raté' } }),
+  ]),
+  zone: nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional() }), {
+    rayon: { label: 'rayon (m)' },
+    onlyGroups: { label: 'Groupes concernés' },
+  }).optional(),
+  ops: executeesDe(mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).gameOp).optional(),
+  imparfaite: enumNomme({ mineure: 'Mineure', majeure: 'Majeure' }).optional(),
+  aggrave: z.literal(true).optional(),
+}).superRefine((v, ctx) => {
+  if (!v.ops && !v.imparfaite) ctx.addIssue({ code: 'custom', message: 'une rangée de chiffres joue des opérations, tire une Incantation Imparfaite, ou les deux.' });
+  if (v.aggrave && !v.imparfaite) ctx.addIssue({ code: 'custom', path: ['aggrave'], message: '« aggrave » relève une Incantation Imparfaite Mineure déjà due : nommer celle que tire la rangée à défaut.' });
+}), {
+  quand: { label: 'Quand le dé donne' },
+  zone: { label: 'Autour du lanceur', hint: 'Lui compris : chacun subit les opérations et le même tirage ; vide : le lanceur seul' },
+  ops: { label: 'Opérations' },
+  imparfaite: { label: 'Incantation Imparfaite' },
+  aggrave: { label: 'Aggrave', hint: 'Une Incantation Imparfaite Mineure déjà due à ce Test devient Majeure, à la place de celle de la rangée' },
+})).min(1));
+
+/** Ce que canaliser un Vent, ou lancer dans un Domaine, fait risquer au lanceur. EDOC 13 l.228-232 ; LDB 49 l.5 ; CRB 072 l.81 ; TOS 27 l.11-13 */
+export const contrecoupSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  gatedByRule: ref('regleOptionnelle').optional(),
+  toutSortCanalise: z.literal(true).optional(),
+  pasDeSurincantation: z.number().int().min(1).optional(),
+  toutesMajeuresSauf: refs('talent', { min: 1 }).optional(),
+  sansComposant: enumNomme({ mineure: 'Mineure', majeure: 'Majeure' }).optional(),
+  composantSansEffet: z.literal(true).optional(),
+  composantJusqua: z.number().int().min(1).max(100).optional(),
+  corruptionParTirage: z.number().int().min(1).optional(),
+  chiffres: chiffresDuTestSchema.optional(),
+}).superRefine((v, ctx) => {
+  if (v.composantSansEffet && v.composantJusqua !== undefined) ctx.addIssue({ code: 'custom', path: ['composantJusqua'], message: 'un composant sans effet n’a pas de seuil : garder l’un des deux.' });
+}), {
+  gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : le contrecoup ne joue que si cette règle optionnelle est active' },
+  toutSortCanalise: { label: 'Tout Sort canalisé', hint: 'Vaut au lancer de tout Sort que ce Vent canalise ; vide : des seuls Sorts du Domaine' },
+  pasDeSurincantation: { label: 'DR d’un pas de Surincantation' },
+  toutesMajeuresSauf: { label: 'Toute Imparfaite est Majeure, sauf Talent', hint: 'Présent : toute Incantation Imparfaite devient Majeure, sauf pour qui possède l’un de ces Talents' },
+  sansComposant: { label: 'Imparfaite sans composant', hint: 'Due à tout Test de Focalisation ou d’Incantation sans composant' },
+  composantSansEffet: { label: 'Composant sans effet', hint: 'Le composant n’allège aucune Incantation Imparfaite' },
+  composantJusqua: { label: 'Composant jusqu’au résultat', hint: 'Le composant n’allège que les résultats jusqu’à celui-ci, le dé gardé sur la table d’en dessous' },
+  corruptionParTirage: { label: 'Corruption par tirage', hint: 'Points de Corruption gagnés à chaque jet sur une table d’Incantation Imparfaite' },
+  chiffres: { label: 'Chiffres du dé' },
+}), { raison: 'le contrecoup d’un Vent : seul le def des Domaines le compose', ticket: 7492 });
