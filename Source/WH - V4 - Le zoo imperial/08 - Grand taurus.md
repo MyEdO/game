@@ -2,9 +2,9 @@
 
 ## **Grand taurus**
 
-Je vous ai déjà parlé brièvement des Terres Sombres, cette région au soleil impitoyable, battue par des vents cinglants et d'âcres cendres, qui se trouve à
 
-l'est de l'Empire, au-delà des Montagnes du Bord du Monde. Rares sont les créatures qui choisiraient de plein gré d'élire domicile sur ces terres maudites. Encore plus rares sont celles qui seraient capables de prospérer dans les plaines désolées du Désert foudroyé, où seules des peaux-vertes osent s'aventurer, ou aux alentours des jets de cendres toxiques de la Désolation d'Azgorh. Pourtant, il y prospère au moins une créature, que certains érudits décrivent comme l'un des prédateurs les plus dangereux du Vieux Monde. Un monstre qui personnifie presque les Terres Sombres : le grand taurus.
+
+Je vous ai déjà parlé brièvement des Terres Sombres, cette région au soleil impitoyable, battue par des vents cinglants et d'âcres cendres, qui se trouve à l'est de l'Empire, au-delà des Montagnes du Bord du Monde. Rares sont les créatures qui choisiraient de plein gré d'élire domicile sur ces terres maudites. Encore plus rares sont celles qui seraient capables de prospérer dans les plaines désolées du Désert foudroyé, où seules des peaux-vertes osent s'aventurer, ou aux alentours des jets de cendres toxiques de la Désolation d'Azgorh. Pourtant, il y prospère au moins une créature, que certains érudits décrivent comme l'un des prédateurs les plus dangereux du Vieux Monde. Un monstre qui personnifie presque les Terres Sombres : le grand taurus.
 
 Les grands taurus sont des créatures de feu et de rage. D'après les nains, ils sont natifs des Terres Sombres. Ils ressemblent à d'énormes taureaux ailés dont la peau rouge profond brûle en permanence de la chaleur d'une gigantesque forge. Leur apparence est perpétuellement voilée par un nuage tourbillonnant de fumée qui s'enroule autour d'eux. Leur gueule bardée de crocs ne laisse pas échapper un souffle, mais des flammes, et où qu'ils aillent, leurs sabots ardents laissent des traces calcinées sur la terre. Aucune des créatures osant arpenter les Terres Sombres n'est à l'abri de leur courroux, car ce sont des tueurs sauvages, à jamais animés par la haine, qui attaquent tout ce qui bouge. Bien qu'il leur arrive de se repaître de leurs victimes, ils laissent généralement d'innombrables cadavres à moitié calcinés derrière eux, sacrifices involontaires pour apaiser leur éternelle furie ne serait-ce que momentanément.
 
@@ -14,7 +14,7 @@ Si je n'ai pas parlé des grands taurus plus tôt, c'est parce que je n'avais pa
 
 Les karak des Montagnes du Bord du Monde ont énormément souffert à cause des grands taurus, schreiber. Ces souvenirs sont bien trop douloureux pour que les nains qui y vivent acceptent de nous en parler. Il paraît qu'une petite fiole de sang de grand taurus suffit à allumer un feu de camp monumental, même en plein cœur du plus dur des hivers de la Norsca. De plus, leurs yeux ressemblent à du métal en fusion et ruissellent comme du vif-argent après leur mort. On leur attribue de nombreuses propriétés mystiques liées, bizarrement, au feu.
 
-**74**
+
 
 <span id="page-77-0" data-folio="75"></span>
 *Les grands taurus sont clairement des êtres d'Aqshy, le Vent de Feu. Or, ce Vent souffle très fort sur les Terres Sombres. Je pense qu'ils en ont besoin pour survivre et que c'est pour cela qu'ils ne quittent pas ces étendues désolées. Ce « Taureau écarlate » est arrivé bien trop loin des Terres Sombres. Je ne vois que deux explications : ou bien il a trouvé quelque chose assez puissant en Aqshy, suffisant pour le garder en vie, ou bien il a été invoqué. Je crains que l'une comme l'autre ne soient guère rassurantes.*
