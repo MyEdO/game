@@ -820,7 +820,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const aFermer = memo.approches;
   const placesDesSiens = new Set<unknown>(squad.flatMap((c) => c.pos ?? []));
   const sansLesSiens = (): MoveEnv => {
-    const siennes = casesTenues(squad, () => true), autres = (cases?: Set<string>) => new Set([...cases ?? []].filter((k) => !siennes.has(k)));
+    const siennes = scene.deplacement === 'libre' ? new Set<string>() : casesTenues(squad, () => true), autres = (cases?: Set<string>) => new Set([...cases ?? []].filter((k) => !siennes.has(k)));
     const autresCorps = (corps?: readonly CorpsEnPlace[]) => corps?.filter(({ p }) => !placesDesSiens.has(p));
     return { ...envDeMarche, blocked: autres(envDeMarche.blocked), noStop: autres(envDeMarche.noStop), corps: autresCorps(envDeMarche.corps), corpsTraverses: autresCorps(envDeMarche.corpsTraverses) };
   };
