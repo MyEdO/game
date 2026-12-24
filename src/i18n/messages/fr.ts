@@ -1498,6 +1498,7 @@ export const fr = {
   'bati.faite.croupe-impossible': 'Une croupe demande quatre murs convexes et un axe coupant deux murs opposés.',
   'ecran.editeur.quai.identifier': 'Identifier le quai « {id} »',
   'ecran.editeur.ponton.identifier': 'Identifier le ponton « {id} »',
+  'ecran.editeur.courbe.identifier': 'Identifier la courbe de niveau « {id} »',
   'ecran.editeur.offre.neuve': 'Offre',
   'ecran.editeur.noeud.identifier': 'Identifier le nœud « {id} »',
   'ecran.editeur.noeud.porteur': 'le nœud {n}',

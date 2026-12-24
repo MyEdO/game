@@ -2,7 +2,7 @@
 import earcut from 'earcut';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
-import { champsDesValeursDeMaison, empriseSchema } from '../../../data/schemas/grammaire/bati';
+import { champsDesValeursDeMaison, courbeDeNiveauSchema, empriseSchema, refusDesCourbes } from '../../../data/schemas/grammaire/bati';
 import {
   aireCommune,
   aireOrientee,
@@ -30,6 +30,14 @@ export type SegmentTrace = [PointTrace, PointTrace];
 type Sommet = PointTrace & { t: number };
 type Repere = NonNullable<Emprise['repere']>;
 const EPS = 1e-8;
+
+/** Valide les courbes de niveau `valeur` d'une ville, toutes ensemble. */
+export function verifierCourbesDeNiveau(valeur: unknown) {
+  const courbes = courbeDeNiveauSchema.array().parse(valeur), refus = refusDesCourbes(courbes);
+  const double = courbes.find((c, i) => courbes.findIndex((d) => d.id === c.id) < i);
+  if (double) throw new Error('Identifiant de courbe en double : ' + double.id);
+  if (refus) throw new Error(refus);
+}
 
 export function lireEmprises(valeur: unknown, rep: RepereTrace, cat: Catalogue): Emprise[] {
   const lecture = parserSousCatalogue(empriseSchema.array(), valeur, cat);

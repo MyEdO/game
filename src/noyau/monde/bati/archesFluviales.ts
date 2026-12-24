@@ -339,7 +339,7 @@ function herse(a: AtelierDeBati, appuis: TraveeDeRonde, baies: PlanDeRonde['baie
 export function poserArchesFluviales(atelier: AtelierDeBati, ronde: Pick<PlanDeRonde, 'travees' | 'baies'>) {
   const courtines: { x: number; y: number }[][] = [];
   for (const travee of ronde.travees) {
-    atelier.rattacher(travee.emprise, null, 'masse');
+    atelier.rattacher(`travee-${travee.emprise}`, null, 'masse');
     atelier.base(travee.centre.x, travee.centre.z, travee.angle);
     maconnerie(atelier, travee);
     if (travee.type === 'chenal') herse(atelier, travee, ronde.baies);

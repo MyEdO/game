@@ -2,7 +2,9 @@ import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { EYE_H } from '../relief';
 import type { Scene } from '../scene';
 import { contoursDesDecors, departsDeFumee, type DecorsDuBati } from '../volume/partsDesCases';
+import { altitudeDeLaScene } from '../altitude';
 import { atelierDeBati, flush, fondreLesLots, type UsureDuBati } from './atelier';
+import { leverLesPieces } from './etager';
 import { morceauxDuBati, type MorceauDeBati } from './morceaux';
 import { merchantHouse } from './maison';
 import { lotDe } from './lot';
@@ -123,6 +125,7 @@ export function atelierDuMorceau([scene, decors]: MorceauDeBati, avancer?: (part
   cheminees.push(...marchandes.flatMap((e) => bouchesDesTourelles(e, scene)));
   portes.push(...portails, ...hersesDesPassages(ronde), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
-  const lots = etape(flush(pieces, origine));
+  const altitude = altitudeDeLaScene(scene, portes);
+  const lots = etape(flush(altitude ? leverLesPieces(pieces, altitude, scene) : pieces, origine));
   return { lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, batiments, plans: [...plans, ...tours], sansAcces, vitres };
 }
