@@ -12,13 +12,13 @@ import { fireTriggers } from './triggeredEffects';
 import { fireTurnEndTriggers } from './combat/turnHooks';
 import { placeCombatant } from './monde/spawn';
 import { attaqueDeCle } from '../engine/creatureAttacks';
-import { skillDRBonus } from '../engine/ops';
 import { bonus } from '../engine/characteristics';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const aLeTrait = (id: string) => ({ kind: 'has', who: 'target', what: 'trait', ref: { id } });

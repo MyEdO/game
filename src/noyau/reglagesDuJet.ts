@@ -70,8 +70,8 @@ export interface ReglagesDuJet {
     empoigner: boolean;
   };
   defense: {
-    /** LDB 13 l.123 ; LDB 09 l.207, l.287 */
-    reaction: DefenseMode;
+    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.207, l.287 ; CRB 036 l.187 */
+    reaction: DefenseMode | 'renoncement';
     /** `null` : la main principale. */
     armeDeParade: IdDObjet | null;
     /** AA 13 l.84 ; `null` : aucune. */
@@ -104,7 +104,7 @@ export interface ReglagesDuJet {
     surincantationDuree: number;
     surincantationCibles: number;
     surincantationDegats: number;
-    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 */
+    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 ; CRB 070 l.77 */
     surincantationOption: number;
     /** Toutes les options à prix fixe prises. LDB 47 l.17 */
     optionsDeSurincantation: readonly IdDOptionDeSurincantation[];

@@ -101,7 +101,7 @@ const echelle = (every: number, de?: 'option') => ({ op: 'heal', amount: 1, perS
 const palier = (value: number, op = '>=') => ({ kind: 'si', condition: { kind: 'slThreshold', op, value, de: 'option' }, alors: effet([{ op: 'heal', amount: 1 }]) });
 
 describe('cransDOption — les crans que la donnée porte', () => {
-  const sort = (effects: unknown): OvercastSpell => ({ family: 'arcane', effects });
+  const sort = (effects: object): OvercastSpell => ({ family: 'arcane', effects: effects as OvercastSpell['effects'] });
   it('les multiples de l’intervalle, ou les valeurs des paliers, dans le surplus', () => {
     expect(cransDOption(sort(effet([echelle(3, 'option')])), 7, cat)).toEqual([3, 6]);
     expect(cransDOption(sort({ kind: 'sequence', etapes: [palier(8), palier(4)] }), 9, cat)).toEqual([4, 8]);
@@ -143,7 +143,7 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
   it('admet le palier du premier cran autour de son échelle, refuse tout autre à côté d’elle (VDM 04 l.316)', () => {
     const autour = (value: number, every: number) => ({ ...palier(value), alors: effet([echelle(every, 'option')]) });
     expect(lire(autour(1, 1))).toEqual([]);
-    expect(cransDOption({ effects: autour(2, 2) }, 5, cat)).toEqual([2, 4]);
+    expect(cransDOption({ effects: autour(2, 2) as unknown as OvercastSpell['effects'] }, 5, cat)).toEqual([2, 4]);
     for (const refuse of [autour(4, 2), { kind: 'sequence', etapes: [autour(2, 2), palier(2)] }, { kind: 'sequence', etapes: [autour(1, 1), effet([echelle(2, 'option')])] }])
       expect(lire(refuse)).toEqual([expect.stringContaining('une seule clause d’option')]);
   });

@@ -78,6 +78,7 @@ it.each([
       failDamage: { dice: { n: 1, sides: 10, plus: -5 } },
       source: { book: 'mer-des-griffes', page: 99 },
     }]);
+    banc.recomposerSurLaBase();
     try {
       const rng = battleRng();
       const tirer = rng.int;

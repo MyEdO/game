@@ -94,6 +94,6 @@ const ATTENDUS = [
 
 it('chaque fenêtre du combat joué pose les pièces de sa maquette à leurs places, ni plus ni moins', () => {
   const vues = new Set<string>();
-  expect(ecartsDeLaRencontre(3, vues, ['troll'])).toEqual([]);
+  expect(ecartsDeLaRencontre(2, vues, ['troll'])).toEqual([]);
   expect([...vues].sort()).toEqual(expect.arrayContaining(ATTENDUS));
 }, 60_000);

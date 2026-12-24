@@ -12,6 +12,7 @@ import {
   montantAffiche,
   verser,
   type Difficulty,
+  type LigneDeDR,
   type LigneDeModificateur,
   type ContexteDeTest,
   type LigneDeSource,
@@ -40,12 +41,25 @@ import {
 } from './conditions';
 import { sansEsquive } from './jambes';
 import { peutLancerLeTest } from './structures';
-import { passiveMods, traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
+import {
+  passifsAvecLesTraits,
+  skillModParts,
+  skillModSum,
+  passiveTestMod,
+  passiveTestModParts,
+  passiveMods,
+} from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense, PassiveMod } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import type { MenaceId } from './menace';
-import { evalCondition, type ActorView, type Condition, type ConditionCtx, type FlowTest } from './flowCore';
+import type { JugeDesConditions } from './talentsPossedes';
+import {
+  evalCondition,
+  type ConditionCtx,
+  type FlowTest,
+  type ActorView,
+} from './flowCore';
 import { valeurSansTirage } from './formule';
 import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
@@ -143,7 +157,7 @@ export function sujetEmploye(c: Combatant, sujet: SujetContextualise, cat: Catal
  *  port d'armure (LDB 63) et objet Laid sur la Sociabilité (LDB 60).
  *  `sense` (optionnel) : sens NARRATIVEMENT sollicité par CE Test de Perception (vue/ouïe — déterminé par
  *  l'appelant/la scène, cf. Talent Sens aiguisé `manual:true`) ; restreint les `skillMod` sense-scopés
- *  (Surdité, LDB 18 — `traumaSkillPenalty`). Absent, tout `skillMod` sense-scopé s'applique (`senseMatches`). */
+ *  (Surdité, LDB 18 — `skillModParts`). Absent, tout `skillMod` sense-scopé s'applique (`senseMatches`). */
 export function testValue(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
@@ -158,16 +172,14 @@ export function testValue(
   const contexte = contexteDuNiveau(c, sujet, sense, cat);
   const niveau = niveauAuTest(c, sujetEmploye(c, sujet, cat), contexte, cat);
   const states = testStatePenalty(c, skill, contexte, cat);
-  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // LDB 18 l.200-202, l.259, l.277
-  // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
-  // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure). Les mods de Test char-qualifiés
-  // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc) vivent dans le niveau (`niveauAuTest`).
+  // La Compétence nommée (`skillModSum` : séquelle, mutation, port d'armure, objet, effet posé). Les mods de Test
+  // char-qualifiés (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc) vivent dans le niveau (`niveauAuTest`).
   // Mods de Test char-QUALIFIÉS d'effets ACTIFS (op `testMod{characteristic}` exécutée — Mystracine « +10 aux
   // Tests d'E et de FM, −10 Ag/I/Int », LDB 71 l.33) : sommés pour la seule carac testée ; les mods
   // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
   const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
-  return niveau + states + traumaSkill + passiveSkillSum(c, ref, cat) + skillToolMod(c, skill, cat) + situation;
+  return niveau + states + skillModSum(c, ref, sense, cat) + skillToolMod(c, skill, cat) + situation;
 }
 
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
@@ -213,7 +225,7 @@ export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { c
 type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
 export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace }: PorteeDuSujet): PorteeDuSujet => ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace });
 
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'menace' | 'vsStatus'> & Pick<ConditionCtx, 'monde'>;
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'vsStatus'> & Pick<ConditionCtx, 'monde'>;
 
 /** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
  *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */
@@ -250,8 +262,7 @@ export function testValueParts(
     ...passivePartLine(employee.passif, skillBaseValue(c, { skill: employee.skill }, cat) - skillBaseValue(c, sujet, cat), cat),
     label: t('sk.aLaPlace', { competence: refLabel('skills', employee.skill, undefined, cat) }),
   });
-  for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
-  for (const m of passiveSkillParts(c, ref, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
+  out.push(...skillModParts(c, ref, sense, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
   out.push(...activeCharTestModParts(c, ck, contexte, cat));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
@@ -290,7 +301,7 @@ export function skillToolMod(
 export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
-  const adv = ref ? c.skills.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0 : 0;
+  const adv = ref ? augmentationsDe(c, ref, cat) : 0;
   return effectiveChar(c, effectiveSkillCharKey(c, sujet, undefined, cat), cat) + adv;
 }
 
@@ -319,20 +330,29 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
  *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
- *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Un effet `competenceDeBase` la rend de Base au
- *  porteur : Lustria 86 l.82. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
+ *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Une op `competenceDeBase` la rend de Base au
+ *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
 function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const augmentee = (c.skills?.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0) > 0;
-  if (specIsolee(ref.id, ref.spec, cat)) return augmentee;
+  if (augmentee || competencesDeBase(c, ref, cat).length > 0) return true;
+  if (specIsolee(ref.id, ref.spec, cat)) return false;
   const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || deBaseParEffet(c, ref.id) || augmentee || soeurAugmentee;
+  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
 }
 
-/** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
-export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: string): boolean {
-  return effetsAgissants(c).some((e) => e.competenceDeBase === skill);
+/** Les ops `competenceDeBase` du porteur, Trait ou effet, qui lui donnent la Compétence `ref`. Lustria 86 l.82 ;
+ *  CRB 115 l.33, l.280, l.288 */
+export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue): Extract<GameOp, { op: 'competenceDeBase' }>[] {
+  return passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === 'competenceDeBase' && (competenceCouverte(op.skill, ref, cat) || competenceCouverte(ref, op.skill, cat)) ? [op] : []));
+}
+
+/** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
+ *  lui donne une op `competenceDeBase`. LDB 09 l.17 ; CRB 115 l.33, l.182 */
+export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
+  const inst = c.skills.find((s) => competenceCouverte(ref, s, cat));
+  return inst ? inst.advances : Math.max(0, ...competencesDeBase(c, ref, cat).map((o) => o.augmentations ?? 0));
 }
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
@@ -355,19 +375,22 @@ export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTenta
   return { motif: 'nonTentable', qui: nomDe(c), quoi };
 }
 
-/** Le personnage a-t-il AU MOINS UNE Augmentation dans `skillId` (spécialisation ciblée si `spec`) ?
+/** Le personnage a-t-il au moins `min` Augmentations, une par défaut, dans `ref` (spécialisation ciblée si `spec`) ?
  *  Prédicat d'éligibilité au SOUTIEN — LDB 12 l.195. Plus strict que `actorHasSkill` (simple présence). */
-export function hasSkillAdvance(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return c.skills.some((s) => competenceCouverte(ref, s, cat) && (s.advances ?? 0) >= 1);
+export function hasSkillAdvance(c: Combatant, ref: RefDesignee, cat: Catalogue, min = 1): boolean {
+  return c.skills.some((s) => competenceCouverte(ref, s, cat) && (s.advances ?? 0) >= min) || augmentationsDe(c, ref, cat) >= min;
 }
 
-/** `tester` possède-t-il un Trait psy à `aucunTestSocialEnvers` dont la Cible vise les groupes `targetGroups` : il ne
- *  mène ni ne soutient alors un Test de Sociabilité avec eux, sauf immunité à la Psychologie. LDB 21 l.39 ; CRB 041 l.37 ; CRB 115 l.136 */
-export function testSocialInterdit(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (isPsychImmune(tester, undefined, cat)) return false;
-  const interlocuteur: SourcePsy = { genre: 'interlocuteur', groups: targetGroups };
-  return effectivePsychTraits(tester, cat).some((t) => t.cible && entreeDe('psychologies', t.type, cat)?.aucunTestSocialEnvers && vise(t.cible, interlocuteur, 'percu', tester, cat));
+/** La Psychologie de `tester` à `aucunTestSocialEnvers` dont la Cible vise la source `envers` : il ne mène ni ne soutient
+ *  alors un Test de Sociabilité avec elle, sauf immunité à la Psychologie. LDB 21 l.39 ; CRB 041 l.37 ; CRB 115 l.136 */
+export function psychologieQuiInterdit(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  if (isPsychImmune(tester, undefined, cat)) return undefined;
+  return effectivePsychTraits(tester, cat).find((t) => t.cible && entreeDe('psychologies', t.type, cat)?.aucunTestSocialEnvers && vise(t.cible, envers, 'percu', tester, cat))?.type;
 }
+
+/** Une Psychologie de `tester` lui interdit-elle tout Test social avec la source `envers` (`psychologieQuiInterdit`) ? */
+export const testSocialInterdit = (tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  psychologieQuiInterdit(tester, envers, cat) !== undefined;
 
 /** Les lignes sociales que l'entrée psy `p` pose à son porteur envers un membre de sa Cible, selon que l'affliction y est
  *  `active` : le % du Trait contenu (`containedSocialMod`), le Désavantage du Trait possédé et le DR de l'affliction
@@ -381,17 +404,16 @@ export function lignesSocialesDeLaPsy(p: EntreeDuDataset<'psychologies'>, active
   return lignes;
 }
 
-/** Les modificateurs sociaux des Traits psy ciblés de `tester` envers `targetGroups`, rangés par unité : chaque Trait
- *  possédé dont la Cible vise ces groupes donne ses lignes (`lignesSocialesDeLaPsy`), selon que son affliction y est
+/** Les modificateurs sociaux des Traits psy ciblés de `tester` envers la source `envers`, rangés par unité : chaque Trait
+ *  possédé dont la Cible la vise donne ses lignes (`lignesSocialesDeLaPsy`), selon que son affliction y est
  *  active. Seule lecture des Traits psy ciblés d'un Test social ; l'immunité à la Psychologie (LDB 17 l.59) les tait. */
-export function modificateursSociauxPsy(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): ModificateursDuTest {
+export function modificateursSociauxPsy(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): ModificateursDuTest {
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   if (isPsychImmune(tester, undefined, cat)) return m;
-  const interlocuteur: SourcePsy = { genre: 'interlocuteur', groups: targetGroups };
   const traits = effectivePsychTraits(tester, cat);
   for (const p of collectionDuCatalogue('psychologies', cat)) {
-    if (!traits.some((t) => t.type === p.id && t.cible && vise(t.cible, interlocuteur, 'percu', tester, cat))) continue;
-    const active = (tester.psychState ?? []).some((a) => a.type === p.id && a.active && a.cible && vise(a.cible, interlocuteur, 'percu', tester, cat));
+    if (!traits.some((t) => t.type === p.id && t.cible && vise(t.cible, envers, 'percu', tester, cat))) continue;
+    const active = (tester.psychState ?? []).some((a) => a.type === p.id && a.active && a.cible && vise(a.cible, envers, 'percu', tester, cat));
     verser(m, ...lignesSocialesDeLaPsy(p, active));
   }
   return m;
@@ -450,19 +472,19 @@ function sansPenalite(ligne: LigneDeModificateur): LigneDeModificateur {
   return 'dr' in ligne ? { ...ligne, dr: Math.max(0, ligne.dr) } : ligne;
 }
 
-/** Pénalité de Sociabilité en valeur des Traits psy ciblés de `tester` envers `targetGroups` — cumulable. */
-export function socialPsychMod(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): number {
-  return socialPsychLines(tester, targetGroups, cat).reduce((sum, l) => sum + l.value, 0);
+/** Pénalité de Sociabilité en valeur des Traits psy ciblés de `tester` envers la source `envers` — cumulable. */
+export function socialPsychMod(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): number {
+  return socialPsychLines(tester, envers, cat).reduce((sum, l) => sum + l.value, 0);
 }
 
 /** Les lignes en valeur de `modificateursSociauxPsy`, que le monteur de jet reçoit fondues (`dansLaValeur`). */
-export function socialPsychLines(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  return modificateursSociauxPsy(tester, targetGroups, cat).mods;
+export function socialPsychLines(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+  return modificateursSociauxPsy(tester, envers, cat).mods;
 }
 
 /** Libellé lisible du malus psy social (pour la modale de Test), ou undefined si aucun. Ex. « Animosité −20 ». */
-export function socialPsychLabel(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  const m = modificateursSociauxPsy(tester, targetGroups, cat);
+export function socialPsychLabel(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  const m = modificateursSociauxPsy(tester, envers, cat);
   const parts = [...m.mods, ...m.modsDR, ...m.sources].map((l) => `${l.label} ${montantAffiche(l)}`);
   return parts.length ? parts.join(' · ') : undefined;
 }
@@ -643,7 +665,7 @@ export function aidantsEligibles(
     || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
   return party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
     && (ref && advanceRequis ? hasSkillAdvance(c, ref, cat) || assiste(leader, c, sujet) : true)
-    && passiveSkillSum(c, ref, cat) > -100
+    && skillModSum(c, ref, undefined, cat) > -100
     && (eligible ? eligible(c) : true));
 }
 
@@ -691,16 +713,18 @@ export interface OptionsDuGroupe {
    *  (`sourcesDAvantage`), et les sources que sa ligne lui déclare. CRB 024 l.50-54 ; CRB 021 l.5 */
   contexte?: ContexteDeTest;
   menace?: MenaceId;
-  whenHolds?: (cond: Condition, porteur: Combatant) => boolean;
+  whenHolds?: JugeDesConditions;
   sources?: (c: Combatant) => readonly LigneDeSource[];
 }
 
 /** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
- *  Test), les modificateurs qu'il pose sur la cible, et ses propres sources d'Avantage. CRB 040 l.5 ; CRB 032 l.114 */
+ *  Test), les modificateurs qu'il pose sur la cible, ses lignes de DR pour chaque jeteur, et ses propres sources
+ *  d'Avantage. CRB 040 l.5 ; CRB 032 l.114 ; HEPG 51 l.97-168 */
 export interface VoieDuTest {
   test: SujetDuJet;
   difficulty?: (actor: Combatant) => Difficulty;
   surLaCible?: readonly ModLine[];
+  surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
   sources?: readonly LigneDeSource[];
 }
 

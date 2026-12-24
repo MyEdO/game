@@ -62,7 +62,7 @@ describe('grantWeapon — objet temporaire (Arme aethyrique, Dégâts = BFM)', (
     const c = mage({ skills: [{ id: 'corps-a-corps', spec: 'escrime', advances: 10 }] as Combatant['skills'] });
     const opt = conjureFormOptions(c)[0]; // arme réelle d'Escrime issue de la base (Rapière…)
     applyOps(c, [{ op: 'grantWeapon', label: 'Arme aethyrique', damage: { bonusOf: 'force-mentale' }, qualities: ['magique'], chooseForm: true }],
-      { auteurId: null, idNeuf: idsDeTest, label: 'Arme aethyrique', defaultDurationRounds: 4, conjureForm: opt });
+      { auteurId: null, idNeuf: idsDeTest, label: 'Arme aethyrique', defaultDurationRounds: 4, formeChoisie: opt.weapon });
     expect(c.weapons[0].subType?.toLowerCase()).toBe('escrime'); // Groupe = la Spé choisie (profil réel)
     expect(c.weapons[0].label).toContain('Arme aethyrique');
     expect(damageString(c.weapons[0].damage)).toBe('+4'); // Dégâts toujours = BFM (le gabarit ne donne que le profil)

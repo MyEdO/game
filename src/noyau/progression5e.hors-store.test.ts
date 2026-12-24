@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, expertDeTest } from './interlude.testkit';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { makeRNG } from '../engine/dice';
@@ -274,7 +274,7 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
   }
 
   it('Entraînement d’une Compétence avancée : le tuteur coûte le double du prix en PX en sous de cuivre, sans tirage', () => {
-    const { banc, lu, argent } = interlude({ ...voleur('5e'), expertConnu: true });
+    const { banc, lu, argent } = interlude({ ...voleur('5e'), expertConnu: expertDeTest() });
     const avancee = entrainementOptions(lu()).find((o) => o.kind === 'competence' && o.advanced)!;
     const avant = argent();
     pratiquer(banc.getState, lu().id, 'entrainement-5e', { entrainement: cleDEntrainement(avancee) });

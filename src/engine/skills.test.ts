@@ -88,7 +88,7 @@ describe('skills — testValue / candidatsDuGroupe / skillCharKeyById', () => {
   });
   // (escamotage : compétence avancée Dex SANS gate d'outil — le −10 « sans outils de crochetage »
   //  de Crochetage (SkillData.tool, LDB 09 l.168) est testé à part dans item-skill-bonus.test.)
-  it('testValue transmet `sense` à traumaSkillPenalty — Surdité restreinte aux Tests auditifs (LDB 18)', () => {
+  it('testValue transmet `sense` à skillModSum — Surdité restreinte aux Tests auditifs (LDB 18)', () => {
     const deaf = (): Combatant => ({
       ...mk({ initiative: 40 }),
       traumas: [{ label: 'Surdité', traumaId: 'surdite', location: 'tete', ops: [{ op: 'skillMod', skill: { id: 'perception' }, mod: -20, sense: 'ouie' }] }],
@@ -215,7 +215,7 @@ describe('Spécialisation de Voile du navire (LDB 09 l.30, l.571 ; MDG 13 l.18)'
     expect(tenues(aeronaute)).toEqual([true, false, false]);
     expect(tenues(caravelle)).toEqual([false, true, true]);
     expect(tenues(marin([{ ...AERONEF, advances: 20 }, { id: 'voile', spec: 'caravelle', advances: 5 }]))).toEqual([true, true, true]);
-    const deBase = { ...marin([]), activeEffects: [{ competenceDeBase: 'voile' }] } as unknown as Combatant;
+    const deBase = { ...marin([]), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'competenceDeBase', skill: { id: 'voile' } }] }] } as unknown as Combatant;
     expect(tenues(deBase)).toEqual([false, true, true]);
   });
 

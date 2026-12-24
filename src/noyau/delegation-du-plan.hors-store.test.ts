@@ -20,6 +20,7 @@ import { echoppesDInterlude } from './interludeFlow';
 import { nomDe } from '../engine/nom';
 import { toMoney } from '../engine/money';
 import type { RaisonDuRefus } from '../engine/journal';
+import { validerLeLotDeDes } from './cargaison.testkit';
 
 let banc: Banc;
 let lu: BancDuPlan;
@@ -109,6 +110,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
   it('sous un étal ouvert, la délégation est refusée et le panier reste intact', () => {
     ouvrir(1000, false);
     g().ouvrirLaBoutique(ECHOPPE);
+    validerLeLotDeDes(g);
     g().fenetreChoisir('marchand', 'ajouterAuPanier', ARTICLE);
     g().fenetreChoisir('marchand', 'ajouterAuPanier', ARTICLE);
     const panier = g().merchant?.cart;
@@ -147,12 +149,12 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     expect(heros('a1').xp, 'ses PX se dépensent').toBeLessThan(1000);
   });
 
-  it('un siège MJ présent : le tirage de l’étal pose son jet, le canal le dit, rien d’acheté', () => {
+  it('un siège MJ présent : le tirage de l’étal ouvre sa fenêtre de lot, le canal le dit, rien d’acheté', () => {
     ouvrir(1000, false);
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 2 } }));
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
     expect(refus).toEqual({ motif: 'tirageEnAttente' });
-    expect(g().pendingCascade, 'la cascade du tirage attend').not.toBeNull();
+    expect(g().pendingEtalLot, 'la fenêtre du lot attend').not.toBeNull();
     expect(unites('a1')).toBe(0);
   });
 

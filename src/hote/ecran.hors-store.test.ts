@@ -1,4 +1,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { auStatut } from '../engine/auStatut.testkit';
 import { describe, it, expect, vi } from 'vitest';
 import type { Weather } from '../engine/travelStages';
 import * as fiches from '../noyau/ficheDuPorteur';
@@ -19,8 +20,9 @@ import {
   type LigneDuJournal,
 } from '../noyau/index';
 import { catalogueDu } from '../engine/catalogueDu';
+import { jaugeDuMoral } from '../engine/crewMorale';
 import { ev } from '../noyau/combatLog';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { turnEconomyStamp } from '../noyau/endTurnGuard';
 import { choixPiegeLame, finishVictory } from '../noyau/combatFlow';
 import { bandRowOfStep, bandStep, choiceStep, monoStep } from '../noyau/rollSeam';
@@ -117,7 +119,7 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
       const lendemain = heure + MINUTES_PER_DAY;
       expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: entreeDeNarration(fixtureText('Premier mot.')), heure }, { de: 'journal', entree: entreeDeNarration(fixtureText('Au matin.')), heure: lendemain }], null), 'chaque jour s’ouvre sur sa date, le premier compris').toMatchObject({
         lignes: [
-          { id: `journal/jour/${jour}`, ton: 'alerte', texte: formatJourImperial(heure) },
+          { id: `journal/jour/${jour}`, ton: 'alerte', texte: formatJourImperial(heure), apercu: { nom: toDate(heure).mois!.nom, texte: expect.stringMatching(new RegExp(`^${toDate(heure).semaine!.nom} [^\\n]+\\n\\n${toDate(heure).mois!.nom} [^\\n]+$`)) } },
           { id: 'journal/0', texte: 'Premier mot.' },
           { id: `journal/jour/${jour + 1}`, ton: 'alerte', texte: formatJourImperial(lendemain) },
           { id: 'journal/1', texte: 'Au matin.' },
@@ -322,7 +324,7 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
       expect(zones['fenetre.corps'], 'la suite du titre, les pertes, puis les vaincus').toMatchObject([
         { id: 'suite/0', texte: '45 PX pour 1 membre' }, { id: 'suite/1', texte: '30 PX pour 1 membre' }, { id: 'suite/2', texte: '5/– répartis entre les bourses' },
         { id: `perte/${a.id}`, nom: nomDe(a), elements: [{ id: 'mort/0', texte: t('ecran.issue.mort') }] },
-        { id: 'vaincu/0', texte: 'Gobelin ×2' }, { id: 'vaincu/1', texte: 'Chef ×1' },
+        { id: 'vaincu/0', texte: 'Gobelin ×2' }, { id: 'vaincu/1', texte: 'Chef' },
       ]);
       expect(zones['fenetre.corps']).toHaveLength(6);
       const dessines = (z: typeof zones) => [...z['fenetre.gestes'], ...z['fenetre.reglages']].map((g) => g.id);
@@ -514,6 +516,25 @@ it('l’établissement tiré montre les rangées vues de son tirage, et elles se
   expect(cerf.elements.filter((e) => e.type === 'puce')).toEqual([expect.objectContaining({ id: 'vue/cuisine', libelle: 'Cuisine', valeur: 'Rangée 0' })]);
 });
 
+it('un établissement à Échelon et à scène, sans offre, montre l’accueil de chaque héros touché, son écart et sa source au survol (GMB 33 l.19-43)', () => {
+  const banc = ouvrirLeBanc();
+  const place = { ...emptyScene('place', 6, 6), entities: [{ id: 'hs', kind: 'heroStart' as const, pos: { x: 0, y: 0 } }] };
+  const { career, careerLevel } = auStatut({ tier: 'or', standing: 1 }, banc.getState().catalogue);
+  const salon = { ...emptyScene('salon', 6, 6), entities: [...place.entities, { id: 'dame', kind: 'personnage' as const, creature: { id: 'humain' }, carrieres: { [career!]: careerLevel! }, pos: { x: 2, y: 2 } }] };
+  banc.getState().fixerLeGroupe([{ ...auStatut({ tier: 'bronze', standing: 1 }, banc.getState().catalogue), id: 'gueux', label: 'Le gueux' }]);
+  banc.getState().chargerLeProjet({ scenes: [place, salon] as never, entryId: 'place', projet: null, worldMap: {
+    id: 'carte', label: 'Carte', routes: [],
+    places: [{ id: lieuDeTest('bourg'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [
+      { id: etablissementDeTest('salon'), kind: { id: 'demeure' }, scene: { id: 'salon' }, echelon: 'or', savoirVivre: 'nobles' },
+    ] }],
+  } });
+  banc.getState().ouvrirLeLieu();
+  const etat = banc.getState();
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+  const service = zones['fenetre.corps'].find((e) => e.id === 'service/salon') as Entite;
+  expect(service.elements.filter((e) => e.type === 'puce')).toEqual([expect.objectContaining({ id: 'accueil/gueux', libelle: 'Le gueux', valeur: 'Haine', detail: expect.stringMatching(/^3 crans d’écart · sans .+ · .+/) })]);
+});
+
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {
   const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre') => {
     const banc = ouvrirLeBanc();
@@ -692,6 +713,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
       return {
         corps: zones['fenetre.corps'].filter((e) => /^(scene\/moment|repos\/)/.test(e.id)).map((e) => [e.id, 'texte' in e ? e.texte : null, 'ton' in e ? e.ton : null]),
         alertes: carte.elements.filter((e) => e.id.startsWith('alerte/')).map((e) => ('libelle' in e ? e.libelle : null)),
+        regles: carte.elements.filter((e) => e.id.startsWith('alerte/')).map((e) => ('apercu' in e && e.apercu ? e.apercu.nom : null)),
       };
     } finally {
       resetRule('exposition-tente-annule');
@@ -728,6 +750,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     expect(nuit({ weather: 'blizzard', hemorragique: true, rien: true })).toEqual({
       corps: [['scene/moment', 'Campement — Le relais', 'neutre'], ['repos/temps', 'Temps de chien', 'alerte']],
       alertes: ['à stabiliser (pas de repos réparateur)', 'Ventre vide', 'Exposition ×4'],
+      regles: [null, 'Faim et Soif', 'Exposition'],
     });
   });
 
@@ -735,11 +758,12 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     expect(nuit({ weather: 'pluie', tente: true })).toEqual({
       corps: [['scene/moment', 'Campement — Le relais', 'neutre'], ['repos/temps', 'Mauvais temps — la tente abritera le camp', 'alerte']],
       alertes: ['Ventre vide'],
+      regles: ['Faim et Soif'],
     });
   });
 
   it('trois nuits chez soi, de piètre qualité : la tête de la scène les dit', () => {
-    expect(nuit({ places: { maison: true }, days: 3, quality: 'pietre' })).toEqual({ corps: [['scene/moment', 'Nuit chez soi — Le relais · 3 nuits · piètre', 'neutre']], alertes: [] });
+    expect(nuit({ places: { maison: true }, days: 3, quality: 'pietre' })).toEqual({ corps: [['scene/moment', 'Nuit chez soi — Le relais · 3 nuits · piètre', 'neutre']], alertes: [], regles: [] });
   });
 });
 
@@ -954,13 +978,14 @@ describe('le tour du combat à l’écran (`combat.tour`, `combat.ordre`, `comba
     const attaque = apercuDuPreview(jouer)!;
     expect(attaque, 'témoin : un aperçu d’attaque').toBeDefined();
     const [ligne] = zones(jouer())['combat.apercu'];
-    expect(ligne.page?.elements, 'les Blessures de la cible, l’arme, son jet : le nombre à atteindre et ses modificateurs, aucun dé ; puis ses Dégâts').toEqual([
+    expect(ligne.page?.elements, 'les Blessures de la cible, l’arme, son jet : le nombre à atteindre et ses modificateurs, aucun dé ; puis ses Dégâts et ce que la cible y oppose').toEqual([
       expect.objectContaining({ type: 'jauge', id: 'blessures', courant: E.wounds.current, max: E.wounds.max }),
       expect.objectContaining({ type: 'ligne', id: 'arme', texte: attaque.weapon.label }),
       expect.objectContaining({
       type: 'jet', cible: t('ecran.jet.cible', { cible: attaque.target }), resultat: null,
       modificateurs: expect.arrayContaining(attaque.mods.map((m) => expect.objectContaining({ libelle: m.label }))),
-    }), expect.objectContaining({ type: 'puce', id: 'degats', libelle: t('ecran.degats'), valeur: avecSigne(attaque.dmg) })]);
+    }), expect.objectContaining({ type: 'puce', id: 'degats', libelle: t('ecran.degats'), valeur: avecSigne(attaque.dmg) }),
+    expect.objectContaining({ type: 'puce', id: 'oppose', libelle: t('ecran.apercu.oppose', { cible: ligne.page?.nom ?? '' }), valeur: 'Parade' })]);
     const jet = ligne.page?.elements.find((e) => e.type === 'jet');
     expect(jet?.type === 'jet' && jet.apercu, 'son Test renvoie à ce qu’il teste').toMatchObject({ nom: jet?.type === 'jet' ? jet.libelle : '', texte: expect.any(String) });
   });
@@ -1033,6 +1058,25 @@ describe('la phase d’Initiative à l’écran (CRB 033 l.29)', () => {
     const pc = jouer().pendingCascade!;
     banc.setState({ pendingCascade: { ...pc, cursor: pc.participants.length } });
     expect(lire().titre).toEqual([t('step.initiativeDeCombat')]);
+  });
+});
+
+describe('les décisions de route disent leur cause une fois (#7160)', () => {
+  const lignes = (pose: Partial<Jeu>) => {
+    const etat = { ...ouvrirLeBanc({ etat: { party: [heroDuDuel()] } }).getState(), ...pose };
+    return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'].flatMap((e) => (e.type === 'ligne' ? [e.texte] : []));
+  };
+
+  it('le départ de nuit et le budget épuisé, chacun sa phrase', () => {
+    for (const cause of ['nuit', 'budget'] as const) expect(lignes({ pendingDeparture: { mode: 'pied', cause, dawnAt: 0 } as never })).toEqual([t(`ecran.depart.${cause}`)]);
+  });
+
+  it('le bilan du Conseil de bord nomme chaque facteur du Moral une fois, son total au moins typographique', () => {
+    const fait = { genre: 'jauge', cible: 'navire-1', valeur: -16, total: -10, facteur: { nom: 'Maladie à bord' } };
+    const pendingCouncil = { phase: 'bilan', before: 6, results: [{ label: 'Maladie à bord', issue: [{ sorte: 'fait', fait }], tone: 'echec' }] };
+    expect(lignes({ pendingCouncil: pendingCouncil as never, vessel: { jauges: { [jaugeDuMoral(catalogueDuProcessus()).id]: { score: -10 } } } as never })).toEqual([
+      t('crew.moraleDelta', { delta: '−16', before: '6', after: '−10' }), 'Maladie à bord : −16 (Moral à −10)',
+    ]);
   });
 });
 

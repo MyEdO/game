@@ -6,7 +6,7 @@ import {
   cibleEtendueSchema,
   difficultySchema,
   ecartsDeCouverture,
-  enumNomme,
+  issueDuTestSchema,
   plageOuverteSchema,
   prixDuLivreSchema,
   sourceRefSchema,
@@ -35,9 +35,6 @@ const prixDOffreSchema = z
       });
     }
   });
-
-/** MDG 15 l.274-286 */
-export const issueDuTestSchema = enumNomme({ reussite: 'Succès', echec: 'Échec' });
 
 const champs = {
   /** MDG 15 l.436 */

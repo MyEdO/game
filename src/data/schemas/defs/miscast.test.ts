@@ -5,10 +5,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './miscast';
-import miscastJson from '../../miscast.json';
+import vivant from '../../miscast.json';
+import { versDisque } from '../grammaire/prose';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
+const miscastJson = versDisque(vivant);
 const SOURCE = { book: 'livre-de-base', page: 218, note: 'Tableau de la Colère des dieux, LDB 40 l.75' } as const;
 
 /** Le document, sa table de Colère réduite à UNE rangée dont les `ops` sont celles qu'on éprouve et à sa borne haute. */
@@ -64,6 +66,16 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
+  it('un État PORTÉ tient sa durée de l’op ou de la rangée (`duree`) ; sans aucune, il est REFUSÉ (CRB 070 l.196)', () => {
+    const portee = [{ op: 'condition', id: { id: 'aveugle' }, value: 1, carried: true }];
+    const [colere, ...lesAutres] = table(portee);
+    const [eprouvee, ...autres] = colere.entries;
+    const avecDuree = [{ ...colere, entries: [{ ...eprouvee, duree: { durationHours: { dice: { n: 1, sides: 10 } } } }, ...autres] }, ...lesAutres];
+    expect(parserSousCatalogue(schema, avecDuree, catalogueDuProcessus()).success).toBe(true);
+    expect(refus([colere])).toContain('exige une durée');
+    expect(refus([{ ...colere, entries: [{ ...eprouvee, ops: undefined, targetOps: portee }, ...autres] }])).toContain('exige une durée');
+  });
+
   it('une op inconnue du vocabulaire canonique est REFUSÉE en la nommant', () => {
     expect(refus(table([{ op: 'opInconnue', amount: 1 }]))).toContain('opInconnue');
   });
@@ -106,7 +118,7 @@ describe('miscast.json — gravité, remplacement et relance d’une table', () 
     const remplace = (tables: string[], quand: unknown = VDM) => refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables, quand } } : t));
     expect(refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables: ['miscast-mineure', 'miscast-majeure-vdm'], quand: VDM } }
       : t.id === 'miscast-majeure-vdm' ? { ...t, remplace: { tables: ['miscast-majeure', 'miscast-mineure-vdm'], quand: VDM } } : t))).toContain('elle se remplace elle-même');
-    expect(remplace(['inconnue'])).toContain('tables d’Incantations Imparfaites');
+    expect(remplace(['inconnue'])).toContain('tables d’Incantation Imparfaite');
     expect(remplace(['miscast-colere'])).toContain('ne se remplace pas');
     expect(remplace(['miscast-mineure'], { kind: 'flag', expr: 'x' })).toContain('n\'est pas évaluable au tirage');
   });

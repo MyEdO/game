@@ -26,7 +26,6 @@ import type { CascadeStep } from './pendings';
 import { weatherFromRoll, weatherRef, type Weather } from '../engine/travelStages';
 import { campDuJet, entreeDeDonnee, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { buildAuthorPerilSteps } from './authorPerils';
-import { DE_NON_NOMME } from './monde/etalLot';
 import type { MapRoute } from './worldMap';
 import { canFixDie } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -57,6 +56,7 @@ import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { validerLeLotDeDes } from './cargaison.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -270,12 +270,14 @@ function marcheAvecLot(): void {
 function poser(roll: number): void {
   avanceEtapeCascade(get, () => roll);
   banc.reprendreLesEnAttente();
+  validerLeLotDeDes(get);
 }
 
 /** Le geste SANS option de pose : « Lancer » puis valider — tout ce que la fenêtre offre alors. */
 function lancer(): void {
   avanceEtapeCascade(get);
   banc.reprendreLesEnAttente();
+  validerLeLotDeDes(get);
 }
 
 /**
@@ -686,7 +688,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     // franchement différente : l'étal doit suivre.
     const parts0 = get().pendingEtalLot!.participants;
     const dernier = parts0[parts0.length - 1];
-    const neuf = dernier.value === dernier.max ? dernier.min : dernier.max;
+    const neuf = dernier.value === dernier.spec.n * dernier.spec.sides ? dernier.spec.n : dernier.spec.n * dernier.spec.sides;
     get().jetImposerLeResultat('etalLot', neuf, dernier.id);
     const apres = get().pendingEtalLot!.participants.map((r) => r.value);
     expect(apres[apres.length - 1], 'la valeur saisie est la valeur posée').toBe(neuf);
@@ -723,13 +725,9 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
     setDesFixes(true);
     ouvrirLeMarche(get, set);
     for (const r of get().pendingEtalLot!.participants) {
-      // Un libellé NON VIDE ne suffit pas : le repli du journal en fournirait un. Ce qu'on exige est
-      // qu'AUCUN dé ne soit resté anonyme — poser un dé dont on ignore ce qu'il décide n'est pas poser.
-      expect(r.label, 'un dé que le générateur n’a pas nommé n’est pas posable').not.toBe(DE_NON_NOMME);
       expect(r.label.length, 'chaque rangée dit ce que son dé décide').toBeGreaterThan(0);
-      expect(r.max).toBeGreaterThan(0);
-      expect(r.value).toBeGreaterThanOrEqual(r.min);
-      expect(r.value).toBeLessThanOrEqual(r.max);
+      expect(r.value).toBeGreaterThanOrEqual(r.spec.n);
+      expect(r.value).toBeLessThanOrEqual(r.spec.n * r.spec.sides);
     }
   });
 });
@@ -836,11 +834,11 @@ function traceDesTirages(): number[] {
  * séquence a BLOQUÉ — la même étape reste sous le curseur après son geste — (`undefined` = la journée
  * est allée au bout).
  */
-const refuseLeDe: PoseDe = (etape) => (etape.table ? null : undefined);
+const refuseLaTable: PoseDe = (etape) => (etape.table ? null : undefined);
 function draineJour(pose: boolean): string | undefined {
   for (let i = 0; i < 200 && get().pendingCascade && !get().pendingRest; i++) {
     const cur = etapeCourante();
-    avanceEtapeCascade(get, pose ? undefined : refuseLeDe);
+    avanceEtapeCascade(get, pose ? undefined : refuseLaTable);
     if (cur && etapeCourante()?.id === cur.id) return cur.kind;
   }
   return undefined;

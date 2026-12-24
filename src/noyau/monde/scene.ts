@@ -18,6 +18,7 @@ import type {
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { MagicEnvironment } from '../../engine/magicEnvironment';
+import type { provenanceDeValeurSchema } from '../../data/schemas/grammaire/route';
 import type { Offre } from '../../data/schemas/grammaire/offre';
 import type { Id } from '../../data/schemas/grammaire/ref';
 // Les FORMES de la scène : le schéma zod (`data/schemas/grammaire/arete.ts`) les DÉCLARE — champs,
@@ -357,6 +358,9 @@ export interface Scene {
   lisiere?: { id: Id<'lisiere'> };
   /** Son environnement (`environnementDeSceneSchema`) ; absent = non spécifié. */
   environment?: EnvironnementDeScene;
+  /** Ses milieux, à la place de ceux de son lieu sur la carte (`milieuxDuPorteur`). CRB 115 l.292 */
+  milieux?: Id<'milieu'>[];
+  provenanceDesMilieux?: z.infer<typeof provenanceDeValeurSchema>;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };
   /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */

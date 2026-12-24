@@ -300,6 +300,7 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
       pratiquer(interlude.getState, HEROS, garanti(testDeGain(banc.getState(), membre(banc, HEROS)), HEROS, 'Revenus du héros').revenus.id);
       interlude.actions.jetLancer('activite');
       interlude.actions.jetValider('activite');
+      draineCascade(interlude.getState);
     });
     expect(vus.get(HEROS)?.[0], 'témoin : un gain').toBeGreaterThan(0);
     expect(interlude.getState().interlude?.perHero[HEROS].revenueBrass).toBe(vus.get(HEROS)?.[0]);

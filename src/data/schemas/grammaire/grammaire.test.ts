@@ -730,6 +730,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'characteristics.json · source',
     'factions.json · source',
     'milieux.json · source',
+    'terrains-d-election.json · source',
+    'miscast.json · source',
     'profils-de-voyage.json · source',
     'propulsions.json · source',
     'voies-de-deplacement.json · source',
@@ -792,6 +794,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // (« Apparence et personnalité », « Historique »).
     'pregens.json · desc',
     'pregens.json · source',
+    'options-de-creation.json · source',
     // #4898 — `especesCrb` naît adopté : chacune des espèces adresse son folio du CRB.
     'especesCrb.json · source',
     // #1657 — `stations` naît adopté : chacune des 5 présences porte le VERBATIM de la

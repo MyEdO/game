@@ -7,7 +7,6 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { listesDeSorts, refusDesSortsChoisis, sortsDisponibles, sortsDuPnj } from './sortsDuPnj';
 import { applyOps } from './ops';
 import { resoudreLeChoixDOp } from './opAChoix';
-import { makeRNG } from './dice';
 import { endOfRound } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -150,7 +149,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
   it('les sorts ouverts sont temporaires, cumulés avec les sorts connus, et bornés au Domaine désigné', () => {
     const c = pnj([]);
     c.spells = ['choc', 'cauteriser'];
-    const ctx = { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT };
+    const ctx = { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT };
     applyOps(c, [resoudreLeChoixDOp(choix, 'feu')], ctx);
     expect(sortsDisponibles(c, CAT)).toEqual(expect.arrayContaining(['choc', 'cauteriser', 'couronne-de-flammes']));
     expect(sortsDisponibles(c, CAT).filter((id) => id === 'cauteriser')).toHaveLength(1);
@@ -166,7 +165,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
   it('le Domaine du Trait octroyé survit à une sérialisation auprès d’un Trait natif', () => {
     const c = pnj([], [{ id: 'lanceur-de-sorts', arg: 'feu' }]);
     const ctx = {
-      rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1,
+      idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1,
       source: { kind: 'sort', id: 'allure-demoniaque' },
       catalogue: CAT,
     } as const;
@@ -188,7 +187,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
 
   it('un Domaine du Chaos désigne les sorts de son Dieu', () => {
     const c = pnj([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]);
-    const ctx = { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT };
+    const ctx = { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT };
     applyOps(c, [resoudreLeChoixDOp(choix, 'slaanesh')], ctx);
     expect(sortsDisponibles(c, CAT)).toEqual(chaosSpellsOf('slaanesh').filter((id) => !sortDeTest(id)?.ritual));
     expect(sortsDisponibles(c, CAT)).toEqual(expect.arrayContaining(['consentement', 'cacophonie-scabreuse', 'langue-aceree']));

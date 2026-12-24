@@ -101,12 +101,6 @@
     "ticket": "#1816"
   },
   {
-    "id": "5e/psychologie",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Psychologie",
-    "ticket": "#1816"
-  },
-  {
     "id": "5e/equipement",
     "type": "raw.manifest",
     "label": "Atlas RAW — Équipement, objets & encombrement",
@@ -116,6 +110,18 @@
     "id": "5e/tests",
     "type": "raw.manifest",
     "label": "Atlas RAW — Tests & Success Levels (SL)",
+    "ticket": "#1816"
+  },
+  {
+    "id": "5e/religion",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Religion (Prières, Bénédictions, Miracles)",
+    "ticket": "#1816"
+  },
+  {
+    "id": "5e/magie",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Magie (règles)",
     "ticket": "#1816"
   },
   {
@@ -379,5 +385,19 @@
     "label": "Bombes aériennes",
     "ticket": "#7421",
     "bloque": "Non joué : le largage de bombes depuis un appareil en vol (DPG 29 l.68-70)."
+  },
+  {
+    "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",
+    "type": "raw.manifest",
+    "label": "Suivre la réputation (Tracking Reputation)",
+    "ticket": "#7489",
+    "bloque": "Option de campagne, sans Test ni valeur (SWC 07 l.133-149) : la réputation positive est hors du plan. La mauvaise réputation d’un intrigant démasqué est l’effet durable `reputation-entachee` (HEPG 52 l.13)."
+  },
+  {
+    "id": "4e/intrigue#intrigue-et-commerce-intrigue-and-trade",
+    "type": "raw.manifest",
+    "label": "Intrigue et commerce (Intrigue and Trade)",
+    "ticket": "#7489",
+    "bloque": "Hors du plan : le marchandage et le négoce gardent leurs Tests (SWC 07 l.159-161)."
   }
 ]

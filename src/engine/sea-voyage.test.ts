@@ -26,7 +26,7 @@ import {
 import { cargoBasePrice, cargoTotalEnc, removeCargo } from './cargo';
 import type { RNG } from './dice';
 import { findTableEntry } from './tables';
-import { desDuTest, desEnSuite } from './dice.testkit';
+import { auxDes, desDuTest, desEnSuite } from './dice.testkit';
 import { lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -156,7 +156,7 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
     expect(overloadNominalMaxEnc(100, 'mer', cat)).toBe(nominal);
     expect(cargoOverload(nominal, 100, 'mer', cat).palierId).toBeNull();
     expect(cargoOverload(nominal + 1, 100, 'mer', cat).palierId).toBe('surcharge-de-test');
-    expect(rollCargoAvailability(salzenmund, 'bois-temoin', seq(4), cat)).toEqual({ d: 4, enc: disponible });
+    expect(rollCargoAvailability(salzenmund, 'bois-temoin', auxDes(seq(4)), cat)).toEqual({ d: 4, enc: disponible });
     expect(buySellerDR(false, true, cat)).toBe(dr);
     expect(cargoOverload(140, 100, 'mer', cat).canSail).toBe(appareil);
   }
@@ -225,29 +225,29 @@ describe('marché d’un port altéré (MDG 15 l.253, l.259, l.263)', () => {
 
 describe('commerce maritime (MDG 15 l.309-436)', () => {
   it('cargaison aléatoire par SAISON (l.402-418) : d100 50 → Laine au printemps, Vin en été', () => {
-    expect(rollRandomCargo('printemps', seq(50), cat).id).toBe('laine-temoin');
-    expect(rollRandomCargo('ete', seq(50), cat).id).toBe('vin-temoin');
+    expect(rollRandomCargo('printemps', auxDes(seq(50)), cat).id).toBe('laine-temoin');
+    expect(rollRandomCargo('ete', auxDes(seq(50)), cat).id).toBe('vin-temoin');
   });
 
   it('prix de base par saison ; le Vin roule 3d10 CO (l.429/436)', () => {
-    const ble = rollRandomCargo('printemps', seq(3), cat);
+    const ble = rollRandomCargo('printemps', auxDes(seq(3)), cat);
     expect(ble.id).toBe('cereales-temoin');
-    expect(cargoBasePrice(ble, 'printemps', desDuTest, cat)).toBe(2);
-    expect(cargoBasePrice(ble, 'automne', desDuTest, cat)).toBe(0.5);
-    const vin = rollRandomCargo('ete', seq(50), cat);
-    expect(cargoBasePrice(vin, 'ete', seq(4, 5, 6), cat)).toBe(15);
+    expect(cargoBasePrice(ble, 'printemps', auxDes(desDuTest), cat)).toBe(2);
+    expect(cargoBasePrice(ble, 'automne', auxDes(desDuTest), cat)).toBe(0.5);
+    const vin = rollRandomCargo('ete', auxDes(seq(50)), cat);
+    expect(cargoBasePrice(vin, 'ete', auxDes(seq(4, 5, 6)), cat)).toBe(15);
   });
 
   it('disponibilité (l.323-331) : (Taille + Richesse + Surplus) × 1d10 × 10 ; d10 = 1 → rien — exemple de Salzenmund (l.329-331)', () => {
-    expect(rollCargoAvailability(salzenmund, 'bois-temoin', seq(4), cat).enc).toBe(320); // (4+4) × 40
-    expect(rollCargoAvailability(salzenmund, 'luxe-temoin', seq(4), cat).enc).toBe(360); // (4+4+1) × 40
-    expect(rollCargoAvailability(salzenmund, 'bois-temoin', seq(1), cat).enc).toBe(0);
+    expect(rollCargoAvailability(salzenmund, 'bois-temoin', auxDes(seq(4)), cat).enc).toBe(320); // (4+4) × 40
+    expect(rollCargoAvailability(salzenmund, 'luxe-temoin', auxDes(seq(4)), cat).enc).toBe(360); // (4+4+1) × 40
+    expect(rollCargoAvailability(salzenmund, 'bois-temoin', auxDes(seq(1)), cat).enc).toBe(0);
   });
 
   it('marchand : 3d10+40, Négociateur sur deux 10 ; Marienburg/Lothern 3d10+55, un seul 10 suffit (l.337/349)', () => {
-    expect(rollMerchantSkill(false, seq(10, 10, 2), cat)).toEqual({ value: 62, negotiator: true });
-    expect(rollMerchantSkill(false, seq(10, 3, 2), cat)).toEqual({ value: 55, negotiator: false });
-    expect(rollMerchantSkill(true, seq(10, 3, 2), cat)).toEqual({ value: 70, negotiator: true });
+    expect(rollMerchantSkill(false, auxDes(seq(10, 10, 2)), cat)).toEqual({ value: 62, negotiator: true });
+    expect(rollMerchantSkill(false, auxDes(seq(10, 3, 2)), cat)).toEqual({ value: 55, negotiator: false });
+    expect(rollMerchantSkill(true, auxDes(seq(10, 3, 2)), cat)).toEqual({ value: 70, negotiator: true });
   });
 
   it('+DR du vendeur à l’achat : lot partiel +1, Surplus +1 (l.339-341)', () => {
