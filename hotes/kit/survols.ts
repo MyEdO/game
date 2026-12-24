@@ -23,7 +23,8 @@ export function poserLesInsecables(racine: ParentNode): void {
   }
 }
 
-/** Ce qui rend insécables les espaces d'une racine (`poserLesInsecables`), puis pose sa bulle sur chaque abréviation de `glossaire` (abréviation → son sens) dans les textes d'une racine. */
+/** Ce qui rend insécables les espaces d'une racine (`poserLesInsecables`), puis pose sa bulle sur chaque abréviation de `glossaire` (abréviation → son sens) dans les textes d'une racine ; un texte
+ *  posé à même une boîte flexible ou une grille y reste une seule pièce. */
 export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNode) => void {
   const abreviation = new RegExp(`(?<![\\p{L}\\d])(${Object.keys(glossaire).map((k) => k.replace('.', '\\.')).join('|')})(?![\\p{L}\\d])`, 'gu');
   const presente = new RegExp(abreviation.source, 'u');
@@ -46,13 +47,17 @@ export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNo
         fin = m.index! + m[0].length;
       }
       morceaux.append(n.nodeValue!.slice(fin));
-      n.replaceWith(morceaux);
+      if (/flex|grid/.test(getComputedStyle(n.parentElement!).display)) {
+        const texte = document.createElement('span');
+        texte.append(morceaux);
+        n.replaceWith(texte);
+      } else n.replaceWith(morceaux);
     }
   };
 }
 
-/** La bulle et l'aperçu de la page, posés par `installerLesSurvols`, et le rendu du texte d'un aperçu. */
-interface Survols { bulle: HTMLElement; apercu: HTMLElement; texte: (texte: string) => Node[] }
+/** La bulle et l'aperçu de la page, posés par `installerLesSurvols`, le rendu du texte d'un aperçu, et ce qu'ils qualifient, là où il était quand ils l'ont montré. */
+interface Survols { bulle: HTMLElement; apercu: HTMLElement; texte: (texte: string) => Node[]; montre?: { porteur: HTMLElement; ou: DOMRect } }
 
 function cacher({ bulle, apercu }: Survols) {
   bulle.hidden = true;
@@ -115,6 +120,7 @@ function montrer(survols: Survols, cible: EventTarget | null): boolean {
   const porteur = el?.closest<HTMLElement>('[data-apercu], [data-bulle]');
   cacher(survols);
   if (!porteur) return false;
+  survols.montre = { porteur, ou: porteur.getBoundingClientRect() };
   if (porteur.dataset.apercu && !porteur.matches(MONTREE)) {
     const a = JSON.parse(porteur.dataset.apercu) as Apercu;
     poserLApercu(survols, porteur, porteur.dataset.bulle ? { ...a, pied: porteur.dataset.bulle } : a);
@@ -176,7 +182,10 @@ export function installerLesSurvols(texte: (texte: string) => Node[]): void {
   const suiteDuToucher = brancherLeToucher(survols);
   document.addEventListener('mouseover', (ev) => montrer(survols, ev.target));
   document.addEventListener('focusin', (ev) => montrer(survols, ev.target));
-  document.addEventListener('scroll', cacherLesSurvols, true);
+  document.addEventListener('scroll', () => {
+    const { porteur, ou } = survols.montre ?? {}, la = porteur?.getBoundingClientRect();
+    if (la?.x !== ou?.x || la?.y !== ou?.y) cacherLesSurvols();
+  }, true);
   document.addEventListener('click', (ev) => {
     const suite = suiteDuToucher();
     if (suite === 'jouer' || !ev.detail) return cacherLesSurvols();

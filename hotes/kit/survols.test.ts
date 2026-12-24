@@ -142,6 +142,24 @@ describe('les survols du kit', () => {
     expect([...racine.querySelectorAll<HTMLElement>('abbr')].map((a) => [a.textContent, a.dataset.bulle])).toEqual([['BF', 'Bonus de Force'], ['Enc.', 'Encombrement']]);
   });
 
+  it('restent quand autre chose défile, se cachent quand ce qu’ils qualifient bouge', () => {
+    survoler('<span data-bulle="Bonus de Force">BF</span>');
+    const porteur = document.body.lastElementChild!.firstElementChild!;
+    document.dispatchEvent(new Event('scroll'));
+    expect(bulle.hidden).toBe(false);
+    porteur.getBoundingClientRect = () => new DOMRect(0, -40, 0, 0);
+    document.dispatchEvent(new Event('scroll'));
+    expect(bulle.hidden).toBe(true);
+  });
+
+  it('un texte glosé reste une seule pièce de la boîte flexible qui le porte', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = '<b style="display:flex"><i></i>900 CO chacun</b><p>900 CO chacun</p>';
+    document.body.append(racine);
+    gloserAvec({ CO: 'Couronnes d’or' })(racine);
+    expect([...racine.children].map((e) => [...e.childNodes].map((n) => n.textContent))).toEqual([['', '900\u00a0CO chacun'], ['900\u00a0', 'CO', ' chacun']]);
+  });
+
   it('la ponctuation haute et les guillemets d’un texte, d’une bulle et d’un aperçu ne quittent pas leur mot ; une saisie garde les siens', () => {
     const racine = document.createElement('div');
     racine.innerHTML = '<p>La « Gang » : 3 ; sinon ?</p><textarea>a : b</textarea>';
