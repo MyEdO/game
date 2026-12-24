@@ -457,7 +457,7 @@ export const DESIGNATIONS = {
   IdDeFormeConjuree: {
     mot: 'id de forme au choix',
     lire: (s) => ids(formesEnAttente(s)),
-    nom: (s) => (id) => { const forme = formesEnAttente(s).find((f) => f.id === id); return forme ? nomDeLEntree(forme.de)(s)(id) : null; },
+    nom: (s) => { const noms = new Map(formesEnAttente(s).map((f) => [f.id, nomDeLEntree(f.de)(s)(f.id)])); return (id) => noms.get(id) ?? null; },
   },
   IdDeChoixDeCibles: {
     mot: 'id de choix de cibles',

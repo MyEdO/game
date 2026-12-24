@@ -14,6 +14,7 @@ import { isNeutralized, spellActionValue, valeurNetteDeZone } from './monde/aiSp
 import { decayZones } from './monde/zones';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { spellAffinity } from './targetingModes';
+import { chebyshev } from '../engine/grid';
 import { isHelplessTarget } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cannotDefend, poserLEtat } from '../engine/conditions';
@@ -119,7 +120,7 @@ describe.each(COEURS)('téléportation (`teleport`), cœur %s', (coeur) => {
     finDeRound(banc);
     const a = relu(banc, 'a').pos!;
     expect([relu(banc, 'mage').pos, etats(banc, 'a'), etats(banc, 'b')]).toMatchObject([{ x: 12, y: 5 }, ['a-terre'], []]);
-    expect(Math.max(Math.abs(a.x - 12), Math.abs(a.y - 5))).toBe(1);
+    expect(chebyshev(a, { x: 12, y: 5 })).toBe(1);
   });
   it('au déplacement libre, `surLOccupant` rejette le corps qu’il recouvre, hors du sien : CRB 071 l.319', () => {
     const banc = combat(coeur, [pion('mage', 'heros', 5), pion('a', 'ennemi', 12), pion('b', 'ennemi', 14)]);

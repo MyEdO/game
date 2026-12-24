@@ -19,7 +19,9 @@ import type { ActiviteDuTest } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estUneAgglomeration } from '../engine/croissances';
 import { porteurDuFlow } from './compagnies';
-import { isIndoor, tileAt } from './monde/scene';
+import { inBattleId } from './monde/combatants';
+import { isIndoor } from './monde/scene';
+import { terrainSousLeCorps } from './monde/spawn';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
@@ -129,8 +131,8 @@ function placeDe(s: OuSeTientUnActeur, acteur: string | undefined, cat: Catalogu
   const ou = ouSeTient(s, ailleurs);
   const lieu = ou && 'lieu' in ou ? s.worldMap && placeById(s.worldMap, ou.lieu) : undefined;
   const scene = !ailleurs && !s.interlude && (s.battle || !ou || 'lieu' in ou) ? s.scene : undefined;
-  const pos = s.battle ? s.battle.combatants.find((c) => c.id === acteur)?.pos : s.partyPos;
-  const sol = scene && pos ? entreeDe('terrains', tileAt(scene, pos.x, pos.y, pos.z, cat), cat)?.milieux ?? [] : [];
+  const pos = s.battle ? inBattleId(s.battle, acteur)?.pos : s.partyPos;
+  const sol = scene && pos ? entreeDe('terrains', terrainSousLeCorps(scene, pos, cat), cat)?.milieux ?? [] : [];
   return { ou, lieu, scene, sol };
 }
 

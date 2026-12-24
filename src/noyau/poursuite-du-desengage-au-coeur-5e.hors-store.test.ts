@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { composer, livreAugmente, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
+import { chebyshev } from '../engine/grid';
 import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -189,7 +190,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
     try { jouer(); } finally { fin(); }
     return n;
   }
-  const ecart = (c: Champ, id: string): number => Math.max(Math.abs(c.ici(id).pos!.x - c.ici('p').pos!.x), Math.abs(c.ici(id).pos!.y - c.ici('p').pos!.y));
+  const ecart = (c: Champ, id: string): number => chebyshev(c.ici(id).pos!, c.ici('p').pos!);
   const etape = (c: Champ) => { const pc = c.banc.getState().pendingCascade; return pc?.participants[pc.cursor]; };
   const partir = (c: Champ, x = 27): void => { parMomentum(c); marcher(c, x); };
 

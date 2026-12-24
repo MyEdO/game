@@ -23,7 +23,6 @@ const EXCLUDED = (rel: string) => estFichierVitest(rel) || estKitDeTest(rel);
 const BASELINES: Record<string, number> = {
   // Le détecteur mesure aussi le foyer de la primitive.
   'src/noyau/monde/combatants.ts': 1,
-  'src/noyau/combat/recover.ts': 1,
 };
 
 function countsByFile(): Record<string, number> {
