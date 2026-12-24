@@ -11,6 +11,7 @@ import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import { hasCondition } from '../../engine/conditions';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { applyTriggeredEffects } from '../triggeredEffects';
 import { imposerLesD100 } from '../battleRng.testkit';
 import type { TriggeredEffect } from '../../engine/flowCore';
@@ -88,7 +89,7 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
   afterEach(() => { vi.restoreAllMocks(); });
 
   it('la ligne du bonus renvoie à la fiche du foyer de l’enjeu du Test', () => {
-    expect(surLeDRDuJeteur(BONUS).surLeDR).toEqual([expect.objectContaining({ dr: 2, ref: { category: 'etats', id: MARQUE } })]);
+    expect(surLeDRDuJeteur(BONUS, undefined, null, catalogueDuProcessus()).surLeDR).toEqual([expect.objectContaining({ dr: 2, ref: { category: 'etats', id: MARQUE } })]);
   });
 
   it('Test de scène (`openSkillTest`) : DR +1 et +2 accordés atteignent le DR exigé, branche réussite', () => {

@@ -2495,15 +2495,16 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération"  }, creature: { label: "créature" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, cercle: { label: "cercle d’invocation" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" } }),
   /** Le véhicule de l'auteur avance de son allure, le long de son cap (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`). SWC 05 l.101-105 */
   avancerLaCoque: nommerChamps(z.strictObject({ op: z.literal('avancerLaCoque') }), { op: { label: "opération" } }),
-  /** L'auteur change UNE chose à la conduite de son véhicule, parmi celles que l'op admet (`conduire`,
-   *  `noyau/conduiteDeCoque.ts`). SWC 05 l.105 */
+  /** L'auteur change à la conduite de son véhicule UNE chose parmi celles que l'op admet, ou, à `allure: 'changer'`, son cap et
+   *  son allure ensemble (`conduire`, `noyau/conduiteDeCoque.ts`). SWC 05 l.105-111 */
   conduire: nommerChamps(z.strictObject({
     op: z.literal('conduire'),
-    virage: z.literal(90).optional(),
-    allure: enumNomme({ accelerer: 'Accélérer' }).optional(),
+    virage: z.union([z.literal(90), z.literal(180)]).optional(),
+    allure: enumNomme({ accelerer: 'Accélérer', changer: 'La régler, en plus du cap' }).optional(),
     arret: z.literal(true).optional(),
-  }).refine((o) => o.virage !== undefined || o.allure !== undefined || !!o.arret, 'conduire : au moins un changement (« virage », « allure » ou « arret »)'),
-  { op: { label: "opération" }, virage: { label: "virage (degrés au plus)" }, allure: { label: "allure" }, arret: { label: "arrêt" } }),
+    ecart: z.literal(true).optional(),
+  }).refine((o) => o.virage !== undefined || o.allure !== undefined || !!o.arret || !!o.ecart, 'conduire : au moins un changement (« virage », « allure », « arret » ou « ecart »)'),
+  { op: { label: "opération" }, virage: { label: "virage (degrés au plus)" }, allure: { label: "allure" }, arret: { label: "arrêt" }, ecart: { label: "écart" } }),
   scheduleRespawn: nommerChamps(z.strictObject({
     op: z.literal('scheduleRespawn'),
     creature: ref(ouReserve(idDe('creature'), SELF_REF)),
@@ -3099,6 +3100,8 @@ const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par le walker de combat : un crochet d'`applyLeafOps` (`noyau/combatEffects.ts`), ou `runCombatFlow` pour la
    *  conduite d'un véhicule. */
   opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
+  /** De ces ops, celles que `runCombatFlow` ne lit qu'au premier niveau d'une feuille : une rangée de table ne les porte pas. */
+  opsDeConduite: { estNom: (op: string) => op === 'avancerLaCoque' || op === 'conduire', genre: 'une op de conduite d’un véhicule' },
   /** Jouée par le walker de combat (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. */
   poussees: { estNom: estNomDePoussee, genre: 'une poussée' },
   /** Mise en file par le walker de combat (`crochetDeTeleportation`), posée au tour du lanceur d'un sort ou de l'auteur
@@ -3123,6 +3126,7 @@ type NomsDesClasses = {
   attaquesGratuites: 'grantFreeAttack';
   marqueursDeCombat: NomDeMarqueurDeCombat;
   opsDuWalkerDeCombat: NomDOpDuWalkerDeCombat;
+  opsDeConduite: 'avancerLaCoque' | 'conduire';
   poussees: 'push';
   teleportations: 'teleport';
   rebonds: 'chain';
@@ -3208,13 +3212,14 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', att
  *  déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
  *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`, les témoins et les Groupes adverses que fige `figerLEvenement`. Les
  *  effets des manœuvres et des Domaines, joués hors de cette énumération, restent à la famille fermée. #5676 #5698 */
-export const REGIMES_DES_EFFETS_DECLENCHES = { 'testMod.groupesAdverses': 'admis', compagnonsTemoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
+export const REGIMES_DES_EFFETS_DECLENCHES = { 'testMod.groupesAdverses': 'admis', compagnonsTemoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', opsDeConduite: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
 
 /** Les régimes des effets d'une manœuvre : l'auteur peut y jeter le Test, y accorder des frappes (`FileDeFrappes`,
  *  `noyau/pendings.ts`), à chaque adversaire Engagé compris, s'y déplacer, et y poser une op de crochet. #7491 #7526 */
 const REGIMES_DE_MANOEUVRE = {
   jeteurDuTest: 'admis',
   opsDuWalkerDeCombat: 'admis',
+  opsDeConduite: 'admis',
   parAdversaireEngage: 'admis',
   attaquesGratuites: 'admis',
   teleportations: 'admis',
@@ -4298,6 +4303,7 @@ export const effectOnSchema = enumNomme({
   maitre: 'le propriétaire de la bête, où qu’il soit',
   temoins: 'les adversaires qui le voient',
   invocation: 'les créatures que le même sort a invoquées',
+  aBord: 'les autres occupants de son véhicule',
 });
 
 /** CIBLE(S) d'un effet déclenché : le porteur (`soi`), l'autre partie de l'événement (`victime` : la victime touchée,
@@ -4305,7 +4311,8 @@ export const effectOnSchema = enumNomme({
  *  Engagés (`engages`), le propriétaire vivant de la bête porteuse, même hors de combat (`maitre`, ADE3 70 l.49), les adversaires que le porteur EMPOIGNE actuellement (`empoigne`, = ses
  *  `grapplingWith` — la « victime absorbée » de l'Absorption pour la digestion/redirection), les adversaires qui le voient
  *  (`temoins`, ADE II 04 l.256), les créatures que le porteur
- *  a invoquées par le sort source de l'effet (`invocation`, LSS 55 l.49), ou —
+ *  a invoquées par le sort source de l'effet (`invocation`, LSS 55 l.49), ceux qui tiennent une station à bord du véhicule du
+ *  porteur, sauf lui et les bêtes qui le tirent (`aBord`, SWC 05 l.107), ou —
  *  géométrie — TOUS les combattants à `radiusMeters` d'un centre (l'arc d'Azyr :
  *  `{ near: 'victime', radiusMeters: 2 }`). Le centre lui-même et le porteur sont exclus, sauf
  *  `centreCompris` qui inclut le CENTRE seul : avec `near:'soi'` le centre est le porteur, avec
@@ -4737,7 +4744,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   fermerLeRachat: 'Fermer le Test pour s’en remettre',
   summon: 'Invoquer une créature',
   avancerLaCoque: 'Faire avancer son véhicule',
-  conduire: 'Conduire son véhicule (virage, allure, arrêt)',
+  conduire: 'Conduire son véhicule (virage, allure, écart, arrêt)',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',
   polymorph: 'Métamorphose en créature',

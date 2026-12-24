@@ -309,7 +309,7 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
   const lancee = !!coque?.conduite?.allure;
   const seConduit = (ops: readonly GameOp[]): boolean => {
     const conduites = ops.filter((o) => o.op === 'avancerLaCoque' || o.op === 'conduire');
-    return !conduites.length || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || (lancee && o.arret)))
+    return !conduites.length || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || o.ecart || (lancee && o.arret)))
       || (o.op === 'avancerLaCoque' && lancee && coque!.conduite!.avanceAuRound !== battle.round)));
   };
   const issues = issuesDuFlow({ kind: 'sequence', etapes: maneuverEffects(def).map((e) => e.flow) }, toutesLesBranches).map((i) => i.feuilles.flatMap((f) => f.effet.ops));

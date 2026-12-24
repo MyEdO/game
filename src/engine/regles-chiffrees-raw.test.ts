@@ -21,11 +21,11 @@ const CAT_5E: Catalogue = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
 
 const LIVRE: Required<TableDuCoeur> = {
   'conduite-de-coque': {
-    pas: { mod: 0, echelle: 'bande', seuil: 1, ref: 'SWC 05 l.31-43' },
-    trot: { mod: 0, echelle: 'bande', seuil: 5, ref: 'SWC 05 l.31-43' },
-    'petit-galop': { mod: 0, echelle: 'bande', seuil: 9, ref: 'SWC 05 l.31-43' },
-    galop: { mod: 0, echelle: 'bande', seuil: 13, ref: 'SWC 05 l.31-43' },
-    'ventre-a-terre': { mod: 0, echelle: 'bande', seuil: 17, ref: 'SWC 05 l.31-43' },
+    pas: { mod: 0, echelle: 'bande', seuil: 1, ref: 'SWC 05 l.31-45' },
+    trot: { mod: -1, echelle: 'dr', seuil: 5, ref: 'SWC 05 l.31-45' },
+    'petit-galop': { mod: -2, echelle: 'dr', seuil: 9, ref: 'SWC 05 l.31-45' },
+    galop: { mod: -3, echelle: 'dr', seuil: 13, ref: 'SWC 05 l.31-45' },
+    'ventre-a-terre': { mod: -4, echelle: 'dr', seuil: 17, ref: 'SWC 05 l.31-45' },
   },
   'lieu-de-l-entretien-du-navire': {
     'en-mer': { mod: -20, ref: 'MDG 15 l.302-306' },

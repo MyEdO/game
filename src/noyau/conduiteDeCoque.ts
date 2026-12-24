@@ -1,33 +1,40 @@
 /**
  * LA CONDUITE D'UN VÉHICULE ATTELÉ en combat : sa coque garde cap et allure d'un Tour à l'autre (`Combatant.conduite`),
  * avance par le geste de qui le conduit (op `avancerLaCoque`) ou d'office au franchissement du Round
- * (`avancerLesCoquesLancees`), et reçoit de lui un virage, une accélération ou l'arrêt (op `conduire`). Le déplacement et
- * le virage sont ceux du navire posé (`avancerLeNavire`, `virerLeNavire`, `shipManeuver.ts`). SWC 05 l.31-43, l.101-105,
+ * (`avancerLesCoquesLancees`), et reçoit de lui un virage, une allure, un écart ou l'arrêt (op `conduire`). Le déplacement et
+ * le virage sont ceux du navire posé (`avancerLeNavire`, `virerLeNavire`, `shipManeuver.ts`). SWC 05 l.31-43, l.101-111,
  * l.161 ; #7491
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isOutOfAction } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
+import { nomDe } from '../engine/nom';
 import { effectiveMovement } from '../engine/encumbrance';
 import { casesDansLaPortee } from '../engine/grid';
 import type { GameOp } from '../engine/ops';
 import { rangeesDeRegle } from '../engine/reglesChiffrees';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import type { Combatant } from '../engine/types';
-import { echelleDe } from '../geometry/grid';
-import { DIR8_ORDER, rotateDir8 } from '../geometry/dir8';
+import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
+import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../geometry/dir8';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
+import { bus, EVT } from './bus';
+import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
+import { footprintN } from './monde/footprint';
+import type { Pt } from './monde/path';
+import type { Scene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { capEnCombat } from './planDeNavire';
 import { pushChoice, surfaceOf } from './rollSeam';
-import { viragesAdmis } from './shipManeuver';
+import { refuserGeste } from './refusVisible';
+import { laCoqueTient, porterLaCoque, viragesAdmis } from './shipManeuver';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** L'attelage en ligne de `coque` : toutes les bêtes qui y tiennent la station d'une de ses propulsions par des bêtes, en
@@ -85,55 +92,89 @@ export function avancerLesCoquesLancees(get: Get, set: Set): void {
   }
 }
 
-/** Ce qu'un conducteur change, en clé d'option : l'allure voulue, 0 pour l'arrêt, ou le virage en crans d'octant signés. */
-type Changement = `${'allure' | 'virage'}:${number}`;
+/** Ce qu'un conducteur change, en clé d'option : l'allure voulue, 0 pour l'arrêt, le virage en crans d'octant signés, ou le
+ *  bord où il s'écarte, 1 à tribord et -1 à bâbord. */
+type Changement = `${'allure' | 'virage' | 'ecart'}:${number}`;
+type Option = { key: Changement; label: PlayerText };
 const ARRET: Changement = 'allure:0';
 
-/** Les changements que l'op `conduire` ouvre au conducteur de `coque` : les bandes au-dessus
- *  de son allure jusqu'au maximum de l'attelage, les virages admis par sa pose (`viragesAdmis`), l'arrêt d'un véhicule lancé. */
-function changementsOuverts(get: Get, coque: Combatant, op: Extract<GameOp, { op: 'conduire' }>): { key: Changement; label: PlayerText }[] {
-  const etat = get(), cat = etat.catalogue, battle = garanti(etat.battle, coque.id, 'combat du véhicule conduit');
-  const allure = coque.conduite?.allure ?? 0, maximum = allureMaximale(battle, coque, cat), cap = capEnCombat(etat, coque.id);
-  if (!maximum) return [];
-  const bandes = op.allure ? rangeesDeRegle('conduite-de-coque', cat).map((r, i, toutes) => ({
-    label: r.label, des: garanti(r.seuil, r.id, 'seuil de la bande d’allure'), haut: Math.min(maximum, (toutes[i + 1]?.seuil ?? Infinity) - 1),
-  })).filter((b) => b.des <= maximum && b.haut > allure) : [];
-  const degres = (n: number): number => Math.abs(n) * 360 / DIR8_ORDER.length;
-  const virages = cap && op.virage ? viragesAdmis(etat.scene, coque.id, cat).filter((n) => n !== 0 && degres(n) <= op.virage!) : [];
-  return [
-    ...bandes.map((b) => ({ key: `allure:${b.haut}` as const, label: t('opt.conduite.accelerer', { bande: b.label, distance: t('distance.metres', { m: METRES_PAR_POINT_DE_MOUVEMENT * b.haut }) }) })),
-    ...virages.map((n) => ({ key: `virage:${n}` as const, label: t('opt.conduite.virage', { n: degres(n), cap: t(`incantation.direction.${rotateDir8(cap!, n)}`) }) })),
-    ...(op.arret && allure > 0 ? [{ key: ARRET, label: t('opt.conduite.arret') }] : []),
-  ];
+/** Où l'écart à `bord` mène `coque`, au cap `cap` : une largeur de son empreinte sur le côté, son cap gardé (`maison`). SWC 05 l.111 */
+function arriveeDeLEcart(scene: Scene, coque: Combatant, cap: Dir8, bord: number, cat: Catalogue): Pt {
+  const { gx, gy } = DIR8_DELTA[rotateDir8(cap, 2 * bord)], { x, y } = garanti(coque.pos, coque.id, 'case de la coque');
+  const largeur = footprintN(coque, cat) / (scene.deplacement === 'libre' ? Math.hypot(gx, gy) : 1);
+  return { x: x + gx * largeur, y: y + gy * largeur };
 }
 
-/** Applique `changement` à `coque`. SWC 05 l.105 */
+/** Les choix que l'op `conduire` ouvre au conducteur de `coque`, chacun par ses options, la première gardant ce qui est quand
+ *  l'allure se règle en plus du cap (`changer`) : les bandes jusqu'au maximum de l'attelage, au-dessus de son allure pour
+ *  `accelerer`, les virages admis par sa pose (`viragesAdmis`), les écarts où elle tient (`laCoqueTient`), l'arrêt d'un
+ *  véhicule lancé. SWC 05 l.105-111 */
+function choixOuverts(get: Get, coque: Combatant, op: Extract<GameOp, { op: 'conduire' }>): Option[][] {
+  const etat = get(), cat = etat.catalogue, battle = garanti(etat.battle, coque.id, 'combat du véhicule conduit');
+  const allure = coque.conduite?.allure ?? 0, maximum = allureMaximale(battle, coque, cat), cap = capEnCombat(etat, coque.id), { scene } = etat;
+  if (!maximum || !cap || !scene) return [];
+  const aLAllure = op.allure === 'changer' ? (haut: number) => haut !== allure : (haut: number) => haut > allure;
+  const bandes = op.allure ? rangeesDeRegle('conduite-de-coque', cat).map((r, i, toutes) => ({
+    label: r.label, des: garanti(r.seuil, r.id, 'seuil de la bande d’allure'), haut: Math.min(maximum, (toutes[i + 1]?.seuil ?? Infinity) - 1),
+  })).filter((b) => b.des <= maximum && aLAllure(b.haut)) : [];
+  const degres = (n: number): number => Math.abs(n) * 360 / DIR8_ORDER.length;
+  const virages = op.virage ? viragesAdmis(scene, coque.id, cat, op.virage * DIR8_ORDER.length / 360).filter((n) => n !== 0 && n > -DIR8_ORDER.length / 2) : [];
+  const de = garanti(coque.pos, coque.id, 'case de la coque');
+  const ecarts = op.ecart ? [-1, 1].filter((bord) => laCoqueTient(scene, battle, coque, de, arriveeDeLEcart(scene, coque, cap, bord, cat), cat)) : [];
+  const versLe = (n: number): PlayerText => t(`incantation.direction.${rotateDir8(cap, n)}`);
+  const duCap: Option[] = [
+    ...virages.map((n) => ({ key: `virage:${n}` as const, label: t('opt.conduite.virage', { n: degres(n), cap: versLe(n) }) })),
+    ...ecarts.map((n) => ({ key: `ecart:${n}` as const, label: t('opt.conduite.ecart', { distance: t('distance.metres', { m: footprintN(coque, cat) * sceneMetresPerTile(scene) }), cap: versLe(2 * n) }) })),
+  ];
+  const deLAllure: Option[] = bandes.map((b) => ({ key: `allure:${b.haut}` as const, label: t('opt.conduite.accelerer', { bande: b.label, distance: t('distance.metres', { m: METRES_PAR_POINT_DE_MOUVEMENT * b.haut }) }) }));
+  const arret: Option[] = op.arret && allure > 0 ? [{ key: ARRET, label: t('opt.conduite.arret') }] : [];
+  if (op.allure !== 'changer') return [[...deLAllure, ...duCap, ...arret]].filter((c) => c.length);
+  return [
+    [{ key: 'virage:0' as const, label: t('opt.conduite.garderLeCap', { cap: versLe(0) }) }, ...duCap],
+    [{ key: `allure:${allure}` as const, label: t('opt.conduite.garderLAllure') }, ...deLAllure, ...arret],
+  ].filter((c) => c.length > 1);
+}
+
+/** Applique `changement` à `coque`. SWC 05 l.105-111 */
 function changer(get: Get, set: Set, coque: Combatant, changement: Changement): void {
-  const [quoi, valeur] = changement.split(':');
-  if (quoi === 'virage') return get().virerLeNavire(coque.id, Number(valeur));
-  coque.conduite = { ...coque.conduite, allure: Number(valeur) };
+  const [quoi, valeur] = changement.split(':'), n = Number(valeur);
+  if (quoi === 'allure') coque.conduite = { ...coque.conduite, allure: n };
+  else if (n && quoi === 'virage') get().virerLeNavire(coque.id, n);
+  else if (n) secarter(get, set, coque, n);
   set(touchActors(get()));
 }
 
-/** `conducteur` change une chose à la conduite de son véhicule (op `conduire`) : à une étape quand plusieurs s'ouvrent à un
- *  porteur surfacé (`surfaceOf`), et rend `true`, la suite attendant son choix ; d'office sinon, l'arrêt d'abord.
- *  SWC 05 l.105 */
+/** `coque` s'écarte à `bord` (`arriveeDeLEcart`), tant que la place est libre. SWC 05 l.111 */
+function secarter(get: Get, set: Set, coque: Combatant, bord: number): void {
+  const etat = get(), { catalogue: cat } = etat;
+  const scene = garanti(etat.scene, coque.id, 'scène du véhicule conduit'), cap = garanti(capEnCombat(etat, coque.id), coque.id, 'cap du véhicule conduit');
+  if (!porterLaCoque(get, set, coque.id, { pos: arriveeDeLEcart(scene, coque, cap, bord, cat), facing: cap })) return void refuserGeste(get, set, { motif: 'formationBloquee' });
+  journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: coque.id, nom: nomDe(coque) }, { verbe: 'secarter', cases: footprintN(coque, cat), ...echelleDuFait(scene), cap: rotateDir8(cap, 2 * bord) })] });
+  bus.emit(EVT.SCENE_DIRTY);
+}
+
+/** `conducteur` change la conduite de son véhicule (op `conduire`), une étape par choix ouvert (`choixOuverts`) à un porteur
+ *  surfacé (`surfaceOf`), et rend `true`, la suite attendant le dernier ; d'office sinon, ou sans alternative, l'arrêt
+ *  d'abord. SWC 05 l.105-111 */
 export function conduire(get: Get, set: Set, conducteur: Combatant, op: Extract<GameOp, { op: 'conduire' }>): boolean {
   const { battle, catalogue: cat } = get();
   const coque = battle && vehiculeDeBord(battle.combatants, conducteur, cat);
-  const ouverts = coque ? changementsOuverts(get, coque, op) : [];
-  if (!coque || !ouverts.length) return false;
-  const dOffice = ouverts.find((o) => o.key === ARRET) ?? ouverts[0];
-  if (ouverts.length === 1 || !surfaceOf(get, conducteur.id)) {
-    changer(get, set, coque, dOffice.key);
-    return false;
+  if (!coque) return false;
+  let attend = false;
+  for (const options of choixOuverts(get, coque, op)) {
+    const dOffice = options.find((o) => o.key === ARRET) ?? options[0];
+    if (options.length === 1 || !surfaceOf(get, conducteur.id)) {
+      changer(get, set, coque, dOffice.key);
+      continue;
+    }
+    attend = true;
+    pushChoice(set, (i) => ({
+      id: `conduite-${conducteur.id}-${i}`, kind: 'conduite', actorId: conducteur.id, icon: 'voyage/fer-a-cheval',
+      label: dataLabel(coque.label), options, defaultChoice: dOffice.key,
+      stakeRule: { category: 'regles', id: 'conduite-de-coque' }, meta: { differeLaSuite: true },
+    }));
   }
-  pushChoice(set, (i) => ({
-    id: `conduite-${conducteur.id}-${i}`, kind: 'conduite', actorId: conducteur.id, icon: 'voyage/fer-a-cheval',
-    label: dataLabel(coque.label), options: ouverts, defaultChoice: dOffice.key,
-    stakeRule: { category: 'regles', id: 'conduite-de-coque' }, meta: { differeLaSuite: true },
-  }));
-  return true;
+  return attend;
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

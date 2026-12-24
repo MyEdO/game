@@ -8,9 +8,11 @@
  *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`), effet d'une manœuvre (`poursuivreLesFrappes`, #7491) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
- *  - `summon`, `scheduleRespawn`, `avancerLaCoque`, `conduire`, `incantationImparfaite`, `lierLaBete`, `naitreLeFamilier`, `desapprendreLeTrait` (`opsDuWalkerDeCombat`, #5698, #7465, #7491) : sort, effet déclenché d'une source que
+ *  - `summon`, `scheduleRespawn`, `incantationImparfaite`, `lierLaBete`, `naitreLeFamilier`, `desapprendreLeTrait` (`opsDuWalkerDeCombat`, #5698, #7465) : sort, effet déclenché d'une source que
  *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés hors du combat, et manœuvre sur
  *    soi (`resolveManeuver`), et la rangée d'une table de `tables.json`, que seul l'un d'eux tire ;
+ *  - `avancerLaCoque`, `conduire` (`opsDeConduite`, #7491) : les mêmes, moins la rangée de table, `runCombatFlow` ne les lisant
+ *    qu'au premier niveau d'une feuille ;
  *  - `push` (`poussees`, #5698) : les mêmes, moins la manœuvre ;
  *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée, et
  *    effet d'une manœuvre, dont le tour de l'auteur fait de même (#7491) ;
@@ -135,7 +137,8 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
     ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'effet déclenché d’une Manœuvre', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE, AVANCE, CONDUITE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre', 'rangée `ops` de `tables.json`'] as Conteneur[] })),
+  ...[INVOCATION, RECONSTITUTION, IMPARFAITE, LIEN, NAISSANCE, DESAPPRENTISSAGE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre', 'rangée `ops` de `tables.json`'] as Conteneur[] })),
+  ...[AVANCE, CONDUITE].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)', 'effet déclenché d’une Manœuvre'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
@@ -175,6 +178,7 @@ describe('#5676 — une op à crochet n’est exprimable que là où son exécut
     expect(fautes(effectSchema, feuille([{ op: 'breakBlade' }], 'groupe'))).toContain('ops.0.op « breakBlade » est une op interne au combat : ce conteneur ne la joue pas.');
     expect(fautes(flowSchema, effet([POUSSEE]))).toContain('effet.ops.0.op « push » est une poussée : ce conteneur ne la joue pas.');
     expect(fautes(flowSchema, effet([INVOCATION]))).toContain('effet.ops.0.op « summon » est une op du walker de combat : ce conteneur ne la joue pas.');
+    expect(fautes(rangee, { min: 1, max: 10, ops: [CONDUITE] })).toContain('ops.0.op « conduire » est une op de conduite d’un véhicule : ce conteneur ne la joue pas.');
     expect(fautes(champ('traits.json', 'effects'), declenche([TELEPORTATION]))).toContain('0.flow.effet.ops.0.op « teleport » est une téléportation : ce conteneur ne la joue pas.');
     expect(fautes(champ('traits.json', 'effects'), declenche([REBOND]))).toContain('0.flow.effet.ops.0.op « chain » est un rebond de Projectile magique : ce conteneur ne la joue pas.');
   });

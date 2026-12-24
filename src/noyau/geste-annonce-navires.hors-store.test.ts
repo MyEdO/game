@@ -40,9 +40,9 @@ const catalogue = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'vehicles.json': [
-    { ...vehiculeDuLivreDeTest(NAVIRE), ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] },
+    { ...vehiculeDuLivreDeTest(NAVIRE), manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] },
     { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'fluvial' } }],
-      ship: { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }] },
+      manoeuvre: 0, ship: { crew: 1, lengthM: 5, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }] },
   ],
   'stakes.json': ['fleuve-navigation', 'fleuve-peril-detection', 'fleuve-preserver-greement'].map((id) => ({ id, type: 'stakes' as const, cascade: 'voyage' as const, label: id, template: 'Enjeu de fixture.', form: 'descripteur' as const, source: SOURCE })),
   'etats.json': [{ id: 'hors-de-controle', type: 'etats', label: 'Hors de contrôle (fixture)', marqueCouleur: '#6a6a90', source: SOURCE }],

@@ -11613,7 +11613,7 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
     // déclaration, et l'étape sort mintée du socle.
     const ft = testFor(craintifs[0]);
     pushCombatStep(set, (index) => simpleBatchTestStep(
-      craintifs.map((d) => d.c), ft, branches, EMPTY_FLOW, `approach-fear-${cle}-${index}`, conditionsTenues(get()), opsCtx,
+      craintifs.map((d) => d.c), ft, branches, EMPTY_FLOW, `approach-fear-${cle}-${index}`, conditionsTenues(get()), opsCtx, get().battle,
     ));
   }
   for (const d of dues) {

@@ -231,7 +231,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     baseM: baseApresAvarie,
     propulsionBloquee: avarie.bloque,
     facteurDeVitesse,
-    manoeuvre: (vd?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship.critEntriesSuffered, 'manoeuvre', cat), // MDG 13 l.754
+    manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship.critEntriesSuffered, 'manoeuvre', cat), // MDG 13 l.754
     // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
     // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
     // jamais dans openCrewTestPending, pour ne pas double-compter.
@@ -314,10 +314,10 @@ const VIRAGE_MAXIMAL = 2;
 
 /** Les virages qu'admet la pose du navire `id` de `scene`, en crans d'octant signés (> 0 tribord) : un pas parmi les
  *  caps de sa pose, les cardinaux d'un navire posé par ses ponts (`CAPS_DES_PONTS`), les huit d'une coque en jeton,
- *  jusqu'à `VIRAGE_MAXIMAL`. PUR. */
-export function viragesAdmis(scene: Scene | null | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): readonly number[] {
+ *  jusqu'à `maximum`. PUR. */
+export function viragesAdmis(scene: Scene | null | undefined, id: string, cat: Catalogue = catalogueDuProcessus(), maximum = VIRAGE_MAXIMAL): readonly number[] {
   const pas = estPoseParSesPonts(scene, id, cat) ? DIR8_ORDER.length / CAPS_DES_PONTS.length : 1;
-  return Array.from({ length: (2 * VIRAGE_MAXIMAL) / pas + 1 }, (_, i) => i * pas - VIRAGE_MAXIMAL);
+  return Array.from({ length: (2 * maximum) / pas + 1 }, (_, i) => i * pas - maximum);
 }
 
 /** Porte le navire posé `id` à la pose `vers` (`deplacerLeNavire`) et, avec lui, le groupe posé sur ses ponts (`partyPos`)
@@ -364,7 +364,7 @@ const sansLaCoque = (scene: Scene, id: string): Scene =>
 const gensDeLaCoque = (combatants: readonly Combatant[], id: string, cat: Catalogue): Combatant[] =>
   combatants.filter((c) => vehiculeDeBord(combatants, c, cat)?.id === id);
 
-/** La coque terrestre `hull` va-t-elle d'un pas de `de` à `vers` : chaque case de son empreinte passe à pied à la suivante
+/** La coque terrestre `hull` va-t-elle en ligne droite de `de` à `vers` : à chaque pas, chaque case de son empreinte passe à pied à la suivante
  *  (`walkNeighbors`), qu'aucun combattant hors d'elle et de ses gens ne tient ; au déplacement libre, son corps y glisse droit,
  *  sans rien heurter (`MarcheDansLEspace.glisser`). SWC 05 ; #7491 */
 export function laCoqueTient(scene: Scene, battle: Pick<BattleState, 'combatants'>, hull: Combatant, de: Pt, vers: Pt, cat: Catalogue): boolean {
@@ -375,8 +375,9 @@ export function laCoqueTient(scene: Scene, battle: Pick<BattleState, 'combatants
     const marche = espaceDeLaScene(libre, cat).pour(rayonDuCorps(hull, sceneMetresPerTile(scene), cat));
     return marche.glisser({ ...de, z }, vers, corpsEnPlace(libre, battle.combatants, autre, cat)).heurte === null;
   }
-  const prises = casesTenues(battle.combatants, autre), [dx, dy] = [vers.x - de.x, vers.y - de.y];
-  return footprintTiles(de, footprintN(hull, cat)).every(({ x, y }) =>
+  const prises = casesTenues(battle.combatants, autre), pas = Math.max(Math.abs(vers.x - de.x), Math.abs(vers.y - de.y));
+  const [dx, dy] = [(vers.x - de.x) / pas, (vers.y - de.y) / pas];
+  return Array.from({ length: pas }, (_, i) => footprintTiles({ x: de.x + i * dx, y: de.y + i * dy }, footprintN(hull, cat))).flat().every(({ x, y }) =>
     !prises.has(tileKey(x + dx, y + dy, z)) && walkNeighbors(libre, z ? { x, y, z } : { x, y }, cat).some((v) => v.x === x + dx && v.y === y + dy && (v.z ?? 0) === z));
 }
 

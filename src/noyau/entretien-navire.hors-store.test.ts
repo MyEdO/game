@@ -102,7 +102,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
     'vehicles.json': [...fond['vehicles.json'], {
       id: NAVIRE, type: 'vehicles', label: 'Navire d’essai', source: SOURCE_D_ESSAI,
       hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule' }, voies: [{ voie: { id: 'maritime' } }],
-      ship: { crew: 15, manoeuvre: 0, lengthM: 25, capacity: 120, traits: [] }, propulsions: [{ propulsion: { id: 'voile' }, m: 5, crew: 8, spec: 'cogue' }],
+      manoeuvre: 0, ship: { crew: 15, lengthM: 25, capacity: 120, traits: [] }, propulsions: [{ propulsion: { id: 'voile' }, m: 5, crew: 8, spec: 'cogue' }],
     }],
     'naval-ports.json': [...fond['naval-ports.json'], {
       id: PORT, type: 'naval-ports', label: 'Port d’essai', source: SOURCE_D_ESSAI,

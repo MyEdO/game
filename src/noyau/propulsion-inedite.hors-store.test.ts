@@ -56,17 +56,17 @@ const CAT = (() => {
     'vehicles.json': [...base['vehicles.json']!, {
       ...vehiculeDuLivreDeTest(NACELLE), voies: [{ voie: { id: CANAL }, m: 7 }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+      manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: CERF_VOLANT }, m: 5, crew: 2 }, { propulsion: { id: PEDALES }, m: 4, crew: 1 }],
     }, {
       ...vehiculeDuLivreDeTest(PIROGUE), voies: [{ voie: { id: RIVIERE } }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+      manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: CERF_VOLANT }, m: 5, crew: 2 }, { propulsion: { id: PEDALES }, m: 4, crew: 1 }],
     }, {
       ...vehiculeDuLivreDeTest(VAPORETTO), voies: [{ voie: { id: CANAL } }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
-      ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+      manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: CHAUDIERE }, m: 5, crew: 2 }],
     }],
   } as never);

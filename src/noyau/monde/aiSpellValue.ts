@@ -77,7 +77,7 @@ import { prixSurLElan } from '../../engine/creatureAttacks';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatConditionCtx } from '../combat/flowEval';
 import { adversairesEngages } from '../combat/surnombre';
-import { vehiculeDeBord } from './shipPostes';
+import { bordDe } from './shipPostes';
 import { combatTestPenalty, etatExige, isOutOfAction } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
 import { RefIrresoluble, spawnEnemy } from './spawn';
@@ -433,8 +433,7 @@ interface OpAttendue { op: GameOp; sujet: Combatant; cible: Combatant; defavorab
  *  chacun du bord de l'auteur, à la meilleure arme de mêlée tenue ou à celle du catalogue ; sur le jet de l'auteur, la
  *  touche est acquise. Une riposte (`sujet` autre que l'auteur, hors `frappeurs`) compte en moins. SWC 05 ; HEP 30 ; TOS 29 */
 function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur: Combatant, { sujet, cible }: Pick<OpAttendue, 'sujet' | 'cible'>, combatants: readonly Combatant[], cat: Catalogue): number {
-  const bord = op.frappeurs && vehiculeDeBord(combatants, auteur, cat);
-  const frappeurs = op.frappeurs ? combatants.filter((c) => bord && !isOutOfAction(c, cat) && vehiculeDeBord(combatants, c, cat)?.id === bord.id) : [sujet];
+  const frappeurs = op.frappeurs ? (bordDe(combatants, auteur, cat)?.gens ?? []).filter((c) => !isOutOfAction(c, cat)) : [sujet];
   const riposte = !op.frappeurs && sujet.id !== auteur.id;
   const vise = riposte ? auteur : cible;
   if (!effectivelyHostile(auteur, riposte ? sujet : cible)) return 0;

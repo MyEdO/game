@@ -85,7 +85,7 @@ const doc = document(
     enc: z.number().nullable().optional(),
     /** Chargement (EDOC 07 l.231-243) — Points d'Enc que la section bagages contient, véhicules terrestres
      *  uniquement. Champ parallèle à `ship.capacity` (même concept, facette `ship` inadaptée : ses autres
-     *  champs — crew/manoeuvre/lengthM naval — n'ont pas d'équivalent EDOC pour un attelage terrestre). */
+     *  champs — crew/lengthM naval — n'ont pas d'équivalent EDOC pour un attelage terrestre). */
     chargement: z.number().optional(),
     /** Disponibilité : LDB 70 l.7-14 ; MSRC 07 l.172-178. */
     purchase: nommerChamps(z.strictObject({
@@ -106,6 +106,8 @@ const doc = document(
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
+    /** MDG 12 l.50 ; SWC 05 l.45 */
+    manoeuvre: z.number().int().optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
@@ -118,7 +120,6 @@ const doc = document(
     /** Facette NAVIRE (profil naval MDG 12). */
     ship: nommerChamps(z.strictObject({
       crew: z.number(),
-      manoeuvre: z.number(),
       /** Longueur de coque en mètres. ENTIER ≥ 1 : c'est le domaine de la colonne « Taille » du
        *  tableau standard (MDG 12 l.122-129, bandes d'entiers contiguës depuis 1 m), que
        *  `shipSizeOfLength` (`src/engine/shipBuild.ts`) lit — une longueur hors domaine n'a pas de
@@ -127,7 +128,7 @@ const doc = document(
       lengthM: z.number().int().min(1),
       capacity: z.number(),
       traits: z.array(navalTraitRefSchema),
-    }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" } }).optional(),
+    }), { crew: { label: "équipage" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du
      *  plan des scènes (`sceneMetresPerTile`), la proue à gauche, tribord en haut (`MOTS_DES_PONTS`,
      *  `grammaire/carte-ascii.ts`). La seule source de la forme des ponts : le plan de jeu
@@ -159,11 +160,12 @@ const doc = document(
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
+    manoeuvre: { label: 'Manœuvrabilité', hint: 'Le DR du véhicule aux Tests de qui le manœuvre ; exigé d’un navire' },
     hull: {
       label: 'Facette Coque',
       hint: 'Profil à PV de la coque : Endurance et Blessures, emprise et couvert',
     },
-    ship: { label: 'Facette Navire', hint: 'Équipage, manœuvrabilité, longueur et capacité du profil naval' },
+    ship: { label: 'Facette Navire', hint: 'Équipage, longueur et capacité du profil naval' },
     ponts: { label: 'Ponts', hint: 'Les cartes box-drawing des ponts, du plus bas au plus haut, puis la hauteur au-dessus de la flottaison de chaque glyphe de case' },
     dessins: {
       label: 'Dessins de la coque',
@@ -184,7 +186,7 @@ const doc = document(
     /** MDG 12 l.131, l.195-199, l.311 */
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.superRefine((v, ctx) => {
-        const { id, ship: navire, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
+        const { id, ship: navire, manoeuvre, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; manoeuvre?: number; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
         if (amenagement && !ponts) ctx.addIssue({ code: 'custom', path: ['amenagement'], message: `${id} : un aménagement sans ponts` });
         else if (amenagement && ponts)
           for (const { chemin, message } of fautesDeLAmenagement(amenagement, ponts)) ctx.addIssue({ code: 'custom', path: ['amenagement', ...chemin], message: `${id} : ${message}` });
@@ -199,6 +201,7 @@ const doc = document(
         }
         refuserLesVues({ id, vues, sommetDesVues }, hull?.footprint ?? 1, ctx);
         if (navire && !propulsions) ctx.addIssue({ code: 'custom', path: ['propulsions'], message: `${id} : navire sans propulsion` });
+        if (navire && manoeuvre === undefined) ctx.addIssue({ code: 'custom', path: ['manoeuvre'], message: `${id} : navire sans Manœuvrabilité` });
         voies.forEach(({ voie }, i) => {
           if (voies.findIndex((w) => w.voie.id === voie.id) !== i) ctx.addIssue({ code: 'custom', path: ['voies', i, 'voie'], message: `${id} : la voie « ${voie.id} » est répétée` });
         });

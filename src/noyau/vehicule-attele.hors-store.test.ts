@@ -1,46 +1,59 @@
 /**
  * Un véhicule attelé avance en combat : sa conduite, ses gens et ses bêtes, ce qui l'arrête, qui a un tour. Joué par les
- * gestes du noyau sur la diligence livrée et sur un second véhicule de fixture. SWC 05 l.31-43, l.101-105, l.157-161 ; #7491
+ * gestes du noyau sur la diligence livrée et sur un second véhicule de fixture. SWC 05 l.31-43, l.101-111, l.157-161 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { schema as vehiculesSchema } from '../data/schemas/defs/vehicles';
+import vehiculesJson from '../data/vehicles.json';
 import { profilDeTractionSchema } from '../data/schemas/grammaire/valeurs';
 import { poserLEtat } from '../engine/conditions';
 import { engage, isEngagedWith } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
+import { zonesDeLEcran } from '../hote/ecran';
+import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { actionGate, offresDeLActif } from './actionRegistry';
+import { lesDesA } from './battleRng.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroDuDuel, donnerUnTourNeuf } from './combatDeTest.testkit';
 import { checkBattleOver, tientSonCamp } from './combatFlow';
 import { buildScene } from './mapSpec';
 import { sansTourPropre } from './mount';
+import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
+import { intentAllowedFor } from './netOwnership';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { capEnCombat } from './planDeNavire';
 import type { SceneEntity } from './monde/scene';
 
 const SOURCE = { book: 'LDB', page: 0 };
-const ops = (...liste: object[]) => [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: liste } } }];
+const feuille = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: liste } });
+const ops = (...liste: object[]) => [{ trigger: 'onHit', on: 'soi', flow: feuille(...liste) }];
 const geste = (id: string, label: string, effects: object[]) => ({ id, type: 'maneuvers', label, kind: 'technique', activation: 'free', coutEnAvantage: 0, mouvement: 'entier', ciblage: 'soi', effects, rendu: null, source: SOURCE });
 
 poserLeDataset('maneuvers', (l) => [...l,
   geste('ruee-de-test', 'Ruée', ops({ op: 'avancerLaCoque' })),
   geste('elan-de-test', 'Élan', ops({ op: 'avancerLaCoque' }, { op: 'condition', id: { id: 'aveugle' } }, { op: 'conduire', allure: 'accelerer' }, { op: 'condition', id: { id: 'assourdi' } })),
   geste('bride-de-test', 'Bride', ops({ op: 'conduire', arret: true })),
+  geste('embardee-de-test', 'Embardée', [{ trigger: 'onHit', on: 'soi', flow: { kind: 'sequence', etapes: [
+    { kind: 'test', test: { skill: { id: 'conduite-d-attelage' }, difficulty: 'accessible', contexte: 'conduite' }, reussite: { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 0 }, alors: feuille({ op: 'conduire', ecart: true }), sinon: feuille() }, echec: feuille() },
+    feuille({ op: 'avancerLaCoque' }),
+  ] } }]),
 ] as never);
-poserLeDataset('traits', (l) => [...l, { id: 'menage-de-test', type: 'traits', label: 'Menage', grantsManeuvers: [{ id: 'ruee-de-test' }, { id: 'elan-de-test' }, { id: 'bride-de-test' }], source: SOURCE }] as never);
+poserLeDataset('traits', (l) => [...l, { id: 'menage-de-test', type: 'traits', label: 'Menage', grantsManeuvers: [{ id: 'ruee-de-test' }, { id: 'elan-de-test' }, { id: 'bride-de-test' }, { id: 'embardee-de-test' }], source: SOURCE }] as never);
 poserLeDataset('stations', (l) => [...l,
   { id: 'nacelle-de-test', type: 'stations', label: 'Nacelle', desc: 'Fixture.', source: SOURCE, passive: [{ op: 'grantTrait', trait: { id: 'menage-de-test' } }] },
+  { id: 'banc-de-test', type: 'stations', label: 'Banc', desc: 'Fixture.', source: SOURCE },
   { id: 'joug-de-test', type: 'stations', label: 'Joug', desc: 'Fixture.', source: SOURCE, posee: true },
 ] as never);
 poserLeDataset('propulsions', (l) => [...l, { ...l.find((p) => p.id === 'attelage')!, id: 'joug-de-test', label: 'Joug', station: { id: 'joug-de-test' } }] as never);
 poserLeDataset('vehicles', (l) => [...l, {
-  ...l.find((v) => v.id === 'charrette')!, id: 'traineau-de-test', label: 'Traîneau',
+  ...l.find((v) => v.id === 'charrette')!, id: 'traineau-de-test', label: 'Traîneau', manoeuvre: undefined,
   propulsions: [{ propulsion: { id: 'joug-de-test' }, betes: { min: 1, max: 1 } }], stations: [{ station: { id: 'nacelle-de-test' } }, { station: { id: 'joug-de-test' } }],
-}] as never);
+}, ((v) => ({ ...v, id: 'patache-de-test', label: 'Patache', stations: [...v.stations!, { station: { id: 'banc-de-test' } }] }))(l.find((v) => v.id === 'diligence')!)] as never);
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -105,14 +118,14 @@ describe('un héros conduit', () => {
   it('démarre, tient le cap et garde son Action, vire après avoir avancé, puis s’arrête ; tous suivent', () => {
     lancer();
     aLui(hero());
-    expect(gestes(), 'à l’arrêt, rien à tenir').toEqual(['Manœuvre simple']);
+    expect(gestes(), 'à l’arrêt, rien à tenir').toEqual(['Manœuvre simple', 'Manœuvre rapide', 'Manœuvre complexe']);
     manoeuvrer('allure:4');
     expect([ou(), lu('char').conduite, g().battle!.acted]).toEqual([{ x: 5, y: 10 }, { allure: 4, avanceAuRound: 1 }, true]);
 
     roundSuivant();
     expect(ou(), 'elle a démarré après son avance').toEqual({ x: 5, y: 10 });
     aLui(hero());
-    expect(gestes()).toEqual(['Tenir le cap', 'Manœuvre simple']);
+    expect(gestes()).toEqual(['Tenir le cap', 'Manœuvre simple', 'Tirer sur les rênes', 'Manœuvre rapide', 'Manœuvre complexe']);
     g().manoeuvrerSurSoi('tenir-le-cap');
     expect([ou(), g().battle!.acted, g().battle!.movementUsed > 0, gestes()]).toEqual([{ x: 9, y: 10 }, false, true, []]);
     for (const id of [hero(), ...BETES]) expect(ou(id), id).toEqual({ x: 9, y: 10 });
@@ -226,7 +239,7 @@ describe('l’attelage incomplet', () => {
     lancer({ autres: [] });
     lance(8);
     aLui(hero());
-    expect(gestes()).toEqual(['Tenir le cap', 'Manœuvre simple']);
+    expect(gestes()).toEqual(['Tenir le cap', 'Manœuvre simple', 'Tirer sur les rênes', 'Manœuvre rapide', 'Manœuvre complexe']);
     tomber('b2');
     aLui(hero());
     expect(gestes()).toEqual([]);
@@ -318,7 +331,7 @@ describe('un second véhicule, une autre propulsion par bêtes, d’autres geste
   it('se lance, avance et s’arrête par ses propres manœuvres, la suite du choix jouée après lui', () => {
     lancer({ type: 'traineau-de-test', betes: [bete('b1', 'cheval-de-trait', 'joug-de-test')], station: 'nacelle-de-test' });
     aLui(hero());
-    expect(gestes()).toEqual(['Élan']);
+    expect(gestes()).toEqual(['Élan', 'Embardée']);
     g().manoeuvrerSurSoi('elan-de-test');
     expect(lu(hero()).conditions, 'le reste de la feuille attend le choix').toEqual([]);
     draineCascade(g, 200, undefined, () => 'allure:4');
@@ -336,5 +349,178 @@ describe('un second véhicule, une autre propulsion par bêtes, d’autres geste
 describe('l’attelage que déclare un véhicule', () => {
   it.each([[{ min: 2, max: 4 }, true], [{ min: 0, max: 2 }, false], [{ min: 3, max: 2 }, false], [{ min: 1.5, max: 2 }, false]])('%o bêtes : admis %s', (betes, admis) => {
     expect(parserSousCatalogue(profilDeTractionSchema, { propulsion: { id: 'attelage' }, betes }, cat()).success).toBe(admis);
+  });
+});
+
+const etape = () => g().pendingCascade?.participants[g().pendingCascade!.cursor];
+/** Le conducteur ouvre la manœuvre `id`, sa Conduite d'attelage à 40 avant la Difficulté. */
+function essayer(id: string, geste: (id: string) => void = g().manoeuvrerSurSoi): void {
+  const conducteur = lu(hero());
+  conducteur.skills = [{ id: 'conduite-d-attelage', characteristic: 'agilite', advances: 10 }];
+  conducteur.characteristics = { ...conducteur.characteristics, agilite: 30 };
+  conducteur.talents = [];
+  geste(id);
+}
+/** Joue l'étape en cours, son d100 tombé à `d100`. */
+const jeter = (d100: number): void => lesDesA(5, d100, () => { g().jetLancer('cascade', etape()!.id); g().jetValider('cascade'); });
+const options = (): string[] => etape()?.options?.map((o) => o.key) ?? [];
+function choisir(cle: string): void {
+  const { id } = etape()!;
+  expect(options()).toContain(cle);
+  g().jetRegler('cascade', 'choix', cle, id);
+  g().jetValider('cascade');
+}
+
+describe('les manœuvres à Test', () => {
+  it('rapide, réussie : le cap puis l’allure se prennent, et elle avance', () => {
+    lancer();
+    lance(4);
+    aLui(hero());
+    essayer('manoeuvre-rapide');
+    expect(etape()!.kind).toBe('testDeclenche');
+    jeter(12);
+    expect([options(), ou()]).toEqual([['virage:0', 'virage:-2', 'virage:-1', 'virage:1', 'virage:2'], { x: 5, y: 10 }]);
+    choisir('virage:2');
+    expect([options(), ou()]).toEqual([['allure:4', 'allure:8', 'allure:10'], { x: 5, y: 10 }]);
+    choisir('allure:8');
+    expect([ou(), entite().facing, lu('char').conduite, g().battle!.acted]).toEqual([{ x: 5, y: 18 }, 'S', { allure: 8, avanceAuRound: 1 }, true]);
+  });
+
+  it('manquée : tout droit, à la même allure, sans choix', () => {
+    lancer();
+    lance(4);
+    aLui(hero());
+    essayer('manoeuvre-rapide');
+    jeter(90);
+    expect([ou(), entite().facing, lu('char').conduite, g().battle!.acted, g().pendingCascade]).toEqual([{ x: 9, y: 10 }, 'E', { allure: 4, avanceAuRound: 1 }, true, null]);
+  });
+
+  const TRAINEAU: Mise = { type: 'traineau-de-test', betes: [bete('b1', 'cheval-de-trait', 'joug-de-test')], station: 'nacelle-de-test' };
+  const CHARRETTE: Mise = { type: 'charrette', betes: [bete('b1')] };
+  const dr = () => { const e = etape()!; return [e.modsDR?.map((l) => [l.label, l.dr]), 'drComptes' in e ? e.drComptes : undefined]; };
+  it.each([
+    ['au pas, aucune ligne', TRAINEAU, 'embardee-de-test', 4, 60, [undefined, undefined], true],
+    ['au trot, un jet réussi à +0 est sous 0 : échec', TRAINEAU, 'embardee-de-test', 8, 60, [[['Au trot', -1]], -1], false],
+    ['au trot, +1 tient', TRAINEAU, 'embardee-de-test', 8, 50, [[['Au trot', -1]], -1], true],
+    ['la charrette au même trot, au même dé : deux DR de plus, échec', CHARRETTE, 'manoeuvre-rapide', 8, 50, [[['Au trot', -1], ['Charrette', -2]], -3], false],
+    ['le véhicule sans allure ni Manœuvrabilité', TRAINEAU, 'embardee-de-test', 0, 60, [undefined, undefined], true],
+  ] as [string, Mise, string, number, number, unknown[], boolean][])('%s', (_nom, mise, id, allure, d100, lignes, reussit) => {
+    lancer(mise);
+    lance(allure);
+    aLui(hero());
+    essayer(id);
+    expect(dr(), 'dits dans la fenêtre, avant le jet').toEqual(lignes);
+    if (allure > 4) expect(JSON.stringify(zonesDeLEcran(g(), projeter(g(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(g()), null, null, [])['fenetre.corps'])).toContain('Au trot');
+    jeter(d100);
+    expect(options().length > 0).toBe(reussit);
+  });
+
+  it('complexe : demi-tour, puis elle avance ; la rapide ne le permet pas', () => {
+    lancer();
+    lance(4);
+    aLui(hero());
+    essayer('manoeuvre-complexe');
+    jeter(2);
+    expect(options()).toEqual(['virage:0', 'virage:-3', 'virage:-2', 'virage:-1', 'virage:1', 'virage:2', 'virage:3', 'virage:4', 'ecart:-1', 'ecart:1']);
+    choisir('virage:4');
+    choisir('allure:4');
+    expect([ou(), entite().facing]).toEqual([{ x: 1, y: 10 }, 'O']);
+  });
+
+  it('complexe : elle s’écarte d’une largeur, au même cap, devant un obstacle, et passe', () => {
+    lancer({ autres: [homme('passant', 8, 11)] });
+    lance(4);
+    aLui(hero());
+    essayer('manoeuvre-complexe');
+    jeter(2);
+    choisir('ecart:-1');
+    expect([ou(), entite().facing, ou('b1')]).toEqual([{ x: 5, y: 8 }, 'E', { x: 5, y: 8 }]);
+    choisir('allure:4');
+    expect([ou(), entite().facing, lu('char').conduite!.allure]).toEqual([{ x: 9, y: 8 }, 'E', 4]);
+  });
+
+  it.each([
+    ['un corps sur la place visée', { autres: [homme('voisin', 6, 8)] }, ['ecart:1']],
+    ['un corps entre elle et la place', { autres: [homme('voisin', 5, 12)] }, ['ecart:-1']],
+    ['un mur de côté', { plus: { walls: [{ x: 5, y: 10, side: 'N' }] } }, ['ecart:1']],
+  ] as [string, Mise, string[]][])('l’écart ne s’offre pas du côté pris : %s', (_nom, mise, attendus) => {
+    lancer(mise);
+    lance(4);
+    aLui(hero());
+    essayer('manoeuvre-complexe');
+    jeter(2);
+    expect(options().filter((k) => k.startsWith('ecart'))).toEqual(attendus);
+  });
+
+  it('au déplacement libre, l’écart vaut sa largeur vraie en diagonale, et ne s’offre pas du côté pris', () => {
+    lancer({ plus: { deplacement: 'libre' }, autres: [homme('voisin', 3, 9)] });
+    aLui(hero());
+    manoeuvrer('virage:-1');
+    lance(4);
+    aLui(hero());
+    const depart = ou();
+    essayer('manoeuvre-complexe');
+    jeter(2);
+    expect(options().filter((k) => k.startsWith('ecart'))).toEqual(['ecart:1']);
+    choisir('ecart:1');
+    expect([Math.hypot(ou().x - depart.x, ou().y - depart.y), entite().facing]).toEqual([expect.closeTo(2), 'NE']);
+  });
+
+  it('à l’arrêt, la rapide l’élance', () => {
+    lancer();
+    aLui(hero());
+    essayer('manoeuvre-rapide');
+    jeter(12);
+    choisir('virage:0');
+    expect(options()).toEqual(['allure:0', 'allure:4', 'allure:8', 'allure:10']);
+    choisir('allure:4');
+    expect([ou(), lu('char').conduite!.allure]).toEqual([{ x: 9, y: 10 }, 4]);
+  });
+
+  it('en coopération, le Test, le cap et l’allure appartiennent au siège du conducteur', () => {
+    lancer();
+    lance(4);
+    aLui(hero());
+    banc.setState({ net: { ...g().net, mode: 'hote', mySeat: 0, slots: [0, 1, 2, 0], seatNames: { 0: 'Hôte', 1: 'Invité', 2: 'Autre' }, ownership: { ...g().net.ownership, [hero()]: 1 } } });
+    essayer('manoeuvre-rapide', (id) => expect([2, 1].map((siege) => appliquerLIntentionDUnSiege(banc.getState, siege, 'manoeuvrerSurSoi', [id]))).toEqual(['refusee', 'appliquee']));
+    const admis = (verbe: string, ...args: unknown[]) => [0, 1, 2].map((siege) => intentAllowedFor(g(), siege, verbe, ['cascade', ...args]));
+    expect(admis('jetLancer', etape()!.id)).toEqual([false, true, false]);
+    lesDesA(5, 12, () => { for (const verbe of ['jetLancer', 'jetValider']) appliquerLIntentionDUnSiege(banc.getState, 1, verbe, ['cascade', ...(verbe === 'jetLancer' ? [etape()!.id] : [])]); });
+    for (const cle of ['virage:1', 'allure:8']) {
+      const choix = ['choix', cle, etape()!.id];
+      expect([etape()!.actorId, options().includes(cle), admis('jetRegler', ...choix)]).toEqual([hero(), true, [false, true, false]]);
+      appliquerLIntentionDUnSiege(banc.getState, 1, 'jetRegler', ['cascade', ...choix]);
+      appliquerLIntentionDUnSiege(banc.getState, 1, 'jetValider', ['cascade']);
+    }
+    expect([lu('char').conduite!.allure, entite().facing]).toEqual([8, 'SE']);
+  });
+});
+
+describe('tirer sur les rênes', () => {
+  it('elle s’arrête net ; qui rate son Athlétisme est À Terre, ni le conducteur ni les bêtes', () => {
+    lancer({ type: 'patache-de-test', betes: [...BETES.map((id) => bete(id)), homme('voyageur', 5, 10, 'banc-de-test')] });
+    lance(8);
+    aLui(hero());
+    lesDesA(5, 95, () => { g().manoeuvrerSurSoi('tirer-sur-les-renes'); draineCascade(g); });
+    expect([ou(), lu('char').conduite!.allure, g().battle!.acted]).toEqual([{ x: 5, y: 10 }, 0, true]);
+    expect(g().battle!.combatants.filter((c) => c.conditions.some((e) => e.id === 'a-terre')).map((c) => c.id)).toEqual(['voyageur']);
+  });
+
+  it('le voyageur qui réussit reste debout', () => {
+    lancer({ type: 'patache-de-test', betes: [...BETES.map((id) => bete(id)), homme('voyageur', 5, 10, 'banc-de-test')] });
+    lance(8);
+    aLui(hero());
+    lesDesA(5, 3, () => { g().manoeuvrerSurSoi('tirer-sur-les-renes'); draineCascade(g); });
+    expect([lu('char').conduite!.allure, lu('voyageur').conditions]).toEqual([0, []]);
+  });
+});
+
+describe('la Manœuvrabilité que déclare un véhicule', () => {
+  it('se lit à sa racine, exigée du seul navire', () => {
+    const refus = (id: string) => {
+      const { manoeuvre: _sans, ...fiche } = vehiculesJson.find((v) => v.id === id)!;
+      return parserSousCatalogue(vehiculesSchema, [fiche], cat()).error?.issues.map((i) => i.message).filter((m) => m.includes('Manœuvrabilité')) ?? [];
+    };
+    expect([refus('cogue'), refus('charrette')]).toEqual([['cogue : navire sans Manœuvrabilité'], []]);
   });
 });

@@ -996,8 +996,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'incantationImparfaite': return t('codex.op.incantationImparfaite');
     case 'breakBlade': return t('codex.op.lameBrisee');
     case 'avancerLaCoque': return t('codex.op.avancerLaCoque');
-    case 'conduire': return t('codex.op.conduire', { choix: [
-      o.virage ? t('codex.op.conduire.virage', { n: o.virage }) : '', o.allure ? t(`codex.op.conduire.${o.allure}`) : '', o.arret ? t('codex.op.conduire.arret') : '',
+    case 'conduire': return t(o.allure === 'changer' ? 'codex.op.conduire.changer' : 'codex.op.conduire', { choix: [
+      o.virage ? t('codex.op.conduire.virage', { n: o.virage }) : '', o.allure === 'accelerer' ? t('codex.op.conduire.accelerer') : '', o.ecart ? t('codex.op.conduire.ecart') : '', o.arret ? t('codex.op.conduire.arret') : '',
     ].filter(Boolean).join(t('codex.op.conduire.ou')) });
     case 'push': {
       const { impact } = o;

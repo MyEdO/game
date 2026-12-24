@@ -1560,7 +1560,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-105"
+      "note": "SWC 05 l.101-111"
     },
     "stake": "Le véhicule avance de son allure, le long de son cap, au prix du Mouvement : l’Action reste au conducteur.",
     "stakeForm": "descripteur",
@@ -1602,9 +1602,242 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-105"
+      "note": "SWC 05 l.101-111"
     },
     "stake": "Le véhicule avance de son allure, le long de son cap, puis le conducteur change une chose : virer de 90° au plus, accélérer, ou l’arrêter.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "tirer-sur-les-renes",
+    "type": "maneuvers",
+    "label": "Tirer sur les rênes",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "mouvement": "entier",
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "conduire",
+                "arret": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onHit",
+        "on": "aBord",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.101-111"
+    },
+    "stake": "Le véhicule s’arrête net. Ses autres occupants passent un Test d’Athlétisme Intermédiaire (+0) ; l’échec les laisse À Terre.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "manoeuvre-rapide",
+    "type": "maneuvers",
+    "label": "Manœuvre rapide",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "mouvement": "entier",
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "conduite-d-attelage"
+                },
+                "difficulty": "accessible",
+                "contexte": "conduite"
+              },
+              "reussite": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 0
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "conduire",
+                        "virage": 90,
+                        "allure": "changer"
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "avancerLaCoque"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.101-111"
+    },
+    "stake": "Test de Conduite d’attelage Accessible (+20), au DR de l’allure et du véhicule. Réussi, le conducteur vire de 90° au plus et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "manoeuvre-complexe",
+    "type": "maneuvers",
+    "label": "Manœuvre complexe",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "mouvement": "entier",
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "conduite-d-attelage"
+                },
+                "difficulty": "difficile",
+                "contexte": "conduite"
+              },
+              "reussite": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 0
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "conduire",
+                        "virage": 180,
+                        "allure": "changer",
+                        "ecart": true
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "avancerLaCoque"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.101-111"
+    },
+    "maison": "L’écart est un pas de côté d’une largeur du véhicule, au même cap, avant qu’il avance, si la place est libre : le livre ne dit pas de combien il contourne un obstacle.",
+    "stake": "Test de Conduite d’attelage Difficile (-10), au DR de l’allure et du véhicule. Réussi, le conducteur fait demi-tour ou s’écarte d’une largeur, et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure.",
     "stakeForm": "descripteur",
     "rendu": null
   }

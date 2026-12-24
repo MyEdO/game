@@ -29,7 +29,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'auContact', cible: F, choix: 'contact' }, { verbe: 'auContact', cible: F, choix: 'normal' }, { verbe: 'auContact', cible: F, choix: null },
   { verbe: 'agirEnPremier' }, { verbe: 'agirEnPremier', rapide: true }, { verbe: 'agirEnDernier' },
   { verbe: 'franchir', passage: 'escalade' }, { verbe: 'franchir', passage: 'rebord' },
-  { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' },
+  { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' }, { verbe: 'secarter', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
   ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
   { verbe: 'prendreLeNavire', navire: F },

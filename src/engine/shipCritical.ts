@@ -29,7 +29,7 @@ import { demandesDeDes, type DemandeDe } from './faitsDOp';
 import { poserEnjeu, type FlowTestNode } from './flowCore';
 import { idsDesEtatsDuLivre } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { drDuTypeDeTest, hullNavalTraits, shipHasNavalTrait } from './navalTraits';
 import type { Combatant, ConditionInstance, NavalTraitRef } from './types';
@@ -238,7 +238,7 @@ type DesDuCritique = ReadonlyMap<string, number>;
 export function demandesDuCritique(crit: ShipCriticalResolved, hull: Combatant, equipageEpargne: boolean | undefined, ctx: OpsCtx): DemandeDe[] {
   const cible = crit.crewHit?.crewTarget;
   const postes = cible && 'poste' in cible && !equipageEpargne ? postesDeLaFamille(hull, cible.poste.familles, catalogueDu(ctx)).length : 0;
-  const occupants = cible && 'occupants' in cible && cible.occupants === 'un' && !equipageEpargne ? exposedCrew(ctx.crew ?? []).length : 0;
+  const occupants = cible && 'occupants' in cible && cible.occupants === 'un' && !equipageEpargne ? occupantsExposes(ctx.crew ?? [], catalogueDu(ctx)).length : 0;
   return [
     ...demandesDeDes(crit.ops, hull, ctx),
     ...(postes > 1 ? [{ cle: DE_DU_POSTE, spec: { n: 1, sides: postes }, libelle: t('op.posteDeNavire.de') }] : []),
@@ -252,6 +252,14 @@ export function demandesDuCritique(crit: ShipCriticalResolved, hull: Combatant, 
 export function exposedCrew(crew: Combatant[]): Combatant[] {
   return crew.filter((c) => !c.dead && (c.wounds?.current ?? 0) > 0);
 }
+
+/** `c` tire-t-il la coque : il tient la station d'une propulsion (`propulsions.json › station`) ? SWC 05 l.157, l.161 ;
+ *  EDOC 07 l.233-243 */
+export const tireLaCoque = (c: Pick<Combatant, 'station'>, cat: Catalogue): boolean =>
+  c.station !== undefined && collectionDuCatalogue('propulsions', cat).some((p) => p.station?.id === c.station);
+
+/** L'équipage exposé (`exposedCrew`) que porte la coque, sans ceux qui la tirent (`tireLaCoque`). EDOC 07 l.343, l.347 */
+const occupantsExposes = (crew: Combatant[], cat: Catalogue): Combatant[] => exposedCrew(crew).filter((c) => !tireLaCoque(c, cat));
 
 /** Les marins ÉPINGLÉS au rôle `roleId` (`Combatant.shipRole`, jamais une inférence par Compétence) : la cible
  *  `{ role }` d'un coup d'équipage et d'une feuille de scène. MSRC 07 l.86 ; MDG 15 l.233 */
@@ -311,14 +319,14 @@ export function stationOuverte(vehicleId: string | undefined, traits: NavalTrait
  *  - `{role}` : `Combatant.shipRole` STRICTEMENT égal (`MSRC 07 l.86` « au timonier », singulier) — une
  *    affectation déduite des Compétences en désignerait autant que de marins à Voile, là où le livre
  *    n'en frappe qu'UN ;
- *  - `{occupants}` : tous ceux que porte la coque, ou celui que le dé désigne (`EDOC 07 l.343, l.347`).
+ *  - `{occupants}` : tous ceux que porte la coque (`occupantsExposes`), ou celui que le dé désigne (`EDOC 07 l.343, l.347`).
  * PUR.
  */
 function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarget, des: DesDuCritique | undefined, cat: Catalogue): { victims: Combatant[]; fermees: string[] } {
   if ('poste' in crewTarget) return { victims: posteCrew(hull, crew, crewTarget.poste.familles, des?.get(DE_DU_POSTE), cat), fermees: [] };
   if ('role' in crewTarget) return { victims: marinsDuRole(exposedCrew(crew), crewTarget.role.id), fermees: [] };
   if ('occupants' in crewTarget) {
-    const occupants = exposedCrew(crew);
+    const occupants = occupantsExposes(crew, cat);
     if (crewTarget.occupants === 'tous' || occupants.length < 2) return { victims: occupants, fermees: [] };
     return { victims: [occupants[garanti(des?.get(DE_DE_L_OCCUPANT), DE_DE_L_OCCUPANT, 'dé de l’occupant touché') - 1]], fermees: [] };
   }

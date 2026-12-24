@@ -19,7 +19,7 @@ it('gabarit, traits, chantier et dé de panne se lisent sous le catalogue passé
     ...NAVIGATION_DE_TEST,
     'vehicles.json': [{
       id: 'coque-du-temoin', type: 'vehicles', label: 'Coque du témoin', source, voies: [{ voie: { id: 'maritime' } }],
-      ship: { crew: 1, manoeuvre: 0, lengthM: 6, capacity: 1, traits: [{ id: 'lissage' }] }, propulsions: [{ propulsion: { id: 'avirons' }, m: variante ? 3 : 2, crew: 1 }],
+      manoeuvre: 0, ship: { crew: 1, lengthM: 6, capacity: 1, traits: [{ id: 'lissage' }] }, propulsions: [{ propulsion: { id: 'avirons' }, m: variante ? 3 : 2, crew: 1 }],
     }],
     'naval-traits.json': [{
       id: 'lissage', type: 'naval-traits', label: 'Lissage du témoin', kind: 'amelioration', desc: '', source,

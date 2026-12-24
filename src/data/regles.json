@@ -12051,7 +12051,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 77,
-      "note": "SWC 05 l.31-43"
+      "note": "SWC 05 l.31-45"
     },
     "maison": "Accélérer choisit une bande et la mène à son haut, sans dépasser deux fois le Mouvement de l’attelage : le livre ne dit ni de combien un véhicule accélère, ni son maximum. Il imprime 13 à 16 puis 16+ : la dernière bande s’ouvre à 17.",
     "descRef": {
@@ -12065,8 +12065,8 @@
           "b0": 0,
           "finSec": "manoeuvre-test-modifiers",
           "finSecOcc": 1,
-          "b1": 0,
-          "sum": "69437e130b533918"
+          "b1": 1,
+          "sum": "ee6b508f1196caac"
         }
       ]
     },
@@ -12081,25 +12081,29 @@
         "id": "trot",
         "label": "Au trot",
         "famille": "circonstance",
-        "seuil": 5
+        "seuil": 5,
+        "dr": -1
       },
       {
         "id": "petit-galop",
         "label": "Au petit galop",
         "famille": "circonstance",
-        "seuil": 9
+        "seuil": 9,
+        "dr": -2
       },
       {
         "id": "galop",
         "label": "Au galop",
         "famille": "circonstance",
-        "seuil": 13
+        "seuil": 13,
+        "dr": -3
       },
       {
         "id": "ventre-a-terre",
         "label": "Ventre à terre",
         "famille": "circonstance",
-        "seuil": 17
+        "seuil": 17,
+        "dr": -4
       }
     ]
   }

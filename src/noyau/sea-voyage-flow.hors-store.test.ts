@@ -1842,10 +1842,10 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   });
 
   it('le repérage lit la coque hostile et la désignée dans le catalogue du voyage', () => {
-    const ship = { crew: 1, manoeuvre: 0, lengthM: 6, capacity: 1, traits: [] };
+    const ship = { crew: 1, lengthM: 6, capacity: 1, traits: [] };
     const propulsions = [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }];
-    const hostile = { ...vehiculeDuLivreDeTest('hostile-du-reperage'), ship, propulsions };
-    const repli = { ...vehiculeDuLivreDeTest('allie-du-reperage'), ship, propulsions };
+    const hostile = { ...vehiculeDuLivreDeTest('hostile-du-reperage'), manoeuvre: 0, ship, propulsions };
+    const repli = { ...vehiculeDuLivreDeTest('allie-du-reperage'), manoeuvre: 0, ship, propulsions };
     const designee = vehiculeDuLivreDeTest('cogue');
     const origine = get().catalogue;
     const catA = catalogueDeTest({

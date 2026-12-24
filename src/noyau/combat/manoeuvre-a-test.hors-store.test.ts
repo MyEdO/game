@@ -44,6 +44,8 @@ const MANOEUVRES = {
   exigee: technique('exigee-de-test', { effects: effets(test({ characteristic: 'agilite', requireSL: 2 }, ops([etat('empoisonne')]), {
     kind: 'sequence', etapes: [ops([etat('assourdi')]), { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: ops([etat('aveugle')]) }],
   }), 'soi') }),
+  penalisee: technique('penalisee-de-test', { effects: effets(test({ characteristic: 'agilite', bonusSL: -1 },
+    { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 0 }, alors: ops([etat('empoisonne')]), sinon: ops([etat('assourdi')]) }), 'soi') }),
   don: technique('don-de-test', { ...marquee, effects: effets(test({ characteristic: 'agilite' }, ops([{ op: 'grantTrait', trait: { id: 'moisson-de-test' }, durationRounds: 1 }])), 'soi') }),
   touche: figure('touche-de-test', test(AUTEUR, blessures(DIX_PLUS_DR), ops([etat('assourdi')])), { coutEnAvantage: 1 }),
   resistee: figure('resistee-de-test', test(AUTEUR, test({ characteristic: 'endurance' }, ops([etat('assourdi')]), blessures(DIX_PLUS_DR)))),
@@ -117,6 +119,15 @@ it('le réticule nomme le Test que la manœuvre jette : celui de l’auteur, cel
   };
   expect([MANOEUVRES.resistee, MANOEUVRES.tiree, MANOEUVRES.sansTest].map(vise))
     .toEqual([['resistee-de-test', 'Capacité de Combat'], ['tiree-de-test', 'Projectiles'], ['sans-test-de-test', undefined]]);
+});
+
+describe('un Test sur soi sous un malus de DR : sa branche lit le DR compté', () => {
+  it.each([['réussi à +0, il est sous 0', 30, ['assourdi']], ['réussi de 1, il tient', 28, ['empoisonne']]] as [string, number, string[]][])('%s', (_nom, d100, attendus) => {
+    donner(H, MANOEUVRES.penalisee);
+    g().manoeuvrerSurSoi(MANOEUVRES.penalisee.id);
+    jouerLEtape(d100);
+    expect(etats(H)).toEqual(attendus);
+  });
 });
 
 describe('un Test à DR exigé et ses trois suites', () => {

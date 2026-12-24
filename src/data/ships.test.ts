@@ -31,10 +31,10 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
 
   // MDG 12 l.87, l.89
   it.each([
-    ['barque-fluviale', { crew: 2, manoeuvre: 2 }],
-    ['barge-fluviale', { crew: 4, manoeuvre: 0 }],
+    ['barque-fluviale', { manoeuvre: 2, ship: { crew: 2 } }],
+    ['barge-fluviale', { manoeuvre: 0, ship: { crew: 4 } }],
   ] as const)('profil naval de %s', (id, profil) => {
-    expect(findVehicleById(id)?.ship).toMatchObject(profil);
+    expect(findVehicleById(id)).toMatchObject(profil);
   });
 
   // MSRC 07 l.174-178 ; MDG 12 l.87-91
@@ -80,7 +80,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     expect(bt.purchase!.price.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
     expect(rigDuNavire(bt, catalogueDuProcessus())).toBe('voile');
-    expect(bt.ship!).toMatchObject({ crew: 220, manoeuvre: 0, lengthM: 130, capacity: 4000 });
+    expect(bt).toMatchObject({ manoeuvre: 0, ship: { crew: 220, lengthM: 130, capacity: 4000 } });
     expect(bt.propulsions).toEqual([{ propulsion: { id: 'voile' }, m: 9, crew: 200, spec: expect.any(String) }]);
   });
 

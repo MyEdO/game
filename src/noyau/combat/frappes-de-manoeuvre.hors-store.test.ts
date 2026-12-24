@@ -61,7 +61,7 @@ poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(M)] as never)
 const LIVRE_DES_FIGURES = Object.values(M).map((m) => ({ id: `trait-${m.id}`, type: 'traits', label: m.id, grantsManeuvers: [{ id: m.id }], source: SOURCE }));
 poserLeDataset('traits', (livre) => [...livre, ...LIVRE_DES_FIGURES] as never);
 poserLeDataset('stations', (livre) => [...livre, { id: 'banc-de-test', type: 'stations', label: 'Banc', desc: 'Fixture.', source: SOURCE }] as never);
-poserLeDataset('vehicles', (livre) => livre.map((v) => (v.id === 'diligence' ? { ...v, stations: [{ station: { id: 'banc-de-test' } }] } : v)) as never);
+poserLeDataset('vehicles', (livre) => livre.map((v) => (v.id === 'diligence' ? { ...v, stations: [{ station: { id: 'banc-de-test' } }, { station: { id: 'attelage' } }] } : v)) as never);
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -231,9 +231,9 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     figurer(H, figure, E, d100);
     return { H, P, E };
   }
-  function prendreLaStation(c: Combatant): void {
+  function prendreLaStation(c: Combatant, station = 'banc-de-test'): void {
     const C = g().battle!.combatants.find((x) => x.id === 'char')!;
-    c.station = 'banc-de-test';
+    c.station = station;
     C.crewIds = [...(C.crewIds ?? []), c.id];
   }
   it('les Blessures du choc, puis chaque occupant frappe, puis la cible riposte sur un seul corps du char', () => {
@@ -254,10 +254,11 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     const unites = (figure: { id: string }): number => perte(figure, [{ id: 'percutante' }, { id: 'epuisante' }]) - perte(figure, []);
     expect([unites(M.choc), unites(M.heurt)]).toEqual([10, 0]);
   });
-  it('la cible jouée choisit le corps du char qu’elle frappe, sauvegarde comprise', () => {
-    const [K, L, V] = [de('K', 'ennemi', 5, 5), de('L', 'ennemi', 5, 5), de('V', 'heros', 6, 5)];
-    combattre([K, L, V, { ...char(5, 5, []), kind: 'ennemi' }], K);
+  it('la bête qui tire le char n’y frappe pas ; la cible jouée choisit le corps qu’elle frappe, bête comprise, sauvegarde comprise', () => {
+    const [K, L, B, V] = [de('K', 'ennemi', 5, 5), de('L', 'ennemi', 5, 5), de('B', 'ennemi', 5, 5), de('V', 'heros', 6, 5)];
+    combattre([K, L, B, V, { ...char(5, 5, []), kind: 'ennemi' }], K);
     for (const c of [K, L]) prendreLaStation(c);
+    prendreLaStation(B, 'attelage');
     lesDesA(5, 20, () => menerLaFigure(K, M.choc, V));
     for (const frappeur of ['K', 'L']) {
       expect(aFaire()).toEqual(['defense', 'V']);
@@ -265,7 +266,7 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
       jouerLEtape(20);
     }
     expect(aFaire()).toEqual(['corpsAFrapper', 'V']);
-    expect(etapeEnCours()!.options!.map((o) => o.key).sort()).toEqual(['K', 'L', 'char']);
+    expect(etapeEnCours()!.options!.map((o) => o.key).sort()).toEqual(['B', 'K', 'L', 'char']);
     reprendre();
     jouerLEtape(20, 'L');
     expect(passes().slice(2)).toEqual([['V', 'L']]);

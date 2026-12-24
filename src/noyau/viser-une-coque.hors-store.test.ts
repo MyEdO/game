@@ -222,4 +222,14 @@ describe('les véhicules du livre (EDOC 07 l.190-249, l.332-347)', () => {
     expect(hasCondition(enJeu(COQUE), 'vehicule-hors-d-usage', CAT)).toBe(true);
     expect(faitsDe(entrees()).filter((f) => OCCUPANTS.includes(f.cible))).toEqual([]);
   });
+
+  it.each([['diligence', 'chargement', 1], ['charrette', 'roues', 10]] as [string, string, number][])('%s, %s : la bête qui la tire n’est pas un occupant (EDOC 07 l.343, l.347)', (vehicule, lieu, de) => {
+    face(vehicule, SOLDAT);
+    declarer();
+    viser(lieu);
+    enJeu(OCCUPANTS[0]).station = 'attelage';
+    for (const id of OCCUPANTS) enJeu(id).characteristics.endurance = 10;
+    frapper(de);
+    expect([...new Set(faitsDe(entrees()).filter((f) => f.genre === 'blessures' && OCCUPANTS.includes(f.cible)).map((f) => f.cible))]).toEqual([OCCUPANTS[1]]);
+  });
 });

@@ -32,7 +32,7 @@ const CAT = (() => {
     'crew-roles.json': [...(base['crew-roles.json'] ?? []), { id: ROLE, type: 'crew-roles', label: 'Rôle de test', skills: [{ id: 'athletisme' }], desc: 'Texte.' }] as never,
     'crew-test-types.json': { ...types, types: [...types.types, { id: TYPE, label: 'Test d’équipage de test', roles: [ROLE], essential: { id: ROLE }, source: SOURCE }] } as never,
     'stakes.json': [...(base['stakes.json'] ?? []), { id: ENJEU, type: 'stakes', label: 'Enjeu de test', cascade: 'voyage', template: 'Texte.', form: 'descripteur', source: SOURCE }] as never,
-    'vehicles.json': [...(base['vehicles.json'] ?? []), { ...vehiculeDuLivreDeTest(NAVIRE), ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] }] as never,
+    'vehicles.json': [...(base['vehicles.json'] ?? []), { ...vehiculeDuLivreDeTest(NAVIRE), manoeuvre: 0, ship: { crew: 2, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] }] as never,
   });
 })();
 

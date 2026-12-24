@@ -181,6 +181,7 @@ export const contexteDeTestSchema = enumNomme({
   document: 'face à un document présenté',
   contact: 'pour toucher un adversaire',
   froid: 'pour résister au froid',
+  conduite: 'pour manœuvrer un véhicule attelé',
 } satisfies Record<ContexteDeTest, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */

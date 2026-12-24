@@ -22,7 +22,7 @@ const coque = { creatureId: vehicule.id, bodyShape: 'vehicule' } as const;
 const voiture = { ...coque, creatureId: routier.id };
 const hull = { char: { endurance: 30, B: 10 }, bodyShape: 'vehicule' } as const;
 const profilA = {
-  crew: 2, manoeuvre: 0, lengthM: 8, capacity: 10, traits: [],
+  crew: 2, lengthM: 8, capacity: 10, traits: [],
 };
 const profilB = { ...profilA, crew: 4 };
 const propulsions = [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }];
