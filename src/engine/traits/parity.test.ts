@@ -44,6 +44,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['portail-vivant', 'Action sur soi — Test de Force Mentale puis `summon` de 1d10 (grantsManeuvers, selfManeuversOf) ; restent en desc le Test de Calme du Round blessé et la fermeture du portail pour la rencontre (EER 103 l.143)'],
   ['conduite-de-char', 'manœuvres du conducteur d’un véhicule attelé (grantsManeuvers, `conduiteDeCoque.ts`) ; SWC 05 l.101-111, l.137-141'],
   ['bete-d-attelage', 'Test de Conduite d’attelage à la mort d’une bête, le véhicule lancé : `effects` AUTHORÉ (onSlain, ciblage `{ station }`, op `subirUnProbleme`) ; SWC 05 l.161-174'],
+  ['chaudiere', 'manœuvres de qui sert la chaudière d’un véhicule (grantsManeuvers) et réserve choisie au début du combat (`effects`) ; EW 18 l.9, l.17-27'],
   ['declencheur-de-frenesie', 'attaque-Action de mêlée sans Dégâts, Test de Force Mentale de la cible → Frénésie (creatureAttacks.ts) ; restent en desc la première cible choisie et la fin à 1 Blessure (EERC 024 l.21)'],
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
   ['constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],

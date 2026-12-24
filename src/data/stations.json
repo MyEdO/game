@@ -216,5 +216,37 @@
         }
       ]
     }
+  },
+  {
+    "id": "chaudiere",
+    "type": "stations",
+    "label": "Chaudière",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.17-31"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "steam-tank-systems",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "a2de24d8757e8509"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "chaudiere"
+        }
+      }
+    ]
   }
 ]

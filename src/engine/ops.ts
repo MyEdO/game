@@ -49,6 +49,7 @@ import {
   pionsPortes,
   pionsRetirables,
   reconcilierLesBlessures,
+  porteUnPionDe,
 } from './conditions';
 import { MINUTES_PER_DAY, dayIndex, joursParSemaine, minutesParSemaine } from './clock';
 import { mangerUnePortion } from './provisions';
@@ -244,7 +245,7 @@ import { traitOctroye } from './psych/opsPsy';
 import { norm } from '../lib/normalize';
 import { armeAuProfilDeLaForme, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
 import { formeDeLaMetamorphose, polymorphOps } from './polymorph';
-import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, type Duration } from './duration';
+import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe, type Duration } from './duration';
 import { fermerLeRachat } from './rachat';
 import { effetsAgissants, memeSource, suspendSource } from './suspension';
 import { eligibleTalent } from './grimoire';
@@ -487,6 +488,9 @@ export type FormuleDe<J> =
   /** MISE du joueur, en sous de cuivre, figée en littéral à la composition de l'Activité qui la lit (`flowDeLActivite`) ;
    *  0 hors d'elle. DSLF 040 l.17-19 */
   | { mise: true }
+  /** RÉSERVE du véhicule de l'auteur (`OpsCtx.hull`, à défaut l'auteur) : son score, ou ce qui le sépare de son maximum sûr
+   *  (`Jauge.surete`), négatif au-dessus. 0 sans réserve. EW 18 l.7-9 */
+  | { reserve: 'score' | 'marge' }
   /** STANDING du référent dans son Échelon (`actorStatus`, `engine/social`). LSS 41 l.41 */
   | { standing: true }
   | SurLaCible<J>;
@@ -528,7 +532,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'mouvement', 'cransSousLaTaille', 'tailleDuLieu', 'mise', 'standing', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'mouvement', 'cransSousLaTaille', 'tailleDuLieu', 'mise', 'standing', 'surLaCible', 'reserve'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -1125,6 +1129,9 @@ export interface OpsCtx {
   /** Le porteur, actif, a-t-il bougé ou agi pendant son tour — précalculé par le dispatcher de combat sur la `battle`.
    *  Résout la Condition `aBougeOuAgi`. */
   aBougeOuAgi?: boolean;
+  /** L'effet se joue-t-il hors de tout Tour, à l'ouverture du combat ou entre deux Rounds : la réserve d'un véhicule qui sort de
+   *  sa plage sûre y attend le début du Round. EW 18 l.13-15 */
+  horsDuTour?: true;
   /** L'attaque résolue du porteur est-elle une Maladresse (`onAttackResolved`) : résout la Condition `maladresse`.
    *  LDB 48 l.274 ; CRB 071 l.195 */
   maladresse?: true;
@@ -1253,7 +1260,7 @@ function minutesDHorloge(o: OpDuree, sujets: SujetsDeFormule, ctx: OpsCtx): numb
  *  boucle d'`applyOps`. */
 function formuleDuCtx(f: Formula, sujets: SujetsDeFormule, ctx: OpsCtx): number {
   const cat = catalogueDu(ctx);
-  return resolveFormula(f, { ...referentDuLancer(sujets.ref, sujets.cible, cat), degatsDuCoup: () => ctx.degatsDuCoup ?? 0 }, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx, cat);
+  return resolveFormula(f, { ...referentDuLancer(sujets.ref, sujets.cible, cat), degatsDuCoup: () => ctx.degatsDuCoup ?? 0, ...(ctx.hull ? { reserve: caracDuCombattant(ctx.hull, cat).reserve } : {}) }, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx, cat);
 }
 
 /** Les sujets d'une Formule d'op : son référent (`ref`, le lanceur à défaut la cible) et la cible de l'op (`surLaCible`). */
@@ -1410,7 +1417,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'degatsDuCoup', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
-  'hiddenFromFoes', 'enPleineLumiere', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
+  'hiddenFromFoes', 'enPleineLumiere', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'horsDuTour', 'elanEnJeu', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as const;
@@ -1570,11 +1577,11 @@ export type RaisonSansObjet =
   | { op: 'jauge'; jauge: string; cause: 'nonTenue' }
   /** La route n'a aucune rencontre d'embuscade. */
   | { op: 'embuscadeDeRoute' }
-  /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.253-263 */
+  /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.252-262 */
   | { op: 'marcheDuPort'; cause: 'horsPort' | 'sansAutrePort' }
-  /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.229 */
+  /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.172 */
   | { op: 'perilDeMer'; peril: string; evitePar: PlayerText }
-  /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.150-151, l.171-173 */
+  /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.142, l.148 */
   | { op: 'navireHostile' }
   /** Le Talent `talent` dispense du Test. CRB 021 l.530, l.562 */
   | { motif: 'dispenseDuTest'; talent: string }
@@ -1601,6 +1608,7 @@ export type RaisonSansObjet =
   | { motif: 'sortResiste'; sort: string }
   /** La cible que le lanceur du Sort `sort` n'a pas touchée. LDB 46 l.105 ; CRB 070 l.35 */
   | { motif: 'contactManque'; sort: string }
+  | { motif: 'sortTropCourt'; sort: string }
   /** Le Sort hostile `sort` qu'un objet porté fait échouer sur ce porteur. ADE II 04 l.479 */
   | { motif: 'sortDejoue'; sort: string }
   /** Le Sort `sort` dont le DR `dr`, réduit par la Résistance à la Magie, n'atteint plus son NI `ni`. LDB 46 l.24 ; LDB 85 l.302 */
@@ -2031,6 +2039,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!o.perRound) {
           if (o.onlyIfCondition && !hasCondition(target, o.onlyIfCondition.id, cat)) break;
           if (o.unlessCondition && hasCondition(target, o.unlessCondition.id, cat)) break;
+          if (o.uniqueParSource && porteUnPionDe(target, id, sourceDuCtx(ctx))) break;
         }
         const reserve = etatReserveALaMagie(target, id, cat);
         if (reserve && !subiDeMagie()) { lines.push(entreeSansObjet(target, { op: 'condition', etat: id, magieSeule: true })); break; }
@@ -2277,14 +2286,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `amount` négatif = RETRAIT (VDM 12 l.833). Seul le COMPTEUR porte un plancher (0) ; l'argument
         // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
         const n = o.amount + slBonus(ctx, o.perSL);
+        if ((o.jusquAuDebutDuProchainTour || o.finDeRencontre) && ctx.round === undefined) break;
         const fait = varierLaReserve(target, o.resource, n, cat);
         if (!fait) break;
-        const duree = o.temporary && n > 0 ? durationFromCtx(ctx) : undefined;
+        const duree: Duration | undefined = n <= 0 ? undefined : o.temporary ? durationFromCtx(ctx)
+          : o.jusquAuDebutDuProchainTour ? jusquAuDebutDuProchainTourDe(target.id) : o.finDeRencontre ? { scale: 'permanent' } : undefined;
         if (duree) {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
             label: nomDeSource(ctx), bonus: 0, duration: duree,
             ...(o.resource === 'fate' ? { grantedFate: n } : { grantedFortune: n }),
+            ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
           });
         }
         emettre(target, { ...fait, ...dureeDuFait(duree) });
@@ -2688,7 +2700,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'jauge': {
-        const { portees, entrees, sansObjet } = jouerLOpDeJauge(target, target.jauges, o, { now: ctx.now, lancer: () => lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jauge'), source: sourceDuLot(ctx), cat });
+        const { portees, entrees, sansObjet } = jouerLOpDeJauge(target, target.jauges, o, { now: ctx.now, lancer: () => lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jauge'), valeurDe: (f) => formuleDuCtx(f, { ref: ctx.caster ?? target, cible: target }, ctx), source: sourceDuLot(ctx), cat });
         target.jauges = portees;
         lines.push(...(sansObjet ? [entreeSansObjet(target, sansObjet)] : entrees));
         break;

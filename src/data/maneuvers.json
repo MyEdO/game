@@ -2180,5 +2180,451 @@
     "stakeForm": "descripteur",
     "rendu": null,
     "maison": "La frappe au passage prend l’Action de qui la porte : qui a déjà agi ce Round ne frappe pas. Le véhicule prend le plus petit virage, 90° au plus, qui le mène au flanc de la cible, et ne la recouvre pas : le livre ne dit ni l’un ni l’autre."
+  },
+  {
+    "id": "chauffer",
+    "type": "maneuvers",
+    "label": "Chauffer",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "sonVehicule",
+        "flow": {
+          "kind": "quantite",
+          "invite": "Combien de points ajouter à la réserve ?",
+          "tire": "points",
+          "min": 0,
+          "max": {
+            "sum": [
+              {
+                "minimum": 0,
+                "of": {
+                  "reserve": "marge"
+                }
+              },
+              10
+            ]
+          },
+          "defaut": {
+            "minimum": 0,
+            "of": {
+              "reserve": "marge"
+            }
+          },
+          "puis": {
+            "kind": "test",
+            "test": {
+              "jeteur": "auteur",
+              "skill": {
+                "id": "metier",
+                "spec": "ingenieur"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "quantite",
+              "invite": "Combien de points ajouter, DR compris ?",
+              "tire": "ajuste",
+              "min": {
+                "minimum": 0,
+                "of": {
+                  "sum": [
+                    {
+                      "tire": "points"
+                    },
+                    {
+                      "times": {
+                        "of": {
+                          "minimum": 0,
+                          "of": {
+                            "sl": "auteur"
+                          }
+                        },
+                        "factor": -1
+                      }
+                    }
+                  ]
+                }
+              },
+              "max": {
+                "sum": [
+                  {
+                    "tire": "points"
+                  },
+                  {
+                    "minimum": 0,
+                    "of": {
+                      "sl": "auteur"
+                    }
+                  }
+                ]
+              },
+              "defaut": {
+                "tire": "points"
+              },
+              "puis": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "points-de-vapeur"
+                      },
+                      "delta": {
+                        "tire": "ajuste"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "regle",
+                "regle": {
+                  "id": "chaudiere-manquee"
+                },
+                "valeur": "augmenter"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "points-de-vapeur"
+                      },
+                      "delta": {
+                        "sum": [
+                          {
+                            "tire": "points"
+                          },
+                          {
+                            "minimum": 1,
+                            "of": {
+                              "times": {
+                                "of": {
+                                  "sl": "auteur"
+                                },
+                                "factor": -1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "points-de-vapeur"
+                      },
+                      "delta": {
+                        "minimum": 0,
+                        "of": {
+                          "sum": [
+                            {
+                              "tire": "points"
+                            },
+                            {
+                              "times": {
+                                "of": {
+                                  "minimum": 1,
+                                  "of": {
+                                    "times": {
+                                      "of": {
+                                        "sl": "auteur"
+                                      },
+                                      "factor": -1
+                                    }
+                                  }
+                                },
+                                "factor": -1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 18 l.9, l.17-27"
+    },
+    "maison": "EW 18 l.19 ne borne pas la hausse annoncée : l’écran offre jusqu’à dix points au-delà du maximum sûr. EW 18 l.23 laisse au MJ le sens de l’écart d’un Échec : la règle optionnelle « Chaudière : Test manqué » le fixe.",
+    "stake": "Test de Métier (Ingénieur) Intermédiaire (+0). Réussi, la réserve monte de la quantité annoncée, à un écart d’un point par DR au plus, au choix ; manqué, la hausse s’écarte de l’annonce d’autant de points que de DR négatifs, un au moins, sans jamais devenir une baisse. Hors de sa plage sûre, la réserve cause un incident.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "purger",
+    "type": "maneuvers",
+    "label": "Purger",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "sonVehicule",
+        "flow": {
+          "kind": "quantite",
+          "invite": "Combien de points retirer à la réserve ?",
+          "tire": "points",
+          "min": 0,
+          "max": {
+            "minimum": 0,
+            "of": {
+              "reserve": "score"
+            }
+          },
+          "defaut": {
+            "minimum": 0,
+            "of": {
+              "times": {
+                "of": {
+                  "reserve": "marge"
+                },
+                "factor": -1
+              }
+            }
+          },
+          "puis": {
+            "kind": "test",
+            "test": {
+              "jeteur": "auteur",
+              "skill": {
+                "id": "metier",
+                "spec": "ingenieur"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "quantite",
+              "invite": "Combien de points retirer, DR compris ?",
+              "tire": "ajuste",
+              "min": {
+                "minimum": 0,
+                "of": {
+                  "sum": [
+                    {
+                      "tire": "points"
+                    },
+                    {
+                      "times": {
+                        "of": {
+                          "minimum": 0,
+                          "of": {
+                            "sl": "auteur"
+                          }
+                        },
+                        "factor": -1
+                      }
+                    }
+                  ]
+                }
+              },
+              "max": {
+                "sum": [
+                  {
+                    "reserve": "score"
+                  },
+                  {
+                    "times": {
+                      "of": {
+                        "minimum": 0,
+                        "of": {
+                          "sum": [
+                            {
+                              "reserve": "score"
+                            },
+                            {
+                              "times": {
+                                "of": {
+                                  "sum": [
+                                    {
+                                      "tire": "points"
+                                    },
+                                    {
+                                      "minimum": 0,
+                                      "of": {
+                                        "sl": "auteur"
+                                      }
+                                    }
+                                  ]
+                                },
+                                "factor": -1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "factor": -1
+                    }
+                  }
+                ]
+              },
+              "defaut": {
+                "tire": "points"
+              },
+              "puis": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "points-de-vapeur"
+                      },
+                      "delta": {
+                        "times": {
+                          "of": {
+                            "tire": "ajuste"
+                          },
+                          "factor": -1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "regle",
+                "regle": {
+                  "id": "chaudiere-manquee"
+                },
+                "valeur": "augmenter"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "points-de-vapeur"
+                      },
+                      "delta": {
+                        "times": {
+                          "of": {
+                            "sum": [
+                              {
+                                "tire": "points"
+                              },
+                              {
+                                "minimum": 1,
+                                "of": {
+                                  "times": {
+                                    "of": {
+                                      "sl": "auteur"
+                                    },
+                                    "factor": -1
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "factor": -1
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "points-de-vapeur"
+                      },
+                      "delta": {
+                        "times": {
+                          "of": {
+                            "minimum": 0,
+                            "of": {
+                              "sum": [
+                                {
+                                  "tire": "points"
+                                },
+                                {
+                                  "times": {
+                                    "of": {
+                                      "minimum": 1,
+                                      "of": {
+                                        "times": {
+                                          "of": {
+                                            "sl": "auteur"
+                                          },
+                                          "factor": -1
+                                        }
+                                      }
+                                    },
+                                    "factor": -1
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "factor": -1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 18 l.9, l.17-27"
+    },
+    "maison": "EW 18 l.23 laisse au MJ le sens de l’écart d’un Échec : la règle optionnelle « Chaudière : Test manqué » le fixe.",
+    "stake": "Test de Métier (Ingénieur) Accessible (+20). Réussi, la réserve baisse de la quantité annoncée, à un écart d’un point par DR au plus, au choix ; manqué, la baisse s’écarte de l’annonce d’autant de points que de DR négatifs, un au moins, sans jamais devenir une hausse. Hors de sa plage sûre, la réserve cause un incident.",
+    "stakeForm": "descripteur",
+    "rendu": null
   }
 ]

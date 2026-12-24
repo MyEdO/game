@@ -75,7 +75,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['TriggeredEffect.on (cible simple)', effectOnSchema, {
     soi: 'soi-même', victime: 'l’autre partie de l’événement', engages: 'les adversaires engagés',
     empoigne: 'la victime empoignée (absorbée)', maitre: 'le propriétaire de la bête, où qu’il soit', temoins: 'les adversaires qui le voient',
-    invocation: 'les créatures que le même sort a invoquées', aBord: 'les autres occupants de son véhicule',
+    invocation: 'les créatures que le même sort a invoquées', aBord: 'les autres occupants de son véhicule', sonVehicule: 'le véhicule dont il tient une station',
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
     onHit: 'À la touche', onCrit: 'Sur un Critique', onWoundLoss: 'En perdant des PB',
@@ -88,6 +88,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onAttackResolved: 'Après une attaque résolue', onCastResolved: 'Après une incantation résolue',
     onMiscast: 'Sur une Imparfaite', onDistraction: 'En distrayant un adversaire',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
+    onHorsSurete: 'Sa réserve hors de sa plage sûre',
     onDesarmement: 'En désarmant un adversaire', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
     onObjetUtilise: 'En utilisant l’objet',

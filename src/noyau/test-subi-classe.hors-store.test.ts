@@ -42,6 +42,7 @@ import { estOpDIntermede, type GameOp, type OpsCtx } from '../engine/ops';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
   EMPTY_FLOW,
+  isFlowNode,
   reecrireFlow,
   walkFlow,
   type Condition,
@@ -135,6 +136,7 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
   if (f.kind === 'si') { opsDesBranches(f.alors, out); opsDesBranches(f.sinon, out); return out; }
   if (f.kind === 'test') { opsDesBranches(f.reussite, out); opsDesBranches(f.echec, out); return out; }
   if (f.kind === 'pourChaque') return opsDesBranches(f.faire, out);
+  if (f.kind === 'quantite') return opsDesBranches(f.puis, out);
   opsDesBranches(f.oui, out); opsDesBranches(f.non, out);
   return out;
 }
@@ -200,6 +202,8 @@ function noeudDeLaPrise(n: Noeud): Noeud {
   for (const o of opsDesBranches(node)) if (o.op === 'identiteDEmprunt') o.statut = { tier: 'or', standing: 1 };
   return { ...n, node };
 }
+/** Le nœud vit-il sous une quantité à choisir, que le seul combat joue (`HoteDeFlow.quantite`) ? */
+const sousUneQuantite = (n: Noeud): boolean => [...descenteVers(n)].some(({ o }) => isFlowNode(o) && o.kind === 'quantite');
 /** Le nœud vit-il dans la branche d'un `choix` ? */
 const sousUnChoix = (n: Noeud): boolean => /\.(oui|non)\b/.test(n.chemin);
 
@@ -407,7 +411,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
 }
 
 describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur le groupe', () => {
-  const noeuds = noeudsDeTest();
+  const noeuds = noeudsDeTest().filter((n) => !sousUneQuantite(n));
   const fichiersPorteurs = [...new Set(noeuds.map((n) => n.fichier))];
 
   const leves: string[] = [];

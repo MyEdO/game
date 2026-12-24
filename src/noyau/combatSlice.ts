@@ -181,6 +181,7 @@ import { runCombatFlow } from './combat/triggeredTest';
 import { campOf } from '../engine/relations';
 import { actionDePlusOfferte, endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
+import { jaugesTenues } from '../engine/jauges';
 import { EMPTY_FLOW, flowEffects, flowFromEffects, testFlow } from '../engine/flowCore';
 import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
 import { sourcesDesGratuitesDArme, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
@@ -670,7 +671,7 @@ function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: stri
 
 /** Hors bataille, le Destin résolu du héros `heroId` rend la main à ce qui l'attendait : la série d'attaques subies
  *  ouverte (`poursuivreLaSerie`), sinon l'opération dont la passe l'a ouvert (`reprendreLOperationApresLeDestin`).
- *  LDB 17 l.29-32 ; MDG 15 l.163-164 */
+ *  LDB 17 l.29-32 ; MDG 15 l.145 */
 function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
   set(touchActors(get()));
   if (get().serieSubie) jouerFlowEntier(poursuivreLaSerie(get, set));
@@ -981,6 +982,8 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   const battle = get().battle;
   if (!battle) return;
   const auJournal = (entree: EntreeDuJournal, c?: Combatant) => { const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [ev('detail', entree, c?.id)]); };
+  // EW 18 l.9
+  for (const c of battle.combatants) for (const { id, remiseAuCombat } of c.jauges ? jaugesTenues(c, get().catalogue) : []) if (remiseAuCombat) delete c.jauges![id];
   emitCombatEvent('onCombatStart', {
     get, set, battle, sink: auJournal,
     audience: battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)),
@@ -3429,7 +3432,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
     defense: () => {
       const pd = get().pendingDefense;
       if (!pd) return;
-      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.163-164
+      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.145
       const attacker = porteurParId(get(), pd.attackerId);
       const defender = porteurParId(get(), pd.defenderId);
       const lance = garanti(pd.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, pd) : pd.result, pd.defenderId, 'issue de la défense');

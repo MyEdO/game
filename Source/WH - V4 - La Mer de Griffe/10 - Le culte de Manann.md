@@ -300,5 +300,3 @@ Vous pouvez psalmodier cette prière à l'adresse d'une créature marine, ce qui
 **Durée :** (Bonus de Sociabilité) minutes
 
 Vos prières permettent à un Personnage de respirer l'eau comme s'il s'agissait d'air. S'il risquerait normalement de se noyer dans de l'eau, le Personnage peut ignorer les règles de Suffocation en page 181 de **WFJDR** pendant toute la durée du Miracle. Vous ne pouvez pas accomplir ce Miracle si votre propre bouche est déjà sous l'eau.
-
-<span id="page-91-0" data-folio="88"></span>

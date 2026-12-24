@@ -41,7 +41,7 @@ const etapeDuGain = (get: Get, h: Combatant, spec: DiceSpec, revenusATirer: Gain
 });
 
 function crediterLeGain(get: Get, set: Set, h: Combatant, { gain, credit }: GainATirer, total?: number): Applique {
-  const brass = gainAuTotal(gain, total);
+  const brass = gainAuTotal(h, gain, get().catalogue, total);
   const fait = faitDArgent(h, brass);
   if (credit === 'cloture') {
     const interlude = garanti(get().interlude, h.id, 'interlude des Revenus');

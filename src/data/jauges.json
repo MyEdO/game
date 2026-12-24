@@ -1811,5 +1811,37 @@
       "page": 98,
       "note": "EERC 108 l.5-39"
     }
+  },
+  {
+    "id": "points-de-vapeur",
+    "type": "jauges",
+    "label": "Points de Vapeur",
+    "porteur": "vehicule",
+    "base": 0,
+    "surete": {
+      "min": 0,
+      "max": 10
+    },
+    "remiseAuCombat": true,
+    "facteurs": [],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 18 l.7-15"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "steam-points",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "770b475d606c8eb6"
+        }
+      ]
+    }
   }
 ]

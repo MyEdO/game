@@ -15,7 +15,7 @@ import {
   type RecalculDeJauge,
 } from './jauges';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
-import type { GameOp, RaisonSansObjet } from './ops';
+import type { Formula, GameOp, RaisonSansObjet } from './ops';
 import { campOf } from './relations';
 import type { Combatant } from './types';
 
@@ -37,13 +37,13 @@ export const faitsDuRecalcul = (porteur: Porteur, { jauge, avant, comptes, dus }
   comptes.flatMap(({ facteur, delta, score }, i) => faitDuDeplacement(porteur, jauge, delta, dus.length || i < comptes.length - 1 ? score : avant, score, detailDuFacteur(facteur)));
 
 /** Joue l'op `o` sur les jauges `portees` du `porteur`, une jauge absente naissant à `now`, s'il est donné : les jauges d'après, ses lignes, ou
- *  pourquoi son facteur reste sans objet ; `lancer` rend le total de ses dés. MDG 14 l.143 ; MDG 15 l.85 */
-export function jouerLOpDeJauge(porteur: Porteur, portees: JaugesPortees | undefined, o: Extract<GameOp, { op: 'jauge' }>, { now, lancer, source, cat }: { now?: number; lancer: (de: DiceSpec) => number; source?: SourceDuFait; cat: Catalogue }): { portees: JaugesPortees; entrees: EntreeDuJournal[]; sansObjet?: RaisonSansObjet } {
+ *  pourquoi son facteur reste sans objet ; `lancer` rend le total de ses dés signés, `valeurDe` la valeur de sa Formule. MDG 14 l.143 ; MDG 15 l.85 */
+export function jouerLOpDeJauge(porteur: Porteur, portees: JaugesPortees | undefined, o: Extract<GameOp, { op: 'jauge' }>, { now, lancer, valeurDe, source, cat }: { now?: number; lancer: (de: DiceSpec) => number; valeurDe: (f: Formula) => number; source?: SourceDuFait; cat: Catalogue }): { portees: JaugesPortees; entrees: EntreeDuJournal[]; sansObjet?: RaisonSansObjet } {
   const jauge = jaugeDuCatalogue(o.jauge.id, cat);
   const avant = etatDeLaJauge(portees, jauge, now);
   const avec = (etat: typeof avant): JaugesPortees => ({ ...portees, [jauge.id]: etat });
   if (!('facteur' in o) || o.facteur === undefined) {
-    const apres = varier(avant, jauge, totalSigne(o.delta, lancer));
+    const apres = varier(avant, jauge, typeof o.delta === 'object' && 'sign' in o.delta ? totalSigne(o.delta, lancer) : Math.round(valeurDe(o.delta)));
     return { portees: avec(apres.etat), entrees: faitDuDeplacement(porteur, jauge, apres.delta, avant.score, apres.etat.score, {}, source) };
   }
   const facteur = facteurDeLaJauge(jauge, o.facteur.id);

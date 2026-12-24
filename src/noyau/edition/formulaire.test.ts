@@ -182,7 +182,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(champ(champs, z, 'crossTest', 'skill', 'spec')).toMatchObject({ kind: 'text', nullable: true });
     expect(choixDuNoeud(champ(champs, z, 'crossTest', 'characteristic').noeud)?.map((o) => o.valeur)).toContain('force');
     expect(choixDuNoeud(champ(champs, z, 'crossTest', 'difficulty').noeud)).toEqual(Object.entries(DIFFICULTY_NAMES).map(([valeur, libelle]) => ({ valeur, libelle })));
-    expect(choixDuNoeud(champ(champs, z, 'crossTest', 'begging').noeud)).toEqual([{ valeur: false, libelle: 'Non' }, { valeur: true, libelle: 'Oui' }]);
+    expect(choixDuNoeud(champ(champs, z, 'crossTest', 'noSupport').noeud)).toEqual([{ valeur: false, libelle: 'Non' }, { valeur: true, libelle: 'Oui' }]);
     expect(champ(champs, z, 'crossTest', 'requireSL')).toMatchObject({ kind: 'number', bornes: { entier: false, min: null, max: null } });
     const opposition = champ(champs, z, 'crossTest', 'opposed');
     expect(champsDeclares(opposition.noeud), 'un objet absent s’ajoute').toBeDefined();

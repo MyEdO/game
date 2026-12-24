@@ -109,6 +109,8 @@ const doc = document(
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
+    /** EW 18 l.7-15 */
+    reserve: ref('jauge', undefined, 'vehicule').optional(),
     /** MDG 12 l.50 ; SWC 05 l.45 */
     manoeuvre: z.number().int().optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
@@ -164,6 +166,7 @@ const doc = document(
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
+    reserve: { label: 'Réserve', hint: 'La jauge que ses servants montent et descendent, et dont ses gestes se paient', inverseCodex: true },
     manoeuvre: { label: 'Manœuvrabilité', hint: 'Le DR du véhicule aux Tests de qui le manœuvre ; exigé d’un navire' },
     hull: {
       label: 'Facette Coque',

@@ -44,12 +44,13 @@ const ecritures = [];
 /** Renomme `text` → `desc` EN PLACE (position de clé préservée, valeur inchangée). */
 const renomme = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k === 'text' ? 'desc' : k, v]));
 
-/** @returns {{o: object, migre: boolean}} un porteur traité, ou une anomalie poussée dans `echecs`. */
+/** Un porteur qui adresse sa prose (`descRef`, #7554) n'a plus rien à renommer.
+ *  @returns {{o: object, migre: boolean}} un porteur traité, ou une anomalie poussée dans `echecs`. */
 function porteur(o, ou) {
   const aText = o?.text !== undefined;
   const aDesc = o?.desc !== undefined;
   if (aText && aDesc) { echecs.push(`${ou} : porte À LA FOIS \`text\` et \`desc\``); return { o, migre: false }; }
-  if (aDesc || o?.descRef !== undefined) return { o, migre: false };
+  if (aDesc || (!aText && o?.descRef !== undefined)) return { o, migre: false };
   if (!aText) { echecs.push(`${ou} : ni \`text\` ni \`desc\` — prose PERDUE`); return { o, migre: false }; }
   if (typeof o.text !== 'string') { echecs.push(`${ou} : \`text\` de forme inattendue ${JSON.stringify(o.text)}`); return { o, migre: false }; }
   return { o: renomme(o), migre: true };

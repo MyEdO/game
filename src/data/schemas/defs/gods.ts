@@ -5,12 +5,16 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
+import { effetDeclencheHorsSourcesSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { emblemeSchema } from '../grammaire/valeurs';
 
 export const file = 'gods.json';
 export const famille = 'entite';
+
+/** Champs qu'une variante de `gods.json` republie, lus sur l'entrée effective du catalogue composé (`entreeDe`). CRB 074 */
+export const VARIANT_RESOLVED_FIELDS = ['chaosSpells', 'effects'] as const;
 
 const doc = document(
   'gods',
@@ -28,6 +32,8 @@ const doc = document(
     chaosSpells: refs('spell').optional(),
     /** MDG 11 l.148. */
     sinLocks: nommerChamps(z.strictObject({ beni: z.number().optional(), invocation: z.number().optional() }), { beni: { label: 'Béni' }, invocation: { label: 'Invocation' } }).optional(),
+    /** L'attribut que portent les Sorts lancés sous ce dieu (`dieuDuLancement`). CRB 074 l.11, l.39, l.69 */
+    effects: z.array(effetDeclencheHorsSourcesSchema).optional(),
     /** LDB 40 l.61, l.70 : liste maison, sa raison au `maison` de l'entrée. */
     associatedSkills: refs('skill', { min: 1 }).optional(),
     /** Le symbole sacré du culte (`emblemeDe`). LDB 26-35 */
@@ -44,6 +50,7 @@ const doc = document(
       label: 'Verrou de Péché',
       hint: 'Seuil de Points de Péché à partir duquel le dieu retire l’usage d’un Talent de Prière',
     },
+    effects: { label: 'Attribut de ses Sorts', hint: 'Effets à la touche d’un Sort du Chaos de ce dieu' },
     associatedSkills: {
       label: 'Compétences associées',
       hint: 'Compétences que la Colère du dieu pénalise (liste maison : le livre laisse le choix au MJ)',
@@ -55,10 +62,12 @@ const doc = document(
     edit: { dataset: 'gods' },
   },
   // Pools des sources `cultBlessings`/`cultMiracles`/`cultChaos` (`grammaire/sourcesDeSpecs.ts`).
-  { espace: { marqueurs: ['blessings', 'miracles', 'chaosSpells'] } },
+  { espace: { marqueurs: ['blessings', 'miracles', 'chaosSpells'] }, variantes: VARIANT_RESOLVED_FIELDS },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+
+export const cles = doc.cles;

@@ -57,6 +57,7 @@ import {
   auteurDeLEffet,
   auteurDuFlow,
   type ContexteDOps,
+  type Formula,
   type GameOp,
   type OpsCtx,
   incomingTestLines,
@@ -87,12 +88,16 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { CoutChiffre, SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import {
   type EffectOp,
+  type Flow as FlowDuMoteur,
   type FlowTest,
   type ConditionCtx,
   type ArretDeFlow,
   type PasDeFlow,
   type ResteDuFlow,
+  evalCondition,
   executerFlow,
+  issuesDuFlow,
+  lierLesTirages,
   flowHasImpureOp,
   flowHasOpADe,
   flowOffreUnChoixDOp,
@@ -154,6 +159,7 @@ import {
   bandStep,
   monoStep,
   choiceStep,
+  quantityStep,
   pushChoice,
   pousseSi,
   type BandLigne,
@@ -198,7 +204,8 @@ import { bordDe, vehiculeDeBord } from '../monde/shipPostes';
 import { ligneParSeuil } from '../../engine/reglesChiffrees';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { reachTiles } from '../../engine/engagement';
-import { valeurSansTirage } from '../../engine/formule';
+import { caracDuCombattant, resolveFormula, valeurSansTirage, type Referent } from '../../engine/formule';
+import { etatDeLaJauge, jaugesTenues } from '../../engine/jauges';
 import { t } from '../../i18n';
 import { libelleDuCout } from '../codex/humanize';
 import { depenserLaChance } from '../rollFlowFactory';
@@ -215,7 +222,15 @@ import {
 } from '../combatFlow';
 import { ralentirLaCharge } from './chargeDeChoc';
 import { desarconner, quitterLaRencontre, sAccrocher, subirEnSelle } from './desarconnement';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SujetDuCamp } from '../../engine/journal';
+import {
+  campDuJet,
+  entreeDeConsequencePerdue,
+  entreeDeNarration,
+  entreeDeSansObjet,
+  type EntreeDuJournal,
+  type RaisonDuRefus,
+  type SujetDuCamp,
+} from '../../engine/journal';
 
 /** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
 export const ancreDuDeclencheur = (s: Jeu) => ancreDeLaCascade(s) ?? (rencontreEngagee(s) ? 'combat' : 'sequence');
@@ -477,7 +492,8 @@ export function rollFrozenOpposedAttacker(
   attacker: Combatant, sujet: SujetContextualise, difficulty: Difficulty, whenHolds: WhenHolds, cat: Catalogue = catalogueDuProcessus(),
   ligne: BandLigne = {},
 ): TestResult {
-  return figerLeJet(attacker, sujet, rollLine({ ...ligne, actor: attacker, test: sujet, difficulty, whenHolds }, cat), cat);
+  const oppose: SujetContextualise = { ...sujet, contexte: sujet.contexte ?? 'oppose' };
+  return figerLeJet(attacker, oppose, rollLine({ ...ligne, actor: attacker, test: oppose, difficulty, whenHolds }, cat), cat);
 }
 
 /** Jette, pour le GEL d'un Test opposé, le jet de `jeteur` à la ligne montée `line` : sa cible, ses DR et ses malus nommés
@@ -549,7 +565,7 @@ export function frozenOpposedBatchStep(
     participants.push({
       id: c.id, interactive: true, result: null, difficulty,
       ...rollStep({ actor: c, test: decision.sujet, difficulty, whenHolds, surLaCible: incomingTestLines(attacker, decision.sujet, milieu, cat) }, cat),
-      ...(ft.menace ? { menace: ft.menace } : {}),
+      ...contexteDuJet(decision.sujet),
       teste: designeGaranti(decision.sujet, ft.label ?? skillLabel),
     });
   }
@@ -848,6 +864,10 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       resolveFlowChoice(vivant, node, reste());
       return FIN_DU_FLOW;
     },
+    quantite: (node, reste) => {
+      resolveFlowQuantity(vivant, node, reste());
+      return FIN_DU_FLOW;
+    },
     // Un sous-Flow par adversaire Engagé avec l'auteur, l'un après l'autre, puis la suite. HEP 30
     pourChaque: (node, reste) => {
       const { battle } = ctx.get();
@@ -964,7 +984,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // `skillLabel` = la Compétence/Caractéristique RÉELLE (cadre de jet), distincte du `label` de situation.
   const teste = designeGaranti(ft, label);
   const crans = cransDuJetBrut(c, ft, difficulty, cat);
-  const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
+  const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(decision.sujet) };
   const t = rollTest(jet, base, difficulty, battleRng(), penalty + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft, c, ctx.get().battle, cat).surLeDR) + crans.dr);
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du
@@ -1102,6 +1122,61 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
   const yes = (!chiffre || (!!decider && seChoisitDOffice(chiffre) && !refusDuCout(ctx.get, decider, chiffre))) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
   if (yes && chiffre && decider) payerLeCout(ctx.get, ctx.set, decider, chiffre);
   runCombatFlow({ ...ctx }, { kind: 'sequence', etapes: [yes ? node.oui : (node.non ?? EMPTY_FLOW), after] });
+}
+
+/** Le `puis` du nœud `quantite`, sa valeur choisie `n` liée (`lierLesTirages`). */
+const quantiteLiee = <F>({ tire, puis }: { tire: string; puis: F }, n: number): F =>
+  lierLesTirages({ choisie: { tire, de: n }, puis }, () => n).puis;
+
+/** La réserve du véhicule de l'auteur sortirait-elle de sa plage sûre, son score déplacé par une op `jauge` de `puis` ? Un Test
+ *  s'y lit réussi ou manqué, à 0 DR. EW 18 l.13-15 */
+function risqueLaSurete(ctx: ExecCtx, puis: Flow, ref: Referent): boolean {
+  const { catalogue: cat } = ctx.get();
+  const { hull } = ctx.opsCtx ?? {};
+  const reserve = hull && jaugesTenues(hull, cat).find((j) => j.surete);
+  if (!hull || !reserve?.surete) return false;
+  const { min, max } = reserve.surete;
+  const { score } = etatDeLaJauge(hull.jauges, reserve);
+  const cc = conditionsDuFlow(ctx, cat);
+  const valeur = (f: Formula) => Math.round(resolveFormula(f, ref, undefined, undefined, undefined, undefined, undefined, { issue: ctx.opsCtx?.issue, jetDeLAuteur: { sl: 0 } }, cat));
+  const issues = issuesDuFlow(puis as FlowDuMoteur, (n) => (n.kind === 'si' ? [evalCondition(n.condition, cc, cat) ? n.alors : n.sinon]
+    : n.kind === 'test' ? [n.reussite, n.echec] : n.kind === 'choix' ? [n.oui, n.non] : [n.kind === 'quantite' ? quantiteLiee(n, valeur(n.defaut)) : n.faire]).map((flow) => ({ flow, poids: 1 })));
+  return issues.some(({ feuilles }) => feuilles.some(({ effet }) => effet.ops.some((o) => {
+    if (o.op !== 'jauge' || o.facteur !== undefined || o.jauge.id !== reserve.id || (typeof o.delta === 'object' && 'sign' in o.delta)) return false;
+    const apres = score + valeur(o.delta);
+    return apres < min || apres > max;
+  })));
+}
+
+/**
+ * POINT DE DÉCISION d'un nœud `quantite` : l'auteur du Flow (`ctx.caster`) choisit un nombre entre ses bornes, résolues au
+ * moment où le Flow l'atteint, et `puis` se joue, `{tire}` lié à lui, puis `after`. Un auteur surfacé (`surfaceOf`) dont la
+ * plage a plus d'un nombre le pose à l'étape `quantiteDeclenchee` ; sinon il vaut `defaut`, ramené à la plage. EW 18 l.9, l.19-21
+ */
+function resolveFlowQuantity(ctx: ExecCtx, node: Extract<Flow, { kind: 'quantite' }>, after: Flow): void {
+  const { catalogue: cat, forgerUnId } = ctx.get();
+  const oc: OpsCtx = { idNeuf: forgerUnId, caster: ctx.caster, ...ctx.opsCtx, auteurId: auteurDuFlow(ctx.opsCtx, ctx.caster) };
+  const decideur = garanti(ctx.caster ?? ctx.target, node.tire, 'auteur de la quantité');
+  const ref: Referent = { ...caracDuCombattant(decideur, cat), reserve: caracDuCombattant(oc.hull ?? decideur, cat).reserve };
+  const valeur = (f: Formula) => Math.round(resolveFormula(f, ref, undefined, oc.indice, oc.stacks, oc.engagedAdvantageGap, oc.woundsDealt, oc, cat));
+  const min = valeur(node.min);
+  const max = Math.max(min, valeur(node.max));
+  const defaut = Math.min(max, Math.max(min, valeur(node.defaut)));
+  if (max === min || !surfaceOf(ctx.get, decideur.id)) {
+    runCombatFlow({ ...ctx }, { kind: 'sequence', etapes: [quantiteLiee(node, defaut), after] });
+    return;
+  }
+  const cible = ctx.target && ctx.target.id !== decideur.id ? ctx.target.id : undefined;
+  pushStep(ctx.set, (index) => quantityStep({
+    id: `quantiteDeclenchee-${decideur.id}-${index}`,
+    kind: 'quantiteDeclenchee', actorId: decideur.id, icon: 'interface/reflexion', label: dataLabel(node.invite),
+    min, max, value: defaut,
+    ...(risqueLaSurete(ctx, quantiteLiee(node, max), ref) ? { outcome: [{ entree: entreeDeNarration(t('step.quantite.risque')) }] } : {}),
+    meta: {
+      quantite: node, after, differeLaSuite: true, opsDeCtx: porterOpsCtx(oc),
+      ...(cible ? { choiceTargetId: cible } : {}), ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}),
+    },
+  }), ancreDuDeclencheur);
 }
 
 /**
@@ -1306,8 +1381,18 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
   }
 }
 
+/** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures par quelque voie que ce soit
+ *  (`setWoundsLostHook`). LDB 85 l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.74 */
+export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number): void {
+  const { battle } = get();
+  if (porteurParId(get(), c.id) !== c) return;
+  const lines: EntreeDuJournal[] = [];
+  emitCombatEvent('onWoundLoss', { get, set, battle: inBattleId(battle, c.id) ? battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { woundsDealt } });
+  enfilerAuJournal(get, set, lines, c.id);
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['testDeclencheEnBande', 'testDeclenche', 'choixDeclenche', 'personneChoisie', 'cibleAcquise', 'traitDeTraumatisme', 'ciblesDeLEffet'] as const;
+export const GENRES_D_ETAPE = ['testDeclencheEnBande', 'testDeclenche', 'choixDeclenche', 'quantiteDeclenchee', 'personneChoisie', 'cibleAcquise', 'traitDeTraumatisme', 'ciblesDeLEffet'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -1414,6 +1499,19 @@ export const TABLES = {
       const branche = (yes && !can ? step.meta?.choiceNo : brancheDeLEtape(step, hero, get().catalogue)) ?? EMPTY_FLOW;
       runCombatFlow(ctx, { kind: 'sequence', etapes: [branche, step.meta?.after ?? EMPTY_FLOW] });
       if (prixRefuse) refuserGeste(get, set, prixRefuse);
+      return { applique: drainPendingLog(get, set).map((e) => e.entree) };
+    },
+    /** Étape `quantiteDeclenchee` : le nombre posé (`amount`) se lie dans le `puis` du nœud, qui se joue avec sa continuation dans
+     *  le contexte porté (`ctxRepris`). EW 18 l.9, l.19-21 */
+    quantiteDeclenchee: (get, set, step, hero) => {
+      const { quantite, choiceTargetId, freeAttack, opsDeCtx, after = EMPTY_FLOW } = step.meta ?? {};
+      if (!hero || !quantite) return;
+      const oc = ctxRepris(get, set, opsDeCtx ?? { gele: { auteurId: null } });
+      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      const target = (choiceTargetId === undefined ? undefined : porteurParId(get(), choiceTargetId)) ?? hero;
+      const choisie = garanti(step.amount, step.id, 'quantité posée');
+      runCombatFlow({ get, set, target, caster: hero, label: step.label ?? dataLabel(quantite.invite), opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) },
+        { kind: 'sequence', etapes: [quantiteLiee(quantite, choisie), after] });
       return { applique: drainPendingLog(get, set).map((e) => e.entree) };
     },
     /**

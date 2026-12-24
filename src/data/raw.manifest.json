@@ -395,6 +395,76 @@
     "bloque": "Restent la bête à remplacer pour repartir (SWC 05 l.172-173) et la plate-forme perdue au renversement (l.165, l.174)."
   },
   {
+    "id": "4e/tank-a-vapeur#places-et-charge-d-un-tank",
+    "type": "raw.manifest",
+    "label": "Places et charge d’un tank",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : le tank n’est pas au catalogue des véhicules."
+  },
+  {
+    "id": "4e/tank-a-vapeur#systemes-d-un-tank",
+    "type": "raw.manifest",
+    "label": "Systèmes d’un tank",
+    "ticket": "#7491",
+    "bloque": "Restent les systèmes de la locomotion et de l’armement, et le Mouvement que prend un changement de système (EW 16 l.23-25, l.31) ; la chaudière et son geste unique par Round sont joués."
+  },
+  {
+    "id": "4e/tank-a-vapeur#points-de-vapeur",
+    "type": "raw.manifest",
+    "label": "Points de Vapeur",
+    "ticket": "#7491",
+    "bloque": "Reste ce qui change la Pression maximale (EW 18 l.11), avec les incidents et les modifications qui la changent."
+  },
+  {
+    "id": "4e/tank-a-vapeur#marche-d-un-tank-en-combat",
+    "type": "raw.manifest",
+    "label": "Marche d’un tank en combat",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : aucune marche ne se paie en Points de Vapeur."
+  },
+  {
+    "id": "4e/tank-a-vapeur#route-d-un-tank",
+    "type": "raw.manifest",
+    "label": "Route d’un tank",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : aucun trajet ne se fait à bord d’un tank."
+  },
+  {
+    "id": "4e/tank-a-vapeur#incidents-d-un-tank",
+    "type": "raw.manifest",
+    "label": "Incidents d’un tank",
+    "ticket": "#7491",
+    "bloque": "Reste la table (EW 17 l.9-40) : la réserve hors de sa plage sûre appelle l’incident que déclare sa jauge, et les Points de Vapeur n’en déclarent aucun."
+  },
+  {
+    "id": "4e/tank-a-vapeur#armes-d-un-tank",
+    "type": "raw.manifest",
+    "label": "Armes d’un tank",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : aucune arme de tank ni son prix en Points de Vapeur."
+  },
+  {
+    "id": "4e/tank-a-vapeur#combattre-un-tank",
+    "type": "raw.manifest",
+    "label": "Combattre un tank",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : le profil du tank, la défense à la Conduite et l’attaque ciblée d’un composant."
+  },
+  {
+    "id": "4e/tank-a-vapeur#reparer-un-tank",
+    "type": "raw.manifest",
+    "label": "Réparer un tank",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : aucune réparation d’un tank ni de ses incidents."
+  },
+  {
+    "id": "4e/tank-a-vapeur#modifications-d-un-tank",
+    "type": "raw.manifest",
+    "label": "Modifications d’un tank",
+    "ticket": "#7491",
+    "bloque": "Reste tout le topic : aucune modification de tank au catalogue."
+  },
+  {
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",
     "type": "raw.manifest",
     "label": "Suivre la réputation (Tracking Reputation)",

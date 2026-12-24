@@ -49,7 +49,7 @@ import {
   type Dessin,
   type Point,
 } from '../kit/effets';
-import { ecarterLesNoms, poserLesMarques } from '../kit/etats';
+import { ecarterLesNoms, poserLesMarques, voilerLesNomsCoupes } from '../kit/etats';
 import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import {
@@ -1249,7 +1249,8 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
 }
 
 /** Pose sur chaque pion `pions` du pas `p` ses marques durables, chacune nommée (`texteDeLaMarque`), à leur finesse
- *  (`finesseDesMarques`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va. */
+ *  (`finesseDesMarques`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va, voilés quand le champ les coupe
+ *  (`voilerLesNomsCoupes`). */
 function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDesMarques() });
   ecarterLesNoms(pions.map((q) => {
@@ -1257,6 +1258,7 @@ function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
     const echelle = Number(hote.style.getPropertyValue('--s'));
     return { hote, echelle, tete: piedEtTete(q).tete, origine: [Number(hote.dataset.px) - PIED_DU_PION[0] * echelle, Number(hote.dataset.py) - PIED_DU_PION[1] * echelle] };
   }));
+  voilerLesNomsCoupes($('.champ-de-bataille'));
 }
 
 /** Pose un pas de l'écran de combat ouvert (`poserLePas`), les marques durables de chaque pion (`poserLesMarquesDuPas`) et

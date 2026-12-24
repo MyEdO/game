@@ -29,6 +29,8 @@ import {
   CLIC_DU_CHAMP,
   coupe,
   enTeteDuPorteur,
+  etatDeLaJauge,
+  jaugesTenues,
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
@@ -343,6 +345,8 @@ export interface CombattantProjete {
   /** Le dessin du véhicule entier qu'il est, à son cap, et son sommet (`vueDuVehicule`) ; `null` : ni véhicule, ni
    *  dessin. */
   vue: (VueDuVehicule & { sommet: number }) | null;
+  /** La réserve du véhicule qu'il est (`VehicleData.reserve`) : son score et sa plage sûre ; absente sans réserve. EW 18 l.7-15 */
+  reserve?: { id: string; libelle: string; score: number; surete: [min: number, max: number] };
   /** Le côté de l'empreinte de son corps, en cases (`footprintN` : 2 pour un Grand). */
   empreinte: number;
   /** Le rayon (m) de son corps (`rayonDuCorps`), sur une scène au déplacement libre. */
@@ -753,6 +757,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
   const corps = garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté');
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
+  const reserve = jaugesTenues(corps, cat).find((j) => j.surete);
   return {
     id: c.id,
     nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
@@ -770,6 +775,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     ...apparenceDuCombattant(corps, cat),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
+    ...(reserve?.surete && { reserve: { id: reserve.id, libelle: reserve.label, score: etatDeLaJauge(corps.jauges, reserve).score, surete: [reserve.surete.min, reserve.surete.max] as [number, number] } }),
     empreinte: footprintN(c, cat),
     ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
     creature: c.creatureId ?? null,

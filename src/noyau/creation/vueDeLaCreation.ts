@@ -108,6 +108,7 @@ import {
   tiragesDeTalentAFaire,
   specialisationsLibres,
   avecLaSpecialisation,
+  refusDuTalentVise,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
 import {
@@ -146,7 +147,7 @@ import {
   type BornesDesPoints,
   type JetsDuPhysique,
 } from '../../engine/creation';
-import { refKey, talentMaxLabel, talentMaxReached } from '../../engine/careerSlots';
+import { refKey, talentMaxLabel } from '../../engine/careerSlots';
 import { ageDesOptions } from '../../engine/optionsDeCreation';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
@@ -1028,7 +1029,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     }),
     choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
       const nom = refLabel('talents', r, undefined, cat);
-      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: talentMaxReached(probe, r.id, r.spec, cat) ? { motif: 'maxiAtteint', talent: r } : null };
+      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };
     })),
     ...(quota
       ? [choix('sorts', { genre: 'sorts', quota }, magieMineureOuverte(probe, cat).map((id) => {

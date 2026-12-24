@@ -202,7 +202,7 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
         if (objet[champ] !== undefined) faute(['objets', i, champ], 'Ce champ est réservé aux possessions du catalogue global.');
       }
       if (objet.consumable) verifierEnjeux(objet.consumable, ['objets', i, 'consumable']);
-      objet.effects?.forEach((effet, rang) => verifierEnjeux(effet.flow, ['objets', i, 'effects', rang, 'flow']));
+      objet.effects?.forEach((effet, rang) => verifierEnjeux(effet.flow as z.output<typeof flowDeConsommableSchema>, ['objets', i, 'effects', rang, 'flow']));
     });
 
     const ambitionDeLEtape = new Map<string, string>();

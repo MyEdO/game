@@ -138,6 +138,7 @@ export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
+export { etatDeLaJauge, jaugesTenues } from '../engine/jauges';
 export {
   makeRNG,
   tirerUn,
