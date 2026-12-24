@@ -75,9 +75,8 @@ import {
 } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
-import { degatsDeLEtatIgnores } from '../engine/traits/dispatch';
 import type { CombatFeature } from '../engine/combatFeatures/types';
-import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/conditions';
+import { isOutOfAction, combatTestPenalty, pionsQuiBlessent, pionsRetirables } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
@@ -92,7 +91,7 @@ import {
   porterOpsCtx,
 } from './combatEffects';
 import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
-import { porteurParId, tientLeTour } from './monde/combatants';
+import { autresDuLien, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
@@ -343,6 +342,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   const { victim } = ctx;
   if (on === 'soi') return { cibles: [actor] };
   if (on === 'victime') return { cibles: victim ? [victim] : [] };
+  if (on === 'maitre') return { cibles: possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : [] };
   const battle = get().battle;
   if (!battle) return { cibles: [] };
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
@@ -677,7 +677,8 @@ export function ciblesDeLEffet(
     // sa propre chute (Démoniaque banni à 0 PB, futur « éclate/se dédouble à la mort »), et SAUF la victime
     // d'`onKill`, hors de combat par définition. Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
-    && !(isOutOfAction(t, cat) && t.id !== actor.id && trigger !== 'onKill')
+    // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.49
+    && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && trigger !== 'onKill')
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
     // SURFACÉ décide (`surfaceOf` — le siège qui le tient, quel qu'il soit, en cadence manuelle ; fin de
     // Round : sauté par le bus, COLLECTÉ en étape de CHOIX par
@@ -955,7 +956,8 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
   const out: TriggerSource[] = [];
   for (const cond of actor.conditions ?? []) {
     const d = entreeDe('etats', cond.id, cat);
-    if (!d?.effects?.length || degatsDeLEtatIgnores(actor.traits, cond.id, cat)) continue;
+    const blessent = pionsQuiBlessent(actor, cond.id, cat);
+    if (!d?.effects?.length || !blessent) continue;
     const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature, cat) : 0; // Hémorragique − Endurci…
     // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc elle n'est ni
     // récupérable ni dissipable (`retireEtat` y est déjà inerte). D'un pion ENTIÈREMENT dérivé, seul le GAIN joue ses
@@ -969,7 +971,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
       trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));
     if (!effects.length) continue;
-    out.push({ effects: withSource(withArg(effects, cond.difficulte), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (cond.value ?? 1) - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
+    out.push({ effects: withSource(withArg(effects, cond.difficulte), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, blessent - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
   }
   return out;
 }

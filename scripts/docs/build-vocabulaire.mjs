@@ -43,7 +43,7 @@ function rendu() {
   // Lexique de concepts (français), appliqué aux noms, champs et libellés des opérations.
   // ---------------------------------------------------------------------------
   const CONCEPTS = [
-    ['Bêtes possédées : incidents, séquelles de monte', /^(?:incidentDeBete|sequelleDeMonte)\b/i],
+    ['Bêtes possédées : incidents, séquelles de monte, naissance, lien', /^(?:incidentDeBete|sequelleDeMonte|lierLaBete|naitreLeFamilier|desapprendreLeTrait)\b/i],
     ['Armure, Points d\'Armure, protection', /\bPA\b|armure|bouclier|d[ôo]me|prot[ée]ction|prot[ée]g/i],
     ['Armes : enchanter, altérer, invoquer, désarmer', /\barmes?\b|d'arme|lame|d[ée]sarm|\bl[âa]che l'objet|atout\/d[ée]faut|passif d'arme/i],
     ['Attaquer : touche, attaque gratuite, mot-clé d\'attaque', /attaqu|\btouche\b|frapp|riposte|\bcharge\b|assaut|mot-cl[ée]/i],
@@ -80,7 +80,7 @@ function rendu() {
     ['Soin, guérison, régénération, aide médicale', /\bsoins?\b|soign|gu[ée]ri|convalescence|blessures rendues|aide m[ée]dicale/i],
     ['Statut social, Réputation, Standing', /standing|r[ée]putation|statut/i],
     ['Suffocation, respiration, exposition météo', /suffocation|suffoqu|respirer|m[ée]t[ée]o|exposition m[ée]t[ée]o|intemp[ée]ries/i],
-    ['Tests : modificateur, DR, relance, inversion, gate', /modificateur de test|modificateur au test|\bDR\b|relanc|inversion|\bgate\b|tests? (?:du|de la|d'|li[ée]s|par)|tous les tests|^(?:maladresseIgnoree|incomingTestMod)\b/i],
+    ['Tests : modificateur, DR, relance, inversion, gate', /modificateur de test|modificateur au test|\bDR\b|relanc|inversion|\bgate\b|tests? (?:du|de la|d'|li[ée]s|par)|tous les tests|^(?:assistance|maladresseIgnoree|incomingTestMod)\b/i],
     ['Traits de créature : octroyer, retirer', /\btraits?\b/i],
     ['Voyage par Étapes : nombre d’Étapes, Activités de voyage, embuscade de la route, monture en fuite, jour de retard', /[ée]tapes du trajet|activit[ée] de voyage|embuscade de la route|monture (?:en fuite|retrouv[ée]e|perdue)|exposition \(voyage\)|jour de retard/i],
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],

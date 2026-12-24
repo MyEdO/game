@@ -29,7 +29,7 @@ const doc = document(
     /** LDB 09 l.571 */
     specsSoeursDeBase: z.boolean().optional(),
     /** LDB 09 l.312 */
-    specsDeBase: z.array(z.string()).min(1).optional(),
+    specsDeBase: z.array(z.string()).optional(),
     /** CRB 038 l.218-302. Sollicitation particulière, en plus de movement et senses. */
     sollicitation: enumNomme({
       appuis: 'Appuis au sol', appuisIndispensables: 'Évitement sur les deux appuis', priseDouble: 'Prise des deux mains',
@@ -111,7 +111,7 @@ const doc = document(
   /** LDB 09 l.40 */
   {
     exiges: ['desc', 'source'],
-    variantes: ['descRef', 'source', 'combatSubstitute', 'combatAdvantage'],
+    variantes: ['descRef', 'source', 'combatSubstitute', 'combatAdvantage', 'specsDeBase'],
     espace: { marqueurs: ['specsOpen'] },
     affinerEntree: (entree) => entree
       .superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']]))

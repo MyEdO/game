@@ -439,6 +439,7 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     expect(redigerLEntree(incantation({ id: 'echec' }))).toBe(`Elsa échoue à incanter ${nomDuSort}.`);
     expect(redigerLEntree(incantation({ id: 'sousLeNi', dr: 2, ni: 6 }))).toBe(`Elsa incante ${nomDuSort} mais sans assez de puissance (DR 2 < NI 6).`);
     expect(redigerLEntree(incantation({ id: 'lance', dr: 4 }))).toBe(`Elsa lance ${nomDuSort} (DR 4).`);
+    expect(redigerLEntree(incantation({ id: 'rituelEchoue' }))).toBe(`Elsa : le Rituel ${nomDuSort} échoue.`);
     expect(redigerLEntree(incantation({ id: 'puissanceTotale' }))).toBe(`Elsa lance ${nomDuSort} (Puissance totale — Critique).`);
     expect(redigerLEntree(incantation({ id: 'nonMaitrisee', competence: langue }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel(langue)} et ne peut pas incanter ${nomDuSort}.`);
     expect(redigerLEntree(incantation({ id: 'lance', dr: 4, garanti: true }))).toBe(`Elsa lance ${nomDuSort} (DR 4, réussite garantie, sans jet).`);
@@ -1169,7 +1170,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
   const psych = (id: string) => refLabel('psychologies', { id });
   const RAISONS = {
     removeCondition: [[{ op: 'removeCondition' }, t('op.sansEtatARetirer', { name: 'Cobaye' })], [{ op: 'removeCondition', etat: 'sonne' }, t('op.sansPionDEtatARetirer', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
-    condition: [[{ op: 'condition', etat: 'sonne' }, t('op.etatImmunise', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
+    condition: [[{ op: 'condition', etat: 'sonne' }, t('op.etatImmunise', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })],
+      [{ op: 'condition', etat: 'empoisonne', magieSeule: true }, t('op.etatReserveALaMagie', { name: 'Cobaye', cond: refLabel('etats', { id: 'empoisonne' }) })]],
     removeTrait: [[{ op: 'removeTrait', trait: { id: 'amphibie' } }, t('op.sansTraitARetirer', { name: 'Cobaye', trait: refLabel('traits', { id: 'amphibie' }) })]],
     indiceMod: [[{ op: 'indiceMod', trait: { id: 'demoniaque' } }, t('op.sansIndiceAChanger', { name: 'Cobaye', trait: refLabel('traits', { id: 'demoniaque' }) })]],
     endPsych: [[{ op: 'endPsych', psych: 'peur' }, t('op.sansPsychologieAFinir', { name: 'Cobaye', psych: psych('peur') })], [{ op: 'endPsych' }, t('op.sansInstanceDePsychologie', { name: 'Cobaye' })]],
@@ -1286,6 +1288,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     sansRumeurNeuve: [[{ motif: 'sansRumeurNeuve' }, 'Cobaye n’apprend aucune rumeur neuve sur un marché connu.']],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
+    soinMagiqueSeul: [[{ motif: 'soinMagiqueSeul' }, 'Seule la magie peut soigner Cobaye.']],
     evenementDePortEcarte: [
       [{ motif: 'evenementDePortEcarte', cause: 'relacheRefusee' }, t('sv.relacheRefusee', { label: 'Cobaye' })],
       [{ motif: 'evenementDePortEcarte', cause: 'portTropGrand', tailleMax: 2 }, t('sv.portTropGrand', { label: 'Cobaye', taille: 2 })],

@@ -228,6 +228,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'grantTrait': return { op: 'grantTrait', trait: { id: '' } };
     case 'indiceMod': return { op: 'indiceMod', trait: { id: '' }, amount: 1, durationRounds: 1 };
     case 'removeTrait': return { op: 'removeTrait', trait: { id: '' } };
+    case 'lierLaBete': return { op: 'lierLaBete', trait: { id: '' } };
+    case 'naitreLeFamilier': return { op: 'naitreLeFamilier' };
+    case 'desapprendreLeTrait': return { op: 'desapprendreLeTrait', trait: { id: '' } };
     case 'grantPsychTrait': return opPsy.octroi('');
     case 'removePsychTrait': return opPsy.retrait();
     case 'grantTalent': return { op: 'grantTalent', talent: { id: '' } };
@@ -272,6 +275,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'noHunger': return { op: 'noHunger' };
     case 'subsisterAvecPeu': return { op: 'subsisterAvecPeu' };
     case 'nourriParLeFourrage': return { op: 'nourriParLeFourrage' };
+    case 'competenceALaPlace': return { op: 'competenceALaPlace', skill: { id: '' }, tests: [{ skill: { id: '' } }] };
+    case 'assistance': return { op: 'assistance', tests: [{ skill: { id: '' } }] };
     case 'nourrirLesSiens': return { op: 'nourrirLesSiens', autres: 1, milieux: [''], outils: [''] };
     case 'weatherWard': return { op: 'weatherWard' };
     case 'deathWard': return { op: 'deathWard' };

@@ -124,18 +124,6 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(made).toBeTruthy();
   });
 
-  it('Rituel : Activité `blocked` au catalogue (#6925) — fermée au joueur, le choix de l’Activité la refuse', () => {
-    const h = hero();
-    h.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 10 });
-    h.spells = ['graver-une-pierre-d-ogham'];
-    const itl = banc.getState().interlude!;
-    itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
-    banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    pratiquer(banc.getState, h.id, 'accomplir-un-rituel', { spellId: 'graver-une-pierre-d-ogham' });
-    expect(banc.getState().pendingActivity).toBeNull();
-    expect(st().left).toBe(3); // porte fermée AVANT tout jet — aucun créneau consommé
-  });
-
   it('Banque : invest interdit à l’échelon Bronze ; la planque débite et consomme l’Activité', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[hero().id] = { ...st(), modificateurs: undefined, left: 2 };
@@ -211,7 +199,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.getState().jetValider('activite');
     expect(hero().xp).toBe(200);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - 5 * 12); // tuteur payé MÊME sur échec
-    expect(st().learnFails?.['chanceux']).toBe(1); // clé = id stable
+    expect(hero().echecsDApprentissage?.['chanceux']).toBe(1); // clé = id stable
     expect(banc.getState().journal.filter((e) => e.sorte === 'compte')).toEqual([
       entreeDeCompte({ flux: 'interlude', quoi: 'apprentissageRate', par: { id: h.id, nom: nomDe(h) }, talent: { id: 'chanceux' }, bonus: 10 }),
     ]);

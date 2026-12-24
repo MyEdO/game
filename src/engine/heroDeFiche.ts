@@ -100,7 +100,7 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, porteur: Parameters<typeof con
 export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId'>, cat: Catalogue) => especeDuModele(cleDeProgression({}), fiche.speciesId, cat);
 
 /** Ce que `heroDeFiche` juge de la fiche : son espèce, sa variante offerte (`poseDeLaVariante`) et son parcours
- *  (`refusDuParcours`), puis ses Talents, chacun ouvert à sa race et sous son Maxi (`talentFerme`). */
+ *  (`refusDuParcours`), puis ses Talents, chacun ouvert à son espèce et sous son Maxi (`talentFerme`). */
 type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante'>;
 
 /** Les Caractéristiques stockées et les Talents acquis de `fiche`, ou la faute qui la refuse. */
@@ -123,7 +123,7 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
   for (const t of charModEnTete) {
     for (let i = 0; i < t.times; i++) {
       const ferme = talentFerme(porteur, t.id, t.spec, cat);
-      if (ferme) return { refus: { motif: ferme === 'raceFermee' ? 'ficheTalentFermeALaRace' : 'ficheTalentAuDelaDuMaxi', ref: refKey(t.id, t.spec) } }; // LDB 10 l.18
+      if (ferme) return { refus: { motif: ferme === 'interditALEspece' ? 'ficheTalentInterditALEspece' : 'ficheTalentAuDelaDuMaxi', ref: refKey(t.id, t.spec) } }; // LDB 10 l.18
       acquerirTalent(porteur, t, cat);
     }
   }
@@ -149,7 +149,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const skills: SkillInstance[] = [];
   for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances, cat);
   const variante = fiche.variante && garanti(poseDeLaVariante(espece, fiche.variante, cat), fiche.variante.facultatif, 'variante offerte');
-  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat) };
+  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat), talents };
 
   return assemblerLeHeros({
     espece: structuredClone(espece), // #2097

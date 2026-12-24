@@ -144,8 +144,9 @@ function contactDu(get: Get, pc: PendingCast, lanceur: Combatant, cible: Combata
 export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
   const { catalogue: cat, battle } = get();
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
-  const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-  const cibles = [garanti(actorIn(get(), pc.targetId), pc.targetId, 'cible du sort'), ...castExtraTargets(get, pc)];
+  const enIncantation = { ...get(), pendingCast: pc };
+  const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
+  const cibles = [garanti(actorIn(enIncantation, pc.targetId), pc.targetId, 'cible du sort'), ...castExtraTargets(get, pc)];
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
   for (const cible of battle && castAfterCrit(lance, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles : []) {
     if (pc.contacts?.[cible.id] || pc.opposedOutcome?.[cible.id]?.resisted) continue;
@@ -165,6 +166,8 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     conjureForm: pc.conjureForm,
     opposedOutcome: pc.opposedOutcome,
     contacts: pc.contacts,
+    rituel: pc.rituel,
+    aidants: pc.soutien?.ids,
   });
 }
 

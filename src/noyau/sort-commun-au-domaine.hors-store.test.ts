@@ -1,15 +1,15 @@
 /** Un Sort d'Arcane commun se lance au Domaine de son lanceur, attributs compris. LDB 47 l.309 ; LDB 48 l.203, l.399 */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { auDomaineDuLancement } from '../engine/grimoire';
 import { drFixe } from '../engine/tests.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { hasCondition } from '../engine/conditions';
 import {
   castingNumberOf, castTestDRModsInconditionnels, castTestDRModsSurReussite, drDuJetDeFocalisation, evaluateCasting,
-  evaluateMissile, critiqueEtMaladresseDeFocalisation, focusDROf, focusValueOf, type CastResult,
+  evaluateMissile, type CastResult,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { CastingNumberMod } from '../engine/castingNumber';
 import { desEnSuite } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
@@ -30,6 +30,7 @@ import { effetsDeLAppel, zonesQuiDurentEnVue } from './effetsDeLAppel';
 import type { Jeu } from './etat';
 import { zoneSansEffetSur } from './monde/zones';
 import type { Evenement } from './partie';
+import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 /** Un Sort d'Arcane commun qui pose une zone à demeure sur sa cible. */
@@ -131,11 +132,16 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
       const { mage } = duel(...domaines);
       mage.characteristics['force-mentale'] = 60;
       mage.skills = [{ id: 'focalisation', spec: domaines[0], characteristic: 'force-mentale', advances: 10 }];
-      const carreau = sort('carreau');
-      const jet = evaluateTest(20, cibleDuTest(focusValueOf(mage, carreau)!));
-      return critiqueEtMaladresseDeFocalisation(focusDROf(mage, carreau, jet, true, {}, {}, catalogueDuBanc()).adj, auDomaineDuLancement(mage, carreau), true).isCritical;
+      return resolveFocus(mage, sort('carreau'), desEnSuite([20]), undefined, true, undefined, undefined, {}).isCritical;
     };
     expect([critique('bete'), critique('feu')]).toEqual([true, false]);
+  });
+
+  it('en mer, Bête : la mer raccourcit la Focalisation estimée d’un sort commun (MDG 02 l.180)', () => {
+    const { mage } = duel('bete');
+    mage.skills = [{ id: 'focalisation', spec: 'bete', characteristic: 'force-mentale', advances: 10 }];
+    const rounds = (atSea: boolean) => roundsDeFocalisationAttendus(mage, sort('carreau'), { sea: { atSea }, env: {} }, catalogueDuBanc())!;
+    expect(rounds(true)).toBeLessThan(rounds(false));
   });
 
   it('un DR lié à un Domaine vaut pour le sort commun de ce Domaine', () => {

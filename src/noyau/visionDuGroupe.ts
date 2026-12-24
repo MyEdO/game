@@ -10,13 +10,14 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hash32AuMillieme } from '../lib/hash';
+import { possessionLabel } from '../engine/possession';
 import { isInanimate, isStructure, structureFaceCells } from '../engine/structures';
 import { enBase64 } from '../lib/base64';
 import { t } from '../i18n';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { EtatDeJeu, Jeu } from './etat';
 import { combatGeomOfList } from './mount';
-import { inBattleId, porteurParId } from './monde/combatants';
+import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { pointsDuCorps } from './monde/footprint';
 import { abordsDeLaPart, discTiles, type PartDeZone } from './monde/zones';
 import { dansLaZoneJouable, wallOnSight, type Scene, type SceneEntity } from './monde/scene';
@@ -139,10 +140,13 @@ export function nomObserve(c: Combatant): NomDeDonnee {
 }
 
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
- *  neutre `vision.horsDeVue` ; `null` sans porteur. */
-export function nomEnVue(etat: Jeu, id: string): NomDeDonnee | null {
+ *  neutre `vision.horsDeVue` ; `null` sans porteur. Une bête possédée se nomme par le registre (`possessionLabel`), jamais
+ *  par sa projection : `projeterLaBete` nomme sa bête en la projetant. #7465 */
+export function nomEnVue(etat: Jeu & Pick<VisionInput, 'catalogue'>, id: string): NomDeDonnee | null {
   // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — le nom neutre de qui est hors de vue.
   if (!porteurEnVue(etat, id)) return t('vision.horsDeVue') as NomDeDonnee;
+  const p = possessionEnJeu(etat, id);
+  if (p?.nature === 'bete') return dataLabel(possessionLabel(p, etat.catalogue ?? catalogueDuProcessus()));
   const c = porteurParId(etat, id);
   return c ? nomObserve(c) : null;
 }

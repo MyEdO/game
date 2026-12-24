@@ -1,7 +1,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { fermeeALaRace } from '../data/schemas/catalogue/carrieresAleatoires';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { bonus, caracDeProfil } from './characteristics';
 import type { CharKey, Combatant, TalentInstance } from './types';
 
@@ -50,16 +50,24 @@ export function talentAcquisitions(
   return prises(hero, talentId, (t) => !parSpec || memeSpecialisation(t.spec, spec));
 }
 
-/** Ce qui ferme au porteur l'offre et l'achat du Talent, ou `null` : sa race (`races`), l'identité d'emprunt `spec` déjà prise, que
+/** La Compétence ou le Talent `ref` est-il interdit à l'espèce de `porteur` : réservé à d'autres races (`fermeeALaRace`), ou
+ *  de ceux qu'elle s'interdit (`SpeciesData.interdits`) ? DPG 21 l.5, l.37 ; VDM 13 l.440, l.532 ; VDM 02 l.788 */
+export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'skill' | 'talent', ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const dataset = quoi === 'skill' ? 'skills' : 'talents';
+  return fermeeALaRace(entreeDe(dataset, ref.id, cat), porteur.species, cat)
+    || (entreeDe('species', porteur.species, cat)?.interdits?.[dataset].some((r) => refCouvre(r, ref)) ?? false);
+}
+
+/** Ce qui ferme au porteur l'offre et l'achat du Talent, ou `null` : son espèce (`interditALEspece`), l'identité d'emprunt `spec` déjà prise, que
  *  chaque Niveau désigne autre (`TalentData.identite`), puis le Maxi atteint (`talentMaxById`). Ce qu'il tient déjà lui reste. LDB 10 l.18, l.570 ; DPG 21 l.37 */
 export function talentFerme(
   hero: PorteurDeTalents,
   talentId: string,
   spec: string | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): 'raceFermee' | 'talentMax' | null {
+): 'interditALEspece' | 'talentMax' | null {
   const entree = entreeDe('talents', talentId, cat);
-  if (fermeeALaRace(entree, hero.species, cat)) return 'raceFermee';
+  if (interditALEspece(hero, 'talent', { id: talentId, spec }, cat)) return 'interditALEspece';
   if (entree?.identite && hero.talents?.some(estLInstanceDe({ id: talentId, spec }))) return 'talentMax';
   const max = talentMaxById(hero, talentId, spec, cat);
   const tenues = parSpecialisation(entree?.max) && spec !== undefined
@@ -75,7 +83,7 @@ export type PorteurDeTalents = Pick<Combatant, 'characteristics' | 'species'> & 
 const estLInstanceDe = (ref: RefDesignee) => (x: TalentInstance): boolean => x.talentId === ref.id && memeSpecialisation(x.spec, ref.spec);
 
 /**
- * ACQUISITION d'une instance de Talent — seule couture qui écrit `talents` : la race et le Maxi la bornent
+ * ACQUISITION d'une instance de Talent — seule couture qui écrit `talents` : l'espèce et le Maxi la bornent
  * (`LDB 10 l.18`, `talentFerme`), puis l'instance existante gagne un `times`, ou une instance neuve est
  * posée. Rend `false`, sans rien écrire, quand le Talent est fermé.
  */

@@ -126,7 +126,7 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
       favors: [{ id: 'f', heroId: 'Humain', level: 'majeure', sens: 'due', owedTo: 'X', desc: '', progress: 1 }],
     }), catalogueDuBanc({ [regle.id]: true }));
     const s = banc.getState();
-    const invention = s.party.map((x) => ({ ...x, craft: { trappingId: 'dague', tier: 'argent', avail: 'commune', atouts: [], defauts: [], drDone: 0, drTarget: 5, difficulty: 'intermediaire', etape: 'plan' } })) as unknown as Combatant[];
+    const invention = s.party.map((x) => ({ ...x, ouvrages: [{ uid: 'plan', activite: 'craft', objet: { trappingId: 'dague' }, qualites: [], fait: 0, cible: 5, difficulte: 'intermediaire', etape: 'pret' }] })) as unknown as Combatant[];
     expect(refusDeLaComposition({ ...s, party: invention }, 'Humain', { activite: 'craft', cibles: {} } as CompositionDActivite)?.motif).toBe('inventionNonPlanifiee');
     resetInterruptedFavorProgress(banc.getState, banc.setState);
     expect(banc.getState().favors!.map((f) => f.progress)).toEqual([1]);

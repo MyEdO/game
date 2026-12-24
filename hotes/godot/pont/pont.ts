@@ -35,6 +35,7 @@ import {
   lancementDuProjet,
   paquetDuJeu,
   cataloguesDeComposition,
+  DESIGNATIONS,
   enTeteDuPorteur,
   editer,
   compendium,
@@ -303,7 +304,8 @@ export interface CorpsDuCombat {
    * `coques`, (`vehicule` de sa projection) dont le dernier `modeles` sert un élément `vehicule` de même `definition`
    * (`vehicules` de sa réponse, section « Atelier 3D »), son corps (`corpsDuVehicule`, `pont.ts`, que `vehicule`
    * compose aussi pour l'atelier) (`CorpsDuVehicule`, `CombattantProjete.vehicule`). Un véhicule n'a pas de base :
-   * `refus` ne le touche pas (#2987).
+   * `refus` ne le touche pas (#2987). Une ligne de grappin y a de même le corps du décor de sa `creature`
+   * (`corpsDeLObjet`, #6616), que l'hôte tourne vers son `lanceur`, une corde tendue entre eux.
    */
   vehicules: Record<string, CorpsDuVehicule>;
   /**
@@ -503,6 +505,13 @@ function corpsDuVehicule(vehicule: VehiculeDuCombattant, servis: { manifestes: R
   const clips = estObjet(manifeste) && estObjet(manifeste.clips) ? manifeste.clips as TableDeClips : {};
   return { element, empreinte: vehicule.empreinte, taille: vehicule.taille, cap: vehicule.cap, palette, ...emblemeMonte(vehicule.embleme, manifeste), postes, ameliorations, caches, clips };
 }
+
+/** Le corps de l'objet `creature` en combat, sans portée (une ligne de grappin, `grappins.ts`) : l'élément `decor` servi à son
+ *  id, sur sa case, tel que bâti ; `null` si aucun n'est servi. MyEdO/game#6616 */
+const corpsDeLObjet = (creature: string, servis: { modeles: ModelesDeLAtelier }): CorpsDuVehicule | null => {
+  const element = servis.modeles.decors[creature];
+  return element ? { element, empreinte: 1, taille: 'reelle', cap: 'S', palette: {}, postes: [], ameliorations: [], caches: [], clips: {} } : null;
+};
 
 /** Une place d'un bord du véhicule de l'atelier : son bord, son rang parmi les places de ce bord (compté de 0), son libellé
  *  (`libelleDuBord`, puis le rang compté de 1) et la fiche de la pièce qui s'y monte (`null` : aucune). */
@@ -1174,8 +1183,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     return {
       refus,
       combattants: Object.fromEntries(portees.map(({ id, portee }) => [id, base && portee ? { base: base.id, ...composerSurLaBase(base, modeles!.manifestes, portee) } : null])),
-      vehicules: Object.fromEntries(dessines.flatMap(({ id, vehicule }) => {
-        const corps = vehicule && modeles && !coques.some((n) => n.id === id) && corpsDuVehicule(vehicule, modeles);
+      vehicules: Object.fromEntries(dessines.flatMap(({ id, vehicule, creature, portee }) => {
+        const corps = modeles && (vehicule ? !coques.some((n) => n.id === id) && corpsDuVehicule(vehicule, modeles) : creature && !portee && corpsDeLObjet(creature, modeles));
         return corps ? [[id, corps]] : [];
       })),
       coques: scene ? coquesServies(scene, coquesEnVue(etat, scene)) : {},
@@ -1775,9 +1784,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return suite(o);
     },
     /**
-     * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un héros du groupe, d'un combattant
-     * de la bataille en vue ou d'un PNJ connu de la scène en exploration, hors coques et engins, et la chose ouverte
-     * au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
+     * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un porteur à fiche, `enTeteDuPorteur`,
+     * en vue : un héros du groupe, sa bête, un combattant de la bataille ou un PNJ connu de la scène en exploration, hors
+     * coques et engins, et la chose ouverte au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
      * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière), ou `null` pour la fermer.
      * Le noyau donne le même statbloc (`zonesDeLaFiche`).
      *
@@ -1788,13 +1797,13 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const e = entreeDe('fiche', json, ['fiche']);
       const f = e.fiche as Record<string, unknown> | null | undefined;
       const etat = o.partie.etat();
-      const personnages = etat.battle ? [] : (etat.scene?.entities ?? []).filter((e) => e.kind === 'personnage');
-      const ids = [...(etat.battle?.combatants ?? []), ...etat.party, ...personnages].map((c) => c.id);
-      const aFiche = [...new Set(ids)].filter((id) => enTeteDuPorteur(etat, id));
-      const porteurs = aFiche.filter((id) => porteurEnVue(etat, id));
-      valider(!estObjet(f) || !aFiche.includes(f.porteur as string) || porteurs.includes(f.porteur as string), `fiche : porteur, ${t('vision.ficheHorsDeVue')}`);
-      valider(f === null || (estObjet(f) && Object.keys(f).every((k) => k === 'porteur' || k === 'objet') && porteurs.includes(f.porteur as string)),
-        `fiche : fiche, null ou { porteur, objet? } : l’id d’un combattant à fiche (${porteurs.join(', ')})`);
+      const porteur = estObjet(f) && typeof f.porteur === 'string' && enTeteDuPorteur(etat, f.porteur) ? f.porteur : null;
+      valider(porteur === null || porteurEnVue(etat, porteur), `fiche : porteur, ${t('vision.ficheHorsDeVue')}`);
+      if (f !== null && (porteur === null || !Object.keys(f!).every((k) => k === 'porteur' || k === 'objet'))) {
+        const { IdDeCombattant, IdDePossession, IdDEntiteDeScene } = DESIGNATIONS;
+        const porteurs = [...new Set([IdDeCombattant, IdDePossession, IdDEntiteDeScene].flatMap((d) => d.lire(etat)))].filter((id) => enTeteDuPorteur(etat, id) && porteurEnVue(etat, id));
+        throw new ErreurDeGeste('validation', `fiche : fiche, null ou { porteur, objet? } : l’id d’un porteur à fiche (${porteurs.join(', ')})`);
+      }
       const fiche = f ? { porteur: f.porteur as string, ...(f.objet === undefined ? {} : { objet: f.objet as string }) } : null;
       valider(fiche?.objet === undefined || zonesDeLaFiche(etat, fiche)['fiche.objet'].length > 0, 'fiche : objet, une chose que la fiche ouvre (le jeu de sa puce ou de son bouton)');
       o.panneau = panneauApres(o, { fiche }, o.panneau, hoteDe(o));

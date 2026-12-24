@@ -14,11 +14,10 @@ import type { BattleState } from './etat';
 import type { PendingCast } from './pendings';
 import { MELEE } from './combatDeTest.testkit';
 import {
-  castingValue, castLandProbability, critiqueEtMaladresseDeFocalisation, focalisationValue, focusCriticalDR, focusDROf, focusValueOf, incantationArcane, niSansFocalisation, resolveCasting,
+  castingValue, castLandProbability, focalisationValue, focusCriticalDR, incantationArcane, niSansFocalisation, resolveCasting,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import { testValue } from '../engine/skills';
-import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { getTestPolicy } from '../engine/testPolicy';
 import { avecSequelles, traumaById } from '../engine/trauma';
 import { deFixe } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -249,11 +248,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
   /** Moyenne des Rounds du pas joué, depuis la réserve de `w` : la chance que chaque Round en demande un autre, sommée. */
   function moyenneJouee(w: Combatant, sort: ReturnType<typeof spellDe>, atSea: boolean, cat: Catalogue): number {
     const ni = niSansFocalisation(sort, w, {}, cat);
-    const cible = cibleDuTest(focusValueOf(w, sort, cat)!, undefined, 0, getTestPolicy(cat));
-    const jets = Array.from({ length: 100 }, (_, i) => {
-      const { adj, dr } = focusDROf(w, sort, evaluateTest(i + 1, cible, undefined, undefined, cat), atSea, {}, {}, cat);
-      return { ...adj, dr, ...critiqueEtMaladresseDeFocalisation(adj, sort, atSea, cat) };
-    });
+    const jets = Array.from({ length: 100 }, (_, i) => resolveFocus(w, sort, deFixe(i + 1), undefined, atSea, 0, {}, {}, cat));
     const pas = new Map<number, number[]>();
     const depuis = (dr: number) => {
       const porteur = { ...w, focus: { spell: sort.id, dr } };

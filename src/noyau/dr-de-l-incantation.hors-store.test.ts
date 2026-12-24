@@ -10,23 +10,20 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
-import { drDesEffets } from '../engine/conditions';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   castLandProbability,
   castTestDRModsSurReussite,
-  focalisationTestee,
-  focalisationValue,
-  focusDROf,
   lignesDuTestDeMagie,
   resolveCasting,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { applyOps, type GameOp } from '../engine/ops';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
-import { sommeDesModificateursDR, type Combatant, type LigneDeDR } from '../engine/types';
+import type { Combatant, LigneDeDR } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cascadeDeTest } from './cascade.testkit';
@@ -91,11 +88,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
   };
   const sort = (id: string) => garanti(entreeDe('spells', id, cat), id, 'sort de fixture');
   const incanter = (c: Combatant, id: string, de: number) => resolveCasting(c, sort(id), deFixe(de), 'intermediaire', 0, {}, {}, {}, [], cat);
-  const focaliser = (c: Combatant, id: string, de: number) => {
-    const skill = garanti(focalisationTestee(c, sort(id)), id, 'Focalisation du mage');
-    const cible = cibleDuTest(focalisationValue(c, skill, cat), 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(drDesEffets(c, {}, cat)));
-    return focusDROf(c, sort(id), jeterLeDe({ porteur: c.id, teste: { skill } }, de, cible, undefined, getTestPolicy(cat), cat), false, {}, {}, cat).adj;
-  };
+  const focaliser = (c: Combatant, id: string, de: number) => resolveFocus(c, sort(id), deFixe(de), 'intermediaire', false, 0, {}, {}, cat);
   /** Le DR que `talents` ajoutent à la mesure `f`. */
   const apport = (talents: string[], f: (c: Combatant) => number, domaines?: string[]) => f(poser(mage(talents, domaines))) - f(poser(mage([], domaines)));
   const simple = (jet: Pick<JetDeTest, 'teste'>) => (c: Combatant) =>
@@ -108,13 +101,13 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
     it('il ne pèse sur aucun autre Domaine, ni la Focalisation, ni une Prière, ni une Dissipation', () => {
       const deux = ['feu', 'ombres'];
       expect(apport(['malus-du-feu'], (c) => incanter(c, OMBRES, 12).sl, deux), 'Sort des Ombres').toBe(0);
-      expect(apport(['malus-du-feu'], (c) => focaliser(c, FEU, 12).sl, deux), 'Focalisation').toBe(0);
+      expect(apport(['malus-du-feu'], (c) => garanti(focaliser(c, FEU, 12).sl, FEU, 'DR'), deux), 'Focalisation').toBe(0);
       expect(apport(['malus-du-feu'], (c) => incanter(c, PRIERE, 12).sl), 'Prière').toBe(0);
       expect(apport(['malus-du-feu'], simple({ teste: { skill: { id: 'langue', spec: 'magick' } } })), 'Dissipation').toBe(0);
     });
     it('le malus de tout autre Test est absent de l’Incantation d’un Sort, présent ailleurs', () => {
       expect(apport(['malus-hors-incantation'], (c) => incanter(c, FEU, 12).sl), 'Incantation').toBe(0);
-      expect(apport(['malus-hors-incantation'], (c) => focaliser(c, FEU, 12).sl), 'Focalisation').toBe(-AILLEURS);
+      expect(apport(['malus-hors-incantation'], (c) => garanti(focaliser(c, FEU, 12).sl, FEU, 'DR')), 'Focalisation').toBe(-AILLEURS);
       expect(apport(['malus-hors-incantation'], (c) => incanter(c, PRIERE, 12).sl), 'Prière').toBe(-AILLEURS);
       expect(apport(['malus-hors-incantation'], simple({ teste: { characteristic: 'endurance' } })), 'Test simple').toBe(-AILLEURS);
     });
@@ -131,9 +124,9 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
       };
       for (const de of [12, 73]) expect(sous(duFeu)((c) => incanter(c, FEU, de).sl), `Feu, dé ${de}`).toBe(-MALUS);
       expect(sous(duFeu)((c) => incanter(c, OMBRES, 12).sl), 'Sort des Ombres').toBe(0);
-      expect(sous(duFeu)((c) => focaliser(c, FEU, 12).sl), 'Focalisation').toBe(0);
+      expect(sous(duFeu)((c) => garanti(focaliser(c, FEU, 12).sl, FEU, 'DR')), 'Focalisation').toBe(0);
       expect(sous(horsIncantation)((c) => incanter(c, FEU, 12).sl), 'hors Incantation : Sort').toBe(0);
-      expect(sous(horsIncantation)((c) => focaliser(c, FEU, 12).sl), 'hors Incantation : Focalisation').toBe(-AILLEURS);
+      expect(sous(horsIncantation)((c) => garanti(focaliser(c, FEU, 12).sl, FEU, 'DR')), 'hors Incantation : Focalisation').toBe(-AILLEURS);
     });
     it('un bonus de Domaine pour la prochaine aventure suit le Domaine du lancement d’un Sort commun', () => {
       const c = poser(mage([]));

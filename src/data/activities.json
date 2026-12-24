@@ -6083,6 +6083,7 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
+    "resolver": "ritualFocus",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -6097,10 +6098,7 @@
         }
       ]
     },
-    "blocked": {
-      "ticket": "#6925",
-      "raison": "Aucun geste n'applique un Rituel : ses Composants, Conditions, Sacrifices et Conséquences ne vivent qu'en prose (`SpellData['ritual']`, VDM 02 l.377-393), et aucun choix ne désigne le Rituel à accomplir."
-    }
+    "maison": "Valeurs maison (#6925) : l’Activité et les composants se dépensent au début du Rituel, avec son sacrifice ; à chaque tour, le lanceur choisit de focaliser, d’incanter ou de renoncer ; renoncer, manquer l’Incantation ou tomber hors d’état fait échouer le Rituel et joue ses conséquences ; la Focalisation se vide au début et à la fin du Rituel. Le site de Saturation magique que MJ et Joueur conviendraient n’est pas offert."
   },
   {
     "id": "ameliorer-un-familier",
@@ -6124,12 +6122,14 @@
       "reussite": {
         "kind": "effet",
         "effet": {
-          "type": "journal",
-          "desc": "Ton familier peut entreprendre une Activité de son propre chef ; il lui reste à la réaliser pour en avoir les bénéfices.",
-          "adapteDe": {
-            "book": "vents-de-la-magie",
-            "page": 34
-          }
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "activiteOfferte",
+              "auFamilier": true
+            }
+          ]
         }
       },
       "echec": {
@@ -6144,6 +6144,7 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
+    "maison": "« celui-ci doit encore la réaliser » (VDM 02 l.783) : le livre ne dit ni qui paie le tuteur du familier, ni où il prend les objets magiques à tester. Son créateur paie de sa bourse, et les objets sont ceux de son sac ; les PX sont ceux du familier. L’offre s’accomplit « immédiatement » (VDM 02 l.785), où que soit le groupe, hors d’Altdorf compris. Valeurs d’adaptation du ticket MyEdO/game#7465.",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -6157,10 +6158,6 @@
           "sum": "87e83f5b19877cfe"
         }
       ]
-    },
-    "blocked": {
-      "ticket": "#731",
-      "raison": "Aucun familier n'existe en donnée ni en entité de jeu : l'Activité octroyée au familier n'a aucun porteur, et le budget d'Activités ne connaît que les héros du groupe."
     },
     "stake": [
       {

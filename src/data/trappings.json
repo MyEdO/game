@@ -27577,7 +27577,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27633,7 +27637,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27681,7 +27689,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27730,7 +27742,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27798,7 +27814,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27855,7 +27875,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27911,7 +27935,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -27969,7 +27997,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28073,7 +28105,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28129,7 +28165,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28180,7 +28220,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28239,7 +28283,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28308,7 +28356,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -28370,7 +28422,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",

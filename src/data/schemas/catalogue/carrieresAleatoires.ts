@@ -11,18 +11,18 @@ type DocumentDeCarrieres<K extends TableDeCarrieres['kind']> = Extract<TableDeCa
 type CareerData = EntreeDuDataset<'careers'>;
 type SpeciesData = EntreeDuDataset<'species'>;
 
-/** LDB 05 l.214-299 */
-export const colonneDeCarrieres = (id: string, cat: Catalogue): DocumentDeCarrieres<'colonne'> =>
+/** La colonne `id` ; lève hors du Tableau, et pour une espèce sans colonne (`horsDeLaCreation`). LDB 05 l.214-299 */
+export const colonneDeCarrieres = (id: string | undefined, cat: Catalogue): DocumentDeCarrieres<'colonne'> =>
   garanti(
     collectionDuCatalogue('carrieresAleatoires', cat)
       .find((d): d is DocumentDeCarrieres<'colonne'> => d.id === id && d.kind === 'colonne'),
-    id,
+    id ?? 'aucune',
     'colonne du Tableau des Classes et Carrières aléatoires',
   );
 
 /** MDG 09 l.9 */
-export const portionDeLaColonne = (colonne: string, cat: Catalogue) =>
-  collectionDuCatalogue('carrieresAleatoires', cat).find((d) => d.kind === 'portion' && d.colonne === colonne);
+export const portionDeLaColonne = (colonne: string | undefined, cat: Catalogue) =>
+  collectionDuCatalogue('carrieresAleatoires', cat).find((d) => d.kind === 'portion' && colonne !== undefined && d.colonne === colonne);
 
 /** MDG 09 l.9 */
 export const porteurDuDeDeCarrieres = (d: TableDeCarrieres, cat: Catalogue) =>
@@ -30,7 +30,7 @@ export const porteurDuDeDeCarrieres = (d: TableDeCarrieres, cat: Catalogue) =>
 
 /** LDB 05 l.210-214 ; MDG 09 l.9 */
 export function tableDeCarrieres(
-  colonne: string,
+  colonne: string | undefined,
   avecPortion: boolean,
   cat: Catalogue,
 ): { die: DeDeTable; entries: TableDeCarrieres['entries'] } {
@@ -64,7 +64,7 @@ export const carriereSousLEdition = (id: string, cat: Catalogue): string | undef
 type EntreeARaces = CareerData | EntreeDuDataset<'talents'> | EntreeDuDataset<'skills'>;
 
 /** Les `races` de `e` nomment-elles celle de l'espèce `sp` ? */
-const nommeLaRace = (e: EntreeARaces, sp: SpeciesData): boolean => e.races?.includes(sp.refChar) === true;
+const nommeLaRace = (e: EntreeARaces, sp: SpeciesData): boolean => e.races?.some((race) => race === sp.refChar) ?? false;
 
 /** Le Talent ou la Compétence `e` est-il réservé à d'autres races que celle de l'espèce `speciesId` : sans `races`, ou
  *  pour un porteur sans espèce au catalogue, jamais. DPG 21 l.5, l.37 */
@@ -102,8 +102,10 @@ export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: st
   return [...new Set([finale, ...substitutionsDe(finale, sp, cat)].flatMap((id) => sousLEdition(id, cat)))];
 }
 
-/** LDB 05 l.208-214 ; MDG 09 l.9 ; AA 02 l.109-128 ; VDM 03 l.17-31 */
+/** Les carrières que tire `sp` ; aucune sans colonne (`horsDeLaCreation`). LDB 05 l.208-214 ; MDG 09 l.9 ; AA 02 l.109-128 ;
+ *  VDM 03 l.17-31 */
 export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Catalogue): CareerData[] {
+  if (sp.refCareer === undefined) return [];
   const ids = new Set(tableDeCarrieres(sp.refCareer, avecPortion, cat).entries.flatMap(({ id }) => [
     ...offreDuJet(sp, { id }, cat),
     ...(varianteDe(id, sp, cat)?.entries ?? []).flatMap((second) => offreDuJet(sp, { id, second }, cat)),
@@ -134,10 +136,17 @@ const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>
 export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue): boolean => ouverteSelon(c, sp, surLaTable(sp, cat), cat);
 
 /** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), aucune sans espèce ; toutes les carrières offertes
- *  (`carriereOfferte`) si `ignoreRestrictions`, espèce ou non. LDB 05 l.208, l.310-316 ; CRB 013 l.7 */
+ *  (`carriereOfferte`) si `ignoreRestrictions`, espèce ou non, sauf celles que leurs `races` réservent à des espèces
+ *  `horsDeLaCreation`. Une espèce `horsDeLaCreation` garde ses restrictions. LDB 05 l.208, l.310-316 ; CRB 013 l.7 ; ADE3 72 */
 export function careersForSpecies(sp: SpeciesData | undefined, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
   const careers = collectionDuCatalogue('careers', cat);
-  if (ignoreRestrictions) return careers.filter((c) => carriereOfferte(c, cat));
+  if (ignoreRestrictions && !sp?.horsDeLaCreation) {
+    const especes = collectionDuCatalogue('species', cat);
+    return careers.filter((c) => {
+      const siennes = especes.filter((e) => nommeLaRace(c, e));
+      return carriereOfferte(c, cat) && (siennes.length === 0 || siennes.some((e) => !e.horsDeLaCreation));
+    });
+  }
   if (!sp) return [];
   const table = surLaTable(sp, cat);
   return careers.filter((c) => ouverteSelon(c, sp, table, cat));

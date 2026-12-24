@@ -7114,5 +7114,104 @@
       "page": 76,
       "note": "DPG 20 l.741"
     }
+  },
+  {
+    "id": "familier-de-pouvoir",
+    "type": "careers",
+    "label": "Familier de pouvoir",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "blaireau",
+      "chat-sauvage",
+      "corbeau",
+      "renard",
+      "heomreth-hibou-geant",
+      "hermine"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "power-familiar",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9f0fb8f5f22736fe"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 72 l.3"
+    },
+    "maison": "Classe et Statut non imprimés (ADE3 72) : Lettrés et Bronze 1 aux quatre Niveaux, d’après VDM 13 l.448-450, l.458 ; valeur d’adaptation du ticket MyEdO/game#7465"
+  },
+  {
+    "id": "familier-de-combat",
+    "type": "careers",
+    "label": "Familier de combat",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "familier-de-combat"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "familier-de-combat",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c3f88e483cc44255"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.559-595"
+    },
+    "maison": "Classe et Statut que le livre ne donne que par défaut (VDM 13 l.448-450, l.458) : Guerriers et Bronze 1 aux quatre Niveaux ; valeur d’adaptation du ticket MyEdO/game#7465"
+  },
+  {
+    "id": "familier-de-sorts",
+    "type": "careers",
+    "label": "Familier de sorts",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "familier-de-sorts",
+      "familier-de-pouvoir"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "familier-de-sorts",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3a066b0407633f09"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 188,
+      "note": "VDM 13 l.561-625 ; VDM 13 l.290"
+    },
+    "maison": "Classe et Statut que le livre ne donne que par défaut (VDM 13 l.448-450, l.458) : Lettrés et Bronze 1 aux quatre Niveaux ; valeur d’adaptation du ticket MyEdO/game#7465"
   }
 ]

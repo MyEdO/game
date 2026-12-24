@@ -113,7 +113,7 @@ describe('le Forgeron des runes (DPG 20 l.741-769)', () => {
     expect(heros()).toMatchObject({ xp: 5000, talents: tenant.talents, skills: tenant.skills });
     const vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros());
     const refus = [vue.talents.find((x) => x.talentId === 'feu-de-la-forge')!.refus, vue.skills.find((x) => x.skill.id === 'forgeage-de-runes')!.refus];
-    expect(refus.map((x) => x && humanizeRefus(x, cat))).toEqual([expect.stringContaining('réservé à une autre race'), expect.stringContaining('réservé à une autre race')]);
+    expect(refus.map((x) => x && humanizeRefus(x, cat))).toEqual([expect.stringContaining('son espèce ne l’apprend jamais'), expect.stringContaining('son espèce ne l’apprend jamais')]);
   });
 
   it('un humain Forgeron, restrictions levées, naît sans la Compétence ni les Talents des nains', () => {

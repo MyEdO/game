@@ -454,7 +454,7 @@ function lireUnion(noeud: object, cat: Catalogue): UnionDuNoeud | undefined {
 
 /** La seule variante de l'union `u` qui déclare chaque clé de l'objet `valeur` ; `undefined` sans elle, ou à plusieurs. */
 function varianteDesCles(u: UnionDuNoeud, valeur: unknown): VarianteDuNoeud | undefined {
-  if (typeof valeur !== 'object' || valeur === null || Array.isArray(valeur)) return undefined;
+  if (!estObjet(valeur)) return undefined;
   const cles = Object.keys(valeur);
   const admises = u.variantes.filter((v) => { const declarees = champsDeclares(v.noeud)?.map(([cle]) => cle); return declarees && cles.every((c) => declarees.includes(c)); });
   return admises.length === 1 ? admises[0] : undefined;

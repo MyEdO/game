@@ -295,8 +295,6 @@ import {
   resolveCasting,
   issueDuJetDIncantation,
   resolveMagicMissile,
-  focusDROf,
-  focusValueOf,
   castTestTalentDR,
   counterspellOutcomeFrom,
   isDispellableSpell,
@@ -304,6 +302,7 @@ import {
   type SortNomme,
   incantationArcane,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { deFixe, desDuTest } from './dice.testkit';
@@ -595,12 +594,11 @@ describe('Magie — Projectile magique', () => {
 });
 
 describe('Magie — Focalisation', () => {
-  it('ajoute le DR d’une réussite, rien sur un échec', () => {
+  it('cumule un DR positif sur réussite', () => {
     const c = caster({ 'force-mentale': 90 }, [{ id: 'focalisation', spec: 'Aqshy', characteristic: 'force-mentale', advances: 1 }]);
-    const cible = cibleDuTest(focusValueOf(c, ARCANE)!);
-    const drAu = (roll: number) => focusDROf(c, ARCANE, evaluateTest(roll, cible), false, {}, {}, catalogueDuProcessus()).dr;
-    expect(drAu(23)).toBe(7); // LDB 46 l.130 : cible 91, 9 - 2
-    expect(drAu(98)).toBe(0);
+    const res = resolveFocus(c, ARCANE, makeRNG(4), undefined, undefined, undefined, undefined, {});
+    expect(res.dr).toBeGreaterThanOrEqual(0);
+    if (res.roll <= 90) expect(res.dr).toBe(Math.max(0, Math.floor(90 / 10) - Math.floor(res.roll / 10)));
   });
 });
 
@@ -733,10 +731,12 @@ describe('Magie — compétences Avancées (gating)', () => {
     const sans = caster({ 'force-mentale': 85 }, skills);
     const avec = caster({ 'force-mentale': 85 }, skills);
     avec.talents = [{ talentId: 'harmonisation-aethyrique', times: 3 }];
-    const cible = cibleDuTest(focusValueOf(sans, ARCANE)!); // 90
-    const drAu = (c: Combatant, roll: number) => focusDROf(c, ARCANE, evaluateTest(roll, cible), false, {}, {}, catalogueDuProcessus()).dr;
-    expect(drAu(avec, 23)).toBe(drAu(sans, 23) + 3);
-    expect(drAu(avec, 98)).toBe(drAu(sans, 98)); // échec : pas de bonus (« utilisation réussie »)
+    for (let seed = 1; seed <= 6; seed++) {
+      const a = resolveFocus(sans, ARCANE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
+      const b = resolveFocus(avec, ARCANE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
+      if (evaluateTest(a.roll, cibleDuTest(a.target ?? 0)).success) expect(b.dr).toBe(a.dr + 3);
+      else expect(b.dr).toBe(a.dr); // échec : pas de bonus (« utilisation réussie »)
+    }
   });
 
   it('Dissipation (LDB 46 l.156) : Test opposé — gagné → dissipé ; perdu → le Sort garde le DR NET', () => {

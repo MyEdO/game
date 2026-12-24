@@ -14,13 +14,19 @@ import {
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
 import {
-  resolveCasting, focusDROf, focusValueOf, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
-  focalisationAboutie, niSansFocalisation, reserveDeFocalisation, rederiveCastSL,
+  castTestDRModsInconditionnels,
+  resolveCasting,
+  castLandProbability,
+  castTestDRModsSurReussite,
+  castingNumberOf,
+  focalisationAboutie,
+  niSansFocalisation,
+  reserveDeFocalisation,
+  rederiveCastSL,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG } from './dice';
-import { evaluateTest, cibleDuTest } from './tests';
-import { getTestPolicy } from './testPolicy';
 import { GRIMOIRE_NI_MODS } from './grimoire';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
@@ -351,10 +357,10 @@ describe('sites arcaniques nommés (folios 200-204)', () => {
 });
 
 /**
- * CÂBLAGE réel : le delta ne vaut que s'il atteint `resolveCasting` / `focusDROf`. Le jet est
+ * CÂBLAGE réel : le delta ne vaut que s'il atteint les Tests. Le jet est
  * figé (RNG déterministe), seul le contexte de lieu change — la preuve est le DELTA de DR.
  */
-describe('câblage — resolveCasting / castLandProbability / focusDROf lisent le lieu', () => {
+describe('câblage — l’Incantation, son estimation et la Focalisation lisent le lieu', () => {
 
   const mk = (p: Partial<Combatant> = {}): Combatant =>
     (blessuresSurLeProfil({
@@ -388,10 +394,15 @@ describe('câblage — resolveCasting / castLandProbability / focusDROf lisent l
     expect(castLandProbability(mk(), spellNI, { env: lieu }, ON)).toBeGreaterThan(castLandProbability(mk(), spellNI, { env: {} }, ON));
   });
 
-  it('focusDROf : le lieu entre dans le DR de Focalisation', () => {
-    const jet = evaluateTest(23, cibleDuTest(focusValueOf(mk(), feu, ON)!, undefined, 0, getTestPolicy(ON)), undefined, undefined, ON);
-    const sansLieu = focusDROf(mk(), feu, jet, false, {}, {}, ON);
-    const avecLieu = focusDROf(mk(), feu, jet, false, {}, lieu, ON);
+  it('le lieu entre dans le DR du Test de Focalisation', () => {
+    const dr = (env = {}, cat = ON) => castTestDRModsInconditionnels(mk(), 'focalisation', { spell: feu, env }, cat);
+    expect([dr(), dr(lieu), dr(lieu, OFF)]).toEqual([0, 1, 0]);
+  });
+
+  it('resolveFocus : le lieu entre dans le DR de Focalisation', () => {
+    const sansLieu = resolveFocus(mk(), feu, makeRNG(7), undefined, undefined, undefined, undefined, {}, ON);
+    const avecLieu = resolveFocus(mk(), feu, makeRNG(7), 'intermediaire', false, 0, {}, lieu, ON);
+    expect(avecLieu.roll).toBe(sansLieu.roll);
     expect(avecLieu.dr - sansLieu.dr).toBe(1);
   });
 
@@ -412,7 +423,7 @@ describe('câblage — resolveCasting / castLandProbability / focusDROf lisent l
 
   it('château : −3 et −6 DR en Incantation et en Focalisation, −3 en Dissipation (EER 040 l.15)', () => {
     const env = au('chateau');
-    const focalise = (s: typeof feu, e = {}) => focusDROf(mk(), s, evaluateTest(23, cibleDuTest(focusValueOf(mk(), s, OFF)!, undefined, 0, getTestPolicy(OFF)), undefined, undefined, OFF), false, {}, e, OFF).adj.sl;
+    const focalise = (s: typeof feu, e = {}) => resolveFocus(mk(), s, de(23), 'intermediaire', false, 0, {}, e, OFF).sl!;
     for (const [domaine, attendu] of [['feu', -3], ['necromancie', -6]] as const) {
       const s = duDomaine(domaine);
       expect([lance(s, 23, env).sl - lance(s, 23).sl, focalise(s, env) - focalise(s)], domaine).toEqual([attendu, attendu]);

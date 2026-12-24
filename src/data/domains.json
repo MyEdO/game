@@ -15,6 +15,14 @@
     },
     "wind": "Aqshy",
     "desc": "Domaine du Feu (Aqshy). Vous pouvez infliger +1 État Enflammé à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent Magie des Arcanes (Feu). Chaque État Enflammé situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec Aqshy.",
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir",
+      "familier-de-sorts"
+    ],
+    "empreinte": {
+      "id": "empreint-d-aqshy"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 48
@@ -134,6 +142,14 @@
     },
     "wind": "Hysh",
     "desc": "Domaine de la Lumière (Hysh). Vous pouvez infliger un État Aveuglé aux cibles des Sorts du Domaine de la Lumière, à moins qu'ils ne possèdent le Talent Magie des Arcanes (Lumière). Si une cible possède les Traits Démoniaque ou Mort-vivant, les Sorts infligent une frappe supplémentaire avec un nombre de Dégâts égal à votre Bonus d'Intelligence qui ignore le Bonus d'Endurance et les PA.",
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir",
+      "familier-de-sorts"
+    ],
+    "empreinte": {
+      "id": "empreint-de-hysh"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 48
@@ -340,6 +356,14 @@
     },
     "wind": "Shyish",
     "desc": "Domaine de la Mort (Shyish). Vous pouvez assigner +1 État Exténué à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État Exténué gagné de cette façon à la fois.",
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir",
+      "familier-de-sorts"
+    ],
+    "empreinte": {
+      "id": "empreint-de-shyish"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 48
@@ -491,6 +515,14 @@
     },
     "wind": "Ghyran",
     "desc": "Domaine de la Vie (Ghyran). Bonus de +10 pour Incanter ou Focaliser dans un environnement rural ou sauvage. Les créatures vivantes (sans les Traits Démoniaque ou Mort-vivant) ciblées se voient retirer tous les États Exténué et Hémorragique, après que tous les autres effets ont été appliqués. Les créatures avec le Trait Mort-vivant subissent à l'inverse un nombre de Dégâts égal à votre Bonus de Force Mentale, ignorant le Bonus d'Endurance et les PA.",
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir",
+      "familier-de-sorts"
+    ],
+    "empreinte": {
+      "id": "empreint-de-ghyran"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 48
@@ -753,6 +785,14 @@
         }
       }
     ],
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir",
+      "familier-de-sorts"
+    ],
+    "empreinte": {
+      "id": "empreint-d-azyr"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 48
@@ -826,6 +866,14 @@
     },
     "wind": "Chamon",
     "desc": "Domaine du Métal (Chamon). Les Sorts infligeant des Dégâts ignorent les PA des armures métalliques, et infligent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée.",
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir",
+      "familier-de-sorts"
+    ],
+    "empreinte": {
+      "id": "empreint-de-chamon"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 48
@@ -894,6 +942,14 @@
     },
     "wind": "Ulgu",
     "desc": "Domaine des Ombres (Ulgu). Les Sorts lancés depuis le Domaine des Ombres ignorent tous les PA non magiques.",
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir",
+      "familier-de-sorts"
+    ],
+    "empreinte": {
+      "id": "empreint-d-ulgu"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 48
@@ -963,6 +1019,14 @@
     },
     "wind": "Ghur",
     "desc": "Domaine de la Bête (Ghur). Chaque fois que vous lancez avec succès un Sort du Domaine de la Bête, vous pouvez aussi gagner le Trait de créature Peur 1 pour les 1d10 prochains Rounds.",
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir",
+      "familier-de-sorts"
+    ],
+    "empreinte": {
+      "id": "empreint-de-ghur"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 48
@@ -1107,12 +1171,15 @@
       "id": "poison"
     },
     "desc": "Les Sorts de Sorcellerie se nourrissent de tous les Vents disponibles, sans se soucier des mélanges et d'éventuels résultats catastrophiques. À chaque fois qu'un pratiquant de la Sorcellerie fait un jet sur le Tableau des Incantations Imparfaites, il gagne 1 Point de Corruption. De plus, vous pouvez infliger un État *Hémorragique* à toute cible d'un Sort du Domaine de la Sorcellerie. Enfin, le fait de focaliser ou lancer des Sorts de ce Domaine nécessite systématiquement un lancer sur le Tableau des Incantations Imparfaites Mineures à moins d'être lancé avec un ingrédient, ou bien ce composant ne servira à rien si un jet sur le Tableau des Incantations Imparfaites doit malgré tout être effectué. Par chance, les ingrédients du Domaine de la Sorcellerie sont bon marché et facilement disponibles : la plupart du temps, ce sont des morceaux d'animaux de petite taille. Les composants coûtent le NI du Sort en sous de cuivre, à la place des pistoles d'argent habituelles.",
+    "familiers": [
+      "familier-de-pouvoir"
+    ],
     "source": {
       "book": "livre-de-base",
       "page": 255
     },
     "sorcery": true,
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
   },
   {
     "id": "dhar",
@@ -1159,6 +1226,10 @@
       "id": "poison"
     },
     "dark": true,
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir"
+    ],
     "descRef": {
       "book": "livre-de-base",
       "ch": "50",
@@ -1177,7 +1248,7 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
   },
   {
     "id": "demonologie",
@@ -1193,6 +1264,11 @@
     "dark": true,
     "grantGroups": [
       "demonologue"
+    ],
+    "familiers": [
+      "familier-de-combat",
+      "familier-de-pouvoir",
+      "familier-de-sorts"
     ],
     "descRef": {
       "book": "livre-de-base",
@@ -1212,7 +1288,7 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
   },
   {
     "id": "magie-naturelle",
@@ -1225,6 +1301,9 @@
     "arcane": {
       "id": "poison"
     },
+    "familiers": [
+      "familier-de-pouvoir"
+    ],
     "descRef": {
       "book": "livre-de-base",
       "ch": "45",
@@ -1243,7 +1322,7 @@
       "book": "livre-de-base",
       "page": 44
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
   },
   {
     "id": "magie-des-mers-de-triton",

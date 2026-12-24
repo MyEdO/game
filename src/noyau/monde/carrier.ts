@@ -5,7 +5,7 @@
  * teinte) résolvent le porteur ICI plutôt que de dupliquer la recherche party/possessions à chaque site.
  */
 import type { Combatant, GriefDeLObjet, ItemInstance } from '../../engine/types';
-import type { Possession } from '../../engine/possession';
+import { tientSonSac, type Possession } from '../../engine/possession';
 import type { PorteurLocalise } from '../../engine/cargo';
 import type { Jeu } from '../etat';
 import {
@@ -23,9 +23,10 @@ import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fromBrass, toBrass } from '../../engine/money';
 import {
+  apresLeReport,
   ecrireActeur,
-  fichesDeLaCourse,
   inBattleId,
+  fichesDeLaCourse,
 } from './combatants';
 import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros } from '../compagnies';
 import { faitsDesGriefs, type GriefDetenu } from '../griefs';
@@ -112,16 +113,20 @@ function objetsEcrits(avant: readonly ItemInstance[], ecrits: ItemInstance[], ca
 }
 
 /** Le patch d'état qui réécrit les objets de chaque porteur de `ecritures` (son id, puis ce qu'il porte ensuite), par
- *  `objetsEcrits` : une possession dans `possessions` ; sinon un combattant par `ecrireActeur`, ses
+ *  `objetsEcrits` : une possession dans `possessions` ; un combattant par `ecrireActeur`, ses
  *  armes re-dérivées (`recomputeLoadout`) et la dotation de carrière de chaque objet reçu cochée
- *  (`cocherLesDotationsRecues`). */
+ *  (`cocherLesDotationsRecues`) ; une bête qui tient son sac (`tientSonSac`), jusqu'au report (`apresLeReport`), dans sa
+ *  copie de la file, dont sa possession reprend les objets. #7465 */
 export function ecrireLesPorteurs(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>,
   ecritures: Readonly<Record<string, (items: ItemInstance[]) => ItemInstance[]>>,
   cat: Catalogue,
 ): Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>> {
-  const estPossession = (id: string) => s.possessions.some((p) => p.uid === id);
-  const acteurs = Object.keys(ecritures).filter((id) => !estPossession(id));
+  const possessionDe = (id: string) => s.possessions.find((p) => p.uid === id);
+  const acteurs = Object.keys(ecritures).filter((id) => {
+    const p = possessionDe(id);
+    return !p || (tientSonSac(p, cat) && !apresLeReport(s) && inBattleId(s.battle, id));
+  });
   const patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>> = acteurs.length
     ? ecrireActeur(s, acteurs, (h) => {
       const c: Combatant = structuredClone(h);
@@ -133,8 +138,15 @@ export function ecrireLesPorteurs(
       return c;
     })
     : {};
-  if (!Object.keys(ecritures).some(estPossession)) return patch;
-  return { ...patch, possessions: s.possessions.map((p) => (p.uid in ecritures ? { ...structuredClone(p), items: objetsEcrits(p.items, ecritures[p.uid](structuredClone(p.items)), cat) } : p)) };
+  if (!Object.keys(ecritures).some(possessionDe)) return patch;
+  return {
+    ...patch,
+    possessions: s.possessions.map((p) => {
+      if (!(p.uid in ecritures)) return p;
+      const copie = acteurs.includes(p.uid) ? inBattleId(patch.battle!, p.uid) : undefined;
+      return { ...structuredClone(p), items: copie ? structuredClone(copie.items ?? []) : objetsEcrits(p.items, ecritures[p.uid](structuredClone(p.items)), cat) };
+    }),
+  };
 }
 
 /** La faction du porteur `id` : celle dont est membre le héros, ou le propriétaire d'une possession (`factionDuMembre`). */

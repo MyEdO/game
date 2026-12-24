@@ -7,13 +7,13 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
-import { evaluateTest, cibleDuTest } from './tests';
-import { getTestPolicy } from './testPolicy';
 import {
-  focusDROf, focusValueOf, critiqueEtMaladresseDeFocalisation, castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
+  castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
   incantationArcane, incantationCritique,
   focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
+import { makeRNG } from './dice';
 import { deSelonLaPlage } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -79,7 +79,8 @@ describe('Focalisation — spécialisation par Vent (LDB 46)', () => {
     const c = wiz();
     expect(focusSkillFor(c, SORT_FEU)).toBeTruthy();
     expect(focusSkillFor(c, SORT_OMBRES)).toBeUndefined();
-    expect(focusValueOf(c, SORT_OMBRES, CATALOGUE)).toBeNull();
+    const r = resolveFocus(c, SORT_OMBRES, makeRNG(1), undefined, undefined, undefined, undefined, {}, CATALOGUE);
+    expect(r.roll).toBe(0);
   });
   it('un sort d\'Arcane commun accepte n\'importe quel Vent ; une compétence sans spec accepte tout', () => {
     expect(focusSkillFor(wiz(), SORT_COMMUN)).toBeTruthy();
@@ -92,15 +93,15 @@ describe('Focalisation — maladresse élargie (l.140)', () => {
   it('un échec se terminant par 0 (non-double) est une Maladresse ; un échec quelconque non', () => {
     // FM 45 + 10 → valeur 55. roll 90 (échec, finit par 0) → fumble ; roll 87 (échec) → non.
     const c = wiz();
-    const cible = cibleDuTest(focusValueOf(c, SORT_FEU, CATALOGUE)!, undefined, 0, getTestPolicy(CATALOGUE));
-    const au = (roll: number) => critiqueEtMaladresseDeFocalisation(focusDROf(c, SORT_FEU, evaluateTest(roll, cible, undefined, undefined, CATALOGUE), false, {}, {}, CATALOGUE).adj, SORT_FEU, false, CATALOGUE);
-    const f90 = au(90);
+    // On force les jets via un RNG stub.
+    const rngFor = (roll: number) => deSelonLaPlage((lo, hi) => (hi === 100 ? roll : lo));
+    const f90 = resolveFocus(c, SORT_FEU, rngFor(90), undefined, undefined, undefined, undefined, {}, CATALOGUE);
     expect(f90.isFumble).toBe(true);
-    const f87 = au(87);
+    const f87 = resolveFocus(c, SORT_FEU, rngFor(87), undefined, undefined, undefined, undefined, {}, CATALOGUE);
     expect(f87.isFumble).toBe(false);
-    const f99 = au(99); // double raté
+    const f99 = resolveFocus(c, SORT_FEU, rngFor(99), undefined, undefined, undefined, undefined, {}, CATALOGUE); // double raté
     expect(f99.isFumble).toBe(true);
-    const f44 = au(44); // double RÉUSSI → critique, pas maladresse
+    const f44 = resolveFocus(c, SORT_FEU, rngFor(44), undefined, undefined, undefined, undefined, {}, CATALOGUE); // double RÉUSSI → critique, pas maladresse
     expect(f44.isFumble).toBe(false);
     expect(f44.isCritical).toBe(true);
   });

@@ -86,6 +86,7 @@ import {
   peutSeSangler,
   secondaireAvecSangle,
   hasQuality,
+  estMagique,
   isUnbreakable,
   fondreLesQualites,
   qualityIndice,
@@ -107,6 +108,7 @@ import { garanti } from '../lib/garanti';
 import { jsonCanonique, memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { itemCapability, type CapaciteDObjet } from './capabilities';
+import { traitCapability } from './traits/dispatch';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import {
   loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isWeaponActive, type WeaponLoadState,
@@ -117,7 +119,7 @@ import { applyActiveEffect } from './effetsActifs';
 import { nextEntityId } from '../lib/entityId';
 import { tableTotale } from '../lib/tableTotale';
 import type { FabriqueDId } from './fabriqueDId';
-import { tirerLaFourchette, type TraitInstance } from './statEntry';
+import { tirerLaFourchette, type TraitInstance, type TraitsDesignes } from './statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creatureEquip';
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
@@ -139,6 +141,7 @@ import {
 } from './faits';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
+import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { classesDeCarriere } from './groups';
 import { cocherLaDotation } from './casesDeCarriere';
 import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
@@ -172,17 +175,19 @@ export interface ContexteDeNaissanceDObjet {
   espece?: string;
   classe?: string;
   taille?: SizeCategory;
+  domaine?: string;
   trajet?: { route: string; jour: number };
 }
 
 /** Contexte du destinataire au moment de la naissance, sans lecture d’état global : sa Taille de naissance (`size`), jamais
  *  celle qu'une forme du moment lui prête. */
 export function contexteDeNaissanceDObjet(
-  porteur: Pick<Combatant, 'species' | 'career' | 'size'>,
+  porteur: Pick<Combatant, 'species' | 'career' | 'size' | 'talents'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContexteDeNaissanceDObjet {
   const [classe] = classesDeCarriere(porteur, undefined, cat);
-  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}) };
+  const domaine = arcaneDomainOf(porteur, cat);
+  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}), ...(domaine ? { domaine } : {}) };
 }
 
 /** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), puis son apparence. */
@@ -208,12 +213,14 @@ export function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCa
 }
 
 /** L'objet `objet` sans sujet qui naît en route prend pour sujet la route du trajet (`ContexteDeNaissanceDObjet.trajet`)
- *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux. EDOC 08 l.161 ;
- *  MDG 15 l.290 ; MyEdO/game#7023 */
+ *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux ; un objet lié à un
+ *  Domaine prend le premier que pratique son destinataire. EDOC 08 l.161 ; MDG 15 l.290 ; VDM 12 l.48 ; MyEdO/game#7023 */
 function sujetALaNaissance<T extends GabaritDObjet>(objet: T, contexte: ContexteDeNaissanceDObjet | undefined, resoudre: TrappingResolver): T {
-  const trajet = contexte?.trajet;
-  if (objet.spec !== undefined || !trajet || !objet.trappingId) return objet;
-  return sourceDeLieux(resoudre(objet.trappingId)?.specsSource) ? { ...objet, spec: trajet.route, jourDuSujet: trajet.jour } : objet;
+  if (objet.spec !== undefined || !contexte || !objet.trappingId) return objet;
+  const { trajet, domaine } = contexte;
+  const source = resoudre(objet.trappingId)?.specsSource;
+  if (domaine && source === 'arcaneDomains') return { ...objet, spec: domaine };
+  return trajet && sourceDeLieux(source) ? { ...objet, spec: trajet.route, jourDuSujet: trajet.jour } : objet;
 }
 
 function deciderApparenceALaNaissance<T extends GabaritDObjet>(
@@ -996,27 +1003,32 @@ export function quitterSonPorteur(it: ItemInstance, pour: Pick<Combatant, 'id' |
   return { ...it, mesures: { ...(pour ? { pour: { id: pour.id, taille: effectiveSize(pour.size) } } : {}), essais: {} } };
 }
 
-/** L'Encombrement d'objets sans héros qui les porte (possession, gabarits). LDB 60 l.18, l.62 · LDB 61 l.21, l.29 ·
- *  LDB 64 l.5 · ADE II 02 l.751 · CRB 084 l.39 · #616 */
-export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus()): number {
-  return (items ?? []).reduce((s, i) => s + encombrementPorte(i, undefined, cat), 0);
+/** Qui porte des objets : son id, sa Taille et ses Traits. */
+type PorteurDeCharge = Pick<Combatant, 'id' | 'size'> & { traits?: TraitsDesignes };
+
+/** L'Encombrement des objets `items` de `porteur`, ou sans personne qui les porte (gabarits, possession sans corps).
+ *  LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · CRB 084 l.39 · #616 */
+export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus(), porteur: PorteurDeCharge | undefined = undefined): number {
+  return items.reduce((s, i) => s + encombrementPorte(i, porteur, cat), 0);
 }
 
-/** Ce que l'objet `i` compte dans l'Encombrement de son porteur, ses pièces comprises ; l'armure mal ajustée au héros
- *  `porteur` (`essaiPour`), en entier même portée. ADE3 22 l.27 */
-export function encombrementPorte(i: GabaritDObjet, porteur: Pick<Combatant, 'id' | 'size'> | undefined, cat: Catalogue): number {
+/** Ce que l'objet `i` compte dans l'Encombrement de son porteur, ses pièces comprises ; l'armure mal ajustée à `porteur`
+ *  (`essaiPour`), en entier même portée ; le double chez qui tout objet pèse double (`encombrementDouble`), sauf magique ou
+ *  de son propre départ (`possessionDeDepart`). ADE3 22 l.27 ; VDM 13 l.501 */
+export function encombrementPorte(i: GabaritDObjet, porteur: PorteurDeCharge | undefined, cat: Catalogue): number {
   if (i.inside) return 0;
   if (!!i.equipped && i.subType === 'protheses') return 0; // LDB 73
   const enc = encDeLObjet(i, cat);
   const worn = !!i.equipped && isWearable(i, cat) && !(porteur && essaiPour(i, porteur, cat) === 'mal');
   const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : enc;
   const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
-  return Math.max(0, eff) + moneyEnc;
+  const double = traitCapability(porteur?.traits, 'encombrementDouble', cat) && i.possessionDeDepart !== porteur?.id && !estMagique(i, cat);
+  return (Math.max(0, eff) + moneyEnc) * (double ? 2 : 1);
 }
 
 /** Encombrement transporté par le héros `c` (`encombrementPorte`). #616 */
 export function totalEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return (c.items ?? []).reduce((s, i) => s + encombrementPorte(i, c, cat), 0);
+  return itemsEncumbrance(c.items ?? [], cat, c);
 }
 
 /** Armure vide : PA uniforme `ap` sur toutes les localisations (0 par défaut). */
@@ -1747,19 +1759,19 @@ function armesDeFicheDe(c: Combatant): Map<string, TraitInstance> {
 }
 
 /** Le set attribue sa case principale à la seule main restante. LDB 18 l.263 */
-export function casesDeMain(c: Combatant): Record<Main, boolean> {
+export function casesDeMain(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Record<Main, boolean> {
   // En cas de perte localisée, l'autre emplacement garde sa main réelle. CRB 038 l.260+280
   const main = partieDuBrasInutilisable(c, 'main');
   const secondairePerdue = partieDuBrasInutilisable(c, 'secondaire');
   if (main || secondairePerdue) return { main: !main, secondaire: !secondairePerdue };
-  const principale = !handAmputated(c, 'main');
-  const secondaire = !handAmputated(c, 'secondaire');
+  const principale = !handAmputated(c, 'main', cat);
+  const secondaire = !handAmputated(c, 'secondaire', cat);
   return { main: principale || secondaire, secondaire: principale && secondaire };
 }
 
 /** `c` a l'usage de ses deux mains à la fois. LDB 18 l.263 */
 export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return casesDeMain(c).main && !partieDuBrasInutilisable(c, 'secondaire') && !cannotWieldTwoHanded(c, cat);
+  return casesDeMain(c, cat).main && !partieDuBrasInutilisable(c, 'secondaire') && !cannotWieldTwoHanded(c, cat);
 }
 
 /** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.263 */
@@ -1772,7 +1784,7 @@ export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = cat
     const t = armesDeFiche.get(it.uid);
     return weaponFromItem(it, hand, ctx, t && profilDArmeDuTrait(t, cat), cat);
   };
-  const cases = casesDeMain(c);
+  const cases = casesDeMain(c, cat);
   const mainIt = cases.main ? objetDeSlot(c, lo.main, cat) : undefined;
   const offIt = cases.secondaire ? objetDeSlot(c, lo.secondaire, cat) : undefined;
   const mainW = mainIt ? toWeapon(mainIt, 'main', !!offIt) : null;
@@ -1942,7 +1954,7 @@ export function hydratePoste(a: AuthoredShipPoste, uidDeLaPlace: string, cat: Ca
  *  un slot (`objetDeSlot`, seul filtre) : le 1er = meilleure arme de mêlée, et sous une arme à 1 main un
  *  bouclier en secondaire, sinon une 2e arme éligible (`isOffHandEligible`) ; le 2nd = 1re arme à distance
  *  (sinon vide) et, sous elle éligible à la paire et tenue à 1 main, une autre arme à distance éligible en
- *  secondaire (LDB 14 l.138).
+ *  secondaire (LDB 14 l.138). Sans aucune arme, un seul set, vide.
  *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent.
  *  Le libellé d'un set est DÉRIVÉ de son contenu à l'affichage (`loadoutLabel`). */
 export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
@@ -1968,7 +1980,7 @@ export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuP
     const secondaire = ranged.find((i) => i.uid !== tir.uid && isOffHandEligible(i, cat, sangle));
     if (secondaire) set2.secondaire = secondaire.uid;
   }
-  c.loadouts = [set1, set2];
+  c.loadouts = set1.main || set2.main ? [set1, set2] : [set1];
   c.activeLoadoutId = (set1.main ? set1 : set2.main ? set2 : set1).id;
 
   const armesDeFiche = new Set(c.traits?.map(uidDeLArmeDuTrait));
@@ -2065,7 +2077,7 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
   const lo = activeLoadout(c);
   if (!lo) return undefined;
   const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
-  const cases = casesDeMain(c);
+  const cases = casesDeMain(c, cat);
   if (!uneMain && !deuxMainsUtilisables(c, cat)) return undefined;
   const main = cases.main && !lo.main && (uneMain || !lo.secondaire) ? 'main'
     : cases.secondaire && uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat, bouclierSangle(c, cat)) ? 'secondaire' : undefined;
@@ -2557,6 +2569,7 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
     equipped: fondues.some((p) => p.equipped),
     ...(reprise.inside ? { inside: reprise.inside } : {}),
     ...(reprise.source ? { source: reprise.source } : {}),
+    ...(reprise.possessionDeDepart && fondues.every((p) => p.possessionDeDepart === reprise.possessionDeDepart) ? { possessionDeDepart: reprise.possessionDeDepart } : {}),
     ...(reprise.teinte ? { teinte: reprise.teinte } : {}),
     ...(sizeFor ? { sizeFor } : {}),
     ...(reprise.mesures ? { mesures: reprise.mesures } : {}),
