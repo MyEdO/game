@@ -1,13 +1,15 @@
 /** Les Vortex aléatoires et leurs cinq Sorts, joués depuis le livre. VDM 02 l.70-97 */
 import { describe, expect, it } from 'vitest';
+import { findSpellById } from '../data';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { advanceTurn, applyCast, castZoneSpell, crochetDePoussee, runEnemyAI, toucherLesCouverts } from './combatFlow';
-import { applyZoneCrossings } from './combatPlacement';
+import { applyZoneCrossings, displaceSmaller } from './combatPlacement';
 import { runHitModifiers } from './combat/hitModifiers';
+import { fireRoundStartTriggers } from './combat/roundHooks';
 import { catalogueDuDestin } from './destin.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -24,7 +26,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { decayZones, type BattleZone } from './monde/zones';
-import { emptyScene, structureIsDown, type Scene } from './monde/scene';
+import { emptyScene, structureIsDown, wallBetween, type Scene } from './monde/scene';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const GLOBE = 'globe-dore-de-gehenna';
@@ -376,6 +378,34 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('structure-14-10') === undefined).toBe(tombe);
   });
 
+  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, un mur nu et une porte nue que touche le Soleil violet se consument : %s (VDM 09 l.303)', (dr, tombe) => {
+    const { banc } = ouvrirLeCombat(ennemi('loin', 2, 22));
+    const walls = [{ x: 14, y: 10, side: 'E' as const }, { x: 16, y: 10, side: 'E' as const, door: true, closed: true }, { x: 14, y: 12, side: 'E' as const }];
+    banc.setState({ scene: { ...banc.getState().scene!, walls } as Scene });
+    const barre = () => walls.map((w) => wallBetween(banc.getState().scene!, w.x, w.y, w.x + 1, w.y));
+    expect(barre()).toEqual([true, true, true]);
+    lancer(banc, CENDRE, dr);
+    jouer(banc);
+    expect(barre()).toEqual([!tombe, !tombe, true]);
+    expect(banc.getState().scene!.walls).toEqual(walls);
+    expect(banc.getState().battle!.log.filter((e) => e.entree.sorte === 'effondrementDeStructure')).toHaveLength(tombe ? 2 : 0);
+    expect(banc.getState().battle!.combatants.map((c) => c.id)).toEqual(['lanceur', 'loin']);
+    const save = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-23T00:00:00.000Z')), null, banc.getState().catalogue);
+    if (typeof save === 'string') throw new Error(`save refusée : ${save}`);
+    expect(walls.map((w) => structureIsDown(save.data.scene!, w))).toEqual([tombe, tombe, false]);
+  });
+
+  it.each([
+    ['un Fabriqué, dont le Test est réussi d’office (LDB 85 l.142)', { traits: [{ id: 'fabrique' }] }, 0, false],
+    ['une créature sans Force Mentale ni ce Trait', {}, 1, true],
+  ] as const)('Cendre et poussière : au centre du Soleil violet, %s (VDM 09 l.303)', (_nom, champs, tests, meurt) => {
+    const { banc, lu } = ouvrirLeCombat(ennemi('centre', 15, 10, { wounds: blessuresDeBase(60), characteristics: { endurance: 20, force: 30, 'force-mentale': 0 } as never, ...champs } as Partial<Combatant>));
+    lancer(banc, CENDRE, 4);
+    const etapes = jouer(banc);
+    expect(etapes.filter((e) => e.kind === 'testDeclenche')).toHaveLength(tests);
+    expect([perdu(lu('centre')) > 0, lu('centre').dead ?? false]).toEqual([true, meurt]);
+  });
+
   it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, le Soleil violet tue au centre : %s (VDM 09 l.303)', (dr, meurt) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('centre', 15, 10, { wounds: blessuresDeBase(60) }), ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }));
     lancer(banc, CENDRE, dr);
@@ -602,6 +632,33 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.
     expect([perdu(lu('marcheur')) >= 6, lu('marcheur').dead ?? false]).toEqual([true, meurt]);
   });
 
+  it.each([['à pied', false], ['poussé', true]])('déjà touché par le nuage, il entre au centre %s : le Soleil violet le tue sans que le nuage le retouche (VDM 09 l.303)', (_nom, pousse) => {
+    const { banc, lu, marcher } = pose(CENDRE, 4, ennemi('bord', 18, 12, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
+    expect([perdu(lu('bord')), lu('bord').dead ?? false]).toEqual([6, false]);
+    if (pousse) crochetDePoussee(banc.getState, banc.setState).onPoussee({ op: 'push', direction: 'N' } as never, 4, lu('bord'), {} as never);
+    else marcher('bord', [18, 11], [18, 10]);
+    const tests = jouer(banc).filter((e) => e.kind === 'testDeclenche');
+    expect([tests.length, perdu(lu('bord')), lu('bord').dead ?? false]).toEqual([1, 6, true]);
+  });
+
+  it('un survivant du Soleil violet y repasse sans nouveau Test avant le prochain déplacement', () => {
+    const { banc, marcher } = pose(CENDRE, 4, ennemi('marcheur', 18, 15, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
+    marcher('marcheur', [18, 11], [18, 10]);
+    expect(jouer(banc, (e) => (e.kind === 'testDeclenche' ? 1 : undefined)).filter((e) => e.kind === 'testDeclenche')).toHaveLength(1);
+    marcher('marcheur', [18, 11], [18, 10]);
+    expect(jouer(banc).filter((e) => e.kind === 'testDeclenche')).toHaveLength(0);
+  });
+
+  it('le petit qu’un grand écarte dedans est touché (LDB 85 l.373-374)', () => {
+    const { banc, lu } = pose(CENDRE, 0, ennemi('petit', 18, 13), ennemi('grand', 18, 13, { size: 'grande' } as never));
+    lu('petit').wounds = blessuresDeBase(60);
+    const mursAutour = [15, 16, 17, 18, 19, 20, 21].flatMap((x) => [{ x, y: 13 }, { x, y: 14 }, { x, y: 15 }]).filter((p) => !(p.x === 18 && p.y === 13));
+    banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, ...mursAutour.map((p, i) => ennemi(`g${i}`, p.x, p.y))] } });
+    expect(displaceSmaller(banc.getState, banc.setState, lu('grand'))).toBe(true);
+    expect(lu('petit').pos!.y).toBeLessThan(13);
+    expect(perdu(lu('petit'))).toBe(6);
+  });
+
   it('la Tornade projette hors d’elle ou dans elle sans retoucher ce qu’elle vient de balayer (VDM 07 l.491)', () => {
     const { lu } = pose(TORNADE, 0, ennemi('balaye', 18, 10, { wounds: blessuresDeBase(90) }), ennemi('loin', 2, 22));
     expect(perdu(lu('balaye'))).toBe(17);
@@ -641,5 +698,43 @@ describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 10
     lancer(banc, MAGMA, 4);
     expect(jouer(banc, des({ test: 95, direction: 5 })).filter((e) => e.kind === 'vortexDirection')).toHaveLength(1);
     expect(vortex()).toHaveLength(1);
+  });
+});
+
+describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.304, l.387)', () => {
+  const effetsDe = (id: string) => findSpellById(id)!.effects as unknown as { etapes: { kind: string }[] };
+
+  it('les deux Sorts écrivent les mêmes clauses', () => {
+    const [clauses, zone] = effetsDe(GLOBE).etapes;
+    expect(clauses).toEqual(effetsDe('contact-dore').etapes[0]);
+    expect(zone).toMatchObject({ kind: 'effet' });
+  });
+
+  /** La cible `statufie` balayée par le Globe, son Test au dé `test`. */
+  function sousLeGlobe(test: number, champs: Partial<Combatant> = {}) {
+    const c = ouvrirLeCombat(ennemi('statufie', 15, 10, champs), ennemi('loin', 2, 22));
+    lancer(c.banc, GLOBE);
+    jouer(c.banc, (e) => (e.kind === 'testDeclenche' ? test : des()(e)));
+    return { ...c, etats: () => c.lu('statufie').conditions.map((e) => e.id).sort() };
+  }
+
+  it('statue : ni vue ni ouïe, ni souffle, ni Action ni Mouvement, Round après Round', () => {
+    const { banc, lu, etats } = sousLeGlobe(95);
+    expect(etats()).toEqual(['assourdi', 'aveugle']);
+    expect(lu('statufie').activeEffects?.some((e) => e.noBreath)).toBe(true);
+    expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
+    lu('statufie').loseNextAction = lu('statufie').loseNextMovement = undefined;
+    fireRoundStartTriggers(banc.getState, banc.setState, banc.getState().battle!, () => {});
+    expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
+  });
+
+  it('Test réussi : rien', () => {
+    const { lu, etats } = sousLeGlobe(1);
+    expect([etats(), lu('statufie').activeEffects ?? [], lu('statufie').loseNextAction]).toEqual([[], [], undefined]);
+  });
+
+  it.each(['fabrique', 'mort-vivant', 'demoniaque'])('%s : pas une créature vivante, aucun effet (VDM 05 l.304 ; VDM 06 l.248)', (trait) => {
+    const { lu, etats } = sousLeGlobe(95, { traits: [{ id: trait }] as never });
+    expect([etats(), lu('statufie').activeEffects ?? []]).toEqual([[], []]);
   });
 });

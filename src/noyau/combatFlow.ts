@@ -5802,17 +5802,17 @@ function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain: Chaine
 }
 
 /** Recalage du balayage, y compris le corps qui porte le cavalier. LDB 14 l.9, l.175-187 ; LDB 85 l.373-374 */
-function placerSurLaCaseLiberee(get: Get, attacker: Combatant, pos: Pt): void {
+function placerSurLaCaseLiberee(get: Get, set: SetFn, attacker: Combatant, pos: Pt): void {
   const { battle, scene } = get();
   placerLeCouple(battle, scene, attacker, pos, get().catalogue);
-  displaceSmaller(get, (battle && mountOf(battle, attacker)) ?? attacker);
+  displaceSmaller(get, set, (battle && mountOf(battle, attacker)) ?? attacker);
 }
 
 /** REPREND une chaîne de balayage que le coup portait dans sa suite (`enchainement: 'chaine'`), une fois
  *  l'enchaînement appliqué : recalage sur la case d'une cible tuée (LDB 14 l.9) puis suite de la chaîne. */
 export function resumeCleaveChain(get: Get, set: SetFn, attacker: Combatant, defender: Combatant, chain: ChaineDeBalayage, touche: boolean, restitution?: SuiteDeCoup['restitution']): boolean {
   const killed = isOutOfAction(defender, get().catalogue);
-  if (killed && defender.pos) placerSurLaCaseLiberee(get, attacker, defender.pos);
+  if (killed && defender.pos) placerSurLaCaseLiberee(get, set, attacker, defender.pos);
   if (!(chain.fm ? killed : touche)) { // le maillon suivant naît d'un coup qui tue (LDB 14 l.9), ou qui touche (LDB 85 l.362)
     set({ battle: { ...get().battle! } });
     bus.emit(EVT.SCENE_DIRTY);
@@ -5847,7 +5847,7 @@ export function autoCleave(get: Get, set: SetFn, attacker: Combatant, primaryTar
   const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
   if (bcc < 1) return false;
   // Cible primaire tuée → l'attaquant se déplace sur sa case avant d'enchaîner (l.10).
-  if (isOutOfAction(primaryTarget, get().catalogue) && primaryTarget.pos) placerSurLaCaseLiberee(get, attacker, primaryTarget.pos);
+  if (isOutOfAction(primaryTarget, get().catalogue) && primaryTarget.pos) placerSurLaCaseLiberee(get, set, attacker, primaryTarget.pos);
   return runCleaveChain(get, set, attacker, { hitIds: [primaryTarget.id], n: 0, bcc, fm }, restitution);
 }
 
@@ -5873,7 +5873,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   const fm = pc ? !!pc.fm : fmStart; // mode porté par le pending (Taille vs Frappe Mortelle)
   const count = wasChain ? (pc?.count ?? 0) + 1 : pc?.count ?? 0; // un enchaînement résolu consomme une attaque
   const hitIds = pc ? [...new Set([...pc.hitIds, target.id])] : [target.id];
-  if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, attacker, target.pos);
+  if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
   const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
   const remaining = cleaveTargets(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, hitIds, get().catalogue);
@@ -8374,7 +8374,7 @@ function appliquerLeLancerSurCible(
 }
 
 /** Ce que le lancer `lancer` fait à `cibles`, qu'un vortex balaie en un déplacement ou qu'un groupe désigné couvre : les Dégâts et
- *  les effets du Sort, et avec eux ceux du cœur du vortex à celles de `coeur` ; une structure du seul cœur n'en subit que les
+ *  les effets du Sort, et avec eux ceux du cœur du vortex à celles de `coeur` ; ce que touche le seul cœur n’en subit que les
  *  effets. LDB 47 l.28 ; VDM 02 l.81 ; VDM 07 l.465 ; VDM 09 l.301-303 */
 export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, cibles: readonly Combatant[], coeur?: { effets: Flow; cibles: readonly Combatant[] }): EntreeDuJournal[] {
   const { spell, res } = lancer;
@@ -11247,7 +11247,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
     const corps = corpsDuCouple(battle, c);
     placerLeCouple(battle, scene, c, stop, get().catalogue);
     noteApproachMove(c, from); // LDB 21 l.27
-    displaceSmaller(get, geom);
+    displaceSmaller(get, set, geom);
     for (const k of corps) get().orienterSelonLeChemin(k.id, sub);
     for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: sub, allure: 'course' });
     const dest = chemin[chemin.length - 1];

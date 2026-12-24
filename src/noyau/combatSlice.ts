@@ -1253,7 +1253,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (isActionLocked(active, get().catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 13 l.193
       const corps = corpsDuCouple(battle, active);
       placerLeCouple(battle, scene, active, dest, get().catalogue);
-      displaceSmaller(get, geom); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
+      displaceSmaller(get, set, geom); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
       for (const c of corps) get().orienterSelonLeChemin(c.id, path);
       for (const c of corps) bus.emit(EVT.ANIM_MOVE, { id: c.id, path });
       applyZoneCrossings(get, set, active, path ?? [{ ...dest }]); // Mur de feu & co (L11) : traverser coûte

@@ -21,6 +21,7 @@ import { ev, prolonger } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
 import { occupied, premiereCaseEnAnneaux } from './monde/combatGeometry';
+import { tilesBetween } from './monde/lineOfSight';
 import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testerLaTraverseeDeZone } from './combat/triggeredTest';
@@ -71,10 +72,11 @@ export function poserLeRecul(battle: BattleState, scene: Scene, target: Combatan
 /**
  * Après qu'un combattant a bougé, « dégage de son chemin » les combattants de Taille STRICTEMENT
  * inférieure dont la case se retrouve SOUS son empreinte (LDB 85 l.373-374 : un plus grand « se
- * déplace où il veut ») : chacun est poussé vers la case libre la plus proche, hors de l'empreinte.
+ * déplace où il veut ») : chacun est poussé vers la case libre la plus proche, hors de l'empreinte,
+ * et traverse les zones de son trajet (`applyZoneCrossings`).
  * Mute les `pos` en place ; l'appelant émet SCENE_DIRTY / re-set la bataille. Renvoie true si déplacé.
  */
-export function displaceSmaller(get: Get, mover: Combatant): boolean {
+export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean {
   const battle = get().battle;
   const scene = get().scene;
   if (!battle || !scene || !mover.pos || footprintN(mover) <= 1) return false;
@@ -85,7 +87,11 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
     if ((mover.pos.z ?? 0) !== (c.pos.z ?? 0)) continue; // pas le même étage → hors d'atteinte du mover
     if (!occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y)) continue; // pas sous l'empreinte du mover
     const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
-    if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
+    if (!free) continue;
+    const depart = { ...c.pos };
+    placerLeCouple(battle, scene, c, free);
+    applyZoneCrossings(get, set, c, [...tilesBetween(depart, free), { ...free }]);
+    moved = true;
   }
   return moved;
 }

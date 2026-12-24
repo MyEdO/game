@@ -87,7 +87,7 @@ export interface BattleZone {
 
 /** Un vortex posé : son centre et son rayon en cases, le Round de son dernier déplacement, le mouvement que son op déclare et le
  *  lancer qui touche ce qu'il balaie ; `touches` : ceux que son dernier déplacement a touchés, absent tant qu'il n'en a fait
- *  aucun ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.542 */
+ *  aucun, et `touchesAuCoeur` ceux que son cœur a touchés ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.542 */
 export interface VortexDeZone {
   centre: Pt;
   rayon: number;
@@ -95,6 +95,7 @@ export interface VortexDeZone {
   mouvement: VortexDeclare;
   lancer: LancerDuSort;
   touches?: string[];
+  touchesAuCoeur?: string[];
   ephemere?: true;
 }
 

@@ -45,7 +45,7 @@ describe('displaceSmaller — ne dégage que sur SON étage (#802)', () => {
     const b = battle([sameFloor, upperFloor]);
     const get: Get = () => ({ scene, battle: b }) as unknown as JeuDuNoyau;
 
-    const moved = displaceSmaller(get, mover);
+    const moved = displaceSmaller(get, () => {}, mover);
 
     expect(moved).toBe(true);
     expect(upperFloor.pos).toEqual({ x: 5, y: 5, z: 1 }); // intact : autre étage, hors d'atteinte

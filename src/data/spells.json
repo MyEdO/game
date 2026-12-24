@@ -24100,44 +24100,117 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "test",
-          "test": {
-            "characteristic": "force-mentale",
-            "difficulty": "intermediaire",
-            "label": "Résister à la pétrification",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
                 {
-                  "op": "moveScale",
-                  "num": 0,
-                  "den": 1
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "fabrique"
+                  }
                 },
                 {
-                  "op": "noBreath"
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "demoniaque"
+                  }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Contact doré : Après avoir lancé ce Sort, la prochaine créature vivante que vous touchez se transforme en statue dorée."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Contact doré : Sous forme de statue, la cible ne peut pas voir, entendre ou sentir quoi que ce soit"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Contact doré : La cible est considérée comme ayant un Bonus d'Endurance de 10, mais elle subit des Blessures normalement. Si elle en reçoit, le Sort prend immédiatement fin."
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
                 }
               ]
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "label": "Résister à la pétrification",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "moveScale",
+                    "num": 0,
+                    "den": 1
+                  },
+                  {
+                    "op": "noBreath"
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "aveugle"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "assourdi"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "loseTurn"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "loseTurn"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : Après avoir lancé ce Sort, la prochaine créature vivante que vous touchez se transforme en statue dorée."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : Sous forme de statue, la cible ne peut pas voir, entendre ou sentir quoi que ce soit"
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : La cible est considérée comme ayant un Bonus d'Endurance de 10, mais elle subit des Blessures normalement. Si elle en reçoit, le Sort prend immédiatement fin."
+                  }
+                ]
+              }
             }
           }
         }
@@ -24480,32 +24553,117 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "test",
-          "test": {
-            "characteristic": "force-mentale",
-            "difficulty": "intermediaire",
-            "label": "Résister à la pétrification",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
                 {
-                  "op": "moveScale",
-                  "num": 0,
-                  "den": 1
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "fabrique"
+                  }
                 },
                 {
-                  "op": "noBreath"
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "demoniaque"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
                 }
               ]
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "label": "Résister à la pétrification",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "moveScale",
+                    "num": 0,
+                    "den": 1
+                  },
+                  {
+                    "op": "noBreath"
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "aveugle"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "assourdi"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "loseTurn"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "loseTurn"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : Après avoir lancé ce Sort, la prochaine créature vivante que vous touchez se transforme en statue dorée."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : Sous forme de statue, la cible ne peut pas voir, entendre ou sentir quoi que ce soit"
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Contact doré : La cible est considérée comme ayant un Bonus d'Endurance de 10, mais elle subit des Blessures normalement. Si elle en reçoit, le Sort prend immédiatement fin."
+                  }
+                ]
+              }
             }
           }
         },
@@ -29721,13 +29879,27 @@
                       "alors": {
                         "kind": "si",
                         "condition": {
-                          "kind": "compare",
-                          "subject": {
-                            "who": "target",
-                            "characteristic": "force-mentale"
-                          },
-                          "op": "<=",
-                          "value": 0
+                          "kind": "all",
+                          "of": [
+                            {
+                              "kind": "compare",
+                              "subject": {
+                                "who": "target",
+                                "characteristic": "force"
+                              },
+                              "op": "<=",
+                              "value": 0
+                            },
+                            {
+                              "kind": "compare",
+                              "subject": {
+                                "who": "target",
+                                "characteristic": "force-mentale"
+                              },
+                              "op": "<=",
+                              "value": 0
+                            }
+                          ]
                         },
                         "alors": {
                           "kind": "effet",
@@ -29748,6 +29920,17 @@
                               "id": "calme"
                             },
                             "difficulty": "intermediaire",
+                            "gate": {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "trait",
+                                "ref": {
+                                  "id": "fabrique"
+                                }
+                              }
+                            },
                             "menace": "magie"
                           },
                           "reussite": {
@@ -29769,33 +29952,10 @@
                         }
                       }
                     }
-                  },
-                  "maison": "Au centre du Soleil violet, ce qui n’a pas de Force Mentale, obstacle ou créature, est détruit sans Test."
+                  }
                 }
               }
             ]
-          }
-        },
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 4,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Cendre et poussière : Les obstacles comme les murs et les portes se consument automatiquement."
-                }
-              ]
-            }
           }
         }
       ]
