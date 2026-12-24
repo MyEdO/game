@@ -3,6 +3,7 @@
  * lecteur. MyEdO/game#7528
  */
 import { describe, expect, it } from 'vitest';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { severiteDuPorteur } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -16,7 +17,7 @@ import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
 import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { COND, drDesEffets, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { COND, drDesEffets, poserLEtat, stacks, testStatePenaltyParts } from '../engine/conditions';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { effectiveMovement, encumbrancePenalties } from '../engine/encumbrance';
@@ -147,6 +148,7 @@ describe('Malédiction de douleur paralysante (LDB 49)', () => {
 
     it('elle tombe, et sa chute la blesse (LDB 49 l.45 ; LDB 15 l.80)', () => { expect(issue(fauchee(true))).toEqual([1, true]); });
     it('qui n’a pas couru ne tombe pas', () => { expect(issue(fauchee(false))).toEqual([0, false]); });
+    it('déjà à terre, elle ne retombe pas', () => { expect(issue(fauchee(true, ({ qui }) => { poserLEtat(qui('c'), COND.aTerre, 1, CAT); }))).toEqual([1, false]); });
     it('la course finit quand s’ouvre son Tour suivant', () => {
       expect(issue(fauchee(true, (combat) => {
         const { banc, qui } = combat;
@@ -249,10 +251,51 @@ describe('Ce que prend le prochain Test', () => {
   });
 });
 
+describe('La condition d’un Sort lit sa cible, jusque dans ce qu’elle fait au lanceur', () => {
+  /** Le lanceur, dans l'état `lanceur`, incante `id` sur `c`, dans l'état `cible` ; rend les deux et le journal. */
+  const surCible = (id: string, cible: Partial<Combatant>, lanceur: Partial<Combatant> = {}) => {
+    const combat = auCombat({ id: 'c', x: 3, plus: cible });
+    Object.assign(combat.qui('l'), lanceur);
+    incanter(combat, id, 'c');
+    valider(combat.banc);
+    return { l: combat.qui('l'), c: combat.qui('c'), dit: dits(combat.banc) };
+  };
+  const CRIMINEL = { groups: ['criminel'] } as Partial<Combatant>;
+
+  it('Jugement du Roi de la neige : le lanceur subit à la place d’une cible vaillante, si blessé soit-il (LDB 43 l.244)', () => {
+    const affaibli = { wounds: blessuresDeBase(40, 15) };
+    const pertes = ({ l, c }: ReturnType<typeof surCible>, avant: number) => [avant - l.wounds.current > 0, 60 - c.wounds.current > 0];
+    expect(pertes(surCible('jugement-du-roi-de-la-neige', {}, affaibli), 15)).toEqual([true, false]);
+    expect(pertes(surCible('jugement-du-roi-de-la-neige', CRIMINEL), 40)).toEqual([false, true]);
+  });
+
+  it('Entraves à la vérité : le Péché ne vient que d’une fausse accusation (LDB 43 l.273)', () => {
+    const peche = (cible: Partial<Combatant>, lanceur: Partial<Combatant> = {}) => surCible('entraves-a-la-verite', cible, lanceur).l.sinPoints ?? 0;
+    expect([peche(CRIMINEL), peche({}), peche({}, CRIMINEL)]).toEqual([0, 1, 1]);
+  });
+
+  it('Embrasement : les flammes s’étendent depuis une cible déjà En flammes', () => {
+    const feu = (value: number): Partial<Combatant> => ({ conditions: [{ id: COND.enFlammes, value }] });
+    const etend = (cible: Partial<Combatant>, lanceur: Partial<Combatant> = {}) => surCible('embrasement', cible, lanceur).dit.includes('étendre les flammes');
+    expect([etend(feu(1)), etend({}), etend({}, feu(3))]).toEqual([true, false, false]);
+  });
+
+  it('Destruction de Démon Mineur : la Caractéristique s’offre au lanceur contre un Démon seul (LDB 50 l.21)', () => {
+    const offre = (cible: Partial<Combatant>) => {
+      const combat = auCombat({ id: 'c', x: 3, plus: cible });
+      incanter(combat, 'destruction-de-demon-mineur', 'c');
+      valider(combat.banc);
+      return cles(combat.banc).includes('agilite');
+    };
+    const demon = { traits: [{ id: 'demoniaque' }], characteristics: { 'force-mentale': 20 } } as unknown as Partial<Combatant>;
+    expect([offre(demon), offre({})]).toEqual([true, false]);
+  });
+});
+
 describe('Les contextes de Test nommés', () => {
   it('Intention inspirée : +2 DR pour résister au Charme et à l’Intimidation (VDM 04)', () => {
     const c = choisir(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'intention-inspiree', 'c').qui('c');
-    const dr = (competence: string) => drDesEffets(c, contexteDeQuiSOppose({ skill: { id: competence } } as never), CAT).map((l) => l.dr);
+    const dr = (competence: string) => drDesEffets(c, contexteDeQuiSOppose({ skill: { id: competence } } as never, CAT), CAT).map((l) => l.dr);
     expect([dr('charme'), dr('intimidation'), dr('commandement')]).toEqual([[2], [2], []]);
   });
 

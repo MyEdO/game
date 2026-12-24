@@ -111,8 +111,8 @@ function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeDuJourna
   const { catalogue: cat, scene } = get();
   const centre = centreAuContact(scene, { ...lanceur, pos: v.lanceur.pos }, zone.vortex.rayon, cap, cat);
   changerLaZone(get, set, zone, { ...zone, tiles: clampZoneTiles(discTiles(centre, zone.vortex.rayon, centre.z, echelleDe(scene)), scene?.dimensions), vortex: { ...zone.vortex, centre } });
-  const test = deplacementDuVortex(zone.vortex.mouvement.mouvements, cat).trajectoire;
-  const difficulty = test.difficulty ?? 'intermediaire';
+  const { test } = deplacementDuVortex(zone.vortex.mouvement.mouvements, cat);
+  const { difficulty } = test;
   if (surfaceOf(get, lanceur.id)) {
     pushMono(set, (i) => ({
       id: `vortexTrajectoire-${id}-${i}`, kind: 'vortexTrajectoire', icon: 'navigation/des', label: t('step.vortex.trajectoire', { sort: dataLabel(zone.label) }),

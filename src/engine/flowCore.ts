@@ -257,7 +257,7 @@ export interface ActorView {
   armureDuCorps?: number;
   /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 05 l.397 */
   armureDeMetal?: number;
-  /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), debout ; 0 sinon. LDB 49 l.45 */
+  /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), 0 sinon. LDB 49 l.45 */
   enCourse?: number;
   /** Dégâts de la meilleure arme, hors Bonus de Force (`effectiveWeaponDamage`), 0 sans arme. LDB 62 l.135 */
   meilleureArme?: number;
@@ -991,7 +991,8 @@ export function spellOps<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' |
 /** Le Flow d'un sort a-t-il quelque chose à jouer dans la passe du lanceur (`spellFlowFor`) : une op de sa cible `caster`, ou une
  *  répartition à effets propres ? */
 export function aUnePasseDuLanceur<E = EffectOp>(flow: Flow<E> | undefined): boolean {
-  return spellOps(flow, 'caster').length > 0 || (!!flow && !walkFlow(flow, (n) => (n.kind === 'repartition' && n.effets ? 'stop' : undefined)));
+  const passe = spellFlowFor(flow, 'caster');
+  return spellOps(passe, 'caster').length > 0 || !walkFlow(passe, (n) => (n.kind === 'repartition' ? 'stop' : undefined));
 }
 
 /** OPS VISÉES d'un Flow de sort : celles de `spellOps`, sauf qu'un `test` joué dans la passe de cible
@@ -1078,7 +1079,8 @@ export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
  *  d'un AUTRE `on` devient un `sequence` vide (neutre) ; un `effet` non-ops est rattaché à la cible. Un nœud
  *  INTERACTIF (`test`, `choix`) se joue dans UNE seule passe, ENTIER (ses feuilles des deux `on`, que
  *  `runCombatFlow` adresse chacune à son porteur) : celle de la cible dès qu'il porte une feuille de
- *  cible ou n'en porte aucune, celle du lanceur sinon. Une `repartition` est de la passe du lanceur, jouée une fois ;
+ *  cible ou n'en porte aucune, celle du lanceur sinon ; un `si` dont la Condition lit la cible (`litLaCible`), entier dans
+ *  celle de la cible. Une `repartition` est de la passe du lanceur, jouée une fois ;
  *  sans effets propres, elle n'est d'aucune (`groupesDuSort`). Une décision ou un jet n'est ainsi jamais joué deux
  *  fois pour une même cible : la passe de cible se rejoue, elle, à chaque cible du lancement. */
 export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): Flow<E> {
@@ -1088,7 +1090,9 @@ export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'targe
     switch (f.kind) {
       case 'effet': return porteurDeFeuille(f) === on ? f : vide;
       case 'sequence': return { kind: 'sequence', etapes: f.etapes.map(keep) };
-      case 'si': return { kind: 'si', condition: f.condition, alors: keep(f.alors), ...(f.sinon ? { sinon: keep(f.sinon) } : {}) };
+      case 'si':
+        if (litLaCible(f.condition)) return on === 'target' ? f : vide;
+        return { kind: 'si', condition: f.condition, alors: keep(f.alors), ...(f.sinon ? { sinon: keep(f.sinon) } : {}) };
       case 'test':
       case 'choix':
       case 'pourChaque':
@@ -1124,6 +1128,16 @@ export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) =>
     case 'not': walkConditionLeaves(cond.of, cb); break;
     default: cb(cond);
   }
+}
+
+/** La Condition nomme-t-elle la cible parmi les acteurs qu'elle lit ? */
+function litLaCible(condition: Condition): boolean {
+  let lue = false;
+  walkConditionLeaves(condition, (c) => {
+    const acteurs = c.kind === 'compare' ? [c.subject, c.value] : c.kind === 'slThreshold' ? [c.value] : [c];
+    lue ||= acteurs.some((a) => typeof a === 'object' && 'who' in a && a.who === 'target');
+  });
+  return lue;
 }
 
 /** Un `si`, une option de `choix` ou une `repartition` du Flow lit-il, à quelque profondeur, la Condition de `kind` ? */

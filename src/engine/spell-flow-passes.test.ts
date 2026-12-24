@@ -3,7 +3,7 @@
  * interactif (`test`, `choix`) se joue ENTIER dans une seule passe, jamais deux fois pour une même cible.
  */
 import { describe, it, expect } from 'vitest';
-import { spellFlowFor } from './flowCore';
+import { aUnePasseDuLanceur, spellFlowFor, type Condition } from './flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 const feuille = (on: 'target' | 'caster', text: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'narrative', text }] } });
@@ -29,5 +29,23 @@ describe('spellFlowFor', () => {
     const noeud = choix(feuille('caster', 'l'), feuille('caster', 'm'));
     expect(spellFlowFor(noeud, 'caster')).toEqual(noeud);
     expect(spellFlowFor(noeud, 'target')).toEqual(VIDE);
+  });
+
+  it('un `si` qui lit la cible se joue entier dans sa passe ; un `si` qui ne la lit pas se partage', () => {
+    const dr: Condition = { kind: 'slThreshold', op: '>=', value: 2 };
+    const compare = (sujet: 'target' | 'caster', valeur: 'target' | 'caster'): Condition =>
+      ({ kind: 'compare', subject: { who: sujet, characteristic: 'force-mentale' }, op: '<', value: { who: valeur, characteristic: 'force-mentale' } });
+    const si = (condition: Condition): Flow => ({ kind: 'si', condition, alors: feuille('target', 'c'), sinon: feuille('caster', 'l') });
+    const cible: Condition = { kind: 'relation', who: 'target', is: 'neutre' };
+    for (const c of [cible, { kind: 'not', of: cible }, { kind: 'any', of: [dr, cible] }, compare('target', 'caster'), compare('caster', 'target')] satisfies Condition[]) {
+      expect(spellFlowFor(si(c), 'target')).toEqual(si(c));
+      expect(spellFlowFor(si(c), 'caster')).toEqual(VIDE);
+      expect(aUnePasseDuLanceur(si(c))).toBe(false);
+    }
+    for (const c of [dr, compare('caster', 'caster')]) {
+      expect(spellFlowFor(si(c), 'target')).toEqual({ ...si(c), sinon: VIDE });
+      expect(spellFlowFor(si(c), 'caster')).toEqual({ ...si(c), alors: VIDE });
+      expect(aUnePasseDuLanceur(si(c))).toBe(true);
+    }
   });
 });

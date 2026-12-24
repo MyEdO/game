@@ -458,7 +458,7 @@ export function castingBaseValue(c: Combatant, test: TestDIncantation, cat: Cata
 /** La valeur du Test de magie `test` de `c` : celle de tout Test de sa Compétence (`testValue`), et les contrecoups qui ne
  *  visent que le lancement (`castPenaltyMod`). LDB 14 l.95 ; LDB 16 l.13 ; LDB 18 l.202 ; LDB 40 l.58 */
 function valeurDuTestDeMagie(c: Combatant, test: TestDIncantation & PorteeDuLancement & { skill: { id: CompetenceDeMagie }; sort?: string }, cat: Catalogue): number {
-  return testValue(c, sujetDIncantation(c, test, cat), undefined, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat, test.skill.id === 'focalisation' ? test.skill.spec : undefined);
+  return testValue(c, sujetDIncantation(c, test, cat), undefined, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat, test.skill.spec);
 }
 
 /** Valeur TESTÉE d'une incantation (Prière, Langue (Magick)) : celle du Test de magie, sous le contexte et le

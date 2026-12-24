@@ -17225,13 +17225,27 @@
                   {
                     "kind": "si",
                     "condition": {
-                      "kind": "compare",
-                      "subject": {
-                        "who": "target",
-                        "field": "enCourse"
-                      },
-                      "op": ">=",
-                      "value": 1
+                      "kind": "all",
+                      "of": [
+                        {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "field": "enCourse"
+                          },
+                          "op": ">=",
+                          "value": 1
+                        },
+                        {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "condition": "a-terre"
+                          },
+                          "op": "==",
+                          "value": 0
+                        }
+                      ]
                     },
                     "alors": {
                       "kind": "effet",
@@ -17284,13 +17298,27 @@
                   {
                     "kind": "si",
                     "condition": {
-                      "kind": "compare",
-                      "subject": {
-                        "who": "target",
-                        "field": "enCourse"
-                      },
-                      "op": ">=",
-                      "value": 1
+                      "kind": "all",
+                      "of": [
+                        {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "field": "enCourse"
+                          },
+                          "op": ">=",
+                          "value": 1
+                        },
+                        {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "condition": "a-terre"
+                          },
+                          "op": "==",
+                          "value": 0
+                        }
+                      ]
                     },
                     "alors": {
                       "kind": "effet",

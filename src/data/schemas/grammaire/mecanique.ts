@@ -4342,11 +4342,6 @@ const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...m
 /** Le Test de flux. */
 export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeFlux, metaDeLAjoutDuTestDeFlux, opposeSchema);
 
-/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`). VDM 02 l.78-82 */
-export const deplacementDuVortexSchema = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ distance: diceSpecSchema, trajectoire: flowTestSchema }), {
-  distance: { label: 'distance de chaque déplacement (m)' }, trajectoire: { label: 'Test de trajectoire' },
-}), 'deplacementDuVortexSchema', 'deplacement'), { raison: 'le déplacement des vortex, que seul leur Tableau de mouvements porte', ticket: 5725 });
-
 /** Le Test de flux de la famille du monde (`REGIMES_DU_MONDE`), que `jouerLaRangee` joue par `runFlow`, une fois par héros
  *  visé, sur ses voies au choix (`champsDesVoies`). DSLF 060 l.51 ; DSLF 088 l.11 */
 const flowTestDuMondeSchema = testDeDonnee(
@@ -4488,6 +4483,11 @@ function declarerTestFixe<N extends z.ZodType>(porteur: N, champs: readonly Cham
 /** La déclaration (`TestFixe`) d'un porteur construit par `porteurDeTestFixe`, `undefined` si le nœud n'en est pas un. */
 export const declarationDeTestFixe = (noeud: unknown): TestFixe | undefined =>
   typeof noeud === 'object' && noeud !== null ? TESTS_FIXES.get(noeud) : undefined;
+
+/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire. VDM 02 l.78-82 */
+export const deplacementDuVortexSchema = structureDuDomaine(marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema }), 'difficulty'), {
+  distance: { label: 'distance de chaque déplacement (m)' }, test: { label: 'Test de trajectoire' },
+}), 'deplacementDuVortexSchema', 'deplacement'), { raison: 'le déplacement des vortex, que seul leur Tableau de mouvements porte', ticket: 5725 });
 
 /** LDB 12 l.172-174. L’effet compose le jet et `decisionDuTestSchema`. Le drapeau ouvre la suite à la réussite. */
 export const extendedTestSchema = nommerChamps(z.strictObject({

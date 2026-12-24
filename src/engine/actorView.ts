@@ -31,7 +31,6 @@ import { competencesTenues } from './competencesTenues';
 import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
 import { LOCALISATIONS_DE_COUP } from './localisations';
-import { COND, hasCondition } from './conditions';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
 import { weaponIdentity } from './items';
@@ -88,7 +87,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   }));
   paresseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
   paresseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));
-  paresseux(vue, 'enCourse', () => (c.aCouru && !hasCondition(c, COND.aTerre, cat) ? 1 : 0));
+  paresseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));
   paresseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
   paresseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));

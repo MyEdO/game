@@ -3360,7 +3360,7 @@
         "n": 2,
         "sides": 10
       },
-      "trajectoire": {
+      "test": {
         "characteristic": "force-mentale",
         "difficulty": "accessible",
         "label": "Diriger le vortex"

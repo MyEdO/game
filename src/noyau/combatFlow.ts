@@ -8142,10 +8142,11 @@ export function castSpell(
     return;
   }
   const support = poseDuSupport(get(), caster, spell, supportUid);
+  const option = optionDeDepart(get(), caster, target, sortARegler({ spellId: spell.id, ...support }, get().catalogue) ?? spell);
   set({
     pendingCast: {
       casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(sortAuSupport(get(), caster, spell, supportUid)),
-      result: null, ...optionDeDepart(get(), caster, target, sortARegler({ spellId: spell.id, ...support }, get().catalogue) ?? spell), ...support, ...(rituel ? { rituel } : {}),
+      result: null, ...option, ...support, ...(rituel ? { rituel } : {}),
     },
   });
   lancerSansTest(get, set);

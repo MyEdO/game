@@ -32,11 +32,11 @@ export function meilleurCap(
   caster: Combatant & Corps, spell: SpellData, v: VortexDeclare, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue,
 ): { cap: Dir8; valeur: number; cases: PartDeZone[] } {
   const echelle = echelleDe(scene);
-  const { distance, trajectoire } = deplacementDuVortex(v.mouvements, cat);
+  const { distance, test } = deplacementDuVortex(v.mouvements, cat);
   const avance = porteeEnCases(formulaExpectation({ dice: distance }, caster, cat), echelle);
   const trajet = (depart: Dir8, cap: Dir8): Pt[] => trajetDuVortex(centreAuContact(scene, caster, rayon, depart, cat), cap, avance, echelle);
   const vers = (depart: Dir8, cap: Dir8): number => nette(caster, spell, balayes(scene, presents, trajet(depart, cap), rayon, cat), ctx);
-  const p = probabiliteDeReussite(cibleDuTest(testValue(caster, trajectoire, undefined, cat), trajectoire.difficulty, 0, getTestPolicy(cat)), undefined, cat);
+  const p = probabiliteDeReussite(cibleDuTest(testValue(caster, test, undefined, cat), test.difficulty, 0, getTestPolicy(cat)), undefined, cat);
   const valeur = (cap: Dir8): number => p * vers(cap, cap) + (1 - p) * DIR8_ORDER.reduce((n, tire) => n + vers(cap, tire), 0) / DIR8_ORDER.length;
   const mieux = maxBy(DIR8_ORDER, valeur)!;
   return { cap: mieux.item, valeur: mieux.value, cases: trajet(mieux.item, mieux.item).flatMap((c) => discTiles(c, rayon, c.z, echelle)) };
