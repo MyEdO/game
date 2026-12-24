@@ -207,9 +207,9 @@ it('le dossier écrit pour le kit ce que la maquette dessine, sans changer ce qu
     expect.objectContaining({ id: 'vivres', couple: { rubrique: 'Vivres', valeur: expect.stringMatching(/ rations$/) } }),
   ]));
   const abord = part(`bien/${sterne}/charge`, 'contenu').elements.find((e): e is Entite => e.type === 'entite' && e.id === 'abord')!;
-  expect(abord.elements[0]).toMatchObject({ id: 'bien/0', page: { elements: expect.arrayContaining([
+  expect(abord.elements[0]).toMatchObject({ id: 'bien/0', elements: expect.arrayContaining([
     expect.objectContaining({ type: 'icone', id: 'figure/bete' }), expect.objectContaining({ id: 'modele', valeur: 'Mule' }), expect.objectContaining({ id: 'proprietaire', valeur: capitaine.label }),
-  ]) } });
+  ]) });
   const abandon = part(`bien/${sterne}/abandon`, 'contenu');
   expect([abandon.elements.map((e) => e.id), abandon.page?.id, abandon.page?.elements.map((e) => e.id)]).toEqual([['perte', 'confirmer'], 'etat', expect.arrayContaining(['salissures', 'avaries'])]);
 });

@@ -155,8 +155,8 @@ describe('le dossier d’une possession', () => {
   });
 
   it('totalise au titre des biens à bord leur place sur la capacité de la cale', () => {
-    const bien = (k: number, nom: string, place: string) => ({ ...entite(`bien/${k}`, nom, [puce('place', 'Place à bord (Enc.)', place),
-      bouton(`debarquement/${k}`, 'Débarquer', { type: 'debarquer', args: [k] })]), page: entite('bien', nom, [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn')]) });
+    const bien = (k: number, nom: string, place: string) => entite(`bien/${k}`, nom, [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn'),
+      puce('place', 'Place à bord (Enc.)', place), bouton(`debarquement/${k}`, 'Débarquer', { type: 'debarquer', args: [k] })]);
     const page = poser(sterne('charge', [entite('abord', 'À bord', [bien(0, 'Marguerite', '15'), bien(1, 'Brunehilde', '6')])]));
     expect(textes(page, '#f-sections .defile > .rub')).toEqual(['À bord21 / 300 Enc']);
     expect(textes(page, '.embarquee .sous-titre')).toEqual(['Mule de Bjorn · 15 Enc à bord', 'Mule de Bjorn · 6 Enc à bord']);

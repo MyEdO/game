@@ -82,8 +82,8 @@ export default {
       ecrite(puce('salissures', 'Salissures', '0'), 'Salissures', 'aucune'), ecrite(puce('avaries', 'Avaries', '0'), 'Avaries', 'aucune')]])),
     etat('dossier-du-navire-cargaison', sterne('charge', ['Cargaison', [
       lot(0, 'Laine', 60), lot(1, 'Sel', 40), lot(2, 'Métaux', 30),
-      entite('abord', 'À bord', [{ ...entite('bien/0', 'Marguerite', [puce('place', 'Place à bord (Enc.)', '15'), bouton('debarquement/0', 'Débarquer', { type: 'debarquer', args: ['marguerite'] })]),
-        page: entite('bien', 'Marguerite', [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn')]) }])]]), 'transfert/1/0'),
+      entite('abord', 'À bord', [entite('bien/0', 'Marguerite', [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn'), puce('place', 'Place à bord (Enc.)', '15'),
+        bouton('debarquement/0', 'Débarquer', { type: 'debarquer', args: ['marguerite'] })])])]]), 'transfert/1/0'),
     etat('dossier-de-la-bete', dossier('marguerite', 'Marguerite', {
       infos: [figure('bete'), puce('nature', 'Bête', null), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn'), puce('lieu', 'Lieu', 'Avec le groupe · Salzenmund'),
         jauge('blessures', 'Blessures', 12, 12), jauge('charge', 'Charge', 9, 14), puce('prix', 'Prix', '5 CO'), puce('place', 'Place à bord (Enc.)', '15')],
