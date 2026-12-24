@@ -58,7 +58,7 @@ const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poi
 const SOUFFLE = {
   id: 'souffle', type: 'maneuvers', label: 'Souffle', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir', defense: 'esquive',
   ciblage: 'zone', range: { bonusOf: 'endurance', plus: 20 }, blast: { bonusOf: 'force' }, magic: true, source, rendu,
-  effects: [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: false, ignoreAP: false }]) }],
+  effects: [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: false, ignoreAP: false, min: 1, perSL: { every: 1, amount: 1 } }]) }],
 };
 /** TT 10 l.169, à la forme de sa donnée. */
 const VOMI = {

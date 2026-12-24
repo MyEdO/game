@@ -176,7 +176,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
     expect(sansForme, 'enjeu sans forme déclarée (stakeForm)').toEqual([]);
     // Chemin RÉEL : la descente à l'entrée doit rendre le texte DE L'ENTRÉE, pas celui du kind.
     const gabarit = STAKES.find((e) => e.id === 'combat-manoeuvre-defense')!.template;
-    // Les trous d'un enjeu (`{regleDuType}` du Souffle) reçoivent les valeurs de la composition (`ManeuverDef.enjeu`).
+    // Les trous d'un enjeu (`{consequence}` du Souffle) reçoivent les valeurs que compose la fenêtre de défense.
     const remplir = (texte: string) => texte.replace(/\{(\w+)\}/g, (_m, nom: string) => `«${nom}»`);
     for (const m of maneuvers) {
       const values = Object.fromEntries([...(m.stake ?? '').matchAll(/\{(\w+)\}/g)].map(([, nom]) => [nom, `«${nom}»`]));

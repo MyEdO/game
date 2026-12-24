@@ -897,6 +897,9 @@ export interface ToucheDeProjectile {
   sourceSpell?: OpsCtx['sourceSpell'];
 }
 
+/** Le Tir rapide que le joueur a déclaré et que des tireurs d'un rang plus haut devancent. CRB 021 l.254 */
+export interface TirDeclare { tireurId: string; cibleId: string }
+
 /**
  * L'ENCHAÎNEMENT qui suit un coup appliqué (#1508) — une DÉCLARATION du site d'origine, jamais un
  * défaut muet : chaque site dit LEQUEL des balayages il a tranché, y compris « aucun ». Qui pose quoi :
@@ -911,7 +914,7 @@ export interface ToucheDeProjectile {
  *    optionnelle Frappe Mortelle »), gardé par `aiDriven` dans `autoCleave` ;
  *  - `tirRapide` : la BOUCLE des Tirs rapides de l'IA (LDB 11 l.97-103), posée par `runPreemptShots` —
  *    les tireurs suivants passent après ce tir, fenêtre de défense comprise (#997). `faits` = les
- *    tireurs déjà passés ce Round ;
+ *    tireurs déjà passés ce Round, `pour` = le tir du joueur qu'ils devancent ;
  *  - `aucun` : le site d'origine a tranché qu'AUCUN balayage ne suit ce coup — Maladresse de
  *    l'attaquant, frappe du Maniement de deux armes ;
  *  - `bordee` : les coups RESTANTS d'une bordée (MDG 14 l.128), posés par `jouerLesTirsDeBordee` ;
@@ -925,7 +928,7 @@ export type EnchainementDuCoup =
   | ({ mode: 'chaine' } & ChaineDeBalayage)
   | ({ mode: 'bordee' } & TirsDeBordee)
   | { mode: 'auto' }
-  | { mode: 'tirRapide'; faits: string[] }
+  | { mode: 'tirRapide'; faits: string[]; pour?: TirDeclare }
   | { mode: 'aucun' }
   | { mode: 'apresCoup'; queue: QueueDuCoup }
   | { mode: 'subie' };
@@ -1706,7 +1709,7 @@ export interface SouffleDeSort extends Pick<ManeuverDefenseFreeze, 'def' | 'indi
 export type CoupRetenu =
   | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId }
   | { mode: 'serie'; franchis: ('protection' | 'main')[] }
-  | { mode: 'tirRapide'; cibleId: string; faits: string[] }
+  | { mode: 'tirRapide'; cibleId: string; faits: string[]; pour?: TirDeclare }
   | { mode: 'secondeFrappe'; offWeaponUid: string; jet: number; premiere: QueueDuCoup };
 /** Contexte SÉRIALISABLE d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) porté par une étape de
  *  cascade : la CIBLE de la frappe (`targetId` — un TIERS : le chargeur pour Frappe réactive), le plafond

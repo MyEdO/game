@@ -1563,7 +1563,33 @@
       "book": "livre-de-base",
       "page": 160,
       "note": "LDB 14 « Maladresses » — Tableau des Oups ! (41-60)"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fumbles",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "ddeca496dc8910eb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 165,
+          "note": "CRB 036 l.76-92"
+        }
+      }
+    ]
   },
   {
     "id": "portee-d-une-arme",

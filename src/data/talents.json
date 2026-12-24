@@ -14106,7 +14106,43 @@
     },
     "combat": {
       "strikeFirstRanged": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fast-shot",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "52afca2c224006c1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.254"
+        },
+        "combat": {
+          "strikeFirstRanged": true,
+          "attaqueAvantLeRound": {
+            "qualite": {
+              "id": "pistolet"
+            }
+          }
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "tir-sur",

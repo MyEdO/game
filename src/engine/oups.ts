@@ -14,7 +14,7 @@ import { oupsTable, oupsMisfire, incidentDeTirDuCoeur, tableDIncidentDeTir, type
 import { resolveQualities, hasQuality, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
-import type { DemandeDe } from './ops';
+import type { DemandeDe, GameOp } from './ops';
 import type { SourceDeSauvegarde } from './traits/dispatch';
 import { t } from '../i18n';
 import { objetSourceDeLArme } from './weaponLoad';
@@ -27,6 +27,10 @@ export interface OupsResolved {
   label: string;
   /** Modificateur de l'Action suivante, lu sur la bande (`OupsEntry.mod`). */
   mod?: number;
+  /** DR de l'Action suivante, lu sur la bande. CRB 036 l.88 */
+  dr?: number;
+  /** Ce que subit la jambe tirée, lu sur la bande ; absent, une Déchirure musculaire. LDB 14 l.29 ; CRB 036 l.91 */
+  ops?: GameOp[];
   /** Le jet du Test qui a causé cette Maladresse, quand `roll` est celui de sa table. LDB 14 l.30 ; CRB 036 l.92, l.102 */
   jetDuTest?: number;
   /** L'arme de cet Incident de Tir explose, touchant à ce DR ; absent, elle ne part pas. LDB 14 l.34 ; CRB 036 l.108-113 */
@@ -81,8 +85,8 @@ export function lireLesOups(die: number, tableau: TableauDeMaladresse, cat: Cata
     const { id, label, explosion } = findTableEntry(table.entries, die);
     return { id, roll: die, kind: 'misfire', label, ...(explosion ? { explosion } : {}) };
   }
-  const entry = findTableEntry(oupsTable(cat), die);
-  return { id: entry.id, roll: die, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
+  const { id, kind, label, mod, dr, ops } = findTableEntry(oupsTable(cat), die);
+  return { id, roll: die, kind, label, ...(mod !== undefined ? { mod } : {}), ...(dr !== undefined ? { dr } : {}), ...(ops ? { ops } : {}) };
 }
 
 /** Le jet du Test qui a causé la Maladresse : celui qui touche, et dont le dé des unités donne le DR. LDB 14 l.30, l.34 ;

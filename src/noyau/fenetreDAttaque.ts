@@ -17,7 +17,7 @@ import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
-  attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
+  armesDuCoup, attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
   surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv, refusDeLApercu,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
@@ -229,7 +229,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const res = pa.result;
   const jete = !!res;
   const tir = arme.type === 'distance';
-  const auxArmes = armeTenue ? attaquant.weapons.filter((w) => !isUnarmed(w) && !!w.uid) : [];
+  const auxArmes = armeTenue ? armesDuCoup(attaquant, pa, cat) : [];
   const victime = victimeDuCoup(battle, cible, pa);
   const auJet = res && coupAApplique(res, pa.grapple, victime);
   const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat) : null;
@@ -238,7 +238,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const heros = attaquant.kind === 'heros';
   // LDB 10 l.767-773
   const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDesDeuxArmes(get, attaquant)
-    && !pa.cleave && !pa.dualSecond;
+    && !pa.cleave && !pa.dualSecond && !pa.interrupt;
   // LDB 14 l.106
   const auContact = !res && tir ? crowdEligible(s.scene, battle, attaquant, cible, cat) : [];
   const bonusDuTas = crowdMod(auContact.length, cat);

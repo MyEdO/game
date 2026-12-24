@@ -50,7 +50,6 @@ import {
   etapeDeFocalisation,
   etapeDeFrenesie,
   entrerEnFrenesieSansTest,
-  firedWeapon,
   openAttackCascade,
   fermerLEnchainement,
   startDisengage,
@@ -86,7 +85,6 @@ import {
   resolveRoundBoundary,
   enterRoundStartPause,
   lancerLeRound,
-  inFiringBand,
   maybeRunEnemyTurn,
   resumeSuspendedAI,
   resumeManeuverDefense,
@@ -129,6 +127,8 @@ import {
   stampEnvWeatherAtCombatStart,
   windsOfMagicAtCombatStart,
   releaseSeatsOfCombatants,
+  armesDuCoup,
+  declarerLeTirRapide,
   payerLeTirRapide,
   defenseEnv,
   coupDeFrenesie,
@@ -160,15 +160,12 @@ import { removeEntity } from './combatPlacement';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
 import {
-  cibleDegagee,
-  makeLosMemo,
   tilesBetween,
   distanceDeCombat,
 } from './monde/lineOfSight';
 import { passageARamper, prendreLesPostures, seMettreATerreAuPassage } from './monde/passages';
 import type { SautDuTour } from './saut';
 import {
-  smokeOf,
   captureMoveSnapshot,
   capDeLaFormation,
   formationDeCombat,
@@ -200,7 +197,6 @@ import {
   dirigeLibrement,
   montureNonDressee,
   prendreLActionDeLaMonture,
-  horsDuTirEnSelle,
   testDuCavalier,
 } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
@@ -231,6 +227,7 @@ import {
   confierLaSuite,
   remettreLeDon,
   runFlow,
+  MAIN_RENDUE,
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
@@ -358,7 +355,6 @@ import {
   chansonsDuChanteur,
 } from './shipCrew';
 import { freeActFirst } from './turnEconomy';
-import { preemptShooterIds } from './targeting';
 import {
   continueSeaDayAfterCascade,
   continueSeaDayAfterScorbut,
@@ -1955,29 +1951,10 @@ export function createCombatSlice(get: Get, set: Set) {
 
     // ── Tir rapide (talent, LDB 11 l.97-103) : INTERRUPTION à distance en début de Round, hors de l'ordre d'Initiative ──
     declencherLeTirPreventif: (heroId: string, targetId: string) => {
-      const battle = get().battle;
-      if (!battle || get().pendingAttack || !preemptShooterIds(get).includes(heroId)) return;
-      const hero = garanti(inBattleId(battle, heroId), heroId, 'tireur');
-      const target = inBattleId(battle, targetId);
-      if (!target || campOf(target) === campOf(hero) || isOutOfAction(target, get().catalogue)) return;
-      // Cible VALIDE seulement (arme à distance + bande de portée + Ligne de Vue) — sinon on N'OUVRE PAS la
-      // modale (le tir résolu hors-tour heurterait la cascade). Le refus se DIT au point du geste
-      // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
-      const scene = get().scene;
-      const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, undefined, battle.combatants, undefined, undefined, get().catalogue);
-      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, hero.pos, target, makeLosMemo(scene, smokeOf(battle), get().catalogue).clear, get().catalogue);
-      // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
-      if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
-      if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
-      if (blocked) return void refuserGeste(get, set, { motif: 'ligneDeVueMasquee' });
-      if (horsDuTirEnSelle(get(), battle, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'horsDuTirEnSelle', arme: dataLabel(weapon.label) }); // AA 09 l.40
-      // Le tir se résout par la modale de jet NORMALE (jetLancer('attaque')/jetValider('attaque')) ; le tireur n'est PAS actif.
-      // `pendingAttack.interrupt` → jetValider('attaque') applique le tir sans avancer le tour + épuise son tour normal.
-      // La modale d'attaque est rendue par la CASCADE (CascadeModal → useAttackJetProps), comme TOUTE attaque :
-      // on ouvre donc une cascade à une étape `jet:'attaque'` pour le tireur (refermée par jetValider('attaque')).
-      // `tirImmobile: true` : l'interruption est un tir IMMOBILE d'office (elle coûte le Mouvement du tour) → pas
-      // de pénalité « Tir en bougeant » (LDB 14), qui n'aurait aucun sens hors du tour du tireur.
-      openAttackCascade(get, set, { attackerId: hero.id, targetId: target.id, location: null, result: null, interrupt: true, tirImmobile: true }, 'Tir rapide', 'action/tirer');
+      const { battle, pendingAttack, pendingRoundStart } = get();
+      const tireur = inBattleId(battle, heroId);
+      if (!battle || battle.over || pendingAttack || !pendingRoundStart || !tireur || !controlsCombatant(get(), tireur)) return;
+      jouerFlowEntier(declarerLeTirRapide(get, set, heroId, targetId) ? MAIN_RENDUE : undefined);
     },
     /** DEMANDE DE PAUSE au prochain Round, POSÉE (`levee`) ou RETIRÉE PAR SON SIÈGE : le siège vient de `decidingSeat`
      *  (le siège agissant quand l'hôte applique l'intent d'un invité, sinon le siège local), jamais d'un argument — la
@@ -2904,6 +2881,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       arme: (uid) => {
         const pa = get().pendingAttack;
         const weaponUid = uid ?? undefined;
+        const a = inBattleId(get().battle, pa?.attackerId);
+        if (pa && a && weaponUid !== undefined && !armesDuCoup(a, pa, get().catalogue).some((w) => w.uid === weaponUid)) return;
         if (pa) set({ pendingAttack: { ...pa, weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
       },
       atoutOptionnel: (id) => {
@@ -2918,7 +2897,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       deuxArmes: (on) => {
         const pa = get().pendingAttack;
-        if (!pa) return;
+        if (!pa || pa.interrupt) return;
         // LDB 10 l.767-773 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
         const a = inBattleId(get().battle, pa.attackerId);
         const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, a) : undefined;

@@ -78,15 +78,22 @@ export function sourcesDesGratuitesDArme(c: Combatant, cat: Catalogue): EffectSo
   return out;
 }
 
+/** La clé d'imputation (`freeAttacksThisRound`) d'un Tir rapide qui prend l'unique attaque du Round. */
+export const TIR_RAPIDE = 'tir-rapide';
+
+/** `c` a pris avant le premier tour l'unique attaque de son Round (`attaqueAvantLeRound`). CRB 021 l.254 */
+export const refusAttaqueDuRound = (c: Combatant): RaisonDuRefus | null =>
+  (c.freeAttacksThisRound?.[TIR_RAPIDE] ? { motif: 'attaqueDuRoundPrise', qui: nomDe(c) } : null);
+
 /** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? (compteur partagé `freeAttacksThisTurn
  *  ['arme']` sous le plafond de 1 d'une source). Lue par `availableAttacks` + CombatConsole/IsoStage/turnEconomy. */
 export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  (c.freeAttacksThisTurn?.['arme'] ?? 0) < 1 && sourcesDesGratuitesDArme(c, cat).length > 0;
+  !refusAttaqueDuRound(c) && (c.freeAttacksThisTurn?.['arme'] ?? 0) < 1 && sourcesDesGratuitesDArme(c, cat).length > 0;
 
-/** Aucune attaque d'Arme jouable : ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
+/** Aucune attaque d'Arme jouable : l'unique attaque du Round prise (`refusAttaqueDuRound`), ou ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
  *  reste (`hasFreeWeaponAttack`). LDB 13 l.14 ; LDB 21 l.33 */
 export function refusSansFrappeDArme(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat);
+  return refusAttaqueDuRound(c) ?? (hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat));
 }
 
 /** L'Action du Tour n'est pas à prendre : dépensée, ou le porteur hors d'état d'agir. LDB 13 l.14 ; LDB 16 l.125 */

@@ -524,6 +524,26 @@
     "hint": "Une attaque de corps à corps, ou à bout portant, contre une cible sans défense la tue."
   },
   {
+    "id": "combat-maladresse",
+    "type": "reglesOptionnelles",
+    "label": "Maladresse",
+    "ref": "CRB 036 l.80",
+    "maison": "Le livre laisse le choix entre l’arme lâchée, par défaut, et le Tableau (CRB 036 l.80) : le réglage le porte. Une attaque sans arme qui puisse tomber (naturelle, à mains nues, un engin servi) tire toujours le Tableau.",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "arme-lachee",
+    "coeur": "5e",
+    "options": [
+      "arme-lachee",
+      "tableau"
+    ],
+    "libelles": {
+      "arme-lachee": "Arme lâchée",
+      "tableau": "Oops! Table"
+    },
+    "hint": "Ce que cause une Maladresse au combat : l’arme tombe au sol et la ramasser prend l’Action, ou un dé se lance sur le Tableau."
+  },
+  {
     "id": "structure-soin-magique",
     "type": "reglesOptionnelles",
     "label": "Sorts et Miracles de soin sur une Structure (maison)",

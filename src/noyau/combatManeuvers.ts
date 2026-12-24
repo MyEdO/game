@@ -27,6 +27,7 @@ import {
   enfilerAuJournal,
   confierLaSuite,
 } from './combatEffects';
+import { humanizeFlow, humanizeOp, plural } from './codex/humanize';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
@@ -49,7 +50,8 @@ import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
-import { isBestial, maneuverPaidByMovement } from '../engine/traits/dispatch';
+import { immunityTypes, isBestial, maneuverPaidByMovement } from '../engine/traits/dispatch';
+import { resolveFormula } from '../engine/formule';
 import { sourceCombattant, vise } from '../engine/psychology';
 import { PSY } from '../engine/psych/registry';
 import {
@@ -62,6 +64,7 @@ import {
   type CreatureAttack,
   type ManoeuvreComposee,
   prixSurLElan,
+  auTestDe,
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
@@ -72,6 +75,7 @@ import {
   type IncantationDuProjectile,
   sousLaResistance,
 } from '../engine/magic';
+import { trousDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -130,6 +134,7 @@ import {
   hasFreeWeaponAttack,
   refusActionDepensee,
   refusActionIndisponible,
+  refusAttaqueDuRound,
   refusCoque,
   refusHorsDEtatDAgir,
   refusPriereImposee,
@@ -144,6 +149,8 @@ import {
   evalCondition,
   flowHasFreeAttack,
   issuesDuFlow,
+  reecrireFlow,
+  reecrireLesOps,
   type BrancheOuverte,
   type NoeudABranches,
 } from '../engine/flowCore';
@@ -295,14 +302,14 @@ export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
 
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`) et l'Engagement où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  (`poserLeDelai`) ; l'unique attaque du Round est prise (`refusAttaqueDuRound`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
  *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: battle.engageAuDebutDuTour === c.id }, cat))
     return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
   const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
   if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
-  return def.mouvement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
+  return (def.ciblage === 'soi' ? null : refusAttaqueDuRound(c)) ?? (def.mouvement ? refusSansMouvementIntact(scene, battle, c, cat) : null);
 }
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
@@ -424,6 +431,7 @@ export interface AttackOption {
 /** Les attaques d'Arme que le tour donne encore à `c`, chacune gratuite ou non : celle de l'Action du Tour si elle est
  *  disponible et utilisable (`refusDuTour.ts`), et une attaque d'Arme gratuite qui reste. LDB 13 l.14 ; LDB 21 l.33 */
 export function frappesDArmeDuTour(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): { gratuite?: true }[] {
+  if (refusAttaqueDuRound(c)) return [];
   return [...(refusActionIndisponible(battle, c, cat) ? [] : [{}]), ...(hasFreeWeaponAttack(c, cat) ? [{ gratuite: true as const }] : [])];
 }
 
@@ -461,7 +469,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   if (refusCoque(active)) return [];
   const out: AttackOption[] = [];
   // L'Action du Tour est disponible et utilisable (`refusDuTour.ts`).
-  const actionDispo = !(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat));
+  const actionDispo = !(refusAttaqueDuRound(active) ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat));
   // (0) ARME du Set actif — attaque-Action de base ET attaque CC GRATUITE de Frénésie (l.34), tant que
   //     l'Action OU la libre de Frénésie est dispo. `reach` absent → attackPlan lit l'arme tenue (Allonge,
   //     branche distance pour une arme à distance).
@@ -564,7 +572,7 @@ export function testDeCombatBrut(c: Combatant, kind: 'melee' | 'distance', weapo
 /** Le Test de l'attaquant `attacker` à la manœuvre `a`, `avantage` dépensé : CC ou CT (`stat`), sur le Groupe de la manœuvre
  *  quand elle en nomme un (`subType`). LDB 85 l.170, l.290, l.318, l.320 ; CRB 115 l.58 */
 export function testDeLAttaquant(attacker: Combatant, a: CreatureAttack, avantage: number, cat: Catalogue) {
-  return testDeCombatBrut(attacker, a.stat === 'capacite-de-combat' ? 'melee' : 'distance', a.def.subType ? freeAttackWeapon(a, cat) : undefined, cat, avantage);
+  return testDeCombatBrut(auTestDe(attacker, a.def), a.stat === 'capacite-de-combat' ? 'melee' : 'distance', a.def.subType ? freeAttackWeapon(a, cat) : undefined, cat, avantage);
 }
 
 /** L'étape du Test d'attaquant de la manœuvre `attaque` (clé d'`attaqueDeCle`) de `attacker` sur `cible`, `avantage`
@@ -575,7 +583,7 @@ export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible
   const a = garanti(attaqueDeCle(traitsPortes(attacker, cat), attaque, cat), attacker.id, 'manœuvre armée');
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
   return monoStep({
-    id, kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
+    id, kind: 'manoeuvre', label: dataLabel(a.def.label), actor: auTestDe(attacker, a.def),
     ...testDeLAttaquant(attacker, a, avantage, cat), difficulty: a.def.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: derivedStake(source, cat),
     meta: { source, attaque, ...(cible ? { cible } : {}), avantage },
@@ -680,7 +688,7 @@ const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat: Catal
 export function valeurDeLaZone(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue): number | undefined {
   const { affected, center } = ciblesDeManoeuvre(scene, battle, attacker, def, cible, cat);
   if (center?.id !== cible.id) return undefined;
-  const attaque = combatValue(attacker, def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
+  const attaque = combatValue(auTestDe(attacker, def), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
   const oppose = def.defense && def.defense !== 'resist' ? def.defense : undefined;
   const enfume = roundsDeLaFumee(attacker, def, cat) > 0;
   return affected.reduce((s, t) => s + (campOf(t) === campOf(attacker) ? -FRIENDLY_FIRE_AVERSION : 1) * (malDeLaManoeuvre(attacker, def, t, indice, cat)
@@ -805,7 +813,7 @@ export function resolveManeuver(
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
-      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, rounds: dur, blocksLoS: true, ...(def.suffocation ? { perRound: [{ op: 'suffocate', durationRounds: 1 }] } : {}), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
+      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, rounds: dur, blocksLoS: true, ...(def.suffocation ? { perRound: [{ op: 'suffocate', durationRounds: 1 }] } : {}), ...(projectile ? {} : { indemne: attacker.id }), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
       lines.push(entreeDeZone(zone, 'posee'));
       set({ battle: { ...get().battle!, zones: [...(get().battle!.zones ?? []), zone] } });
     }
@@ -874,6 +882,30 @@ function maneuverDefenseLabel(tgt: Combatant, defense: NonNullable<ManeuverDef['
   return DEFENSE_LABEL[mode];
 }
 
+/** Les valeurs des trous de l'enjeu de `def` pour `hero` : ce que lui fait une défense ratée, dit par le traducteur du Codex
+ *  aux Dégâts que la touche lui porte, la règle d'un Type de Dégâts auquel il est immunisé en moins, et la fumée qui se pose.
+ *  Aucune sans trou. LDB 85 l.174, l.320-329 ; CRB 115 l.41-50 ; #6312 */
+function valeursDeLEnjeu(attacker: Combatant, def: ManoeuvreComposee, indice: number, projectile: IncantationDuProjectile | undefined, hero: Combatant, cat: Catalogue): Record<string, string> | undefined {
+  if (!trousDeLEnjeu({ dataset: 'combat', kind: 'combat-manoeuvre-defense', entryId: def.id }, cat)?.length) return undefined;
+  const contre = indiceContre(attacker, indice, projectile, hero, cat);
+  const immunites = immunityTypes(hero.traits, cat);
+  const rounds = roundsDeLaFumee(attacker, def, cat);
+  const subi = maneuverEffects(def).map((e) => humanizeFlow(reecrireFlow(
+    reecrireLesOps(e.flow, (o) => (o.op === 'wounds' ? { ...o, amount: resolveFormula(o.amount, attacker, undefined, contre, undefined, undefined, undefined, undefined, cat) } : o)),
+    (n) => {
+      if (n.kind !== 'si' || n.condition.kind !== 'not' || n.condition.of.kind !== 'has' || n.condition.of.what !== 'immunity') return n;
+      return immunites.includes(n.condition.of.ref.id) ? { kind: 'sequence', etapes: [] } : n.alors;
+    },
+  ), [], cat)).filter(Boolean).join(' ; ');
+  return {
+    consequence: subi || t('manv.enjeu.sansEffet'),
+    fumee: rounds ? t('manv.enjeu.fumee', {
+      rounds, unite: plural(rounds, t('codex.unite.round'), t('codex.unite.rounds')),
+      suffocation: def.suffocation ? t('manv.enjeu.suffocation', { effet: humanizeOp({ op: 'suffocate' }, cat) }) : '',
+    }) : '',
+  };
+}
+
 /** Ouvre la cascade de DÉFENSE à une manœuvre de zone IA : UNE étape `defenseDeManoeuvre` INFLUENÇABLE par héros
  *  ciblé (jumeau de la cascade de Psychologie), le jet d'attaquant FIGÉ dans `meta.opposed.aT`. À la
  *  fermeture, le store reprend le tour de la créature (`maneuverResume`). */
@@ -887,6 +919,7 @@ function openManeuverDefenseCascade(
   const test = attackTestOf(attacker, arme && freeAttackWeapon(arme, cat), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', { cat });
   const steps: CascadeStep[] = heroes.map((h) => {
     const base = maneuverDefenseValue(h, def.defense!, cat);
+    const values = valeursDeLEnjeu(attacker, def, indice, projectile, h, cat);
     return {
       id: `maneuverDef-${h.id}`,
       kind: 'defenseDeManoeuvre',
@@ -898,7 +931,7 @@ function openManeuverDefenseCascade(
       difficulty: 'intermediaire',
       target: base, // cible = valeur nue ; l'issue vient de resolveOpposed(aT)
       label: attackerLabel,
-      stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
+      stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(values ? { values } : {}) }, cat),
       meta: {
         opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), test, attackerLabel },
         defenseDeManoeuvre: { attackerId: attacker.id, def: structuredClone(def), indice, spent, ...(projectile ? { projectile: structuredClone(projectile) } : {}) },

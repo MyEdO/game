@@ -9,8 +9,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { applyTriggeredEffects } from './triggeredEffects';
-import { breathTypes, maneuvers, findManeuverById, findConditionById, combatStakeRef, resolveStake, type BreathTypeData } from '../data';
-import { libelleDeDifficulte } from '../engine/types';
+import { breathTypes, maneuvers, findManeuverById, type BreathTypeData } from '../data';
 import { souffleDuType } from '../engine/creatureAttacks';
 import { setDataset } from '../data/overrides';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -122,18 +121,6 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     expect(cond(e, 'empoisonne')).toBeTruthy();
     expect(cond(e, 'sonne')).toBeTruthy();
   });
-  it('l’enjeu de la défense dit la règle du Type : PA ignorées, États et leur Difficulté (LDB 85 l.322-329)', () => {
-    const enjeu = (type?: string, difficulte?: 'difficile') => {
-      const def = souffle(type, difficulte);
-      return resolveStake(combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) })).text!;
-    };
-    const etat = (id: string) => findConditionById(id)!.label;
-    expect(enjeu('texte-libre-fixture')).not.toMatch(/PA ignorées|État/);
-    expect(enjeu('perce-fixture')).toContain(`PA ignorées, puis État ${etat('empoisonne')}`);
-    expect(enjeu('perce-fixture', 'difficile')).toContain(`État ${etat('empoisonne')} (${libelleDeDifficulte('difficile', '4e')})`);
-    expect(enjeu('etourdit-fixture')).not.toContain('PA ignorées');
-    expect(enjeu('compose-fixture')).toMatch(new RegExp(`PA ignorées, puis État ${etat('empoisonne')}.*État ${etat('sonne')}`));
-  });
   it('Froid (LDB 85 l.324) : un État par tranche de 5 Blessures subies, minimum 1', () => {
     expect(cond(frappe('glace-fixture', undefined, 23), 'sonne')?.value).toBe(3); // 23 − BE 3 − PA 5 = 15
     expect(cond(frappe('glace-fixture', undefined, 15), 'sonne')?.value).toBe(1); // 7 Blessures
@@ -160,14 +147,6 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     expect(sourcesDuTraitA(e, 'corps').map((s) => s.pa)).toEqual([1]);
     recomputeLoadout(e);
     expect(armourPhysiqueAt(e, 'corps')).toBe(2);
-  });
-  it('l’enjeu dit la tranche du Froid et l’équipement rongé du Corrosif', () => {
-    const enjeu = (type: string) => {
-      const def = souffle(type);
-      return resolveStake(combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) })).text!;
-    };
-    expect(enjeu('glace-fixture')).toContain(`État ${findConditionById('sonne')!.label} par tranche de 5 Blessures subies (minimum 1)`);
-    expect(enjeu('ronge-fixture')).toContain('toutes les Armures et Armes portées subissent 1 Dégât');
   });
   it('la Difficulté du Trait est celle de l’État que le Souffle pose', () => {
     expect(cond(frappe('perce-fixture', 'difficile'), 'empoisonne')?.pionsLies?.[0].difficulte).toBe('difficile');

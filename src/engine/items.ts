@@ -1482,6 +1482,20 @@ export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catal
   mainsNuesSiDesarme(c.weapons, undefined, cat);
 }
 
+/** Le Trait dont `c` tient l'arme `weapon`, qui peut encore tomber : au profil du catalogue, jamais lâchée. LDB 85 l.31 */
+function traitQuiTombe(c: Combatant, weapon: Weapon): TraitInstance | undefined {
+  const trait = !weapon.natural && weapon.trappingId && !objetSourceDeLArme(c, weapon) ? traitSourceDeLArme(c, weapon) : undefined;
+  return trait?.etatDArme?.lachee ? undefined : trait;
+}
+
+/** L'arme tenue `weapon`, lâchée par `c`, laisse-t-elle un objet à ramasser (`laisserTomber`) ? Ni une attaque naturelle, ni
+ *  les mains nues, ni la pièce d'un poste. CRB 036 l.80 */
+export function laisseUnObjet(c: Combatant, weapon: Weapon): boolean {
+  if (!estUneVraieArme(weapon) || weapon.derivedFromItem != null) return false;
+  const it = objetSourceDeLArme(c, weapon);
+  return it ? (c.items ?? []).includes(it) : !!traitQuiTombe(c, weapon);
+}
+
 /**
  * Rend l'objet abandonné, avec son état de charge et son usure, à déposer au sol par l'appelant ; ce que le retrait de
  * l'effet qui accordait l'arme dit va dans `recueil`.
@@ -1496,9 +1510,9 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
     recomputeLoadout(c, cat);
     return it;
   }
-  const trait = !it ? traitSourceDeLArme(c, weapon) : undefined;
-  const catalogue = trait && !trait.etatDArme?.lachee && weapon.trappingId
-    ? itemFromTrappingById(weapon.trappingId, idNeuf, undefined, contexteDeNaissanceDObjet(c, cat), cat)
+  const trait = traitQuiTombe(c, weapon);
+  const catalogue = trait
+    ? itemFromTrappingById(weapon.trappingId!, idNeuf, undefined, contexteDeNaissanceDObjet(c, cat), cat)
     : undefined;
   if (!trait || !catalogue) {
     lacherLArme(c, weapon, cat);
@@ -2091,10 +2105,17 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
  *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
 export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   recevoirLObjet(c, it, cat);
+  prendreEnMainLibre(c, it.uid, cat);
+}
+
+/** `c` prend l'arme `uid` de son inventaire dans sa main libre qui peut la tenir (`mainLibrePour`), s'il ne la tient pas déjà.
+ *  CRB 036 l.80 */
+export function prendreEnMainLibre(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): void {
+  const it = (c.items ?? []).find((i) => i.uid === uid);
   const lo = activeLoadout(c);
-  const libre = mainLibrePour(c, it, cat);
+  const libre = it && peutEtreTenu({ ...it, inside: undefined }, cat) && !isWeaponActive(c, uid) ? mainLibrePour(c, it, cat) : undefined;
   if (!lo || !libre) return;
-  loadoutSetSlot(c, lo.id, libre, it.uid, cat);
+  loadoutSetSlot(c, lo.id, libre, uid, cat);
   recomputeLoadout(c, cat);
 }
 

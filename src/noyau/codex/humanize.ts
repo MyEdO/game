@@ -208,8 +208,9 @@ function rangeesLisibles(o: Extract<GameOp, { op: 'rollTable'; entries: unknown 
  *  (`de la`/`de l'` restent). Une formule se NOMME (« le Bonus de Force Mentale », « la Sociabilité ») :
  *  la coller derrière un « de » nu rendait « dans un rayon de le Bonus… ». SITE UNIQUE de cette
  *  contraction — toute phrase qui pose une quantité derrière « de » passe par ici. PURE. */
-export function deFormule(f: Formula, cat: Catalogue = catalogueDuProcessus()): string {
-  const mots = humanizeFormula(f, cat);
+export const deFormule = (f: Formula, cat: Catalogue = catalogueDuProcessus()): string => deMots(humanizeFormula(f, cat));
+
+function deMots(mots: string): string {
   if (mots.startsWith('le ')) return t('codex.de.le', { reste: mots.slice(3) });
   if (mots.startsWith('les ')) return t('codex.de.les', { reste: mots.slice(4) });
   return t('codex.de', { mots });
@@ -319,7 +320,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
     return t('codex.f.regleValeur', { valeur, regle: def.label });
   }
   if ('minimum' in f) return t('codex.f.minimum', { valeur: formuleEnMots(f.of, regles, cat), min: f.minimum });
-  if ('parTranche' in f) return t('codex.f.parTranche', { tranche: f.parTranche, valeur: formuleEnMots(f.of, regles, cat) });
+  if ('parTranche' in f) return t('codex.f.parTranche', { tranche: f.parTranche, deValeur: deMots(formuleEnMots(f.of, regles, cat)) });
   if ('sum' in f) return f.sum.map((t) => formuleEnMots(t, regles, cat)).join(' + ');
   // Le FACTEUR est une `Formula` comme le multiplicande (`formulaSchema`, grammaire/valeurs.ts) :
   // il s'humanise, il ne s'interpole pas — sans quoi « × {sl:true} » s'imprime « × [object Object] ».
@@ -780,7 +781,7 @@ const montantEnSous = (brass: Formula, cat: Catalogue): string => montantEnMonna
 /** Rendu joueur des opérations. Chaque branche produit le texte de sa propre opération. */
 export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
-    case 'wounds': return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') })}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
+    case 'wounds': return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') })}${o.perSL ? t('codex.op.blessures.parDR', { echelle: humanizePerSL(o.perSL) }) : ''}${o.ignoreTB === false ? t('codex.op.blessures.reduit') : ''}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
     case 'heal': {
       const n = humanizeFormula(o.amount, cat);
       return (o.perdues ? t('codex.op.soin.exposition', { n, volet: t(`step.${o.perdues}`) }) : t('codex.op.soin', { n })) + (o.saufLeFeu ? t('codex.op.soin.horsFeu') : '');
@@ -795,7 +796,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return t('codex.op.condition', {
         fois: o.value != null && o.value !== 1 ? `${humanizeFormula(o.value, cat)} × ` : '',
         etat: stateItal(o.id.id, cat), perSL, duree, parRound: o.perRound ? t('codex.op.condition.parRound') : '', determination,
-      }) + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
+      }) + (o.difficulte ? t('codex.op.condition.difficulte', { difficulte: libelleDeDifficulte(o.difficulte, coeurDeLaPartie(cat)) }) : '') + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
     }
     case 'removeCondition': return t('codex.op.perd', { quoi: `${o.id ? t('codex.op.etat', { etat: stateItal(o.id.id, cat) }) : t('codex.op.etatAuChoix')}${o.valuePerSL ? ` (${humanizePerSL(o.valuePerSL)})` : ''}` }) + (o.devient ? t('codex.op.perd.devient', { etat: stateItal(o.devient.id, cat) }) : '') + auDebutDeLAventure(o);
     case 'endPsych': return o.type ? t('codex.op.finDePsychologie', { nom: refLabel('psychologies', { id: o.type.id }, undefined, cat) }) : t('codex.op.finDePsychologie.instance');

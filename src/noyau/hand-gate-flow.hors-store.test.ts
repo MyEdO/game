@@ -146,7 +146,7 @@ describe('attaque déclarée de la machine : la même étape, jouée d’office'
   });
 });
 
-// Le tireur porte un ARC (Recharge 0) : l'état de charge vit sur l'ARME, et `canPreemptRanged`
+// Le tireur porte un ARC (Recharge 0) : l'état de charge vit sur l'ARME, et `armesDuTirRapide`
 // (« arme à distance CHARGÉE », LDB 10) répond OUI pour une arme SANS cycle de charge — elle est prête par
 // nature (rien à recharger, LDB 62 l.335) : la fixture n'a rien à poser.
 describe('Tir rapide de la machine : la même étape avant le tir', () => {

@@ -137,7 +137,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
   describe('le Tir rapide, hors de son tour (AA 09 l.40)', () => {
     /** Le couple attend, et seuls restent les adversaires `restent`. */
     const attendre = (kind: 'heros' | 'ennemi', restent: Dir8[]) => {
-      selle(kind, { ...arc, uid: 'arc', loaded: true } as Weapon);
+      selle(kind, { ...pistolet('main'), uid: 'pistolet', qualities: [{ id: 'pistolet' }], loaded: true } as Weapon); // CRB 021 l.254
       cavalier.talents = [{ talentId: 'tir-rapide', times: 1 }];
       banc.setState((s) => {
         const combatants = s.battle!.combatants.filter((c) => c === cavalier || c === monture || restent.some((d) => c.id === `cible-${d}`));

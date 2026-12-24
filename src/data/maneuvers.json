@@ -666,14 +666,18 @@
                 },
                 "ignoreTB": false,
                 "ignoreAP": false,
-                "min": 1
+                "min": 1,
+                "perSL": {
+                  "every": 1,
+                  "amount": 1
+                }
               }
             ]
           }
         }
       }
     ],
-    "stake": "Esquive — réussie : le souffle est évité. Ratée : Dégâts d’Arme égaux à l’Indice{regleDuType}.",
+    "stake": "Esquive — réussie : le souffle est évité. Ratée : {consequence}.{fumee}",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "souffle"
@@ -690,7 +694,8 @@
         },
         "coutEnAvantage": 0,
         "trajet": null,
-        "rayonDeLaCible": null
+        "rayonDeLaCible": null,
+        "statParDefaut": 30
       }
     ]
   },
@@ -862,7 +867,7 @@
         }
       }
     ],
-    "stake": "Esquive — réussie : le vomi est évité. Ratée : Dégâts égaux au Bonus d’Endurance plus le Bonus de Force Mentale de l’attaquant{regleDuType}.",
+    "stake": "Esquive — réussie : le vomi est évité. Ratée : {consequence}.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "vomissement"

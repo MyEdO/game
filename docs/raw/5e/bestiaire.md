@@ -7,7 +7,7 @@
 > Rédigé pour #5216 ; chaque citation est recopiée de `Source/` et vérifiée par script contre le texte. Le champ
 > **Implémente** est un lien manuscrit vers le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Elle couvre cinq profils des peuples du Reikland : **Human Watchman**, **Human Merchant**, **Human Thug**, **Halfling Thief**, **Gnome**, et la troupe nommée d'**Ungrakk**. Elle renvoie à la ligne des autres profils des chapitres 104 à 112 et couvre les localisations des créatures. Elle couvre aussi quatre règles du Trait *Size* en combat (Dégâts, défense contre plus grand, Outnumbering, Swarm) et le changement de Taille d'une créature, les attaques naturelles et les auras (*Bite*, *Horns*, *Tail*, *Tentacles*, *Chill Grasp*, *Ghostly Howl*, *Vomit*, *Corrosive Blood*, *Distracting*, *Hungry*), les Compétences que donne un Trait et *Striding Gait*. Le reste du Bestiary n'est pas couvert ici : les autres définitions des *Creature Traits*, à l'épique 5e #1816. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
+Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Elle couvre cinq profils des peuples du Reikland : **Human Watchman**, **Human Merchant**, **Human Thug**, **Halfling Thief**, **Gnome**, et la troupe nommée d'**Ungrakk**. Elle renvoie à la ligne des autres profils des chapitres 104 à 112 et couvre les localisations des créatures. Elle couvre aussi quatre règles du Trait *Size* en combat (Dégâts, défense contre plus grand, Outnumbering, Swarm) et le changement de Taille d'une créature, les attaques naturelles et les auras (*Bite*, *Breath*, *Horns*, *Tail*, *Tentacles*, *Chill Grasp*, *Ghostly Howl*, *Vomit*, *Corrosive Blood*, *Distracting*, *Hungry*), les Compétences que donne un Trait et *Striding Gait*. Le reste du Bestiary n'est pas couvert ici : les autres définitions des *Creature Traits*, à l'épique 5e #1816. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
 
 ## Sommaire
 
@@ -815,6 +815,7 @@ La Taille donne la formule des Blessures, cinq lignes (`CRB 115 l.268-272`) :
 | *Tentacles* | un par tentacule | Free Attack, Damage SB +0 ; *Entangled* si elle cause des Dégâts | `CRB 115 l.316` |
 | *Chill Grasp* | perdre la Momentum, prendre l'Action | Test opposé ; 1d10 + SL Wounds, hors *Toughness Bonus* et Armour Points ; *Magical* | `CRB 115 l.58` |
 | *Ghostly Howl* | perdre la Momentum, une fois par tour | cibles vivantes à portée de voix : 3 *Deafened*, 1d10 Wounds, Critique à la Tête, *Broken* sur un Test de *Cool* raté ; *Magical* | `CRB 115 l.118` |
+| *Breath* | Free Attack, tir | Test opposé BS/Dodge contre une cible vue à 20 + TB yards et toute créature à SB yards d'elle ; Damage du Rating ou du Type, plus le SL | `CRB 115 l.41-50` |
 | *Vomit* | commencer son tour Engaged, céder Move et Action | Test opposé contre toutes les cibles à 2 yards ; TB +4, *Stunned*, 1 Damage à l'équipement ; une fois toutes les 12 heures | `CRB 115 l.374` |
 | *Corrosive Blood* | chaque blessure reçue | 1d10 Damage à toutes les cibles Engaged, un seul jet | `CRB 115 l.74` |
 | *Distracting* | présence | −2 SL à tous les Tests des cibles vivantes à *Toughness Bonus* yards, une seule fois | `CRB 115 l.96` |
@@ -831,6 +832,23 @@ La Taille donne la formule des Blessures, cinq lignes (`CRB 115 l.268-272`) :
 > « If they lose Momentum, then for their Action, they can attempt an Opposed Weapon Skill/Dodge or Melee Test. If they win, the target loses 1d10 + SL Wounds ignoring Toughness Bonus and Armour Points. This attack is *Magical*. » — `CRB 115 l.58`
 
 > « All living targets within a number of yards equal to the creature's Strength who can hear it immediately gain 3 *Deafened* Conditions and suffer 1d10 Wounds ignoring Toughness Bonus and Armour Points; any Critical Wound is dealt to the Head Location. » — `CRB 115 l.118`
+
+> « The attacker makes an Opposed Ballistic Skill/Dodge Test against all targets (the attacker's single roll Opposed by each individual target). If a creature without a BS makes a Breath Attack, count it as having a BS of 30. Losing targets take Rating Damage. » — `CRB 115 l.41`
+
+| Type de *Breath* | Damage sans Rating | Règle du Type | Réf |
+|---|---|---|---|
+| *Acid* | TB +4 | 1 Damage aux armes et armures portées | `CRB 115 l.43` |
+| *Cold* | SB +2 | *Fatigued* ; tant qu'il dure, la cible frappe en dernier et ses adversaires défendent à +1 SL | `CRB 115 l.44` |
+| *Electricity* | SB +2 | ignore l'armure de métal ; *Stunned* | `CRB 115 l.45` |
+| *Fire* | SB +3 | *Ablaze* | `CRB 115 l.46` |
+| *Poison* | TB +2 | *Poisoned* | `CRB 115 l.47` |
+| *Smoke* | aucune | fumée qui bloque la vue et cause la *Suffocation*, Toughness Bonus Rounds | `CRB 115 l.48` |
+
+> « The creature is immune to their own *Breath*. This attack is *Magical*. » — `CRB 115 l.50`
+
+> « The Damage you deal on a successful attack is your weapon's Weapon Damage plus the SL of your attack. » — `CRB 036 l.40`
+
+**Damage du *Breath*.** L'attaque suit la règle d'un tir (« As a ranged attack », `CRB 115 l.41`) : le SL du Test opposé à chaque cible s'ajoute à ses Dégâts. Le Rating imprimé prime sur la formule de son Type. Le *Toughness Bonus* de la fumée est celui de la créature.
 
 > « If the creature starts their Turn engaged in combat, they can give up their Move and Action to activate their *Vomit*. » — `CRB 115 l.374`
 
@@ -850,6 +868,7 @@ La Taille donne la formule des Blessures, cinq lignes (`CRB 115 l.268-272`) :
 
 **Sources RAW** :
 - `CRB 115 l.27`, `CRB 115 l.58`, `CRB 115 l.130`, `CRB 115 l.312`, `CRB 115 l.316` — attaques naturelles
+- `CRB 115 l.41-50` — **Breath**
 - `CRB 115 l.74`, `CRB 115 l.96`, `CRB 115 l.118`, `CRB 115 l.374` — zones et auras
 - `CRB 115 l.134` — **Hungry**
 

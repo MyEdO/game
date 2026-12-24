@@ -3853,7 +3853,136 @@
     "harvest": {
       "rarity": "exotique",
       "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.342)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "106",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dragon",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c6fdfd7b67334efa"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 330,
+          "note": "CRB 106 l.137"
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 10,
+            "natural": true
+          },
+          {
+            "id": "morsure",
+            "value": 9,
+            "profilDArme": {
+              "qualites": [
+                {
+                  "id": "perforante"
+                }
+              ]
+            }
+          },
+          {
+            "id": "attaque-caudale",
+            "value": 8
+          },
+          {
+            "id": "souffle",
+            "arg": "feu",
+            "maison": "« Breath (Any One) » (CRB 106 l.151) : Type au choix ; Feu retenu, comme en 4e (#3038)."
+          },
+          {
+            "id": "armure",
+            "arg": "Écailles",
+            "value": 3,
+            "matiere": "peau"
+          },
+          {
+            "id": "vol",
+            "value": 80
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "enorme"
+          }
+        ],
+        "optionals": [
+          {
+            "id": "immunite",
+            "arg": "une au choix"
+          },
+          {
+            "id": "parasite"
+          },
+          {
+            "id": "magique"
+          },
+          {
+            "id": "corruption-mentale"
+          },
+          {
+            "id": "mutation"
+          },
+          {
+            "id": "taille",
+            "arg": "monstrueuse"
+          },
+          {
+            "id": "lanceur-de-sorts",
+            "arg": "Divers"
+          },
+          {
+            "id": "furtif"
+          },
+          {
+            "id": "demarche-assuree",
+            "arg": "marecages"
+          },
+          {
+            "id": "demarche-assuree",
+            "arg": "regions-boisees"
+          },
+          {
+            "id": "mort-vivant"
+          },
+          {
+            "id": "venin",
+            "arg": "complexe"
+          }
+        ],
+        "skills": [
+          {
+            "id": "corps-a-corps",
+            "spec": "bagarre",
+            "value": 70
+          },
+          {
+            "id": "perception",
+            "value": 70
+          },
+          {
+            "id": "pistage",
+            "value": 70
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "fimir",

@@ -13,7 +13,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { itemLabel, lacherLaTenue, refusDOter } from '../engine/items';
+import { itemLabel, lacherLaTenue, prendreEnMainLibre, refusDOter } from '../engine/items';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -25,7 +25,7 @@ import { refuserGeste } from './refusVisible';
 import { objetsDuPorteur, lotDeLObjet, patchDuTransfert, porteurDeLObjet, porteurLocalise, resolveCarrier, type Carrier } from './monde/carrier';
 import { possessionLabel } from '../engine/possession';
 import { aPorteeDe } from './monde/exploreNav';
-import { meneurDuMonde } from './monde/combatants';
+import { inBattleId, meneurDuMonde } from './monde/combatants';
 import { removeEntity } from './combatPlacement';
 import { etatDeLaBarre } from './actionRegistry';
 import { entiteDAction, ev, evLines, journaliser, prolonger } from './combatLog';
@@ -132,11 +132,15 @@ export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void
 }
 
 /** Remet le lot du décor `entityId` au combattant `receveurId` (`patchDuTransfert` : une Bourse rejoint la sienne) et
- *  retire le décor (`removeEntity`, qui retire son entrée d'`objetsAuSol`). Rend les faits du ramassage. */
+ *  retire le décor (`removeEntity`, qui retire son entrée d'`objetsAuSol`) ; en combat, l'arme ramassée revient en main
+ *  (`prendreEnMainLibre`). Rend les faits du ramassage. CRB 036 l.80 */
 export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: string): EntreeDuJournal[] {
   const { catalogue, objetsAuSol } = get();
-  const { patch, faits } = patchDuTransfert(get(), [{ vers: receveurId, lot: objetsAuSol[entityId] }], catalogue, { entite: entiteDAction('ramassage')! });
+  const lot = objetsAuSol[entityId];
+  const { patch, faits } = patchDuTransfert(get(), [{ vers: receveurId, lot }], catalogue, { entite: entiteDAction('ramassage')! });
   set(patch);
+  const enCombat = inBattleId(get().battle, receveurId);
+  if (enCombat) prendreEnMainLibre(enCombat, lot[0].uid, catalogue);
   removeEntity(get, set, entityId);
   return faits;
 }

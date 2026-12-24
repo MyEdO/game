@@ -25,6 +25,14 @@
           "page": 357,
           "note": "CRB 115 l.46"
         },
+        "degats": {
+          "sum": [
+            {
+              "bonusOf": "force"
+            },
+            3
+          ]
+        },
         "bypass": null
       }
     ]
@@ -54,6 +62,14 @@
           "book": "core-rulebook-5e",
           "page": 357,
           "note": "CRB 115 l.44"
+        },
+        "degats": {
+          "sum": [
+            {
+              "bonusOf": "force"
+            },
+            2
+          ]
         },
         "etat": "extenue",
         "trancheDeBlessures": null,
@@ -87,7 +103,27 @@
     "endommageLEquipement": true,
     "rendu": {
       "id": "souffle-corrosif"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.43"
+        },
+        "degats": {
+          "sum": [
+            {
+              "bonusOf": "endurance"
+            },
+            4
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "electrique",
@@ -114,6 +150,14 @@
           "book": "core-rulebook-5e",
           "page": 357,
           "note": "CRB 115 l.45"
+        },
+        "degats": {
+          "sum": [
+            {
+              "bonusOf": "force"
+            },
+            2
+          ]
         },
         "bypass": "metal"
       }
@@ -144,6 +188,14 @@
           "book": "core-rulebook-5e",
           "page": 357,
           "note": "CRB 115 l.47"
+        },
+        "degats": {
+          "sum": [
+            {
+              "bonusOf": "endurance"
+            },
+            2
+          ]
         },
         "bypass": null
       }

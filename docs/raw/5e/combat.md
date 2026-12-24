@@ -486,6 +486,7 @@ Les Talents du chapitre 021 qui changent la pénalité d'un Called Shot, la Dama
 | *Careful Strike* | « When making a Melee Attack, the penalty for making a Called Shot is reduced to -1 SL. If your attack is made with Advantage, you may make a Called Shot at no penalty. » | `CRB 021 l.101` |
 | *Deadeye Shot* | « When making a Ranged Attack, the penalty for making a Called Shot is reduced to -1 SL, or removed entirely if you are making an aimed shot (page 167). » | `CRB 021 l.175` |
 | *Dirty Fighting* | « If you make a Called Shot to the body with an unarmed strike and deal any Wounds, you may choose to sacrifice the normal Damage to inflict the *Low Blow!* Critical Wound (see page 175). » | `CRB 021 l.191` |
+| *Fast Shot* | « If you are not Engaged, you may make a single attack with a loaded weapon with the *Pistol* Trait before the first turn of the Round. » | `CRB 021 l.254` |
 | *Gunner* | « When using a Blackpowder, Engineering, or Explosive weapon, you ignore the *Dangerous* Flaw. » | `CRB 021 l.302` |
 | *In-fighter* | « Opponents receive no bonus for defending against you with a longer weapon (see page 300). » | `CRB 021 l.336` |
 | *Sharpshooter* | « Ranged Tests you make do not incur any penalties from your target being *Prone* or in cover. » | `CRB 021 l.588` |
@@ -494,13 +495,17 @@ Les Talents du chapitre 021 qui changent la pénalité d'un Called Shot, la Dama
 | *Strike to Stun* | « You count all Improvised Weapons as having the *Pummel* Quality. » | `CRB 021 l.640` |
 | *Sure Shot* | « Your Ranged Attacks inflict +1 Damage, and may ignore armour with the *Partial* Flaw. If your weapon has the *Impale* Quality, you can ignore armour with the *Weakpoints* Flaw as well. » | `CRB 021 l.676` |
 
+*Fast Shot* fixe aussi son prix et son rang : l'attaque prend l'Action du Round, laisse le Movement, et aucune autre attaque ne suit au Turn ; plusieurs tireurs se résolvent dans l'ordre d'Initiative.
+
+> « This attack uses your Action for the Round. If multiple Characters use *Fast Shot*, resolve their attacks in Combat Initiative order. When your turn arrives, you act as normal, but cannot make another attack. » — `CRB 021 l.254`
+
 ### Silence RAW — la localisation d'un jet fait avec Disadvantage
 
 La règle de localisation ne nomme que l'Advantage : « When rolling with Advantage, reverse the final result not the original dice roll. » (`CRB 036 l.19`). Le livre ne dit pas si, pour une attaque faite avec Disadvantage (tir sur une cible Engaged, `CRB 036 l.203`, par exemple), la localisation lit de même le résultat final ou le jet de dés d'origine ; le **Summary** de l'étape parle du « 'roll to hit' Test result » (`CRB 036 l.34`) sans distinguer les deux cas. Silence RAW, non tranché ici.
 
 ### Silence RAW — le SL des dégâts d'un tir opposé
 
-La Damage d'un tir se calcule avec « the SL of your successful Ranged Test » (`CRB 036 l.40`), alors que trois règles du même chapitre permettent d'**opposer** un tir : Dodge à Point Blank Range (`CRB 036 l.115`), toute Melee Skill contre un tireur Engaged (`CRB 036 l.117`), et la Quality *Pistol* qui fait opposer le tir « as if a melee attack » (`CRB 086 l.254`). Le livre ne dit pas si, dans ces cas, la Damage prend le SL du Ranged Test seul ou le SL final du Test opposé (règle de mêlée, `CRB 036 l.40`). Silence RAW, non tranché ici.
+La Damage d'un tir se calcule avec « the SL of your successful Ranged Test » (`CRB 036 l.40`), alors que trois règles du même chapitre permettent d'**opposer** un tir : Dodge à Point Blank Range (`CRB 036 l.115`), toute Melee Skill contre un tireur Engaged (`CRB 036 l.117`), et la Quality *Pistol* qui fait opposer le tir « as if a melee attack » (`CRB 086 l.254`). Le livre ne dit pas si, dans ces cas, la Damage prend le SL du Ranged Test seul ou le SL final du Test opposé (règle de mêlée, `CRB 036 l.40`). Silence RAW, non tranché ici pour une arme ; le *Breath* d'une créature, toujours opposé, prend le SL du Test opposé à chaque cible ([Attaques naturelles et auras](bestiaire.md#attaques-naturelles-et-auras)).
 
 **Sources RAW** :
 - `CRB 036 l.5` — prérequis : portée et ligne de vue pour le tir ; Weapon Reach et arme prête pour la mêlée
@@ -614,6 +619,8 @@ Le double hors combat (Critical Success, Fumble, bascule à ±5 SL) est porté p
 | 9 | You overextend yourself or stumble and twist your ankle. Suffer -1 SL when using one of your legs (randomly determined) for 1d10 Rounds. This counts as a Critical Wound. |
 | 10 | You completely mess up, hitting 1 random ally in range using your rolled units die to determine the SL of the hit. If that is not possible, you somehow hit yourself in the face and gain a Stunned Condition (see page 186). |
 
+Donnée : `src/data/oups.json`, variante du cœur 5e.
+
 L'entrée 3–4 endommage l'arme (topic DAMAGING WEAPONS AND ARMOUR) ; l'entrée 9 « counts as a Critical Wound » (aire `traumatisme`) ; l'entrée 10 inflige *Stunned* (aire `etats`, `CRB 042 l.113-119`).
 
 ### Opposed Tests and Fumbles
@@ -649,7 +656,7 @@ La table est imprimée dans la source sous l'intitulé **Ranged Combat** (`CRB 0
 
 > « By default, you drop your weapon and must spend your next Action retrieving it. Alternatively, the GM may roll on the **Oops! Table**. » — `CRB 036 l.80`
 
-L'un fait de l'OOPS! TABLE l'effet du Fumble, l'autre en fait une option du GM derrière un effet par défaut. Le chapitre des Tests renvoie lui-même au chapitre de combat pour le détail : « Criticals and Fumbles work a little differently when making Melee or Ranged Tests in combat — see page 165. » — `CRB 024 l.128` (la page 165 est celle de **Critical Hits and Fumbles**, `CRB 036 l.66`). Écart RAW entre les deux énoncés, non tranché ici (constaté aussi dans `tests.md`).
+L'un fait de l'OOPS! TABLE l'effet du Fumble, l'autre en fait une option du GM derrière un effet par défaut. Le chapitre des Tests renvoie lui-même au chapitre de combat pour le détail : « Criticals and Fumbles work a little differently when making Melee or Ranged Tests in combat — see page 165. » — `CRB 024 l.128` (la page 165 est celle de **Critical Hits and Fumbles**, `CRB 036 l.66`). Écart RAW entre les deux énoncés (constaté aussi dans `tests.md`). Le choix que `CRB 036 l.80` laisse au GM est la règle optionnelle `combat-maladresse` : *arme lâchée* par défaut, ou *Oops! Table*. Lecture maison : une attaque sans arme qui puisse tomber (naturelle, à mains nues, un engin servi) tire la table sous les deux valeurs.
 
 ### Le 00 : un double, donc Fumble ou Misfire
 

@@ -214,6 +214,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/statblock.ts', 'Statblock de créature'],
   ['src/engine/structureCritical.ts', 'Coups Critiques de structure'],
   ['src/engine/structures.ts', 'Structures (siège)'],
+  ['src/engine/regeneration.ts', 'Blessure critique régénérée'],
   ['src/engine/suffocation.ts', 'Suffocation'],
   ['src/engine/tables.ts', 'Tables d100 (lookup)'],
   ['src/engine/talentsPossedes.ts', 'Talents possédés, octroyés et passifs'],

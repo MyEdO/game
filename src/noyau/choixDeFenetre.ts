@@ -722,8 +722,8 @@ export const OUVERTS_DU_CHOIX = {
   // LDB 17 l.25, LDB 11 l.97-103
   debutDuRound: {
     promouvoir: reglage('debutDuRound', 'promouvoir', (s) => actFirstIds(s).map((id) => combattant(s, id))),
-    viser: reglage('debutDuRound', 'viser', (s) => {
-      const tireurs = preemptShooterIds(() => s);
+    viser: reglage('debutDuRound', 'viser', (s, _pid, cat) => {
+      const tireurs = preemptShooterIds(() => ({ ...s, catalogue: cat }));
       return tireurs.length || s.preemptAiming ? [ouverte(null, t('valeur.viser.aucun')), ...tireurs.map((id) => combattant(s, id))] : [];
     }, (s) => s.preemptAiming),
   },

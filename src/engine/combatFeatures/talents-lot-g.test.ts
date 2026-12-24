@@ -11,7 +11,7 @@ import {
   talentRangedAPIgnore,
   sniperRangeAdjust,
   talentInitiativeBonus,
-  canPreemptRanged,
+  armesDuTirRapide,
   reloadDRBonus,
   runMovementBonus,
   fleeMovementBonus,
@@ -103,8 +103,8 @@ describe('initiative / économie d’action (LDB 10)', () => {
     expect(talentInitiativeBonus(mk([{ name: 'Combat instinctif', times: 2 }]))).toBe(20);
     // L'état de charge vit sur l'ARME : c'est ELLE qui est chargée ou non (LDB 62 l.335).
     const tir = (loaded: boolean) => mk([{ name: 'Tir rapide', times: 1 }], { weapons: [w({ type: 'distance', reload: 1, loaded })] });
-    expect(canPreemptRanged(tir(true))).toBe(true);
-    expect(canPreemptRanged(tir(false))).toBe(false);
+    expect(armesDuTirRapide(tir(true))).toHaveLength(1);
+    expect(armesDuTirRapide(tir(false))).toEqual([]);
   });
   it('Rechargement rapide (toutes) / Artilleur (Poudre noire seulement)', () => {
     const c = mk([{ name: 'Rechargement rapide', times: 1 }, { name: 'Artilleur', times: 2 }]);

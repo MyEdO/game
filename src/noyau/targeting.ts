@@ -14,14 +14,13 @@ import type { Get } from './flowTypes';
 import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePreview } from './targetingModes';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
-import { canPreemptRanged } from '../engine/combatFeatures/dispatch';
 import { abordsDuCorps, arretSurLeChemin, tileFromKey, tileKey, type Pt } from './monde/path';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cordeDuDisque, eventail } from '../geometry/contour';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
-import { attackPlan, computeRunReach, zoneSousLeCurseur, type JeuAvecCatalogue } from './combatFlow';
+import { attackPlan, computeRunReach, refusDuTirRapide, zoneSousLeCurseur, type JeuAvecCatalogue } from './combatFlow';
 import { porteesDuTour } from './localIntent';
 import { combatGeomOf, mountOf } from './mount';
 import { doitFuir } from './refusDuTour';
@@ -58,15 +57,15 @@ export function cursorActor(get: () => Jeu): Combatant | undefined {
 }
 
 /** Héros que le siège LOCAL contrôle et qui peuvent DÉCLENCHER Tir rapide pendant la pause (LDB 10) : arme à
- *  distance chargée + pas encore tiré ce Round. Source UNIQUE de l'éligibilité (frise/badge, clavier, manette).
+ *  distance chargée + pas encore tiré ce Round (`refusDuTirRapide`). Source UNIQUE de l'éligibilité (frise/badge, clavier, manette).
  *  Vide hors pause. */
-export function preemptShooterIds(get: () => Jeu): string[] {
+export function preemptShooterIds(get: () => JeuAvecCatalogue): string[] {
   const s = get();
   const battle = s.battle;
   if (!battle || battle.over || !s.pendingRoundStart) return [];
   return battle.order.filter((id) => {
     const c = inBattleId(battle, id);
-    return !!c && controlsCombatant(s, c) && canPreemptRanged(c) && !c.loseNextAction;
+    return !!c && controlsCombatant(s, c) && !refusDuTirRapide(battle, c, catalogueDu(s));
   });
 }
 

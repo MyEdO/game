@@ -68,6 +68,8 @@ export interface BattleZone {
   gate?: 'profane';
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;
+  /** Le combattant que la zone ne touche pas : le souffleur dans la fumée de son Souffle. LDB 85 l.331 ; CRB 115 l.50 */
+  indemne?: string;
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
   casterId?: string;
   /** DR obtenu au Test d'Incantation qui a posé la zone, que son `perRound` lit réduit pour chaque occupant (`spellSLFor`) ;
@@ -112,8 +114,8 @@ export interface ImpactEnAttente {
 }
 
 /** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
- *  'profane'` → seulement les profanes (LDB 48). Sans gate → tout le monde. */
-const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => z.gate !== 'profane' || isProfane(mover, cat);
+ *  'profane'` → seulement les profanes (LDB 48). Sans gate → tout le monde, hors son `indemne`. */
+const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => z.indemne !== mover.id && (z.gate !== 'profane' || isProfane(mover, cat));
 
 /** Pourquoi la zone est sans effet sur `c` : posée par un Sort d'un Domaine auquel il est immunisé
  *  (`immuneToSpellDomain`) ; `null` sinon. SEUL prédicat de la traversée, du Test de traversée et du Round.

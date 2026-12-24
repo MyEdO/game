@@ -516,7 +516,7 @@ Le corps de règle de *Making a Test* ne nomme que les `Combat Melee Tests` (`CR
 
 ### Écart RAW — l'effet par défaut d'un Fumble au combat
 
-`CRB 024 l.48` fait de l'**Oops Table** l'effet du Fumble en mêlée ; le chapitre de combat en fait au contraire une **option du GM**, l'effet par défaut étant de lâcher son arme (`CRB 036 l.80`). Écart RAW, non tranché ici ; la résolution d'un Fumble au combat relève de l'aire `combat` : [Critical Hits and Fumbles — OOPS! TABLE et Misfires](combat.md#critical-hits-and-fumbles--oops-table-et-misfires).
+`CRB 024 l.48` fait de l'**Oops Table** l'effet du Fumble en mêlée ; le chapitre de combat en fait au contraire une **option du GM**, l'effet par défaut étant de lâcher son arme (`CRB 036 l.80`). Écart RAW ; la résolution d'un Fumble au combat relève de l'aire `combat` : [Critical Hits and Fumbles — OOPS! TABLE et Misfires](combat.md#critical-hits-and-fumbles--oops-table-et-misfires).
 
 **Exemples donnés par le livre** (`CRB 024 l.122-128`, sous *Test Examples* › *Criticals and Fumbles*) :
 

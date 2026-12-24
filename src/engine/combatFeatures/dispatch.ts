@@ -206,10 +206,17 @@ export function talentInitiativeBonus(c: Combatant, cat: Catalogue = catalogueDu
 export const tirRapideDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): CombatFeatureCtx | undefined =>
   featuresOf(c, cat).find(({ def }) => def.strikeFirstRanged)?.ctx;
 
-/** Tir rapide (LDB 10) : pré-emption d'initiative gratuite avec une arme à distance CHARGÉE. */
-export function canPreemptRanged(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!tirRapideDe(c, cat)) return false;
-  return c.weapons.some((w) => w.type === 'distance' && weaponLoaded(c, w));
+/** Ce qui borne le Tir rapide de `c` à une attaque unique avant le Round (`attaqueAvantLeRound`) ; sans borne, `undefined`.
+ *  CRB 021 l.254 */
+export const attaqueAvantLeRoundDe = (c: Combatant, cat: Catalogue): CombatFeature['attaqueAvantLeRound'] =>
+  featuresOf(c, cat).find(({ def }) => def.attaqueAvantLeRound)?.def.attaqueAvantLeRound;
+
+/** Les armes dont `c` peut faire un Tir rapide : à distance et chargées, à l'Atout que borne `attaqueAvantLeRound`.
+ *  LDB 11 l.103 ; CRB 021 l.254 */
+export function armesDuTirRapide(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
+  if (!tirRapideDe(c, cat)) return [];
+  const qualite = attaqueAvantLeRoundDe(c, cat)?.qualite.id;
+  return c.weapons.filter((w) => w.type === 'distance' && weaponLoaded(c, w) && (qualite === undefined || hasQuality(w, qualite, cat)));
 }
 
 /** LDB 10 l.998 ; LDB 10 l.62 */

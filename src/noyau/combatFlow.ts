@@ -241,8 +241,11 @@ import {
   hasFreeWeaponAttack,
   courseGratuite,
   coutDeLAction,
+  TIR_RAPIDE,
   refusActionDepensee,
   refusActionIndisponible,
+  refusAttaqueDuRound,
+  refusHorsDEtatDAgir,
   refusDeMagieDuTour,
   refusDIncantationLibre,
   refusDeCharge,
@@ -315,7 +318,8 @@ import {
   hasBattement,
   hasDesarmer,
   distraireDe,
-  canPreemptRanged,
+  armesDuTirRapide,
+  attaqueAvantLeRoundDe,
   tirRapideDe,
   fuitSansBrise,
   attackModesFor,
@@ -458,6 +462,7 @@ import {
   type DeclencheurDAttaqueGratuite,
   flowHasImpureOp,
   flattenFlow,
+  reecrireFlow,
   reecrireLesOps,
   EMPTY_FLOW,
   testFlow,
@@ -622,10 +627,14 @@ import {
   endommagerLArmeTenue,
   weaponIdentity,
   lacherLaTenue,
+  isUnarmed,
   objetTenu,
   bouclierPorte,
   REACH_IDS,
   retirerLesUnites,
+  fixeeALaMain,
+  laisseUnObjet,
+  peutEtreTenu,
   mainLibrePour,
   isRation,
   objetsDeMetal,
@@ -916,6 +925,7 @@ import {
   tileSeenByFoe,
   makeLosMemo,
 } from './monde/lineOfSight';
+import { aPorteeDe } from './monde/exploreNav';
 import { ciblesDeLaVisee, gacherLaVisee } from './visee';
 import { etiquettesDesObjetsPortes, sourcePsyAuCombat, sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from '../engine/cover';
@@ -1259,6 +1269,7 @@ import type {
   PendingCasseDArme,
   QueueDuCoup,
   Suite,
+  TirDeclare,
 } from './pendings';
 import { causeDuProjectile, recompteurDuCoup } from './combat/compteDuCoupSuspendu';
 import {
@@ -4873,6 +4884,7 @@ function appliquerLaTouche(
   if (suite?.enchainement?.mode !== 'apresCoup') {
     gacherLaVisee(get().battle, attacker, 'action', get().catalogue); // LDB 14 l.61 ; CRB 036 l.175
     if (attacker.nextActionPenalty) attacker.nextActionPenalty = undefined; // pénalité de Maladresse consommée par ce Test
+    if (attacker.nextActionDR) attacker.nextActionDR = undefined; // CRB 036 l.88
   }
 
   if (weapon.type === 'melee' && !isInanimate(target)) engage(attacker, target); // Engagé symétrique sur toute attaque de mêlée (LDB 13 l.169-171) — jamais avec un objet INANIMÉ
@@ -5391,7 +5403,7 @@ export function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arm
   if (suivant && (suivant.evitePar?.includes(porteur.id) || (destin?.source === 'hit' && estLeCoupDe(suivant, porteur.id, auteurDeLaCause(destin.cause))))) return false;
   const ignoree = maladresseIgnoree(get, set, porteur);
   if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
-  if (estATirer(maladresse) && maladresse.tableau === 'oups' && maladresseAuPassage(get, set, porteur)) return false;
+  if (estATirer(maladresse) && maladresse.tableau === 'oups' && (maladresseAuPassage(get, set, porteur) || armeLacheeParMaladresse(get, set, porteur, arme))) return false;
   return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
 }
 
@@ -5404,6 +5416,22 @@ function maladresseAuPassage(get: Get, set: SetFn, porteur: Combatant): boolean 
   jouerSurChacun(get, set, [porteur], { kind: 'effet', effet: { type: 'ops', on: 'target', ops: subie.ops } }, subie.regle);
   set(touchActors(get()));
   checkBattleOver(get, set);
+  return true;
+}
+
+/** Sous le réglage `arme-lachee`, `porteur` lâche au sol l'arme `arme` de sa Maladresse (op `disarm`) ; `false` hors du
+ *  réglage, ou sans arme qui laisse un objet à ramasser (`laisseUnObjet`) ni que la main fixe (`fixeeALaMain`) : le Tableau
+ *  se tire. CRB 036 l.80 ; ADE II 02 l.738 */
+function armeLacheeParMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon): boolean {
+  const cat = get().catalogue;
+  if (regleActive('combat-maladresse', cat) !== 'arme-lachee') return false;
+  const sol = crochetDuSol(get, set);
+  const tenue = porteur.weapons.find((w) => w.uid !== undefined && w.uid === arme.uid);
+  if (!porteur.pos || !tenue || !laisseUnObjet(porteur, tenue) || fixeeALaMain(porteur, tenue, sol.resolveTrapping)) return false;
+  const faits = applyOps(porteur, [{ op: 'disarm' }], { ...contexteDeLOups(get().forgerUnId, cat), armeVisee: tenue, ...sol });
+  journaliser(get, set, faits, 'information', { actorId: porteur.id, entite: OUPS });
+  set(touchActors(get()));
+  bus.emit(EVT.SCENE_DIRTY);
   return true;
 }
 
@@ -5589,24 +5617,78 @@ function alliesAtRange(resolveTrapping: TrappingResolver, scene: Scene | null, b
   return (battle?.combatants ?? []).filter((x) => x.id !== c.id && campOf(x) === campOf(c) && !isOutOfAction(x, cat) && inFiringBand(resolveTrapping, scene, c, x, weapon, cat));
 }
 
+/** Pourquoi `c` ne fait pas de Tir rapide dans `battle`, `null` s'il le peut : hors d'état d'agir, son Action à venir déjà
+ *  prise, sans arme qui le permette (`armesDuTirRapide`) ; sous `attaqueAvantLeRound`, Engagé, ou son rang d'Initiative
+ *  passé par le tir d'un plus lent. Verdict UNIQUE de l'offre, du geste et de l'IA. LDB 11 l.103 ; CRB 021 l.254 */
+export function refusDuTirRapide(battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const etat = refusHorsDEtatDAgir(c, cat);
+  if (etat) return etat;
+  if (c.loseNextAction) return { motif: 'actionSpent' };
+  if (!armesDuTirRapide(c, cat).length) return { motif: 'tirRapideSansArme', qui: nomDe(c) };
+  if (!attaqueAvantLeRoundDe(c, cat)) return null;
+  if (isEngaged(c, battle.combatants, cat)) return { motif: 'alreadyEngaged' };
+  const rang = battle.order.indexOf(c.id);
+  return battle.order.slice(rang + 1).some((id) => refusAttaqueDuRound(garanti(inBattleId(battle, id), id, 'combattant de l’ordre'))) ? { motif: 'tirRapidePasse', qui: nomDe(c) } : null;
+}
+
+/** L'arme du Tir rapide de `tireur` sur `cible` : sous `attaqueAvantLeRound`, la première qui le permet et qui porte
+ *  jusque-là ; sinon celle qu'il tirerait. CRB 021 l.254 */
+export function armeDuTirRapide(get: Get, tireur: Combatant, cible: Combatant): Weapon {
+  const { battle, scene, campaignNarratif, catalogue: cat } = get();
+  const objetDe = objetDuNarratif(campaignNarratif, cat);
+  const tiree = (uid?: string): Weapon => firedWeapon(objetDe, scene, tireur, cible, uid, battle!.combatants, undefined, undefined, cat);
+  const armes = attaqueAvantLeRoundDe(tireur, cat) ? armesDuTirRapide(tireur, cat).map((w) => tiree(w.uid)) : [];
+  return armes.find((w) => inFiringBand(objetDe, scene, tireur, cible, w, cat)) ?? armes[0] ?? tiree();
+}
+
+/** Pourquoi le Tir rapide de `tireur` ne vise pas `cible`, `null` s'il le peut : hors de portée, masquée, ou hors du tir en
+ *  selle. LDB 13 l.114 ; AA 09 l.40 */
+function refusDeCibleDuTirRapide(get: Get, tireur: Combatant, cible: Combatant, voit: ReturnType<typeof makeLosMemo>['clear']): RaisonDuRefus | null {
+  const { battle, scene, campaignNarratif, catalogue: cat } = get();
+  const arme = armeDuTirRapide(get, tireur, cible);
+  if (arme.type !== 'distance') return { motif: 'tirArmeDeMelee', arme: dataLabel(arme.label) };
+  if (!inFiringBand(objetDuNarratif(campaignNarratif, cat), scene, tireur, cible, arme, cat)) return { motif: 'cibleHorsDePortee' };
+  if (scene && tireur.pos && cible.pos && !cibleDegagee(scene, tireur.pos, cible, voit, cat)) return { motif: 'ligneDeVueMasquee' };
+  return horsDuTirEnSelle(get(), battle!, tireur, cible, arme, cat) ? { motif: 'horsDuTirEnSelle', arme: dataLabel(arme.label) } : null;
+}
+
+/** Le Tir rapide que le joueur déclare de `tireurId` sur `cibleId`, à la pause du Round : sa fenêtre d'attaque, ou le refus
+ *  dit ; sous `attaqueAvantLeRound`, les tireurs de l'IA d'un rang plus haut tirent d'abord (`runPreemptShots`). Rend `true`
+ *  quand une fenêtre tient la main. LDB 11 l.97-103 ; CRB 021 l.254 */
+export function declarerLeTirRapide(get: Get, set: SetFn, tireurId: string, cibleId: string, rangJoue?: true): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  const tireur = garanti(inBattleId(battle, tireurId), tireurId, 'tireur');
+  const cible = inBattleId(battle, cibleId);
+  if (!cible || campOf(cible) === campOf(tireur) || isOutOfAction(cible, cat)) return false;
+  const refus = refusDuTirRapide(battle!, tireur, cat) ?? refusDeCibleDuTirRapide(get, tireur, cible, makeLosMemo(scene!, smokeOf(battle!), cat).clear);
+  if (refus) return (refuserGeste(get, set, refus), false);
+  if (!rangJoue && attaqueAvantLeRoundDe(tireur, cat)) return runPreemptShots(get, set, [], { tireurId, cibleId });
+  const { uid } = armeDuTirRapide(get, tireur, cible);
+  // LDB 14 l.61 : hors du tour du tireur, le tir est immobile.
+  return openAttackCascade(get, set, { attackerId: tireurId, targetId: cibleId, location: null, result: null, interrupt: true, tirImmobile: true, ...(attaqueAvantLeRoundDe(tireur, cat) ? { weaponUid: uid } : {}) }, 'Tir rapide', 'action/tirer');
+}
+
 /**
  * Tir rapide de l'IA, `LDB 11 l.97-103`. Boucle reprenable (#997) : suite `enchainement: 'tirRapide'`
- * (patron `runCleaveChain`), `faits` = tireurs déjà passés. Rend `true` quand un tir tient la main.
+ * (patron `runCleaveChain`), `faits` = tireurs déjà passés ; `pour`, le tir du joueur que cèdent les rangs plus hauts
+ * (`declarerLeTirRapide`). Rend `true` quand un tir tient la main.
  */
-export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boolean {
+export function runPreemptShots(get: Get, set: SetFn, faits: string[] = [], pour?: TirDeclare): boolean {
   const battle = get().battle;
   if (!battle || battle.over) return false;
   // LDB 17 l.29-32 ; #4860
   if (get().pendingFateSave) {
-    set({ battle: { ...battle, tirsRapidesSuspendus: faits } });
+    if (!pour) set({ battle: { ...battle, tirsRapidesSuspendus: faits } });
     return true;
   }
   if (faits.length && checkBattleOver(get, set)) return false;
   const cat = get().catalogue;
   const niveauDuTirRapide = (c: Combatant) => garanti(tirRapideDe(c, cat), c.id, 'Tir rapide').level;
+  const rang = (c: Pick<Combatant, 'id'>) => battle.order.indexOf(c.id);
   const shooters = battle.combatants
-    .filter((s) => !faits.includes(s.id) && aiDriven(get(), s) && canPreemptRanged(s, cat) && canTakeAction(s, cat) && !s.loseNextAction && !isOutOfAction(s, cat) && !!s.pos)
-    .sort((a, b) => niveauDuTirRapide(b) - niveauDuTirRapide(a)); // LDB 11 l.103
+    .filter((s) => !faits.includes(s.id) && aiDriven(get(), s) && !refusDuTirRapide(battle, s, cat) && !!s.pos && (!pour || rang(s) < rang({ id: pour.tireurId })))
+    .sort((a, b) => (attaqueAvantLeRoundDe(a, cat) && attaqueAvantLeRoundDe(b, cat) ? rang(a) - rang(b) // CRB 021 l.254
+      : niveauDuTirRapide(b) - niveauDuTirRapide(a))); // LDB 11 l.103
   const scene = get().scene!;
   const voit = makeLosMemo(scene, smokeOf(battle), get().catalogue).clear;
   let vus = faits;
@@ -5616,41 +5698,46 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     // point visé `pointVise` que vise aussi `resolveAttack`) AVANT le gate : un candidat masqué ne consomme aucun Test.
     const t0 = battle.combatants
       .filter((f) => campOf(f) !== campOf(shooter) && !isOutOfAction(f, get().catalogue) && !!f.pos)
-      .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, f, undefined, battle.combatants, undefined, undefined, get().catalogue) }))
-      .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, x.f, x.weapon, get().catalogue)
-        && !horsDuTirEnSelle(get(), battle, shooter, x.f, x.weapon, cat)) // AA 09 l.40
-      .sort((a, b) => distanceDeCombat(get().scene, shooter, a.f, get().catalogue) - distanceDeCombat(get().scene, shooter, b.f, get().catalogue))
-      .find((x) => cibleDegagee(scene, shooter.pos!, x.f, voit, get().catalogue))?.f;
+      .sort((a, b) => distanceDeCombat(get().scene, shooter, a, get().catalogue) - distanceDeCombat(get().scene, shooter, b, get().catalogue))
+      .find((f) => !refusDeCibleDuTirRapide(get, shooter, f, voit));
     if (!t0) continue;
-    const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, t0, undefined, battle.combatants, undefined, undefined, get().catalogue);
-    const main = attackHandGate(shooter, weapon.uid);
-    if (!main) return jouerLeTirRapide(get, set, shooter, t0, vus);
-    testerLaMain(get, set, shooter, main, { mode: 'tirRapide', cibleId: t0.id, faits: vus });
+    const main = attackHandGate(shooter, armeDuTirRapide(get, shooter, t0).uid);
+    if (!main) return jouerLeTirRapide(get, set, shooter, t0, vus, pour);
+    testerLaMain(get, set, shooter, main, { mode: 'tirRapide', cibleId: t0.id, faits: vus, ...(pour ? { pour } : {}) });
     return true;
   }
+  if (pour) return declarerLeTirRapide(get, set, pour.tireurId, pour.cibleId, true);
   ouvrirLeRound(get, set);
   return false;
 }
 
+/** Les armes que `c` peut choisir pour le coup `pa` : celles du Tir rapide (`armesDuTirRapide`), sinon toutes celles qu'il
+ *  tient. LDB 11 l.103 ; CRB 021 l.254 */
+export const armesDuCoup = (c: Combatant, pa: Pick<PendingAttack, 'interrupt'>, cat: Catalogue): Weapon[] =>
+  (pa.interrupt ? armesDuTirRapide(c, cat) : c.weapons).filter((w) => !isUnarmed(w) && !!w.uid);
+
 /** Le Tir rapide de `tireur` sur `cible`, son Test de main passé ou sans objet ; `faits`, les tireurs déjà passés, lui
  *  compris. Rend `true` quand le tir, ou le suivant, tient la main. LDB 11 l.97-103 */
-function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combatant, faits: string[]): boolean {
-  const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, tireur, cible, undefined, get().battle!.combatants, undefined, undefined, get().catalogue);
+function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combatant, faits: string[], pour?: TirDeclare): boolean {
+  const weapon = armeDuTirRapide(get, tireur, cible);
   payerLeTirRapide(get, set, tireur);
   bus.emit(EVT.SCENE_DIRTY);
-  const suite: SuiteDeCoup = { enchainement: { mode: 'tirRapide', faits } };
+  const suite: SuiteDeCoup = { enchainement: { mode: 'tirRapide', faits, ...(pour ? { pour } : {}) } };
   if (maybeOpenDefense(get, set, tireur, cible, weapon, suite)) return true;
   const r = resolveAttack(get, tireur, cible, weapon);
-  if (!r) return runPreemptShots(get, set, faits);
+  if (!r) return runPreemptShots(get, set, faits, pour);
   return applyAttackResult(get, set, tireur, r.victim ?? cible, r.weapon, r.res, { suite }) === MAIN_RENDUE;
 }
 
 /** Le prix d'un Tir rapide, payé AVANT le coup : l'op `loseTurn` du talent sur `tireur`, dont le fait entre au journal
- *  avant le résultat. LDB 11 l.103 */
+ *  avant le résultat ; sous `attaqueAvantLeRound`, l'Action seule et l'unique attaque du Round (`refusAttaqueDuRound`).
+ *  LDB 11 l.103 ; CRB 021 l.254 */
 export function payerLeTirRapide(get: Get, set: SetFn, tireur: Combatant): void {
   const { catalogue } = get();
   const source = garanti(tirRapideDe(tireur, catalogue), tireur.id, 'Tir rapide').source;
-  const faits = applyOps(tireur, [{ op: 'loseTurn', cause: 'prise' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue, source });
+  const unique = attaqueAvantLeRoundDe(tireur, catalogue);
+  if (unique) tireur.freeAttacksThisRound = { ...tireur.freeAttacksThisRound, [TIR_RAPIDE]: 1 };
+  const faits = applyOps(tireur, [{ op: 'loseTurn', cause: 'prise', ...(unique ? { what: 'action' as const } : {}) }], { idNeuf: get().forgerUnId, auteurId: null, catalogue, source });
   journaliser(get, set, faits, 'tir', { actorId: tireur.id });
 }
 
@@ -5845,13 +5932,13 @@ function salveDeLOups(c: Combatant, weapon: Weapon, exposes: readonly Combatant[
 
 /** Les dés que la Maladresse `m` demande encore, dans l'ordre : ceux de son tirage et de l'arme (`desDOups`), puis, la
  *  rangée connue, la jambe tordue (LDB 14 l.29), l'allié touché parmi plusieurs (LDB 14 l.30) et la Localisation de
- *  chaque touche d'une Salve (AA 10 l.275-276 ; LDB 13 l.133). */
+ *  chaque touche d'une Salve (AA 10 l.275-276 ; LDB 13 l.133), et les dés des effets de la jambe (CRB 036 l.91). */
 function desDeLaMaladresse(s: Jeu, c: Combatant, weapon: Weapon, m: Maladresse, des: ReadonlyMap<string, number>, cat: Catalogue): DemandeDeCasse[] {
   const premiers = desDOups(c, weapon, m, des, cat);
   if (premiers.length) return premiers;
   const r = garanti(oupsTire(m, des, cat), c.id, 'tirage de la Maladresse');
   const suite: DemandeDeCasse[] = [];
-  if (r.kind === 'trauma') suite.push({ cle: CLE_JAMBE, libelle: tr('step.localisation'), lecture: { kind: 'table', tableId: TABLE_DE_LA_JAMBE } });
+  if (r.kind === 'trauma') suite.push({ cle: CLE_JAMBE, libelle: tr('step.localisation'), lecture: { kind: 'table', tableId: TABLE_DE_LA_JAMBE } }, ...demandesDeDes(r.ops ?? [], c, contexteDeLOups(() => 'prevision', cat)).map((d) => ({ ...d, lecture: { kind: 'rang' } as const })));
   const exposes = exposesDeLOups(s, c, weapon, r, cat);
   if (r.kind === 'hitAlly' && exposes.length > 1) suite.push({ cle: CLE_ALLIE, spec: { n: 1, sides: exposes.length }, libelle: tr('step.allieTouche', { allies: exposes.map((x, i) => `${i + 1} : ${nomDe(x)}`).join(', ') }), lecture: { kind: 'rang' } });
   const salve = r.kind === 'misfire' ? salveDeLOups(c, weapon, exposes, des, cat) : null;
@@ -5925,11 +6012,15 @@ function faitsPrevusDeLOups(s: Jeu, step: CascadeStep, cat: Catalogue): Applique
   return [...faits.map((f) => entreeDeFait(c, f)), ...sansReactionAuxEtats(() => oupsSansDe(copie.c, copie.weapon, r, copie.exposes, cat))];
 }
 
+/** Le contexte des ops d'une Maladresse, que nul n'inflige. LDB 14 l.21-30 ; CRB 036 l.82-92 */
+const contexteDeLOups = (idNeuf: OpsCtx['idNeuf'], catalogue: Catalogue): Pick<OpsCtx, 'idNeuf' | 'auteurId' | 'source' | 'catalogue'> =>
+  ({ idNeuf, auteurId: null, catalogue, source: OUPS });
+
 /** La règle d'une Maladresse, cause du Mouvement ou de l'Action qu'elle fait perdre. LDB 14 l.27-28 */
 const OUPS = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
 
 /**
- * Applique l'effet du Tableau des Oups ! au combattant `c` (mute + journalise). LDB 14 l.21-30.
+ * Applique l'effet du Tableau des Oups ! au combattant `c` (mute + journalise). LDB 14 l.21-30 ; CRB 036 l.82-92.
  *
  * POINT D'APPLICATION (#1508 T3b-4) : tant qu'un dé de sa grappe reste à jeter
  * (`desDeLaMaladresse`), RIEN n'est appliqué : l'étape s'ouvre
@@ -5959,15 +6050,18 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       break;
     case 'actionPenalty':
       c.nextActionPenalty = r.mod;
+      c.nextActionDR = r.dr;
       break;
     case 'loseMovement':
     case 'loseAction':
-      log.push(...applyOps(c, [{ op: 'loseTurn', what: r.kind === 'loseMovement' ? 'movement' : 'action' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue, source: OUPS }));
+      log.push(...applyOps(c, [{ op: 'loseTurn', what: r.kind === 'loseMovement' ? 'movement' : 'action' }], contexteDeLOups(get().forgerUnId, catalogue)));
       break;
     case 'trauma': {
-      c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
       const leg = lieuTire(TABLE_DE_LA_JAMBE, des.get(CLE_JAMBE), catalogue); // LDB 14 l.29
-      log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonus(effectiveChar(c, 'endurance', catalogue)), leg, catalogue)]));
+      const critiqueId = r.ops && ouvrirLeCritique(c, r.id, jeuDeCritique(false, catalogue)); // CRB 036 l.91
+      if (!critiqueId) c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
+      if (r.ops) log.push(...applyOps(c, r.ops, { ...contexteDeLOups(get().forgerUnId, catalogue), location: leg, des, critiqueId }), ...cloreLeCritique(c, critiqueId, catalogue));
+      else log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonus(effectiveChar(c, 'endurance', catalogue)), leg, catalogue)]));
       break;
     }
     case 'hitAlly': {
@@ -6435,7 +6529,7 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
     }
     case 'tirRapide': {
       const cible = inBattleId(garanti(get().battle, acteur.id, 'combat du Tir rapide'), coup.cibleId);
-      jouerFlowEntier((passe && cible ? jouerLeTirRapide(get, set, acteur, cible, coup.faits) : runPreemptShots(get, set, coup.faits)) ? MAIN_RENDUE : undefined);
+      jouerFlowEntier((passe && cible ? jouerLeTirRapide(get, set, acteur, cible, coup.faits, coup.pour) : runPreemptShots(get, set, coup.faits, coup.pour)) ? MAIN_RENDUE : undefined);
       return;
     }
     case 'secondeFrappe': {
@@ -6911,7 +7005,7 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
     case 'auto':
       if (weapon.type === 'melee') suspendu = autoCleave(get, set, attacker, target, touche, restitution);
       break;
-    case 'tirRapide': suspendu = runPreemptShots(get, set, enchainement.faits); break; // la boucle des tireurs reprend (#997)
+    case 'tirRapide': suspendu = runPreemptShots(get, set, enchainement.faits, enchainement.pour); break; // la boucle des tireurs reprend (#997)
     case 'aucun': break; // le site d'origine a tranché : aucun balayage ne suit ce coup
     case 'apresCoup': suspendu = jouerLApresCoup(get, set, enchainement.queue); break; // LDB 10 l.1037 ; LDB 85 l.71
     case 'subie': suspendu = poursuivreLaSerie(get, set) === MAIN_RENDUE; break; // MDG 15 l.145, l.149
@@ -10690,10 +10784,11 @@ function typeDuSouffleDuSort(caster: Combatant, spell: Pick<SortJoue, 'breathTyp
 }
 
 /** L'attaque de Souffle que délivre le Sort `spell` : la manœuvre Souffle de son Type, à ses mesures et à ses Dégâts.
- *  LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.441-453 ; CRB 074 l.33 */
+ *  LDB 46 l.101 ; LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.441-453 ; CRB 074 l.33 */
 function souffleDuSort(caster: Combatant, spell: Pick<SortJoue, 'breathType' | 'damagePerSL'>, souffle: SouffleDuSort, drs: DrsDuCtx, cat: Catalogue): { type?: string; def: ManoeuvreComposee; indice: number } {
   const { type, ligne } = typeDuSouffleDuSort(caster, spell, souffle, cat);
   const composee = souffleDuType(garanti(entreeDe('maneuvers', 'souffle', cat), 'souffle', 'manœuvre du Trait Souffle'), type, undefined, cat);
+  const effects = composee.effects.map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' ? { ...n, effet: { ...n.effet, ops: n.effet.ops.map((o) => (o.op === 'wounds' ? { ...o, perSL: undefined } : o)) } } : n)) }));
   const mesure = (f: FormuleSansTirage): number => valeurSansTirage(f, caster, cat);
   const sansDegats = ligne !== undefined && ligne.degats === undefined;
   const { defense, ...sansDefense } = composee;
@@ -10706,7 +10801,7 @@ function souffleDuSort(caster: Combatant, spell: Pick<SortJoue, 'breathType' | '
       ...(souffle.portee !== undefined ? { range: { plus: mesure(souffle.portee) } } : {}),
       ...(souffle.rayon !== undefined ? { blast: { plus: mesure(souffle.rayon) } } : {}),
       ...(souffle.fumee !== undefined ? { roundsDeFumee: mesure(souffle.fumee) } : {}),
-      ...(sansDegats ? { effects: [] } : {}),
+      effects: sansDegats ? [] : effects,
     },
   };
 }
@@ -13684,7 +13779,25 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   // Sélection de loadout (avant de bâtir l'entrée IA) : dégaine l'arme à distance hors de portée de mêlée,
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).
   aiSelectLoadout(get, set, moi, get().battle!);
+  const arme = armeAReprendre(get, moi);
+  if (arme) {
+    const avant = etatDuGeste(get, moi);
+    jouerSousLePiloteIA(get, moi, (a) => a.ramasserLObjet(arme.decorId, arme.uid));
+    if (!rienNaBouge(get, moi, avant)) return poursuivreLeTour(get, set, moi);
+  }
   deciderLeTour(get, set, moi);
+}
+
+/** L'arme au sol, à portée de main, que l'IA reprend de l'Action de `c` : elle ne lui reste que les Mains nues, et une main
+ *  libre peut la tenir (`mainLibrePour`). CRB 036 l.80 */
+function armeAReprendre(get: Get, c: Combatant): { decorId: string; uid: string } | undefined {
+  const { scene, battle, objetsAuSol, catalogue } = get();
+  if (!scene || !c.pos || battle!.acted || !canTakeAction(c, catalogue) || !c.weapons.every(isUnarmed)) return undefined;
+  for (const ent of scene.entities) {
+    const objet = objetsAuSol[ent.id]?.[0];
+    if (objet && peutEtreTenu(objet, catalogue) && aPorteeDe(scene, c.pos, ent, catalogue) && mainLibrePour(c, objet, catalogue)) return { decorId: ent.id, uid: objet.uid };
+  }
+  return undefined;
 }
 
 /** Les décisions dont l'Action se remplace par l'entrée en Frénésie : la frappe et l'approche, hors fuite. Amendement du
@@ -15048,6 +15161,6 @@ export const TABLES = {
   apresToucheDeManoeuvre: jouerLApresToucheDeManoeuvre,
   politiquesDeGarde: {
     /** CRB 021 l.17 */
-    tableDIncantationImparfaite: plusBas,
+    tableDIncantationImparfaite: (get, etape, resultats) => plusBas(get, etape, resultats),
   } satisfies PartDeTable<'politiquesDeGarde', readonly ['tableDIncantationImparfaite']>,
 } satisfies FragmentDeTables;

@@ -86,7 +86,9 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
       expect(step.meta?.opposed?.aT).toBeTruthy(); // jet d'attaquant CT FIGÉ (opposition RAW)
       expect(step.meta?.defenseDeManoeuvre?.def.label).toBe('Souffle (Feu)');
       // LDB 85 l.324 : le défenseur lit la règle du Type dans l'enjeu.
-      expect(resolveStake(step.stake!).text).toContain(`PA ignorées, puis État ${findConditionById('en-flammes')!.label}`);
+      const enjeu = resolveStake(step.stake!).text;
+      expect(enjeu).toContain('ignorant les PA');
+      expect(enjeu).toContain(findConditionById('en-flammes')!.label);
       expect(['heros']).toContain(banc.getState().battle!.combatants.find((c) => c.id === step.actorId)!.kind);
     }
     // Les effets restent différés à la validation de chaque étape (non appliqués à ce stade).
@@ -154,12 +156,12 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     const { h1, ...pose } = setup();
     const E = reluDans(banc.getState, pose.E);
     E.pos = { x: 5, y: 10 }; E.traits = []; h1.traits = [{ id: 'souffle', value: 1 }]; poserLElan(h1, 2);
-    E.characteristics.agilite = 1; E.characteristics.endurance = 99; // BE 9 ≥ Indice 1
+    E.characteristics.endurance = 99; projeterLesEtats(E, [{ id: 'surpris', value: 1 }]); // sans défense : Indice 1 + DR 1 < BE 9
     if (forme) E.bodyShape = forme;
     E.wounds = blessuresDeBase(50, 50, E);
     const a = creatureAttacks(h1.traits).find((x) => x.kind === 'souffle')!;
     const before = E.wounds.current;
-    resolveManeuver(banc.getState, banc.setState, h1, a.def, a.indice, { roll: 10, target: 85, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, a.avantage);
+    resolveManeuver(banc.getState, banc.setState, h1, a.def, a.indice, { roll: 80, target: 85, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, a.avantage);
     expect(before - reluDans(banc.getState, E).wounds.current).toBe(perte);
   });
 });

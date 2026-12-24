@@ -1153,7 +1153,7 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'movement' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
 type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace'> & { psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
@@ -1172,9 +1172,9 @@ function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: C
     && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
 }
 
-/** L'effet `e` porte-t-il sur le Test `ctx` (`porteeDuTestMod`). */
+/** L'effet `e` porte-t-il sur le Test `ctx` (`porteeDuTestMod`), le déplacement compris (`testModMovementOnly`) ? LDB 16 l.35 ; CRB 036 l.91 */
 const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolean =>
-  porteeDuTestMod({ contexte: e.testModContexte, saufContexte: e.testModSaufContexte, menace: e.testModMenace as MenaceId | undefined, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
+  (!e.testModMovementOnly || impliqueDeplacement(ctx, cat)) && porteeDuTestMod({ contexte: e.testModContexte, saufContexte: e.testModSaufContexte, menace: e.testModMenace as MenaceId | undefined, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
 
 /** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
  *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
@@ -1423,7 +1423,7 @@ export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: st
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
-function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
+function impliqueDeplacement(ctx: Pick<EtatTestCtx, 'skill' | 'movement'>, cat: Catalogue): boolean {
   return !!ctx.movement || isMovementSkill(ctx.skill, cat);
 }
 
@@ -1442,9 +1442,9 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
   return !op.diseases || op.diseases.some((id) => id === ctx.disease);
 }
 
-/** Ce qu'un effet actif qualifié par Caractéristique lit du Test : la main et le déplacement, que filtrent `testModHand` et
- *  `testModMovementOnly`, et sa portée (`porteeDuTestMod`). */
-type ContexteDuTestDeCarac = { deuxMains?: boolean; weaponHand?: Main; movement?: boolean } & PorteeDuTest;
+/** Ce qu'un effet actif qualifié par Caractéristique lit du Test : la main, que filtre `testModHand`, et ce que lit
+ *  `effetDuTest`. */
+type ContexteDuTestDeCarac = { deuxMains?: boolean; weaponHand?: Main; } & PorteeDuTest;
 
 /** Les `testMod` actifs qualifiés par la Caractéristique `ck` (#193), lus par `testValue`, `combatValue` et
  *  `defenseValue`, sous le contexte `ctx` du Test. */
@@ -1456,7 +1456,7 @@ export function activeCharTestModParts(c: Combatant, ck: import('./types').CharK
 function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac, cat: Catalogue): ActiveEffect[] {
   return effetsAgissants(c).filter((e) => (e.testModChar === ck || (e.testModChar == null && e.testModHand != null && e.testModDR != null))
     && (e.testModHand == null || e.testModHand === ctx.weaponHand || (ctx.deuxMains && e.testModChar == null))
-    && (!e.testModMovementOnly || !!ctx.movement) && effetDuTest(e, ctx, cat));
+    && effetDuTest(e, ctx, cat));
 }
 
 /**

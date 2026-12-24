@@ -19,6 +19,15 @@
       "when": {
         "coeur": "5e"
       },
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 165,
+        "note": "Oops! Table, CRB 036 l.82-92"
+      },
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
       "incidentDeTir": {
         "jets": [
           99,
@@ -57,7 +66,108 @@
             }
           ]
         }
-      }
+      },
+      "entries": [
+        {
+          "id": "crb-oups-1",
+          "min": 1,
+          "max": 2,
+          "kind": "selfWound",
+          "label": "You catch a part of your anatomy (we recommend you play this for laughs) — lose 1 Wound, ignoring Toughness Bonus or Armour Points.",
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 165,
+            "note": "CRB 036 l.86"
+          }
+        },
+        {
+          "id": "crb-oups-3",
+          "min": 3,
+          "max": 4,
+          "kind": "weaponDamageActLast",
+          "label": "Your melee weapon jars badly, or ranged weapon malfunctions or slightly breaks — your weapon suffers 1 Damage. Next Round, you will act last regardless of Combat Initiative order, Talents, or special rules as you recover (see page 161).",
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 165,
+            "note": "CRB 036 l.87"
+          }
+        },
+        {
+          "id": "crb-oups-5",
+          "min": 5,
+          "max": 6,
+          "kind": "actionPenalty",
+          "dr": -1,
+          "label": "Your manoeuvre was misjudged, leaving you out of position, or you lose grip of a ranged weapon. Next Round, your Action suffers a penalty of -1 SL.",
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 165,
+            "note": "CRB 036 l.88"
+          }
+        },
+        {
+          "id": "crb-oups-7",
+          "min": 7,
+          "max": 7,
+          "kind": "loseMovement",
+          "label": "You stumble badly, finding it hard to right yourself. Lose your next Move.",
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 165,
+            "note": "CRB 036 l.89"
+          }
+        },
+        {
+          "id": "crb-oups-8",
+          "min": 8,
+          "max": 8,
+          "kind": "loseAction",
+          "label": "You mishandle your weapon, or you drop your ammunition. Miss your next Action.",
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 165,
+            "note": "CRB 036 l.90"
+          }
+        },
+        {
+          "id": "crb-oups-9",
+          "min": 9,
+          "max": 9,
+          "kind": "trauma",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": -1,
+              "unite": "dr",
+              "movementOnly": true,
+              "durationRounds": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              }
+            }
+          ],
+          "label": "You overextend yourself or stumble and twist your ankle. Suffer -1 SL when using one of your legs (randomly determined) for 1d10 Rounds. This counts as a Critical Wound.",
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 165,
+            "note": "CRB 036 l.91"
+          }
+        },
+        {
+          "id": "crb-oups-10",
+          "min": 10,
+          "max": 10,
+          "kind": "hitAlly",
+          "label": "You completely mess up, hitting 1 random ally in range using your rolled units die to determine the SL of the hit. If that is not possible, you somehow hit yourself in the face and gain a Stunned Condition (see page 186).",
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 165,
+            "note": "CRB 036 l.92"
+          }
+        }
+      ]
     }
   ],
   "entries": [
