@@ -512,13 +512,14 @@ export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignV
   if (vessel.wounds) hull.wounds = blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat);
 }
 
-/** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 */
-export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'reparationTemporaire'>, cat: Catalogue): void {
+/** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 ; SYL 09 l.137 */
+export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'reparationTemporaire' | 'etatsJusquAuNettoyage'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;
   const portee = hasCondition(hull, REPARATION_TEMPORAIRE, cat);
   if (!vessel.reparationTemporaire && portee) retirerLEtat(hull, REPARATION_TEMPORAIRE, 'tous', cat);
   else if (vessel.reparationTemporaire && !portee) poserLEtat(hull, REPARATION_TEMPORAIRE, 1, cat);
+  for (const etat of vessel.etatsJusquAuNettoyage ?? []) if (!hasCondition(hull, etat, cat)) poserLEtat(hull, etat, 1, cat, { auteur: null });
 }
 
 const REPARATION_TEMPORAIRE = 'reparation-temporaire';
@@ -611,12 +612,12 @@ export function setVesselHull(get: Get, set: Set, current: number, max: number):
   if (plan && coque) set({ travelPlan: { ...plan, vehicle: { ...coque, wounds: blessuresPosees(coque, max, reste, get().catalogue) } } });
 }
 
-/** Inflige `amount` Dégâts à la coque de TRAJET (`hull`, `travelPlan.vehicle`) et PERSISTE aussitôt sur
+/** Inflige `amount` Dégâts, `reduits` ou non par BE et PA, à la coque de TRAJET (`hull`, `travelPlan.vehicle`) et PERSISTE aussitôt sur
  *  `vessel.wounds` (#296) — UNE écriture, jamais un `damageHull` orphelin de sa persistance (c'était le
  *  double chemin : certains sites persistaient au coup par coup, d'autres seulement en fin de jour, la
  *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). */
-export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: Pick<OpsCtx, 'label' | 'source'>): EntreeDuJournal[] {
-  const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId });
+export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: Pick<OpsCtx, 'label' | 'source'>, reduits = false): EntreeDuJournal[] {
+  const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId }, reduits);
   const plan = get().travelPlan;
   if (plan) set({ travelPlan: { ...plan } }); // bump de référence : la mutation en place de `hull` doit se voir
   persistHullWounds(get, set);

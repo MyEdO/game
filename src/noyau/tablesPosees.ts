@@ -41,6 +41,7 @@ import type * as combatFlow from './combatFlow';
 import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as ventVariable from './ventVariable';
 import type * as maladiesALaPorte from './maladiesALaPorte';
+import type * as noyade from './noyade';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as combatArea from './combatArea';
@@ -127,6 +128,7 @@ export type GenreDEtape =
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
   | (typeof ventVariable.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
+  | (typeof noyade.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]

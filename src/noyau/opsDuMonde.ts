@@ -133,6 +133,7 @@ import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
 import { rangeeDeRencontreDuJour } from './rencontresDeVoyage';
 import { changerLesEtapes, trajetDEtape, voyageursDuHeros, type TrajetDEtape } from './voyageursDuTrajet';
+import { seNoyer } from './noyade';
 import { aCoule, subirLePeril } from './riverVoyageFlow';
 import { prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
 import { garanti } from '../lib/garanti';
@@ -283,6 +284,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   testDExposition: {
     refus: (s) => (trajetTerrestre(s)?.stage ? null : { motif: 'horsDEtape' }),
     jouer: (get, set, _o, ctx) => ouvrirLeTestDExposition(get, set, ctx.heros()),
+  },
+  noyade: {
+    refus: (s) => (s.battle ? { motif: 'batailleEnCours' } : null),
+    jouer: (get, set, _o, ctx) => seNoyer(get, set, ctx.heros()),
   },
 };
 

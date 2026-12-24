@@ -42516,10 +42516,10 @@
     }
   },
   {
-    "id": "waldenloaf",
+    "id": "miche-de-walden",
     "type": "trappings",
-    "label": "Waldenloaf",
-    "accord": "masculin",
+    "label": "Miche de Walden",
+    "accord": "feminin",
     "categorie": "trapping",
     "subType": {
       "id": "nourriture-boisson-et-hebergement"
@@ -42633,9 +42633,9 @@
     "type": "trappings",
     "label": "Pieu de catéchiste",
     "accord": "masculin",
-    "categorie": "melee",
+    "categorie": "ammunition",
     "subType": {
-      "id": "base"
+      "id": "arbalete"
     },
     "enc": 0,
     "availability": "commune",
@@ -42644,13 +42644,13 @@
       "silver": 2,
       "brass": 0
     },
-    "reach": "Très courte",
+    "reach": null,
+    "ammoRangeMod": {
+      "mult": 0.25
+    },
     "loc": null,
     "pa": null,
-    "damage": {
-      "plusBF": true,
-      "flat": 0
-    },
+    "damage": null,
     "qualities": [
       {
         "id": "empaleuse"
@@ -42677,14 +42677,7 @@
       "book": "sylvania",
       "page": 40,
       "note": "SYL 19 l.78"
-    },
-    "shape": {
-      "id": "dague"
-    },
-    "rangement": {
-      "id": "ceinture_g"
-    },
-    "maison": "Allonge imprimée « Quarter Weapon », inconnue des livres : la plus courte ; Dégâts « - » : le Bonus de Force seul."
+    }
   },
   {
     "id": "chair-humaine",

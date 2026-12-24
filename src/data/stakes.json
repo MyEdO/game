@@ -4802,23 +4802,6 @@
     }
   },
   {
-    "id": "etape-rencontre-mains-spectrales",
-    "type": "stakes",
-    "label": "Lumière des profondeurs — se dégager",
-    "cascade": "voyage",
-    "template": "Réussi : le Personnage s’arrache à l’étreinte et remonte à bord. Échec : il reste sous l’eau, un Round de souffle en moins.",
-    "form": "descripteur",
-    "rule": {
-      "id": "rencontres-de-voyage",
-      "type": "regle"
-    },
-    "source": {
-      "book": "sylvania",
-      "page": 23,
-      "note": "SYL 09 l.145"
-    }
-  },
-  {
     "id": "etape-rencontre-sylvanie-lumiere-des-profondeurs",
     "type": "stakes",
     "label": "Lumière des profondeurs — rester à bord",
