@@ -99,6 +99,7 @@ import {
   spellSightOf,
   castZoneSpell,
   castCommitZone,
+  ancreDuLanceur,
   resoudreLeSortDeZone,
   contreSortAttendu,
   hoteDIncantation,
@@ -3441,7 +3442,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           resoudreLeSortDeZone(get, set, pc, caster, spell, lance, []);
           return;
         }
-        const centre = ancreDeLaZdE(spell) === 'caster' ? caster.pos : aiDriven(get(), caster) ? pc.zone.autoCenter : undefined;
+        const centre = ancreDeLaZdE(spell) === 'caster' ? ancreDuLanceur(spell, caster.pos) : aiDriven(get(), caster) ? pc.zone.autoCenter : undefined;
         if (centre && get().battle) castCommitZone(get, set, centre);
         else get().jetRegler('incantation', 'carte', 'zone');
         return;

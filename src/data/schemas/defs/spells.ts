@@ -115,7 +115,8 @@ const champs = {
   isRitual: z.boolean().optional(),
   /** VDM 02 l.377-393 */
   ritual: ritualSchema.optional(),
-  family: z.enum(['mineure', 'arcane', 'invocation', 'beni', 'chaos']),
+  /** `runique` : DPG 34 l.441-443 */
+  family: enumNomme({ mineure: 'Magie mineure', arcane: 'Magie des Arcanes', invocation: 'Miracle', beni: 'Bénédiction', chaos: 'Magie du Chaos', runique: 'Rune' }),
   cn: z.number().nullable(),
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),
@@ -177,7 +178,7 @@ const doc = document(
       label: 'Rubriques de Rituel',
       hint: 'Rubriques qu’un Rituel imprime en plus d’un Sort : Type, Domaines, PX d’apprentissage, Composants, Conditions, Sacrifices, Conséquences — plus le NI porté par la cible et la Difficulté réduite pour certains Domaines',
     },
-    family: { label: 'Famille de sort', hint: 'Mineure/Arcane/Invocation/Béni/Chaos — discriminant de logique' },
+    family: { label: 'Famille de sort', hint: 'Mineure/Arcane/Invocation/Béni/Chaos/Runique — discriminant de logique' },
     cn: { label: 'Niveau d’Incantation' },
     range: { label: 'Portée' },
     target: { label: 'Cible' },

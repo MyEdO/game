@@ -149,7 +149,7 @@ import { porteurParId, possessionEnJeu } from './monde/combatants';
 import { laBeteHorsRencontre } from './monde/spawn';
 import { maxBy } from '../engine/pick';
 import { rollLine, type RollLineParts } from './ligneDeJet';
-import { buildWeapon, objetsAPrix } from '../engine/items';
+import { buildWeapon, objetsAPrix, sertLeMetier } from '../engine/items';
 import { cleDuTravail, reparationParUnHeros } from '../engine/repair';
 import { easeDifficulty } from '../engine/tests';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -225,7 +225,6 @@ import {
   metiersAppris,
   ouvrageDArtisanat,
   orderBlockOf,
-  sertLeMetier,
   statusIncome,
   statusIncomeMax,
   objetsIntrouvables,

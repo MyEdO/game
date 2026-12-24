@@ -802,7 +802,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'charMod': return `${[t(o.mod >= 0 ? 'codex.op.modificateur.gagneEn' : 'codex.op.modificateur.subitEn', { mod: avecSigne(o.mod), nom: CHAR_LABELS[o.characteristic] }), plancher(o)].filter(Boolean).join(', ')}${pendant(o, cat)}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
     case 'ap': {
       const { perte, n } = gainOuPerte(o.amount, cat);
-      const pa = o.loc ? t(perte ? 'codex.op.pa.localisation.perd' : 'codex.op.pa.localisation', { n, loc: HIT_LOCATION_LABELS[o.loc] }) : t(perte ? 'codex.op.pa.perd' : 'codex.op.pa', { n });
+      const pa = o.surLArmure ? t('codex.op.pa.surLArmure', { n }) : o.loc ? t(perte ? 'codex.op.pa.localisation.perd' : 'codex.op.pa.localisation', { n, loc: HIT_LOCATION_LABELS[o.loc] }) : t(perte ? 'codex.op.pa.perd' : 'codex.op.pa', { n });
       return (o.attackType ? `${pa}${t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) })}` : pa) + echeance(o, cat);
     }
     case 'corruption': {
@@ -846,6 +846,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         });
       }
       if (o.durationHours !== undefined) return t(o.illimite ? 'codex.op.jetonDInversion.pendant.illimite' : 'codex.op.jetonDInversion.pendant', { quoi, contexte, duree: pendant(o, cat) });
+      if (o.de !== undefined) return t('codex.op.deCompte', { de: String(o.de).padStart(2, '0'), quoi, contexte }) + pendant(o, cat);
       return t(o.illimite ? 'codex.op.jetonDInversion.illimite' : 'codex.op.jetonDInversion', { quoi, contexte });
     }
     case 'grantTrait': return t(o.sAjoute ? 'codex.op.octroiDeTrait.plus' : 'codex.op.octroiDeTrait', { trait: traitOctroyeLisible(o, humanizeFormula, cat), duree: pendant(o, cat) });

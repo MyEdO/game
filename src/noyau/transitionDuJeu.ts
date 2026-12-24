@@ -99,7 +99,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   if (ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
   const { battle, possessions, scene, partyPos } = s;
   const cat = catalogueDu(s);
-  const poses = objetsPoses(scene, s.objetsAuSol);
+  const poses = objetsPoses(scene, s.objetsAuSol, cat);
   const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s)];
   const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
     const projetes = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);

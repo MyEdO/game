@@ -23,6 +23,7 @@ import { type DiceSpec, totalDuDe } from './dice';
 import { getTestPolicy } from './testPolicy';
 import { bonus, caracDeProfil, effectiveChar, effectiveArmourAt } from './characteristics';
 import { hitLocationByShape } from './localisationDuCoup';
+import { armourPhysiqueAt } from './armourBypass';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import { DIFFICULTY_LADDER } from './tests';
 import { D10_AU_MOINS, hasTrait, seuilAtteint } from './traits/dispatch';
@@ -2211,7 +2212,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           break;
         }
         if (loc && bouclier?.localisations && !bouclier.localisations.includes(loc)) break;
-        const lieux = loc ? [loc] : bouclier?.localisations;
+        const lieux = o.surLArmure ? LOCALISATIONS_DE_COUP.filter((l) => armourPhysiqueAt(target, l, cat) > 0) : loc ? [loc] : bouclier?.localisations;
+        if (lieux && !lieux.length) { lines.push(entreeSansObjet(target, { op: 'ap' })); break; }
         const dur = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
@@ -2418,11 +2420,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         // CRB 038 l.179+181+185. Le Tour est celui de la victime, même pendant son propre Tour.
         const duree: Duration = o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id)
-          : o.durationRounds != null || aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : { scale: 'adventure' };
+          : o.durationRounds != null || aUneHorloge(o) || o.de !== undefined ? durationFromOp(o, ctx, sujets) : { scale: 'adventure' };
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, reverseToken: {
           ...(o.movementOnly ? { movementOnly: true } : {}),
           skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}),
-          ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}),
+          ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}), ...(o.de !== undefined ? { de: o.de } : {}),
           ...(o.activite ? { activite: o.activite.id } : {}), ...(o.entreDeuxAventures ? { entreDeuxAventures: true } : {}),
           ...(o.sort ? { sort: o.sort.id } : {}), ...(o.competenceDeGain ? { competenceDeGain: true } : {}),
         } });

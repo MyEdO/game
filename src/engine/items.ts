@@ -44,6 +44,7 @@ import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated } from './trauma';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import {
   collectionDuCatalogue,
   entreeDuCoeurDe,
@@ -85,7 +86,7 @@ import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
-import { dansLaSousListe } from '../data/schemas/grammaire/ref';
+import { dansLaSousListe, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { sourceDeLieux } from '../data/schemas/grammaire/sourcesDeSpecs';
@@ -736,6 +737,18 @@ export function itemFromTrappingRef(
 ): ItemInstance | null {
   const g = gabaritDeLaRef(ref, resolveTrapping, contexte, cat);
   return g ? instanceDuGabarit(g, idNeuf('it')) : null;
+}
+
+/** L'objet du trapping `id`, à la spécialisation `spec`, tient-il le rôle `role` pour la Compétence `metier` : son
+ *  `outillage` le déclare, pour le seul Métier que nomme `spec` quand elle est du registre du trapping (`specsSource`),
+ *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
+export function sertLeMetier(
+  { id, spec }: { id: string | undefined; spec?: string }, role: NonNullable<TrappingData['outillage']>['role'], metier: RefDesignee, cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  const t = entreeDe('trappings', id, cat);
+  if (t?.outillage?.role !== role) return false;
+  if (spec !== undefined && t.specsSource && poolDeSpecs({ specsSource: t.specsSource }, cat).includes(spec)) return spec === metier.spec;
+  return !t.outillage.metiers || t.outillage.metiers.some((x) => x === metier.spec);
 }
 
 /** Le gabarit (`GabaritDObjet`) d'une `TrappingRef` résolue : la couture de `itemFromTrappingRef`, sans uid. */

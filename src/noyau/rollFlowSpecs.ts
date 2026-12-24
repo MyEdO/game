@@ -231,6 +231,7 @@ import {
   reserveAuDr,
   malepierreDR,
   malepierreReserveOf,
+  estUneRune,
   castingNumberOf,
   castInfo,
   type CastResult,
@@ -917,7 +918,7 @@ export function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p:
   if (!t || !spell || !p.result) return null;
   const { sea, env, missile, drDesCibles } = jetNaturelDIncantation(s, p, actor, t, spell, cat);
   const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea, env, drDesCibles }, cat);
-  const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
+  const malepierreConsumed = adj.success && !estUneRune(spell) ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
   const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, castingNumberOf(spell, env, p.rituel?.niMods, actor, cat) - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
   return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, p.result.base, malepierreConsumed), missile, plancher, env, cat, p.rituel?.niMods));
@@ -1293,7 +1294,7 @@ export const FLOWS = paresseux({
         // Le jet posé (s'il existe) reste la base du re-dérivé — malepierre déjà consommée comprise. Sans jet posé, la
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
         const choisi = forcedTR({ porteur: actor.id, ...testDuLancement(actor, spell, catalogueDu(s)) }, cDie, cible, { impose: dr }, undefined, undefined, catalogueDu(s));
-        const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, choisi.sl), malepierreReserveOf(actor, catalogueDu(s)));
+        const malepierreConsumed = p.result || estUneRune(spell) ? undefined : malepierreDR(Math.max(0, choisi.sl), malepierreReserveOf(actor, catalogueDu(s)));
         const force = malepierreConsumed ? bumpSL(choisi, malepierreConsumed) : choisi;
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.

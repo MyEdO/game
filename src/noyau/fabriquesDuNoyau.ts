@@ -1193,6 +1193,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'route'
   | 'ruine'
   | 'rumeur'
+  | 'rune'
   | 'rupture'
   | 'rythme'
   | 'sacrifier'

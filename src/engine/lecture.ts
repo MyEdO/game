@@ -9,7 +9,7 @@ import { avecLArgument } from './flowCore';
 import type { RaisonDuRefus } from './journal';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { SortTire, SortTireDeRangee } from '../data/schemas/grammaire/valeurs';
-import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
 import type { DiceSpec } from './dice';
@@ -17,16 +17,19 @@ import { findTableEntry } from './tables';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { refusDUsage } from './consumables';
-import { ficheDObjetPorte, type TrappingResolver } from './items';
+import { ficheDObjetPorte, sertLeMetier, type TrappingResolver } from './items';
 import { hasTalent } from './magic';
 import { peutTenter, possesses, refusNePeutTenter } from './skills';
 import { canCastFromGrimoire } from './grimoire';
 import { sortsConnus } from './sortsDuPnj';
 import { nomDe } from './nom';
 
+type Position = NonNullable<Combatant['pos']>;
+
 /** L'objet (`uid`) dont un porteur lance le Sort : la spécialisation de Langue de ses mots de commande et la Difficulté de
- *  leur Test (parchemin), ou `sansTest` (anneau de sort). ADE II 04 l.420, l.465 */
-export type LectureDeSort = { uid: string; langue: string; difficulte: Difficulty } | { uid: string; sansTest: true };
+ *  leur Test (parchemin), ou `sansTest` (anneau de sort) ; ou l'objet posé à la case `pos` où il frappe une rune, d'un Test
+ *  de `skill`. ADE II 04 l.420, l.465 ; DPG 34 l.441-443 */
+export type LectureDeSort = { uid: string; langue: string; difficulte: Difficulty } | { uid: string; sansTest: true } | { uid: string; skill: { id: string }; difficulte: Difficulty; pos: Position };
 
 /** Le Sort que la fiche `t` porte elle-même, `undefined` sans lui. ADE II 04 l.467 */
 export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): string | undefined =>
@@ -63,6 +66,7 @@ export function lectureDe(
   const refus = refusDUsage(c, item, maintenant, resoudre, cat);
   if (refus) return { refus };
   if ('sansTest' in p.lecture) return { lecture: { uid: item.uid, sansTest: true } };
+  if ('famille' in p.lecture) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
   const { talent, langue: magique, difficulte, difficulteDesAutresLangues } = p.lecture;
   if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
   const langue = item.langue ?? magique;
@@ -71,10 +75,29 @@ export function lectureDe(
   return { lecture: { uid: item.uid, langue, difficulte: langue === magique ? difficulte : difficulteDesAutresLangues } };
 }
 
+/** Les runes que `c` sait frapper sur l'objet posé `objet`, vides sans leur Talent. DPG 34 l.443 */
+export function runesAFrapper(c: Combatant, { trappingId }: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): string[] {
+  const lecture = entreeDe('trappings', trappingId, cat)?.lecture;
+  if (!lecture || !('famille' in lecture) || !hasTalent(c, lecture.talent.id, cat)) return [];
+  return collectionDuCatalogue('spells', cat).flatMap((s) => (s.family === lecture.famille ? [s.id] : []));
+}
+
+/** Ce que frappe `c` de la rune `sort` sur l'objet `objet`, posé à la case `pos` à sa portée, ou ce qui la refuse. DPG 34 l.441-443 */
+export function frappeDe(c: Combatant, objet: ItemInstance, pos: Position, sort: string, cat: Catalogue): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {
+  const lecture = entreeDe('trappings', objet.trappingId, cat)?.lecture;
+  if (!lecture || !('famille' in lecture) || entreeDe('spells', sort, cat)?.family !== lecture.famille) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
+  const { talent, skill, difficulte, outillage: { role, metiers } } = lecture;
+  if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
+  if (!possesses(c, skill, cat)) return { refus: refusNePeutTenter(c, { skill }) };
+  const metier = metiers?.find((spec) => !(c.items ?? []).some((i) => !i.destroyed && sertLeMetier({ id: i.trappingId, spec: i.spec }, role, { id: 'metier', spec }, cat)));
+  return metier === undefined ? { lecture: { uid: objet.uid, skill: { ...skill }, difficulte, pos: { ...pos } } } : { refus: { motif: 'sansOutils', qui: nomDe(c), metier: { id: 'metier', spec: metier } } };
+}
+
 /** Ce que l'usage réussi du parchemin `item` fait à son lecteur, `undefined` sans effet. ADE II 04 l.418 ; VDM 12 l.61 */
 export function effetsDeLaLecture(item: ItemInstance, resoudre: TrappingResolver, cat: Catalogue): Flow | undefined {
   const fiche = ficheDObjetPorte(item, resoudre);
-  return fiche?.lecture?.effets && avecLArgument(fiche.lecture.effets, argumentDeLObjet(item, fiche, cat));
+  const effets = fiche?.lecture && 'effets' in fiche.lecture ? fiche.lecture.effets : undefined;
+  return effets && avecLArgument(effets, argumentDeLObjet(item, fiche, cat));
 }
 
 /** Les Sorts que `c` peut lier à un objet : ceux qu'il connaît ou lit à son grimoire, hors des Rituels. VDM 12 l.75 ;

@@ -73,7 +73,7 @@ describe('Atouts optionnels (AA 08 l.69-77, l.302)', () => {
     expect(etat().pendingAttack?.atoutChoisi).toEqual({ weaponUid: arme.uid, id: 'empaleuse' });
     etat().jetRelancer('attaque');
     expect(etat().pendingAttack?.rerolled).toBe(true);
-    expect(etat().pendingAttack?.weapon).toBe(tombe.weapon);
+    expect(etat().pendingAttack?.weapon).toEqual(tombe.weapon);
   });
 
   it('sur le tirage 10, la voie directe prend Taille par défaut et Empaleuse quand l’arme est déjà réglée', () => {

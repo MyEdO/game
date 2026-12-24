@@ -868,18 +868,6 @@ export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): Sk
   return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
 }
 
-/** L'objet du trapping `id`, à la spécialisation `spec`, tient-il le rôle `role` pour la Compétence `metier` : son
- *  `outillage` le déclare, pour le seul Métier que nomme `spec` quand elle est du registre du trapping (`specsSource`),
- *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
-export function sertLeMetier(
-  { id, spec }: { id: string | undefined; spec?: string }, role: NonNullable<TrappingData['outillage']>['role'], metier: RefDesignee, cat: Catalogue = catalogueDuProcessus(),
-): boolean {
-  const t = entreeDe('trappings', id, cat);
-  if (t?.outillage?.role !== role) return false;
-  if (spec !== undefined && t.specsSource && poolDeSpecs({ specsSource: t.specsSource }, cat).includes(spec)) return spec === metier.spec;
-  return !t.outillage.metiers || t.outillage.metiers.some((x) => x === metier.spec);
-}
-
 type FormesDeLObjet = Pick<TrappingData, 'preparation' | 'preparations' | 'subType'>;
 /** Une forme de préparation (`regles.json`, `preparations`), et l'un de ses Métiers. ZI 13 l.443-468 */
 type FormeDePreparation = NonNullable<NonNullable<EntreeDuDataset<'regles'>['preparations']>['potion']>;

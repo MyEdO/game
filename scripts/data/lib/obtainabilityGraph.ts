@@ -137,6 +137,9 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
     const via: string[] = [];
     if (learnSpellIds.has(sp.id)) via.push('scene:learnSpell');
     const fam = sp.family;
+    // DPG 34 l.443 : la famille que frappe un objet posé s'ouvre par le Talent que nomme sa `lecture`.
+    for (const { id, lecture } of collectionDuCatalogue('trappings', catalogueDuProcessus()))
+      if (lecture && 'famille' in lecture && lecture.famille === fam && talentSources.has(lecture.talent.id)) via.push(`objet:${id}(${lecture.talent.id})`);
     // UN seul chemin par Talent de lanceur, entièrement DÉDUIT de l'entrée du Talent :
     //  - `combat.castingKind` dit la FAMILLE qu'il ouvre ;
     //  - `specsSource` dit la NATURE de sa spéc — absente = aucune (Magie mineure) ;
@@ -164,7 +167,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
   // `TalentData.codexOnly`) a son inaccessibilité PJ déjà EXPLIQUÉE par cette donnée — pas une dette
   // distincte à re-signaler Sort par Sort. Déduit du `castingKind` déclaré, sans nommer de famille :
   // le cas mesuré est `chaos` (seul `magie-du-chaos` l'ouvre, et il est `codexOnly`).
-  const famillesCodexOnly = new Set(
+  const famillesCodexOnly = new Set<string>(
     CASTER_TALENTS.filter((t) => t.codexOnly === true).map((t) => t.combat!.castingKind!)
       .filter((k) => CASTER_TALENTS.filter((t) => t.combat!.castingKind === k).every((t) => t.codexOnly === true)),
   );

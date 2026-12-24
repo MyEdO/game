@@ -151,6 +151,8 @@ export interface CastableSpell {
   arrivee?: number;
   /** Le sort admet-il cette cible (`viseSaBete`) ? Absent : toute cible. VDM 02 l.336 */
   vise?: (cible: Combatant) => boolean;
+  /** La rune frappée sur l'objet posé `supportUid` (`runesAPortee`) : sa zone, centrée sur lui, ne touche que `touche`. DPG 34 l.441-453 */
+  pose?: { centre: Pt; touche: (c: Combatant) => boolean };
 }
 
 /** Les suites de la touche de `sp` sur `cible`, lues par `spellActionValue`. */
@@ -789,14 +791,14 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
   // le bonus de portée préférée et le sous-bloc de REPOSITION (un lanceur kite). Les ZdE offensives comptent
   // ici (le lanceur a de quoi agir → il ne fonce pas bêtement au contact).
-  const canCast = !frenzied && spells.some((sp) => !sp.active && spellIsOffensive(sp.data, input.catalogue) && (
+  const canCast = !frenzied && spells.some((sp) => !sp.active && !sp.pose && spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => (sp.range == null || fpDist(h) <= sp.range) && sp.landProb(h) > 0)
       : sp.shape === 'self' ? false
         : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
-    if (sp.active || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, input.catalogue)) continue;
+    if (sp.active || sp.pose || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, input.catalogue)) continue;
     if (sp.range == null) { castRange = null; break; }
     castRange = Math.max(castRange ?? 0, sp.range);
   }
@@ -1294,12 +1296,12 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: Pt; net: number } | null = null;
-        for (const cand of offensiveZde ? shootableHeroes : allies) {
-          const center = cand.pos!;
-          if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
-          if (!losAt(center)) continue;
-          const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center);
-          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter((e) => dansLaZone(e.pos!)), allies.filter((f) => dansLaZone(f.pos!)), sansCible) - prix(sansCible.landProb);
+        for (const center of sp.pose ? [sp.pose.centre] : (offensiveZde ? shootableHeroes : allies).map((c) => c.pos!)) {
+          if (!sp.pose && sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
+          if (!sp.pose && !losAt(center)) continue;
+          const couvre = couvertureDeLaZdE(scene, forme, pos, center);
+          const touche = (c: Combatant): boolean => couvre(c.pos!) && (sp.pose?.touche(c) ?? true);
+          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter(touche), allies.filter(touche), sansCible) - prix(sansCible.landProb);
           if (!best || net > best.net) best = { center, net };
         }
         if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });

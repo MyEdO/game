@@ -450,7 +450,7 @@ Support (DPG 34 l.365) :
 | *Rune of Oath and Steel* | les armures portées par les nains gagnent 2 PA | fin du Round suivant | DPG 34 l.449-451 |
 | *Rune of Wrath and Ruin* | les ennemis subissent 12 Dégâts à une Localisation aléatoire, réduits par BE et PA | immédiat | DPG 34 l.453-455 |
 
-**Ambiguïtés.** (1) Le +20 de l'Enclume vise les Tests étendus (DPG 26 l.43) ; le Test d'une *Doom Rune* n'en est pas un (DPG 34 l.443). (2) L'usure par *excessive use* (DPG 26 l.45) n'a ni seuil ni effet chiffré. (3) Une *Doom Rune* se dissipe comme un sort (DPG 34 l.443), mais n'a pas de NI pour la dissiper une fois en place.
+**Ambiguïtés.** (1) Le +20 de l'Enclume vise les Tests étendus (DPG 26 l.43) ; le Test d'une *Doom Rune* n'en est pas un (DPG 34 l.443). (2) L'usure par *excessive use* (DPG 26 l.45) n'a ni seuil ni effet chiffré. (3) Une *Doom Rune* se dissipe comme un sort (DPG 34 l.443), mais n'a pas de NI pour la dissiper une fois en place. Lectures retenues : points 17 à 21 des [lectures maison](#lectures-maison).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesenclume-du-destin-et-ses-trois-runes-anvil-of-doom)
 
@@ -533,7 +533,7 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 **Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, CRB 021 l.232, CRB 036 l.214-215, MDG 06 l.263, MSRC 13 l.95
 
-Vingt-huit points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
+Trente-trois points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -582,7 +582,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **18. Le surcroît d'Industrie** (*maison*). L'Activité de plus s'ajoute après le plafond d'Activités de l'intermède, qu'elle dépasse (DPG 34 l.243).
 
-**19. L'ennemi que la rune poursuit** (*maison*). L'intermède offre de renommer la cible, ou de la garder, sans vérifier sa mort : la cible est une Race ou un Groupe, qui ne se tue pas. Les candidats sont les objets des Traits psychologiques du porteur, puis les Races autres que la sienne (DPG 34 l.53).
+**19. L'ennemi que la rune poursuit** (*maison*). L'intermède offre de renommer la cible quand le porteur ne tient plus contre elle de rancune de sang. Les candidats sont les Cibles de ses autres rancunes de sang, ses Haines du moment (DPG 34 l.53).
 
 **20. Les toxines de l'air et de l'eau** (*maison*). Ce sont l'exposition à une eau souillée, le Souffle soporifique et le parfum de la Fleur de lune. Un poison de lame ou de boisson n'en est pas (DPG 34 l.307).
 
@@ -601,5 +601,15 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **27. La vue au loin** (*maison*). Elle suit les distances de la VF, un mille et demi, deux et quatre milles, le mille compté 1 600 m (MDG 06 l.263). Elle demande une pleine lumière et une Ligne de Vue (DPG 34 l.195).
 
 **28. Profaner les morts** (*maison*). C'est prendre le bien d'un vaincu, ou réussir un sort du Domaine de la Nécromancie. Celui qui reçoit le butin prend les flammes. Dépecer une bête et fouiller un corps de décor n'en sont pas (DPG 34 l.313).
+
+**29. Frapper sur l'Enclume** (*maison*). Le graveur frappe depuis une case voisine de l'Enclume, au même étage ; le livre ne donne pas de distance (DPG 26 l.43, DPG 34 l.441). Son Test, d'une *Doom Rune*, n'a pas le +20 des Tests étendus (DPG 26 l.43).
+
+**30. Une rune n'est pas une incantation** (*maison*). Elle se dissipe comme un Sort (DPG 34 l.443), et n'en reçoit rien d'autre : ni Vents de Magie, ni Surincantation, ni Incantation Critique, ni Incantation Imparfaite. Le Contre-sort s'oppose au DR du Test de *Runesmithing*. En place, elle n'a pas de NI : le premier Test de dissipation réussi la lève.
+
+**31. Compter un 01** (*maison*). Avec la *Rune of Hearth and Home*, le joueur choisit après avoir vu son dé, à chaque Test. Un personnage que personne ne pilote compte toujours 01 (DPG 34 l.447).
+
+**32. L'armure portée** (*maison*). La *Rune of Oath and Steel* ajoute ses 2 PA aux Localisations que l'armure couvre au moment de la frappe, celle d'un Trait Armure comprise (DPG 34 l.451).
+
+**33. Les nains et les ennemis de la rune** (*maison*). *All Dwarfs* compte les nains des deux camps, le graveur compris ; *all enemies*, ceux du graveur (DPG 34 l.447-455). L'usure de l'Enclume par *excessive use*, sans seuil ni effet, ne se joue pas (DPG 26 l.45).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

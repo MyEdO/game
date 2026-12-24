@@ -41632,6 +41632,86 @@
     }
   },
   {
+    "id": "enclume-du-destin",
+    "type": "trappings",
+    "label": "Enclume du Destin",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 20,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "incassable"
+      }
+    ],
+    "price": {
+      "gold": 1000,
+      "silver": 0,
+      "brass": 0
+    },
+    "lecture": {
+      "famille": "runique",
+      "talent": {
+        "id": "magie-des-runes-maitresses"
+      },
+      "skill": {
+        "id": "forgeage-de-runes"
+      },
+      "difficulte": "difficile",
+      "outillage": {
+        "role": "outils",
+        "metiers": [
+          "forgeron"
+        ]
+      }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rangeMeters": 2,
+        "affects": "tous",
+        "groupes": [
+          "nain"
+        ],
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "force-mentale",
+            "amount": 20,
+            "contexte": "dissipation"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "anvil-of-doom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b8166e1380f0a142"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 97,
+      "note": "DPG 26 l.41-47"
+    },
+    "maison": "Le livre ne donne le prix que pour mémoire, l’Enclume n’étant jamais à vendre (DPG 26 l.13). Une rune se frappe depuis une case voisine de l’Enclume."
+  },
+  {
     "id": "eclat-de-pierre-gardienne",
     "type": "trappings",
     "label": "Éclat de pierre gardienne",
