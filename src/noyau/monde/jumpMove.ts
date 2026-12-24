@@ -1,5 +1,5 @@
 import { Scene, heightAt, isWalkable, surfaceDAtterrissage, type Atterrissage } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -55,14 +55,13 @@ function receptionDuSaut(scene: Scene, takeoff: Pt, landing: Pt, sauteur: Sauteu
  */
 export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue, sauteur?: SauteurDuCombat): JumpPlan {
   const dist = chebyshev(landing, takeoff);
-  const mpt = sceneMetresPerTile(scene);
-  if (dist <= porteesDuSaut(movement, mpt, cat).libre) return { kind: 'free' };
+  if (dist <= porteesDuSaut(movement, echelleDe(scene), cat).libre) return { kind: 'free' };
   const sol = receptionDuSaut(scene, takeoff, landing, sauteur, cat);
   if (sol.kind === 'aucune-surface') return { kind: 'none', raison: 'aucune-surface' };
   // Chute = hauteur métrique entre la surface de décollage et celle d'atterrissage (LDB 15 l.80).
   const metres = Math.max(0, heightAt(scene, takeoff.x, takeoff.y, takeoff.z ?? 0) - sol.hauteur);
-  const test = testDeRegle('saut', runUpCases * mpt >= movement ? 'avec-elan' : 'sans-elan', cat);
-  const requireSL = drDuSaut(movement, dist * mpt, cat);
+  const test = testDeRegle('saut', runUpCases * sceneMetresPerTile(scene) >= movement ? 'avec-elan' : 'sans-elan', cat);
+  const requireSL = drDuSaut(movement, dist * sceneMetresPerTile(scene), cat);
   const chutes: Effect[] = sauteur
     ? sauteur.tombants.map((heroId) => ({ type: 'fall', target: 'heros', heroId, metres, to: sol.to }))
     : [{ type: 'fall', target: 'groupe', metres, to: sol.to }];
@@ -85,7 +84,7 @@ const sautsParScene = memoByRefDeps<Scene, Map<string, readonly SautDeLaScene[]>
  *  d'empreinte `foot`, de toute case où il se tient, occupants à part. Calculés une fois par scène et par corps. PUR.
  *  LDB 15 l.76 ; CRB 032 l.39 */
 export function sautsDeLaScene(scene: Scene, movement: number, foot: number, cat: Catalogue): readonly SautDeLaScene[] {
-  const jump = porteesDuSaut(movement, sceneMetresPerTile(scene), cat).reussi;
+  const jump = porteesDuSaut(movement, echelleDe(scene), cat).reussi;
   if (jump < 2) return [];
   const parCorps = sautsParScene(scene, [cat], () => new Map());
   const cle = `${movement}|${foot}`;
@@ -97,7 +96,7 @@ export function sautsDeLaScene(scene: Scene, movement: number, foot: number, cat
   for (const { z } of scene.layers)
     for (let y = 0; y < scene.dimensions.h; y++)
       for (let x = 0; x < scene.dimensions.w; x++) {
-        if (!footFits(scene, x, y, z, foot, blocked, cat)) continue;
+        if (!footFits(scene, x, y, z, { blocked, foot }, cat)) continue;
         const de = pointDeCase(x, y, z);
         for (const arrivee of atterrissagesDeSaut(scene, de, { blocked, foot, jump }, cat))
           if (planJump(scene, de, arrivee, movement, 0, cat, sauteur).kind !== 'none') trouves.push({ de, arrivee, cases: chebyshev(arrivee, de) });

@@ -118,7 +118,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'grantPsychTrait': {
       const { type, cible } = traitOctroye(o);
       const label = refLabel('psychologies', { id: type }, undefined, cat);
-      const badge = o.envers ? t('cible.personneChoisie') : cible !== undefined ? libelleDeCible(cible, undefined, cat) : undefined;
+      const badge = o.envers ? t(o.envers === 'porteur' ? 'cible.porteur' : 'cible.personneChoisie') : cible !== undefined ? libelleDeCible(cible, undefined, cat) : undefined;
       return { t: 'ref', category: 'psychologies', id: type, label, show: label, badge };
     }
     case 'removePsychTrait': {
@@ -191,15 +191,17 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     case 'summon': {
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.allyOfCaster === false ? ' (hostile)' : ''}` };
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}` };
     }
     case 'scheduleRespawn': {
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
       return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `${humanizeFormula(o.delayDays, cat)} j` };
     }
     case 'polymorph': {
-      const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label };
+      if (o.creatures.length > 1) return textRow(o, cat);
+      const [id] = o.creatures;
+      const label = refLabel('creatures', { id }, undefined, cat);
+      return { t: 'ref', category: 'creatures', id, label, show: label };
     }
     case 'transform': {
       if (!o.creature) return textRow(o, cat); // deltas purs sans forme visuelle référencée

@@ -15,9 +15,10 @@
  */
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState } from './etat';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, HitLocation, ItemInstance, Weapon } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { AttackResult } from '../engine/combat';
+import type { SpellData } from '../data';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { EffectTrigger } from '../engine/flowCore';
@@ -30,8 +31,8 @@ import { tablesPosees } from './tablesPosees';
 /** Contexte d'un hook : l'état (get/set) + les protagonistes du moment + un `sink(entree, c?)` pour
  *  journaliser. */
 export interface CombatHookCtx {
-  /** Partie des crochets ordonnés à émettre de part et d'autre d'une suspension du Round. */
-  ordreDuRound?: { avant: number } | { depuis: number };
+  /** La fin de Round reprend après le crochet `apres`, et s'arrête derrière celui dont `suspend` dit qu'il a rendu la main. */
+  reprise?: { apres?: string; suspend: (id: string) => boolean };
   get: Get;
   set: SetFn;
   battle: BattleState;
@@ -41,7 +42,17 @@ export interface CombatHookCtx {
   /** Les cibles d'un sort résolu (`onCastResolved`). */
   targets?: readonly Combatant[];
   weapon?: Weapon;
+  /** L'exemplaire dont se projette l'arme du coup (`onAttackResolved`), lu avant qu'un lancer ne l'ôte à son porteur. */
+  objet?: ItemInstance;
+  /** La munition que le coup a tirée (`onAttackResolved`), lue avant qu'il ne la consomme. */
+  munition?: ItemInstance;
+  /** Où porte la touche (`onHitTaken`). */
+  location?: HitLocation;
   res?: AttackResult;
+  /** Le sort lancé avec succès et non dissipé (`onCastResolved`). */
+  sort?: SpellData;
+  /** L'État gagné par `self` (`onGainCondition`). */
+  etat?: string;
   /** Journalise une entrée (option : attribuée à un combattant). */
   sink: (entree: EntreeDuJournal, c?: Combatant) => void;
 }
@@ -76,17 +87,20 @@ function hooksPosesDe(phase: EffectTrigger): readonly CombatHook[] {
   return index.get(phase) ?? [];
 }
 
+/** L'événement `phase` ouvre le combat ou ferme un Round : ce qu'il joue peut publier une nouvelle bataille, que la suite
+ *  relit à l'état. */
+export const relitLaBataille = (phase: EffectTrigger): boolean => phase === 'onCombatStart' || phase === 'onRoundEnd';
+
 /** Joue les hooks d'un événement, dans l'ordre `order`, en sautant ceux dont la règle optionnelle
  *  `enabledIf` est inactive. SOURCE UNIQUE du dispatch machinerie — appelé par `emitCombatEvent`. */
 export function runCombatHooks(phase: EffectTrigger, ctx: CombatHookCtx): void {
-  const plage = ctx.ordreDuRound;
-  for (const h of hooksPosesDe(phase)) {
-    if (plage && ('avant' in plage ? (h.order ?? 0) >= plage.avant : (h.order ?? 0) < plage.depuis)) continue;
+  const hooks = hooksPosesDe(phase);
+  for (const h of hooks.slice(hooks.findIndex(({ id }) => id === ctx.reprise?.apres) + 1)) {
     if (h.enabledIf && !regle(h.enabledIf, ctx.get().catalogue)) continue;
-    if (phase !== 'onRoundEnd') { h.run(ctx); continue; }
-    // Une fin d'effet peut publier une nouvelle bataille entre deux crochets du même Round.
+    if (!relitLaBataille(phase)) { h.run(ctx); continue; }
     const courant = ctx.get().battle;
     if (!courant) return;
     h.run({ ...ctx, battle: courant });
+    if (ctx.reprise?.suspend(h.id)) return;
   }
 }

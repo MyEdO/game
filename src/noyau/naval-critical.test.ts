@@ -52,7 +52,7 @@ const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().bat
 const critiquesDits = (banc: Banc) => critiquesDeNavireDe(banc.getState().battle!.log.map((l) => l.entree));
 /** Un Critique porté sur `cible` par le corps du jeu, ses dés posés à `des`. */
 const critiquer = (banc: Banc, cible: Combatant, des: DesDuCritiqueDeNavire, auteur?: Combatant): string[] => {
-  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, jet, 2, {}) };
+  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, jet, 2, { deFace: false }) };
   applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, {
     get: banc.getState, origine: 'coup-critique', ...(auteur ? { ctx: { attackerId: auteur.id, attackerKind: auteur.kind, weapon: hache.label, coup } } : {}),
   });

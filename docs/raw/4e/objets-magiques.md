@@ -76,11 +76,28 @@
 
 > « Le MJ peut décider du type d'objets magiques découverts par les Personnages, mais s'il préfère générer un objet aléatoirement, il peut le faire à l'aide de ce tableau. » — `ADE II 04 l.21`
 
-> « Des sorciers sont connus pour avoir délibérément fabriqué des artefacts maudits, souvent dans un but précis, parfois avec pour seul objectif d'engendrer des souffrances. Lors de la génération aléatoire d'un artefact, le MJ doit lancer discrètement un dé pour savoir si l'objet a une Particularité ou une Malédiction. Les Particularités et les Malédictions ne s'appliquent pas aux parchemins, et, suivant une longue tradition (disons par courtoisie professionnelle), la plupart des bâtons ne sont pas maudits. » — `ADE II 04 l.154`
+Tableau de génération, coûts et temps de création (`ADE II 04 l.23-36`) :
 
-> « En règle générale, les bâtons n'ont pas de Particularité ou de Malédiction. Lancer le dé sur le *Tableau Particularités et Malédictions* uniquement si le bâton possède une affinité avec l'un des Domaines suivants : Démonologie, Chaos, Magie naturelle, Nécromancie ou Sorcellerie. Ajoutez également +40 au résultat du lancer. » — `ADE II 04 l.436`
+| d100 | Résultat | Coût de fabrication | Temps de création | Réf |
+|---|---|---|---|---|
+| 01–43 | Une arme magique | (Coût de l'arme) × 50 (par capacité) | 2 mois | `ADE II 04 l.27` |
+| 44–45 | Une flèche magique | (Coût des flèches) × 30 | 2 semaines pour 6 flèches | `ADE II 04 l.28` |
+| 46–51 | Une armure magique | (Coût de l'armure) × 50 (par capacité) | 4 mois | `ADE II 04 l.29` |
+| 52–55 | Un bouclier magique | (Coût du bouclier) × 50 (par capacité) | 4 mois | `ADE II 04 l.30` |
+| 56–60 | Un parchemin | NI de sort × 10 | 1 semaine | `ADE II 04 l.31` |
+| 61–65 | Une baguette | NI de sort × 50 | 3 semaines | `ADE II 04 l.32` |
+| 66–70 | Un bâton | – | 4 semaines | `ADE II 04 l.33` |
+| 71–89 | Un anneau | NI de sort × 200 | 4 semaines | `ADE II 04 l.34` |
+| 90–97 | Un talisman | – | 8 semaines | `ADE II 04 l.35` |
+| 98–00 | Un objet insolite | – | – | `ADE II 04 l.36` |
 
-Tables et profils : `ADE II 04 l.23-36`.
+Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
+
+> « Lors de la génération aléatoire d'un artefact, le MJ doit lancer discrètement un dé pour savoir si l'objet a une Particularité ou une Malédiction. Les Particularités et les Malédictions ne s'appliquent pas aux parchemins, et, suivant une longue tradition (disons par courtoisie professionnelle), la plupart des bâtons ne sont pas maudits. » — `ADE II 04 l.154`
+
+> « Lancer le dé sur le *Tableau Particularités et Malédictions* uniquement si le bâton possède une affinité avec l'un des Domaines suivants : Démonologie, Chaos, Magie naturelle, Nécromancie ou Sorcellerie. Ajoutez également +40 au résultat du lancer. » — `ADE II 04 l.436`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquestrouver-un-artefact-magique-ade-ii-04)
 
 ---
 
@@ -119,25 +136,23 @@ Tables et profils : `ADE II 04 l.23-36`.
 
 ### Preuves
 
-> « Les Personnages peuvent également obtenir des artefacts magiques en passant commande auprès d'un sorcier ou d'un maître des runes expérimenté. L'avantage de cette démarche pour le Personnage est d'avoir son mot à dire lors de sa création et peut prévoir les atouts du produit fini. Cependant, il s'agit d'un processus coûteux et exigeant. Les sorciers spécialisés dans la création d'objets magiques sont rares, parce que cela requiert d'être non seulement un mage puissant, mais aussi de maîtriser une forme d'artisanat. La création d'un artefact magique n'est pas la même chose que l'enchantement temporaire d'objets existants, car le vent concerné doit être lié de façon permanente dans la structure même de l'objet. » — `ADE II 04 l.56`
+> « Les Personnages peuvent également obtenir des artefacts magiques en passant commande auprès d'un sorcier ou d'un maître des runes expérimenté. L'avantage de cette démarche pour le Personnage est d'avoir son mot à dire lors de sa création et peut prévoir les atouts du produit fini. » — `ADE II 04 l.56`
 
-> « Commander un artefact n'est jamais chose facile. Les sorciers compétents sont sollicités en permanence, et dans certains cas, se retirent dans les endroits sauvages du Vieux Monde pour échapper à la demande constante des nobles et des gouvernements. Chercher un artisan peut être une aventure en soi, et convaincre celui-ci d'accepter la commande peut représenter un défi supplémentaire (à condition de pouvoir trouver un individu suffisamment compétent). Par exemple, les Personnages à la recherche de quelqu'un pour fabriquer une épée magique doivent trouver un sorcier expérimenté avec des compétences de forgeron. » — `ADE II 04 l.58`
+> « Par exemple, les Personnages à la recherche de quelqu'un pour fabriquer une épée magique doivent trouver un sorcier expérimenté avec des compétences de forgeron. » — `ADE II 04 l.58`
 
-> « Les maîtres des runes nains, s'ils peuvent être trouvés dans l'Empire, pensent avant tout à l'honneur de leur clan. La plupart des maîtres des runes rechigneraient à fabriquer un artefact pour quiconque n'est pas un véritable ami des nains, et refuseraient même d'utiliser leurs runes les plus puissantes pour quelqu'un qui ne fait pas partie de leur propre citadelle. La maîtrise des runes se perd parmi les nains et ceux qui la pratiquent peinent à transmettre leurs secrets avant leur mort. Ils n'ont pas le temps de fabriquer des objets légendaires pour le premier venu. » — `ADE II 04 l.67`
+> « il faut respecter le prix demandé par le fabricant, mais des notions approximatives du coût sont proposées dans le tableau ci-après. » — `ADE II 04 l.69`
 
-> « Si les Personnages ont une réputation douteuse, seuls des sorciers désespérés prendraient le risque de travailler pour eux. Le prix de ces artefacts est élevé, et leur qualité loin d'être garantie. La création d'objets magiques est laborieuse et dangereuse, par conséquent il faut respecter le prix demandé par le fabricant, mais des notions approximatives du coût sont proposées dans le tableau ci-après. » — `ADE II 04 l.69`
+> « Notez que les objets hautement personnalisés tels que les bâtons, les talismans et les objets insolites sont plus difficiles à commander, et le prix sera celui du créateur, forcément très élevé, et pas forcément qu'en couronnes d'or. » — `ADE II 04 l.71`
 
-> « Notez que les objets hautement personnalisés tels que les bâtons, les talismans et les objets insolites sont plus difficiles à commander, et le prix sera celui du créateur, forcément très élevé, et pas forcément qu'en couronnes d'or. Acquérir un tel objet peut nécessiter de vaincre une créature féroce, d'assassiner une famille noble gênante ou de réduire une partie considérable d'Altdorf en cendres pour faire place à une extension du Collège de l'artisan. » — `ADE II 04 l.71`
+> « Les artisans réputés sont fiers de leur travail et ne fabriqueront des objets qu'avec les Atouts Raffiné et Solide (**WFJDR**, page 292). Notez que cela augmente considérablement le prix de l'objet. » — `ADE II 04 l.79`
 
-> « Les artisans réputés sont fiers de leur travail et ne fabriqueront des objets qu'avec les Atouts Raffiné et Solide (**WFJDR**, page 292). Notez que cela augmente considérablement le prix de l'objet. Un sorcier humain pourrait être persuadé de baisser la qualité, mais formuler une telle requête à un maître des runes nain serait un affront qui reviendrait à lui demander d'accomplir un travail bâclé. » — `ADE II 04 l.79`
+> « Les Personnages peuvent commander un objet selon les règles des Activités, mais sa fabrication prendra au moins le double du temps habituel. » — `ADE II 04 l.83`
 
-> « En plus du prix de vente considérable, la création d'une œuvre prend énormément de temps. À condition que l'artisan n'ait pas d'autres commandes à satisfaire, l'objet peut être fabriqué dans le délai indiqué dans le tableau de la page 51. Les Personnages peuvent commander un objet selon les règles des Activités, mais sa fabrication prendra au moins le double du temps habituel. » — `ADE II 04 l.83`
+> « Dans ce cas, les Activités *Consulter un expert* et *Passer commande* (**WFJDR**, pages 197 et 199) doivent avoir été complétées avant d'essayer de fabriquer l'objet. » — `ADE II 04 l.85`
 
-> « Même s'il est recommandé pour un Personnage de prendre le temps au cours de la campagne de trouver un sorcier ou un autre expert convenable, il peut être plus rapide de s'en occuper à l'occasion de la séquence Entre deux Aventures de votre campagne. Dans ce cas, les Activités *Consulter un expert* et *Passer commande* (**WFJDR**, pages 197 et 199) doivent avoir été complétées avant d'essayer de fabriquer l'objet. » — `ADE II 04 l.85`
+> « Une fois que vous avez trouvé un expert et convenu d'un prix, vous pouvez passer à la section *Le produit fini* à la page suivante. » — `ADE II 04 l.87`
 
-> « Une fois que vous avez trouvé un expert et convenu d'un prix, vous pouvez passer à la section *Le produit fini* à la page suivante. Si vous souhaitez fabriquer un objet vous-même, poursuivez la lecture ! » — `ADE II 04 l.87`
-
-Tables et profils : `ADE II 04 l.25-36`.
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquescommander-un-artefact-magique-ade-ii-04)
 
 ---
 
@@ -163,23 +178,17 @@ Tables et profils : `ADE II 04 l.25-36`.
 
 ### Preuves
 
-> « Plutôt que de marchander avec des sorciers frivoles et des nains entêtés, les Personnages comptent justement parmi eux un individu frivole ou entêté. Un Personnage avec les Compétences requises peut essayer de créer un artefact magique lui-même à l'aide de l'Activité *Artisanat*. Il peut être bon de rappeler au Personnage que la création d'un artefact nécessite souvent l'utilisation d'ingrédients exotiques, dont l'obtention peut constituer une aventure intéressante pour le groupe. Par exemple, le forgeage de lames puissantes nécessite que l'acier encore chaud soit trempé dans du sang de dragon frais. Bien qu'il s'agisse d'une méthode garantie pour créer une lame aussi tranchante que le rasoir de n'importe quel barbier, les dragons en question ont tendance à ne pas se laisser faire. L'obtention de l'objet final est d'autant plus satisfaisante lorsque les Personnages ont passé du temps à récupérer les ingrédients. Pour plus d'informations sur l'obtention et l'utilisation d'ingrédients récoltés sur des créatures dangereuses, voir **Le Zoo Impérial**. » — `ADE II 04 l.92`
+> « Un Personnage avec les Compétences requises peut essayer de créer un artefact magique lui-même à l'aide de l'Activité *Artisanat*. » — `ADE II 04 l.92`
 
 > « Lors de l'utilisation de l'Activité *Artisanat*, la création d'un objet magique nécessite généralement 20 DR au Test étendu (**WFJDR**, page 196). Lors de la fabrication d'un objet nécessitant une autre Compétence Métier, comme une lame magique nécessitant Métier (Forgeron), le sorcier concerné doit effectuer un Test de **Savoir (Magie) Très Difficile (–30)** et un Test de **Métier** approprié avec une Difficulté déterminée par la rareté de l'objet à créer. Par exemple, les Armes simples sont Courantes et nécessitent donc un Test de **Métier Accessible (+20)**. » — `ADE II 04 l.94`
 
 > « Il est acceptable pour un sorcier de collaborer avec un artisan qui lui convient pour la création d'un artefact en se concentrant chacun sur sa propre spécialité. Toutefois, dans ce cas, les deux Personnages doivent passer une Activité *Artisanat* à travailler ensemble. » — `ADE II 04 l.96`
 
-> « Une fois que le Personnage a effectué les deux Tests, ajoutez uniquement le DR du résultat le plus faible au total pour le Test étendu. Quand vous avez atteint 20 DR, l'objet est prêt. La Difficulté du Test de Savoir (Magie) peut être réduite en récupérant des ingrédients particulièrement obscurs et exotiques : de la bile d'estomac de géant, une peau de razorgor, etc. Une fois que l'Activité *Artisanat* est terminée, vous pouvez passer à l'étape suivante. » — `ADE II 04 l.98`
+> « Une fois que le Personnage a effectué les deux Tests, ajoutez uniquement le DR du résultat le plus faible au total pour le Test étendu. Quand vous avez atteint 20 DR, l'objet est prêt. La Difficulté du Test de Savoir (Magie) peut être réduite en récupérant des ingrédients particulièrement obscurs et exotiques : de la bile d'estomac de géant, une peau de razorgor, etc. » — `ADE II 04 l.98`
 
 > « La création d'un objet magique nécessite de commencer avec les matériaux bruts. Il est impossible d'enchanter une pièce d'armure ou une arme existante de façon permanente, car la magie doit s'imprégner dans l'objet au cours du processus de fabrication. » — `ADE II 04 l.100`
 
-> « La Difficulté du Test de **Savoir (Magick)** peut être diminuée en cherchant des composants particulièrement méconnus et exotiques, comme la bile d'un géant ou la peau d'un razorgor. Une fois l'Activité *Artisanat* terminée, vous pouvez passer à l'étape suivante. » — `ZI 13 l.868`
-
-> « Pour créer un objet magique, un Personnage doit posséder la Compétence Savoir (Magick) et le Talent Magie des Arcanes (Domaine). Ce n'est pas une affaire à prendre à la légère, car en dehors des armureries de nations puissantes comme l'Empire, les objets magiques sont rares et en posséder un ne manquera pas d'attirer une attention malvenue. » — `ZI 13 l.878`
-
-> « Pendant une Activité *Artisanat*, la création d'un objet magique nécessite normalement 20 DR sur le Test étendu (**WFJDR**, page 196). Pour créer un objet qui demande une autre Compétence Métier, comme une épée magique qui exige Métier (Forgeron), le Sorcier doit réaliser un Test de **Savoir (Magick) Très Difficile (-30)** et un Test de **Métier** approprié dont la Difficulté dépend de la rareté de l'objet en question. Par exemple, les armes simples sont Communes et requièrent un Test de **Métier Accessible (+20)**. » — `ZI 13 l.880`
-
-> « Quand le Personnage a effectué les deux Tests, ajoutez le plus faible DR obtenu sur les deux Tests pour le cumul du Test étendu. Quand vous avez atteint le nombre de DR requis, l'objet est terminé. Le DR requis pour créer un objet magique est généralement de 20, mais vous pouvez vous faciliter la tâche en rassemblant les bons composants. C'est ce que reflète le DR indiqué pour chaque objet. » — `ZI 13 l.884`
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesfabriquer-soi-meme-ade-ii-04-zi-13)
 
 ---
 
@@ -206,9 +215,24 @@ Tables et profils : `ADE II 04 l.25-36`.
 
 ### Preuves
 
+**Le produit fini** (`ADE II 04 l.102-115`) :
+
 > « À la fin du processus, l'artisan doit effectuer deux Tests : un Test de **Savoir (Magie) Intermédiaire (+0)** et un Test de **Métier Intermédiaire (+0)**. Calculez le DR total et consultez le tableau suivant. » — `ADE II 04 l.104`
 
-Tables et profils : `ADE II 04 l.106-115`.
+| DR | Résultat | Conséquences | Réf |
+|---|---|---|---|
+| +6 ou plus | Succès Stupéfiant | L'objet est une véritable œuvre d'art et possède l'Atout d'objet Incassable. | `ADE II 04 l.108` |
+| +4 à +5 | Succès Impressionnant | Un objet d'excellente qualité est créé sans complications. Ajoutez un Atout d'objet de votre choix (WFJDR, page 292). | `ADE II 04 l.109` |
+| +2 à +3 | Succès | L'objet est créé sans complications. | `ADE II 04 l.110` |
+| 0 à +1 | Succès Minime | L'objet est fabriqué sans défaut, mais le processus prend bien plus longtemps que prévu. La fabrication de l'artefact requiert 50 % de temps supplémentaire. | `ADE II 04 l.111` |
+| 0 à -1 | Échec Minime | L'objet est fabriqué, mais possède une Particularité ou une Malédiction. Lancez un dé sur le Tableau Particularités et Malédictions (page 56). Si le résultat indique que l'objet n'a pas d'effet ou a été fabriqué avec des runes naines, relancez le dé en ajoutant +40 au total pour déterminer le résultat. | `ADE II 04 l.112` |
+| -2 à -3 | Échec | L'objet possède deux Particularités ou Malédictions. Effectuez deux lancers sur le Tableau Particularités et Malédictions, en ajoutant +40 au total pour déterminer le résultat. En outre, l'objet présente des défauts. Ajoutez un Défaut d'objet de votre choix (WFJDR, page 292). | `ADE II 04 l.113` |
+| -4 à -5 | Échec Impressionnant | Le travail est bâclé et l'artefact obtenu est inutile. Le Sorcier doit tout recommencer. | `ADE II 04 l.114` |
+| -6 ou moins | Échec Stupéfiant | La création de l'artefact tourne mal. L'objet libère une puissante explosion magique, entraînant un choc semblable à celui d'une bombe (WFJDR, page 295). | `ADE II 04 l.115` |
+
+**Les composants d'un ouvrage** (Zoo impérial) :
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesle-produit-fini-ade-ii-04)
 
 ---
 
@@ -251,7 +275,30 @@ Tables et profils : `ADE II 04 l.106-115`.
 
 ### Preuves
 
-Tables et profils : `ADE II 04 l.156-183`, `ADE II 04 l.179`.
+| d100 | Effet | Réf |
+|---|---|---|
+| 01–20 | L'artefact n'a pas de Particularité ou de Malédiction. | `ADE II 04 l.158` |
+| 21–35 | L'artefact émet une lueur turquoise étrange dès qu'il est utilisé. L'objet a été forgé avec l'aide de rites miraculeux accomplis par un prêtre de l'un des dieux de l'Empire. Choisissez le dieu en gardant à l'esprit le tempérament de la divinité. Par exemple, Shallya n'aide jamais à la fabrication d'une arme. Les effets magiques ne fonctionnent que si l'utilisateur respecte d'abord les exigences du dieu (WFJDR, Chapitre 7) pendant au moins 32 jours consécutifs. | `ADE II 04 l.159` |
+| 36–40 | L'effet est obtenu grâce à des runes gravées par un maître des runes nain. L'objet n'a aucun effet négatif, et bénéficie des Atouts d'objet Solide et Raffiné. Cependant, il est probable que le nain qui a fabriqué cet artefact souhaite le récupérer et considère le porteur comme un voleur. L'artefact émet un faible bourdonnement constant. Cet effet augmente la Difficulté des Tests de Discrétion du porteur d'un niveau, et finit par agacer. | `ADE II 04 l.160` |
+| 41–45 | L'artefact ne fonctionne que si son utilisateur prononce un mot précis. Le mot en question dépend du MJ, et l'apprendre peut demander du temps et des efforts au Personnage. | `ADE II 04 l.161` |
+| 46–50 | Les Vents de Magie sont étroitement liés à cet artefact. Chaque fois qu'il est utilisé, le porteur doit effectuer un Test de Focalisation Très Facile (+60). S'il échoue, le porteur doit effectuer un lancer sur le Tableau des Incantations Imparfaites (WFJDR, page 234), car les Vents s'échappent de l'artefact. Les Personnages sans la Compétence Focalisation Mineures échouent automatiquement à ce Test. | `ADE II 04 l.162` |
+| 51–63 | L'effet a été produit à l'aide d'un enchantement temporaire sur l'objet, la magie utilisée était instable ou la durée de vie utile de l'objet touche à sa fin. Après 1d100 jours, les capacités magiques de l'objet disparaissent. | `ADE II 04 l.163` |
+| 64–69 | L'artefact puise dans l'énergie du porteur pour une partie de sa force. Ce dernier a anormalement faim, et doit manger le double de la quantité normale de nourriture, sous peine de subir un État Exténué permanent tant qu'il porte l'objet. | `ADE II 04 l.164` |
+| 70–75 | L'effet provient de ciselures sinistres, de fétiches grossiers ou de grotesques gravures sur os de baleines. Cet objet cauchemardesque peut effrayer les gens superstitieux et attirer les soupçons indésirables des Répurgateurs. Cet artefact possède le Défaut Laid. | `ADE II 04 l.165` |
+| 76–78 | Une pincée de poussière de malepierre a été utilisée pour la création de cet artefact. Ce dernier est une source de Corruption mineure (WFJDR, page 182). | `ADE II 04 l.166` |
+| 79–80 | L'objet tire sa puissance de la lumière du soleil ou de l'une des lunes. Il ne fonctionne que pendant la journée ou la nuit, et ne peut pas être utilisé en intérieur ou sous terre. Lancez 1d10 pour déterminer l'astre : 1–6 le soleil, 7–9 Mannslieb, 10 Morrslieb. | `ADE II 04 l.167` |
+| 81–84 | L'artefact a été créé par un ermite qui refuse le contact avec quiconque et dont la nature solitaire a légèrement affecté l'objet. Les Tests impliquant cet objet lorsque d'autres personnes sont présentes subissent -1 DR, tandis que ceux effectués dans la solitude bénéficient de +1 DR. | `ADE II 04 l.168` |
+| 85–89 | L'objet puise sa force dans la vitalité de son utilisateur. Chaque fois qu'il est utilisé, son utilisateur doit effectuer un Test de Résistance Intermédiaire (+0). S'il échoue, il subit un État Exténué. | `ADE II 04 l.169` |
+| 90–93 | L'individu ayant fabriqué cet objet avait beau être un puissant lanceur de sorts, il était piètre artisan. Cet artefact possède le Défaut Peu fiable. | `ADE II 04 l.170` |
+| 94–97 | L'objet est entouré d'énergies sauvages. Une créature ou un Personnage avec le Talent Seconde vue peut voir l'objet aussi clairement qu'un phare, même s'il est rangé dans un fourreau ou un sac à dos. Le porteur ne peut pas espérer se cacher de ceux dotés de Seconde vue. | `ADE II 04 l.171` |
+| 98–99 | L'objet est vampirique. Tous les matins, il doit être enduit du sang de l'utilisateur jusqu'à satiété (équivalent à une Blessure) pour que ses effets magiques persistent. Si l'objet devient inactif, l'équivalent en sang de trois Blessures de l'utilisateur est nécessaire pour le réactiver. | `ADE II 04 l.172` |
+| 100 | L'objet tire sa puissance d'un farfadet capturé, piégé à l'intérieur d'un ornement imposant ou d'un énorme pommeau. Il est retenu prisonnier par magie, mais peut effectuer un Test de Crochetage Difficile (-20) avec une Dex de 58 une fois par jour. S'il réussit, il prend temporairement le contrôle. Il est toujours piégé physiquement à l'intérieur de l'artefact, mais un bruit métallique se fait entendre tandis qu'il lutte contre ses liens. Au cours des 24 prochaines heures, il peut essayer de lancer trois sorts du Domaine de la Vie à avec une FM de 47. Il choisit les sorts les plus gênants susceptibles d'humilier le porteur (comme soigner un adversaire pendant le combat). Les farfadets sont capricieux et cruels ; s'il est libéré, il peut décider de tourmenter ses sauveurs. | `ADE II 04 l.179` |
+| 101–111 | L'énergie magique est faiblement liée à l'artefact. Chaque fois qu'il est utilisé, le porteur doit effectuer un Test de Focalisation Accessible (+20). S'il échoue, le porteur doit effectuer un lancer sur le Tableau des Incantations Imparfaites Mineures (WFJDR, page 234), car la magie sauvage s'évapore. Les Personnages sans la Compétence Focalisation échouent automatiquement ce Test. | `ADE II 04 l.180` |
+| 112–129 | L'objet est entouré d'énergie magique. Si quelqu'un lance un sort dans un rayon de 10 mètres du porteur, cette personne subit les Vents Tourbillonnants (WFJDR, page 238). | `ADE II 04 l.181` |
+| 130–137 | L'énergie magique est à peine liée à l'artefact. Chaque fois qu'il est utilisé, le porteur doit effectuer un Test de Focalisation Intermédiaire (+0). S'il échoue, le porteur doit effectuer un lancer sur le Tableau des Incantations Imparfaites Mineures (WFJDR, page 234), car la magie sauvage s'évapore. Les Personnages sans la Compétence Focalisation échouent automatiquement ce Test. | `ADE II 04 l.182` |
+| 138–140 | Un gros morceau de malepierre a été utilisé pour la création de cet artefact. Ce dernier est une source de Corruption Modérée (WFJDR, page 182). | `ADE II 04 l.183` |
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesparticularites-et-maledictions-ade-ii-04)
 
 ---
 
@@ -343,17 +390,54 @@ Tables et profils : `ADE II 04 l.156-183`, `ADE II 04 l.179`.
 
 ### Preuves
 
+> « Si vous avez besoin de générer une arme magique aléatoirement, effectuez un lancer sur le tableau ci-contre pour déterminer le type d'arme. » — `ADE II 04 l.191`
+
+Tableau des armes magiques (`ADE II 04 l.193-203`). La page source a perdu ses plages au découpage : elles se lisent au tableau de la VO (`Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md` l.204-212).
+
+| d100 | Résultat |
+|---|---|
+| 01–50 | Arme simple |
+| 51–60 | Dague |
+| 61–65 | Rapière |
+| 66–68 | Hallebarde |
+| 69–72 | Lance |
+| 73–75 | Épée bâtarde |
+| 76–78 | Grande hache |
+| 79–83 | Marteau de guerre |
+| 84–85 | Zweihänder |
+| 86–90 | Hache de lancer |
+| 91–98 | Arc |
+| 99–00 | Arbalète |
+
+> « Les armes magiques ont souvent une histoire riche, avec leurs propres nom et influence. Si les Personnages trouvent une arme magique, le MJ doit effectuer un lancer sur le tableau suivant pour voir si elle a une réputation. Le Personnage qui est en possession de la lame n'en saura rien à moins de réussir un Test de **Savoir (Histoire) Difficile (–20)** ou consacrer du temps à faire des recherches sur son histoire. Certains effets psychologiques peuvent découler de ce tableau. Ces effets ne s'appliquent qu'à ceux qui reconnaissent l'arme, mais ne connaissent pas le porteur, ou s'en méfient déjà. » — `ADE II 04 l.256`
+
+Tableau de l'histoire des armes magiques (`ADE II 04 l.260-273`) :
+
+| d100 | Historique de l'arme | Réf |
+|---|---|---|
+| 01–17 | « L'arme n'a aucune importance historique particulière. » | `ADE II 04 l.263` |
+| 18–29 | « Usée : l'arme a été émoussée et abîmée après de longues années d'utilisation et de mauvais traitements. Choisissez un Défaut dans la liste suivante et appliquez-le à l'arme : Bâclé, Laid ou Peu fiable. » | `ADE II 04 l.264` |
+| 30–37 | « Forgée de main de maître : cette arme a été fabriquée par un artisan mage de renom, comme Volans, l'homme qui a aidé Teclis à fonder les Collèges de Magie, ou le grand Hagmar Wyrmschlager. Choisissez un Atout dans la liste suivante et appliquez-le à l'arme : Léger, Pratique, Raffiné ou Solide. » | `ADE II 04 l.265` |
+| 38–44 | « Brandie par un tyran : cette arme était autrefois utilisée par un régent cruel et vil du Vieux Monde. Les Agitateurs, Vérénéens et autres champions du peuple peuvent se souvenir de cet objet comme d'un symbole d'horrible injustice. Si tel est le cas, ils ont un Préjugé envers le porteur (WFJDR, page 190). » | `ADE II 04 l.266` |
+| 45–51 | « Hérétique : cette arme est désormais associée à une faction précise de l'Ère des guerres et symbolise la séparation entre les Sigmarites et les Ulricains. Choisissez si l'arme représente un affront pour les Sigmarites ou les Ulricains. Ces individus ressentent de l'Animosité pour le porteur (WFJDR, page 190). » | `ADE II 04 l.267` |
+| 52–56 | « Ensorcelée : un nécromancien ou un sorcier impie a autrefois brandi cette arme. Même si celle-ci n'est pas véritablement corrompue, elle pourrait être perçue comme telle. Lancez 1d10 pour déterminer l'effet. 1 : cette arme compte comme une source de Corruption mineure. 2–5 : générez une Particularité ou une Malédiction supplémentaire en effectuant un lancer sur le Tableau Particularités et Malédictions (voir page 56) et en ajoutant +40 au résultat. 6–10 : ceux qui reconnaissent l'arme ressentent de l'Animosité à l'encontre du porteur. » | `ADE II 04 l.268` |
+| 57–73 | « Prête au combat : cette arme s'est distinguée au cours d'une illustre bataille contre l'un des nombreux ennemis de l'Empire. Peut-être a-t-elle fait tomber des têtes de skavens à la bataille des Collines hurlantes, fait voler des squelettes en mille morceaux pendant les Guerres des Vampires ou vaincu des nuées de gobelins à la suite de Grom la Panse. Ceux qui reconnaissent et respectent l'origine de l'arme traitent son porteur comme s'il avait un Échelon de Statut (WFJDR, page 49) supérieur au leur (Or au maximum) pour les Tests d'Intimidation, de Commandement et de Charme. » | `ADE II 04 l.269` |
+| 74–80 | « Tristement célèbre : cette arme a autrefois vaincu le puissant champion d'une espèce hostile connue pour sa rancune et qui se rappelle encore parfaitement cet événement. Certains membres de l'espèce qui reconnaissent l'arme deviennent sujets à la Haine envers le porteur (WFJDR, page 190). Lancez un d10 pour déterminer qui déteste l'arme : 1 : fimir, 2 : elfes noirs, 3 : dragons, 4 : démons, 5–6 : les fidèles mortels d'un dieu du Chaos à déterminer, 7-8 : vampires et nécromanciens, 9-10 : nains. Les autres membres de cette espèce n'y prêtent pas attention, ou gardent une rancœur envers leur champion vaincu. » | `ADE II 04 l.270` |
+| 81–89 | « Héritage : cette arme appartenait autrefois à une famille riche et puissante. Celle-ci se montrerait sûrement très généreuse pour la récupérer, mais pourrait tout aussi bien ne pas apprécier qu'on refuse de la lui vendre. » | `ADE II 04 l.271` |
+| 90–96 | « Recherchée : l'ancien propriétaire de cette arme fait partie d'un groupe d'aventuriers mercenaires. Tout juste revenus de leur dernière mission, ils sont désormais à la recherche de l'arme perdue. » | `ADE II 04 l.272` |
+| 97–00 | « Chargée d'histoire : faites deux jets sur ce tableau. » | `ADE II 04 l.273` |
+
 > « Notez que certains effets sont décrits comme s'appliquant à un « utilisateur » et d'autres à un « porteur ». L'utilisateur est une personne se servant activement de l'objet comme arme principale en combat, tandis qu'un porteur le transporte dans sa main ou au fourreau. » — `ADE II 04 l.212`
 
 > « Toutes les armes magiques peuvent blesser les créatures normalement immunisées aux attaques non magiques, telles que celles dotées du Trait de créature Éthéré. » — `ADE II 04 l.214`
 
 > « Certaines capacités magiques accordent des Atouts supplémentaires à l'arme. Ces Atouts ne sont pas cumulables. Par exemple, si une arme avec l'Atout Rapide obtient à nouveau cet Atout de manière différente, elle n'inflige pas de pénalité de –20 pour se défendre contre l'attaque. » — `ADE II 04 l.216`
 
-> « Les armes magiques ont souvent une histoire riche, avec leurs propres nom et influence. Si les Personnages trouvent une arme magique, le MJ doit effectuer un lancer sur le tableau suivant pour voir si elle a une réputation. Le Personnage qui est en possession de la lame n'en saura rien à moins de réussir un Test de **Savoir (Histoire) Difficile (–20)** ou consacrer du temps à faire des recherches sur son histoire. Certains effets psychologiques peuvent découler de ce tableau. Ces effets ne s'appliquent qu'à ceux qui reconnaissent l'arme, mais ne connaissent pas le porteur, ou s'en méfient déjà. » — `ADE II 04 l.256`
-
 Tables et profils : `ADE II 04 l.193-203`, `ADE II 04 l.218-251`, `ADE II 04 l.260-273`.
 
 Le tableau des armes a perdu ses bandes 01–75 à la conversion de la VF (`ADE II 04 l.197-203`) ; elles viennent de la VO, `Source/Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md`, lignes 207 à 212.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-magiques-ade-ii-04)
 
 ---
 
@@ -395,9 +479,11 @@ Tables et profils : `ADE II 04 l.282-287`.
 
 ### Preuves
 
-> « Dans certaines circonstances, même sans l'intervention d'un mauvais jet sur le *Tableau Particularités et Malédictions*, la magie d'un objet ne dure pas éternellement. Le Vieux Monde regorge encore de magie et il existe plusieurs méthodes pour qu'un objet obtienne un enchantement temporaire. Dans l'Empire, il est notoire que les armes passées dans la Flamme éternelle du Grand Temple d'Ulric, à Middenheim, sont imprégnées de pouvoirs magiques. Cependant, des histoires racontent que des héros populaires ont obtenu des enchantements temporaires par intervention divine ou en enduisant des objets du sang de créatures monstrueuses. » — `ADE II 04 l.291`
-
 > « Le MJ doit choisir les situations pouvant entraîner un enchantement temporaire sur un objet. À titre indicatif, de tels enchantements ne durent généralement pas plus de 1d100 jours et sont rarement aussi puissants que leur version définitive. Pour déterminer les effets d'un enchantement temporaire, effectuez un lancer sur le tableau associé, mais divisez résultat du dé par deux. L'effet ne dure que 1d100 jours. » — `ADE II 04 l.293`
+
+> « Il obtient 82. Normalement, sa hache recevrait l'effet De mort languissante. Cependant, le résultat est divisé et tombe à 41 : une lame robuste. » — `ADE II 04 l.295`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesenchantements-temporaires-ade-ii-04)
 
 ---
 
@@ -450,7 +536,46 @@ Pour l'arme de fléau et l'anneau de protection. (ADE II 04 l.120, ADE II 04 l.2
 
 > « De nombreux effets magiques s'appliquent uniquement à un type de Créature spécifique. Lors de la détermination d'une créature précise pour ces effets magiques, effectuez un lancer sur le tableau ci-dessous. » — `ADE II 04 l.120`
 
+| d100 | Résultat | Réf |
+|---|---|---|
+| 0–19 | Gobelins et snotlings | `ADE II 04 l.124` |
+| 20–29 | Orcs | `ADE II 04 l.125` |
+| 30–32 | Démons de Tzeentch | `ADE II 04 l.126` |
+| 33–35 | Démons de Nurgle | `ADE II 04 l.127` |
+| 36–38 | Démons de Khorne | `ADE II 04 l.128` |
+| 39–40 | Démons de Slaanesh | `ADE II 04 l.129` |
+| 41–55 | Démons (Tous) | `ADE II 04 l.130` |
+| 56-58 | Hommes-bêtes | `ADE II 04 l.131` |
+| 59-62 | Squelettes et zombies | `ADE II 04 l.124` |
+| 63-65 | Morts-vivants éthérés | `ADE II 04 l.125` |
+| 66-69 | Skavens et leurs infâmes semblables | `ADE II 04 l.126` |
+| 70-73 | Vampires | `ADE II 04 l.127` |
+| 74-75 | Hommes-lézards | `ADE II 04 l.128` |
+| 76-78 | Trolls | `ADE II 04 l.129` |
+| 79-81 | Humains | `ADE II 04 l.130` |
+| 82 | Halflings | `ADE II 04 l.131` |
+| 83 | Ogres | `ADE II 04 l.124` |
+| 84 | Nains | `ADE II 04 l.125` |
+| 85 | Elfes | `ADE II 04 l.126` |
+| 86 | Géants | `ADE II 04 l.127` |
+| 87-88 | Farfadets, dryades, lémures, hommes arbres | `ADE II 04 l.128` |
+| 89-90 | Bêtes* | `ADE II 04 l.129` |
+| 91 | Araignées | `ADE II 04 l.130` |
+| 92 | Mutants | `ADE II 04 l.131` |
+| 93 | Véritables fidèles** | `ADE II 04 l.124` |
+| 94 | Lanceurs de sorts*** | `ADE II 04 l.125` |
+| 95 | Araignées géantes | `ADE II 04 l.126` |
+| 96 | Manticores, chimères | `ADE II 04 l.127` |
+| 97 | Pégases | `ADE II 04 l.128` |
+| 98 | Griffons, hippogriffes, demigriffons | `ADE II 04 l.129` |
+| 99 | Dragons | `ADE II 04 l.130` |
+| 00 | Jabberslythes | `ADE II 04 l.131` |
+
+> « \*Créatures avec le Trait Bestial \*\*Créatures avec les Talents Béni ou Invocation \*\*\*Créatures avec les Talents Magie des Arcanes, Magie mineure ou Sorcier ! ou le Trait Lanceur de sorts. » — `ADE II 04 l.133`
+
 Tables et profils : `ADE II 04 l.245`, `ADE II 04 l.469`, `ADE II 04 l.122-133`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquescreature-aleatoire-ade-ii-04)
 
 ---
 
@@ -655,15 +780,41 @@ Tables et profils : `ADE II 04 l.380-383`, `ADE II 04 l.389-396`.
 
 ### Preuves
 
-> « Si les Personnages trouvent un parchemin, effectuez deux lancer sur le tableau suivant. Le premier jet indique de quel Domaine provient le sort, tandis que le second détermine le Niveau d'Incantation maximum du sort. Le MJ doit choisir un sort approprié du Domaine avec un NI aussi proche que possible de celui généré par le tirage, mais pas supérieur. Si les NI d'un Domaine sont trop bas, prenez le sort avec le NI le plus bas. » — `ADE II 04 l.402`
+> « De nombreuses autres espèces ou cultures pourraient néanmoins produire un travail de qualité similaire. » — `ADE II 04 l.15`
 
-> « <span id="page-66-0" data-folio="65"></span>Les parchemins contenant de la magie noire peuvent corrompre ceux qui s'en servent. Utiliser un parchemin qui produit un sort du Domaine de la Magie naturelle compte comme une source de Corruption mineure. Utiliser un parchemin qui produit un sort des Domaines de la Démonologie, Nécromancie, Sorcellerie ou Chaos compte comme une source de Corruption modérée. » — `ADE II 04 l.418`
+### Tableau des parchemins
 
-> « Pour se servir d'un parchemin, son utilisateur doit lire les mots de commande écrits dessus. Ils sont généralement rédigés dans l'une des différentes langues arcaniques employées pour l'incantation, mais peuvent occasionnellement être épelés phonétiquement dans une langue plus commune. Pour lancer le sort, l'utilisateur doit brandir le parchemin et lire les mots de commande, puis réussir un Test de **Langue (Magick) Intermédiaire (+0)**. Si le parchemin est destiné à un non-sorcier, l'utilisateur doit réussir un Test de **Langue Difficile (–20)** dans la langue employée sur le parchemin. » — `ADE II 04 l.420`
+> « Le premier jet indique de quel Domaine provient le sort, tandis que le second détermine le Niveau d'Incantation maximum du sort. » — `ADE II 04 l.402`
+
+> « Si les NI d'un Domaine sont trop bas, prenez le sort avec le NI le plus bas. » — `ADE II 04 l.402`
+
+| d100 | Domaine | NI max |
+|---|---|---|
+| 01–03 | Magie Mineure | 0 |
+| 04–25 | Arcane | 1 |
+| 26–33 | Bête | 2 |
+| 34–41 | Mort | 3 |
+| 42–49 | Feu | 4 |
+| 50–57 | Cieux | 5 |
+| 58–65 | Métal | 5 |
+| 66–73 | Vie | 6 |
+| 74–81 | Lumière | 7 |
+| 82–89 | Ombres | 8 |
+| 90 | Magie naturelle | 9 |
+| 91–93 | Sorcellerie | 9 |
+| 94–96 | Démonologie | 10 |
+| 97–99 | Nécromancie | 11 |
+| 00 | Chaos (n'importe quel dieu du Chaos) | 12 |
+
+### Lire un parchemin
+
+> « Utiliser un parchemin qui produit un sort du Domaine de la Magie naturelle compte comme une source de Corruption mineure. Utiliser un parchemin qui produit un sort des Domaines de la Démonologie, Nécromancie, Sorcellerie ou Chaos compte comme une source de Corruption modérée. » — `ADE II 04 l.418`
+
+> « Pour lancer le sort, l'utilisateur doit brandir le parchemin et lire les mots de commande, puis réussir un Test de **Langue (Magick) Intermédiaire (+0)**. Si le parchemin est destiné à un non-sorcier, l'utilisateur doit réussir un Test de **Langue Difficile (–20)** dans la langue employée sur le parchemin. » — `ADE II 04 l.420`
 
 > « Effectuer ce Test est une Action. Si l'utilisateur réussit le Test, il lance le sort et le parchemin est détruit. S'il échoue, rien ne se passe et il peut réessayer lors des Rounds suivants. » — `ADE II 04 l.422`
 
-> « Lancer un sort à partir d'un parchemin peut entraîner des Incantations Imparfaites, mais les parchemins sont conçus dans des conditions contrôlées de telle sorte que les sorts contenus à l'intérieur agissent toujours comme s'ils étaient lancés avec des composants (**WFJDR**, page 236). » — `ADE II 04 l.424`
+> « Lancer un sort à partir d'un parchemin peut entraîner des Incantations Imparfaites, mais les parchemins sont conçus dans des conditions contrôlées de telle sorte que les sorts contenus à l'intérieur agissent toujours comme s'ils étaient lancés avec des composants » — `ADE II 04 l.424`
 
 > « L'utilisation d'un parchemin qui produit un Sort du Domaine de la Sorcellerie est considérée comme une source d'Exposition Mineure à la Corruption. Ceux qui provoquent un Sort du Domaine de la Démonologie, de la Nécromancie ou de la Magie du Chaos équivalent à une source d'Exposition Modérée à la Corruption. Voir **WFJDR**, page 182 pour plus d'information sur la Corruption. » — `VDM 12 l.61`
 
@@ -687,6 +838,8 @@ Tables et profils : `ADE II 04 l.380-383`, `ADE II 04 l.389-396`.
 
 Tables et profils : `ADE II 04 l.404-415`, `VDM 12 l.77`, `VDM 12 l.105`.
 
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiqueslire-un-parchemin)
+
 ---
 
 ## Bâtons — ADE II 04, VDM 12
@@ -706,7 +859,9 @@ Tables et profils : `ADE II 04 l.404-415`, `VDM 12 l.77`, `VDM 12 l.105`.
 
 ### Preuves
 
-> « Les bâtons fonctionnent en attirant le Vent auquel ils sont associés. Si un lanceur de sorts utilise un bâton fait pour attirer un Vent de Magie, les sorts du Domaine correspondant ont leur NI réduit de 1 (jusqu'à un minimum de 0). Si le lanceur de sorts a été formé par un Collège de Magie, ce bénéfice s'applique également à tous les sorts d'Arcane qu'il lance. Des bâtons de matériaux ignobles et corrompus qui attirent *Dhar* peuvent être fabriqués pour des Domaines qui emploient la magie noire, comme le Domaine de la Nécromancie. » — `ADE II 04 l.430`
+> « Si un lanceur de sorts utilise un bâton fait pour attirer un Vent de Magie, les sorts du Domaine correspondant ont leur NI réduit de 1 (jusqu'à un minimum de 0). Si le lanceur de sorts a été formé par un Collège de Magie, ce bénéfice s'applique également à tous les sorts d'Arcane qu'il lance. » — `ADE II 04 l.430`
+
+> « Ces artefacts puisent de façon égale dans tous les Vents de Magie pour renforcer ces Domaines moins connus. » — `ADE II 04 l.432`
 
 > « Si les Personnages trouvent un bâton, effectuez un lancer sur le *Tableau Domaines* de la section des parchemins (page 64) pour découvrir à quelle tradition magique il est associé (en relançant les résultats Magie Mineure ou Arcane). » — `ADE II 04 l.434`
 
@@ -719,6 +874,8 @@ Tables et profils : `ADE II 04 l.404-415`, `VDM 12 l.77`, `VDM 12 l.105`.
 > « Les sorciers elfes peuvent créer des bâtons enchantés qui attirent plusieurs vents, à l'exception de Dhar. Les techniques employées sont jalousement gardées par les mages-forgerons de Saphery et de la Laurelorn. Autrement dit, les sorciers qui manipulent plus d'un vent doivent utiliser un bâton qui est propre à chaque vent, ou bien qui attire Dhar. Ce dernier est source d'Exposition Mineure à la Corruption (**WFJDR**, page 182) et tant que le lanceur de sorts le porte, il doit effectuer un Test contre la Corruption une fois par jour. » — `VDM 12 l.50`
 
 > « > Pour ce qui est des sorts de contact, un bâton enchanté agit comme une extension du corps du lanceur de sorts. » — `VDM 12 l.52`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesbatons-ade-ii-04-vdm-12)
 
 ---
 
@@ -771,9 +928,17 @@ Tables et profils : `VDM 12 l.17-21`.
 
 ### Preuves
 
-> « Les baguettes sont des bâtons courts d'environ 30 centimètres de long. Tout comme les bâtons de sorciers, elles sont souvent fabriquées avec des matériaux capables d'attirer et de canaliser les énergies magiques. Toutefois, contrairement aux bâtons, elles ne facilitent pas l'incantation, mais augmentent l'efficacité des sorts. Pour bénéficier des pouvoirs d'une baguette, le sorcier doit la tenir dans sa main principale lorsqu'il effectue un Test d'**Incantation** ou de **Focalisation**. » — `ADE II 04 l.442`
+### Tableau des baguettes
 
-Tables et profils : `ADE II 04 l.444-452`.
+> « Pour bénéficier des pouvoirs d'une baguette, le sorcier doit la tenir dans sa main principale lorsqu'il effectue un Test d'**Incantation** ou de **Focalisation**. » — `ADE II 04 l.442`
+
+- **01–32** — « Baguette de jade : cette baguette augmente la portée des sorts. Doublez la portée des sorts lancés en tenant la baguette de jade. » — `ADE II 04 l.448`
+- **33–52** — « Baguette de jais : cette baguette est utilisée par les lanceurs de sorts pour augmenter la durée de leurs sorts. La durée d'un sort lancé avec une baguette de jais est doublée. » — `ADE II 04 l.449`
+- **53–74** — « Baguette tellurique : cette baguette aide à contrôler la dispersion des énergies magiques. Lorsqu'un lanceur de sorts l'utilise, il peut ignorer une Incantation Imparfaite Mineure lors d'un Test d'Incantation ou de Focalisation. La magie non maîtrisée est piégée dans la baguette et lentement évacuée dans la terre au cours des 24 prochaines heures. Pendant ce temps, la baguette ne peut pas être utilisée pour ignorer une autre Incantation Imparfaite Mineure. » — `ADE II 04 l.450`
+- **75–95** — « Baguette des vents : la baguette est fabriquée de façon à compenser les moments où le souffle des Vents de Magie est faible. Si un lanceur de sorts se trouve dans une situation où les Vents Tourbillonnants lui infligent des modificateurs négatifs (WFJDR, page 238), il peut ignorer ces modificateurs pendant 1d10 Rounds. Après ce délai, la baguette est déchargée. 24 heures sont nécessaires pour qu'elle régénère ses réserves d'énergie magique. » — `ADE II 04 l.451`
+- **96–00** — « Bâton interdit : cet artefact magique dangereux aide à focaliser les Vents de Magie en aspirant la vitalité du porteur. Si un lanceur de sorts tente de lancer un sort et échoue, il peut décider de perdre jusqu'à trois Blessures, en ajoutant +1 DR au Test d'Incantation pour chaque Blessure. Après avoir utilisé cette capacité, le Bâton interdit ne peut plus être utilisé pendant 24 heures. » — `ADE II 04 l.452`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquestableau-des-baguettes)
 
 ---
 
@@ -810,9 +975,28 @@ Tables et profils : `ADE II 04 l.444-452`.
 
 ### Preuves
 
-> « De nombreux anneaux permettant à leur porteur de lancer un sort, sont souvent fabriqués pour les non-sorciers et lancent le sort avec +0 DR. » — `ADE II 04 l.461`
+> « De nombreux anneaux permettant à leur porteur de lancer un sort, sont souvent fabriqués pour les non-sorciers et lancent le sort avec +0 DR. » — `ADE II 04 l.459`
 
-Tables et profils : `ADE II 04 l.463-469`, `ADE II 04 l.475-485`.
+> « Les objets insolites sont des artefacts magiques plus rares fabriqués dans un but qui peut ne pas sembler utile d'emblée aux aventuriers. » — `ADE II 04 l.490`
+
+### Tableau des anneaux
+
+- **01–37** — « Anneau de sort : un anneau de sort fonctionne de la même façon qu'un parchemin et permet à son porteur de lancer un seul sort. Contrairement à un parchemin, l'anneau ne se détruit pas une fois qu'il a lancé le sort, et le porteur n'a pas besoin de réussir un Test de Langue. Déterminez le sort contenu dans un anneau de sort avec la même méthode que pour un parchemin. Lorsque le porteur lance le sort, l'anneau ne peut plus être utilisé pendant 24 heures. Les anneaux de sort sont rares dans l'Empire, et sont tous immanquablement appelés « l'Anneau de Volans » (comme s'il n'y en avait qu'un), à la grande frustration des sorciers plus avisés, car les techniques nécessaires aux sorciers humains pour fabriquer ces artefacts ont été initialement enseignées sous la supervision de Volans. » — `ADE II 04 l.465`
+- **38–64** — « Anneau de coups : le porteur de cet anneau peut utiliser un pouvoir à la fois pendant un tour, puis doit patienter 24 heures avant de le réutiliser. Chaque pouvoir consiste à conférer le bénéfice de l'un des Talents suivants : coup puissant, Frappe assommante et Frappe blessante. » — `ADE II 04 l.466`
+- **65–81** — « Anneau rubis de ruine : l'Anneau rubis de ruine est un type d'anneau de sort pouvant être utilisé pour lancer le sort Grands feux d'U'Zhul (WFJDR, page 248) du Domaine du Feu. Contrairement aux anneaux de sort ordinaires, un Anneau rubis de ruine peut être utilisé trois fois au cours d'une période de 24 heures. » — `ADE II 04 l.467`
+- **82–00** — « Anneau de protection : ces anneaux sont enchantés pour protéger le porteur d'une Créature précise. Pour déterminer de quelle Créature il s'agit, effectuez un lancer sur le Tableau Créature aléatoire de la page 55. Les Blessures infligées au porteur par cette Créature sont divisées par deux. » — `ADE II 04 l.468`
+
+### Tableau des talismans
+
+- **01–30** — « Pierre d'obsidienne : ces amulettes sont enchantées pour dissiper les magies hostiles qui ciblent le porteur. Si un sort hostile cible le porteur, lancez un d100 ; si le résultat est inférieur ou égal à 30, le sort échoue. Les tentatives de dissiper la magie hostile en portant cette amulette bénéficient d'un bonus de +3 DR. » — `ADE II 04 l.479`
+- **31–45** — « Pierre de l'aube : une pierre de l'aube est souvent fixée sur une pièce d'armure pour l'imprégner d'un niveau de protection supplémentaire. Si la pièce d'armure est endommagée, la pierre de l'aube se brise et permet d'ignorer les dégâts. » — `ADE II 04 l.480`
+- **46–58** — « Amulette d'opale : l'amulette d'opale contient un enchantement de guérison puissant. Retirez 1d10 Blessures de la première attaque subie par le porteur. L'amulette peut uniquement être utilisée une fois toutes les 24 heures. » — `ADE II 04 l.481`
+- **59–65** — « Graine de renaissance : ces amulettes ressemblent à de simples gravures sur bois, mais sont de puissants artefacts. Le porteur d'une Graine de renaissance compte comme ayant le Trait de créature Régénération (WFJDR, page 341). » — `ADE II 04 l.482`
+- **66–73** — « Amulette de cuivre trois-fois-béni : cette amulette réduit les Dégâts de toutes les attaques ciblant le porteur de -1. Le porteur d'une telle amulette reçoit également un bonus de +30 aux Tests de Résistance visant à éliminer l'État Empoisonné. L'amulette devient également verte en présence de poisons. » — `ADE II 04 l.483`
+- **74–82** — « Amulette d'argent vertueux : le porteur de cette amulette ne souffre pas des effets de la Peur et bénéficie d'un bonus de +2 DR aux Tests pour résister à la Terreur. » — `ADE II 04 l.484`
+- **83–00** — « Charme du voyageur : ces amulettes sont souvent fabriquées par des sorciers de village et sont très appréciées des nomades, marchands ambulants, soldats et vagabonds. Ceux qui les transportent peuvent ignorer le premier État Exténué qu'ils reçoivent chaque jour. » — `ADE II 04 l.485`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquestableau-des-talismans)
 
 ---
 
@@ -841,7 +1025,22 @@ Tables et profils : `ADE II 04 l.463-469`, `ADE II 04 l.475-485`.
 
 ### Preuves
 
-Tables et profils : `ADE II 04 l.492-505`.
+### Tableau des objets insolites
+
+- **01–15** — « Chaise percée auto-nettoyante : ces pièces de poterie en céramique légères sont associées à la ville de Marienburg, où la communauté elfique les offre en cadeau à leurs voisins humains. Un Personnage qui utilise régulièrement un tel dispositif obtient un bonus de +10 aux Tests de Résistance visant à éviter d'attraper une maladie. » — `ADE II 04 l.494`
+- **16–22** — « Arme illusoire : occasionnellement fabriquées pour les roublards ou les comédiens, ces armes ressemblent à des vraies, mais n'infligent aucun dégât. Les armes illusoires sont généralement des dagues, mais il en existe de plus grandes, ainsi que des carquois de flèches illusoires. » — `ADE II 04 l.495`
+- **23–27** — « Luth à accordage automatique : les puristes musicaux ont beau pinailler, un ménestrel en possession d'un de ces luths peut se concentrer sur sa performance sans s'inquiéter de jouer faux. Un musicien équipé d'un luth à accordage automatique bénéficie d'un bonus de +10 aux Test de Musicien (Luth). » — `ADE II 04 l.496`
+- **28–33** — « Sable de projection : cette substance fine, mais abrasive, aurait été fabriquée en Ind. Elle est vendue dans de petites pochettes contenant suffisamment de sable pour quatre utilisations. Ce sable peut être jeté de la même façon qu'une fléchette. Il n'inflige pas de dégât, mais si la cible est touchée à la tête, elle subit un État Aveuglé. » — `ADE II 04 l.497`
+- **34–42** — « Décret du cinquième domaine : lorsque ce petit parchemin est présenté à quelqu'un avec une explication le décrivant, qu'il s'agisse d'une licence, d'une charte ou d'une lettre de recommandation, l'interlocuteur doit effectuer un Test de Perception Très Difficile (–30). En cas d'échec, le parchemin semble correspondre exactement à la description de son propriétaire. » — `ADE II 04 l.498`
+- **43–48** — « Briquet de Dazh : on raconte que ces petits morceaux de silex ont été bénis par un dieu du feu kislévite. Lorsque cet objet est mis en contact avec une matière inflammable, celle-ci s'enflamme automatiquement. » — `ADE II 04 l.499`
+- **49–50** — « Pierre hurlante : la pierre hurlante est un artefact peu commun, même parmi les autres objets insolites, et a l'apparence d'un petit crâne taillé dans du granite blanc poli. Lorsqu'une créature vivante de Taille Petite ou plus grande entre dans le champ de vision de la pierre, celle-ci se met à hurler. Les cris prennent fin lorsque le crâne ne peut plus voir la créature vivante, par exemple si celle-ci sort de son champ de vision ou si les yeux du crâne sont couverts. Si quelqu'un tente de se faufiler sans se faire remarquer par le crâne, traitez ce dernier comme s'il avait une Perception de 75. » — `ADE II 04 l.500`
+- **51–64** — « Bottes d'anti-pistage : ces bottes ne laissent aucune trace, ce qui rend la traque d'un Personnage qui les porte particulièrement difficile. Tous les Tests de Pistage effectués contre le Personnage subissent une pénalité de –20. » — `ADE II 04 l.501`
+- **65–69** — « Miroirs d'omnivision : ces miroirs sont fabriqués par paires. Au lieu de voir sa propre réflexion dans le miroir, un Personnage voit ce qui se trouve en face du miroir associé. L'effet est annulé si les miroirs sont éloignés l'un de l'autre à plus de 800 kilomètres. Si les Personnages trouvent un miroir d'omnivision, il y a 70 % de chance que quelqu'un d'autre possède son double. » — `ADE II 04 l.502`
+- **70–75** — « Tasse belliqueuse : plusieurs sinistres récipients à boisson proviennent de Norsca, et certains arrivent jusqu'à l'Empire. Leur apparence varie : certains sont taillés dans le bois tandis que d'autres sont des crânes humains rendus étanches avec du goudron et de l'argile. Ils sont généralement utilisés au début ou à la fin des combats rituels, et nombreuses sont les malheureuses victimes à avoir fait don de leur crâne pour la création d'une nouvelle tasse. Une personne peut boire dans la tasse une fois par jour. Boire de l'eau dans la tasse permet au buveur d'ignorer le premier État Hémorragique qu'il reçoit ce jour. Boire un alcool fort lui permet d'ignorer la première Blessure Critique qu'il reçoit ce jour. Boire le sang frais d'un ennemi vaincu lui accorde 100 PX et 1 point de Corruption. » — `ADE II 04 l.503`
+- **76–89** — « Cape elfique : ces capes sont fabriquées par des mages elfes sylvains et apportent un excellent camouflage à leur porteur dans les environnements ruraux. Les Tests de Perception ou de Capacité de Tir effectués à l'encontre du porteur subissent une pénalité de –20. » — `ADE II 04 l.504`
+- **90–00** — « Couronne de commandement : ces cercles dorés ont été fabriqués par des sorciers pour aider les commandants militaires à inspirer leurs soldats. Le porteur de la couronne de commandement bénéficie d'un bonus de +20 aux Tests de Commandement. » — `ADE II 04 l.505`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquestableau-des-objets-insolites)
 
 ---
 
@@ -857,11 +1056,16 @@ Tables et profils : `ADE II 04 l.492-505`.
 
 ### Preuves
 
-> « Cette rapière magique est fabriquée avec sa propre soif de sang, guidant la pointe à travers même la meilleure protection. Une Égorgeuse ignore les PA d'une armure ayant le Défaut Points faibles. Sinon, cette arme fonctionne comme une Rapière normale. » — `ADE II 04 l.139`
+**Égorgeuse** :
+> « Une Égorgeuse ignore les PA d'une armure ayant le Défaut Points faibles. Sinon, cette arme fonctionne comme une Rapière normale. » — `ADE II 04 l.139`
 
-> « Initialement commandée par un regretté Duc de Carroburg pour l'assassin habile qui finira par le tuer, cette armure complète de maille (Chausse, Cotte et Coiffe) a été enchantée pour éliminer le bruit des anneaux métalliques normalement émis par les mailles. La Pénalité de Discrétion de -10 habituellement imposée aux pièces d'armure de maille ne s'applique pas. Cependant, les sorts utilisés pour créer cette armure ne sont pas tout à fait au point, et ceux qui portent la Coiffe ne peuvent s'exprimer qu'en chuchotant. » — `ADE II 04 l.143`
+**Maille silencieuse** :
+> « La Pénalité de Discrétion de -10 habituellement imposée aux pièces d'armure de maille ne s'applique pas. Cependant, les sorts utilisés pour créer cette armure ne sont pas tout à fait au point, et ceux qui portent la Coiffe ne peuvent s'exprimer qu'en chuchotant. » — `ADE II 04 l.143`
 
-> « Personne ne sait d'où vient cette massue d'aspect brutal. Elle est apparue dans les mains d'un membre des Crochets à Altdorf, mais a ensuite changé de propriétaire une bonne dizaine de fois. Les Blessures Critiques infligées par cette arme sur les jambes d'un adversaire bénéficient d'un bonus de +20 au lancer sur la Table des Critiques. Sinon, la massue fonctionne comme une Arme simple normale. » — `ADE II 04 l.147`
+**Massue brise-tibias** :
+> « Les Blessures Critiques infligées par cette arme sur les jambes d'un adversaire bénéficient d'un bonus de +20 au lancer sur la Table des Critiques. Sinon, la massue fonctionne comme une Arme simple normale. » — `ADE II 04 l.147`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesartefacts-nommes-ade-ii-04)
 
 ---
 
@@ -1806,9 +2010,14 @@ Tables et profils : `ZI 13 l.888`, `ZI 13 l.890`, `ZI 13 l.899`, `ZI 13 l.901`, 
 
 ### Preuves
 
-> « Les règles pour la création d'objets communs, telles les armes et armures, sont détaillées dans **WFJDR**, pages 196-197. Les objets suivants sont suffisamment rares pour n'être presque jamais disponibles à l'achat ; il faut ainsi solliciter un artisan compétent pour les fabriquer. Un bon point de départ pour une aventure ! Outre les exigences habituelles, les composants plus exotiques prélevés sur des monstres dangereux devraient généralement être fournis par les Personnages eux-mêmes. » — `ZI 13 l.761`
-
-> « Quoi qu'il en soit, l'armure forgée à partir de ce matériau est très prisée, en particulier lorsqu'on a réussi à en dissiper l'odeur de poisson pourri. Bien qu'elle soit très volumineuse, elle surprend par sa légèreté, ce qui paraît pourtant logique puisqu'il s'agit de la couche superficielle d'une créature qui passe son existence à flotter. L'armure de plates du léviathan pèse 1 point d'Enc de moins que l'armure de plates en métal classique. » — `ZI 13 l.773`
+- `ZI 13 l.437-468` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
+- `ZI 13 l.386-405` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
+- `ZI 13 l.407` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
+- `ZI 13 l.459-462` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
+- `ZI 13 l.763-773`, `ZI 13 l.808-818`, `ZI 13 l.855` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
+- `ZI 13 l.278-385` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
+- `ZI 13 l.761` : composants que fournissent les Personnages.
+- `ZI 13 l.864-884` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
 
 > « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 13 l.783`
 
@@ -1818,8 +2027,6 @@ Tables et profils : `ZI 13 l.888`, `ZI 13 l.890`, `ZI 13 l.899`, `ZI 13 l.901`, 
 
 > « Les nains des Montagnes Grises prélèvent de temps à autre la serre d'un grand aigle particulièrement majestueux qu'ils ont abattu, pour en faire une arme. Les « lames » façonnées par les forgerons nains à partir de ces serres sont exceptionnelles, mais leur principal intérêt est de contrarier les elfes sylvains d'Athel Loren. » — `ZI 13 l.806`
 
-> « Il ne s'agit pas tout à fait d'une arme, mais plutôt d'une substance qui peut améliorer le forgeage d'une arme en métal. Pendant ce processus, les forgerons utilisent souvent un liquide pour refroidir rapidement une pièce après l'avoir tirée de la chaleur de la forge. Cette technique, que l'on appelle la trempe, permet de durcir considérablement le matériau travaillé. Malgré son prix exorbitant, le sang de dragon peut être utilisé pour tremper une arme pendant sa fabrication. Elle absorbe alors une partie de la résistance légendaire de cette créature. Les armes conçues de cette manière gagnent ainsi l'Atout Solide (**WFJDR** p. 292) sans nécessiter de DR additionnel pendant leur création, car leur lame ne perdra jamais son tranchant. » — `ZI 13 l.814`
-
 > « Souvent créés par les maîtres-fléchiers d'Ostermark et utilisés par les chasseurs les plus compétents, ces projectiles très prisés agissent comme des flèches elfiques. » — `ZI 13 l.829`
 
 > « Les écailles acérées recouvrant les dragons barbelés sauvages qui rôdent dans les tunnels les plus profonds du Vieux Monde permettent de créer des pointes redoutables pour des carreaux ou des flèches. Elles sont incroyablement aiguisées et lorsqu'elles sont endommagées, le tranchant disparaît pour révéler une nouvelle pointe tout aussi affûtée. Les attaques effectuées avec ces munitions et qui infligent au moins une Blessure appliquent également un État *Hémorragique*. » — `ZI 13 l.837`
@@ -1827,6 +2034,8 @@ Tables et profils : `ZI 13 l.888`, `ZI 13 l.890`, `ZI 13 l.899`, `ZI 13 l.901`, 
 > « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 13 l.845`
 
 Tables et profils : `ZI 13 l.769`, `ZI 13 l.779`, `ZI 13 l.792`, `ZI 13 l.804`, `ZI 13 l.812`, `ZI 13 l.827`, `ZI 13 l.835`, `ZI 13 l.843`, `ZI 13 l.849-859`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-et-munitions-tirees-d-un-monstre-zi-13)
 
 ---
 

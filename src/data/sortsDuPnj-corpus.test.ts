@@ -6,7 +6,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { listesDeSorts } from '../engine/sortsDuPnj';
 import { CAT_DE_SORTS } from '../engine/grimoireCatalogue.testkit';
-import { choixDuTrait, resoudreLeChoixDuTrait } from '../engine/traitOctroye';
+import { resoudreLeChoixDOp } from '../engine/opAChoix';
+import { choixDuTrait } from '../engine/traitOctroye';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { findEffectTableById } from './index';
 import { rangee } from './schemas/defs/tables';
@@ -15,6 +16,7 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from './schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 const pnj = () => combattantDeTest({ id: 'pnj', porteurDeFiche: { ref: 'humain' } });
 
@@ -59,7 +61,7 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
     const lire = (catalogue: ReturnType<typeof selon>) => {
       const porteur = pnj();
       const offres = choixDuTrait(choix.trait.id, porteur, catalogue).map((offre) => offre.key);
-      applyOps(porteur, [choix], { auteurId: null, rng: makeRNG(73), idNeuf: idsDeTest, defaultDurationRounds: 2, catalogue });
+      applyOps(porteur, [choix], { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 2, catalogue });
       return [offres, porteur.traits?.[0]?.arg];
     };
     const a = selon('feu');
@@ -73,8 +75,8 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
     const b = pnj();
     const rng = makeRNG(73);
     const tirer = vi.spyOn(rng, 'int');
-    applyOps(a, [choix], { auteurId: null, rng, idNeuf: idsDeTest, defaultDurationRounds: 2 });
-    applyOps(b, [choix], { auteurId: null, rng, idNeuf: idsDeTest, defaultDurationRounds: 2 });
+    opsAuxDes(a, [choix], { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 2 }, rng);
+    opsAuxDes(b, [choix], { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 2 }, rng);
     expect(a.traits).toEqual([{ id: 'lanceur-de-sorts', arg: choixDuTrait(choix.trait.id, a)[0].key }]);
     expect(b.traits).toEqual(a.traits);
     expect(tirer).not.toHaveBeenCalled();
@@ -82,8 +84,8 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
 
   it('le Domaine temporaire est nommé sans ajouter d’allégeance', () => {
     const c = combattantDeTest({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] });
-    const ctx = { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT_DE_SORTS };
-    applyOps(c, [resoudreLeChoixDuTrait(choix, 'slaanesh')], ctx);
+    const ctx = { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT_DE_SORTS };
+    applyOps(c, [resoudreLeChoixDOp(choix, 'slaanesh')], ctx);
     expect(listesDeSorts(c, catalogueDuProcessus()).find((liste) => liste.cle === 'lanceur-de-sorts:slaanesh')?.libelle).toBe('Lanceur de Sorts (Slaanesh)');
     expect(groupesDe(c)).toContain('tzeentch');
     expect(groupesDe(c)).not.toContain('slaanesh');

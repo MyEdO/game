@@ -25,6 +25,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
+import type { Jeu } from './etat';
 import { pushStep } from './cascade';
 import { choiceStep, surfaceOf } from './rollSeam';
 import { revealPurpose } from './combatEffects';
@@ -32,9 +33,15 @@ import { nomDIndividu } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import { entreeDeFait, faitsDe, type Applique } from '../engine/faits';
 
+/** Le fait `effet` du Trait à Cible `pt` que `c` gagne ou perd (`op`), sa provenance pour source, l'individu visé
+ *  nommé (`enversDeLaCible`). */
+export function faitDuTraitCible(s: Jeu, c: Combatant, pt: Pick<PsychTrait, 'type' | 'src'> & { cible: CiblePsy }, op: 'grantPsychTrait' | 'removePsychTrait'): EntreeDuJournal {
+  return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op, psychType: { id: pt.type }, cible: refDeCible(pt.cible) }, valeur: 1, ...enversDeLaCible(pt.cible, nomDIndividu(s)) }, pt.src && { entite: pt.src });
+}
+
 /** Pose sur `c` le Trait acquis envers `cible` (`traitAcquis`, `grantPsychTrait`), en retire ceux qu'il remplace
  *  de sa fiche comme des suspensions de ses effets, désactive leur affliction (`desactiverLAfflictionSansTrait`),
- *  et rend le fait `effet` de son octroi, l'individu visé nommé (`enversDeLaCible`). */
+ *  et rend le fait de son octroi (`faitDuTraitCible`). */
 export function poserLeTraitAcquis(get: Get, c: Combatant, type: TypeAcquis, cible: CiblePsy): EntreeDuJournal {
   const acquis = traitAcquis(c, type, cible);
   const garder = (l: readonly PsychTrait[]) => l.filter((p) => !acquis.remplace.includes(p));
@@ -42,8 +49,7 @@ export function poserLeTraitAcquis(get: Get, c: Combatant, type: TypeAcquis, cib
   for (const e of c.activeEffects ?? []) if (e.suppressedPsych) e.suppressedPsych = garder(e.suppressedPsych);
   for (const p of acquis.remplace) desactiverLAfflictionSansTrait(c, p);
   grantPsychTrait(c, acquis.type, cible);
-  const op = { op: 'grantPsychTrait', psychType: { id: acquis.type }, cible: refDeCible(cible) } as const;
-  return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op, valeur: 1, ...enversDeLaCible(cible, nomDIndividu(get())) });
+  return faitDuTraitCible(get(), c, { type: acquis.type, cible }, 'grantPsychTrait');
 }
 
 /** Le Trait `type` que `c` acquiert : à choisir à une étape `cibleAcquise`, ajoutée à la séquence d'accueil,
@@ -70,14 +76,15 @@ export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcqu
 }
 
 /** Le Trauma psychologique de `c` : il choisit, à une étape `traitDeTraumatisme` ajoutée à la séquence d'accueil et
- *  sans choix par défaut, l'un des Traits `TRAITS_DE_TRAUMA`, dont il choisit ensuite la Cible. ADE II 09 l.21 ;
+ *  sans choix par défaut autre que `parDefaut`, l'un des Traits `TRAITS_DE_TRAUMA`, dont il choisit ensuite la Cible. ADE II 09 l.21 ;
  *  LDB 21 l.93 ; #4056 */
-export function ouvrirLeTrauma(set: Set, c: Combatant, cat: Catalogue): void {
+export function ouvrirLeTrauma(set: Set, c: Combatant, cat: Catalogue, parDefaut?: TypeAcquis): void {
   pushStep(set, (i) => choiceStep({
     id: `traitDeTraumatisme-${c.id}-${i}`,
     kind: 'traitDeTraumatisme', actorId: c.id, icon: 'mecanique/psychologie',
     label: t('step.traitDeTraumatisme', { name: nomDe(c) }),
     options: TRAITS_DE_TRAUMA.map((type) => ({ key: type, label: refLabel('psychologies', { id: type }, undefined, cat) })),
+    ...(parDefaut !== undefined ? { defaultChoice: parDefaut } : {}),
   }), revealPurpose('sequence', false));
 }
 

@@ -306,9 +306,10 @@
       {
         "titre": "Auberges et tavernes",
         "sections": [
-          "4e/batiments#auberges-et-tavernes--tirer-un-établissement--tav-4-à-11",
-          "4e/batiments#auberges-et-tavernes--la-carte-les-lits-et-les-prix--tav-16-à-18",
-          "4e/batiments#auberges-et-tavernes--les-clients-les-jeux-et-le-spectacle--tav-19-à-25"
+          "4e/economie#taverne-engendrée-tav",
+          "4e/economie#boissons-plats-et-lits-dune-taverne-tav",
+          "4e/economie#clients-dune-taverne-et-qualité-du-ragot-tav",
+          "4e/economie#événements-de-taverne-gmb"
         ]
       },
       {
@@ -318,6 +319,9 @@
           "4e/economie#mercenaires--test-de-commandement-pour-fuir",
           "5e/avancement#hirelings--paie",
           "4e/economie#mercenaires-sur-mesure--aa-09"
+        ],
+        "dites": [
+          "4e/economie#mercenaires--conscience-professionnelle"
         ]
       }
     ]
@@ -548,7 +552,13 @@
       {
         "titre": "Combattre sous terre",
         "sections": [
-          "4e/combat#combat-souterrain--lss-38"
+          "4e/souterrain#combattre-à-létroit",
+          "4e/souterrain#voir-sous-terre",
+          "4e/souterrain#intégrité-et-risque-dinstabilité",
+          "4e/souterrain#éboulement-effondrement-dégagement"
+        ],
+        "dites": [
+          "4e/souterrain#porter-la-seule-lumière"
         ]
       },
       {
@@ -560,7 +570,8 @@
           "5e/equipement#quick-armour--trois-bandes-cumulées",
           "4e/combat#dégâts-darme-détérioration-et-réparation",
           "5e/combat#damaging-weapons-and-armour--armes-et-armures-endommagées",
-          "4e/combat#armures-et-boucliers-des-suppléments-ade3-aa"
+          "4e/combat#bouclier-et-pavois-aa",
+          "4e/combat#armures-darchives-iii-ade3-22-27"
         ],
         "dites": [
           "5e/equipement#armour-and-size--encumbrance-et-prix-par-cran-de-taille"
@@ -681,6 +692,18 @@
         "titre": "Gabarits de trolls",
         "sections": [
           "4e/bestiaire#gabarits-de-trolls--tt-10"
+        ]
+      },
+      {
+        "titre": "Morts-vivants et charrettes à cadavres",
+        "sections": [
+          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits de morts-vivants"
+        ]
+      },
+      {
+        "titre": "Guerriers et sorciers du Chaos",
+        "sections": [
+          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits du Chaos"
         ]
       }
     ]
@@ -924,7 +947,7 @@
           "5e/psychologie#immune-to-psychology--immunités-et-neutralisations",
           "4e/psychologie#talents-liés-à-la-psychologie",
           "5e/psychologie#talents--ce-qui-immunise-contre-la-psychologie-ou-la-modifie",
-          "4e/psychologie#mort-héroïque--gmb-23"
+          "4e/psychologie#mort-héroïque-option"
         ],
         "dites": [
           "4e/psychologie#vue-densemble",
@@ -1501,7 +1524,10 @@
       {
         "titre": "Voyager sous terre",
         "sections": [
-          "4e/deplacement#voyage-souterrain--lss-34-à-37"
+          "4e/souterrain#étapes-dun-trajet-souterrain",
+          "4e/souterrain#état-des-galeries",
+          "4e/souterrain#activités-sous-terre",
+          "4e/souterrain#rencontres-sous-terre"
         ]
       },
       {
@@ -1855,13 +1881,21 @@
           "4e/crime-organise#revenus-dun-roublard--les-complications-par-métier-income-endeavour",
           "4e/crime-organise#piller-une-tombe--le-test-et-ce-quon-trouve-graverobbery",
           "4e/crime-organise#détourner-largent-dun-employeur-embezzlers",
-          "4e/activites#activités-de-criminel--dslf-40~Marché noir"
+          "4e/crime-organise#activités-criminelles-criminal-endeavours~Marché noir"
         ]
       },
       {
         "titre": "Faire de la contrebande",
         "sections": [
-          "4e/crime-organise#contrebande--salzenmund-69-71"
+          "4e/contrebande#trouver-une-cargaison-obtaining-a-cargo-anything-to-sell",
+          "4e/contrebande#marchandise-illicite-et-prix-dachat-illicit-cargo-smuggled-goods-generator",
+          "4e/contrebande#vendre-la-cargaison-making-a-profit",
+          "4e/contrebande#rumeurs-de-contrebande-rumours",
+          "4e/contrebande#revenus-et-événements-de-contrebande-the-short-way-smuggling-events-table",
+          "4e/contrebande#contrebande--le-crime-la-taxe-et-le-garde-smuggling-risky-business",
+          "4e/contrebande#natures-de-marchandise-et-subornation-type-of-cargo",
+          "4e/contrebande#pris-avec-la-cargaison--plaider-amende-et-saisie",
+          "4e/contrebande#réseaux-et-routes-du-nordland-by-land-and-water"
         ]
       },
       {
@@ -1901,7 +1935,7 @@
           "5e/activites#character-events--table-d100",
           "5e/activites#money-to-burn",
           "5e/activites#duties--responsibilities--burdens-of-power-elves-and-yenlui",
-          "4e/activites#activités-confiées-à-un-mercenaire--how-02-09-14-18",
+          "4e/economie#mercenaires--activité-confiée-ou-aidée",
           "4e/activites#activités-répandues-ldb-23~Les Faveurs",
           "5e/activites#encadrés--custom-gear-hardly-working-do-me-a-favour"
         ],
@@ -1937,7 +1971,7 @@
           "5e/activites#common-endeavours~Argent et réputation",
           "4e/activites#mécénat-ace",
           "4e/activites#activités-de-guerrier--aa-annexe-ii~Argent et réputation",
-          "4e/activites#activités-de-criminel--dslf-40~Argent et réputation"
+          "4e/crime-organise#activités-criminelles-criminal-endeavours~Argent et réputation"
         ]
       }
     ]
@@ -1981,7 +2015,7 @@
           "4e/activites#activités-de-classe-ldb-23~Se renseigner et agir",
           "5e/activites#common-endeavours~Se renseigner et agir",
           "4e/activites#recherche-universitaire-ace",
-          "4e/activites#activités-de-criminel--dslf-40~Se renseigner et agir"
+          "4e/crime-organise#activités-criminelles-criminal-endeavours~Se renseigner et agir"
         ]
       }
     ]
@@ -2020,6 +2054,9 @@
           "4e/forteresses-naines#activité--brasser-une-fournée",
           "4e/forteresses-naines#activité--concocter-du-feu-dragon",
           "4e/activites#activités-de-guerrier--aa-annexe-ii~Faire faire"
+        ],
+        "dites": [
+          "4e/forteresses-naines#bière-de-brassin--force-et-particularités"
         ]
       }
     ]
@@ -2136,6 +2173,8 @@
           "4e/forteresses-naines#hospitalité-naine--un-non-nain-en-forteresse",
           "4e/forteresses-naines#événements-de-karak-table-1d100",
           "4e/forteresses-naines#activités-de-forteresse--lss-42-48",
+          "4e/forteresses-naines#humeur-des-nains-table-1d10",
+          "4e/forteresses-naines#activité--jurer-un-serment",
           "4e/forteresses-naines#activité--prononcer-le-serment-de-tueur",
           "4e/forteresses-naines#tueurs--devoirs-du-rang-et-gardes-de-grimnir",
           "4e/forteresses-naines#les-forteresses-et-leur-relevé"

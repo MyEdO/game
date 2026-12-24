@@ -9,7 +9,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { mouvementDeSaut, porteesDuSaut } from '../engine/movement';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe } from '../geometry/grid';
 import type { BattleState } from './etat';
 import { arriveeOccupee, moveEnv } from './monde/combatGeometry';
 import { corpsDuCouple } from './monde/combatants';
@@ -17,7 +17,7 @@ import { footprintN, footprintTiles } from './monde/footprint';
 import { planJump, type JumpPlan } from './monde/jumpMove';
 import { atterrissagesDeSaut, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
-import { casesParcourues, mountOf, movementRemaining, refusDuMouvement } from './mount';
+import { casesParcourues, fuitSonAdversaire, mountOf, movementRemaining, refusDuMouvement } from './mount';
 import { coutDeLAction, refusActionIndisponible, refusCoque, refusDeLaMontureEmportee, refusEngage, refusPriereImposee, refusRampe } from './refusDuTour';
 
 /** Un saut de l'actif : sa case d'arrivée, les cases qu'il dépense, son plan (`planJump`), ce que son Test prend au Tour,
@@ -45,21 +45,20 @@ function elanDuSaut(battle: BattleState, c: Combatant, arrivee: Pt): number {
 export function sautsDuTour(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): SautDuTour[] {
   if (!scene || !c.pos) return [];
   const corps = mountOf(battle, c) ?? c;
-  const mpt = sceneMetresPerTile(scene);
+  const echelle = echelleDe(scene);
   const mouvement = mouvementDeSaut(corps, cat);
-  const jump = porteesDuSaut(mouvement, mpt, cat).max;
+  const jump = porteesDuSaut(mouvement, echelle, cat).max;
   const foot = footprintN(corps, cat);
-  const appuiAdmissible = (appui: Pt) => !arriveeOccupee(battle, corps, appui, cat);
+  const appuiAdmissible = (appui: Pt) => !arriveeOccupee(scene, battle, corps, appui, cat);
   const sauteur = { foot, tombants: corpsDuCouple(battle, c).map((k) => k.id), appuiAdmissible };
   const def = entreeDe('actions', 'saut', cat);
-  const reste = movementRemaining(battle, c, mpt, cat);
-  return atterrissagesDeSaut(scene, c.pos, { ...moveEnv(battle, corps, cat), blocked: new Set(), jump }, cat).flatMap((arrivee): SautDuTour[] => {
+  return atterrissagesDeSaut(scene, c.pos, { ...moveEnv(scene, battle, corps, cat), blocked: new Set(), jump }, cat).flatMap((arrivee): SautDuTour[] => {
     const plan = planJump(scene, c.pos!, arrivee, mouvement, elanDuSaut(battle, c, arrivee), cat, sauteur);
     if (plan.kind === 'none') return [];
     const cases = chebyshev(arrivee, c.pos!);
     const prendLAction = plan.kind === 'test' && !!def && coutDeLAction(def, c) === 'action';
     const refus: RaisonDuRefus | null = !footprintTiles(arrivee, foot).every((p) => appuiAdmissible({ ...p, z: arrivee.z })) ? { motif: 'arriveeOccupee', qui: nomDe(c) }
-      : cases > reste ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout: cases, geste: 'franchirLeGouffre' }
+      : cases > movementRemaining(battle, c, echelle, cat, fuitSonAdversaire(battle, c, arrivee, echelle)) ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout: cases, geste: 'franchirLeGouffre' }
         : prendLAction ? refusDuTestDeSaut(battle, c, cat) : null;
     return [{ arrivee, cases, plan, prendLAction, refus }];
   });
@@ -75,7 +74,7 @@ function refusDuTestDeSaut(battle: BattleState, c: Combatant, cat: Catalogue): R
 /** Verdict du saut, lu par le gate `saut-possible` et `sautsOuverts` : ce qui retient le corps sur sa case, puis le refus
  *  du plus court de ses sauts quand tous sont refusés. LDB 15 l.45, l.76 ; LDB 16 l.35 */
 export function refusDeSaut(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  const mouvement = refusDuMouvement(battle, c, sceneMetresPerTile(scene), cat);
+  const mouvement = refusDuMouvement(battle, c, echelleDe(scene), cat);
   const retenu = refusCoque(c) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusDeLaMontureEmportee(battle, c, cat) ?? (mouvement && { motif: mouvement, qui: nomDe(c) });
   if (retenu) return retenu;
   const sauts = sautsDuTour(scene, battle, c, cat);

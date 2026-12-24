@@ -69,7 +69,6 @@
 - [Voyage en pleine nature : le soir au camp — DSLF 117, 119](#voyage-en-pleine-nature--le-soir-au-camp--dslf-117-119)
 - [Voyage en pleine nature : les événements — DSLF 113](#voyage-en-pleine-nature--les-événements--dslf-113)
 - [Voyage en pleine nature : ruines, monolithes et tombes — DSLF 114](#voyage-en-pleine-nature--ruines-monolithes-et-tombes--dslf-114)
-- [Voyage souterrain — LSS 34 à 37](#voyage-souterrain--lss-34-à-37)
 - [Véhicules à vapeur nains — DPG 21, 28 à 30](#véhicules-à-vapeur-nains--dpg-21-28-à-30)
 - [Voyager en Sylvanie — SYL 09, 10, 11](#voyager-en-sylvanie--syl-09-10-11)
 - [Piloter un dirigeable — EER 014](#piloter-un-dirigeable--eer-014)
@@ -1031,7 +1030,7 @@ Table : effectTables/rencontres-dangereuses
   lieu est celui que déclare une région de la lignée de la route (`Region.savoir`, « en rapport avec le lieu, comme
   Savoir (Reikland) ») : une voie par Savoir déclaré, à la même Difficulté. Le Test se jette sur une seule voie
   (LDB 12 l.195), que le groupe retient (réglage `voie`), celle du meilleur candidat présélectionnée.
-  En Lustrie, le Test est **Difficile (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
+  En Lustrie, le Test est **Complexe (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
 - Carte appropriée d'une région → Test **Accessible (+20)** (l.163). Joué : la Difficulté du Test du profil passe à
   Accessible quand un membre du groupe porte une carte dont le sujet est la route du trajet ou une région de sa lignée
   (Condition `hasItem` à `duTrajet`). Le sujet d'une carte est un lieu de la carte du monde, posé à la naissance de
@@ -1096,10 +1095,8 @@ résultat au-delà de 100 donne la météo la plus rude de la saison.
 > (`attackEnv`, `src/noyau/combatFlow.ts`). « Tests physiques » = liste MAISON éditable
 > (`weather.json` `physicalTestChars` : CC/CT/F/E/Ag/Dex). **Différé (STOP-and-report, seams identifiés) :**
 > (a) mod « Tests physiques » sur les Tests d'ACTIVITÉ non-combat (les rangées BATCH d'Activité n'exposent
-> pas de breakdown de mods — surface UI à créer) ; (b) Tests de Résistance Neige/Blizzard « ou Exténué »
-> au démarrage du jour (données posées, `weatherResistanceTest` ; reste un applier de cascade batch) ;
-> (c) éclairs → montures Nerveux (couture `fireTriggers(onStartled, 'noise')` existante, mais la CADENCE
-> d'un éclair est RAW-indéfinie et il n'y a pas de contexte de combat pendant la marche) ; (d) plafond de
+> pas de breakdown de mods — surface UI à créer) ; (b) éclairs → montures Nerveux (couture `fireTriggers(onStartled, 'noise')` existante, mais la CADENCE
+> d'un éclair est RAW-indéfinie et il n'y a pas de contexte de combat pendant la marche) ; (c) plafond de
 > visibilité en mètres sur la portée du tir (donnée `visibiliteM` posée ; le cap sur `porteeDeTir`
 > attend la résolution de l'échelle tuile↔mètre). Le Blizzard/la Pluie diluvienne (visibilité ≈ 0) sont
 > déjà neutralisés côté tir par `rangedUseless` / le −20.
@@ -1287,6 +1284,28 @@ Si un participant a un **M supérieur** aux autres, il gagne autant de **DR bonu
 > Exemple : Poursuivant M 5 vs poursuivi M 4 → +1 DR bonus au test de poursuite.
 > Exemple : Perdita (cheval M 8) vs Bandit 1 (M 7) vs Bandit 2 (M 9) → Perdita +1 DR, Bandit 2 +2 DR.
 
+### Option : complications de poursuite
+
+**Source :** LDB 15 l.113-119
+
+Deux options que le livre ajoute à la poursuite « sans hésiter à les modifier en fonction de vos envies » (`LDB 15 l.115`) :
+
+- **Esquive-moi ça !** — chaque Round, le Personnage au **DR le plus haut** peut créer un Obstacle (tonneaux renversés, appel à
+  l'aide) et choisit un Personnage : ce dernier subit **DR −1 au prochain Round**. `LDB 15 l.117`
+- **Prendre en compte l'environnement** — le MJ introduit **différents Tests au fil des Rounds** selon le lieu :
+
+  | Round de l'exemple | Test |
+  |---|---|
+  | 1 — chacun court | **Athlétisme** |
+  | 2 — une porte où se trouvent des gardes | **Commandement** ou **Intimidation** |
+  | 3 — sauter par-dessus un petit ruisseau | **Athlétisme** |
+  | 4 — courir dans un champ | **Athlétisme**, « modifié, une nouvelle fois, par le Mouvement » |
+
+  Le livre cite aussi un pont, une faille à sauter et une grille au-dessus de laquelle bondir. `LDB 15 l.119`
+
+*Aux Armes* porte une autre règle, individuelle et chiffrée en mètres :
+[Rompre le combat et Poursuites détaillées](combat.md#aa--rompre-le-combat-et-poursuites-détaillées).
+
 ---
 
 ## Calendrier Impérial (EDO)
@@ -1437,7 +1456,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | `src/engine/travel.ts` | Vitesse de groupe (`partyWalkSpeed`), `travelSpeed` (dont allures EDOC en selle / attelage forcé), `travelPlanCalc`, `transportCost`, `forcedMarchTest`/`applyForcedMarch`, `applyTravelFatigue`. Transports payants lus depuis `src/data/vehicles.json`. |
 | `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), heures de sur-endurance comptées sur le jour (`heuresDeSurEndurance`, l.146) et séquelles d'un Incident de monte (`ligneDeLaSequelle`, `lameLedCapKmh`, l.157-174). |
 | `src/noyau/journeeEnSelle.ts` | La journée en selle au-delà de l'endurance, en étapes (`rythmeEnSelle*`) : par heure de trop, un État Exténué de la bête et son Test de Résistance (l.146) ; échec → second Exténué et tirage des Incidents de monte (l.148-174), Test de Chevaucher du cavalier ou chute ; plus d'États Exténué que le BE → effondrement et dernier Test sans modificateur (l.146). |
-| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `WeatherCondition`, `weatherAttackLine`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, `weatherResistanceTest`, `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
+| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `WeatherCondition`, `weatherAttackLine`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, l'épreuve de traversée (`WeatherCondition.epreuve`, un Flow que joue l'étape `etapeEpreuve`), `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |
@@ -3054,7 +3073,7 @@ Deux actes : **acheter** une cargaison, la **vendre** ailleurs. Chaque port a un
 
 **Cargaisons aléatoires** (1d100 par saison) et **prix de base** par saison : Céréales, Armes, Produits de luxe, Métaux, Bois, Vin (3d10), Laine, Sel, Huile, Poisson salé, Pièces détachées de navire. Prix en CO par point d'Enc. `MDG 15 l.404-436`
 
-**Distances** entre ports (milles, ≥10 milles de la côte) et **Index des ports** (Taille, Richesse, Production, Surplus, Demande) figurent dans le chapitre. `MDG 15 l.40-47, l.439-507`
+**Distances** entre ports (milles, ≥10 milles de la côte) et **Index des ports** (Taille, Richesse, Production, Surplus, Demande) figurent dans le chapitre. `MDG 15 l.40-47, l.441-507`
 
 **Voir aussi :** [Longs voyages : résolution et vitesse (MDG)](#longs-voyages--résolution-et-vitesse-mdg), [Activités en mer (MDG)](#activités-en-mer-mdg) (Commerce d'opportunité), [`merchantFlow.ts`](../../../src/noyau/merchantFlow.ts) (Marchandage).
 
@@ -3876,185 +3895,6 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | 8 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons | A bulky item such as a marble statue or golden ornament, worth 3D10 GC, but with 4 Enc. | Rockfall Trap ; A trap has been set whereby rocks will fall on any Characters treading on a loose paving slab. Each member of the party must take a Challenging (+0) Perception Test. The first Character to fail is struck and takes 1d10 Damage to the Head modified by Armour Points and Toughness. | DSLF 114 l.74 |
 | 9 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Banshee | A collection of weapons including 4 spears, 4 swords, and 4 shields. The items are of archaic design and well preserved, with the Fine Quality. | Yellow Mould ; A patch of Yellow Mould is spotted on an Easy (+20) Lore (Plants) or Challenging (+0) Lore (Herbs) Test. Characters can avoid triggering the mould on an Average (+20) Stealth Test. If triggered, it releases a cloud of spores 5 yards wide which lasts 1d10 Rounds. Characters in the area must pass an Average (+20) Endurance Test or gain 1 Blinded Condition, plus a further 1 Blinded Condition per –SL. Characters receive 1 Wound for every round spent in the cloud. | DSLF 114 l.75 |
 | 10 | Heavy Stone Covering ; Requires Extended Very Hard (-30) Strength Test to a total of 15 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Cairn Wraith | Magical items, either a weapon (see Archives of the Empire Volume 2) or D10 potions (see Winds of Magic). | Labyrinthine Passageways ; To reach the main burial chamber the Characters must navigate a network of passages. Finding a way through requires an Extended Challenging (+0) Navigation Test to a total of 20 SL. Any fumbles result in the Characters returning to the entrance and having to start again. | DSLF 114 l.76 |
-
----
-
-## Voyage souterrain — LSS 34 à 37
-
-**Source :** LSS 34 l.5-9, LSS 34 l.13-17, LSS 35 l.7, LSS 35 l.13, LSS 35 l.17-21, LSS 35 l.27, LSS 35 l.35-37, LSS 35 l.45, LSS 35 l.55, LSS 35 l.65, LSS 35 l.75-79, LSS 36 l.7-9, LSS 36 l.15, LSS 36 l.21, LSS 36 l.27, LSS 36 l.31-33, LSS 36 l.39, LSS 37 l.5, LSS 37 l.13-22
-
-### Règle
-
-#### Le trajet › Dans l'ordre
-
-1. **Le MJ compte les Étapes**, souvent une par jour : 20 km en 8 heures de marche. (LSS 34 l.7)
-2. **Avant le départ**, l'un de vous fait un Test d'Orientation Intermédiaire (+0), avec +2 DR s'il a une bonne carte. Réussi, une Étape de moins, sans descendre sous une. (LSS 34 l.9)
-3. **À chaque Étape**, le MJ tire l'état des tunnels. (LSS 35 l.7)
-4. **Chacun fait une Activité.** Un Test raté te donne un État Exténué. Il reste en général jusqu'à la fin du trajet, ou jusqu'à un bon camp. (LSS 36 l.7, LSS 36 l.9)
-5. **Le MJ lance 1d10.** Sur 8 ou plus, il tire une rencontre. (LSS 37 l.5)
-
-**Si le trajet sort au grand jour**, passe aux règles du voyage en surface pour ces Étapes. (LSS 35 l.27)
-
-#### Le trajet › Quelques routes
-
-| Route | Étapes |
-|---|---|
-| Karak Azgaraz à Karak Norn | 12 |
-| Karak Norn à Karak Hirn | 20 |
-| Karaz-a-Karak à Barak Varr | 25 |
-| Karak Kadrin à Karak Azul | 50 |
-| La route de Kislev | 95 |
-
-(LSS 34 l.13-17)
-
-#### Le trajet › L'état des tunnels
-
-**Lance 1d10 à chaque Étape**, selon l'endroit : (LSS 35 l.13)
-
-| État | Ungdrin Ankor | Frontière naine | Terriers maudits |
-|---|---|---|---|
-| Surveillé | 1–2 | 1 | – |
-| Entretenu | 3–4 | 2–3 | 1 |
-| Désert | 5–6 | 4–5 | 2–4 |
-| Croulant | 7–8 | 6–7 | 5–7 |
-| Occupé | 9–10 | 8–10 | 8–10 |
-
-(LSS 35 l.17-21)
-
-- **Ungdrin Ankor** : la grande route souterraine des Montagnes du Bord du Monde, de Karak Kadrin à Karak Azul, et ses voies vers Barak Varr. (LSS 35 l.11)
-- **Frontière naine** : les Voûtes, les Montagnes Grises, les Montagnes Noires, la Norsca. (LSS 35 l.11)
-- **Terriers maudits** : là où les Nains n'ont plus rien, comme le sud des Montagnes du Bord du Monde. (LSS 35 l.11)
-
-#### Le trajet › Ce que l'état change
-
-- **Surveillé** : +10 pour monter le camp. Tu peux te reposer. Le MJ tire deux rencontres et vous choisissez. (LSS 35 l.35)
-- **Entretenu** : tu peux te reposer. (LSS 35 l.45)
-- **Désert** : +1 DR en Perception à l'oreille, −1 DR en Calme. (LSS 35 l.55)
-- **Croulant** : chacun fait un Test d'Athlétisme Intermédiaire (+0). Raté, il choisit : un État Exténué, ou un jet d'effondrement. (LSS 35 l.65)
-- **Occupé** : chacun fait un Test de Discrétion (Souterraine) Accessible (+20). Si l'un rate, on vous poursuit, avec une Distance de 2, et 1 de plus par Personnage qui a réussi. (LSS 35 l.75, LSS 35 l.77)
-
-**S'il y a un combat**, l'état donne la lumière et la solidité : (LSS 35 l.23)
-
-| État | Lumière | Solidité |
-|---|---|---|
-| Surveillé | Éclairé | À toute épreuve |
-| Entretenu | Lueur lointaine | À toute épreuve |
-| Désert | Noir complet | Usé |
-| Croulant | Lueur lointaine | Fragile |
-| Occupé | Lueur lointaine | Usé |
-
-(LSS 35 l.39-41, LSS 35 l.47-49, LSS 35 l.57-59, LSS 35 l.67-69, LSS 35 l.81-83)
-
-#### Activités sous terre › Trouver à boire
-
-**Test de Survie en extérieur Intermédiaire (+0).** Réussi, de l'eau pour plusieurs compagnons, pendant 1 jour, et 1 de plus par DR. (LSS 36 l.15)
-
-#### Activités sous terre › Monter la garde
-
-**Test de Perception Intermédiaire (+0).** Réussi, personne n'est Surpris jusqu'à l'Étape suivante, et vous avez +20 contre le danger qui rôde. (LSS 36 l.21)
-
-#### Activités sous terre › Installer le camp
-
-**Test de Guérison ou de Survie en extérieur Intermédiaire (+0).** Réussi, tu retires un État Exténué, à toi ou à un allié, et un de plus par DR. Ou bien ton Test de Guérison soigne comme d'habitude. (LSS 36 l.27)
-
-#### Activités sous terre › Cartographier la route
-
-**Un Test à chaque Étape**, de Métier (Cartographe) Intermédiaire (+0) ou d'Art (Dessin) Complexe (−10). (LSS 36 l.31)
-
-- **Une carte finie** : +20 au Test qui réduit les Étapes, dans un sens ou dans l'autre. (LSS 36 l.33)
-- **La vendre** : 1 CO si elle est juste, 3 CO ou plus si tu prends le temps de l'embellir. (LSS 36 l.33)
-
-#### Activités sous terre › Récupérer
-
-**Seulement dans un tunnel Surveillé ou Entretenu, et sans État Exténué.** Tu guéris chaque jour ton Bonus d'Endurance en Blessures de plus. (LSS 36 l.39)
-
-#### Rencontres › La table
-
-| 2d10 | Rencontre |
-|---|---|
-| 2 | **Un mal oublié.** Malepierre ou démon enchaîné. Test de Résistance (+0) contre une exposition Modérée à la Corruption |
-| 3–4 | **Passage bouché.** Dégagez-le : Test de Résistance (+0) chacun, ou un État Exténué. Ou bien un détour, une Étape de plus |
-| 5–6 | **Un danger rôde.** Test d'Esquive (+0) chacun, ou 8 Dégâts à un endroit au hasard |
-| 7–8 | **Marche pénible.** Test de Résistance ou de Survie en extérieur (+20) chacun, ou un État Exténué |
-| 9–12 | **Désorientés.** L'un de vous réussit un Test d'Orientation ou de Signes secrets (Mineur) (+0), ou une Étape de plus |
-| 13–14 | **Air ou eau empoisonnés.** Test de Résistance (−10) chacun, ou 1 Blessure, et 1 de plus par DR d'échec |
-| 15–16 | **Un gouffre.** Test d'Escalade (+20). Raté, tu passes, mais un objet de valeur tombe au fond |
-| 17–18 | **Un tunnel à explorer.** Une Étape de plus. L'un de vous réussit un Test de Savoir (Géologie) ou d'Orientation (+20), et vous trouvez du minerai, un riche à sauver ou vos ennemis |
-| 19 | **De vieux morts.** Enterrez-les, ou un Test d'Évaluation (+20) trouve ce qui a de la valeur |
-| 20 | **Un raccourci.** L'un de vous réussit un Test d'Orientation ou de Signes secrets (Mineur) (+20), et vous sautez l'Étape suivante |
-
-(LSS 37 l.11-22)
-
-### Preuves
-
-> « A delve is an underground journey between two locations. When you embark on a delve, start by deciding your intended destination (or at least the direction of travel). The GM then breaks the journey into Stages. Each Stage has its own phase for generating Tunnel Conditions, Endeavours, and Encounters. » — LSS 34 l.5
-
-> « The number of Stages is left up to the GM but can be based on a day's travel. It is assumed that this involves 8 hours spent on the move, with the rest of the time spent making camp, cooking, and resting. A party can cover about 13 miles during this time, though journeys through underground tunnels are not efficient ways to cover ground. » — LSS 34 l.7
-
-> « The table provides suggested Stages for some known underground routes. At the start of a delve, one Character can make a **Challenging (+0) Navigation** Test, with a +2 SL bonus if they have a decent map. If they succeed, reduce the number of Stages by 1, to a minimum of 1. » — LSS 34 l.9
-
-| Karak Azgaraz to Karak Norn | 12 | LSS 34 l.13 |
-|---|---|---|
-| Karak Norn to Karak Hirn | 20 | LSS 34 l.14 |
-| Karaz-a-Karak to Barak Varr (via Mad Dog Pass) | 25 | LSS 34 l.15 |
-| Karak Kadrin to Karak Azul (via Karaz-a Karak, Mad Dog Pass, and Karak Eight Peaks) | 50 | LSS 34 l.16 |
-| The Kislev Run (Red Eye Foothills, to Zhufbar, to Karak Angazbar, to Karak Hirn, to Abasko Mountains) | 95 | LSS 34 l.17 |
-
-> « At the start of each Stage, the GM determines Tunnel Conditions. This gives a general impression of what this part of the delve will be like, and what Characters can expect to encounter in the dark. Its effects are similar to those imposed by weather when undertaking overground travel. » — LSS 35 l.7
-
-> « A delve can move through multiple of these habitats, so always check for the party's location at the start of each Stage. Then roll 1d10 to determine which condition applies until the next Stage. » — LSS 35 l.13
-
-> « **Conditions Ungdrin Ankor Dwarfen Frontier Dread Warrens** Patrolled 1–2 1 – » — LSS 35 l.17
-
-> « Maintained 3–4 2–3 1 Deserted 5–6 4–5 2–4 Crumbling 7–8 6–7 5–7 » — LSS 35 l.19
-
-> « The rules for delves are based on the travel rules in the **Enemy in Shadows Companion** or **Deft Steps Light Fingers**. If a party undertakes a journey with a mix of overground and underground travel (such as crossing the Badlands to explore the Dragonback Mountains), these rules are perfectly compatible with one another. Use Tunnel Conditions/Delving Encounters for underground Stages, and Weather/regular Encounters for overground Stages. If you do not have access to the **Enemy in Shadows Companion** or **Deft Steps Light Fingers**, skip the Tunnel Conditions step for overground travel Stages, and improvise or adapt an appropriate Encounter for the circumstances. » — LSS 35 l.27
-
-> « Characters delving in a *Patrolled* Stage gain +10 on Tests made as part of the *Make Camp* Endeavour and are eligible to select the *Recuperate* Endeavour. In addition, when rolling for Encounters at the end of this Stage, the GM rolls 2d10 and reads both Encounters. The players then choose which Encounter they would like to confront. » — LSS 35 l.35
-
-> « The chance of encountering wandering patrols is left to the GM's discretion, but Characters can improve their odds of meeting sentinels with **Secret Signs (Miner)** or **Track** Tests or improve their odds of slipping unnoticed using the *Stealth (Underground)* Skill. » — LSS 35 l.37
-
-> « The party's route shows signs of having received attention from other delvers in the past few years, with vulnerable caverns buttressed, and torch sconces installed (if now extinguished). The Characters are recommended to proceed with caution. It is even odds whether these furnishings were installed by Dwarfs, Goblins, or Skaven. Characters delving in a *Maintained* Stage are eligible to select the *Recuperate* Endeavour. » — LSS 35 l.45
-
-> « Characters in a *Deserted* Stage are jumpy. They gain +1 SL on all Perception Tests based on hearing, and a −1 SL penalty to Cool Tests until they leave the Stage. » — LSS 35 l.55
-
-> « One at a time, each Character makes a **Challenging (+0) Athletics** Test to carefully make their way through the *Crumbling* Stage. Each Character that fails must choose: either they gain a *Fatigued* Condition, or the tunnel's Instability Rating is increased by 2. Each time the Instability Rating increases, the GM makes an Instability roll as normal. See page 59 for details. » — LSS 35 l.65
-
-> « Every Character makes an **Average (+20) Stealth (Underground)** Test to sneak through the *Occupied* Stage. If every Character succeeds, they avoid further attention from their enemies. » — LSS 35 l.75
-
-> « If any Characters fail, the occupiers give chase. Resolve the action as a pursuit. The starting Distance is 2, +1 for every Character who succeeded on their Stealth (Underground) Test. » — LSS 35 l.77
-
-> « There are far too many enemies in an *Occupied* Stage for a party to combat them alone and live. However, precise use of force in carefully planned engagements may help the party to bypass most of the threat. » — LSS 35 l.79
-
-> « Whilst making their way through the dark, Characters have a chance to complete one Delving Endeavour each, in whatever order the players choose. The Endeavours below reflect actions that are most feasible whilst on the move and beneath the earth. Nonetheless, it can be exhausting to balance extra responsibilities with the physical exertion of a long journey. » — LSS 36 l.7
-
-> « A Character who fails a Test as part of an Endeavour therefore gains a *Fatigued* Condition. Any *Fatigued* Conditions gained as part of a delve cannot usually be removed until the delve is complete, or a Character succeeds on the *Make Camp* Endeavour. » — LSS 36 l.9
-
-> « Make a **Challenging (+0) Outdoor Survival** Test. If you succeed, you find enough water to prevent a number of companions from suffering from thirst for 1 + SL days. » — LSS 36 l.15
-
-> « Make a **Challenging (+0) Perception** Test. If you succeed, no party member can be *Surprised* until the next Stage of the delve, and all Characters gain +20 on Tests to avoid the *Lurking Danger* Encounter (page 56). » — LSS 36 l.21
-
-> « Make a **Challenging (+0) Heal** or **Outdoor Survival** Test. If you succeed, remove 1 *Fatigued* Condition from yourself or an ally, and additional *Fatigued* Conditions equal to the SL. Alternatively, a successful Heal Test provides the usual benefits of that Skill, per **WFRP**, page 123. » — LSS 36 l.27
-
-> « Viable routes for underground travel are rarely consistent, so delvers place a high value on recent, accurate maps that can lead them to their destination. To create a map that imparts a bonus to those following it subsequently, a Character must make a **Challenging (+0) Trade (Cartographer)** or **Difficult (–10) Art (Drawing)** Test. The Test must be made at every Stage of the delve. » — LSS 36 l.31
-
-> « A completed map gives a +20 bonus to Lore or Navigation Tests used to reduce Stages at the start of a delve (see page 52) for Characters travelling along the same route, or its reverse. The creator may also sell the map — by default, maps scrawled on a delve are worth 1 GC if accurate, but the creator can spend time further embellishing the map to raise its value to 3 GC or more. » — LSS 36 l.33
-
-> « For each day that passes, you may heal extra Wounds equal to your Toughness Bonus, as though you were taking it easy (**WFRP**, page 181). You can only choose this Endeavour if the Tunnel Conditions for this Stage are *Patrolled* or *Maintained*. You cannot choose this Endeavour if you have the *Fatigued* Condition. » — LSS 36 l.39
-
-> « Every time the Characters undertake a Stage, the GM should roll 1d10. On an 8+, something unexpected has occurred. » — LSS 37 l.5
-
-| 2 | **Forgotten Evil:** By dreadful chance, the delvers encounter a bedrock of warpstone or a bound Daemon entombed in the abyss, and the malevolent force begins working its baleful magic upon the delvers. Each Character makes a **Challenging (+0) Endurance** Test to resist Moderate Exposure to Corruption (**WFRP**, page 182). Whether the Characters want to interact any further with their discovery is up to them. | LSS 37 l.13 |
-|---|---|---|
-| 3–4 | **Congestion:** Rockfall, flooding, or enemy barricades block the party’s progress. The Characters can labour to clear the obstacle, but each Character must make a **Challenging (+0) Endurance** Test to do so — any Characters that fail gain a *Fatigued* Condition. Alternatively, the Characters can double back and find another way round, which adds +1 Stage to the delve. | LSS 37 l.14 |
-| 5–6 | **Lurking Danger:** Goblin archers, Skaven assassins, or slithering monsters stalk the party’s progress. Instead of attacking in force, they strike when the delvers let their guard down before melting into the shadows. Each Character makes a **Challenging (+0) Dodge** Test or suffers 8 Damage to a random Hit Location. If a Character succeeds on the *Keep Watch* Endeavour at this Stage, every Character gains +20 on this Test. | LSS 37 l.15 |
-| 7–8 | **Rough March:** Tight fits, steep elevation, thin air, and oppressive heat make this part of the delve even tougher than usual. Each Character makes an **Average (+20) Endurance** or **Outdoor Survival** Test. Characters that fail gain a *Fatigued* Condition. | LSS 37 l.16 |
-| 9–12 | **Turned Around:** It is hard to make one’s way in the dark, especially without landmarks to orient yourself, and when every tunnel looks the same. One Character can make a **Challenging (+0) Navigation** or **Secret Signs (Miner)** Test to keep track of their route — if they fail, the party adds +1 Stage to the delve. | LSS 37 l.17 |
-| 13–14 | **Poisoned Earth:** The Characters are breathing pockets of bad air, or drinking water that has been tainted by industrial run-off or Skaven pestilence. Each Character must make a **Difficult (−10) Endurance** Test or suffer 1 Wound, plus additional Wounds equal to the negative SL. | LSS 37 l.18 |
-| 15–16 | **Yawning Pit:** A sheer drop into the abyss punctures the party’s route. The Characters can climb around or over the sinkhole with an **Average (+20) Climb** Test. Characters that fail just about make it to safety but drop a valuable trapping that comes loose and slips into the dark. Retrieving these trappings from the seemingly bottomless pit will be perilous. | LSS 37 l.19 |
-| 17–18 | **Optional Detour:** The Characters discover a new tunnel just off their route, which shows signs of recent activity. Taking the detour adds an extra Stage to their delve, and requires one Character to make an **Average (+20) Lore (Geology)** or **Navigation** Test. If they succeed, they discover something of value — rare mineral deposits, a rich NPC to rescue, or an opportunity to spy on (or ambush) their enemies. | LSS 37 l.20 |
-| 19 | **Archaeological Remains:** The Characters discover the bodies of fallen warriors. They may be ancients interred long ago, or a more recent party of delvers that perished in the dark. Depending on their sentimentality, the Characters could bury the dead properly or make an **Average (+20) Evaluate** Test to identify valuables for looting. Of course, in the Old World, the dead do not always rest easy… | LSS 37 l.21 |
-| 20 | **Shortcut:** An unexpected side tunnel, recently opened or excavated, suggests a more direct way forward than planned. One Character can make an **Average (+20) Navigation** or **Secret Signs (Miner)** Test to take advantage of the shortcut — if they succeed, the party skips the next Stage of their delve. | LSS 37 l.22 |
 
 ---
 

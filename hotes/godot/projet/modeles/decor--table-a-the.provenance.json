@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-a-the.glb",
+  "model_sha256": "f551853e8477987a20bbe2427ae1e6d5ea3f9a637377a0c2840d3f88006d5916",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

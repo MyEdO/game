@@ -111,7 +111,7 @@ describe('trappings.json — seule une munition majore une qualité de l’arme 
   });
 });
 
-describe('trappings.json — `specsSource` d’un objet ne désigne que les registres d’objets, les lieux de la carte du monde ou les Domaines (VDM 12 l.364 ; EDOC 08 l.161)', () => {
+describe('trappings.json — `specsSource` d’un objet ne désigne que les registres d’objets, les Métiers, les Groupes ou les lieux de la carte du monde (VDM 12 l.364 ; LDB 69 l.5-30 ; EDOC 08 l.161)', () => {
   const objet = (specsSource: string) => [{
     type: 'trappings', id: 'ingredients-de-fixture', label: 'Ingrédients de fixture', accord: 'masculinPluriel', categorie: 'trapping', subType: null,
     qualities: [], availability: null, price: null, source: { book: 'vents-de-la-magie', page: 160 }, specsSource,
@@ -143,7 +143,14 @@ describe('trappings.json — `specsSource` d’un objet ne désigne que les regi
     expect(parserSousCatalogue(objetDonneSpecialisableSchema, { id: CARTE_DE_FIXTURE }, cat).success).toBe(true);
   });
 
+  it('un objet dont un passif lit sa spécialisation déclare son registre (ADE II 04 l.468)', () => {
+    const passive = [{ op: 'mitigateIncoming', mode: 'diviser', par: 2, groupe: { id: '$arg' } }];
+    const [ecrit] = objet('groupesDAppartenance');
+    expect(parserSousCatalogue(schema, [{ ...ecrit, passive }], catalogueDuProcessus()).success).toBe(true);
+    expect(refus([{ ...ecrit, passive, specsSource: undefined }])).toEqual(['ingredients-de-fixture : un effet lit la spécialisation de l’exemplaire ($arg) ; l’objet déclare sa « specsSource ».']);
+  });
+
   it('un registre hors des objets (Vents de magie) est refusé', () => {
-    expect(refus(objet('winds'))).toEqual(['Option invalide : une valeur parmi "potions"|"remedes"|"poisons"|"lieuxDeLaCarte"|"arcaneDomains" attendue']);
+    expect(refus(objet('winds'))).toEqual(['Option invalide : une valeur parmi "arcaneDomains"|"sorts"|"potions"|"remedes"|"poisons"|"metiers"|"lieuxDeLaCarte"|"groupesDAppartenance"|"creatures"|"difficulties" attendue']);
   });
 });

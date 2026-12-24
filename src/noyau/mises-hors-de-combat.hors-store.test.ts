@@ -19,8 +19,7 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats } from '../engine/conditions';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
-import { zonesRoundTick } from './monde/zones';
-import { applyManeuverEffects } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { runCombatHooks } from './combatHooks';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
 import { createHero } from '../engine/character';
@@ -32,6 +31,11 @@ import { resolveRecoverTest } from './combat/recover';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { drFixe } from '../engine/tests.testkit';
+import { findManeuverById } from '../data';
+import { garanti } from '../lib/garanti';
+import { bus, EVT } from './bus';
+import { t } from '../i18n';
+import { passerUnRoundDansLesZones } from './monde/zones.testkit';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
@@ -92,7 +96,7 @@ function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
 const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
-  applyOps(cible, ops, { rng: battleRng(), idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });
+  applyOps(cible, ops, { idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });
 
 describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait', () => {
   it('le coup de mêlée qui met E hors de combat', () => {
@@ -152,7 +156,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     E.wounds.current = 1;
     poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
-    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
+    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 0 }, () => () => []);
     expectHorsDeCombatPar(E, H);
   });
 
@@ -166,11 +170,24 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     expect(sourceDeLEtat(vivant(E), COND.hemorragique)).toBe(H.id);
   });
 
-  it('la zone d’un sort (`zonesRoundTick`) : l’auteur est son lanceur (`casterId`)', () => {
+  it('la zone d’un sort (`prisesDuRound`) : l’auteur est son lanceur (`casterId`)', () => {
     const { H, E } = duel('ennemi');
     const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [{ op: 'condition', id: { id: 'inconscient' } }] } as never;
-    zonesRoundTick([zone], g().battle!.combatants, battleRng(), g().forgerUnId, undefined, cat());
+    passerUnRoundDansLesZones([zone], g().battle!.combatants, battleRng(), cat());
     expectHorsDeCombatPar(E, H);
+  });
+
+  it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.252', () => {
+    const { H, E } = duel('ennemi');
+    E.wounds = blessuresDeBase(8, 8, E);
+    g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [
+      { op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } },
+    ] }] as never;
+    runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} } as never);
+    expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.enFlammes, cat())]).toEqual([8, false]);
+    draineCascade(g, 20, (e) => (e.kind === 'operationsDe' ? 9 : undefined));
+    expect(vivant(E).wounds.current).toBe(0);
+    expect(sourceDeLEtat(vivant(E), COND.enFlammes)).toBe(H.id);
   });
 
   it('le Martyr : le prêtre qui encaisse le coup a pour auteur l’attaquant : LDB 43 l.107', () => {
@@ -184,11 +201,24 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     expectHorsDeCombatPar(T, E);
   });
 
-  it('la manœuvre (`applyManeuverEffects`) : l’auteur est l’attaquant', () => {
+  it('la manœuvre (`appliquerLaManoeuvreSurCible`) : l’auteur est l’attaquant', () => {
     const { H, E } = duel('ennemi');
     const manoeuvre = { id: 'manoeuvre-de-test', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'inconscient' } }] } } }] } as never;
-    applyManeuverEffects(g, banc.setState, H, manoeuvre, E, 0, 0, battleRng());
+    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: manoeuvre, indice: 0, margin: 0 });
     expectHorsDeCombatPar(E, H);
+  });
+
+  it('une manœuvre au dé de Blessures : la perte s’affiche et la chute à 0 se juge une fois le dé tombé', () => {
+    const { H, E } = duel('ennemi');
+    E.wounds = blessuresDeBase(E.wounds.current, 5, E);
+    const pertes: string[] = [];
+    const off = bus.on(EVT.ANIM_FLOAT, (d) => { if (d.kind === 'blessures') pertes.push(d.text); });
+    const etreinte = garanti(findManeuverById('etreinte-glaciale'), 'etreinte-glaciale', 'manœuvre');
+    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: etreinte, indice: 0, margin: 2 });
+    expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.aTerre, cat()), pertes]).toEqual([5, false, []]);
+    expect(draineCascade(g, 20, () => 4)[0]).toBe('operationsDe');
+    off();
+    expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.aTerre, cat()), pertes]).toEqual([0, true, [t('fx.blessures', { n: 5 })]]);
   });
 
   it('la mort-auto d’un Inconscient (LDB 16 l.113) : la mise hors de combat reste à celui qui l’a mis Inconscient', () => {
@@ -334,7 +364,7 @@ describe('#5347 — la source d’un État', () => {
     expect(sourceDeLEtat(H, COND.empetre)).toBe(E.id);
     sortDe(T, H, empetrer);
     expect(H.conditions.find((c) => c.id === 'empetre')).toMatchObject({ value: 2, pionsLies: [{ entrave: { sourceId: E.id } }, { entrave: { sourceId: T.id } }] });
-    applyOps(H, empetrer, { auteurId: null, rng: battleRng(), idNeuf: g().forgerUnId, catalogue: cat() });
+    applyOps(H, empetrer, { auteurId: null, idNeuf: g().forgerUnId, catalogue: cat() });
     expect(sourceDeLEtat(H, COND.empetre)).toBe(T.id);
     // LDB 16 l.66 : sans Force d'évasion figée, se libérer s'oppose à la Force de la source vivante.
     expect(resolveRecoverTest(H, 'empetre', g().battle!, cat())?.opposition?.jet).toMatchObject({ porteur: T.id });

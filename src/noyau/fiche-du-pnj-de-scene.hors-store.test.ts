@@ -1,3 +1,4 @@
+import { auxDes } from '../engine/maladie.testkit';
 /**
  * LA FICHE VIVANTE D'UN PNJ DE SCÈNE (#2333) : ce que la partie écrit sur lui se garde (`fichesDesPnj`) et se relit
  * partout où la partie le lit (`ficheDuPnjDeScene`) — prière, combat, taverne, temps, save.
@@ -247,7 +248,7 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
   }
   const cbt = (id: string): Combatant => inBattleId(s().battle, id)!;
   const frapper = (id: string, ops: Parameters<typeof applyOps>[1]): void => {
-    applyOps(cbt(id), ops, { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
+    applyOps(cbt(id), ops, { auteurId: null, idNeuf: s().forgerUnId });
     banc.setState(touchActors(s()));
   };
   const fin = (): void => finalizeBattle(banc.getState, banc.setState);
@@ -320,7 +321,7 @@ describe('le registre et le temps', () => {
   it('un État daté expire à l’avance de l’horloge ; la guérison du jour agit sur la fiche gardée (LDB 72 l.18 ; LDB 18 l.296)', () => {
     monte();
     const fiche = soeur();
-    applyOps(fiche, [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationHours: 1 }, { op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }], { idNeuf: s().forgerUnId, rng: battleRng(), now: s().gameTime } as never);
+    applyOps(fiche, [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationHours: 1 }, { op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }], { idNeuf: s().forgerUnId, now: s().gameTime } as never);
     garderLesFichesDesPnj(banc.getState, banc.setState, [fiche]);
     expect(etats(soeur())).toContain('a-terre');
     s().avancerLHorloge(120);
@@ -358,8 +359,8 @@ describe('le registre et le temps', () => {
   it('un héros soigné hors combat se soigne de nouveau une fois la scène quittée (LDB 09 l.260)', () => {
     monte();
     const hero = structuredClone(s().party[0]);
-    applyOps(hero, [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
-    resolveWoundsHeal(hero, 3, 1, true, battleRng(), 0, { test: { skill: { id: 'guerison' } }, bandages: false } as never);
+    applyOps(hero, [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId });
+    resolveWoundsHeal(hero, 3, 1, true, auxDes(battleRng()), 0, { test: { skill: { id: 'guerison' } }, bandages: false } as never);
     banc.setState({ party: [hero] });
     expect(raisonDeModeDeSoin(s().party[0], 'blessures')).not.toBeNull();
     s().entrerDansLaScene(AILLEURS);

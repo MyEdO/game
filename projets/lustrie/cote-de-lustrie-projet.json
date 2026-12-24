@@ -16238,10 +16238,10 @@
       6,
       6,
       6,
-      6,
+      5,
       4,
       4,
-      6,
+      5,
       6,
       6,
       6,
@@ -20294,7 +20294,193 @@
       "kind": {
        "id": "lieu-de-divertissement"
       },
-      "niveau": 1
+      "niveau": 1,
+      "offres": [
+       {
+        "id": "espion-aide-a-observer",
+        "label": "Un espion elfe vous aide à observer une cible",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "delayedEffect",
+          "auProchainInterlude": true,
+          "flow": {
+           "kind": "effet",
+           "effet": {
+            "type": "seFaireAider",
+            "carriere": {
+             "id": "espion-5e"
+            },
+            "aide": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "modificateurDActivite",
+                "activites": [
+                 "observer-une-cible",
+                 "observer-une-cible-5e"
+                ],
+                "mod": 20,
+                "uneFois": true
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        "prix": {
+         "montant": {
+          "brass": 108
+         },
+         "payeur": "heros"
+        }
+       },
+       {
+        "id": "espion-aide-aux-nouvelles",
+        "label": "Un espion elfe vous aide à recueillir les nouvelles",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "delayedEffect",
+          "auProchainInterlude": true,
+          "flow": {
+           "kind": "effet",
+           "effet": {
+            "type": "seFaireAider",
+            "carriere": {
+             "id": "espion-5e"
+            },
+            "aide": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "modificateurDActivite",
+                "activites": [
+                 "dernieres-nouvelles",
+                 "dernieres-nouvelles-5e"
+                ],
+                "mod": 20,
+                "uneFois": true
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        "prix": {
+         "montant": {
+          "brass": 108
+         },
+         "payeur": "heros"
+        }
+       },
+       {
+        "id": "espion-observe",
+        "label": "Un espion elfe observe une cible à votre place",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "delayedEffect",
+          "auProchainInterlude": true,
+          "flow": {
+           "kind": "effet",
+           "effet": {
+            "type": "confierUneActivite",
+            "activite": {
+             "id": "observer-une-cible-5e"
+            },
+            "executant": {
+             "profil": {
+              "id": "elfe-haut-et-sylvain"
+             },
+             "carriere": {
+              "id": "espion-5e"
+             },
+             "niveau": 2
+            },
+            "revers": {
+             "kind": "si",
+             "condition": {
+              "kind": "maladresse"
+             },
+             "alors": {
+              "kind": "effet",
+              "effet": {
+               "type": "journal",
+               "desc": "L’espion elfe s’est fait surprendre en votre compagnie : ses ennemis vous connaissent désormais."
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "prix": {
+         "montant": {
+          "brass": 720
+         },
+         "payeur": "heros"
+        }
+       },
+       {
+        "id": "espion-aux-nouvelles",
+        "label": "Un espion elfe recueille les nouvelles à votre place",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "delayedEffect",
+          "auProchainInterlude": true,
+          "flow": {
+           "kind": "effet",
+           "effet": {
+            "type": "confierUneActivite",
+            "activite": {
+             "id": "dernieres-nouvelles-5e"
+            },
+            "executant": {
+             "profil": {
+              "id": "elfe-haut-et-sylvain"
+             },
+             "carriere": {
+              "id": "espion-5e"
+             },
+             "niveau": 2
+            },
+            "revers": {
+             "kind": "si",
+             "condition": {
+              "kind": "maladresse"
+             },
+             "alors": {
+              "kind": "effet",
+              "effet": {
+               "type": "journal",
+               "desc": "L’espion elfe s’est fait surprendre en votre compagnie : ses ennemis vous connaissent désormais."
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "prix": {
+         "montant": {
+          "brass": 720
+         },
+         "payeur": "heros"
+        }
+       }
+      ]
      },
      {
       "id": "lieu-de-divertissement-2",
@@ -20466,7 +20652,64 @@
       "kind": {
        "id": "lieu-de-divertissement"
       },
-      "niveau": 1
+      "niveau": 1,
+      "offres": [
+       {
+        "id": "gouvernante-reputation",
+        "label": "Une gouvernante vous apprend l’étiquette",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "delayedEffect",
+          "auProchainInterlude": true,
+          "flow": {
+           "kind": "effet",
+           "effet": {
+            "type": "seFaireAider",
+            "carriere": {
+             "id": "serviteur-5e"
+            },
+            "aide": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "modificateurDActivite",
+                "activites": [
+                 "reputation",
+                 "reputation-5e"
+                ],
+                "mod": 10,
+                "pctDuCout": -50,
+                "uneFois": true
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        "prix": {
+         "montant": {
+          "brass": 108
+         },
+         "payeur": "heros"
+        },
+        "when": {
+         "kind": "status",
+         "atLeast": {
+          "tier": "argent",
+          "standing": 0
+         }
+        },
+        "refus": {
+         "texte": "Elle ne servira pas quelqu’un de Statut Bronze."
+        }
+       }
+      ]
      }
     ],
     "region": {
@@ -21958,7 +22201,17 @@
         "densite": 260
        }
       ],
-      "traces": []
+      "traces": [],
+      "milieu": {
+       "id": "jungle"
+      },
+      "provenanceDuMilieu": {
+       "source": {
+        "book": "lustria",
+        "page": 7,
+        "note": "Lustria 05 l.7"
+       }
+      }
      }
     }
    }
@@ -32444,7 +32697,17 @@
      ],
      "largeur": 0.7
     }
-   ]
+   ],
+   "milieu": {
+    "id": "jungle"
+   },
+   "provenanceDuMilieu": {
+    "source": {
+     "book": "lustria",
+     "page": 7,
+     "note": "Lustria 05 l.7"
+    }
+   }
   },
   "depart": {
    "id": "colonie-de-lustrie"

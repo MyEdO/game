@@ -36,7 +36,7 @@ import { estJete, extendedTestStep } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';
 import { bonus, bonusDe } from '../engine/characteristics';
-import { applyOps, type GameOp } from '../engine/ops';
+import type { GameOp } from '../engine/ops';
 import { campAdvantageHooks, perdreLElanDeLaManche } from './combat/advantagePool';
 import { groupAdvantage } from '../engine/advantagePool';
 import type { Combatant } from '../engine/types';
@@ -62,7 +62,7 @@ import { t } from '../i18n';
 
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type { DEPARTAGES, EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE } from '../engine/sequenceVocab';
-import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { jouerDesOps } from './combatEffects';
 
 /** La définition de la séquence `seq`, déclarée par son module de DOMAINE (`TablesDuJeu.sequences`) sous son
  *  `definition`, ou `undefined` (état restauré d'une save dont l'id n'est plus une famille du jeu, famille de
@@ -90,14 +90,15 @@ export function sequenceScoreOf(formule: string | undefined, values: readonly nu
 
 /* ── FAMILLE (1bis) : DÉPARTAGE D'ÉGALITÉ DÉCLARÉ ────────────────────────────────────────────────
  * Deux camps à égalité : ce que le jeu en fait est un PARAMÈTRE (`params.tieBreak`), résolu par un
- * réducteur déclaré. `units-lowest` = Dominos (NADJ 16 l.105) ; `nul` = Boules (l.57). MÊME forme
+ * réducteur déclaré. `units-lowest` = Dominos (NADJ 16 l.105) ; `nul` = Boules (l.57) ; `remise` =
+ * L'Impératrice écarlate (l.137), que le réducteur du domaine fait rejouer. MÊME forme
  * que les formules de score : ce qui indexe est le nom d'un DÉPARTAGE, pas un id. */
 export interface SequenceTieSide {
   /** Le d100 obtenu — son chiffre des unités est le « dé d'unités » du départage. */
   roll: number;
   sl: number;
 }
-export type SequenceTieBreak = (a: SequenceTieSide, b: SequenceTieSide) => 'a' | 'b' | 'egalite';
+export type SequenceTieBreak = (a: SequenceTieSide, b: SequenceTieSide) => 'a' | 'b' | 'egalite' | 'remise';
 
 /** Le chiffre des unités du d100 d'un camp, son « dé d'unités » : 100 → 0. NADJ 16 l.105 */
 const chiffreDesUnites = (c: SequenceTieSide): number => c.roll % 10;
@@ -109,7 +110,7 @@ export function departageLu(departage: string | undefined, a: SequenceTieSide, b
 }
 
 /** Départage une égalité selon le nom DÉCLARÉ. Aucun (ou inconnu) : l'égalité reste. */
-export function resolveSequenceTie(departage: string | undefined, a: SequenceTieSide, b: SequenceTieSide): 'a' | 'b' | 'egalite' {
+export function resolveSequenceTie(departage: string | undefined, a: SequenceTieSide, b: SequenceTieSide): ReturnType<SequenceTieBreak> {
   const fn = departage ? tablesPosees().departages[departage]?.departage : undefined;
   return fn ? fn(a, b) : 'egalite';
 }
@@ -300,7 +301,7 @@ export function sequenceRoundOps<P>(
     if (!ops?.length) return;
     for (const id of ids ?? []) {
       const c = porteur(id);
-      if (c) lines.push(...applyOps(c, [...ops], { idNeuf: get().forgerUnId, now: get().gameTime, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...campAdvantageHooks(get), ...crochetsDeBlessure(get, set) }));
+      if (c) lines.push(...jouerDesOps(get, set, c, ops, { idNeuf: get().forgerUnId, caster: c, auteurId: c.id, source: seq.parametres.source, ...campAdvantageHooks(get) }));
     }
   };
   appliquer(decl.winner, targets.vainqueurs);
@@ -319,7 +320,7 @@ export function sequenceRoundOps<P>(
       const c = acteurOuPnjDeScene(get(), id);
       const every = c ? sequenceAttritionEvery(seq.parametres, c) : 0;
       if (!c || every <= 0 || round % every !== 0) continue;
-      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, now: get().gameTime, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...crochetsDeBlessure(get, set) }));
+      lines.push(...jouerDesOps(get, set, c, decl.attrition, { idNeuf: get().forgerUnId, caster: c, auteurId: c.id, source: seq.parametres.source }));
       if (!actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
     }
   }
@@ -578,6 +579,8 @@ export const TABLES = {
   departages: {
     /** L'égalité reste une égalité. */
     nul: { departage: () => 'egalite' },
+    /** La manche se rejoue contre une nouvelle mise. NADJ 16 l.137 */
+    remise: { departage: () => 'remise' },
     /** NADJ 16 l.105 */
     'units-lowest': { lu: chiffreDesUnites, departage: (a, b) => {
       const ua = chiffreDesUnites(a);

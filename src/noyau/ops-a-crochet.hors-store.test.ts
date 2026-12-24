@@ -14,7 +14,6 @@ import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/cat
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesSorts } from '../data/schemas/defs/spells';
 import type { EntreeVivante } from '../data/schemas/datasets';
-import { makeRNG } from '../engine/dice';
 import type { Flow, TriggeredEffect } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 
@@ -35,7 +34,7 @@ describe('zone de la branche d’un Test déclenché résolu inline (#5676)', ()
       trigger: 'onRoundEnd', on: 'soi',
       flow: { kind: 'test', test: { characteristic: 'force-mentale' }, reussite: feuilleDeZone, echec: feuilleDeZone } as never,
     };
-    applyTriggeredEffects(banc.getState, porteur, [effet], 'onRoundEnd', { rng: makeRNG(1), set: banc.setState, deferInteractiveTest: true });
+    applyTriggeredEffects(banc.getState, porteur, [effet], 'onRoundEnd', { set: banc.setState, deferInteractiveTest: true });
     expect(zonesEn(banc.getState().battle?.zones, 4, 4)).toEqual([{ rounds: 3, couvre: true }]);
   });
 });

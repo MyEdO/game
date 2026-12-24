@@ -1,11 +1,23 @@
+import type { IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
-import { palierDuJet, seuilDeReussite, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { Availability, CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
+import { palierDuJet, seuilDeReussite, type CeQueTeste, type TestResult, type VainqueurOppose, type VerdictDuJet } from './tests';
+import type {
+  Availability,
+  CauseDuDeces,
+  Characteristics,
+  CharKey,
+  ConditionUnlock,
+  Difficulty,
+  EffectSource,
+  FireArc,
+  HitLocation,
+  Combatant,
+} from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -23,6 +35,7 @@ import type { Allure } from './mountTravel';
 import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import type { IssueDeLaBataille } from './massBattle';
+import type { PosteDuLieu } from './effectifs';
 import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
@@ -32,13 +45,16 @@ import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import type { SequencePotOutcome } from './sequenceVocab';
 import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
+import type { Echelle } from '../geometry/grid';
 import type { AdvantageCamp, AdvantagePools } from './advantagePool';
 import type { DiceSpec } from './dice';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { RegleOptionnelleId } from './policy';
 import type { HealMode } from './healing';
+import type { ReserveVariee } from './talentEffects';
 import type { CibleDAugmentation } from './advancement';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import type { Coeur } from './modeleDeProgression';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { RelationDuContact, ServiceDuContact } from '../data/schemas/grammaire/contacts';
@@ -48,18 +64,31 @@ import type { RelationDuContact, ServiceDuContact } from '../data/schemas/gramma
 export type RecapTone = 'reussite' | 'echec' | 'neutre';
 
 /** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939) ;
- *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe. MyEdO/game#7574 */
-type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true };
+ *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe (MyEdO/game#7574) ;
+ *  `auMJ`, seul le siège MJ la lit (MyEdO/game#7472). */
+type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: true };
 
 type DetailDeDonnee =
   | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
+  /** La Conscience professionnelle (`cible`) tirée de l'employé `nom`. AA 09 l.450-471 */
+  | { nature: 'conscienceTiree'; jet: number; nom: PlayerText }
+  /** L'employé payé pour l'interlude, nommé par sa carrière (`cible`), ne vient pas travailler. AA 09 l.461 */
+  | { nature: 'employeDisparu' }
+  /** Un Talent d'espèce tiré, à la spécialisation que fixe sa rangée. LDB 05 l.484 ; CRB 006 l.31-54 */
+  | { nature: 'talentTire'; jet: number; spec?: string }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
   | { nature: 'prophetieDeDestinee'; prediction: string }
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
-  | { nature: 'disciplineApprise'; animal: PlayerText }
+  | { nature: 'disciplineApprise' | 'disciplinePerdue'; animal: PlayerText }
+  /** Une bête liée à `maitre` et née en Personnage, aux Caractéristiques tirées. ADE3 68 l.5-31 ; ADE3 70 l.11-23 */
+  | { nature: 'beteLiee'; animal: PlayerText; maitre: PlayerText; caracteristiques: Characteristics }
+  /** Un familier (`cible` : creatures) que crée `maitre`, aux Caractéristiques tirées. VDM 13 l.420-424 */
+  | { nature: 'familierCree'; animal: PlayerText; maitre: PlayerText; caracteristiques: Characteristics }
+  /** Les `activites` de son espèce (`cible` : species) offertes au familier `nom` jusqu'à la clôture. VDM 02 l.783-790 */
+  | { nature: 'activiteOfferteAuFamilier'; nom: PlayerText; activites: readonly string[] }
   | { nature: 'beteEnFuite'; animal: PlayerText; proprietaire: PlayerText }
   /** La bête que la rangée (`cible`) garde au lieu, ou son retour (`guerie`). LSS 41 l.45 */
   | { nature: 'beteConvalescente'; animal: PlayerText; guerie?: true }
@@ -67,18 +96,29 @@ type DetailDeDonnee =
   | { nature: 'objetAmeliore'; nom: PlayerText; objet: PlayerText }
   /** La faction (`cible`) qui n'accueille pas `nom` au lieu qu'elle tient, ses `exceptions` ouvertes ou non. LSS 40 l.7-9 */
   | { nature: 'accueilRefuse'; nom: PlayerText; exceptions?: true }
+  /** L'Activité prise en commun (`cible`) que prend `nom`, et qui attend encore `autres`. LSS 42 l.116 */
+  | { nature: 'activiteEnAttente'; nom: PlayerText; autres: readonly PlayerText[] }
   /** L'Incident de monte que subit `animal`, ou sa remise en état (`levee`). EDOC 07 l.148-174 */
   | { nature: 'sequelleDeMonte'; animal: PlayerText; levee?: true }
   /** Le Problème que subit le véhicule `vehicule`. EDOC 07 l.259-264 */
   | { nature: 'problemeDeVehicule'; vehicule: PlayerText }
+  /** Le d100 `jet` d'un acte `risque` dans un lieu d'Intégrité `score`, son issue et le palier qui en reste. LSS 38 l.96-118 */
+  | { nature: 'integrite'; risque: PlayerText; jet: number; score: number; issue: IssueDuRisque; palier: PlayerText }
+  /** Les ensevelis d'un effondrement dégagés, ou non, à `dr` sur `cible`. LSS 38 l.104 */
+  | { nature: 'degagement'; dr: number; cible: number; reussi: boolean }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
   | { nature: 'fretApporte'; enc: number }
+  /** L'occupant d'un objet en prend la main, au `bruit` de sa lutte. ADE II 04 l.179 */
+  | { nature: 'occupantEnMain'; bruit: string }
   | { nature: 'etablissementBati'; lieu: PlayerText }
   | { nature: 'etablissementDetruit'; lieu: PlayerText }
   | { nature: 'ravitaillementEnPlus'; lieu: PlayerText }
   | { nature: 'coqueSinistree'; nom: PlayerText }
   /** La dette d'une Entreprise remboursée de `montant` sous de cuivre par le héros `nom`, `reste` dû. ADE3 07 l.15 */
   | { nature: 'detteRemboursee'; nom: PlayerText; montant: number; reste: number }
+  /** L'ouvrage que le héros `nom` attend `semaines` semaines : commandé, recommencé par son artisan, ou en retard.
+   *  ADE II 04 l.83, l.111-115 */
+  | { nature: 'ouvrageAuTravail'; etat: 'commande' | 'recommence' | 'enRetard'; nom: PlayerText; semaines: number }
   /** L'intérêt de `montant` sous de cuivre d'une Entreprise payé à son créancier, ou manqué (`impayes` : les intérêts
    *  manqués depuis que sa dette court). ADE3 07 l.19, l.23 */
   | { nature: 'interetPaye'; montant: number; creancier: string }
@@ -96,6 +136,13 @@ type DetailDeDonnee =
    *  unités à `reste`. DSLF 060 */
   | { nature: 'marquePosee'; marque: PlayerText; compte?: number }
   | { nature: 'marqueLevee'; marque: PlayerText; perdus?: number; reste?: number }
+  /** `n` des gens d'un poste absents jusqu'à l'interlude suivant ; `n` promus à un poste. ADE3 09 l.27 ; ADE3 11 l.23 */
+  | { nature: 'gensAbsents'; marque: PlayerText; n: number }
+  | { nature: 'gensPromus'; marque: PlayerText; n: number }
+  /** Le concurrent d'une Entreprise au lieu `lieu`, à son niveau `niveau` : installé, agrandi, réduit ou fermé ; `n` gens d'un
+   *  poste passés à l'Entreprise, partis de chez lui, ou passés chez lui. ADE3 09 l.31 */
+  | { nature: 'rival'; etat: 'installe' | 'agrandi' | 'reduit' | 'ferme'; lieu: PlayerText; niveau: number }
+  | { nature: 'gensDuRival'; geste: 'debaucher' | 'menacer' | 'frapper' | 'subir'; marque: PlayerText; n: number }
   /** Les comptes d'un établissement réglés au tenant : ses gains, ses charges payées, impayées, la part de profit versée, en
    *  sous de cuivre. Salzenmund 65 l.74-90 */
   | { nature: 'exploitationReglee'; gains: number; charges: number; impaye: number; part: number }
@@ -109,7 +156,7 @@ type DetailDeDonnee =
   | { nature: 'mandat'; nom: PlayerText; lieu: string; montant: number }
   /** Un Contact du héros `nom` au lieu `lieu` : établi ou retrouvé, ses qualités changées, absent, parti s'établir à `lieu`,
    *  ou perdu de vue. DSLF 052 ; DSLF 053 */
-  | { nature: 'contact'; fait: 'etabli' | 'change' | 'absent' | 'parti' | 'perdu'; nom: PlayerText; lieu: PlayerText; service: ServiceDuContact; relation: RelationDuContact }
+  | { nature: 'contact'; fait: 'etabli' | 'change' | 'absent' | 'parti' | 'perdu' | 'mort'; nom: PlayerText; lieu: PlayerText; service: ServiceDuContact; relation: RelationDuContact }
   /** Le héros `nom` rejoint un établissement, ou son quota : payé ou resté dû de `montant` sous de cuivre, ou acquitté par
    *  son travail. DSLF 061 l.11 ; MCLB 06 l.88 */
   | { nature: 'adhesion'; nom: PlayerText; lieu: PlayerText; fait: 'rejoint' | 'acquitte' }
@@ -132,9 +179,10 @@ type DetailDeDonnee =
   | { nature: 'evenementDuHeros'; nom: PlayerText }
   /** Le facteur environnemental du Round d'une bataille de masse. ADE II 08 l.309 */
   | { nature: 'aleaDeBataille' }
-  /** Un modificateur de la période de `pct` pour cent `sur` les revenus ou l'argent placé, `rangee` la rangée d'intermède
+  /** Un modificateur de la période de `pct` pour cent, ou un gain tiré deux fois (`meilleurDeDeux`), `sur` les revenus ou l'argent placé, `rangee` la rangée d'intermède
    *  qui l'a posé quand on la connaît. LDB 22 l.5 ; LDB 23 l.164-170, l.191 */
-  | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; pct: number; rangee?: CodexTarget }
+  | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; pct: number; meilleurDeDeux?: undefined; rangee?: CodexTarget }
+  | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; meilleurDeDeux: true; pct?: undefined; rangee?: CodexTarget }
   /** Le dé de rencontre du jour, `survenue` quand il tombe sur la face de la route. LDB 51 l.208 */
   | { nature: 'rencontreDuJour'; survenue: boolean }
   /** La météo du jour en mer (`cible` : seaWeather), le vent `ventDe`, le `cap`. MDG 13 l.164 */
@@ -144,7 +192,7 @@ type DetailDeDonnee =
   /** La rangée de Repères (`cible` : seaNavigation) au DR `dr` du Test, signal du port compris (`phare`). MDG 13 l.307-331 */
   | { nature: 'reperes'; dr: number; phare?: { signal: SignalDuPort; dr: number }; repere: PlayerText }
   /** Le changement de cap (`cible` : seaNavigation), la dérive à `cote`, sa `rangee`. MDG 13 l.307-331 */
-  | { nature: 'changementDeCap'; cote: 'tribord' | 'babord'; rangee: PlayerText }
+  | { nature: 'changementDeCap'; cote?: 'tribord' | 'babord'; rangee: PlayerText }
   /** Le `palier` de surcharge de la cale, à `pct` % de sa Contenance. MDG 12 l.70-75 */
   | { nature: 'caleSurchargee'; palier: PlayerText; pct: number; m: number; dr: number };
 
@@ -220,12 +268,13 @@ export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean | 'aTirer
 type Incidents = { incidents?: readonly IncidentDuCoup[] };
 
 /** L'issue d'une incantation : échouée, réussie sous le NI, lancée à son DR, lancée par la Puissance totale, ou impossible
- *  sans la Compétence d'incantation. LDB 46 l.22-24, l.31 ; VDM 02 l.55 ; `critique` : LDB 46 l.28-32, CRB 070 l.13-17 ;
+ *  sans la Compétence d'incantation ; `rituelEchoue` : le Rituel n'aboutit pas, VDM 02 l.391. LDB 46 l.22-24, l.31 ; VDM 02 l.55 ; `critique` : LDB 46 l.28-32, CRB 070 l.13-17 ;
  *  `garanti` : #98 */
 export type IssueDeLIncantation =
   | { id: 'echec' } | { id: 'sousLeNi'; dr: number; ni: number }
   | { id: 'lance'; dr: number; critique?: CritChoice; garanti?: true }
   | { id: 'puissanceTotale' }
+  | { id: 'rituelEchoue' }
   | { id: 'nonMaitrisee'; competence: TestDesigne };
 
 /** L'issue d'un Round de Focalisation : réussi à son DR ou raté ; ou la perte des DR de la réserve. LDB 46 l.128-132 ;
@@ -319,6 +368,26 @@ export type FaitDuTour = { numero: number } & (
    *  combat au prix de sa bourse, ou au combat, que suit le fait `rencontre`. DSLF 099 l.3-21 */
   | { genre: 'embuscade'; bande: Designe; proie: Designe; route: readonly [Designe, Designe]; issue: 'evitee' | 'detroussement' | 'combat' }
   | { genre: 'rapport'; lieu: Designe; compagnie: Designe }
+  /** Les hommes en nombre (`Compagnie.effectif`) que la compagnie `compagnie` perd dans une rencontre. MyEdO/game#7672 */
+  | { genre: 'pertes'; compagnie: Designe; hommes: number }
+  /** La garnison du lieu `lieu` pris, ses `hommes` survivants repliés au lieu `refuge`, absent : dispersés. MyEdO/game#7672 */
+  | { genre: 'garnison-repliee'; lieu: Designe; hommes: number; refuge?: Designe }
+  /** La compagnie `compagnie` rejoint les hommes du lieu `lieu`, `hommes` de plus, et s'y dissout. MyEdO/game#7672 */
+  | { genre: 'garnison-rejointe'; compagnie: Designe; lieu: Designe; hommes: number }
+  /** L'équipe `compagnie` du repaire du lieu `lieu` se défait, `hommes` à leur poste. MyEdO/game#7728 */
+  | { genre: 'equipe-rentree'; compagnie: Designe; lieu: Designe; hommes: number }
+  /** Le poste `poste` du lieu `lieu` n'a plus de chef : `chef`, qui le tenait, absent sans nom. MyEdO/game#7672 */
+  | { genre: 'poste-vacant'; lieu: Designe; poste: PosteDuLieu; chef?: string }
+  /** Le poste `poste` du lieu `lieu` a un nouveau chef : le héros `heros`, absent : un homme sorti du rang. MyEdO/game#7672 */
+  | { genre: 'poste-pris'; lieu: Designe; poste: PosteDuLieu; heros?: Designe }
+  /** Le lieu `lieu` remplace `hommes` de ses morts (`remplacerLesMorts`). MyEdO/game#7672 */
+  | { genre: 'releve'; lieu: Designe; hommes: number }
+  /** Les hommes en nombre de la compagnie `compagnie` ne sont plus payés depuis `jours` jours, ou, retenus par leur
+   *  commandant, tiennent `jours` jours de plus. ADE II 08 l.55-56 */
+  | { genre: 'solde'; compagnie: Designe; etat: 'impayee' | 'retenue'; jours: number }
+  /** Les `hommes` impayés de la compagnie `compagnie` la quittent pour le lieu `refuge`, absent : ils se dispersent.
+   *  ADE II 08 l.55-56 */
+  | { genre: 'troupe-partie'; compagnie: Designe; hommes: number; refuge?: Designe }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
@@ -333,8 +402,8 @@ export type FermetureDuJet =
   | 'deNonFixable' | 'desFixesInactifs' | 'usageDeSeancePris' | 'sansMalusALever' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
   | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
-  | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'seanceDuChapitre' | 'choixAReprendre'
-  | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu';
+  | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'choixAReprendre'
+  | 'preparationDeBataille' | 'batailleEnCours' | 'batailleTerminee' | 'testSpectaculaireDu';
 
 /** Ce que nomme un refus de tentative : le Test d'une Compétence ou d'une Caractéristique, ou une action. */
 export type QuoiRefuse = TestDesigne | { action: NomDeDonnee };
@@ -348,7 +417,7 @@ type RefusPourLAuteur =
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
       | 'pretireInconnu' | 'jeuInconnu' | 'rangeeInconnue' | 'indiceInconnu'
-      | 'carriereInconnue' | 'especeInconnue'; id: string }
+      | 'carriereInconnue' | 'especeInconnue' | 'enginInconnu'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string }
   | { motif: 'autreEtape'; vise: string; etape: PlayerText; id: string; attendu: AttenteDEtape }
@@ -356,6 +425,7 @@ type RefusPourLAuteur =
   | { motif: 'choixInconnu'; cle: string; etape: PlayerText; voies: readonly string[] }
   | { motif: 'leveeFactionInconnue'; faction: string }
   | { motif: 'leveeProfilInconnu'; faction: string; profil: string }
+  | { motif: 'equipeSansPoste'; sorte: string; poste: string }
   | { motif: 'leveeRythmeNonEntier'; faction: string; rythme: number }
   | { motif: 'leveePlafondNonEntier'; faction: string; plafond: number }
   | { motif: 'reponseActiviteInconnue'; activite: string }
@@ -371,6 +441,7 @@ type RefusPourLAuteur =
   | { motif: 'ambitionSansOrdres'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string; profil: string }
   | { motif: 'especeSansCarriere'; espece: { id: string }; carriere: { id: string } }
   | { motif: 'profilEffectif'; recrues: number; effectif: number }
+  | { motif: 'profilTroupe'; troupe: number }
   | { motif: 'profilPeriode'; periode: number }
   | { motif: 'ordresPortee'; portee: number }
   | { motif: 'ordresSeuilDeRepli'; seuil: number }
@@ -395,24 +466,26 @@ export type RaisonDuRefus =
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
   | { motif: 'aucuneCible' | 'sansHerosVivant' | 'aucunDialogue' | 'aucuneSceneDOrigine' | 'atterrissageImpossible'
-      | 'etablissementNonDesigne' | 'interludeDejaOuvert' | 'nuitARegler' | 'sansCarte' | 'niLieuNiRoute' | 'horsDesLieux'
+      | 'etablissementNonDesigne' | 'interludeDejaOuvert' | 'horsDInterlude' | 'nuitARegler' | 'sansCarte' | 'niLieuNiRoute' | 'horsDesLieux'
       | 'enRoute' }
-  | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'etapeDejaOuverte'
+  | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'etapeDejaOuverte' | 'lieuSansIntegrite'
       | 'sansBeteEnSelle' | 'sansBeteEnFuite' | 'tenantIndesigne' }
   | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'sansRepos' }
   | { motif: 'jetFerme'; fermeture: FermetureDuJet }
   | { motif: 'caracteristiqueInexistante' | 'tableEpuisee' | 'pxInsuffisants' | 'talentMax' | 'unknownSkill' | 'unknownLevel'
       | 'sameLevel' | 'descenteFermee' | 'levelNotCompleted' | 'jumpNeedsGm' | 'especeFermee' | 'niveauFerme' | 'newCareerFirstLevel' }
   | { motif: 'carriereAProlonger'; carriere: { id: string }; niveau: number }
-  | { motif: 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
+  | { motif: 'interditALEspece' | 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
   | { motif: 'domainCap'; cap: number }
   | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number }
   | { motif: 'campSansCompagnie' | 'groupeEngage' }
   | { motif: 'sansBienDePrix' }
+  | { motif: 'reserveInsuffisante'; qui: NomDeDonnee; reserve: ReserveVariee; n: number; stock: number }
+  | { motif: 'blessuresInsuffisantes'; qui: NomDeDonnee; n: number; max: number }
   | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
       | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'tenantAbsent' | 'sansPlace' | 'echoppeFermee' | 'sansCommerce'
       | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
-      | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose' | 'poserHorsDuTour' | 'mainsGantelees'; qui: NomDeDonnee }
+      | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose' | 'poserHorsDuTour' | 'mainsGantelees' | 'armureHorsDeSaTaille'; qui: NomDeDonnee }
   | RefusPourLAuteur
   | FauteDeDonnee
   | { motif: 'pointsManquants'; car: CharKey }
@@ -429,10 +502,10 @@ export type RaisonDuRefus =
       | 'loadoutWorn' | 'mainInutilisable' | 'offHandIneligible' | 'offHandTwoHanded' | 'sangleIncompatible' | 'ramasserInconnu'
       | 'ramasserSansHeros' }
   | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee' | 'beteConvalescente'
-      | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' }
+      | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' | 'lieeASonMaitre' }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
-  | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'poserConjure' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
-  | { motif: 'stowTooBig'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'poserConjure' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
+  | { motif: 'armureNeVaPas' | 'stowTooBig'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveSelf' | 'poserHorsDuGroupe'; porteur: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveNotColocated'; porteur: NomDeDonnee; destinataire: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'possessionAilleurs'; chose: NomDeDonnee }
@@ -448,12 +521,12 @@ export type RaisonDuRefus =
   | { motif: 'progressionRefusee'; qui: NomDeDonnee; quoi: CibleDAugmentation | { talent: RefDesignee }; raison: RaisonDuRefus }
   | { motif: 'careerRefused' | 'designateRefused'; qui: NomDeDonnee; raison: RaisonDuRefus }
   | { motif: 'hoteSeul' | 'siegeHoteSeul' | 'rienAREpartir' | 'cotiersAvantLeJet' | 'groupeVide' | 'guestPending' | 'lancementParLHote' | 'niveauEtBudget'
-      | 'sansFormat' | 'partyInCombat' | 'seatSlotsSpent' | 'herosDecede' | 'herosDamne' | 'horsDeLaReserve' | 'horsDUneReserve' | 'sansReserve'
+      | 'sansFormat' | 'partyInCombat' | 'seatSlotsSpent' | 'herosDecede' | 'herosDamne' | 'herosALaRetraite' | 'horsDeLaReserve' | 'horsDUneReserve' | 'sansReserve'
       | 'dejaDeLaCompagnie' | 'lienDePatronage' | 'retourAGages' }
   | { motif: 'horsDesPlaces' | 'sansPatron' | 'soiMeme' | 'dejaCePatron' | 'patronMort' | 'patronLie' | 'aDesHommesDeMain'
       | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' }
   | { motif: 'siegeHorsDeLaTable' | 'herosAbsentDuGroupe' | 'hommeDeMainSuitSonPatron' | 'emplacementInconnu' | 'emplacementOccupe'
-      | 'compagnieHorsDeLaPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion' }
+      | 'compagnieHorsDeLaPartie' | 'editionEnPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion' }
   | { motif: 'partyFull'; max: number }
   | { motif: 'partyDuplicate' | 'prosthesisNotTrainable'; qui: NomDeDonnee }
   | { motif: 'prosthesisTrained'; qui: NomDeDonnee; objet: NomDeDonnee }
@@ -472,17 +545,22 @@ export type RaisonDuRefus =
   | { motif: 'offrandeExigee' | 'achatsOuverts' | 'activiteSansCible' | 'detteEnCours' | 'financementInterdit' | 'apportInvalide'
       | 'talentInconnu' | 'sansMaisonDeBanque' | 'mecenatHorsLieu' | 'bankIndiceHorsPlacement' | 'faveurDueAuHeros'
       | 'faveurImportanteHorsActivite' }
-  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'dissensionNotReady' | 'sansCompetenceDeGain'
+  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'revenusInterditsIci' | 'dissensionNotReady' | 'sansCompetenceDeGain'
       | 'sourceSansCompetenceDeGain' | 'sourceInconnue' | 'sansEntreprise' | 'sansDetteDEntreprise' | 'dejaInvestisseur'
-      | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'noSavoirMagie'
-      | 'noPsychTrait' | 'psychTraitNotTarget' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
-      | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
+      | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'rituelEntame' | 'noSavoirMagie'
+      | 'noPsychTrait' | 'psychTraitNotTarget' | 'sansArme' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
+      | 'noArmourToRepair' | 'armourNotTarget'
+      | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'aucunFamilierAAmeliorer' | 'aucunObjetAEcouler' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
       | 'mecenatDepotKo' | 'faveurNonDue' | 'fermeAuxDetenus' | 'repondDUnDelit' | 'tuteurAbsentDeLaGeole' | 'carriereHorsDeLaGeole' | 'sansAmende'; qui: NomDeDonnee }
-  | { motif: 'choixAFaire'; choix: 'ouvrage' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
-      | 'sourceARelever' | 'depot' | 'talent' | 'entrainement' | 'animal' | 'discipline' }
+  | { motif: 'sansOutils' | 'sansAtelier'; qui: NomDeDonnee; metier: RefDesignee }
+  | { motif: 'metierHorsDeLOuvrage'; qui: NomDeDonnee; objet: { id: string }; metiers: RefDesignee[] }
+  | { motif: 'composantManquant'; qui: NomDeDonnee; objet: { id: string }; creatures: string[]; unites: number }
+  | { motif: 'choixAFaire'; choix: 'ouvrage' | 'capacite' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
+      | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'familier' | 'discipline' | 'ingredient' | 'objet' | 'vise' | 'sens' | 'identite' | 'arme' }
   | { motif: 'montantAChoisir'; min: number; max: number }
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
-  | { motif: 'activiteFermee' | 'activiteHorsCatalogue' | 'activiteSansCompetence' | 'activiteSansVoie' | 'activiteDUnAutreLieu' | 'reserveeAuxDetenus'; activite: NomDeDonnee }
+  | { motif: 'activiteHorsDuFamilier'; qui: NomDeDonnee; activite: NomDeDonnee }
+  | { motif: 'activiteFermee' | 'activiteHorsCatalogue' | 'activiteSansCompetence' | 'activiteSansVoie' | 'activiteDUnAutreLieu' | 'reserveeAuxDetenus' | 'apresLaBanque'; activite: NomDeDonnee }
   | { motif: 'changementALIntermede' | 'expertRequis'; qui: NomDeDonnee; activite: NomDeDonnee }
   | { motif: 'reussiteSansObjet'; qui: NomDeDonnee; activite: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'incomeBlocked'; qui: NomDeDonnee; evenement?: CodexTarget }
@@ -496,12 +574,16 @@ export type RaisonDuRefus =
   | { motif: 'etablissementSansCredit'; sorte: { id: string } }
   | { motif: 'bankIndiceHorsBornes'; indice: number }
   | { motif: 'craftBusy'; qui: NomDeDonnee; ouvrage: { id: string } }
-  | { motif: 'equipementInconnu' | 'inventionSansRecette' | 'ouvrageHorsDuRegistre'; objet: { id: string } }
+  | { motif: 'outilManquant'; qui: NomDeDonnee; objet: { id: string } }
+  | { motif: 'equipementInconnu' | 'artefactSansTarif' | 'inventionSansRecette' | 'ouvrageHorsDuRegistre' | 'artefactSansCeGroupe'; objet: { id: string } }
   | { motif: 'ingredientsSansEmplacement' | 'ingredientsLoin'; objet: NomDeDonnee }
   | { motif: 'orderInShops'; objet: NomDeDonnee; disponibilite: Availability }
-  | { motif: 'talentNonApprenable'; qui: NomDeDonnee; talent: { id: string } }
-  | { motif: 'rituelNonAppris' | 'rituelNoFormula'; sort: { id: string } }
-  | { motif: 'rituelAlreadyStarted'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'talentNonApprenable' | 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
+  | { motif: 'rituelSansBete' | 'rituelSansFamilier' | 'rituelDUnFamilier'; sort: { id: string }; qui: NomDeDonnee }
+  | { motif: 'traitContraireAuFamilier'; trait: { id: string }; creature: { id: string } }
+  | { motif: 'rituelBeteDejaLiee' | 'rituelBeteSansTrait'; animal: NomDeDonnee; trait: { id: string } }
+  | { motif: 'rituelBeteSansHarmonie'; animal: NomDeDonnee; qui: NomDeDonnee }
+  | { motif: 'rituelNonAppris' | 'rituelNoFormula' | 'rituelNonJouable' | 'rituelEnCombat' | 'sortHorsCommande'; sort: { id: string } }
   | { motif: 'composantTropCher'; sort: { id: string }; cout: Money }
   | { motif: 'objetHorsDesHeros' | 'rienATransferer' | 'aucunPorteurColocalise' | 'quantiteNulle' | 'transfertNonRetenu' }
   | { motif: 'ciblePleine'; porteur: NomDeDonnee }
@@ -509,8 +591,9 @@ export type RaisonDuRefus =
   | { motif: 'horsDesAchatsDInterlude' | 'panierVide' | 'panierFige' | 'rienAVendre' | 'repartitionSansMembre' | 'trocSansPrix'
       | 'trocSansStock' | 'rechercheSansDisponibilite' | 'rechercheHorsDuGroupe' | 'aucunMarcheARefuser' | 'marchandageOte'
       | 'marchandMefiant' | 'marchandageVerrouille' | 'dejaMarchande' | 'sansNegociateur' }
-  | { motif: 'stockEpuise' | 'sansPrix' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'detectionDejaTentee'; objet: NomDeDonnee }
+  | { motif: 'stockEpuise' | 'sansPrix' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'bourseInsuffisantePourLAjustement' | 'detectionDejaTentee'; objet: NomDeDonnee }
   | { motif: 'evaluationARetenter'; objet: NomDeDonnee; jours: number }
+  | { motif: 'dressageJuge'; objet: NomDeDonnee }
   | { motif: 'trocExige'; n: number; objet: NomDeDonnee; dispo: number }
   | { motif: 'ecartDeTailleImpayable' | 'ecartDeTailleIrremboursable'; objet: NomDeDonnee; cout: Money }
   | { motif: 'contrepartieInsolvable'; compagnie: NomDeDonnee; montant: Money }
@@ -532,14 +615,14 @@ export type RaisonDuRefus =
   | { motif: 'modeNonDesservi' | 'groupeNonMonte' | 'passageSansTarif' | 'groupeTropCharge' | 'sansMembreDebout' | 'prixDesAlimentsRegionInconnue' }
   | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
       | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
-      | 'pasAMainsNues' | 'noMeleeSet' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
+      | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
-      | 'unableToAct' | 'actionSpent' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noFrenzy'
+      | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noFrenzy'
       | 'noIntimiderTarget' | 'noAimTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
-      | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'accule' | 'aucunGouffre' }
-  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee'; qui: NomDeDonnee }
+      | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
+  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
   | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }
@@ -557,6 +640,7 @@ export type RaisonDuRefus =
   | { motif: 'tirHorsArc'; arme: NomDeDonnee; cote: FireArc }
   | { motif: 'armesADistanceBannies'; arme: NomDeDonnee }
   | { motif: 'tirEmpecheParLeTemps'; arme: NomDeDonnee }
+  | { motif: 'horsDuTirEnSelle'; arme: NomDeDonnee }
   | { motif: 'sansMunition'; arme: NomDeDonnee; munition: NomDeDonnee }
   | { motif: 'fearNoApproach'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'actionInconnue'; id: string }
@@ -573,9 +657,11 @@ export type RaisonDuRefus =
   | { motif: 'objetPrevuHorsDesPoches'; qui: NomDeDonnee; objet: NomDeDonnee }
   /** MSRC 04 l.81, l.85, l.89 */
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
+  | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
-  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse' | 'grimoireMainsPrises' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'sortInconnuDuMaitre' | 'grimoireRefuse' | 'grimoireMainsPrises' | 'supportSansCeSort' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'sortsDuMaitreAtteints'; qui: NomDeDonnee; n: number }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
   | { motif: 'offreRetiree' }
   | { motif: 'contenance'; porteur: NomDeDonnee; libre: number; capacite: number }
@@ -584,16 +670,19 @@ export type RaisonDuRefus =
   | { motif: 'poseurAbsent' | 'leveeAuPlafond'; faction: { id: string } }
   | { motif: 'roleSansTitulaire'; role: { id: string } }
   | { motif: 'maladieDejaPortee'; qui: NomDeDonnee; maladie: { id: string } }
-  | { motif: 'sansNiveau'; sorte: { id: string } }
+  | { motif: 'sansNiveau' | 'autreSorte'; sorte: { id: string } }
   | { motif: 'contactDejaSolide'; contact: NomDeDonnee }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
+  | { motif: 'sorteDAmbitionFermee'; sorte: { id: string } }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
-  | { motif: 'projectileSansCible' | 'sansLigneDeVue' | 'sansObjetVise'; sort: { id: string } }
-  | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number }
+  | { motif: 'corpsConsacre'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'projectileSansCible' | 'sansLigneDeVue' | 'sansObjetVise' | 'cibleHorsDesBetes'; sort: { id: string } }
+  | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number; echelle?: Echelle }
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
   | { motif: 'talentSuspendu'; qui: NomDeDonnee; talent: { id: string } }
+  | { motif: 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee' | 'jetDeSoinEnCours'
@@ -602,17 +691,20 @@ export type RaisonDuRefus =
       | 'sansSoinAuxAnimaux' | 'pasUnAnimal' | 'soinAuxAnimauxHorsActe' | 'dexteriteSansFiche' | 'bandageHorsEtatPanse'
       | 'dexteriteHorsEtatPanse' | 'dexteriteSansBandages' | 'soinIncidentUtilise' | 'soinDejaRecu' | 'soinHorsCombat'
       | 'etatVerrouille' | 'sansDetermination' | 'etatNonPorte' | 'remedeAEngager' | 'remedeSansTest' | 'testHorsDuRemede'
-      | 'sansMetierDEmpoisonneur' | 'remedeASoi' }
+      | 'sansMetierDEmpoisonneur' | 'remedeASoi' | 'soinMagiqueSeul' }
   | { motif: 'rienATraiter'; acte: HealMode }
   | { motif: 'verrouParActe' | 'verrouJusquALaFinDeLaRencontre'; acte: ConditionUnlock }
   | { motif: 'verrouDeLEtat'; etat: { id: string } }
+  | { motif: 'verrouDUnPassif'; etat: { id: string }; par: CodexTarget }
   | { motif: 'determinationSansFenetre'; etat: { id: string }; source: CodexTarget }
   | { motif: 'horsDeLaHalle' | 'rienAAcheter' | 'sansPorteur' | 'horsDuNavire' | 'avitaillementVide' | 'eauSansSuivi' }
   | { motif: 'pasDuVin' | 'vinEvalue'; offre: NomDeDonnee }
   | { motif: 'lotMinimal'; min: number }
   | { motif: 'bourseSousPlancher'; plancher: Money }
-  | { motif: 'bradageRefuse' | 'dumpRefused'; cargaison: { id: string } }
-  | { motif: 'roleSansSolde' | 'aucunABord'; role: { id: string } }
+  | { motif: 'bradageRefuse' | 'dumpRefused' | 'cargaisonIllicite'; cargaison: { id: string } }
+  | { motif: 'venteAuLieuDAchat' | 'venteSansAcheteur'; cargaison: { id: string }; jour: number }
+  | { motif: 'milieuDejaCherche' }
+  | { motif: 'roleSansSolde' | 'aucunABord' | 'roleHorsDuProfil'; role: { id: string } }
   | { motif: 'vivreHorsVente'; vivre: { id: string } }
   | { motif: 'aucunMarinAEntrainer' | 'navireSansEncLibre' | 'entretienSansUsure' | 'entretienMatATerre' | 'entretienTravauxCaducs'
       | 'entretienVoileSansEquipage' | 'testDeReparationManque' }
@@ -636,13 +728,18 @@ export type RaisonDuRefus =
   | { motif: 'objetNonConsommable' | 'remedeSansEffet'; objet: NomDeDonnee }
   | { motif: 'ciblesAuDela'; cap: number }
   | { motif: 'plafondDElan'; n: number }
-  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
+  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'blessuresHorsBornes' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'horsCranDOption' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
   | { motif: 'conditionDOptionNonTenue'; condition: Condition }
   | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' }
   | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' }
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
+  | { motif: 'objetNonPorte'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'objetHorsDeLaMainPrincipale'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'objetEnRecharge'; objet: NomDeDonnee; heures: number }
+  | { motif: 'objetSansEntretien' | 'objetSansOccupant'; objet: NomDeDonnee }
+  | { motif: 'magieEndormie'; objet: NomDeDonnee; raison: { id: string } | null }
   | { motif: 'consommableSansObjet'; qui: NomDeDonnee; objet: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'prepDone' | 'allActed' | 'sceneHorsSituation' | 'roundJoue' | 'sceneResolue' | 'rallyHorsPhase' | 'rallyNobody' | 'aleaHorsRound' }
   | { motif: 'preparationRequise'; prerequis: PrerequisDeBataille }
@@ -654,8 +751,8 @@ export type RaisonDuRefus =
   | { motif: 'aucuneSequence' | 'sequenceAuBilan' | 'reglageAbsent' | 'gesteAbsent' | 'gesteHorsDeSaRangee' | 'secondCoupImpose' | 'chargeEngagee' }
   | { motif: 'pasAidant' | 'aidantPlusFort'; qui: NomDeDonnee; jeteur: NomDeDonnee }
   | { motif: 'tropDAidants'; jeteur: NomDeDonnee; n: number }
-  | { motif: 'choixNonDeclare' | 'fenetreFermee' | 'choixHorsDeSaRangee' | 'choixFerme' | 'choixHorsBornes' | 'seanceSansMJ'
-      | 'caseConstateeParLeScenario' | 'hommeDeMainMoitieDesPx' | 'fenetreSansSortie' | 'fenetreSansValidation' }
+  | { motif: 'choixNonDeclare' | 'fenetreFermee' | 'choixHorsDeSaRangee' | 'choixFerme' | 'choixHorsBornes'
+      | 'fenetreSansSortie' | 'fenetreSansValidation' }
   | { motif: 'abandonDemande' | 'abandonChoixEnCours' | 'abandonEntreDeuxTests' | 'armeDEnfoncementIndisponible' }
   | { motif: 'reglesALHote' | 'reglesVerrouilleesEnCombat' }
   | { motif: 'sansScene' | 'dialogueEnCours' | 'personneNePeutAgir' | 'niExplorationNiCombat' | 'combatTermine' | 'actionArmee'
@@ -663,10 +760,10 @@ export type RaisonDuRefus =
   | { motif: 'pasLaMain' | 'doitSeDesengager' | 'paroiTropDifficile' | 'sommetInaccessible' | 'arriveeOccupee' | 'sauteurPasDebout'
       | 'meneurPasDebout'; qui: NomDeDonnee }
   | { motif: 'piedATerreRequis'; action: { id: string } }
-  | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' | 'franchirLeGouffre' }
+  | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; echelle?: Echelle; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' | 'franchirLeGouffre' }
   | { motif: 'testSansAction'; qui: NomDeDonnee; test: 'escalade' | 'chute' | 'saut' }
   | { motif: 'horsDePas' | 'formationAvantLeCombat' | 'herosVivantAttendu' | 'meneurEnCombat' | 'sautHorsDeLaCaseDuGroupe'
-      | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' }
+      | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' | 'corpsDansLaPorte' }
   | { motif: 'autreEtage'; etage: number }
   | { motif: 'tempsEnRounds' | 'tempsParLeTour' | 'dureeNonEntiere' }
   | { motif: 'planEnCombat' | 'tirageEnAttente' | 'echoppesSansObjet' }
@@ -691,7 +788,9 @@ export type RaisonDuRefus =
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
-      | 'compagnieVaincue' | 'retenueAuTravail'; compagnie: NomDeDonnee }
+      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
+  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' }
+  | { motif: 'hommesManquants'; hommes: number }
   | { motif: 'compagnieDUnSiege'; compagnie: NomDeDonnee; siege: NomDeDonnee }
   | { motif: 'allureRefusee'; heures: number; max: number }
   | { motif: 'ordresAttendus' | 'siegeDistant'; sieges: readonly NomDeDonnee[] }
@@ -712,15 +811,15 @@ export type FaitDuGrappin =
   | { genre: 'echappee' };
 
 /** Un Test étendu mené par un porteur nommé. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.25 ; LDB 10 l.184 ; LDB 46 l.128-132 ;
- *  LDB 23 l.78, l.102 ; VDM 02 l.777 */
-type EtenduMene = 'recharge' | 'rechargeEnActions' | 'peur' | 'chirurgie' | 'reeducation' | 'focalisation' | 'ouvrage' | 'rituel';
+ *  LDB 23 l.78, l.102 */
+type EtenduMene = 'recharge' | 'rechargeEnActions' | 'peur' | 'chirurgie' | 'reeducation' | 'focalisation' | 'ouvrage';
 /** Un Test étendu tenté par une équipe, un équipage ou le groupe. LDB 46 l.160 ; LDB 12 l.174 ; MDG 13 l.491, l.528, l.718 ;
  *  MDG 14 l.100 ; EDOC 08 l.161 */
 type EtenduCollectif = 'dissipation' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile' | 'foyer';
 /** Les Tests étendus dont le cumul se rompt : ceux que le cœur 5e mène, et le Test de scène à ses tentatives épuisées.
  *  CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 ; CRB 048 l.98-127 ; MDG 15 l.274-286 ; MDG 13 l.491, l.528, l.718 ;
  *  MDG 14 l.100 ; EDOC 08 l.161 ; MDG 12 l.343 */
-type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'rituel' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile' | 'foyer';
+type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile' | 'foyer';
 /** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 ; LDB 23 l.102 ;
  *  MDG 13 l.491 */
 export type EtenduAcheveParUnFait = 'peur' | 'ouvrage' | 'degagement';
@@ -738,7 +837,8 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  d'Incantation Imparfaite ou de Colère des dieux. `critique` : la Blessure critique d'un combattant. `critiqueDeNavire` : un Critique de coque.
  *  `critiqueDeStructure` : un Critique de Structure. `effondrementDeStructure` : l'Effondrement d'une Structure, `structure`
  *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : la chute d'un occupant de la passerelle effondrée,
- *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous. `tour` : un fait du tour de campagne.
+ *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous, `enVol` quand il la quitte en volant, sans
+ *  chute (LDB 85 l.433-435). `tour` : un fait du tour de campagne.
  *  `etendu` : le Round d'un Test étendu `test`, son `cumul` après le Round vers sa `cible`, atteint à `cumul >= cible`,
  *  rompu sous `echoue` ; `objet` ce qu'il vise et `porteur` qui le mène, tels que le groupe les connaît à sa naissance.
  *  LDB 12 l.174 ; CRB 076 l.111-113 ; `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
@@ -757,7 +857,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'jet'; camp: CampDuJet; reussi: boolean; contexte?: ContexteDuJet }
   | { sorte: 'opposition'; attaquant: CampOppose; defenseur: CampOppose; vainqueur: VainqueurOppose }
   | { sorte: 'de'; nom: PlayerText | null; libelle?: PlayerText; roll: number; total: number; unite?: string; seuil?: SeuilDeSauvegarde }
-  | { sorte: 'dePose'; nom: PlayerText | null; des: Pick<DiceSpec, 'n' | 'sides'>; roll: number }
+  | { sorte: 'dePose'; nom: PlayerText | null; des: Pick<DiceSpec, 'n' | 'sides'>; chacunSous?: number; roll: number }
   | { sorte: 'usageDeSeance'; nom: PlayerText; talent: RefDesignee }
   | { sorte: 'testDEquipage'; libelle: PlayerText; dr: number; reussi: boolean }
   | Coup
@@ -771,7 +871,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'tour'; fait: FaitDuTour }
   | { sorte: 'grappin'; fait: FaitDuGrappin }
   | { sorte: 'effondrementDeStructure'; structure: PlayerText }
-  | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean }
+  | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean; enVol: boolean }
   | ({ sorte: 'etendu'; test: EtenduMene; porteur: PlayerText; echoue?: never } & CumulDeLEtendu)
   | ({ sorte: 'etendu'; test: EtenduCollectif; echoue?: never } & CumulDeLEtendu)
   | ({ sorte: 'etendu'; test: Extract<EtenduRompu, EtenduMene>; porteur: PlayerText; echoue: true } & CumulDeLEtendu)
@@ -818,6 +918,9 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'piste'; piste: Piste }
 );
 
+/** Joue l'issue du Test `teste` que `porteur` a résolu sans fenêtre par `jet`, et rend ses entrées. */
+export type IssueSansFenetre = (porteur: Combatant, teste: CeQueTeste, jet: Pick<TestResult, 'success' | 'sl'>) => EntreeDuJournal[];
+
 /** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, ou dans `jours` jours. */
 export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number };
 
@@ -825,10 +928,12 @@ export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number }
 export type Piste =
   /** revealClue, discreditClue */
   | { genre: 'indice'; issue: 'revele' | 'precise' | 'reactive' | 'ecarte'; indice: Designe }
-  /** MSRC 13 l.180 */
-  | { genre: 'rumeur'; biens: readonly CodexTarget[]; lieu: Designe }
+  /** `milieu` : ce que la contrebande y fait de ces biens. MSRC 13 l.180 ; Salzenmund 71 l.98-113 */
+  | { genre: 'rumeur'; biens: readonly CodexTarget[]; lieu: Designe; milieu?: 'demande' | 'offre' }
   /** setObjective, poserAmbition ; CRB 101 l.5 */
-  | { genre: 'objectif'; issue: 'pose' | 'accompli' | 'echoue'; objectif: Designe; porteur?: Designe };
+  | { genre: 'objectif'; issue: 'pose' | 'accompli' | 'echoue'; objectif: Designe; porteur?: Designe }
+  /** Ce que le héros sorti laisse au prochain de son joueur. LDB 05 l.800 ; DPG 22 l.73 */
+  | { genre: 'succession'; sortie: 'retraite' | 'mort'; heros: Designe; px: number };
 
 /** L'entrée de la piste `piste`. */
 export const entreeDePiste = (piste: Piste): EntreeDuJournal => ({ sorte: 'piste', piste });
@@ -927,6 +1032,10 @@ export type CompteDeFlux =
   /** LDB 15 l.93, l.100-102 */
   | { flux: 'poursuite'; quoi: 'manche'; manche: number; ecart: number; distance: number; evasion: number }
   | { flux: 'poursuite'; quoi: 'recalcul'; sans: Designe; ecart: number; distance: number; evasion: number }
+  /** L'écart de chaque poursuivi à son poursuivant le plus proche au bout du Round `round`. AA 10 l.310, l.346 */
+  | { flux: 'poursuite'; quoi: 'distances'; round: number; evasion: number; distances: readonly { qui: Designe; distance: number }[] }
+  /** AA 10 l.393 */
+  | { flux: 'poursuite'; quoi: 'casse'; unites: number }
   /** CRB 032 l.89-106 */
   | { flux: 'poursuite'; quoi: 'facteurs'; facteurs: readonly FacteurDePoursuite[]; requis: number; coureurs: number }
   | { flux: 'poursuite'; quoi: 'obstacles'; franchis: number; requis: number; coureurs: number }
@@ -971,11 +1080,11 @@ export type GesteJoue =
   | { verbe: 'administrer'; objet: ObjetTenu; a: Designe; traitement?: { n: number; sur: number } }
   | { verbe: 'degainer'; armes: readonly ObjetTenu[] }
   | { verbe: 'servirLaPiece' | 'quitterLaPiece'; piece: ObjetTenu }
-  | { verbe: 'courir'; cases: number; court?: true }
+  | { verbe: 'courir'; cases: number; echelle?: Echelle; court?: true }
   | { verbe: 'seDesengager'; voie: 'plusPetits' | 'couvert' }
   | { verbe: 'seDesengager'; voie: 'fuite'; cible: Designe }
   | { verbe: 'seDesengager'; voie: 'esquive'; cible: Designe; reussi: boolean }
-  | { verbe: 'repousserAuBouclier' | 'entrainer' | 'surgir' | 'briserLEmpoignade' | 'empoigner' | 'lacherPrise'; cible: Designe }
+  | { verbe: 'repousserAuBouclier' | 'entrainer' | 'surgir' | 'briserLEmpoignade' | 'empoigner' | 'lacherPrise' | 'poursuivre'; cible: Designe }
   | { verbe: 'percuter'; cible: Designe; deFront?: true }
   | { verbe: 'placerUnCritique'; cible: Designe; circonstance: 'enDefense' | 'malgreLaDefaite'; piege?: { parade: ObjetTenu; lame: ObjetTenu } }
   | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }
@@ -983,13 +1092,15 @@ export type GesteJoue =
   | { verbe: 'agirEnDernier' }
   | { verbe: 'franchir'; passage: 'escalade' | 'rebord' }
   | { verbe: 'virerDeBord'; cap: Dir8 }
-  | { verbe: 'avancer'; cases: number; cap: Dir8 }
+  | { verbe: 'avancer'; cases: number; echelle?: Echelle; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
-  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' | 'prendreUnRepas' }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   | { verbe: 'prendreLeNavire'; navire: Designe }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'verser'; objet: ObjetTenu; dans: ObjetTenu }
+  | { verbe: 'liberer'; objet: ObjetTenu }
+  | { verbe: 'inscrire'; sort: { id: string }; objet: ObjetTenu }
   | { verbe: 'sortir'; objet: ObjetTenu }
   | { verbe: 'transmettre'; objet: ObjetTenu; a: Designe }
   | { verbe: 'presenterLeBillet'; mode: TravelMode }
@@ -1004,6 +1115,8 @@ export type GesteJoue =
   /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.306 */
   | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
+  /** LDB 15 l.117 */
+  | { verbe: 'gener'; cible: Designe; dr: number }
   /** CRB 032 l.124 */
   | { verbe: 'laisserLesSiens' }
   | { verbe: 'continuerSansLesSiens' }
@@ -1011,7 +1124,7 @@ export type GesteJoue =
   | { verbe: 'viserLaRangee'; rangee: PlayerText }
   | { verbe: 'menerLeCamp'; camp: Designe }
   /** `annule` : la poussée défaite avant toute Action. ADE II 08 l.258 */
-  | { verbe: 'pousser'; engin: Designe; cases: number }
+  | { verbe: 'pousser'; engin: Designe; cases: number; echelle?: Echelle }
   | { verbe: 'pousser'; engin: Designe; annule: true }
   /** La bordée de `pieces` pièces du côté `bord` ; `chef`, l'Artilleur du groupe qui la dirige. MDG 14 l.9, l.39, l.128 */
   | { verbe: 'lacherLaBordee'; bord: FireArc; cible: Designe; pieces: number; chef?: Designe };

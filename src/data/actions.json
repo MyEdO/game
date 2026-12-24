@@ -161,6 +161,29 @@
     "marqueVisuel": "mire"
   },
   {
+    "id": "visiere",
+    "type": "actions",
+    "label": "Ouvrir ou fermer la visière",
+    "icon": "objet/armure",
+    "surface": "situation",
+    "gate": [
+      "casque-a-visiere",
+      "action-libre-hors-frenesie"
+    ],
+    "run": "basculerLaVisiere",
+    "coutAction": "action",
+    "rule": {
+      "id": "visiere",
+      "type": "quality"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.34"
+    },
+    "rendu": null
+  },
+  {
     "id": "rechargement",
     "type": "actions",
     "label": "Recharger",
@@ -442,6 +465,22 @@
     "marqueVisuel": "garde"
   },
   {
+    "id": "action-de-plus",
+    "type": "actions",
+    "label": "Action de plus",
+    "icon": "action/attaque-gratuite",
+    "surface": "situation",
+    "gate": "action-de-plus-offerte",
+    "run": "prendreLActionDePlus",
+    "coutAction": "gratuit",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.238"
+    },
+    "rendu": null
+  },
+  {
     "id": "desengagement",
     "type": "actions",
     "label": "Se désengager",
@@ -511,6 +550,25 @@
     "mode": "incantation",
     "candidates": "sorts-du-heros",
     "coutAction": "action",
+    "rendu": null
+  },
+  {
+    "id": "lecture-de-parchemin",
+    "type": "actions",
+    "label": "Lire un parchemin",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": "action-libre-hors-frenesie",
+    "run": "incanterLeSort",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "parchemins",
+    "coutAction": "action",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.420-422"
+    },
     "rendu": null
   },
   {
@@ -642,6 +700,26 @@
     "source": {
       "book": "livre-de-base",
       "page": 167
+    },
+    "rendu": null
+  },
+  {
+    "id": "mise-a-terre",
+    "type": "actions",
+    "label": "Se mettre à terre",
+    "icon": "etat/a-terre",
+    "surface": "situation",
+    "gate": "passage-a-ramper",
+    "run": "seMettreATerre",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "boyau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15, l.25"
     },
     "rendu": null
   },
@@ -974,6 +1052,83 @@
     "rule": {
       "id": "combat-monte",
       "type": "regle"
+    },
+    "rendu": null
+  },
+  {
+    "id": "diriger-la-monture",
+    "type": "actions",
+    "label": "Faire attaquer sa monture",
+    "icon": "action/attaquer",
+    "surface": "situation",
+    "gate": [
+      "monte",
+      "monture-a-diriger",
+      "action-libre"
+    ],
+    "run": "dirigerLaMonture",
+    "candidates": "cibles-de-la-monture",
+    "coutAction": "action",
+    "maison": "Une monture dressée pour la guerre frappe l’adversaire que choisit son cavalier ; une autre, celui qui l’a attaquée, sinon, sans Nerveux, l’un de ceux qu’elle touche.",
+    "rule": {
+      "id": "diriger-la-monture",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 105,
+      "note": "AA 09 l.27-30"
+    },
+    "rendu": null
+  },
+  {
+    "id": "diriger-la-monture-gratuite",
+    "type": "actions",
+    "label": "Faire attaquer sa monture sans Action",
+    "icon": "action/attaquer",
+    "surface": "situation",
+    "gate": [
+      "monte",
+      "monture-a-diriger",
+      "peut-agir"
+    ],
+    "run": "dirigerLaMonture",
+    "candidates": "cibles-de-la-monture",
+    "coutAction": "gratuit",
+    "maison": "Une monture dressée pour la guerre frappe l’adversaire que choisit son cavalier ; une autre, celui qui l’a attaquée, sinon, sans Nerveux, l’un de ceux qu’elle touche.",
+    "rule": {
+      "id": "diriger-la-monture",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.30"
+    },
+    "rendu": null
+  },
+  {
+    "id": "calmer-la-monture",
+    "type": "actions",
+    "label": "Calmer sa monture",
+    "icon": "action/monter-en-selle",
+    "surface": "gestes",
+    "gate": [
+      "monte",
+      "monture-dans-l-etat",
+      "action-libre"
+    ],
+    "run": "calmerLaMonture",
+    "coutAction": "action",
+    "maison": "Le livre ne dit pas ce que coûte le Test ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
+    "rule": {
+      "id": "brise",
+      "type": "etat"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.63"
     },
     "rendu": null
   },

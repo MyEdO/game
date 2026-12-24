@@ -3,7 +3,7 @@ import { positionDuGroupe } from './compagnies';
 import { battleRng } from './battleRng';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { activityById } from '../engine/activities';
-import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
 import { applyOps, type GameOp } from '../engine/ops';
 import { openPartyTest } from './rollSeam';
 import { generateTradeRumour } from './landMarketFlow';
@@ -28,9 +28,10 @@ export function refusDesRumeurs(s: Jeu, hebergementId: string): RaisonDuRefus | 
 
 /** Ouvre le Test de Ragot de l'auberge (activité `recueillir-informations`, contexte `auberge`) à son établissement
  *  d'hébergement `hebergementId`, refusé par `refusDesRumeurs` : l'écran `rumeurs` de l'effet `ouvrirLEtablissement`, que
- *  l'offre `informations` joue et dont elle porte le temps (#5477). Silence attendu si aucun
+ *  l'offre `informations` joue et dont elle porte le temps (#5477), à la Difficulté `difficulty`, par défaut celle de
+ *  l'Activité (TAV 21-23). Silence attendu si aucun
  *  héros n'a la Compétence (`openRoll` : garde de la porte sans candidat, D3). */
-export function recueillirLesRumeurs(get: Get, set: Set, hebergementId: string): void {
+export function recueillirLesRumeurs(get: Get, set: Set, hebergementId: string, difficulty?: Difficulty): void {
   const refus = refusDesRumeurs(get(), hebergementId);
   if (refus) return void refuserGeste(get, set, refus);
   const cat = get().catalogue;
@@ -40,7 +41,7 @@ export function recueillirLesRumeurs(get: Get, set: Set, hebergementId: string):
   openPartyTest(get, set, {
     skill: test.skill, sansSoutien: true,
     actionLabel: def.label,
-    difficulty: test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
+    difficulty: difficulty ?? test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),
   }, INN_GOSSIP_KIND, {});
 }
@@ -62,7 +63,7 @@ export const TABLES = {
       if (def?.failExtenue && hero) {
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 08 l.133
         applique.push(...applyOps(hero, [op], {
-          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
+          idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
         }));
         set({ party: [...get().party] });
       }

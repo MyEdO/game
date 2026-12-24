@@ -131,13 +131,13 @@ describe('opValue — CONTRÔLE (condition) = aiThreat de etats.json', () => {
 
 describe('opValue — INVOCATION', () => {
   it('summon ALLIÉ → > 0 (vaut la créature invoquée)', () => {
-    expect(opValue(op({ op: 'summon', creature: { id: PERSONNAGE_DE_SCENE }, count: 1, allyOfCaster: true }), combatant(), combatant(), ctxOf())).toBeGreaterThan(6);
+    expect(opValue(op({ op: 'summon', creature: { id: PERSONNAGE_DE_SCENE }, count: 1, camp: 'lanceur' }), combatant(), combatant(), ctxOf())).toBeGreaterThan(6);
   });
-  it('summon HORS DE CONTRÔLE (allyOfCaster:false, démon non lié) → 0 pour le lanceur', () => {
-    expect(opValue(op({ op: 'summon', creature: { id: 'hors-de-controle-du-score' }, count: 1, allyOfCaster: false }), combatant(), combatant(), ctxOf())).toBe(0);
+  it('summon HORS DE CONTRÔLE (camp adverse, démon non lié) → 0 pour le lanceur', () => {
+    expect(opValue(op({ op: 'summon', creature: { id: 'hors-de-controle-du-score' }, count: 1, camp: 'adverse' }), combatant(), combatant(), ctxOf())).toBe(0);
   });
   it('summon à réf IRRÉSOLUBLE → le proxy borné (6 par créature), sans lever (#2097)', () => {
-    expect(opValue(op({ op: 'summon', creature: { id: 'creature-absente' }, count: 2, allyOfCaster: true }), combatant(), combatant(), ctxOf())).toBe(12);
+    expect(opValue(op({ op: 'summon', creature: { id: 'creature-absente' }, count: 2, camp: 'lanceur' }), combatant(), combatant(), ctxOf())).toBe(12);
   });
 });
 
@@ -158,15 +158,14 @@ describe('oppositionDiscount — Sorts de Contact / résistés (LDB 46 l.103-105
   const target = () => combatant({ id: 'h', characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 } });
   const spell = (opposed?: SpellData['opposed']): SpellData => ({ id: idDeFixtureSousCatalogue('spell', 'opposition-du-score', undefined, CAT), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', opposed, source: SOURCE });
 
-  it('Sort de Contact sur un adversaire → escompte < 1, que la résistance multiplie', () => {
-    const contact = (opposed?: SpellData['opposed']): SpellData => ({ ...spell(opposed), range: { kind: 'touch' } });
-    const adversaire = combatant({ ...target(), kind: 'heros' });
-    const seul = oppositionDiscount(contact(), caster(), adversaire, CAT);
-    expect(seul).toBeLessThan(1);
-    expect(oppositionDiscount(contact({ kind: 'resist', characteristic: 'force-mentale' }), caster(), adversaire, CAT)).toBeCloseTo(seul / 2);
+  const contact = (opposed?: SpellData['opposed']): SpellData => ({ ...spell(opposed), range: { kind: 'touch' } });
+  it('Sort de Contact sur un adversaire → une chance sur deux à valeurs égales, et moitié moins s’il résiste aussi', () => {
+    const adverse = { ...target(), kind: 'ennemi' as const };
+    expect(oppositionDiscount(contact(), { ...caster(), kind: 'heros' }, adverse, CAT)).toBe(0.5);
+    expect(oppositionDiscount(contact({ characteristic: 'force-mentale' }), { ...caster(), kind: 'heros' }, adverse, CAT)).toBe(0.25);
   });
   it('Sort résisté → 0.5', () => {
-    expect(oppositionDiscount(spell({ kind: 'resist', characteristic: 'force-mentale' }), caster(), target(), CAT)).toBe(0.5);
+    expect(oppositionDiscount(spell({ characteristic: 'force-mentale' }), caster(), target(), CAT)).toBe(0.5);
   });
   it('Sort NON opposé → ×1 (passe à coup sûr)', () => {
     expect(oppositionDiscount(spell(undefined), caster(), target(), CAT)).toBe(1);

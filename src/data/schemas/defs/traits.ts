@@ -15,6 +15,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 
 import { idDe, ref, refs } from '../grammaire/ref';
 import { disciplineDeChasseSchema, harmonieSchema } from '../grammaire/dressage';
+import { etatSansDegatsSchema } from '../grammaire/etatSansDegats';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
@@ -23,7 +24,6 @@ import {
   champsDAura,
   exigerLeRenduDuGeste,
   mecaniqueDe,
-  metaDAura,
   motCleDAttaqueSchema,
   passifsDe,
   porteLaCondition,
@@ -39,6 +39,24 @@ export const famille = 'entite';
 /** Source du type des capacités et des clés de `suppressesCapabilities`. */
 export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBE: z.boolean().optional(),
+  /** ADE3 68 l.9, l.35 */
+  bonusWoundsBFM: z.boolean().optional(),
+  /** ADE3 70 l.47 */
+  corruptionPartagee: z.boolean().optional(),
+  /** ADE3 70 l.27, l.49 ; VDM 13 l.374 ; MyEdO/game#7465 */
+  lienAuMaitre: z.boolean().optional(),
+  /** ADE3 70 l.49 ; MyEdO/game#7465 */
+  lienDeVie: z.boolean().optional(),
+  /** VDM 13 l.514, l.518 */
+  etatsDeSourceMagique: refs('etat').optional(),
+  /** VDM 13 l.548-550 */
+  soinMagiqueSeul: z.boolean().optional(),
+  /** VDM 13 l.554 */
+  sansSubsistance: z.boolean().optional(),
+  /** VDM 13 l.501 */
+  encombrementDouble: z.boolean().optional(),
+  /** VDM 13 l.510 */
+  etatSansDegats: etatSansDegatsSchema.optional(),
   mutationAtSpawn: mutationKindSchema.optional(),
   /** EDOC 13 l.522-524 */
   markMutations: nommerChamps(z.strictObject({
@@ -114,6 +132,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   monture: z.boolean().optional(),
   /** CRB 115 l.354 ; CRB 036 l.242 */
   montureDeGuerre: z.boolean().optional(),
+  /** AA 09 l.86 */
+  chargeDeChoc: z.boolean().optional(),
   /** ADE II 8 l.296 */
   structResistant: z.boolean().optional(),
   /** ADE II 8 l.300 */
@@ -141,6 +161,15 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   castingHunger: z.boolean().optional(),
 }), {
   bonusWoundsBE: { label: 'Bonus de Blessures par Bonus d’Endurance' },
+  bonusWoundsBFM: { label: 'Bonus de Force Mentale aux Blessures', hint: 'Ajouté quand les Blessures de la Taille se calculent sur des Bonus sans celui de Force Mentale' },
+  lienAuMaitre: { label: 'Liée à son propriétaire', hint: 'La bête ne se cède pas, part avec son propriétaire et sert ses auras de compagnon ; à sa mort elle disparaît, sauf si sa vie est aussi liée à la sienne' },
+  lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La mort de l’un vaut un Trauma à l’autre ; la bête survit à son propriétaire' },
+  etatsDeSourceMagique: { label: 'États de source magique seule', hint: 'États que seuls un Sort, un objet magique ou une créature magique posent au porteur ; ses maladies et ses plaies infectées suivent la même règle' },
+  soinMagiqueSeul: { label: 'Soigné par la seule magie', hint: 'Ni la Guérison, ni un remède ordinaire, ni une Prière ne soignent le porteur ; le repos le guérit' },
+  sansSubsistance: { label: 'Sans nourriture ni eau' },
+  encombrementDouble: { label: 'Encombrement doublé', hint: 'Tout objet pèse double au porteur, sauf magique ou né avec lui' },
+  etatSansDegats: { label: 'État sans Dégâts', hint: 'État dont les Dégâts épargnent le porteur d’un Talent, sauf d’une source magique hors d’un Domaine' },
+  corruptionPartagee: { label: 'Expositions à la Corruption partagées', hint: 'Une Influence corruptrice qui expose la bête ou son propriétaire expose les deux' },
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
   markMutations: { label: 'Marquer les mutations' },
   swarm: { label: 'Nuée' },
@@ -180,6 +209,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   skittishMount: { label: 'Monture craintive' },
   monture: { label: 'Accepte un cavalier' },
   montureDeGuerre: { label: 'Monture de guerre', hint: 'Monture menée au combat sans Désavantage' },
+  chargeDeChoc: { label: 'Charge de choc', hint: 'Sa Charge montée renverse les créatures plus petites sur son passage' },
   structResistant: { label: 'Structure résistante' },
   structImpenetrable: { label: 'Structure impénétrable' },
   fly: { label: 'Vol' },
@@ -232,8 +262,6 @@ const doc = document(
     /** LDB 79 l.67 ; LDB 50 l.9 ; #3045 */
     grantSpecGroups: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
-    /** LDB 48 l.23 */
-    nonTransferable: z.boolean().optional(),
     /** LDB 85 l.9, l.33, l.39 ; #6003 */
     horsDeLaCreation: z.boolean().optional(),
     /** `allieAuContact` (Stupide, LDB 85 l.335) n'y est admise qu'au début du Round, `aBougeOuAgi` (TT 10 l.181) qu'à la
@@ -245,6 +273,8 @@ const doc = document(
     capabilities: traitCapabilitiesSchema.optional(),
     /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
     disciplineDeDressage: z.literal(true).optional(),
+    /** AA 09 l.84 */
+    prerequisDeDressage: ref('trait').optional(),
     /** DSLF 126 l.45 ; DSLF 127 l.33 */
     disciplineDeChasse: disciplineDeChasseSchema.optional(),
     /** LDB 85 l.108 ; CRB 115 l.346 ; DSLF 126 l.59 ; Lustria 69 l.46 */
@@ -254,7 +284,9 @@ const doc = document(
     /** ADE3 70 l.7 */
     harmonie: harmonieSchema.optional(),
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
-    aura: nommerChamps(z.strictObject(champsDAura(passifsDe())), metaDAura).optional(),
+    aura: champsDAura(passifsDe()).optional(),
+    /** ADE3 71 l.15 */
+    especes: refs('species').optional(),
     standard: z.boolean().optional(),
     /** Exigé, nullable, d'un trait à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
@@ -300,12 +332,12 @@ const doc = document(
       label: 'Spécialisation ouverte',
       hint: 'La liste de spécialisations accepte de nouvelles entrées à l’authoring (fermé sinon)',
     },
-    nonTransferable: { label: 'Non transférable', hint: 'Exclu d’un octroi en masse de Traits de créature' },
     horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offert en variante d’espèce à la création d’un héros (règle `facultatifs-a-la-creation`)' },
     effects: { label: 'Effets déclenchés' },
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
     passive: { label: 'Effets passifs' },
     disciplineDeDressage: { label: 'Appris par le Dressage' },
+    prerequisDeDressage: { label: 'Dressage préalable', hint: 'Trait que la bête possède déjà pour apprendre celui-ci' },
     disciplineDeChasse: { label: 'Discipline de chasse', hint: 'Bêtes qui l’apprennent, par Spécialisation de Dressage, et Difficulté de l’apprentissage' },
     confereTrait: { label: 'Trait conféré', hint: 'Trait de créature que confère celui-ci, inné ou appris' },
     bonusDeCaracteristiqueAppris: { label: 'Bonus de caractéristique appris' },
@@ -315,7 +347,8 @@ const doc = document(
       hint: 'Sac de flags fermé (vol, immunités, résistances structurelles…)',
     },
     suppressesCapabilities: { label: 'Capacités supprimées' },
-    aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés/ennemis/tous' },
+    aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés, aux ennemis, à tous ou au maître lié' },
+    especes: { label: 'Espèces', hint: 'Seules espèces de familier à qui ce Trait est offert' },
     standard: { label: 'Trait standard' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },

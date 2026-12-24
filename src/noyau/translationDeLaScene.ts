@@ -78,12 +78,12 @@ export function porterLesCases<T>(schema: unknown, valeur: T, carte: CarteDeCase
 }
 
 /** La scène `scene` dont chaque case posée (`POSITIONS_DE_CASE`) est décalée de `(dx, dy)`. Son relevé reste en place :
- *  l'origine d'une scène qui en porte un recule d'autant de mètres, et ce qui s'y mesure (repères des emprises, quais,
- *  pontons) garde ses coordonnées. PUR. */
+ *  l'origine d'une scène qui en porte un recule d'autant de mètres, et ce qui s'y mesure (repères des emprises, fleuve,
+ *  quais, pontons) garde ses coordonnées. PUR. */
 export function translaterLaScene(scene: Scene, dx: number, dy: number): Scene {
   if (!dx && !dy) return scene;
   const portee = porterLesCases(sceneSchema, scene, decalage(dx, dy));
-  if (!scene.origineDuReleve && !scene.emprises && !scene.quais && !scene.pontons) return portee;
+  if (!scene.origineDuReleve && !scene.emprises && !scene.fleuve && !scene.quais && !scene.pontons) return portee;
   const m = sceneMetresPerTile(scene), { x, z } = scene.origineDuReleve ?? { x: 0, z: 0 };
   return { ...portee, origineDuReleve: { x: x - dx * m, z: z - dy * m } };
 }

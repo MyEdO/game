@@ -3,15 +3,15 @@ import { targetedTrigger, isPsychImmune, sourceCombattant } from '../psychology'
 import { encounterPsych } from '../encounterPsych';
 import { parsePsychTraits } from '../psych/registry';
 import { hasTalent } from '../magic';
-import { careerTalentAdditions, traitGrantedTalents, effectiveTalents } from '../talentEffects';
+import { careerTalentAdditions, talentsOctroyes, effectiveTalents } from '../talentEffects';
 import { groupesDe, hiddenGroupsOf } from '../groups';
 import { makeRNG, hashSeed } from '../dice';
 import { markMutationsAtSpawn } from './dispatch';
-import { rollMutation } from '../../data/mutations';
 import { statblockToCombatant } from '../../noyau/monde/spawn';
 import { findCreatureById } from '../../data';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
+import { mutationAuxDes } from '../mutationsDeTest.testkit';
 
 /** Câblage du Trait « Marque de Tzeentch » (EDOC 13 l.522-524, #568) — chaque canal RAW prouvé isolément.
  *  PLUS LÉGER que Marque de Khorne (#516) : ni Frénésie ni blocage d'incantation (non RAW pour Tzeentch). */
@@ -27,7 +27,7 @@ const bearer = (): Combatant => {
 
 describe('Marque de Tzeentch — câblage (#568)', () => {
   it('Savoir-vivre (Disciples de Tzeentch) : octroyé structurellement par le passif du Trait', () => {
-    expect(traitGrantedTalents(bearer())).toEqual([{ id: 'savoir-vivre', spec: 'disciples-de-tzeentch' }]);
+    expect(talentsOctroyes(bearer())).toEqual([{ id: 'savoir-vivre', spec: 'disciples-de-tzeentch' }]);
   });
 
   it('Savoir-vivre : POSSESSION effective et REQUÊTABLE — sur la fiche (`effectiveTalents`) et par `hasTalent`', () => {
@@ -122,7 +122,7 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
       const out: { kind: 'mentale' | 'physique'; id: string }[] = [];
       for (let i = 0; i < count; i++) {
         const kind = i % 2 === 0 ? spec.first : other;
-        const m = rollMutation(kind === 'mentale' ? spec.mentalTable : spec.physTable, rng);
+        const m = mutationAuxDes(kind === 'mentale' ? spec.mentalTable : spec.physTable, rng);
         out.push({ kind, id: m.id });
       }
       return out;

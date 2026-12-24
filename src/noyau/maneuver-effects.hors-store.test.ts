@@ -10,11 +10,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { applyFreeAttackEffects, applyWail } from './combatFlow';
 import { applyTriggeredEffects, maneuverEffectsOf } from './triggeredEffects';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -39,21 +39,21 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
   it('Attaque caudale : cible PLUS PETITE → À Terre (compare Taille acteur-vs-acteur)', () => {
     const dragon = mk({ id: 'd', traits: [{ id: 'attaque-caudale', value: 9 }], size: 'enorme' });
     const prey = mk({ id: 'p', size: 'moyenne' });
-    applyFreeAttackEffects(get, () => {}, dragon, prey, 'caudale', hit);
+    applyFreeAttackEffects(get, banc.setState, dragon, prey, 'caudale', hit);
     expect(aTerre(prey)?.value).toBe(1);
   });
 
   it('Attaque caudale : cible AUSSI GRANDE ou plus → PAS d’À Terre', () => {
     const dragon = mk({ id: 'd', traits: [{ id: 'attaque-caudale', value: 9 }], size: 'moyenne' });
     const peer = mk({ id: 'p', size: 'grande' });
-    applyFreeAttackEffects(get, () => {}, dragon, peer, 'caudale', hit);
+    applyFreeAttackEffects(get, banc.setState, dragon, peer, 'caudale', hit);
     expect(aTerre(peer)).toBeUndefined();
   });
 
   it('Tentacules : à la touche causant des Dégâts → Empêtré (Force d’évasion = Force de l’attaquant)', () => {
     const kraken = mk({ id: 'k', traits: [{ id: 'tentacules', value: 6 }] });
     const foe = mk({ id: 'f' });
-    applyFreeAttackEffects(get, () => {}, kraken, foe, 'tentacules', hit);
+    applyFreeAttackEffects(get, banc.setState, kraken, foe, 'tentacules', hit);
     expect(empetre(foe)?.value).toBe(1);
     expect(empetre(foe)?.pionsLies?.[0].entrave?.escapeStrength).toBe(kraken.characteristics.force);
   });
@@ -62,7 +62,7 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
   it('Attaque caudale : touche sans Blessure perdue (woundsLost 0) sur une cible plus petite → PAS d’À Terre', () => {
     const dragon = mk({ traits: [{ id: 'attaque-caudale', value: 9 }], size: 'enorme' });
     const prey = mk({ size: 'petite' });
-    applyFreeAttackEffects(get, () => {}, dragon, prey, 'caudale', { hit: true, woundsLost: 0 } as AttackResult);
+    applyFreeAttackEffects(get, banc.setState, dragon, prey, 'caudale', { hit: true, woundsLost: 0 } as AttackResult);
     expect(aTerre(prey)).toBeUndefined();
   });
 
@@ -70,7 +70,7 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
   it('Tentacules : touche sans Blessure perdue (woundsLost 0) → PAS d’Empêtré', () => {
     const kraken = mk({ id: 'k', traits: [{ id: 'tentacules', value: 6 }] });
     const foe = mk({ id: 'f' });
-    applyFreeAttackEffects(get, () => {}, kraken, foe, 'tentacules', { hit: true, woundsLost: 0 } as AttackResult);
+    applyFreeAttackEffects(get, banc.setState, kraken, foe, 'tentacules', { hit: true, woundsLost: 0 } as AttackResult);
     expect(empetre(foe)).toBeUndefined();
   });
 });
@@ -78,7 +78,7 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
 describe('effets onHit des manœuvres de zone/action (data) — appliqués par leur résolution moteur', () => {
   // Manœuvres SANS nœud `test` dans leur Flow → résolues inline par `applyTriggeredEffects` (string[]).
   const fire = (kind: string, attacker: Combatant, victim: Combatant, margin?: number) =>
-    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffectsOf(attacker, kind), 'onHit', { victim, margin, rng: makeRNG(2) });
+    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffectsOf(attacker, kind), 'onHit', { victim, margin});
 
   it('Langue préhensile → Empêtré (Force d’évasion = Force de l’attaquant)', () => {
     const jab = mk({ traits: [{ id: 'langue-prehensile', value: 6 }] }); const foe = mk({ id: 'f' });
@@ -99,7 +99,7 @@ describe('effets onHit des manœuvres de zone/action (data) — appliqués par l
  * `seq[ do(1d10) , test{Résistance → Brisé} , do(3 Assourdi) ]`. Routé par les actions du noyau (un `test` non routé
  * LÈVE). La manœuvre cible `adversairesAutour` → un banshee ENNEMI hurle sur le HÉROS : héros MANUEL → le Test
  * suspend en ÉTAPE de cascade `testDeclenche` INFLUENÇABLE (avec `meta.after` = le `do(3 Assourdi)`) ; le
- * `do(1d10)` AVANT s'applique tout de suite ; après `jetLancer('cascade', id)`+`jetValider('cascade')`, la branche PUIS la
+ * `do(1d10)` AVANT tombe et s'applique d'abord ; après `jetLancer('cascade', id)`+`jetValider('cascade')`, la branche PUIS la
  * continuation `after` (3 Assourdi) s'appliquent — preuve que l'ordre du Flow `seq` est préservé.
  */
 describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-aware)', () => {
@@ -125,9 +125,8 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
 
     applyWail(banc.getState, banc.setState, banshee);
 
-    // Le `do(1d10)` AVANT le test s'est appliqué tout de suite ; le test a suspendu en étape de cascade.
-    const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
-    expect(step).toBeTruthy();
+    // Le `do(1d10)` AVANT le test tombe à la porte, puis s'applique ; le test qui le suit ouvre alors son étape.
+    const step = avanceJusquAuGenre(banc.getState, 'testDeclenche');
     expect(step.actorId).toBe(H.id);
     expect(step.result).toBeFalsy();        // pas encore lancé → influençable
     expect(step.meta?.after).toBeTruthy();  // la continuation (3 Assourdi) voyage dans le meta (sérialisable)
@@ -176,6 +175,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
     applyWail(banc.getState, banc.setState, banshee);
+    draineCascade(banc.getState);
 
     const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
     expect(live(goule.id).wounds.current).toBeLessThan(15); // folder-only → CIBLÉE (RAW : « ne possédant pas le trait »)
@@ -214,6 +214,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
     applyWail(banc.getState, banc.setState, banshee);
+    draineCascade(banc.getState);
 
     const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
     expect(live(allie.id).wounds.current).toBeLessThan(15);

@@ -12,6 +12,7 @@ import { zonesDeLaPause, type JeuQuiRelitSesSauvegardes } from '../../src/hote/s
 import type { Stockage } from '../../src/lib/stockage';
 import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
+import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
 import { feuilletDuClic, pageDuClic, repartirLesRegles } from '../kit/options';
 
 /** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), les gestes de la page qu'il offre après
@@ -56,7 +57,7 @@ export function poserLesOptions(place: HTMLElement, menu: Menu, tenues: OptionsT
   const tenu = document.activeElement;
   const id = tenu instanceof HTMLElement && place.contains(tenu) ? tenu.parentElement?.closest<HTMLElement>('[data-id]')?.dataset.id : undefined;
   const rang = id === undefined ? -1 : prises(place, id).indexOf(tenu as HTMLElement);
-  place.innerHTML = monterLeGabarit('options', menu.reglages, dessins, { pressee: tenues.domaine, rang: tenues.rangs[tenues.rangs.length - 1] });
+  place.innerHTML = monterLeGabarit('options', menu.reglages, dessins, { pressee: tenues.domaine, rang: tenues.rangs[tenues.rangs.length - 1], page: reglageDuTheme() });
   ajuster();
   repartirLesRegles(place);
   if (id !== undefined) {
@@ -66,10 +67,15 @@ export function poserLesOptions(place: HTMLElement, menu: Menu, tenues: OptionsT
 }
 
 /** Ce qu'un clic change aux options tenues `tenues` : ce que la page en tient ensuite (un signet ouvre son domaine, un
- *  rond du pied tourne la page), ou `null`. */
+ *  rond du pied tourne la page, un thème choisi se pose), ou `null`. */
 export function clicAuxOptions(tenues: OptionsTenues, ev: MouseEvent): OptionsTenues | null {
   const domaine = feuilletDuClic(ev.target);
   if (domaine) return { domaine, rangs: [0] };
+  const theme = (ev.target as Element).closest<HTMLElement>(`[data-a="${CHOISIR_LE_THEME}"]`)?.dataset.k;
+  if (theme) {
+    choisirLeTheme(theme);
+    return tenues;
+  }
   const page = pageDuClic(ev.target);
   if (page === 'avant') return { ...tenues, rangs: tenues.rangs.slice(0, -1) };
   return page === null ? null : { ...tenues, rangs: [...tenues.rangs, page] };

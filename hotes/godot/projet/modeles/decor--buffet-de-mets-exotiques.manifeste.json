@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "buffet-de-mets-exotiques"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "etain",
+      "palette": "metal",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "chair",
+      "palette": "corps",
+      "matiere": "prop--peau-morte"
+    },
+    {
+      "nom": "plume",
+      "palette": "accent",
+      "matiere": "prop--plume"
+    },
+    {
+      "nom": "os",
+      "palette": "corne",
+      "matiere": "prop--os"
+    }
+  ],
+  "glb": {
+    "sha256": "b9898c0426701a563e65139c51064cf9056722bbe126dcd3a469b8c9c87df164",
+    "octets": 212724
+  }
+}

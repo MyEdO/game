@@ -28,7 +28,7 @@ export type CastingNumberKind = 'sort' | 'rituel';
 
 /**
  * À QUOI s'applique le modificateur. Les clauses de DOMAINE (`domains`, `domainsExcept`,
- * `chaosMagic`, `spellIds`, `domaineAssocie`) se combinent en OU — comme `PhenomenonScope`. `kinds` est une
+ * `chaosMagic`, `commun`, `spellIds`) se combinent en OU — comme `PhenomenonScope`. `kinds` est une
  * RESTRICTION préalable (ET) : « le NI des Rituels qui utilisent *Ghyran* » (`VDM 14 l.489`) ne
  * touche pas les Sorts de Vie. Portée absente = tout NI.
  */
@@ -39,12 +39,12 @@ export interface CastingNumberScope {
   domainsExcept?: string[];
   /** Magie du Chaos — résolue par l'appelant, qui pose `CastingNumberSubject.chaosMagic`. */
   chaosMagic?: boolean;
+  /** Les Sorts d'Arcane communs à tous les Domaines (`SpellData.commun`). VDM 12 l.48 */
+  commun?: true;
   /** Ids de sorts NOMMÉS par le RAW (`VDM 14 l.353`). */
   spellIds?: string[];
   /** Restreint le modificateur aux Sorts, ou aux Rituels. Absent = les deux. */
   kinds?: CastingNumberKind[];
-  /** Le Domaine associé à l'objet porteur (`CastingNumberSubject.domaineAssocie`). VDM 12 l.48 ; CRB 099 l.7, l.20 */
-  domaineAssocie?: true;
 }
 
 /**
@@ -68,7 +68,7 @@ export interface CastingNumberMod {
    *  RAW n'imprime pas se pose ici, jamais en silence. */
   maison?: string;
   source: SourceRef;
-  /** Passage RAW VERBATIM qui porte le modificateur, quand son porteur n'adresse pas déjà le sien (règle stricte 5). */
+  /** Passage RAW VERBATIM qui porte le modificateur, quand son porteur n'adresse pas déjà le sien (règle stricte 5), absent quand l'entrée qui le porte l'a déjà. */
   desc?: string;
 }
 
@@ -81,8 +81,8 @@ export interface CastingNumberSubject {
   kind: CastingNumberKind;
   /** Le lanceur manipule la Magie du Chaos (`chaosDomainOf`), posé par l'appelant. */
   chaosMagic?: boolean;
-  /** Le Domaine où le lanceur lance le Sort est-il associé à l'objet qui porte le modificateur : posé par l'appelant. */
-  domaineAssocie?: boolean;
+  /** `SpellData.commun`. */
+  commun?: boolean;
 }
 
 /**
@@ -98,13 +98,13 @@ export const CASTING_NUMBER_FLOOR = 0;
 export function castingNumberScopeMatches(scope: CastingNumberScope | undefined, subject: CastingNumberSubject): boolean {
   if (!scope) return true;
   if (scope.kinds && !scope.kinds.includes(subject.kind)) return false;
-  const clauses = scope.domains || scope.domainsExcept || scope.chaosMagic || scope.spellIds || scope.domaineAssocie;
+  const clauses = scope.domains || scope.domainsExcept || scope.chaosMagic || scope.commun || scope.spellIds;
   if (!clauses) return true;
   const domain = subject.domainId ?? null;
   if (scope.domains && domain != null && scope.domains.includes(domain)) return true;
   if (scope.domainsExcept && domain != null && !scope.domainsExcept.includes(domain)) return true;
   if (scope.chaosMagic && subject.chaosMagic) return true;
-  if (scope.domaineAssocie && subject.domaineAssocie) return true;
+  if (scope.commun && subject.commun) return true;
   if (scope.spellIds && subject.id != null && scope.spellIds.includes(subject.id)) return true;
   return false;
 }

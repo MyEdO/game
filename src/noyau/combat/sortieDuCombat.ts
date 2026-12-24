@@ -5,14 +5,16 @@
  * porteur, son combat, sa scène et le catalogue. LDB 13 l.19 ; LDB 15 l.61 ; CRB 032 l.122 ; CRB 033 l.19 ; CRB 035 l.55
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { distanceEntre } from '../../engine/grid';
+import { echelleDe } from '../../geometry/grid';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import { isFrenzied } from '../../engine/psychology';
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { refusDuMouvement } from '../mount';
-import { footprintN, footprintTiles } from '../monde/footprint';
+import { memeNiveau } from '../monde/espaceDeLaScene';
+import { footprintN, footprintTiles, porteeDuContact } from '../monde/footprint';
 import { isMerScene, rectJouable, type Scene } from '../monde/scene';
 import { refusDeFuirSousEffet, refusDeLaMontureEmportee, refusDuBinome } from '../refusDuTour';
 import { adversairesEngages } from './surnombre';
@@ -21,13 +23,18 @@ import { adversairesEngages } from './surnombre';
 export const plateauAQuitter = (scene: Scene | null): scene is Scene => !!scene && !isMerScene(scene);
 
 /** `c` se tient-il sur une issue du plateau : au bord de sa zone jouable, ou sur un de ses points d'entrée, hors
- *  l'ancre d'un adversaire (`EncounterDef.adversaire`) ? */
+ *  l'ancre d'un adversaire (`EncounterDef.adversaire`) ? Au déplacement libre, à la portée du contact (`porteeDuContact`)
+ *  de ce bord, ou au-delà, ou d'un de ces points. */
 export function surUneIssue(scene: Scene, c: Combatant, cat: Catalogue): boolean {
   const { pos } = c;
   if (!pos) return false;
   const r = rectJouable(scene);
   const ancres = new Set(scene.encounters.map((e) => e.adversaire?.id));
-  const entrees = Object.entries(scene.entryPoints ?? {}).flatMap(([id, e]) => (!ancres.has(id) && (e.z ?? 0) === (pos.z ?? 0) ? [e] : []));
+  const entrees = Object.entries(scene.entryPoints ?? {}).flatMap(([id, e]) => (!ancres.has(id) && memeNiveau(scene, e, pos, cat) ? [e] : []));
+  if (scene.deplacement === 'libre') {
+    const portee = porteeDuContact(scene), auBord = (v: number, debut: number, cote: number) => Math.min(v - debut, debut + cote - v) <= portee;
+    return auBord(pos.x + 0.5, r.x, r.w) || auBord(pos.y + 0.5, r.y, r.h) || entrees.some((e) => distanceEntre(echelleDe(scene), pos, e) <= portee);
+  }
   return footprintTiles(pos, footprintN(c, cat)).some(({ x, y }) =>
     x === r.x || y === r.y || x === r.x + r.w - 1 || y === r.y + r.h - 1 || entrees.some((e) => e.x === x && e.y === y));
 }
@@ -38,6 +45,6 @@ export function refusDeQuitterLeCombat({ scene, battle, active }: { scene: Scene
   if (battle.occasion?.proie === active.id || (battle.accules?.ids.includes(active.id) && battle.round <= battle.accules.jusqua)) return { motif: 'accule' };
   if (adversairesEngages({ battle, active }, cat).length) return { motif: 'alreadyEngaged' };
   if (!plateauAQuitter(scene) || !surUneIssue(scene, active, cat)) return { motif: 'horsDIssue' };
-  const mouvement = refusDuMouvement(battle, active, sceneMetresPerTile(scene), cat);
+  const mouvement = refusDuMouvement(battle, active, echelleDe(scene), cat);
   return refusDeFuirSousEffet(active) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeLaMontureEmportee(battle, active, cat) ?? (mouvement && { motif: mouvement, qui: nomDe(active) });
 }

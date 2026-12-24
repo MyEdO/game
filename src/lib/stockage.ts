@@ -1,3 +1,5 @@
+import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate';
+import { depuisBase64, enBase64 } from './base64';
 import { estObjet } from './objet.mjs';
 
 /** Un stockage clé → chaîne, synchrone : le sous-ensemble de `Storage` que lisent et écrivent ses sites (#3041). */
@@ -41,6 +43,24 @@ export function avecLaMemoire(stockage: Stockage | null): Stockage & { enMemoire
     setItem: (cle, texte) => { if (ecrireLeTexte(stockage, cle, texte)) memoire.delete(cle); else memoire.set(cle, texte); },
     removeItem: (cle) => { memoire.delete(cle); retirerLaCle(stockage, cle); },
     enMemoire: () => memoire.size > 0,
+  };
+}
+
+/** Longueur dont un texte se comprime : une sauvegarde, jamais une préférence. */
+const TEXTE_LONG = 10_000;
+/** Ce qui ouvre un texte comprimé, qu'aucun JSON n'ouvre. */
+const COMPRIME = 'deflate:';
+
+/** Le stockage `stockage` qui garde comprimés ses textes longs et les rend tels qu'écrits : le quota d'un navigateur vaut
+ *  pour toutes les pages du site, et une sauvegarde de campagne grossit à chaque tour. MyEdO/game#7716 */
+export function quiComprime(stockage: Stockage | null): Stockage | null {
+  return stockage && {
+    getItem: (cle) => {
+      const texte = stockage.getItem(cle);
+      return texte?.startsWith(COMPRIME) ? strFromU8(inflateSync(depuisBase64(texte.slice(COMPRIME.length)))) : texte;
+    },
+    setItem: (cle, texte) => stockage.setItem(cle, texte.length < TEXTE_LONG ? texte : COMPRIME + enBase64(deflateSync(strToU8(texte)))),
+    removeItem: (cle) => stockage.removeItem(cle),
   };
 }
 

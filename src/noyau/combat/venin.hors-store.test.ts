@@ -3,7 +3,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { fireTriggers } from '../triggeredEffects';
 import { createHero } from '../../engine/character';
-import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
 import { difficulteDeLEtat, stacks, projeterLesEtats } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
@@ -44,7 +43,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
   const vivant = (c: Combatant): Combatant => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;
   const touche = (serpent: Combatant, victime: Combatant, woundsDealt: number): void => {
     seedBattleRng(1);
-    fireTriggers(banc.getState, serpent, 'onHit', { victim: victime, woundsDealt, rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, serpent, 'onHit', { victim: victime, woundsDealt, set: banc.setState });
   };
   const empoisonne = (c: Combatant) => vivant(c).conditions.find((x) => x.id === 'empoisonne');
 

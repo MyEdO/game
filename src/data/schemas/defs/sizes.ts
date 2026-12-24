@@ -44,6 +44,8 @@ const doc = document(
     footprintSide: marquerCollection(sizeTable, marqueDeRecord()),
     /** Absent : la Taille n'ajoute aucun Dégât. LDB 85 l.358-362 ; CRB 115 l.218-226 */
     degatsDeTaille: degatsDeTailleSchema.optional(),
+    /** Absent : aucune Taille n'a de corps sur une scène au déplacement libre. LDB 15 l.12 */
+    rayonM: z.partialRecord(sizeCategorySchema, z.number().positive()).optional(),
     /** PX que la Taille ajoute à la valeur d'un combattant (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). LDB 85 l.342 ; MyEdO/game#6609 */
     valeur: z.partialRecord(sizeCategorySchema, z.number().int().min(0)),
     provenanceDeLaValeur: provenanceDeValeurSchema,
@@ -61,6 +63,7 @@ const doc = document(
       hint: 'Côté par défaut de l’empreinte de grille de cette Taille (barre chiffrée maison : le LDB ne donne que « 2, 4 ou même plus »)',
     },
     degatsDeTaille: { label: 'Dégâts de Taille', hint: 'Ce que la Taille du frappeur ajoute à ses Dégâts de mêlée' },
+    rayonM: { label: 'Rayon du corps', hint: 'En mètres, sur une scène au déplacement libre (barre chiffrée maison)' },
     valeur: { label: 'Valeur de la Taille', hint: 'PX ajoutés à la valeur d’un combattant de cette Taille, au-delà de ses Blessures ; vide : aucun' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },
     versionDePossession: { label: 'Version à la Taille', hint: 'Ce que coûte et pèse une possession ordinaire faite pour une autre Taille' },
@@ -75,5 +78,6 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const cles = doc.cles;
 
 export const exposition = doc.exposition;

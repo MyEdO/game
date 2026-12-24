@@ -99,7 +99,7 @@ it.each(['melee', 'distance'] as const)('localise un coup défendu (%s) sur la t
   });
   const jouer = (sous: typeof cat) => (genre === 'melee'
     ? resolveMelee(mk({ id: 'a' }), mk({ id: 'c' }), sword, desEnSuite([24, 96], { boucle: true }), { defense: 'parade' }, sous)
-    : resolveRanged(objetDuTest, mk({ id: 'a' }), mk({ id: 'c' }), bow, desEnSuite([24, 96], { boucle: true }), 2, undefined, undefined, { mode: 'esquive' }, 2, undefined, undefined, undefined, sous));
+    : resolveRanged(objetDuTest, mk({ id: 'a' }), mk({ id: 'c' }), bow, desEnSuite([24, 96], { boucle: true }), 2, undefined, undefined, { mode: 'esquive' }, 2, undefined, undefined, undefined, false, sous));
   const touche = jouer(toutALaTete);
   expect(touche.defenderDetail, 'le coup est défendu').toBeDefined();
   expect(touche.location).toBe('tete');
@@ -204,17 +204,17 @@ describe('Atouts Dévastatrice / Percutante (LDB 62 l.244/266)', () => {
   // Sans Atout : dégâts = 8 + 2 = 10 → woundsLost 7. Dévastatrice : 8 + max(2,4)=12 → 9. Percutante : 8+2+4=14 → 11.
   const ranged = (qualities: QualityInstance[]) => ({ label: 'X', type: 'distance' as const, damage: { plusBF: false, flat: 8 }, qualities });
   it('Dévastatrice : dégâts utilisent max(DR, dé des unités)', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat }, tirDOrigine(34, 52)).woundsLost).toBe(7);
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'devastatrice' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat }, tirDOrigine(34, 52)).woundsLost).toBe(9);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(7);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'devastatrice' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
   it('De plaies atroces (qualité magique ADE II 4 l.239) = Dévastatrice : max(DR, dé des unités)', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'de-plaies-atroces' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat }, tirDOrigine(34, 52)).woundsLost).toBe(9);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'de-plaies-atroces' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
   it('Percutante : +dé des unités sur les dégâts', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'percutante' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat }, tirDOrigine(34, 52)).woundsLost).toBe(11);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'percutante' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(11);
   });
   it('Inoffensive annule Dévastatrice et Percutante', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'devastatrice' }, { id: 'percutante' }, { id: 'inoffensive' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat }, tirDOrigine(34, 52)).woundsLost).toBe(7);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'devastatrice' }, { id: 'percutante' }, { id: 'inoffensive' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(7);
   });
 });
 
@@ -245,13 +245,13 @@ describe('Taille — Frappe Mortelle (cleave) + Piétinement (LDB 85 l.362/387)'
 describe('Taille — Dégâts ×N + Atouts conférés (LDB 85 l.360-361)', () => {
   const ranged = { label: 'Arc', type: 'distance' as const, damage: { plusBF: false, flat: 8 }, qualities: [] };
   it('attaquant Énorme (+2 cat) vs Moyen : ×2 + Dévastatrice + Percutante, AVANT soak', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged, evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat }, tirDOrigine(34, 52)).woundsLost).toBe(7); // 8+2 −3
+    expect(resolveStrayRangedHit(mk(), mk(), ranged, evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(7); // 8+2 −3
     // (8 + max(2,4) + 4)×2 − 3 = 32 − 3 = 29
-    expect(resolveStrayRangedHit(mk({ size: 'enorme' }), mk(), ranged, evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat }, tirDOrigine(34, 52)).woundsLost).toBe(29);
+    expect(resolveStrayRangedHit(mk({ size: 'enorme' }), mk(), ranged, evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(29);
   });
   it('+1 cat (Grande vs Moyen) : Dévastatrice mais pas de ×N', () => {
     // 8 + max(2,4)=12, ×1 → 12 − 3 = 9
-    expect(resolveStrayRangedHit(mk({ size: 'grande' }), mk(), ranged, evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat }, tirDOrigine(34, 52)).woundsLost).toBe(9);
+    expect(resolveStrayRangedHit(mk({ size: 'grande' }), mk(), ranged, evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
 });
 
@@ -259,7 +259,7 @@ describe('resolveStrayRangedHit — tir dévié sur un allié (LDB 14 l.116)', (
   it('touche automatiquement la victime depuis le jet d’origine (sans relancer)', () => {
     const att = mk({ label: 'Tireur' });
     const ally = mk({ label: 'Allié', wounds: blessuresDeBase(10) });
-    const res = resolveStrayRangedHit(att, ally, bow, evaluateTest(30, cibleDuJetDeCombat(55)), { catalogue: cat }, tirDOrigine(30, 55)); // roll 30 ≤ cible 55 → touche
+    const res = resolveStrayRangedHit(att, ally, bow, evaluateTest(30, cibleDuJetDeCombat(55)), { catalogue: cat, deFace: false }, tirDOrigine(30, 55)); // roll 30 ≤ cible 55 → touche
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBeGreaterThan(0); // dégâts recalculés sur l'allié
     expect(res.location).toBeTruthy();
@@ -280,7 +280,7 @@ describe('AttackResult — détail des jets (breakdown) pour la modale', () => {
   });
 
   it('distance : détaille l’attaquant, pas de défenseur (non opposé)', () => {
-    const res = resolveRanged(objetDuTest, mk({ label: 'Tir' }), mk({ label: 'Cible' }), bow, makeRNG(3), undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, cat);
+    const res = resolveRanged(objetDuTest, mk({ label: 'Tir' }), mk({ label: 'Cible' }), bow, makeRNG(3), undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
     expect(res.attackerDetail!.label).toBe('Projectiles');
     expect(res.defenderDetail).toBeUndefined();
   });
@@ -487,10 +487,10 @@ describe('TIR + Chance : la re-dérivation dit la MÊME Difficulté que la réso
       const a = mk({ id: 'a', weapons: [bow] });
       const repli = REDERIVATIONS.recomposees; // aucune re-composition ne doit s'ajouter (#1153 L4, R5)
       const c = mk({ id: 'c' });
-      const origine = resolveRanged(objetDuTest, a, c, bow, makeRNG(9), dist, undefined, undefined, undefined, 2, undefined, undefined, undefined, cat).attackerDetail!;
+      const origine = resolveRanged(objetDuTest, a, c, bow, makeRNG(9), dist, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat).attackerDetail!;
       expect(origine.difficulty, 'la fixture doit VRAIMENT composer un palier').toBe(palier);
       expect(inexplique(origine)).toBe(0);
-      const re = rederivePassiveAttack(a, c, bow, bumpSL(hydrateTR(origine)), 'distance', { catalogue: cat }, undefined, false, frozenDifficulty(origine));
+      const re = rederivePassiveAttack(a, c, bow, bumpSL(hydrateTR(origine)), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(origine));
       expect(dit(re.attackerDetail!)).toEqual(dit(origine));
       expect(inexplique(re.attackerDetail!), 'aucune chip « autres » après la Chance').toBe(0);
       expect(REDERIVATIONS.recomposees, 'la Difficulté est TRANSPORTÉE, jamais recomposée').toBe(repli);
@@ -543,9 +543,9 @@ describe('PIÉTINEMENT et TIR DÉVIÉ : la ligne s’explique aussi (#1153 L4)',
 
   it('tir DÉVIÉ : la cible chargée porte sa ligne nommée, jamais un `mods: []` muet', () => {
     const a = mk({ id: 'a', weapons: [bow] });
-    const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, makeRNG(9), 80, undefined, undefined, undefined, 2, undefined, undefined, undefined, cat).attackerDetail!; // bande Extrême (−30)
+    const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, makeRNG(9), 80, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat).attackerDetail!; // bande Extrême (−30)
     // Le tir dévie vers l'allié intercalé : cible SANS le −20 du tir dans la mêlée (LDB 14 l.116).
-    const d = resolveStrayRangedHit(a, mk({ id: 'x2' }), bow, evaluateTest(origine.roll, cibleDuJetDeCombat(origine.target + 20)), { catalogue: cat }, origine).attackerDetail!;
+    const d = resolveStrayRangedHit(a, mk({ id: 'x2' }), bow, evaluateTest(origine.roll, cibleDuJetDeCombat(origine.target + 20)), { catalogue: cat, deFace: false }, origine).attackerDetail!;
     expect(d.difficulty, 'même jet, même Difficulté').toBe(origine.difficulty);
     expect(ligneDe(d.mods, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))?.value).toBe(20);
     expect(inexplique(d)).toBe(0);
@@ -579,9 +579,9 @@ describe('Re-dérivation passive = résolution passive au même dé (LDB 85 l.36
     const a = mk({ id: 'a', weapons: [w] });
     const c = cible();
     const rng = makeRNG(5);
-    let origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, cat);
-    while (!origine.hit) origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, cat);
-    const re = rederivePassiveAttack(a, c, w, hydrateTR(origine.attackerDetail!), 'distance', { catalogue: cat }, undefined, false, frozenDifficulty(origine.attackerDetail));
+    let origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+    while (!origine.hit) origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+    const re = rederivePassiveAttack(a, c, w, hydrateTR(origine.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(origine.attackerDetail));
     expect(re).toEqual(origine);
   });
 });
@@ -602,10 +602,10 @@ describe('Re-dérivation passive au même dé : Charge montée, Pratique/Peu fia
       const arc: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [{ id: q }] };
       const a = mk({ id: 'a', weapons: [arc] });
       const rng = makeRNG(5);
-      let o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, cat);
-      while (o.hit) o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, cat);
+      let o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+      while (o.hit) o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
       expect(o.netSL).toBe(o.attackerDetail!.sl + delta);
-      const re = rederivePassiveAttack(a, cible(), arc, hydrateTR(o.attackerDetail!), 'distance', { catalogue: cat }, undefined, false, frozenDifficulty(o.attackerDetail));
+      const re = rederivePassiveAttack(a, cible(), arc, hydrateTR(o.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(o.attackerDetail));
       expect(re).toEqual(o);
     });
   }

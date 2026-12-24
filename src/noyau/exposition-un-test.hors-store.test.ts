@@ -13,7 +13,6 @@ import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { dePoseDe, donneeDe } from '../engine/journal.testkit';
 import type { FaitApplique } from '../engine/faits';
@@ -58,7 +57,7 @@ function sousLesTempsDeTest(): void {
     ...livreDe(origine),
     'weather.json': {
       ...meteo,
-      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', temperature: VERGLACANT }, { id: ETUVE, label: 'Étuve de test', temperature: TORRIDE }, { id: CANICULE, label: 'Canicule de test', temperature: ACCABLANT }],
+      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', icon: 'meteo/beau', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', icon: 'meteo/beau', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', icon: 'meteo/beau', temperature: VERGLACANT }, { id: ETUVE, label: 'Étuve de test', icon: 'meteo/beau', temperature: TORRIDE }, { id: CANICULE, label: 'Canicule de test', icon: 'meteo/beau', temperature: ACCABLANT }],
       temperatures: [
         ...meteo.temperatures,
         { id: GLACE.id, label: 'Glace de test', testEveryHours: 4, difficulty: 'difficile', exposure: 'froid', source },
@@ -137,7 +136,7 @@ describe('la nuit dehors : volet et Difficulté de la température du temps du l
 
   it('un héros sous protection magique de la météo n’a aucun Test, et le journal le dit', () => {
     const abrite = heros('b');
-    applyOps(abrite, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Peau de loup d’hiver', defaultDurationRounds: 9999 });
+    applyOps(abrite, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, label: 'Peau de loup d’hiver', defaultDurationRounds: 9999 });
     banc.setState({ party: [heros('a'), abrite], journal: [] });
     const bandes = nuitDehors(GIVRE, () => true);
     expect(bandes.map((b) => b.participants!.map((r) => r.id))).toEqual([['a'], ['a']]);
@@ -223,7 +222,7 @@ describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la mala
   it('en saison chaude, le porteur de la maladie : sa durée se prolonge de la ré-exposition', () => {
     aUnJour(false);
     const porteur = heros('a');
-    porteur.diseases = [contractDisease(MALADIE_DE_TEST.id, desDuTest, { incubation: 0, duration: 1000 }, get().catalogue)!];
+    porteur.diseases = [contractDisease(MALADIE_DE_TEST.id, { incubation: 0, duration: 1000 }, get().catalogue)!];
     banc.setState({ party: [porteur] });
     nuitDehors('pluie', (n) => n > 0);
     const [[id, jours]] = maladies();

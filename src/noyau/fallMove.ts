@@ -1,12 +1,27 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { Scene, WallSeg, wallIsOpen, edgeOf, heightAt, surfaceDAtterrissage, escaladeDuPas, metresDEscalade } from './monde/scene';
+import {
+  Scene,
+  WallSeg,
+  wallIsOpen,
+  edgeOf,
+  heightAt,
+  plancherPresent,
+  surfaceDAtterrissage,
+  escaladeDuPas,
+  metresDEscalade,
+  type Atterrissage,
+} from './monde/scene';
 import { gradeBetween } from './monde/relief';
 import { aretesA } from './monde/wallIndex';
-import type { Pt } from './monde/path';
+import { flancRelie, type Pt } from './monde/path';
 import type { ChuteVolontaire } from './pendings';
 import { rule } from '../engine/policy';
 import { climbMovementCost } from '../engine/movement';
+import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
+import { distanceEntre } from '../engine/grid';
+import { espaceDeLaScene } from './monde/espaceDeLaScene';
+import { rayonDuCorps } from './monde/footprint';
 
 /**
  * FRANCHISSEMENT d'une arête par un GESTE — planificateur UNIQUE de la chute VOLONTAIRE « à dessein »
@@ -33,6 +48,9 @@ export type PlanFranchissement =
   | { kind: 'fall'; metres: number; to: Pt; suspendu?: number; allege?: number }
   | { kind: 'enjamber'; to: Pt; allege: number };
 
+/** Ce dont le corps qui quitte sa place tire son rayon (`rayonDuCorps`). LDB 15 l.12 */
+export type CorpsQuiTombe = Parameters<typeof rayonDuCorps>[0];
+
 /** Défaut d'AUTEUR de la hauteur de suspension (`WallSeg.suspendu`) sur un pas : jamais offerte, lue
  *  par `planDefects`. `trop-haute` = pas sous la hauteur réelle du saut ; `plain-pied` = croisée qu'on
  *  enjambe. */
@@ -46,19 +64,45 @@ const refus = (raison: RefusFranchissement): Analyse => ({ plan: { kind: 'none',
  *  issuecomment-5984719806). */
 const estFranchissable = (w: WallSeg): w is WallSeg & { allege: number } => (!!w.window || !!w.structure) && !!w.crossable && w.allege !== undefined;
 
-function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
-  const e = edgeOf(from.x, from.y, to.x, to.y);
-  if (!e) return refus('non-adjacente');
+/** Le plan d'un corps qui quitte sa place vers un point à une unité au plus, au déplacement libre : l'espace de la scène
+ *  n'offre que la chute (`MarcheDansLEspace.tomber`) de ce `corps`. */
+function analyserEnLibre(scene: Scene, from: Pt, to: Pt, cat: Catalogue, corps: CorpsQuiTombe): Analyse {
+  const mpt = sceneMetresPerTile(scene), d = distanceEntre(echelleDe(scene), from, to);
+  if (!d || d > 1 + 1e-6) return refus('non-adjacente');
+  const chute = espaceDeLaScene(scene, cat).pour(rayonDuCorps(corps, mpt, cat)).tomber(from, to);
+  return typeof chute === 'string' ? refus(chute) : { plan: { kind: 'fall', metres: chute.metres, to: chute.p } };
+}
+
+/** Le pas de `de`, quitté à la hauteur `depart` (m), vers la colonne voisine `vers` : la surface où il se reçoit
+ *  (`surfaceDAtterrissage`), et les arêtes fermées qu'il croise à la couche la PLUS HAUTE du pas, une diagonale par ses deux
+ *  chemins en L, hors du flanc qui se marche (`flancRelie`). Le geste d'arête et la projection d'un corps (`pushAway`,
+ *  `pullToward`) le lisent. Du HAUT d'une escalade (son arrivée plus basse que le départ), le segment grimpable ne barre pas,
+ *  sauf franchissable (son allège se compte) ; du bas, il reste un mur. LDB 15 l.82 ; CRB 032 l.41-43. PUR. */
+export function pasDansLeVide(
+  scene: Scene, de: Pt, vers: Pt, cat: Catalogue, depart: number = heightAt(scene, de.x, de.y, de.z ?? 0),
+): { appui: Atterrissage; barrent: WallSeg[] } {
+  const appui = surfaceDAtterrissage(scene, vers.x, vers.y, depart, 'pas-ou-chute', undefined, cat);
+  const zHaut = Math.max(de.z ?? 0, appui.kind === 'surface' ? appui.to.z ?? 0 : 0);
+  const traversees = de.x === vers.x || de.y === vers.y ? [[de, vers]]
+    : [{ x: vers.x, y: de.y }, { x: de.x, y: vers.y }]
+      .filter((flanc) => appui.kind !== 'surface' || !plancherPresent(scene, de.x, de.y, de.z ?? 0, cat) || !flancRelie(scene, de, flanc, appui.to, cat))
+      .flatMap((flanc) => [[de, flanc], [flanc, vers]]);
+  const barrent = traversees.flatMap(([a, b]) => {
+    const e = edgeOf(a.x, a.y, b.x, b.y);
+    if (!e) return [];
+    const escalade = a === de ? escaladeDuPas(scene, de, b, cat) : undefined;
+    const segDescendu = escalade && heightAt(scene, escalade.arrivee.x, escalade.arrivee.y, escalade.arrivee.z ?? 0) < depart ? escalade.seg : undefined;
+    return aretesA(scene, e.x, e.y, e.side, zHaut).filter((w) => !wallIsOpen(scene, w) && (w !== segDescendu || estFranchissable(w)));
+  });
+  return { appui, barrent };
+}
+
+function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue, corps: CorpsQuiTombe = {}): Analyse {
+  if (scene.deplacement === 'libre') return analyserEnLibre(scene, from, to, cat, corps);
+  if (!edgeOf(from.x, from.y, to.x, to.y)) return refus('non-adjacente');
   const hDepart = heightAt(scene, from.x, from.y, from.z ?? 0);
-  const atterrissage = surfaceDAtterrissage(scene, to.x, to.y, hDepart, 'pas-ou-chute', undefined, cat);
+  const { appui: atterrissage, barrent } = pasDansLeVide(scene, from, to, cat, hDepart);
   if (atterrissage.kind === 'aucune-surface') return refus('aucune-surface');
-  // L'arête se lit à la couche la PLUS HAUTE du pas (patron `path.ts::neighborsOf`).
-  const zHaut = Math.max(from.z ?? 0, atterrissage.to.z ?? 0);
-  // Du HAUT d'une escalade (son arrivée plus basse que le départ), le segment grimpable ne barre pas le saut, sauf
-  // franchissable (son allège se compte) ; du bas, il reste un mur. LDB 15 l.82 ; CRB 032 l.41-43
-  const escalade = escaladeDuPas(scene, from, to, cat);
-  const segDescendu = escalade && heightAt(scene, escalade.arrivee.x, escalade.arrivee.y, escalade.arrivee.z ?? 0) < hDepart ? escalade.seg : undefined;
-  const barrent = aretesA(scene, e.x, e.y, e.side, zHaut).filter((w) => !wallIsOpen(scene, w) && (w !== segDescendu || estFranchissable(w)));
   const franchissables = barrent.length > 0 && barrent.every(estFranchissable) ? barrent : null;
   if (barrent.length > 0 && !franchissables) return refus('muree');
   // UNE arête, UN segment (#1624) : l'arête franchie est la première.
@@ -75,9 +119,9 @@ function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
 }
 
 /** `from` = case du mobile (couche comprise), `to` = case cardinale adjacente visée — sa couche
- *  d'arrivée est celle d'ATTERRISSAGE, recalculée ici. PUR. */
-export function planFranchissement(scene: Scene, from: Pt, to: Pt, cat: Catalogue = catalogueDuProcessus()): PlanFranchissement {
-  return analyser(scene, from, to, cat).plan;
+ *  d'arrivée est celle d'ATTERRISSAGE, recalculée ici. Au déplacement libre, `to` est un point à une unité au plus, et la place se juge au `corps`, un homme par défaut. PUR. */
+export function planFranchissement(scene: Scene, from: Pt, to: Pt, cat: Catalogue = catalogueDuProcessus(), corps?: CorpsQuiTombe): PlanFranchissement {
+  return analyser(scene, from, to, cat, corps).plan;
 }
 
 /** Le défaut d'auteur de la hauteur de suspension sur ce pas, s'il y en a un. PUR. */
@@ -85,28 +129,28 @@ export function defautDeSuspension(scene: Scene, from: Pt, to: Pt, cat: Catalogu
   return analyser(scene, from, to, cat).defaut;
 }
 
-/** Mouvement (cases) que coûte l'allège `allege` (m) de l'arête franchie, à l'échelle `metresDeMarcheParCase` du mobile
+/** Mouvement (cases) que coûte l'allège `allege` (m) de l'arête franchie, à l'échelle `echelleDeMarche` du mobile
  *  (`mount.ts`). LDB 15 l.55 ; CRB 032 l.13
  *  Lu par l'enjambée (`mouvementDeLEnjambee`), l'escalade (`mouvementDEscalade`) et la chute (`mouvementDeLaChute`). */
-export function mouvementDeLAllege(allege: number, metresDeMarcheParCase: number): number {
-  return climbMovementCost(allege, metresDeMarcheParCase);
+export function mouvementDeLAllege(allege: number, echelle: Echelle): number {
+  return climbMovementCost(allege, echelle);
 }
 
 /** Mouvement (cases) que coûte l'enjambée d'une arête franchissable d'allège `allege` (m) : le pas et l'allège
  *  (`mouvementDeLAllege`). LDB 15 l.55 */
-export function mouvementDeLEnjambee(allege: number, metresDeMarcheParCase: number): number {
-  return 1 + mouvementDeLAllege(allege, metresDeMarcheParCase);
+export function mouvementDeLEnjambee(allege: number, echelle: Echelle): number {
+  return 1 + mouvementDeLAllege(allege, echelle);
 }
 
 /** Mouvement (cases) que coûte l'escalade de `from` à `to` à un mobile sans Trait de grimpe : ses mètres
  *  (`metresDEscalade`), et l'allège du segment franchissable que l'escalade passe sur leur arête, de la couche de l'une à
  *  celle de l'autre. LDB 15 l.55 */
-export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, metresDeMarcheParCase: number): number {
+export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, echelle: Echelle): number {
   const e = edgeOf(from.x, from.y, to.x, to.y);
   const [zBas, zHaut] = [Math.min(from.z ?? 0, to.z ?? 0), Math.max(from.z ?? 0, to.z ?? 0)];
   const alleges = e ? scene.layers.filter(({ z }) => z >= zBas && z <= zHaut).flatMap(({ z }) => aretesA(scene, e.x, e.y, e.side, z)).filter(estFranchissable).map((w) => w.allege) : [];
-  const allege = alleges.length ? mouvementDeLAllege(Math.max(...alleges), metresDeMarcheParCase) : 0;
-  return climbMovementCost(metresDEscalade(scene, from, to), metresDeMarcheParCase) + allege;
+  const allege = alleges.length ? mouvementDeLAllege(Math.max(...alleges), echelle) : 0;
+  return climbMovementCost(metresDEscalade(scene, from, to), echelle) + allege;
 }
 
 /** Mouvement (cases) que coûte à un tombant, en combat, le geste de chute : le pas, l’allège de l’arête
@@ -115,11 +159,11 @@ export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, metresDeMarch
 export function mouvementDeLaChute(
   p: { metres: number; suspendu?: number; allege?: number },
   suspendre: boolean,
-  metresDeMarcheParCase: number,
+  echelle: Echelle,
 ): number {
-  const allege = p.allege !== undefined ? mouvementDeLAllege(p.allege, metresDeMarcheParCase) : 0;
+  const allege = p.allege !== undefined ? mouvementDeLAllege(p.allege, echelle) : 0;
   const descente = suspendre && p.suspendu !== undefined && rule('fenetre-suspension') === 'descente-facile'
-    ? climbMovementCost(p.metres - p.suspendu, metresDeMarcheParCase)
+    ? climbMovementCost(p.metres - p.suspendu, echelle)
     : 0;
   return 1 + allege + descente;
 }

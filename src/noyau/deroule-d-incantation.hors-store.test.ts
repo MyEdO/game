@@ -19,6 +19,7 @@ import {
 import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { combattantDeTest, blessuresDeBase, distraitDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
@@ -64,7 +65,7 @@ const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
   desc: 'Sort de test.', source: SOURCE, effects: FORCE, ...champs,
 });
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
-  sort(id, { range: { kind: 'distance', value: 20, unit: 'm' }, duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
+  sort(id, { duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
 const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: 1, test: null, source: SOURCE, combat }) as never;
 const drapeau = (id: string, ref: string) => ({ type: 'reglesOptionnelles', id, label: id, ref, group: 'Magie', kind: 'flag', default: false }) as never;
 const enjeu = (id: string, cascade: 'combat' | 'flux') => ({ id, type: 'stakes', label: id, cascade, template: 'Enjeu de test.', form: 'descripteur', source: SOURCE }) as never;
@@ -82,7 +83,7 @@ const CAT = catalogueDeTest({
     drapeau('combat-plafond-avantage-bi', 'LDB 14 l.197'),
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
     { type: 'reglesOptionnelles', id: 'priere-repetee-peche', label: 'Péché d’une Prière répétée', ref: 'LDB 41 l.17', maison: 'fixture', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3 }],
-  'regles.json': REGLES_DE_MAGIE,
+  'regles.json': [...LIVRE_DES_COMPETENCES['regles.json'], ...REGLES_DE_MAGIE],
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'localisation.json': LOCALISATION_DU_COMBAT,
   'etats.json': [...ETATS_DU_COMBAT, { id: 'a-terre', type: 'etats', label: 'À terre', marqueCouleur: '#6a6a90', source: SOURCE }],
@@ -106,7 +107,7 @@ const CAT = catalogueDeTest({
   'spells.json': [
     sort(S),
     sort(S4, { cn: 4 }),
-    sort(SO, { opposed: { kind: 'resist', characteristic: 'force-mentale' } }),
+    sort(SO, { opposed: { characteristic: 'force-mentale' } }),
     projectile(SC, {
       damage: 4,
       effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', si: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } }] } }] },
@@ -431,7 +432,7 @@ describe('aura anti-Sort (LDB 43 l.139-145)', () => {
     const capte = capterLesEntrees(banc);
     banc.setState({ pendingCast: { casterId: H.id, targetId: X.id, spellId: S, missile: false, result: null } });
     const t = tranche(() => get().jetLancer('incantation'));
-    return { mods: fenetreDIncantation(get())!.ligne.mods, entrees: [...t, ...capte] };
+    return { mods: fenetreDIncantation(get())!.ligne!.mods, entrees: [...t, ...capte] };
   }
 
   it('C15 : l’aura est un modificateur nommé du jet, jamais une ligne', () => {

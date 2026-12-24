@@ -14,6 +14,9 @@ export const ENERGIE_EN_THREE = Math.PI;
 export const PRES_DE_L_OEIL = 0.065;
 export const LOIN_DE_L_OEIL = 3980;
 
+/** Les demi-côtés du sol que l'ombre couvre, en mètres. */
+const RAYONS_DE_L_OMBRE = [54, 94, 196, 350, 640];
+
 /** Pas de l’ombre en mètres par texel, élargi par paliers pour éviter le scintillement au zoom. */
 function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction: Vector3) {
   const cadre = soleil.shadow.camera;
@@ -22,11 +25,13 @@ function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction:
   let dernierRayon = 0;
   return (camera: PerspectiveCamera, plan: boolean) => {
     const hauteur = Math.max(0, camera.position.y);
-    const rayon = plan || hauteur > 240 ? 640 : hauteur > 88 ? 350 : hauteur > 26 ? 196 : hauteur > 12 ? 94 : 54;
+    const [largeurDuPlan, hauteurDuPlan] = [0, 5].map((i) => 1 / camera.projectionMatrix.elements[i]);
+    const rayon = plan ? RAYONS_DE_L_OMBRE.find((r) => r > 1.25 * Math.max(largeurDuPlan, hauteurDuPlan)) ?? 640
+      : hauteur > 240 ? 640 : hauteur > 88 ? 350 : hauteur > 26 ? 196 : hauteur > 12 ? 94 : 54;
     camera.getWorldDirection(visee);
     const portee = hauteur > 12 ? Math.min(1.25 * rayon, hauteur / Math.max(0.08, -visee.y)) : 0;
     visee.multiplyScalar(portee).add(camera.position);
-    visee.y = 0;
+    visee.y = camera.matrixWorld.elements[13] - camera.position.y;
     if (rayon === dernierRayon && cap.distanceToSquared(direction) < 1e-10 && ancre.distanceTo(visee) < rayon * 0.095) return;
     if (rayon !== dernierRayon) {
       dernierRayon = rayon;

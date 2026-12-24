@@ -39,7 +39,7 @@ beforeEach(() => {
   banc.recomposer(catalogueDeTest({ ...livre, 'spells.json': [
     ...(livre['spells.json'] ?? []),
     sort(SORT_OPPOSE_GARDE, {
-      opposed: { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE },
+      opposed: { characteristic: 'force-mentale', garde: ADVERSAIRE },
       effects: effetSurLaCible([{ op: 'charMod', characteristic: 'force', mod: 30 }]),
     }),
     sort(SORT_TEST_GARDE, {

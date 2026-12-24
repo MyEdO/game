@@ -2663,3 +2663,5 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 > « You suffer a -20 penalty on all Dodge Skill Tests. » — DPG 26 l.35
 
 > « An Oathstone can be inscribed with Talismanic Runes and/or Protection Runes. » — DPG 26 l.37
+
+---

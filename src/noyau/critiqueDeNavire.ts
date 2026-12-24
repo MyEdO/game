@@ -22,12 +22,12 @@ import type { OrigineCritique } from '../engine/critical';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { battleRng } from './battleRng';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { drainPendingLog } from './combatEffects';
 import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin } from './combatFlow';
 import { touchActors } from './combatOrParty';
+import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { actorIn, coqueParId } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -51,7 +51,7 @@ export interface CoupSurLaCoque {
 
 /** LA FILE des Critiques d'un navire, et ce qui est déjà tombé pour sa tête. */
 export interface FileDeCritiques {
-  /** La coque en bataille ; absente, le navire de campagne (`navireVise`). */
+  /** La coque en bataille ou celle du trajet ; absente, le navire de campagne (`navireVise`). */
   coqueId?: string;
   auteurId?: string;
   file: readonly (ShipCritKey | 'aTirer')[];
@@ -86,8 +86,12 @@ function coqueDeLaFile(get: Get, { coqueId }: FileDeCritiques): { coque: Combata
     return visee && { coque: visee.coque, equipage: etat.party };
   }
   const coque = coqueParId(etat, coqueId);
-  return coque ? { coque, equipage: (coque.crewIds ?? []).flatMap((id) => actorIn(etat, id) ?? []) } : null;
+  if (!coque) return null;
+  return { coque, equipage: enScene(etat, coqueId) ? (coque.crewIds ?? []).flatMap((id) => actorIn(etat, id) ?? []) : etat.party };
 }
+
+/** La coque `coqueId` tient-elle la scène ou la bataille ? Celle du trajet porte le groupe. */
+const enScene = (etat: Jeu, coqueId: string | undefined): coqueId is string => coqueId !== undefined && !!actorIn(etat, coqueId);
 
 /** Ce que lit chaque étape de la file `f` sur la coque `coque`. */
 function regleDeLaCoque(get: Get, coque: Combatant) {
@@ -96,10 +100,10 @@ function regleDeLaCoque(get: Get, coque: Combatant) {
   return { cat, tables, jeu: jeuDeCritiquesParId(tables.criticalTable, cat) };
 }
 
-const porteurDeLEtape = (f: FileDeCritiques) => (f.coqueId === undefined ? { worldOwner: true } : { actorId: f.coqueId });
+const porteurDeLEtape = (etat: Jeu, { coqueId }: FileDeCritiques) => (enScene(etat, coqueId) ? { actorId: coqueId } : { worldOwner: true });
 
-function pousser(set: Set, f: FileDeCritiques, etape: (commun: { meta: CascadeStepMeta; actorId?: string; worldOwner?: boolean }, index: number) => BuiltCascadeStep | undefined): void {
-  pushStep(set, (index) => etape({ ...porteurDeLEtape(f), meta: { differeLaSuite: true, critiquesDeNavire: f } }, index), accueilDuMonde);
+function pousser(get: Get, set: Set, f: FileDeCritiques, etape: (commun: { meta: CascadeStepMeta; actorId?: string; worldOwner?: boolean }, index: number) => BuiltCascadeStep | undefined): void {
+  pushStep(set, (index) => etape({ ...porteurDeLEtape(get(), f), meta: { differeLaSuite: true, critiquesDeNavire: f } }, index), accueilDuMonde);
 }
 
 /** OUVRE la file `f` à la porte : le premier dé que sa tête attend, ou, quand elle n'en attend aucun, son application puis
@@ -114,7 +118,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   if (tete === 'aTirer') {
     const profil = garanti(profilNavalDe(coque, cat), coque.creatureId, 'profil naval du navire');
     const greement = garanti(rigDuNavire(profil), coque.creatureId, 'gréement du navire');
-    pousser(set, f, (commun, index) => tableStep({
+    pousser(get, set, f, (commun, index) => tableStep({
       ...commun, id: `localisation-de-navire-${index}`, kind: 'localisationDeNavire', icon: 'journal/critique',
       label: stepPrecision(t('step.critiqueNavire'), t('step.localisation')),
       table: { tableId: tableDeLocalisationDeNavire(tables.locationTable, greement) },
@@ -123,7 +127,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     return [];
   }
   if (jeu.die && f.de === undefined) {
-    pousser(set, f, (commun, index) => tableStep({
+    pousser(get, set, f, (commun, index) => tableStep({
       ...commun, id: `critique-de-navire-${tete}-${index}`, kind: 'critiqueDeNavire', icon: 'journal/critique',
       label: stepPrecision(t('step.critiqueNavire'), shipLocationLabel(tete)),
       table: { tableId: tableDesCritiques(jeu.id, tete) },
@@ -133,11 +137,11 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   }
   const crit = lireCritiqueDeNavire(tete, f.de ?? null, jeu, cat);
   const auteurId = f.auteurId ?? null;
-  const ctx: OpsCtx = { rng: battleRng(), idNeuf: get().forgerUnId, crew: equipage, auteurId, catalogue: cat };
+  const ctx: OpsCtx = { idNeuf: get().forgerUnId, crew: equipage, auteurId, catalogue: cat };
   const des = new Map(Object.entries(f.des ?? {}));
   const manque = demandesDuCritique(crit, coque, f.equipageEpargne, ctx).find((d) => !des.has(d.cle));
   if (manque) {
-    pousser(set, f, ({ meta, ...commun }, index) => dieStep({
+    pousser(get, set, f, ({ meta, ...commun }, index) => dieStep({
       ...commun, id: `de-du-critique-de-navire-${manque.cle}-${index}`, kind: 'deDuCritiqueDeNavire', icon: 'navigation/des',
       label: manque.libelle, spec: manque.spec, ...(manque.unite ? { unite: manque.unite } : {}),
       stake: combatStakeRef('navire-critique', { entryId: crit.critique.rangee.id, entryCategory: crit.critique.rangee.category }, cat),
@@ -148,20 +152,20 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const { vessel } = get();
   const deCampagne = f.coqueId === undefined || estLeNavireDeCampagne(coque, vessel);
   if (f.coqueId === undefined) coque.critEntriesSuffered = vessel?.criticals;
-  else coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
+  else if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
-  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.rng, ctx.idNeuf, auteurId, { set: jeu, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
+  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { set: jeu, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
   const applique: Applique = [...issue.lines];
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
   if (vessel && deCampagne && neufs.length) set({ vessel: { ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs] } });
   set(touchActors(get()));
-  if (f.coqueId === undefined) set((s) => ({ ...(s.travelPlan ? { travelPlan: { ...s.travelPlan } } : {}) }));
+  if (!enScene(get(), f.coqueId)) set((s) => (s.travelPlan ? { travelPlan: { ...s.travelPlan } } : {}));
   const { crewHit } = issue;
   if (crewHit?.testFlow) {
     const { testFlow } = crewHit;
     const victimes = crewHit.victims.flatMap((id) => equipage.find((c) => c.id === id) ?? []);
     pushStep(set, (index) => bandeTriggeredTest(
-      get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, rng: ctx.rng, auteurId, label: crit.label, hull: coque },
+      get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, auteurId, label: crit.label, hull: coque },
     ), accueilDuMonde);
   }
   if (f.coup) {

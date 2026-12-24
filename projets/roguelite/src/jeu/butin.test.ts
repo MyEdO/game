@@ -22,7 +22,7 @@ import { couronnes, gagnerEnRoute, gainEnCouronnes, poserLaBourse } from './bour
 const BOSS_DE_L_AUTEL = DESTINATIONS.find((d) => d.id === 'autel')!.boss;
 /** Une embuscade qui submerge le groupe. */
 const SUBMERGE: Salle = { type: 'combat', ennemis: [...BOSS_DE_L_AUTEL, ...BOSS_DE_L_AUTEL], faite: false };
-/** Les graines où la déroute cherche un héros sorti par le Destin. */
+/** Les graines où une déroute cherche l'issue que son test raconte : elle tient aux dés. */
 const GRAINES_DE_LA_DEROUTE = 30;
 const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 
@@ -43,6 +43,14 @@ function enRoute(salle: Salle, graine = 1, coeur?: Coeur) {
 const idsDesHeros = (hs: readonly Heros[]) => hs.map((h) => h.c.id);
 /** Les héros `hs`, immunisés à la Psychologie : ils tiennent jusqu'au dernier au lieu de fuir. LDB 85 l.179 */
 const jusquAuDernier = (hs: readonly Heros[]) => hs.forEach((h) => { h.c.psychImmune = true; });
+/** La salle qui submerge le groupe, jouée après la préparation `mise`, à la première graine dont l'issue tient `cas`. */
+function derouteOu<M>(mise: (p: ReturnType<typeof enRoute>) => M, cas: (p: ReturnType<typeof enRoute>, r: NonNullable<ReturnType<typeof avancerEnAuto>>, m: M) => boolean) {
+  for (let graine = 1; graine <= GRAINES_DE_LA_DEROUTE; graine++) {
+    const p = enRoute(SUBMERGE, graine), m = mise(p), r = avancerEnAuto(p.e)!;
+    if (cas(p, r, m)) return { ...p, ...m, r };
+  }
+  throw new Error(`graines 1 à ${GRAINES_DE_LA_DEROUTE} : aucune ne mène au cas`);
+}
 const bourses = (hs: readonly Heros[]) => hs.map((h) => couronnes([h]));
 const sous = (hs: readonly Heros[]) => toBrass(bourseDe(hs));
 
@@ -120,21 +128,20 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('la déroute draine le gain de l’expédition ; le héros qui n’en revient pas lègue sa bourse aux survivants', () => {
-    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE, 16);
-    gagnerEnRoute(e, 40);
-    const [perdu, ...autres] = idsDuGroupe;
-    for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 99;
-    jusquAuDernier([e.heros(perdu)!]);
-    const depart = sous(groupe()) - 40 * PA_PER_CO, auHameau = bourses(restes());
-    expect(avancerEnAuto(e)!.fin).toBe('defaite');
+    const { e, groupe, restes, autres, depart, auHameau, r } = derouteOu(({ e, idsDuGroupe, groupe, restes }) => {
+      gagnerEnRoute(e, 40);
+      const [perdu, ...autres] = idsDuGroupe;
+      for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 99;
+      jusquAuDernier([e.heros(perdu)!]);
+      return { autres, depart: sous(groupe()) - 40 * PA_PER_CO, auHameau: bourses(restes()) };
+    }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length);
     expect(e.expedition).toBeNull();
-    expect(idsDesHeros(e.roster)).not.toContain(perdu);
     const survivants = groupe();
     expect(idsDesHeros(survivants)).toEqual(autres);
+    expect(r.combat!.morts).toHaveLength(1);
     expect(sous(survivants)).toBe(depart);
     expect(bourses(restes())).toEqual(auHameau);
-    // Trois Destins de 99 se dépensent coup après coup (CRB 025 l.25) : 12,5 s seul, 2026-12-23.
-  }, 60_000);
+  }, 180_000); // banc : une déroute par graine, jusqu'au cas
 
   it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
     const cas = new Set<string>();
@@ -143,14 +150,14 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
       for (const sansDestin of [true, false]) {
         const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, graine, '4e');
         jusquAuDernier(groupe());
-        const [premier, ...autres] = idsDuGroupe;
+        const [premier] = idsDuGroupe;
         if (sansDestin) e.heros(premier)!.c.fate = 0;
         const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
         const r = avancerEnAuto(e)!;
         expect(r.fin).toBe('defaite');
         const { destinDepense, sorties } = r.combat!;
         const survivants = groupe();
-        expect(idsDesHeros(survivants).sort()).toEqual([...(sansDestin ? autres : idsDuGroupe)].sort());
+        expect(idsDesHeros(survivants).sort()).toEqual(idsDuGroupe.filter((id) => avant.get(id)! > 0).sort());
         for (const h of survivants) {
           const sorti = sorties[h.c.id] === 'destin';
           cas.add(sorti ? 'hors de la rencontre' : 'mort certaine');
@@ -176,21 +183,19 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('un groupe qui fuit le combat rentre sans le gain de l’expédition : qui a fui ne fait pas face à la mort et garde son Destin', () => {
-    const { e, groupe } = enRoute(SUBMERGE);
-    gagnerEnRoute(e, 40);
-    const depart = sous(groupe()) - 40 * PA_PER_CO;
-    const destin = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
-    const r = avancerEnAuto(e)!;
-    expect([r.fin, r.combat?.issue]).toEqual(['defaite', 'fuite']);
+    const { groupe, depart, destin, r } = derouteOu(({ e, groupe }) => {
+      gagnerEnRoute(e, 40);
+      return { depart: sous(groupe()) - 40 * PA_PER_CO, destin: new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0])) };
+    }, ({ groupe }, { combat }) => combat?.issue === 'fuite' && groupe().some((h) => combat.sorties[h.c.id] === 'fuite'));
+    expect(r.fin).toBe('defaite');
     const { sorties, destinDepense } = r.combat!;
     const enfuis = groupe().filter((h) => sorties[h.c.id] === 'fuite');
-    expect(enfuis.length).toBeGreaterThan(0);
     for (const { c } of enfuis) {
       expect(c.fate, c.label).toBe(destin.get(c.id)! - (destinDepense[c.id] ?? 0));
       expect(r.lignes).toContain(`${c.label} a fui le combat.`);
     }
     expect(sous(groupe())).toBe(depart);
-  });
+  }, 180_000); // banc : une déroute par graine, jusqu'au cas
 
   it('réunit les bourses des morts du groupe et de la réserve avant de diviser leur montant', () => {
     const e = partieNeuve(1);

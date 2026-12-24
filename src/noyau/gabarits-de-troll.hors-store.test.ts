@@ -1,25 +1,24 @@
 /**
  * Règles des gabarits de Troll jouées par le noyau (TT 10 l.153, l.167, l.181, l.227) : le Trait que l'attaque de zone
- * confère tire à ses touches (`applyManeuverEffects`), le dé d'un Trait divisé par un passif (`jetDeTraitDivise`), un Trait
+ * confère tire à ses touches (`appliquerLaManoeuvreSurCible`), le dé d'un Trait divisé par un passif (`jetDeTraitDivise`), un Trait
  * accordé tant que le porteur n'a ni bougé ni agi (`aBougeOuAgi`), un Trait accordé hors de son terrain
  * (`horsDeSonTerrain`). Les Traits du livre sont des fixtures de même forme, posées au catalogue du banc.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyManeuverEffects } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { fireTriggers } from './triggeredEffects';
 import { fireTurnEndTriggers } from './combat/turnHooks';
 import { placeCombatant } from './monde/spawn';
 import { attaqueDeCle } from '../engine/creatureAttacks';
-import { skillDRBonus } from '../engine/ops';
 import { bonus } from '../engine/characteristics';
-import { makeRNG } from '../engine/dice';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const aLeTrait = (id: string) => ({ kind: 'has', who: 'target', what: 'trait', ref: { id } });
@@ -77,7 +76,7 @@ describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à 
   const vomir = (traits: Combatant['traits']) => {
     const troll = combat(traits);
     const def = attaqueDeCle(troll.traits!, 'vomissement', CAT)!.def;
-    applyManeuverEffects(get, banc.setState, troll, def, relu('h'), 9, 2, makeRNG(3));
+    appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: troll.id, targetId: 'h', def, indice: 9, margin: 2 });
     return get().pendingCorruption;
   };
 
@@ -96,7 +95,7 @@ describe('Régénération pourrie — le dé du Trait divisé, ses seuils au dé
   const regenerer = (traits: Combatant['traits'], n: number, blessures = 5) => {
     const troll = combat(traits, { kind: 'heros', wounds: blessuresDeBase(30, blessures), criticalWounds: 1, traumas: [{ uid: 'f', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG', kind: 'fracture' }] });
     setCadence('manuel');
-    fireTriggers(get, troll, 'onRoundStart', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(get, troll, 'onRoundStart', { set: banc.setState });
     draineEtapes(get, 50, poseSurDeNonTombe(n));
     return { soin: relu('t').wounds.current - blessures, critiques: relu('t').criticalWounds ?? 0 };
   };
@@ -120,7 +119,7 @@ describe('Pas une butte — Furtif tant que le Troll n’a ni bougé ni agi (TT 
   const discretion = (c: Combatant) => skillDRBonus(c, { id: 'discretion' }, undefined, CAT);
   const ouvrir = (traits: Combatant['traits']) => {
     const troll = combat(traits);
-    fireTriggers(get, troll, 'onCombatStart', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(get, troll, 'onCombatStart', { set: banc.setState });
     return relu('t');
   };
   const finirLeTour = (budget: { movementUsed?: number; acted?: boolean }) => {
@@ -157,8 +156,8 @@ describe('Sage des eaux — Stupide hors de l’eau seulement (TT 10 l.227)', ()
   const debutDeRound = (ici: { x: number; y: number }) => {
     const sorciere = combat([{ id: 'aquatique-de-test' }, { id: 'sage-de-test' }]);
     placeCombatant(sorciere, SCENE, ici, CAT);
-    fireTriggers(get, sorciere, 'onCombatStart', { rng: makeRNG(1), set: banc.setState });
-    fireTriggers(get, relu('t'), 'onRoundStart', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(get, sorciere, 'onCombatStart', { set: banc.setState });
+    fireTriggers(get, relu('t'), 'onRoundStart', { set: banc.setState });
     return get().pendingLogQueue.flatMap(({ entree }) => {
       const sujet = entree.sorte === 'jet' ? entree.camp.sujet : undefined;
       return sujet && 'teste' in sujet && sujet.precision?.entite?.id === 'stupide' ? [sujet.teste] : [];

@@ -6,8 +6,6 @@
 > entre règles ; **Implémente** référence l’état calculé du topic dans le rapport pur.
 > Conventions d'abréviation : voir [`sources.md`](../sources.md).
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
-- [Activités de criminel — DSLF 40](#activités-de-criminel--dslf-40)
-- [Activités confiées à un mercenaire — HOW 02, 09, 14, 18](#activités-confiées-à-un-mercenaire--how-02-09-14-18)
 
 ---
 
@@ -15,6 +13,10 @@
 
 - [Cadre général « Entre deux aventures »](#cadre-général--entre-deux-aventures-)
 - [Tableau des Événements (d100)](#tableau-des-événements-d100)
+  - [Trahison, L'Étreinte de Morr](#trahison-létreinte-de-morr)
+  - [Météo radieuse](#météo-radieuse)
+  - [Paix et sérénité](#paix-et-sérénité)
+  - [Eh ! Tu as renversé ma pinte, Rien à signaler](#eh--tu-as-renversé-ma-pinte-rien-à-signaler)
   - [Allié inculpé](#allié-inculpé)
   - [Enchères ésotériques](#enchères-ésotériques)
   - [Imprévu](#imprévu)
@@ -188,6 +190,46 @@ Lancer **1d100** par Personnage. Certains événements n'affectent que le Person
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitestableau-des-evenements-d100)
 
+### Trahison, L'Étreinte de Morr
+
+**Source :** LDB 22 l.18-20, l.77-79.
+
+> « Un ami, un parent ou un allié se retourne contre vous, et les répercussions auront une influence sur votre prochaine aventure. Si vous n'avez pas d'amis, de famille ou d'alliés, votre temps libre est alors merveilleusement calme […]. »
+
+> « L'un des parents, amis ou alliés du Personnage meurt. […] »
+
+Valeur maison (MyEdO/game#7618) : le proche est l'un des Contacts du héros ([Contacts](contacts.md)), tiré au hasard. La Trahison fait tomber leur relation à Froide ; l'Étreinte de Morr le tue. Un héros sans Contact n'y perd rien.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitestrahison-l-etreinte-de-morr)
+
+### Météo radieuse
+
+**Source :** LDB 22 l.58-60.
+
+> « Vous pouvez ajouter une nouvelle Ambition. »
+
+Valeur maison (MyEdO/game#7618) : le héros qui la tire ajoute, quand il veut, une Ambition à celle qu'il a en cours, à court ou à long terme. Tant qu'il en tient deux, chacune se change séparément ; une fois l'une d'elles accomplie, la place n'en tient de nouveau qu'une.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesmeteo-radieuse)
+
+### Paix et sérénité
+
+**Source :** LDB 22 l.93-95.
+
+> « Vous serez en pleine forme au début de votre prochaine aventure. »
+
+Valeur maison (MyEdO/game#7618) : en pleine forme, toutes ses Blessures guéries et plus aucun Exténué.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitespaix-et-serenite)
+
+### Eh ! Tu as renversé ma pinte, Rien à signaler
+
+**Source :** LDB 22 l.26-28, l.125-127.
+
+L'offensé que le meneur désigne et sa vengeance appartiennent à la campagne ; l'Événement tient en une ligne de journal, comme la némésis de *Soupçonné d'hérésie* (MyEdO/game#7618). *Rien à signaler* ne donne aucune règle.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactiviteseh-tu-as-renverse-ma-pinte-rien-a-signaler)
+
 ### Allié inculpé
 
 **Source :** LDB 22 l.10-12.
@@ -217,6 +259,8 @@ Lancer **1d100** par Personnage. Certains événements n'affectent que le Person
 **Source :** LDB 22 l.54-56.
 
 > « Pour la prochaine aventure, tous les Tests de Compétences sociales subissent une pénalité de -10 […] et le prix des aliments augmente de 20 % […]. »
+
+Valeur maison (MyEdO/game#7618) : un Test de Compétence sociale est un Test de Sociabilité ; la pénalité suit chaque héros qui vit l'intermède, une seule fois même si deux d'entre eux tirent l'Événement ; un héros de réserve ou détenu, absent de l'intermède, n'y est pas soumis.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesmeteo-defavorable)
 
@@ -1488,103 +1532,3 @@ Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf p
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesrecherche-universitaire-ace)
 
 ---
-
-## Activités de criminel — DSLF 40
-
-**Source :** DSLF 040 l.5, DSLF 040 l.9-11, DSLF 040 l.15-19, DSLF 040 l.27-31, DSLF 040 l.35-37
-
-### Règle
-
-#### Marché noir › Acheter et vendre en secret
-
-**Pour acheter ce qu'aucune boutique ne vend** : un grimoire interdit, une marchandise bannie, des outils de voleur. Test de Marchandage Intermédiaire (+0). Réussi, tes contacts trouvent l'objet, et son prix augmente de deux fois sa valeur. (DSLF 040 l.9, DSLF 040 l.11)
-
-**Pour vendre un objet illégal**, si tu es Receleur ou Entremetteur. Même Test. Réussi, tu en tires la moitié de son prix, et 10 % de plus tous les 2 DR. (DSLF 040 l.11)
-
-#### Argent et réputation › Tripot
-
-**Pas après *Opérations bancaires*.** (DSLF 040 l.17)
-
-1. **Choisis ton jeu et ta mise.** (DSLF 040 l.17)
-2. **Fais un Test de Pari Difficile (−20).** (DSLF 040 l.17)
-
-- **Réussi** : tu reprends ta mise, plus une fois la mise par DR. (DSLF 040 l.19)
-- **Raté** : tu la perds, et tu dois à la maison une fois la mise par DR sous zéro. (DSLF 040 l.19)
-
-#### Se renseigner et agir › Fausse identité
-
-1. **Choisis qui tu veux être.** Si son Statut dépasse le tien, paie tout l'argent de tes *Revenus* pour chaque niveau d'écart. (DSLF 040 l.29)
-2. **Fais un Test de Divertissement (Interprétation) Complexe (−10).** Bien plus dur pour une personne célèbre, comme l'Empereur. (DSLF 040 l.29, DSLF 040 l.31)
-
-**Réussi**, pendant la prochaine aventure : (DSLF 040 l.29)
-
-- **+2 DR** à tes Tests de Charme et de Représentation sous cette identité. (DSLF 040 l.29)
-- **Le Talent *Identité secrète***, si l'aventure se passe dans la même région. (DSLF 040 l.29)
-
-#### Se renseigner et agir › Lancer une rumeur
-
-**Pour faire monter ou baisser le Statut de quelqu'un.** Choisis la rumeur, puis fais un Test de Charme Difficile (−20). (DSLF 040 l.37)
-
-- **Réussi** : son Statut monte ou baisse d'un niveau pendant une semaine. Tu ajoutes un détail à la rumeur tous les 2 DR. (DSLF 040 l.37)
-- **À −2 DR ou pire** : les gens croient le contraire, et son Statut bouge dans l'autre sens. (DSLF 040 l.37)
-
-**À −4 DR ou pire**, tu passes aussi pour une commère. (DSLF 040 l.37) <!-- 4e -->
-
-**À −3 DR ou pire**, tu passes aussi pour une commère. (DSLF 040 l.37) <!-- 5e -->
-
-### Preuves
-
-> « Between adventures, criminals often spend their time preparing for a future job. These Endeavours represent the time spent assembling resources to successfully steal the goods or take a life. Any Character may attempt any of these Endeavours. » — DSLF 040 l.5
-
-> « A Black Market provides items that might otherwise raise suspicion, such as grimoires of Necromantic magic, or casks of Bretonnian brandy, recently banned from import to the Reikland. Rogues can buy the tools of their trade, and items impossible to find elsewhere. » — DSLF 040 l.9
-
-> « For this Endeavour, a Character may make a **Challenging (+0) Haggle** Test to let it be known they are looking for an item and are willing to pay. On a success, their contacts find the item for them with its price increased by twice its usual value. Alternatively, Fences and Bawds may use this Endeavour to sell illicit items, making a **Challenging (+0) Haggle** Test to sell something for half the item's standard value. This is increased by 10% for every additional 2 SL. » — DSLF 040 l.11
-
-> « Whether it's an exclusive card table running competition games of Find the Empress, a vicious fight between a terrier and a giant rar, or a back-alley dice tourney, gambling dens carry the promise of thrills and the possibility of riches. Or broken fingers. Do you feel lucky? » — DSLF 040 l.15
-
-> « This Endeavour cannot be carried out after the Banking Endeavour. The Character must specify what manner of gambling they wish to engage in and how much money they wish to put forward. This is the stake. They must then make a **Hard (-20) Gamble** Test. » — DSLF 040 l.17
-
-> « On a success, the character earns back their stake plus the same amount for each +SL. If they fail they lose the stake, and owe the house a debt equal to the stake for every -SL. » — DSLF 040 l.19
-
-> « Whether attempting to get close to a mark, or lay low when a job goes south, criminals know the value of a false identity. While a quick change of clothes may serve in some situations, an alter ego is made more convincing the more time is spent developing them. Charlatans take pride in constructing whole lives for their false personas, going so far as to start businesses or raise families as their other selves. Every layer sells the deception. » — DSLF 040 l.27
-
-> « To undertake this Endeavour, a Character must choose an identity to spend time as. If their chosen identity is of a higher Status than their own, they must spend money equal to their entire *Income* Endeavour per Status level. They must then make a **Difficult (-10) Entertain (Acting)** Test. Should they succeed, any Charm and Performance Tests made as their chosen identity in their next adventure benefit from +2 SL. In addition, any Character who would not normally have the *Secret Identity* Talent counts as having it for their next adventure provided that adventure takes place in the same region as the one in which they established their false identity. » — DSLF 040 l.29
-
-> « If the identity is that of a famous individual, such as Emperor Karl Franz or the playwright Detlef Sierck, the GM should increase the difficulty of the Entertain (Acting) Test significantly. » — DSLF 040 l.31
-
-> « Whether a member of high society or the lowliest thief, the wrong word in the right ear can make or break a reputation. A Thief wishing a rival to come under suspicion may share news of a recent break-in. A Charlatan, hoping to make a mark reliant upon them, might whisper a few rumours about their fellow's recent run of ill luck. Whatever the reason, disinformation is power. » — DSLF 040 l.35
-
-> « Characters may attempt to raise or lower the Status of an individual by spreading rumours. After choosing the rumour they wish to spread, they must make a **Hard (-20) Charm** Test. On a success, the rumour spreads through the town, raising or lowering a target's Status by one level for a week. For every additional +2 SL the Test is achieved by, the Character may add an additional detail to the rumour as it grows in the telling. However, for each -2 SL the Test is failed by, people assume the opposite of whatever the rumours suggest, meaning if a Character tries to lower someone's Status, it is raised instead. On an Impressive Failure or worse, the Character gains a reputation for spreading gossip. » — DSLF 040 l.37
-
----
-
-## Activités confiées à un mercenaire — HOW 02, 09, 14, 18
-
-**Source :** HOW 02 l.15-17, HOW 09 l.7, HOW 14 l.7, HOW 18 l.7
-
-### Règle
-
-#### Le déroulé › Confier une Activité
-
-**Un mercenaire peut t'aider à faire une Activité, ou la faire pour toi**, contre paiement. Même pendant que tu es en pleine aventure. (HOW 02 l.17)
-
-- **Le trouver** : il est toujours libre, sauf s'il est déjà pris. S'il te fait confiance, il peut demander moins. (HOW 02 l.17)
-- **Certains préfèrent** un service ou un objet à l'argent. (HOW 02 l.17)
-
-| Spécialiste | Activité | Ce que change son aide |
-|---|---|---|
-| **Espion** | *Observer une cible*, *Dernières nouvelles* | Accessible (+20) au lieu d'Intermédiaire (+0). Tu dois l'accompagner. Ou il la fait seul |
-| **Maître des bonnes manières** | *Réputation* | Moitié prix, et +10 au Test. Sur un Échec Stupéfiant, il prend ses distances |
-| **Pisteuse** | *Entraînement* en Pistage ou en Chevaucher | Le prix ordinaire, ou un service |
-
-(HOW 09 l.7, HOW 14 l.7, HOW 18 l.7)
-
-### Preuves
-
-> « Each NPC can help with, or even carry out, specific Endeavours on the Characters' behalf, for a price. Their services can be engaged both during the Between Adventures phase, or while the Characters are otherwise occupied with an adventure. The party can take care of business while, for example, Liriwen Amberbloom gathers information on a mark for them. As Hirelings make their living by their talents, you will always be able to hire them for this purpose, unless they are otherwise engaged, but gaining their trust may reduce the costs required. Some NPCs do not value coin as highly as others, preferring to trade goods or services in kind. » — HOW 02 l.17
-
-> « Liriwen can be hired to either help with the **Study a Mark** or **The Latest News** Endeavours (WFRP, page 201), or carry them out on the Characters' behalf. Having him assist changes them from a **Challenging (+0)** to an **Average (+20)** Test but requires the employing Character to accompany him. » — HOW 09 l.7
-
-> « Henrietta can be hired for etiquette training, assisting in the **Reputation** Endeavour. Doing so reduces the cost of the Endeavour to half the Character's maximum Earning income and changes the Career Skill Test from **Challenging (+0)** to **Easy (+10)**. Scoring an Astounding Failure, however, makes Henrietta try to distance herself from the Character. » — HOW 14 l.7
-
-> « Angela does not care for coin, and can only be hired on a favour-for-a-favour basis. However, she does accept payment as per the **Training** rules (WFRP, page 199) for the purpose of this Endeavour. » — HOW 18 l.7

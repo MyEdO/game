@@ -381,6 +381,8 @@ Lecture consignée à #6986 : le mot *each* compte une fois chaque type porté (
 
 > « The armour does not cover the entire Hit Location. If a strike's Hit Location number is even (see page 164), it ignores the *Partial* armour's AP. » — `CRB 087 l.48`
 
+Lecture de l'orchestrateur, révisable (#7547) : le numéro de Localisation est le dé qui l'a tirée, sur toute touche, celle d'une explosion ou d'un allié touché par erreur comprise ; une Localisation désignée par la règle n'a pas de numéro, et la pièce protège.
+
 La qualité *Shield* (`CRB 087 l.32-40`) relève de #6163.
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementarmour-qualities-et-armour-flaws)
@@ -670,7 +672,9 @@ Tables : HERBS AND REMEDIES `CRB 097 l.7-19`, QUACK REMEDIES `CRB 097 l.25-29`, 
 
 ### Preuves
 
-Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`).
+Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`). L'un et l'autre ne servent que le Domaine du collège qui les a faits (`CRB 099 l.9`), dont les Arcane Spells font partie pour qui le pratique (`CRB 070 l.397`).
+
+> « They are counted as Lore Spells in all ways, meaning they get the Lore Attributes of Lore Spells » — `CRB 070 l.397`
 
 > « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
 

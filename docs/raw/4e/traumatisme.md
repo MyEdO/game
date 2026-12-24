@@ -630,6 +630,8 @@ Test de Résistance tous les **deux jours** sans nourriture.
 | 1er | −10 Force + −10 Endurance |
 | 2e+ | Toutes les autres Caractéristiques −10 + 1d10 Dégâts (ignorent PA ; minimum 1 PB) |
 
+**En-cas de taverne** (`TAV 16 l.89`) : ils tiennent la faim en échec un nombre de jours égal au Bonus d'Endurance, puis viennent les Tests ([Plats d'une taverne](economie.md#boissons-plats-et-lits-dune-taverne-tav)).
+
 **Sources RAW** : `LDB 18 l.337-343`.
 
 **Voir aussi** : Provisions / rations → [deplacement.md](deplacement.md#provisions-en-voyage) (consommation par jour), [maladies.md](maladies.md#provisions-et-privations-en-mer--eau-rations-faim-mdg) (eau, rations, faim en mer) ; [Guérison des PB](#10-guérison-des-points-de-blessure) (sans provisions : pas de récupération).

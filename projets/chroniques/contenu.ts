@@ -93,12 +93,12 @@ const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche'][
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
- *  de 120 km, huit heures de route par jour, un repli sous la moitié de son effectif, et le solde `contratMin` sous lequel
- *  elle laisse un contrat. Valeur d'adaptation
- *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959 */
+ *  de 120 km, huit heures de route par jour, un repli sous la moitié de son effectif, deux hommes pour trois en face au moins
+ *  pour attaquer, un défenseur derrière son enceinte comptant pour deux, et le solde `contratMin` sous lequel elle laisse un
+ *  contrat. Valeur d'adaptation MyEdO/game#7594, MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959 */
 const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[], contratMin?: number): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2, ...(contratMin === undefined ? {} : { contratMin }) },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, ...(contratMin === undefined ? {} : { contratMin }) },
 });
 
 /** Les buts par rôle : l'ordre défend et chasse, le répurgateur chasse et défend, la bande chasse, sévit et conquiert, le culte
@@ -114,14 +114,16 @@ const LIMIER = { servir: 1 } as const;
 /** Le solde sous lequel Brunner laisse un contrat, vingt couronnes, en sous de cuivre. DSLF 105 l.43 */
 const CONTRAT_DE_BRUNNER = 20 * 240;
 
-/** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, garnison de 5, répurgateurs de 4, harde
+/** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, troupe de l'armée de 5, répurgateurs de 4, harde
  *  de 6, bande de mutants de 4, bande de brigands de 5, équipage de pirates de 4, bande de gobelins de 6, cellule de culte
  *  de 4, chasseurs de primes à deux, Brunner seul (DSLF 105 l.21), chacun aux membres que la source de sa faction cite (`src/data/factions.json`) ; le
- *  recherché, seul, se terre, sans but. Valeur d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467 */
+ *  recherché, seul, se terre, sans but ; l'équipe du gang d'un héros, qui ne quitte pas sa
+ *  ville, ou de sa bande, à deux, vit de ses délits
+ *  (MyEdO/game#7728). Valeur d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier')),
   'patrouille-fluviale': profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')),
-  garnison: profil(GARDIEN, recrues(5, 'soldat')),
+  troupe: profil(GARDIEN, recrues(5, 'soldat')),
   repurgateurs: profil(TRAQUEUR, [...recrues(2, 'repurgateur'), ...recrues(2, 'soldat')]),
   harde: profil(PILLARD, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')]),
   mutants: profil(PILLARD, creatures(4, 'mutant')),
@@ -133,6 +135,8 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'chasseurs-de-primes': profil(LIMIER, creatures(2, 'chasseur-de-primes-dslf')),
   brunner: profil(LIMIER, creatures(1, 'brunner'), CONTRAT_DE_BRUNNER),
   recherche: profil({}, recrues(1, 'hors-la-loi')),
+  'equipe-de-gang': profil({ sevir: 1 }, creatures(2, 'racketteur-dslf')),
+  'equipe-de-bande': profil({ detrousser: 1.5, sevir: 1 }, creatures(2, 'hors-la-loi-dslf')),
 };
 
 /** Les rythmes de levée, en semaines du calendrier, par genre de profil : les pillards (`PILLARD`) chaque semaine, les gardiens et les
@@ -141,13 +145,14 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
 const RYTHME = { pillard: { semaines: 1 }, gardien: { semaines: 2 }, culte: { semaines: 3 } } as const;
 
 /** La levée de chaque faction qui a des compagnies de départ, sous le profil de celles-ci, au plafond de ses compagnies de
- *  départ plus une ; les chasseurs de primes chaque quinzaine, deux compagnies ; un recherché de plus chaque semaine, quatre
+ *  départ plus une ; l'armée, dont les hommes tiennent leurs places (`MapPlace.effectif`), en mobilise trois patrouilles au
+ *  plus (MyEdO/game#7672) ; les chasseurs de primes chaque quinzaine, deux compagnies ; un recherché de plus chaque semaine, quatre
  *  au plus, caché à l'entour d'un tableau d'annonces sous un mandat tiré (DSLF 104 l.67-90). Valeur d'adaptation
  *  MyEdO/game#5959, MyEdO/game#7467 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'service-imperial-des-patrouilleurs-routiers': { profil: 'patrouille-routiere', label: 'Levée de la patrouille routière', rythme: RYTHME.gardien, plafond: 6 },
   'patrouille-fluviale-imperiale': { profil: 'patrouille-fluviale', label: 'Levée de la patrouille fluviale', rythme: RYTHME.gardien, plafond: 5 },
-  'armee-reguliere-du-reikland': { profil: 'garnison', label: 'Levée de la garnison', rythme: RYTHME.gardien, plafond: 6 },
+  'armee-reguliere-du-reikland': { profil: 'troupe', label: 'Patrouille de l’armée', rythme: RYTHME.gardien, plafond: 3 },
   repurgateurs: { profil: 'repurgateurs', label: 'Levée des répurgateurs', rythme: RYTHME.gardien, plafond: 3 },
   'hommes-betes': { profil: 'harde', label: 'Levée de la harde', rythme: RYTHME.pillard, plafond: 6 },
   'mutants-hors-la-loi': { profil: 'mutants', label: 'Levée des mutants', rythme: RYTHME.pillard, plafond: 4 },
@@ -163,15 +168,21 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   },
 };
 
+/** L'équipe qu'envoie chaque repaire d'un héros. Valeur d'adaptation MyEdO/game#7728 */
+const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
+  gang: { poste: 'gros-bras', profil: 'equipe-de-gang', label: 'Gros bras du gang', faction: 'gangs-des-aventuriers', enVille: true },
+  'bande-de-hors-la-loi': { poste: 'hors-la-loi', profil: 'equipe-de-bande', label: 'Hommes de la bande', faction: 'bandes-des-aventuriers' },
+};
+
 /** Le tour d'un jour, la rencontre `rencontre` du plateau de chaque lieu (celui de sa nature : place de marché, quai ou
  *  venelle d'une ville, place, ferme ou orée d'un village, auberge, château, tour, forteresse naine, monastère, tombeau,
- *  cercle de pierres, col de montagne) et les levées (`LEVEES`) ; une rencontre de route se joue au plateau de son paysage
+ *  cercle de pierres, col de montagne), les levées (`LEVEES`) et les équipes des repaires (`EQUIPES`) ; une rencontre de route se joue au plateau de son paysage
  *  (`MapRoute.ambush` : route, campagne, forêt, collines, fleuve). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959,
  *  MyEdO/game#6082, MyEdO/game#6460 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, rencontres: 'jouees' };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, rencontres: 'jouees' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
- *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison, le plan du
+ *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56), le plan du
  *  soldat modifié et son livre ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   id: 'chroniques',
@@ -181,7 +192,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: {}, modifications: MODIFICATIONS, livre: LIVRE },
+  composition: { regles: { 'cout-de-la-guerre': true }, modifications: MODIFICATIONS, livre: LIVRE },
   tailleDuGroupe: 4,
   campagnes: [chroniques],
   scenarios: [],

@@ -1834,11 +1834,45 @@
     }
   },
   {
+    "id": "mer-meteo",
+    "type": "stakes",
+    "label": "Météo de la journée en mer",
+    "cascade": "voyage",
+    "template": "Le temps de la journée : les Précipitations pèsent sur les Tests du pont, la Température sur l'eau bue et l'Exposition, la Visibilité sur les Tests de vue, le vent sur la vitesse du navire.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-en-mer",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 106,
+      "note": "MDG 13 l.164-182 (tableau), l.246-272 (vents)"
+    }
+  },
+  {
+    "id": "fleuve-vent",
+    "type": "stakes",
+    "label": "Vent sur le fleuve",
+    "cascade": "voyage",
+    "template": "Le vent de la descente : sa force et sa direction pressent ou retardent le bateau, l'obligent à louvoyer ou le font dériver.",
+    "form": "descripteur",
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-41"
+    }
+  },
+  {
     "id": "mer-evenement-de-bord",
     "type": "stakes",
     "label": "Événement de bord",
     "cascade": "voyage",
-    "template": "Ce que le d100 décide pour la journée : l'événement de bord appliqué au navire — l'Humeur de Manann en est le modificateur — puis le délai de 1d10 jours avant le prochain.",
+    "template": "Ce que le d100 décide pour la journée : l'événement de bord appliqué au navire. L'Humeur de Manann en est le modificateur.",
     "form": "descripteur",
     "rule": {
       "id": "evenements-de-bord",
@@ -1848,6 +1882,23 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 15 l.89 (règle) ; tableau l.132-189"
+    }
+  },
+  {
+    "id": "mer-evenement-de-port",
+    "type": "stakes",
+    "label": "Événement de port",
+    "cascade": "voyage",
+    "template": "Ce que l'escale réserve au navire, dans les 2d10 heures après l'accostage. L'Humeur de Manann décale le tirage de 1.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-de-port",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 130,
+      "note": "MDG 15 l.129 (règle) ; tableau l.239-263"
     }
   },
   {
@@ -1987,6 +2038,23 @@
     }
   },
   {
+    "id": "desengagement-poursuivre",
+    "type": "stakes",
+    "label": "Désengagement — poursuivre",
+    "cascade": "flux",
+    "template": "Réussite : vous quittez tous vos autres adversaires et faites un Mouvement vers celui qui s’est désengagé. Échec : vous restez sur place.",
+    "form": "descripteur",
+    "rule": {
+      "id": "desengagement",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 124,
+      "note": "CRB 021 l.510"
+    }
+  },
+  {
     "id": "desengagement-fuir",
     "type": "stakes",
     "label": "Désengagement — Fuite",
@@ -2018,6 +2086,23 @@
       "book": "livre-de-base",
       "page": 297,
       "note": "LDB 62 l.176"
+    }
+  },
+  {
+    "id": "sort-de-contact-test",
+    "type": "stakes",
+    "label": "Toucher la cible d’un Sort",
+    "cascade": "flux",
+    "template": "Test pour toucher la cible du Sort : touchée, elle le subit ; manquée, le Sort est dépensé sans l’atteindre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "sort-de-contact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 236,
+      "note": "LDB 46 l.105"
     }
   },
   {
@@ -2344,66 +2429,6 @@
     }
   },
   {
-    "id": "contact-du-sort-test",
-    "type": "stakes",
-    "label": "Toucher la cible d’un sort",
-    "cascade": "flux",
-    "template": "Test opposé Corps à corps (Bagarre) contre Corps à corps ou Esquive — réussi : le sort touche la cible ; raté : elle n’en subit rien.",
-    "form": "descripteur",
-    "rule": {
-      "id": "incantation",
-      "type": "regle"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 236,
-      "note": "LDB 46 l.103-105"
-    },
-    "variants": [
-      {
-        "when": {
-          "coeur": "5e"
-        },
-        "template": "Test opposé Corps à corps (Bagarre) ou Escamotage contre Corps à corps ou Esquive — réussi : le sort touche la cible ; raté : elle n’en subit rien.",
-        "form": "descripteur",
-        "source": {
-          "book": "core-rulebook-5e",
-          "page": 235,
-          "note": "CRB 070 l.35"
-        }
-      }
-    ]
-  },
-  {
-    "id": "contact-du-sort-defense",
-    "type": "stakes",
-    "label": "Éviter le contact d’un sort",
-    "cascade": "flux",
-    "template": "Test opposé Corps à corps ou Esquive contre le Test de contact du lanceur — réussi : le sort ne touche pas ; raté : la cible en subit les effets.",
-    "form": "descripteur",
-    "rule": {
-      "id": "incantation",
-      "type": "regle"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 236,
-      "note": "LDB 46 l.103-105"
-    },
-    "variants": [
-      {
-        "when": {
-          "coeur": "5e"
-        },
-        "source": {
-          "book": "core-rulebook-5e",
-          "page": 235,
-          "note": "CRB 070 l.35"
-        }
-      }
-    ]
-  },
-  {
     "id": "impact-differe-test",
     "type": "stakes",
     "label": "Guider l’impact d’un sort",
@@ -2550,6 +2575,74 @@
       "book": "livre-de-base",
       "page": 128,
       "note": "LDB 10 l.336"
+    }
+  },
+  {
+    "id": "essayage-d-armure",
+    "type": "stakes",
+    "label": "Essayage d’une armure",
+    "cascade": "flux",
+    "template": "L’armure va, gêne ou ne va pas. Mal ajustée, elle pèse tout son Encombrement même portée. Un seul essai par héros.",
+    "form": "descripteur",
+    "rule": {
+      "id": "armure-recuperee",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.11-33"
+    }
+  },
+  {
+    "id": "usure-d-armure",
+    "type": "stakes",
+    "label": "Usure d’une armure",
+    "cascade": "flux",
+    "template": "La pièce perd son Point d’Armure, y résiste, ou voit son mécanisme d’ouverture se bloquer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "degats-de-l-armet",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.21-28"
+    }
+  },
+  {
+    "id": "deblocage-du-mecanisme",
+    "type": "stakes",
+    "label": "Déblocage d’un mécanisme",
+    "cascade": "flux",
+    "template": "Réussite : le mécanisme est réparé et la pièce s’ôte de nouveau. Échec : il reste bloqué. L’essai prend une heure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "degats-de-l-armet",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.28"
+    }
+  },
+  {
+    "id": "reparation-d-armure",
+    "type": "stakes",
+    "label": "Réparation ou ajustement d’une armure",
+    "cascade": "flux",
+    "template": "Chaque Test prend une heure et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible ou à l’arrêt, chaque tranche entière du DR que demande 1 PA en paie un : rendu à l’armure abîmée, ou gagné sur l’ajustement d’une armure mal ajustée. Les heures passées comptent, même sans PA.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-une-armure-par-le-metier",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 35,
+      "note": "ADE3 24 l.17-24"
     }
   },
   {
@@ -2769,6 +2862,23 @@
     }
   },
   {
+    "id": "travail-bacle",
+    "type": "stakes",
+    "label": "Travail bâclé",
+    "cascade": "combat",
+    "template": "Échec : l’employé bâcle son travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "commandement",
+      "type": "skill"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 116,
+      "note": "AA 09 l.467"
+    }
+  },
+  {
     "id": "combat-deroute",
     "type": "stakes",
     "label": "Déroute",
@@ -2914,7 +3024,7 @@
     "type": "stakes",
     "label": "Manche de poursuite",
     "cascade": "combat",
-    "template": "Test de Mouvement de la manche : les DR des deux camps se comparent et l’écart bouge la Distance ({distance}/{evasion}). À 0 ou moins, les poursuivants rattrapent ; à {evasion}, la proie est perdue.",
+    "template": "Test de la manche : les DR des deux camps se comparent et l’écart bouge la Distance ({distance}/{evasion}). À 0 ou moins, les poursuivants rattrapent ; à {evasion}, la proie est perdue.",
     "form": "descripteur",
     "rule": {
       "id": "poursuite",
@@ -2924,6 +3034,40 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.90-94"
+    }
+  },
+  {
+    "id": "poursuite-course",
+    "type": "stakes",
+    "label": "Round de poursuite",
+    "cascade": "combat",
+    "template": "Le DR dit les points de Distance que chacun parcourt ce Round. À {evasion} points de tout poursuivant, un poursuivi échappe ; le plus proche en est à {distance}.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 128,
+      "note": "AA 10 l.310-346"
+    }
+  },
+  {
+    "id": "poursuite-negocier",
+    "type": "stakes",
+    "label": "Négocier un Obstacle",
+    "cascade": "combat",
+    "template": "{obstacle} barre la route : réussi, le coureur passe ; raté, il en subit les suites.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 130,
+      "note": "AA 10 l.359-363"
     }
   },
   {
@@ -3148,6 +3292,23 @@
     }
   },
   {
+    "id": "vents-tourbillonnants-table",
+    "type": "stakes",
+    "label": "Force des Vents",
+    "cascade": "combat",
+    "template": "Un d10 sur le tableau des Vents Tourbillonnants : la ligne tirée donne le modificateur du Test d’Incantation.",
+    "form": "descripteur",
+    "rule": {
+      "id": "vents-tourbillonnants",
+      "type": "quality"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.181 ; LDB 46 l.183-190"
+    }
+  },
+  {
     "id": "incantation-imparfaite-table",
     "type": "stakes",
     "label": "Incantation Imparfaite",
@@ -3332,6 +3493,23 @@
       "book": "deft-steps-light-fingers",
       "page": 53,
       "note": "DSLF 053 l.9"
+    }
+  },
+  {
+    "id": "interlude-humeur-des-nains",
+    "type": "stakes",
+    "label": "Humeur des Nains",
+    "cascade": "combat",
+    "template": "L’humeur des Nains du lieu : elle pèse sur vos Tests envers eux jusqu’à la fin de la prochaine aventure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "humeur-des-nains",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 74,
+      "note": "LSS 48 l.39-48"
     }
   },
   {
@@ -3735,6 +3913,57 @@
     }
   },
   {
+    "id": "bataille-ouverture",
+    "type": "stakes",
+    "label": "Scènes du Round",
+    "cascade": "combat",
+    "template": "Le dé désigne la première Scène présentée ce Round ; les suivantes viennent dans l’ordre de la liste.",
+    "form": "descripteur",
+    "rule": {
+      "id": "configuration-du-terrain-de-bataille",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.128"
+    }
+  },
+  {
+    "id": "bataille-puissance",
+    "type": "stakes",
+    "label": "Test spectaculaire de Puissance",
+    "cascade": "combat",
+    "template": "Chaque armée retire à l’autre 10 + son DR de Puissance, 5 au moins.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-spectaculaire-de-puissance",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.120"
+    }
+  },
+  {
+    "id": "bataille-alea",
+    "type": "stakes",
+    "label": "Facteur environnemental",
+    "cascade": "combat",
+    "template": "Le facteur qui pèse sur ce Round de bataille.",
+    "form": "descripteur",
+    "rule": {
+      "id": "facteurs-environnementaux",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.309-322"
+    }
+  },
+  {
     "id": "bataille-preparation",
     "type": "stakes",
     "label": "Préparation de la bataille",
@@ -3910,6 +4139,91 @@
     }
   },
   {
+    "id": "contrebande-recherche",
+    "type": "stakes",
+    "label": "Recherche de contrebande à la halle",
+    "cascade": "combat",
+    "template": "Réussite : le groupe approche le milieu, qui peut avoir une cargaison à vendre sous le manteau. Échec : personne ne parle. Le groupe ne cherche qu’une fois par jour en un lieu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ragot",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 138,
+      "note": "Salzenmund 71 l.13, l.43"
+    }
+  },
+  {
+    "id": "contrebande-rumeur",
+    "type": "stakes",
+    "label": "Rumeur du milieu",
+    "cascade": "combat",
+    "template": "Réussite : une rumeur du milieu, qui désigne un acheteur ou une cargaison en un autre lieu. Échec : aucune rumeur.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ragot",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 140,
+      "note": "Salzenmund 71 l.98"
+    }
+  },
+  {
+    "id": "contrebande-achat-marchandage",
+    "type": "stakes",
+    "label": "Marchandage d’achat de contrebande",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre le vendeur. Vous l’emportez : {gagne} % sur le prix demandé. Il l’emporte : {perdu} %.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.81"
+    }
+  },
+  {
+    "id": "contrebande-vente-marchandage",
+    "type": "stakes",
+    "label": "Marchandage de vente de contrebande",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre l’acheteur. Vous l’emportez : {gagne} % sur l’offre, {gagneNegociateur} % avec le Talent Négociateur. Il l’emporte : {perdu} %, {perduNegociateur} % avec ce Talent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.59"
+    }
+  },
+  {
+    "id": "contrebande-charme",
+    "type": "stakes",
+    "label": "Charmer l’acheteur de contrebande",
+    "cascade": "combat",
+    "template": "Réussite : +{dr} DR au Marchandage qui suit. Échec : −{dr} DR.",
+    "form": "descripteur",
+    "rule": {
+      "id": "charme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.59"
+    }
+  },
+  {
     "id": "port-vente-ragot",
     "type": "stakes",
     "label": "Recherche d’un acheteur au port",
@@ -3989,6 +4303,20 @@
     }
   },
   {
+    "id": "tirage-de-generateur",
+    "type": "stakes",
+    "label": "Tirage d’un générateur",
+    "cascade": "flux",
+    "template": "Un jet sur la table d’une étape : la rangée atteinte dit ce que le tirage retient.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 144,
+      "note": "EDO 11 l.17-21"
+    }
+  },
+  {
     "id": "variante-de-carriere",
     "type": "stakes",
     "label": "Jet optionnel de la carrière",
@@ -4000,6 +4328,20 @@
       "book": "aux-armes",
       "page": 9,
       "note": "AA 02 l.109-113"
+    }
+  },
+  {
+    "id": "talent-aleatoire",
+    "type": "stakes",
+    "label": "Tableau des Talents aléatoires",
+    "cascade": "flux",
+    "template": "Un jet sur le Tableau des Talents aléatoires : la rangée atteinte est le Talent tiré.",
+    "form": "descripteur",
+    "entryCategory": "talents",
+    "source": {
+      "book": "livre-de-base",
+      "page": 36,
+      "note": "LDB 05 l.484, l.514-531"
     }
   },
   {
@@ -4087,6 +4429,244 @@
     }
   },
   {
+    "id": "combat-integrite",
+    "type": "stakes",
+    "label": "Ébranler le lieu",
+    "cascade": "combat",
+    "template": "L’instabilité du lieu s’ajoute au dé. Plus le total est haut, plus le lieu souffre : fissures, éboulement, effondrement.",
+    "form": "descripteur",
+    "rule": {
+      "id": "souterrain",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 59,
+      "note": "LSS 38 l.86-118"
+    }
+  },
+  {
+    "id": "combat-degagement",
+    "type": "stakes",
+    "label": "Se dégager des décombres",
+    "cascade": "combat",
+    "template": "Les DR de tous s’ajoutent. À {drCible} DR, les ensevelis creusent une sortie. En dessous, l’air manque et ils suffoquent, sauf Point de Destin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "souterrain",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 59,
+      "note": "LSS 38 l.104-106"
+    }
+  },
+  {
+    "id": "etape-peripetie",
+    "type": "stakes",
+    "label": "Rencontre de l’Étape — le dé",
+    "cascade": "voyage",
+    "template": "Sur un résultat de {seuil}, une rencontre survient et se tire sur la table de l’Étape ; sinon, rien à cette Étape.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.5"
+    }
+  },
+  {
+    "id": "etape-tunnel-delabre",
+    "type": "stakes",
+    "label": "Tunnel délabré — traverser",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage passe sans rien ébranler. Échec : il reçoit un État Exténué, ou il ébranle le tunnel, qui risque de s’effondrer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-etape",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 54,
+      "note": "LSS 35 l.65"
+    }
+  },
+  {
+    "id": "etape-tunnel-occupe",
+    "type": "stakes",
+    "label": "Tunnel occupé — passer sans bruit",
+    "cascade": "voyage",
+    "template": "Réussi par chaque Personnage : le groupe passe inaperçu. Un seul échec : les occupants le prennent en chasse, d’autant plus loin que plus de Personnages ont réussi.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-etape",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 54,
+      "note": "LSS 35 l.75-77"
+    }
+  },
+  {
+    "id": "etape-rencontre-passage-bouche",
+    "type": "stakes",
+    "label": "Passage bouché — le dégager",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage dégage sa part. Échec : il s’épuise et reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.14"
+    }
+  },
+  {
+    "id": "etape-rencontre-danger-tapi",
+    "type": "stakes",
+    "label": "Danger tapi — esquiver",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage évite l’attaque. Échec : il reçoit 8 Dégâts à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.15"
+    }
+  },
+  {
+    "id": "etape-rencontre-marche-penible",
+    "type": "stakes",
+    "label": "Marche pénible — tenir l’allure",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage suit le rythme. Échec : il reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.16"
+    }
+  },
+  {
+    "id": "etape-rencontre-sens-perdu",
+    "type": "stakes",
+    "label": "Sens perdu — garder le cap",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe garde son cap. Échec : le voyage dure une Étape de plus.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.17"
+    }
+  },
+  {
+    "id": "etape-rencontre-terre-empoisonnee",
+    "type": "stakes",
+    "label": "Terre empoisonnée — ne pas s’intoxiquer",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage ne souffre de rien. Échec : il perd 1 Blessure, +1 par DR négatif.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.18"
+    }
+  },
+  {
+    "id": "etape-rencontre-gouffre-beant",
+    "type": "stakes",
+    "label": "Gouffre béant — le franchir",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage passe sans encombre. Échec : il passe, mais perd son bien le plus précieux.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.19"
+    }
+  },
+  {
+    "id": "etape-rencontre-detour-possible",
+    "type": "stakes",
+    "label": "Détour possible — trouver le filon",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe découvre des minéraux de valeur. Échec : le détour ne donne rien.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.20"
+    }
+  },
+  {
+    "id": "etape-rencontre-vestiges",
+    "type": "stakes",
+    "label": "Vestiges — repérer le butin",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe trouve des objets de valeur. Échec : rien ne vaut d’être emporté.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.21"
+    }
+  },
+  {
+    "id": "etape-rencontre-raccourci",
+    "type": "stakes",
+    "label": "Raccourci — en profiter",
+    "cascade": "voyage",
+    "template": "Réussi : le voyage dure une Étape de moins, s’il en reste une. Échec : le groupe garde sa route.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.22"
+    }
+  },
+  {
     "id": "reaction-de-l-idole",
     "type": "stakes",
     "label": "Réaction de l’idole sauvage",
@@ -4098,6 +4678,54 @@
       "book": "lords-of-stone-and-steel",
       "page": 87,
       "note": "LSS 55 l.49"
+    }
+  },
+  {
+    "id": "particularites-et-maledictions",
+    "type": "stakes",
+    "label": "Particularités et Malédictions",
+    "cascade": "combat",
+    "template": "Un d100 sur le Tableau des Particularités et Malédictions : ce que l’artefact garde de sa création.",
+    "form": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.152-183"
+    }
+  },
+  {
+    "id": "seance-d-artefact",
+    "type": "stakes",
+    "label": "Séance de création",
+    "cascade": "combat",
+    "template": "Le DR le plus faible du Savoir et du Métier s’ajoute au total de l’ouvrage ; à la cible atteinte, l’objet est prêt.",
+    "form": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.98"
+    }
+  },
+  {
+    "id": "invocations-sans-nom",
+    "type": "stakes",
+    "label": "Invocations sans nom",
+    "cascade": "combat",
+    "template": "Un d10, plus le DR du Test de Calme, sur la table des invocations sans nom : l’entité qui répond.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.433"
     }
   }
 ]

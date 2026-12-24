@@ -7,9 +7,11 @@ import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut'
 import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/social';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { ligneDuHeros, premierNiveau, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
+import { ligneDuHeros, premierNiveau, type NiveauDeCarriere, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
 import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique';
+import { qualitesQuiServent } from './pieceDArmure';
 import type { ActiveEffect, Combatant, EffectSource } from './types';
+import type { IdDeRegion } from '../lib/idDeLieu';
 import { valeurSansTirage } from './formule';
 import { groupMatch } from './groups';
 import { effetsAgissants } from './suspension';
@@ -24,13 +26,21 @@ export interface PorteurDeStatut extends PorteurDeNiveaux {
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
 const STATUT_SANS_CARRIERE: Status = { tier: 'bronze', standing: 1 };
 
-/** Statut TENU : celui de l'entrée que sa ligne (`ligneDuHeros`) porte à son niveau, au premier pour un niveau plus bas, brique d'`actorStatus`. LDB 08 l.9 */
+/** Statut TENU : celui du Niveau de sa Carrière (`niveauTenu`), brique d'`actorStatus`. LDB 08 l.9 */
 export function statutTenu(c: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): Status {
+  return niveauTenu(c, cat)?.status ?? STATUT_SANS_CARRIERE;
+}
+
+/** L'entrée que la ligne de `c` (`ligneDuHeros`) porte à son niveau, la dernière prise de ce rang, au plus proche
+ *  si elle ne l'atteint pas ou commence plus haut ; `undefined` sans Carrière connue. LDB 08 l.9 */
+const niveauTenu = (c: PorteurDeStatut, cat: Catalogue): NiveauDeCarriere | undefined => {
   const levels = entreeDe('careers', c.career, cat) ? ligneDuHeros(c, c.career!, cat) : [];
   const rang = Math.max(levels[0]?.level ?? 1, c.careerLevel ?? 1);
-  const lvl = levels.find((l) => l.level === rang);
-  return lvl ? lvl.status : STATUT_SANS_CARRIERE;
-}
+  return levels.reduce<NiveauDeCarriere | undefined>((tenu, l) => (l.level <= rang && (!tenu || l.level > tenu.level) ? l : tenu), undefined);
+};
+
+/** Les Standings d'un Échelon. LDB 08 l.9 */
+const STANDINGS_PAR_ECHELON = 5;
 
 /** Le Statut `statut` décalé de `delta` Points de Standing ; vers le haut, sans changement d'Échelon.
  *  LDB 08 l.9, l.101 */
@@ -42,7 +52,7 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
     const rang = ECHELONS_DE_STATUT.indexOf(tier);
     if (standing === 0 && rang > 0) {
       tier = ECHELONS_DE_STATUT[rang - 1];
-      standing = 5;
+      standing = STANDINGS_PAR_ECHELON;
     }
   }
   return { tier, standing };
@@ -66,6 +76,33 @@ export function statutAuTest(c: Combatant, competence: string, cat: Catalogue = 
   const releve = effetsAgissants(c).flatMap((e) => e.passive ?? []).reduce((n, o) => (o.op === 'statutAuxTests' && o.competences.some((x) => x === competence) ? n + o.echelons : n), 0);
   return { tier: ECHELONS_DE_STATUT[Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(tier) + releve)], standing };
 }
+
+/** Le sens où une Activité change le Statut d'un héros. DSLF 040 l.37 */
+export type SensDuStatut = 'relever' | 'rabaisser';
+
+/** Les instances des Talents de `c` qui lui prêtent une identité (`TalentData.identite`). LDB 10 l.570 */
+const talentsDIdentite = (c: Pick<Combatant, 'talents'>, cat: Catalogue) => c.talents.filter((x) => entreeDe('talents', x.talentId, cat)?.identite);
+
+/** Les identités qu'un Talent de `c` lui prête (`TalentData.identite`), à l'interlude seulement sous `interlude` : la Carrière
+ *  de sa spécialisation, au Niveau que `c` tient dans la sienne (valeur maison). LDB 10 l.570 ; CRB 021 l.574-576 */
+export const identitesDuTalent = (c: Pick<Combatant, 'talents' | 'careerLevel'>, cat: Catalogue, interlude = false): NiveauDeCarriere[] =>
+  talentsDIdentite(c, cat).filter((x) => !interlude || entreeDe('talents', x.talentId, cat)?.identite === 'interlude').flatMap((x) => niveauTenu({ career: x.spec, careerLevel: c.careerLevel }, cat) ?? []);
+
+/** Les Statuts d'emprunt que `c` peut compter à un Test social dans la région de lignée `ici` : ceux de ses identités
+ *  établies là (op `identiteDEmprunt`), partout s'il en a le Talent, et ceux que ce Talent lui prête (`identitesDuTalent`).
+ *  LDB 10 l.568-570 ; DSLF 040 l.29 */
+export function identitesDEmprunt(c: Pick<Combatant, 'activeEffects' | 'talents' | 'careerLevel'>, ici: readonly IdDeRegion[], cat: Catalogue): Status[] {
+  const partout = talentsDIdentite(c, cat).length > 0;
+  return [
+    ...identitesDuTalent(c, cat).map((n) => n.status),
+    ...effetsAgissants(c).flatMap(({ identite }) => (identite && (partout || (identite.region === undefined ? !ici.length : ici.includes(identite.region))) ? [identite.statut] : [])),
+  ];
+}
+
+/** Le rang du Statut `s` sur l'échelle de tous les Standings, Échelon après Échelon (`decalerLeStatut`). LDB 08 l.9, l.101 */
+const rangDeStatut = (s: Status): number => ECHELONS_DE_STATUT.indexOf(s.tier) * STANDINGS_PAR_ECHELON + s.standing;
+/** Les Standings qui séparent `sien` de `vise`, plus haut ; 0 s'il ne l'est pas. DSLF 040 l.29 */
+export const standingsAGravir = (sien: Status, vise: Status): number => Math.max(0, rangDeStatut(vise) - rangDeStatut(sien));
 
 /** Source des Standings perdus aux devoirs du rang (`perdreUnStanding`). CRB 048 l.19 */
 export const CHARGES_DU_POUVOIR: EffectSource = { kind: 'regle', id: 'charges-du-pouvoir' };
@@ -113,6 +150,17 @@ export const ecartDeStatuts = (mesure: EcartDeStatut, de: Status, avec: Status):
 /** LDB 08 l.9-11. */
 export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;
+}
+
+/** Le Statut que l'interlocuteur de Statut `sien` prête à `c` à un Test de `competence` : celui de `c` à ce Test
+ *  (`statutAuTest`, devant le public `devant`), ou un Échelon au-dessus de `sien` quand un objet qui sert `c` le lui vaut et
+ *  qu'il y gagne. ADE II 04 l.269 */
+export function statutPourLInterlocuteur(c: Combatant, competence: string, sien: Status, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): Status {
+  const propre = statutAuTest(c, competence, cat, devant);
+  if (!c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)))) return propre;
+  const rang = Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(sien.tier) + 1);
+  const prete = { tier: ECHELONS_DE_STATUT[rang], standing: propre.standing };
+  return statusMeets(propre, prete) ? propre : prete;
 }
 
 /** Le plus haut de `statut` et de `plancher` : le Statut auquel se comptent des gains, ou celui qu'un public reconnaît. PUR.

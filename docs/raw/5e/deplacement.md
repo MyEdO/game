@@ -494,6 +494,8 @@ Un objet approprié donne aussi l'Advantage, comme une corde à un Test de Climb
 
 **Talents** qui servent une poursuite, au champ `combat.poursuite` de `src/data/talents.json` : Claquer le fouet (`CRB 021 l.161`), Fuite ! (`l.278`), Impitoyable (`l.510`), Cavalier émérite (`l.538`), Bon marcheur (`l.628`) et Nageur endurant (`l.656`).
 
+**Bon marcheur, hors d'une poursuite** : « You ignore all movement penalties when crossing over or through a specified terrain » (`CRB 021 l.628`). Le cœur 5e ne chiffre aucune pénalité de déplacement d'un terrain nommé : la moitié de l'allure est celle des échelles (`CRB 032 l.13`) et de la nage (`CRB 032 l.47`), le terrain accidenté demande un Test au cavalier d'une monture ombrageuse (`CRB 032 l.53`), le -1 SL du terrain difficile est un malus d'attaque (`CRB 036 l.167`), et le voyage laisse l'effet du terrain sans nombre (`CRB 076 l.177`). La phrase n'a donc rien à lever en jeu.
+
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementpursuits-les-poursuites)
 
 ## Camping — dormir dehors

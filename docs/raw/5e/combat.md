@@ -483,6 +483,17 @@ Engaged, tu as **deux options** pour quitter le combat (`CRB 035 l.45`) :
 
 Autres voies de sortie : le Talent *Drilled* permet aux alliés de se désengager librement d'un adversaire avec qui son porteur est aussi Engaged (`CRB 021 l.228`) ; le Talent *Shieldsman* permet, une fois par Round, de perdre le Momentum pour renoncer aux dégâts d'un Opposed Melee Test gagné et repousser l'adversaire de 2 yards, qui n'est alors plus Engaged (`CRB 021 l.592`) — aire `talents` ; une créature plus grande n'a pas besoin de se désengager de combattants plus petits (`CRB 115 l.238`) (aire `bestiaire`, Trait *Size*).
 
+Deux Talents réagissent au Désengagement réussi :
+
+> « If you Disengage from combat, you may immediately make an extra Move to sprint away from your opponent. » — `CRB 021 l.278`, *Flee!*
+
+> « If an opponent Disengages from you, you can attempt a **Challenging (+0 SL) Athletics**, **Drive**, or **Ride** Test after their Turn ends. A success provides an extra Move to chase after them and lets you freely Disengage from all other opponents to do so. » — `CRB 021 l.510`, *Relentless*
+
+**Arbitrages maison** (révisables, #7376) :
+
+- *Flee!* : le Move de plus est un Mouvement entier, à part de celui du Turn, versé par le Momentum, par le Test réussi et par la retraite couverte de *Drilled*. Ses pas ne rapprochent pas de l'adversaire quitté. Il ne sert ni à la Charge ni au Sprint.
+- *Relentless* : seul un Désengagement ouvre la poursuite ; *Fleeing*, l'écart de *Step Aside* (`CRB 021 l.616`) et le départ d'une créature plus grande (`CRB 115 l.238`) n'en sont pas un. Le Move ne prend rien au prochain Turn du porteur, le mène au contact de l'adversaire parti, sinon au plus près, et n'est pas offert quand aucune case ne l'en rapproche. Un porteur *Surrounded* poursuit : le Désengagement libre du Talent passe avant l'interdit général (`CRB 035 l.49`). Un porteur sans Mouvement ou *Broken* ne poursuit pas. En selle, le Test est celui de *Ride*.
+
 ### Fleeing — la fuite
 
 Si tu ne peux pas t'échapper autrement, tu peux **Fuir en guise de Move**. La fuite est souvent **involontaire** — causée par *Terror* (aire `psychologie`, `CRB 041 l.41-45`) ou la magie — ou peut être la seule option si l'on ne peut pas se désengager. On peut fuir **même Surrounded**, en se jetant sur les lames ennemies (`CRB 035 l.55`). La Condition *Broken* impose de fuir avec le Move et de sprinter avec l'Action (aire `etats`, `CRB 042 l.67`).
@@ -515,6 +526,7 @@ L'attaque gratuite du Fleeing se paie en perdant le Momentum (`CRB 035 l.57`), e
 - `CRB 086 l.42-43` — Reach Very Long / Massive : 4 / 6 yards au lieu de 2 par défaut (aire `equipement`)
 - `CRB 036 l.239`, `CRB 036 l.243` — Charge montée
 - `CRB 021 l.228`, `CRB 021 l.592` — *Drilled*, *Shieldsman* (aire `talents`)
+- `CRB 021 l.278`, `CRB 021 l.510` — *Flee!*, *Relentless* : le Move de plus du Désengagement et sa poursuite
 - `CRB 115 l.238` — *Size* : pas de Disengage face à plus petit (aire `bestiaire`)
 - `CRB 042 l.67` — *Broken* : fuir avec le Move et sprinter avec l'Action (aire `etats`)
 - `CRB 032 l.79-126` — **Pursuits** (aire `deplacement`)
@@ -1686,7 +1698,7 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 - le Sprint monté est une Free Action (`CRB 036 l.239`) : sa distance s'ajoute au Move sans l'entamer, elle se court avant ou après l'Action, et la Charge reste ouverte tant que le Move est intact (#6790) ;
 - **un seul Sprint monté par Turn** : le livre ne borne pas les Free Actions et s'en remet au bon sens (`CRB 034 l.39`). Donnée : `src/data/actions.json › course`, champ `coutDuCavalier` (#6790).
 
-**Dépendances** : toucher le cavalier (`CRB 036 l.241`) suppose le Test opposé de toucher (`CRB 070 l.35`), qui n'existe pas au code ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715.
+**Dépendances** : toucher le cavalier (`CRB 036 l.241`) passe par le Test opposé de toucher (`CRB 070 l.35`, règle `sort-de-contact`), qui lit le même Disadvantage ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715.
 
 **Sources RAW** :
 - `CRB 036 l.237` — le combat monté suit les règles ordinaires, plus les ajouts

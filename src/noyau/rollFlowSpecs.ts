@@ -46,6 +46,7 @@ import type {
   BatchParticipant,
 } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
+import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
 import type { PendingActivity } from './interludeFlow';
 import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -84,6 +85,7 @@ import { d100 } from '../engine/dice';
 import { seaMagicContext, touchActors } from './combatOrParty';
 import { magieDuLieu } from './magieDuLieu';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
+import { arreterLeTestEtendu } from './testsDeScene';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import {
@@ -111,8 +113,8 @@ import {
 } from './combatManeuvers';
 import { bus, EVT } from './bus';
 import { campSpend, rendreLAttaqueAchetee } from './combat/advantagePool';
+import { vientDeFace } from './planDeNavire';
 import { ACROBATIES, testeDuDesengagement } from './combat/desengagement';
-import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import {
   REDERIVATIONS,
@@ -135,7 +137,8 @@ import {
   porteeDuTir,
 } from '../engine/combat';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
-import { lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
+import { lignesDuTestALObjet, lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
+import { groupesDesPresents } from './personneChoisie';
 import {
   clampTarget,
   rollTest,
@@ -168,14 +171,14 @@ import {
   type Verdict,
   auDRRequis,
   issueAgregee,
-  reussiteForcee,
   cibleDe,
   contexteDuJet,
   drCompte, sommeDesDRComptes,
+  verdictNaturel,
 } from '../engine/tests';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
-import { rollCrewRole, forceCrewRole, issueDuRole } from './shipManeuver';
+import { rollCrewRole, forceCrewRole } from './shipManeuver';
 import {
   deDEtape,
   poserLeDeDEtape,
@@ -200,21 +203,29 @@ import {
   sortirDeLHote,
   annulerLEtapeCourante,
 } from './cascade';
+import type { IssueDuDe } from '../engine/reverseToken';
+import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import { designeDuSujet, designeGaranti, malusDeLaLigne, malusDeLaLigneDeCombat, rollLine, type RollLineParts } from './ligneDeJet';
 import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
 import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
-import { testValue, skillBaseValue, type TestDesigne } from '../engine/skills';
+import {
+  testValue,
+  skillBaseValue,
+  type TestDesigne,
+  sujetEmploye,
+} from '../engine/skills';
 import { candidatsDeLEtape } from './rollSeam';
 import {
-  resolveFocus,
   resolveMagicMissile,
   resolveCasting,
   rederiveCastSL,
+  testDuLancement,
   withCastTestDRMods,
   castTestDRModsInconditionnels,
   castTestOf,
   castTestTarget,
+  castAfterCrit,
   castInfoIsPrayer,
   incantationCritique,
   reserveAuDr,
@@ -224,21 +235,31 @@ import {
   castInfo,
   type CastResult,
 } from '../engine/magic';
-import { refusDeDecisionDeGroupe } from './netOwnership';
+import { aiDriven, refusDeDecisionDeGroupe } from './netOwnership';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { blessuresContreDREnAttente } from './reglagesDIncantation';
+import { payerLUsage } from './consumableFlow';
 import { estOperation, roundSansTest, soinAEngager, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
-import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
+import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
-import { ev, prolonger } from './combatLog';
-import { chancesDuJet, drDeReussiteDuTest, porteurDuJet, seuilDuJet } from './soldeDuJet';
+import { ev, journaliser, prolonger } from './combatLog';
+import {
+  chancesDuJet,
+  seuilDuJet,
+} from './soldeDuJet';
+import type { EntreeDuJournal } from '../engine/journal';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
  *  La Difficulté VOYAGE avec le résultat d'origine (`frozenDifficulty`) : ce re-jet n'a plus le
  *  contexte (distance, env, flanc/dos) qui l'a composée, et dépenser un point ne la change pas. */
-export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene | null, attacker: Combatant, target: Combatant, p: PendingAttack, atk2: TestResult, combatants: Combatant[] | undefined, cat: Catalogue): AttackResult {
+export function rederiveAttack(resolveTrapping: TrappingResolver, s: Pick<Jeu, 'scene' | 'battle' | 'facing'>, attacker: Combatant, target: Combatant, p: PendingAttack, atk2: TestResult, cat: Catalogue): AttackResult {
+  const { scene } = s;
+  const combatants = s.battle?.combatants;
+  const deFace = vientDeFace(s, attacker, target);
   // L'arme FIGÉE au jet prime : `Combatant.weapons` ne porte que le loadout ACTIF, donc un uid seul
   // peut être introuvable et rendre la main à l'auto-choix (un tir au contact redeviendrait une frappe).
   const weapon = p.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, p.weaponUid, combatants, p.harpoonRopeCut, undefined, cat);
@@ -265,11 +286,11 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
     const sub = dd.substituteSkillId ? { base: dd.base, label: dd.label, skillId: dd.substituteSkillId } : undefined;
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
-      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
+      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, deFace }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
       : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
   }
   return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
-    { fige: r.critLocation, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
+    { fige: r.critLocation, deFace, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
 }
 
 /** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon la main principale (`defaultParryWeapon`). Lue par le jet et par sa fenêtre,
@@ -282,15 +303,15 @@ export function parryWeaponOf(defender: Combatant, p: Pick<PendingDefense, 'parr
  *  `p.distanceTiles` alimente le breakdown Projectiles. `parryWeaponOf` fournit l'arme de parade, `p.defenseEnv` les
  *  lignes de contexte figées à l'ouverture.
  *  LDB 14 l.40, LDB 14 l.44, LDB 62 l.296 */
-function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense, def: TestResult): AttackResult {
+function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense, def: TestResult): AttackResult {
   const metresPerTile = sceneMetresPerTile(s.scene);
   const binome = bouclierDuBinomeEnJeu(s, defender, catalogueDu(s));
   const cat = catalogueDu(s);
   const sub = defenseSubOf(defender, p, cat);
   const parry = parryWeaponOf(defender, p, cat);
   const atk = forcedOpposedAtk(p, def);
-  // LDB 18 l.53 ; AA 07 l.32
-  const tirage = { fige: p.result?.critLocation ?? p.critLocation };
+  // LDB 18 l.53 ; AA 07 l.32 ; ADE3 27 l.15
+  const tirage = { fige: p.result?.critLocation ?? p.critLocation, deFace: vientDeFace(s, attacker, defender) };
   // La Difficulté de l'attaque a été FIGÉE à l'ouverture de la fenêtre (`atkCompo`) : le jet est
   // antérieur, et son contexte (flanc/dos notamment) ne voyage pas jusqu'ici.
   return p.weapon.type === 'distance'
@@ -300,10 +321,10 @@ function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif
 
 /** Le coup de l'attaque figée de `p` contre `defender` qui renonce à s'opposer (`attaqueSansOpposition`), de bout portant
  *  ou non selon la portée du tir (`porteeDuTir`). CRB 036 l.187 */
-export function coupSansOpposition(s: Pick<Jeu, 'scene' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense): AttackResult {
+export function coupSansOpposition(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense): AttackResult {
   const cat = catalogueDu(s);
   const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attacker, p, p.weapon, cat) : 'melee';
-  return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, catalogue: cat }, p.location ?? undefined, !!p.withhold, p.atkCompo, p.dmgProxy);
+  return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, deFace: vientDeFace(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!p.withhold, p.atkCompo, p.dmgProxy);
 }
 
 /** La portée du tir de `attaquant` à l'arme `arme`, à la distance figée par `p`. CRB 036 l.183 */
@@ -336,6 +357,13 @@ function attaquantForce(p: PendingDefense): boolean {
  *  s'évalue au naturel, DR 0 compris (LDB 12 l.94). */
 function plancherOpposeForce(opponentSL: number, cancelled: boolean): number {
   return cancelled ? 0 : Math.max(opponentSL + 1, 1);
+}
+
+/** Plancher de DR du jet forcé d'une étape ou d'une rangée de cascade `p` : à emporter contre le jet figé `opposed`, sinon
+ *  le DR exigé `requis`, au moins 1 ; `meta.modificateurDR` s'y ajoute après. LDB 17 l.68 ; LDB 12 l.92-94 */
+function plancherDeCascade(p: Pick<CibleMesuree, 'sources'> & Pick<CascadeStep, 'meta'>, opposed: ReturnType<typeof stepOpposedFreeze>, requis = 0): number {
+  const mod = p.meta?.modificateurDR;
+  return (opposed ? plancherOpposeForce(opposed.aT.sl, false) : Math.max(requis, 1)) - (typeof mod === 'number' ? drCompte(p, mod) : 0);
 }
 
 /** Jet d'attaque figé, HONORANT « Je ne faillirai pas ! » (LDB 17 l.68 : « S'il s'agit d'un Test opposé,
@@ -373,14 +401,14 @@ function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack
 /** Ce que teste le soin `test` : Guérison, ou Dextérité. LDB 09 */
 const testeDuSoin = (test: TestDeSoin): TestDesigne => designeGaranti(IDS_DU_TEST_DE_SOIN[test], test);
 
-/** Jet d'un Test de Guérison ou de Dextérité de soin (`FLOWS.soins`, `FLOWS.chirurgie`) par le soigneur `porteur`, héros ou
- *  PNJ de scène : le dé contre la cible figée du pending (avant bornage), et son issue (`issueDuSoin`). */
-function jetDeSoin(s: Jeu, porteur: string, cible: Cible, test: TestDeSoin): JetPose {
-  return jetPose(issueDuSoin(s, porteur, test, jeterLeTest({ porteur, teste: testeDuSoin(test) }, cible, battleRng())));
+/** Jet d'un Test de Guérison ou de Dextérité de soin (`FLOWS.soins`, `FLOWS.chirurgie`) par le soigneur `porteur` : le dé
+ *  contre la cible figée du pending (avant bornage). */
+function jetDeSoin(porteur: string, cible: Cible, test: TestDeSoin): IssueDuDe & CibleMesuree {
+  return patchDeLIssue(jeterLeTest({ porteur, teste: testeDuSoin(test) }, cible, battleRng()));
 }
 
 /** Le jet du soin déclaré `p` (`FLOWS.soins`). */
-export const jetDuSoin = (s: Jeu, p: PendingHeal): JetPose => jetDeSoin(s, p.healerId, cibleDuSoin(p), p.test);
+export const jetDuSoin = (p: PendingHeal): IssueDuDe & CibleMesuree => jetDeSoin(p.healerId, cibleDuSoin(p), p.test);
 
 /** La cible du dé du soin déclaré `p`. */
 const cibleDuSoin = (p: PendingHeal): Cible => cibleDuTest(p.skillValue, p.difficulty);
@@ -394,19 +422,19 @@ export function viseeDuSoinDeclare(s: Jeu, p: PendingHeal): { seuil: number; cha
   return { seuil: seuilDuJet(s, jet, cible), chances: chancesDuJet(s, jet, cible) };
 }
 
-/** Issue d'un dé du soin (tiré, fixé, renversé) : le dé, +DR de réussite du soigneur `porteur` (`drDeReussiteDuTest`) —
- *  SOURCE UNIQUE du jet, du dé fixé et de l'inversion. LDB 10 l.19 */
-function issueDuSoin(s: Jeu, porteur: string, test: TestDeSoin, tr: TestResult): TestResult {
-  const actor = porteurDuJet(s, { porteur });
-  return tr.success && actor ? bumpSL(tr, drCompte(tr, drDeReussiteDuTest(s, actor, IDS_DU_TEST_DE_SOIN[test]))) : tr;
-}
+/** Le patch d'une issue de dé sur un pending qui range son jet à plat : son dé, son DR, son verdict et sa cible mesurée,
+ *  dont les composantes absentes effacent celles du jet remplacé. */
+const patchDeLIssue = (tr: JetPose): IssueDuDe & CibleMesuree => ({
+  drComptes: undefined, drDAvantage: undefined, drDeSequelle: undefined, drDeReussite: undefined, deNaturel: undefined, soldeDAvantage: undefined,
+  ...cibleMesuree(tr), roll: tr.roll, sl: tr.sl, success: tr.success,
+});
 
 /** Accesseur du dé fixé d'un Test de soin : lit le jet posé (sinon la cible, tant qu'il reste à forcer) et réécrit
- *  l'issue par `issueDuSoin` (le +DR de Talent compris). */
-function deDuSoin<P extends PendingBase & { healerId: string; roll: number | null; target: number; clamped?: number; sl: DR; success: Verdict }>(test: (p: P) => TestDeSoin, aForcer: (p: P) => boolean) {
+ *  l'issue (`patchDeLIssue`). */
+function deDuSoin<P extends PendingBase & { roll: number | null; target: number; clamped?: number; sl: DR; success: Verdict }>(test: (p: P) => TestDeSoin, aForcer: (p: P) => boolean) {
   return {
     read: (p: P): ForcedPick | null => (p.roll != null ? deDuJet({ roll: p.roll, ...cibleMesuree(p) }) : aForcer(p) ? { roll: bestForcedRoll(cibleDe(p).valeur), cible: cibleDe(p), critable: false } : null),
-    write: (s: Jeu, p: P, _actor: Combatant | undefined, _get: Get, tr: TestResult) => jetPose(issueDuSoin(s, p.healerId, test(p), tr)) as unknown as Partial<P>,
+    write: (_s: Jeu, _p: P, _actor: Combatant | undefined, _get: Get, tr: TestResult) => patchDeLIssue(tr) as Partial<P>,
     teste: (_s: Jeu, p: P) => testeDuSoin(test(p)),
   };
 }
@@ -487,6 +515,15 @@ function refusDuGesteDeJet(verbe: RollVerb, flux: unknown, pid: unknown): Raison
   return !viseUneRangee(flux, verbe) || rangeeFacultative(flux, verbe) ? null : { motif: 'gesteHorsDeSaRangee' };
 }
 
+/** Joue `corps`, qui clôt la fenêtre de `h`, puis l'issue des Tests qu'elle portait (`issuesDesTests`) ; une fenêtre
+ *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 16 l.152 ; LDB 17 l.81 */
+export function cloreLesJets(h: RollFlowHandlers, get: Get, set: Set, corps: () => void): void {
+  const issues = h.issuesDesTests(get);
+  const avant = comptePorteursDeSuite(get());
+  corps();
+  if (issues.length && !h.issuesDesTests(get).length) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, issues);
+}
+
 /** Les verbes de jet du noyau sur `get`/`set` : chacun refuse, et le dit, le geste que son flux n'accepte pas
  *  (`refusDuGesteDeJet`), sinon joue le handler de son flux (`FLOWS`) ; la clôture joue le corps de son flux
  *  (`clotures`) tant que le flux l'ouvre, et dit la fermeture qui attend une décision (`FERMETURES_DITES`). */
@@ -515,7 +552,7 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
     [NOM_DU_VERBE_DE_JET.annuler]: (flux) => jouer('annuler', flux, undefined, (h) => h.annuler(get, set)),
     [NOM_DU_VERBE_DE_JET.valider]: (flux) => jouer('valider', flux, undefined, (h) => {
       const fermeture = h.fermetures(get).valider;
-      if (!fermeture) clotures[flux]();
+      if (!fermeture) cloreLesJets(h, get, set, clotures[flux]);
       else if (FERMETURES_DITES.has(fermeture)) refuserGeste(get, set, { motif: 'jetFerme', fermeture });
     }),
   };
@@ -540,7 +577,7 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
         const { catalogue: cat } = get();
         const role = entreeDe('crewRoles', r.roleId, cat);
         const used = actor && role && crewRoleValue(actor, role, r.navigation, r.sense, cat).used;
-        return die.write(s, r, actor, get, used ? issueDuRole(tr, actor, role, r.navigation, critiquesDuNavire(s, p), used, cat) : tr, p);
+        return die.write(s, r, actor, get, used ? bumpSL(tr, drCompte(tr, drDuCritiqueDeNavire(critiquesDuNavire(s, p), used.id, cat))) : tr, p);
       },
     },
     actor: (s, r) => porteurParId(s, r.id),
@@ -567,9 +604,9 @@ function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined, ca
   return used && { skill: used };
 }
 
-/** Lecture du dé `tr` d'une Activité, SOURCE UNIQUE du dé choisi/fixé et de l'inversion. */
-function lireDeDActivite(tr: Omit<TestResult, 'isDouble'>): Partial<PendingActivity> {
-  return { roll: tr.roll, ...cibleMesuree(tr), sl: tr.sl, success: tr.success };
+/** Lecture du dé `tr` de l'Activité `p`, son DR (`p.dr`) compté, SOURCE UNIQUE du dé jeté, fixé, choisi et inversé. */
+function lireDeDActivite(p: PendingActivity, tr: JetPose): IssueDuDe & CibleMesuree {
+  return patchDeLIssue(bumpSL(tr, drCompte(tr, p.dr ?? 0)));
 }
 
 // ── Fabriques d'ISSUE CANONIQUE (cf. `TestOutcome`) — les DEUX formes récurrentes, écrites UNE fois.
@@ -594,6 +631,9 @@ const rollOutcome = (r: ({ roll?: number | null; sl?: number | null; target?: nu
     ? sealOutcome(evaluateTest(r.roll, cibleBrute({ ...r, roll: r.roll, target: r.target ?? 0 })).success, r.sl ?? 0, r.roll, r.target ?? 0)
     : sealOutcome(false, r?.sl ?? 0, 0, r?.target ?? 0);
 
+/** Le Sort est parti sans rien à jeter : ni Test, ni Localisation d'un Projectile. ADE II 04 l.459, l.465 */
+const sortSansJet = (p: PendingCast): boolean => !!p.result?.sansTest && !p.missile;
+
 /** Issue d'un Test dont le résultat est un `{ roll, target, sl }` SANS champ `success` (réussite propre
  *  = `evaluateTest`, LDB 12 l.25-28) : incantation, enfoncement de porte, Test d'équipage — un résultat absent = échec. */
 const cleanRollOutcome = (r: ({ roll: number; sl?: number } & CibleMesuree) | EchecSansJet | null | undefined): TestOutcome =>
@@ -601,12 +641,12 @@ const cleanRollOutcome = (r: ({ roll: number; sl?: number } & CibleMesuree) | Ec
 
 /** Réussite forcée d'un Test BINAIRE (Résilience « Je ne faillirai pas ! », LDB 17 l.68) : le jet rangé
  *  forcé — avant le jet (dé 01, contre `cible`, la cible AVANT bornage du Test du flux), ou après un échec
- *  (réussite au DR courant, planché à 0, contre la cible du jet posé) — ou `null` si le Test est DÉJÀ
+ *  (réussite au DR de son dé, planché à 0, contre la cible du jet posé) — ou `null` si le Test est DÉJÀ
  *  réussi. Construit par `forcedTR` sur le jet `jet`, qui borne et mesure. Lu par Fuir, sur le `jet` de son slot. */
 const forcedBinarySuccess = (jet: JetDeTest, r: ({ success?: boolean; roll?: number; sl?: number } & Partial<CibleMesuree>) | null | undefined, cible: Cible) => {
   if (r?.success) return null;
-  const posee = r?.roll != null && r.target != null ? cibleBrute({ ...r, roll: r.roll, target: r.target }) : null;
-  return jetPose(forcedTR(jet, r?.roll ?? 1, posee ?? cible, Math.max(r?.sl ?? 0, 0)));
+  const posee = r?.roll != null && r.target != null ? cibleDe({ ...r, target: r.target, drDAvantage: undefined }) : null;
+  return jetPose(forcedTR(jet, r?.roll ?? 1, posee ?? cible, { plancher: 0 }));
 };
 
 /** Slots de la phase « Fuir » après un commit : le Test `fuite` n'est dû QUE si le coup dans le dos
@@ -626,7 +666,7 @@ const bumpResultSL = <R extends Omit<JetPose, 'success'>>(slot: { result?: R | E
   estJete(slot.result) ? { result: bumpSL(slot.result) } : null;
 
 /** Lentille PARTAGÉE des Tests PLATS (le jet vit au niveau du pending : `roll`/`target`/`sl`/`success`) —
- *  `actorTR` reconstruit le TestResult, `applyRoll` re-projette roll/sl/success (identiques d'un flux à
+ *  `actorTR` reconstruit le TestResult, `applyRoll` re-projette le jet (`patchDeLIssue`, identiques d'un flux à
  *  l'autre) ; seuls `dieTarget` (cible du dé forcé ; `null` = déjà réussi → rien à forcer) et ce que le jet teste
  *  (`teste`) varient. Soin/Chirurgie/Rechargement/Évaluation. Chance « +1 DR » par `bumpSL` (success intact),
  *  Résilience LDB 17 l.68. */
@@ -635,7 +675,7 @@ const flatRollLens = <P extends import('./rollFlowFactory').PendingBase & { roll
   teste: (p: P, actor: Combatant, cat: Catalogue) => CeQueTeste,
 ): RollFlowLens<P> => ({
   actorTR: (p) => p.roll != null ? hydrateTR({ roll: p.roll, ...cibleMesuree(p), success: p.success, sl: p.sl }) : null,
-  applyRoll: (_s, _slot, _actor, _get, tr) => (jetPose(tr) as unknown as Partial<P>),
+  applyRoll: (_s, _slot, _actor, _get, tr) => patchDeLIssue(tr) as Partial<P>,
   dieTarget,
   teste: (s, p, actor) => teste(p, actor, catalogueDu(s)),
 });
@@ -762,12 +802,15 @@ const roll3Die = <Slot extends PendingBase & { result?: ({ roll: number; sl: num
   teste,
 } as NonNullable<RollFlowSpec<P, Slot>['die']>);
 
-/** Issue du Test de scène `p` depuis son issue d'avant l'outil `avant` : les lignes de l'outil du porteur (`p.itemUid`,
- *  `lignesDuTestRateALObjet`, LDB 60 l.22, l.58) au Test raté au seuil, puis le seuil `requireSL` (`auDRRequis`).
- *  SOURCE UNIQUE de l'issue d'un dé (`issueDuDeDuTest`) et de la Chance. */
-function issueApresLOutil(p: PendingTest, actor: Combatant | undefined, avant: TestResult, cat: Catalogue): Pick<PendingTest, 'sl' | 'success' | 'sousLeDR' | 'modsDR'> {
+/** Issue du Test de scène `p` depuis son issue d'avant l'outil `avant` : les lignes de l'outil du porteur (`p.itemUid`) à
+ *  tout Test (`lignesDuTestALObjet`, ADE II 04 l.168) et au Test raté au seuil (`lignesDuTestRateALObjet`, LDB 60 l.22,
+ *  l.58), puis le seuil `requireSL` (`auDRRequis`). SOURCE UNIQUE de l'issue d'un dé (`issueDuDeDuTest`) et de la Chance. */
+function issueApresLOutil(s: Jeu, p: PendingTest, actor: Combatant | undefined, avant: TestResult, cat: Catalogue): Pick<PendingTest, 'sl' | 'success' | 'sousLeDR' | 'modsDR'> {
   const outil = p.itemUid ? actor?.items?.find((i) => i.uid === p.itemUid) : undefined;
-  const lignes = lignesDuTestRateALObjet(outil, auDRRequis(avant, p.requireSL), cat);
+  const lignes = [
+    ...(actor ? lignesDuTestALObjet(outil, () => groupesDesPresents(s, actor), cat) : []),
+    ...lignesDuTestRateALObjet(outil, auDRRequis(avant, p.requireSL), cat),
+  ];
   const apres = bumpSL(avant, sommeDesDRComptes(avant, lignes));
   const success = auDRRequis(apres, p.requireSL);
   return { sl: apres.sl, success, sousLeDR: apres.success && !success ? true : undefined, modsDR: lignes.length ? lignes : undefined };
@@ -779,27 +822,23 @@ const jetDuTestDeScene = (p: PendingTest): JetDeTest | null => {
   return teste ? { porteur: p.actorId, teste, ...contexteDuJet(p) } : null;
 };
 
-/** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : +DR de réussite (`drDeReussiteDuTest`, LDB 10) sur un d100
- *  réussi, Capricieux (MSRC 15 l.149-159). */
-const avantLOutil = (s: Jeu, p: PendingTest, actor: Combatant | undefined, d: TestResult): TestResult =>
-  bumpSL(d, drCompte(d, d.success && actor ? drDeReussiteDuTest(s, actor, p.sujet ?? {}, p.porteur?.activiteDuTest) : 0) + drCompte(d, p.capriciousDR ?? 0));
+/** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : Capricieux (MSRC 15 l.149-159). */
+const avantLOutil = (p: PendingTest, d: TestResult): TestResult => bumpSL(d, drCompte(d, p.capriciousDR ?? 0));
 
 /** Issue EFFECTIVE d'un dé `d` du Test de scène `p` (évalué contre `p.target`) — SOURCE UNIQUE du jet naturel, du dé
  *  imposé et de l'inversion : issue d'avant l'outil (`avantLOutil`), puis l'outil et le seuil (`issueApresLOutil`). */
 function issueDuDeDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingTest, actor: Combatant | undefined, d: TestResult) {
-  return { roll: d.roll, ...issueApresLOutil(p, actor, avantLOutil(s, p, actor, d), catalogueDu(s)) };
+  return { roll: d.roll, ...issueApresLOutil(s, p, actor, avantLOutil(p, d), catalogueDu(s)) };
 }
 
-/** Issue d'une réussite FORCÉE (LDB 17 l.68) du Test de scène `p` sur le dé `roll`, évalué contre `p.target` — SOURCE
- *  UNIQUE du dé par défaut de la Résilience et du dé qu'on choisit après elle : DR d'avant l'outil du d100 réussi (`avantLOutil`), au moins le seuil `requireSL` et 1. */
-function issueForceeDuTest(s: Jeu, p: PendingTest, actor: Combatant | undefined, roll: number) {
-  const jet = jetDuTestDeScene(p);
-  const cible = cibleDe(p);
-  const d = jet ? evaluerLeDeChoisi(jet, roll, cible) : evaluateTest(roll, cible);
-  const avant = avantLOutil(s, p, actor, reussiteForcee(jet, roll, cible, d.sl));
-  const force = bumpSL(avant, Math.max(avant.sl, p.requireSL, 1) - avant.sl);
-  return { roll: d.roll, sl: force.sl, success: force.success, sousLeDR: undefined, modsDR: undefined };
+/** Issue d'une réussite FORCÉE `d` (LDB 17 l.68) du Test de scène `p` — SOURCE UNIQUE du dé par défaut de la Résilience et
+ *  du dé qu'on choisit après elle : son DR d'avant l'outil (`avantLOutil`), au plancher `plancherDuTest`. */
+function issueForceeDuTest(p: PendingTest, d: TestResult): Partial<PendingTest> {
+  return { ...patchDeLIssue(avantLOutil(p, d)), sousLeDR: undefined, modsDR: undefined };
 }
+
+/** Le plancher de DR d'une réussite forcée du Test de scène `p` : le seuil `requireSL`, au moins 1, Capricieux compris. */
+const plancherDuTest = (p: PendingTest): number => Math.max(p.requireSL, 1) - drCompte(p, p.capriciousDR ?? 0);
 
 /** Jet APLATI sur le pending du Test de scène, qui teste son sujet : le dé imposé s'écrit par son issue effective
  *  (`issueDuDeDuTest`), le dé choisi après la Résilience par son issue forcée (`issueForceeDuTest`). Sans sujet (Test
@@ -807,10 +846,10 @@ function issueForceeDuTest(s: Jeu, p: PendingTest, actor: Combatant | undefined,
 const deDuTest = {
   read: (p: PendingTest) => (p.roll != null ? deDuJet({ roll: p.roll, ...cibleMesuree(p) }) : null),
   write: (s: Jeu, p: PendingTest, actor: Combatant | undefined, _g: Get, tr: TestResult): Partial<PendingTest> => {
-    return { ...jetPose(tr), ...issueDuDeDuTest(s, p, actor, tr) };
+    return { ...patchDeLIssue(tr), ...issueDuDeDuTest(s, p, actor, tr) };
   },
-  resilience: (s: Jeu, p: PendingTest, actor: Combatant | undefined, _g: Get, tr: TestResult): Partial<PendingTest> =>
-    ({ ...jetPose(tr), ...issueForceeDuTest(s, p, actor, tr.roll) }),
+  resilience: (_s: Jeu, p: PendingTest, _actor: Combatant | undefined, _g: Get, tr: TestResult): Partial<PendingTest> => issueForceeDuTest(p, tr),
+  floorSL: plancherDuTest,
   teste: (_s: Jeu, p: PendingTest) => designeDuSujet(p.sujet),
 };
 
@@ -831,6 +870,41 @@ function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, resu
 const lancerRepose = (jet: TestResult, base: number | undefined, malepierreConsumed: number | undefined): CastResult =>
   ({ cast: false, isCritical: false, isFumble: false, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base, malepierreConsumed });
 
+/** Le jet d'incantation `p` de `actor` avec `n` DR de plus ; `null` sans cible, sort ou jet, ou quand un refus d'incanter n'a
+ *  pas de Test auquel ajouter le DR. LDB 17 l.24, l.26 ; ADE II 04 l.452 */
+export function incantationAvecDR(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, n: number): Partial<PendingCast> | null {
+  const cat = catalogueDu(s);
+  const target = actorIn(s, p.targetId);
+  const spell = sortDuJet(s, p);
+  const courant = p.result;
+  if (!target || !spell || !courant || courant.target <= 0) return null;
+  const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, cat).missile, n, magieDuLieu(s), cat, p.rituel?.niMods);
+  return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + n });
+}
+
+/** Le lanceur de l'incantation en attente perd `n` Blessures contre `n` DR (`blessuresContreDREnAttente`), et l'objet qui l'offre
+ *  se décharge. ADE II 04 l.452 */
+export function perdreDesBlessuresContreDR(get: Get, set: Set, n: number): void {
+  const pc = garanti(get().pendingCast, 'pendingCast', 'Blessures contre DR');
+  const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'Blessures contre DR');
+  const { objet, pouvoir } = garanti(blessuresContreDREnAttente(get()), pc.spellId, 'Blessures contre DR');
+  const lignes: EntreeDuJournal[] = pouvoir ? payerLUsage(get, set, lanceur, objet).suites : [];
+  const suite = incantationAvecDR(get(), pc, lanceur, n);
+  crochetsDeBlessure(get, set).onPerteHorsCoup(lanceur, { blessures: n, lieu: 'corps', auteur: lanceur.id, mitigation: 'sans', ...(pouvoir ? { source: { entite: pouvoir.src } } : {}) }, lignes);
+  set({ ...touchActors(get()), pendingCast: { ...pc, ...suite } });
+  journaliser(get, set, lignes, 'etat', { actorId: lanceur.id });
+}
+
+/** Le lanceur conduit par le moteur perd le moins de Blessures qui font passer son Sort échoué, s'il lui en reste une.
+ *  ADE II 04 l.452 */
+function blessuresDuMoteurContreDR(get: Get, set: Set): void {
+  const pc = get().pendingCast;
+  const lanceur = pc && actorIn(get(), pc.casterId);
+  if (!pc?.result || !lanceur || !aiDriven(get(), lanceur) || castAfterCrit(pc.result, pc.critChoice)) return;
+  const max = Math.min(blessuresContreDREnAttente(get())?.max ?? 0, lanceur.wounds.current - 1);
+  for (let n = 1; n <= max; n++) if (incantationAvecDR(get(), pc, lanceur, n)?.result?.cast) return perdreDesBlessuresContreDR(get, set, n);
+}
+
 /** Le jet d'incantation `p` de `actor` réécrit au Test naturel `tr` (dé choisi, fixé ou inversé), ses modificateurs propres
  *  et la Malepierre recomptés, au plancher du NI pour la Résilience ; `null` sans cible, sort ou jet. LDB 17 l.68, l.75 ;
  *  LDB 46 l.173 */
@@ -842,8 +916,8 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea, env }, cat);
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
-  const plancher = resilience ? Math.max(0, castingNumberOf(spell, env, [], actor, cat) - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
-  return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, p.result.base, malepierreConsumed), missile, plancher, env, cat));
+  const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, castingNumberOf(spell, env, p.rituel?.niMods, actor, cat) - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, p.result.base, malepierreConsumed), missile, plancher, env, cat, p.rituel?.niMods));
 }
 
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
@@ -901,6 +975,7 @@ export const FLOWS = paresseux({
    */
   attaque: () => makeRollFlow<PendingAttack>({
     key: 'pendingAttack',
+    issueDejaJouee: () => true,
     malus: (s, p, actor, _p, get) => {
       const cible = actor && actorIn(s, p.targetId);
       return cible && s.battle ? malusDeLaLigneDeCombat(previewAttack(get, actor, cible, p.location ?? undefined, {
@@ -922,7 +997,7 @@ export const FLOWS = paresseux({
       read: (p, _a, _p, s) => (p.result?.attackerDetail ? { ...deDuJet(hydrateAttackTR(p.result.attackerDetail, catalogueDu(s ?? {}))), roll: p.result.attackerRoll } : null),
       write: (s, p, actor, get, tr) => {
         const t = actorIn(s, p.targetId);
-        return actor && t ? { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, actor, t, p, tr, s.battle?.combatants, get().catalogue) } : null;
+        return actor && t ? { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, t, p, tr, get().catalogue) } : null;
       },
       // Test opposé : « vous l'emportez avec au moins DR +1 » (LDB 17 l.68) — cf. INVARIANT de `resolve`.
       floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
@@ -950,10 +1025,8 @@ export const FLOWS = paresseux({
         // policy-aware), jamais le dé raté courant. Test opposé : « vous l'emportez avec au moins DR +1 ».
         const aDie = bestForcedRoll(ad.target);
         const minimum = plancherOpposeForce(defSL, false) - sommeDesModificateursDR(ad.modsDR);
-        const pose = hydrateAttackTR(ad, catalogueDu(s));
-        const jet: JetDeTest = { porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) };
-        const atk2 = forcedTR(jet, aDie, cibleDe(pose), Math.max(evaluerLeDeChoisi(jet, aDie, cibleDe(pose)).sl, minimum), pose.base);
-        return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, actor, target, p, atk2, s.battle?.combatants, get().catalogue) };
+        const atk2 = forcedTR({ porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) }, aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
+        return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, target, p, atk2, get().catalogue) };
       }
       const battle = s.battle;
       if (!battle) return null;
@@ -976,7 +1049,7 @@ export const FLOWS = paresseux({
         if (!target) return null;
         const ad = p.result!.attackerDetail!;
         const atk2 = bumpSL(hydrateAttackTR(ad, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
-        return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p, atk2, s.battle?.combatants, catalogueDu(s)) };
+        return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s, actor, target, p, atk2, catalogueDu(s)) };
       },
     },
     // Inversion de Test (LDB 23 l.209 « Entraînement au Combat » : Corps à corps/Projectiles — CHOIX
@@ -994,7 +1067,7 @@ export const FLOWS = paresseux({
         // — ni forcer un succès, `forcedTR`) ; seule la voie Talent (gate stricte échec→succès dans
         // `applyReverse`) garantit `tr.success:true` par construction.
         const atk2 = { ...tr, base: hydrateAttackTR(ad, catalogueDu(s)).base };
-        const result = rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p, atk2, s.battle?.combatants, catalogueDu(s));
+        const result = rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s, actor, target, p, atk2, catalogueDu(s));
         return { patch: { result }, issue: { ...tr, sl: result.attackerDetail?.sl ?? tr.sl } };
       },
     },
@@ -1047,6 +1120,7 @@ export const FLOWS = paresseux({
    */
   defense: () => makeRollFlow<PendingDefense>({
     key: 'pendingDefense',
+    issueDejaJouee: () => true,
     malus: (s, p, actor) => {
       const cat = catalogueDu(s);
       return actor && malusDeLaLigneDeCombat(ligneDeDefense(actor, {
@@ -1087,8 +1161,7 @@ export const FLOWS = paresseux({
         // garantie (LDB 17 l.68) si elle vit encore, RIEN si elle est annulée (#1000).
         const dDie = bestForcedRoll(p.def.target);
         const minimum = plancherOpposeForce(p.atk.sl + sommeDesDRComptes(p.atk, p.atkCompo?.modsDR), cancelled);
-        const jet: JetDeTest = { porteur: actor.id, teste: testeDeLaDefense(actor, p, catalogueDu(s)) };
-        const def2 = forcedTR(jet, dDie, cibleDe(p.def), Math.max(evaluerLeDeChoisi(jet, dDie, cibleDe(p.def)).sl, minimum), p.def.base);
+        const def2 = forcedTR({ porteur: actor.id, teste: testeDeLaDefense(actor, p, catalogueDu(s)) }, dDie, cibleDe({ ...p.def, drDAvantage: undefined }), { plancher: minimum }, p.def.base);
         return { def: def2, result: finishDefenseResult(s, attacker, actor, pForced, def2) };
       }
       // LDB 62 l.298-302
@@ -1140,11 +1213,16 @@ export const FLOWS = paresseux({
       const { mods } = previewCast(s, p, actor, target, spell, null, cat);
       return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, cat)) };
     },
-    onRoll: lancerLIncantation,
+    onRoll: (get, set) => {
+      lancerLIncantation(get, set);
+      blessuresDuMoteurContreDR(get, set);
+    },
     onCancel: renoncerALIncantation,
-    // LDB 46 l.24 (#1031)
-    refusDAnnuler: (s, p) => (p.result ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),
-    rolled: (p) => !!p.result,
+    // LDB 46 l.24 (#1031) ; ADE II 04 l.181
+    refusDAnnuler: (s, p) => (p.rituel ? { motif: 'rituelEntame', qui: nomDuPorteurOuAbsence(s, p.casterId) } // VDM 02 l.391
+      : p.vents || (p.result && (!sortSansJet(p) || p.counterspellRouted)) ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),
+    rolled: (p) => !!p.result && !sortSansJet(p),
+    sansJet: sortSansJet,
     // Sort non lancé malgré un jet propre réussi (DR sous le NI) : la Résilience s'y ouvre. LDB 17 l.68, l.75
     perdu: (p) => !!p.result && !p.result.cast,
     // L'Incantation Critique d'un Sort attend son `critChoice`, LDB 46 l.28-32
@@ -1169,44 +1247,51 @@ export const FLOWS = paresseux({
         if (!s || !actor || !p.result || p.result.target <= 0) return null;
         const target = actorIn(s, p.targetId); const spell = sortDuJet(s, p);
         if (!target || !spell) return null;
-        const { difficulty, extraMod } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
-        const cible = castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s));
+        const { difficulty, extraMod, sources } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
+        const cible = castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s), sources);
         return cible && { roll: p.result.roll, cible, critable: !castInfoIsPrayer(spell) };
       },
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
       // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75).
       resilience: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr, true) : null),
-      teste: (s, p) => { const spell = sortDuJet(s, p); return spell && { skill: castInfo(spell).skill }; }, // LDB 40 l.13 ; LDB 46 l.22-24
+      // LDB 40 l.13 ; LDB 46 l.22-24 ; ADE II 04 l.465
+      teste: (s, p) => {
+        const spell = sortDuJet(s, p);
+        const info = spell && castInfo(spell);
+        return info && !info.sansTest ? { skill: info.skill } : undefined;
+      },
+      composeSonDR: true,
+      contexte: (s, p, actor) => { const spell = sortDuJet(s, p); return actor && spell ? testDuLancement(actor, spell, catalogueDu(s)) : {}; },
     },
     resolve: (s, p, actor, _get, forced) => {
       const target = actorIn(s, p.targetId);
       const spell = sortDuJet(s, p); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       if (!actor || !target || !spell) return null;
       // La relance se rejette au contexte du jet naturel ; le dé choisi s'évalue contre sa cible, jet posé ou non.
-      const { difficulty, extraMod, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
+      const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
-        const ni = castingNumberOf(spell, env, [], actor, catalogueDu(s)) - reserveAuDr(actor, spell, catalogueDu(s));
-        const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s));
+        const ni = castInfo(spell).requireNI ? castingNumberOf(spell, env, p.rituel?.niMods, actor, catalogueDu(s)) - reserveAuDr(actor, spell, catalogueDu(s)) : 0;
+        const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s), sources);
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68 « vous choisissez le résultat »), jamais le dé raté
         // courant — plancher conservé : le sort PART (DR ≥ NI).
         const cDie = bestForcedRoll(tgt);
-        const jet: JetDeTest = { porteur: actor.id, teste: { skill: castInfo(spell).skill } };
-        const dr = withCastTestDRMods(actor, 'incantation', evaluerLeDeChoisi(jet, cDie, cible), { spell, sea, env }, catalogueDu(s)).sl;
+        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea, env }, catalogueDu(s)).sl;
         // Le jet posé (s'il existe) reste la base du re-dérivé — malepierre déjà consommée comprise. Sans jet posé, la
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
-        const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, dr), malepierreReserveOf(actor, catalogueDu(s)));
-        const force = forcedTR(jet, cDie, cible, dr + (malepierreConsumed ?? 0));
+        const choisi = forcedTR({ porteur: actor.id, ...testDuLancement(actor, spell, catalogueDu(s)) }, cDie, cible, { impose: dr }, undefined, undefined, catalogueDu(s));
+        const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, choisi.sl), malepierreReserveOf(actor, catalogueDu(s)));
+        const force = malepierreConsumed ? bumpSL(choisi, malepierreConsumed) : choisi;
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
-        return castRelance(s, p, rederiveCastSL(actor, target, spell, lancerRepose(force, p.result?.base, p.result ? p.result.malepierreConsumed : malepierreConsumed), missile, Math.max(0, ni - force.sl), env, catalogueDu(s)));
+        return castRelance(s, p, rederiveCastSL(actor, target, spell, lancerRepose(force, p.result?.base, p.result ? p.result.malepierreConsumed : malepierreConsumed), missile, Math.max(0, ni - force.sl), env, catalogueDu(s), p.rituel?.niMods));
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
       const res = missile
-        ? resolveMagicMissile(actor, target, spell, battleRng(), extraMod, sea, undefined, env, catalogueDu(s))
-        : resolveCasting(actor, spell, battleRng(), difficulty, extraMod, sea, undefined, env, undefined, catalogueDu(s));
+        ? resolveMagicMissile(actor, target, spell, battleRng(), extraMod, sea, undefined, env, catalogueDu(s), sources)
+        : resolveCasting(actor, spell, battleRng(), difficulty, extraMod, sea, undefined, env, p.rituel?.niMods, catalogueDu(s), sources);
       return castRelance(s, p, res);
     },
     // Issue CANONIQUE = d100 propre réussi (LDB 12 l.25-28) — relance/Pacte alignés sur le jet propre.
@@ -1228,13 +1313,7 @@ export const FLOWS = paresseux({
     bonus: {
       // Chance « +1 DR » : peut franchir le NI, cumulable.
       derive: (s, p, actor) => {
-        const target = actorIn(s, p.targetId);
-        const spell = sortDuJet(s, p);
-        const courant = p.result!;
-        // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
-        if (!target || !spell || courant.target <= 0) return null;
-        const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s)).missile, 1, magieDuLieu(s), catalogueDu(s));
-        return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
+        return incantationAvecDR(s, p, actor, 1);
       },
     },
   }),
@@ -1263,21 +1342,20 @@ export const FLOWS = paresseux({
       const jet: JetDeTest = { porteur: actor.id, teste: pco.test, enDefense: true, ...contexteDuJet(pco) };
       const oppVal = testValue(actor, pco.test, undefined, catalogueDu(s));
       // LDB 09 l.17 ; LDB 12 l.160.
-      const oppBase = skillBaseValue(actor, pco.test, catalogueDu(s));
+      const oppBase = skillBaseValue(actor, sujetEmploye(actor, pco.test, catalogueDu(s)), catalogueDu(s));
       if (forced?.sl != null) {
         // Résistance (Magie), LDB 10 l.1016-1020 : le Test pour résister au Sort réussit d'office —
         // la cible RÉSISTE (interprétation : « réussir le Test pour résister » = l'opposition est
         // tenue), DR imposé = Bonus d'Endurance (nourrit la marge).
-        const oppose = forcedTR(jet, 1, cibleDuTest(oppVal), forced.sl, oppBase); // dé 01 → double=false
-        return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - forced.sl) } };
+        const oppose = forcedTR(jet, 1, cibleDuTest(oppVal), { impose: forced.sl }, oppBase); // dé 01 → double=false
+        return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - oppose.sl) } };
       }
       if (forced) {
         // Résilience « Je ne faillirai pas ! » : la cible force sa réussite → résiste (l'emporte).
         const cur = part.result;
         const roll = cur ? cur.oppose.roll : 1; // 01 = jet propre garanti (LDB 17 l.68)
-        const sl = Math.max(cur?.oppose.sl ?? 1, castT.sl + 1, 1);
-        const oppose = forcedTR(jet, roll, cibleDuTest(oppVal), sl, oppBase);
-        return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - sl) } };
+        const oppose = forcedTR(jet, roll, cibleDuTest(oppVal), { plancher: Math.max(cur?.oppose.sl ?? 1, castT.sl + 1, 1) }, oppBase);
+        return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - oppose.sl) } };
       }
       const oppose = { ...rollTest(jet, oppVal, 'intermediaire', battleRng()), base: oppBase };
       const o = resolveOpposed(castT, oppose);
@@ -1338,7 +1416,10 @@ export const FLOWS = paresseux({
       teste: (_s, _r, _a, p) => testeDuTestEtendu(p),
     },
     multi: { slots: (p) => p.rounds, idOf: (r) => r.id, replace: (p, rounds) => ({ ...p, rounds }) },
+    // Un Round clos a joué l'issue de ses jets à sa propre clôture. LDB 12 l.174
+    issueDejaJouee: (r, p) => !rangeesDuRoundCourant(p).includes(r),
     clotures: { annuler: 'toujours' },
+    onCancel: arreterLeTestEtendu,
     rolled: (r) => !!r.result,
     actor: (s, r, p) => (p ? porteurParId(s, porteurDeLaRangee(p, r)) : undefined),
     resolve: (_s, r, _actor, _get, forced, p) => {
@@ -1348,8 +1429,7 @@ export const FLOWS = paresseux({
       if (forced) {
         // Résilience « Je ne faillirai pas ! » : Round garanti réussi (dé MEILLEUR → DR max), LDB 17 l.68.
         const die = bestForcedRoll(clampTarget(cible).target);
-        const f = forcedTR(jet, die, cible, evaluerLeDeChoisi(jet, die, cible).sl);
-        return { result: jetPose(f) };
+        return { result: jetPose(forcedTR(jet, die, cible, { plancher: 1 })) };
       }
       // Cible déjà ajustée à la difficulté, rangée à l'ouverture.
       return { result: jetPose(jeterLeTest(jet, cible, battleRng())) };
@@ -1378,6 +1458,7 @@ export const FLOWS = paresseux({
    */
   cascade: () => makeRollFlow<PendingCascade, CascadeStep>({
     key: 'pendingCascade',
+    issueDejaJouee: () => true,
     clotures: { valider: 'toujours', annuler: 'toujours' },
     cloture: fermetureDeLEtape,
     annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result ? 'jetLance' : null; },
@@ -1394,18 +1475,18 @@ export const FLOWS = paresseux({
       // Le dé fixé jette aussi la seconde lecture d'un Test combiné, sur le même dé. LDB 12 l.206
       write: (_s, st, _a, _g, tr) => {
         if (st.target == null) return null;
-        return { result: drDuJetDeCascade(st, avecLaSeconde({ porteur: st.actorId ?? null, ...contexteDuJet(st) }, st, tr, jeterLeDe), stepOpposedFreeze(st)) };
+        return { result: drDuJetDeCascade(st, st.evaluation === 'seuil' ? tr : avecLaSeconde(jetDeLEtape(st), st, tr, jeterLeDe), stepOpposedFreeze(st)) };
       },
       // Le dé choisi par la Résilience réussit les deux lectures d'un Test combiné. LDB 17 l.68 ; LDB 12 l.206
       resilience: (_s, st, _a, _g, tr) => {
         if (st.target == null) return null;
-        const t = avecLaSeconde({ porteur: st.actorId ?? null, ...contexteDuJet(st) }, st, tr, evaluerLeDeChoisi);
+        const t = st.evaluation === 'seuil' ? tr : avecLaSeconde(jetDeLEtape(st), st, tr, evaluerLeDeChoisi);
         return t.secondeLecture?.success === false ? null : { result: drDuJetDeCascade(st, t, stepOpposedFreeze(st)) };
       },
       // Dé CHOISI au titre de la Résilience sur une étape OPPOSÉE : le DR est planché À EMPORTER
       // (LDB 17 l.68 « S'il s'agit d'un Test opposé, vous l'emportez avec au moins DR +1 ») — sans ce
       // plancher, la ré-opposition ci-dessus rendrait la réussite ACHETÉE au dé, donc au hasard.
-      floorSL: (st) => { const opp = stepOpposedFreeze(st); return opp ? plancherOpposeForce(opp.aT.sl, false) : Math.max(st.requireSL ?? 0, 1); },
+      floorSL: (st) => plancherDeCascade(st, stepOpposedFreeze(st), st.requireSL),
       teste: (_s, st) => st.teste,
     },
     resolve: (_s, st, _actor, _get, forced) => {
@@ -1414,8 +1495,8 @@ export const FLOWS = paresseux({
         // Résistance (Menace), LDB 10 l.1016-1020 : auto-succès du Test de l'étape (Contraction,
         // Exposition à la Corruption, Venin…) — DR IMPOSÉ = Bonus d'Endurance (pas de choix du dé). Un dé lu en
         // seuil n'est pas un Test : rien n'y est jeté.
-        if (st.evaluation === 'seuil') { const r = reussiteForcee(null, 1, cibleDe(st), forced.sl); return { result: { roll: 1, target: st.target, sl: r.sl, success: r.success } }; }
-        return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, 1, forced.sl)) };
+        if (st.evaluation === 'seuil') return { result: { roll: 1, target: st.target, ...issueAgregee(forced.sl, true) } };
+        return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, 1, { impose: forced.sl })) };
       }
       if (forced) {
         // Résilience « Je ne faillirai pas ! » (LDB 17 l.68) : « au lieu de lancer les dés, vous
@@ -1427,11 +1508,11 @@ export const FLOWS = paresseux({
         // (branche `forced.fixed` plus haut), n'achète rien : son issue est celle du dé, échec compris.
         // Mode SEUIL : aucun DR à maximiser — la Résilience achète la seule chose qu'un pourcentage
         // offre, la réussite, sur le dé le plus bas.
-        if (st.evaluation === 'seuil') { const r = reussiteForcee(null, 1, cibleDe(st), 0); return { result: { roll: 1, target: st.target, sl: r.sl, success: r.success } }; }
+        if (st.evaluation === 'seuil') return { result: { roll: 1, target: st.target, ...issueAgregee(0, true) } };
         // Test combiné : le dé réussit les deux lectures, au plus bas des deux cibles. LDB 12 l.206
         const die = bestForcedRoll(Math.min(st.target, st.second?.target ?? st.target));
         // Une étape à DR exigé rend au moins `requireSL` DR. LDB 17 l.68 ; LDB 12 l.92-94
-        return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, die, Math.max(evaluerLeDeChoisi(jetDeLEtape(st), die, cibleDe(st)).sl, st.requireSL ?? 0))) };
+        return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, die, { plancher: plancherDeCascade(st, stepOpposedFreeze(st), st.requireSL) })) };
       }
       if (st.evaluation === 'seuil') return { result: roulerDeEtape(st, battleRng()) };
       const t = jeterLEtape(jetDeLEtape(st), st, d100(battleRng()));
@@ -1450,7 +1531,7 @@ export const FLOWS = paresseux({
       current: (st) => (st.target != null && !st.jet && estJete(st.result) ? st.result : null),
       evaluate: (_s, st, _a, _g, tr) => {
         if (st.target == null || !estJete(st.result)) return null;
-        const result = drDuJetDeCascade(st, hydrateTR({ ...avecLaSecondeInversee(tr, st, st.result), base: st.base }), stepOpposedFreeze(st));
+        const result = drDuJetDeCascade(st, hydrateTR({ ...avecLaSecondeInversee(tr, st.result), base: st.base }), stepOpposedFreeze(st));
         return { patch: { result }, issue: { roll: result.roll, sl: result.sl, success: result.success } };
       },
     },
@@ -1462,18 +1543,15 @@ export const FLOWS = paresseux({
       resister: true,
     },
     bonus: {
-      derive: (_s, st) => {
-        if (!estJete(st.result)) return null;
+      derive: (_s, st, actor) => {
+        if (!estJete(st.result) || !actor) return null;
         const opp = stepOpposedFreeze(st);
         // Chance « +1 DR » (LDB 17 l.24) sur un Test OPPOSÉ : on RE-OPPOSE le jet défenseur amélioré (+1 DR)
         // à l'attaquant FIGÉ (1ʳᵉ position) — le +1 peut FAIRE BASCULER l'issue (calque `disengage.bonus.derive`).
         // `bonusSL` (Piège-lame, LDB 62 l.280) s'AJOUTE en plus au DR du défenseur dans l'opposition (pas au
         // `sl` reporté, qui reste le DR propre +1).
-        if (opp) {
-          const def2 = bumpSL(hydrateTR({ ...st.result, base: st.base }));
-          return { result: opposedCascadeRoll(def2, opp, st.target!, st.base) };
-        }
-        return bumpResultSL(st);
+        const jet = bumpSL(st.result);
+        return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: st.base }), opp, st.target!, st.base) : jet };
       },
     },
   }),
@@ -1533,7 +1611,7 @@ export const FLOWS = paresseux({
     die: {
       read: (st, _a, _p, s) => {
         const de = deDEtape(st, catalogueDu(s ?? {}));
-        return de ? { ...deDuJet({ roll: de.roll ?? 0, target: de.max }), des: de.des } : null;
+        return de ? { ...deDuJet({ roll: de.roll ?? 0, target: de.tirage.plage.max }), tirage: de.tirage } : null;
       },
       write: (s, st, _a, get, tr) => poserLeDeDEtape(s, get, st, tr.roll),
       teste: () => undefined, // un tirage, pas un Test
@@ -1542,7 +1620,7 @@ export const FLOWS = paresseux({
     caps: { forcer: true },
     outcome: (st, s) => {
       const de = deDEtape(st, catalogueDu(s));
-      return sealOutcome(true, 0, de?.roll ?? 0, de?.max ?? 0);
+      return sealOutcome(true, 0, de?.roll ?? 0, de?.tirage.plage.max ?? 0);
     },
   }),
 
@@ -1568,7 +1646,7 @@ export const FLOWS = paresseux({
         // Résilience « Je ne faillirai pas ! » : DR maximal (dé MEILLEUR) → dégâts max (LDB 17 l.68).
         const cible = cibleDuTest(value);
         const die = bestForcedRoll(value);
-        const f = forcedTR(jet, die, cible, evaluerLeDeChoisi(jet, die, cible).sl);
+        const f = forcedTR(jet, die, cible, { plancher: 1 }, undefined, undefined, cat);
         return { result: { ...cibleMesuree(f), roll: f.roll, sl: f.sl, damage: degatsDEnfoncement(actor, arme, f.sl, p.doorBE) } };
       }
       const t = rollTest(jet, value, 'intermediaire', battleRng());
@@ -1633,6 +1711,7 @@ export const FLOWS = paresseux({
    */
   fuite: () => makeRollFlow<PendingDisengage, FleeSlot>({
     key: 'pendingDisengage',
+    issueDejaJouee: (slot) => slot.kind === 'backstab',
     multi: {
       slots: (p) => p.fuir?.participants ?? [],
       idOf: (slot) => slot.id,
@@ -1682,9 +1761,7 @@ export const FLOWS = paresseux({
         if (!ad) return null; // rien à forcer avant le jet (la modale lance puis force)
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68), jamais le dé raté courant.
         const bDie = bestForcedRoll(ad.target);
-        const pose = hydrateAttackTR(ad, catalogueDu(s));
-        const jet: JetDeTest = { porteur: actor.id, teste: attackTestOf(actor, weapon, 'melee', { cat: catalogueDu(s) }) };
-        const atk2 = forcedTR(jet, bDie, cibleDe(pose), Math.max(evaluerLeDeChoisi(jet, bDie, cibleDe(pose)).sl, 1 - sommeDesModificateursDR(ad.modsDR)), pose.base);
+        const atk2 = forcedTR({ porteur: actor.id, teste: attackTestOf(actor, weapon, 'melee', { cat: catalogueDu(s) }) }, bDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: 1 }, ad.nue);
         return { result: rederivePassiveAttack(actor, target, weapon, atk2, 'melee',
           { fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(ad), slot.result?.dmgProxy) };
       }
@@ -1697,7 +1774,7 @@ export const FLOWS = paresseux({
       // toucher à `success`, qui reste dérivé du d100 (LDB 12 l.11).
       guard: (slot) => (slot.kind === 'backstab' ? !!slot.result?.attackerDetail : !!slot.jet),
       derive: (s, slot, actor, p) => {
-        if (slot.kind === 'touche') return { jet: { ...slot.jet!, sl: slot.jet!.sl + 1 } };
+        if (slot.kind === 'touche') return { jet: bumpSL(slot.jet!) };
         const target = p ? actorIn(s, p.moverId) : undefined;
         if (!target) return null;
         const atk2 = bumpSL(hydrateAttackTR(slot.result!.attackerDetail!, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
@@ -1749,10 +1826,7 @@ export const FLOWS = paresseux({
       },
       // Même plancher que l'étape MONO : sur une bande OPPOSÉE, le dé choisi par la Résilience EMPORTE
       // l'opposition (LDB 17 l.68), il ne la retente pas.
-      floorSL: (_r: BatchParticipant, _a: Combatant | undefined, p: PendingCascade) => {
-        const opp = stepOpposedFreeze(p.participants[p.cursor]);
-        return opp ? plancherOpposeForce(opp.aT.sl, false) : 1;
-      },
+      floorSL: (r: BatchParticipant, _a: Combatant | undefined, p: PendingCascade) => plancherDeCascade(r, stepOpposedFreeze(p.participants[p.cursor])),
       teste: (_s: Jeu, r: BatchParticipant) => r.teste,
     },
     multi: {
@@ -1780,11 +1854,12 @@ export const FLOWS = paresseux({
       // Résistance (Menace), LDB 10 l.1016-1020 : auto-succès de CETTE rangée à DR IMPOSÉ (aucun dé,
       // aucune ré-opposition — calque de l'étape MONO) ; les autres rangées de la bande sont intactes.
       if (forced?.sl != null) {
-        return { result: drDuJetDeCascade(r, jeterLEtape(jetDeLaRangee(r), r, 1, forced.sl)) };
+        return { result: drDuJetDeCascade(r, jeterLEtape(jetDeLaRangee(r), r, 1, { impose: forced.sl })) };
       }
       // Résilience : le défenseur d'une opposition RÉSISTE (binaire, `forceBatchParticipant` rend
       // `success:true`) — l'attaquant figé ne l'emporte plus, comme sur l'étape MONO.
-      return { result: forced ? forceBatchParticipant(r) : rollBatchParticipant(r, battleRng(), currentStepFreeze(s)) };
+      const opposed = currentStepFreeze(s);
+      return { result: forced ? forceBatchParticipant(r, plancherDeCascade(r, opposed)) : rollBatchParticipant(r, battleRng(), opposed) };
     },
     // Rangée d'une étape OPPOSÉE : comme l'étape mono. LDB 12 l.13, l.160 ; LDB 17 l.68
     outcome: (r, s) => (currentStepFreeze(s) ? cleanRollOutcome(r.result) : testOutcome(issueEntiere(r))),
@@ -1799,18 +1874,18 @@ export const FLOWS = paresseux({
       current: (r) => (!r.immune && estJete(r.result) ? r.result : null),
       evaluate: (s, r, _a, _g, tr) => {
         if (!estJete(r.result)) return null;
-        const result = drDuJetDeCascade(r, hydrateTR({ ...avecLaSecondeInversee(tr, r, r.result), base: r.base }), currentStepFreeze(s));
+        const result = drDuJetDeCascade(r, hydrateTR({ ...avecLaSecondeInversee(tr, r.result), base: r.base }), currentStepFreeze(s));
         return { patch: { result } as Partial<BatchParticipant>, issue: { roll: result.roll, sl: result.sl, success: result.success } };
       },
     },
     // Chance « +1 DR » (LDB 17 l.24) : sur une rangée OPPOSÉE, on RE-OPPOSE le jet amélioré au jet figé
     // (le +1 peut faire BASCULER l'issue) — sinon simple report du DR.
     bonus: {
-      derive: (s, r) => {
+      derive: (s, r, actor) => {
+        if (!estJete(r.result) || !actor) return null;
         const opp = currentStepFreeze(s);
-        if (!opp || !estJete(r.result)) return bumpResultSL(r);
-        const def2 = bumpSL(hydrateTR({ ...r.result, base: r.base }));
-        return { result: opposedCascadeRoll(def2, opp, r.target, r.base) };
+        const jet = bumpSL(r.result);
+        return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: r.base }), opp, r.target, r.base) : jet };
       },
     },
   }),
@@ -1835,10 +1910,11 @@ export const FLOWS = paresseux({
    *  `jetValider('activite')` — un jet vs une cible. Le cycle Chance/Pacte/Résilience vit ICI ; l'application vit dans
    *  `jetValider('activite')`. */
   activite: () => makeRollFlow<PendingActivity>({
+    issueDejaJouee: () => true,
     die: {
       read: (p) => (p.roll == null ? null : deDuJet({ roll: p.roll, ...cibleMesuree(p) })),
-      write: (_s, _p, _a, _g, tr) => lireDeDActivite(tr),
-      resilience: (_s, _p, _a, _g, tr) => lireDeDActivite(tr),
+      write: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr),
+      floorSL: (p) => 1 - drCompte(p, p.dr ?? 0),
       teste: (_s, p) => p.teste,
     },
     key: 'pendingActivity',
@@ -1848,33 +1924,20 @@ export const FLOWS = paresseux({
     // « +1 DR ». Le dé se CHOISIT (LDB 17 l.68) via l'accesseur déclaré plus haut — `critable` reste faux : un Test
     // d'Activité n'a AUCUN Coup Critique (concept de COMBAT seul).
     caps: { forcer: true },
-    resolve: (s, p, actor, _get, forced) => {
+    resolve: (_s, p, _actor, _get, forced) => {
       // Cible EFFECTIVE : celle de la ligne montée à l'ouverture (`p.ligne`, `rollLine`, `preJetDActivite`), que la
       // fenêtre rend.
       const effTarget = p.ligne.target;
       const cible = cibleDe(p.ligne);
-      if (p.ritualSpell) {
-        // Rituel (Test étendu de Focalisation, `VDM 02 l.129-141`) : ce Round est un Round de
-        // Focalisation — orchestré par `resolveFocus` (`engine/magic.ts`, malepierre/Talent/armure
-        // inclus), pas le Test simple générique ci-dessous. `resolveFocus` n'expose aucune Résilience.
-        if (forced || !actor) return null;
-        const spell = entreeDe('spells', p.ritualSpell, catalogueDu(s));
-        if (!spell) return null;
-        const res = resolveFocus(actor, spell, battleRng(), p.difficulty, undefined, undefined, undefined, magieDuLieu(s), catalogueDu(s));
-        return { roll: res.roll, target: res.target ?? effTarget, ...issueAgregee(res.success ? res.dr : res.sl ?? 0, res.success), ...(res.malepierreConsumed ? { malepierreConsumed: res.malepierreConsumed } : {}) };
-      }
       const jet: JetDeTest = { porteur: p.heroId, teste: p.teste };
       if (forced) {
         if (p.success) return null; // rien à forcer si DÉJÀ réussie
         // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`) → DR MAXIMUM.
         const die = bestForcedRoll(effTarget);
-        const f = forcedTR(jet, die, cible, Math.max(evaluerLeDeChoisi(jet, die, cible).sl, 1));
-        return { roll: f.roll, ...cibleMesuree(f), success: f.success, sl: f.sl };
+        return lireDeDActivite(p, forcedTR(jet, die, cible, { plancher: 1 - drCompte(p, p.dr ?? 0) }));
       }
       // d100 vs la cible EFFECTIVE (mod inclus) — renseigne `p.target` sans jamais l'écraser par une cible SANS mod.
-      const jete = jeterLeTest(jet, cible, battleRng());
-      const t = bumpSL(jete, drCompte(jete, p.dr ?? 0));
-      return { roll: t.roll, ...cibleMesuree(t), sl: t.sl, success: t.success };
+      return lireDeDActivite(p, jeterLeTest(jet, cible, battleRng()));
     },
     outcome: (p) => sealOutcome(p.success, p.sl ?? 0, p.roll ?? 0, p.target ?? 0),
     bonus: {
@@ -1886,14 +1949,13 @@ export const FLOWS = paresseux({
     },
     // Inversion (LDB 12 l.42) : la Compétence du Test (Studieux LDB 11 l.55 et Lecture rapide LDB 10 l.634
     // sur Recherche, Sociable LDB 11 l.25 sur Ragot). Une Activité se joue « Entre deux aventures » (LDB 23 l.5) :
-    // aucun jeton « pour votre prochaine aventure » n'y vaut (LDB 23 l.209/218). Un Round de Focalisation
-    // (`resolveFocus`) ne s'inverse pas.
+    // aucun jeton « pour votre prochaine aventure » n'y vaut (LDB 23 l.209/218).
     reverse: {
-      skillOf: (_s, p) => (p.ritualSpell ? null : { skill: 'skill' in p.teste ? p.teste.skill : undefined, horsAventure: true as const }),
-      current: (p) => (p.roll != null ? { roll: p.roll, ...cibleMesuree(p) } : null),
+      skillOf: (_s, p) => ({ skill: 'skill' in p.teste ? p.teste.skill : undefined, horsAventure: true as const }),
+      current: (p) => (p.roll != null ? { roll: p.roll, ...cibleMesuree({ ...p, target: p.target ?? 0 }) } : null),
       evaluate: (_s, p, _a, _g, tr) => {
-        const patch = lireDeDActivite({ ...tr, target: p.target });
-        return { patch, issue: { roll: tr.roll, ...issueAgregee(tr.sl, tr.success) } };
+        const patch = lireDeDActivite(p, tr);
+        return { patch, issue: patch };
       },
     },
     touch: touchActors,
@@ -1902,6 +1964,7 @@ export const FLOWS = paresseux({
   /** Test de compétence interactif (Effet de scène `test`). `requireSL` = seuil de DR exigé. */
   test: () => makeRollFlow<PendingTest>({
     key: 'pendingTest',
+    issueDejaJouee: () => true,
     annulation: (p) => (p.cancellable ? null : 'nonOffert'),
     die: deDuTest,
     rolled: (p) => p.roll != null,
@@ -1916,18 +1979,17 @@ export const FLOWS = paresseux({
         // compétence, le choix rationnel = LE MEILLEUR dé (`bestForcedRoll`, policy-aware) → DR MAXIMUM
         // (les talents à bonus de DR s'ajoutent comme sur un jet naturel, le seuil `requireSL` reste garanti).
         const die = bestForcedRoll(p.target);
-        const issue = issueForceeDuTest(_s, p, actor, die);
-        const f = forcedTR(jet, die, cibleDe(p), issue.sl);
-        return { ...issue, roll: f.roll, sl: f.sl, forcee: true };
+        return issueForceeDuTest(p, forcedTR(jet, die, cibleDe(p), { plancher: plancherDuTest(p) }));
       }
       return deDuTest.write(_s, p, actor, _get, jeterLeTest(jet, cibleDe(p), battleRng()));
     },
     outcome: (p) => rollOutcome(p), // d100 propre réussi (LDB 12 l.11)
     bonus: {
       derive: (s, p, actor) => {
-        if (p.roll == null) return null;
-        const naturel = evaluateTest(p.roll, cibleDe(p));
-        return issueApresLOutil(p, actor, bumpSL(naturel, p.sl - sommeDesDRComptes(p, p.modsDR) + 1 - naturel.sl), catalogueDu(s));
+        if (p.roll == null || !actor) return null;
+        const pose = { ...p, roll: p.roll };
+        const jet = hydrateTR({ ...pose, success: verdictNaturel(pose) });
+        return issueApresLOutil(s, p, actor, bumpSL(jet, 1 - sommeDesDRComptes(p, p.modsDR)), catalogueDu(s));
       },
     },
     // Inversion de Test (LDB 23 l.209/218 « vous POUVEZ inverser » ; LDB 10 — Talents Sociable/
@@ -1989,7 +2051,7 @@ export const FLOWS = paresseux({
     rolled: (p) => p.roll != null,
     actor: (s, p) => porteurParId(s, p.healerId),
     caps: { forcer: true },
-    resolve: jetDuSoin,
+    resolve: (_s, p) => jetDuSoin(p),
     outcome: (p) => rollOutcome(p),
     // Résilience GLOBALE via la lentille plate ; le garde du forceSuccess (déjà réussi OU brouillon d'une opération, que le lancer arme :
     // rien à forcer) vit dans `dieTarget` (→ null), pas dans `actorTR` (qui sert aussi le `ajouterUnDR`).
@@ -2000,10 +2062,7 @@ export const FLOWS = paresseux({
     reverse: {
       skillOf: (_s, p) => (p.test === 'guerison' ? { skill: { id: HEAL_SKILL }, ...(p.fourniture && p.mode !== 'remede' ? { contexte: 'bandages' as const } : {}) } : IDS_DU_TEST_DE_SOIN[p.test]),
       current: (p) => (p.roll != null ? { roll: p.roll, ...cibleMesuree(p) } : null),
-      evaluate: (s, p, _actor, _get, tr) => {
-        const issue = issueDuSoin(s, p.healerId, p.test, tr);
-        return { patch: issue, issue };
-      },
+      evaluate: (_s, _p, _actor, _get, tr) => ({ patch: patchDeLIssue(tr), issue: tr }),
     },
   }),
 
@@ -2013,7 +2072,7 @@ export const FLOWS = paresseux({
     rolled: (p) => p.roll != null,
     actor: (s, p) => porteurParId(s, p.healerId),
     caps: { forcer: true },
-    resolve: (s, p) => jetDeSoin(s, p.healerId, cibleDe(p.ligne), p.test ?? 'guerison'),
+    resolve: (_s, p) => jetDeSoin(p.healerId, cibleDe(p.ligne), p.test ?? 'guerison'),
     outcome: (p) => rollOutcome(p),
     // Résilience GLOBALE via la lentille plate ; le garde du forceSuccess (déjà réussi → rien à forcer)
     // vit dans `dieTarget` (→ null), pas dans `actorTR` (qui sert aussi le `ajouterUnDR`).

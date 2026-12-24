@@ -19,7 +19,6 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { checkBattleOver, runEnemyAI } from './combatFlow';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
 
@@ -178,14 +177,15 @@ it('une valeur liée d’un effet à plusieurs cibles se tire une fois pour tout
     combattant({ id: 'a', kind: 'ennemi', pos: { x: 5, y: 5 }, traits: [{ id: ACIDE.id }], engagedWith: ['h1', 'h2'] }),
     combattant({ id: 'h1', pos: { x: 6, y: 5 }, engagedWith: ['a'] }), combattant({ id: 'h2', pos: { x: 4, y: 5 }, engagedWith: ['a'] }), combattant({ id: 'h3', pos: { x: 9, y: 5 } }),
   );
-  const pertes = [1, 2, 3, 4].map((graine) => {
+  const pertes = [4, 9].map((face) => {
     const avant = blessures('h1', 'h2', 'h3');
-    applyTriggeredEffects(banc.getState, vif('a'), garanti(ACIDE.effects, 'acide', 'effets') as Effets, 'onWoundLoss', { rng: makeRNG(graine), set: banc.setState });
+    applyTriggeredEffects(banc.getState, vif('a'), garanti(ACIDE.effects, 'acide', 'effets') as Effets, 'onWoundLoss', { set: banc.setState });
+    expect(avanceEtapeCascade(banc.getState, () => face)).toBe('ciblesDeLEffet');
     const apres = blessures('h1', 'h2', 'h3');
     return avant.map((n, i) => n - apres[i]);
   });
-  expect(pertes.every(([un, deux, trois]) => un === deux && trois === 0)).toBe(true);
-  expect(new Set(pertes.map(([un]) => un)).size, 'le dé varie d’un effet à l’autre').toBeGreaterThan(1);
+  expect(pertes.map(([un, deux, trois]) => [un === deux, trois])).toEqual([[true, 0], [true, 0]]);
+  expect(pertes[1][0] - pertes[0][0]).toBe(5);
 });
 
 describe('la Condition sur la victime de l’événement (CRB 115 l.134)', () => {
@@ -202,7 +202,7 @@ describe('la Condition sur la victime de l’événement (CRB 115 l.134)', () =>
 });
 
 describe.each([['4e', CAT4], ['5e', CAT5]] as const)('Empoignade déjà tenue, au cœur %s (LDB 85 l.71 ; CRB 115 l.66)', (_nom, cat) => {
-  const toucher = () => { applyTriggeredEffects(banc.getState, vif('h'), garanti(SERRANT.effects, 'serrant', 'effets') as Effets, 'onHit', { victim: vif('e'), rng: makeRNG(1), set: banc.setState }); };
+  const toucher = () => { applyTriggeredEffects(banc.getState, vif('h'), garanti(SERRANT.effects, 'serrant', 'effets') as Effets, 'onHit', { victim: vif('e'), set: banc.setState }); };
   it('la touche suivante ne repropose pas de l’entamer et pose encore l’État', () => {
     banc = ouvrirLeBanc({ catalogue: cat });
     poser(combattant({ id: 'h', pos: { x: 5, y: 5 }, traits: [{ id: SERRANT.id }] }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 6, y: 5 } }));

@@ -34,7 +34,7 @@ describe('entrainerLaProthese — rachat PX en 2 paliers de la Fausse jambe (LDB
     const it = p.items!.find((i) => i.uid === 'fj')!;
     expect(it.prosthesisMoveTrained).toBe(true);
     expect(it.prosthesisTrained).toBeFalsy();
-    expect(skillModSum(p, 'esquive')).toBe(-20); // Esquive toujours pénalisée : palier Esquive non franchi
+    expect(skillModSum(p, { id: 'esquive' })).toBe(-20); // Esquive toujours pénalisée : palier Esquive non franchi
   });
 
   it('200 PX (2e palier, Esquive) : une fois le Mouvement déjà entraîné, rétablit AUSSI l’Esquive', () => {
@@ -44,7 +44,7 @@ describe('entrainerLaProthese — rachat PX en 2 paliers de la Fausse jambe (LDB
     const p = banc.getState().party[0];
     expect(p.xp).toBe(50); // 250 − 200
     expect(p.items!.find((i) => i.uid === 'fj')!.prosthesisTrained).toBe(true);
-    expect(skillModSum(p, 'esquive')).toBe(0);
+    expect(skillModSum(p, { id: 'esquive' })).toBe(0);
   });
 
   it('achats séquentiels : deux appels (100 PX puis 200 PX) mènent au plein entraînement', () => {
@@ -57,7 +57,7 @@ describe('entrainerLaProthese — rachat PX en 2 paliers de la Fausse jambe (LDB
     const it = p.items!.find((i) => i.uid === 'fj')!;
     expect(it.prosthesisMoveTrained).toBe(true);
     expect(it.prosthesisTrained).toBe(true);
-    expect(skillModSum(p, 'esquive')).toBe(0);
+    expect(skillModSum(p, { id: 'esquive' })).toBe(0);
   });
 
   it('PX insuffisants pour le 1er palier (100 PX) : aucun changement', () => {

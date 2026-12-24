@@ -24,6 +24,10 @@ const LIVRE: Required<TableDuCoeur> = {
     'en-mer': { mod: -20, ref: 'MDG 15 l.302-306' },
     'chantier-specialise': { mod: 20, ref: 'MDG 15 l.302-306' },
   },
+  'cout-de-la-guerre': {
+    'demi-solde': { mod: -10, ref: 'ADE II 08 l.56' },
+    'solde-impayee': { mod: -20, ref: 'ADE II 08 l.56' },
+  },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
   'viser-une-localisation': { localisation: { mod: -20, ref: 'LDB 14 l.52-86' } },
   'superiorite-numerique': {
@@ -67,6 +71,7 @@ const LIVRE: Required<TableDuCoeur> = {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },
     noir: { mod: -30, ref: 'LDB 14 l.85' },
     'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
+    'regard-dans-le-noir': { mod: -30, ref: 'LSS 38 l.43' },
   },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
   'neige-eau-terrain-difficile': {
@@ -239,14 +244,26 @@ it.each([['rangees', RANGEES_DE_REGLE], ['tests', TESTS_DE_REGLE]] as const)(
 /**
  * Les Tests NOMMÉS lus en donnée, confrontés au LIVRE (#1173), sous chaque cœur (#1816) : compétence et Difficulté
  * imprimées à la réf. `LIVRE_TESTS` couvre le vocabulaire `TESTS_DE_REGLE` sous le cœur 4e, hors la garde de la Focalisation
- * qu'il n'offre pas (CRB 070 l.59), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
+ * et la poursuite du désengagé, qu'il n'offre pas (CRB 070 l.59 ; CRB 021 l.510), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
  */
 type TestAttendu = { skill: string; difficulty: Difficulty; ref: string };
 type TestsDuCoeur = { [R in RegleATest]?: Record<(typeof TESTS_DE_REGLE)[R][number], TestAttendu> };
 
-const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation'>> = {
+const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'desengagement'>> = {
   course: { courir: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.41' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.82' } },
+  'tomber-d-une-monture': {
+    'cavalier-surpris': { skill: 'chevaucher', difficulty: 'facile', ref: 'AA 09 l.128' },
+    'cavalier-sonne': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.128' },
+    'monture-surprise': { skill: 'chevaucher', difficulty: 'facile', ref: 'AA 09 l.130' },
+    'monture-empetree': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.136' },
+    's-accrocher': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.134' },
+    'remarquer-la-chute': { skill: 'perception', difficulty: 'accessible', ref: 'AA 09 l.116' },
+  },
+  'juger-le-dressage': { juger: { skill: 'dressage', difficulty: 'intermediaire', ref: 'AA 09 l.67' } },
+  'diriger-la-monture': { diriger: { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.30' } },
+  'calmer-la-monture': { calmer: { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.63' } },
+  'cavalerie-de-choc': { esquiver: { skill: 'esquive', difficulty: 'intermediaire', ref: 'AA 09 l.86' } },
   saut: {
     'avec-elan': { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.76' },
     'sans-elan': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'LDB 15 l.76' },
@@ -267,6 +284,7 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation'>> = {
     initier: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
     'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
   },
+  'cout-de-la-guerre': { retenir: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56' } },
   'chasse-a-l-homme': {
     sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
     'sommer-sous-termes-favorables': { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 104 l.19' },
@@ -291,9 +309,16 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation'>> = {
     'a-l-attelage': { skill: 'conduite-d-attelage', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
   },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
+  'creation-d-artefact': {
+    enchanter: { skill: 'savoir', difficulty: 'tresDifficile', ref: 'ADE II 04 l.94' },
+    'achever-la-magie': { skill: 'savoir', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
+    'achever-l-ouvrage': { skill: 'metier', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
+  },
+  'sort-de-contact': { toucher: { skill: 'corps-a-corps', difficulty: 'intermediaire', ref: 'LDB 46 l.105' } },
 };
 
 const CRB_TESTS: TestsDuCoeur = {
+  desengagement: { poursuivre: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 021 l.510' } },
   'interruption-de-focalisation': { maintenir: { skill: 'calme', difficulty: 'difficile', ref: 'CRB 070 l.65' } },
   'garde-de-la-focalisation': { garder: { skill: 'resistance', difficulty: 'accessible', ref: 'CRB 070 l.59' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },

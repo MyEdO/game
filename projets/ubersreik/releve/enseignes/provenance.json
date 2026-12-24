@@ -82,5 +82,191 @@
     "licence": "dessin fait pour l'utilisateur (#7142)",
     "traitement": "aucun : SVG écrit à la main",
     "sha256": "863516f8a45970bc71bfc3e2d5aa9b1eaead3aec73d30b7169d2e5d2636dac86"
+  },
+  "cor-de-poste.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le Guide d'Ubersreik, chap. 3, l. 50 (bureau de poste de l'auberge de la Maison du Pont)",
+    "licence": "dessin fait pour l'utilisateur (#7260)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "6fe7fb65b3c13d6e8a6912775afd1d154d610e5138fc9c54d245de016d148051"
+  },
+  "soleil-levant.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Au Soleil levant »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "8c3dacd69ac989114b35cc0b5628278e30c0979f607c479f38af3f43b966a89b"
+  },
+  "marteau-du-crieur.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Au Marteau du crieur »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "85a6b9ff0175dec774f3a50f7e570d87b956a40adf180ee7d1edf21b5fe48c69"
+  },
+  "trois-bourses.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Aux Trois Bourses »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "cd83a8242158ef9c8751a821b4343fe17e3f0ab5ef4481423afe88917e433b31"
+  },
+  "balances.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Aux Balances »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "5bd40249de14eeb160b5fad9887921ce9e74a153dfa69e9d9f715bd159bd68d6"
+  },
+  "echelle-d-or.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « À l’Échelle d’or »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "0db9e60545c2948e1c904ed6e6a6bb2152f9a37983f0bad54956cbdf796244c1"
+  },
+  "hallebarde.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Estrade de la Hallebarde »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "47d64d7ea5211119cfd67d59a03d7538d4c25a5325b6ad0579f59ce0f33f57b3"
+  },
+  "marron-chaud.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Au Marron chaud »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "f5832ab1d8d11aafbda5495c2214909363207b32d4da72aba43dfbed9540aaae"
+  },
+  "oriflamme.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « À l’Oriflamme »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "fa7dece9b2c4b6ed0163cee54acc584bb26bfbe4c1f163cdc432579dc046ca3f"
+  },
+  "metier-botte.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "877a0d9c4ecb61b567877cf848bc2b2adf6fa2d1b91c20ebbf481264861e5041"
+  },
+  "metier-equerre.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "4a0a0a5b6c0c64d3ce2019f95340bd04c6aa854c093483a3a3ef2fb50cfa25dd"
+  },
+  "metier-chandelle.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "d09cf1a90c468a8471e02c67cf775c6c8e506d79bb00afc14582e206e4c07b24"
+  },
+  "metier-ciseaux.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "5396cf8404dcb60e135bc774fba3b45fb5ee40dd9d048867d7526c2b0b60935d"
+  },
+  "metier-bague.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "224e24ed53c7f7be5608dda410deb19b47274490086dd90db4ac2a1cf755ea36"
+  },
+  "metier-chaudron.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "f57108aad38b622168a8274888b230bda3fc98afa205a4f6d4f6856204511126"
+  },
+  "metier-mortier.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "16e84aac22918987a2cdf5f87b11cdc676f400fce013e711a5470c4941f87464"
+  },
+  "metier-tonneau.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "6fe99a85fe7d3f0fd3c6768a202b5843d77be78ddcb13c5b5befa32ce2c0bd07"
+  },
+  "metier-chapeau.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "18ab8a3dd7d3481351c35ccf26d2276674fbc6df704be093de16017262de7ef1"
+  },
+  "metier-fer-a-cheval.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "d4df656a56b713baf049d104374b7275cea3342c648888ae1bf7141c726d2987"
+  },
+  "metier-plume.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "5b2d2f26afdec29b019e1efbb160f2863b26e094ec5e8e76aa9739f2b24dbd6c"
+  },
+  "metier-sablier.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "2a6cd35c7f7a8193410b880b84d1209b389f3293a162ca6eb161a89a7fdc2fee"
+  },
+  "metier-bretzel.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "95a9f47d21e2ee96720d00c3f73b16590e89d132d091a12b29299d847d811dc8"
+  },
+  "metier-luth.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "d826b1a32aaadaf1a79a2664cbae18ef413549f4d8727596add8e52326570c01"
+  },
+  "metier-couteau.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "8ff8099c43568bbea7180c49846b2b24b8648c5a4525eec149922ad73a9eeec9"
+  },
+  "metier-fromage.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de métier des rues marchandes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "bfe723af7b734b1bffbe7dbaebede4a3ff876ba26f7eb9dd8bfa83e3ec3626dd"
+  },
+  "maison-couronne.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "64d5bb2f0f00004a2533c7346f6c0adff7cc6f20622f833a254dd12ce2d86914"
+  },
+  "maison-ecu.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "18a61807d5a20b5b174b89e17e52193dca87090b82a0b26b438f8aadffb65039"
+  },
+  "maison-coq.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "586634f9f5f37b6792c5e434263ada5d76583fd409bbce15041f1bd17b45b774"
+  },
+  "maison-etoile.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "5441e8aad869cdc0e0faed88463c71c929f2ca0e05e9cc596dd65ceef320045c"
+  },
+  "maison-soleil.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "335c0b7336e3e893e2deced84fd7b202961c35a8f5719669c31c139d12b45fe6"
+  },
+  "soleil-de-metal.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-24 ; enseigne de maison de Morgenseite",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "6324d1b013c82597f06c636acfe11531667cf2c36d7c80f95f5e4832f106c04a"
   }
 }

@@ -38,6 +38,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { draineCascade } from '../cascade.testkit';
 import { TIME_COST } from '../../engine/timeCost';
 import { emptyScene } from '../monde/scene';
 import { jetsEnVue } from '../jetsEnVue';
@@ -228,7 +229,7 @@ describe('ce que reçoit l’attaquant (CRB 036 l.159, l.168-170 ; CRB 042 l.77,
     const c = porteur(CRB, [['surpris', 1]]);
     expect([attaquant(c, 'melee'), attaquant(c, 'distance')]).toEqual([['dr2'], ['dr1']]);
     expect([canTakeAction(c, CRB), cannotDefend(c, CRB), conditionGating(c, CRB).movement]).toEqual([false, true, 'none']);
-    fireConditionEffects(banc.getState, c, 'onAttacked', { rng: makeRNG(1), set: banc.setState });
+    fireConditionEffects(banc.getState, c, 'onAttacked', { set: banc.setState });
     expect(hasCondition(c, 'surpris', CRB)).toBe(false);
   });
   it('témoin 4e : +20 au corps à corps, rien au tir (LDB 16 l.127)', () => {
@@ -304,6 +305,7 @@ describe('wounds sans min : aucun plancher d’une Blessure au 5e (CRB 042 l.41 
     const c = porteur(cat, [['en-flammes', 1]], { characteristics: { endurance: 100 } });
     banc.setState({ party: [c], battle: null });
     banc.getState().avancerLeTemps(1);
+    expect(draineCascade(banc.getState)).toEqual(['operationsDe']);
     return 30 - banc.getState().party.find((h) => h.id === 'porteur')!.wounds.current;
   };
   it('un Bonus d’Endurance de 10 absorbe 1d10 au 5e ; la base garde 1 Blessure', () => {
@@ -377,7 +379,7 @@ describe('la munition logée selon l’arme du coup (CRB 086 l.232-234 ; lecture
     banc.setState({ party: [tireur, cible], battle: null });
     const arme = { label: 'Arme', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [{ id: 'empaleuse' }], subType: groupeDeLArme } as unknown as Weapon;
     applyTriggeredEffects(banc.getState, tireur, entreeDe('qualities', 'empaleuse', cat)!.effects ?? [], 'onCrit', {
-      victim: cible, ...faitsDeLArmeAdverse(arme, cat), origine: 'coup-critique', rng: makeRNG(1),
+      victim: cible, ...faitsDeLArmeAdverse(arme, cat), origine: 'coup-critique',
     });
     return [stacks(cible, 'munition-logee', cat), hasSurgeryLockedCondition(cible)];
   };
@@ -423,7 +425,7 @@ describe('un État hors de l’édition de la partie ne se pose pas (CRB 116 l.3
 describe('heuresParDefaut : la durée d’un pion posé sans durée (CRB 042 l.135 ; lecture A23)', () => {
   const pose = (cat: Catalogue, op: object, ctx: object = {}) => {
     const c = porteur(cat, []);
-    applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, ...op } as never], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat, now: 100, ...ctx });
+    applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, ...op } as never], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, now: 100, ...ctx });
     return c.conditions.find((x) => x.id === 'inconscient')?.untilTime ?? null;
   };
   it('au 5e, sans durée : réveil 3 heures après la pose ; une durée posée, un verrou ou un Critique l’emportent', () => {

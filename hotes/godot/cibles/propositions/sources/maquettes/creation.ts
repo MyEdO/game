@@ -51,7 +51,7 @@ const ASTRID: Element[] = [
 /** Les éléments de la présentation : le nom du héros, son espèce, sa carrière, ses PX de création ; sa Motivation. */
 const presentation = (): Element[] => [
   puce('nom', 'Astrid Altdorfer', null), puce('espece', 'Humains (Reiklander)', null), puce('carriere', 'Artiste', null), puce('px', 'PX de création', '145'),
-  puce('motivation', 'Motivation', 'Peindre ce que nul n’ose regarder'),
+  puce('motivation', 'Motivation', 'Perfectionner mon art'),
 ];
 
 /* ───────── les Caractéristiques, aux zones de la création du kit (`GABARITS.parcours`, `hotes/kit/creation.ts`) ───────── */
@@ -310,18 +310,18 @@ const ecrit = (id: string, libelle: string, texte: string, focus = false): Formu
 });
 /** Un trait du physique tiré : son nom, sa valeur ; sa page, le dé de sa table et son jet. */
 const trait = (id: string, nom: string, valeur: string, de: string, n: number) => ({ ...puce(id, nom, valeur), page: entite(id, nom, [puce('de', de, String(n))]) });
+/** Les Motivations au choix (`src/data/motivations.json`), la retenue pressée. */
+const MOTIVATIONS = ['Amateur de sensations fortes', 'Connaissance', 'Curieux', 'Esprit brillant', 'Excellence', 'Explorer', 'Faire ses preuves', 'Perfectionner mon art', 'Perfectionniste', 'Protectrice', 'Protéger les faibles', 'Rebelle'];
 /** Les éléments de la page de l'identité : le sexe, le tirage du nom et sa ligne écrite, le tirage du physique et chaque
- *  trait tiré ; la Motivation et les Ambitions écrites ; `enSaisie`, l'id de la ligne qu'on écrit. */
-const identite = (enSaisie = 'motivation'): Element[] => [
+ *  trait tiré ; la Motivation choisie ; `enSaisie`, l'id de la ligne qu'on écrit. */
+const identite = (enSaisie?: string): Element[] => [
   choix('sexe', 'Sexe', ['Masculin', 'Féminin'].map((v, k) => geste(`sexe/${k}`, v, null, k === 1))),
   geste('nom', 'Nom aux dés'),
   ecrit('nomDuHeros', 'Nom', enSaisie === 'nomDuHeros' ? 'Astrid Alt' : 'Astrid Altdorfer', enSaisie === 'nomDuHeros'),
   geste('physique', 'Physique aux dés'),
   trait('age', 'Âge', '23 ans', '15 + d10', 8), trait('taille', 'Taille', '172 cm', '145 + 5d10', 27),
   trait('yeux', 'Yeux', 'Marron', '2d10', 16), trait('cheveux', 'Cheveux', 'Brun foncé', '2d10', 13),
-  ecrit('motivation', 'Motivation', 'Peindre ce que nul n’ose regarder', enSaisie === 'motivation'),
-  ecrit('ambition/courte', 'Ambition à court terme', 'Trouver un mécène à Altdorf'),
-  ecrit('ambition/longue', 'Ambition à long terme', 'Voir une de ses toiles au palais impérial'),
+  choix('motivation', 'Motivation', MOTIVATIONS.map((m) => geste(`motivation/${m}`, m, null, m === 'Perfectionner mon art')), 'liste'),
 ];
 /** L'état civil du héros en création : son espèce, le Niveau de sa carrière et son emblème. */
 const ETAT_CIVIL = [puce('espece', RACE, null), { ...puce('carriere', NIVEAU, null), icone: 'objet/palette' }];
@@ -361,7 +361,9 @@ const race = (tirage: Element, choisie?: 'Humains' | 'Nains', gardee = false): E
 /** La fenêtre du d100 de la race, avant le dé : son titre, le jet à lancer et ce qu'il décide, le geste qui le lance. */
 const DE_DE_LA_RACE: Partial<ZonesDuKit<'parcours'>> = {
   'fenetre.titre': [ligne('titre', 'Race')],
-  'fenetre.corps': [jet('jets/0/0', { libelle: 'Tableau des Races aléatoires' }), ligne('enjeu', 'Un d100 sur le Tableau des Races aléatoires : la rangée atteinte est la race du personnage, et la garder telle quelle rapporte le gain du tirage accepté.', 'alerte')],
+  'fenetre.corps': [entite('heros/jets/0/0', 'Tableau des Races aléatoires', []), entite('table', 'Tableau des Races aléatoires', [
+    jet('tirage', { libelle: '' }), ligne('tirage/dit', 'à tirer au d100'), ligne('texte', 'Un d100 sur le Tableau des Races aléatoires : la rangée atteinte est la race du personnage, et la garder telle quelle rapporte le gain du tirage accepté.'),
+  ])],
   'fenetre.gestes': [{ ...geste('lancer', 'Lancer le dé'), focus: true }],
 };
 

@@ -1,7 +1,7 @@
 /** EDOC 16 l.421 ; MSRC 19 l.498 ; ZI 14 l.55 ; PDTP 01 l.3 */
 import type { Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
-import type { RNG } from '../engine/dice';
+import { rollDice, type RNG } from '../engine/dice';
 import { sommeTiree } from '../engine/possessionGrants';
 import { buildInventory, contexteDeNaissanceDObjet } from '../engine/items';
 import type { ItemInstance } from '../engine/types';
@@ -44,13 +44,13 @@ export function pretires(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProces
 
 /** Les possessions du prétiré `d` imprimées à quantité aux dés, tirées sur `rng` (`buildInventory`), nées pour son héros
  *  `porteur`. */
-export function possessionsTireesDuPretire(d: EntreeDuDataset<'pregens'>, porteur: Pick<Combatant, 'species' | 'career' | 'size'>, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+export function possessionsTireesDuPretire(d: EntreeDuDataset<'pregens'>, porteur: Pick<Combatant, 'species' | 'career' | 'size' | 'talents'>, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
   return buildInventory(possessionsAuxDes(d), rng, idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
 }
 
 /** La Richesse de départ imprimée du prétiré `d`, tirée sur `rng`. */
 export function richesseDuPretire(d: Pick<EntreeDuDataset<'pregens'>, 'richesse'>, rng: RNG): Money {
-  return sommeTiree(d.richesse, rng);
+  return sommeTiree(d.richesse, (de) => rollDice(de, rng));
 }
 
 export const GROUPE_VITRINE = ['wanda-weltschmertz', 'harbull-piedvelu', 'malmir-giluviel', 'werner-murrmann'] as const;

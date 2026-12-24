@@ -3,7 +3,16 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { champDuClic, clicDuCombattant, occupantsEnVue, projeter, PROJECTION_SANS_BORNE, terrainEnVue, type EtatPourLaProjection } from './projection';
+import {
+  champDuClic,
+  clicDuCombattant,
+  entitesConnues,
+  occupantsEnVue,
+  projeter,
+  PROJECTION_SANS_BORNE,
+  terrainEnVue,
+  type EtatPourLaProjection,
+} from './projection';
 import { emptyScene, type Scene } from '../noyau/monde/scene';
 import { placeCombatant } from '../noyau/monde/spawn';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
@@ -208,7 +217,7 @@ describe('projection du verdict propre et de l’opposition', () => {
   const bornes = { autres: Infinity, offres: Infinity, cibles: Infinity, gestes: Infinity, entites: Infinity };
 
   function heros() {
-    return createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', seed: 101, talentsRolled: false });
+    return createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', seed: 101 });
   }
 
   it('la Corruption expose le Test simple, puis applique son gain au porteur à l’acquittement', () => {
@@ -384,16 +393,14 @@ describe('projection de l’interlude', () => {
 });
 
 describe('le terrain en vue (`terrainEnVue`)', () => {
-  it('ne montre que les décors de la couche du groupe, sur une scène à étages', () => {
+  it('ne montre des décors connus que ceux de la couche montrée de leur case, sur une scène à étages', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 1 }), () => {});
     try {
-      const etat = partie.etat();
-      const z = etat.partyPos.z ?? 0;
-      const ailleurs = etat.scene!.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) !== z);
-      expect(ailleurs.length).toBeGreaterThan(0);
-      const { decors } = terrainEnVue(etat);
-      expect(decors.length).toBeGreaterThan(0);
-      expect(decors.filter((d) => d.pos[2] !== z)).toEqual([]);
+      const depart = partie.etat(), { id, layers, dimensions: { w, h } } = depart.scene!;
+      const toutes = layers.flatMap(({ z }) => Array.from({ length: w * h }, (_, i) => `${i % w},${Math.floor(i / w)},${z}`));
+      const etat = { ...depart, partyPos: { x: 2, y: 3, z: 0 }, explored: { ...depart.explored, [id]: toutes } };
+      expect(entitesConnues(etat).filter((e) => e.genre === 'prop')).toHaveLength(6);
+      expect(terrainEnVue(etat).decors.map((d) => d.pos)).toEqual([[10, 1, 0], [10, 4, 0], [9, 6, 0]]);
     } finally {
       partie.fermer();
     }

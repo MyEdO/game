@@ -44,7 +44,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
-import { compagnieParId, employeurDuGroupe } from './compagnies';
+import { compagnieDeLaPlace, compagnieParId, employeurDuGroupe, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -61,10 +61,21 @@ import { trouveDans } from '../engine/milieux';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
-import { apportAtteint, croissanceDuLieu, niveauEnVue, richesseEcrite, tailleEcrite, type VueDuRavitaillement } from '../engine/croissances';
+import {
+  apportAtteint,
+  croissanceDuLieu,
+  marqueDeLaSorte,
+  marquesActives,
+  tenuALOeuvre,
+  niveauEnVue,
+  richesseEcrite,
+  tailleEcrite,
+  type VueDuRavitaillement,
+} from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 
 /** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille ni sa Richesse, que porte le lieu
  *  (`tailleEcrite`, `richesseEcrite`). */
@@ -94,7 +105,7 @@ export interface MapPlace extends ChampsDAmarrage {
   motif?: IdDeMotifDe<'seme' | 'symbole'>;
   /** Les armoiries du lieu (`emblemeSchema`), montrées près de son symbole. MyEdO/game#5638 */
   embleme?: z.output<typeof mapPlaceSchema>['embleme'];
-  /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.439-506) — présent = ce lieu est un port
+  /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.441-506) — présent = ce lieu est un port
    *  maritime (commerce, événements d'escale, chantier). `ref` (#217) : id de
    *  `naval-ports.json` — les champs `PortProfile` ci-dessous sont alors des SURCHARGES locales
    *  par-dessus le catalogue (sparse en authoring JSON, résolues/complétées au chargement du projet
@@ -149,6 +160,16 @@ export interface MapPlace extends ChampsDAmarrage {
   site?: z.output<typeof mapPlaceSchema>['site'];
   /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
   presenceDuGuet?: number;
+  /** Le Guet compté du lieu : sa faction, et combien d'hommes le mettent au complet (`presenceDuGuet`). MyEdO/game#7672 */
+  guet?: z.output<typeof mapPlaceSchema>['guet'];
+  /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas comptés.
+   *  MSRC 13 l.276-282 ; MyEdO/game#7672 */
+  effectif?: EffectifDuLieu;
+  /** Le chef de départ de chaque poste du lieu (`chefDuPoste`, `noyau/garde.ts`) ; absent à un poste : il n'en a jamais.
+   *  MyEdO/game#7672 */
+  chefs?: ChefsDuLieu;
+  /** La table du contrôle des cargaisons à l'entrée du lieu (`controleDeCargaison.ts`). Salzenmund 69 l.31 */
+  controle?: z.output<typeof mapPlaceSchema>['controle'];
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
   rapporte?: z.output<typeof mapPlaceSchema>['rapporte'];
 }
@@ -465,6 +486,13 @@ export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s
   return lieu && s.worldMap ? placeById(s.worldMap, lieu) : undefined;
 }
 
+/** Le lieu où se tient le héros `heroId`, du groupe ou d'une réserve : celui de la compagnie de sa place (`lieuDuGroupe`) ;
+ *  `undefined` en route, hors carte ou sans place. */
+export function lieuDuHeros(s: EtatDuLieuDuGroupe & Pick<EtatDeJeu, 'party' | 'detenus'>, heroId: string): MapPlace | undefined {
+  const place = placeDuHeros(s, heroId);
+  return place && lieuDuGroupe(s, compagnieDeLaPlace(s, place));
+}
+
 /** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
 export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 
@@ -488,8 +516,9 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
   return id === undefined ? undefined : carte.regions?.find((r) => r.id === id);
 }
 
-/** L'id de la ville du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
-export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): string | undefined =>
+/** La région à plan la plus proche du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune
+ *  ville. DSLF 059 l.5 */
+export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): IdDeRegion | undefined =>
   villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
 
 /** La région `region` puis ses régions parentes, de la plus interne à la plus large. */
@@ -587,6 +616,12 @@ export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: s
  *  VDM 12 l.147 ; MSRC 04 l.17 */
 export function milieuxDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): readonly string[] {
   return lignee(carte, region).find((r) => r.milieux !== undefined)?.milieux ?? [];
+}
+
+/** La valeur des rencontres de la région `region` : celle de la région la plus interne de sa lignée qui en déclare,
+ *  `undefined` sans. MyEdO/game#7502 */
+export function valeurDesRencontresDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): number | undefined {
+  return lignee(carte, region).find((r) => r.valeurDesRencontres !== undefined)?.valeurDesRencontres;
 }
 
 /** `ou` est-il en ville sur la carte `carte` : les milieux de sa région (`regionDe`, `milieuxDe`) sont tous la ville ou
@@ -723,6 +758,27 @@ function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<
     : [];
 }
 
+/** L'offre qui met au travail les gens de l'établissement `service` du lieu `place`, faite à qui le tient ou y investit tant
+ *  qu'un d'eux a tiré sa Conscience professionnelle sans qu'un poste le tienne (`tenuALOeuvre`) ni qu'on le leur ait
+ *  ordonné (`ordre`) : un Test de Commandement, à la Difficulté que fixe leur table, quoi qu'ils aient tiré. AA 09 l.467 */
+function offreQuiMetAuTravail(place: MapPlace, service: PlaceService, cat: Catalogue): Offre[] {
+  const libres = marquesActives(service).some((m) => m.conscience !== undefined && marqueDeLaSorte(service.kind.id, m.id, cat)?.poste?.conscience && !tenuALOeuvre(service, m.id, cat));
+  if (!libres || service.ordre || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return [];
+  const difficulty = findEffectTableById(CONSCIENCE_PROFESSIONNELLE, cat).entries.flatMap((r) => r.conscience?.bacle?.ordre ?? [])[0];
+  return difficulty
+    ? [{
+      id: OFFRE_QUI_MET_AU_TRAVAIL, temps: { minutes: 60 },
+      flow: {
+        kind: 'test', test: { skill: { id: 'commandement' }, difficulty },
+        reussite: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'mettreAuTravail', etablissement: { lieu: { id: place.id }, etablissement: { id: service.id } } }] } },
+        echec: { kind: 'sequence', etapes: [] },
+      },
+      when: { kind: 'any', of: [{ kind: 'etablissements', sortes: [service.kind.id], min: 1, duHeros: true }, { kind: 'gereUneEntreprise', sorte: { id: service.kind.id } }] },
+      refus: { texte: t('usable.mettre-au-travail.refus') },
+    }]
+    : [];
+}
+
 /** Le niveau suivant de l'établissement `service` parmi les `niveaux` de sa sorte ; `undefined` : il est au plus haut, ou
  *  sa sorte ne se développe pas. */
 export const niveauQuiSuit = (service: Pick<PlaceService, 'niveau'>, niveaux: readonly NiveauDEtablissement[] | undefined): NiveauDEtablissement | undefined =>
@@ -730,6 +786,8 @@ export const niveauQuiSuit = (service: Pick<PlaceService, 'niveau'>, niveaux: re
 
 /** L'offre qui développe un établissement (`offreQuiDeveloppe`). */
 export const OFFRE_QUI_DEVELOPPE = 'developper';
+/** L'offre qui met les gens d'un établissement au travail (`offreQuiMetAuTravail`). */
+export const OFFRE_QUI_MET_AU_TRAVAIL = 'mettre-au-travail';
 
 /**
  * API UNIQUE des SERVICES d'un lieu (#343) : compose en UNE liste le port (`place.port`), le marché
@@ -765,7 +823,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
+      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...offreQuiMetAuTravail(place, s, cat), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
@@ -944,7 +1002,9 @@ import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467

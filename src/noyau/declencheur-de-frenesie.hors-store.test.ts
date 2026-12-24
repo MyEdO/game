@@ -14,7 +14,6 @@ import { tientLeTour } from './monde/combatants';
 import { testScene } from '../scenes/test-fixture';
 import { attachMutation } from '../engine/corruption';
 import { isFrenzied } from '../engine/psychology';
-import { makeRNG } from '../engine/dice';
 import type { Combatant, Weapon } from '../engine/types';
 
 const source = { book: 'livre-de-test', page: 1 };
@@ -52,7 +51,7 @@ describe('Déclencheur de Frénésie (EERC 024 l.21)', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     const P = porteur === 'H' ? H : E;
     P.traits = [];
-    attachMutation(P, MUTATION, makeRNG(1), g().catalogue);
+    attachMutation(P, MUTATION, [], g().catalogue);
     banc.setState({ battle: { ...g().battle! } });
     return { H, E };
   }

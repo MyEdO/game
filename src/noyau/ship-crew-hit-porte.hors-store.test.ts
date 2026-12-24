@@ -9,13 +9,12 @@ import { avanceJusquAuGenre } from './cascade.testkit';
 import { jouerLaFile, poseDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
 import { hydratePoste } from '../engine/items';
 import { seedBattleRng } from './battleRng';
-import { runSeaDay, buildSeaPlan } from './seaVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
 import { applyCriticalToTarget } from './combatFlow';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { resolveStake, voyageStakeRef } from '../data';
 import { monoStep } from './rollSeam';
-import { type BuiltCascadeStep } from './stepBrand';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { RIVER_CRIT_SET } from '../data/shipCriticals';
@@ -25,11 +24,11 @@ import { findVehicleById } from '../data';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { WorldMap } from './worldMap';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
@@ -93,14 +92,14 @@ function fleuve(party: Combatant[]): void {
   } as never);
 }
 
-/** L'étape de BANDE que l'applier `fleuveGreement` insère (le coup à l'équipage). */
-const bandeDe = (steps: readonly BuiltCascadeStep[] | undefined): BuiltCascadeStep | undefined =>
-  steps?.find((s) => s.kind === 'testDeclencheEnBande');
+/** L'étape de BANDE que l'applier `fleuveGreement` ouvre (le coup à l'équipage). */
+const bandeDe = (steps: readonly CascadeStep[]): CascadeStep | undefined =>
+  steps.find((s) => s.kind === 'testDeclencheEnBande');
 
 /** Joue l'applier RÉEL du gréement en péril (note 5, l.41) sur un Test RATÉ — c'est lui qui déclenche
  *  le Coup Critique au gréement, donc le coup à l'équipage de la rangée `greement-fluvial`. L'étape
  *  qui le porte est MINTÉE par la porte (`monoStep`), jamais un littéral blanchi par un cast. */
-function greementEnPeril(): readonly BuiltCascadeStep[] | undefined {
+function greementEnPeril(): readonly CascadeStep[] {
   const barreur = get().party[0];
   const minte = monoStep({
     id: 'fleuve-preserver-greement', kind: 'fleuveGreement', actor: barreur, label: fixtureText('Gréement'),
@@ -108,7 +107,8 @@ function greementEnPeril(): readonly BuiltCascadeStep[] | undefined {
     stake: voyageStakeRef('fleuve-preserver-greement', { malusHorsDeControle: -20 }),
   })!;
   const step = { ...minte, result: { roll: 95, target: minte.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false } };
-  return applierDe('fleuveGreement')!(get, set, step, barreur, { steps: [step], index: 0 })?.insert;
+  applierDe('fleuveGreement')!(get, set, step, barreur, { steps: [step], index: 0 });
+  return get().pendingCascade?.participants ?? [];
 }
 
 describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une rangée par siège', () => {
@@ -166,7 +166,7 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
     // `crewHit`. La porte ne doit pas ouvrir de fenêtre sur zéro jet.
     const party = equipage();
     fleuve(party);
-    const inserees = greementEnPeril()!;
+    const inserees = greementEnPeril();
     // Contrôle POSITIF de la sonde : la rangée du GRÉEMENT porte bien un coup, donc UNE bande…
     expect(inserees.filter((s) => s.kind === 'testDeclencheEnBande')).toHaveLength(1);
     // …et aucune AUTRE fenêtre n'est ouverte au passage (la Coque percée n'appelle personne).
@@ -195,7 +195,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
   function mer(party: Combatant[]): void {
     baseState(party);
     set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } } as never);
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
     // Un navire ARMÉ : `vehicleCombatant` ne pose aucun poste (les postes viennent de la scène de
     // combat, `combatSlice.ts`) — sans poste, « Canon détaché » ne désigne personne (dit au rendu).
     plan.vehicle!.postes = [canonServi(party[0].id)];
@@ -238,7 +238,7 @@ describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURN
     baseState(party);
     const pnj = marin();
 
-    const bande = bandeTriggeredTest(get, set, [...party, pnj], noeudGreement(), 'sonde-separation', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Gréement' });
+    const bande = bandeTriggeredTest(get, set, [...party, pnj], noeudGreement(), 'sonde-separation', { auteurId: null, idNeuf: idsDeTest, label: 'Gréement' });
     expect(bande, 'aucune bande pour les porteurs tenus').toBeTruthy();
     expect(bande!.kind).toBe('testDeclencheEnBande');
     expect(bande!.groupOwner, 'deux sièges concernés → possession de GROUPE').toBe(true);

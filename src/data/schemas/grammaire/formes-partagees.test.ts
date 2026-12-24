@@ -181,7 +181,7 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
     const ref: CareerLevelData['trappings'][number] = { pick: 1, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] };
     const resolues = avecDotations(CARRIERE_FIXTURE, { classe: [], niveau: [ref] }, () =>
       resolveTrappingChoices(dotationsDuHeros(CARRIERE_FIXTURE), { [adresseDeCreation.dotation([0])]: 1 }));
-    expect(resolues).toEqual([{ id: 'pistolet' }]);
+    expect(resolues.map(({ ref }) => ref)).toEqual([{ id: 'pistolet' }]);
   });
 });
 
@@ -264,11 +264,11 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['vents-tourbillonnants.json', ventsTourbillonnants],
     ['tables.json', versDisque(tables)],
     ['drunkenness.json', drunkenness],
-    ['weather.json', weather],
+    ['weather.json', versDisque(weather)],
     // Deux sites de rangée y composent (`table` d'un jeu à score par plage, `pot.rows` d'un jeu à mises) ;
     // sans descente, le parcours tomberait sur `pot.targetRange` — la plage adoptée NUE en P1-a.
-    ['tavernGames.json', tavernGames, [jeuDeTaverne('torchon'), 'table']],
-    ['tavernGames.json', tavernGames, [jeuDeTaverne('al-zahr'), 'pot', 'rows']],
+    ['tavernGames.json', versDisque(tavernGames), [jeuDeTaverne('torchon'), 'table']],
+    ['tavernGames.json', versDisque(tavernGames), [jeuDeTaverne('al-zahr'), 'pot', 'rows']],
     ['artillery-misfire.json', artilleryMisfire],
     ['jauges.json', jauges, [String(jauges.findIndex((j) => 'paliers' in j)), 'paliers']],
     ['driving-mishap.json', drivingMishap],

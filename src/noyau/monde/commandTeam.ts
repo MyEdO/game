@@ -17,11 +17,13 @@ import { isOutOfAction, stacks } from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
-import { chebyshev } from '../../engine/grid';
+import { sansVoix } from '../../engine/voix';
+import { distanceEntre } from '../../engine/grid';
 import { evalCondition } from '../../engine/flowCore';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
-import type { Combatant, Difficulty, Weapon } from '../../engine/types';
+import { maxBy } from '../../engine/pick';
+import type { Combatant, Difficulty, LigneDeDR, Weapon } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { sourcesEnVue } from './porteurs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -29,7 +31,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { combatConditionCtx } from '../combat/flowEval';
 import { rollLine } from '../ligneDeJet';
 import { type Scene } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 
 /** id du Défaut « Arme d'équipe » (registre de qualités) — même littéral que `engine/crewedWeapon`. */
 const ARME_D_EQUIPE = 'arme-d-equipe';
@@ -39,9 +41,9 @@ export function voiceCommandRangeM(): number {
   return rule('combat-portee-voix-m') as number;
 }
 
-/** Deux combattants sont-ils à portée de voix l'un de l'autre ? (géométrie d'aura : Chebyshev × `sceneMetresPerTile`). */
+/** Deux combattants sont-ils à portée de voix l'un de l'autre ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). */
 function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
-  return !!a.pos && !!b.pos && chebyshev(a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM();
+  return !!a.pos && !!b.pos && distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM();
 }
 
 /** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la
@@ -55,7 +57,7 @@ export function servesTeamWeapon(c: Combatant): boolean {
  *  action, À PORTÉE de voix. SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 13 l.29-35 ; CRB 037 l.29 ;
  *  LDB 09 l.124-126 ; #6163 (Q5). PURE. */
 export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
-  if (!chef.pos) return [];
+  if (!chef.pos || sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.905
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && withinVoice(scene, chef, c));
 }
 
@@ -64,7 +66,7 @@ export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combat
 export function alliesAEncourager(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[], etat: string, cat: Catalogue): Combatant[] {
   if (!chef.pos || stacks(chef, etat, cat)) return [];
   const depuis = chef.pos;
-  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => !opSansObjet(c, { op: 'removeCondition', id: { id: etat } }, { catalogue: cat })).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!));
+  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => !opSansObjet(c, { op: 'removeCondition', id: { id: etat } }, { catalogue: cat })).sort((a, b) => distanceEntre(echelleDe(scene), depuis, a.pos!) - distanceEntre(echelleDe(scene), depuis, b.pos!));
 }
 
 /** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une
@@ -112,16 +114,17 @@ const CHEF_DE_GUERRE: CapaciteDeChef = {
 };
 
 /** Le DR que prête à `allie` le plus haut Chef de guerre de son camp qu'il voit, en action, au Test de la seule
- *  Caractéristique `niveauAuDR` de sa forme : son Niveau, tant que `allie` ne l'a pas pris ce Round
- *  (`chefDeGuerreRound`) ; 0 sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
-export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, allie: Combatant, test: SujetContextualise, cat: Catalogue): number {
-  if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return 0;
-  const niveaux = [...sourcesEnVue(battle, scene, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
-    .flatMap((s) => {
+ *  Caractéristique `niveauAuDR` de sa forme : son Niveau, au nom de son Talent, tant que `allie` ne l'a pas pris ce Round
+ *  (`chefDeGuerreRound`) ; `undefined` sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
+export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, allie: Combatant, test: SujetContextualise, cat: Catalogue): LigneDeDR | undefined {
+  if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return undefined;
+  const prets = [...sourcesEnVue(battle, scene, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
+    .flatMap((s): LigneDeDR[] => {
       const porte = chefDeGuerreDe(s, cat, 'niveauAuDR');
-      return porte && porte.def.niveauAuDR === test.characteristic ? [porte.niveau] : [];
+      return porte?.niveau && porte.def.niveauAuDR === test.characteristic
+        ? [{ label: porte.talent.label, dr: porte.niveau, famille: 'jet', ref: { category: 'talents', id: porte.talent.id } }] : [];
     });
-  return Math.max(0, ...niveaux);
+  return maxBy(prets, (l) => l.dr)?.item;
 }
 
 /** Le chef de `commande` pour la `capacite` : le plus récent de `commandePar` qui la porte, s'il est en action et la

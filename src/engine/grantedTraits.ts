@@ -43,7 +43,7 @@ export const sameInstance = (a: TraitInstance, b: TraitInstance): boolean =>
   && (a.count ?? null) === (b.count ?? null) && (a.range ?? null) === (b.range ?? null)
   // PROVENANCE comprise : deux instances identiques de sources différentes (Haine (Elfes) d'une
   // mutation et d'une prière) ne sont pas la même — sans elle, le retrait tirerait au hasard.
-  && memeSource(a.src, b.src);
+  && memeSource(a.src, b.src) && a.objet === b.objet;
 
 /** Index du DERNIER élément de `list` qui satisfait `pred` (l'instance accordée suit la native), ou -1. */
 export function dernierIndex<T>(list: readonly T[], pred: (x: T) => boolean): number {
@@ -52,7 +52,7 @@ export function dernierIndex<T>(list: readonly T[], pred: (x: T) => boolean): nu
 }
 
 /** Traits psy que l'instance `t` contribue, chacun à la PROVENANCE de l'instance. */
-const contributionPsy = (t: TraitInstance, cat: Catalogue): PsychTrait[] =>
+export const contributionPsy = (t: TraitInstance, cat: Catalogue): PsychTrait[] =>
   (parsePsychTraits([t], cat).psychTraits ?? []).map((p) => (t.src ? { ...p, src: t.src } : p));
 
 /** Joue `geste` sur `c` dont chaque Trait porte son Indice propre, puis rejoue dans leur ordre de pose les effets
@@ -141,21 +141,26 @@ export function sansLeTraitPsy(list: readonly PsychTrait[], pt: PsychTrait): Psy
   return j < 0 ? undefined : [...list.slice(0, j), ...list.slice(j + 1)];
 }
 
+/** Reprend l'instance accordée `pt` à `c` : elle quitte `c.psychTraits`, ou la suspension d'un effet actif
+ *  (`suppressedPsych`) qui la restituerait. VDM 10 l.332 ; LDB 43 l.70. Mute `c`. */
+function reprendreLeTraitPsy(c: Combatant, pt: PsychTrait): void {
+  const reste = sansLeTraitPsy(c.psychTraits ?? [], pt);
+  if (reste?.length) c.psychTraits = reste;
+  else if (reste) delete c.psychTraits;
+  else {
+    const suspendant = (c.activeEffects ?? []).find((a) => a.suppressedPsych?.some(memeTraitPsy(pt)));
+    if (suspendant) c.activeEffects = c.activeEffects!.map((a) => (a === suspendant ? { ...a, suppressedPsych: sansLeTraitPsy(a.suppressedPsych!, pt) } : a));
+  }
+}
+
 /** Retire les Traits psy accordés par les effets actifs EXPIRÉS (`grantedPsychTrait`), à appeler APRÈS la
- *  restitution des Traits suspendus (`restoreSuppressedPsych`) : l'instance quitte `c.psychTraits`, ou la
- *  suspension d'un effet encore actif (`suppressedPsych`) qui la restituerait sinon, puis l'affliction de
+ *  restitution des Traits suspendus (`restoreSuppressedPsych`) : l'instance est reprise (`reprendreLeTraitPsy`), puis l'affliction de
  *  même identité est désactivée quand plus aucun Trait ne la porte. VDM 10 l.332 ; LDB 43 l.70. Mute `c`. */
 export function dropExpiredGrantedPsych(c: Combatant, expired: readonly { grantedPsychTrait?: PsychTrait }[]): void {
   for (const e of expired) {
     const pt = e.grantedPsychTrait;
     if (!pt) continue;
-    const reste = sansLeTraitPsy(c.psychTraits ?? [], pt);
-    if (reste) c.psychTraits = reste;
-    else {
-      const suspendant = (c.activeEffects ?? []).find((a) => a.suppressedPsych?.some(memeTraitPsy(pt)));
-      if (suspendant) suspendant.suppressedPsych = sansLeTraitPsy(suspendant.suppressedPsych!, pt);
-    }
-    if (c.psychTraits && !c.psychTraits.length) delete c.psychTraits;
+    reprendreLeTraitPsy(c, pt);
     desactiverLAfflictionSansTrait(c, pt);
   }
 }
@@ -179,12 +184,7 @@ export function removeGrantedTrait(c: Combatant, t: TraitInstance, cat: Catalogu
   const li = dernierIndex(c.liveTraits ?? [], (x) => sameInstance(x, t)); // retire l'occurrence accordée des modificateurs de profil en direct
   if (li >= 0) c.liveTraits = [...c.liveTraits!.slice(0, li), ...c.liveTraits!.slice(li + 1)];
   resyncPsychScalars(c, cat);
-  for (const pt of contributionPsy(t, cat)) {
-    const identite = identiteDeCiblage(pt.type, pt.cible);
-    const j = dernierIndex(c.psychTraits ?? [], (x) => identiteDeCiblage(x.type, x.cible) === identite && memeSource(x.src, pt.src));
-    if (j >= 0) c.psychTraits = [...c.psychTraits!.slice(0, j), ...c.psychTraits!.slice(j + 1)];
-  }
-  if (c.psychTraits && !c.psychTraits.length) delete c.psychTraits;
+  for (const pt of contributionPsy(t, cat)) reprendreLeTraitPsy(c, pt);
 }
 
 /** Les instances du trait `traitId` que la source `src` a accordées à `c` (aucune sans source). */

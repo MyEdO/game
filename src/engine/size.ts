@@ -12,6 +12,7 @@ import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';
 import type { TraitsDesignes } from './statEntry';
+import type { OpposedResult } from './tests';
 import type { ActiveEffect, CharKey } from './types';
 import type { Coeur } from './modeleDeProgression';
 import { replier } from '../lib/ordre.mjs';
@@ -162,10 +163,15 @@ export function facteurDePrixALaNaissance(t: Parameters<typeof versionnable>[0],
 }
 
 /** L'objet `i` est-il impossible à utiliser pour un porteur de Taille `porteur` : hors de sa Taille (`possessionASaTaille`)
- *  et de ceux que le catalogue `cat` dit impossibles ainsi. ADE II 02 l.753 */
-export const impossibleHorsDeSaTaille = (i: { trappingId?: string; sizeFor?: SizeCategory }, porteur: SizeCategory | undefined, cat: Catalogue): boolean =>
-  i.trappingId !== undefined && !possessionASaTaille(i.sizeFor, porteur)
-  && ((taillesDe(cat).versionDePossession?.impossiblesHorsDeTaille ?? []) as readonly string[]).includes(i.trappingId);
+ *  et de ceux que le catalogue `cat` dit impossibles ainsi, par sa fiche, ou par son Groupe quand il est fait pour plus petit.
+ *  ADE II 02 l.753 ; ADE II 04 l.306 */
+export function impossibleHorsDeSaTaille(i: { trappingId?: string; sizeFor?: SizeCategory }, porteur: SizeCategory | undefined, cat: Catalogue): boolean {
+  if (i.trappingId === undefined || possessionASaTaille(i.sizeFor, porteur)) return false;
+  const { impossiblesHorsDeTaille = [], groupesImpossiblesTropPetits = [] } = taillesDe(cat).versionDePossession ?? {};
+  if (impossiblesHorsDeTaille.some((id) => id === i.trappingId)) return true;
+  const groupe = entreeDe('trappings', i.trappingId, cat)?.subType?.id;
+  return SIZE_ORDER[effectiveSize(i.sizeFor)] < SIZE_ORDER[effectiveSize(porteur)] && groupesImpossiblesTropPetits.some((g) => g === groupe);
+}
 
 /** Le compte au Surnombre de chaque Taille sous chaque cœur. LDB 14 l.110 ; CRB 115 l.246-252 */
 const COMPTE_AU_SURNOMBRE: Record<Coeur, (s: SizeCategory, cat: Catalogue) => number> = {
@@ -242,6 +248,19 @@ export function forceOpposedOutcome(a: SizeCategory | undefined, b: SizeCategory
   return 'normal';
 }
 
+/** Ce que la Taille impose à chaque camp d'un Test opposé de Force. LDB 85 l.378 ; CRB 115 l.242 */
+export type IssuesSelonLaTaille = Readonly<Record<'attaquant' | 'defenseur', ReturnType<typeof forceOpposedOutcome>>>;
+
+/** L'issue `o` d'un Test opposé de Force sous les `issues` de la Taille : le plus grand l'emporte d'office, ou faute d'un
+ *  Critique du plus petit. LDB 85 l.378 ; CRB 115 l.242 */
+export function trancherParLaTaille(o: OpposedResult, issues: IssuesSelonLaTaille): OpposedResult {
+  const camp = { attaquant: o.attacker, defenseur: o.defender };
+  const cede = (c: keyof typeof camp): boolean => issues[c] === 'needCrit' && !(camp[c].success && camp[c].isDouble);
+  const gagnant = (['attaquant', 'defenseur'] as const).find((c) => issues[c] === 'autoWin' || cede(c === 'attaquant' ? 'defenseur' : 'attaquant'));
+  if (!gagnant || o.winner === gagnant) return o;
+  return { ...o, winner: gagnant, attackerWins: gagnant === 'attaquant', netSL: 0, decidedBy: 'force' };
+}
+
 /** Un terme des Blessures de base : `n` fois le Bonus de la Caractéristique `bonus`, ou `n` seul. */
 export type TermeDesBlessures = { readonly n: number; readonly bonus?: Extract<CharKey, 'force' | 'endurance' | 'force-mentale'> };
 
@@ -260,7 +279,7 @@ export const BLESSURES_PAR_TAILLE: Readonly<Record<SizeCategory, { readonly term
 };
 
 /** Points de Blessure de base à la Taille `size` (`BLESSURES_PAR_TAILLE`). bf/be/bfm = Bonus de F/E/FM ; `avantTaille`
- *  s'ajoute avant le facteur de Taille (Endurant, LDB 85 l.130). */
+ *  s'ajoute avant le facteur de Taille (Endurant, LDB 85 l.130 ; `bonusWoundsBFM`, ADE3 68 l.9). */
 export function woundsForSize(bf: number, be: number, bfm: number, size: SizeCategory = 'moyenne', avantTaille = 0): number {
   const bonus = { force: bf, endurance: be, 'force-mentale': bfm };
   const { termes, facteur } = BLESSURES_PAR_TAILLE[size];

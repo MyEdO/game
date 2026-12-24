@@ -5,8 +5,12 @@ import { entreeDeLAccueil, quitterLAccueil } from '../../../hotes/pions/accueil.
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
+import { pageDeColonie } from '../../../hotes/pions/partieDeGestion';
+import { flowFromEffects } from '../../../src/noyau';
+import { apres, cycle } from '../cycle';
 import { demarrer } from '../page';
-import { JEU, reprendre } from '../partie';
+import { garder, JEU, ouvrir as ouvrirLaPartie, reprendre } from '../partie';
+import { pilote } from '../pilote.testkit';
 
 const regles = () => [...document.querySelectorAll<HTMLElement>('[data-colonie="coeur"]')].map((b) => [b.dataset.coeur, b.classList.contains('armee')]);
 const presser = (selecteur: string) => document.querySelector<HTMLElement>(selecteur)!.click();
@@ -111,17 +115,17 @@ describe('l’accueil de la colonie de Lustrie', () => {
     expect(document.querySelector('.navigation-colonie .coin-de-partie [data-geste="menu"]'), 'le rond du menu de la partie').not.toBeNull();
   });
 
-  it('pendant une étape, les pages du comptoir sont les onglets de l’en-tête ; sur l’écran plein du lieu, le menu de la partie descend au coin de la scène et les porte', () => {
+  it('pendant une étape, les pages du comptoir sont des ronds à côté du menu ; sur l’écran plein du lieu, le menu de la partie descend au coin de la scène et les porte', () => {
     document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
-    demarrer(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 7);
+    demarrer(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 8);
     quitterLAccueil(document);
     presser('[data-colonie="fonder"]');
-    const onglets = () => [...document.querySelectorAll<HTMLElement>('.navigation-colonie > [data-primitive="onglets"] [data-a="onglet"]')].map((b) => b.dataset.k);
+    const pages = () => [...document.querySelectorAll<HTMLElement>('.navigation-colonie .coin-de-partie [data-colonie]')].map((b) => b.dataset.colonie);
     const sousTitre = () => document.querySelector('.navigation-colonie .de-titre .sous-titre')!.textContent;
-    expect(onglets()).toEqual(['colonie', 'carte', 'journal']);
+    expect(pages()).toEqual(['colonie', 'carte', 'journal']);
     expect(document.querySelector('.outils-colonie'), 'plus de liens flottants sous la page').toBeNull();
     const objectif = sousTitre();
-    presser('.navigation-colonie [data-k="journal"]');
+    presser('.navigation-colonie [data-colonie="journal"]');
     expect(sousTitre()).toBe('Journal');
     expect(document.querySelector('.tableau-colonie .gestes [data-colonie="jeu"]'), 'le retour dans ses gestes, au-dessus du journal').not.toBeNull();
     presser('[data-colonie="jeu"]');
@@ -145,4 +149,26 @@ describe('l’accueil de la colonie de Lustrie', () => {
     expect(document.querySelector('.navigation-colonie .de-titre .sous-titre')!.textContent, '« Jouer » ouvre la fondation d’une colonie neuve').toBe('Fondation de la colonie');
     expect(document.querySelector('.tableau-colonie [data-colonie="jeu"]'), 'que l’on annule').not.toBeNull();
   });
+
+  it('une compagnie à terre sur la route : la fenêtre dit la déroute et sa suite, « Continuer » la ramène au comptoir', () => {
+    const partie = ouvrirLaPartie(12);
+    const { passer, choisir } = pilote(partie);
+    choisir('terres-des-cendres');
+    passer();
+    partie.partie.jouerLeFlowDeScene({ flow: flowFromEffects([
+      { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] },
+      { type: 'setTime', hour: (Math.floor(partie.partie.etat().gameTime / 60) + 1) % 24 },
+    ]) });
+    expect(partie.partie.etat().partyWiped).toBe(true);
+    document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
+    pageDeColonie({ titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: 'Lustrie', campagne: '' }, introduction: '', ouvrir: () => partie, garder, reprendre, cycle, apres })(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 9);
+    quitterLAccueil(document);
+    presser('[data-colonie="fonder"]');
+    const etape = () => document.querySelector('.etape-comptoir')?.textContent ?? '';
+    expect(etape()).toContain('Déroute sur la route');
+    expect(etape()).toContain('rapatrier les colons');
+    expect(etape()).not.toMatch(/a péri|Retour au menu/);
+    [...document.querySelectorAll<HTMLElement>('.etape-comptoir button')].find((b) => b.textContent!.trim() === 'Continuer')!.click();
+    expect(document.querySelector('.tableau-colonie .paysage-colonie'), 'le comptoir retrouvé').not.toBeNull();
+  }, 60_000);
 });

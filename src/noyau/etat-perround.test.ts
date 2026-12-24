@@ -4,9 +4,10 @@ import { fireConditionEffects } from './triggeredEffects';
 import { hasCondition, stacks, COND, poserLEtat } from '../engine/conditions';
 import { slugId } from '../data/schemas/slug';
 import type { Characteristics, Combatant } from '../engine/types';
-import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { emptyArmour } from '../engine/items';
+import { ouvrirLeBanc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
 
 const mk = (characteristics: Partial<Characteristics> = {}): Combatant => combattantDeTest({
   id: 'x', label: 'X', kind: 'ennemi', characteristics: { endurance: 40, ...characteristics }, armour: { corps: 5 } as Combatant['armour'],
@@ -19,57 +20,59 @@ describe('Empoisonné — dégâts par-round en DONNÉES (effects: onRoundEnd �
   it('1 pion → 1 PB perdu, en IGNORANT BE+PA (le défaut de wounds)', () => {
     const c = mk(); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });
     const before = c.wounds.current;
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
+    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
     expect(before - c.wounds.current).toBe(1); // BE=4 et PA=5 IGNORÉS (sinon 0)
   });
 
   it('3 pions → 3 PB perdus ({stacks:self} = nombre de pions)', () => {
     const c = mk(); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null }); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null }); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });
     const before = c.wounds.current;
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
+    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
     expect(before - c.wounds.current).toBe(3);
   });
 
   it('aucun Empoisonné → aucun dégât (inerte)', () => {
     const c = mk();
     const before = c.wounds.current;
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
+    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
     expect(c.wounds.current).toBe(before);
   });
 });
 
 describe('En Flammes — dégâts par-round en DONNÉES (effects onRoundEnd → wounds {sum:[1d10, pions, −1]} − BE − PAmin, min 1)', () => {
-  const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-  const fixedD10 = deFixe; // int(1,10) moqué → d10 = v
+  /** Les Blessures que l'État coûte à `c` en fin de Round, son d10 posé à `de` à la porte des jets. */
+  const brule = (c: Combatant, de: number): number => {
+    const banc = ouvrirLeBanc();
+    banc.setState({ battle: { combatants: [c], order: [c.id], turn: 0, round: 1, log: [], over: null } as never });
+    const avant = c.wounds.current;
+    fireConditionEffects(banc.getState, c, 'onRoundEnd', { set: banc.setState });
+    expect(c.wounds.current).toBe(avant);
+    expect(draineCascade(banc.getState, 200, () => de)).toEqual(['operationsDe']);
+    return avant - banc.getState().battle!.combatants[0].wounds.current;
+  };
 
   it('1 pion : 1d10 − BE − PAmin (BE=4, PAmin=0) ; d10=8 → 8−4 = 4 PB', () => {
     const c = mk(); c.armour = { corps: 0 } as never; poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null });
-    const before = c.wounds.current;
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: fixedD10(8) });
-    expect(before - c.wounds.current).toBe(4); // 8 + (1−1) − 4 − 0 = 4
+    expect(brule(c, 8)).toBe(4); // 8 + (1−1) − 4 − 0 = 4
   });
 
   it('3 pions : +1 par État en plus AVANT réduction ; d10=4, BE=7, PAmin=0 → (4+2)−7 = −1 → plancher 1', () => {
     const c = mk({ endurance: 70 }); c.armour = { corps: 0 } as never;
     poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null }); poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null }); poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null });
-    const before = c.wounds.current;
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: fixedD10(4) });
-    expect(before - c.wounds.current).toBe(1); // max(1, (4+3−1) − 7 − 0) = max(1,−1) = 1
+    expect(brule(c, 4)).toBe(1); // max(1, (4+3−1) − 7 − 0) = max(1,−1) = 1
   });
 
   it('PAmin = la Localisation la MOINS protégée (pas le Corps) ; corps=5 mais tête=1 → PA=1', () => {
     const c = mk({ endurance: 0 }); // BE=0
     c.armour = { ...emptyArmour(3), tete: 1, corps: 5 };
     poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null });
-    const before = c.wounds.current;
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: fixedD10(8) });
-    expect(before - c.wounds.current).toBe(7); // 8 − 0 − min(1,5)=1 = 7
+    expect(brule(c, 8)).toBe(7); // 8 − 0 − min(1,5)=1 = 7
   });
 });
 
 describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd → wounds {stacks:self}, réduit par Endurci)', () => {
   const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-  const fire = (c: Combatant) => fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
+  const fire = (c: Combatant) => fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
 
   it('2 pions, sans Endurci → 2 PB perdus, en IGNORANT BE+PA', () => {
     const c = mk(); poserLEtat(c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null }); poserLEtat(c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null });
@@ -98,7 +101,7 @@ describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd �
 describe('Auto-dissipation en fin de Round en DONNÉES (effects: onRoundEnd → removeCondition)', () => {
   const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
   const fire = (c: Combatant) =>
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
+    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
 
   // LDB 16 : Aveuglé (l.48) / Assourdi (l.32) / Surpris (l.136) sont retirés à la fin du Round.
   for (const name of [COND.aveugle, COND.assourdi, COND.surpris] as const) {

@@ -29,7 +29,7 @@ poserLeDataset('maneuvers', (livre) => [...livre, {
   id: PORTAIL, type: 'maneuvers', label: 'Portail de test', kind: 'hurlement', activation: 'action', coutEnAvantage: 0, ciblage: 'soi', source, rendu: null,
   effects: [{ trigger: 'onHit', on: 'soi', flow: {
     kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire' },
-    reussite: ops([{ op: 'summon', creature: { id: DEMON }, count: { dice: { n: 1, sides: 10 } }, allyOfCaster: true }]), echec: rien,
+    reussite: ops([{ op: 'summon', creature: { id: DEMON }, count: { dice: { n: 1, sides: 10 } }, camp: 'lanceur' }]), echec: rien,
   } }],
 } as never]);
 poserLeDataset('traits', (livre) => [...livre, { id: PORTAIL, type: 'traits', label: 'Portail de test', desc: 'Texte.', source, grantsManeuvers: [{ id: PORTAIL }] } as never]);
@@ -85,6 +85,7 @@ describe('Portail vivant (EER 103 l.143)', () => {
     expect(chooseEnemyAction(buildAiInput(E, g))).toEqual({ kind: 'manoeuvreSurSoi', maneuverId: PORTAIL });
     deDeCombat(1);
     jouerLeTourDeLIA(banc, H.id, E.id);
+    draineCascade(g, 10);
     expect(demons(E).map((d) => d.kind)).toEqual(['ennemi']);
   });
 });

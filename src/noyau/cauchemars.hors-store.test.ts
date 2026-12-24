@@ -1,3 +1,4 @@
+import { SANS_ISSUE } from '../engine/journal.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -50,7 +51,7 @@ describe('nightmareCheck (LDB 21 l.95)', () => {
     const { catalogue } = banc.getState();
     const c = hero({ characteristics: { 'force-mentale': 35 } as never });
     const fail: RNG = deFixe(90); // 90 > (35+40=75) → échec
-    expect(nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }, undefined, catalogue), fail, undefined, catalogue))
+    expect(nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }, undefined, catalogue), fail, SANS_ISSUE, undefined, catalogue))
       .toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: c.id, id: 'extenue', valeur: 1 } }]);
     expect(hasCondition(c, 'extenue', catalogue)).toBe(true);
   });
@@ -58,7 +59,7 @@ describe('nightmareCheck (LDB 21 l.95)', () => {
     const { catalogue } = banc.getState();
     const c = hero({ characteristics: { 'force-mentale': 35 } as never });
     const ok: RNG = deFixe(20); // 20 ≤ 75 → réussite
-    expect(nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }, undefined, catalogue), ok, undefined, catalogue)).toEqual([]);
+    expect(nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }, undefined, catalogue), ok, SANS_ISSUE, undefined, catalogue)).toEqual([]);
     expect(hasCondition(c, 'extenue', catalogue)).toBe(false);
   });
 });
@@ -75,7 +76,7 @@ describe('Cauchemar dans le repos en résolution directe', () => {
     });
     const bilan = { jets: [] as RestRoll[], constats: [] as EntreeDuJournal[] };
 
-    const journal = restRecovery(dormeur, deFixe(90), [{ jour: 0 }], bilan, catalogue);
+    const journal = restRecovery(dormeur, deFixe(90), SANS_ISSUE, [{ jour: 0 }], bilan, catalogue);
 
     expect(bilan.jets).toMatchObject([{ kind: 'cauchemar', base: 25, target: 65, roll: 90, success: false }]);
     expect(dormeur.conditions.filter((e) => e.id === 'extenue')).toMatchObject([{ value: pions }]);
@@ -88,7 +89,7 @@ describe('Cauchemar dans le repos en résolution directe', () => {
     const { catalogue } = banc.getState();
     const dormeur = combattantDeTest({ kind: 'heros', characteristics: { 'force-mentale': 35 }, conditions: [{ id: 'extenue', value: 2 }], etapeDeRepos: { du: 1 } });
     const bilan = { jets: [] as RestRoll[], constats: [] as EntreeDuJournal[] };
-    const journal = restRecovery(dormeur, deFixe(90), [{ jour: 0 }, { jour: 1 }], bilan, catalogue);
+    const journal = restRecovery(dormeur, deFixe(90), SANS_ISSUE, [{ jour: 0 }, { jour: 1 }], bilan, catalogue);
     const dissipe = [{ sorte: 'fait', fait: { genre: 'etat', cible: dormeur.id, id: 'extenue', valeur: -2 } }];
     expect(faitsDExtenue(journal), 'au journal').toMatchObject(dissipe);
     expect(faitsDExtenue(bilan.constats), 'au bilan').toMatchObject(dissipe);

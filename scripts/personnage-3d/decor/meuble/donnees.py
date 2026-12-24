@@ -1,5 +1,6 @@
 """Données des meubles (#4335) : un GLB par décor `table`, `table-2x1`, `chaise`, `banc`, `tabouret`, `armoire`,
-`bureau`, `bureau-2x1`, `etagere`, `lit`, `comptoir-droit`, `comptoir-angle`, `etabli`, `etabli-2x1`, `siege`,
+`bureau`, `bureau-2x1`, `etagere`, `lit`, `lit-double`, `lits-superposes`, `paillasse`, `comptoir-droit`,
+`comptoir-angle`, `etabli`, `etabli-2x1`, `siege`,
 `fauteuil-loge`, `canape`, `coiffeuse`, `table-ronde-4-tabourets` et `table-murale-2-tabourets` de
 `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration
 au corpus : proportions d'adaptation, du mobilier d'auberge menuisé, chacune en fraction de la primitive qui la porte
@@ -32,6 +33,9 @@ haut).
 - `lit` : deux poteaux de tête et deux poteaux de pied, deux longerons et deux traverses chevillés ; un chevet haut
   de trois panneaux à plate-bande entre deux traverses et deux montants ; le pied du lit, sa traverse ; un matelas, un
   oreiller, une couverture qui retombe sur les longerons et le drap rabattu sur elle.
+- `lit-double` : le lit, à deux places et deux oreillers.
+- `lits-superposes` : quatre poteaux, deux couchettes sur lattes, leur matelas de jute, une échelle à cinq barreaux.
+- `paillasse` : un sac de jute sur sa litière de paille, un drap, un oreiller.
 - `comptoir-droit`, `comptoir-angle` : un corps plein sur sa plinthe en retrait, sous un plateau de planches égales en
   débord, épaissi d'un chant sous chaque rive de façade ; chaque façade, un cadre chevillé de montants et de deux
   traverses autour des panneaux à plate-bande de la recette ; chaque bout, le même cadre sous la face du corps, en
@@ -72,11 +76,14 @@ tissu d'ameublement : la garniture des sièges garde `toile-rouge`."""
 
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
+PAUVRE = {"jute": ("corps", "toile-de-jute"), "ecru": ("vet1", "toile-ecrue"), "drap": ("vet2", "drap-terne")}
 MATERIAUX = {
     **{id_: BOIS for id_ in ("table", "table-2x1", "chaise", "banc", "tabouret", "bureau", "bureau-2x1")},
     "armoire": {**BOIS, "fer": ("metal", "fer-noirci")},
     "etagere": {**BOIS, "cuir": ("cuir", "cuir-tanne")},
-    "lit": {**BOIS, "ecru": ("vet1", "toile-ecrue"), "rouge": ("vet2", "toile-rouge")},
+    **{id_: {**BOIS, "ecru": ("vet1", "toile-ecrue"), "rouge": ("vet2", "toile-rouge")} for id_ in ("lit", "lit-double")},
+    "lits-superposes": {**BOIS, **PAUVRE},
+    "paillasse": {**PAUVRE, "paille": ("accent", "paille")},
     **{id_: {**BOIS, "fer": ("metal", "fer-noirci")}
        for id_ in ("comptoir-droit", "comptoir-angle", "etabli", "table-ronde-4-tabourets")},
     "etabli-2x1": {**BOIS, "fer": ("metal", "fer-noirci"), "acier": ("metal2", "acier-battu")},
@@ -87,12 +94,13 @@ MATERIAUX = {
 }
 
 BUDGET_TRIANGLES = {"table": 1400, "table-2x1": 1400, "chaise": 2000, "banc": 1200, "tabouret": 1300, "armoire": 2400,
-                    "bureau": 2000, "bureau-2x1": 2200, "etagere": 2300, "lit": 2200,
+                    "bureau": 2000, "bureau-2x1": 2200, "etagere": 2300, "lit": 2200, "lit-double": 2600,
+                    "lits-superposes": 3400, "paillasse": 1700,
                     "comptoir-droit": 2400, "comptoir-angle": 2300, "etabli": 2000, "etabli-2x1": 2100,
                     "siege": 2400, "fauteuil-loge": 2400, "canape": 2000, "coiffeuse": 2600,
                     "table-ronde-4-tabourets": 6000, "table-murale-2-tabourets": 3400}
 
-ANGLE_LISSE = {"bois": 40, "ferrures": 30, "objets": 40, "literie": 50, "fers": 50, "lame": 50, "garniture": 50,
+ANGLE_LISSE = {"bois": 40, "ferrures": 30, "objets": 40, "literie": 50, "fers": 50, "lame": 50, "garniture": 50, "paille": 40,
                "dorures": 40, "glace": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein garde ses arêtes,
 une pièce tournée est ronde."""
@@ -307,7 +315,7 @@ RABAT = {"arrondi": 0.40, "par_coin": 2, "profil": ((0.0, 0.0), (0.86, 0.0), (0.
 # `couverture` : `tombee` sous son dessous (part de l'épaisseur du matelas), `dessus` : part de son épaisseur qu'elle
 # garde sous le drap ; `rabat` : demi-largeur du drap rabattu (part de la longueur de la couverture).
 LIT = {
-    "rangs": {"cadre": 0, "matelas": 1, "oreiller": 2, "couverture": 3, "chevet": 4},
+    "rangs": {"cadre": 0, "matelas": 1, "oreiller": 2, "couverture": 3, "chevet": 4, "second_oreiller": 5},
     "poteau": 0.92,
     "tete": ((0.0, 0.86, 0.86, 0.08), (0.015, 1.0, 1.0, 0.08), (0.46, 1.0, 1.0, 0.08), (0.50, 1.0, 1.0, 0.36),
              (0.88, 1.0, 1.0, 0.36), (0.92, 1.0, 1.0, 0.08), (0.97, 1.0, 1.0, 0.08), (0.985, 0.88, 0.88, 0.25),
@@ -321,6 +329,16 @@ LIT = {
     "oreiller": {"enfonce": 0.12},
     "couverture": {"tombee": 0.55, "dessus": 0.93, "rabat": 0.065},
 }
+
+# Lits superposés (`lits-superposes`) : rangs de la recette ; une couchette : son cadre, son matelas, son oreiller, son
+# drap ; `poteau` : profil ; `epais` : épaisseur (m) d'une planche du cadre ; `lattes` par couchette.
+SUPERPOSES = {"poteaux": (0, 1, 2, 3), "couchettes": ((4, 5, 6, 7), (8, 9, 10, 11)), "montants": (12, 13),
+              "barreaux": (14, 15, 16, 17, 18), "epais": 0.05, "lattes": 7,
+              "poteau": ((0.0, 1.0, 1.0, 0.1), (0.95, 1.0, 1.0, 0.1), (0.97, 0.8, 0.8, 0.2), (1.0, 0.5, 0.5, 0.2))}
+
+# Paillasse : `literie`, rangs du sac, de l'oreiller et du drap ; `litiere`, rang de la paille ; `brins`, leur longueur et
+# leur rayon (m).
+PAILLASSE = {"literie": (0, 2, 1), "litiere": 3, "brins": 90, "long": 0.13, "brin": 0.0045}
 
 # Comptoir (`comptoir-droit`, `comptoir-angle`) : `rangs` dans la recette du corps, du socle, du plateau (`PLANCHES`),
 # d'un panneau de devant qui donne leur mesure aux cadres, des barres du repose-pied et de leurs supports ; `faces` :

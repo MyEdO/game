@@ -14,7 +14,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { issueDuCoupDeTest } from '../../engine/journal.testkit';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
-import { battleRng, seedBattleRng } from '../battleRng';
+import { seedBattleRng } from '../battleRng';
 import { areaTargets, resolveWeaponArea } from '../combatArea';
 import { offresDeLActif } from '../actionRegistry';
 import { applyAttackResult, buildAiInput, firedAttackBlock } from '../combatFlow';
@@ -129,8 +129,8 @@ describe('Inflict (Condition) : l’État à la touche, rien à l’échec (CRB 
     const voisin = combattant('voisin', 2);
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, voisin] } as never });
     const b = banc.getState().battle!;
-    resolveWeaponArea(banc.getState, banc.setState, { attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, location: 'corps', distanceTiles: 1 },
-      areaTargets(b.combatants, 2), battleRng());
+    resolveWeaponArea(banc.getState, banc.setState, { attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 1 },
+      areaTargets(null, b.combatants, 2));
     expect(hasCondition(vivant(banc, 'voisin'), 'assourdi', CAT['5e'])).toBe(true);
   });
 });

@@ -65,22 +65,29 @@ const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
 };
 
 /** Les profils du duché, un par rôle, aux effectifs et aux membres de ceux de Chroniques : la patrouille routière, les
- *  brigands, les gobelins de la Mort Rampante, la harde ; la garnison d'un seigneur ou de l'armée, de six, huit ou douze
- *  soldats là où le livre en compte deux cents au plus, trois à quatre cents, ou mille (BI, « La province d'Ubersreik », table
- *  des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
- *  de Karstadt »). Valeur d'adaptation MyEdO/game#7553 */
+ *  brigands, les gobelins de la Mort Rampante, la harde ; la troupe qu'un seigneur ou l'armée met en campagne, six, huit ou douze
+ *  soldats à sa tête et trente, cent ou deux cents en nombre (`troupe`), pris à une garnison qui en compte deux cents au plus, trois à quatre
+ *  cents, ou mille (`MapPlace.effectif` ; BI, « La province d'Ubersreik », table des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
+ *  de Karstadt ») ; un bélier au régiment et à la forte troupe. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7632, MyEdO/game#7672 */
 const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route),
-  garnison: profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief),
-  'forte-garnison': profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief),
-  regiment: profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief),
+  troupe: { ...profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief), troupe: 30 },
+  'forte-troupe': { ...profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief), troupe: 100, engins: ['belier-ade2'] },
+  regiment: { ...profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief), troupe: 200, engins: ['belier-ade2'] },
   veneurs: profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route),
   brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route),
   gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),
   harde: profil(GARDIEN, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')], PORTEE.fief),
 };
 
-const PROFILS: ProfilsDeCompagnie = { ...PROFILS_DE_LA_VILLE, ...PROFILS_DU_DUCHE };
+/** Les équipes des repaires des héros, à deux : les gros bras d'un gang vivent de leurs délits en ville, les hors-la-loi d'une
+ *  bande guettent les voyageurs, et sévissent faute de route. Valeur d'adaptation MyEdO/game#7728 */
+const PROFILS_DES_EQUIPES: ProfilsDeCompagnie = {
+  'equipe-de-gang': profil({ sevir: 1 }, creatures(2, 'racketteur-dslf', { ranconneur: 2 })),
+  'equipe-de-bande': profil({ detrousser: 1, sevir: 0.8 }, creatures(2, 'hors-la-loi-dslf', { 'hors-la-loi': 2 }), PORTEE.fief),
+};
+
+const PROFILS: ProfilsDeCompagnie = { ...PROFILS_DE_LA_VILLE, ...PROFILS_DU_DUCHE, ...PROFILS_DES_EQUIPES };
 
 /** La levée de chaque puissance de la ville, sous le profil de ses compagnies de départ, au plafond de celles-ci plus
  *  une : les gangs chaque semaine, le Guet et les Doigts Crochus chaque quinzaine ; les chasseurs de primes chaque quinzaine,
@@ -99,15 +106,16 @@ const LEVEES_DE_LA_VILLE: NonNullable<ReglageDuTour['levees']> = {
 };
 
 /** La levée de chaque faction qui a des compagnies de départ au duché, sous le profil de celles-ci, au plafond de celles-ci
- *  plus une, la harde seule : les gardiens chaque quinzaine, les pillards chaque semaine. Valeur d'adaptation MyEdO/game#7553 */
+ *  plus une, la harde seule : les gardiens chaque quinzaine, les pillards chaque semaine ; l'armée en a deux au plus, ses
+ *  garnisons tenant leurs lieux. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7672 */
 const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
   'service-imperial-des-patrouilleurs-routiers': { profil: 'patrouille-routiere', label: 'Levée de la patrouille routière', rythme: { semaines: 2 }, plafond: 3 },
-  'armee-reguliere-du-reikland': { profil: 'garnison', label: 'Levée de la garnison', rythme: { semaines: 2 }, plafond: 2 },
-  'maison-jungfreud': { profil: 'regiment', label: 'Levée des von Jungfreud', rythme: { semaines: 2 }, plafond: 4 },
-  'maison-aschaffenberg': { profil: 'garnison', label: 'Levée des Aschaffenberg', rythme: { semaines: 2 }, plafond: 3 },
-  'maison-bruner': { profil: 'forte-garnison', label: 'Levée des von Bruner', rythme: { semaines: 2 }, plafond: 3 },
-  'maison-schluessel': { profil: 'garnison', label: 'Levée des von Schluessel', rythme: { semaines: 2 }, plafond: 2 },
-  'maison-schadelfaust': { profil: 'garnison', label: 'Levée des Schadelfaust', rythme: { semaines: 2 }, plafond: 2 },
+  'armee-reguliere-du-reikland': { profil: 'troupe', label: 'Levée de l’armée', rythme: { semaines: 2 }, plafond: 2 },
+  'maison-jungfreud': { profil: 'regiment', label: 'Levée des von Jungfreud', rythme: { semaines: 2 }, plafond: 3 },
+  'maison-aschaffenberg': { profil: 'troupe', label: 'Levée des Aschaffenberg', rythme: { semaines: 2 }, plafond: 1 },
+  'maison-bruner': { profil: 'forte-troupe', label: 'Levée des von Bruner', rythme: { semaines: 2 }, plafond: 2 },
+  'maison-schluessel': { profil: 'troupe', label: 'Levée des von Schluessel', rythme: { semaines: 2 }, plafond: 1 },
+  'maison-schadelfaust': { profil: 'troupe', label: 'Levée des Schadelfaust', rythme: { semaines: 2 }, plafond: 1 },
   bandits: { profil: 'brigands', label: 'Levée des brigands', rythme: { semaines: 1 }, plafond: 3 },
   'gobelins-des-forets': { profil: 'gobelins', label: 'Levée de la Mort Rampante', rythme: { semaines: 1 }, plafond: 3 },
   'hommes-betes': { profil: 'harde', label: 'Levée de la harde', rythme: { semaines: 1 }, plafond: 1 },
@@ -115,13 +123,19 @@ const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
 
 const LEVEES: NonNullable<ReglageDuTour['levees']> = { ...LEVEES_DE_LA_VILLE, ...LEVEES_DU_DUCHE };
 
-/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier) et les levées
- *  (`LEVEES`) ; une rencontre de rue se joue au combat de sa rue (`MapRoute.ambush`). Valeur d'adaptation
+/** L'équipe qu'envoie chaque repaire d'un héros. Valeur d'adaptation MyEdO/game#7728 */
+const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
+  gang: { poste: 'gros-bras', profil: 'equipe-de-gang', label: 'Gros bras du gang', faction: 'gangs-des-aventuriers', enVille: true },
+  'bande-de-hors-la-loi': { poste: 'hors-la-loi', profil: 'equipe-de-bande', label: 'Hommes de la bande', faction: 'bandes-des-aventuriers' },
+};
+
+/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier), les levées
+ *  (`LEVEES`) et les équipes des repaires (`EQUIPES`) ; une rencontre de rue se joue au combat de sa rue (`MapRoute.ambush`). Valeur d'adaptation
  *  MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#6082 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, rencontres: 'jouees' };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, rencontres: 'jouees' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
- *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison ; sa
+ *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56) ; sa
  *  seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu = {
   id: 'ubersreik',
@@ -131,7 +145,7 @@ export const contenu: ContenuDUnJeu = {
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: {} },
+  composition: { regles: { 'cout-de-la-guerre': true } },
   tailleDuGroupe: 4,
   campagnes: [ubersreik],
   scenarios: [],

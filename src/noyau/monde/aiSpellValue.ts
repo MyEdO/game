@@ -11,12 +11,13 @@
  * ZÉRO `battleRng()`/`rollTest`/entropie : le planning doit rester déterministe (coop/tests
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
+import { recoitLaCorruption } from '../../engine/corruption';
 import { blessuresDExposition } from '../../engine/passifsDePrivation';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
-import { Combatant, Weapon, sommeDesModificateursDR, type EffectSource } from '../../engine/types';
+import { Combatant, Weapon, sommeDesModificateursDR, type EffectSource, type LigneDeSource } from '../../engine/types';
 import { bonus, effectiveChar, forceDuPorteur } from '../../engine/characteristics';
 import { armourPhysiqueAt, bypassedAP, type ArmourBypass } from '../../engine/armourBypass';
 import {
@@ -35,21 +36,23 @@ import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { degatsDuProjectile, missileDamage, sortDesVoisins, toucheParLIncantation } from '../../engine/magic';
 import { overcastSourceOf } from '../../engine/overcast';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
-import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
-import { makeRNG, type RNG } from '../../engine/dice';
+import { formulaExpectation, applyOps, demandesDeDes, opSansObjet, type GameOp } from '../../engine/ops';
+import { slBonus, valeurAuxDes, type DrsDuCtx } from '../../engine/formule';
+import {
+  totalDuDe,
+  type DiceSpec,
+} from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat, type Cible, type ModulationDuJet } from '../../engine/tests';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { getTestPolicy } from '../../engine/testPolicy';
-import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { evalCondition, spellEffectOps, spellOps } from '../../engine/flowCore';
+import { testDuContact } from '../../engine/sortDeContact';
+import { EMPTY_FLOW, evalCondition, reecrireFlow, spellEffectOps, spellOps, type Flow } from '../../engine/flowCore';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatConditionCtx, projectileFrappe } from '../combat/flowEval';
 import { detruireLObjetVise, objetsDeMetal, objetViseDOffice, type ObjetVise } from '../../engine/items';
-import { testDeContactDe } from '../../engine/politiqueDIncantation';
-import { etatExige } from '../../engine/conditions';
+import { etatExige, tenuSansDefense } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 
@@ -63,23 +66,24 @@ export const DRS_MEDIANS: DrsDuCtx = { issue: issueDeMarge(MED_DR), drDIncantati
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
 export const FRIENDLY_FIRE_AVERSION = 2;
-/** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
- *  l'ordre des évaluations, ni des dés de la partie. */
-const GRAINE_DU_CLONE = 1;
 
 /** Garde NaN : une grandeur dérivée du moteur peut être NaN si les Caractéristiques d'un combattant de
  *  test sont absentes (`{} as never`). On retombe alors sur `fallback` (neutre) → scoring déterministe. */
 export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ? n : fallback);
 
+/** Les options d'une frappe attendue : celles de l'attaque, l'attaque gratuite ou supplémentaire, et les sources que sa
+ *  monture donne au porteur (`sourcesDeMonture`). */
+export type OptionsDeLaFrappe = AttackModOpts & { gratuite?: true; monture?: readonly LigneDeSource[] };
+
 /** La cible du Test d'attaque attendu, sources d'Avantage comprises, et ce que la fiche de l'attaquant y apporte
  *  (`modulationDeLaFiche`, `null` si elle l'impose raté) ; `null` sur une valeur indéfinie. */
-function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: AttackModOpts, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null } | null {
+function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null } | null {
   const val = combatValue(attacker, opts.kind, weapon, cat);
   const m = attackModifiers(attacker, target, weapon, opts, cat);
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
   const cible = m.sources.reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
-  return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat) };
+  return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat, { monture: opts.monture }) };
 }
 
 const chancesDeToucher = ({ cible, modulation }: { cible: Cible; modulation: ModulationDuJet | null }, cat: Catalogue): number =>
@@ -91,7 +95,7 @@ const chancesDeToucher = ({ cible, modulation }: { cible: Cible; modulation: Mod
  * la fiche de l'attaquant y apporte compris (`modulationDeLaFiche`), 0 si elle l'impose raté.
  * PUR, sans dé.
  */
-export function hitProbability(attacker: Combatant, target: Combatant, weapon: Weapon, opts: AttackModOpts, cat: Catalogue = catalogueDuProcessus()): number {
+export function hitProbability(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue = catalogueDuProcessus()): number {
   const attaque = attaqueAttendue(attacker, target, weapon, opts, cat);
   return attaque ? chancesDeToucher(attaque, cat) : NaN;
 }
@@ -104,7 +108,7 @@ export function hitProbability(attacker: Combatant, target: Combatant, weapon: W
  * La part de Taille est celle de la touche (`partDeTailleDuCoup`), `gratuite` à l'attaque gratuite ou supplémentaire.
  * LDB 21 l.27, l.41 ; LDB 85 l.361 ; CRB 021 l.9, l.71, l.632, l.676 ; CRB 115 l.218-226
  */
-export function expectedDamage(attacker: Combatant, target: Combatant, weapon: Weapon, opts: AttackModOpts & { gratuite?: true }, cat: Catalogue = catalogueDuProcessus()): number {
+export function expectedDamage(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue = catalogueDuProcessus()): number {
   const attaque = attaqueAttendue(attacker, target, weapon, opts, cat);
   if (!attaque) return NaN;
   const { bf, passif } = forceDuPorteur(attacker, cat);
@@ -112,11 +116,11 @@ export function expectedDamage(attacker: Combatant, target: Combatant, weapon: W
     + talentDamageBonus(attacker, weapon, circonstancesDe(attacker, target, attaque.modulation?.solde ?? 0), cat), NaN);
   if (!Number.isFinite(totalDamage)) return NaN;
   const taille = partDeTailleDuCoup(attacker, target, weapon, { sb: Number.isFinite(bf) ? bf : 0, size: attacker.size, gratuite: opts.gratuite }, cat);
-  return chancesDeToucher(attaque, cat) * safeWounds(weapon, target, totalDamage * taille.multiplicateur + taille.ajout, attacker.size, cat);
+  return chancesDeToucher(attaque, cat) * safeWounds(weapon, target, totalDamage * taille.multiplicateur + taille.ajout, attacker, cat);
 }
 
-export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, attackerSize: SizeCategory | undefined, cat: Catalogue): number {
-  return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attackerSize, cat), 0);
+export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, attaquant: Combatant | undefined, cat: Catalogue): number {
+  return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attaquant, cat), 0);
 }
 
 // Dangerosité d'un ÉTAT infligé (« Blessures espérées ») : lue en DONNÉE sur `etats.json` (`aiThreat`,
@@ -124,11 +128,12 @@ export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: numbe
 
 /**
  * Une cible est NEUTRALISÉE (au sol/inconsciente/0 PB encore là) : aucun intérêt tactique à s'acharner
- * tant qu'une menace DEBOUT existe. Lue en DONNÉE (États + Blessures), sans nom en dur.
+ * tant qu'une menace DEBOUT existe, sauf contre qui un effet tient sans défense pour un temps (op `sansDefense`). Lue en
+ * DONNÉE (États + Blessures). CRB 036 l.183
  */
-export function isNeutralized(h: Combatant): boolean {
+export function isNeutralized(h: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const cond = h.conditions ?? [];
-  return cond.some((c) => c.id === 'a-terre' || c.id === 'inconscient') || h.wounds.current <= 0;
+  return (cond.some((c) => c.id === 'a-terre' || c.id === 'inconscient') && !tenuSansDefense(h, cat)) || h.wounds.current <= 0;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -138,8 +143,9 @@ export function isNeutralized(h: Combatant): boolean {
 /** K ≈ 3 Rounds : horizon de bénéfice d'un buff (borne le bénéfice marginal). */
 export const HORIZON_DE_BENEFICE = 3;
 /** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ; `drDOption` : les DR
- *  alloués à l'échelle du Sort, `MED_DR` sans lui. */
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number }
+ *  alloués à l'échelle du Sort, `MED_DR` sans lui ; `formeChoisie` : la forme retenue (`formesAuChoix`) ; `arrivee` : ce que
+ *  vaut la meilleure case où une téléportation porte le lanceur ; `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet`. */
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; formeChoisie?: string; arrivee?: number; sourceSpellId?: string }
 /** Les DR que lisent les échelles sous `ctx`. */
 const drsAttendus = ({ drDOption = MED_DR }: Pick<OpEvalCtx, 'drDOption'>): DrsDuCtx => ({ ...DRS_MEDIANS, drDOption });
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
@@ -221,6 +227,15 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
   return 0;
 }
 
+/** Les ops « à la cible » du sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
+function opsSurLaCible(caster: Combatant, cible: Combatant, spell: SpellData, cat: Catalogue): GameOp[] {
+  const ops = spellOps(spell.effects, 'target');
+  if (!spell.effects || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard')) return ops;
+  const cc = combatConditionCtx(cible, { caster, catalogue: cat });
+  const ouverte = (f: Flow): Flow => (f.kind === 'si' ? (evalCondition(f.condition, cc, cat) ? f.alors : f.sinon ?? EMPTY_FLOW) : f);
+  return spellOps(reecrireFlow(spell.effects, ouverte), 'target');
+}
+
 /**
  * Sortie de DÉGÂTS BRUTE d'un sort (sans escompte de réussite) sur `target` : composante Projectile
  * (flag) + Σ des ops de dégâts à la cible. Réutilisé par `spellActionValue` (ZdE) et la sentinelle
@@ -240,8 +255,11 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
 export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR): number {
-  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption })) + harmOfOps(caster, target, spellOps(spell.effects, 'target'), cat, undefined, drDOption);
+  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption })) + harmOfOps(caster, target, opsSurLaCible(caster, target, spell, cat), cat, undefined, drDOption);
 }
+
+/** Ce que l'IA compte, en Blessures-équivalent, d'une Corruption à qui la reçoit (`recoitLaCorruption`). */
+const MENACE_DE_LA_CORRUPTION = 2.5;
 
 /** MAL des ops `ops` de `caster` sur UNE cible (Blessures-équivalent) : leurs Dégâts et la menace de leur contrôle hostile ;
  *  `indice` : celui de la manœuvre qui les joue (`{indiceOf}`). Lu par `spellTargetHarm` et par l'estimation d'une touche
@@ -251,6 +269,7 @@ export function harmOfOps(caster: Combatant, target: Combatant, ops: readonly Ga
   for (const op of ops) {
     if (opIsDamage(op)) harm += damageOpOutput(op, caster, target, cat, drsAttendus({ drDOption }), indice);
     else if (opIsHostileControl(op, cat)) harm += opValue(op, caster, target, { refEnemy: null, horizon: 1, catalogue: cat, drDOption });
+    else if (op.op === 'corruptionExposure' && op.easeSteps === undefined && recoitLaCorruption(target, cat)) harm += MENACE_DE_LA_CORRUPTION;
   }
   return harm;
 }
@@ -265,8 +284,14 @@ export const malDeLaManoeuvre = (attacker: Combatant, def: Pick<ManoeuvreCompose
 export const malDeLaFumee = (attacker: Combatant, def: Pick<ManoeuvreComposee, 'suffocation'>, target: Combatant, cat: Catalogue): number =>
   1 + (def.suffocation ? opValue({ op: 'suffocate', durationRounds: 1 }, attacker, target, { refEnemy: null, horizon: 1, catalogue: cat }) : 0);
 
+/** Les Blessures qu'un soin des `ops` rendrait à `subject` au-delà de celles qui lui manquent. */
+export function soinPerdu(ops: readonly GameOp[], subject: Combatant, cat: Catalogue): number {
+  const rendues = ops.reduce((n, op) => n + (op.op === 'heal' ? finite(formulaExpectation(op.amount, subject, cat, subject), 0) : 0), 0);
+  return Math.max(0, rendues - missingWounds(subject));
+}
+
 /** Σ EV de la meilleure arme de `c` contre `foe` (réutilise `expectedDamage`). 0 sans arme. */
-function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): number {
+export function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): number {
   const target = foe ?? GENERIC_DUMMY(cat);
   let best = 0;
   for (const w of c.weapons ?? []) {
@@ -276,13 +301,21 @@ function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): numb
   return best;
 }
 
-/** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe (RNG semé à neuf,
- *  `GRAINE_DU_CLONE`). Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
+/** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe, chaque dé demandé lu à sa
+ *  face `naturel`, la moyenne par défaut. Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre ; `drs` : les DR que
- *  lisent ses échelles ; `rng` : ses dés. */
-export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx = {}, rng: RNG = makeRNG(GRAINE_DU_CLONE)): Combatant {
+ *  lisent ses échelles. */
+export function cloneSousLesOps(
+  c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx & { formeChoisie?: string } = {},
+  naturel: (de: DiceSpec) => number = (de) => Math.round(de.n * (de.sides + 1) / 2),
+): Combatant {
   const clone = structuredClone(c);
-  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng, source, catalogue: cat, ...drs });
+  const des = new Map<string, number>();
+  const ctx = { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, source, catalogue: cat, onTempsDeMaladie: () => {}, ...drs, des };
+  for (let demandes = demandesDeDes(ops, clone, { ...ctx }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx }).filter((d) => !des.has(d.cle))) {
+    for (const { cle, spec } of demandes) des.set(cle, totalDuDe(spec, naturel(spec)));
+  }
+  applyOps(clone, [...ops], ctx);
   return clone;
 }
 
@@ -290,15 +323,20 @@ export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: Ef
  *  Δ(meilleure EV d'attaque AVEC l'op − SANS)`. Un buff qui n'améliore pas le combat → ≈0 → non lancé. */
 function marginalBuff(subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue): number {
   const before = bestAttackEV(subject, ctx.refEnemy, cat);
-  const after = bestAttackEV(cloneSousLesOps(subject, [op], undefined, cat, drsAttendus(ctx)), ctx.refEnemy, cat);
+  const after = bestAttackEV(sousLOp(subject, op, ctx, cat), ctx.refEnemy, cat);
   return ctx.horizon * Math.max(0, after - before);
 }
+
+const sousLOp = (subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue): Combatant =>
+  cloneSousLesOps(subject, [op], undefined, cat, { ...drsAttendus(ctx), formeChoisie: ctx.formeChoisie });
 
 /** Valeur d'une INVOCATION alliée ≈ `count × (Blessures + ½ EV d'attaque)` de la créature invoquée
  *  (durabilité + sortie). Sa fiche sort de `spawnEnemy` (déterministe sans extras) ; une réf qui ne
  *  se résout pas vaut un proxy borné. */
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  const count = Math.max(1, Math.round(finite(formulaExpectation(op.count, caster, cat), 1)));
+  const drs = drsAttendus(ctx);
+  const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
+  const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, op.countPerSL));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, undefined, cat);
     return count * ((c.wounds?.max ?? 6) + 0.5 * bestAttackEV(c, ctx.refEnemy, cat));
@@ -311,13 +349,20 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
 /**
  * Valeur (≥0, échelle « Blessures-équivalent ») d'UNE op pour le camp du lanceur, `subject` = la cible
  * effective de l'op (un ennemi pour les dégâts/contrôle, un allié/soi pour soin/buff). EXHAUSTIF par
- * classification ; aucun défaut faux silencieux (longue traîne → `opIsBeneficial`/`opIsHostileControl`).
+ * classification : ce que l'op chiffre (`opChiffree`), sinon un forfait signé de sa polarité
+ * (`opIsBeneficial`/`opIsHostileControl`), jamais un défaut faux silencieux.
  */
 export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: OpEvalCtx): number {
   const cat = catalogueDu(ctx);
+  return opChiffree(op, caster, subject, ctx) ?? (opIsBeneficial(op, cat) || opIsHostileControl(op, cat) ? 2 : 0);
+}
+
+/** Ce que l'op chiffre d'elle-même (`opValue`) ; `null` pour la longue traîne, dont rien ici ne mesure l'effet. */
+export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ctx: OpEvalCtx): number | null {
+  const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   // Une op sans objet sur le sujet (rien à soigner, à retirer, à guérir) ne change pas sa fiche : elle ne vaut rien.
-  if (opSansObjet(subject, op, { ...drs, catalogue: cat })) return 0;
+  if (opSansObjet(subject, op, { ...drs, catalogue: cat, sourceSpellId: ctx.sourceSpellId })) return 0;
   switch (op.op) {
     // DÉGÂTS — sur un ennemi.
     case 'wounds': case 'reduceToZero': case 'banish':
@@ -337,18 +382,28 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
     case 'augmentWeapon': case 'grantWeapon': case 'grantNaturalWeapon':
     case 'gainAdvantage': case 'topUpAdvantage': case 'grantFreeAttack':
       return marginalBuff(subject, op, ctx, cat);
+    // MÉTAMORPHOSE — l'attaque de la forme et les Blessures qu'elle ajoute. LDB 48 l.23
+    case 'polymorph':
+      return marginalBuff(subject, op, ctx, cat) + Math.max(0, sousLOp(subject, op, ctx, cat).wounds.current - subject.wounds.current);
+    // TÉLÉPORTATION — le lanceur vaut sa meilleure arrivée ; sur autrui, un déplacement sans valeur connue.
+    case 'teleport':
+      return subject.id === caster.id ? ctx.arrivee ?? 0 : 2;
     // CONTRÔLE hostile.
     case 'condition':
       etatExige(op.id.id, cat);
       return entreeDe('etats', op.id.id, cat)?.aiThreat ?? 1;
     case 'testMod':
       return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
-    case 'blessureCritique':
+    case 'blessureCritique': case 'fracturer':
       return 4;
+    case 'kill':
+      return Math.max(1, subject.wounds.current);
+    case 'consacrerLeCorps':
+      return 0;
     case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'corruption':
-      return formulaExpectation(op.amount, caster, cat, subject) !== 0 ? 2.5 : 0;
+      return recoitLaCorruption(subject, cat) && formulaExpectation(op.amount, caster, cat, subject) !== 0 ? MENACE_DE_LA_CORRUPTION : 0;
     // BÉNÉFICE allié NON-combat.
     case 'removeCondition': case 'endPsych': case 'suppressPsych': case 'ignoreStatePenalties':
       return 2;
@@ -356,9 +411,9 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
       return Math.abs(finite(formulaExpectation(op.amount, caster, cat, subject), 0));
     case 'gainResource':
       return 3 * Math.abs(op.amount);
-    // INVOCATION — un démon « hors de contrôle » (allyOfCaster=false) ne vaut rien pour le lanceur.
+    // INVOCATION — un démon « hors de contrôle » (camp autre que le sien) ne vaut rien pour le lanceur.
     case 'summon':
-      return op.allyOfCaster === false ? 0 : summonValue(op, caster, ctx, cat);
+      return (op.camp ?? 'lanceur') !== 'lanceur' ? 0 : summonValue(op, caster, ctx, cat);
     // FORME DE COMBAT alternative (lycanthrope — op `transform`) : bénéfice = amélioration RÉELLE d'EV
     // d'attaque de la forme (charMod, delta du clone transformé) × horizon + ~2 par Trait hybride accordé
     // (attaque/Peur/armure). Le coût de 2 Actions est absorbé (buff PERSISTANT sur tout le combat) ; le gate
@@ -367,9 +422,8 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
       return marginalBuff(subject, op, ctx, cat) + op.ops.filter((o) => o.op === 'grantTrait').length * 2;
     case 'endTransform':
       return 0;
-    // DÉFAUT signé (longue traîne) — jamais de défaut faux silencieux.
     default:
-      return opIsBeneficial(op, cat) ? 2 : opIsHostileControl(op, cat) ? 2 : 0;
+      return null;
   }
 }
 
@@ -377,17 +431,24 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
 export const chanceDeLOppose = (attaque: number, defense: number): number =>
   !Number.isFinite(attaque) || !Number.isFinite(defense) ? 0.5 : Math.max(0.1, Math.min(0.95, 0.5 + (attaque - defense) / 200));
 
-/** Escompte d'OPPOSITION, déterministe : un sort de Contact sur un adversaire passe par son Test opposé (CC du lanceur contre
- *  la meilleure défense de la cible, `testDeContactDe`) ; un sort résisté réussit ~½ ; un sort non opposé, ou dont la garde
- *  `opposed.garde` est fermée pour (lanceur, cible), passe à coup sûr (×1), comme à `openCastOpposition`. LDB 46 l.103-105 ;
- *  CRB 070 l.35 ; #6035 */
+/** La probabilité, déterministe, que le Sort `spell` de `caster` passe les Tests que sa cible lui oppose : celui de Contact
+ *  (`testDuContact`), la Capacité de Combat du lanceur contre la meilleure de la CC et de l'Agilité de la cible, ou seule
+ *  quand il est simple ; et la résistance de la cible (`opposed`), une chance sur deux tant que sa garde est ouverte, comme à
+ *  `openCastOpposition`. LDB 46 l.103-105 ; #6035 */
 export function oppositionDiscount(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): number {
-  const opp = spell.opposed;
-  const contact = target && effectivelyHostile(caster, target) && testDeContactDe(spell, cat)
-    ? chanceDeLOppose(effectiveChar(caster, 'capacite-de-combat', cat), Math.max(effectiveChar(target, 'capacite-de-combat', cat), effectiveChar(target, 'agilite', cat)))
-    : 1;
-  const resiste = opp && !(opp.garde && target && !evalCondition(opp.garde, combatConditionCtx(target, { caster, catalogue: cat }), cat));
-  return contact * (resiste ? 0.5 : 1);
+  return chanceDeToucher(spell, caster, target, cat) * (resisteAuSort(spell, caster, target, cat) ? 0.5 : 1);
+}
+
+function resisteAuSort({ opposed }: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): boolean {
+  return !!opposed && (!opposed.garde || !target || evalCondition(opposed.garde, combatConditionCtx(target, { caster, catalogue: cat }), cat));
+}
+
+function chanceDeToucher(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): number {
+  const test = target && testDuContact(caster, target, spell, cat);
+  if (!test) return 1;
+  const cc = effectiveChar(caster, 'capacite-de-combat', cat);
+  const defense = Math.max(effectiveChar(target, 'capacite-de-combat', cat), effectiveChar(target, 'agilite', cat));
+  return Math.max(0.1, Math.min(0.95, test === 'simple' ? cc / 100 : chanceDeLOppose(cc, defense)));
 }
 
 /** Le mal que les suites d'un Projectile sur `subject` font au camp adverse, moins celui qu'elles font au sien. LDB 48 l.252 ;
@@ -423,11 +484,10 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
-  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat };
+  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id };
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;
-  const tgtOps = spellOps(spell.effects, 'target');
   let raw = 0;
   // Par sujet : DÉGÂTS (Projectile + ops de dégâts) via `expectedSpellOutput` (couverture réelle d'une
   // ZdE = Σ sur les couverts) + valeur des ops NON-dégât « à la cible » (contrôle/soin/buff). Une op de dégât ou
@@ -435,7 +495,7 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   for (const s of targetSubjects) {
     const sonCamp = !effectivelyHostile(caster, s);
     if (!sonCamp) raw += expectedSpellOutput(caster, s, spell, cat, drsAttendus(ctx)) + perteDeLObjetTenu(caster, s, spell, opCtx.horizon, cat);
-    for (const op of tgtOps) {
+    for (const op of opsSurLaCible(caster, s, spell, cat)) {
       if (opIsDamage(op) || (sonCamp && opIsHostileControl(op, cat))) continue; // dégâts : déjà comptés par expectedSpellOutput
       raw += opValue(op, caster, s, opCtx);
     }

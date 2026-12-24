@@ -8,7 +8,7 @@
  * son rôle, ou il sort ROUGE et NOMMÉ.
  *
  * CE QUE CE DÉTECTEUR VOIT, ET LUI SEUL : une DIVISION dont le diviseur est écrit `mpt` / `MPT` /
- * `metresPerTile` / `sceneMetresPerTile(…)`, ou une RECOPIE du défaut (`metresPerTile ?? 2`), dans le
+ * `metresPerTile` / `echelle.metresParUnite` / `sceneMetresPerTile(…)`, ou une RECOPIE du défaut (`metresPerTile ?? 2`), dans le
  * code de PRODUCTION de `src` (les tests, les snapshots et les commentaires sont hors mesure).
  * Il ne voit PAS : une division par une variable intermédiaire (`const e = mpt; x / e`), une
  * multiplication (le sens cases→mètres, qui n'a qu'un site canonique, `gpToWorld`), ni un littéral
@@ -23,7 +23,7 @@ const sansCommentaire = (s: string): string =>
   s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
     .split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
 
-const DIVISION = /\/\s*(?:opts\.mpt\b|mpt\b|MPT\b|metresPerTile\b|sceneMetresPerTile\()/;
+const DIVISION = /\/\s*(?:opts\.mpt\b|mpt\b|MPT\b|metresPerTile\b|echelle\.metresParUnite\b|sceneMetresPerTile\()/;
 const RECOPIE = /metresPerTile\s*\?\?\s*2/;
 
 /**
@@ -43,12 +43,10 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'data/schemas/props.types.ts', texte: 'const enCases = (metres: number): number => Math.max(1, Math.ceil(metres / mpt - 1e-9));', role: 'EMPRISE du corps tourné d’un décor → cases de son empreinte (#1509, arrondi haut, plancher 1)' },
 
   // ── LES PORTÉES de règle chiffrées en mètres
-  { fichier: 'engine/grid.ts', texte: 'export const casesDansLaPortee = (metres: number, metresPerTile: number): number => (metres <= 0 ? 0 : Math.max(1, Math.floor(metres / metresPerTile)));', role: 'PORTÉE sans dépassement (sort, Allonge, Dissipation, poussée, téléport, budget de Marche, Vol, portée de Charge, Fuite) → cases (arrondi bas, plancher 1, 0 à 0 m)' },
-  { fichier: 'engine/grid.ts', texte: 'export const casesDansLaPorteeSansPlancher = (metres: number, metresPerTile: number): number => Math.max(0, Math.floor(metres / metresPerTile));', role: 'PORTÉE STRICTE (gabarit d’un sort de zone, Course, saut, repoussement de Perturbante) → cases (arrondi bas, plancher 0)' },
-  { fichier: 'engine/grid.ts', texte: 'export const porteeEnCases = (metres: number, metresPerTile: number): number => Math.max(1, Math.ceil(metres / metresPerTile));', role: 'SEUIL « au moins » (Avantage de Charge) et PORTÉE d’une aura/d’un effet d’aire → cases (arrondi haut, plancher 1)' },
-  { fichier: 'noyau/combat/porteBouclier.ts', texte: 'export const casesDeLaPoussee = (scene: Scene | null): number => Math.max(1, Math.round(METRES_DE_LA_POUSSEE / sceneMetresPerTile(scene)));', role: 'recul de 2 m de la poussée au bouclier → cases' },
-  { fichier: 'engine/scatter.ts', texte: 'const distTiles = Math.max(0, Math.round(distanceM / metresPerTile));', role: 'DISPERSION d’un tir (mètres) → cases' },
+  { fichier: 'engine/grid.ts', texte: 'estContinue(echelle) ? Math.max(0, metres) / echelle.metresParUnite : enCases(metres / echelle);', role: 'PORTÉE et SEUIL de règle, escalade, dispersion, poussée → cases arrondies par la conversion qui l’appelle, exacts sur une scène au déplacement libre' },
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
+
+  { fichier: 'noyau/monde/combatGeometry.ts', texte: 'const echelle = echelleDe(scene), pas = PAS_CONTINU_M / sceneMetresPerTile(scene);', role: 'PAS d’un chemin au déplacement libre (m) → longueur en cases de ses segments' },
 
   // ── LE MONDE NAVAL (portées de coque, en mètres au RAW)
   { fichier: 'noyau/combatSlice.ts', texte: 'const gap = Math.max(1, Math.round(75 / mpt));', role: 'ÉCART de départ d’un combat naval (75 m, MDG 12 l.401) → cases' },
@@ -75,7 +73,7 @@ describe('échelle de la scène — les sites de traduction mètres ⇄ cases so
   it('aucun site de division par l’échelle qui ne soit DÉCLARÉ (et aucune déclaration morte)', () => {
     const vus = mesures().map(cle).sort();
     const declares = SITES.map(cle).sort();
-    expect(vus.length, 'aucun site lu : ce contrat ne mesurerait plus rien').toBeGreaterThan(15);
+    expect(vus.length, 'aucun site lu : ce contrat ne mesurerait plus rien').toBeGreaterThan(10);
     expect(vus).toEqual(declares);
   });
 

@@ -11,17 +11,21 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { AVAILABILITIES, type Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
-import { isShieldTrapping } from '../engine/items';
+import { isShieldTrapping, itemLabel } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { catalogEntryOf } from '../engine/articles';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import {
+  betesDuRayon,
   ficheDeLArticle,
   contexteDAchat,
   devisDeVente,
   devisDuPanier,
+  dressagesReconnus,
   lignesDAchat,
+  refusDeJugerLeDressage,
   sellGain,
   sellRefusal,
   type MerchantState,
@@ -31,15 +35,17 @@ import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
-import { possessionsAvecCle } from './ficheDuPorteur';
+import { possessionsAvecCle, renvoyable, type Renvoyable } from './ficheDuPorteur';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { nomDuMembre } from './visionDuGroupe';
 import { effectifDeLaCompagnie } from './compagnies';
 import type { PlayerText } from '../i18n/playerText';
+import type { UniteAchetable } from '../data/schemas/merchants.types';
 
 /** Un article de l'étal : son nom, sa quantité en stock, son prix unitaire (`null` : sans prix), ce que le panier en
- *  tient, et son ajout au panier. */
-export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; auPanier: number; recoursDeGuilde: boolean; ajouter: GesteFermable }
+ *  tient, et son ajout au panier ; pour une bête, ses Traits Dressé reconnus (`null` : pas encore) et le geste qui les juge.
+ *  AA 09 l.67 */
+export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; auPanier: number; recoursDeGuilde: boolean; ajouter: GesteFermable; dressage?: { reconnus: string[] | null; juger: GesteFermable } }
 
 /** Une famille de l'étal et ses articles, du plus courant au plus rare puis par nom. */
 export interface FamilleEnVue { id: string; nom: string; articles: ArticleEnVue[] }
@@ -97,11 +103,21 @@ export function familleDeLArticle(id: string, cat: Catalogue = catalogueDuProces
   return familles.parCategorie.get(objet.categorie) ?? familles.repli;
 }
 
+/** La rubrique du Compendium où vit chaque unité vendue. */
+const RUBRIQUE_DE_LUNITE: Record<UniteAchetable, string> = { bete: 'creatures', 'vehicule-terrestre': 'vehicles', engin: 'siegeEngines' };
+
+/** L'article `id` (`IdDArticle`), nommé `nom`, au Compendium : l'entrée de son unité, sinon son objet. */
+export function renvoiDeLArticle(id: string, nom: string, cat: Catalogue): Renvoyable {
+  const unite = catalogEntryOf(id, cat)?.unit;
+  return unite ? renvoyable(RUBRIQUE_DE_LUNITE[unite.kind], unite.id, nom, cat) : renvoyable('trappings', id, nom, cat);
+}
+
 /** L'étal de l'échoppe `m`, dans l'ordre de `merchantFamilies`. */
 function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
   const lignes = lignesDAchat(s, m, cat)
     .filter((l) => l.qty > 0 || l.demandeALaGuilde)
     .sort((a, b) => rangDeRarete(a.id, cat) - rangDeRarete(b.id, cat) || a.nom.localeCompare(b.nom));
+  const betes = new Set(betesDuRayon(m, cat));
   const article = (l: (typeof lignes)[number]): ArticleEnVue => ({
     id: l.id,
     nom: l.nom,
@@ -110,6 +126,10 @@ function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
     auPanier: l.auPanier,
     recoursDeGuilde: !!l.demandeALaGuilde,
     ajouter: { geste: choix('ajouterAuPanier', l.id), refus: l.refus },
+    ...(betes.has(l.id) ? { dressage: {
+      reconnus: dressagesReconnus(s, m, l.id, cat)?.map((d) => refLabel('traits', d, undefined, cat)) ?? null,
+      juger: { geste: choix('jugerLeDressage', l.id), refus: refusDeJugerLeDressage(s, m, l.id, cat) },
+    } } : {}),
   });
   return indexDesFamilles(cat).familles.flatMap((f): FamilleEnVue[] => {
     const siens = lignes.filter((l) => familleDeLArticle(l.id, cat) === f.id);
@@ -137,7 +157,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
         return [];
       }
       const possession: PossessionAVendre = {
-        uid: it.uid, objet: it.trappingId ?? null, nom: it.label, nombre: 1, ...vendue,
+        uid: it.uid, objet: it.trappingId ?? null, nom: itemLabel(it, cat), nombre: 1, ...vendue,
         basculer: choix(vendue.auLot ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
       };
       if (cleDeVente) pareilles.set(cleDeVente, possession);

@@ -18,11 +18,25 @@ const bois = [0x926340, 0x805233, 0x9b6b46, 0x865939, 0x95623c];
 const distance = (p: Point, q: Point) => Math.hypot(q.x - p.x, q.y - p.y);
 const entre = (p: Point, q: Point, t: number) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
 
-function parement(a: AtelierDeBati, p: Point, q: Point, hauteur: number) {
+/** Un mur de moellons de `p` à `q`, de `pied` à `hauteur`. */
+export function parement(a: AtelierDeBati, p: Point, q: Point, hauteur: number, pied = -4) {
   const l = distance(p, q);
   a.base(p.x, p.y, Math.atan2(q.y - p.y, q.x - p.x));
-  a.face('fieldstone', 0x908777, [[l, -4, 0], [0, -4, 0], [0, hauteur, 0], [l, hauteur, 0]], l / 2.4, (4 + hauteur) / 2.4);
+  a.face('fieldstone', 0x908777, [[l, pied, 0], [0, pied, 0], [0, hauteur, 0], [l, hauteur, 0]], l / 2.4, (hauteur - pied) / 2.4);
   return l;
+}
+
+/** Les deux rives du fleuve, maçonnées sous le sol de la ville d'une section à l'autre, sous leur margelle. */
+function rivesMaconnees(a: AtelierDeBati, fleuve: NonNullable<Scene['fleuve']>) {
+  const sol = -0.03;
+  fleuve.slice(1).forEach((est, i) => {
+    const ouest = fleuve[i];
+    a.rattacher(`fleuve-${i}`, null, 'masse');
+    for (const [p, q] of [[{ x: est.x, y: est.nord }, { x: ouest.x, y: ouest.nord }], [{ x: ouest.x, y: ouest.sud }, { x: est.x, y: est.sud }]]) {
+      const l = parement(a, p, q, sol);
+      a.box(l / 2, sol - 0.15, 0.13, l, 0.3, 0.44, 'stone', 0xbdb3a3, 2);
+    }
+  });
 }
 
 function fondations(a: AtelierDeBati, tour: Emprise3) {
@@ -193,5 +207,6 @@ export function poserOuvragesFluviaux(atelier: AtelierDeBati, scene: Scene, rond
     sols.push(platelage(atelier, ponton, ponton.hauteurM ?? 0));
   }
   for (const quai of scene.quais ?? []) sols.push({ contour: quaiDePierre(atelier, quai), hauteur: 0 });
+  if (scene.fleuve) rivesMaconnees(atelier, scene.fleuve);
   return { solsFluviaux: sols, courtines: poserArchesFluviales(atelier, ronde) };
 }

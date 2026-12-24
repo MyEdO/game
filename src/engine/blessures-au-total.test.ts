@@ -5,14 +5,13 @@ import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { blessuresPosees, effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';
 import type { Combatant } from './types';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const cat = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
-const ctx = (over: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, ...over });
+const ctx = (over: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue: cat, ...over });
 
-// Blessures de profil AU TOTAL (#3060 ; LDB 71 l.20, Middenheim 04 l.27) : un `attrMod` de Blessures
+// Blessures de profil AU TOTAL (#3060 ; LDB 71 l.20, Middenheim 04 l.38) : un `attrMod` de Blessures
 // `auTotal` déplace les Blessures max d'exactement `mod`, quels que soient les `charMod` de sa liste et les
 // autres modificateurs de F/E/FM, et son retrait rend la valeur d'avant.
 
@@ -37,7 +36,7 @@ const SOURCE_AU_TOTAL: GameOp[] = [
 const poser = (c: Combatant, ops: GameOp[], label: string) => applyOps(c, ops, ctx({ label, defaultDurationRounds: 1 }));
 
 /** Frontière de Round : les durées tombent (`endOfRound`, retrait par `removeActiveEffects`). */
-const finDeRound = (c: Combatant) => endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+const finDeRound = (c: Combatant) => endOfRound(c, idsDeTest, undefined, cat);
 
 describe('attrMod de Blessures au total — la source déplace les Blessures max d’exactement N', () => {
   it('pose : +4 exactement malgré la Force +10 ; la Force compte ailleurs ; retrait : la valeur d’avant', () => {

@@ -11,7 +11,6 @@ import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { applyOps } from '../../engine/ops';
 import { faitsDe } from '../../engine/faits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { aucunDe } from '../../engine/dice.testkit';
 import { advanceTurn, etatDeTourNeuf, checkBattleOver } from '../combatFlow';
 import { emptyScene } from '../monde/scene';
 import { deDeCombat } from '../ouvertureDuTour.testkit';
@@ -95,7 +94,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     expect(getState().pendingFateSave).toBeNull();
     deDeCombat(1);
     avanceEtapeCascade(getState, () => 95);
-    if (getState().pendingCascade?.mortaliteDuRound) avanceEtapeCascade(getState);
+    if (getState().pendingCascade?.repriseDuRound) avanceEtapeCascade(getState);
     expect(bataille().round).toBe(2);
     expect(actif('h').misHorsDeCombatPar).toBe('source');
     expect(getState().pendingFateSave).toMatchObject({ heroId: 'h', cause: { genre: 'hemorragie' } });
@@ -108,7 +107,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     avancer();
     expect([bataille().round, tests().length, hasCondition(actif('e'), 'inconscient', catalogue)]).toEqual([2, 0, false]);
     expect(bataille().log.filter((e) => e.actorId === 'e' && e.entree.sorte === 'jet')).toMatchObject([
-      { kind: 'detail', entree: { reussi: true, camp: { sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' } } } },
+      { kind: 'etat', entree: { reussi: true, camp: { sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' } } } },
     ]);
   });
 
@@ -145,10 +144,10 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     const h = actif('h');
     projeterLesEtats(h, h.conditions.map((e) => (e.id === 'hemorragique' ? { ...e, value: 9 } : e)));
     const journal = applyOps(h, [{ op: 'condition', id: { id: 'hemorragique' } }],
-      { catalogue, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe, round: 1 });
+      { catalogue, auteurId: 'source', idNeuf: idsDeTest, round: 1 });
     expect(faitsDe(journal)).toMatchObject([{ genre: 'etat', valeur: 1, id: 'hemorragique' }]);
     if (soin) {
-      applyOps(h, [{ op: 'heal', amount: soin }], { catalogue, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe, round: 1 });
+      applyOps(h, [{ op: 'heal', amount: soin }], { catalogue, auteurId: 'source', idNeuf: idsDeTest, round: 1 });
       expect([h.wounds.current, h.conditions.find((e) => e.id === 'hemorragique')?.value]).toEqual([1, 9]);
     }
     expect(checkBattleOver(getState, setState)).toBe(true);
@@ -201,9 +200,9 @@ describe('l’Hémorragie qui emporte au dixième pion se dit par le seul fait d
     const { avancer, actif, bataille, catalogue } = duel(0, { inconscient: true });
     const h = actif('h');
     h.fate = 0;
-    applyOps(h, [{ op: 'deathWard' }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: aucunDe, round: 1, label: 'Mort suspendue (fixture)', defaultDurationRounds: 1 });
+    applyOps(h, [{ op: 'deathWard' }], { catalogue, auteurId: null, idNeuf: idsDeTest, round: 1, label: 'Mort suspendue (fixture)', defaultDurationRounds: 1 });
     projeterLesEtats(h, h.conditions.map((e) => (e.id === 'hemorragique' ? { ...e, value: 9 } : e)));
-    applyOps(h, [{ op: 'condition', id: { id: 'hemorragique' } }], { catalogue, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe, round: 1 });
+    applyOps(h, [{ op: 'condition', id: { id: 'hemorragique' } }], { catalogue, auteurId: 'source', idNeuf: idsDeTest, round: 1 });
     expect([h.dead, h.conditions.find((e) => e.id === 'hemorragique')?.value], 'prémisse : vivant au dixième pion').toEqual([undefined, 10]);
     const depuis = bataille().log.length;
     avancer();

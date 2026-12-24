@@ -6,7 +6,7 @@ import { fireTriggers } from './triggeredEffects';
 import { hydratePoste, mannedPosteWeapon } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import type { Combatant, Weapon } from '../engine/types';
 import type { BattleState } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -96,7 +96,7 @@ describe('Canon à flammes nain — 2 + DR En flammes (ADE II 8 l.243)', () => {
     const atk = foe('tireur', 0); (atk as { kind: string }).kind = 'heros';
     const tgt = foe('cible', 5);
     mountBattle([atk, tgt]);
-    fireTriggers(() => banc.getState(), atk, 'onHit', { victim: tgt, weapon: flameCannon(), woundsDealt: 0, margin: 3, rng: battleRng() } as never);
+    fireTriggers(() => banc.getState(), atk, 'onHit', { victim: tgt, weapon: flameCannon(), woundsDealt: 0, margin: 3 } as never);
     expect(enFlammes(tgt)).toBe(5);
   });
 
@@ -107,8 +107,8 @@ describe('Canon à flammes nain — 2 + DR En flammes (ADE II 8 l.243)', () => {
     const { get, set } = mountBattle([atk, tgt, near]);
     const w = flameCannon();
     // damage = 0 (Spéciaux) : le gate historique « wl>0 » aurait supprimé l'État de zone — on vérifie qu'il tombe.
-    const hit: AreaHit = { attacker: atk, primaryTarget: tgt, weapon: w, damage: 0, location: 'corps', distanceTiles: 4, margin: 2 };
-    resolveWeaponArea(get, set, hit, areaTargets([atk, tgt, near], 2), battleRng());
+    const hit: AreaHit = { attacker: atk, primaryTarget: tgt, weapon: w, damage: 0, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 4, margin: 2 };
+    resolveWeaponArea(get, set, hit, areaTargets(null, [atk, tgt, near], 2));
     expect(near.conditions.length).toBeGreaterThan(0);
     expect(enFlammes(near)).toBe(4); // 2 + DR(2), appliqué sans Blessure
   });

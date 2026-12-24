@@ -4,7 +4,7 @@
  * poser une fois les change partout.
  */
 
-import { Matrix4, type DepthTexture } from 'three';
+import { Matrix4, type DataTexture, type DepthTexture, Vector3, Vector4 } from 'three';
 import type { FxDuLieu } from '../../src/noyau/index';
 
 export interface InstantDuCiel {
@@ -21,6 +21,12 @@ export interface Atmosphere {
   versAbri: { value: Matrix4 };
   toit: { value: DepthTexture | null };
   profondeurAbri: { value: number };
+  /** L'altitude du sol levé et son cadre au relevé (`reliefDuSol`), nul d'une scène plate. */
+  carteDuSol: { value: DataTexture | null };
+  cadreDuSol: { value: Vector4 };
+  /** Les mesures du champ du sol (`ChampDuSol`) et son cadre au relevé (ouest, nord, largeur), nul sans ville. */
+  champDuSol: { value: DataTexture | null };
+  cadreDuChamp: { value: Vector3 };
 }
 
 /** Une atmosphère neuve, ses uniformes aux valeurs initiales de l'`atmosphere` de `weather()`. */
@@ -28,8 +34,36 @@ export function atmosphere(): Atmosphere {
   return {
     wet: { value: 0 }, clock: { value: 0 }, rain: { value: 0 }, night: { value: 0 },
     versAbri: { value: new Matrix4() }, toit: { value: null }, profondeurAbri: { value: 0 },
+    carteDuSol: { value: null }, cadreDuSol: { value: new Vector4() },
+    champDuSol: { value: null }, cadreDuChamp: { value: new Vector3() },
   };
 }
+
+/** L'altitude (m) de la rue au point `lieu` du relevé. */
+export const SOL_LEVE = `
+ uniform highp sampler2D carteDuSol;
+ uniform vec4 cadreDuSol;
+ float altitudeDuSol(vec2 lieu) {
+   vec2 q = cadreDuSol.z > 0. ? (lieu - cadreDuSol.xy) / cadreDuSol.zw : vec2(-1.);
+   return any(lessThan(q, vec2(0.))) || any(greaterThan(q, vec2(1.))) ? 0. : texture2D(carteDuSol, q).r;
+ }
+`;
+
+/** Au point `p` du relevé, la distance (m) au mur le plus proche et l'usure du sol ; la part d'une flaque. Demande `CHAMP`
+ *  et l'uniforme `wet`. */
+export const FORME_DE_LA_RUE = `
+ uniform highp sampler2D champDuSol;
+ uniform vec3 cadreDuChamp;
+ vec2 murEtUsure(vec2 p) {
+   return cadreDuChamp.z > 0. ? texture2D(champDuSol, (p - cadreDuChamp.xy) / cadreDuChamp.z).rg : vec2(9., 0.);
+ }
+ float flaque(vec2 p) {
+   float relief = grain(p * .63) * .54 + grain(p * 2.7) * .30 + grain(p * 14.) * .16;
+   float auCaniveau = (murEtUsure(p).x - .84) / .22;
+   relief += .12 * exp(-auCaniveau * auCaniveau);
+   return smoothstep(.1, .3, wet) * smoothstep(.69 - .169 * wet, .82 - .16 * wet, relief);
+ }
+`;
 
 /** Projection locale de la surface vers la carte verticale. La marge de hauteur écarte le relief propre du sol. */
 export const ABRIS = `

@@ -18,7 +18,7 @@
  */
 import type { Combatant, Weapon, StructureData } from './types';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { traitsDuPorteur } from './statEntry';
+import { traitsSansTirage } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { resolveQualities, type QualityCarrier } from './qualities/dispatch';
 import { hasCapability } from './capabilities';
@@ -86,7 +86,8 @@ export function peutLancerLeTest(c: Pick<Combatant, 'bodyShape' | 'inert'>, suje
   return !isInanimate(c) || (!sujet.skill && sujet.characteristic === CARACTERISTIQUE_D_OBJET);
 }
 
-function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', cat: Catalogue): boolean {
+/** `weapon` porte-t-elle l'Atout de siège `cap` ? ADE II 08 l.296 */
+export function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', cat: Catalogue): boolean {
   return resolveQualities(weapon, cat).some((r) => !!r.caps?.[cap]);
 }
 
@@ -174,6 +175,6 @@ export function structureCombatant(struct: StructureData, id = `structure-${stru
     bodyShape: 'structure',
     hull: { e: struct.char.BE * 10, woundsB: struct.char.B }, // ADE II donne le Bonus d'Endurance ⇒ E = BE × 10 (verbatim)
   }, cat);
-  c.traits = traitsDuPorteur(struct.traits, { id, indice: indiceSurLeProfil(c, cat) });
+  c.traits = traitsSansTirage(struct.traits, { id, indice: indiceSurLeProfil(c, cat) }, cat);
   return c;
 }

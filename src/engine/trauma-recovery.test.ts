@@ -1,9 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  traumaAvecConvalescence,
   dechirureFractureFicheId,
-  traumaRecoveryDays,
   tickTraumaRecovery,
   applyFractureEnd,
   treatTrauma,
@@ -14,12 +12,12 @@ import {
   amputationWoundDesc,
   avecSequelles,
   plaieDAmputation,
-  type Convalescence,
 } from './trauma';
+import { traumaAvecConvalescence } from './trauma';
+import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { applyOps } from './ops';
 import { faitsDe, type Applique, type EtapeDeConvalescence } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import type { HitLocation } from './types';
 import type { UpkeepDeferTest } from './types';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -27,7 +25,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-const tk = (k: 'dechirure' | 'fracture', sv: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, sv, loc), convalescence, loc, cat);
+const tk = (k: 'dechirure' | 'fracture', sv: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, sv, loc), convalescence, loc, cat);
 import { testValue } from './skills';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -57,16 +55,18 @@ const guerie = (fiche: string, localisation: HitLocation) => ({ genre: 'sequelle
 const etape = (fiche: string, localisation: HitLocation, convalescence: EtapeDeConvalescence) => ({ ...guerie(fiche, localisation), valeur: 0, convalescence });
 
 describe('Convalescence des Blessures critiques (LDB 18)', () => {
-  it('traumaRecoveryDays : déchirure mineure 30−BE, majeure ×2, fracture 30+1d10 (+10 majeure)', () => {
-    expect(traumaRecoveryDays('dechirure', 'mineur', { be: 4, d10: undefined })).toBe(26);
-    expect(traumaRecoveryDays('dechirure', 'majeur', { be: 4, d10: undefined })).toBe(52);
-    expect(traumaRecoveryDays('fracture', 'mineur', { be: 4, d10: 7 })).toBe(37);
-    expect(traumaRecoveryDays('fracture', 'majeur', { be: 4, d10: 7 })).toBe(47);
-    expect(traumaRecoveryDays('dechirure', 'mineur', { be: 50, d10: undefined })).toBe(1); // plancher
-    expect(() => traumaRecoveryDays('fracture', 'mineur', { be: 4, d10: undefined })).toThrow(/sans son 1d10/);
+  it('la convalescence : déchirure mineure 30−BE, majeure ×2, fracture 30+1d10 (+10 majeure) dus à la porte', () => {
+    expect(tk('dechirure', 'mineur', 'jambeD', { be: 4 }).recoveryDays).toBe(26);
+    expect(tk('dechirure', 'majeur', 'jambeD', { be: 4 }).recoveryDays).toBe(52);
+    expect(tk('dechirure', 'mineur', 'jambeD', { be: 50 }).recoveryDays, 'plancher').toBe(1);
+    expect(tk('fracture', 'mineur', 'jambeD', { be: 4, d10: 7 }).recoveryDays).toBe(37);
+    expect(tk('fracture', 'majeur', 'jambeD', { be: 4, d10: 7 }).recoveryDays).toBe(47);
+    const due = traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'majeur', 'jambeD'), 4, 'jambeD', cat);
+    expect(due).toMatchObject({ joursDus: { echeance: 'convalescence', de: { n: 1, sides: 10, plus: 40 } } });
+    expect(due.recoveryDays).toBeUndefined();
   });
 
-  it('traumaAvecConvalescence pose recoveryDays/recoveryTotal/kind/severity depuis le BE', () => {
+  it('traumaAuxDes pose recoveryDays/recoveryTotal/kind/severity depuis le BE', () => {
     const t = tk('dechirure', 'mineur', 'jambeD', { be: 4, d10: 5 });
     expect(t.recoveryDays).toBe(26);
     expect(t.recoveryTotal).toBe(26);
@@ -165,8 +165,8 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     finDeFracture(c, specs, false); // issue INJECTÉE : Test raté
     const seq = c.traumas![0];
     expect(seq.ops).toContainEqual({ op: 'skillMod', skill: { id: 'langue' }, mod: -10 }); // majeure
-    expect(skillModSum(c, 'langue', undefined, cat)).toBe(-10); // séquelle de Langue (par id stable)
-    expect(skillModSum(c, 'charme', undefined, cat)).toBe(0);
+    expect(skillModSum(c, { id: 'langue' }, undefined, cat)).toBe(-10); // séquelle de Langue (par id stable)
+    expect(skillModSum(c, { id: 'charme' }, undefined, cat)).toBe(0);
     // testValue intègre la séquelle : Int 30 + 20 avances − 10 = 40.
     expect(testValue(c, { skill: { id: 'langue' } }, undefined, cat)).toBe(40);
   });
@@ -240,7 +240,7 @@ describe('séquelle guérie : le fait `sequelle` −1 de la fiche posée', () =>
     const dechirure = tk('dechirure', 'mineur', 'brasG');
     const fracture = tk('fracture', 'majeur', 'jambeD');
     const c = C({ traumas: avecSequelles([], [dechirure, plaieDAmputation('brasD', cat), fracture]), criticalWounds: 3 });
-    const a = applyOps(c, [{ op: 'cureCriticalWound', count: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat });
+    const a = applyOps(c, [{ op: 'cureCriticalWound', count: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect(faitsDe(a)).toEqual([guerie(dechirure.traumaId!, 'brasG'), guerie(fracture.traumaId!, 'jambeD')]);
     expect(c.traumas!.map((t) => t.traumaId)).toEqual(['amputation-plaie']);
   });

@@ -176,6 +176,13 @@ describe('valeurDuCombattant — part par part', () => {
     expect(valeur({ traits: [{ id: NUEE }] })).toBeCloseTo(4 * 12 * PAR_BLESSURE);
   });
 
+  it('Moins de Blessures que la référence : la valeur au prorata, l’ajustement à part', () => {
+    expect(valeur({ characteristics: { 'capacite-de-combat': 40 }, wounds: blessuresDeBase(3) })).toBeCloseTo(10 * 25 * 3 / 12);
+    expect(valeur({ characteristics: { 'capacite-de-combat': 40 }, size: 'petite' })).toBeLessThan(10 * 25);
+    const preset = { ...creature('frele-de-test', { char: { ...PROFIL, B: 6 }, traits: [{ id: TERREUR }] }), ajustement: 5, provenanceDeLAjustement: maison };
+    expect(valeurDe({ presetCreature: preset, presetId: 'preset-de-test' })).toBeCloseTo(150 / 2 + 5);
+  });
+
   it('Blessures : les plats d’un Talent ne se paient qu’au Talent', () => {
     const robuste = combattantDeTest({ talents: [{ talentId: ROBUSTE, times: 1 }] });
     expect(effectiveMaxWounds(robuste, cat)).toBe(12 + 3);

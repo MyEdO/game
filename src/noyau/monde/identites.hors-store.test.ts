@@ -116,9 +116,11 @@ describe('identitesResolues + nommer — le paquet suit le héros désigné', ()
     expect(nommer('Kastor Lieberung', enVigueur())).toBe('Kallar Linkassniz');
   });
 
-  it('le désigné RÉÉDITÉ (même id, autre espèce et sexe) : le nom reste celui figé à la désignation', () => {
+  it('le désigné renvoyé puis RECRUTÉ réédité (même id, autre espèce et sexe) : le nom reste celui figé à la désignation', () => {
     designer([heros('h2', 'nains', 'F')], 'h2');
-    get().remplacerLeHeros('h2', engageDe('h2', 'humains-reiklander', 'M'));
+    get().renvoyerLeHeros('h2');
+    get().recruterLeHeros(engageDe('h2', 'humains-reiklander', 'M'));
+    expect(get().party.map((h) => [h.id, h.species]), 'témoin : recruté réédité').toEqual([['h2', 'humains-reiklander']]);
     expect(nommer('Kastor Lieberung', enVigueur())).toBe('Kallar Linkassniz');
   });
 

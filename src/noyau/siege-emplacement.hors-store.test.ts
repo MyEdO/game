@@ -14,7 +14,6 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Combatant, ShipPoste, Weapon, FireArc } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 
@@ -246,10 +245,10 @@ describe('(E) AoE — mortier + bombe explosion frappe un groupe au sol (branche
     banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {}, pendingShipBattery: null });
     const get = () => banc.getState();
     const set = ((p: never) => banc.setState(p)) as never;
-    const hit: AreaHit = { attacker: chef, primaryTarget: cible, weapon: w, damage: 12, location: 'corps', distanceTiles: 10 };
+    const hit: AreaHit = { attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 };
 
     const wa = a.wounds.current, wb = b.wounds.current, wf = far.wounds.current;
-    const { lines } = resolveWeaponArea(get, set, hit, areaTargets(combatants, 2), desDuTest);
+    const { lines } = resolveWeaponArea(get, set, hit, areaTargets(null, combatants, 2));
     expect(lines.length).toBeGreaterThan(0);
     expect(a.wounds.current).toBeLessThan(wa); // touché par le souffle
     expect(b.wounds.current).toBeLessThan(wb); // touché par le souffle

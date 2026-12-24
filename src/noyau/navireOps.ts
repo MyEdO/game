@@ -6,9 +6,10 @@
  */
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
 import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
-import type { RNG } from '../engine/dice';
+import { poserLesDes, tablesDepliees } from '../engine/faitsDOp';
 import { dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
 import type { CrewHireATerme } from '../engine/crewMorale';
@@ -16,8 +17,10 @@ import {
   estOpABord,
   estTableDuNavire,
   entreeSansObjet,
+  demandesDeDes,
+  cleDeDe,
   resolveFormula,
-  tirerLaTable,
+  type DemandeDe,
   type Formula,
   type GameOp,
   type OpABord,
@@ -25,10 +28,10 @@ import {
 } from '../engine/ops';
 import { entreeDeFait, faitDeChargement, faitDePossession, nomDeSource, sourceDuLot, type FaitDEffet, type OpAppliquee } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { faitsDeCargaison, nomDuNavire } from './carriers';
+import { faitsDeCargaison, lotsIllicites, nomDuNavire } from './carriers';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { ecrireLesPorteurs } from './monde/carrier';
-import { membreParId } from './compagnies';
+import { membreParId, porteurDuFlow } from './compagnies';
 import { flowFromEffects, reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
@@ -55,7 +58,7 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { applyVesselCrewLoss, nombreDInscrits, roleParDefaut, shipboardSouls } from './shipCrew';
+import { applyVesselCrewLoss, deDesPostesPerdus, nombreDInscrits, postesPerdus, roleParDefaut, shipboardSouls } from './shipCrew';
 import { REGISTRES_DU_BORD, type CampaignVessel, type EtatDeJeu, type Jeu, type RegistreDuBord } from './etat';
 import {
   combattreEnMer,
@@ -74,7 +77,6 @@ import {
   applyLeafOps,
   comptePorteursDeSuite,
   confierLaSuite,
-  indiceDeMembreDuBord,
   MAIN_RENDUE,
   scheduleDelayedOps,
   metaDeBranche,
@@ -84,6 +86,7 @@ import type { PorteurDuFlow } from './pendings';
 import { condCtx, porteursDeLaCotisation } from './bourseFlow';
 import { autrePortAuHasard } from './portFlow';
 import type { Get, Set } from './flowTypes';
+import { battleRng } from './battleRng';
 
 /** La coque que visent les ops du navire : celle du voyage en cours (`enVoyage`), sinon celle du navire de campagne
  *  bâtie (`voyageShip`) ; `null` sans navire. PUR. */
@@ -94,15 +97,26 @@ export function navireVise(s: EtatDeJeu): { coque: Combatant; enVoyage: boolean 
   return bati ? { coque: bati.hull, enVoyage: false } : null;
 }
 
-/** La coque visée par `navire`, et l'écriture qui la persiste ; `null` sans navire de campagne à coque. */
-function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: () => void } | null {
+/** La coque visée par `navire`, et l'écriture qui la persiste, avec au recap du jour en mer les lignes que ses ops ont
+ *  dites ; `null` sans navire de campagne à coque. */
+export function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: (lignes: EntreeDuJournal[]) => void } | null {
   const visee = navireVise(get());
   if (!visee) return null;
   const { coque } = visee;
-  if (visee.enVoyage) {
-    return { coque, persister: () => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p } }); persistHullWounds(get, set); } };
-  }
-  return { coque, persister: () => setVesselHull(get, set, coque.wounds.current, coque.wounds.max) };
+  const ecrire = visee.enVoyage
+    ? () => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p } }); persistHullWounds(get, set); }
+    : () => setVesselHull(get, set, coque.wounds.current, coque.wounds.max);
+  return { coque, persister: (lignes) => { ecrire(); noteSeaLine(get, set, lignes); } };
+}
+
+/** La coque `id` que vise un dé tombé, et l'écriture qui la persiste : celle du navire de campagne (`coqueVisee`), sinon le
+ *  véhicule du trajet ; `null` quand elle n'est plus là. EDOC 07 l.268-286 */
+export function coqueReprise(get: Get, set: Set, id: string): ReturnType<typeof coqueVisee> {
+  const visee = coqueVisee(get, set);
+  if (visee?.coque.id === id) return visee;
+  const vehicule = get().travelPlan?.vehicle;
+  if (vehicule?.id !== id) return null;
+  return { coque: vehicule, persister: () => { const plan = get().travelPlan; if (plan) set({ travelPlan: { ...plan } }); } };
 }
 
 /** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.54) et la valeur de
@@ -116,22 +130,37 @@ export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referen
  *  service) payée par la cotisation `portee` : le navire de campagne (Taille, valeur de la cargaison) quand il y en a un,
  *  sinon le meneur du groupe, sinon, à la cotisation de la compagnie, son premier membre vivant ; `undefined` sans
  *  personne. MDG 15 l.246-247 ; MyEdO/game#5251 ; PUR. */
-export function referentDeScene(s: Jeu & Partial<CatalogueDeLaPartie>, portee?: PorteeDeCotisation): Referent | Combatant | undefined {
+export function referentDeScene(s: Jeu & Partial<CatalogueDeLaPartie>, portee?: PorteeDeCotisation): Referent | undefined {
   const porteur = meneurDuMonde(s) ?? (portee === 'compagnie' ? porteursDeLaCotisation(s, portee).find((h) => !h.dead) : undefined);
-  return porteur && (referentDuNavire(s) ?? porteur);
+  return porteur && (referentDuNavire(s) ?? referentDuHeros(s, porteur));
 }
 
-const referentDeLaCoque = (lire: () => Pick<Jeu, 'vessel'>, coque: Combatant, cat: Catalogue): Referent => ({
+/** La valeur au prix de base des lots illicites du groupe (`lotsIllicites`). Salzenmund 69 l.46 */
+const valeurDesLotsIllicites = (s: Jeu, cat: Catalogue): number =>
+  valeurDeLaCargaison(lotsIllicites(s, cat).map(({ lot }) => lot));
+
+/** Le référent du combattant `heros` (`caracDuCombattant`), qui lit aussi la valeur des lots illicites du groupe ; aucune
+ *  pour le héros d'une autre compagnie (`porteurDuFlow`). PUR. MyEdO/game#7473 */
+export function referentDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Referent {
+  const cat = catalogueDu(s);
+  return {
+    ...caracDuCombattant(heros, cat),
+    valeurCargaison: (lots) => (lots === 'illicite' && !porteurDuFlow(s, heros.id) ? valeurDesLotsIllicites(s, cat) : 0),
+  };
+}
+
+const referentDeLaCoque = (lire: () => Jeu, coque: Combatant, cat: Catalogue): Referent => ({
   ...caracDuCombattant(coque, cat),
   tailleDuNavire: () => profilNavalDe(coque, cat)?.lengthM ?? 0,
-  valeurCargaison: () => valeurDeLaCargaison(lire().vessel?.cargo ?? []),
+  valeurCargaison: (lots) => (lots === 'illicite' ? valeurDesLotsIllicites(lire(), cat) : valeurDeLaCargaison(lire().vessel?.cargo ?? [])),
 });
 
-/** Résout UNE op de navire sur `coque` ; rend ses lignes. `ctx.label` = la source de l'état posé. */
-function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, ctx: OpsCtx): EntreeDuJournal[] {
+/** Résout UNE op de navire sur `coque`, ses dés posés, `faceDuPoste` celui des postes perdus ; rend ses lignes.
+ *  `ctx.label` = la source de l'état posé. */
+function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, ctx: OpsCtx, faceDuPoste: number | undefined): EntreeDuJournal[] {
   const cat = catalogueDu(ctx);
   const ref = referentDeLaCoque(get, coque, cat);
-  const quantite = (formule: Formula) => resolveFormula(formule, ref, ctx.rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+  const quantite = (formule: Formula) => resolveFormula(formule, ref, undefined, undefined, undefined, undefined, undefined, undefined, cat);
   const joursTires = (duree: Formula) => Math.max(0, Math.round(quantite(duree)));
   const source = sourceDuLot(ctx);
   const poser = (op: OpAppliquee, detail: Pick<FaitDEffet, 'lieu'> = {}): EntreeDuJournal[] =>
@@ -139,7 +168,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
   switch (o.op) {
     case 'jauge': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      const { portees, entrees, sansObjet } = jouerLOpDeJauge(coque, vessel.jauges, o, { now: get().gameTime, rng: ctx.rng, source, cat });
+      const { portees, entrees, sansObjet } = jouerLOpDeJauge(coque, vessel.jauges, o, { now: get().gameTime, lancer: () => garanti(ctx.des?.get(cleDeDe(0, o.op)), o.op, 'dé de la jauge'), source, cat });
       set({ vessel: { ...vessel, jauges: portees } });
       return sansObjet ? [entreeSansObjet(coque, sansObjet)] : entrees;
     }
@@ -186,24 +215,23 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
         return faitsDeCargaison(get(), vessel.uid, pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(lots), source);
       }
       const enc = Math.max(0, Math.round(quantite(o.enc)));
+      if (!enc) return [];
       const { catalogue, gameTime } = get();
       const season = currentSeason(gameTime, cat);
-      const cargo = rollRandomCargo(season, ctx.rng, catalogue);
-      const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId: cargo.id, enc, basePriceGold: cargoBasePrice(cargo, season, ctx.rng, catalogue) }];
+      const cargo = rollRandomCargo(season, battleRng(), catalogue);
+      const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId: cargo.id, enc, basePriceGold: cargoBasePrice(cargo, season, battleRng(), catalogue) }];
       set({ vessel: { ...vessel, cargo: cale } });
-      return enc ? faitsDeCargaison(get(), vessel.uid, [{ cargoId: cargo.id, enc }], cargoTotalEnc(cale), source) : [];
+      return faitsDeCargaison(get(), vessel.uid, [{ cargoId: cargo.id, enc }], cargoTotalEnc(cale), source);
     }
     case 'provisions':
       if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, coque, o.gateesPct, source, cat);
       if (o.rations !== undefined) return ajouterDesRations(get, set, joursTires(o.rations), o.vivre.id, source);
       if (o.eauTonneaux !== undefined) return ajouterDeLEau(get, set, joursTires(o.eauTonneaux), source);
-      return ajouterDesRations(get, set, joursTires(o.jours) * shipboardSouls(get()).crew, o.vivre.id, source);
+      return ajouterDesRations(get, set, joursTires(o.jours) * (shipboardSouls(get()).crew + shipboardSouls(get()).troupe), o.vivre.id, source);
     case 'equipage':
-      return o.perdusPct !== undefined
-        ? changerLEquipage(get, set, coque, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng, sourceDuLot(ctx), cat)
-        : changerLEquipage(get, set, coque, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng, sourceDuLot(ctx), cat);
+      return changerLEquipage(get, set, coque, variationDEquipage(get(), coque, o, cat), 'role' in o ? o.role?.id : undefined, 'sansSolde' in o ? o.sansSolde : undefined, faceDuPoste, sourceDuLot(ctx), cat);
     case 'perilDeMer':
-      return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id, ctx.rng) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
+      return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
     case 'navireHostile':
       return navireHostileEnVue(get, set, coque, o, nomDeSource(ctx));
     case 'combatEnMer':
@@ -211,7 +239,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
     case 'commission': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       const label = nomDeSource(ctx);
-      const port = autrePortAuHasard(get, ctx.rng);
+      const port = autrePortAuHasard(get, battleRng());
       if (!port) return [entreeDeSansObjet(dataLabel(label), { op: 'commission' })];
       const brass = Math.max(0, Math.round(quantite(o.montant.brass)));
       set({ vessel: { ...vessel, commissions: [...(vessel.commissions ?? []), { label, placeId: port.id, brass }] } });
@@ -237,13 +265,18 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
   }
 }
 
-/** Change l'effectif de `delta` marins (`applyVesselCrewLoss`) ; un gain au rôle `roleId`, au rôle par défaut
+/** La variation d'effectif que porte l'op `o`, ses dés posés. MDG 15 l.202-218, l.245 ; MDG 14 l.293-302 */
+const variationDEquipage = (s: Jeu, coque: Combatant, o: Extract<OpABord, { op: 'equipage' }>, cat: Catalogue): number =>
+  (o.perdusPct !== undefined ? -Math.round(shipboardSouls(s).crew * o.perdusPct / 100)
+    : Math.round(resolveFormula(o.delta, referentDeLaCoque(() => s, coque, cat), undefined, undefined, undefined, undefined, undefined, undefined, cat)));
+
+/** Change l'effectif de `delta` marins (`applyVesselCrewLoss`), une perte aux postes que désigne la face `faceDuPoste` ; un gain au rôle `roleId`, au rôle par défaut
  *  (`roleParDefaut`) sans lui, entre au roster `crew`, ou à `recueillisSansSolde` jusqu'au prochain port ou au terme
  *  de la durée `sansSolde` (`jusqua`) ; un gain que les places ne portent pas en entier le dit (`entreeSansObjet`).
  *  MDG 15 l.202-204, l.213-218, l.258 ; MDG 14 l.15, l.293-302 */
-function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | DureeEnJours | undefined, rng: RNG, source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
+function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | DureeEnJours | undefined, faceDuPoste: number | undefined, source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
   const terme = sansSolde === undefined || sansSolde === 'jusquAuPort' ? {} : { jusqua: Math.round(get().gameTime + dureeEnJours(sansSolde, cat) * MINUTES_PER_DAY) };
-  const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 ? (postes) => indiceDeMembreDuBord(rng, postes) : {
+  const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 ? { postes: postesPerdus(get(), -delta, faceDuPoste) } : {
     roleId: roleId ?? garanti(roleParDefaut(get().catalogue), 'parDefaut', 'rôle d’équipage par défaut').id, registre: sansSolde ? 'recueillisSansSolde' : 'crew', ...terme,
   }, delta <= 0 ? 'perte' : sansSolde ? 'recueilli' : 'recrue', source);
   if (delta <= 0 || -variation >= delta) return applique;
@@ -401,37 +434,75 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   return true;
 }
 
-/** Applique la feuille `e` (`on: 'navire'`) au navire de campagne, ops dans l'ordre authoré ; rend les
+/** Les dés tombés pour la première op d'une feuille du navire, et l'ouverture de celui qui lui manque : la feuille `reste` se
+ *  rejoue quand il tombe, dans la grappe des dés déjà tombés (`suite`) ou dans une neuve. #7587 */
+export interface PorteDuNavire {
+  des: ReadonlyMap<string, number>;
+  ouvrir: (demande: DemandeDe, reste: EffectOp, suite: boolean) => void;
+}
+
+/** La clé du dé qui désigne les postes que perd l'équipage. MDG 15 l.202, l.245 */
+const CLE_DES_POSTES = 'postes';
+
+/** Le premier dé que l'op `o` attend encore de la porte, `posee` la même op aux dés tombés `des` : ceux de ses champs, puis celui
+ *  des postes que perd l'équipage (`deDesPostesPerdus`). */
+function deQuiManque(get: Get, coque: Combatant, o: GameOp, posee: GameOp, ctx: OpsCtx, des: ReadonlyMap<string, number>): DemandeDe | undefined {
+  const { vessel } = get();
+  const manque = demandesDeDes([o], { ...coque, ...(vessel ? { jauges: vessel.jauges } : {}) }, ctx).find((d) => !des.has(d.cle));
+  if (manque || posee.op !== 'equipage' || des.has(CLE_DES_POSTES)) return manque;
+  const spec = deDesPostesPerdus(get(), -variationDEquipage(get(), coque, posee, catalogueDu(ctx)));
+  return spec && { cle: CLE_DES_POSTES, spec, libelle: t('op.equipage.dePostes') };
+}
+
+/** Applique la feuille `e` (`on: 'navire'`) au navire de campagne, ops dans l'ordre authoré, ses dés à la `porte` ; rend les
  *  lignes du journal (aussi posées au recap du jour en mer). */
-export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx): EntreeDuJournal[] {
+export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx, porte?: PorteDuNavire): EntreeDuJournal[] {
   const visee = coqueVisee(get, set);
   if (!visee) return [entreeDeConsequencePerdue(sourceDuLot(base) ?? { libelle: dataLabel(nomDeSource(base)) }, 'navire')];
   const { coque, persister } = visee;
   const ctx: OpsCtx = { ...base, hull: coque, catalogue: get().catalogue };
   const lignes: EntreeDuJournal[] = [];
+  let des: ReadonlyMap<string, number> = porte?.des ?? new Map();
   let pures: GameOp[] = [];
-  const viderLesPures = (): void => {
-    if (!pures.length) return;
+  const file = [...e.ops];
+  const confierLeReste = (): void => {
+    if (file.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects([{ ...e, ops: file.splice(0) }]), label: nomDeSource(ctx), ...(ctx.issue === undefined ? {} : { issue: ctx.issue }) }]);
+  };
+  /** `false` : leurs dés sont à la porte, le reste de la file leur est confié. */
+  const jouerLesPures = (): boolean => {
+    if (!pures.length) return true;
     const issue = applyLeafOps(get, set, coque, { ...e, ops: pures }, ctx);
-    if (issue === MAIN_RENDUE) throw new Error(`#1652 — une op à dé ouvert à la porte vise le navire (${pures.map((o) => o.op).join(', ')}) : son applier ne retrouverait pas la coque.`);
+    if (issue === MAIN_RENDUE) { persister([]); confierLeReste(); return false; }
+    persister(issue);
     lignes.push(...issue);
     pures = [];
-    persister();
+    return true;
   };
-  const file = [...e.ops];
   while (file.length) {
-    const o = file.shift()!;
-    if (estTableDuNavire(o)) { file.unshift(...[...tirerLaTable(o, ctx, ctx.rng)].flatMap((r) => r.ops)); continue; }
-    if (o.op === 'delayed') { scheduleDelayedOps(get, set, coque, o, { now: get().gameTime, label: nomDeSource(ctx), source: ctx.source }, { on: 'navire' }); continue; }
-    if (!estOpABord(o)) { pures.push(o); continue; }
-    viderLesPures();
-    const avant = comptePorteursDeSuite(get());
-    lignes.push(...appliquerOpDuNavire(get, set, coque, o, ctx));
-    if (comptePorteursDeSuite(get()) > avant && file.length) {
-      confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects([{ ...e, ops: file.splice(0) }]), label: nomDeSource(ctx), ...(ctx.issue === undefined ? {} : { issue: ctx.issue }) }]);
+    const o = file[0];
+    const table = estTableDuNavire(o);
+    if (!table && !estOpABord(o) && o.op !== 'delayed') { pures.push(o); file.shift(); continue; }
+    if (!jouerLesPures()) return lignes;
+    const posee = structuredClone(o);
+    poserLesDes([posee], des);
+    const depliee = table ? tablesDepliees([o], ctx, des) : undefined;
+    const manque = depliee ? depliee.manque : deQuiManque(get, coque, o, posee, ctx, des);
+    if (manque) {
+      garanti(porte, o.op, 'porte des dés du navire').ouvrir(manque, { ...e, ops: [...file] }, des.size > 0);
+      return lignes;
     }
+    const tombes = des;
+    des = new Map();
+    file.shift();
+    if (depliee && !depliee.manque) { file.unshift(...depliee.ops); continue; }
+    if (posee.op === 'delayed') { scheduleDelayedOps(get, set, coque, posee, { now: get().gameTime, label: nomDeSource(ctx), source: ctx.source }, { on: 'navire' }); continue; }
+    if (!estOpABord(posee)) continue;
+    const avant = comptePorteursDeSuite(get());
+    const dites = appliquerOpDuNavire(get, set, coque, posee, { ...ctx, des: tombes }, tombes.get(CLE_DES_POSTES));
+    noteSeaLine(get, set, dites);
+    lignes.push(...dites);
+    if (comptePorteursDeSuite(get()) > avant) { confierLeReste(); return lignes; }
   }
-  viderLesPures();
-  noteSeaLine(get, set, lignes);
+  jouerLesPures();
   return lignes;
 }

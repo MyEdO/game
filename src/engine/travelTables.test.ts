@@ -82,7 +82,7 @@ describe('un Problème de véhicule nomme la rangée qu’il devient (EDOC 07 l.
     source: { book: 'ennemi-dans-l-ombre-compagnon', page: 1 }, entries,
   }, catalogueDuProcessus()).success;
 
-  it.each(['nonMaitrise', 'plusViteQueLaMarche'])('%s : une rangée finale de la table, ni une inconnue ni une qui renvoie ailleurs', (champ) => {
+  it.each(['nonMaitrise', 'nonMaitriseAuPas', 'plusViteQueLaMarche'])('%s : une rangée finale de la table, ni une inconnue ni une qui renvoie ailleurs', (champ) => {
     expect(table(rangee('depart', 1, 50, { [champ]: 'finale' }), rangee('finale', 51, 100))).toBe(true);
     expect(table(rangee('depart', 1, 50, { [champ]: 'inconnue' }), rangee('finale', 51, 100))).toBe(false);
     expect(table(rangee('depart', 1, 50, { [champ]: 'relais' }), rangee('relais', 51, 90, { [champ]: 'finale' }), rangee('finale', 91, 100))).toBe(false);

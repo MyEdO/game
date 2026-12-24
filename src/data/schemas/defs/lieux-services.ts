@@ -41,6 +41,9 @@ const doc = document(
     couchages: couchagesDAubergeSchema.optional(),
     /** Ce que tout établissement de ce type offre au groupe (`placeServices`). */
     offres: offresDEtablissementSchema.optional(),
+    /** Les ateliers (`trappings.json`, `outillage`) où travaille un artisan dans la ville d'un établissement de cette sorte
+     *  en fonction (`metierDeLOuvrage`). LDB 23 l.76 */
+    ateliers: refs('trapping', { min: 1 }).optional(),
     /** Les niveaux où se développe un établissement de cette sorte, le niveau k au rang k − 1 ; l'établissement part du
      *  niveau 0, sa sorte et ce qu'il écrit. */
     niveaux: niveauxDEtablissementSchema.optional(),
@@ -50,8 +53,8 @@ const doc = document(
     /** Les Activités dont le héros qui tient un établissement de cette sorte doit prendre l'une à chaque interlude, dans sa
      *  ville ; sans elle, l'établissement perd un niveau à la clôture (`entretiensManques`). DSLF 058 l.7 ; DSLF 099 l.45-51 */
     entretien: refs('activity', { min: 1 }).optional(),
-    /** Les états durables qu'un Événement pose sur un établissement de cette sorte (op `marquer`, `EtatDeLEtablissement.marques`).
-     *  DSLF 060 */
+    /** Les états durables et les gens (`MarqueDeSorte.poste`) qu'un établissement de cette sorte porte (op `marquer`,
+     *  `EtatDeLEtablissement.marques`). DSLF 060 ; ADE3 06 l.42 */
     marques: marquesSchema.optional(),
     /** La table que son héros tire à chaque interlude pour un établissement de cette sorte, après son propre Événement
      *  (`noyau/interludeFlow.ts`). DSLF 060 l.5 */
@@ -88,10 +91,11 @@ const doc = document(
     hebergement: { label: 'Hébergement', hint: 'Le service offre le couchage du lieu, à défaut celui de la scène liée' },
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
+    ateliers: { label: 'Ateliers', hint: 'Les ateliers qu’un artisan trouve dans la ville d’un établissement de ce type' },
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
     bienDeHeros: { label: 'Bien d’un héros', hint: 'Le héros qui bâtit un établissement de cette sorte le tient et le développe par son Activité' },
     entretien: { label: 'Entretien', hint: 'Les Activités dont son héros prend l’une à chaque interlude, sans quoi l’établissement perd un niveau' },
-    marques: { label: 'Marques', hint: 'Les états durables que ses Événements posent sur un établissement de cette sorte' },
+    marques: { label: 'Marques', hint: 'Les états durables et les gens que porte un établissement de cette sorte, le premier poste celui d’une recrue sans poste nommé' },
     evenementDInterlude: { label: 'Événement d’interlude', hint: 'La table que son héros tire pour lui à chaque interlude' },
     quotaParNiveau: { label: 'Quota par niveau', hint: 'Ce que son membre lui doit chaque mois, en pièces de son Échelon, par niveau de l’établissement' },
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },

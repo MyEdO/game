@@ -6,8 +6,9 @@ import type { BattleState } from './etat';
 import { tenuParUnHumain } from './sieges';
 import { applyAttackResult, resolveDeviation } from './combatFlow';
 import { seedBattleRng, battleRng } from './battleRng';
-import { deviatableArmourAt, damageArmour, impenetrableAt } from '../engine/items';
-import { attachMutation, nonDeviatableMutationAP } from '../engine/corruption';
+import { attacherLaMutation, deviatableArmourAt, damageArmour } from '../engine/items';
+import { capacitesDeLArmureA } from '../engine/pieceDArmure';
+import { nonDeviatableMutationAP } from '../engine/corruption';
 import { mutationById } from '../data/mutations';
 import type { Combatant, Weapon, ItemInstance } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
@@ -15,7 +16,6 @@ import { emptyScene } from './monde/scene';
 import { draineCascade } from './cascade.testkit';
 import { stepInteraction } from './cascade';
 import { MAIN_RENDUE } from './combatEffects';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
@@ -24,9 +24,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 // « Écailles épineuses » (EDO App.2 l.196 : « Ce PA ne peut pas être utilisé pour la Déviation Critique »)
 // — la DONNÉE réelle de mutations.json, pour que ce test casse si le drapeau `noDeviation` disparaît.
-// Posée par `attachMutation`, la couture du jeu (#2097).
+// Posée par `attacherLaMutation`, la couture du jeu (#2097), qui ajoute son PA à l'armure plate.
 const avecEcailles = (c: Combatant): Combatant => {
-  attachMutation(c, mutationById('ecailles-epineuses')!, desDuTest);
+  attacherLaMutation(c, mutationById('ecailles-epineuses')!, [], []);
   return c;
 };
 
@@ -100,12 +100,12 @@ describe('deviatableArmourAt / nonDeviatableMutationAP — PA sacrifiable (LDB 6
   });
 
   it('Écailles seule (PA = 1, noDeviation) → PA déviatable NUL (EDO App.2 l.196)', () => {
-    const c = avecEcailles(hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 1, jambeG: 0, jambeD: 0 } }));
+    const c = avecEcailles(hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } }));
     expect(deviatableArmourAt(c, 'corps')).toBe(false);
   });
 
   it('armure plate (3) + Écailles (1) → la Localisation reste protégée', () => {
-    const c = avecEcailles(hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } }));
+    const c = avecEcailles(hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 } }));
     expect(deviatableArmourAt(c, 'corps')).toBe(true);
   });
 
@@ -113,11 +113,11 @@ describe('deviatableArmourAt / nonDeviatableMutationAP — PA sacrifiable (LDB 6
     const piece = { ...wornPiece(1), usure: { corps: 1 }, qualities: [{ id: 'impenetrable' }] } as unknown as ItemInstance;
     const c = hero({ items: [piece] });
     expect(deviatableArmourAt(c, 'corps')).toBe(true);
-    expect(impenetrableAt(c, 'corps')).toBe(true);
+    expect(capacitesDeLArmureA(c, 'corps')).toEqual([{ critiquesIgnores: 'jetImpair' }]);
     expect(damageArmour(c, 'corps')).toMatchObject({ genre: 'objet', valeur: -1, issue: 'brisee' });
     expect(piece.usure).toEqual({ corps: 2 });
     expect(deviatableArmourAt(c, 'corps')).toBe(false);
-    expect(impenetrableAt(c, 'corps')).toBe(false);
+    expect(capacitesDeLArmureA(c, 'corps')).toEqual([]);
     expect(damageArmour(c, 'corps')).toBeNull();
   });
 });
@@ -242,7 +242,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
 
   it('PA uniquement issu d’Écailles (noDeviation) → PAS de Déviation, le Critique s’applique (EDO App.2 l.196)', () => {
     const h = hero({});
-    const e = avecEcailles(enemy({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 1, jambeG: 0, jambeD: 0 }, criticalWounds: 0 }));
+    const e = avecEcailles(enemy({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, criticalWounds: 0 }));
     setBattle([h, e]);
     applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes());
     // Aucun siège humain ne tient l'ennemi : le socle résout sa table D'OFFICE au rang du curseur et
@@ -255,7 +255,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
 
   it('héros : armure portée + Écailles → « Dévier » sacrifie la PIÈCE, le PA d’Écailles reste intact', () => {
     const e = enemy({});
-    const h = avecEcailles(hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 }, items: [wornPiece(3)], criticalWounds: 0 }));
+    const h = avecEcailles(hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, items: [wornPiece(3)], criticalWounds: 0 }));
     setBattle([e, h]);
     const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes());
     expect(suspended).toBe(MAIN_RENDUE);

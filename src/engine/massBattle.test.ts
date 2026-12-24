@@ -1,15 +1,12 @@
-import { describe, it, expect, vi } from 'vitest';
-import type { RNG } from './dice';
+import { describe, it, expect } from 'vitest';
 import * as tests from './tests';
-import { verdictFixe } from './tests.testkit';
 import {
   mightFromRelation, normalizeMights, puissancesDeDepart,
-  mightReduction, rollMightTest, resolveClash,
+  mightReduction,
   battleOutcome, isDestroyed, gapDifficulty, roundToStep,
   battleHazard, clampMight, deDAleaDeBataille,
   rallyHealAmount, initHoldState, resolveHoldRound, holdEnemyBonus, INSPIRE_BONUS,
 } from './massBattle';
-import { desEnSuite } from './dice.testkit';
 import { facesDuDe } from './tables';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -59,11 +56,6 @@ const cat = catalogueDeTest({
     },
   },
 });
-
-/** RNG déterministe : renvoie tour à tour les d100 fournis (bornés à [min,max]). */
-function seqRNG(...vals: number[]): RNG {
-  return desEnSuite(vals, { boucle: true, borne: true });
-}
 
 describe('Puissance de Bataille — estimation (ADE II 08 l.24-47)', () => {
   it('table de force relative (l.28-32) : couple {allié, ennemi}', () => {
@@ -121,6 +113,13 @@ describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
     expect(puissancesDeDepart(membres(3, cc(50)), [membre(cc(50)), ...membres(2)], cat)).toEqual({ allie: 40, ennemi: 40, decided: false });
   });
 
+  it('sous une part, un aspect attend assez de membres pour faire une unité', () => {
+    const livre = livreDe(cat);
+    const sousPart = catalogueDeTest({ ...livre, 'mass-battle.json': { ...livre['mass-battle.json']!, mightModifiers: livre['mass-battle.json']!.mightModifiers.map((m) => (m.id === 'elites' ? { ...m, part: 10 } : m)) } } as LivreDeTest);
+    const allie = (hommes: number) => puissancesDeDepart([membre(cc(65)), ...membres(hommes)], membres(hommes + 1), sousPart).allie;
+    expect([allie(9), allie(10)]).toEqual([50, 30]);
+  });
+
   it('Mal équipée (`all`) tombe dès qu’un membre ne la remplit pas', () => {
     const sansArmure = { items: [armure(0)] };
     expect(puissancesDeDepart(membres(2, sansArmure), [membre(sansArmure), membre()], cat)).toEqual({ allie: 20, ennemi: 30, decided: false });
@@ -165,41 +164,6 @@ describe('Test spectaculaire de Puissance (l.120)', () => {
     expect(mightReduction(-3)).toBe(7);
     expect(mightReduction(-6)).toBe(5); // 10 − 6 = 4 → plancher 5
     expect(mightReduction(-20)).toBe(5);
-  });
-
-  it('un Test NON opposé jette d100 ≤ Puissance', () => {
-    const t = rollMightTest('army-Alliés', 60, 0, seqRNG(34), cat);
-    expect(t.roll).toBe(34);
-    expect(t.success).toBe(true);
-    expect(t.sl).toBe(3); // dizaines(60) − dizaines(34) = 6 − 3
-  });
-
-  it('la Puissance transmet le catalogue et ses bandes de d100 à chaque Test', () => {
-    const catalogueSansBandes = catalogueDeTest({ ...livreDe(cat), regles: { 'test-bandes-auto': 'off' } });
-    const catalogueInverse = catalogueDeTest({ ...livreDe(cat), regles: { 'test-bandes-auto': 'inverted' } });
-    const rollTest = vi.spyOn(tests, 'rollTest');
-    try {
-      const catalogues = [catalogueSansBandes, catalogueInverse, catalogueSansBandes];
-      const resultats = catalogues.map((catalogue) => rollMightTest('armée privée', 40, 0, seqRNG(96), catalogue));
-      expect(resultats.map(({ roll, target, success }) => ({ roll, target, success }))).toEqual([
-        { roll: 96, target: 40, success: verdictFixe(false) },
-        { roll: 96, target: 40, success: verdictFixe(true) },
-        { roll: 96, target: 40, success: verdictFixe(false) },
-      ]);
-      expect(rollTest).toHaveBeenCalledTimes(3);
-      catalogues.forEach((catalogue, i) => expect(rollTest.mock.calls[i][6]).toBe(catalogue));
-    } finally {
-      rollTest.mockRestore();
-    }
-  });
-
-  it('affrontement simultané : chaque armée réduit l\'adverse de 10 + son DR (min 5)', () => {
-    // Allié 60 → jette 34 (DR +3) ; Ennemi 40 → jette 55 (échec, DR −1 : dizaines 4 − 5).
-    const c = resolveClash({ allie: 'army-Alliés', ennemi: 'army-Ennemis' }, 60, 40, { rng: seqRNG(34, 55) }, cat);
-    expect(c.allyTest.sl).toBe(3);
-    expect(c.enemyTest.sl).toBe(-1);
-    expect(c.enemyLoss).toBe(13); // 10 + 3
-    expect(c.allyLoss).toBe(9); // 10 − 1
   });
 });
 

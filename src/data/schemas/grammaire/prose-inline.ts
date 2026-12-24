@@ -20,8 +20,8 @@
  * l'ENVELOPPE seule, et sur le seul `source.book` PROPRE du nœud (le refine ne voit pas l'ancêtre).
  * TOUT NŒUD AUTRE que l'entrée d'enveloppe est COMPTÉ ici sans être refusable au parse, et le
  * deviendra quand SON schéma composera `proseAdressable` (Lot C) : les RANGÉES (`[].entries[]`,
- * `phenomena[]`, `boardEvents[]`…), les VARIANTES à source PROPRE (`[].variants[]`, 30 nœuds :
- * spells 18, talents 12) et les nœuds à source HÉRITÉE (43). Répartition mesurée le 2026-09-05 :
+ * `phenomena[]`, `boardEvents[]`…), les VARIANTES à source PROPRE (`[].variants[]`, 18 nœuds :
+ * spells 18) et les nœuds à source HÉRITÉE (43). Répartition mesurée le 2026-09-05 :
  * 2 161 nœuds d'enveloppe-racine / 464 profonds. C'est le contrat
  * `src/data/prose-inline-contrat.test.ts` qui est la garantie ; le refine est la commodité.
  *
@@ -52,26 +52,26 @@ const DATE = '2026-09-05';
  * l'imprime au run) : un total écrit à la main se périme au premier commit de migration.
  */
 export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = {
-  spells: { entrees: 42, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée (24) et de rangée (18 : `[].variants[]`), à adresser au Lot C' },
-  trappings: { entrees: 63, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  talents: { entrees: 17, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée (5) et de rangée (12 : `[].variants[]`), à adresser au Lot C' },
-  creatures: { entrees: 67, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  criticals: { entrees: 160, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`[].entries[]`) — refus au parse à la migration de la famille, Lot C' },
-  traits: { entrees: 12, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  spells: { entrees: 41, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée (23) et de rangée (18 : `[].variants[]`), à adresser au Lot C' },
+  trappings: { entrees: 33, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  talents: { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  creatures: { entrees: 66, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  criticals: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`[].entries[]`) — refus au parse à la migration de la famille, Lot C' },
+  traits: { entrees: 10, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   mutations: { entrees: 70, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  careers: { entrees: 12, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  'arcane-phenomena': { entrees: 77, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`phenomena[]`, `phenomena[].testMods[]`) — refus au parse à la migration de la famille, Lot C' },
+  careers: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  'arcane-phenomena': { entrees: 74, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`phenomena[]`, `phenomena[].testMods[]`) — refus au parse à la migration de la famille, Lot C' },
   'sea-events': { entrees: 63, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`boardEvents[]`, `portEvents[]`) — refus au parse à la migration de la famille, Lot C' },
   activities: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   qualities: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  locations: { entrees: 2, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  locations: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   skills: { entrees: 2, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   gods: { entrees: 40, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   domains: { entrees: 33, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée (10) et de rangée (23 : `[].windModifiers[]`, `[].windModifiers[].cancelledBy`), à adresser au Lot C' },
-  'naval-ports': { entrees: 15, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  'naval-ports': { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   traumas: { entrees: 8, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   'naval-traits': { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  species: { entrees: 6, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  species: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   stars: { entrees: 20, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   characteristics: { entrees: 5, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée (3) et de rangée (2 : `[].options[]`), à adresser au Lot C' },
   etats: { entrees: 8, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
@@ -89,7 +89,6 @@ export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = 
   'driving-mishap': { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`entries[]`) — refus au parse à la migration de la famille, Lot C' },
   'incidents-monture': { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`entries[]`) — refus au parse à la migration de la famille, Lot C' },
   'problemes-vehicule': { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`entries[]`) — refus au parse à la migration de la famille, Lot C' },
-  weather: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`conditions[]`) — refus au parse à la migration de la famille, Lot C' },
   'sea-weather': { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`precipitations[]`) — refus au parse à la migration de la famille, Lot C' },
   'water-exposure': { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
 };

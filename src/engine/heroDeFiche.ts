@@ -1,7 +1,6 @@
 /**
  * LE HÉROS D'UNE FICHE IMPRIMÉE (prétiré officiel) : Caractéristiques, Compétences, Talents, possessions, sorts et
- * parcours de carrière tels que la fiche les imprime, assemblés par `assemblerLeHeros` ; seule la pose de la mutation
- * d'une variante d'espèce prend un flux, déterministe, nommé par l'id de la fiche (#6003).
+ * parcours de carrière tels que la fiche les imprime, assemblés sans tirage par `assemblerLeHeros`.
  */
 import type { Combatant, Characteristics, CharKey, HeroDetails, ItemInstance, SkillInstance, TalentInstance } from './types';
 import { CHAR_KEYS } from './types';
@@ -14,13 +13,11 @@ import { acquerirTalent, freeSlotFor, refKey, skillSlots, talentSlots, talentSlo
 import {
   assemblerLeHeros,
   augmenterLaCompetence,
-  fluxDeCreation,
   poseDeLaVariante,
   tailleDuHeros,
   type CreateHeroOptions,
   type ReferenceDeVariante,
 } from './character';
-import { hashSeed } from './dice';
 import { garanti } from '../lib/garanti';
 import { texteDeLaFaute, type FauteDeDonnee } from './fauteDeDonnee';
 import { carriereActuelle, designationsDeCarriere, refusDuParcours, talentsDuParcours, type ParcoursDeCarriere } from './pnjDeCarriere';
@@ -54,7 +51,7 @@ export interface FicheDeHeros {
   resilience: number;
   /** Absente : un PNJ créé façon PJ, qui n'en gagne ni n'en dépense. */
   xp?: number;
-  motivation?: string;
+  motivation?: Combatant['motivation'];
   details?: HeroDetails;
   apparence?: CreateHeroOptions['apparence'];
   /** La variante d'espèce (`poseDeLaVariante`), seule source de ce qu'elle apporte. #6003 */
@@ -148,7 +145,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const skills: SkillInstance[] = [];
   for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances, cat);
   const variante = fiche.variante && garanti(poseDeLaVariante(espece, fiche.variante, cat), fiche.variante.facultatif, 'variante offerte');
-  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat) };
+  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat), talents };
 
   return assemblerLeHeros({
     espece: structuredClone(espece), // #2097
@@ -169,11 +166,6 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     details: fiche.details,
     motivation: fiche.motivation,
     apparence: fiche.apparence,
-    ...(variante ? {
-      variante: {
-        pose: variante,
-        flux: fluxDeCreation(hashSeed(fiche.id), 'variante', 'mutation', 'pose'),
-      },
-    } : {}),
+    variante,
   }, cat);
 }

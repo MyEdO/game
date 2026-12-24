@@ -1,3 +1,4 @@
+import { auxDes } from '../engine/maladie.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { t } from '../i18n';
 import { describe, expect, it, onTestFinished } from 'vitest';
@@ -12,6 +13,7 @@ import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import type { Possession } from '../engine/possession';
 import type { Jeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
@@ -33,9 +35,11 @@ const carte: WorldMap = {
 };
 
 function preparerVoyage(options: {
-  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean; egratigne?: boolean; campeurIA?: boolean;
+  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean; egratigne?: boolean; campeurIA?: boolean; offert?: boolean; betes?: Possession[];
 }) {
-  const catalogue = composer(livreDe(avecLesProfils(catalogueDuBanc())), { coeur: options.plaies ? '5e' : '4e', regles: { 'voyage-etapes': true } });
+  const fond = livreDe(avecLesProfils(catalogueDuBanc()));
+  const livre = options.offert ? { ...fond, 'activities.json': fond['activities.json']!.map((a) => (a.id === 'monter-camp' ? { ...a, camp: { drOffert: 1, soinPar: { id: 'guerison' } } } : a)) } : fond;
+  const catalogue = composer(livre, { coeur: options.plaies ? '5e' : '4e', regles: { 'voyage-etapes': true } });
   const banc = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
   const { getState: get } = banc;
   const campeur = combattantDeTest({
@@ -49,7 +53,7 @@ function preparerVoyage(options: {
   if (options.egratigne) marcheur.wounds = { ...marcheur.wounds, current: marcheur.wounds.max - 1 };
   if (options.fatigue) poserLEtat(marcheur, 'extenue', 1, catalogueDuProcessus());
   if (options.malaise) {
-    contractDiseaseOnce(marcheur, 'rhume-commun', deFixe(5), undefined, catalogue);
+    contractDiseaseOnce(marcheur, 'rhume-commun', auxDes(deFixe(5), catalogue), undefined, catalogue);
     syncDerivedConditions(marcheur, catalogue);
   }
   const profilDuBlesse = { id: 'blesse', label: 'Blessé', kind: 'heros' } as const;
@@ -62,6 +66,7 @@ function preparerVoyage(options: {
   const identite = { type: 'projet', id: 'voyage-camp', label: 'Voyage et camp', versionContenu: 1, maison: 'Banc de voyage.' } as const;
   const projet = parseProject(documentDeProjet(identite, [depart, arrivee], { worldMap: carte, narratif: emptyNarratif() }));
   get().chargerLeProjet({ scenes: projet.scenes, entryId: depart.id, worldMap: projet.worldMap, projet });
+  if (options.betes) banc.setState({ possessions: options.betes });
   get().affecterAuRoleDeMarche(campeur.id, { activityId: 'monter-camp' });
   get().affecterAuRoleDeMarche(marcheur.id, { activityId: options.secondCamp ? 'monter-camp' : 'recuperer' });
   get().affecterAuRoleDeMarche(blesse.id, { activityId: 'recuperer' });
@@ -75,6 +80,38 @@ function optionDeCamp(etat: Jeu) {
 }
 
 describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
+  it('grise, par sa raison, le soin de celui que la seule magie soigne ; l’Exténué se retire toujours (VDM 13 l.548, EDOC 08 l.176)', () => {
+    const get = preparerVoyage({ fatigue: true, blessures: true, competence: 'guerison' });
+    get().fixerLeGroupe(get().party.map((h) => ({ ...h, traits: [{ id: 'familier-cree' }] })));
+    setDesFixes(true);
+    onTestFinished(resetDesFixes);
+    get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'jourParJour' });
+    expect(avanceEtapeCascade(get, () => 42)).toBe('etape-meteo');
+    expect(avanceEtapeCascade(get, (_step, row) => row?.id === 'campeur' ? 3 : undefined)).toBe('etapePosteEnBande');
+    expect(optionDeCamp(get())).toMatchObject({ valeurs: [{ libelle: 'Retirer un Exténué à Marcheur' }, { refus: { motif: 'soinMagiqueSeul' } }, { libelle: 'Renoncer aux DR restants' }] });
+  });
+
+  // LDB 09 l.521 ; VDM 13 l.548 ; #7465
+  it('propose les bêtes blessées des voyageurs : le cheval se soigne, le familier créé dit sa raison, la bête intacte ne s’offre pas', () => {
+    const bete = (uid: string, id: string, plus: Partial<Possession>): Possession =>
+      ({ uid, nature: 'bete', ownerId: 'marcheur', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id }, ...plus }) as Possession;
+    const get = preparerVoyage({ fatigue: false, blessures: false, competence: 'guerison', betes: [
+      bete('roncin', 'cheval-de-monte', { label: 'Roncin', blessures: 5 }), bete('gris', 'cheval-de-monte', { label: 'Gris' }), bete('cree', 'familier-de-combat', { label: 'Braise', blessures: 5 }),
+    ] });
+    setDesFixes(true);
+    onTestFinished(resetDesFixes);
+    get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'jourParJour' });
+    expect(avanceEtapeCascade(get, () => 42)).toBe('etape-meteo');
+    expect(avanceEtapeCascade(get, (_step, row) => row?.id === 'campeur' ? 3 : undefined)).toBe('etapePosteEnBande');
+    const valeurs = optionDeCamp(get())!.valeurs!;
+    expect(valeurs.map((v) => v.libelle)).toEqual([expect.stringContaining('à Roncin'), expect.stringContaining('à Braise'), 'Renoncer aux DR restants']);
+    expect(valeurs.map((v) => (v.refus as { motif?: string } | undefined)?.motif)).toEqual([undefined, 'soinMagiqueSeul', undefined]);
+    const pb = (uid: string) => (get().possessions.find((p) => p.uid === uid) as { blessures?: number }).blessures;
+    const avant = pb('roncin')!;
+    expect(avanceEtapeCascade(get, undefined, () => 'guerison:roncin')).toBe('etapePosteCamp');
+    expect(pb('roncin')).toBeGreaterThan(avant);
+  });
+
   // EDOC 08 l.180, CRB 038 l.31
   it('le soin de camp panse la plaie du blessé tandis que le retrait d’Exténué laisse celle du marcheur ouverte', () => {
     const get = preparerVoyage({ fatigue: true, blessures: true, competence: 'guerison', plaies: true });
@@ -131,6 +168,24 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
       expect([etats(), pbs(), positionDuGroupe(get())?.lieu]).toEqual([1, 8, 'arrivee']);
     },
   );
+
+  it.each([
+    ['guerison', [{ libelle: 'Retirer un Exténué à Marcheur' }, { libelle: 'Rendre 3 PB à Blessé' }, { libelle: 'Renoncer aux DR restants' }]],
+    ['survie-en-exterieur', [{ libelle: 'Retirer un Exténué à Marcheur' }, { libelle: 'Renoncer aux DR restants' }]],
+  ] as const)('un camp qui offre 1 DR et ne soigne que par la Guérison, sur 3 DR de %s ; LSS 36 l.27', (competence, valeurs) => {
+    const get = preparerVoyage({ fatigue: true, blessures: true, competence, offert: true });
+    setDesFixes(true);
+    onTestFinished(resetDesFixes);
+    get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'jourParJour' });
+    expect(avanceEtapeCascade(get, () => 42)).toBe('etape-meteo');
+    expect(avanceEtapeCascade(get, (_step, row) => row?.id === 'campeur' ? 24 : undefined)).toBe('etapePosteEnBande');
+    expect(optionDeCamp(get())).toMatchObject({ valeurs });
+    if (competence !== 'guerison') return;
+    for (let i = 0; i < 4; i++) expect(avanceEtapeCascade(get, undefined, () => 'guerison:blesse')).toBe('etapePosteCamp');
+    expect(get().party.find((h) => h.id === 'blesse')!.wounds.current, '3 Blessures, plus ses 3 DR et son Bonus d’Intelligence').toBe(9);
+    const cascade = get().pendingCascade;
+    expect(cascade?.participants[cascade.cursor]?.kind, 'les 4 DR sont dépensés').not.toBe('etapePosteCamp');
+  });
 
   it('sous ordres, attend la décision même quand il faut renoncer faute de cible', () => {
     const get = preparerVoyage({ fatigue: false, blessures: false, competence: 'guerison' });

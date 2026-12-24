@@ -31,15 +31,18 @@ import { jetSurfaced, siegeDe } from './sieges';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
 import { snapshotSave } from './persistance/save';
 import { partieDeLaRencontre, rapportDeLaRencontre, rencontreAuxDesDuMonde, refusDeLaRencontreDistante, type RencontreDuTour } from './tourDeCampagne';
-import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { BETE_DE_FIXTURE, livreDeLaBete } from './betesDeFixture.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { COMBAT_DE_ROUTE, REGLAGE, poserSous } from './tourDeCampagne.testkit';
 import type { WorldMap } from './worldMap';
 
-poserLeBancDeLExpedition(LIVRE_DE_LA_BETE);
-poserLeDataset('creatures', (livre) => [...livre, ...LIVRE_DE_LA_BETE['creatures.json']!]);
-poserLeDataset('planDeBestiaire', (livre) => [...livre, ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!]);
+/** La garde, assez faible pour tomber sous les deux livres de règles : ces cas jugent ce que sa défaite ouvre. */
+const LIVRE_DE_LA_GARDE = livreDeLaBete({ endurance: 10, B: 1 });
+
+poserLeBancDeLExpedition(LIVRE_DE_LA_GARDE);
+poserLeDataset('creatures', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['creatures.json']!]);
+poserLeDataset('planDeBestiaire', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['planDeBestiaire.json']!]);
 /** Les bêtes qui gardent la rangée ensevelie et poursuivent l'or de la profanée. */
 let betes = 2;
 poserLeDataset('activities', (livre) => livre.map((a) => ([FOUILLES.defense, FOUILLES.poursuite].includes(a.id as never) ? { ...a, get adversaires() { return [{ id: BETE_DE_FIXTURE, nombre: betes }]; } } : a)) as typeof livre);
@@ -326,6 +329,9 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         expect([e.battle, e.scene?.id, e.site?.voieLibre, refusDeFouillerLeSite(e, 'r1', FOUILLES.aTest)]).toEqual([null, `scene-${RUINES}`, true, null]);
         envoyerAuSiege(d, 'affronterLaGarde', FOUILLES.defense);
         expect([d.partie.etat().refus?.raison, d.partie.etat().battle], 'plus personne à combattre').toEqual([{ motif: 'sansGarde' }, null]);
+        for (const verbe of ['quitterLeSite', 'entrerAuSite']) expect(envoyerAuSiege(d, verbe).issue).toBe('appliquee');
+        const retour = d.partie.etat();
+        expect([retour.sitesVisites[RUINES].vaincues, retour.site?.voieLibre, refusDeFouillerLeSite(retour, 'r1', FOUILLES.aTest), siteEnVue(retour)!.fouilles.some((f) => f.activite === FOUILLES.defense)], 'à la visite suivante, les vaincus manquent (MyEdO/game#7672)').toEqual([[FOUILLES.defense], undefined, null, false]);
         return null;
       });
       derivee.partie.fermer();

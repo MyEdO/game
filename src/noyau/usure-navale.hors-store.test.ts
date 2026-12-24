@@ -7,10 +7,12 @@ import type { VehicleData } from '../engine/types';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
-import { buildSeaPlan, healVesselHull, runSeaDay, setVesselHull } from './seaVoyageFlow';
+import { healVesselHull, runSeaDay, setVesselHull } from './seaVoyageFlow';
 import { appliquerAuNavire } from './navireOps';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
@@ -60,9 +62,11 @@ function jouerUnJourDUsure(current: number) {
       wounds: { current, max: 50 },
     },
   });
-  const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'jourParJour' })!;
+  const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'jourParJour' })!;
   set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: USURE.id } } });
   runSeaDay(get, set);
+  avanceJusquAuGenre(get, 'operationsDe');
+  avanceEtapeCascade(get, () => 7);
   return { get, set };
 }
 
@@ -77,10 +81,8 @@ describe('Usure du voyage (MDG 15 l.200)', () => {
     const courantAvantUsure = 35;
     const { get, set } = jouerUnJourDUsure(courantAvantUsure);
     const apres = get().vessel!;
-    const perte = courantAvantUsure - apres.wounds!.current;
-    expect(perte).toBeGreaterThanOrEqual(1);
-    expect(perte).toBeLessThanOrEqual(10);
-    expect(apres.usure).toBe(perte);
+    const perte = 7;
+    expect(apres).toMatchObject({ usure: perte, wounds: { current: courantAvantUsure - perte, max: 50 } });
 
     const courantApresSoin = 50 - perte;
     setVesselHull(get, set, courantApresSoin, 50);
@@ -90,7 +92,7 @@ describe('Usure du voyage (MDG 15 l.200)', () => {
     expect(get().vessel!.wounds).toEqual({ current: 50, max: 50 });
     expect(get().vessel!.usure).toBeUndefined();
     appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] }, {
-      idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: 'Écueil',
+      idNeuf: get().forgerUnId, auteurId: null, label: 'Écueil',
     });
     expect(get().vessel!.wounds).toEqual({ current: 45, max: 50 });
     expect(get().vessel!.usure).toBeUndefined();

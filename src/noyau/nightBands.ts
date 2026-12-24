@@ -69,9 +69,10 @@ export function nightBandKey(step: CascadeStep): string {
 
 /** Une étape MONO peut-elle rejoindre une bande ? Test de nuit à JET porté par un acteur — un CHOIX
  *  (`exposition-delestage`) reste MONO (`stepReady` exige `result` sur les rangées d'une bande, et le
- *  choix se pose au niveau ÉTAPE : `setCascadeChoice`), et une étape déjà en bande passe telle quelle. */
+ *  choix se pose au niveau ÉTAPE : `setCascadeChoice`), un pourcentage pur (`evaluation:'seuil'`) n'est pas un Test, et
+ *  une étape déjà en bande passe telle quelle. */
 function bandable(step: CascadeStep): boolean {
-  return isNightTestKind(step.kind) && !step.participants && !step.options
+  return isNightTestKind(step.kind) && step.evaluation !== 'seuil' && !step.participants && !step.options
     && typeof step.actorId === 'string' && step.target != null;
 }
 
@@ -174,7 +175,7 @@ export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): 
       if (!out?.dejaDites) for (const l of lines) get().ecrireAuJournal(l.entree, row.id);
       if (out?.insert?.length) insert.push(...out.insert);
     }
-    set(touchActors(get()));
+    set(touchActors(get(), step.participants.map((r) => r.id)));
     const bandeEnCours = get().pendingCascade?.participants === ctx.steps;
     return { insert: bandFn ? bandFn(get, set, step, ctx, insert) : nightBands(insert, bandeEnCours ? get : undefined) };
   };
@@ -294,7 +295,7 @@ export function exposureWaveBand(
       id: `${id}-${h.id}`, kind: route, actor: h, icon: 'repos/froid',
       label: stepPrecision(t('step.exposition'), t(volet === 'froid' ? 'step.froid' : 'step.chaleur')),
       difficulty: equipement ? easeDifficulty(difficulte, -manquantes * equipement.cransParPieceManquante) : difficulte,
-      stake,
+      stake, ...(volet === 'froid' ? { contexte: 'froid' as const } : {}),
       ligne: {
         test: { skill: { id: 'resistance' } }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
         surLeDR: drDExposition(h, volet, cat, auRepos), pont, sources: surcharge ? [surcharge] : [],

@@ -8,10 +8,8 @@
  * `solidHeightM` par les deux backends de rendu. Les scinder ferait deux catalogues à tenir
  * synchrones pour UN concept.
  *
- * PROVENANCE — `terrains` est déclaré `SANS_LIVRE_DEFINITIF` (aucun folio n'imprime de catalogue de sols) ET
- * chaque entrée EXIGE son `maison` (`exiges`), comme les 41 règles de `props.json` : l'exemption
- * couvre le DOCUMENT (de l'art), elle ne couvre pas les quatre champs de règle que chaque terrain
- * porte.
+ * PROVENANCE — chaque terrain porte le folio qui le décrit (`source`), ou sa raison `maison` : exactement l'une des deux
+ * (`provenanceExclusive`).
  *
  * L'id du `<linearGradient>` SVG n'est PAS une donnée : il se dérive de l'id du terrain
  * (`terrainGradientId`, `src/gameIso/catalog/terrain.ts`) : deux terrains portant des `stops`
@@ -47,6 +45,7 @@ const doc = document(
   {
     walkable: z.boolean(),
     difficulte: enumNomme({ profond: 'Terrain profond', boue: 'Boue' } satisfies Record<Exclude<RangeeDe<'neige-eau-terrain-difficile'>, 'esquive-en-terrain-profond'>, string>).optional(),
+    passage: ref('regle').optional(),
     /** Les milieux de la case, en plus de ceux de la scène. CRB 115 l.292 */
     milieux: refs('milieu', { min: 1 }).optional(),
     priority: z.number().int().min(0),
@@ -83,6 +82,10 @@ const doc = document(
     difficulte: {
       label: 'Difficulté de combat',
       hint: 'La rangée de la règle « neige, eau, terrain difficile » que lit l’attaque (et l’Esquive) d’un combattant posé sur ce terrain — sol franchissable seulement',
+    },
+    passage: {
+      label: 'Passage étroit',
+      hint: 'La règle à passage (hauteur, espace clos) que subit qui se tient sur ce terrain — sol franchissable seulement',
     },
     milieux: { label: 'Milieux', hint: 'Les milieux où se tient qui est sur cette case, en plus de ceux de la scène' },
     priority: {
@@ -146,7 +149,7 @@ const doc = document(
     edit: { dataset: 'terrains' },
   },
   {
-    exiges: ['maison'],
+    provenanceExclusive: true,
     // Chaque RÔLE que le moteur ADRESSE (#1789) est porté par EXACTEMENT UNE entrée : `absence` (la
     // non-tuile des couches sans bâti), `bordDuMonde` (ce que la grille rend au-delà de ses bornes) et
     // `coqueDeNavire` (ce que la pose d'un navire met sous ses ponts, #4106).
@@ -198,7 +201,7 @@ const doc = document(
     // (`terrainStopsOrdonnes`, `src/noyau/monde/terrain/index.ts`).
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id?: unknown; stops?: unknown; solidHeightM?: unknown; matiere?: unknown; built?: unknown; kitDEscalier?: unknown; walkable?: unknown; difficulte?: unknown };
+        const e = v as { id?: unknown; stops?: unknown; solidHeightM?: unknown; matiere?: unknown; built?: unknown; kitDEscalier?: unknown; walkable?: unknown; difficulte?: unknown; passage?: unknown };
         // La MATIÈRE des flancs (#1691) n'existe que là où il y a des flancs : `solidHeightM` ⇔
         // `matiere`. Sans cette équivalence, un bloc muet reviendrait à laisser le builder choisir.
         const nom = typeof e.id === 'string' ? e.id : '?';
@@ -208,13 +211,14 @@ const doc = document(
             path: ['matiere'],
             message: `terrain « ${nom} » : un terrain à BLOC PLEIN (\`solidHeightM\`) EXIGE la matière de ses flancs (\`matiere\`) — le rendu ne la choisit plus`,
           });
-        // Seul un sol praticable reçoit une `difficulte`. LDB 14 l.82 ; #6163
-        if (e.difficulte !== undefined && e.walkable === false)
-          ctx.addIssue({
-            code: 'custom',
-            path: ['difficulte'],
-            message: `terrain « ${nom} » : \`difficulte\` se lit sous les pieds d'un combattant — ce terrain n'est pas franchissable`,
-          });
+        // Seul un sol praticable reçoit une `difficulte` ou un `passage`. LDB 14 l.82 ; #6163 ; LSS 38 l.13-27
+        for (const champ of ['difficulte', 'passage'] as const)
+          if (e[champ] !== undefined && e.walkable === false)
+            ctx.addIssue({
+              code: 'custom',
+              path: [champ],
+              message: `terrain « ${nom} » : \`${champ}\` se lit sous les pieds d'un combattant — ce terrain n'est pas franchissable`,
+            });
         if (e.solidHeightM === undefined && e.matiere !== undefined)
           ctx.addIssue({
             code: 'custom',

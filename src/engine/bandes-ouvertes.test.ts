@@ -1,12 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { findTableEntry } from './tables';
-import { makeRNG } from './dice';
 import { palierDeLaJauge } from './jauges';
 import { jaugeDuMoral } from './crewMorale';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { progressionMovement } from './shipNavigation';
 import { orientationOutcome, overspeedRow, pursuitDistanceGain } from './seaNavigation';
-import { evenementsDeBord, resolveFastVoyage } from './seaVoyage';
+import { evenementsDeBord, paliersDeVoyageRapide } from './seaVoyage';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 
@@ -37,8 +36,8 @@ describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', 
   it('Événements de bord et Voyage rapide (MDG 15) : « –65 ou moins », « 150 ou plus », « 0 ou moins », « 10 ou plus »', () => {
     expect(findTableEntry(evenementsDeBord(), -1000).id).toBe('triton');
     expect(findTableEntry(evenementsDeBord(), 1000).id).toBe('manne-de-manann');
-    expect(resolveFastVoyage(-1000, 0, 0, makeRNG(1)).palier.id).toBe('desastreux');
-    expect(resolveFastVoyage(1000, 0, 0, makeRNG(1)).palier.id).toBe('parfait');
+    expect(findTableEntry(paliersDeVoyageRapide(catalogueDuProcessus()), -1000).id).toBe('desastreux');
+    expect(findTableEntry(paliersDeVoyageRapide(catalogueDuProcessus()), 1000).id).toBe('parfait');
   });
 
   it('Table d’effets (VDM 12 l.435) : dé déclaré et borne haute ouverte', () => {
@@ -49,5 +48,15 @@ describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', 
     }] });
     expect(effectTableDie(id, cat)).toEqual({ n: 2, sides: 10 });
     expect(findTableEntry(findEffectTableById(id, cat).entries, 50).label).toBe('Explosion de test');
+  });
+
+  it('Table d’effets (RM 48 l.439) : borne basse ouverte, « –5 or worse »', () => {
+    const id = 'invocations-de-test';
+    const cat = catalogueDeTest({ 'tables.json': [{
+      id, type: 'tables', kind: 'tiree', label: 'Invocations de test', die: { n: 1, sides: 10 }, borneHauteOuverte: true, borneBasseOuverte: true,
+      entries: [{ min: null, max: -5, label: 'Prise', ops: [] }, { min: -4, max: 9, ops: [] }, { min: 10, max: null, label: 'Venue', ops: [] }],
+    }] });
+    expect(findTableEntry(findEffectTableById(id, cat).entries, -50).label).toBe('Prise');
+    expect(findTableEntry(findEffectTableById(id, cat).entries, 50).label).toBe('Venue');
   });
 });

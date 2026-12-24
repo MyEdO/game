@@ -1,5 +1,6 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { locationLabel, type ShipRig } from '../engine/combat';
+import { formeDeLocalisation } from '../engine/localisationDuCoup';
 import { shipLocationLabel } from '../engine/shipCritical';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
@@ -61,9 +62,9 @@ export const tablesDeLocalisationDeNavire = memoParIdentite((cat: Catalogue) => 
   }),
 ));
 
-/** La table de Localisation de la forme `forme`, celle de l'humanoïde à défaut, comme `hitLocationByShape`. LDB 76 l.25 */
+/** La table de Localisation d'un corps de forme `forme` (`formeDeLocalisation`). LDB 76 l.25 */
 export const tableDeLocalisation = (forme: BodyShape, cat: Catalogue): string =>
-  `localisation-${cat['localisation.json']?.personnage.shapes[forme] ? forme : 'humanoide'}`;
+  `localisation-${formeDeLocalisation(forme, cat)}`;
 
 /** La Localisation de la rangée tirée `id`. */
 export const localisationTiree = (id: string | undefined): HitLocation =>

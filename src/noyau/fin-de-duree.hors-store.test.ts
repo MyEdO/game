@@ -7,7 +7,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { purgeClockEffects } from './upkeep';
 import { itemFromTrappingById } from '../engine/items';
@@ -19,7 +19,6 @@ import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { applyOps, type OpsCtx } from '../engine/ops';
 import { stacks, COND } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -45,7 +44,7 @@ const PERTE_PUIS_TEST: Flow = {
 
 /** Pose sur `c`, par l'op `atExpiry`, un effet de la durée de `duree` portant `flow`. */
 function poserLaFin(c: Combatant, flow: Flow, duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>): void {
-  applyOps(c, [{ op: 'atExpiry', flow }], { auteurId: null, label: 'Fin de durée', rng: desDuTest, idNeuf: idsDeTest, ...duree });
+  applyOps(c, [{ op: 'atExpiry', flow }], { auteurId: null, label: 'Fin de durée', idNeuf: idsDeTest, ...duree });
 }
 
 function ouvrirLeCombat(): { heros: Combatant; ennemi: Combatant } {
@@ -185,7 +184,7 @@ describe('fin de durée — un sort dissipé s’achève et joue sa fin (LDB 46 
     const { heros, ennemi } = ouvrirLeCombat();
     heros.skills = [...heros.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }];
     const sort = { spellId: 'sort-de-la-fixture-6043', ni: 1, casterId: ennemi.id, label: 'Sort de la fixture' };
-    applyOps(ennemi, [{ op: 'atExpiry', flow: EXTENUE }], { auteurId: null, label: sort.label, rng: desDuTest, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
+    applyOps(ennemi, [{ op: 'atExpiry', flow: EXTENUE }], { auteurId: null, label: sort.label, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
     const avant = stacks(ennemi, COND.extenue);
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(heros.id), acted: false } as BattleState });
@@ -226,10 +225,11 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
     h.items = [...(h.items ?? []), bonnet];
     banc.setState({ party: [h], gameTime: 8 * 60 });
     banc.getState().utiliserLObjet(bonnet.uid);
+    tomberLesDes(banc.getState, poseLeMaximum);
     return h.id;
   }
   const lu = (id: string) => banc.getState().party.find((c) => c.id === id)!;
-  const perte = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur < 0;
+  const perte = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur === -3;
 
   it('aucun Test à la consommation ; à la dissipation la perte de PB, puis le Test ; l’échec donne une Infection mineure', () => {
     const id = macher();
@@ -237,6 +237,8 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
     expect(banc.getState().pendingTest).toBeNull();
     const entrees = capterLesEntrees(banc);
     banc.getState().avancerLeTemps(21);
+    expect(entrees.some(perte)).toBe(false);
+    avanceEtapeCascade(banc.getState, () => 3);
     expect(entrees.some(perte)).toBe(true);
     expect(etapesDe(id)).toHaveLength(1);
     expect(lu(id).diseases ?? []).toEqual([]);
@@ -248,6 +250,7 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
     const id = macher({ groups: ['peau-verte'] });
     const entrees = capterLesEntrees(banc);
     banc.getState().avancerLeTemps(21);
+    avanceEtapeCascade(banc.getState, () => 3);
     expect(entrees.some(perte)).toBe(true);
     expect(etapesDe(id)).toHaveLength(0);
   });

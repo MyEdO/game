@@ -12,7 +12,7 @@ const P4: TestPolicy = getTestPolicy();
 
 describe('bumpSL au 4e : le DR monte, le reste du jet posé est intact', () => {
   it('jet forcé (Résistance, DR imposé 3) puis Chance : DR 4, toujours réussi', () => {
-    const force = forcedTR(JET_DE_TEST, 1, cibleDuTest(45, undefined, 0, P4), 3, 40, P4);
+    const force = forcedTR(JET_DE_TEST, 1, cibleDuTest(45, undefined, 0, P4), { impose: 3 }, 40, P4);
     const chance = bumpSL(force, 1, P4);
     expect(chance.sl).toBe(4);
     expect(chance.success).toBe(true);
@@ -27,7 +27,7 @@ describe('bumpSL au 4e : le DR monte, le reste du jet posé est intact', () => {
   });
 
   it('un double posé (Critique imposé) reste un double', () => {
-    const f = { ...forcedTR(JET_DE_TEST, 12, cibleDuTest(60, undefined, 0, P4), 5, undefined, P4), isDouble: true };
+    const f = { ...forcedTR(JET_DE_TEST, 12, cibleDuTest(60, undefined, 0, P4), { impose: 5 }, undefined, P4), isDouble: true };
     expect(bumpSL(f, 1, P4).isDouble).toBe(true);
   });
 });

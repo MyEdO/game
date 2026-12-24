@@ -54,7 +54,11 @@ const saisons = saisonSchema.options;
 const CATEGORIES = ['positives', 'fortuites', 'dangereuses'] as const;
 /** Les tables d'Étape que tirent les profils de la fixture, une par catégorie. */
 export const TABLES_D_ETAPE = CATEGORIES.map((categorie) => idDeFixtureSousCatalogue('table', `rencontres-${categorie}-de-fixture`, undefined, VIDE));
-const tablesDEtape = TABLES_D_ETAPE;
+/** Le rythme et les tables d'Étape que partagent les profils de la fixture. EDOC 08 l.23, l.40, l.186 */
+const COMMUN = {
+  kmParEtape: { rule: 'voyage-etapes-km-par-etape' as const }, etapesMax: 4, tablesDEtape: TABLES_D_ETAPE,
+  agresseurs: { id: 'agresseurs-des-routes' as const }, milieuxDesRoutes: ['route' as const],
+};
 
 type DocumentDeTable = NonNullable<LivreDeTest['tables.json']>[number];
 type RangeeDeTable = DocumentDeTable['entries'][number];
@@ -125,17 +129,17 @@ const orientation = (difficulty: 'intermediaire' | 'difficile', skill = 'orienta
 /** Le document des profils de la fixture ; l'Empire est le profil par défaut. */
 export const LIVRE_DES_PROFILS = {
   'profils-de-voyage.json': [
-    { type: 'profils-de-voyage', id: EMPIRE, label: 'Empire', source, parDefaut: true, modificateurs: [ajoutDuGroupeLent, moitie], saisons, decalageDeLatitude: true, tablesDEtape },
+    { type: 'profils-de-voyage', id: EMPIRE, label: 'Empire', source, parDefaut: true, modificateurs: [ajoutDuGroupeLent, moitie], saisons, decalageDeLatitude: true, ...COMMUN },
     { type: 'profils-de-voyage', id: JUNGLE, label: 'Jungle', source, saisons, modificateurs: [
       { quand: lent, effet: { ajoute: 1 } },
       { quand: { kind: 'mouvementDuGroupe', op: '>=', value: 6 }, effet: { ajoute: -1 } },
-    ], tablesDEtape },
-    { type: 'profils-de-voyage', id: AJOUT_D_ABORD, label: 'Ajout d’abord', source, saisons, modificateurs: [unEnSelle, moitieEnSelle], tablesDEtape },
-    { type: 'profils-de-voyage', id: MOITIE_D_ABORD, label: 'Moitié d’abord', source, saisons, modificateurs: [moitieEnSelle, unEnSelle], tablesDEtape },
-    { type: 'profils-de-voyage', id: ORIENTATION_INTERMEDIAIRE, label: 'Orientation intermédiaire', source, saisons, modificateurs: [], orientation: orientation('intermediaire'), tablesDEtape },
-    { type: 'profils-de-voyage', id: ORIENTATION_DIFFICILE, label: 'Orientation difficile', source, saisons, modificateurs: [], orientation: orientation('difficile'), tablesDEtape },
-    { type: 'profils-de-voyage', id: TEST_AVANCE_AU_DEPART, label: 'Test avancé au départ', source, saisons, modificateurs: [], orientation: orientation('intermediaire', 'pistage'), tablesDEtape },
-    { type: 'profils-de-voyage', id: ORIENTATION_REFUSEE, label: 'Orientation refusée', source, saisons, modificateurs: [], orientation: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 1 }] } }, tablesDEtape },
+    ], ...COMMUN },
+    { type: 'profils-de-voyage', id: AJOUT_D_ABORD, label: 'Ajout d’abord', source, saisons, modificateurs: [unEnSelle, moitieEnSelle], ...COMMUN },
+    { type: 'profils-de-voyage', id: MOITIE_D_ABORD, label: 'Moitié d’abord', source, saisons, modificateurs: [moitieEnSelle, unEnSelle], ...COMMUN },
+    { type: 'profils-de-voyage', id: ORIENTATION_INTERMEDIAIRE, label: 'Orientation intermédiaire', source, saisons, modificateurs: [], orientation: orientation('intermediaire'), ...COMMUN },
+    { type: 'profils-de-voyage', id: ORIENTATION_DIFFICILE, label: 'Orientation difficile', source, saisons, modificateurs: [], orientation: orientation('difficile'), ...COMMUN },
+    { type: 'profils-de-voyage', id: TEST_AVANCE_AU_DEPART, label: 'Test avancé au départ', source, saisons, modificateurs: [], orientation: orientation('intermediaire', 'pistage'), ...COMMUN },
+    { type: 'profils-de-voyage', id: ORIENTATION_REFUSEE, label: 'Orientation refusée', source, saisons, modificateurs: [], orientation: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 1 }] } }, ...COMMUN },
   ],
 } satisfies LivreDeTest;
 
@@ -149,7 +153,7 @@ const saisonDeFixture = (id: string, debut: SaisonDeMeteo['debut'], entries: Ran
 /** Le profil à deux saisons, et ses saisons de fixture à ajouter à celles de `weather.json` : la sèche s'ouvre le 17
  *  Sommerzeit (index 4) et tire le Temps sec, l'inondée le 17 Ulriczeit (index 10) et tire la Pluie. Lustria 83 l.21 */
 export const LIVRE_DES_DEUX_SAISONS = {
-  profil: { type: 'profils-de-voyage', id: DEUX_SAISONS, label: 'Deux saisons', source, saisons: [SAISON_SECHE, SAISON_INONDEE], modificateurs: [], tablesDEtape },
+  profil: { type: 'profils-de-voyage', id: DEUX_SAISONS, label: 'Deux saisons', source, saisons: [SAISON_SECHE, SAISON_INONDEE], modificateurs: [], ...COMMUN },
   saisons: [
     saisonDeFixture(SAISON_SECHE, { month: 4, day: 17 }, [{ min: 1, max: null, weather: { id: 'sec' } }]),
     saisonDeFixture(SAISON_INONDEE, { month: 10, day: 17 }, [{ min: 1, max: null, weather: { id: 'pluie' } }]),
@@ -198,7 +202,7 @@ export const LIVRE_DE_LA_CARTE = {
       reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
       echec: { kind: 'sequence', etapes: [] },
     },
-    tablesDEtape,
+    ...COMMUN,
   },
   carte: { id: CARTE_DE_FIXTURE, type: 'trappings', label: 'Carte de fixture', accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, specsSource: 'lieuxDeLaCarte' },
 } as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; carte: NonNullable<LivreDeTest['trappings.json']>[number] };

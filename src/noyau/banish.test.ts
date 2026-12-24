@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { fireTriggers, applyTriggeredEffects } from './triggeredEffects';
 import { hasCondition, COND } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { ouvrirLeBanc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
 import { BANNI_A_ZERO, poserLesTraitsDuBannissement } from './bannissement.testkit';
 
 /**
@@ -49,10 +49,11 @@ describe('onWoundLoss — TOUTE perte de PB (mêlée OU distance) ; le type voya
   it('Sang corrosif éclabousse les Engagés même sur une perte à DISTANCE (RAW LDB 85 l.310 : « chaque fois »)', () => {
     const acid = alive({ id: 'ac', traits: [{ id: 'sang-corrosif' }] as never, engagedWith: ['fo'] as never });
     const foe = alive({ id: 'fo', engagedWith: ['ac'] as never });
-    const g = (() => ({ battle: { combatants: [acid, foe] } })) as never;
-    const before = foe.wounds.current;
-    fireTriggers(g, acid, 'onWoundLoss', { attackType: 'distance', rng: makeRNG(1) } as never);
-    expect(foe.wounds.current).toBeLessThan(before); // aucun gate « mêlée seulement »
+    const banc = ouvrirLeBanc();
+    banc.setState({ battle: { combatants: [acid, foe], order: ['ac', 'fo'], turn: 0, round: 1, log: [], over: null } as never });
+    fireTriggers(banc.getState, acid, 'onWoundLoss', { attackType: 'distance', set: banc.setState });
+    expect(draineCascade(banc.getState, 200, () => 9)).toEqual(['operationsDe']);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === 'fo')!.wounds.current).toBe(5); // 10 − (9 − BE 4) ; aucun gate « mêlée seulement »
   });
 
   it('un effet `attackType:\'melee\'` ne réagit qu’aux pertes de MÊLÉE', () => {
@@ -62,10 +63,10 @@ describe('onWoundLoss — TOUTE perte de PB (mêlée OU distance) ; le type voya
     };
     const g = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
     const ranged = alive({ id: 'r' });
-    applyTriggeredEffects((g as (c: Combatant) => unknown)(ranged) as never, ranged, [eff], 'onWoundLoss', { rng: desDuTest, attackType: 'distance' });
+    applyTriggeredEffects((g as (c: Combatant) => unknown)(ranged) as never, ranged, [eff], 'onWoundLoss', { attackType: 'distance' });
     expect(hasCondition(ranged, COND.sonne)).toBe(false); // type ≠ → ignoré
     const melee = alive({ id: 'm' });
-    applyTriggeredEffects((g as (c: Combatant) => unknown)(melee) as never, melee, [eff], 'onWoundLoss', { rng: desDuTest, attackType: 'melee' });
+    applyTriggeredEffects((g as (c: Combatant) => unknown)(melee) as never, melee, [eff], 'onWoundLoss', { attackType: 'melee' });
     expect(hasCondition(melee, COND.sonne)).toBe(true); // type = → réagit
   });
 });

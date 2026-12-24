@@ -1,5 +1,5 @@
 /**
- * Migration #6035 — la résistance réservée aux cibles réticentes (récalcitrantes, non volontaires) de six Sorts
+ * Migration #6035 — la résistance réservée aux cibles réticentes (récalcitrantes, non volontaires) de cinq Sorts
  * (`src/data/spells.json`) passe du narratif « arbitrage MJ » à la donnée : la garde `relation { who: 'target', is:
  * 'adversaire' }` (Condition `relation`, `src/engine/flowCore.ts`), posée sur l'opposition de lancement
  * (`opposed.garde`, `src/data/schemas/defs/spells.ts`) ou sur un nœud `si` des `effects`.
@@ -13,7 +13,6 @@
  *   `rage-meurtriere-hcvm`     LRCC 23 l.129     Test de Calme pour toute cible        `si` adversaire : le Test, sinon Frénésie
  *   `chair-de-pierre`          VDM 06 l.296      narratif « résolue par le MJ »        `opposed` FM gardé
  *   `charme-changeant`         VDM 08 l.283      `opposed` FM pour toute cible         `opposed` FM gardé
- *   `transformation-de-kadon`  VDM 11 l.467      narratif                              `opposed` FM gardé
  *   `ailes-grises`             VDM 08 l.257      `choix` posé au lanceur               `si` adversaire : Esquive, sinon téléport
  *   `pont-des-ombres`          VDM 08 l.496      téléport de toute cible               téléport des seules non adversaires
  *
@@ -33,7 +32,7 @@ const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' };
 const RETICENT = 'Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.';
 const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 const narratif = (text) => ({ op: 'narrative', text });
-const OPPOSITION_GARDEE = { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE };
+const OPPOSITION_GARDEE = { characteristic: 'force-mentale', garde: ADVERSAIRE };
 
 const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100, de: 'option' } }];
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
@@ -77,15 +76,6 @@ const APRES = {
       },
     }] },
   },
-  'transformation-de-kadon': {
-    maison: `${RETICENT} Type de la bête déterminé par le MJ : la donnée retient le Griffon, éditable au Compendium.`,
-    opposed: OPPOSITION_GARDEE,
-    effects: { kind: 'sequence', etapes: [opsSur('target', [
-      { op: 'polymorph', creature: { id: 'griffon' } },
-      narratif('Transformation de Kadon : Vous conservez vos scores d\'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d\'Incantation, pour chaque +4 DR ou plus, vous pouvez :'),
-      narratif('Transformation de Kadon : Choisir 1 Trait de créature optionnel ;'),
-    ])] },
-  },
   'ailes-grises': {
     maison: RETICENT,
     effects: { kind: 'sequence', etapes: [
@@ -115,7 +105,6 @@ const AVANT = {
   'rage-meurtriere-hcvm': (s) => s.effects?.etapes?.[0]?.kind === 'test' && s.effects.etapes.length === 1,
   'chair-de-pierre': (s) => !s.opposed && /résolue par le MJ/.test(JSON.stringify(s.effects)),
   'charme-changeant': (s) => isDeepStrictEqual(s.opposed, { kind: 'resist', characteristic: 'force-mentale' }) && /arbitrage MJ/.test(JSON.stringify(s.effects)),
-  'transformation-de-kadon': (s) => !s.opposed && /arbitrage MJ/.test(JSON.stringify(s.effects)),
   'ailes-grises': (s) => s.effects?.etapes?.[0]?.kind === 'choix',
   'pont-des-ombres': (s) => s.effects?.etapes?.[0]?.kind === 'effet' && /arbitrage MJ/.test(JSON.stringify(s.effects)),
 };

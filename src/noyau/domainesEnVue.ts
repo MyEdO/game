@@ -1,20 +1,30 @@
 /** Les lieux montrés sur la carte et les établissements qui les composent. La lecture se fait sur la partie
  * courante, y compris au retour d'un tour ou d'une activité. MyEdO/game#5236, #5481, #6503 */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { MarqueDeSorte } from '../data/schemas/grammaire/etablissement';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDAcces } from '../engine/flowCore';
-import { effectifsEnPlace, marqueDeLaSorte, marquesActives, niveauEnVue, ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
+import {
+  effectifsEnPlace,
+  marqueDeLaSorte,
+  niveauEnVue,
+  ravitaillementDuLieu,
+  structuresVacantes,
+} from '../engine/croissances';
 import { garanti } from '../lib/garanti';
 import { condCtx } from './bourseFlow';
 import { tenueDuNoeud } from './carteEnVue';
+import { biensDesHeros } from './developpement';
 import { entrepriseDe, interetDu, niveauxEffectifs, sourcesDeLEntreprise } from './entreprises';
 import type { Jeu } from './etat';
 import { fretDuLieu, nomDeLaMarchandise } from './etatsDesLieux';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDAction } from './monde/usable';
+import { estLeMJ } from './sieges';
 import { nomEnVue } from './visionDuGroupe';
-import { commerceDuLieu, lieuDuGroupe, placeServices, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, placeServices, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces, type PlaceService } from './worldMap';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -33,8 +43,29 @@ function entreprise(s: Etat, ref: RefDeLieu) {
   return {
     associes: Object.entries(e.investi).map(([id, apport]) => ({ nom: nomEnVue(s, id), apport })),
     dette: dette && { montant: dette.montant, creancier: dette.creancier, impayes: dette.impayes, interet: interetDu(s, ref) },
+    atelier: e.competence && refLabel('skills', e.competence, undefined, catalogueDu(s)),
     revenus: sourcesDeLEntreprise(s, ref).map(({ label, statut }) => ({ nom: label, statut })),
   };
+}
+
+/** Les marques agissantes de l'établissement `bati`, et ses gens absents jusqu'à l'interlude suivant, comptés par marque ; au
+ *  MJ, les gens d'un poste à part sous chaque Conscience professionnelle. AA 09 l.450-471 ; ADE3 09 l.27 */
+function marquesEnVue(s: Etat, bati: PlaceService) {
+  const cat = catalogueDu(s);
+  const mj = estLeMJ(s);
+  const vues = new Map<string, { nom: string; conscience?: string; compte?: number; reste?: number; borne?: NonNullable<MarqueDeSorte['duree']>['borne']; absents?: true }>();
+  for (const { id, compte, reste, conscience, attente } of bati.marques ?? []) {
+    const declaree = garanti(marqueDeLaSorte(bati.kind.id, id, cat), id, 'marque de la sorte');
+    if (attente && !declaree.poste) continue;
+    const sue = mj ? conscience : undefined;
+    const cle = [id, sue, attente].join('/');
+    const vue = vues.get(cle);
+    vues.set(cle, {
+      nom: declaree.label, compte: vue ? (vue.compte ?? 1) + (compte ?? 1) : compte, reste, borne: declaree.duree?.borne,
+      ...(sue === undefined ? {} : { conscience: refLabel('effectTableRows', { id: sue }, undefined, cat) }), ...(attente ? { absents: true } : {}),
+    });
+  }
+  return [...vues.values()];
 }
 
 /** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, 07 l.13-29, 09 l.11 ; DSLF 060 ; Salzenmund 65 l.57-95 */
@@ -43,6 +74,7 @@ export function domainesEnVue(s: Etat) {
   const ici = lieuDuGroupe(s);
   const contexte = condCtx(() => s);
   const cat = catalogueDu(s);
+  const duGroupe = new Set(biensDesHeros(s).map(({ ref }) => cleDuNoeud(ref)));
   const vue = { cat, ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) };
   return visiblePlaces(s.worldMap, contexte).map((lieu) => {
     const { id } = lieu;
@@ -61,19 +93,17 @@ export function domainesEnVue(s: Etat) {
       fret: [...fret].map((cargo) => ({ nom: nomDeLaMarchandise(s, cargo), enc: fretDuLieu(s, id, cargo) })),
       etablissements: placeServices(lieu, undefined, cat, vue).map((service) => {
         const bati = lieu.services?.find((x) => x.id === service.id);
+        const sorte = entreeDe('lieuxServices', service.kind, cat);
         const ref = bati && { lieu: id, etablissement: bati.id };
         const vacant = vacants.has(service.id);
         const refus = service.acces ? refusDAcces(service.acces, auLieu) : null;
         return {
-          id: service.id, nom: service.label, icone: serviceIcon(service), sorte: entreeDe('lieuxServices', service.kind, cat)?.label ?? service.label,
+          id: service.id, nom: service.label, icone: serviceIcon(service), sorte: sorte?.label ?? service.label,
           tenue: ref && tenue(s, ref), niveau: bati?.niveau, effectif: bati && niveauEnVue(vue, id, bati),
           places: bati && effectifsEnPlace(bati, cat).libres,
-          marques: bati ? marquesActives(bati).map(({ id: marque, compte, reste }) => {
-            const declaree = garanti(marqueDeLaSorte(bati.kind.id, marque, cat), marque, 'marque de la sorte');
-            return { nom: declaree.label, compte, reste, borne: declaree.duree?.borne };
-          }) : [],
-          vacant, refus, desc: service.desc, entreprise: ref && entreprise(s, ref),
-          offres: vacant || refus ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
+          marques: bati ? marquesEnVue(s, bati) : [],
+          vacant, refus, duGroupe: !!ref && duGroupe.has(cleDuNoeud(ref)), desc: service.desc, entreprise: ref && entreprise(s, ref),
+          offres: vacant || refus || sorte?.bienDeHeros ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
             .map((o) => ({ sens: o.negoce, nom: libelleDAction(o) })),
         };
       }),

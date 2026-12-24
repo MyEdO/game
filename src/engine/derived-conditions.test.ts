@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from './maladie.testkit';
 /**
  * États PORTÉS par un canal PASSIF — `syncDerivedConditions` (#1599).
  *
@@ -61,14 +62,14 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
 /** Un jour de Pneumonie, Test quotidien DIFFÉRÉ puis issue INJECTÉE (le moteur ne roule rien). */
 function jourDePneumonie(c: Combatant, success: boolean): Applique {
   const { specs, defer } = porteEntretien();
-  const log = dailyDiseaseUpkeep(c, seq([]), defer);
+  const log = dailyDiseaseUpkeep(c, auxDes(seq([])), defer);
   for (const s of specs) log.push(...applique(c, s, { success }, desDuTest));
   return log;
 }
 
 /** Un fiévreux dont la Fièvre est passée (Grave) par le chemin RAW (EDOC 08 l.104, échec du Test). */
 function pneumoniqueGrave(over: Partial<Combatant> = {}): { c: Combatant; log: Applique } {
-  const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!], ...over });
+  const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]))!], ...over });
   const log = jourDePneumonie(c, false);
   expect(c.diseases![0].symptoms.find((s) => s.symptomId === 'fievre')!.severity).toBe('grave');
   return { c, log };
@@ -92,7 +93,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
 
   it('la Fièvre ATTÉNUÉE (LDB 20 l.159) rend la conscience — et le journal NOMME le symptôme', () => {
     const { c } = pneumoniqueGrave();
-    const log = applyOps(c, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, rng: seq([]), defaultUntilTime: MINUTES_PER_DAY });
+    const log = applyOps(c, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, defaultUntilTime: MINUTES_PER_DAY });
     // L'instance n'est PAS mutée : c'est la sévérité EFFECTIVE qui redescend, le temps de l'effet.
     expect(c.diseases![0].symptoms.find((s) => s.symptomId === 'fievre')!.severity).toBe('grave');
     expect(severiteEffective(c, 'pneumonie', c.diseases![0].symptoms.find((s) => s.symptomId === 'fievre')!), 'grave → moderee').toBe('moderee');
@@ -102,7 +103,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
 
   it('le symptôme SUSPENDU (op `suppressSymptom`, LDB 72 l.28) rend la conscience', () => {
     const { c } = pneumoniqueGrave();
-    applyOps(c, [{ op: 'suppressSymptom', symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, rng: seq([]), label: 'Racine de terre' });
+    applyOps(c, [{ op: 'suppressSymptom', symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Racine de terre' });
     expect(stacks(c, 'inconscient')).toBe(0);
   });
 
@@ -143,7 +144,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
     poserLEtat(c, 'inconscient', 1, catalogueDuProcessus(), { auteur: null }); // KO à 0 PB (LDB 16) — la pose native prend possession du pion
     expect(stacks(c, 'inconscient'), 'l’État Inconscient s’est cumulé').toBe(1);
     expect(derivedStacks(c, 'inconscient'), 'le pion appartient désormais à la cause NATIVE').toBe(0);
-    applyOps(c, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, rng: seq([]), defaultUntilTime: MINUTES_PER_DAY });
+    applyOps(c, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, defaultUntilTime: MINUTES_PER_DAY });
     expect(stacks(c, 'inconscient'), 'le KO natif doit RESTER').toBe(1);
     expect(derivedStacks(c, 'inconscient')).toBe(0);
   });
@@ -151,7 +152,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
   /** L'ordre INVERSE (KO natif déjà là, la fièvre passe (Grave) ensuite) donne le MÊME pion unique :
    *  la réconciliation ne pose rien, elle NOMME le fait qui porte aussi l'État. */
   it('KO natif D’ABORD, fièvre (Grave) ensuite : toujours UN pion, nommé par la Fièvre', () => {
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
+    const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]))!] });
     poserLEtat(c, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     jourDePneumonie(c, false);
     expect(stacks(c, 'inconscient')).toBe(1);
@@ -171,12 +172,12 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
 
 describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l.188)', () => {
   /** Infection Mineure : `blesse` + `malaise` + `persistant` — incubation 1 j, durée 5 j. */
-  const infecte = (duration = 5) => hero({ diseases: [contractDisease('infection-mineure', seq([1]), { incubation: 1, duration })!] });
+  const infecte = (duration = 5) => hero({ diseases: [contractDisease('infection-mineure', { incubation: 1, duration })!] });
 
   it('l’incubation n’en porte AUCUN ; la phase active pose l’Exténué, marqué et nommé', () => {
     const c = infecte();
     expect(stacks(c, 'extenue')).toBe(0);
-    const log = dailyDiseaseUpkeep(c, seq([10]), ignore); // jour 1 → symptômes déclarés
+    const log = dailyDiseaseUpkeep(c, auxDes(seq([10])), ignore); // jour 1 → symptômes déclarés
     expect(c.diseases![0].phase).toBe('active');
     expect(stacks(c, 'extenue')).toBe(1);
     expect(derivedStacks(c, 'extenue')).toBe(1);
@@ -186,8 +187,8 @@ describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l
   it('DEUX maladies à Malaise empilent DEUX pions ; guérir l’une n’en rend qu’un', () => {
     const c = hero({
       diseases: [
-        contractDisease('infection-mineure', seq([1]), { incubation: 0, duration: 5 })!,
-        contractDisease('blessure-purulente', seq([1]), { incubation: 0, duration: 5 })!,
+        contractDisease('infection-mineure', { incubation: 0, duration: 5 })!,
+        contractDisease('blessure-purulente', { incubation: 0, duration: 5 })!,
       ],
     });
     expect(syncDerivedConditions(c)).toHaveLength(1); // une ligne : l'État, à 2 pions
@@ -200,7 +201,7 @@ describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l
 
   it('le SOMMEIL ne dissipe pas un Exténué que la maladie porte (« qu’une fois votre maladie guérie »)', () => {
     const c = infecte();
-    dailyDiseaseUpkeep(c, seq([10]), ignore);
+    dailyDiseaseUpkeep(c, auxDes(seq([10])), ignore);
     expect(stacks(c, 'extenue')).toBe(1);
     applyRecoveryDay(c, null, []);
     expect(stacks(c, 'extenue'), 'la nuit l’a dissipé — il n’était pas collant').toBe(1);
@@ -208,7 +209,7 @@ describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l
 
   it('un Exténué NON dérivé (fatigue ordinaire) part au sommeil, celui du Malaise reste', () => {
     const c = infecte();
-    dailyDiseaseUpkeep(c, seq([10]), ignore);
+    dailyDiseaseUpkeep(c, auxDes(seq([10])), ignore);
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus()); // deux pions de fatigue ordinaire
     expect(stacks(c, 'extenue')).toBe(3);
     applyRecoveryDay(c, null, []);
@@ -240,7 +241,7 @@ describe('un porteur NON-symptôme porte son État par le même socle (#1599)', 
     const c = porteurMutation();
     syncDerivedConditions(c);
     expect(raisonRefusDetermination(c, 'sonne')).toBeUndefined();
-    expect(fenetreDetermination(c, 'sonne', 10_000, desDuTest)).toEqual({ scale: 'rounds', left: 1 });
+    expect(fenetreDetermination(c, 'sonne', 10_000)).toEqual({ scale: 'rounds', left: 1 });
   });
 
   it('la suspension de la SOURCE lève l’État ; à l’expiration, la cause le repose', () => {
@@ -267,7 +268,7 @@ describe('la réconciliation reste BON MARCHÉ et sans dérive sur une suite de 
 
   it('un porteur SANS aucun fait dérivable ne gagne rien et ne journalise rien', () => {
     const c = hero();
-    tickDisease(c, MINUTES_PER_DAY, seq([]), ignore);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([])), ignore);
     expect(syncDerivedConditions(c)).toEqual([]);
     expect(c.conditions).toEqual([]);
   });
@@ -287,10 +288,10 @@ describe('la réconciliation reste BON MARCHÉ et sans dérive sur une suite de 
     const precedent = setConditionGainedHook((porteur) => {
       if (porteur !== a) return;
       // B contracte à son tour, PENDANT la réconciliation de A (applyOps clôt par `syncDerivedConditions`).
-      applyOps(b, [{ op: 'contractDisease', disease: { id: 'pneumonie' } }], { auteurId: null, idNeuf: idsDeTest, rng: seq([5, 5, 5]) });
+      applyOps(b, [{ op: 'contractDisease', disease: { id: 'pneumonie' } }], { auteurId: null, idNeuf: idsDeTest, onTempsDeMaladie: auxDes(seq([5, 5, 5])) });
       b.diseases![0].phase = 'active';
       b.diseases![0].symptoms = b.diseases![0].symptoms.map((s) => (s.symptomId === 'fievre' ? { ...s, severity: 'grave' as const } : s));
-      applyOps(b, [], { auteurId: null, idNeuf: idsDeTest, rng: seq([]) });
+      applyOps(b, [], { auteurId: null, idNeuf: idsDeTest });
     });
     try {
       syncDerivedConditions(a);

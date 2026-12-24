@@ -877,7 +877,7 @@ Les Caractéristiques du **Bestiary** sont des moyennes arrondies au 0 ou au 5 l
 
 > « The Characteristics in the **Bestiary** are average values, rounded to the nearest 0 or 5. To individualise Characteristics, subtract 10 and add 2d10. For example, a Characteristic of 30 becomes 2d10 + 20. You can also use this method to create Player Characters from species normally intended as NPCs by assigning them an appropriate Career — an ogre Soldier, skaven Engineer, or vampire Noble, for example. » — `CRB 102 l.19`
 
-Le texte reprend celui du cœur 4e ([`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires)), sans sa clause qui ne fait lancer qu'un d10 pour une Caractéristique de 5 (`CRB 102 l.19`). La création du CRB ne borne pas non plus le total d'une Caractéristique de départ (`CRB 014 l.5`, `l.15`, `l.17`). Le jeu ramène à 0 un total négatif par la règle optionnelle maison `creation-plancher-des-caracteristiques`, active par défaut (#5216).
+Le texte reprend celui du cœur 4e ([`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires)), sans sa clause qui ne fait lancer qu'un d10 pour une Caractéristique de 5 (`CRB 102 l.19`). La création du CRB ne borne pas non plus le total d'une Caractéristique de départ (`CRB 014 l.5`, `l.15`, `l.17`). Le jeu ramène à 0 un total négatif, à la création comme sur un PNJ varié au hasard, par la règle optionnelle maison `creation-plancher-des-caracteristiques`, active par défaut (#5216, #5883).
 
 **Sources RAW** :
 - `CRB 102 l.19` — moyennes du Bestiaire, individualisation par 2d10, PJ d'une espèce de PNJ.

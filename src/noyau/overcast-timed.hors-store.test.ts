@@ -13,15 +13,15 @@ import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_her
 import { findSpellById, type SpellData } from '../data';
 import { applyOps } from '../engine/ops';
 import { endOfRound, hasCondition, poserLEtat } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,9 +43,9 @@ describe('États à durée en Rounds', () => {
     const pose = poserLEtat(c, 'sonne', 1, catalogueDuProcessus(), { duree: { roundsLeft: 2 } });
     expect(faitsDe(pose)).toEqual([{ genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: 1, duree: { rounds: 2 } }]);
     expect(c.conditions.find((x) => x.id === 'sonne')?.pionsLies).toEqual([{ rang: 1, roundsLeft: 2 }]);
-    endOfRound(c, makeRNG(1), idsDeTest);
+    endOfRound(c, idsDeTest);
     expect(hasCondition(c, 'sonne')).toBe(true);
-    const log = endOfRound(c, makeRNG(1), idsDeTest).journal;
+    const log = endOfRound(c, idsDeTest).journal;
     expect(hasCondition(c, 'sonne')).toBe(false);
     expect(faitsDe(log), 'l’État échu sort tout entier, dit par son fait').toContainEqual({ genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: -1, tous: true });
   });
@@ -59,7 +59,7 @@ describe('États à durée en Rounds', () => {
 
   it('op condition.durationRounds → pose en Rounds (Régurgitation : Sonné 1d10 Rounds)', () => {
     const c = pair().ally;
-    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2) });
+    opsAuxDes(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest }, desDuTest);
     const [pion] = c.conditions.find((x) => x.id === 'sonne')!.pionsLies!;
     expect(pion.roundsLeft).toBeGreaterThanOrEqual(1);
     expect(pion.roundsLeft).toBeLessThanOrEqual(10);
@@ -69,13 +69,13 @@ describe('États à durée en Rounds', () => {
 describe('États récurrents (« un par Round »)', () => {
   it('op condition.perRound : ré-appliqué chaque fin de Round pendant la durée du sort', () => {
     const c = pair().ally;
-    applyOps(c, [{ op: 'condition', id: { id: 'hemorragique' }, perRound: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Malédiction', defaultDurationRounds: 2 });
+    applyOps(c, [{ op: 'condition', id: { id: 'hemorragique' }, perRound: true }], { auteurId: null, idNeuf: idsDeTest, label: 'Malédiction', defaultDurationRounds: 2 });
     expect(hasCondition(c, 'hemorragique')).toBe(false); // récurrent : agit en fin de Round
-    endOfRound(c, makeRNG(1), idsDeTest);
+    endOfRound(c, idsDeTest);
     // fin de Round 1 : +1 Hémorragique (le saignement immédiat tick aussi via endOfRound → PB)
     expect(c.conditions.find((x) => x.id === 'hemorragique')?.value).toBeGreaterThanOrEqual(1);
     const v1 = c.conditions.find((x) => x.id === 'hemorragique')!.value;
-    endOfRound(c, makeRNG(1), idsDeTest);
+    endOfRound(c, idsDeTest);
     const v2 = c.conditions.find((x) => x.id === 'hemorragique')?.value ?? 0;
     expect(v2).toBeGreaterThanOrEqual(v1); // ré-appliqué au Round 2 (dernier de l'effet)
     expect(c.activeEffects?.length ?? 0).toBe(0); // l'effet porteur expiré
@@ -86,11 +86,11 @@ describe('États récurrents (« un par Round »)', () => {
     c.items = [];
     // Durée 1 Round portée à 3 par Surincantation de Durée → 3 Rations (1 par Round actif).
     applyOps(c, [{ op: 'perRound', ops: [{ op: 'giveTrapping', objet: { id: 'ration' } }] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Récolte de Rhya', defaultDurationRounds: 3 });
+      { auteurId: null, idNeuf: idsDeTest, label: 'Récolte de Rhya', defaultDurationRounds: 3 });
     expect((c.items ?? []).filter((it) => it.trappingId === 'ration').length).toBe(0); // rien à l'incantation
-    endOfRound(c, makeRNG(1), idsDeTest);
-    endOfRound(c, makeRNG(1), idsDeTest);
-    endOfRound(c, makeRNG(1), idsDeTest);
+    endOfRound(c, idsDeTest);
+    endOfRound(c, idsDeTest);
+    endOfRound(c, idsDeTest);
     expect((c.items ?? []).filter((it) => it.trappingId === 'ration').length).toBe(3);
     expect(c.activeEffects?.length ?? 0).toBe(0); // effet porteur dissipé après 3 Rounds
   });
@@ -113,14 +113,14 @@ describe('overcastTargetCandidates — cibles supplémentaires proposables (moda
     const downed = { ...stub('e3', 'ennemi', 3, 0), conditions: [{ id: 'inconscient', value: 1 }] }; // Mort Subite au dépassement : LDB 18 l.46
     const dead = { ...stub('e4', 'ennemi', 4), dead: true };
     const pool = [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), downed, dead];
-    const ids = overcastTargetCandidates(null, pool, caster, 'e1', findSpellById('carreau')!, 'arcane', 0).map((c) => c.id);
+    const ids = overcastTargetCandidates(null, pool, caster, 'e1', findSpellById('carreau')!, 0).map((c) => c.id);
     expect(ids).toEqual(['e2']);
   });
 
   it('Projectile : les cibles supplémentaires doivent être À PORTÉE du Sort', () => {
     const caster = stub('w', 'heros', 0); // Carreau : Portée FM mètres → FM 30 = 15 cases
     const far = stub('e3', 'ennemi', 90);
-    const ids = overcastTargetCandidates(null, [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), far], caster, 'e1', findSpellById('carreau')!, 'arcane', 0).map((c) => c.id);
+    const ids = overcastTargetCandidates(null, [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), far], caster, 'e1', findSpellById('carreau')!, 0).map((c) => c.id);
     expect(ids).toEqual(['e2']);
   });
 
@@ -129,7 +129,7 @@ describe('overcastTargetCandidates — cibles supplémentaires proposables (moda
     const ko = stub('h2', 'heros', 1, 0);
     poserLEtat(ko, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     const dead = { ...stub('h3', 'heros', 2), dead: true };
-    const ids = overcastTargetCandidates(null, [caster, stub('h1', 'heros', 3), ko, dead], caster, 'h1', findSpellById('benediction-de-guerison')!, 'blessing', 0).map((c) => c.id);
+    const ids = overcastTargetCandidates(null, [caster, stub('h1', 'heros', 3), ko, dead], caster, 'h1', findSpellById('benediction-de-guerison')!, 0).map((c) => c.id);
     expect(ids).toEqual(['w', 'h2']);
   });
 });

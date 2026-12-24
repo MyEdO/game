@@ -3,6 +3,7 @@ import type { BattleState } from './etat';
 import type { PendingCleave } from './pendings';
 import { canTakeAction } from '../engine/conditions';
 import { casesParcourues } from './mount';
+import { passiveMods } from '../engine/trauma';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 // GARDE-FOU « TOUR GÂCHÉ » (spec HUD combat §1c-bis, COIN) — module FEUILLE : finir son tour avec
@@ -10,7 +11,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 // (`actionRegistry`), franchie par la plaque de sortie de la console COMME par la touche ; l'armement
 // vit dans le combat (`battle.endTurnArmed`), donc il est répliqué et il se LIT à l'écran.
 /**
- * EMPREINTE de l'économie du tour EN COURS : Round, rang du tour, cases parcourues, Action prise.
+ * EMPREINTE de l'économie du tour EN COURS : Round, rang du tour, cases parcourues, Action prise, Actions de plus prises.
  * Support de l'armement du garde-fou de fin de tour (ci-dessous) : tout geste qui touche à l'économie
  * (un pas, l'Action, l'annulation d'un déplacement, le passage au combattant suivant) change
  * l'empreinte — l'armement devient caduc PAR CONSTRUCTION, sans remise à zéro dispersée à chaque site.
@@ -18,7 +19,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
  * déjà vue et désarme donc explicitement (`combatSlice.ts`, `endTurnArmed: undefined`).
  */
 export function turnEconomyStamp(b: BattleState): string {
-  return `${b.round}|${b.turn}|${casesParcourues(b)}|${b.acted ? 1 : 0}`;
+  return `${b.round}|${b.turn}|${casesParcourues(b)}|${b.acted ? 1 : 0}|${b.actionsDePlus ?? 0}`;
 }
 
 /** L'Action est-elle PRISE pour le tour ? — `battle.acted`, sauf sous une chaîne de balayage qui porte
@@ -29,11 +30,17 @@ export function actionPrise(battle: BattleState, pendingCleave: PendingCleave | 
   return pendingCleave?.restitution ? pendingCleave.restitution.prevActed : battle.acted;
 }
 
-/** Finir le tour MAINTENANT gâcherait-il l'Action ? (elle est intacte et l'acteur peut encore agir) —
+/** L'Action de `active` prise, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 */
+export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {
+  const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && op.round === battle.round).length;
+  return battle.acted && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
+}
+
+/** Finir le tour MAINTENANT gâcherait-il l'Action ? (elle est intacte et l'acteur peut encore agir, ou il en a une de plus à prendre) —
  *  prédicat UNIQUE du garde-fou : l'entrée de registre et la plaque de sortie de la console lisent le
  *  même, elles ne peuvent plus diverger. */
 export function wastesAction(active: Combatant, battle: BattleState, pendingCleave: PendingCleave | null, cat: Catalogue): boolean {
-  return !actionPrise(battle, pendingCleave) && canTakeAction(active, cat);
+  return (!actionPrise(battle, pendingCleave) && canTakeAction(active, cat)) || (!pendingCleave && actionDePlusOfferte(active, battle, cat));
 }
 
 /** Le 2ᵉ geste de fin de tour est-il ARMÉ pour l'économie COURANTE ? (`battle.endTurnArmed` porte

@@ -16,7 +16,6 @@ import { politiqueDIncantation } from './politiqueDIncantation';
 import { slBonus } from './formule';
 import { applyOps, type GameOp } from './ops';
 import { fabriqueLocale } from './fabriqueDId';
-import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import type { TestResult } from './tests';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -115,7 +114,7 @@ describe('Option d’un Sort payée en Surincantation (`PerSL.de: \'option\'`, C
   const flux = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: FORTUNE } } as const;
   const chance = ({ sl, ...drs }: { sl: number; drDOption?: number }) => {
     const c = mage({ fortune: 0, fate: 3 } as Partial<Combatant>);
-    applyOps(c, FORTUNE, { idNeuf: fabriqueLocale('option'), rng: makeRNG(1), caster: c, auteurId: c.id, source: undefined, catalogue: CRB, issue: issueDeMarge(sl), ...drs });
+    applyOps(c, FORTUNE, { idNeuf: fabriqueLocale('option'), caster: c, auteurId: c.id, source: undefined, catalogue: CRB, issue: issueDeMarge(sl), ...drs });
     return c.fortune;
   };
 
@@ -213,11 +212,11 @@ describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 0
   });
 
   it('chaque réglage d’incantation se lit sous les trois livres', () => {
-    const reglages = (cat: typeof LDB) => (['puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'malepierreEpuisable', 'armureDuChaosExempte', 'drApresContreSort', 'grimoireSurincante', 'reserve'] as const).map((c) => politiqueDIncantation(c, cat));
+    const reglages = (cat: typeof LDB) => (['puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'malepierreEpuisable', 'drApresContreSort', 'grimoireSurincante', 'reserve'] as const).map((c) => politiqueDIncantation(c, cat));
     expect(sous(reglages)).toEqual([
-      ['lance', true, false, false, false, 'net', true, 'parSort'],
-      ['lanceEtDizaines', false, false, true, true, 'net', true, 'parVentAuNi'],
-      ['lanceEtDizaines', false, true, true, true, 'incantation', false, 'parVentAuDr'],
+      ['lance', true, false, false, 'net', true, 'parSort'],
+      ['lanceEtDizaines', false, false, true, 'net', true, 'parVentAuNi'],
+      ['lanceEtDizaines', false, true, true, 'incantation', false, 'parVentAuDr'],
     ]);
   });
 });

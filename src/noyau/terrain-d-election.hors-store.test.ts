@@ -52,7 +52,8 @@ const etat = (patch: Partial<EtatDeJeu>, base = initial()): EtatDeJeu => ({ ...b
 /** Les DR du Test de `skill` du porteur `c`, le premier du groupe sauf mention, sous l'état `s`. */
 const dr = (s: EtatDeJeu, c: Combatant = s.party[0], skill: IdsParEspace['skills.json'] = 'athletisme') => {
   const teste = { skill: { id: skill } };
-  return drDuPorteur(c, { teste }, false, partieDuPorteur(s, c, teste), CAT).map((l) => [l.label, l.dr]);
+  const { toute, reussite } = drDuPorteur(c, { teste }, false, partieDuPorteur(s, c, { teste }), CAT);
+  return [...toute, ...reussite].map((l) => [l.label, l.dr]);
 };
 const GAGNE = [['Marcheur du banc', 1]];
 

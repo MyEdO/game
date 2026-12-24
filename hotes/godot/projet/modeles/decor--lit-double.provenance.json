@@ -1,0 +1,13 @@
+{
+  "model": "decor--lit-double.glb",
+  "model_sha256": "8e6fde19264393100ab5614d0db4b14cb2611cfbf8f65d208b3fb762dff81d56",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

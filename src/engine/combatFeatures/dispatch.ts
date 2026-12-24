@@ -18,7 +18,7 @@ import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche, RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs';
-import { effectiveTalents } from '../talentEffects';
+import { effectiveTalents, type PorteurDeTalents } from '../talentsPossedes';
 import { featuresOf, levelSum } from './talents';
 import { effetsAgissants } from '../suspension';
 
@@ -33,7 +33,7 @@ export function castingKindOf(talentId: string, cat: Catalogue = catalogueDuProc
 /** Domaine d'Arcane du lanceur (LDB 46) : la spécialisation du talent à `castingKind:'arcane'` (Magie des
  *  Arcanes — Métal, Bêtes…), ou undefined. Source DONNÉE (`combat.castingKind`), consommée pour les
  *  exemptions d'armure, le domaine d'incantation, le Souffle de breathType. */
-export function arcaneDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function arcaneDomainOf(c: PorteurDeTalents, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'arcane') return t.spec;
   return undefined;
 }
@@ -228,6 +228,12 @@ export function fuitSansBrise(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return featuresOf(c, cat).some(({ def }) => def.fuiteSansBrise);
 }
 
+/** Le Désengagement réussi de `c` lui verse-t-il un Move de plus. CRB 021 l.278 */
+export const verseUnMoveDeFuite = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.moveDeFuite);
+
+/** `c` peut-il poursuivre l'adversaire qui se Désengage de lui. CRB 021 l.510 */
+export const poursuitQuiSeDesengage = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.poursuitQuiSeDesengage);
+
 /** Ce que les Talents de `c`, qui court par `mouvementPar` au rôle `role`, apportent à sa poursuite (`poursuite`) : les DR
  *  de ses Tests et son Mouvement de plus ; `surTerrain` dit si l'un des milieux de la spécialisation est celui de la
  *  course. AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
@@ -325,6 +331,9 @@ export function reloadGrantsAssessAdvantage(c: Combatant, cat: Catalogue = catal
 export function fearSizeAsMount(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.fearSizeAsMount);
 }
+
+/** `c` dirige-t-il l'Action de sa monture sans Test ni Action ? AA 09 l.30 */
+export const dirigeSansAction = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.dirigeSansAction);
 
 /** Coût d'Avantage d'une Retraite stratégique (Désengagement, mode groupe AA 11 l.37 : 2 Avantages) pour
  *  `c` : abaissé au `retreatCost` déclaré par un Talent (Impitoyable AA 13 l.74 → 1). Défaut 2. Lu par le

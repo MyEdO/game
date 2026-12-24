@@ -20,7 +20,6 @@ import { sourcesDAvantage, retirerLEtat } from './conditions';
 import { effectiveChar } from './characteristics';
 import { applyOps, type GameOp } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { elanFixe } from './elan.testkit';
 import { evalCondition } from './flowCore';
 import { conditionLockCtx } from './actorView';
@@ -66,9 +65,9 @@ const TALENTS = [
   {
     id: 'sans-peur', type: 'talents', label: 'Sans peur', max: 1, test: null, source: sourceDuCoeur('4e'),
     specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
-    variants: [{ ...V5E, combat: { immunitePsyEnvers: ['peur'] } }],
+    variants: [{ ...V5E, combat: {}, passive: [{ op: 'immunitePsy', psych: ['peur'] }] }],
   },
-  talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: { gainReduit: { etats: ['brise'], premier: true } } }),
+  talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: {}, passive: [{ op: 'premierEvite', quoi: 'etat', etat: { id: 'brise' }, periode: 'rencontre' }] }),
   talent('effrayant', { max: 3, combat: { causesFear: true } }, { combat: { peurChiffree: { indice: 1, parTaille: { grande: 2 } } } }),
   talent('controle-de-la-frenesie', {}, { combat: { frenesieMaitrisee: true } }),
   talent('flagellant', { passive: [] }, { confereTrait: { id: 'insensible' } }),
@@ -158,7 +157,7 @@ describe('Fearless (Enemy) (CRB 021 l.258 ; lecture A43 de #6165)', () => {
   });
 });
 
-const ctx = (cat: Catalogue) => ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+const ctx = (cat: Catalogue) => ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest });
 /** Les pions de l'État visé par `op` que porte `c` après l'avoir joué. */
 const jouer = (c: Combatant, op: Extract<GameOp, { op: 'condition' | 'removeCondition' }>, cat: Catalogue) => { applyOps(c, [op], ctx(cat)); return c.conditions.find((x) => x.id === op.id?.id)?.value ?? 0; };
 

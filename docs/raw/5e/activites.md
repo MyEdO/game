@@ -286,7 +286,7 @@ Sauf si vous jouez avec les règles du *High Elf Player's Guide* sur cet équili
 
 > « Because of this need to maintain a sense of spiritual and psychological balance, an elf Character must spend one of their Endeavours ensuring that they keep control of their psyches, using at least some of their time away from adventuring to meditate, pray, and attain a state of harmonious *yenlui*. » — `CRB 048 l.35`
 
-Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à dépenser cette Endeavour (`CRB 048 l.37`).
+Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à dépenser cette Endeavour (`CRB 048 l.37`). Ces règles : [`../4e/psychologie.md`](../4e/psychologie.md#yenlui), sous la règle optionnelle `yenlui`.
 
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitesduties-responsibilities-burdens-of-power-elves-and-yenlui)
 
@@ -670,6 +670,8 @@ Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau d
 > « On a failure, work is scarce, expenses mount, or some new tax eats into your wages. Roll your earnings as normal, but halve the amount received, rounding down. » — `CRB 048 l.153`
 
 Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`). Exemple du livre : Brass 3, 6d10, 34 divisé par deux = 17 (`CRB 048 l.157`). Modificateurs d'Events : `CRB 046 l.33`, `l.37`, `l.41`, `l.49`, `l.69`, `l.73`, `l.77`, `l.81`, `l.89`, `l.97`, `l.101` ; `CRB 047 l.25`. Sans *Income* : **HARDLY WORKING** ; au dernier niveau : **Burdens of Power**.
+
+**Sous une identité d'emprunt** — le Talent *Secret Identity* vaut aussi pour *Banking* et *Income* : « you can even adopt this persona for the purpose of carrying out *Banking* and *Income* Endeavours, however, in the case of an *Income* Endeavour, you must take a **Challenging (+0 SL) Earning** Test with either Entertain (Acting) or the chosen Career's normal Earning Skill » (`CRB 021 l.576`). Le gain se compte au **Status** de la Carrière choisie, au Niveau que le Personnage tient dans la sienne (valeur maison, MyEdO/game#7628). **[au MJ]** « If the Earning Test fails, the ruse is exposed, with consequences determined by the GM. » : l'échec n'ôte que la moitié du gain, comme à tout *Income* (valeur maison, MyEdO/game#7628). *Bribery* ou *Evaluate* sous le Talent *Embezzle* (`CRB 021 l.576`) ne s'y jouent pas : ce Talent n'a pas d'effet en jeu. « treated as having the Class and Status » (`CRB 021 l.574`) : les événements d'interlude visent la Classe du Personnage lui-même, non celle de son masque (valeur maison, MyEdO/game#7628).
 
 ## CUNNING CRAFTS — fabriquer pendant une aventure
 

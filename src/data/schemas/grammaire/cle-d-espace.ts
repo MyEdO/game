@@ -107,6 +107,14 @@ export function pasDeLaSuite(suite: string): PasDeSuite[] {
   return pas;
 }
 
+/** Les pas de la suite nichée d'un univers de spécialisations, chaque `[clé]` lu au champ `id` ; LÈVE sur un pas `[]`. */
+export function pasParId(suite: string): PasResolu[] {
+  return pasDeLaSuite(suite).map((pas) => {
+    if ('rang' in pas) throw new Error(`suite nichée « ${suite} » : pas « [] », qui ne désigne pas UN point.`);
+    return 'cle' in pas ? { cle: pas.cle, par: 'id' } : pas;
+  });
+}
+
 /** `prefixe` est-elle la suite d'un point sur le chemin de `suite` (`''`, `suite` elle-même, ou suivie
  *  d'un pas `.champ` ou `[…]`) ? */
 export function estPrefixeDeSuite(prefixe: string, suite: string): boolean {

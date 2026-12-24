@@ -39,6 +39,7 @@ import { creatureTemplates, psychologies } from './data';
 import { NATURE_DES_MOTIFS, type IdDeMotif } from './data/schemas/motifs';
 import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
+import { LISTES_DU_TERRAIN } from './data/schemas/grammaire/terrain';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { memoParIdentite } from './lib/memoParIdentite';
 import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
@@ -50,6 +51,7 @@ import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 import type { Catalogue } from './data/schemas/catalogue/catalogue';
 import { catalogueAVariantes, ESPECE } from './hote/varianteDEspece.testkit';
 import { catalogueAvec } from './data/catalogueAvec.testkit';
+import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from './data/schemas/defs/generateurDeTest.testkit';
 
 /** Le `Source/` que sert l'hôte au banc : le corpus forgé (`corpusForge`), jamais le `Source/` réel. */
 const CORPUS = corpusForge();
@@ -423,7 +425,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
   identifierChaque(jouerLInspecteur(s, out), out);
-  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter']), out);
+  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter', ...LISTES_DU_TERRAIN.map((liste) => `valeur/${liste}/ajouter`)]), out);
   const avecBatiment = ['valeur/emprises/ajouter', 'valeur/batiments/ajouter'].reduce((x, id) => presser(x, premierBouton(x, id)), s);
   jouerLInspecteur(avecBatiment, out, ['valeur/batiments']);
   const meuble = ['locaux', 'pieces', 'passages'].reduce((x, liste) => presser(x, premierBouton(x, `valeur/batiments/0/${liste}/ajouter`)), avecBatiment);
@@ -432,6 +434,9 @@ export function ecrituresJouees(): EcritureJouee[] {
   identifierChaque(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/type', (v) => estObjet(v) && v.type === 'volee')), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
   consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
+  const palier = premierBouton(s, 'scene/integrite/', '/aucune');
+  for (const champ of [['integrite'], ['integrite', 'regle', 'id'], ['integrite', 'score']]) consigner(s, palier, champ, out);
+  consigner(presser(s, palier), 'scene/effondre', ['integrite', 'effondre'], out);
   for (const [sorte, de, a, boutons] of ZONES) {
     s = presser(presser(s, 'outil/zone'), `zone/${sorte}`);
     const zone = boutons.reduce(presser, jouer(jouer(s, { geste: 'appui', point: point(de, de) }), { geste: 'relache', point: point(a, a) }));
@@ -516,9 +521,9 @@ function consigner(s: SessionDEdition, id: string, champ: Segment[], out: Ecritu
 /** Les ids des boutons des zones de la session `s` qui commencent par `prefixe`. */
 const boutonsDe = (s: SessionDEdition, prefixe: string): string[] => boutonsDesZones(zonesDeLEditeur(s)).map((b) => b.id).filter((id) => id.startsWith(prefixe));
 
-/** Le premier bouton des zones de la session `s` dont l'id commence par `prefixe`. */
-function premierBouton(s: SessionDEdition, prefixe: string): string {
-  const id = boutonsDe(s, prefixe)[0];
+/** Le premier bouton des zones de la session `s` dont l'id commence par `prefixe`, sans finir par `sauf`. */
+function premierBouton(s: SessionDEdition, prefixe: string, sauf?: string): string {
+  const id = boutonsDe(s, prefixe).find((b) => sauf === undefined || !b.endsWith(sauf));
   if (!id) throw new Error(`aucun bouton ${prefixe}… dans les zones de l’éditeur`);
   return id;
 }
@@ -550,12 +555,14 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
     ['poserEtat', ['etat', 'valeur']],
     ['designerHeros', ['etat']],
     ['poserAmbition', ['ambitionId']],
+    ['ambitionLost', ['ambitionId']],
     ['startMassBattle', ['battle/sceneEncounters']],
     ['startDialogue', ['dialogue/id', 'speakerId']],
     ['castSpell', ['casterId', 'targetId']],
     ['revealClue', ['indiceId', 'stade']],
     ['discreditClue', ['indiceId']],
     ['startPursuit', ['encounter']],
+    ['engendrer', ['entityId', 'des']],
   ] as const;
   for (const [type, chemins] of references) {
     const effet = jouer(flow, gesteDuChoix(flow, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === type));
@@ -695,6 +702,20 @@ function ecrituresDuNiveau(out: EcritureJouee[]): void {
   jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`, `valeur/services/${rang}/ravitaillementEnPlus`, `valeur/services/${rang}/benediction`, `valeur/services/${rang}/dieu`, `valeur/services/${rang}/evasion`]);
 }
 
+/** Le tirage d'un établissement, que l'inspecteur n'offre que si un générateur rend sa sorte : le projet de test ouvert sous
+ *  le livre de `TAVERNE`, une auberge de sa sorte ajoutée au premier lieu de la carte, tirée, chacune de ses étapes
+ *  relancée. MyEdO/game#7489 */
+function ecrituresDuTirage(out: EcritureJouee[]): void {
+  const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [TAVERNE] })), 'document/carte');
+  const lieu = presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`);
+  const auberge = presser(lieu, `lieu/etablissement/ajouter/${AUBERGE}`);
+  const tirage = `lieu/etablissement/${AUBERGE}/tirage`;
+  const tiree = consigner(auberge, `${tirage}/tirer/${TAVERNE.id}`, ['services'], out);
+  const services = projetEdite(tiree).worldMap!.places[0].services!;
+  for (const etape of Object.keys(services[services.length - 1].tirage!.des))
+    consigner(tiree, `${tirage}/etape/${etape}/relancer`, ['services', services.length - 1, 'tirage', 'des', etape], out);
+}
+
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
  *  la carte renommée (`identifierChaque`) ; l'inspecteur de la carte, son lieu de départ compris ; ses régions
  *  (`ecrituresDesRegions`), avant les lieux et les routes qui s'y rangent ; un lieu posé à l'outil Lieu et un ajouté à la zone Logique, un point d'intérêt épinglé à
@@ -712,6 +733,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   let s = jouerLInspecteur(carte, out);
   ecrituresDuDecor(s, out);
   ecrituresDuNiveau(out);
+  ecrituresDuTirage(out);
   s = ecrituresDesRegions(s, out);
   const depart = projetEdite(s).worldMap!.places[0];
   const lieuNeuf = cree(s, cliquer(presser(s, 'outil/lieu'), 85, 15), 'lieu', out);

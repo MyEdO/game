@@ -130,7 +130,7 @@ describe('barge contre barge, bord à bord (#6523)', () => {
 
   it('Plat-bord installé : la mêlée par-dessus (arbitrage #4105) et le tir (MSRC 12 l.111) sont à −20', () => {
     expect(couvertDeLAttaque(true, surLePont(7, 6), surLePont(7, 5), epee)).toBe(-20);
-    expect(couvertDeLAttaque(true, surLePont(7, 8), surLePont(7, 5), arc)).toBe(-20);
+    expect(couvertDeLAttaque(true, surLePont(9, 8), surLePont(9, 5), arc)).toBe(-20);
   });
 
   it('le couvert au tir vaut sur tout le pont, loin du bord (MSRC 12 l.111, AA 10 l.23)', () => {
@@ -163,7 +163,7 @@ describe('le couvert propre de la barge, au tir sur qui se tient sur son pont (A
   it('le même héros Surpris : aucune ligne de couvert, Plat-bord installé ou non', () => {
     expect(tir({ surpris: true })).toBeUndefined();
     expect(tir({ surpris: true }, true)).toBeUndefined();
-    expect(couvertDeLAttaque(true, surLePont(7, 8), surLePont(7, 5), arc, { surpris: true }), 'le Plat-bord de l’arête traversée').toBeUndefined();
+    expect(couvertDeLAttaque(true, surLePont(9, 8), surLePont(9, 5), arc, { surpris: true }), 'le Plat-bord de l’arête traversée').toBeUndefined();
   });
 
   it('Surpris derrière un décor couvrant : la ligne du décor reste', () => {
@@ -312,6 +312,21 @@ describe('au combat, sur les deux barges (#6523)', () => {
       banc.reprendreLesEnAttente();
       expect(bord(combattant('pirate').pos)).toBe('b');
       expect(banc.getState().pendingCascade?.participants.some((e) => e.kind === 'declaration-de-chute' || e.kind === 'chute-volontaire') ?? false, 'aucune chute ouverte').toBe(false);
+    });
+
+    it.each([
+      { vue: 'en vue', de: { x: 7, y: 7 }, heros: { x: 6, y: 4 } },
+      { vue: 'en vue', de: { x: 7, y: 7 }, heros: { x: 7, y: 3 } },
+      { vue: 'en vue', de: { x: 7, y: 6 }, heros: { x: 7, y: 3 } },
+      { vue: 'hors de vue', de: { x: 7, y: 8 }, heros: { x: 7, y: 4 } },
+    ])('l’IA hostile du pont haut, en $de.x,$de.y, descend en escalade et frappe le héros $vue du pont bas, en $heros.x,$heros.y, le même tour (#6932)', ({ de, heros }) => {
+      const combattant = auCombat({ autres: [pirate({ ...de, z: PONT })], depart: { ...heros, z: 0 }, platBord: false, refDeA: NAVIRE_A_PORTE, refDeB: HAUTE });
+      donnerUnTourNeuf(banc, 'pirate');
+      runEnemyAI(banc.getState, banc.setState, 'pirate');
+      banc.jusquA((s) => s.pendingCascade != null);
+      const cible = banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+      expect([bord(combattant('pirate').pos), distanceDeContact(banc.getState().scene, combattant('pirate'), cible, CAT)]).toEqual(['a', 1]);
+      expect(banc.getState().pendingCascade?.participants[0].kind).toBe('jetDAttaque');
     });
   });
 });

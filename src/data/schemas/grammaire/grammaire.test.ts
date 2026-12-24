@@ -734,7 +734,10 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'miscast.json · source',
     'profils-de-voyage.json · source',
     'croissances.json · source',
+    'artefacts.json · source',
+    'astres.json · source',
     'contacts.json · source',
+    'motivations.json · source',
     'mutations.json · desc',
     'qualities.json · desc',
     'qualities.json · source',
@@ -796,11 +799,6 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // dès la création. `source` ne l'est pas au def : c'est déjà l'enveloppe qui refuse une entrée sans
     // `source` NI `maison`.
     'ship-stations.json · desc',
-    // #1690 — `terrains` naît adopté : le document est SANS LIVRE (aucun folio n'imprime de catalogue
-    // de sols), mais chacune de ses entrées porte quatre champs de RÈGLE (`walkable`, `priority`,
-    // `opaque`, `built`) que l'exemption de document ne couvre pas — `maison` est donc exigée à
-    // l'entrée, même patron que les 41 règles de `props.json` (#1680).
-    'terrains.json · maison',
     // #1715 — les 7 types de bâtiment naissent en donnée : aucun folio n'imprime de catalogue de
     // bâtiments, chaque entrée dit ce qu'elle arbitre (empreinte, couverture, ornement).
     'buildings.json · maison',
@@ -811,8 +809,11 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'cargoes.json · source',
     'siege-engines.json · source',
     'jauges.json · source',
+    'sortesDAmbition.json · source',
     // `modeles-de-batiment` : chaque modèle cite sa source.
     'modeles-de-batiment.json · source',
+    // Chaque table d'Imparfaites cite son tableau (LDB 46 ; VDM 02 ; CRB 070).
+    'miscast.json · source',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

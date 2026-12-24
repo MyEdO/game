@@ -34,7 +34,7 @@ const table = (gravite: 'mineure' | 'majeure', edition: Pick<Table, 'source' | '
   entries: Array.from({ length: 20 }, (_, i) => ({
     id: `${gravite}-${i * 5 + 1}`, label: `${gravite} ${i * 5 + 1}`, min: i === 0 ? null : i * 5 + 1, max: i === 19 ? null : i * 5 + 5,
     ...(gravite === 'mineure' && i === 18 ? { relance: { fois: 2, relancerDes: 91 } } : {}), ...(gravite === 'mineure' && i === 19 ? { relance: { gravite: 'majeure' as const } } : {}),
-    ...(gravite === 'majeure' && i === 0 ? { ops: [{ op: 'push' as const, meters: 3, direction: 'E' as const }, { op: 'summon' as const, creature: { id: 'rat-geant' }, count: 1, allyOfCaster: false }] } : {}),
+    ...(gravite === 'majeure' && i === 0 ? { ops: [{ op: 'push' as const, meters: 3, direction: 'E' as const }, { op: 'summon' as const, creature: { id: 'rat-geant' }, count: 1, camp: 'adverse' }] } : {}),
   })),
 });
 type Regle = NonNullable<LivreDeTest['regles.json']>[number];
@@ -315,7 +315,7 @@ describe('la réserve n’est pas un Test étendu (CRB 070 l.59, l.63)', () => {
 describe('le Talent suspendu n’incante plus (CRB 070 l.193)', () => {
   const suspendre = (c: Combatant) => {
     c.talents = [{ talentId: TALENT_ARCANE.id, spec: DOMAINE_A.id, times: 1 }] as never;
-    applyOps(c, [{ op: 'suppressTalents', talentDuSort: true, durationDays: 1 }], { idNeuf: g().forgerUnId, rng: { int: (a: number) => a } as never, auteurId: null, catalogue: g().catalogue, now: 0, sortDuContrecoup: SORT_A.id });
+    applyOps(c, [{ op: 'suppressTalents', talentDuSort: true, durationDays: 1 }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: g().catalogue, now: 0, sortDuContrecoup: SORT_A.id });
   };
   const refusDe = (lanceur: Combatant, cible: Combatant) => refusDuLancer(g(), lanceur, cible, entreeDe('spells', SORT_A.id, g().catalogue)!);
 

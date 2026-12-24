@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Fenêtre de CONSCIENCE par Détermination — LDB 20 l.170, verbatim :
  * « Si la fièvre dont vous souffrez est indiquée comme (Grave), vous vous retrouvez dans un état de
@@ -45,7 +46,7 @@ import { rule } from '../engine/policy';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
-import { desDuTest, desEnSuite } from '../engine/dice.testkit';
+import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 
@@ -60,12 +61,12 @@ const malade = (): Combatant => {
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!],
+    diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]))!],
   }) as unknown as Combatant;
   // Chemin RAW : le Test quotidien raté fait passer la Fièvre en (Grave) → EDOC 08 l.104.
   const dz = c.diseases![0];
   dz.symptoms = dz.symptoms.map((s) => (s.symptomId === 'fievre' ? { ...s, severity: 'grave' as const } : s));
-  dailyDiseaseUpkeep(c, seq([]), () => {});
+  dailyDiseaseUpkeep(c, auxDes(seq([])), () => {});
   syncDerivedConditions(c);
   return c;
 };
@@ -276,7 +277,7 @@ describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille 
 describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (LDB 20 l.170 / LDB 16 l.117)', () => {
   it('Fièvre (Grave) : fenêtre d’HORLOGE, minutes prises à la règle maison', () => {
     const h = malade();
-    expect(fenetreDetermination(h, 'inconscient', 10_000, desDuTest)).toEqual({
+    expect(fenetreDetermination(h, 'inconscient', 10_000)).toEqual({
       scale: 'clock', until: 10_000 + (rule('maladie-conscience-determination-minutes') as number),
     });
   });
@@ -286,7 +287,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
   it('la règle maison PARAMÈTRE la fenêtre : à 7, la fenêtre dure 7 minutes', () => {
     const h = malade();
     reglerLaPartie('maladie-conscience-determination-minutes', 7);
-    expect(fenetreDetermination(h, 'inconscient', 10_000, desDuTest)).toEqual({ scale: 'clock', until: 10_007 });
+    expect(fenetreDetermination(h, 'inconscient', 10_000)).toEqual({ scale: 'clock', until: 10_007 });
   });
 
   /** Aucune op porteuse ne déclare de fenêtre → le DÉFAUT de LDB 16 l.117 (un Round), jamais un refus. */
@@ -294,16 +295,16 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
     const c = { id: 'x', label: 'Cobaye', conditions: [], activeEffects: [] } as unknown as Combatant;
     poserLEtat(c, 'sonne', 1, catalogueDuProcessus());
     projeterLesEtats(c, [{ ...c.conditions[0], derivedFrom: { stacks: 1, src: { category: 'symptoms', id: 'convulsions' } } }]);
-    expect(fenetreDetermination(c, 'sonne', 10_000, desDuTest)).toEqual({ scale: 'rounds', left: 1 });
+    expect(fenetreDetermination(c, 'sonne', 10_000)).toEqual({ scale: 'rounds', left: 1 });
   });
 
   /** LDB 20 l.188 : le Malaise déclare `resolveWindow: 'none'` → aucune fenêtre, la dépense est refusée. */
   it('Malaise : AUCUNE fenêtre, et la raison NOMME sa source (le refus est en donnée)', () => {
     const c = { id: 'm', label: 'Malade', conditions: [], activeEffects: [], resolve: 2,
-      diseases: [contractDisease('infection-mineure', seq([1]), { incubation: 0, duration: 5 })!] } as unknown as Combatant;
+      diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 5 })!] } as unknown as Combatant;
     syncDerivedConditions(c);
     expect(derivedStacks(c, 'extenue'), 'le Malaise ne porte pas l’Exténué').toBe(1);
-    expect(fenetreDetermination(c, 'extenue', 10_000, desDuTest)).toBeUndefined();
+    expect(fenetreDetermination(c, 'extenue', 10_000)).toBeUndefined();
     expect(raisonRefusDetermination(c, 'extenue')).toEqual({ motif: 'determinationSansFenetre', etat: { id: 'extenue' }, source: { category: 'symptoms', id: 'malaise' } });
   });
 });

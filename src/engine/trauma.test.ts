@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { faitsDe } from './faits';
 import {
   traumaById,
-  traumaAvecConvalescence,
   dechirureFractureFicheId,
   traumaMovementHalved,
   skillModSum,
@@ -14,8 +13,8 @@ import {
   avecSequelles,
   applyFractureEnd,
   type SequelleNeuve,
-  type Convalescence,
 } from './trauma';
+import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
 import { defenseValue } from './combat';
@@ -88,7 +87,7 @@ const cat = catalogueDeTest({
 
 /** Trauma de déchirure/fracture posé à `location` (raccourci data-driven : id de fiche → instance). */
 function tk(kind: 'dechirure' | 'fracture', severity: 'mineur' | 'majeur', location: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }): SequelleNeuve {
-  return traumaAvecConvalescence(dechirureFractureFicheId(kind, severity, location), convalescence, location, cat);
+  return traumaAuxDes(dechirureFractureFicheId(kind, severity, location), convalescence, location, cat);
 }
 
 function c(traumas: SequelleNeuve[] | undefined): Combatant {
@@ -145,33 +144,33 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
   it('sans prothèse : Mouvement ÷2 et −20 Esquive s’appliquent', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [] });
     expect(traumaMovementHalved(c, cat)).toBe(true);
-    expect(skillModSum(c, 'esquive', undefined, cat)).toBe(-20);
+    expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(-20);
   });
   it('jambe amputée + Cécité : les pénalités d’Esquive se SOMMENT (LDB 14 l.95, #1827)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [legSequela, traumaById(visionReduite, 'tete', cat)]), items: [] });
-    expect(skillModSum(c, 'esquive', undefined, cat)).toBe(-31);
+    expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(-31);
   });
   it('Fausse jambe portée (non entraînée) : le ÷2 SURVIT — le port de base ignore seulement 1 PM (l.23), pas tout le ÷2 ; l’Esquive reste pénalisée (LDB 73)', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('prothese-a-paliers-du-test')] });
     expect(traumaMovementHalved(c, cat)).toBe(true);
-    expect(skillModSum(c, 'esquive', undefined, cat)).toBe(-20);
+    expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(-20);
   });
   it('Fausse jambe entraînée au Mouvement (100 PX, LDB 73) : lève le ÷2 ; l’Esquive reste pénalisée tant que les 200 PX ne sont pas dépensés', () => {
     const moveTrained: ItemInstance = { ...item('prothese-a-paliers-du-test'), prosthesisMoveTrained: true };
     const c = fullCombatant({ traumas: [legSequela], items: [moveTrained] });
     expect(traumaMovementHalved(c, cat)).toBe(false);
-    expect(skillModSum(c, 'esquive', undefined, cat)).toBe(-20);
+    expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(-20);
   });
   it('Merveille d’ingénierie portée : annule TOUT (déplacement + Esquive)', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('prothese-integrale-du-test')] });
     expect(traumaMovementHalved(c, cat)).toBe(false);
-    expect(skillModSum(c, 'esquive', undefined, cat)).toBe(0);
+    expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(0);
   });
   it('Fausse jambe ENTRAÎNÉE (200 PX, LDB 73) rétablit AUSSI l’Esquive', () => {
     const trained: ItemInstance = { ...item('prothese-a-paliers-du-test'), prosthesisTrained: true };
     const c = fullCombatant({ traumas: [legSequela], items: [trained] });
     expect(traumaMovementHalved(c, cat)).toBe(false);
-    expect(skillModSum(c, 'esquive', undefined, cat)).toBe(0); // entraînée → −20 Esquive levé
+    expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(0); // entraînée → −20 Esquive levé
   });
   it('prothèse perdue (retirée des items) : la pénalité revient', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('objet-etranger-du-test')] });
@@ -197,7 +196,7 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
       const trained: ItemInstance = { ...item('prothese-a-paliers-du-test'), prosthesisTrained: true };
       const c = fullCombatant({ traumas: [legSequela], items: [trained] });
       expect(effectiveMovement(c, cat)).toBe(4);
-      expect(skillModSum(c, 'esquive', undefined, cat)).toBe(0);
+      expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(0);
     });
   });
 
@@ -327,23 +326,23 @@ describe('skillModSum — Surdité restreinte aux Tests auditifs (LDB 18 : "Test
   const deaf = (): Combatant => fullCombatant({ traumas: avecSequelles([], [traumaById(ouieReduite, 'tete', cat)]) });
 
   it('sens inconnu : la pénalité s’applique par défaut', () => {
-    expect(skillModSum(deaf(), 'perception', undefined, cat)).toBe(-14);
+    expect(skillModSum(deaf(), { id: 'perception' }, undefined, cat)).toBe(-14);
   });
   it('Test de Perception basé sur l’OUÏE : pénalisé', () => {
-    expect(skillModSum(deaf(), 'perception', 'ouie', cat)).toBe(-14);
+    expect(skillModSum(deaf(), { id: 'perception' }, 'ouie', cat)).toBe(-14);
   });
   it('Test de Perception basé sur la VUE : exempté — le RAW ne vise QUE les Tests basés sur l’ouïe', () => {
-    expect(skillModSum(deaf(), 'perception', 'vue', cat)).toBe(0);
+    expect(skillModSum(deaf(), { id: 'perception' }, 'vue', cat)).toBe(0);
   });
   it('pénalité sur les Tests d’Arme, d’Esquive, de Chevaucher et de Perception par la vue, sans toucher la Caractéristique (LDB 18 l.273)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [traumaById(visionReduite, 'tete', cat)]) });
     expect(traumaCharPenalties(c, 'capacite-de-combat', cat)).toEqual([]);
     expect(passiveTestMod(c, 'capacite-de-combat', cat)).toBe(-11);
     expect(passiveTestMod(c, 'capacite-de-tir', cat)).toBe(-11);
-    expect(skillModSum(c, 'esquive', undefined, cat)).toBe(-11);
-    expect(skillModSum(c, 'chevaucher', undefined, cat)).toBe(-11);
-    expect(skillModSum(c, 'perception', 'vue', cat)).toBe(-11);
-    expect(skillModSum(c, 'perception', 'ouie', cat)).toBe(0);
+    expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(-11);
+    expect(skillModSum(c, { id: 'chevaucher' }, undefined, cat)).toBe(-11);
+    expect(skillModSum(c, { id: 'perception' }, 'vue', cat)).toBe(-11);
+    expect(skillModSum(c, { id: 'perception' }, 'ouie', cat)).toBe(0);
   });
 });
 

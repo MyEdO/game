@@ -12,33 +12,26 @@
  * `CRB 021 l.432`) sont en mètres dans la DONNÉE, et `rayonEnCases` les convertit à l'échelle de la scène
  * (`Scene.metresPerTile`, défaut `LDB 15 l.12`).
  */
-import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, edgeOf, areteOcculte, tileAt, wallOnSight } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, tileAt } from './scene';
+import { echelleDe, type Echelle, sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
-import {
-  caseDansGrille,
-  colonnesDuRayon,
-  grilleDesMasses,
-  grilleDesPlanchers,
-  masseOcculte,
-  plancherFranchi,
-  solDuRegard,
-  type GrilleDesMasses,
-  type GrilleDesPlanchers,
-} from './opacite';
+import { caseDansGrille, regardSurLaGrille, type Occ } from './opacite';
 import { oeilDeLaCase } from './iso';
-import { hauteursVisees, regardCache } from './lineOfSight';
-import { etendueDeLArete } from './aretes';
+import { buildOpaque, hauteursVisees, losClear } from './lineOfSight';
+import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
+import { type PartDeZone, voilesDe } from './zones';
 import { sceneIsDark } from './sceneRules';
 import { ancreDuDecor } from './footprint';
 import { piedDuDecor } from './poseDuDecor';
 import { Pt } from './path';
-import { chebyshev } from '../../engine/grid';
+import { chebyshev, distanceEntre } from '../../engine/grid';
+import { eventail, type Sommet } from '../../geometry/contour';
 import { isHeld } from '../../engine/weaponLoad';
+import { passifsDeLaFiche } from '../../engine/qualities/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
-import { memoByRef, memoByRefDeps } from './sceneMemo';
+import { memoByRefDeps } from './sceneMemo';
 import { effetsAgissants, type EffetSuspendable } from '../../engine/suspension';
 
 /** Un observateur : sa case, son rayon de vue (cases éclairées qu'il distingue), sa portée claire de Vision nocturne
@@ -68,6 +61,8 @@ export interface LightSource {
    *  saturé : le décor de la scène garde ses flaques, les porteurs remplissent le reste.
    *  Absent = posée. */
   carried?: boolean;
+  /** La lumière est-elle dirigée loin de son porteur (op `light`) ? LSS 38 l.76 */
+  dirigee?: true;
   /** TON de la source (#1245, L4) : id d'un `lightTones` — APPARENCE seule (couleur, part d'intensité,
    *  vacillement). Le champ de lumière mécanique l'IGNORE : il ne connaît que le rayon (LDB 74) ; seul
    *  le rendu le résout. Absent = `flamme`. */
@@ -80,12 +75,15 @@ export interface LightSource {
    *  de l'instance) : la lampe et le volume qu'elle éclaire tournent donc ensemble, et un déplacement de
    *  l'ancre les déplace tous deux.
    *
-   *  Comme le `tone`, le champ de lumière MÉCANIQUE l'ignore : le couvert et la portée se comptent en
-   *  cases depuis `pos`, et un décalage sous-métrique dans la case n'y change rien. Seul le RENDU le
-   *  lit. Absent = la source n'est pas un décor résolu (lampe portée, type inconnu) : le rendu la pose à
-   *  l'aplomb de `pos`, à la hauteur par défaut (`FLAME_LIFT_M`). */
+   *  Le champ de lumière part de sa flamme : sur une grille il en lit la hauteur `h` (`hauteurDeLaFlamme`), la portée et le
+   *  trajet se comptant en cases depuis `pos` ; au déplacement libre, `x`, `y` et `h` (`lumiereAuPoint`). Absent = la source
+   *  n'est pas un décor résolu (lampe portée, type inconnu) : sa flamme est à l'aplomb de `pos`, à la hauteur par défaut
+   *  (`FLAME_LIFT_M`). */
   foyer?: { x: number; y: number; h: number };
 }
+
+/** Une part du sol qu'un spectateur voit : son contour, `eclaire` par l'un de ces contours s'il ne le voit qu'à leur lumière. */
+export interface PartVue { contour: Sommet[]; eclaire?: Sommet[][] }
 
 /** Champ de lumière : niveau d'éclairement 0..1 d'une case, et le plancher `ambient` du niveau de la scène. `sourceLit` =
  *  cases dans le rayon d'une SOURCE ponctuelle avec la Ligne de Vue depuis elle (hors plancher ambiant), visibles si on y
@@ -96,98 +94,31 @@ export interface LightField {
   sourceLit?: Set<string>;
 }
 
-/** `walls` : arêtes occultantes cardinales du sol. `aretes` : par arête cardinale (`edgeOf`), les hauteurs (m)
- *  `[pied, pied + hauteurM]` (`etendueDeLArete`) de ses arêtes occultantes de toute couche. */
-export interface Occ extends GrilleDesMasses {
-  walls: Set<string>;
-  aretes: Map<string, (readonly [number, number])[]>;
-  planchers: GrilleDesPlanchers;
-}
+/** Les rayons déjà jugés d'une scène : par case de l'œil, un octet par case visée (1 : la scène la cache, 2 : non). Un
+ *  spectateur qui n'a pas bougé, ou qui revient sur ses pas, relit les siens. */
+const rayonsJuges = memoByRefDeps<Scene, Map<string, Uint8Array>>();
 
-function compilerLOpacite(scene: Scene, cat: Catalogue): Occ {
-  // Arêtes occultantes, selon le même verdict que wallOnSight.
-  const walls = new Set<string>();
-  const aretes = new Map<string, (readonly [number, number])[]>();
-  for (const seg of scene.walls ?? []) {
-    if ((seg.side !== 'N' && seg.side !== 'E') || !areteOcculte(scene, seg, cat)) continue;
-    const cle = `${seg.x},${seg.y},${seg.side}`;
-    const { pied, hauteurM } = etendueDeLArete(scene, seg, cat);
-    aretes.set(cle, [...aretes.get(cle) ?? [], [pied, pied + hauteurM]]);
-    if ((seg.z ?? 0) === 0) walls.add(cle);
-  }
-  return { ...grilleDesMasses(scene, cat), walls, aretes, planchers: grilleDesPlanchers(scene, cat) };
-}
-
-const opaciteRetenue = memoByRefDeps<Scene, Occ>();
-
-export function buildOpaque(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Occ {
-  return opaciteRetenue(scene, [cat], () => compilerLOpacite(scene, cat));
-}
-
-/** Prédicat d'arête O(1) de la grille d'opacité, bâti UNE fois par `Occ` (`memoByRef`) et non par
- *  rayon : c'est le même pour tous les rayons d'une scène, et il en part un par case regardée. Les arêtes de
- *  `occ.walls` y sont cuites en tableau indexé par case et côté, lu à chaque pas sans clé de chaîne ; hors grille, l'arête se lit au Set. */
-const edgeBlockerOf = memoByRef((occ: Occ) => {
-  const murs = new Uint8Array(occ.w * occ.h * 2);
-  const indice = (x: number, y: number, side: 'N' | 'E') => (y * occ.w + x) * 2 + (side === 'E' ? 1 : 0);
-  for (const cle of occ.walls) {
-    const [x, y, side] = cle.split(',');
-    if (caseDansGrille(occ, +x, +y)) murs[indice(+x, +y, side as 'N' | 'E')] = 1;
-  }
-  return (ax: number, ay: number, bx: number, by: number): boolean => {
-    const e = edgeOf(ax, ay, bx, by);
-    return !!e && (caseDansGrille(occ, e.x, e.y) ? murs[indice(e.x, e.y, e.side)] === 1 : occ.walls.has(`${e.x},${e.y},${e.side}`));
+/** Ce que l'œil posé en `de` ne voit pas : la case `vers` dont la scène cache toutes les hauteurs (`regardSurLaGrille`), ou la
+ *  fumée. */
+function regardDepuis(scene: Scene, cat: Catalogue, occ: Occ, smoke: Set<string>, de: Required<Pt>): (vers: Required<Pt>) => boolean {
+  const oeil = hauteurDe(scene, de) + oeilDeLaCase(scene, de, cat);
+  const parOeil = rayonsJuges(scene, [cat, occ], () => new Map());
+  const cle = `${de.x},${de.y},${de.z}`;
+  let juges = parOeil.get(cle);
+  if (!juges) parOeil.set(cle, juges = new Uint8Array(occ.w * occ.h * (1 + Math.max(0, ...scene.layers.map((l) => l.z)))));
+  const cache = juges;
+  return (vers) => {
+    const i = (vers.z * occ.h + vers.y) * occ.w + vers.x;
+    const juge = cache[i] || (cache[i] = regardSurLaGrille(scene, cat, occ, de, vers, oeil, hauteursVisees(scene, vers, cat)).cache ? 1 : 2);
+    return juge === 1 || fumeeSurLeRayon(occ, smoke, de, vers);
   };
-});
-
-/** Une arête occultante de `occ` entre les cases adjacentes `a` et `b` se dresse-t-elle à la hauteur `h` (m) ? */
-function areteA(occ: Occ, ax: number, ay: number, bx: number, by: number, h: number): boolean {
-  const e = edgeOf(ax, ay, bx, by);
-  return !!e && !!occ.aretes.get(`${e.x},${e.y},${e.side}`)?.some(([pied, sommet]) => pied < h && h < sommet);
-}
-
-/** Le rayon passe-t-il de la case `p` à la case `c` à la hauteur `h` (m) à travers une arête occultante ? Au coin
- *  franchi en diagonale, comme `wallOnSight` : seulement si ses deux contournements sont murés. */
-function areteFranchie(occ: Occ, px: number, py: number, x: number, y: number, h: number): boolean {
-  if (px === x || py === y) return areteA(occ, px, py, x, y, h);
-  return (areteA(occ, px, py, x, py, h) || areteA(occ, x, py, x, y, h)) && (areteA(occ, px, py, px, y, h) || areteA(occ, px, y, x, y, h));
-}
-
-/** La vue `from`→`to` est-elle OCCULTÉE (vision) ? RAPIDE : grille d'opacité O(1) + murs d'arête + fumée.
- *  Plus strict que le combat : TOUTE case opaque sur la ligne (même collée à la cible) cache — on ne
- *  voit pas à travers un mur. Les couverts PARTIELS (haie, tonneau…) ne sont pas opaques → laissent voir.
- *  `autreEtage` : vue vers un AUTRE étage (cf. `computeVisible`) — une arête n'y coupe le segment que là où elle se
- *  dresse à sa hauteur (`areteFranchie`).
- *  `sol` : la hauteur (m) que juge une masse opaque (`masseOcculte`), le plus haut des sols du spectateur et de la case
- *  visée (`solDuRegard`).
- *  `regard` : hauteur (m) de l'œil du spectateur et hauteurs visées sur la case (`hauteursVisees`) ; les planchers
- *  (`plancherFranchi`) et, d'un étage à l'autre, les arêtes qui coupent les segments vers l'œil et vers les pieds
- *  cachent la case (`regardCache`), comme au tir. */
-function rayBlocked(
-  scene: Scene, cat: Catalogue, occ: Occ, smoke: Set<string>, from: Pt, to: Pt, autreEtage = false, sol = 0,
-  regard?: { oeil: number; cible: { oeil: number; pieds: number } },
-): boolean {
-  if (smoke.size && (smoke.has(`${from.x},${from.y}`) || smoke.has(`${to.x},${to.y}`))) return true;
-  if (!autreEtage && occ.walls.size) {
-    if (wallOnSight(scene, from, to, 0, edgeBlockerOf(occ), cat)) return true;
-  }
-  const cache = regard && regardCache(regard.cible);
-  let px = NaN, py = NaN;
-  return colonnesDuRayon(occ, from, to, (x, y, index, tIn, tOut, extremite) => {
-    const ax = px, ay = py;
-    px = x; py = y;
-    if (!extremite && masseOcculte(occ, index, sol)) return true;
-    if (!regard || !cache) return false;
-    const { oeil } = regard;
-    return cache((vise) => plancherFranchi(occ.planchers, index, tIn, tOut, oeil, vise)
-      || (autreEtage && !Number.isNaN(ax) && areteFranchie(occ, ax, ay, x, y, oeil + tIn * (vise - oeil))));
-  }) || fumeeSurLeRayon(occ, smoke, from, to);
 }
 
 const ECHANTILLONS_PAR_CASE = 4;
 
 function fumeeSurLeRayon(occ: Occ, smoke: Set<string>, from: Pt, to: Pt): boolean {
   if (!smoke.size) return false;
+  if (smoke.has(`${from.x},${from.y}`) || smoke.has(`${to.x},${to.y}`)) return true;
   const dx = to.x - from.x, dy = to.y - from.y;
   const n = Math.ceil(Math.hypot(dx, dy) * ECHANTILLONS_PAR_CASE);
   for (let i = 1; i < n; i++) {
@@ -254,7 +185,8 @@ function placerLesLumieres(scene: SceneDuVolume, cat: Catalogue): readonly Light
  *  AUCUNE primitive déclarée : un billboard (dont le dessin n'a pas de volume monde où pointer) ou une
  *  lampe PORTÉE (dont le foyer est une main, pas une recette). Un décor VOLUMIQUE, lui, déclare sa
  *  primitive émettrice (`PropPrimitive.emet`) et sa source est posée à SON centre (`LightSource.foyer`,
- *  `foyerDe`) : ce sont deux valeurs d'UN paramètre, pas deux régimes. Apparence, aucune règle. */
+ *  `foyerDe`) : ce sont deux valeurs d'UN paramètre, pas deux régimes. Le champ de lumière et le rendu partent
+ *  de cette hauteur (`hauteurDeLaFlamme`). */
 export const FLAME_LIFT_M = 1;
 
 /**
@@ -283,6 +215,14 @@ function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefi
   return { foyer: { x: ancre.x - ent.pos.x + x, y: ancre.y - ent.pos.y + y, h: surleve + (emettrice?.center.hM ?? FLAME_LIFT_M) } };
 }
 
+/** La hauteur (m) de la flamme de `s` : son foyer au-dessus du sol de sa case, là où son décor se dessine
+ *  (`piedDuDecor`), sinon `FLAME_LIFT_M` au-dessus du pied de son porteur. PUR. */
+export function hauteurDeLaFlamme(scene: Scene, s: Pick<LightSource, 'pos' | 'z' | 'foyer'>, cat: Catalogue): number {
+  const pied = { ...s.pos, z: s.z };
+  if (s.foyer) return heightAt(scene, pied.x, pied.y, pied.z ?? 0) + s.foyer.h;
+  return (scene.deplacement === 'libre' ? coteDuPied(scene, pied, cat) : hauteurDe(scene, pied)) + FLAME_LIFT_M;
+}
+
 /** Source de lumière PORTÉE par un combattant/groupe : le plus grand rayon parmi ses émetteurs, émis depuis
  *  `pos`. PUR. Deux canaux UNIFIÉS (op `light`) : (1) un OBJET portant un `passive` `op:'light'`, GATÉ sur
  *  le port (`isHeld`) — porté (`it.equipped`) ou tenu dans le loadout actif (`c.weapons`) ; un objet RANGÉ dans le sac
@@ -291,7 +231,7 @@ function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefi
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  items?: { uid?: string; trappingId?: string; equipped?: boolean; passive?: import('../../engine/ops').OpPassive[] }[];
+  items?: ({ uid?: string; trappingId?: string; equipped?: boolean } & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: { radiusM: number; tone?: string } })[];
 }, mpt: number): LightSource[] {
@@ -300,33 +240,39 @@ export function combatantLights(c: {
    // donc c'est SON apparence qu'elle porte — une bougie au sac ne déteindrait pas sur la lanterne en main.
   let rM = 0;
   let tone: string | undefined;
+  let dirigee: true | undefined;
   for (const it of c.items ?? []) {
     if (!isHeld(c, it)) continue;
-    for (const op of it.passive ?? []) {
-      if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; }
+    for (const op of passifsDeLaFiche(it)) {
+      if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; dirigee = op.dirigee; }
     }
   }
   for (const e of effetsAgissants(c)) {
     const lr = e.light?.radiusM;
-    if (lr && lr > rM) { rM = lr; tone = e.light?.tone; }
+    if (lr && lr > rM) { rM = lr; tone = e.light?.tone; dirigee = undefined; }
   }
   // `z` = l'ÉTAGE du porteur : le champ de lumière indexe ses cases par `"x,y,z"` (`computeLightField`
   // lit `s.z ?? 0`), donc une source sans `z` inscrit son halo au SOL — une lanterne portée sur le
   // chemin de ronde éclairait la cour en contrebas et laissait le rempart noir.
-  return rM > 0 ? [{ pos: c.pos, z: c.pos.z, radiusTiles: rayonEnCases(rM, mpt), srcId: c.id, carried: true, tone }] : [];
+  return rM > 0 ? [{ pos: c.pos, z: c.pos.z, radiusTiles: rayonEnCases(rM, mpt), srcId: c.id, carried: true, ...(dirigee ? { dirigee } : {}), tone }] : [];
 }
+
+/** La case `c` est-elle en pleine lumière sous le champ `light`, quel que soit le regard : dans le rayon d'une source
+ *  (`sourceLit`), ou sous un ambiant au seuil. PUR. `ADE II 04 l.367` ; `CRB 024 l.31` */
+export const enPleineLumiere = (c: Pt, light: LightField, cat: Catalogue): boolean =>
+  !!light.sourceLit?.has(`${c.x},${c.y},${c.z ?? 0}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat);
 
 /**
  * L'éclairage de la case `c` pour `spectateur` sous le champ `light` (celui de ses sources étendues, `extensionTiles`) :
- * `plein` dans le rayon d'une source (`sourceLit`), sous un ambiant au seuil de pleine lumière, pour qui voit dans
+ * `plein` en pleine lumière (`enPleineLumiere`), pour qui voit dans
  * l'obscurité, ou dans la portée claire de sa Vision nocturne sous une lumière non nulle ; `penombre` sous un ambiant non
  * nul ; `noir` sinon. Le rayon de vue n'y entre pas. PUR. `LDB 74 l.58` ; `LDB 11 l.176` ; `LDB 85 l.191` ;
  * `CRB 024 l.31` ; `CRB 036 l.160` ; `CRB 021 l.432`
  */
-export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer, cat: Catalogue): 'plein' | 'penombre' | 'noir' {
+export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer, cat: Catalogue, echelle: Echelle = 1): 'plein' | 'penombre' | 'noir' {
   const z = c.z ?? 0;
-  if (light.sourceLit?.has(`${c.x},${c.y},${z}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat) || spectateur.seesInDark) return 'plein';
-  if (chebyshev(spectateur.pos, c) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
+  if (enPleineLumiere(c, light, cat) || spectateur.seesInDark) return 'plein';
+  if (distanceEntre(echelle, spectateur.pos, c) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
   return light.ambient > 0 ? 'penombre' : 'noir';
 }
 
@@ -351,17 +297,118 @@ function falloff(d: number, radius: number): number {
   return Math.max(0, 1 - d / radius);
 }
 
+/** Les points du plan que `juge` retient, clé `x,y,z`, chacun jugé une fois, quand on le demande ; les clés ajoutées en sont
+ *  aussi, et sont les seules qu'on énumère. */
+class PointsJuges extends Set<string> {
+  readonly #juges = new Map<string, boolean>();
+  constructor(private readonly juge: (p: Required<Pt>, cle: string) => boolean) { super(); }
+  override has(cle: string): boolean {
+    if (super.has(cle)) return true;
+    const deja = this.#juges.get(cle);
+    if (deja !== undefined) return deja;
+    const [x, y, z] = cle.split(',').map(Number), vaut = this.juge({ x, y, z }, cle);
+    this.#juges.set(cle, vaut);
+    return vaut;
+  }
+}
+
+/** L'union de `vues` et des clés `siens`. */
+export function reunirLesVues(vues: readonly Set<string>[], siens: Iterable<string>): Set<string> {
+  const vue = vues.some((v) => v instanceof PointsJuges) ? new PointsJuges((_, cle) => vues.some((v) => v.has(cle))) : new Set<string>();
+  for (const v of vues) for (const k of v) vue.add(k);
+  for (const k of siens) vue.add(k);
+  return vue;
+}
+
+/** Le champ de lumière d'une scène sans cases : l'éclat des sources au point demandé, là où leur flamme se voit. */
+function lumiereAuPoint(scene: Scene, ambient: number, sources: readonly LightSource[], smoke: readonly PartDeZone[], cat: Catalogue, extension: number): LightField {
+  /** Au premier point demandé : le bâti d'une ville est long à lire. */
+  const lireLeLieu = () => ({
+    espace: espaceDeLaScene(scene, cat), voiles: voilesDe(scene, smoke, cat),
+    flammes: sources.map((s) => (
+      { x: s.pos.x + (s.foyer?.x ?? 0), y: s.pos.y + (s.foyer?.y ?? 0), h: hauteurDeLaFlamme(scene, s, cat), rayon: s.radiusTiles + extension })),
+  });
+  let lieu: ReturnType<typeof lireLeLieu> | undefined;
+  const parts = new Map<string, number>();
+  /** L'éclat de la flamme la plus vive au point, 0 au bord de son rayon, -1 hors de toutes. */
+  function eclat(p: Required<Pt>): number {
+    const cle = `${p.x},${p.y},${p.z}`, deja = parts.get(cle);
+    if (deja !== undefined) return deja;
+    const { espace, voiles, flammes } = lieu ??= lireLeLieu(), cotes = hauteursVisees(scene, p, cat);
+    const part = flammes.map((f) => ({ f, d: Math.hypot(f.x - p.x, f.y - p.y, rayonEnCases(f.h - cotes[1], sceneMetresPerTile(scene))) })).filter(({ f, d }) => d <= f.rayon)
+      .map(({ f, d }) => ({ f, eclat: falloff(d, f.rayon) })).sort((a, b) => b.eclat - a.eclat)
+      .find(({ f }) => !espace.regard(f, { ...p, cotes }, { voiles }).blocked)?.eclat ?? -1;
+    parts.set(cle, part);
+    return part;
+  }
+  return { at: (x, y, z = 0) => Math.max(ambient, eclat({ x, y, z })), ambient, sourceLit: new PointsJuges((p) => eclat(p) >= 0) };
+}
+
+/** Ce que voient les `viewers` d'une scène sans cases : un point qu'ils regardent, éclairé pour l'un d'eux. */
+function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField, smoke: readonly PartDeZone[], cat: Catalogue): Set<string> {
+  const echelle = echelleDe(scene), seuilDeVue = regle('eclairage-seuil-de-vue', cat);
+  return new PointsJuges((p, cle) => viewers.some((v) => {
+    const ici: PiedPose = { ...v.pos, z: v.z }, d = distanceEntre(echelle, v.pos, p);
+    if (!d && (v.z ?? 0) === p.z) return true;
+    const aPortee = d <= Math.max(v.radiusTiles, v.darkTiles);
+    const eclaire = () => (aPortee && ((d <= v.radiusTiles && light.at(p.x, p.y, p.z) >= seuilDeVue) || eclairageDeLaCase(p, light, v, cat, echelle) === 'plein')) || !!light.sourceLit?.has(cle);
+    return losClear(scene, ici, p, smoke, cat) && eclaire();
+  }));
+}
+
+/** L'écart (radians) de deux caps d'un regard, les caps d'une part du tour, et l'écart (unités du plan) auquel elle suit ce
+ *  qui l'arrête. */
+const PAS_DU_REGARD = Math.PI / 60, CAPS_D_UNE_PART = 5, FINESSE_DU_REGARD = 0.05;
+
+/** Le sol que voient les `viewers` d'une scène au déplacement libre (`vueAuPoint`), à l'étage `z` et sous lui là où il n'a
+ *  pas de sol, part après part. */
+export function* solEnVue(
+  scene: Scene, viewers: readonly Viewer[], { ambient, sources }: { ambient: number; sources: readonly LightSource[] }, smoke: readonly PartDeZone[], z: number, cat: Catalogue,
+): Generator<PartVue, void> {
+  const espace = espaceDeLaScene(scene, cat), pleine = ambient >= regle('eclairage-seuil-pleine-lumiere', cat), assez = ambient >= regle('eclairage-seuil-de-vue', cat);
+  const auSol = (p: Sommet): Required<Pt> => ({ ...p, z: espace.coteDe({ ...p, z }) === null ? 0 : z });
+  function* tour(centre: Sommet, portee: (cap: number) => number, voit: (p: Required<Pt>) => boolean) {
+    for (let c = -Math.PI; c < Math.PI - 1e-9; c += CAPS_D_UNE_PART * PAS_DU_REGARD) {
+      const caps = Array.from({ length: CAPS_D_UNE_PART + 1 }, (_, i) => c + i * PAS_DU_REGARD);
+      yield eventail(centre, caps, portee, (p) => voit(auSol(p)), FINESSE_DU_REGARD);
+    }
+  }
+  const eclaires = new Map<number, Sommet[][]>();
+  for (const v of viewers) {
+    const { x, y } = v.pos, extension = v.extensionTiles ?? 0;
+    const rayon = pleine || v.seesInDark ? Math.max(v.radiusTiles, v.darkTiles) : Math.max(assez ? v.radiusTiles : 0, ambient > 0 ? v.darkTiles : 0);
+    const voit = (p: Required<Pt>) => losClear(scene, { x, y, z: v.z }, p, smoke, cat);
+    for (const contour of tour({ x, y }, () => rayon, voit)) yield { contour };
+    const auLoin = sources.filter((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension > rayon);
+    if (!auLoin.length) continue;
+    if (!eclaires.has(extension)) {
+      const flaques: Sommet[][] = [];
+      for (const s of sources) {
+        const { sourceLit } = computeLightField(scene, 0, [s], smoke, undefined, cat, extension);
+        for (const flaque of tour({ x: s.pos.x, y: s.pos.y }, () => s.radiusTiles + extension, (p) => sourceLit!.has(`${p.x},${p.y},${p.z}`))) {
+          flaques.push(flaque);
+          yield { contour: [] };
+        }
+      }
+      eclaires.set(extension, flaques);
+    }
+    const jusquAuBout = Math.max(...auLoin.map((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension));
+    for (const contour of tour({ x, y }, () => jusquAuBout, voit)) yield { contour, eclaire: eclaires.get(extension)! };
+  }
+}
+
 /**
  * Champ de lumière de la scène : plancher `ambient` (0..1) partout, rehaussé par chaque source
- * (dégradé `falloff`, combinaison par max) — une source n'éclaire une case que si la Ligne de Vue
- * source→case est dégagée (la lumière ne traverse pas les murs). Le dégradé est le rendu ; la règle est le rayon entier
- * de la donnée (`sourceLit`), majoré de `extensionTiles` pour un spectateur à Vision nocturne. PUR. `LDB 74 l.58` ;
- * `LDB 11 l.176`
+ * (dégradé `falloff`, combinaison par max) — une source n'éclaire une case que si sa flamme (`hauteurDeLaFlamme`) en voit une
+ * hauteur (`regardSurLaGrille`). Le dégradé est le rendu ; la règle est le rayon entier
+ * de la donnée (`sourceLit`), majoré de `extensionTiles` pour un spectateur à Vision nocturne. Au déplacement libre,
+ * `lumiereAuPoint`. PUR. `LDB 74 l.58` ; `LDB 11 l.176`
  */
 export function computeLightField(
-  scene: Scene, ambient: number, sources: readonly LightSource[], smoke: Pt[] = [],
+  scene: Scene, ambient: number, sources: readonly LightSource[], smoke: readonly PartDeZone[] = [],
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(), extensionTiles = 0,
 ): LightField {
+  if (scene.deplacement === 'libre') return lumiereAuPoint(scene, ambient, sources, smoke, cat, extensionTiles);
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
   const smokeSet = new Set(smoke.map((s) => `${s.x},${s.y}`));
@@ -372,10 +419,13 @@ export function computeLightField(
     const R = s.radiusTiles + extensionTiles;
     const [x0, x1] = bornes(s.pos.x, R, w - 1);
     const [y0, y1] = bornes(s.pos.y, R, h - 1);
+    const flamme = hauteurDeLaFlamme(scene, s, cat), de = { ...s.pos, z };
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
         const d = chebyshev(s.pos, { x, y });
-        if (d > 0 && rayBlocked(scene, cat, opacite, smokeSet, s.pos, { x, y })) continue;
+        const vers = { x, y, z };
+        if (d > 0 && (fumeeSurLeRayon(opacite, smokeSet, de, vers)
+          || regardSurLaGrille(scene, cat, opacite, de, vers, flamme, hauteursVisees(scene, vers, cat)).cache)) continue;
         const k = `${x},${y},${z}`;
         sourceLit.add(k);
         const c = falloff(d, R);
@@ -389,13 +439,15 @@ export function computeLightField(
  * Ensemble des cases (`"x,y,z"`) visibles par AU MOINS UN viewer. Une case est visible si la Ligne
  * de Vue est dégagée ET (en pleine lumière pour le viewer, `eclairageDeLaCase`, OU dans son rayon de vue ET
  * éclairée au seuil de vue), à tout étage, au-dessus comme au-dessous du viewer : un plancher ne cache que ce que
- * `rayBlocked` lui fait couvrir. Une masse opaque se voit à son pied (`piedDeMasse`). Une case d'AIR (`estAbsent`) n'a pas
- * de surface à viser : elle se voit par sa colonne, au-dessus d'une case vue, jusqu'au premier sol (`airDeLaColonne`). PUR.
+ * `regardSurLaGrille` lui fait couvrir. Une masse opaque se voit à son pied (`piedDeMasse`). Une case d'AIR (`estAbsent`) n'a pas
+ * de surface à viser : elle se voit par sa colonne, au-dessus d'une case vue, jusqu'au premier sol (`airDeLaColonne`). Au
+ * déplacement libre, `vueAuPoint`. PUR.
  */
 export function computeVisible(
-  scene: Scene, viewers: Viewer[], light: LightField, smoke: Pt[] = [],
+  scene: Scene, viewers: Viewer[], light: LightField, smoke: readonly PartDeZone[] = [],
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(),
 ): Set<string> {
+  if (scene.deplacement === 'libre') return vueAuPoint(scene, viewers, light, smoke, cat);
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
   const smokeSet = new Set(smoke.map((s) => `${s.x},${s.y}`));
@@ -405,10 +457,9 @@ export function computeVisible(
   /** Les cases vues au pied d'une masse (`piedDeMasse`), chacune avec le premier spectateur (son rang dans `viewers`) dont le
    *  regard l'a prouvée. */
   const pieds: (PiedDeMasse & { rang: number })[] = [];
+  const cachees = viewers.map((v) => regardDepuis(scene, cat, opacite, smokeSet, { ...v.pos, z: v.z ?? 0 }));
   for (const [rang, v] of viewers.entries()) {
     const z = v.z ?? 0;
-    const viewerH = hauteurDe(scene, { ...v.pos, z });
-    const oeil = viewerH + oeilDeLaCase(scene, { ...v.pos, z }, cat);
     const R = Math.max(v.radiusTiles, v.darkTiles);
     const [x0, x1] = bornes(v.pos.x, R, w - 1);
     const [y0, y1] = bornes(v.pos.y, R, h - 1);
@@ -421,8 +472,7 @@ export function computeVisible(
           if (vis.has(k) || estAbsent(tileAt(scene, x, y, zr, cat), cat)) continue;
           const lit = d <= v.radiusTiles && light.at(x, y, zr) >= seuilDeVue;
           if (d > 0 && !lit && eclairageDeLaCase({ x, y, z: zr }, light, v, cat) !== 'plein') continue;
-          // Même étage : LdV 2D pleine (murs d'arête compris). Autre étage : une arête ne coupe qu'à sa hauteur (`autreEtage`).
-          if ((d > 0 || zr !== z) && rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, zr !== z, solDuRegard(scene, { ...v.pos, z }, { x, y, z: zr }), { oeil, cible: hauteursVisees(scene, { x, y, z: zr }, cat) })) continue;
+          if ((d > 0 || zr !== z) && cachees[rang]({ x, y, z: zr })) continue;
           vis.add(k);
           const pied = piedDeMasse(scene, opacite, x, y, zr);
           if (pied) pieds.push({ ...pied, rang });
@@ -436,11 +486,8 @@ export function computeVisible(
       const c = k.split(',');
       const x = +c[0], y = +c[1], z = +c[2];
       if (vis.has(k) || estAbsent(tileAt(scene, x, y, z, cat), cat)) continue;
-      for (const v of viewers) {
-        const vz = v.z ?? 0;
-        const viewerH = hauteurDe(scene, { ...v.pos, z: vz });
-        const regard = { oeil: viewerH + oeilDeLaCase(scene, { ...v.pos, z: vz }, cat), cible: hauteursVisees(scene, { x, y, z }, cat) };
-        if ((chebyshev(v.pos, { x, y }) === 0 && vz === z) || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, vz !== z, solDuRegard(scene, { ...v.pos, z: vz }, { x, y, z }), regard)) {
+      for (const [rang, v] of viewers.entries()) {
+        if ((chebyshev(v.pos, { x, y }) === 0 && (v.z ?? 0) === z) || !cachees[rang]({ x, y, z })) {
           vis.add(k);
           const pied = piedDeMasse(scene, opacite, x, y, z);
           if (pied) pieds.push({ ...pied, rang: -1 });
@@ -451,14 +498,13 @@ export function computeVisible(
   for (const [rang, v] of viewers.entries()) {
     const z = v.z ?? 0;
     const R = Math.max(v.radiusTiles, v.darkTiles);
-    const oeil = hauteurDe(scene, { ...v.pos, z }) + oeilDeLaCase(scene, { ...v.pos, z }, cat);
     for (const pied of pieds) {
       const d = chebyshev(v.pos, pied);
       if (d > R) continue;
       const faces = pied.masses.filter(({ x, y, dx, dy }) => (v.pos.x - x) * dx + (v.pos.y - y) * dy >= 1);
       if (!faces.length) continue;
       const voit = pied.rang === rang || (d === 0 && pied.z === z)
-        || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, pied, pied.z !== z, solDuRegard(scene, { ...v.pos, z }, pied), { oeil, cible: hauteursVisees(scene, pied, cat) });
+        || !cachees[rang](pied);
       if (voit) for (const { x, y } of faces) vis.add(`${x},${y},0`);
     }
   }
@@ -471,7 +517,7 @@ type PiedDeMasse = Required<Pt> & { masses: { x: number; y: number; dx: number; 
 /** La case (x,y,z), hors de toute masse, au pied d'une masse opaque (`GrilleDesMasses`, couche 0) : ses voisines cardinales
  *  massives dont le sommet n'est pas sous son sol, chacune avec le sens (`dx`, `dy`) qui va de la masse au pied ; `null`
  *  sans elles. On voit la face d'une masse quand on voit le sol à son pied et qu'on se tient au-delà de son plan, du côté
- *  du pied, comme un bâtiment (`etatDuPied`, `visionDuGroupe.ts`) ; son dessus se voit par le regard (`rayBlocked`). */
+ *  du pied, comme un bâtiment (`etatDuPied`, `visionDuGroupe.ts`) ; son dessus se voit par le regard (`regardSurLaGrille`). */
 function piedDeMasse(scene: Scene, occ: Occ, x: number, y: number, z: number): PiedDeMasse | null {
   if (!caseDansGrille(occ, x, y) || occ.g[y * occ.w + x]) return null;
   let masses: PiedDeMasse['masses'] | null = null;

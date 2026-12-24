@@ -35,6 +35,8 @@ import { verbeDeJetDe, type RollVerb } from './flowVerbs';
 import type { Cadence } from '../engine/cadence';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { poserLeGroupe } from './marcheDuGroupe';
+import type { Pt } from './monde/path';
 import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
@@ -146,6 +148,8 @@ export interface Partie {
   /** Fait entrer le groupe dans la scène construite par l'hôte, le monde gardé (`entrerDansLaSceneConstruite`), comme
    *  tout appel. */
   entrer: (entree: EntreeEnScene) => ResultatDeLAppel;
+  /** Pose le groupe là où l'hôte le mène hors du pas à pas (`poserLeGroupe`) : le visiteur d'une ville. */
+  poserLeGroupe: (lieu: Pt) => ResultatDeLAppel;
   /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante ; son `prix` s'encaisse avant lui, refusé quand les
    *  bourses ne le couvrent pas (`refusDuMontant`). */
   jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number; prix?: Prix }) => ResultatDeLAppel;
@@ -165,7 +169,7 @@ export interface Partie {
    *  `marqueGagnee` n'en sort : il ne se compare qu'entre l'entrée et la sortie d'un appel. */
   relever: () => ResultatDeLAppel;
   /** Pose l'instantané de l'hôte (`appliquerLInstantane`) ; ses lignes se comptent contre le dernier instantané reçu,
-   *  jamais contre l'état local : au journal, l'écart de `lignesAuJournal` (borné à la fenêtre reçue) ; au journal de
+   *  jamais contre l'état local : au journal, les entrées dont le rang (`reperesDuJournal`) atteint son `lignesAuJournal` ; au journal de
    *  combat, la queue au-delà du dernier reçu si `combatsOuverts` n'a pas changé, le journal entier d'un autre combat.
    *  Chaque ligne de combat reçue qui nomme son entité pousse son geste, comme chez l'hôte. Le premier instantané, ou un
    *  `lignesAuJournal` qui recule (une autre partie), devient la référence sans ligne, ni geste, ni `marqueGagnee`. `neuve` et `autreScene` (`InstantaneApplique`) servent l'écran de l'hôte. */
@@ -324,8 +328,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       avant = marquesPortees();
       return { neuve, autreScene };
     }
-    const ecart = Math.min(etat.lignesAuJournal - precedent.lignesAuJournal, etat.journal.length);
-    for (const entree of etat.journal.slice(etat.journal.length - ecart)) lignes.push({ de: 'journal', entree, heure: etat.gameTime });
+    etat.journal.forEach((entree, i) => {
+      const { rang, heure } = etat.reperesDuJournal[i];
+      if (rang >= precedent.lignesAuJournal) lignes.push({ de: 'journal', entree, heure });
+    });
     const depuis = etat.combatsOuverts === precedent.combatsOuverts ? precedent.longueurDuCombat : 0;
     for (const evenement of combat.slice(depuis)) {
       lignes.push({ de: 'combat', evenement, heure: etat.gameTime });
@@ -391,6 +397,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     }),
     entrer: (entree) => appeler('entrer', () => {
       entrerDansLaSceneConstruite(get, entree);
+      return 'appliquee';
+    }),
+    poserLeGroupe: (lieu) => appeler('poserLeGroupe', () => {
+      poserLeGroupe(get, set, lieu);
       return 'appliquee';
     }),
     jouerLeFlowDeScene: ({ flow, label, minutes, prix }) => {

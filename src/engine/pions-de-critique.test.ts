@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
-import { makeRNG } from './dice';
 import { applyOps } from './ops';
 import { catalogueDesCritiquesHauts } from './catalogueDesCritiquesHauts.testkit';
 import { carryOverState, entreeEnRencontre } from './persistence';
@@ -11,7 +10,7 @@ import { tickDurations, pionsRetirables, releaseConditionLocks, stacks, echoirPi
 const cat = catalogueDesCritiquesHauts('5e');
 
 describe('Pions de critique (CRB 038 l.111-117+132)', () => {
-  const ctx = () => ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+  const ctx = () => ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest });
   it('libère la main au retrait de son pion, entre deux autres saignements', () => {
     const c = combattantDeTest();
     const h = { op: 'condition', id: { id: 'hemorragique' }, value: 1 } as const;

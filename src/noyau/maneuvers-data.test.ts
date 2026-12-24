@@ -15,7 +15,9 @@ import { souffleDuType } from '../engine/creatureAttacks';
 import { setDataset } from '../data/overrides';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import { makeRNG } from '../engine/dice';
+import { issueDeMarge } from '../engine/issueDeTest';
+import { spellOps } from '../engine/flowCore';
+import { applyOps, cleDeDe } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildWeapon, emptyArmour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { armourPhysiqueAt, sourceDuTraitA } from '../engine/armourBypass';
@@ -36,7 +38,7 @@ const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === n
 /** Applique les effects onHit de la manœuvre `id` (depuis la DONNÉE) à `victim`, avec Indice + marge —
  *  comme la résolution réelle (`resolveManeuver` → `applyTriggeredEffects(def.effects, …)`). */
 const fire = (id: string, victim: Combatant, indice: number, margin?: number) =>
-  applyTriggeredEffects(get, mk({ id: 'a' }), findManeuverById(id)!.effects ?? [], 'onHit', { victim, indice, margin, rng: makeRNG(2) });
+  applyTriggeredEffects(get, mk({ id: 'a' }), findManeuverById(id)!.effects ?? [], 'onHit', { victim, indice, margin });
 
 describe('manœuvres = donnée éditable (GameOp)', () => {
   it('regard-petrifiant : marge ≥6 → Pétrifié + 0 PB ; marge ≥2 → Sonné (slThreshold, depuis la donnée)', () => {
@@ -55,9 +57,9 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 70, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 }, // BE 7
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 9, jambeG: 0, jambeD: 0 }, // PA 9
     });
-    const before = tank.wounds.current;
-    fire('etreinte-glaciale', tank, 0, 4); // marge 4 → +4 DR
-    expect(before - tank.wounds.current).toBeGreaterThanOrEqual(5); // ≥ 1d10(≥1) + 4, NON réduit par BE 7 + PA 9
+    const { flow } = findManeuverById('etreinte-glaciale')!.effects![0];
+    applyOps(tank, spellOps(flow, 'target'), { auteurId: 'a', idNeuf: idsDeTest, issue: issueDeMarge(4), des: new Map([[cleDeDe(0, 'amount'), 6]]) });
+    expect(tank.wounds.current).toBe(30 - (6 + 4)); // BE 7, PA 9
   });
 
   it('vomissement (LDB 85 l.447) : UN Dégât d’Arme de BE +4, BE et PA de la cible déduits une seule fois', () => {
@@ -96,7 +98,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
   const souffle = (type?: string, difficulte?: 'difficile') => souffleDuType(findManeuverById('souffle')!, type, difficulte);
   const frappe = (type?: string, difficulte?: 'difficile', indice = 15, over: Partial<Combatant> = {}) => {
     const e = mk({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 5, jambeG: 0, jambeD: 0 }, ...over }); // BE 3, PA 5
-    applyTriggeredEffects(get, mk({ id: 'a' }), souffle(type, difficulte).effects ?? [], 'onHit', { victim: e, indice, rng: makeRNG(2) });
+    applyTriggeredEffects(get, mk({ id: 'a' }), souffle(type, difficulte).effects ?? [], 'onHit', { victim: e, indice });
     return e;
   };
   const avant = [...breathTypes];
@@ -153,7 +155,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     expect(armourPhysiqueAt(e, 'corps')).toBe(4);
 
     applyTriggeredEffects(get, mk({ id: 'a' }), souffle('ronge-fixture').effects ?? [], 'onHit',
-      { victim: e, indice: 15, rng: makeRNG(2) });
+      { victim: e, indice: 15 });
     expect(cotte.usure).toEqual({ corps: 1 });
     expect(sourceDuTraitA(e, 'corps')?.pa).toBe(1);
     recomputeLoadout(e);

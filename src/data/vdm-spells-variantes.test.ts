@@ -57,8 +57,8 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
       'metal-changeant', 'mur-de-feu', 'sang-de-la-terre', 'serres-d-ambre',
     ]);
     for (const id of CARRIERS) {
-      const v = varianteDeVdm(id);
-      expect(v, id).toHaveLength(1);
+      const v = findSpellById(id)!.variants!;
+      expect(v.flatMap((x) => x.when.rule ?? []), id).toEqual([RULE]);
       expect(v[0].source?.book, id).toBe('vents-de-la-magie');
     }
   });
@@ -68,7 +68,7 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
     const porteur = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
     porteur.variants[0].family = 'mineure'; // `family` n'est pas résolu → le schéma le rejette
     expect(parserSousCatalogue(spellsSchema, [porteur], catalogueDuProcessus()).success).toBe(false);
-    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'mainExigee', 'impactDiffere', 'breathAttack', 'effects']);
+    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'contactALaMain']);
   });
 
   it('chaque variante ne déclare que des champs de la liste blanche', () => {

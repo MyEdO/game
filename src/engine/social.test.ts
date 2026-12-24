@@ -8,7 +8,7 @@ import type { Status } from './money';
 import type { MondeEnLecture } from './factions';
 import { createHero } from './character';
 import { applyOps } from './ops';
-import { desDuTest, deSelonLaPlage, desEnSuite } from './dice.testkit';
+import { deSelonLaPlage, desEnSuite } from './dice.testkit';
 import { conditionCtx, evalCondition } from './flowCore';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -196,7 +196,7 @@ describe('Statut EFFECTIF — le Standing temporaire de Réputation compte penda
     const cond = { kind: 'status' as const, atLeast: { tier: 'argent' as const, standing: 2 } };
     const ctx = () => conditionCtx({ flags: {}, gameTime: 0, party: [h] });
     expect(evalCondition(cond, ctx(), sansOption), 'témoin : Argent 1 de carrière').toBe(false);
-    applyOps(h, [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Réputation', catalogue: sansOption });
+    applyOps(h, [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Réputation', catalogue: sansOption });
     expect(evalCondition(cond, ctx(), sansOption)).toBe(true);
   });
 });
@@ -212,5 +212,26 @@ describe('decalerLeStatut — le Standing qui atteint 0 fait descendre l’Éche
     [S('or', 5), 2, S('or', 7)],
   ])('%o décalé de %i → %o', (statut, delta, attendu) => {
     expect(decalerLeStatut(statut, delta)).toEqual(attendu);
+  });
+});
+
+describe('une identité d’emprunt au Test social : la ligne la plus favorable (LDB 10 l.570)', () => {
+  const crb = catalogueDeTest({ ...documents, coeur: '5e' });
+  const sous = (competence: string, sien: Status, emprunts: Status[], face: Status, cat = sansOption) => {
+    const { mods, modsDR, sources } = modificateursDeStatut(auStatut(sien, cat), { skill: { id: competence as 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, cat, emprunts);
+    return [...mods, ...modsDR, ...sources].map(montantAffiche);
+  };
+  it.each([
+    ['charme', S('bronze', 1), [S('or', 1)], S('argent', 1), ['+10']],
+    ['charme', S('bronze', 1), [S('argent', 1)], S('argent', 1), []],
+    ['charme', S('or', 1), [S('bronze', 1)], S('argent', 1), ['+10']],
+    ['ragot', S('bronze', 1), [S('or', 1), S('argent', 1)], S('argent', 1), []],
+  ] as const)('4e, %s : %o sous %o face à %o', (competence, sien, emprunts, face, attendu) => {
+    expect(sous(competence, sien, [...emprunts], face)).toEqual(attendu);
+  });
+  it('5e : le DR perdu à un ou deux Échelons disparaît sous une identité du même', () => {
+    const face = S('or', 1);
+    expect([[], [S('argent', 1)], [S('or', 1)]].map((emprunts) => sous('charme', S('bronze', 1), emprunts, face, crb).length)).toEqual([1, 1, 0]);
+    expect(modificateursDeStatut(auStatut(S('bronze', 1), crb), { skill: { id: 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, crb, [S('argent', 1)]).modsDR.map((l) => l.dr)).toEqual([-1]);
   });
 });

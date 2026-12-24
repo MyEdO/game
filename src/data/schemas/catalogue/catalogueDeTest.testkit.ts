@@ -63,6 +63,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'flag', default: false, coeur: '5e' },
   { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 11 l.3-100',
     group: 'Combat', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'couvert-silhouette-seuil', label: 'Seuil du couvert par la silhouette', ref: 'LDB 14 l.72-86',
+    group: 'Combat', kind: 'param', default: 5, min: 1, max: 9 },
   { type: 'reglesOptionnelles', id: 'eclairage-seuil-de-vue', label: 'Seuil d’éclairement de la vue', ref: 'LDB 74 l.58',
     group: 'Combat', kind: 'param', default: 0.18, min: 0, max: 1 },
   { type: 'reglesOptionnelles', id: 'eclairage-seuil-pleine-lumiere', label: 'Seuil de pleine lumière', ref: 'CRB 036 l.160',
@@ -125,14 +127,12 @@ const DU_CRB = { book: 'core-rulebook-5e', page: 235 } as const;
 export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'incantation', type: 'regles', label: "Test d'Incantation", desc: 'Incantation de fixture.', source: { book: 'livre-de-base', page: 234 },
     puissanceTotale: 'lance', forceIneluctableExigeLeNi: true, magieMineureSimple: false, composant: { partDuNi: 1 }, malepierreEpuisable: false,
-    armureDuChaosExempte: false, drApresContreSort: 'net', grimoireSurincante: true, influenceCorruptrice: 'unitesA8',
-    testDeContact: { familles: ['mineure', 'arcane', 'chaos'], voies: [{ skill: { id: 'corps-a-corps', spec: 'bagarre' } }] },
+    drApresContreSort: 'net', grimoireSurincante: true, influenceCorruptrice: 'unitesA8',
     niDuGrimoire: [{ ...AU_GRIMOIRE, multiply: 2, scope: { kinds: ['sort'] } }, { ...AU_GRIMOIRE, multiply: 4, scope: { kinds: ['rituel'] } }],
     variants: [
-      { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, armureDuChaosExempte: true, influenceCorruptrice: 'testRate' },
+      { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, influenceCorruptrice: 'testRate' },
       { when: { coeur: '5e' }, source: DU_CRB, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, magieMineureSimple: true, composant: { prixSansNi: 10, partDuNi: 0.5 },
-        malepierreEpuisable: true, armureDuChaosExempte: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: 'tableRelevee',
-        testDeContact: { familles: ['mineure', 'arcane', 'chaos', 'invocation'], voies: [{ skill: { id: 'corps-a-corps', spec: 'bagarre' } }, { skill: { id: 'escamotage' } }] } },
+        malepierreEpuisable: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: 'tableRelevee' },
     ] },
   { id: 'surincantation', type: 'regles', label: 'Surincantation', desc: 'Surincantation de fixture.', source: { book: 'livre-de-base', page: 238 },
     variants: [

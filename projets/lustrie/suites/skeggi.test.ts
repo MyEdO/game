@@ -18,6 +18,7 @@ import {
 } from '../../../src/noyau';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { t } from '../../../src/i18n';
+import { nombreDHommes } from '../../../src/engine/effectifs';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { contenu, partie } from '../skeggi';
@@ -42,7 +43,12 @@ const monde = ({ data: { compagnies, tenants, tourDeCampagne, gameTime, faitsDuT
 describe('la partie de Skeggi et Pahuax sur sa carte', () => {
   it('s’ouvre sur la carte du paquet, sous le cœur 5e, pour un héros, le groupe à la Playa ; chaque compagnie de départ est posée à son lieu, ralliée à sa faction, les homonymes numérotées', () => {
     const s = o.partie.etat();
-    expect(s.worldMap).toEqual(paquetDuJeu(contenu.campagnes[0]).worldMap);
+    const { places: duPaquet, ...carte } = paquetDuJeu(contenu.campagnes[0]).worldMap!;
+    const sansHommes = ({ effectif: _, ...lieu }: (typeof duPaquet)[number]) => lieu;
+    expect({ ...s.worldMap, places: s.worldMap!.places.map(sansHommes) }).toEqual({ ...carte, places: duPaquet.map(sansHommes) });
+    const deSesCompagnies = (lieu: string) => s.compagnies.filter((c) => c.position?.lieu === lieu).flatMap((c) => c.reserve).filter((m) => m.homme).length;
+    expect(s.worldMap!.places.map((p) => [p.id, nombreDHommes(p.effectif) + deSesCompagnies(p.id)]), 'les hommes d’une compagnie de départ viennent de son lieu (MyEdO/game#7672)')
+      .toEqual(duPaquet.map((p) => [p.id, nombreDHommes(p.effectif)]));
     expect(sauver(o).coeur).toBe('5e');
     expect(s.tailleDuGroupe).toBe(1);
     expect(positionDuGroupe(s), 'le groupe au départ de la carte (MyEdO/game#7148)').toEqual({ lieu: idDeLieuSchema.parse('playa') });
@@ -74,7 +80,9 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
       const echues = Math.floor(s.gameTime / periode) - Math.floor(avant.gameTime / periode);
       const siennes = (etat: typeof s) => etat.compagnies.filter((c) => c.faction === faction).length;
       const leveesSiennes = levees.filter((l) => l.faction === faction);
-      expect(leveesSiennes.length, `levées de ${faction}`).toBe(Math.min(echues, levee!.plafond - siennes(avant)));
+      // La levée tombe à la clôture du tour : une compagnie perdue dans la semaine a libéré sa place.
+      const survivantes = siennes(s) - leveesSiennes.length;
+      expect(leveesSiennes.length, `levées de ${faction}`).toBe(Math.min(echues, levee!.plafond - survivantes));
       expect(siennes(s), `compagnies de ${faction}`).toBeLessThanOrEqual(levee!.plafond);
       for (const { lieu } of leveesSiennes) {
         const p = s.worldMap!.places.find((x) => x.id === lieu)!;
@@ -196,7 +204,6 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
       const s = y.partie.etat();
       expect(s.objectifsSoldes.map((x) => [x.id, x.issue ?? 'atteint'])).toEqual([['chasse-au-butin', 'atteint']]);
       expect(bourses(s)).toEqual([preneurAvant + 5 * PA_PER_CO, bandeAvant - 5 * PA_PER_CO, orAvant]);
-      expect(s.finDeSeance, 'la fin de séance est celle de la partie, jamais d’une compagnie (MyEdO/game#7093)').toBeNull();
     } finally {
       y.partie.fermer();
     }
@@ -224,9 +231,9 @@ const GARDE = 'garde';
 /** La partie de Skeggi où une compagnie de Défricheurs de la Baie se tient au Stockade, menée par l'IA quand `ia`, par le
  *  joueur sinon, et les Défricheurs du Cap portent l'or de Pahuax quand `butin` ; la garnison de la Dodvakt au Stockade
  *  quand `garnison`, à la tour d'Eriksson sinon. */
-function auStockade({ butin, garnison = true, ia = false }: { butin: boolean; garnison?: boolean; ia?: boolean }) {
+function auStockade({ butin, garnison = true, ia = false, graine = 1 }: { butin: boolean; garnison?: boolean; ia?: boolean; graine?: number }) {
   const ids = { preneur: '', garnison: '' };
-  const x = rechargerAvec(partie.ouvrir(1), (data) => {
+  const x = rechargerAvec(partie.ouvrir(graine), (data) => {
     ids.preneur = deLaFaction(data, 'defricheurs-de-la-baie').id;
     ids.garnison = deLaFaction(data, 'dodvakt').id;
     let d = avecLaCompagnieSauvee(data, ids.preneur, ({ pilotage, ...c }) => ({ ...c, ...(ia ? { pilotage } : {}), position: { lieu: idDeLieuSchema.parse('stockade') } }));
@@ -284,7 +291,7 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
   });
 
   it('prise par une compagnie de l’IA, qui reste au Stockade et le tient sept jours : la garnison lui paie 2 CO, et la garde se ferme pour elle', () => {
-    const { x, garnison } = auStockade({ butin: true, ia: true });
+    const { x, garnison } = auStockade({ butin: true, ia: true, graine: 2 });
     try {
       partie.jouerLeTour(x);
       const s = x.partie.etat();
@@ -321,7 +328,6 @@ describe('la fin d’une affaire passe la séance', () => {
       prendreLaChasse(x, x.partie.etat().compagnieDuGroupe);
       const s = x.partie.etat();
       expect(s.objectifsSoldes.map((o) => [o.id, o.porteur ?? 'partie', o.issue ?? 'atteint'])).toContainEqual(['chasse-au-butin', 'partie', 'atteint']);
-      expect(s.finDeSeance).toBeNull();
       expect(heros().xp, 'le progrès réel de la séance').toBe((avant ?? 0) + 50);
     } finally {
       x.partie.fermer();

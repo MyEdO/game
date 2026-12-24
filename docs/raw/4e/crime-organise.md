@@ -13,6 +13,7 @@
 - [Organisations criminelles nommées et leur Niveau](#organisations-criminelles-nommées-et-leur-niveau)
 - [Fonder et agrandir un gang (Assemble the Gang, Build Gang)](#fonder-et-agrandir-un-gang-assemble-the-gang-build-gang)
 - [Activités du gang : Organising Crime et Maintain Influence](#activités-du-gang--organising-crime-et-maintain-influence)
+- [Activités criminelles (Criminal Endeavours)](#activités-criminelles-criminal-endeavours)
 - [Événements criminels (table d100)](#événements-criminels-table-d100)
 - [Guerre des gangs (Gang War)](#guerre-des-gangs-gang-war)
 - [Obligations des membres (cotisations, territoire)](#obligations-des-membres-cotisations-territoire)
@@ -26,7 +27,6 @@
 - [Revenus d'un Roublard — les complications par métier (Income Endeavour)](#revenus-dun-roublard--les-complications-par-métier-income-endeavour)
 - [Piller une tombe — le Test et ce qu'on trouve (Graverobbery)](#piller-une-tombe--le-test-et-ce-quon-trouve-graverobbery)
 - [Détourner l'argent d'un employeur (Embezzlers)](#détourner-largent-dun-employeur-embezzlers)
-- [Contrebande — Salzenmund 69, 71](#contrebande--salzenmund-69-71)
 
 ---
 
@@ -317,6 +317,104 @@ Le chapitre IV de DSLF ne dit pas si ses Activités de gang entrent dans ce plaf
 Ambiguïtés : DSLF 059 l.25 annonce *one of the following actions* mais seules deux options suivent (DSLF 059 l.27-33). Les Événements criminels emploient d'autres noms pour ces options, Get Muscle (DSLF 060 l.49) et Get Resource (DSLF 060 l.23), au lieu des titres Call on Muscle et Get Resources (DSLF 059 l.27, l.31).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecrime-organiseactivites-du-gang-organising-crime-et-maintain-influence)
+
+---
+
+## Activités criminelles (Criminal Endeavours)
+
+**Source :** DSLF 040 l.5-37
+
+### Règle
+
+#### Marché noir › Acheter et vendre en secret
+
+**Pour acheter ce qu'aucune boutique ne vend** : un grimoire interdit, une marchandise bannie, des outils de voleur. Test de Marchandage Intermédiaire (+0). Réussi, tes contacts trouvent l'objet, et son prix augmente de deux fois sa valeur. (DSLF 040 l.9, DSLF 040 l.11)
+
+**Pour vendre un objet illégal**, si tu es Receleur ou Entremetteur. Même Test. Réussi, tu en tires la moitié de son prix, et 10 % de plus tous les 2 DR. (DSLF 040 l.11)
+
+#### Argent et réputation › Tripot
+
+**Pas après *Opérations bancaires*.** (DSLF 040 l.17)
+
+1. **Choisis ton jeu et ta mise.** (DSLF 040 l.17)
+2. **Fais un Test de Pari Difficile (−20).** (DSLF 040 l.17)
+
+- **Réussi** : tu reprends ta mise, plus une fois la mise par DR. (DSLF 040 l.19)
+- **Raté** : tu la perds, et tu dois à la maison une fois la mise par DR sous zéro. (DSLF 040 l.19)
+
+#### Se renseigner et agir › Fausse identité
+
+1. **Choisis qui tu veux être.** Si son Statut dépasse le tien, paie tout l'argent de tes *Revenus* pour chaque niveau d'écart. (DSLF 040 l.29)
+2. **Fais un Test de Divertissement (Interprétation) Complexe (−10).** Bien plus dur pour une personne célèbre, comme l'Empereur. (DSLF 040 l.29, DSLF 040 l.31)
+
+**Réussi**, pendant la prochaine aventure : (DSLF 040 l.29)
+
+- **+2 DR** à tes Tests de Charme et de Représentation sous cette identité. (DSLF 040 l.29)
+- **Le Talent *Identité secrète***, si l'aventure se passe dans la même région. (DSLF 040 l.29)
+
+#### Se renseigner et agir › Lancer une rumeur
+
+**Pour faire monter ou baisser le Statut de quelqu'un.** Choisis la rumeur, puis fais un Test de Charme Difficile (−20). (DSLF 040 l.37)
+
+- **Réussi** : son Statut monte ou baisse d'un niveau pendant une semaine. Tu ajoutes un détail à la rumeur tous les 2 DR. (DSLF 040 l.37)
+- **À −2 DR ou pire** : les gens croient le contraire, et son Statut bouge dans l'autre sens. (DSLF 040 l.37)
+
+**À −4 DR ou pire**, tu passes aussi pour une commère. (DSLF 040 l.37) <!-- 4e -->
+
+**À −3 DR ou pire**, tu passes aussi pour une commère. (DSLF 040 l.37) <!-- 5e -->
+
+### Preuves
+
+Quatre Activités d'entre deux aventures, ouvertes à tout Personnage (DSLF 040 l.5). Les lectures ci-dessous sont retenues au plus juste (#7628), révisables.
+
+**Marché noir (Black Market)** — Marchandage Intermédiaire (+0).
+
+> « On a success, their contacts find the item for them with its price increased by twice its usual value. » — DSLF 040 l.11
+
+> « Alternatively, Fences and Bawds may use this Endeavour to sell illicit items, making a **Challenging (+0) Haggle** Test to sell something for half the item's standard value. This is increased by 10% for every additional 2 SL. » — DSLF 040 l.11
+
+- Achat : *increased by twice* se lit « augmenté du double », donc trois fois le prix, dû seulement si l'objet est trouvé. Les objets offerts sont ceux qu'aucun marchand ne tient en stock.
+- Vente : réservée aux Carrières de receleur et d'entremetteur ; les 10 % sont des points de la valeur de l'objet, par tranche entière de 2 DR.
+
+**Tripot (Gambling Den)** — Pari Difficile (-20), sur une mise choisie.
+
+> « This Endeavour cannot be carried out after the Banking Endeavour. » — DSLF 040 l.17
+
+> « On a success, the character earns back their stake plus the same amount for each +SL. If they fail they lose the stake, and owe the house a debt equal to the stake for every -SL. » — DSLF 040 l.19
+
+- La mise est versée d'avance. La dette se paie aussitôt sur la bourse ; le livre ne dit pas comment se règle le reste, qui demeure dû et se réclame à la fin de chaque interlude (valeur maison).
+- L'interdit vaut pour toute Opération bancaire de l'interlude en cours.
+
+**Identité d'emprunt (Plant Identities)** — Divertissement (Comédie) Complexe (-10).
+
+> « If their chosen identity is of a higher Status than their own, they must spend money equal to their entire *Income* Endeavour per Status level. » — DSLF 040 l.29
+
+> « Should they succeed, any Charm and Performance Tests made as their chosen identity in their next adventure benefit from +2 SL. In addition, any Character who would not normally have the *Secret Identity* Talent counts as having it for their next adventure provided that adventure takes place in the same region as the one in which they established their false identity. » — DSLF 040 l.29
+
+- *Per Status level* se lit par Standing : le maximum des Revenus du Personnage pour chaque Standing qui sépare son Statut de celui de l'identité (cinq par Échelon, LDB 08 l.9).
+- Sous le Talent, le Personnage compte aux Tests sociaux le Statut de l'identité quand il vaut mieux que le sien (LDB 10 l.564-570). Qui a le Talent en propre garde ses identités dans toute région, et prête à chaque Niveau du Talent le Statut d'une Carrière choisie, au Niveau qu'il tient dans la sienne : le livre ne dit pas lequel (valeur maison). L'identité d'une personne célèbre, plus difficile au gré du MJ, n'est pas offerte.
+
+**Campagne de rumeurs (Whisper Campaign)** — Charme Difficile (-20).
+
+> « On a success, the rumour spreads through the town, raising or lowering a target's Status by one level for a week. » — DSLF 040 l.37
+
+> « However, for each -2 SL the Test is failed by, people assume the opposite of whatever the rumours suggest, meaning if a Character tries to lower someone's Status, it is raised instead. On an Impressive Failure or worse, the Character gains a reputation for spreading gossip. » — DSLF 040 l.37
+
+- *One level* se lit d'un Standing. Le livre compte la semaine depuis la rumeur ; elle se compte ici depuis le début de l'aventure suivante, seul temps où un Statut se lit (valeur maison).
+- Chaque tranche de 2 DR négatifs produit un Standing d'effet inverse. La réputation de colporteur n'est pas chiffrée : -10 en Charme et en Ragot pendant l'aventure suivante, à -4 DR ou pire (valeur maison).
+- Les cibles sont les Personnages de l'interlude : aucun PNJ nommé ne porte un Statut qu'un Test lirait. Les détails ajoutés par 2 DR de réussite sont narratifs.
+
+> « A Black Market provides items that might otherwise raise suspicion, such as grimoires of Necromantic magic, or casks of Bretonnian brandy, recently banned from import to the Reikland. Rogues can buy the tools of their trade, and items impossible to find elsewhere. » — DSLF 040 l.9
+
+> « Whether it's an exclusive card table running competition games of Find the Empress, a vicious fight between a terrier and a giant rar, or a back-alley dice tourney, gambling dens carry the promise of thrills and the possibility of riches. Or broken fingers. Do you feel lucky? » — DSLF 040 l.15
+
+> « Whether attempting to get close to a mark, or lay low when a job goes south, criminals know the value of a false identity. While a quick change of clothes may serve in some situations, an alter ego is made more convincing the more time is spent developing them. Charlatans take pride in constructing whole lives for their false personas, going so far as to start businesses or raise families as their other selves. Every layer sells the deception. » — DSLF 040 l.27
+
+> « If the identity is that of a famous individual, such as Emperor Karl Franz or the playwright Detlef Sierck, the GM should increase the difficulty of the Entertain (Acting) Test significantly. » — DSLF 040 l.31
+
+> « Whether a member of high society or the lowliest thief, the wrong word in the right ear can make or break a reputation. A Thief wishing a rival to come under suspicion may share news of a recent break-in. A Charlatan, hoping to make a mark reliant upon them, might whisper a few rumours about their fellow's recent run of ill luck. Whatever the reason, disinformation is power. » — DSLF 040 l.35
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecrime-organiseactivites-criminelles-criminal-endeavours)
 
 ---
 
@@ -1428,190 +1526,3 @@ Défauts du texte : le titre du profil dit SMUGGLER KING (DSLF 063 l.13), le tit
 | 10 | Luxuries | 1+SL Crowns | 55 | DSLF 039 l.53 |
 
 ---
-
-## Contrebande — Salzenmund 69, 71
-
-**Source :** Salzenmund 69 l.33, Salzenmund 69 l.37-44, Salzenmund 71 l.9, Salzenmund 71 l.13, Salzenmund 71 l.17, Salzenmund 71 l.25-30, Salzenmund 71 l.34-43, Salzenmund 71 l.53-59, Salzenmund 71 l.63, Salzenmund 71 l.69, Salzenmund 71 l.73-81, Salzenmund 71 l.85-96, Salzenmund 71 l.100, Salzenmund 71 l.102-113
-
-### Règle
-
-#### Faire de la contrebande › Trouver une cargaison
-
-**Demande autour de toi**, avec des Tests de Ragot, ou reçois l'offre d'un fournisseur. Lance 1d100 : quelqu'un a quelque chose à vendre si tu fais au plus (Taille + Richesse) × 10, ou × 10 + 20 dans un lieu de « Commerce ». (Salzenmund 71 l.13, Salzenmund 71 l.43)
-
-| Lieu | Habitants | Taille |
-|---|---|---|
-| Village | jusqu'à 200 | 1 |
-| Petite ville | jusqu'à 1 500 | 2 |
-| Ville | jusqu'à 10 000 | 3 |
-| Grande ville | plus de 10 000 | 4 |
-
-(Salzenmund 71 l.25-30)
-
-**Richesse** : Misérable 0, Pauvre 1, Moyen 2, Animé 3, Prospère 4, Florissant 5. (Salzenmund 71 l.34-41)
-
-#### Faire de la contrebande › Ce qu'on te propose
-
-| 1d100 | Marchandise | Tu paies |
-|---|---|---|
-| 01–60 | **Taxée, ordinaire.** Étoffe, laine, vivres secs, minerai | 50 % |
-| 61–85 | **Taxée, de luxe.** Bonne eau-de-vie, bon vin, beau tissu, soie, œuvres d'art | 60 % |
-| 86–95 | **Interdite, ordinaire.** N'importe quel objet interdit | 70 % |
-| 96–99 | **Interdite, spéciale.** Poudre, armes, objet unique volé, écrits hérétiques, objet magique | 80 % |
-| 00 | **Trahison !** Nécromancie, démons, Chaos, ou ce qui menace un Électeur | 90 % |
-
-(Salzenmund 71 l.73-79)
-
-- **Le prix de base** est celui de la liste. Le MJ fixe celui des marchandises spéciales et de trahison. (Salzenmund 71 l.81)
-- **Marchander** : Test opposé de Marchandage Intermédiaire (+0). Réussi, 10 % de moins encore. Raté, le vendeur ne bouge plus. Pas pour la trahison, qui se joue. (Salzenmund 71 l.81)
-
-#### Faire de la contrebande › Vendre
-
-**Le plus sûr** : avoir l'acheteur et le prix avant d'acheter. Un Test opposé de Marchandage Intermédiaire (+0) peut l'améliorer. (Salzenmund 71 l.55)
-
-**Sinon, cherche un acheteur** là où tu passes, avec le même jet que pour trouver une cargaison. Annonce ton prix, puis fais un Test opposé de Marchandage Intermédiaire (+0) : (Salzenmund 71 l.57, Salzenmund 71 l.59)
-
-| Test | Il paie, par rapport à ton achat | Avec *Négociateur* |
-|---|---|---|
-| Réussi | 10 % de plus | 20 % de plus |
-| Raté | 20 % de moins | 10 % de moins |
-
-(Salzenmund 71 l.59)
-
-**Avant, tu peux faire du charme.** Test de Charme Intermédiaire (+0) : +1 DR réussi, −1 DR raté. (Salzenmund 71 l.59)
-
-#### Faire de la contrebande › Acheter le silence d'un garde
-
-**Test de Subornation**, jamais plus facile qu'Intermédiaire (+0) : (Salzenmund 69 l.33)
-
-| Cargaison | Test |
-|---|---|
-| Taxée et courante : laine, cuir, bière, papier | Intermédiaire (+0) |
-| De luxe : vin fin, soie, parfum | Complexe (−10) |
-| Interdite : armes, armures, drogues | Difficile (−20) |
-| Trahison ou hérésie : malepierre, livres interdits | Très Difficile (−30) |
-
-(Salzenmund 69 l.37-42)
-
-#### Faire de la contrebande › Entre deux aventures
-
-**Sans jouer chaque cargaison**, fais l'Activité *Revenus*. Un contrebandier tire alors aussi un événement de contrebande, en plus de ses autres événements. (Salzenmund 71 l.63, Salzenmund 71 l.69)
-
-| 1d10 | Événement |
-|---|---|
-| 1 | **Dénoncé !** Test de Discrétion Difficile (−20), ou tu ne gagnes rien |
-| 2 | **Vendeur aux abois.** Moitié de gains en plus. Pourquoi est-il si pressé ? |
-| 3 | **Au voleur !** Test de Perception Difficile (−20), ou on te vole tout et tu ne gagnes rien |
-| 4 | **Marché saturé.** Moitié de gains en moins |
-| 5 | **Trouvaille.** 1d10 CO de plus, cachées dans la marchandise |
-| 6 | **Nouveaux associés.** Gains doublés. Test de Charme Complexe (−10), ou un chef de bande en prend 60 % |
-| 7 | **Il me le faut !** Test de Marchandage Accessible (+20) : gains doublés, ou triplés avec *Négociateur* |
-| 8 | **Entourloupe.** Test d'Évaluation Difficile (−20), ou c'était du faux ou du gâté, et tu ne gagnes rien |
-| 9 | **Jour de marché.** Lance tes gains deux fois et garde le meilleur |
-| 10 | **Corruption.** Tu ne gagnes rien. Paie 1d10 pistoles, ou plus de *Revenus* avant d'avoir changé de ville |
-
-(Salzenmund 71 l.85-96)
-
-#### Faire de la contrebande › Une rumeur
-
-**Dans un marché ou une taverne**, un Test de Ragot Complexe (−10) réussi donne un tirage. Le MJ ne dit pas ce que la rumeur cache. (Salzenmund 71 l.100)
-
-| 1d10 | On raconte | C'est |
-|---|---|---|
-| 1 | Une taxe de plus sur les garde-manger des tavernes | Vivres importés, bon vin, eau-de-vie |
-| 2 | On s'arrache les objets finis à Middenheim | Objets de luxe |
-| 3 | Des mineurs font grève dans les Collines d'argent | Ils veulent des armes et offrent de l'argent |
-| 4 | Une reine des contrebandiers a le butin d'un naufrage sur les bras | Objets de luxe |
-| 5 | On enrage de ne plus pouvoir couper le bois de Laurelorn | Armes |
-| 6 | Un mineur a trouvé un filon étrange. Ses cheveux ont blanchi | Objets très anciens |
-| 7 | Des marchandises bloquées par les taxes, des acheteurs qui s'impatientent | Objets courants ou de luxe |
-| 8 | Un Sorcier de Jade paie pour qu'on lui rapporte quelque chose de Laurelorn | Ingrédients de sort interdits |
-| 9 | Les étudiants de Middenheim font la fête plus que d'habitude | Alcools importés, drogues, liqueur de rêves |
-| 10 | Encore une taxe sur les œufs de cane de Marienburg | Mets rares |
-
-(Salzenmund 71 l.102-113)
-
-### Preuves
-
-> « Corruption is a fact of life in the Empire, and sometimes the smuggler's best friend is the watchman with an outstretched palm and mouths to feed at home. In a tight spot, the Bribery Skill (**WFRP**, page 120) is an essential survival tool. As it stands, the Skill suggests the GM adjust the Test to reflect the target's honesty and the risk involved. The table below can help guide your judgement for Bribery tests, based on the item smuggled and keeping in mind relevant Skills and Talents. Barring special circumstances, it is never easier than a **Challenging (+0)** difficulty to convince the authorities to just keep quiet and look the other way. » — Salzenmund 69 l.33
-
-| Difficulty | Modifier | Types of Item | Salzenmund 69 l.37 |
-|---|---|---|---|
-| Challenging | 0 | Taxed common items such as wool or cloth, leather goods, beer, paper | Salzenmund 69 l.39 |
-| Difficult | –10 | Luxury items such as fine wines or liquors, high quality cloth or silks, perfumes, fancy feathers | Salzenmund 69 l.40 |
-| Hard | –20 | Banned normal items such as weapons, armour, or intoxicants | Salzenmund 69 l.41 |
-| Very Hard | –30 | Treasonous or heretical items, such as anti-Sigmarite tracts, necromantic ingredients, warpstone, or forbidden tomes | Salzenmund 69 l.42 |
-
-> « If caught, the smuggler faces the long arm of the law. » — Salzenmund 69 l.44
-
-> « At its heart, smuggling is just another form of business, operating on many of the same principles: buy low, sell high, keep costs down, but with an added proviso — *'Don't get caught.'* The Trade rules (**Death on the Reik Companion**, page 70) provide Merchants and other Characters means to find, buy, and sell goods legally. In this section, we provide guidelines to adapt those rules to smuggling and a Smugglers campaign, as well as what to do if you wish to handle matters more abstractly. While the guidelines are focused on Nordland, GMs can use them in any part of the Empire. » — Salzenmund 71 l.9
-
-> « The ways a Smuggler finds a cargo to smuggle is similar to how a Merchant obtains goods to sell. Either something arrives from a known supplier, perhaps another Smuggler; someone looking to sell something contacts the Smuggler with an offer; or the Smuggler goes out looking for goods to sell, quietly asking around or chasing down rumours via **Gossip** Tests. While the first two are more likely part of an ongoing campaign, the last fits well with Characters who travel from place to place, and can serve to introduce the next adventure. » — Salzenmund 71 l.13
-
-> « To determine if there is anything available to smuggle in the first place, consult the **Gazetteer of Nordland** on page 112 and note the Community Size and Wealth entries. » — Salzenmund 71 l.17
-
-| Settlement Type | Population Size | Rating | Salzenmund 71 l.25 |
-|---|---|---|---|
-| Village | 1–200 | 1 | Salzenmund 71 l.27 |
-| Small Town | 201–1,500 | 2 | Salzenmund 71 l.28 |
-| Town | 1,501–10,000 | 3 | Salzenmund 71 l.29 |
-| City | More than 10,000 | 4 | Salzenmund 71 l.30 |
-
-| Wealth | Rating | Salzenmund 71 l.34 |
-|---|---|---|
-| Squalid | 0 | Salzenmund 71 l.36 |
-| Poor | 1 | Salzenmund 71 l.37 |
-| Average | 2 | Salzenmund 71 l.38 |
-| Bustling | 3 | Salzenmund 71 l.39 |
-| Prosperous | 4 | Salzenmund 71 l.40 |
-| Wealthy | 5 | Salzenmund 71 l.41 |
-
-> « Add the Size and Wealth ratings together, then multiply that by 10 to find the chance that a particular location has contraband. If the town has 'Trade' listed under the 'Produces' column, add 20% to the chance to reflect the greater likelihood of something being available. For example, Beeckerhoven is a Small Town (Size 2) with a Bustling economy (Wealth 3), giving a base 50% chance of there being something to smuggle. With 'Trade' also listed under 'Produces', add a further 20% for a total of 70%. On a roll of 01–70, our Smuggler finds someone willing to sell something 'under the table'. The question is, what? » — Salzenmund 71 l.43
-
-> « Having found something to smuggle, the Smuggler then must deliver it — hopefully for a profit! Unlike the travelling Merchant, Smugglers don't often buy a cargo without first knowing who is going to buy it and how much they'll pay. The business is too risky already. A Character operating like this can attempt an opposed **Challenging (+0) Haggle** Test to get a better deal from the buyer — *'You want your Dream Wine? Price has gone up. A schilling just doesn't buy what it used to.'* » — Salzenmund 71 l.55
-
-> « More freewheeling Smuggler Characters may try the riskier path, however, travelling from place to place with contraband, hoping to make a sale. To find a buyer, follow the same process as above, adding the Size and Wealth ratings and multiplying by 10 — adding 20 if a Trade town — to obtain the chance of finding a buyer. The Character sets their own sale price. If the Gamemaster thinks it within reason — don't forget the buyer's Evaluate Skill, if present! — then the bargaining begins. » — Salzenmund 71 l.57
-
-> « If the Character is successful with an **Opposed Challenging (+0) Haggle** Test, the buyer's top offer is 10% over what the Character paid, 20% if the Character has the *Dealmaker* Talent. If the Character loses the Test, the buyer offers 20% less than what was paid, 10% if the Character has *Dealmaker*. A Character may improve their result by 1 SL on a successful **Challenging (+0) Charm** Test but suffers –1 SL on a failure. » — Salzenmund 71 l.59
-
-> « If you'd rather just get on with the game, use the *Income* Endeavour (WFRP, page 198) and the Earning rules (WFRP, page 52) to represent an average income. » — Salzenmund 71 l.63
-
-> « During a period of downtime, any Smuggler Character who wishes to make an *Income* Endeavour should also roll on the Smuggling Events Table in addition to any other events that occur during that period. As with the *Income* Endeavour in general, questions raised in Smuggling Events are intended for flavour rather than serious consequences, though the GM may well like to elaborate on any interesting situations in subsequent adventures. » — Salzenmund 71 l.69
-
-| d100 Roll | Type Available | Cost Modifier | Notes | Salzenmund 71 l.73 |
-|---|---|---|---|---|
-| 01–60 | Taxed, Ordinary | 50% | Everyday trade items such as cloth, wool, dried foods, metal ores | Salzenmund 71 l.75 |
-| 61–85 | Taxed, Luxury | 60% | Luxury goods such as fine brandy, good wine, quality cloth, silks, and fine artworks | Salzenmund 71 l.76 |
-| 86–95 | Banned, Ordinary | 70% | Any ordinary or luxury item that is banned | Salzenmund 71 l.77 |
-| 96–99 | Banned, Special | 80% | Suppressed dangerous items, such as gunpowder or weapons, stolen unique luxury items, heretical tracts, or magic items | Salzenmund 71 l.78 |
-| 00 | Treason! | 90% | Anything to do with necromancy, daemonology, or Chaos, or anything that might jeopardise the safety or rule of an Elector | Salzenmund 71 l.79 |
-
-> « Items that are Taxed Ordinary, Taxed Luxury, and Banned Ordinary sell for their list price in the Consumers' Guide (**WFRP**, page 288). The Cost Modifier represents the average price after discount on an item, based on tax rates and legal status. This is what the average Smuggler would expect to pay — the greater the risk, the greater the discount. Items under Banned Special and Treason! should have their price set by the Gamemaster. Regardless, this is the starting point for bargaining. A Character can try an opposed **Challenging (+0) Haggle** Test to obtain an additional 10% off, except for Treason! items. GMs should make bargaining for these a matter of roleplaying. Failure, however, means the seller stands firm. » — Salzenmund 71 l.81
-
-| d10 Roll | Event | Salzenmund 71 l.85 |
-|---|---|---|
-| 1 | **Ratted Out!** Someone — a competitor, enemy, or even an upstanding citizen — has snitched on you to the law. The heat is on. Make a **Hard (–20) Stealth** Test. If you fail, you earn nothing from the *Income* Endeavour. | Salzenmund 71 l.87 |
-| 2 | **Desperate Seller.** Someone is willing to let contraband go for a steal, meaning more profit for you. When determining income you may make 50% extra. But what is the item and why is the seller so anxious? | Salzenmund 71 l.88 |
-| 3 | **Help! The Watch!** While stopping to eat or sleep, someone finds your goods and steals them. To whom does a crook turn? Unless you pass a **Hard (–20) Perception** Test you earn nothing from this Endeavour. | Salzenmund 71 l.89 |
-| 4 | **Flooded Market.** You arrive in town only to find someone has beaten you to market. Nobody wants what you’re selling. When determining income you may make 50% less. | Salzenmund 71 l.90 |
-| 5 | **Lucky Find.** You thought it was ordinary contraband but hidden inside you find something someone would pay a lot for. But where did it come from, and what if you’re caught? Earn d10 GC on top of your normal income. | Salzenmund 71 l.91 |
-| 6 | **New Partners.** Your business is successful. Too successful. People have noticed. Earn double the normal amount, but unless you pass a **Difficult (–10) Charm** Test the local crime boss wants a 60% cut as your ‘employer’. | Salzenmund 71 l.92 |
-| 7 | **It Must Be Mine!** The buyer wants what you have and is willing to pay. If you pass an **Average (+20) Haggle** Test you double the amount earned. Triple it if you have the *Dealmaker* Talent. | Salzenmund 71 l.93 |
-| 8 | **Switcheroo.** This isn't what you paid for. You've been sold worthless fakes or spoiled goods. Unless you pass a **Hard (–20) Evaluate** Test you earn nothing from this Endeavour. | Salzenmund 71 l.94 |
-| 9 | **Market Day.** You have several buyers and can take the best offer. Roll Earnings twice and take the highest. | Salzenmund 71 l.95 |
-| 10 | **Corruption.** Not only does the Watch take your bribe, but your goods, too. You earn nothing from this Endeavour. Furthermore, unless you pay d10 shillings in bribes, you will be unable to take the *Income* Endeavour again unless you move to another town or city. | Salzenmund 71 l.96 |
-
-> « The enterprising Smuggler always has their ear to the ground, looking for the next lead to a hot cargo or eager buyer … or a setup. The following table provides leads you can give your Characters. Whenever a Character is in a suitable location, such as a bustling market or a lively tavern, they may make a **Difficult (–10) Gossip** Test. If the Test is successful they may roll once on the table. While each rumour hints at the contraband, you decide what it really is — but don't tell the Characters. Let them guess. The table is geared for Nordland, but with a few appropriate changes can be used anywhere in the Empire. » — Salzenmund 71 l.100
-
-| d10 | Rumour | Contraband | Salzenmund 71 l.102 |
-|---|---|---|---|
-| 1 | They upped the pantry tax on Salzenmund taverns! How am I supposed to make ends meet? | Imported foods, fine wine and brandy | Salzenmund 71 l.104 |
-| 2 | Big demand for finished goods in Middenheim. The Silversmiths’ Guild can’t keep up with it. | Luxury items | Salzenmund 71 l.105 |
-| 3 | Heard there’s a strike in the Silver Hills. No, not that kind! Miners refusin’ to work! | Wanted: Weapons, armour. Offering: Silver. | Salzenmund 71 l.106 |
-| 4 | Up in Hargendorf the Smuggler Queen got stuck with a load that wreckers took off a van Haagen ship. Sellin’ at a markdown. | Luxury items | Salzenmund 71 l.107 |
-| 5 | Folks along the Demst are ticked off that they can’t take more wood from Laurelorn. Tempers are getting hot. | Weapons | Salzenmund 71 l.108 |
-| 6 | Some miner near Oldenlitz hit a crazy strike. Everyone’s talkin’ about it, but no one knows what it is. They say his hair turned white, though. | Ancient artefacts | Salzenmund 71 l.109 |
-| 7 | Goods are held up in Beeckerhoven ‘cause of export taxes, and the Altdorf buyers are getting antsy. | Ordinary or luxury items | Salzenmund 71 l.110 |
-| 8 | I hear there’s a guy near Salkalten, a Jade Wizard, who’ll pay for something to be brought from Laurelorn. But I don’t need my neck stretched. | Forbidden sorcerous ingredients | Salzenmund 71 l.111 |
-| 9 | Friend in Middenheim says students are partying more than usual. | Imported liquors, weirdroot, Moonflower, Dreamwine | Salzenmund 71 l.112 |
-| 10 | Don’t that beat all? Another tax on Marienburg canal duck eggs! Are they trying to strangle the trade? | Rare foodstuffs | Salzenmund 71 l.113 |

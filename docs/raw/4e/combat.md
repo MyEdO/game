@@ -37,6 +37,7 @@
 - [Dégâts d'arme (détérioration et réparation)](#dégâts-darme-détérioration-et-réparation)
 - [Atouts et Défauts d'arme](#atouts-et-défauts-darme)
 - [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation)
+- [Armures d'Archives III (ADE3 22-27)](#armures-darchives-iii-ade3-22-27)
 - [Localisation des créatures non humaines](#localisation-des-créatures-non-humaines)
 - [Schéma de profil et Traits standard de créature](#schéma-de-profil-et-traits-standard-de-créature)
 - [Traits d'attaque naturelle des créatures](#traits-dattaque-naturelle-des-créatures)
@@ -48,7 +49,7 @@
 - [Trait Nuée](#trait-nuée)
 - [AA : système alternatif de Blessures et Critiques](#aa--système-alternatif-de-blessures-et-critiques)
 - [AA : État Hémorragique et nouveaux Atouts/Défauts](#aa--état-hémorragique-et-nouveaux-atoutsdéfauts)
-- [Armures et boucliers des suppléments (ADE3, AA)](#armures-et-boucliers-des-suppléments-ade3-aa)
+- [Bouclier et pavois (AA)](#bouclier-et-pavois-aa)
 - [AA : armes de mêlée — tables et règles spéciales](#aa--armes-de-mêlée--tables-et-règles-spéciales)
 - [AA : armes à poudre à canon et munitions — tables](#aa--armes-à-poudre-à-canon-et-munitions--tables)
 - [AA : Combat Monté étendu et dressage](#aa--combat-monté-étendu-et-dressage)
@@ -67,7 +68,6 @@
 - MDG : Collisions, Indice de Collision et béliers
 - MDG : Artillerie navale — pièces, portées, recharge et munitions
 - MDG : nouveaux Atouts et Défauts d'arme (Arme d'équipe, Tir de zone)
-- [Combat souterrain — LSS 38](#combat-souterrain--lss-38)
 - [Se battre en char — SWC 05](#se-battre-en-char--swc-05)
 - [Artillerie naine — DPG 27](#artillerie-naine--dpg-27)
 - [Tank à vapeur — EW 16 à 20](#tank-à-vapeur--ew-16-à-20)
@@ -678,7 +678,7 @@ Procédure exacte :
 
 **Les quatre Tableaux des Critiques du Livre de base** (en-tête commun `Lancer | Description | PB | Effets supplémentaires`, de `01-10` à `00`) — le moteur lit les tables de `criticals.json` par `src/data/schemas/catalogue/criticals.ts`. L'approche alternative d'*Aux Armes* a ses propres tables (§ 6 ci-dessous).
 
-#### Tableau des Critiques — À la Tête (`LDB 18 l.56-80`)
+#### Tableau des Critiques — À la Tête (`LDB 18 l.57-80`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -703,7 +703,7 @@ Procédure exacte :
 | 97-99 | Mâchoire mutilée | 5 | 4 États *Hémorragique* + 3 États *Sonné* ; Test *Résistance Très Difficile (−30)* ou *Inconscient* ; Traumatisme **Fracture (Majeure)** ; perdez la langue + 1d10 dents — **Amputation (Difficile)**. |
 | 00 | Décapitation | Mort | Tête tranchée (atterrit à 1d3 m, voir *Dispersion*) ; mort sur le coup. |
 
-#### Tableau des Critiques — au Bras (`LDB 18 l.81-135`)
+#### Tableau des Critiques — au Bras (`LDB 18 l.103-126`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -728,7 +728,7 @@ Procédure exacte :
 | 97-99 | Tendons coupés | 5 | Bras inutilisable — **Amputation (Très Difficile)** ; 3 *Hémorragique* + 1 *À Terre* + 1 *Sonné* ; Test *Résistance Difficile (−20)* ou *Inconscient*. |
 | 00 | Démembrement brutal | Mort | Bras coupé (le sang gicle à 1d3 m, voir *Dispersion*), le coup termine sa course dans la poitrine. |
 
-#### Tableau des Critiques — au Corps / Torse (`LDB 18 l.136-150`)
+#### Tableau des Critiques — au Corps / Torse (`LDB 18 l.128-153`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -753,7 +753,7 @@ Procédure exacte :
 | 97-99 | Hémorragie interne | 5 | 1 État *Hémorragique* (retiré uniquement par *Chirurgie*) ; **Infection Sanguine** (voir *Maladie et Infection*). |
 | 00 | Éventré | Mort | Coupé en deux ; tout Personnage à moins de 2 m est couvert de sang. |
 
-#### Tableau des Critiques — à la Jambe (`LDB 18 l.151-187`)
+#### Tableau des Critiques — à la Jambe (`LDB 18 l.155-183`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -1976,7 +1976,7 @@ Le livre ne fixe aucune règle générale du déplacement sous un plafond plus b
 
 > « Pendant votre tour, votre Mouvement ne peut être utilisé que pour vous relever ou encore ramper de la moitié de votre Mouvement en mètres (Note : s'il ne vous reste plus aucune Blessure, vous ne pouvez que ramper). Vous subissez une pénalité de -20 à tout Test qui implique un déplacement quelconque, et tout adversaire qui tente de vous attaquer en Combat au Corps à corps gagne un bonus de +20 pour vous toucher. » — `LDB 16 l.35`
 
-> « La réussite d'un Test de **Perception Intermédiaire (+0)** permet de discerner au sol une gigantesque empreinte similaire à celle d'un rat et allant dans les deux sens. Les aventuriers qui mesurent plus d'1 m 20 et qui empruntent le tunnel doivent ramper ou avancer le dos courbé, ce qui leur donne un malus de -20 sur tous les Tests qui requièrent de l'agilité, y compris se battre. Après environ 10 mètres, le tunnel débouche sur une fissure naturelle dans la roche. » — `MSR 09 l.1396` (malus de Test sous plafond bas : #5848)
+> « La réussite d'un Test de **Perception Intermédiaire (+0)** permet de discerner au sol une gigantesque empreinte similaire à celle d'un rat et allant dans les deux sens. Les aventuriers qui mesurent plus d'1 m 20 et qui empruntent le tunnel doivent ramper ou avancer le dos courbé, ce qui leur donne un malus de -20 sur tous les Tests qui requièrent de l'agilité, y compris se battre. Après environ 10 mètres, le tunnel débouche sur une fissure naturelle dans la roche. » — `MSR 09 l.1396`
 
 > « Le couloir est assez bas de plafond (environ 1,80 m), et les Personnages de grande taille doivent baisser la tête pour ne pas se cogner. Le sol est recouvert d'une fine couche de boue glissante : si les Personnages veulent aller plus vite que leur vitesse de marche normale, ils devront faire un Test d'**Athlétisme Accessible (+20)** pour ne pas tomber. » — `PDTC 63 l.27`
 
@@ -3044,7 +3044,7 @@ ADE II fournit, en plus de la taxonomie d'Atouts ordinaires, un **tableau d100 d
 | **De crocs et de griffes** (73–75) | « Les créatures avec le Trait de créature **Bestial** reconnaissent une part d'elles-mêmes dans cette arme. Elles doivent réussir un Test de **Force Mentale Complexe (–10)** avant d'attaquer l'utilisateur. » |
 | **Du bannissement le plus profond** (76–78) | « Cette arme dégage des énergies qui **repoussent les démons et les morts-vivants éthérés**. L'utilisateur compte toujours comme ayant **trois points d'Avantage supplémentaires** lors de la détermination des effets du **Trait Instable**. » |
 | **De mort languissante** (82–84) | « Toutes les Blessures infligées par cette arme sont des ***Blessures Purulentes*** (WFJDR, page 186). » |
-| **De féau** (88–90) | « Si elle inflige des Dégâts à un **type de créature précis**, le **nombre de Blessures est doublé**. Effectuez un lancer sur le *Tableau Créature aléatoire* (voir page 55) pour déterminer la créature affectée. » |
+| **De fléau** (88–90) | « Si elle inflige des Dégâts à un **type de créature précis**, le **nombre de Blessures est doublé**. Effectuez un lancer sur le *Tableau Créature aléatoire* (voir page 55) pour déterminer la créature affectée. » |
 | **De coupure infinie** (91–92) | « Si un coup de cette arme inflige des Dégâts, la victime reçoit **deux Blessures supplémentaires**. » |
 | **De blessure grave** (95–96) | « Lorsque l'utilisateur effectue un lancer sur le *Tableau des Blessures Critiques* (WFJDR, page 174), il peut **inverser les chiffres du résultat** et appliquer le plus dévastateur. » |
 | **Lame du givre** (99) | « Si un coup inflige des Dégâts, le nombre de points de Blessures est **doublé et quatre points de Blessures supplémentaires** sont appliqués. Il n'existe aucune méthode pour fabriquer des armes à distance qui confèrent un tel effet à leurs munitions. Si vous obtenez ce résultat pour une arme à distance, il représente **1d10 munitions** imprégnées de la capacité ci-dessus. Si vous avez déjà obtenu *Arme légendaire* pour une arme à distance, ignorez ce résultat. » |
@@ -3249,7 +3249,7 @@ Les Armures sont généralement endommagées de **deux** façons :
 1. **Une capacité spéciale se déclenche**, telle qu'un Sort ou un Talent, endommageant une pièce d'armure.
 2. **Une Blessure Critique est déviée** (cf. Déviation Critique ci-dessous).
 
-> Note de recoupement : l'Atout d'arme **Taille** (LDB 62/63 l.7-8) endommage aussi l'armure — *« Si vous touchez un adversaire, vous Endommagez de 1 Point une pièce d'armure ou un Bouclier frappé tout en blessant la cible. »*
+> Note de recoupement : l'Atout d'arme **Taille** (LDB 62 l.307) endommage aussi l'armure — *« Si vous touchez un adversaire, vous Endommagez de 1 Point une pièce d'armure ou un Bouclier frappé tout en blessant la cible. »*
 
 ### Déviation Critique (LDB 63 l.30-32)
 
@@ -3308,6 +3308,48 @@ Lectures de conversion des armures possédées (#4208) :
 - Si une partie de votre armure est **complètement brisée**, la réparer coûte **30 % du prix de base** de l'armure, et vous attendrez probablement un certain temps avant que la réparation soit terminée.
 - Vous pouvez aussi **réparer votre propre armure** si vous possédez la **Compétence Métier appropriée**, les **Outils de profession** et **un atelier** (pour une Armure de Plate).
 
+### Armures et boucliers magiques (ADE II 4)
+
+Une pièce trouvée se tire en trois lancers : la pièce (`ADE II 04 l.308-320`), l'espèce et la taille de son premier porteur (`ADE II 04 l.322-337`), puis sa capacité. Un bouclier se tire en deux : son type (`ADE II 04 l.378-383`), puis sa capacité.
+
+> « L'armure de mailles offre une certaine marge de manœuvre, mais l'armure de plates peut uniquement être portée par un individu de la bonne taille. Une armure fabriquée pour quelqu'un de grand pourrait éventuellement être portée par un individu plus petit au prix d'un Encombrement +1 pour chaque pièce de l'armure, pour représenter l'inconfort engendré. Un forgeron compétent, idéalement instruit en magie, pourrait rajuster l'armure sur mesure sans interférer avec les enchantements. » — `ADE II 04 l.306`
+
+> « L'ensemble d'une armure magique est imprégné d'enchantements servant à la rendre plus résistante aux dégâts. Chaque fois qu'une pièce d'armure magique reçoit des dégâts pour la première fois de la journée, par exemple infligés par l'Atout Taille ou une Déviation critique (**WFJDR**, voir p. 299), ignorez-les. L'armure magique protège également des attaques qui ignorent les protections des armures non magiques. » — `ADE II 04 l.349`
+
+> « Une armure en cuir ne peut pas être en gromril ou en ithilmar. Effectuez un nouveau lancer si le jet impliquait une pièce d'armure en cuir. » — `ADE II 04 l.351`
+
+> « certains effets requièrent que l'armure soit complète pour s'activer, tandis que d'autres s'appliquent à une seule pièce, comme un casque ou des chausses. L'effet magique d'une pièce ne s'applique que si le coup frappe à l'endroit où la pièce est portée. » — `ADE II 04 l.353`
+
+> Gromril : « L'armure de plates en gromril confère 3 PA au lieu de 2, et immunise le porteur contre les Blessures critiques, sauf si le Personnage a déjà été réduit à 0 Blessure. » — `ADE II 04 l.343`
+
+> Ithilmar : « Réduisez l'Encombrement de toutes les pièces d'ithilmar de 2 jusqu'à un minimum de 0. » — `ADE II 04 l.347`
+
+| Capacité d'armure (plage d100) | Règle (verbatim ADE II) |
+|---|---|
+| **Armure magique** (01–32) | « l'armure est enchantée, mais ne possède pas de capacité inhabituelle. » — `ADE II 04 l.360` |
+| **Armure en gromril** (33–38) | « cette armure est fabriquée en gromril et est enchantée. Elle est ornée de runes identifiant la forteresse naine à laquelle elle revient de droit, et un message en khazalid exige que les honnêtes nains qui la retrouvent veillent immédiatement à son retour. » — `ADE II 04 l.361` |
+| **Armure en ithilmar** (39–42) | « cette armure est fabriquée en ithilmar et est enchantée. Une inscription sous forme d'une série de distiques en elthárin identifie son propriétaire original. » — `ADE II 04 l.362` |
+| **Armure offerte** (43–44) | « cette armure est l'une des très rares armures en gromril ou en ithilmar fabriquées pour être offertes. Sa taille est adaptée à son destinataire, généralement un humain qui a rendu un grand service aux nains, mais il existe des récits de halflings et même d'un ogre ayant mérité un tel honneur. Elle est ornée de runes en khazalid informant les nains que le gromril était un présent, et les conditions de sa restitution éventuelle à leur peuple. » — `ADE II 04 l.363` |
+| **Armure de soulagement** (45–51) | « ce genre d'armure est souvent fabriqué en collaboration avec des sorciers de Jade ou des prêtres de Shallya. Cette armure est empreinte d'énergies de guérison. Dès que le porteur souffre d'une Blessure Critique, l'attaquant doit effectuer deux lancers sur le Tableau des Blessures Critiques approprié et appliquer le résultat le plus bas. » — `ADE II 04 l.364` |
+| **Armure sans faille** (52–58) | « la compétence ayant servi à forger cette armure est telle que même les lames les plus fines ne parviennent pas à atteindre de point faible. Si l'armure est en maille, elle obtient l'Atout Impénétrable. Si elle est en plates, elle perd le Défaut Points faibles. L'armure complète doit être portée. » — `ADE II 04 l.365` |
+| **Armure en écailles de dragon** (59–65) | « cette armure est en partie constituée d'écailles de dragons et résiste incroyablement bien à la chaleur. Si une attaque qui inflige des Dégâts de feu ou de chaleur touche une zone protégée par cette armure, les Dégâts infligés sont divisés par 2. Si une attaque censée infliger l'État En flammes frappe une zone protégée par cette armure, le porteur ignore l'État. » — `ADE II 04 l.366` |
+| **Armure argentée scintillante** (66–76) | « l'éclat de cette armure est tel qu'elle peut éblouir les ennemis. Si le porteur se bat à la lumière du soleil (ou à proximité d'une autre source de lumière vive), ses adversaires au corps à corps doivent réussir un Test d'Agilité Accessible (+20) au début de chaque Round ou subir un État Aveuglé. L'armure complète doit être portée. » — `ADE II 04 l.367` |
+| **Armure du farceur** (77–88) | « on raconte que les artisans de cette armure ont collaboré avec des fidèles de Ranald pour imprégner l'armure de charmes de protection. Si une attaque touche une zone protégée par cette armure, lancez 1d10. Si vous obtenez 10, le porteur ignore le coup. » — `ADE II 04 l.368` |
+| **Armure de résilience** (89–96) | « de puissants enchantements des pratiquants de Chamon rendent la chair du porteur aussi résistante que l'acier. Le porteur gagne +5 en Endurance. L'armure complète doit être portée. » — `ADE II 04 l.369` |
+| **Armure de chance** (97–99) | « l'Armure de chance ne protège pas vraiment son porteur directement ; elle détourne des coups qui auraient dû atteindre leur cible. Si une attaque touche une zone protégée par cette armure, lancez 1d10. Si vous obtenez 9 ou 10, le porteur ignore le coup. » — `ADE II 04 l.370` |
+| **Armure légendaire** (00) | « effectuez deux autres lancers sur ce tableau. Si vous obtenez ce résultat plusieurs fois, une pièce d'armure magique possède un maximum de cinq capacités, et les capacités en double ne peuvent pas être cumulées. Il est impossible pour une armure d'être à la fois en gromril et en ithilmar. » — `ADE II 04 l.371` |
+
+> « Comme l'armure magique, tous les boucliers magiques protègent également des attaques qui ignorent l'armure non magique. » — `ADE II 04 l.385`
+
+| Capacité de bouclier (plage d100) | Règle (verbatim ADE II) |
+|---|---|
+| **Bouclier magique** (01–45) | « le bouclier est magique, mais ne possède pas d'autre capacité. » — `ADE II 04 l.391` |
+| **Bouclier en ithilmar** (46–56) | « ces boucliers sont très légers. L'Encombrement est réduit de 1, jusqu'à un minimum de 0. » — `ADE II 04 l.392` |
+| **Bouclier en gromril** (57–68) | « les boucliers en gromril accordent +1 à l'Atout Protectrice. Un grand bouclier en gromril compte donc comme ayant l'Atout Protectrice 4. » — `ADE II 04 l.393` |
+| **Bouclier de Ptolos** (69–75) | « l'apparence de ces boucliers est inspirée d'un motif découvert sur des tombes tout au sud du Vieux Monde. Ces boucliers comportent des enchantements pour dévier les projectiles. Les Boucliers de Ptolos offrent un bonus de +2 à l'Atout Protectrice pour se défendre contre une arme à projectiles. Un grand Bouclier de Ptolos possède donc l'Atout Protectrice 3 contre les attaques au corps à corps et Protectrice 5 contre les attaques de projectiles. » — `ADE II 04 l.394` |
+| **Bouclier de sort** (76–88) | « ces boucliers sont enchantés pour dévier les Projectiles magiques. Si un tel sort cible le porteur, lancez un d100 ; si le résultat est inférieur ou égal à 30, le sort échoue. Si un lanceur de sorts tente de dissiper un Projectile magique en tenant ce bouclier, il bénéficie de +3 DR. » — `ADE II 04 l.395` |
+| **Bouclier enchanté** (89–00) | « ce bouclier est imprégné d'enchantements lui permettant de mieux dévier les attaques. L'Atout Défensive d'un bouclier enchanté est amélioré, offrant un bonus de +3 DR à son porteur pour les Tests de Corps à corps face aux attaques. » — `ADE II 04 l.396` |
+
 ### PA naturels et Déviation (consolidation EDO — mutation Écailles Épineuses)
 
 Certaines sources naturelles de PA **ne peuvent pas servir à la Déviation Critique**. La mutation **Écailles Épineuses** (EDO 11) en est l'exemple canon : *« Gagnez +1 PA sur tous les emplacements. Ce PA ne peut pas être utilisé pour la Déviation Critique. »* (En contrepartie : perdez 10 de Dextérité et de Sociabilité.) Autrement dit, ces PA protègent normalement, mais comme ce ne sont pas des pièces d'armure « endommageables », ils ne fournissent pas le « 1 PA à sacrifier » qu'exige la Déviation Critique.
@@ -3324,6 +3366,9 @@ Certaines sources naturelles de PA **ne peuvent pas servir à la Déviation Crit
 - `LDB 63 l.89-90` — Défaut Points Faibles : arme Empaleuse + Critique → PA ignorés.
 - `LDB 63 l.95-103` — Option Armure, règles rapides : Armures légère, moyenne et lourde à tous les Emplacements (1, 2, 3 PA).
 - `LDB 62 l.307` — Atout d'arme Taille : une touche endommage de 1 Point une pièce d'armure ou un Bouclier frappé (autre source de Dégâts d'Armure).
+- `ADE II 04 l.306-353` — Armures magiques : pièce, espèce et taille, gromril, ithilmar, premier dégât du jour, armure complète.
+- `ADE II 04 l.358-371` — tableau d100 des Atouts d'Armure magique.
+- `ADE II 04 l.376-396` — Boucliers magiques : type et tableau d100 des atouts de bouclier.
 - `EDO 11 l.192-196` — Mutation Écailles Épineuses : +1 PA sur tous les emplacements, mais ce PA n'est pas utilisable pour la Déviation Critique ; -10 Dextérité et -10 Sociabilité.
 
 > « Chaque fois qu'une pièce d'armure est endommagée, les PA de l'emplacement endommagé sont réduits de 1. […] Si cela réduit les PA de l'emplacement en dessous de 0, l'Armure devient inutilisable. » — `LDB 63 l.19-21`
@@ -3333,6 +3378,391 @@ Certaines sources naturelles de PA **ne peuvent pas servir à la Déviation Crit
 **Voir aussi** : Armes — table, Atouts et Défauts d'arme (Empaleuse, Taille) ; Localisation et Point d'Impact des Créatures (PA des créatures) ; Blessures Critiques (Traumatisme, table par localisation) ; Encombrement et pénalités de port ; Corruption et mutations (PA naturels).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatpa-naturels-et-deviation-consolidation-edo-mutation-ecailles-epineuses)
+
+---
+
+## Armures d'Archives III (ADE3 22-27)
+
+### Règle
+
+#### Porter une armure › Les pièces
+
+| Pièce | Où | PA | Enc | Prix |
+|---|---|---|---|---|
+| **Tenue matelassée** | Bras, corps, jambes | – | 1 | 18 pistoles |
+| La même, *Renforcée* | Bras, corps, jambes | 1 | 1 | 2 CO |
+| **Coiffe matelassée** | Tête | – | 0 | 2 pistoles |
+| Camail, *Renforcé* | Tête | 1 | 1 | 12 pistoles |
+| **Veste de brigandine** | Bras, corps | 2 | 3 | 3 CO |
+| Justaucorps de brigandine | Corps | 2 | 2 | 2 CO |
+| **Bassinet** ou armet | Tête | 3 | 2 | 3 CO |
+| Salade | Tête | 3 | 2 | 4 CO |
+
+(ADE3 26 l.8-33)
+
+**Ces trois casques** ont une *Visière*, sont *Impénétrables* avec des *Points faibles*, et donnent −20 aux Tests de Perception. (ADE3 26 l.31, ADE3 26 l.32, ADE3 26 l.33)
+
+**Les pièces du livre de base changent** : (ADE3 26 l.13) <!-- 4e -->
+
+| Pièce | Ce qui change |
+|---|---|
+| Toute la plate | 3 PA |
+| Heaume | 2 CO |
+| Cotte de mailles | Enc 4 |
+| Chemise de mailles | Enc 3 |
+| Calotte de cuir | plus *Partielle* |
+| Coiffe de mailles | plus *Partielle*, et −10 aux Tests de Discrétion |
+| Mailles | plus *Flexibles* |
+
+(ADE3 26 l.13-33) <!-- 4e -->
+
+#### Porter une armure › L'une sur l'autre
+
+- **La tenue et la coiffe matelassées** vont sous toute armure. (ADE3 25 l.56)
+- **La brigandine et le plastron de plate** vont sur le cuir ou les mailles. (ADE3 25 l.26, ADE3 25 l.58, ADE3 25 l.60)
+- **Rien ne va sur la brigandine.** (ADE3 25 l.62)
+- **Le cuir** ne va pas sous les mailles. (ADE3 25 l.58) <!-- 4e -->
+- **Le reste de la plate** ne va que sur du matelassé. Brassards et jambières l'exigent. (ADE3 25 l.64, ADE3 25 l.46, ADE3 26 l.26, ADE3 26 l.29) <!-- 4e --> <!-- remplace: cuir-dessous flexible -->
+
+#### Porter une armure › Atouts et Défauts
+
+- **Renforcée** : portée sous de la plate, elle lui retire *Points faibles*. (ADE3 25 l.30)
+- **Visière** : relevée, le casque perd ses qualités et devient *Partiel*, et le malus de Perception n'est plus que de −10. La lever ou la baisser prend une Action. (ADE3 25 l.34)
+
+#### Porter une armure › Une armure ramassée
+
+Le MJ dit si elle te va. S'il hésite, lance 1d10 : (ADE3 22 l.11)
+
+| 1d10 | Cuir, matelassé | Brigandine, mailles | Plate |
+|---|---|---|---|
+| 1–2 | Va bien | Va bien | Va bien |
+| 3–4 | Va bien | Va bien | Va mal |
+| 5–6 | Va bien | Va mal | Va mal |
+| 7–8 | Va mal | Va mal | Ne va pas |
+| 9–10 | Ne va pas | Ne va pas | Ne va pas |
+
+(ADE3 22 l.13-19)
+
+- **Elle va mal** : elle pèse son Encombrement entier même portée. La mettre à ta taille coûte autant que réparer une armure tombée à 0 PA partout. (ADE3 22 l.27)
+- **Elle ne va pas** : tu ne peux pas la porter. Un compagnon peut tenter sa chance. (ADE3 22 l.31, ADE3 22 l.33)
+
+#### S'abîmer › Dévier une Blessure Critique
+
+**Tes Blessures sont tombées sous 0 ?** Le PA sacrifié n'évite le Critique que s'il te ramène à 0 ou plus. (ADE3 23 l.24) <!-- 4e -->
+
+#### Réparer › Réparer une armure
+
+**Toi-même**, avec les outils : un Test étendu de Métier (+0), un jet par heure. Pour chaque PA à un endroit : (ADE3 24 l.17, ADE3 24 l.9) <!-- 4e --> <!-- remplace: reparer-soi -->
+
+| Armure | Métier | DR par PA |
+|---|---|---|
+| Cuir | Tailleur | 5 |
+| Brigandine | Tailleur | 7 |
+| Mailles, matelassé renforcé | Forgeron | 10 |
+| Plate, avec une forge ou un atelier | Forgeron | 15 |
+
+(ADE3 24 l.11-24) <!-- 4e -->
+
+**Entre deux aventures**, une Activité : un seul Test de Métier (+20), et 1 PA réparé par DR. Il faut les outils, et une forge ou un atelier pour la plate. (ADE3 24 l.28, ADE3 24 l.30)
+
+### Preuves
+
+Section sœur de [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation). *Archives of the Empire, Volume III* est un livre VO : ses citations restent en anglais, le texte français qui les entoure est une reformulation. Le chapitre se présente comme un complément du livre de base :
+
+> « The rules for armour presented in this chapter provide more options and detail to those given in **WFRP** pages 299 to 300. » — `ADE3 22 l.5`
+
+**Qui fait foi** (lectures de l'orchestrateur, révisables, #7468 c.7954894670) : le LDB par défaut, au cœur 4e seul. Ce qu'ADE3 24 à 27 dit autrement (Tests de réparation, qualités, table des pièces, superposition, casques) vit derrière une seule règle optionnelle, désactivée par défaut. Le chapitre 23 est écarté là où il diverge. Règle éteinte, qui a le Métier, les outils et l'atelier répare sans Test (`LDB 63 l.66` ; `LDB 09 l.354`), à une durée maison ; l'armure récupérée (chapitre 22) a sa propre règle optionnelle, active par défaut. Détail : [Partage avec le LDB, règle par règle](#partage-avec-le-ldb-règle-par-règle).
+
+> « During the course of their adventures Characters are more likely to come across armour on the bodies of fallen foes and companions rather than commissioning a fitted suit for themselves. This is a great way to save money, but it does mean that many Characters will be wearing armour that was not made for them, and that will therefore be rather poorly fitted. » — `ADE3 22 l.9`
+
+Table de la taille d’une armure ramassée : `ADE3 22 l.13-19`.
+
+> « They still suffer all normal Wounds (and given their APs are now 1 point lower, they probably suffer an additional Wound), but they avoid the Critical Wound effects as the blow is absorbed by their now destroyed armour. » — `ADE3 23 l.22`
+
+> « A Character may attempt to repair a piece of armour if they have the appropriate Skill and meet other criteria depending on the piece of armour. » — `ADE3 24 l.9`
+
+Compétence et outils par type d’armure : `ADE3 24 l.11-15`. DR pour 1 PA : `ADE3 24 l.19-24`.
+
+Table des armures : `ADE3 26 l.7-33`.
+
+### Armure récupérée sur autrui (ADE3 22 l.7-33)
+
+**Quand tirer.** Une pièce acquise par un Personnage pour qui elle n'a pas été faite lui va ou non, au choix du MJ ; dans le doute, on tire sur la table (`ADE3 22 l.11`) :
+
+> « Whenever a piece of armour is acquired by a Character for whom it was not made, the GM may decide that any given piece of armour will or will not fit (if it was made for a different Species, or a person with a much larger or smaller frame, for example). If it is uncertain whether or not a particular piece might suit a Character, roll on the following table: » — `ADE3 22 l.11`
+
+Table verbatim (`ADE3 22 l.13-19`) :
+
+| D10 Roll | Leather & Soft Kit | Brigandine and Chainmail | Plate |
+|---|---|---|---|
+| 1-2 | Suitable Fit | Suitable Fit | Suitable Fit |
+| 3-4 | Suitable Fit | Suitable Fit | Poor Fit |
+| 5-6 | Suitable Fit | Poor Fit | Poor Fit |
+| 7-8 | Poor Fit | Poor Fit | Won't Fit |
+| 9-10 | Won't Fit | Won't Fit | Won't Fit |
+
+**Trois issues :**
+
+- **Suitable Fit** : la pièce se porte normalement.
+
+> « The armour is a good fit for the looting Character and may be worn as if it were made for them. » — `ADE3 22 l.23`
+
+- **Poor Fit** : la pièce se porte, à son Encombrement entier.
+
+> « The armour is outsized and uncomfortable. It counts as imposing its full ENC even when worn. » — `ADE3 22 l.27`
+
+- **Won't Fit** : la pièce ne se porte pas.
+
+> « The armour is much too large or too small to be worn by the Character at all. » — `ADE3 22 l.31`
+
+**Mise aux mesures.** Elle n'est donnée que pour *Poor Fit*. La pièce se remet aux mesures par les règles de réparation, comme si elle était à 0 PA à toutes ses Localisations :
+
+> « The armour could be adjusted as per the rules for repairing armour. In order to do this it would need to be comprehensively refitted — this can be done using the rules for repairing armour, just as if their piece in question had been reduced to 0 AP in all locations. » — `ADE3 22 l.27`
+
+**Autres Personnages.** Chacun peut tirer à son tour pour la même pièce :
+
+> « If any particular Character does not find a set of armour suitable, the GM may decide that other Characters could roll on the chart to see how well the armour might fit them. » — `ADE3 22 l.33`
+
+**Silences du texte :** un second tirage du même Personnage pour la même pièce ; ce que devient, une fois ajustée, une pièce remise à son premier porteur.
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). Le jeu tire pour toute pièce faite pour un autre, à son premier port, une fois par héros et par pièce. Une pièce faite pour un porteur d'une autre Taille ne va pas, sans tirer ; celle dont la Taille de naissance diffère garde sa propre pénalité (`ADE II 02 l.753`), sans tirage. Une pièce ajustée devient celle de son nouveau porteur : le premier, s'il la reprend, l'essaie à son tour. L'ajustement compte les PA de la pièce par Localisation de la table, au moins 1 par Localisation ; elle garde ses dégâts.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatarmure-recuperee-sur-autrui-ade3-22-l-7-33)
+
+### Réparer soi-même (ADE3 24 l.5-30)
+
+**Conditions.** La Compétence Métier de la matière, les Outils de profession et, pour la plate, un atelier. Le Personnage répare son armure ou celle de ses compagnons :
+
+> « A Character may use the Trade Skill to repair their own armour, or that of their companions, if they have the appropriate Trade Skill, Trade Tools and, for plate armour, a Workshop. » — `ADE3 24 l.5`
+
+Les deux tables verbatim, réunies par type d'armure (`ADE3 24 l.11-15` et `ADE3 24 l.19-24`) :
+
+| Type of Armour | Trade Skill Used for Repairs | SL Needed to Repair 1 AP |
+|---|---|---|
+| Leather | Trade (Tailor) — Trade Tools needed | 5 |
+| Brigandine | Trade (Tailor) — Trade Tools needed | 7 |
+| Chainmail | Trade (Smith) — Trade Tools needed | 10 |
+| Reinforced Soft Kit | *(absent de la table des Compétences)* | 10 |
+| Plate | Trade (Smith) — Trade Tools and Forge or Workshop needed | 15 |
+
+**En aventure : Test étendu.** Un jet par heure ; le DR de la table rend 1 PA à une Localisation :
+
+> « They must then carry out an **Extended Challenging (+0) Trade**  Test in order to repair the armour. The Test can be carried out once every hour, and the number of SLs required in order to repair a piece of armour depends on the type of armour being repaired. This represents the amount of time it takes to restore 1 AP to one location. » — `ADE3 24 l.17`
+
+**Entre deux aventures : Activité.** Un seul Test, 1 PA par DR, quelle que soit la matière ; mêmes outils, et une forge ou un atelier pour la plate :
+
+> « In order to do so they must have access to suitable tools (and a forge or workshop if working with plate). » — `ADE3 24 l.28`
+
+> « The Character may then take a single **Average (+20) Trade** Test — repairing 1 AP of armour for every SL they score on the Test. » — `ADE3 24 l.30`
+
+**Silences du texte :** la Compétence qui répare une doublure renforcée (*Reinforced Soft Kit*) ou un camail (*Aventail*) ; l'effet d'un Test raté sur la pièce ; un coût en matériaux ; le DR d'une pièce de doublure sans PA à ajuster ; le cas d'une pièce entièrement brisée, que le texte ne chiffre que chez l'artisan (`ADE3 24 l.34`).
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La doublure, le camail compris, se répare au Métier (Forgeron), comme les mailles. Aucune réparation par un héros ne coûte de matériaux. Règle optionnelle éteinte, l'ouvrage réussit sans Test, au rythme maison de 5 DR par heure, réglable de 1 à 5 : 1 PA prend 1 heure pour le cuir et la brigandine, 2 pour les mailles et la doublure, 3 pour la plate. Règle allumée, chaque Test étendu prend une heure et un échec n'abîme pas la pièce. Un héros répare aussi une pièce brisée, PA par PA, l'emplacement le plus abîmé d'abord.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatreparer-soi-meme-ade3-24-l-5-30)
+
+### Qualités et défauts neufs (ADE3 25 l.16-50)
+
+Quatre entrées absentes du LDB 63 : *Overcoat*, *Reinforced*, *Visor*, *Requires Kit*. *Impenetrable*, *Partial* et *Weakpoints* y ont leur équivalent (voir le partage).
+
+- **Overcoat** — la pièce se porte par-dessus du cuir ou des mailles :
+
+> « Certain types of armour can be worn on top of other types. Brigandine pieces and Plate Breastplates can be worn on top of either Leather or Mail armour. » — `ADE3 25 l.26`
+
+- **Reinforced** — sous la plate, la doublure renforcée lui ôte *Weakpoints* :
+
+> « Some Soft Kits are designed with sections of mail placed to compensate for chinks in a full suit of plate armour. If a kit like this is worn under plate armour, that plate armour loses the *Weakpoints* Flaw. » — `ADE3 25 l.30`
+
+- **Visor** — une Action pour ouvrir ou fermer la visière. Ouverte, le casque perd les capacités de son modèle, gagne *Partial*, et la pénalité de Perception est de −10 :
+
+> « Some helmets come with a visor that can be raised to provide a wider field of vision. If the visor is closed the helmet performs as described. If the visor is opened the helmet loses any special abilities associated with its design and gains the *Partial* Flaw. Perception Tests are made with a –10% penalty when visors are open. It takes an Action to open or close a visor. » — `ADE3 25 l.34`
+
+- **Requires Kit** (défaut) — la pièce exige une doublure :
+
+> « Armour with this flaw can only be worn if a Soft Kit is worn underneath it. » — `ADE3 25 l.46`
+
+**Silences du texte :** si *Impenetrable* et *Weakpoints*, portés par tout casque à visière de la table, comptent parmi les « special abilities associated with its design » perdues visière ouverte ; si *Reinforced* n'agit qu'à la Localisation de la doublure.
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). Visière ouverte, le casque garde *Impenetrable* et *Weakpoints*, perd la capacité de son modèle (`ADE3 27 l.5-34`) et gagne *Partial* ; la pénalité de Perception de la visière, −10, remplace celle de la pièce, −20. *Reinforced* n'ôte *Weakpoints* qu'aux Localisations que couvre la doublure.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatqualites-et-defauts-neufs-ade3-25-l-16-50)
+
+### Superposition d'ADE3 et exemple d'Alphonse (ADE3 25 l.52-66)
+
+Le texte ouvre sur un principe, que les règles par matière bornent ensuite :
+
+> « Different grades of armour may be worn on different parts of the body, but the notion that different grades of armour may be layered on top of one another is a misconception. » — `ADE3 25 l.54`
+
+| Matière | Se porte sous | Citation |
+|---|---|---|
+| Doublure (*Soft kit*) | toute armure ; obligatoire sous certaines plates | « They can be worn under any armour and must be worn under certain pieces of plate. » — `ADE3 25 l.56` |
+| Cuir bouilli (*Boiled leather*) | brigandine ou plastron de plate seuls | « It is rigid and tough and cannot be worn under mail or the more complicated pieces of plate. Only brigandine armour or a plate breastplate can be worn over boiled leather. » — `ADE3 25 l.58` |
+| Mailles (*Chainmail*) | brigandine ou plastron de plate seuls | « Only brigandine armour or a plate breastplate can be worn over chainmail. » — `ADE3 25 l.60` |
+| Brigandine | aucune armure | « Brigandine pieces are bulky and cannot be worn under other forms of armour. » — `ADE3 25 l.62` |
+| Plate | la plate ne couvre que la doublure, sauf le plastron | « It is tailor made and close-fitting, so may not be worn over any type of armour other than soft kits. Breastplates are an exception to this rule, and can be worn over boiled leather or chainmail. » — `ADE3 25 l.64` |
+
+**Exemple d'Alphonse** — il fixe que les PA des couches s'additionnent :
+
+> « *Example: Alphonse is looking for as much protection as possible, and has the coin to get it. He can wear a reinforced soft kit with aventail, granting 1 AP to every hit location. A chainmail shirt grants him 2 AP to his body. He chooses plate bracers and leggings, along with a plate breastplate and great helm, granting him 3 AP to each location. In total, this grants him 4 AP to head, legs, and arms, and 6 AP to his body. Unfortunately the complicated plate bracers, leggings, and helm do not allow for the chainmail that grants him the additional 2 AP to his body.* » — `ADE3 25 l.66`
+
+| Localisation | Doublure renforcée ou camail | Mailles | Plate | Total |
+|---|---|---|---|---|
+| Tête | 1 (camail) | – | 3 (*Great Helm*) | 4 |
+| Bras | 1 | – | 3 (*Bracers*) | 4 |
+| Corps | 1 | 2 (*Chainmail Shirt*) | 3 (*Breastplate*) | 6 |
+| Jambes | 1 | – | 3 (*Plate Leggings*) | 4 |
+
+Contradiction interne : le principe de `ADE3 25 l.54` nie la superposition que `ADE3 25 l.26`, `l.58`, `l.60`, `l.64` et l'exemple `l.66` autorisent. La règle spécifique l'emporte sur la générale : les paires nommées se superposent, les autres non.
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La pansière ogre (`ADE II 02 l.699`), absente de la table d'ADE3, est une plate du Corps : sous la règle optionnelle, elle reçoit *Overcoat* comme le plastron (`ADE3 25 l.26`, `ADE3 25 l.64`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatsuperposition-d-ade3-et-exemple-d-alphonse-ade3-25-l-52-66)
+
+### Table des armures d'ADE3 (ADE3 26 l.5-33)
+
+Table verbatim :
+
+| Armure | Price | Enc | Availability | Penalty | Locations | APs | Qualities & Flaws |
+|---|---|---|---|---|---|---|---|
+| **SOFT KITS** | | | | | | | |
+| Soft Kit | 18/- | 1 | Scarce | - | Arms, Body, Legs | - | - |
+| Reinforced Soft Kit | 2GC | 1 | Scarce | - | Arms, Body, Legs | 1 | Partial, Reinforced |
+| Padding | 2/- | 0 | Scarce | - | Head | - | |
+| Aventail | 12/- | 1 | Scarce | - | Head | 1 | Partial, Reinforced |
+| **BOILED LEATHER** | | | | | | | |
+| Leather Jack | 12/- | 1 | Common | - | Arms, Body | 1 | - |
+| Leather Jerkin | 10/- | 1 | Common | - | Body | 1 | - |
+| Leather Leggings | 14/- | 1 | Common | - | Legs | 1 | - |
+| Leather Skullcap | 8/- | 0 | Common | - | Head | 1 | - |
+| **CHAINMAIL** | | | | | | | |
+| Chainmail Chausses | 2GC | 3 | Scarce | -10 Stealth | Legs | 2 | - |
+| Chainmail Coat | 3GC | 4 | Common | -10 Stealth | Arms, Body | 2 | - |
+| Chainmail Coif | 1GC | 2 | Scarce | -10 Stealth, Perception | Head | 2 | - |
+| Chainmail Shirt | 2GC | 3 | Scarce | -10 Stealth | Body | 2 | - |
+| **BRIGANDINE** | | | | | | | |
+| Brigandine Jack | 3GC | 3 | Scarce | - | Arms, Body | 2 | Overcoat |
+| Brigandine Jerkin | 2GC | 2 | Scarce | - | Body | 2 | Overcoat |
+| **PLATE** | | | | | | | |
+| Bracers | 8GC | 3 | Rare | -10 Stealth | Arms | 3 | Impenetrable, Requires Kit, Weakpoints |
+| Breastplate | 10GC | 3 | Scarce | -10 Stealth | Body | 3 | Impenetrable, Overcoat, Weakpoints |
+| Open Helm | 2GC | 1 | Common | -10 Perception | Head | 3 | Partial |
+| Plate Leggings | 10GC | 3 | Rare | -10 Stealth | Legs | 3 | Impenetrable, Requires Kit, Weakpoints |
+| Great Helm | 2GC | 2 | Rare | -20 Perception | Head | 3 | Impenetrable, Weakpoints |
+| Bascinet | 3GC | 2 | Rare | –20 Perception | Head | 3 | Impenetrable, Visor, Weakpoints |
+| Armet | 3GC | 2 | Rare | –20 Perception | Head | 3 | Impenetrable, Visor, Weakpoints |
+| Sallet | 4GC | 2 | Rare | –20 Perception | Head | 3 | Impenetrable, Visor, Weakpoints |
+
+Seules *Bracers* et *Plate Leggings* portent *Requires Kit* : ni le plastron ni aucun casque n'exige de doublure (`ADE3 26 l.26-33`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattable-des-armures-d-ade3-ade3-26-l-5-33)
+
+### Modèles de casques (ADE3 27 l.5-34)
+
+Le livre donne les modèles pour équivalents, à quelques capacités près :
+
+> « There is little practical difference between these designs, they are all strong, fully enclosed helms with visors which weigh much the same and provide the same sort of protection. However, in some circumstances particular designs may afford extra protection. » — `ADE3 27 l.5`
+
+- **Great Helm** : aucune capacité propre (`ADE3 27 l.9`). `ADE3 27 l.5` le range parmi les « helms with visors » ; sa ligne de table ne porte pas *Visor* (`ADE3 26 l.30`).
+- **Bascinet** : 4 PA au lieu de 3 contre un tir venu de face.
+
+> « If missile fire strikes the wearer of a Bascinet, and originates from in front of the wearer, then the helmet provides 4 APs rather than 3. » — `ADE3 27 l.15`
+
+- **Armet** : un d10 chaque fois que le casque pourrait perdre 1 PA.
+
+> « The exacting design of the Armet means that it can withstand blows that might damage other helmets. Every time the helmet might lose a point of AP, roll on the Armet Damage table. » — `ADE3 27 l.21`
+
+*Armet Damage*, verbatim (`ADE3 27 l.23-28`) :
+
+| D10 Roll | Effect |
+|---|---|
+| 1-5 | The helmet is damaged as normal. |
+| 6-9 | The helmet is not damaged. |
+| 10 | The helmet is not damaged, but the mechanism for opening the helmet is jammed. The wearer cannot remove the helmet and must eat and drink through a straw until it is either broken open, or fixed by a Hard (–20) Trade (Blacksmith) Test. |
+
+- **Sallet** : 1 Blessure de moins sur un Coup Critique à la tête.
+
+> « A wearer of a Sallet who takes a Critical Hit to the head will take 1 less Wound from the Critical Hit than they otherwise would. » — `ADE3 27 l.34`
+
+Ces capacités se perdent visière ouverte (`ADE3 25 l.34`).
+
+**Silences du texte :** si une Déviation Critique ignore encore la Blessure Critique quand le d10 de l'armet épargne le casque ; ce que coûte au casque de le « broken open » ; si le Forgeron est le porteur ou un tiers ; ce que couvre « in front of the wearer ».
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La Déviation annule la Blessure Critique même quand le d10 épargne l'armet. Forcer le mécanisme brise la pièce, à la tête, et libère son porteur. Le Test de Métier (Forgeron) prend une heure, réussi ou non ; tout héros du groupe qui a la Compétence le tente, le porteur comme un compagnon, si la compagnie a les outils ; un artisan qui remet la pièce en état la débloque aussi. « De face » couvre la direction où regarde le porteur et ses deux voisines, soit 45° de part et d'autre (`LDB 14 l.62`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatmodeles-de-casques-ade3-27-l-5-34)
+
+### Partage avec le LDB, règle par règle
+
+« Écarté » : la règle d'ADE3 ne se joue pas. « Optionnel » : elle ne se joue que sous la règle optionnelle désactivée par défaut. Statuts : #7468 c.7954894670.
+
+| Règle | LDB (VF) | ADE3 (VO) | Partage |
+|---|---|---|---|
+| Dégât d'armure | « Chaque fois qu'une pièce d'armure est endommagée, les PA de l'emplacement endommagé sont réduits de 1. » — `LDB 63 l.19` | « Whenever you are instructed to damage a piece of armour, the APs in the location are reduced by 1. » — `ADE3 23 l.5` | Identique |
+| Seuil d'inutilisable | « Si cela réduit les PA de l'emplacement en dessous de 0, l'Armure devient inutilisable. » — `LDB 63 l.21` | « If this lowers the APs to 0 in that location, the armour there is rendered useless. » — `ADE3 23 l.7` | Divergent, écarté |
+| Causes du dégât | « Une capacité spéciale se déclenche, telle qu'un Sort ou un Talent, endommageant une pièce d'armure. » — `LDB 63 l.25` ; « Une Blessure Critique est déviée. » — `LDB 63 l.26` | « A special ability triggers, such as a Spell or Talent, damaging a piece of armour. » — `ADE3 23 l.11` ; « A Critical Wound is deflected. » — `ADE3 23 l.12` | Identique |
+| Déviation Critique | « vous pouvez choisir de laisser votre armure être endommagée de 1 PA dans le but d'ignorer la Blessure Critique. » — `LDB 63 l.30` | « they can choose to let their armour be damaged by 1 AP to ignore the Critical Wound. » — `ADE3 23 l.20` | Identique |
+| Déviation d'une Blessure Critique née du passage sous 0 Blessure | Absent de LDB 63 (chapitre lu en entier) | « When it comes to Critical Wounds caused by reducing your Wounds to below zero, sacrificing armour in this way only has an effect if it prevents Wounds being reduced to below zero. » — `ADE3 23 l.24` | Divergent (restriction ajoutée), écarté |
+| Discrétion en maille ou plate | « Porter n'importe quelle maille ou plate confère chaque fois une pénalité de -10 en Discrétion. » — `LDB 63 l.92` | « Wearing any Chainmail or Plate imposes a penalty of –10 to any Stealth Tests. » — `ADE3 23 l.16` | Identique |
+| Réparation par un artisan | « Réparer une armure coûte 10 % de son prix de base par PA perdu. » et « Si une partie de votre armure est complètement brisée, la réparer vous coûtera 30 % du prix de base de l'armure » — `LDB 63 l.64` | « If a suitable NPC smith is asked to repair armour it costs 10% of the armour's base price per AP lost to repair it. » et « If a section of your armour is completely broken, it will cost you 30% of the armour's base cost to fix » — `ADE3 24 l.34` | Identique |
+| Réparer soi-même | « Vous pouvez aussi réparer votre propre armure si vous possédez la Compétence Métier appropriée, les Outils de profession et un atelier pour une Armure de Plate. » — `LDB 63 l.66` | « The Test can be carried out once every hour, and the number of SLs required in order to repair a piece of armour depends on the type of armour being repaired. » — `ADE3 24 l.17` | Complété. Jouent toujours : le Métier par matière, l'armure d'un compagnon, et le DR par PA, qui donne les heures. Optionnels : le Test étendu, sa durée d'une heure par jet et l'Activité |
+| Encombrement d'une pièce portée | « Les objets portés comme les armures, les vêtements et les bijoux voient tous leur Encombrement diminuer de 1 » — `LDB 61 l.21` | « It counts as imposing its full ENC even when worn. » — `ADE3 22 l.27` | Complété : une pièce *Poor Fit* perd cette réduction |
+| Impénétrable | « Toutes les Blessures Critiques causées par un nombre impair pour vous toucher, tel que 11 ou 33, sont ignorées. » — `LDB 63 l.78` | « All Critical Wounds caused by attacks scoring an odd number to hit you, such as an 11 or 33, are ignored. » — `ADE3 25 l.22` | Identique |
+| Points faibles | « Si votre adversaire possède une arme avec l'Atout Empaleuse et obtient un Critique, les PA de votre armure sont ignorés. » — `LDB 63 l.90` | « If your opponent has a weapon with the *Impale* Quality and scores a Critical, any APs of your armour are ignored. » — `ADE3 25 l.50` | Identique ; *Reinforced* peut l'ôter (optionnel) |
+| Partielle | « Un adversaire qui obtient un nombre pair pour vous toucher, ou obtient un Coup Critique, ignore les PA de l'armure Partielle. » — `LDB 63 l.86` | « An opponent who rolls an even number to determine hit location, or a Critical Hit, ignores the partial armour's APs. » — `ADE3 25 l.42` | Divergent, écarté par défaut, optionnel : le LDB lit le jet pour toucher, ADE3 le nombre de Localisation |
+| Superposition : cuir | « Le cuir souple peut être porté sans pénalité sous n'importe quelle autre Armure. » — `LDB 63 l.60` | « It is rigid and tough and cannot be worn under mail or the more complicated pieces of plate. » — `ADE3 25 l.58` | Divergent, écarté par défaut, optionnel |
+| Superposition : mailles | « Une armure Flexible peut être portée sous une couche d'armure non Flexible si vous le souhaitez. Si c'est le cas, vous gagnez les bénéfices des deux. » — `LDB 63 l.74` | « Only brigandine armour or a plate breastplate can be worn over chainmail. » — `ADE3 25 l.60` | Divergent, écarté par défaut, optionnel |
+| Valeurs de la table | `LDB 63 l.39-58` | `ADE3 26 l.5-33` | Divergent, écarté par défaut, optionnel (écarts ci-dessous) |
+
+**Partielle, ce que change la lecture d'ADE3.** La Localisation se lit au jet pour toucher inversé : « un résultat de 23 au toucher devient un 32 sur le tableau » (`LDB 13 l.133`). Sur ce 23, le LDB garde les PA de la pièce (23 est impair) ; ADE3 les ignore (32 est pair).
+
+**Partielle, sur une touche sans attaque propre à sa victime** (lectures de l'orchestrateur, révisables, #7547). Le jet « pour vous toucher » est celui du coup dont la touche vient, un allié touché comptant comme un adversaire :
+
+- l'allié d'un *Oups !* 91-00 : le Test d'attaque raté, qui donne aussi la Localisation et, par son dé des unités, le DR (`LDB 14 l.30`) ;
+- le tireur et l'équipage d'un Incident de tir, et les touches de sa Salve : le Test raté, pair par définition, donc la pièce ne protège pas (`LDB 14 l.34` ; `MDG 12 l.464` ; `AA 10 l.274-276`) ;
+- chaque cible d'une Explosion ou d'un Tir de zone : l'unique Test du tir, Coup Critique compris (`LDB 62 l.254` ; `AA 08 l.91-95` ; `MDG 12 l.471`) ;
+- le prêtre qui reçoit les Dégâts à la place de sa cible : le Test de l'attaque (`LDB 43 l.107`).
+
+Points faibles suit la même lecture : une Empaleuse, sur un Coup Critique, ignore les PA de chaque cible (`LDB 63 l.90`). Là où la parité est celle du numéro de Localisation (`ADE3 25 l.42`), ce numéro est le dé qui a tiré la Localisation, sinon le jet inversé ; une Localisation désignée par la règle, comme le Bras principal, n'en a pas.
+
+**Cuir : mêmes pièces, autre matière.** Les quatre pièces de 1 PA que le LDB range en *Cuir souple* (`LDB 63 l.41-45`) sont en *Boiled leather* chez ADE3 (`ADE3 26 l.12-16`), d'où l'interdit de `ADE3 25 l.58`.
+
+**Écarts de la table, pièce par pièce** (les colonnes non citées sont égales ; « – » : aucun) :
+
+| Pièce LDB | Pièce ADE3 | LDB | ADE3 |
+|---|---|---|---|
+| Calotte de cuir (`LDB 63 l.42`) | Leather Skullcap (`ADE3 26 l.16`) | Partielle | – |
+| Chausses de mailles (`LDB 63 l.49`) | Chainmail Chausses (`ADE3 26 l.18`) | Flexible | – |
+| Chemise de mailles (`LDB 63 l.50`) | Chainmail Shirt (`ADE3 26 l.21`) | Enc 2 ; Flexible | Enc 3 ; – |
+| Coiffe de mailles (`LDB 63 l.51`) | Chainmail Coif (`ADE3 26 l.20`) | Flexible, Partielle | – |
+| Cotte de mailles (`LDB 63 l.52`) | Chainmail Coat (`ADE3 26 l.19`) | Enc 3 ; Flexible | Enc 4 ; – |
+| Brassards (`LDB 63 l.54`) | Bracers (`ADE3 26 l.26`) | PA 2 | PA 3 ; *Requires Kit* en plus |
+| Heaume (`LDB 63 l.55`) | Great Helm (`ADE3 26 l.30`) | 3CO ; PA 2 | 2GC ; PA 3 |
+| Heaume ouvert (`LDB 63 l.56`) | Open Helm (`ADE3 26 l.28`) | PA 2 | PA 3 |
+| Jambières d'acier (`LDB 63 l.57`) | Plate Leggings (`ADE3 26 l.29`) | PA 2 | PA 3 ; *Requires Kit* en plus |
+| Plastron (`LDB 63 l.58`) | Breastplate (`ADE3 26 l.27`) | PA 2 | PA 3 ; *Overcoat* en plus |
+
+- **Sans écart** : Jambières, Justaucorps et Veste de cuir (`LDB 63 l.43-45`, `ADE3 26 l.13-15`).
+- **Discrétion** : ADE3 inscrit « -10 Stealth » à la ligne de chaque pièce de mailles et de plate, casques de plate exceptés ; le LDB ne l'inscrit qu'aux Jambières d'acier et donne le reste par sa note (`LDB 63 l.92`). Écart de présentation, la règle est la même (`ADE3 23 l.16`).
+- **Propre au LDB** : Plastron de cuir, cuir bouilli, 2 PA, Points faibles (`LDB 63 l.47`) ; l'Atout Flexible (`LDB 63 l.72-74`), absent d'ADE3 25 et 26.
+- **Propre à ADE3** : les doublures (`ADE3 26 l.8-11`), les brigandines (`ADE3 26 l.23-24`), *Bascinet*, *Armet* et *Sallet* (`ADE3 26 l.31-33`).
+
+**Correspondances VO → VF** : *Challenging (+0)*, *Average (+20)*, *Hard (–20)* → Intermédiaire, Accessible, Difficile (`LDB 12 l.147-150`) ; *SL* → DR ; *Endeavour* → Activité (`LDB 23 l.5`) ; *Trade (Smith)* et *Trade (Blacksmith)*, deux graphies d'ADE3 (`ADE3 24 l.14`, `ADE3 27 l.28`) → Métier (Forgeron) (`LDB 09 l.364`) ; *Trade (Tailor)* → Métier (Tailleur), spécialisation absente de la liste de `LDB 09 l.364`. Les noms français des pièces et des qualités neuves sont des libellés maison : ADE3 n'a pas de VF au dépôt.
+
+**Sources RAW** :
+- `ADE3 22 l.7-33` — Armure récupérée : table d10 par matière, trois issues, mise aux mesures, tirage des autres Personnages.
+- `ADE3 23 l.3-24` — Dégâts d'armure, Discrétion, Déviation Critique : recoupe le LDB, écarté là où il diverge.
+- `ADE3 24 l.5-30` — Réparer soi-même : Métier, outils, atelier, DR par PA, Test étendu horaire, Activité.
+- `ADE3 24 l.32-34` — Réparation par un artisan : identique au LDB.
+- `ADE3 25 l.5-14` — Format d'une ligne d'armure : celui du LDB (`LDB 63 l.7-15`), plus la Disponibilité.
+- `ADE3 25 l.16-50` — Qualités (*Impenetrable*, *Overcoat*, *Reinforced*, *Visor*) et défauts (*Partial*, *Requires Kit*, *Weakpoints*).
+- `ADE3 25 l.52-66` — Superposition par matière et exemple d'Alphonse.
+- `ADE3 26 l.5-33` — Table des armures.
+- `ADE3 27 l.5-34` — Modèles de casques et table de l'armet.
+- `LDB 63 l.17-92` — Règles du livre de base mises en regard.
+
+**Voir aussi** : [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation) ; [§ 5 Déviation Critique par l'armure](#5-déviation-critique-par-larmure-ldb-63) ; [Encombrement et Surcharge](#encombrement-et-surcharge).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatpartage-avec-le-ldb-regle-par-regle)
 
 ---
 
@@ -4012,7 +4442,7 @@ Matière de l'Armure du Trait, lue par Perforante (« Les PA ne provenant pas de
 - Le chef de guerre du Chaos (`HCVM p.265`) porte l'armure du Chaos, qu'un guerrier s'oblige à ne jamais ôter (`LDB 84 l.7`). Le Trait joue son Indice 6 à toutes les Localisations (13 novembre 2026, #4053) avec la matière Chaos (`VDM 02 l.169`). Les références de pièces en Possessions décrivent cette armure unique.
 - « Tout Lanceur de Sorts portant une armure » (`LDB 46 l.150`) : le Trait Armure de métal ou de cuir est une armure portée et compte ; celui de matière Chaos aussi, que seuls les Sorciers du Chaos portent sans pénalité (`VDM 02 l.169`) ; la peau et la matière inconnue ne comptent pas — lecture recommandée, révisable (#1463).
 
-**Usure de l’Armure du Trait.** Lorsqu’un PA est sacrifié pour une Déviation Critique, l’usure réduit de 1 les PA à cette Localisation (`LDB 63 l.19, l.30`). La Putréfaction fait perdre 1 PA à une Localisation de l’Armure quand le Trait représente du cuir (`LDB 47 l.238`). La pénalité d’Incantation et de Focalisation se calcule sur les PA encore portés (`LDB 46 l.150-152`). La Forme hybride d’un Enfant d’Ulric octroie Armure (Peau) 2 pendant la forme (`MCLB 04 l.29, l.33`).
+**Usure de l’Armure du Trait.** Lorsqu’un PA est sacrifié pour une Déviation Critique, l’usure réduit de 1 les PA à cette Localisation (`LDB 63 l.19, l.30`). La Putréfaction fait perdre 1 PA à une Localisation de l’Armure quand le Trait représente du cuir (`LDB 47 l.238`). La pénalité d’Incantation et de Focalisation se calcule sur les PA encore portés (`LDB 46 l.150-152`). La Forme hybride d’un Enfant d’Ulric octroie Armure (Peau) 2 pendant la forme (`MCLB 04 l.40, l.44`).
 
 **Protection (Indice).** « Parce qu'elles sont magiques, bénéficient d'un talisman particulier ou sont simplement chanceuses, certaines créatures semblent éviter les coups. Lancer **1d10 après chaque coup reçu**. En cas de résultat **supérieur ou égal à *Indice***, le coup est ignoré **même s'il s'agit d'un Critique**. » C'est une **sauvegarde** (ward save) post-touche : un seul jet par coup ; sur réussite, l'intégralité du coup (Dégâts ET Critique) est annulée. Le seuil s'écrit « N+ » (ex. *Protection 7+* = réussit sur 7, 8, 9, 10). — `LDB 85 l.277-278`
 
@@ -5026,70 +5456,9 @@ Le **Tableau des Armes de Base** d'*Aux Armes* utilise ces nouveaux Atouts. Extr
 
 ---
 
-## Armures et boucliers des suppléments (ADE3, AA)
+## Bouclier et pavois (AA)
 
 ### Règle
-
-#### Porter une armure › Les pièces
-
-| Pièce | Où | PA | Enc | Prix |
-|---|---|---|---|---|
-| **Tenue matelassée** | Bras, corps, jambes | – | 1 | 18 pistoles |
-| La même, *Renforcée* | Bras, corps, jambes | 1 | 1 | 2 CO |
-| **Coiffe matelassée** | Tête | – | 0 | 2 pistoles |
-| Camail, *Renforcé* | Tête | 1 | 1 | 12 pistoles |
-| **Veste de brigandine** | Bras, corps | 2 | 3 | 3 CO |
-| Justaucorps de brigandine | Corps | 2 | 2 | 2 CO |
-| **Bassinet** ou armet | Tête | 3 | 2 | 3 CO |
-| Salade | Tête | 3 | 2 | 4 CO |
-
-(ADE3 26 l.8-33)
-
-**Ces trois casques** ont une *Visière*, sont *Impénétrables* avec des *Points faibles*, et donnent −20 aux Tests de Perception. (ADE3 26 l.31, ADE3 26 l.32, ADE3 26 l.33)
-
-**Les pièces du livre de base changent** : (ADE3 26 l.13) <!-- 4e -->
-
-| Pièce | Ce qui change |
-|---|---|
-| Toute la plate | 3 PA |
-| Heaume | 2 CO |
-| Cotte de mailles | Enc 4 |
-| Chemise de mailles | Enc 3 |
-| Calotte de cuir | plus *Partielle* |
-| Coiffe de mailles | plus *Partielle*, et −10 aux Tests de Discrétion |
-| Mailles | plus *Flexibles* |
-
-(ADE3 26 l.13-33) <!-- 4e -->
-
-#### Porter une armure › L'une sur l'autre
-
-- **La tenue et la coiffe matelassées** vont sous toute armure. (ADE3 25 l.56)
-- **La brigandine et le plastron de plate** vont sur le cuir ou les mailles. (ADE3 25 l.26, ADE3 25 l.58, ADE3 25 l.60)
-- **Rien ne va sur la brigandine.** (ADE3 25 l.62)
-- **Le cuir** ne va pas sous les mailles. (ADE3 25 l.58) <!-- 4e -->
-- **Le reste de la plate** ne va que sur du matelassé. Brassards et jambières l'exigent. (ADE3 25 l.64, ADE3 25 l.46, ADE3 26 l.26, ADE3 26 l.29) <!-- 4e --> <!-- remplace: cuir-dessous flexible -->
-
-#### Porter une armure › Atouts et Défauts
-
-- **Renforcée** : portée sous de la plate, elle lui retire *Points faibles*. (ADE3 25 l.30)
-- **Visière** : relevée, le casque perd ses qualités et devient *Partiel*, et le malus de Perception n'est plus que de −10. La lever ou la baisser prend une Action. (ADE3 25 l.34)
-
-#### Porter une armure › Une armure ramassée
-
-Le MJ dit si elle te va. S'il hésite, lance 1d10 : (ADE3 22 l.11)
-
-| 1d10 | Cuir, matelassé | Brigandine, mailles | Plate |
-|---|---|---|---|
-| 1–2 | Va bien | Va bien | Va bien |
-| 3–4 | Va bien | Va bien | Va mal |
-| 5–6 | Va bien | Va mal | Va mal |
-| 7–8 | Va mal | Va mal | Ne va pas |
-| 9–10 | Ne va pas | Ne va pas | Ne va pas |
-
-(ADE3 22 l.13-19)
-
-- **Elle va mal** : elle pèse son Encombrement entier même portée. La mettre à ta taille coûte autant que réparer une armure tombée à 0 PA partout. (ADE3 22 l.27)
-- **Elle ne va pas** : tu ne peux pas la porter. Un compagnon peut tenter sa chance. (ADE3 22 l.31, ADE3 22 l.33)
 
 #### Porter une armure › Avec un bouclier
 
@@ -5103,88 +5472,7 @@ Le MJ dit si elle te va. S'il hésite, lance 1d10 : (ADE3 22 l.11)
 - **Au corps à corps**, venu de là : pareil, au premier Round seulement. (AA 08 l.168)
 - **En main**, c'est un grand bouclier, mais *Épuisant* et *Lent*. (AA 08 l.164)
 
-#### S'abîmer › Dévier une Blessure Critique
-
-**Tes Blessures sont tombées sous 0 ?** Le PA sacrifié n'évite le Critique que s'il te ramène à 0 ou plus. (ADE3 23 l.24) <!-- 4e -->
-
-#### Réparer › Réparer une armure
-
-**Toi-même**, avec les outils : un Test étendu de Métier (+0), un jet par heure. Pour chaque PA à un endroit : (ADE3 24 l.17, ADE3 24 l.9) <!-- 4e --> <!-- remplace: reparer-soi -->
-
-| Armure | Métier | DR par PA |
-|---|---|---|
-| Cuir | Tailleur | 5 |
-| Brigandine | Tailleur | 7 |
-| Mailles, matelassé renforcé | Forgeron | 10 |
-| Plate, avec une forge ou un atelier | Forgeron | 15 |
-
-(ADE3 24 l.11-24) <!-- 4e -->
-
-**Entre deux aventures**, une Activité : un seul Test de Métier (+20), et 1 PA réparé par DR. Il faut les outils, et une forge ou un atelier pour la plate. (ADE3 24 l.28, ADE3 24 l.30)
-
 ### Preuves
-
-> « During the course of their adventures Characters are more likely to come across armour on the bodies of fallen foes and companions rather than commissioning a fitted suit for themselves. This is a great way to save money, but it does mean that many Characters will be wearing armour that was not made for them, and that will therefore be rather poorly fitted. » — `ADE3 22 l.9`
-
-> « The armour is a good fit for the looting Character and may be worn as if it were made for them. » — `ADE3 22 l.23`
-
-> « The armour is outsized and uncomfortable. It counts as imposing its full ENC even when worn. The armour could be adjusted as per the rules for repairing armour. In order to do this it would need to be comprehensively refitted — this can be done using the rules for repairing armour, just as if their piece in question had been reduced to 0 AP in all locations. » — `ADE3 22 l.27`
-
-> « The armour is much too large or too small to be worn by the Character at all. » — `ADE3 22 l.31`
-
-> « If any particular Character does not find a set of armour suitable, the GM may decide that other Characters could roll on the chart to see how well the armour might fit them. » — `ADE3 22 l.33`
-
-Table de la taille d’une armure ramassée : `ADE3 22 l.13-19`.
-
-> « Wearing any Chainmail or Plate imposes a penalty of –10 to any Stealth Tests. » — `ADE3 23 l.16`
-
-> « If a Character suffers a Critical Wound from an incoming attack on a location protected by armour, they can choose to let their armour be damaged by 1 AP to ignore the Critical Wound. » — `ADE3 23 l.20`
-
-> « They still suffer all normal Wounds (and given their APs are now 1 point lower, they probably suffer an additional Wound), but they avoid the Critical Wound effects as the blow is absorbed by their now destroyed armour. » — `ADE3 23 l.22`
-
-> « When it comes to Critical Wounds caused by reducing your Wounds to below zero, sacrificing armour in this way only has an effect if it prevents Wounds being reduced to below zero. » — `ADE3 23 l.24`
-
-> « When it comes to damaged armour, there are two ways to approach repairing it. A Character may use the Trade Skill to repair their own armour, or that of their companions, if they have the appropriate Trade Skill, Trade Tools and, for plate armour, a Workshop. Alternatively, damaged armour may be left with an NPC artisan who possesses the Skill to repair it. » — `ADE3 24 l.5`
-
-> « A Character may attempt to repair a piece of armour if they have the appropriate Skill and meet other criteria depending on the piece of armour. » — `ADE3 24 l.9`
-
-> « They must then carry out an **Extended Challenging (+0) Trade**  Test in order to repair the armour. The Test can be carried out once every hour, and the number of SLs required in order to repair a piece of armour depends on the type of armour being repaired. This represents the amount of time it takes to restore 1 AP to one location. » — `ADE3 24 l.17`
-
-> « A Character who does not have time or expertise to repair their armour during the course of an adventure could try to do so as an Endeavour during downtime. In order to do so they must have access to suitable tools (and a forge or workshop if working with plate). » — `ADE3 24 l.28`
-
-> « The Character may then take a single **Average (+20) Trade** Test — repairing 1 AP of armour for every SL they score on the Test. » — `ADE3 24 l.30`
-
-> « If a suitable NPC smith is asked to repair armour it costs 10% of the armour's base price per AP lost to repair it. So, if you had a Sleeved Chainmail Coat with 1 AP of damage on the Body, and 1 AP of damage on the Arms, it will cost 20% of the armour's base cost to fix it, in this case 12/–. If a section of your armour is completely broken, it will cost you 30% of the armour's base cost to fix, and you'll likely be waiting some time before it is completed. » — `ADE3 24 l.34`
-
-Compétence et outils par type d’armure : `ADE3 24 l.11-15`. DR pour 1 PA : `ADE3 24 l.19-24`.
-
-> « The armour is especially resilient, most attacks simply cannot penetrate it. All Critical Wounds caused by attacks scoring an odd number to hit you, such as an 11 or 33, are ignored. » — `ADE3 25 l.22`
-
-> « Certain types of armour can be worn on top of other types. Brigandine pieces and Plate Breastplates can be worn on top of either Leather or Mail armour. » — `ADE3 25 l.26`
-
-> « Some Soft Kits are designed with sections of mail placed to compensate for chinks in a full suit of plate armour. If a kit like this is worn under plate armour, that plate armour loses the *Weakpoints* Flaw. » — `ADE3 25 l.30`
-
-> « Some helmets come with a visor that can be raised to provide a wider field of vision. If the visor is closed the helmet performs as described. If the visor is opened the helmet loses any special abilities associated with its design and gains the *Partial* Flaw. Perception Tests are made with a –10% penalty when visors are open. It takes an Action to open or close a visor. » — `ADE3 25 l.34`
-
-> « The armour does not cover the entire Hit Location. An opponent who rolls an even number to determine hit location, or a Critical Hit, ignores the partial armour's APs. » — `ADE3 25 l.42`
-
-> « Armour with this flaw can only be worn if a Soft Kit is worn underneath it. » — `ADE3 25 l.46`
-
-> « The armour has small weakpoints where a blade can slip through. If your opponent has a weapon with the *Impale* Quality and scores a Critical, any APs of your armour are ignored. » — `ADE3 25 l.50`
-
-> « Different grades of armour may be worn on different parts of the body, but the notion that different grades of armour may be layered on top of one another is a misconception. Often suits of plate are finished with areas of mail or leather to cover gaps and points of articulation. » — `ADE3 25 l.54`
-
-> « Soft kits are woollen doublets, hose, and padding for the head designed to be worn under armour. They provide cushioning needed to prevent chafing, as well as laces and holes to attach pieces of armour to. They can be worn under any armour and must be worn under certain pieces of plate. » — `ADE3 25 l.56`
-
-> « Boiled leather is constructed from thick pieces of hide. It is rigid and tough and cannot be worn under mail or the more complicated pieces of plate. Only brigandine armour or a plate breastplate can be worn over boiled leather. » — `ADE3 25 l.58`
-
-> « Chainmail is made from thousands of interlocking iron rings. It is heavy and requires regular cleaning and oiling to prevent corrosion. Only brigandine armour or a plate breastplate can be worn over chainmail. » — `ADE3 25 l.60`
-
-> « Brigandine consists of padded leather or fabric into which many small metal strips, or lames, have been riveted. Brigandine pieces are bulky and cannot be worn under other forms of armour. Lamellar armour, or scale mail, may look rather different to brigandine, but has the same qualities. » — `ADE3 25 l.62`
-
-> « Plate armour is painstakingly crafted from sheets of iron or steel. It is tailor made and close-fitting, so may not be worn over any type of armour other than soft kits. Breastplates are an exception to this rule, and can be worn over boiled leather or chainmail. » — `ADE3 25 l.64`
-
-Table des armures : `ADE3 26 l.7-33`.
 
 > « **Protectrice (Indice) :** chaque fois que vous vous opposez à une attaque avec votre Capacité de Combat ou avec votre Compétence Corps à Corps, vous bénéficiez d'un nombre de PA supplémentaires égal à l'Indice de *Protectrice*. Si votre arme a un Indice *Protectrice* de 2 minimum, vous pouvez aussi l'utiliser pour vous opposer aux tirs de projectiles dans votre ligne de vue. » — `AA 08 l.102`
 
@@ -5590,6 +5878,11 @@ Il faut au moins une Augmentation en Soin aux animaux pour la nourrir, l'étrill
 ### Qu'est-ce qui compte comme une monture
 Une monture est un animal possédant **au moins le Trait Dressé (Monture)**. Une créature intelligente sans ce Trait peut éventuellement se laisser chevaucher, mais aura du mal à comprendre où le cavalier veut la diriger.
 
+**Sources RAW** :
+- `AA 09 l.17-23` — Cadre : règles étendues s'ajoutent à WFJDR p.163 ; monture = animal possédant au moins Dressé (Monture).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatqu-est-ce-qui-compte-comme-une-monture)
+
 ### Soin aux Animaux (entretien en campagne)
 Tout le monde, ou presque, sait monter un cheval : **Chevaucher est une Compétence de Base** (jouable sans Augmentation). En revanche, entretenir selle/harnais, nourrir, étriller et harnacher pour le labeur ou le combat exige la Compétence **Soin aux animaux** :
 
@@ -5598,12 +5891,22 @@ Tout le monde, ou presque, sait monter un cheval : **Chevaucher est une Compéte
 - Capacité de prise en charge : une seule personne peut s'occuper de **six animaux** dans de mauvaises conditions, ou **douze** avec une écurie bien approvisionnée.
 - **Soins négligés** : pour chaque jour où des soins nécessaires sont négligés, la monture effectue un Test de **Résistance Intermédiaire (+0)**. En cas d'Échec, premier Échec = État *Exténué* ; avec le temps, problèmes plus graves (maladie, perte d'un fer, parasites — le premier et le dernier cas potentiellement transmissibles au cavalier), voire fuite de la bête.
 
+**Sources RAW** :
+- `AA 09 l.9-15` — Soin aux Animaux en campagne : Chevaucher = Compétence de Base ; entretien = Soin aux animaux ; 1 Augmentation suffit ; Tests Accessible (+20)/Intermédiaire (+0) par jour ; 6 / 12 animaux par soignant ; soins négligés → Résistance Intermédiaire (+0), 1er Échec = *Exténué*.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatsoin-aux-animaux-entretien-en-campagne)
+
 ### Le Mouvement et l'Initiative monté
 Une monture possède **à la fois un Mouvement et une Action** (c'est un combattant à part).
 
 - N'importe quel cavalier peut **dépenser son Mouvement** pour diriger les déplacements de sa monture. Par simplicité, on considère que **le cavalier possède l'Attribut Mouvement de sa monture** quand il la chevauche.
 - Un cavalier peut **dépenser une Action** pour diriger l'Action de sa monture (ex. éperonner pour qu'elle effectue l'Action Course). Si l'animal n'est pas dressé, cela peut nécessiter un Test (Trait Nerveux).
 - **Talent Cavalier émérite** : permet de diriger l'Action d'une monture **sans Test et sans dépenser d'Action**.
+
+**Sources RAW** :
+- `AA 09 l.26-30` — Mouvement & Initiative monté : monture a Mouvement + Action ; cavalier dépense son Mouvement/Action pour diriger ; cavalier emprunte le M de la monture ; Cavalier émérite = diriger l'Action sans Test ni Action.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatle-mouvement-et-l-initiative-monte)
 
 ### Attaquer et se défendre monté
 - **Bonus d'attaque monté** : toute attaque au corps à corps portée par un cavalier sur une **cible plus petite que sa monture** gagne **+20 pour toucher**.
@@ -5612,11 +5915,23 @@ Une monture possède **à la fois un Mouvement et une Action** (c'est un combatt
 - **Charge** : en Chargeant, on peut utiliser **la Force et la Taille de la monture** pour calculer les Dégâts des attaques de corps à corps.
 - **Esquive montée** : en chevauchant, **−20 à la Compétence Esquive**, sauf Talent **Acrobaties équestres** (qui annule cette pénalité).
 
+**Sources RAW** :
+- `AA 09 l.33-39` — Attaquer/se défendre : +20 CC sur cible plus petite que la monture ; −10 pour viser le cavalier d'une monture de Taille supérieure (ignoré si même Taille de monture ou Allonge Longue+) ; Charge avec F+Taille de la monture ; −20 Esquive monté (sauf Acrobaties équestres).
+
+> « Toute attaque au corps à corps portée par un cavalier sur une cible plus petite que sa monture gagne un bonus de +20 pour toucher. » — `AA 09 l.34`
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatattaquer-et-se-defendre-monte)
+
 ### Restrictions de tir depuis une monture
 À cheval, avec une arme à distance :
 - **Arme à deux mains** : on ne peut tirer que **vers l'avant**.
 - **Arme à une main** : on peut tirer **vers l'avant**, ou **vers le côté duquel on la tient**.
 - Le Talent **Acrobaties équestres** annule ces restrictions (tir dans **toutes les directions**).
+
+**Sources RAW** :
+- `AA 09 l.40` — Restrictions de tir : 2 mains = avant ; 1 main = avant ou côté tenu ; Acrobaties équestres lève tout.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatrestrictions-de-tir-depuis-une-monture)
 
 ### Les Actions de la monture (Nerveux / Dressé Guerre)
 Une monture **dressée pour la guerre et sans le Trait Nerveux** est un combattant à part entière : elle peut utiliser **sa propre Action** pour attaquer les cibles Engagées. Un animal **sans Dressé (Guerre)** est trop occupé à suivre les ordres du cavalier pour agir sans guidage explicite. La cible des attaques de la monture dépend de ses Traits de créature ; le MJ est invité à être généreux, mais un accident reste possible.
@@ -5628,24 +5943,56 @@ Une monture **dressée pour la guerre et sans le Trait Nerveux** est un combatta
 
 *Réf : `AA 09 l.50-54`.*
 
+**Sources RAW** :
+- `AA 09 l.42-54` — Actions de la monture + tableau Nerveux / Dressé (Guerre) (verbatim ci-dessus).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatles-actions-de-la-monture-nerveux-dresse-guerre)
+
 ### Montures et Avantages partagés
 - Un animal chevauché **sans Dressé (Guerre)** ne peut **pas bénéficier d'un Avantage**.
 - **Avec Dressé (Guerre)** *et* un cavalier ayant au moins **une Augmentation dans la Compétence Chevaucher appropriée** : on **combine leurs réserves d'Avantages**. Si le cavalier ou la monture subit un événement néfaste (ex. une blessure) qui ferait normalement **perdre** l'Avantage, la réserve combinée est **réduite de moitié** à la place.
+
+**Sources RAW** :
+- `AA 09 l.56-59` — Avantages partagés : sans Dressé (Guerre), pas d'Avantage ; avec Dressé (Guerre) + 1 Augmentation Chevaucher, réserves combinées, événement néfaste = réserve réduite de moitié au lieu de perte.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatmontures-et-avantages-partages)
 
 ### Peur / Terreur monté et État Brisé
 Beaucoup de montures infligent Peur ou Terreur (par leur taille) mais peuvent aussi les subir. Si une monture reçoit un ou plusieurs États *Brisé*, elle fuit l'ennemi à toute vitesse.
 - Pendant son **propre tour**, le cavalier peut faire un Test de **Chevaucher Intermédiaire (+0)** pour la calmer : un Succès retire **un État *Brisé***, **+1 par DR supplémentaire**.
 - Comme toute créature, la monture qui subit un État *Brisé* effectue **un Test de Calme à son tour** pour tenter de retirer l'État.
 
+**Sources RAW** :
+- `AA 09 l.61-63` — Peur/Terreur monté & Brisé : Chevaucher Intermédiaire (+0) pour calmer (−1 *Brisé*, +1/DR) ; Test de Calme de la monture à son tour.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatpeur-terreur-monte-et-etat-brise)
+
 ### Le Dressage — identification et apprentissage
 - **Identifier le dressage** : un Test de **Dressage Intermédiaire (+0)** indique quel type de dressage l'animal a reçu, et donc quels Traits Dressé il possède (ou non). La Difficulté augmente si la monture a été droguée ou influencée d'une autre manière.
 - **Apprendre** : ceux qui possèdent la Compétence **Dressage** peuvent utiliser l'**Activité** correspondante pour apprendre de nouvelles compétences à une monture, ce qui lui confère de nouveaux **Traits Dressé**. La plupart des montures doivent au minimum posséder **Dressé (Monture)**.
 
+> Aucun effet du jeu ne drogue une bête : la Difficulté du Test reste Intermédiaire.
+
+**Sources RAW** :
+- `AA 09 l.65-72` — Dressage : identification par Dressage Intermédiaire (+0) (Difficulté ↑ si droguée/influencée) ; apprentissage via l'Activité Dressage → nouveaux Traits Dressé.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatle-dressage-identification-et-apprentissage)
+
 ### Trait Dressé (Guerre)
 L'animal dressé pour la guerre gagne **+10 CC** et **ignore le Trait Nerveux pour les bruits forts** (fracas d'une bataille, explosion d'un coup de feu). Une monture Nerveuse dépourvue de ce Trait ne devient généralement pas *Brisée* parce qu'un unique bandit lui crie dessus. Si la monture doit être chevauchée au combat à proximité de plus de quatre ou cinq autres combattants montés, Dressé (Guerre) devient quasiment indispensable.
 
+**Sources RAW** :
+- `AA 09 l.75-76` — Trait Dressé (Guerre) : +10 CC + ignore Nerveux pour les bruits forts.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattrait-dresse-guerre)
+
 ### Trait Dressé (Magie)
 La monture est habituée au fonctionnement contre nature de la magie et **ignore le Trait Nerveux pour tout ce qui concerne la magie** (nécessaire à la plupart des chevaux utilisés par les Sorciers).
+
+**Sources RAW** :
+- `AA 09 l.79-80` — Trait Dressé (Magie) : ignore Nerveux pour tout ce qui concerne la magie.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattrait-dresse-magie)
 
 ### Nouveau Trait : Dressé (Cavalerie de Choc)
 Ce Trait **ne peut être pris que par un animal possédant déjà Dressé (Guerre)**. La monture a été dressée pour **ignorer le péril de charger en bon ordre au milieu d'une unité ennemie bien armée** et foncer droit sur une masse d'ennemis.
@@ -5654,6 +6001,11 @@ Ce Trait **ne peut être pris que par un animal possédant déjà Dressé (Guerr
 - **Passer outre (Charge traversante)** : en effectuant une Charge, un cavalier monté sur une telle bête peut **passer outre les créatures plus petites** pendant son Mouvement pour atteindre sa cible. Chaque créature ainsi renversée doit **réussir un Test d'Esquive Intermédiaire (+0)** sous peine de subir **4 + Bonus de Force de la monture** Dégâts.
 - **Coût de mouvement** : toute créature qui subit des Dégâts de cette manière **réduit le Mouvement restant de la monture de 2 mètres**. Une créature de Taille **supérieure ou égale** à celle de la monture **arrête sa progression**.
 - **Résolution** : dans les deux cas, une fois la Charge terminée, toute créature ennemie à portée d'Allonge d'une attaque au corps à corps est considérée comme **Engagée** normalement, et la Charge est résolue comme si l'une de ces créatures en avait été la cible.
+
+**Sources RAW** :
+- `AA 09 l.83-90` — Nouveau Trait Dressé (Cavalerie de Choc) : prérequis Dressé (Guerre) ; riposte à la charge (renoncer à l'esquive pour une attaque, Charge poursuivie sauf si monture tuée/incapacitée) ; Charge traversante : passer outre les plus petits, Esquive Intermédiaire (+0) ou 4 + BF de la monture Dégâts, −2 m de Mouvement par créature blessée, Taille ≥ arrête la progression, résolution finale Engagement normal.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatnouveau-trait-dresse-cavalerie-de-choc)
 
 ### Table de Localisation des Dégâts sur les Quadrupèdes
 Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
@@ -5667,7 +6019,14 @@ Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
 | 79-89 | Patte arrière gauche |
 | 90-00 | Patte arrière droite |
 
-*Réf : `AA 09 l.97-103`.*
+*Réf : `AA 09 l.94-106`.*
+
+> Le livre l'offre (« Si nécessaire, vous pouvez utiliser le tableau ») : règle optionnelle `combat-localisation-quadrupedes`, active par défaut ; coupée, le quadrupède lit le tableau humanoïde (`LDB 76 l.17`).
+
+**Sources RAW** :
+- `AA 09 l.92-106` — Localisation des Dégâts sur les Quadrupèdes (table verbatim).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattable-de-localisation-des-degats-sur-les-quadrupedes)
 
 ### Tomber d'une monture
 Dans la plupart des cas, tomber d'une monture est traité comme une **chute de 2 mètres** (LDB 15 p.166). Si la monture est de **Taille Grande ou supérieure**, on **augmente la hauteur de la chute de 1 mètre par catégorie de Taille**.
@@ -5675,6 +6034,13 @@ Dans la plupart des cas, tomber d'une monture est traité comme une **chute de 2
 Cette chute inflige **1d10+6 Dégâts**, réduits par le **Bonus d'Endurance** du cavalier **mais pas par les Points d'Armure**.
 
 Le MJ peut autoriser l'animal à un Test de **Perception Accessible (+20)** pour remarquer que son cavalier est tombé ; le MJ décide ensuite du comportement de la bête (généralement elle s'arrête quelques minutes plus tard, ou moins si elle repère un bon endroit où brouter).
+
+**Sources RAW** :
+- `AA 09 l.112-116` — Tomber d'une monture : chute de 2 m (1d10+6, réduit par BE mais pas PA), +1 m par catégorie de Taille au-delà de Grande ; Perception Accessible (+20) pour que la bête remarque la chute.
+
+> « tomber d'une monture est considéré comme une chute de 2 mètres […] et inflige 1d10+6 Dégâts, réduits par le Bonus d'Endurance du cavalier, mais pas par les Points d'Armure. » — `AA 09 l.114`
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattomber-d-une-monture)
 
 ### États d'un personnage monté — règles spéciales
 Les États d'un personnage monté doivent prendre en compte la monture **et** le cavalier.
@@ -5685,6 +6051,11 @@ Les États d'un personnage monté doivent prendre en compte la monture **et** le
 - **Monture Surprise** : si la **monture** subit *Surprise*, le cavalier doit réussir un **Chevaucher Facile (+40)** pour rester en selle — **mais seulement si l'animal possède le Trait Nerveux**.
 - **Empêtré (cavalier)** : devenir *Empêtré* en chevauchant n'a pas d'effet supplémentaire en soi. Mais si l'on est retenu par la cause de l'État (lasso, fouet), on peut faire un Test de **Chevaucher Intermédiaire (+0)** : un Succès permet de s'accrocher de toutes ses forces, et l'on résout alors le **Test opposé de Force comme si sa Taille était celle de la monture** (LDB 85 p.342 — pour les Tests opposés de Force, plus on est grand mieux c'est).
 - **Empêtré (monture)** : si la **monture** est *Empêtrée* mais pas le cavalier, elle effectue un Test opposé normalement ; cependant, si elle est **Nerveuse**, le cavalier doit réussir un **Chevaucher Intermédiaire (+0)** sous peine d'être désarçonné parce qu'elle se débat.
+
+**Sources RAW** :
+- `AA 09 l.119-136` — États d'une personne montée : Mort/Inconscient/À Terre (chute auto) ; Surpris (Chevaucher Facile +40) ; Sonné (Chevaucher Intermédiaire +0) ; Monture Surprise (Facile +40, seulement si Nerveuse) ; Empêtré cavalier/monture (Tests Chevaucher Intermédiaire +0, Force à la Taille de la monture).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatetats-d-un-personnage-monte-regles-speciales)
 
 ### Profil — Monture Demigriffon (adulte dressé)
 Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen ; une créature qui a servi de monture et connu les réalités de la guerre possède le profil suivant :
@@ -5701,27 +6072,11 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 > Note RAW (acquisition, contexte) : un demigriffon sauvage doit être affronté et dompté ; si le cavalier monte sur son dos et **y reste un jour et une nuit** malgré les efforts de la bête, l'animal cède et gagne le Trait **Dressé (Dompté)**, mais n'autorise que la personne qui l'a dompté à le monter. Entretien : **viande fraîche valant 2 Couronnes d'or par semaine** ; selle/harnais sur mesure au **double du prix** d'un cheval (`AA 09 l.157`, `AA 09 l.167`).
 
+> Valeurs maison (#6388) : le livre ne chiffre pas ce que coûtent le jour et la nuit passés sur le dos de la bête (`AA 09 l.157`) ; le domptage se joue par l'Activité **Dressage**, qui apprend Dressé (Dompté) à la bête possédée. La chasse « au moins une fois par mois » (`AA 09 l.165`) n'a pas de conséquence écrite et n'en a pas en jeu.
+
 **Sources RAW** :
-- `AA 09 l.9-15` — Soin aux Animaux en campagne : Chevaucher = Compétence de Base ; entretien = Soin aux animaux ; 1 Augmentation suffit ; Tests Accessible (+20)/Intermédiaire (+0) par jour ; 6 / 12 animaux par soignant ; soins négligés → Résistance Intermédiaire (+0), 1er Échec = *Exténué*.
-- `AA 09 l.17-23` — Cadre : règles étendues s'ajoutent à WFJDR p.163 ; monture = animal possédant au moins Dressé (Monture).
-- `AA 09 l.26-30` — Mouvement & Initiative monté : monture a Mouvement + Action ; cavalier dépense son Mouvement/Action pour diriger ; cavalier emprunte le M de la monture ; Cavalier émérite = diriger l'Action sans Test ni Action.
-- `AA 09 l.33-40` — Attaquer/se défendre : +20 CC sur cible plus petite que la monture ; −10 pour viser le cavalier d'une monture de Taille supérieure (ignoré si même Taille de monture ou Allonge Longue+) ; Charge avec F+Taille de la monture ; −20 Esquive monté (sauf Acrobaties équestres) ; restrictions de tir (2 mains = avant ; 1 main = avant ou côté tenu ; Acrobaties équestres lève tout).
-- `AA 09 l.42-54` — Actions de la monture + tableau Nerveux / Dressé (Guerre) (verbatim ci-dessus).
-- `AA 09 l.56-59` — Avantages partagés : sans Dressé (Guerre), pas d'Avantage ; avec Dressé (Guerre) + 1 Augmentation Chevaucher, réserves combinées, événement néfaste = réserve réduite de moitié au lieu de perte.
-- `AA 09 l.61-63` — Peur/Terreur monté & Brisé : Chevaucher Intermédiaire (+0) pour calmer (−1 *Brisé*, +1/DR) ; Test de Calme de la monture à son tour.
-- `AA 09 l.65-72` — Dressage : identification par Dressage Intermédiaire (+0) (Difficulté ↑ si droguée/influencée) ; apprentissage via l'Activité Dressage → nouveaux Traits Dressé.
-- `AA 09 l.75-76` — Trait Dressé (Guerre) : +10 CC + ignore Nerveux pour les bruits forts.
-- `AA 09 l.79-80` — Trait Dressé (Magie) : ignore Nerveux pour tout ce qui concerne la magie.
-- `AA 09 l.83-90` — Nouveau Trait Dressé (Cavalerie de Choc) : prérequis Dressé (Guerre) ; riposte à la charge (renoncer à l'esquive pour une attaque, Charge poursuivie sauf si monture tuée/incapacitée).
-- `AA 09 l.92-106` — Localisation des Dégâts sur les Quadrupèdes (table verbatim) + Charge traversante : passer outre les plus petits, Esquive Intermédiaire (+0) ou 4 + BF de la monture Dégâts, −2 m de Mouvement par créature renversée, Taille ≥ arrête la progression, résolution finale Engagement normal.
-- `AA 09 l.112-116` — Tomber d'une monture : chute de 2 m (1d10+6, réduit par BE mais pas PA), +1 m par catégorie de Taille à partir de Grande ; Perception Accessible (+20) pour que la bête remarque la chute.
-- `AA 09 l.119-136` — États d'une personne montée : Mort/Inconscient/À Terre (chute auto) ; Surpris (Chevaucher Facile +40) ; Sonné (Chevaucher Intermédiaire +0) ; Monture Surprise (Facile +40, seulement si Nerveuse) ; Empêtré cavalier/monture (Tests Chevaucher Intermédiaire +0, Force à la Taille de la monture).
 - `AA 09 l.157+167` — Acquisition/entretien du demigriffon : dompté en restant 1 jour + 1 nuit → Dressé (Dompté), monté seulement par le dompteur ; 2 CO de viande/semaine ; selle au double du prix.
 - `AA 09 l.176-188` — Profil Monture Demigriffon adulte dressé (statbloc verbatim ci-dessus).
-
-> « Toute attaque au corps à corps portée par un cavalier sur une cible plus petite que sa monture gagne un bonus de +20 pour toucher. » — `AA 09 l.34`
-
-> « tomber d'une monture est considéré comme une chute de 2 mètres […] et inflige 1d10+6 Dégâts, réduits par le Bonus d'Endurance du cavalier, mais pas par les Points d'Armure. » — `AA 09 l.114`
 
 **Voir aussi** : LDB — Combat monté (règles de base WFJDR p.163) ; LDB 85 — Trait Piétinement / Foulée ; LDB 15 — Mouvement, Course, Chute ; LDB 16 — États (Brisé, Surpris, Sonné, À Terre, Empêtré, Exténué) ; LDB 21 — Peur, Terreur, Calme ; Trait Nerveux ; Talents Cavalier émérite / Acrobaties équestres ; Compétences Chevaucher, Soin aux animaux, Dressage.
 
@@ -6383,6 +6738,8 @@ Le résultat du Test (DR) détermine la progression du Personnage ce Round :
 
 *— `AA 10 l.333-344` (Table de Progression d'un Personnage en Poursuite Complexe)*
 
+> ⚠️ L'extraction de ce tableau a perdu sa colonne de DR (`AA 10 l.333-344`) : elle se relit au PDF (folio 129).
+
 À ce stade, si un Poursuivant réduit la Distance avec un membre de la Cible à **0**, il décide de le **charger** (déclenche le combat) ou de le **dépasser** pour attraper un membre situé plus loin.
 
 **3. Déterminer l'issue** : recalculez les Distances selon les performances, puis revenez à l'étape 2.
@@ -6405,11 +6762,11 @@ Le MJ peut placer des **obstacles** sur le chemin (caisses de laine, flaques de 
 |---|---|---|---|
 | Gros rondin | Automatiquement | Test d'**Athlétisme Accessible (+20)** | Le participant ou sa monture subit l'État **_À Terre_**. |
 | Tas de foin | Automatiquement | Test d'**Escalade Difficile (–20)** | Le participant s'enfonce dans le foin et est considéré comme **_Empêtré_** contre un adversaire doté d'une Force de **2d10+20**. |
-| Flaque d'eau sale | Test de **Perception** | Test d'**Athlétisme Accessible (+20)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant est copieusement arrosé d'eau sale : **–2 DR sur tous ses Tests basés sur la Sociabilité** jusqu'à ce qu'il puisse se nettoyer. |
+| Flaque d'eau sale | Test de **Perception Accessible (+20)** | Test d'**Athlétisme Accessible (+20)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant est copieusement arrosé d'eau sale : **–2 DR sur tous ses Tests basés sur la Sociabilité** jusqu'à ce qu'il puisse se nettoyer. |
 | Caisses de marchandises | Automatiquement | Test d'**Athlétisme Intermédiaire (+0)** | Le participant ou sa monture subit l'État **_À Terre_**. **2d10** unités de marchandises sont cassées. |
 | Grille fermée | Automatiquement | Test d'**Escalade Difficile (–20)** | Le participant ne peut pas se déplacer ce Round, mais peut réessayer au Round suivant. Cependant, en cas d'**Échec Impressionnant**, il subit une **chute de 2 mètres**. |
-| Nid-de-poule | Test de **Perception** | Test d'**Athlétisme Facile (+40)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant subit la **Blessure Critique _Cheville tordue_**. |
-| Sables mouvants | Test de **Perception** | Test d'**Athlétisme Facile (+40)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant s'enlise : **_Empêtré_** contre un adversaire de Force **1d10+20**. S'il ne se libère pas en 1 Round, l'adversaire passe à Force **2d10+20** ; ce processus se poursuit **6 Rounds**, la Force de l'adversaire augmentant d'**1d10 à chaque Round**. Toujours _Empêtré_ après 6 Rounds → **Test de Calme Intermédiaire (+0)** pour ne pas empirer ; échec → Test pour savoir s'il commence à se noyer. |
+| Nid-de-poule | Test de **Perception Intermédiaire (+0)** | Test d'**Athlétisme Facile (+40)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant subit la **Blessure Critique _Cheville tordue_**. |
+| Sables mouvants | Test de **Perception Intermédiaire (+0)** | Test d'**Athlétisme Facile (+40)** si l'obstacle est perçu, Test d'**Athlétisme Difficile (–20)** sinon | Le participant s'enlise : **_Empêtré_** contre un adversaire de Force **1d10+20**. S'il ne se libère pas en 1 Round, l'adversaire passe à Force **2d10+20** ; ce processus se poursuit **6 Rounds**, la Force de l'adversaire augmentant d'**1d10 à chaque Round**. Toujours _Empêtré_ après 6 Rounds → **Test de Calme Intermédiaire (+0)** pour ne pas empirer ; échec → Test pour savoir s'il commence à se noyer. |
 | Passage d'un troupeau de chèvres | Automatiquement | Test d'**Athlétisme Difficile (–20)** | Le participant prend un coup porté par **Arme (Cornes) +6** (des chèvres enragées lui rentrent dedans). |
 | Seau rempli d'entrailles de poisson | Automatiquement | Test d'**Athlétisme Facile (+40)** | Si le participant trébuche sur le seau, il subit l'État **_À Terre_** et laisse derrière lui une grosse flaque d'entrailles de poisson en fermentation. |
 | Flaque d'entrailles de poisson | Automatiquement | Test d'**Athlétisme Difficile (–20)** | Le participant perd l'équilibre : État **_À Terre_** et **–2 DR sur tous ses Tests basés sur la Sociabilité** jusqu'au nettoyage. S'il a des **blessures non traitées** peu avant/après le contact, il doit effectuer un Test pour savoir si elles deviennent des **Blessures Purulentes**. |
@@ -7444,7 +7801,6 @@ Un ogre subit **-20 à tous les Tests** lorsqu'il tente d'utiliser des possessio
 
 ---
 
-
 ---
 
 <!-- MDG-INTEGRATION -->
@@ -8032,170 +8388,6 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 ---
 
 *Couverture du survey (passages repérés par livre)* : LDB 36 · ADE I 0 · ADE II 24 · AA 28 · ZI 11 · MCLB 0 · EDO 18 · EDOC 1 · MSR 0 · MSRC 7 · PDT 0 · ACE 0 · AU1 8 · NADJ 13.
-
----
-
-## Combat souterrain — LSS 38
-
-**Source :** LSS 38 l.13-17, LSS 38 l.21-27, LSS 38 l.31, LSS 38 l.43, LSS 38 l.47, LSS 38 l.51-53, LSS 38 l.57, LSS 38 l.61-70, LSS 38 l.76, LSS 38 l.84-88, LSS 38 l.92-106, LSS 38 l.110-118
-
-### Règle
-
-#### La place › Trou de rat
-
-**On n'y avance qu'à plat ventre.** Prends l'État À Terre, gratuitement. Il ne part qu'une fois sorti. (LSS 38 l.15)
-
-- **Skavens, Gobelins, Goules et Talents** *Contorsionniste* ou *Bon marcheur (Rocaille)* : même À Terre, tu peux Marcher. (LSS 38 l.15)
-- **Plus petit que Moyen** : tu passes normalement. Plus grand : tu n'entres pas. (LSS 38 l.15)
-- **C'est un lieu étroit** : pas d'Esquive sans le Talent *Combattant en espace clos*, et −20 aux armes plus longues que Moyenne. (LSS 38 l.17)
-
-#### La place › Couloir bas
-
-**On y marche courbé**, à vitesse normale, avec −10 aux Tests de mouvement. (LSS 38 l.23)
-
-- **Sur une Maladresse**, le MJ peut remplacer la table par un coup de tête : 8 Dégâts à la tête et un État Sonné. (LSS 38 l.23)
-- **Pas pour** les Skavens, les Gobelins, les Goules, le Talent *Bon marcheur (Rocaille)* et ceux qui sont plus petits que Moyen. (LSS 38 l.23)
-- **De Taille Grande ou plus** : À Terre, jusqu'à la sortie. Trolls et Rats-ogres peuvent quand même Marcher. (LSS 38 l.25)
-- **C'est un lieu étroit**, comme le trou de rat. (LSS 38 l.27)
-
-#### La place › Grande caverne
-
-**Aucune règle de plus.** Si elle est plus petite, le MJ peut gêner les créatures Énormes ou Monstrueuses. (LSS 38 l.31)
-
-#### La lumière › Y voit-on ?
-
-| Lumière | Effet |
-|---|---|
-| **Noir complet** | −3 DR à tout Test où il faut voir, même avec *Vision nocturne* |
-| **Lueur lointaine** | Tu vois à 20 mètres par niveau de *Vision nocturne*. Sans ce Talent, −2 DR en mêlée et −3 DR au tir |
-| **Éclairé** | Tu vois jusqu'où va la lumière, et 20 mètres de plus par niveau de *Vision nocturne* |
-
-(LSS 38 l.47, LSS 38 l.51, LSS 38 l.57)
-
-- **Plus vite que la Marche, dans le noir complet** : Test d'Athlétisme Intermédiaire (+0), avec ces −3 DR, ou tu tombes. (LSS 38 l.47)
-- **Une seule torche allumée** suffit pour que le reste du lieu ait une lueur lointaine. (LSS 38 l.53)
-
-#### La lumière › Portée des lumières
-
-| Source | Mètres |
-|---|---|
-| Lueur du jour | 0, mais sert à la *Vision nocturne* |
-| Champignons lumineux | 1 |
-| Bougie | 10 |
-| Chandelier de douze bougies | 15 |
-| Torche ou lanterne | 20 |
-| Lampe-tempête | 20, ou 30 droit devant |
-| Brasero ou foyer | 40 |
-| Grand feu | 50 ou plus |
-
-(LSS 38 l.61-70)
-
-**Celui qui porte la seule lumière** a −10 aux Tests de vue, sauf si elle n'éclaire que devant. Les tirs contre lui ont +20. (LSS 38 l.76)
-
-#### L'effondrement › La solidité
-
-**Trois niveaux** : À toute épreuve, comme chez les Nains. Usé, quand on ne l'entretient plus. Fragile, comme chez les Skavens. (LSS 38 l.84, LSS 38 l.86, LSS 38 l.88)
-
-**Quand une action menace le tunnel**, le MJ lance 1d100. 10 de plus s'il est Usé, 20 de plus s'il est Fragile. (LSS 38 l.92, LSS 38 l.94)
-
-| Résultat | Ce qui arrive |
-|---|---|
-| **Baisse** | Un niveau de solidité de moins. S'il est déjà Fragile, un éboulis |
-| **Éboulis** | 1d10 Dégâts à la tête, pour le fautif et ceux à moins de 3 mètres. Test d'Esquive (−10) : 1 de moins, et 1 de plus par DR |
-| **Tout tombe** | 1d10 + 10 Dégâts à la tête et l'État À Terre, pour tous. Vous voilà enfermés |
-
-(LSS 38 l.98, LSS 38 l.100, LSS 38 l.102)
-
-#### L'effondrement › Ce qui le provoque
-
-| Action | Rien | Baisse | Éboulis | Tout tombe |
-|---|---|---|---|---|
-| Une créature Moyenne ou Grande fait une Maladresse, Court ou tombe | 1–99 | 100–115 | 116+ | – |
-| Arme à *Poudre noire* | 1–75 | 76–115 | 116+ | – |
-| Arme, sort ou Miracle qui blesse une zone | 1–50 | 51–99 | 100+ | – |
-| Une créature Énorme ou Monstrueuse fait de même | 1–50 | 51–99 | 100–115 | 116+ |
-| Arme servie par un équipage | – | 1–75 | 76–115 | 116+ |
-| Petite secousse | – | 1–75 | 76–99 | 100+ |
-| Tremblement de terre | – | 1–50 | 51–75 | 76+ |
-
-(LSS 38 l.110-118)
-
-#### L'effondrement › Ensevelis
-
-**Il faut creuser avant d'étouffer.** Chacun fait un seul Test de Résistance ou de Savoir (Géologie) Accessible (+20). Avec 10 DR à vous tous, vous sortez. (LSS 38 l.104)
-
-**Un point de Destin** te sauve : tu te jettes dans un tunnel encore debout, ou quelqu'un vient te tirer de là. Pas toujours un ami. (LSS 38 l.106)
-
-### Preuves
-
-> « Most warriors can only navigate ratholes at a crawl. Skaven and Goblins usually create them to help them ambush busier passageways. The tunnels are so narrow that other creatures struggle to pursue through them, a deliberate design feature. » — LSS 38 l.13
-
-> « An *Average* Size creature can only traverse a Rathole by voluntarily gaining the *Prone* Condition (**WFRP**, page 169) as a Free Action. You cannot remove the *Prone* Condition until you re-enter a space large enough for you to stand. Skaven, Goblins, Crypt Ghouls, and Characters with the *Contortionist* or *Strider (Rocky)* Talents (**WFRP**, page 145) have a little more room to manoeuvre — they can Walk in a Rathole even whilst *Prone*, unless the Condition is also inflicted by another source. Larger than *Average* creatures cannot enter a Rathole at all, but smaller than *Average* creatures move through them normally, perhaps ducking their head a little. » — LSS 38 l.15
-
-> « Ratholes always count as enclosed spaces, preventing the use of the *Dodge* Skill without the *Enclosed Fighter* Talent, and imposing a −20 penalty on attacks made by weapons with Reach greater than *Average* (per **WFRP**, page 161). » — LSS 38 l.17
-
-> « Underpasses are tunnels just large enough to accommodate workers, smugglers, and sentries from Dwarf holds and Human mines. They are rarely suitable for a marching army, but small adventuring parties use them to avoid battles raging in the larger thoroughfares. » — LSS 38 l.21
-
-> « An *Average* Size creature moves at normal speed through an Underpass, but is likely to experience discomfort from having to hunch, duck, or squeeze through narrow passageways, suffering a −10 penalty on movement-based Tests. In addition, if an *Average* Size creature Fumbles in an Underpass, the GM can choose for them to smack their head — taking 8 Damage to the head and a *Stunned* Condition — instead of rolling on the **Oops! Table**. Skaven, Goblins, Crypt Ghouls, and Characters with the *Strider (Rocky)* Talent are immune to these penalties, as are smaller than *Average* creatures. » — LSS 38 l.23
-
-> « Creatures of *Large* Size or greater must voluntarily gain the *Prone* Condition as a Free Action to enter an Underpass, which cannot be removed until they re-enter a larger space. Trolls, Rat Ogres, and *Large* creatures with the *Contortionist* or *Strider (Rocky)* Talents can still Walk whilst *Prone*, unless the Condition is also inflicted by another source. » — LSS 38 l.25
-
-> « Underpasses always count as enclosed spaces, preventing the use of the *Dodge* Skill without the *Enclosed Fighter* Talent, and imposing a −20 penalty on attacks made by weapons with Reach greater than *Average*. » — LSS 38 l.27
-
-> « The most intact stretches of the Underway are so massive that entire armies can pass through them, even with gyrocopters or wyverns flying overhead. By default, no special rules for space apply whilst fighting in a Grand Cavern, but GMs can shrink their size if appropriate so that *Monstrous* (and perhaps *Enormous*) creatures suffer movement penalties, must adopt the *Prone* Condition, or are unable to enter them at all. » — LSS 38 l.31
-
-> « Per **WFRP** page 180, creatures suffer a −30 penalty to all sight-influenced Tests when they cannot see. » — LSS 38 l.43
-
-> « Most tunnels not currently occupied by Dwarfs or their enemies are *Pitch Black*. They have no lighting whatsoever, besides what the party or their enemies bring with them. Unless the Characters discover or create their own light source, they cannot see anything in the dark, even with *Night Vision* (**WFRP**, page 141). When making a Test that benefits from vision — which is most of them — you suffer a −3 SL penalty. When moving faster than a Walk through the rough ground of a tunnel in pitch darkness, you must make a **Challenging (+0) Athletics** Test (with the −3 SL penalty) to not fall over. » — LSS 38 l.47
-
-> « Some underground halls are designed so that shafts of light peer through cracks in the earth or are cultivated with bioluminescent growths. This small glimmer of radiance reveals little by itself but counts as a light source for Characters with *Night Vision* (**WFRP**, page 141), allowing them to see 20 yards ahead of them for each level of *Night Vision*. Characters without *Night Vision* can barely see anything, except that which is directly illuminated by the spotlight, or within 1 yard of bioluminescence. Take a −2 SL penalty on melee attacks, and a −3 SL penalty on shooting attacks when attacking in darkness. » — LSS 38 l.51
-
-> « If some parts of a battlefield are *Illuminated* or lit by a creature's light source, it is safe to assume the rest of the battlefield benefits from *Distant Light* (yawning pits into the abyss notwithstanding). » — LSS 38 l.53
-
-> « An *Illuminated* area has its own light source — a circle of candles, a line of torches, a roaring hearth, etc. Any Characters can see features within the illumination range of those items. Characters with *Night Vision* extend the illumination range of those items by 20 yards per level of *Night Vision*, as normal. » — LSS 38 l.57
-
-| Light Source | Illumination Range | LSS 38 l.61 |
-|---|---|---|
-| Glimmer of natural light | 0 yards (counts as light source for purposes of *Night Vision*) | LSS 38 l.63 |
-| Bioluminescent fungi | 1 yard | LSS 38 l.64 |
-| Candle | 10 yards | LSS 38 l.65 |
-| Candelabra (holds a dozen candles) | 15 yards | LSS 38 l.66 |
-| Lantern/Torch | 20 yards | LSS 38 l.67 |
-| Storm Lantern | 20 yards, or 30 yards when directed in specific 90° arc | LSS 38 l.68 |
-| Brazier or hearth | 40 yards | LSS 38 l.69 |
-| Bonfire | 50+ yards | LSS 38 l.70 |
-
-> « If a creature is carrying the only source of light in a scene, they suffer a −10 penalty on all vision-based Tests, unless they are using a trapping that emits light directionally or otherwise protects the bearer's eyes. In addition, ranged attacks against creatures with the only source of light gain a +20 bonus. If a scene has just a handful of light sources, partial modifiers may apply, at the GM's discretion. » — LSS 38 l.76
-
-> « **Rock Solid:** It is a point of pride for any Dwarf miner that any tunnel dug and maintained by their clan will not collapse. Deployment of siege weapons, rampaging monsters, and destructive magic can test that claim to its limit. » — LSS 38 l.84
-
-> « **Weathered:** Even a well-designed underground network erodes over time, as tectonic events, follow-up excavations, and routine wear take their toll. Whilst Dwarfs are diligent in their maintenance, their enemies are rarely so assiduous. » — LSS 38 l.86
-
-> « **Flimsy:** Tunnels dug haphazardly by careless excavators or burrowing monsters rarely hold up for long under the weight of earth above them. Skaven tunnels are notorious for burying hundreds in cave-ins, but life is cheap in the Under-empire. » — LSS 38 l.88
-
-> « Whenever an action takes place in the underground environment that might lead to a collapse consult the Actions that Risk Integrity Table. » — LSS 38 l.92
-
-> « Choose the action (or best equivalent action) and roll to see the effect. If the environment is Weathered, add 10 to the roll; if it is Flimsy, add 20. » — LSS 38 l.94
-
-> « **Decrease Integrity:** If the environment is Rock Solid, it becomes Weathered; if it is Weathered, it becomes Flimsy; if it is Flimsy, there is a Minor Collapse. » — LSS 38 l.98
-
-> « **Minor Collapse:** The creature last responsible for increasing the Instability, and creatures within 3 yards of them, suffer a 1d10 Damage hit to the head. Characters who succeed on a **Difficult (−10) Dodge** Test find enough cover to reduce Damage by 1 + SL. » — LSS 38 l.100
-
-> « **Cave-In:** Being underground during a cave-in is bad news. All creatures involved in the fight suffer 1d10 + 10 Damage to the head and gain the *Prone* Condition. » — LSS 38 l.102
-
-> « With the routes to the surface blocked off and the air supply dwindling, your only hope is to dig your way out. Each creature trapped by the cave-in can make one **Average (+20) Endurance** or **Lore (Geology)** Test before they suffocate. If you generate a total of 10 SL between you, you dig your way out. » — LSS 38 l.104
-
-> « There are two ways to spend Fate points to survive a cave-in. Firstly, when the rocks first fall, you can spend a Fate point to scramble into a still-intact tunnel section. This allows you to reach the surface. Secondly, Characters who fail to dig themselves out after a cave-in can spend a Fate point to be rescued by an NPC before they perish. However, it may lead to a precarious situation depending on who rescues them. » — LSS 38 l.106
-
-| Action | 01 to 50 | 50 to 75 | 76 to 99 | 100 to 115 | 116 or more | LSS 38 l.110 |
-|---|---|---|---|---|---|---|
-| Creature of *Average* or *Large* Size Fumbles an attack, Runs, Sprints, or is knocked Prone | No Effect | No Effect | No Effect | Decrease Integrity | Minor Collapse | LSS 38 l.112 |
-| Using a weapon with the *Blackpowder* Quality | No Effect | No Effect | Decrease Integrity | Decrease Integrity | Minor Collapse | LSS 38 l.113 |
-| Using a damage-dealing weapon, Miracle, or spell that has an area of effect or the *Blast* Quality | No Effect | Decrease Integrity | Decrease Integrity | Minor Collapse | Minor Collapse | LSS 38 l.114 |
-| Creature of *Enormous* or *Monstrous* Size Fumbles an attack, Runs, Sprints, or is knocked *Prone* | No Effect | Decrease Integrity | Decrease Integrity | Minor Collapse | Cave-In | LSS 38 l.115 |
-| Using a weapon with the *Crewed* Flaw | Decrease Integrity | Decrease Integrity | Minor Collapse | Minor Collapse | Cave-In | LSS 38 l.116 |
-| Minor Tremor | Decrease Integrity | Decrease Integrity | Minor Collapse | Cave-In | Cave-In | LSS 38 l.117 |
-| Earthquake | Decrease Integrity | Minor Collapse | Cave-In | Cave-In | Cave-In | LSS 38 l.118 |
 
 ---
 

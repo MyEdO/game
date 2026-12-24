@@ -8,6 +8,7 @@ import { attackModifiers } from '../engine/combat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { applyContraction, contractionDue, tickDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
+import { auxDes } from '../engine/maladie.testkit';
 import { incidentDeTir } from '../engine/oups';
 import { drFixe } from '../engine/tests.testkit';
 import type { CastResult } from '../engine/magic';
@@ -16,7 +17,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { draineEtapes } from './cascade.testkit';
-import { applyManeuverEffects } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { spawnEnemy } from './monde/spawn';
 
 const CAT = catalogueDuProcessus();
@@ -39,7 +40,10 @@ function combat(bete: Combatant): Combatant {
   return relu(bete.id);
 }
 const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }), { kind: 'ennemi' as const });
-const frapper = (bete: Combatant, cle: string) => applyManeuverEffects(get, banc.setState, bete, attaqueDeCle(bete.traits!, cle, CAT)!.def, relu('h'), 12, 2, makeRNG(3));
+const frapper = (bete: Combatant, cle: string) => {
+  appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: bete.id, targetId: 'h', def: attaqueDeCle(bete.traits!, cle, CAT)!.def, margin: 12, indice: 2 });
+  draineEtapes(get, 10);
+};
 
 describe('Engloutisseur (LSS 53 l.23-37)', () => {
   it('sa Morsure empêtre, à sa Force ; une Morsure ordinaire non', () => {
@@ -108,7 +112,7 @@ describe('Canon des Barbe-de-Bronze (LSS 32 l.43)', () => {
 });
 
 describe('Maladies du Clan Morbidus (LSS 61 l.95-113)', () => {
-  const contracter = (c: Combatant, id: string) => { applyContraction(c, id, false, makeRNG(4), 0, undefined, CAT); return c.diseases!.find((d) => d.id === id)!; };
+  const contracter = (c: Combatant, id: string) => { applyContraction(c, id, false, auxDes(makeRNG(4)), 0, undefined, CAT); return c.diseases!.find((d) => d.id === id)!; };
   it('Poumon écumant : un Skaven en est atteint sans être Blessé', () => {
     const symptomes = (c: Combatant) => contracter(c, 'poumon-ecumant').symptoms.map((s) => s.symptomId);
     expect(symptomes(combattantDeTest({ id: 'n' }))).toEqual(['touxEternuements', 'persistant', 'malaise', 'blesse']);
@@ -118,7 +122,7 @@ describe('Maladies du Clan Morbidus (LSS 61 l.95-113)', () => {
     const c = combattantDeTest({ id: 'n', wounds: blessuresDeBase(20) });
     const dz = contracter(c, 'fievre-du-ventre-noir');
     expect([dz.phase, dz.persistDifficulty, contractionDue(c, dz.id, CAT)]).toEqual(['incubation', 'intermediaire', false]);
-    tickDisease(c, dz.minutesLeft, makeRNG(4), () => undefined);
+    tickDisease(c, dz.minutesLeft, auxDes(makeRNG(4)), () => undefined);
     expect(c.diseases!.find((d) => d.id === dz.id)?.phase).toBe('active');
   });
 });

@@ -25,7 +25,7 @@ describe('carte ARM d’une matière', () => {
   const lire = async (fichier: string) => lues.get(fichier) ?? lues.set(fichier, new Texture()).get(fichier)!;
   const images = (arm: string | null) => ({ albedo: 'v.jpg', teinte: false, relief: null, arm });
   const volume = async (arm: string | null) => {
-    const m = await matiereDuVolume('v', images(arm), lire, { atmosphere: atmosphere(), origine: { x: 0, z: 0 }, contours: [], emblemes: async () => new Texture() });
+    const m = await matiereDuVolume('v', images(arm), lire, { atmosphere: atmosphere(), origine: { x: 0, z: 0 }, emblemes: async () => new Texture() });
     expect(m).toBeInstanceOf(MeshStandardMaterial);
     return m as MeshStandardMaterial;
   };

@@ -317,6 +317,8 @@ La fréquence et la quantité sont à la discrétion du MJ selon le comportement
 
 **Exemple officiel** : Griselda (Motivation « Sigmar ») se rend dans le temple local, prie et fait une offrande → le MJ lui accorde 1 Point de Détermination, mais précise qu'il faudra se rendre dans un temple *différent* pour en regagner un autre de la même façon.
 
+**Lecture du jeu**, maison et révisable (#7318). La Motivation se choisit parmi celles que les livres donnent en exemple (`src/data/motivations.json`), et chacune porte les actes que le jeu lui reconnaît. Un acte rend 1 Point de Détermination, sans dépasser la Résilience ; le même acte ne rend plus rien avant la semaine suivante du calendrier, et la prière compte par scène, ou par lieu hors d'une scène (règle `motivation`, `src/data/regles.json`).
+
 **Sources RAW** : `LDB 17 l.81-83`
 
 ### Résilience
@@ -327,6 +329,8 @@ La fréquence et la quantité sont à la discrétion du MJ selon le comportement
 Encore plus rare que l'octroi de Points de Destin. Uniquement pour des actions de grande portée narrative liées à la Motivation.
 
 **Exemple officiel** : Griselda finance la construction d'un nouveau temple en l'honneur de Sigmar dans son village natal → le MJ lui accorde 1 Point de Résilience permanent.
+
+**Lecture du jeu** : une campagne l'accorde par l'op `gainResource` (`resilience`) à l'acte qu'elle désigne.
 
 **Sources RAW** : `LDB 17 l.85-87`
 

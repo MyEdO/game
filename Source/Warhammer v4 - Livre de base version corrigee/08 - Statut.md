@@ -467,13 +467,9 @@ Les Mendiants, pour la plupart orphelins, échouent dans les rues après avoir e
 
 #### ② **Mendiant – Bronze 2**
 
-**Compétences :** Divertissement (Interprétation), Divertissement (au choix), Escamotage, Marchandage,
+**Compétences :** Divertissement (Interprétation), Divertissement (au choix), Escamotage, Marchandage, Perception, Ragot
 
-Perception, Ragot
-
-**Talents :** Chat de gouttière, Criminel, Insignifiant, Savoir-
-
-vivre (Criminels)
+**Talents :** Chat de gouttière, Criminel, Insignifiant, Savoir-vivre (Criminels)
 
 **Possessions :** béquille, bol
 
@@ -487,7 +483,11 @@ vivre (Criminels)
 
 **Compétences :** Intimidation, Subornation
 
-**Talents :** Affable, Caïd, Menteur, Sans peur (Miliciens) **Possessions :** antre, groupe important de disciples Mendiants *« S'il-vous-plaît, madame, je vous en supplie, donnez-moi juste quelques pièces de cuivre pour ce soir. Même un simple sou fera l'affaire – Gutbäcker vend du pain rassis. »*
+**Talents :** Affable, Caïd, Menteur, Sans peur (Miliciens)
+
+**Possessions :** antre, groupe important de disciples Mendiants
+
+*« S'il-vous-plaît, madame, je vous en supplie, donnez-moi juste quelques pièces de cuivre pour ce soir. Même un simple sou fera l'affaire – Gutbäcker vend du pain rassis. »*
 
 – Elsie, Clocharde halfling
 
@@ -844,7 +844,7 @@ Savoir (Politique), Subornation
 
 Les Espions sont des personnes courageuses (ou imprudentes) qui, en secret, partent à la pêche aux informations pour leurs clients. Un espion bien infiltré devient un atout considérable pour quiconque cherche à obtenir des informations sur les activités d'un adversaire. Ils passent des mois, voire des années, à se façonner une identité des plus banales et à établir des liens avec un ou plusieurs groupes d'individus. Chacune de leurs actions est risquée. Même s'ils sont capturés, il est rare que les Espions soient immédiatement exécutés ; le plus souvent, ils sont longuement torturés. De nombreux Informateurs sont contraints, par chantage ou autre forme de menace, à pratiquer l'espionnage. Un espion talentueux va bien gagner sa vie, mais il s'avère encore plus difficile de mettre fin à ce genre d'activités que d'en poursuivre la pratique. Du fait que les Espions vont tout faire pour éviter d'attirer l'attention, ils sont très rarement précédés par leur réputation, à moins que cette dernière ne se révèle aussi anonyme qu'eux-mêmes.
 
-*« Trahison ? C'est tout ? Pour l'amour de… ne suis-je pas inculpé de*  **haute** *trahison ? J'ai accompli tout un tas de choses terribles. Doisje vous en faire une liste ? Ça n'a rien de personnel ? Eh bien ça l'est maintenant, espèce de crétin moralisateur »*
+*« Trahison ? C'est tout ? Pour l'amour de… ne suis-je pas inculpé de*  **haute** *trahison ? J'ai accompli tout un tas de choses terribles. Dois-je vous en faire une liste ? Ça n'a rien de personnel ? Eh bien ça l'est maintenant, espèce de crétin moralisateur »*
 
 – Sieben Dietmund, accusé de trahison et de mépris.
 

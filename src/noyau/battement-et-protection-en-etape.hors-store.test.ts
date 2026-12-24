@@ -16,7 +16,6 @@ import { texteRedige } from '../hote/journal.testkit';
 import { campDuJet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { jouerPourLIA } from './cascade';
@@ -45,7 +44,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
 const ARME = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'epee' }] as never;
-const BENI = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }] as Combatant['activeEffects'];
+const BENI = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, passive: [{ op: 'attackWardFM', difficulty: 'accessible' }] }] as Combatant['activeEffects'];
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
@@ -152,7 +151,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
 describe('Battement : le Test de son étape s’inverse sur un jeton de Corps à corps (LDB 10 l.103 ; LDB 12 l.42)', () => {
   const herosAuJeton = (skillId: string): Combatant => {
     const h = heros();
-    applyOps(h, [{ op: 'grantReverseToken', skill: { id: skillId } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Source' });
+    applyOps(h, [{ op: 'grantReverseToken', skill: { id: skillId } }], { auteurId: null, idNeuf: idsDeTest, label: 'Source' });
     return h;
   };
   /** Le Battement ouvert par le geste contre `e`, son dé 64 posé ; l'inversion offerte ? */

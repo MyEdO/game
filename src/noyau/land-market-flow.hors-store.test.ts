@@ -1,3 +1,4 @@
+import { offresDuLot } from './etalLotFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -53,7 +54,7 @@ const CARRIER_ID = 'convoi-1';
  *  POSSESSIONS #617/#618) — `launchAtA` le pose après `chargerLeProjet` (le registre est vidé+re-semé au
  *  démarrage de scène, `lancerLaScene`/`seedStartingPossessions`). */
 function trader(): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', motivation: 'x', seed: 11, id: 't-artur' });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 't-artur' });
   h.characteristics = { ...h.characteristics, Fel: 60 } as Combatant['characteristics'];
   skill(h, 'ragot', 60);
   skill(h, 'marchandage', 60);
@@ -93,7 +94,7 @@ function launchAtA(): void {
 const lot: CargoLot = { uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 40, basePriceGold: 10 };
 /** Une rangée du Tableau des rumeurs du catalogue, que les rumeurs du board désignent. */
 const RANGEE = catalogueDuProcessus()['land-cargo.json'].rumeurs.entries[0].id;
-const rumourB: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, rangee: RANGEE, heardDay: 0 };
+const rumourB: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: RANGEE, heardDay: 0 };
 
 it('le devis et la projection lisent le véhicule du catalogue de la halle', () => {
   const sansVehicule = get().catalogue;
@@ -114,7 +115,7 @@ it('le devis et la projection lisent le véhicule du catalogue de la halle', () 
       placeId: lieuDeTest('halle-privee'),
       label: 'Halle',
       market: profile(),
-      offers: [{ cargoId: lot.cargoId, label: 'Vin de la suite', enc: 20, basePrice: 1, wine: true }],
+      offers: [{ id: lot.cargoId, cargoId: lot.cargoId, label: 'Vin de la suite', enc: 20, basePrice: 1, wine: true }],
     },
   });
 
@@ -170,7 +171,7 @@ describe('#99 — rumeur CROSS-LIEU appliquée à la vente au Lieu désigné (l.
   });
 
   it('une rumeur visant un AUTRE Lieu ne double PAS la vente ici', () => {
-    const other: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('C'), biens: ['vin-eau-de-vie'], mult: 2, rangee: RANGEE, heardDay: 0 };
+    const other: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('C'), biens: ['vin-eau-de-vie'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: RANGEE, heardDay: 0 };
     expect(sellAtB([other])).toBe(sellAtB([]));
   });
 
@@ -207,7 +208,7 @@ describe('la rumeur entendue se dit par ses biens et le Lieu qu’elle désigne 
     const entrees = generateTradeRumour(get, set, { auteur, porteur }, lieuDeTest('A'), battleRng());
     const [rumeur] = get().tradeRumours;
     expect(entrees).toEqual([entreeDePiste({ genre: 'rumeur', biens: rumeur.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: lieuDeTest('B'), nom: 'Altdorf' } })]);
-    expect(rumeur).toEqual({ porteur: get().compagnieDuGroupe, placeId: lieuDeTest('B'), biens: rumeur.biens, mult: 2, rangee: rumeur.rangee, heardDay: rumeur.heardDay });
+    expect(rumeur).toEqual({ porteur: get().compagnieDuGroupe, placeId: lieuDeTest('B'), biens: rumeur.biens, mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: rumeur.rangee, heardDay: rumeur.heardDay });
   });
 });
 
@@ -220,6 +221,37 @@ describe('#3387 — la rumeur commerciale se joue en Ragot Complexe (MSRC 13 l.1
     const st = get().pendingCascade!.participants[0];
     expect(st.difficulty).toBe('complexe');
     expect(st.target).toBe(st.base! - 10);
+  });
+});
+
+describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
+  it('la halle rouverte le même jour rend l’étal laissé, sans dé ni Ragot ; le lendemain, ses dés retombent', () => {
+    launchAtA();
+    seedBattleRng(7);
+    ouvrirLeMarche(get, set);
+    get().jetValider('etalLot');
+    draineCascade(get);
+    const etal = get().landMarket!;
+    set({ landMarket: { ...etal, offers: etal.offers.slice(1) } });
+    get().fenetreFermer('marcheDeTerre');
+    expect(get().landMarket).toBeNull();
+    ouvrirLeMarche(get, set);
+    expect(get().pendingEtalLot).toBeNull();
+    expect(get().pendingCascade).toBeNull();
+    expect(get().landMarket).toEqual({ ...etal, offers: etal.offers.slice(1) });
+    get().fenetreFermer('marcheDeTerre');
+    set({ etalsDuJour: get().etalsDuJour.map((e) => ({ ...e, jour: e.jour - 1 })) });
+    ouvrirLeMarche(get, set);
+    expect(get().pendingEtalLot).not.toBeNull();
+  });
+
+  it('la fenêtre des dés dit ce qu’ils mettent à l’étal, et la validation pose cet étal', () => {
+    launchAtA();
+    seedBattleRng(7);
+    ouvrirLeMarche(get, set);
+    const dites = offresDuLot(get());
+    get().jetValider('etalLot');
+    expect(dites).toEqual(get().landMarket!.offers);
   });
 });
 
@@ -237,7 +269,7 @@ describe('#99 — persistance : le board survit à un round-trip de sauvegarde',
     set({ tradeRumours: [duGroupe, { ...rumourB, porteur: 'compagnie-rivale', placeId: lieuDeTest('A'), heardDay: 1 }] });
     const carnet = () => carnetEnVue(get()).rumeurs;
     const [{ biens }] = carnet();
-    const attendu = [{ lieu: { id: 'B', nom: 'Altdorf' }, biens, texte: garanti(rangeeDeRumeur(RANGEE, get().catalogue), RANGEE, 'rangée de rumeur').desc, jour: 2 }];
+    const attendu = [{ lieu: { id: 'B', nom: 'Altdorf' }, biens, texte: garanti(rangeeDeRumeur(RANGEE, 'land-cargo.json', get().catalogue), RANGEE, 'rangée de rumeur').desc, jour: 2 }];
     expect([carnet(), biens.map((b) => b.id)]).toEqual([attendu, duGroupe.biens]);
     const save = snapshotSave(get(), '2026-12-16');
     const lue = lireSave(JSON.stringify(save), null, get().catalogue);

@@ -1,3 +1,4 @@
+import { auxDes } from './maladie.testkit';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -58,7 +59,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e
 }, { regles, coeur });
 const cat = sous();
 const auCrb = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => sous(regles, '5e');
-const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat };
+const ctx = { auteurId: null, idNeuf: idsDeTest, catalogue: cat };
 import { entreeDeFait, faitsDe, type Applique } from './faits';
 import { campOf } from './relations';
 
@@ -273,7 +274,7 @@ describe('engine/healing — mutateurs', () => {
 
   it('op heal : la ligne du soin porte l’entité qui applique le lot (cartouche de geste)', () => {
     const t = hero({ id: 't', wounds: blessuresDeBase(12, 5) });
-    const lignes = applyOps(t, [{ op: 'heal', amount: 4 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, source: { kind: 'trait', id: 'regeneration' } });
+    const lignes = applyOps(t, [{ op: 'heal', amount: 4 }], { auteurId: null, idNeuf: idsDeTest, source: { kind: 'trait', id: 'regeneration' } });
     expect(lignes.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [e.source?.entite] : []))).toEqual([{ kind: 'trait', id: 'regeneration' }]);
   });
 
@@ -366,7 +367,7 @@ describe('Infection mineure d’un Échec Stupéfiant de Guérison, lue sur l’
   };
   const infecte = (catalogue: Catalogue): boolean => {
     const patient = hero({ id: 'patient' });
-    resolveWoundsHeal(patient, 0, -6, false, desDuTest, 0, { test: 'guerison', bandages: false }, catalogue);
+    resolveWoundsHeal(patient, 0, -6, false, auxDes(desDuTest, catalogue), 0, { test: 'guerison', bandages: false }, catalogue);
     return (patient.diseases ?? []).some((d) => d.id === 'infection-mineure');
   };
 

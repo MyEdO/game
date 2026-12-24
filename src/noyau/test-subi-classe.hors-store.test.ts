@@ -11,18 +11,21 @@
  * Anti-vacuité SANS cardinal : chaque fichier porteur doit avoir au moins un nœud RÉELLEMENT ouvert
  * (une gate fermée est un no-op légitime, compté à part), et la liste des levées est attendue VIDE.
  */
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import type { Possession } from '../engine/possession';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
 import { combatConditionCtx } from './combat/flowEval';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep } from './combatEffects';
 import { releveDeRound } from './triggeredEffects';
-import { draineCascade } from './cascade.testkit';
-import { bakeConsumableFlow, consumableUntilTime } from '../engine/consumables';
+import { draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
+import { bakeConsumableFlow, dureeDeLUsage } from '../engine/consumables';
+import { runConsumable } from './consumableFlow';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
@@ -31,10 +34,19 @@ import { rachatsPortes } from '../engine/rachat';
 import { jouerLeRachat } from './consumableFlow';
 import { resolveCritique } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
+import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import type { GameOp, OpsCtx } from '../engine/ops';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { estOpDeLaBourseDuGroupe } from '../engine/faitsDOp';
+import { estOpDIntermede, type GameOp, type OpsCtx } from '../engine/ops';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { EMPTY_FLOW, walkFlow, type Condition } from '../engine/flowCore';
+import {
+  EMPTY_FLOW,
+  reecrireFlow,
+  walkFlow,
+  type Condition,
+  opsRetenues,
+} from '../engine/flowCore';
 import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
@@ -47,6 +59,13 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 /** Coque de service : les ops de chute d'un Critique de navire dimensionnent leur hauteur dessus. */
 const coque = (): Combatant => combattantDeTest({ id: 'coque', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille' });
+
+/** Un familier de `h3`, d'une espèce qui entreprend des Activités (`activitesDuFamilier`). */
+function familierDeH3(): Possession {
+  const { catalogue } = get();
+  const fiche = collectionDuCatalogue('creatures', catalogue).find((c) => entreeDe('species', c.especeDeNaissance?.id, catalogue)?.activitesDuFamilier)!;
+  return { uid: 'familier', nature: 'bete', ownerId: 'h3', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: fiche.id }, learnedTraits: [], corps: { species: fiche.especeDeNaissance!.id } };
+}
 
 function decor(): Combatant {
   seedBattleRng(1874);
@@ -61,12 +80,13 @@ const lesAutres = (exclus: readonly string[] = []): string =>
   JSON.stringify(get().party.filter((c) => c.id !== 'h3' && !exclus.includes(c.id))).replace(/\b(it|lo)-\d+\b/g, '$1-#');
 
 /** Ce qu'une branche a pu PRODUIRE sur le sujet : sa fiche, plus les dépôts qu'une op peut faire
- *  ailleurs dans l'état (effet programmé, drapeau, fenêtre ouverte). Le JOURNAL en est exclu : la
+ *  ailleurs dans l'état (effet programmé, drapeau, intermède, fenêtre ouverte). Le JOURNAL en est exclu : la
  *  résolution du jet y écrit sa ligne pour tout nœud, branche jouée ou lâchée. */
 const consequenceSurLeSujet = (): string => JSON.stringify({
   sujet: get().party.find((c) => c.id === 'h3'),
   scheduledEffects: get().scheduledEffects,
   flags: get().flags,
+  interlude: get().interlude,
   cascade: get().pendingCascade?.participants.map((p) => p.kind),
 // Les identifiants d'objet sont MINTÉS par un compteur de module (`newUid`, `engine/items.ts`) : deux
 // décors successifs n'en portent jamais les mêmes. C'est une IDENTITÉ, pas une conséquence — on la
@@ -99,6 +119,7 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
     runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId,
       opsCtx: { ...opsCtx, issue: issueDeMarge(drFixe(slDe(issue))) } },
     (issue ? n.node.reussite : n.node.echec) ?? EMPTY_FLOW);
+    tomberLesDes(get, poseLeMaximum);
   } catch (e) { leve = e; }
   if (leve !== undefined) throw new Error(`ORACLE — ${String(leve)}`);
   return consequenceSurLeSujet() === avant
@@ -127,7 +148,8 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *  - il vit dans le `flow` d'une op `rachat` → la porte de qui se remet d'un effet porté (`jouerLeRachat`) ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
  *    déclenché qu'il pose, `effects[…]`) →
- *    la porte du consommable (`utiliserLObjet`) ;
+ *    la porte du consommable (`utiliserLObjet`, ou, sous un choix du buveur (`sousUnChoix`), son Flow joué de la
+ *    branche prise, `runConsumable`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
 type Porte = 'maladie' | 'bande' | 'expiration' | 'rachat' | 'consommable' | 'generale';
@@ -162,16 +184,23 @@ function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
 }
 
 /** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
- *  `consumable` qui le porte (`bakeConsumableFlow`) ; tout autre nœud, tel quel. */
+ *  `consumable` qui le porte (`bakeConsumableFlow`) ; celui d'une identité d'emprunt, au Statut que la composition de
+ *  l'Activité y écrit (`flowDeLActivite`) ; tout autre nœud, tel quel. */
 function noeudDeLaPrise(n: Noeud): Noeud {
   for (const { o, cle } of descenteVers(n)) {
     if (cle === 'consumable') {
-      const echeance = consumableUntilTime(o as Parameters<typeof consumableUntilTime>[0], get().gameTime, combattantDeTest({ id: 'h3' }), makeRNG(1), get().catalogue);
+      const duree = dureeDeLUsage(o as Parameters<typeof dureeDeLUsage>[0]);
+      const echeance = duree === undefined ? undefined : get().gameTime + valeurAuxDes(duree, combattantDeTest({ id: 'h3' }), ({ n }) => n, get().catalogue);
       return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
     }
   }
-  return n;
+  if (!opsDesBranches(n.node).some((o) => o.op === 'identiteDEmprunt')) return n;
+  const node = structuredClone(n.node);
+  for (const o of opsDesBranches(node)) if (o.op === 'identiteDEmprunt') o.statut = { tier: 'or', standing: 1 };
+  return { ...n, node };
 }
+/** Le nœud vit-il dans la branche d'un `choix` ? */
+const sousUnChoix = (n: Noeud): boolean => /\.(oui|non)\b/.test(n.chemin);
 
 /** Ce qu'exigent du sujet les `si` au-dessus du nœud, lu en descendant son `chemin` dans son entrée : la Compétence d'une
  *  préparation, l'effet encore actif d'un objet déjà pris. */
@@ -202,13 +231,19 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *
  *  Le SUJET reçoit ce que le nœud PRÉSUPPOSE, lu dans sa donnée : les Groupes que ses `onlyGroups`
  *  exigent (Test ou op), les États que ses ops `removeCondition`, ou celles du produit bu, retirent, et ce que demandent les `si` qui le portent
- *  (`exigencesDuNoeud`). */
+ *  (`exigencesDuNoeud`) ; une op d'intermède ouvre l'interlude où elle se joue, celle offerte au familier avec le familier
+ *  que vise la composition. */
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
+  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
+  if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
+  if (ops.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) set({
+    possessions: [familierDeH3()],
+    interlude: { weeks: 1, phase: 'activities', perHero: { h3: { left: 1, granted: 1, revenueBrass: 0, composition: { activite: n.entryId, cibles: { animalUid: 'familier' }, atouts: [], defauts: [] } } } },
+  });
   const duProduit = porteDe(n) === 'consommable' ? opsDesBranches((n.entree as { consumable?: Flow }).consumable) : [];
   const aRetirer = [...ops, ...duProduit].flatMap((o) => (o.op === 'removeCondition' && o.id ? [o.id.id] : []));
   const { skills, activeEffects } = exigencesDuNoeud(n);
@@ -235,6 +270,8 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
  *  neutralise les branches du nœud joué (témoin). */
 function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Jouee {
   const { opsCtx, poses } = preparerPorte(n);
+  // Un Test d'équipage se jette par les marins, jamais par le sujet : hors de la classe (`ouvrirLeTestDEquipage`, `reparation-temporaire.hors-store.test.ts`).
+  if (n.node.test.crewTestType) return { jouee: false, poses };
   const sujet = get().party[2];
   switch (porteDe(n)) {
     case 'maladie': {
@@ -291,7 +328,8 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
       if (!it) return { jouee: false, poses };
       it.uid = 'sonde-1';
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, items: [...(c.items ?? []), it] } : c)) as never });
-      get().utiliserLObjet('sonde-1');
+      if (sousUnChoix(n)) runConsumable(get, set, get().party[2], it, { flow: n.node as Parameters<typeof bakeConsumableFlow>[0] });
+      else get().utiliserLObjet('sonde-1');
       return { jouee: true, poses };
     }
     default: {
@@ -330,6 +368,10 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
   return { ...n, node, ft: node.test };
 }
 
+/** L'adhésion reçoit son établissement de la composition de l'Activité (`flowDeLActivite`) avant de passer à la porte. */
+const composerLAdhesion = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
+  : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'adherer' ? { ...o, etablissement: { lieu: { id: lieuDeTest('decor') }, etablissement: { id: etablissementDeTest('decor') } } } : o)) } })) as Noeud['node'] });
+
 /** Ce qu'un site produit quand on le joue d'un bout à l'autre. `branchesVides` rejoue le MÊME site
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
 function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean }):
@@ -342,6 +384,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
   const jAvant = lignesDeJournal();
   const { jouee, poses } = jouerParSaPorte(n, issue, !!opts?.branchesVides);
   if (!jouee) return { jouee: false, autresAvant, autres: autresAvant, etat: etatAvant, lignes: 0, file: false };
+  tomberLesDes(get, poseLeMaximum);
   const pt = get().pendingTest;
   if (pt) {
     set({ pendingTest: {
@@ -350,6 +393,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
       roll: issue ? 1 : 99, success: verdictFixe(issue), sl: drFixe(slDe(issue)),
     } });
     get().jetValider('test');
+    tomberLesDes(get, poseLeMaximum);
   }
   return {
     jouee: true,
@@ -381,14 +425,16 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = noeudDeLaPrise(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })));
+          const n = noeudDeLaPrise(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }))));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);
           // La NUIT (porte `maladie`) touche tout le groupe (repas, contagion) : le débord se mesure alors
           // contre la MÊME nuit à branche vide, pas contre l'avant.
           const autresTemoin = porteDe(n) === 'maladie' ? jouerUnSite(n, issue, { branchesVides: true }).autres : reel.autresAvant;
-          if (reel.autres !== autresTemoin) deborde.push(site);
+          // La bourse du groupe se partage par tête : son op nomme ses bénéficiaires.
+          const partage = opsDesBranches(issue ? n.node.reussite : n.node.echec).some(estOpDeLaBourseDuGroupe);
+          if (reel.autres !== autresTemoin && !partage) deborde.push(site);
           if (reel.file) deborde.push(`${site} — file de journal NON drainée`);
           // CONTRAT POSITIF, CALIBRÉ PAR SITE : une branche que l'ORACLE dit productive ICI doit produire
           // par la PORTE aussi — sur l'ÉTAT du sujet, ou en DISANT quelque chose. Le journal seul ne peut pas

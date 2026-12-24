@@ -2740,7 +2740,20 @@
     "variant": "Bordécharde",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Les Bordécharde forment un clan pauvre. Ils n'ont aucune compétence et aucun talent spécifiques et vivent en marge des sociétés humaine et halfling. Ils acceptent toutes les tâches qu'on leur propose et partout où ils peuvent, si répugnantes soient- elles. Ils se retrouvent entraînés dans des activités criminelles par nécessité, mais ne font pas preuve du même enthousiasme que les Havrebas. Ils sont également moins solidaires et bien moins organisés en réseau que les rançonneurs. La plupart des grandes villes et cités accueillent un ou plusieurs « terriers » (presque un minuscule bas-fond) de Bordécharde, où des douzaines d'entre eux survivent péniblement, tassés dans des logements sordides et insalubres.\n\nLes halflings Bordécharde exercent généralement les métiers désagréables que personne d'autre ne veut faire. Collecteurs d'excréments, ratiers et mendiants sont des métiers courants, et beaucoup d'entre eux travaillent comme employés de jour dans les abattoirs, les quais, les tanneries et manufactures de soude. Certains exercent des professions illégales, comme pilleur de tombes ou hors-la-loi, et sont souvent enrôlés dans les combines des Havrebas pour servir de bras supplémentaires (et facilement remplaçables). Les Bordécharde n'ont pas peur de travailler dur, et un grand nombre d'entre eux sont honnêtes et peuvent donc obtenir un emploi relativement stable et travailler pour des commerces respectables en tant que couturiers, débardeurs ou employés.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bordecharde",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3066d2e6ebeb07ff"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -3450,6 +3463,136 @@
     }
   },
   {
+    "id": "nains-karaz-a-karak",
+    "type": "species",
+    "label": "Nains (Karaz-a-Karak)",
+    "variant": "Karaz-a-Karak",
+    "refChar": "nain",
+    "refCareer": "nain",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "savoir",
+        "spec": "metallurgie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "rancune-ancestrale",
+            "choix": true
+          },
+          {
+            "id": "determine"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "impitoyable"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-karaz-a-karak",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f9a1def41c1a2903"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 48,
+      "note": "DPG 19 l.7-13"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
     "id": "gnomes",
     "type": "species",
     "label": "Gnomes",
@@ -3458,7 +3601,22 @@
     "gatedByRule": {
       "id": "creation-gnome-jouable"
     },
-    "desc": "Pour la majeure partie des habitants de l'Empire, les gnomes ne sont qu'un mythe, que l'on ne retrouve que dans les plus invraisemblables romances bretonniennes ou dans les feuilletons horrifiques à un sou qui se vendent dans les rues d'Altdorf. Ils y sont fréquemment décrits comme des êtres espiègles doués de magie. Cependant, toutes ces légendes ont leur part de vérité. Non seulement les gnomes existent ; mais en plus, ils vivent dans l'Empire.\n\nLes gnomes (ou « gnommi », comme ils se nomment dans leur propre langue, le ghassalli) ont quelques colonies à l'intérieur des frontières de l'Empire, mais ne se mêlent que très peu à la société humaine. Les gnomes sont si rares que les gens ignorants les prennent souvent pour des halflings mal nourris.\n\nPour cette raison, les gnomes qui cherchent à passer incognito dans la société impériale se rasent souvent la barbe et les moustaches et portent des vêtements volumineux ou rembourrés afin de cacher leur relative minceur. Même si un tel « déguisement » ne tromperait jamais un halfling, cela suffit généralement à convaincre les personnes des autres races.\n\nLes gnomes sont des êtres de petite taille et filiformes. Ils ont un nez bulbeux, de grandes oreilles arrondies, des cheveux épais et des doigts habiles. Leurs voix bourrues sont étonnamment graves pour des êtres aussi petits. La société des gnomes repose sur d'étroits rapports claniques ; pour eux, la loyauté familiale et personnelle passe avant la plupart des autres préoccupations. Les gnomes font d'ailleurs preuve à cet égard d'une ténacité opiniâtre, capable d'étonner même le plus intraitable des nains. Tout comme le suggèrent les légendes, les gnomes sont des êtres magiques, qui ont une affinité particulière pour Ulgu, le Vent gris du Domaine des Ombres, des illusions et de la tromperie.\n\nGlimdwarrow est la plus grande cité gnome de l'Empire. D'après certaines rumeurs, d'autres existeraient sous les Montagnes Grises dans le Reikland, sous les Monts du Milieu dans le Middenland et dans les collines de Kölsa du Talabecland. Glimdwarrow est une ville souterraine qui s'étend sous les Landes miroitantes, dans le sud du Middenland. Ses galeries et ses salles sont dissimulées par de puissantes illusions et surveillées par la vigilante Garde du Dwarrow, une unité d'élite de sorciers-guerriers. Glimdwarrow se vantait autrefois d'être un lieu très animé, avec une population forte de plusieurs milliers de personnes. Malheureusement, il y a cent ans, les hordes de peaux-vertes de Grom la Panse ont ravagé les Landes miroitantes et massacré presque tous les gnomes qui s'y cachaient. Aujourd'hui, les galeries en ruine de Glimdwarrow sont en grande partie désertes, et seuls huit clans gnomes y vivent encore. Dirigés par Merawidda Frayne, la perturbée Reine des Cendres, les chefs des clans restants se vouent une haine déclarée, chacun tenant les autres pour responsables des horreurs infligées par les peaux-vertes de Grom.\n\n### Points de vue\n\n*Sur les nains...*\n\n« La grand-mère Tegen se croit têtue, toujours à ressasser tout ce qu'elle reproche au clan Landweth, qui serait la cause de tous nos problèmes, clamant que jamais on ne la persuadera du contraire. Mais, Mabyn peut en témoigner, ce n'est rien par rapport aux nains. Je connais des montagnes qui seraient moins inflexibles en ce qui concerne l'or. »\n\n– Aelyn Thorne, négociant de Glimdwarrow\n\n*Sur les elfes sylvains...*\n\n« J'en ai jamais rencontré, et je ne pense pas que j'en verrai un jour. Mais ils ne valent sans doute guère mieux que ces autres elfes arrogants qui viennent de l'autre côté de l'eau. »\n\n– Morkam « Rotules », fermier des Landes miroitantes\n\n*Sur les hauts elfes...*\n\n« Même 200 ans après, je suis toujours en colère contre les elfes. Sans ces idiots, nous serions toujours les bienvenus dans tout l'Empire. Mais non, ils imposent partout leur façon de faire, et malheureusement, l'empereur Magnus a cru à toutes leurs balivernes sur la magie. Et depuis, nous sommes là à nous cacher, sursautant au moindre bruit. »\n\n– Kywere Hawken, illusionniste de Glimdwarrow\n\n*Sur les halflings...*\n\n« Ces petits trublions ! J'en ai rencontré toute une famille sur la route de Nomenfast. Pendant que l'un d'entre eux, campé devant moi, marchandait le prix d'un assortiment d'épingles, les autres étaient occupés à farfouiller dans mes marchandises, à tenter de chiper tout ce qu'ils pouvaient. Par la barbe de Ringil, je parie qu'ils ont eu un choc quand, une fois rentrés au camp, ils se sont aperçus que leurs besaces avaient disparu ! »\n\n– Durngarth Peddlar, vagabond\n\n*Sur les humains...*\n\n« Quand ç'est pas leurs répurgateurs qui nous poursuivent à tout bout de champ, ou leurs seigneurs qui se défoulent sur nous, ce sont leurs commerçants qui cherchent à nous dérober ce qui nous appartient. Mais ce sont nos voisins, on ne peut rien y faire : à nous de nous débrouiller. Moi je dis, mieux vaut faire profil bas. Très bas. »\n\n– La vieille Demelza « Renoncule », pêcheuse des Landes miroitantes\n\n*Sur les ogres...*\n\n« Alors, elle me dit “Vous n'avez pas l'air très en chair, hein ?” Mais ça ne l'a pas empêchée d'essayer de me boulotter ! Elle m'a poursuivie à travers la lande. Pendant deux jours ! Pas moyen de lui faire lâcher prise ! Je n'ai jamais rencontré un ogre qui ne m'ait pas regardée de la même façon que je regarde une des tartes de Rumster. Dès que je vois l'un de ces grands crétins, je prends mes jambes à mon cou. C'est plus sûr ! »\n\n– Jowanet Scantleburn, herboriste des Marais Midden",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gnomes",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "sur-les-ogres",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "3065b61f1336b3a8"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 2,
@@ -4023,7 +4181,8 @@
     },
     "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "profilStandard": {
       "id": "gobelin"
@@ -4100,7 +4259,8 @@
     },
     "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "profilStandard": {
       "id": "orc"
@@ -4426,5 +4586,1300 @@
         "id": "infecte"
       }
     ]
+  },
+  {
+    "id": "blaireaux",
+    "type": "species",
+    "label": "Blaireaux",
+    "refChar": "blaireau",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 4,
+    "fate": {
+      "fate": 1,
+      "resilience": 2,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 25
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 15
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 25
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 25
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 5
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 5
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 5
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "odorat"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "chats",
+    "type": "species",
+    "label": "Chats",
+    "refChar": "chat-sauvage",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 5,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 25
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 30
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 35
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 5
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 10
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 10
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "choix": [
+          "rurale",
+          "urbaine"
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "grimpeur"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "corbeaux",
+    "type": "species",
+    "label": "Corbeaux",
+    "refChar": "corbeau",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 2,
+    "fate": {
+      "fate": 1,
+      "resilience": 2,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 20
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 5
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 5
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 25
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 10
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 15
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 5
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "langue",
+        "choix": [
+          "basse-cour",
+          "nature-sauvage"
+        ]
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "survie-en-exterieur"
+      }
+    ],
+    "talents": [
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "doue-en-calcul"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "renards",
+    "type": "species",
+    "label": "Renards",
+    "refChar": "renard",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 5,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 25
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 30
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 30
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 10
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 10
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 10
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "natation"
+      },
+      {
+        "id": "pistage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "hiboux",
+    "type": "species",
+    "label": "Hiboux",
+    "refChar": "heomreth-hibou-geant",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 2,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 25
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 5
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 20
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 5
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 15
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 5
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "pistage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "hermines",
+    "type": "species",
+    "label": "Hermines",
+    "refChar": "hermine",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 6,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 30
+      },
+      "capacite-de-tir": null,
+      "force": {
+        "des": 1,
+        "fixe": 5
+      },
+      "endurance": {
+        "des": 1,
+        "fixe": 5
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 35
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 30
+      },
+      "dexterite": null,
+      "intelligence": {
+        "des": 1,
+        "fixe": 5
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 5
+      },
+      "sociabilite": {
+        "des": 1,
+        "fixe": 5
+      }
+    },
+    "caracteristiquesDesCompetences": [
+      {
+        "id": "survie-en-exterieur",
+        "characteristic": "initiative"
+      },
+      {
+        "id": "escalade",
+        "characteristic": "agilite"
+      },
+      {
+        "id": "natation",
+        "characteristic": "agilite"
+      }
+    ],
+    "skills": [
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 78,
+      "note": "ADE3 68 l.14-31, l.38-94"
+    },
+    "grantGroups": [
+      "bete",
+      "animal-doue"
+    ]
+  },
+  {
+    "id": "familiers-de-combat",
+    "type": "species",
+    "label": "Familiers de combat",
+    "refChar": "familier-de-combat",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 3,
+      "plus3": 3,
+      "talents": "tous"
+    },
+    "armesDeNaissance": [
+      [
+        "base",
+        "deux-mains",
+        "fleau",
+        "escrime",
+        "parade"
+      ],
+      [
+        "base",
+        "deux-mains",
+        "fleau",
+        "escrime",
+        "parade"
+      ]
+    ],
+    "interdits": {
+      "skills": [
+        {
+          "id": "focalisation",
+          "choix": "toutes"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        }
+      ],
+      "talents": [
+        {
+          "id": "magie-mineure"
+        },
+        {
+          "id": "magie-des-arcanes",
+          "choix": "toutes"
+        },
+        {
+          "id": "beni",
+          "choix": "toutes"
+        },
+        {
+          "id": "invocation",
+          "choix": "toutes"
+        },
+        {
+          "id": "ame-pure"
+        }
+      ]
+    },
+    "activitesDuFamilier": [
+      "entrainement",
+      "learn",
+      "entrainement-arme-inhabituelle"
+    ],
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 4,
+    "fate": {
+      "fate": 1,
+      "resilience": 2,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 1,
+        "fixe": 30
+      },
+      "capacite-de-tir": {
+        "des": 2,
+        "fixe": 10
+      },
+      "force": {
+        "des": 1,
+        "fixe": 30
+      },
+      "endurance": {
+        "des": 2,
+        "fixe": 20
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 20
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "intelligence": {
+        "des": 2,
+        "fixe": 10
+      },
+      "force-mentale": {
+        "des": 2,
+        "fixe": 10
+      },
+      "sociabilite": {
+        "des": 2,
+        "fixe": 10
+      }
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "escrime"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "fleau"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "parade"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "resistance"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sans-peur"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "reflexes-foudroyants"
+          },
+          {
+            "id": "tres-fort"
+          }
+        ]
+      },
+      {
+        "id": "petit"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "empreint-d-aqshy"
+          },
+          {
+            "id": "empreint-d-azyr"
+          },
+          {
+            "id": "empreint-de-chamon"
+          },
+          {
+            "id": "empreint-de-ghur"
+          },
+          {
+            "id": "empreint-de-ghyran"
+          },
+          {
+            "id": "empreint-de-hysh"
+          },
+          {
+            "id": "empreint-de-shyish"
+          },
+          {
+            "id": "empreint-d-ulgu"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "tres-resistant"
+          },
+          {
+            "id": "guerrier-ne"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 185,
+      "note": "VDM 13 l.401-430, l.532, l.538 ; VDM 02 l.788"
+    },
+    "maison": "« Sans peur (Taille Grande ou plus petite) » (VDM 13 l.430) sans spécialisation : aucun Groupe d’appartenance ne dit une Taille ; valeur d’adaptation du ticket MyEdO/game#7465. Armes de naissance (VDM 13 l.497) sans mention de Disponibilité : celles qu’un marché peut avoir en stock (LDB 59 l.25-30), Exotique exclue.",
+    "grantGroups": []
+  },
+  {
+    "id": "familiers-de-sorts",
+    "type": "species",
+    "label": "Familiers de sorts",
+    "refChar": "familier-de-sorts",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 3,
+      "plus3": 3,
+      "talents": "tous"
+    },
+    "interdits": {
+      "skills": [],
+      "talents": [
+        {
+          "id": "beni",
+          "choix": "toutes"
+        },
+        {
+          "id": "invocation",
+          "choix": "toutes"
+        },
+        {
+          "id": "ame-pure"
+        }
+      ]
+    },
+    "sortsDuMaitre": 4,
+    "activitesDuFamilier": [
+      "entrainement",
+      "learn",
+      "tester-objets-magiques"
+    ],
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 4,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 10
+      },
+      "capacite-de-tir": {
+        "des": 2,
+        "fixe": 10
+      },
+      "force": {
+        "des": 2,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 2,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 20
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "intelligence": {
+        "des": 1,
+        "fixe": 30
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 30
+      },
+      "sociabilite": {
+        "des": 2,
+        "fixe": 10
+      }
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "focalisation",
+        "choix": true
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "classique"
+      },
+      {
+        "id": "langue",
+        "spec": "magick"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "savoir",
+        "spec": "magie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "imperturbable"
+          }
+        ]
+      },
+      {
+        "id": "petit"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "empreint-d-aqshy"
+          },
+          {
+            "id": "empreint-d-azyr"
+          },
+          {
+            "id": "empreint-de-chamon"
+          },
+          {
+            "id": "empreint-de-ghur"
+          },
+          {
+            "id": "empreint-de-ghyran"
+          },
+          {
+            "id": "empreint-de-hysh"
+          },
+          {
+            "id": "empreint-de-shyish"
+          },
+          {
+            "id": "empreint-d-ulgu"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 185,
+      "note": "VDM 13 l.401-436, l.538 ; VDM 02 l.788"
+    },
+    "grantGroups": []
+  },
+  {
+    "id": "familiers-de-pouvoir",
+    "type": "species",
+    "label": "Familiers de pouvoir",
+    "refChar": "familier-de-pouvoir",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 3,
+      "plus3": 3,
+      "talents": "tous"
+    },
+    "interdits": {
+      "skills": [
+        {
+          "id": "focalisation",
+          "choix": "toutes"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        }
+      ],
+      "talents": [
+        {
+          "id": "magie-mineure"
+        },
+        {
+          "id": "magie-des-arcanes",
+          "choix": "toutes"
+        },
+        {
+          "id": "beni",
+          "choix": "toutes"
+        },
+        {
+          "id": "invocation",
+          "choix": "toutes"
+        },
+        {
+          "id": "ame-pure"
+        }
+      ]
+    },
+    "sortsDuMaitre": 0,
+    "activitesDuFamilier": [
+      "entrainement",
+      "learn",
+      "tester-objets-magiques"
+    ],
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 4,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 10
+      },
+      "capacite-de-tir": {
+        "des": 2,
+        "fixe": 10
+      },
+      "force": {
+        "des": 2,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 2,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 20
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "intelligence": {
+        "des": 1,
+        "fixe": 30
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 30
+      },
+      "sociabilite": {
+        "des": 2,
+        "fixe": 10
+      }
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "classique"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "savoir",
+        "spec": "magie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "imperturbable"
+          }
+        ]
+      },
+      {
+        "id": "petit"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "empreint-d-aqshy"
+          },
+          {
+            "id": "empreint-d-azyr"
+          },
+          {
+            "id": "empreint-de-chamon"
+          },
+          {
+            "id": "empreint-de-ghur"
+          },
+          {
+            "id": "empreint-de-ghyran"
+          },
+          {
+            "id": "empreint-de-hysh"
+          },
+          {
+            "id": "empreint-de-shyish"
+          },
+          {
+            "id": "empreint-d-ulgu"
+          }
+        ]
+      },
+      {
+        "id": "assistant-magique"
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 185,
+      "note": "VDM 13 l.401-440, l.538 ; VDM 02 l.788"
+    },
+    "grantGroups": []
   }
 ]

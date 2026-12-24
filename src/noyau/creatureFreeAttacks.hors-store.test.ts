@@ -14,7 +14,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { reluDans } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
+import { isOutOfAction, projeterLesEtats, stacks } from '../engine/conditions';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -228,6 +228,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const before = H.wounds.current;
     runEnemyAI(banc.getState, banc.setState, E.id);
     banc.avancer(4000);
+    draineCascade(banc.getState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // 2 − 2
   });
@@ -269,10 +270,21 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     H.armour = { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 }; // PA ignorés
     const before = H.wounds.current;
     aiCreatureFreeAttacks(banc.getState, E);
+    draineCascade(banc.getState);
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.conditions.filter((c) => c.id === 'assourdi').length >= 1).toBe(true);
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // tous les Avantages dépensés
+  });
+
+  it('Hurlement de la Bête indomptable : aucune défense, chaque cible gagne 3 Assourdi (Middenheim 04 l.22)', () => {
+    setCadence('auto');
+    banc.getState().ensemencerLeTirage(2);
+    const { H, E } = setup();
+    E.traits = [{ id: 'hurlement-de-la-bete-indomptable' }]; poserLElan(E, 1); E.characteristics.initiative = 45;
+    aiCreatureFreeAttacks(banc.getState, E);
+    draineCascade(banc.getState);
+    expect(stacks(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'assourdi')).toBe(3);
   });
 
   it('Venin : Morsure venimeuse sur PB → Test de Résistance raté → Empoisonné (LDB 85 l.326)', () => {
@@ -331,7 +343,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const before = H.wounds.current;
     aiCreatureFreeAttacks(banc.getState, E);
     const hLive = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(before - hLive.wounds.current, 'la Blessure minimale d’une touche réussie (LDB 62 l.327)').toBe(1);
+    expect(before - hLive.wounds.current, 'la Blessure minimale d’une touche réussie (LDB 13 l.159)').toBe(1);
     expect(hLive.conditions.some((c) => c.id === 'empetre')).toBe(true);
   });
 

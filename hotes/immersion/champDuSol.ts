@@ -1,0 +1,112 @@
+/** Ce que le sol d'une ville doit à ses murs et à ses sols tracés (`Scene.sols`) : la distance au mur le plus proche, qui
+ *  fait la forme de la rue, l'usure et le terrain, relevés en texels. MyEdO/game#7264 */
+import { carreDeLaDistanceAuSegment } from '../../src/geometry/contour';
+
+type Plan = { x: number; z: number };
+export interface SolTrace { terrain: string; usure: number; contour: readonly Plan[] }
+
+export interface ChampDuSol {
+  /** Le nombre de texels d'un côté du relevé, carré. */
+  cote: number;
+  /** Son coin nord-ouest et sa largeur (m). */
+  x: number; z: number; largeurM: number;
+  /** Par texel : la distance (m) au mur le plus proche, zéro dans une maison, au plus `PORTEE_M` ; puis l'usure. */
+  distances: Float32Array;
+  usures: Float32Array;
+  /** Par texel : le rang de son terrain dans `terrains`. */
+  rangs: Uint8Array;
+  terrains: readonly string[];
+}
+
+/** Le côté (m) d'un texel, plus grand d'un relevé qui en compterait plus de `TEXELS_AU_PLUS` par côté ; la marge (m) autour
+ *  des murs. */
+const TEXEL_M = 0.3, TEXELS_AU_PLUS = 2048, MARGE_M = 30;
+/** La distance (m) mesurée au segment, puis celle où s'arrête le relevé. */
+const EXACTE_M = 5, PORTEE_M = 24;
+/** Hors des sols tracés, le terrain de la ville s'étend à cette distance (m) de ses murs ; la campagne au-delà. */
+export const ABORDS_M = 13;
+/** La demi-largeur (m) d'une rue ; un passage plus étroit, et la cour où il mène, gardent la terre du lieu. */
+const RUE_M = 1.3;
+const USURE = 0.5;
+
+/** Le champ des murs `contours` et des sols `traces` (m du relevé), un sol couvrant ceux qui le précèdent ; hors d'eux, le
+ *  terrain `ville` dans les rues, `cour` dans les cours et leurs passages, `campagne` loin des murs. */
+export function champDuSol(contours: readonly (readonly Plan[])[], traces: readonly SolTrace[], { ville, cour, campagne }: { ville: string; cour: string; campagne: string }): ChampDuSol {
+  const points = contours.flat();
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const { x, z } of points) {
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+    z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+  }
+  if (!points.length) x0 = x1 = z0 = z1 = 0;
+  const largeurM = Math.max(x1 - x0, z1 - z0) + 2 * MARGE_M, cote = Math.min(TEXELS_AU_PLUS, Math.ceil(largeurM / TEXEL_M)), pas = largeurM / cote;
+  const x = (x0 + x1 - largeurM) / 2, z = (z0 + z1 - largeurM) / 2;
+  const milieuX = (i: number) => x + (i + 0.5) * pas, milieuZ = (j: number) => z + (j + 0.5) * pas;
+  const borne = (k: number) => Math.min(cote - 1, Math.max(0, k));
+  const distances = new Float32Array(cote * cote).fill(PORTEE_M), usures = new Float32Array(cote * cote).fill(USURE), rangs = new Uint8Array(cote * cote);
+
+  /** Appelle `poser` sur chaque texel dont le milieu est dans `contour`. */
+  const remplir = (contour: readonly Plan[], poser: (k: number) => void) => {
+    const zs = contour.map((p) => p.z);
+    for (let j = borne(Math.floor((Math.min(...zs) - z) / pas)); j <= borne(Math.ceil((Math.max(...zs) - z) / pas)); j++) {
+      const h = milieuZ(j);
+      const coupes = contour.flatMap((a, i) => {
+        const b = contour[(i + 1) % contour.length];
+        return a.z > h === b.z > h ? [] : [a.x + (b.x - a.x) * (h - a.z) / (b.z - a.z)];
+      }).sort((a, b) => a - b);
+      for (let c = 1; c < coupes.length; c += 2)
+        for (let i = Math.max(0, Math.ceil((coupes[c - 1] - x) / pas - 0.5)); i < cote && milieuX(i) < coupes[c]; i++) poser(j * cote + i);
+    }
+  };
+
+  for (const contour of contours) {
+    contour.forEach((a, n) => {
+      const b = contour[(n + 1) % contour.length];
+      const [i0, i1] = [Math.min(a.x, b.x) - EXACTE_M, Math.max(a.x, b.x) + EXACTE_M].map((v) => borne(Math.floor((v - x) / pas)));
+      const [j0, j1] = [Math.min(a.z, b.z) - EXACTE_M, Math.max(a.z, b.z) + EXACTE_M].map((v) => borne(Math.floor((v - z) / pas)));
+      const de = { x: a.x, y: a.z }, vers = { x: b.x, y: b.z };
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const k = j * cote + i;
+        if (distances[k]) distances[k] = Math.min(distances[k], Math.sqrt(carreDeLaDistanceAuSegment({ x: milieuX(i), y: milieuZ(j) }, de, vers)));
+      }
+    });
+    remplir(contour, (k) => { distances[k] = 0; });
+  }
+  // Au-delà de la mesure, de proche en proche, un aller puis un retour.
+  const biais = pas * Math.SQRT2;
+  for (const sens of [1, -1]) for (let n = 0; n < distances.length; n++) {
+    const k = sens > 0 ? n : distances.length - 1 - n, i = k % cote;
+    if (distances[k] <= EXACTE_M) continue;
+    const avant = i !== (sens > 0 ? 0 : cote - 1), apres = i !== (sens > 0 ? cote - 1 : 0), rang = k - sens * cote;
+    const dedans = rang >= 0 && rang < distances.length;
+    distances[k] = Math.min(distances[k], avant ? distances[k - sens] + pas : Infinity, dedans ? distances[rang] + pas : Infinity,
+      dedans && avant ? distances[rang - sens] + biais : Infinity, dedans && apres ? distances[rang + sens] + biais : Infinity);
+  }
+
+  const terrains = [...new Set([ville, cour, campagne, ...traces.map((t) => t.terrain)])];
+  const [enVille, enCour, auLoin] = [ville, cour, campagne].map((t) => terrains.indexOf(t));
+  const abords = abordsDesRues(distances, cote, pas);
+  for (let k = 0; k < rangs.length; k++) rangs[k] = distances[k] > ABORDS_M ? auLoin : abords[k] ? enVille : enCour;
+  for (const { terrain, usure, contour } of traces) {
+    const rang = terrains.indexOf(terrain);
+    remplir(contour, (k) => { rangs[k] = rang; usures[k] = usure; });
+  }
+  return { cote, x, z, largeurM, distances, usures, rangs, terrains };
+}
+
+/** Par texel : s'il est dans une rue, un passage large de deux `RUE_M` jusqu'au dehors, ou à son bord. */
+function abordsDesRues(distances: Float32Array, cote: number, pas: number): Uint8Array {
+  const vus = new Uint8Array(distances.length);
+  const voisins = (k: number) => [k % cote ? k - 1 : -1, (k + 1) % cote ? k + 1 : -1, k - cote, k + cote].filter((v) => v >= 0 && v < vus.length);
+  const gagner = (front: number[], libre: (k: number) => boolean) => {
+    const suivants: number[] = [];
+    for (const k of front) for (const v of voisins(k)) if (!vus[v] && libre(v)) { vus[v] = 1; suivants.push(v); }
+    return suivants;
+  };
+  vus[0] = 1;
+  let front = [0];
+  while (front.length) front = gagner(front, (k) => distances[k] >= RUE_M);
+  front = Array.from(vus.keys()).filter((k) => vus[k] && voisins(k).some((v) => !vus[v]));
+  for (let m = 0; m < 2 * RUE_M; m += pas) front = gagner(front, (k) => distances[k] > 0);
+  return vus;
+}

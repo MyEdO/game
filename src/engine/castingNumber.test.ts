@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { effectiveCastingNumber, castingNumberScopeMatches, type CastingNumberMod } from './castingNumber';
 
 const src = { book: 'vents-de-la-magie', page: 152 };
-const mod = (m: Omit<CastingNumberMod, 'source' | 'desc'>): CastingNumberMod => ({ ...m, source: src, desc: 'x' });
+const mod = (m: Omit<CastingNumberMod, 'source'>): CastingNumberMod => ({ ...m, source: src });
 
 describe('NI effectif — les porteurs du RAW', () => {
   it('bâton enchanté : −1 sur le Domaine associé, plancher 0 (VDM 12 l.48)', () => {

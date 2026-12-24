@@ -47,7 +47,7 @@ describe('5e : le Bonus de Force de la Taille (CRB 115 l.218-226)', () => {
   it('ne s’ajoute ni à l’attaque gratuite ou supplémentaire, ni au tir', () => {
     expect(parTaille((t) => coup(CRB, frappeur(t), { gratuite: true }).damage)).toEqual([0, 0, 0, 0, 0]);
     // Hors DR : la Taille du tireur retire des DR au tir.
-    const tir = (t: SizeCategory) => rederivePassiveAttack(frappeur(t), cible(), ARC, { ...jet(), roll: 10, sl: drFixe(4) }, 'distance', tirage(CRB), 'corps');
+    const tir = (t: SizeCategory) => rederivePassiveAttack(frappeur(t), cible(), ARC, { ...jet(), roll: 10, sl: drFixe(4) }, 'distance', { ...tirage(CRB), deFace: false }, 'corps');
     expect(parTaille((t) => tir(t).damage! - tir(t).netSL)).toEqual([0, 0, 0, 0, 0]);
   });
 

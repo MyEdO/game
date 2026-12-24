@@ -9,7 +9,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { COND, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { engage as engager } from '../engine/engagement';
 import { setCadence } from '../engine/cadence';
-import { AVANCE_DE_RUPTURE, type VerdictDePoursuite } from '../engine/pursuit';
+import type { RuptureDeCombat, VerdictDePoursuite } from '../engine/pursuit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -21,11 +21,14 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
 import { inBattleId } from './monde/combatants';
 import { mouvementDeCourse, mouvementPar } from './coureurs';
-import { distanceDeCombat } from './monde/footprint';
+import { adversaireDeCourse } from './pursuit.testkit';
+import { distanceDeCombat } from './monde/lineOfSight';
 import type { CascadeStep } from './pendings';
 import { offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
+import { courseEnPointsOf } from './poursuiteComplexe';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
 import { pursuitOf } from './pursuitFlow';
+import { spawnEnemy } from './monde/spawn';
 
 const combattant = (banc: Banc, id: string): Combatant => inBattleId(banc.getState().battle, id)!;
 const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
@@ -40,11 +43,11 @@ function rencontre(heros: string[], catalogue = catalogueDuBanc(SANS_DEROUTE)): 
   return banc;
 }
 
-/** Chaque héros quitte le combat à son tour. `avance` : l'avance que lui vaut la rupture de ce tour. */
-function fuir(banc: Banc, heros: string[], avance?: number): void {
+/** Chaque héros quitte le combat à son tour, sur la `rupture` de ce tour. */
+function fuir(banc: Banc, heros: string[], rupture?: RuptureDeCombat): void {
   for (const id of heros) {
     donnerUnTourNeuf(banc, id);
-    banc.setState({ pendingCascade: null, suspendedCascades: [], pendingRoundStart: false, battle: { ...banc.getState().battle!, avance } } as never);
+    banc.setState({ pendingCascade: null, suspendedCascades: [], pendingRoundStart: false, battle: { ...banc.getState().battle!, rupture } } as never);
     banc.getState().quitterLeCombat();
   }
 }
@@ -73,10 +76,12 @@ describe('fuir un combat ouvre une poursuite', () => {
     expect(banc.getState().battle!.over).toBeNull();
   });
 
-  it('la rupture du tour donne l’avance de la table : AA 10 l.422-434', () => {
+  it.each([
+    [{ voie: 'avantage', depense: 2 }, 2], [{ voie: 'esquive' }, 1], [{ voie: 'fuite', sansCoup: false }, 3], [{ voie: 'fuite', sansCoup: true }, 1],
+  ] as const)('la rupture du tour %j donne l’avance %i de la table : AA 10 l.427-434', (rupture, avance) => {
     const banc = rencontre(['h1']);
-    fuir(banc, ['h1'], AVANCE_DE_RUPTURE.fuite);
-    expect(poursuite(banc)!.distance).toBe(3);
+    fuir(banc, ['h1'], rupture);
+    expect(poursuite(banc)!.distance).toBe(avance);
   });
 
   it('semés, le combat est fui, sans autre poursuite', () => {
@@ -177,9 +182,9 @@ describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA
     return banc;
   };
 
-  it('renoncer au coup laisse partir le fuyard avec une avance de 1', () => {
+  it('renoncer au coup laisse partir le fuyard, sa rupture sans coup', () => {
     const banc = fuite('poursuivre');
-    expect(banc.getState().battle!.avance).toBe(AVANCE_DE_RUPTURE.fuiteSansCoup);
+    expect(banc.getState().battle!.rupture).toEqual({ voie: 'fuite', sansCoup: true });
     expect(banc.getState().pendingDisengage).toBeNull();
   });
 
@@ -216,7 +221,7 @@ describe('mettre l’adversaire en fuite offre sa poursuite', () => {
 
   it('la rencontre du tour garde ceux qui l’ont fuie, que son rapport rend au monde (MyEdO/game#7467)', () => {
     const banc = rencontre(['h1']);
-    banc.setState({ tourDeCampagne: { numero: 1, rencontres: [{ route: 'r', minute: 0, camps: [[], []], fait: 0 }] } } as never);
+    banc.setState({ tourDeCampagne: { numero: 1, trajets: {}, rencontres: [{ route: 'r', minute: 0, camps: [[], []], fait: 0 }] } } as never);
     mettreEnFuite(banc);
     jouer(banc, ['laisserPartir']);
     const [jouee] = banc.getState().tourDeCampagne!.rencontres;
@@ -265,16 +270,21 @@ describe('le Mouvement du coureur hors d’un combat (LDB 15 l.92 ; CRB 032 l.81
     const [vehicule] = collectionDuCatalogue('vehicles', banc.getState().catalogue).filter((v) => v.travel);
     banc.setState({ travelPlan: { mode: vehicule.id } } as never);
     expect(mouvementDeCourse(banc.getState(), h, 'fleeing', 'conduite-d-attelage')).toBe(vehicule.travel!.movement);
+    expect(mouvementDeCourse(banc.getState(), adversaireDeCourse('x', 'x', 3), 'pursuing', 'conduite-d-attelage'), 'le poursuivant court à pied').toBe(3);
   });
 });
 
 describe('la rencontre où mène une poursuite de scène (LDB 15 l.94 ; CRB 032 l.118-126)', () => {
+  /** La rencontre où mène `verdict`, un seul Mutant ayant couru : `foe-1`, Exténué et blessé en chemin. */
   function mener(verdict: Partial<VerdictDePoursuite>): Banc {
     const catalogue = catalogueDuJeu5e();
     const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue, etat: { tailleDuGroupe: 2 } });
     banc.getState().lancerLaScene(testScene());
     for (const id of ['h1', 'h2']) banc.getState().recruterLeHeros(engage(id, undefined, catalogue));
-    banc.getState().lancerLeCombat('enc-mutants', undefined, { poursuite: { rejoints: false, fuyards: [], poursuivants: [], abandonnes: [], ...verdict } });
+    const coureur = spawnEnemy({ ref: 'mutant' }, 'foe-1', undefined, undefined, catalogue);
+    coureur.wounds.current -= 3;
+    poserLEtat(coureur, COND.extenue, 2, catalogue);
+    banc.getState().lancerLeCombat('enc-mutants', undefined, { poursuite: { rejoints: false, fuyards: [], poursuivants: [], abandonnes: [], fiches: [coureur], ...verdict } });
     return banc;
   }
 
@@ -283,6 +293,14 @@ describe('la rencontre où mène une poursuite de scène (LDB 15 l.94 ; CRB 032 
     expect(combattant(banc, 'h2')).toMatchObject({ outOfRencontre: true, exitReason: 'fuite' });
     expect(banc.getState().battle).toMatchObject({ semes: ['h2'], accules: { ids: ['h1'], jusqua: 2 } });
     expect(ennemis(banc).some((e) => e.outOfRencontre)).toBe(false);
+  });
+
+  it('l’adversaire qui a couru y entre dans l’état où la course l’a laissé, sous son id de rencontre', () => {
+    const banc = mener({ rejoints: true, fuyards: ['h1', 'h2'], poursuivants: ['foe-1'] });
+    const etat = ennemis(banc).map((e) => [e.wounds.max - e.wounds.current, e.conditions.find((c) => c.id === COND.extenue)?.value ?? 0]);
+    expect(etat.sort()).toEqual([[0, 0], [0, 0], [3, 2]]);
+    expect(new Set(ennemis(banc).map((e) => e.id)).size).toBe(3);
+    expect(ennemis(banc).some((e) => e.id === 'foe-1')).toBe(false);
   });
 
   it('le poursuivant lancé seul y trouve le seul adversaire le plus lent, pour une occasion', () => {
@@ -374,5 +392,39 @@ describe('la poursuite d’un combat par Obstacles : CRB 032 l.118-126', () => {
     const { banc } = poursuivre(['h1', 'h2', 'h3', 'h4'], ['h1']);
     expect(banc.getState().battle).toMatchObject({ over: 'victoire' });
     expect(banc.getState().battle!.semes).toHaveLength(ennemis(banc).length);
+  });
+});
+
+describe('sous la Poursuite complexe (AA 10 l.306-434 ; MyEdO/game#451)', () => {
+  const catalogue = catalogueDuBanc({ ...SANS_DEROUTE, 'poursuite-complexe': true });
+  const course = (banc: Banc) => courseEnPointsOf(banc.getState());
+
+  it.each([
+    [{ voie: 'avantage', depense: 3 }, 'courseObstacle', 2], [{ voie: 'esquive' }, 'courseObstacle', 1], [{ voie: 'fuite', sansCoup: false }, 'courseRupture', undefined],
+  ] as const)('la rupture %j ouvre la course sur %s', (rupture, genre, avance) => {
+    const banc = rencontre(['h1'], catalogue);
+    fuir(banc, ['h1'], rupture);
+    const { pendingCascade } = banc.getState();
+    expect([poursuite(banc), pendingCascade?.participants[pendingCascade.cursor].kind, avance && course(banc)?.positions.h1]).toEqual([null, genre, avance]);
+  });
+
+  it('chaque coureur part de sa distance au plateau', () => {
+    const banc = rencontre(['h1', 'h2'], catalogue);
+    fuir(banc, ['h1', 'h2']);
+    const p = course(banc)!;
+    expect(Object.keys(p.positions).sort()).toEqual(['h1', 'h2', ...p.poursuivants.map((c) => c.id)].sort());
+    expect(p.positions.h1).toBeGreaterThanOrEqual(1);
+  });
+
+  it.each([[0, 'rejoints'], [60, 'semés']] as const)('placés à %i points, les fuyards sont %s : le combat reprend ou finit', (position, sort) => {
+    const banc = rencontre(['h1', 'h2'], catalogue);
+    fuir(banc, ['h1', 'h2']);
+    const { chargeUtile, ...seq } = banc.getState().sequence as never as { chargeUtile: object };
+    banc.setState({ sequence: { ...seq, chargeUtile: { ...chargeUtile, positions: { ...course(banc)!.positions, h1: position, h2: position }, obstacles: [] } } } as never);
+    draineCascade(banc.getState, 400);
+    expect(course(banc)).toBeUndefined();
+    const { battle } = banc.getState();
+    if (sort === 'semés') expect(battle).toMatchObject({ over: 'fuite', semes: ['h1', 'h2'] });
+    else expect([battle!.over, combattant(banc, 'h1').outOfRencontre]).toEqual([null, false]);
   });
 });

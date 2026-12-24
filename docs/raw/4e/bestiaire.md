@@ -35,6 +35,7 @@
 - [Quand les peaux-vertes se disputent — TT 03](#quand-les-peaux-vertes-se-disputent--tt-03)
 - [Gabarits d'Orques et de Gobelins — TT 03](#gabarits-dorques-et-de-gobelins--tt-03)
 - [Gabarits de trolls — TT 10](#gabarits-de-trolls--tt-10)
+- [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
 
 ---
 
@@ -399,7 +400,7 @@ La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une C
 
 Le cœur 5e porte la même règle sans la clause d'adaptation : [`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire) ; ses profils d'espèce : [`../5e/bestiaire.md`](../5e/bestiaire.md).
 
-La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.108`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.110` ; `LDB 05 l.339` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 05 l.341`). Sous `creation-5e`, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : base plus 2d10 (#5216).
+La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.108`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.110` ; `LDB 05 l.339` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 05 l.341`). Au cœur 5e, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : un profil varié au hasard et une base d'espèce suivent toujours −10 + 2d10 (#5216, #5883).
 
 Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.108` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
 
@@ -680,6 +681,178 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 **Voir aussi** : [Index des Traits de créature](#index-des-traits-de-créature).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairetraits-de-creature-de-l-empire-en-ruine-eer-eerc)
+
+## Gabarits de morts-vivants et du Chaos (TNP, WBM)
+
+**Source RAW** : `TNP 06 l.7-19`, `TNP 07 l.7`, `TNP 08 l.7`, `TNP 12 l.5-7`, `TNP 13 l.5-17`, `TNP 14 l.5-15`, `TNP 23 l.25-33`, `WBM 10 l.19`, `WBM 13 l.5`, `WBM 14 l.5`
+
+### Règle
+
+#### Gabarits de morts-vivants › S'en servir
+
+**Prends le profil du Squelette ou du Zombie**, ajoute ce que donne le gabarit, puis refais le total des Blessures. (TNP 04 l.7, TNP 11 l.5)
+
+#### Gabarits de morts-vivants › Morts d'une fosse commune
+
+**Sur un Squelette ou un Zombie.** Plusieurs corps n'en font plus qu'un. (TNP 06 l.5, TNP 06 l.7)
+
+- **Caractéristiques** : 20 de plus en Force et Endurance ; 5 de moins en Agilité et Dextérité ; Capacité de Tir à 0. (TNP 06 l.13, TNP 06 l.19)
+- **Traits** : *Corruption (Mineure), Insensible à la douleur, Stupide, Nuée*. (TNP 06 l.15)
+- **Si tu veux** : *Bestial, Régénération, Taille (Grande), Territorial*. (TNP 06 l.17)
+
+#### Gabarits de morts-vivants › Revenant
+
+- **Caractéristiques** : 15 de plus en Capacité de Combat et Endurance ; 10 de plus en Capacité de Tir, Force, Initiative, Intelligence, Force Mentale et Sociabilité. (TNP 09 l.11)
+- **Compétences** : 20 de plus en Corps à corps (Base ou Deux mains) ; 10 en Intimidation, Commandement et Perception. (TNP 09 l.13)
+- **Talents** : *Vigilance, Coude-à-coude, Menaçant, Robuste*. (TNP 09 l.15)
+- **Équipement** : armure de mailles, arme simple, et un bouclier ou une arme à deux mains. (TNP 09 l.17)
+
+#### Gabarits de morts-vivants › Champion revenant
+
+- **Caractéristiques** : 40 de plus en Force Mentale ; 30 de plus en Capacité de Combat, Intelligence et Sociabilité ; 25 de plus en Endurance ; 20 de plus en Capacité de Tir, Force et Initiative. (TNP 10 l.11)
+- **Compétences** : 30 de plus en Langue (Classique) et Savoir (Guerre) ; 20 en Intimidation, Corps à corps (Base ou Deux mains), Commandement, Savoir (Histoire) et Perception. (TNP 10 l.13)
+- **Talents** : *Vigilance, Combat instinctif, Coude-à-coude, Menaçant, Robuste, Coup puissant 2, Seigneur de guerre*. (TNP 10 l.15)
+- **Équipement** : armure de plates, arme simple, et un bouclier ou une arme à deux mains. (TNP 10 l.17)
+
+#### Gabarits de morts-vivants › Liche maître des cadavres
+
+**Sur un Zombie**, qui perd le Trait *Fabriqué*. (TNP 07 l.7)
+
+- **Caractéristiques** : 45 de plus en Force Mentale ; 40 de plus en Intelligence ; 20 de plus en Capacité de Tir ; 15 de plus en Initiative ; 10 de plus en Capacité de Combat, Endurance et Sociabilité. (TNP 07 l.13)
+- **Compétences** : 20 de plus en Calme ; 15 en Intimidation et Langue (Magick) ; 10 en Focalisation, Langue (Nehekhara), Savoir (Magie) et Perception. (TNP 07 l.15)
+- **Talents** : *Magie des Arcanes, Magie noire (Nécromancie), Dur à cuire, Menaçant, Magie mineure, Lire/Écrire, Seconde vue*. (TNP 07 l.17)
+- **Sorts** : 3 mineurs, 2 des Arcanes, 1 de Nécromancie. (TNP 07 l.19)
+
+#### Gabarits de morts-vivants › Seigneur liche
+
+**Sur un Zombie**, qui perd le Trait *Fabriqué*. (TNP 08 l.7)
+
+- **Caractéristiques** : 70 de plus en Force Mentale ; 65 de plus en Intelligence ; 30 de plus en Initiative ; 20 de plus en Capacité de Combat, Capacité de Tir, Endurance et Sociabilité ; 10 de plus en Dextérité. (TNP 08 l.13)
+- **Compétences** : 30 de plus en Calme, Langue (Magick) et Savoir (Magie) ; 25 en Intimidation ; 20 en Focalisation, Langue (Nehekhara), Commandement et Perception ; 15 en Corps à corps (Base ou Armes d'hast). (TNP 08 l.15)
+- **Talents** : *Harmonisation aethyrique, Magie des Arcanes (Shyish), Magie noire (Nécromancie), Dur à cuire, Diction instinctive, Perception de la magie, Menaçant 2, Magie mineure, Lire/Écrire, Seconde vue, Mage de guerre*. (TNP 08 l.17)
+- **Sorts** : 4 mineurs, 8 des Arcanes et du Domaine de la Mort, 3 de Nécromancie. (TNP 08 l.19)
+
+#### Gabarits de morts-vivants › Montures mortes-vivantes
+
+**Sur toute bête qu'on peut monter**, de Taille Grande au plus. Intelligence, Force Mentale et Sociabilité tombent à 0. (TNP 12 l.7, TNP 13 l.17, TNP 14 l.15)
+
+- **Les deux gagnent** : *Fabriqué, Infravision, Peur 2, Insensible à la douleur, Mort-vivant, Instable*. (TNP 13 l.13, TNP 14 l.13)
+- **Squelettique** : 10 de moins en Capacité de Combat, Capacité de Tir, Initiative et Agilité. Elle a *Armure 2* et ne vole plus. (TNP 13 l.5, TNP 13 l.11, TNP 13 l.13)
+- **Putréfiée** : Mouvement −1, Capacité de Combat divisée par deux, 25 de moins en Initiative et 20 en Agilité. Si elle volait, son *Vol* est divisé par deux. (TNP 14 l.5, TNP 14 l.11)
+- **Le cavalier** : un Squelette, un Zombie, un Revenant ou une Liche peut avoir 20 de plus en Chevaucher, pour sa sorte de monture. (TNP 12 l.5)
+
+#### Gabarits de morts-vivants › Charrette à cadavres
+
+- **À 8 mètres ou moins**, les autres morts-vivants ne sont plus *Instables*. (TNP 23 l.25)
+- **À 8 mètres ou moins**, +20 pour lancer un sort de Nécromancie. (TNP 23 l.27)
+- **Avec un brasero de malefeu**, elle perd ce bonus de Nécromancie : à la place, −20 à tout Test de Savoir (Magie) à 8 mètres ou moins. (TNP 23 l.31, TNP 23 l.33)
+- **Détruite**, tout cela s'arrête. (TNP 23 l.27)
+- **Une Liche ou un Nécromancien** peut la conduire, avec 20 de plus en Chevaucher (Charrette à cadavres). (TNP 12 l.5)
+
+#### Gabarits du Chaos › S'en servir
+
+**Pars d'un profil du livre de base**, le Guerrier du Chaos par exemple, ajoute ce que donne le gabarit, puis refais le total des Blessures. (WBM 04 l.11)
+
+#### Gabarits du Chaos › Élu
+
+- **Caractéristiques** : 10 de plus en Capacité de Combat et Initiative ; 5 de plus en Force et Endurance. (WBM 08 l.11)
+- **Compétences** : 20 de plus en Corps à corps (deux au choix) ; 10 en Calme, Esquive et Langue (Bataille). (WBM 08 l.13)
+- **Talents** : *Combat instinctif, Déterminé*. (WBM 08 l.15)
+- **Équipement** : armure de plates complète, arme simple ou fléau, et un bouclier, une arme d'hast ou une arme à deux mains. (WBM 08 l.17)
+
+#### Gabarits du Chaos › Chevalier du Chaos
+
+- **Caractéristiques** : 10 de plus en Capacité de Combat et Agilité ; 5 de plus en Force et Initiative. (WBM 09 l.11)
+- **Compétences** : 20 de plus en Chevaucher ; 10 en Athlétisme, Soin aux animaux, Langue (Bataille) et Corps à corps (Base et Cavalerie). (WBM 09 l.13)
+- **Talents** : *Cavalier émérite, Coup puissant*. (WBM 09 l.15)
+- **Équipement** : un destrier du Chaos, armure de plates complète, lance, arme simple, bouclier. (WBM 09 l.17)
+
+#### Gabarits du Chaos › Réprouvé
+
+- **Caractéristiques** : 15 de plus en Force Mentale ; 10 de moins en Initiative et Agilité ; 15 de moins en Capacité de Combat ; 20 de moins en Intelligence et Sociabilité ; 30 de moins en Capacité de Tir. (WBM 10 l.11)
+- **Compétences** : 10 de plus en Corps à corps (Bagarre). (WBM 10 l.13)
+- **Talents** : *Sans peur (Tout), Frénésie, Endurci*. (WBM 10 l.15)
+- **Équipement** : armure de plates complète. (WBM 10 l.17)
+- **Mutations** : plusieurs. Ses os et ses cornes frappent comme un coup-de-poing. (WBM 10 l.19)
+
+#### Gabarits du Chaos › Héros exalté
+
+- **Caractéristiques** : 25 de plus en Capacité de Combat, Initiative et Force Mentale ; 20 de plus en Agilité ; 15 de plus en Force et Endurance ; 10 de plus en Capacité de Tir, Intelligence et Sociabilité. (WBM 11 l.11)
+- **Compétences** : 20 de plus en Corps à corps (deux au choix) ; 15 en Calme, Esquive, Intimidation, Intuition et Commandement ; 10 en Langue (Bataille), Savoir (Guerre) et Perception. (WBM 11 l.13)
+- **Talents** : *Vigilance, Maîtrise du combat, Combat instinctif, Exaltant, Déterminé, Seigneur de guerre*. (WBM 11 l.15)
+- **Équipement** : armure de plates complète, arme simple, bouclier, et une arme d'hast ou à deux mains. (WBM 11 l.17)
+- **À cheval**, s'il a un destrier du Chaos : 20 de plus en Chevaucher. (WBM 11 l.19)
+
+#### Gabarits du Chaos › Seigneur du Chaos
+
+- **Caractéristiques** : 35 de plus en Capacité de Combat et Force Mentale ; 30 de plus en Endurance et Initiative ; 25 de plus en Force et Agilité ; 15 de plus en Intelligence et Sociabilité ; 10 de plus en Capacité de Tir. (WBM 12 l.11)
+- **Compétences** : 30 de plus en Commandement ; 25 en Calme, Intimidation et Intuition ; 20 en Savoir (Guerre), Corps à corps (deux au choix) et Perception ; 15 en Esquive et Langue (Bataille). (WBM 12 l.13)
+- **Talents** : *Vigilance, Maîtrise du combat, Combat instinctif, Exaltant, Chanceux, Déterminé, Inébranlable, Seigneur de guerre*. (WBM 12 l.15)
+- **Équipement** : armure de plates complète, arme simple, bouclier, et une arme d'hast ou à deux mains. (WBM 12 l.17)
+- **À cheval**, s'il a un destrier du Chaos : 20 de plus en Chevaucher. (WBM 12 l.19)
+
+#### Gabarits du Chaos › Sorcier du Chaos
+
+- **Caractéristiques** : 20 de plus en Intelligence et Force Mentale ; 15 de plus en Initiative ; 10 de plus en Endurance, Dextérité et Sociabilité. (WBM 15 l.11)
+- **Compétences** : 20 de plus en Perception ; 15 en Calme et Intuition ; 10 en Esquive, Divertissement (Narration), Langue (Magick), Savoir (Magie) et Corps à corps (Base ou Armes d'hast) ; 5 en Focalisation. (WBM 15 l.13)
+- **Talents** : *Magie des Arcanes, Magie mineure, Seconde vue*. (WBM 15 l.15)
+- **Sorts** : 3 mineurs, et jusqu'à 6 des Arcanes. (WBM 15 l.19)
+- **À cheval**, s'il a un destrier du Chaos : 20 de plus en Chevaucher. (WBM 15 l.21)
+
+#### Gabarits du Chaos › Seigneur sorcier
+
+- **Caractéristiques** : 35 de plus en Intelligence ; 30 de plus en Force Mentale ; 20 de plus en Initiative et Dextérité ; 15 de plus en Endurance et Agilité ; 10 de plus en Capacité de Combat et Sociabilité ; 5 de plus en Force. (WBM 16 l.11)
+- **Compétences** : 30 de plus en Intuition et Perception ; 25 en Calme, Divertissement (Narration) et Langue (Magick) ; 20 en Focalisation, Esquive et Savoir (Magie) ; 15 en Commandement ; 10 en Savoir (Théologie) et Corps à corps (Base ou Armes d'hast). (WBM 16 l.13)
+- **Talents** : *Harmonisation aethyrique, Magie des Arcanes, Diction instinctive 2, Chanceux, Perception de la magie, Menaçant, Magie mineure, Seconde vue, Sixième sens*. (WBM 16 l.15)
+- **Sorts** : 6 mineurs, et jusqu'à 12 des Arcanes. (WBM 16 l.19)
+- **À cheval**, s'il a un destrier du Chaos : 20 de plus en Chevaucher. (WBM 16 l.21)
+
+#### Gabarits du Chaos › La magie des Sorciers
+
+- **Leur Domaine** : Feu, Mort, Métal ou Ombre. Marqué par un dieu, un Sorcier peut prendre celui de Tzeentch, de Slaanesh ou de Nurgle. (WBM 13 l.5)
+- **En armure**, ils lancent mal leurs sorts, comme tout le monde. Une armure du Chaos ne les gêne pas. (WBM 14 l.5)
+
+### Preuves
+
+Un gabarit ajoute ses modificateurs de Caractéristiques, Traits, Compétences et Talents à un profil de base. Ces deux livres sont en VO et fournissent la donnée ([`sources.md`](../sources.md)).
+
+**Profils de base** :
+
+> « The following template can be applied to either the Zombie or Skeleton Characteristics. » — `TNP 06 l.7`
+
+- Seigneur liche et Liche maître des cadavres : Caractéristiques de base du Zombie, sans le Trait *Fabriqué* (`TNP 07 l.7`, `TNP 08 l.7`).
+- Morts de fosse commune : la CT est réduite à 0 (`TNP 06 l.19`).
+
+**Montures mortes-vivantes** :
+
+> « The following templates can be applied to any creature that might normally have the *Trained (Mount)* Trait, whose Size Trait is *Large* or smaller. Where a Characteristic reads '-1/2,' that Trait is halved with the final value rounded down. Where it reads '-All,' that Characteristic can no longer be used. » — `TNP 12 l.7`
+
+- Compétences supplémentaires du cavalier : Chevaucher (Monture putréfiée) +20 ou Chevaucher (Monture squelettique) +20 pour un Squelette, un Zombie, un Revenant ou une Liche ; Chevaucher (Charrette à cadavres) +20 pour une Liche ou un Nécromancien (`TNP 12 l.5`).
+- Trait *Vol* : perdu par la Monture squelettique (`TNP 13 l.5`), réduit de moitié pour la Monture putréfiée (`TNP 14 l.5`).
+- Intelligence, Force Mentale et Sociabilité ramenées à 0 (`TNP 13 l.17`, `TNP 14 l.15`).
+
+**Charrette à cadavres**, *Vigor Mortis* et *Balefire Brazier* :
+
+> « Any Undead within 8 of the Corpse Cart are no longer subject to the *Unstable* rule. The Corpse Cart itself continues to be subject to this, reflecting the dangerous nature of the magic it holds. » — `TNP 23 l.25`
+
+> « In addition, any attempt to cast a spell from the Lore of Necromancy within 8 of the Corpse Cart is made at +20. These effects end should the Corpse Cart be destroyed. » — `TNP 23 l.27`
+
+> « These warpstone torches burn with witchlight, consuming the winds of magic and forcing all Lore (Magic) checks made within 8 of them to suffer a -20 penalty. » — `TNP 23 l.31`
+
+Le brasero remplace le bonus de la charrette aux Sorts de Nécromancie (`TNP 23 l.33`).
+
+**Guerriers et sorciers du Chaos** :
+
+- Réprouvé du Chaos : extrémités armées, équivalentes à un coup-de-poing (`WBM 10 l.19`).
+- Domaines d'un Sorcier du Chaos : Feu, Mort, Métal ou Ombre ; avec la Marque d'un dieu, le Domaine de Tzeentch, de Slaanesh ou de Nurgle (`WBM 13 l.5`).
+
+> « Chaos Sorcerers suffer from the effects of wearing armour like other spellcasters. However, many of them are gifted with suits of Chaos Armour by their patron gods, and Chaos Armour does not inhibit spellcasting. » — `WBM 14 l.5`
+
+Les profils et les exemples nommés sont au [catalogue](catalogue-creatures.md).
+
+**Voir aussi** : [Créez le vôtre — PNJ de carrière (EDO)](#créez-le-vôtre--pnj-de-carrière-edo) ; [Index des Traits de créature](#index-des-traits-de-créature).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-de-morts-vivants-et-du-chaos-tnp-wbm)
 
 ## Bilan de fidélité
 

@@ -118,7 +118,11 @@ Entrée de l'Atlas 4e qui correspond : [Ambitions](creation.md#ambitions) (Ambit
 
 ## Habitats de Lustrie et Focalisation (Ghur, Ghyran)
 
-**Source :** Lustria 82 l.3-35
+**Source :** Lustria 05 l.7 ; Lustria 82 l.3-35
+
+Le continent est couvert, pour l'essentiel, de jungle ou de marais ; vers le cap méridional, la savane (Lustria 05 l.7) :
+
+> « The vast majority of the continent is covered in jungle or swamp, with even the highest peaks and plateaux blanketed in dense greenery. Towards the southern cape, the trees thin out, giving way to wide, grassy savannah. » — Lustria 05 l.7
 
 ### Règle
 

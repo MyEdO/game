@@ -20,12 +20,13 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
+import { avanceJusquAuGenre } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
-import { buildStageSteps, buildWeatherResistanceSteps } from './travelPostes';
+import { runSeaDay } from './seaVoyageFlow';
+import { buildStageSteps, etapeDeLEpreuve } from './travelPostes';
 import { startCascade } from './cascade';
 import { COND, poserLEtat } from '../engine/conditions';
 import { creditBourse } from './bourseFlow';
@@ -41,6 +42,7 @@ import { setCadence, resetCadence, cadenceAuto } from '../engine/cadence';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { WorldMap, MapRouteTrace } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
@@ -101,10 +103,10 @@ describe('#1262 V2 — la journée en MER se possède (classe #1268)', () => {
     banc.setState({ party: get().party.map((h, i) => (i === 0 ? { ...h, skills: [...h.skills, { id: 'voile', characteristic: 'agilite' as const, advances: 10 }] } : h)) });
     const equipage = get().party;
     deuxSieges(equipage[0].id, equipage[1].id, equipage[2].id); // TOUT l'équipage est à l'invité
-    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
+    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
     runSeaDay(get, set);
 
-    const choix = parKind('merProgressionChoix')!;
+    const choix = avanceJusquAuGenre(get, 'merProgressionChoix');
     expect(choix, 'la journée s’ouvre sur le choix de Progression').toBeTruthy();
     expect(choix.actorId, 'le choix a un PORTEUR : le barreur que la voie Navigation ferait jouer').toBeTruthy();
     expect(seatOwns(get(), 1, modalOwnerOf(get()) as string), 'la fenêtre est au siège qui tient ce barreur').toBe(true);
@@ -150,10 +152,10 @@ function riverMap(extra: Partial<MapRouteTrace> = {}): WorldMap {
 describe('#1262 V2 — la descente FLUVIALE : le barreur garde sa fenêtre, le péril sans barreur est au MONDE', () => {
   it('barreur de l’invité : les étapes du jour lui appartiennent (jamais à l’hôte)', () => {
     seedBattleRng(7);
-    const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', motivation: 'x', seed: 11, id: 'r-gunnar' });
+    const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
     skill(gunnar, 'ramer', 50);
     skill(gunnar, 'voile', 45);
-    const otto = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto', motivation: 'x', seed: 12, id: 'r-otto' });
+    const otto = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto', seed: 12, id: 'r-otto' });
     get().fixerLeGroupe([gunnar, otto]);
     get().chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap(), projet: null });
     set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
@@ -175,7 +177,7 @@ describe('#1262 V2 — la descente FLUVIALE : le barreur garde sa fenêtre, le p
 
   it('péril SANS barreur (équipage hors d’action, LDB 16 l.113) : le pas de vérification, porté par le MONDE, n’arrête pas la journée (#3534)', () => {
     seedBattleRng(7);
-    const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', motivation: 'x', seed: 11, id: 'r-gunnar' });
+    const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
     skill(gunnar, 'ramer', 50);
     get().fixerLeGroupe([gunnar]);
     get().chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap({ riverPerils: [{ perilId: 'debris', chancePct: 100 }] }), projet: null });
@@ -196,9 +198,9 @@ describe('#1262 V2 — l’allure FORCÉE ouvre sa cascade pour le conducteur d�
   it('conducteur d’un autre siège : la journée devient influençable au lieu de se rouler en silence', () => {
     reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
-    const lead = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'cocher', label: 'Lead', motivation: 'x', seed: 21, id: 't-lead' });
+    const lead = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'cocher', label: 'Lead', seed: 21, id: 't-lead' });
     skill(lead, 'conduite-d-attelage', 40);
-    const aide = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Aide', motivation: 'x', seed: 22, id: 't-aide' });
+    const aide = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Aide', seed: 22, id: 't-aide' });
     skill(aide, 'conduite-d-attelage', 5);
     banc.setState({ party: [lead, aide], travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] } as never);
     get().chargerLeProjet({
@@ -235,7 +237,7 @@ describe('#1262 V2 — l’allure FORCÉE ouvre sa cascade pour le conducteur d�
    * synchrone par la seule cadence.
    */
   it('table de vérité : solo identique · cadence identique · COOP = le seul écart', () => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'cocher', label: 'D', motivation: 'x', seed: 31, id: 'tv-d' });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'cocher', label: 'D', seed: 31, id: 'tv-d' });
     banc.setState({ party: [h] } as never);
 
     // 1. SOLO (aucun siège invité) : les deux prédicats disent VRAI.
@@ -269,8 +271,8 @@ describe('#1262 V2 — l’allure FORCÉE ouvre sa cascade pour le conducteur d�
 describe('#1262 V2 lot 3 — les BANDES de l’Étape se possèdent (classe #1268)', () => {
   it('bande des Postes et bande de Résistance de traversée : jamais une fenêtre sans propriétaire', () => {
     seedBattleRng(3);
-    const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Poste A', motivation: 'x', seed: 41, id: 'p-a' });
-    const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Poste B', motivation: 'x', seed: 42, id: 'p-b' });
+    const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Poste A', seed: 41, id: 'p-a' });
+    const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Poste B', seed: 42, id: 'p-b' });
     banc.setState({
       party: [a, b], battle: null, pendingCascade: null, suspendedCascades: [],
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { [a.id]: { activityId: 'plein-air' }, [b.id]: { activityId: 'plein-air' } } },
@@ -287,17 +289,19 @@ describe('#1262 V2 lot 3 — les BANDES de l’Étape se possèdent (classe #126
 
     // Résistance de traversée (Neige, l.86) : même bande, même possession.
     set({ pendingCascade: null });
-    const trav = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0)[0];
-    expect(trav.groupOwner).toBe(true);
-    startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: [trav] });
+    const epreuve = () => {
+      startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', 'neige', 0) });
+      if (!get().pendingCascade?.participants.some((s) => s.kind === 'testDeChacun')) get().jetValider('cascade');
+      return get().pendingCascade!.participants.find((s) => s.kind === 'testDeChacun')!;
+    };
+    expect(epreuve().groupOwner).toBe(true);
     expect(modalOwnerOf(get())).toBe('*');
 
     // UN SEUL voyageur : la bande EST la sienne (le porteur, jamais l'hôte par défaut).
     set({ party: [b], pendingCascade: null });
-    const seul = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0)[0];
+    const seul = epreuve();
     expect(seul.groupOwner).toBeUndefined();
     expect(seul.actorId).toBe(b.id);
-    startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: [seul] });
     expect(seatOwns(get(), 1, modalOwnerOf(get()) as string), 'la fenêtre suit le siège du seul porteur').toBe(true);
     expect(seatOwns(get(), 0, modalOwnerOf(get()) as string), 'et pas l’hôte').toBe(false);
   });

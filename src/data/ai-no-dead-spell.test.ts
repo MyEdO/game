@@ -62,7 +62,7 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       const allOps = [...tOps, ...cOps];
       const offensive = !sp.breathAttack && spellIsOffensive(sp, catalogue);
       const hasHeal = allOps.some((o) => o.op === 'heal' || o.op === 'healCaster' || o.op === 'cureCriticalWound');
-      const hasSummon = allOps.some((o) => o.op === 'summon' && (o as { allyOfCaster?: boolean }).allyOfCaster !== false);
+      const hasSummon = allOps.some((o) => o.op === 'summon' && ((o as { camp?: string }).camp ?? 'lanceur') === 'lanceur');
       if (!offensive && !hasHeal && !hasSummon) continue; // hors périmètre (buff/utilitaire pur)
 
       // Groupes requis par d'éventuels gates de dégâts `onlyGroups` (Feu de l'âme « les Morts-vivants… »).
@@ -70,6 +70,8 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       const foe = enemyTarget(reqGroups);
       const placements: SpellPlacement[] = [];
       if (offensive) placements.push({ kind: 'unit', subject: foe });
+      // Un sort qui tue sous condition vise un Mort-vivant à l'agonie. LDB 42 l.110 ; LDB 48 l.546
+      if (tOps.some((o) => o.op === 'kill')) placements.push({ kind: 'unit', subject: { ...foe, wounds: { ...foe.wounds, current: 0 }, criticalWounds: 2, traits: [{ id: 'mort-vivant' }] } });
       if (hasHeal || hasSummon) { placements.push({ kind: 'self' }); placements.push({ kind: 'unit', subject: woundedAlly() }); }
 
       const best = Math.max(...placements.map((p) => spellActionValue(c, sp, p, { landProb: 1, refEnemy: foe, horizon: 3, catalogue })));

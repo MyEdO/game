@@ -119,6 +119,33 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     expect(attackEnv(banc.getState, E, H, MELEE).env.filter((l) => l.ref?.id === 'cible-sous-couverture'), 'le muret en mêlée').toEqual([]);
   });
 
+  it('la butte qui ne laisse voir que la tête de la cible : à couvert, −1 au 5e, −30 au 4e (CRB 036 l.159 ; LDB 14 l.86 ; #5844)', () => {
+    const butte = (hauteur: number) => scene({ layers: [{ z: 0, tiles: new Array(60 * 20).fill('herbe'), height: new Array(60 * 20).fill(0).map((_, i) => (i === 5 * 60 + 24 ? hauteur : 0)) }] } as Partial<Scene>);
+    const couvert = (catalogue: typeof CAT_5E, hauteur: number) => {
+      const get = (() => ({ scene: butte(hauteur), battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue })) as unknown as Get;
+      return attackEnv(get, mk('t', 5), mk('c', 25), ARC, { tirImmobile: true }).env.filter((l) => l.ref?.id === 'cible-sous-couverture');
+    };
+    expect(couvert(CAT_5E, 1.2)).toEqual([expect.objectContaining({ dr: -1 })]);
+    expect(couvert(CAT_4E, 1.2)).toEqual([expect.objectContaining({ value: -30 })]);
+    expect([couvert(CAT_5E, 0.5), couvert(CAT_4E, 0.5)]).toEqual([[], []]);
+  });
+
+  it('le plancher d’un balcon qui ne laisse voir que la tête du corps posé dessus : à couvert, −1 au 5e, −30 au 4e ; au bord, rien (CRB 036 l.159 ; LDB 14 l.86 ; #5844)', () => {
+    /** Un balcon à 6 m, en couche 1, de la colonne 10 à la dernière ; le tireur est au sol, colonne 5. */
+    const balcon = scene({ layers: [
+      { z: 0, tiles: new Array(60 * 20).fill('herbe') },
+      { z: 1, tiles: new Array(60 * 20).fill(0).map((_, i) => (i % 60 >= 10 ? 'plancher' : 'vide')), height: new Array(60 * 20).fill(6) },
+    ] } as Partial<Scene>);
+    const couvert = (catalogue: Catalogue, x: number) => {
+      const tireur = mk('t', 5), cible = mk('c', x, { pos: { x, y: 5, z: 1 } });
+      const get = (() => ({ scene: balcon, battle: { combatants: [tireur, cible], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue })) as unknown as Get;
+      return attackEnv(get, tireur, cible, ARC, { tirImmobile: true }).env.filter((l) => l.ref?.id === 'cible-sous-couverture');
+    };
+    expect(couvert(CAT_5E, 11)).toEqual([expect.objectContaining({ dr: -1 })]);
+    expect(couvert(CAT_4E, 11)).toEqual([expect.objectContaining({ value: -30 })]);
+    expect([couvert(CAT_5E, 10), couvert(CAT_4E, 10)]).toEqual([[], []]);
+  });
+
   it('la pluie et le vent −2 ; le blizzard refuse le tir et n’ôte rien à la mêlée (CRB 036 l.160 ; EDOC 08 l.127)', () => {
     expect(drDe(attaque(mk('t', 5), mk('c', 25), ARC, { scene: scene({ weather: { id: 'pluie' } }) }), 'tir-sous-la-pluie')).toBe(-2);
     expect(drDe(attaque(mk('t', 5), mk('c', 25), ARC, { scene: scene({ weather: { id: 'pluie-diluvienne' } }) }), 'tir-sous-la-pluie-diluvienne')).toBe(-2);
@@ -139,7 +166,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
   });
 
   it('les lignes de DR font le jet : la cible du d100 ne bouge pas, son DR en reçoit la somme (CRB 024 l.58-75)', () => {
-    const jet = (cases: number) => resolveRanged(objet(CAT_5E), mk('t', 5), mk('c', 5 + cases), ARC, desEnSuite([24, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, 24, CAT_5E).attackerDetail!;
+    const jet = (cases: number) => resolveRanged(objet(CAT_5E), mk('t', 5), mk('c', 5 + cases), ARC, desEnSuite([24, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, 24, false, CAT_5E).attackerDetail!;
     const [courte, moyenne] = [jet(10), jet(40)];
     expect(courte.modsDR, 'le jet porte la composition de l’attaque').toEqual(composeAttack(attaque(mk('t', 5), mk('c', 15), ARC), CAT_5E).modsDR);
     expect(courte.modsDR?.map((l) => l.dr)).toEqual([1]);
@@ -149,7 +176,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
 
   it('le DR fait la réussite : au tir passif, « échec −1 DR » manque et « réussite +2 DR » touche ; l’attaque figée se lit pareil (CRB 024 l.58-75 ; CRB 036 l.158, l.160)', () => {
     const tir = (tireur: Combatant, cases: number, d: number) =>
-      resolveRanged(objet(CAT_5E), tireur, mk('c', 5 + cases), ARC, desEnSuite([d, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, d, CAT_5E);
+      resolveRanged(objet(CAT_5E), tireur, mk('c', 5 + cases), ARC, desEnSuite([d, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, d, false, CAT_5E);
     const longue = tir(mk('t', 5), 80, 40);
     expect([longue.attackerDetail?.success, longue.attackerDetail?.sl, longue.hit], 'Longue, 40 sur 40').toEqual([false, -1, false]);
     const viseeCourte = tir(mk('t', 5, { aiming: true }), 10, 45);

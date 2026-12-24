@@ -7,10 +7,11 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
 import { deDeLaTableTiree } from '../engine/tables';
 import {
-  mutationKindFor, attachMutation, mutationLimitExceeded, corruptionThresholdExceeded,
+  mutationKindFor, mutationLimitExceeded, corruptionThresholdExceeded,
 } from '../engine/corruption';
+import { attacherLaMutation } from '../engine/items';
 import {
-  mutationTableIds, mutationAt, mutationSubTableFor, mutationTableDie, mutationTableRows, rollMutation, natureDeMutationDe,
+  mutationTableIds, mutationAt, mutationSubTableFor, mutationTableDie, mutationTableRows, tirerLaMutation, natureDeMutationDe,
 } from '../data/schemas/catalogue/mutations';
 import { catalogueDeCorruption, LIVRE_DE_CORRUPTION } from './corruption.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -21,10 +22,11 @@ import type { Combatant } from '../engine/types';
 import { desEnSuite } from '../engine/dice.testkit';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { redigerLEntree } from '../hote/journal';
+import { ciblesAuxDes, mutationAuxDes } from '../engine/mutationsDeTest.testkit';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -55,16 +57,16 @@ function heroSolo(speciesId = HUMAIN): Combatant {
   return banc.getState().party[0];
 }
 
-/** Le chemin d'AVANT (référence de la sonde) : d100 de nature, puis `rollMutation` (qui tire son d100
+/** Le chemin d'AVANT (référence de la sonde) : d100 de nature, puis `mutationAuxDes` (qui tire son d100
  *  et redescend seul dans la sous-table), puis l'attache. */
 function cheminAvant(hero: Combatant, seed: number) {
   seedBattleRng(seed);
   const rng = battleRng();
   const kindRoll = d100(rng);
   const kind = mutationKindFor(hero.species, kindRoll, cat());
-  const m = rollMutation(mutationTableIdFor(kind, undefined, cat()), rng, undefined, cat());
+  const m = mutationAuxDes(mutationTableIdFor(kind, undefined, cat()), rng, cat());
   const clone = structuredClone(hero);
-  attachMutation(clone, m, rng, cat());
+  attacherLaMutation(clone, m, ciblesAuxDes(m, rng, cat()), [], cat());
   return { kindRoll, kind, m, suivant: d100(rng), clone };
 }
 
@@ -131,23 +133,18 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     expect(tableStepDef(doc.id, cat())).toBeUndefined();
   });
 
-  it('`rollMutation` : le dé INJECTÉ résout la table de PREMIER niveau et s’ARRÊTE avant la sous-table', () => {
-    // « Tête bestiale » (EDOC 12) : la ligne PORTE une sous-table alignée.
+  it('`tirerLaMutation` demande le dé de la table, puis celui de la sous-table de même alignement', () => {
     const ligne = mutationTableRows('edoc-phys-khorne', cat()).find((r) => r.id === 'tete-bestiale')!;
-    const premier = makeRNG(9).int(1, 100); // le flux reste INTACT : aucun dé consommé par un dé posé
-    const rng = makeRNG(9);
-    const m = rollMutation('edoc-phys-khorne', rng, ligne.min, cat());
-    expect(m.id).toBe('tete-bestiale'); // ARRÊT : la sous-table n'a PAS été ré-tirée d'office
-    expect(m.roll).toBe(ligne.min);
-    expect(d100(rng), 'un dé a été consommé malgré le dé posé').toBe(premier);
-    // Le SECOND tirage est injectable à son tour → la descente est pilotable niveau par niveau.
-    const sub = mutationSubTableFor('edoc-phys-khorne', m, cat())!;
-    expect(sub).toBe('edoc-tete-bestiale-khorne');
-    const feuille = rollMutation(sub, makeRNG(3), 1, cat());
-    expect(feuille.id).toBe(mutationAt(sub, 1, cat()).id);
-    expect(mutationSubTableFor(sub, feuille, cat())).toBeNull();
-    // Sans dé posé, la descente automatique reste celle d'avant (sous-table ré-tirée dans la foulée).
-    expect(rollMutation('edoc-phys-khorne', scripted([ligne.min, 1]), undefined, cat()).id).toBe(mutationAt(sub, 1, cat()).id);
+    const sub = 'edoc-tete-bestiale-khorne';
+    expect(mutationSubTableFor('edoc-phys-khorne', mutationAt('edoc-phys-khorne', ligne.min, cat()), cat())).toBe(sub);
+    const jouer = (faces: Record<string, number>) => {
+      const demandes: string[] = [];
+      const m = tirerLaMutation('edoc-phys-khorne', (table) => { demandes.push(table); return faces[table]; }, cat());
+      return { demandes, id: m?.id };
+    };
+    expect(jouer({})).toEqual({ demandes: ['edoc-phys-khorne'], id: undefined });
+    expect(jouer({ 'edoc-phys-khorne': ligne.min })).toEqual({ demandes: ['edoc-phys-khorne', sub], id: undefined });
+    expect(jouer({ 'edoc-phys-khorne': ligne.min, [sub]: 1 })).toEqual({ demandes: ['edoc-phys-khorne', sub], id: mutationAt(sub, 1, cat()).id });
   });
 
   it('SONDE DIFFÉRENTIELLE (option ÉTEINTE) : même mutation, mêmes effets ET même flux RNG qu’avant', () => {
@@ -386,7 +383,7 @@ describe('la mutation tombée se dit par son fait, la note lue à l’entrée (#
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => catalogue);
     try {
-      const entrees = applyOps(h, [{ op: 'rollMutation', table: { id: 'physique' }, duration: 'permanent' }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: scripted([7]) });
+      const entrees = opsAuxDes(h, [{ op: 'rollMutation', table: { id: 'physique' }, duration: 'permanent' }], { catalogue, auteurId: null, idNeuf: idsDeTest }, scripted([7]));
       expect(entrees).toEqual([fait(h)]);
       expect(redigerLEntree(entrees[0])).toBe(TEXTE);
     } finally {
