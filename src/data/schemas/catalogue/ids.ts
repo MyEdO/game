@@ -8,7 +8,7 @@ import { carriereOfferte } from './carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
 import { groupeLuSous } from './objets';
 import { lecteurDe } from './references';
-import { lecturesDesIds, memeSpecialisation, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
+import { lecturesDesIds, memeSpecialisation, refCouvre, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
 import type { SkillRef } from './refFormatLivre';
 import { lireCleDEspace } from '../grammaire/cle-d-espace';
 import { sourceAuCatalogue, SOURCES_DE_SPECS } from '../grammaire/sourcesDeSpecs';
@@ -92,3 +92,13 @@ export function competencesLuesSous<R extends RefASpecialisation & Partial<Pick<
 export function specCatalogOf(def: { specsSource?: SpecsSource; specs?: readonly { readonly id: string }[] }, cat: Catalogue): string[] {
   return def.specsSource ? poolDeSpecs(def, cat) : (def.specs ?? []).map((e) => e.id);
 }
+
+/** La Spécialisation `spec` de la Compétence `skill` est-elle isolée de ses sœurs (`specsSchema`) ? DPG 21 l.31-33 */
+export const specIsolee = (skill: string, spec: string | undefined, cat: Catalogue): boolean =>
+  spec !== undefined && entreeDe('skills', skill, cat)?.specs?.some((e) => e.id === spec && e.isolee === true) === true;
+
+/** La Compétence `instance` d'une fiche répond-elle à la référence `ref` ? `refCouvre`, sauf une Spécialisation isolée que
+ *  `ref` ne nomme pas. LDB 09 l.44 ; DPG 21 l.31-33 */
+export const competenceCouverte = (
+  ref: { readonly id: string; readonly spec?: string | undefined }, instance: { readonly id: string; readonly spec?: string | undefined }, cat: Catalogue,
+): boolean => refCouvre(ref, instance) && (ref.spec != null || !specIsolee(instance.id, instance.spec, cat));

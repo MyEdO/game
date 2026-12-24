@@ -22,7 +22,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Adderhekes",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Adderhekes"
+      }
+    ]
   },
   {
     "id": "jahrdrung",
@@ -47,7 +55,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Verzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Verzet"
+      }
+    ]
   },
   {
     "id": "pflugzeit",
@@ -72,7 +88,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Durgzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Durgzet"
+      }
+    ]
   },
   {
     "id": "sigmarzeit",
@@ -97,7 +121,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Kazakzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Kazakzet"
+      }
+    ]
   },
   {
     "id": "sommerzeit",
@@ -122,7 +154,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Zhomerzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Zhomerzet"
+      }
+    ]
   },
   {
     "id": "vorgeheim",
@@ -147,7 +187,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Fornskrak",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Fornskrak"
+      }
+    ]
   },
   {
     "id": "nachgeheim",
@@ -172,7 +220,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Adderskrak",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Adderskrak"
+      }
+    ]
   },
   {
     "id": "erntezeit",
@@ -197,7 +253,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Egrizet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Egrizet"
+      }
+    ]
   },
   {
     "id": "brauzeit",
@@ -222,7 +286,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Valdezet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Valdezet"
+      }
+    ]
   },
   {
     "id": "kaldezeit",
@@ -247,7 +319,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Kulkelzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Kulkelzet"
+      }
+    ]
   },
   {
     "id": "ulriczeit",
@@ -272,7 +352,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Wyrzet",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Wyrzet"
+      }
+    ]
   },
   {
     "id": "vorhexen",
@@ -297,6 +385,14 @@
       "book": "ennemi-dans-l-ombre",
       "page": 149,
       "note": "Calendrier Impérial — Mois, EDO 12 l.32-47"
-    }
+    },
+    "labelNain": "Fornhekes",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Fornhekes"
+      }
+    ]
   }
 ]

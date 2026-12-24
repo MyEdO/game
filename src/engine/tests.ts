@@ -221,10 +221,10 @@ export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine
 }
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand
- *  il élimine un poison, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`). DPG 19 l.103 ;
+ *  il résiste à l'État Brisé, élimine un poison, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`). DPG 19 l.103 ; DPG 26 l.33 ;
  *  LDB 16 l.86 ; LDB 21 l.54 */
 export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych'>, cat: Catalogue): boolean {
-  if (vise === q.contexte) return true;
+  if (vise === q.contexte || (q.contexte === 'etatBrise' && (vise === 'etat' || vise === 'tenirSaPlace'))) return true;
   return vise === 'etat' && (q.contexte === 'poison' || (q.psych !== undefined && entreeDe('psychologies', q.psych, cat)?.failCondition !== undefined));
 }
 
@@ -641,7 +641,7 @@ export const sansCibleMesuree = <T extends object>(porteur: T): Omit<T, keyof Ci
  *  d'un jet rangé rend la cible du constructeur. */
 export type JetPose = Pick<TestResult, 'roll' | 'sl' | 'success'> & CibleMesuree;
 /** Projection UNIQUE d'un `TestResult` vers sa forme rangée (`JetPose`). */
-export function jetPose(t: TestResult): JetPose {
+export function jetPose(t: JetPose): JetPose {
   return { roll: t.roll, sl: t.sl, success: t.success, ...cibleMesuree(t) };
 }
 
@@ -664,7 +664,7 @@ export function avecModificateur(cible: Cible, modifier: number): Cible {
 
 /** Le verdict NATUREL d'un jet rangé (son dé contre sa cible ; un jet forcé est réussi), quand sa rangée en porte un
  *  autre (la branche d'un Test opposé). LDB 12 l.160 */
-export function verdictNaturel(r: JetPose, policy: TestPolicy = getTestPolicy()): Verdict {
+export function verdictNaturel(r: Omit<JetPose, 'sl' | 'success'>, policy: TestPolicy = getTestPolicy()): Verdict {
   return r.forcee ? enVerdict(!r.echecImpose) : evaluateTest(r.roll, cibleBrute(r), undefined, policy).success;
 }
 
@@ -779,7 +779,7 @@ export function resolveOpposed(
   const netSL = Math.abs(attacker.sl - defender.sl);
   const issue = (winner: VainqueurOppose, decidedBy: OpposedResult['decidedBy']): OpposedResult =>
     ({ attacker, defender, winner, attackerWins: winner === 'attaquant', netSL, decidedBy });
-  if (!!attacker.dOffice !== !!defender.dOffice) return issue(attacker.dOffice ? 'attaquant' : 'defenseur', 'force');
+  if (!!attacker.dOffice !== !!defender.dOffice) return issue((attacker.dOffice ? attacker.success : !defender.success) ? 'attaquant' : 'defenseur', 'force');
   const parLeDR = attacker.sl !== defender.sl ? issue(attacker.sl > defender.sl ? 'attaquant' : 'defenseur', 'dr') : null;
   if (policy.departage === 'initiateur') {
     if (parLeDR) return parLeDR;
@@ -878,6 +878,25 @@ export function reussiteForcee(
   return { ...issue, success: enVerdict(true), sl: enDR(sl), ...(comptes ? { drComptes: enDR(comptes) } : {}), ...range, forcee: true };
 }
 
+/** L'issue qu'un porteur décide pour son Test, et le DR qu'elle pose (un échec : 0). */
+export interface IssueDecidee { issue: VerdictDuJet; sl: number }
+
+/** Le dé rangé d'un échec décidé : un échec automatique aux deux cœurs, sans double. LDB 12 l.28 ; CRB 024 */
+const DE_DE_L_ECHEC_DECIDE = 98;
+
+/** Le Test `jet` dont `decidee` pose l'issue sans jeter de dé, forcé, sous les parts de son porteur
+ *  (`LectureDuPorteur`) : une réussite à son DR (`reussiteForcee`), ou un échec, qu'elles ne changent pas en réussite.
+ *  LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
+export function deciderLeTest(jet: JetDeTest, cible: Cible, { issue, sl }: IssueDecidee, base?: number, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  if (issue === 'reussite') return observer(jet, reussiteForcee(jet, 1, cible, { impose: sl }, base, undefined, cat));
+  const p = getTestPolicy(cat);
+  const { cible: c, range } = sousLesPartsDuPorteur(jet, cible);
+  const { drComptes: _dr, ...e } = evaluateTest(DE_DE_L_ECHEC_DECIDE, c, base, p, cat);
+  const dr = Math.min(0, sl + (range.drDeSequelle ?? 0));
+  const comptes = c.dr + (p.verdict === 'dr' ? dr - e.sl : 0);
+  return observer(jet, { ...e, ...issueAgregee(dr, false), ...(comptes ? { drComptes: enDR(comptes) } : {}), ...range, forcee: true, echecImpose: true });
+}
+
 /** `TestResult` RE-HYDRATÉ depuis un détail de jet stocké (RollBreakdown/attackerDetail/étape de
  *  cascade…) : ajoute `isDouble` dérivé du dé. `success` NATUREL préservé (≠ forcedTR qui force
  *  success:true). La valeur NUE est relue à `nue` EN PRIORITÉ (`RollBreakdown.nue`, `LDB 09 l.17`) et
@@ -922,16 +941,17 @@ export function clampTarget(
 
 /** Un Round d'un Test ÉTENDU ; `sl` est le DR que le Round apporte au cumul, planché par `policy.etendu.drMinimum`
  *  (`isDouble` : le double du jet du Round, plancher `policy.paliers.stupefiant` sous `policy.etendu.critique`), `total` le cumul que garde le Round
- *  suivant, réglés par `policy.etendu` : un cumul sous 0 `repart` de 0 ou `echoue`, que `total` garde. LDB 12 l.170-185 ;
- *  CRB 076 l.111-113 */
+ *  suivant, réglés par `policy.etendu` : un cumul sous 0 `repart` de 0 ou `echoue`, que `total` garde ; `drDouble`, le DR
+ *  d'une réussite s'ajoute deux fois. LDB 12 l.170-185 ; CRB 076 l.111-113 ; CRB 021 l.608 */
 export function extendedTestStep(
   prev: number,
-  r: { success: boolean; sl: number; isDouble: boolean },
+  r: { success: boolean; sl: number; isDouble: boolean; drDouble?: boolean },
   drCible: number,
   policy: TestPolicy,
 ): { total: number; done: boolean; repart: boolean; echoue: boolean; sl: number } {
   const plancher = r.isDouble && policy.etendu.critique ? policy.paliers.stupefiant : 1;
-  const sl = policy.etendu.drMinimum ? (r.success ? Math.max(plancher, r.sl) : Math.min(-plancher, r.sl)) : r.sl;
+  const compte = policy.etendu.drMinimum ? (r.success ? Math.max(plancher, r.sl) : Math.min(-plancher, r.sl)) : r.sl;
+  const sl = r.drDouble && r.success ? 2 * compte : compte;
   const brut = prev + sl;
   if (policy.etendu.sousZero === 'echoue') return { total: brut, done: brut >= drCible, repart: false, echoue: brut < 0, sl };
   const total = Math.max(0, brut);
@@ -942,7 +962,7 @@ export function extendedTestStep(
  *  l'indice dans `jets` du jet qui atteint la cible, absent quand aucun ne l'atteint. LDB 12 l.170-185 ; CRB 076 l.111-113 */
 export function extendedTestSteps(
   prev: number,
-  jets: readonly { success: boolean; sl: number; isDouble: boolean }[],
+  jets: readonly Parameters<typeof extendedTestStep>[1][],
   drCible: number,
   policy: TestPolicy,
 ): { total: number; done: boolean; echoue: boolean; cloture?: number } {

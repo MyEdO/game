@@ -75,11 +75,12 @@ function etapeDuDe(get: Get, c: Combatant, mod: number): BuiltCascadeStep | unde
 /** Détermine l'Initiative de combat de `porteurs` : la valeur sans dé se pose, les dés et les Tests se jouent sous `suite`
  *  (`jouerSousSaSuite`). LDB 13 l.29, l.35-43 ; CRB 033 l.29 ; M4 de #6968 */
 export function ouvrirLaPhaseDInitiative(get: Get, set: SetFn, porteurs: readonly Combatant[], suite: SuiteDeLInitiative): boolean {
-  const { catalogue } = get();
+  const { battle, catalogue } = get();
+  const { combatants } = garanti(battle, 'initiative', 'combat de la phase d’Initiative');
   const steps: BuiltCascadeStep[] = [];
   const tests: BandPorteur[] = [];
   for (const c of porteurs) {
-    const due = initiativeDue(c, catalogue);
+    const due = initiativeDue(c, combatants, catalogue);
     if (due.par === 'valeur') c.initiative = due.valeur;
     else if (due.par === 'de') pousseSi(steps, etapeDuDe(get, c, due.mod));
     else tests.push({ actor: c, ligne: { test: INITIATIVE, ...(due.ajout ? { surLaCible: [{ label: t('step.initiativeDeCombat'), value: due.ajout, famille: 'circonstance' }] } : {}) } });
@@ -94,11 +95,12 @@ export function ouvrirLaPhaseDInitiative(get: Get, set: SetFn, porteurs: readonl
 /** Les groupes à égalité exacte (`comparerLInitiative`) de `ids`, chacun dans l'ordre de `ids`, une arme Lente à part
  *  (`strikesLast`). LDB 13 l.31 ; LDB 62 l.331 ; CRB 033 l.29 */
 function groupesAEgalite(get: Get, ids: readonly string[]): string[][] {
-  const { catalogue } = get();
+  const { battle, catalogue } = get();
+  const { combatants } = garanti(battle, 'départage', 'combat du départage d’Initiative');
   const groupes: Combatant[][] = [];
   for (const id of ids) {
     const c = enCombat(get, id);
-    const groupe = groupes.find(([g]) => comparerLInitiative(g, c, catalogue) === 0 && strikesLast(g, catalogue) === strikesLast(c, catalogue));
+    const groupe = groupes.find(([g]) => comparerLInitiative(g, c, combatants, catalogue) === 0 && strikesLast(g, catalogue) === strikesLast(c, catalogue));
     if (groupe) groupe.push(c);
     else groupes.push([c]);
   }

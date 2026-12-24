@@ -3,6 +3,8 @@ import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { rangedDefenseModes, bestRangedDefense, resolveRanged } from './combat';
 import { makeRNG } from './dice';
+import { qualiteDeFixture } from './bouclierDuCrb.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Combatant, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { desDe } from './dice.testkit';
@@ -51,6 +53,12 @@ describe('rangedDefenseModes — RAW défense contre les attaques à distance', 
 
   it('Bout Portant + bouclier Protectrice 2+ → Parade ET Esquive (le défenseur choisit)', () => {
     expect(rangedDefenseModes(findTrappingById, atk(), def({ weapons: [shield(2)] }), w, 1, true, 2).sort()).toEqual(['esquive', 'parade']);
+  });
+
+  it.each([['au contact, bouclier levé', atk({ engagedWith: ['d'] }), 5], ['à Bout Portant', atk(), 1], ['à longue portée', atk(), 9]])('arme en jet, %s → Esquive seule (EW 19 l.66)', (_cas, tireur, cases) => {
+    const catalogue = catalogueAvec({ 'qualities.json': [qualiteDeFixture('jet-fx', { jet: true })] } as never, { regles: {}, coeur: '4e' });
+    const jet = { ...bow(), qualities: [{ id: 'jet-fx' }] } as Weapon;
+    expect(rangedDefenseModes(findTrappingById, tireur, def({ weapons: [shield(2)] }), jet, cases, true, 2, undefined, catalogue)).toEqual(['esquive']);
   });
 
   it('cible qui ne peut pas se défendre (Surpris) → aucun mode', () => {

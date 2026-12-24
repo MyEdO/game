@@ -4,18 +4,21 @@
  * échoue et RIEN n'est écrit. Une entrée inline hors table est NOMMÉE (`restantes`), jamais touchée ;
  * une entrée adressée n'a plus de `desc` : IDEMPOTENT.
  *
- * Un nœud IMBRIQUÉ se vise par la clé `<id de l'entrée>.<liste>.<id du nœud>` : `criticals-ldb-tete.entries.coup-a-l-il`.
- * Une variante, sans `id`, se nomme par la règle de sa garde (`when.rule`) : `fuite.variants.combat-aa-avantage-groupe`.
- * Il porte sa propre `source`.
+ * Un nœud IMBRIQUÉ se vise par la clé de son chemin : l'id de l'entrée, ou du document quand la racine n'est pas une
+ * liste, puis chaque champ traversé, une rangée nommée par son `id`, à défaut par la règle de sa garde (`when.rule`),
+ * à défaut par son rang : `criticals-ldb-tete.entries.coup-a-l-il`, `fuite.variants.combat-aa-avantage-groupe`,
+ * `sea-navigation.orientation.reperes.0`. Sa `source` est la sienne, sinon celle de son plus proche ancêtre.
  *
  * FORMATAGE PRÉSERVÉ : réécriture TEXTUELLE ancrée sur le couple `"desc": <chaîne JSON>` exact de l'entrée
- * (`remplacerAncre`) ; le compte TEXTUEL est confronté au compte STRUCTUREL.
+ * (`remplacerAncre`), les nœuds de même prose et de même cible d'un seul geste ; le compte TEXTUEL est confronté au
+ * compte STRUCTUREL.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sigleDe } from '../../raw/_lib.mjs';
 import { LECTEUR_DU_DISQUE, prouver } from '../../source/lieux.mjs';
+import { estObjet } from '../../../src/lib/objet.mjs';
 import { jsonIndente, remplacerAncre } from '../../source/reecriture-ancree.mjs';
 import {
   estDeContenu,
@@ -29,16 +32,24 @@ import {
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
-/** Une entrée et les nœuds de ses listes que la table vise, chacun sous sa clé. */
-function noeudsVises(entree, id, adresses) {
-  const imbriques = Object.entries(entree ?? {}).filter(([, liste]) => Array.isArray(liste)).flatMap(([nom, liste]) =>
-    liste.map((noeud) => [`${id}.${nom}.${noeud?.id ?? noeud?.when?.rule}`, noeud]));
-  return [[id, entree], ...imbriques.filter(([cle]) => Object.hasOwn(adresses, cle))];
+/** Les nœuds imbriqués sous `noeud`, à toute profondeur, chacun sous sa clé et à sa source effective. */
+function noeudsImbriques(noeud, cle, source) {
+  return Object.entries(noeud ?? {}).flatMap(([nom, valeur]) =>
+    (Array.isArray(valeur) ? valeur.map((v, rang) => [`${cle}.${nom}.${v?.id ?? v?.when?.rule ?? rang}`, v]) : [[`${cle}.${nom}`, valeur]])
+      .filter(([, v]) => estObjet(v))
+      .flatMap(([sous, v]) => {
+        const effectif = { ...v, source: v.source ?? source };
+        return [[sous, effectif], ...noeudsImbriques(v, sous, effectif.source)];
+      }));
 }
 
+/** Une entrée et les nœuds imbriqués que la table vise, chacun sous sa clé. */
+const noeudsVises = (entree, id, adresses) =>
+  [[id, entree], ...noeudsImbriques(entree, id, entree?.source).filter(([cle]) => Object.hasOwn(adresses, cle))];
+
 /**
- * Migre le TEXTE d'un document (tableau d'entrées) par la table `adresses` ; sur panne, le texte rendu est
- * l'entrée intacte.
+ * Migre le TEXTE d'un document (tableau d'entrées, ou entrée unique) par la table `adresses` ; sur panne, le texte
+ * rendu est l'entrée intacte.
  * @param {string} brut
  * @param {Readonly<Record<string, { ch: string, sec: string, secOcc: number, b0: number, b1: number, ajoute?: object[] }>>} adresses
  * @param {string} fichier chemin du document, pour les messages
@@ -54,10 +65,7 @@ export function migrerParAdressesFigees(brut, adresses, fichier, lecteur = LECTE
   /** @type {{ id: string, desc: string, ref: object }[]} */
   const gestes = [];
 
-  const data = JSON.parse(brut);
-  if (!Array.isArray(data)) return { texte: brut, gestes: [], restantes, echecs: [`${fichier} n'est pas un tableau d'entrées`] };
-
-  const noeuds = data.flatMap((entree, i) => noeudsVises(entree, typeof entree?.id === 'string' ? entree.id : `[${i}]`, adresses));
+  const noeuds = [JSON.parse(brut)].flat().flatMap((entree, i) => noeudsVises(entree, typeof entree?.id === 'string' ? entree.id : `[${i}]`, adresses));
   for (const [id, entree] of noeuds) {
     const ou = `${fichier} ${id}`;
     const aDesc = typeof entree?.desc === 'string' && entree.desc.length > 0;
@@ -87,14 +95,15 @@ export function migrerParAdressesFigees(brut, adresses, fichier, lecteur = LECTE
   let texte = brut;
   let remplacements = 0;
   if (echecs.length === 0) {
-    for (const geste of gestes) {
-      const pose = remplacerAncre(texte, `"desc": ${JSON.stringify(geste.desc)}`, ({ indentation }) => `"descRef": ${jsonIndente(geste.ref, indentation)}`);
+    for (const [geste, ...memes] of Map.groupBy(gestes, ({ desc, ref }) => JSON.stringify([desc, ref])).values()) {
+      const fois = 1 + memes.length;
+      const pose = remplacerAncre(texte, `"desc": ${JSON.stringify(geste.desc)}`, ({ indentation }) => `"descRef": ${jsonIndente(geste.ref, indentation)}`, fois);
       if (pose.erreur) {
         echecs.push(`${fichier} ${geste.id} : ${pose.erreur}`);
         continue;
       }
       texte = pose.texte;
-      remplacements += 1;
+      remplacements += fois;
     }
   }
   if (echecs.length === 0 && remplacements !== gestes.length) {
@@ -138,8 +147,9 @@ function prouverLaLecture(entree, cible, lecteur) {
 
 /**
  * JOUE une migration dont chaque cible rend la desc entière (`prouverLaLecture`) : `tables` porte, par document, ses
- * cibles `id → cible`. Chaque entrée se migre seule (`migrerParAdressesFigees`), l'ancre d'une prose que deux entrées
- * portent restant unique dans la sienne. Une preuve qui échoue : aucun document n'est écrit, sortie 1 nominative.
+ * cibles `id → cible`. Chaque entrée d'une racine liste se migre seule (`migrerParAdressesFigees`), l'ancre d'une prose
+ * que deux entrées portent restant unique dans la sienne ; une racine objet est une seule entrée. Une preuve qui
+ * échoue : aucun document n'est écrit, sortie 1 nominative.
  * @param {...Readonly<Record<string, Readonly<Record<string, object>>>>} tables
  */
 export function jouerParLecture(...tables) {
@@ -149,12 +159,13 @@ export function jouerParLecture(...tables) {
     const brut = readFileSync(chemin, 'utf8');
     const gestes = [];
     const echecs = [];
-    const texte = brut.replace(/^ {2}\{\n[^]*?\n {2}\}/gmu, (entree) => {
-      const bilan = migrerParAdressesFigees(`[${entree}]`, cibles, fichier, LECTEUR_DU_DISQUE, prouverLaLecture);
+    const migrer = (entree) => {
+      const bilan = migrerParAdressesFigees(entree, cibles, fichier, LECTEUR_DU_DISQUE, prouverLaLecture);
       gestes.push(...bilan.gestes);
       echecs.push(...bilan.echecs);
-      return bilan.texte.slice(1, -1);
-    });
+      return bilan.texte;
+    };
+    const texte = brut.startsWith('[') ? brut.replace(/^ {2}\{\n[^]*?\n {2}\}/gmu, migrer) : migrer(brut);
     return { fichier, chemin, brut, texte, gestes, echecs };
   });
   const echecs = bilans.flatMap((b) => b.echecs);

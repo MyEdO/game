@@ -46,7 +46,7 @@ function duel(plus: Partial<Combatant> = {}): { h: Combatant; e: Combatant } {
 const issues = (e: Combatant): number => stacks(reluDans(g, e), 'hemorragique', CAT);
 
 const OPPOSITIONS: [string, (adverse: number) => Combatant][] = [
-  ['Au contact', (adverse) => { const { e } = duel(); lesDesA(5, adverse, () => g().ouvrirLAuContact('e')); return e; }],
+  ['Au contact', (adverse) => { const { h, e } = duel(); h.weapons = [{ ...MELEE, reach: 'Longue' }]; lesDesA(5, adverse, () => g().ouvrirLAuContact('e')); return e; }],
   ['Empoignade', (adverse) => {
     const { h, e } = duel({ conditions: [{ id: 'empetre', value: 1 }] });
     lesDesA(5, adverse, () => startGrapple(g, banc.setState, h, e));

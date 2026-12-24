@@ -88,7 +88,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
   const ouvreDeMonde = () => openSequence(banc.getState, banc.setState, {
     title: 'Désertion', purpose: 'test',
     steps: [monoStep({
-      id: 'seam-subi', kind: cleDeFixture('seam-subi'), monde: true, label: composeRollLabel(undefined, 'Désertion', {}, CATALOGUE), difficulty: 'intermediaire',
+      id: 'seam-subi', kind: cleDeFixture('seam-subi'), monde: 'L’équipage', label: composeRollLabel(undefined, 'Désertion', {}, CATALOGUE), difficulty: 'intermediaire',
       ligne: { test: { skill: { id: 'resistance' } }, valeur: 40 }, stake: { key: { dataset: 'combat', kind: 'mutation' } },
     }, CATALOGUE)!],
   });

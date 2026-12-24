@@ -79,6 +79,7 @@ import {
   sortsALier,
   sortsEnCommande,
   materiauxOfferts,
+  talentsAuRecours,
   objetASpecialiser,
   ingredientsDeLaSeance,
   ouvertureDe,
@@ -124,6 +125,7 @@ import {
 } from './merchantFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
+import { cleDuSortAApprendre } from './depenseDePx';
 import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } from './restFlow';
 import { itemLabel, unitesDeLObjet, type TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -484,7 +486,7 @@ const entrepriseEndettee = (s: Jeu, pid: IdDeHeros | undefined) => {
   const e = ref && entrepriseDe(s, ref);
   return e?.dette ? e : undefined;
 };
-const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, s, _c, cat) => ciblesDActivite({ ...s, catalogue: cat }, h, def).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => (x.cost === undefined ? null : { px: x.cost }) });
+const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, s, _c, cat) => ciblesDActivite({ ...s, catalogue: cat }, h, def).sorts, valeur: cleDuSortAApprendre, libelle: (x, cat) => refLabel('spells', { id: x.spell.id, ...(x.domaine ? { spec: x.domaine } : {}) }, undefined, cat), cout: (x) => (x.cost === undefined ? null : { px: x.cost }) });
 /** Les Sorts que lie l'ouvrage composé (`sortsALier`), ou l'artisan qui le fait (`sortsEnCommande`). ADE II 04 l.400 ; VDM 12 l.73 */
 const SORT_LIE: CibleDeLaComposition<EntreeDuDataset<'spells'>> = {
   lue: aLier, liste: (h, def, s, c, cat) => (commandeDOuvrage(def) ? sortsEnCommande(cat) : sortsALier(h, s.party.find((x) => x.id === c.associe), cat)), valeur: (x) => x.id, libelle: (x) => x.label,
@@ -803,6 +805,18 @@ export const OUVERTS_DU_CHOIX = {
         ...lu.niveaux.map((n) => ouverte(n.id, nomDeLIdentite(n, cat), refusDeLaValeur(etat, lu.h.id, lu.c, 'identite', n.id))),
       ];
     }, (s, pid, cat) => composee(s, pid, () => true, cat)?.c.cibles.identite ?? null),
+    // CRB 021 l.149, l.236, l.576
+    parTalent: reglage('interlude', 'parTalent', (s, pid, cat) => {
+      const lu = composee(s, pid, () => true, cat);
+      const talents = lu ? talentsAuRecours(lu.h, lu.def, cat) : [];
+      if (!lu || !talents.length) return [];
+      const etat = { ...s, catalogue: cat };
+      const { parTalent: _, ...cibles } = lu.c.cibles;
+      return [
+        ouverte(null, t('valeur.parTalent.aucun'), refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false)),
+        ...talents.map((id) => ouverte(id, refLabel('talents', { id }, undefined, cat), refusDeLaValeur(etat, lu.h.id, lu.c, 'parTalent', id))),
+      ];
+    }, (s, pid, cat) => composee(s, pid, () => true, cat)?.c.cibles.parTalent ?? null),
     // #6733
     dieu: reglage('interlude', 'dieu', valeursDeLaCible('dieu', DIEU), (s, pid, cat) => composee(s, pid, DIEU.lue, cat)?.c.dieu ?? null),
     // Lustria 86 l.82

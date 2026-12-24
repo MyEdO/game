@@ -36,7 +36,8 @@ import type { CascadeStep } from '../pendings';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../combatEffects';
-import { avanceEtapeCascade, cascadeDeTest, draineEtapes, jouerLaMaladresse, jouerLaFrappe } from '../cascade.testkit';
+import { lesDesA } from '../battleRng.testkit';
+import { avanceEtapeCascade, cascadeDeTest, draineEtapes, jouerLaMaladresse } from '../cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
@@ -388,15 +389,14 @@ describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON é
   it('ATTAQUE GRATUITE : l’Action n’est pas consommée quand la cible a une sauvegarde', () => {
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
     // Frappeur sûr de sa touche / démon sans défense : le contrat porte sur l'Action, pas sur le jet.
-    const frappeur = mk('heros', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [epee], characteristics: { ...CHARS, 'capacite-de-combat': 90 } } as never);
+    const frappeur = mk('pnj', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [epee], characteristics: { ...CHARS, 'capacite-de-combat': 90 } } as never);
     const nul = tableTotale(CHAR_KEYS, () => 1);
     const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul, traits: [{ id: 'demoniaque', value: 8 }] } as never);
     setBattle([frappeur, demon]);
     const { vu, unsub } = suitLAction(demon.id);
     try {
-      accorderLAttaqueGratuite(banc.getState, banc.setState, frappeur,
-        { op: 'grantFreeAttack' } as never, { targetId: demon.id, cap: 1, key: 'frappe-reactive' }, {});
-      jouerLaFrappe(banc.getState, 12);
+      lesDesA(5, 12, () => accorderLAttaqueGratuite(banc.getState, banc.setState, frappeur,
+        { op: 'grantFreeAttack' } as never, { targetId: demon.id, cap: 1, key: 'frappe-reactive' }, {}));
       const st = etapeCourante();
       expect(st?.kind, 'la frappe gratuite a bien ouvert la sauvegarde du démon').toBe('sauvegarde');
       expect({ pb: demon.wounds.current, marquages: vu.marquages, restitutions: vu.restitutions }, 'avant le dé : ni Blessure, ni Action marquée, ni Action rendue').toEqual({ pb: 30, marquages: 0, restitutions: 0 });

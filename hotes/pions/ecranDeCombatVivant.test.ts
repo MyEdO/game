@@ -153,6 +153,37 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
+  it('le joueur garnit un emplacement libre, y déplace une case pleine et la vide ; la garniture se referme à chaque geste (MyEdO/game#7778)', () => {
+    const t = ouvrir('manuel', 3, {}, 'dome');
+    const noms = () => [...t.racine.querySelectorAll('.main #rapides .case-r > .rubrique')].map((c) => c.textContent);
+    const liste = () => t.racine.querySelector('.main #liste');
+    const libre = () => t.racine.querySelector('.main #rapides [data-a="garnir"]');
+    const ranger = (nom: string) => cliquer([...liste()!.querySelectorAll('[data-jeu]')].find((b) => b.textContent === nom)!);
+    const clicDroit = (rang: number) => t.racine.querySelectorAll('.main #rapides .case-r button')[rang].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!libre());
+      const depart = noms();
+      const vide = depart.indexOf('Libre');
+      cliquer(libre()!);
+      expect(liste()?.querySelector('.rub')?.textContent).toBe(`Emplacement ${vide + 1}`);
+      cliquer(libre()!);
+      expect(liste(), 'le même clic la referme').toBeNull();
+      cliquer(libre()!);
+      ranger('Défensive');
+      expect(noms(), 'Défensive au rang ouvert').toEqual(depart.map((nom, k) => (k === vide ? 'Défensive' : nom)));
+      expect(liste(), 'la garniture se referme').toBeNull();
+      clicDroit(0);
+      ranger('Défensive');
+      expect(noms()[0], 'Défensive prend la première case').toBe('Défensive');
+      const echange = noms()[vide];
+      clicDroit(0);
+      ranger('Vider la case');
+      expect([noms()[0], noms()[vide]], 'la première se vide, l’échangée reste').toEqual(['Libre', echange]);
+    } finally {
+      t.fermer();
+    }
+  });
+
   it('basculée de manuel à auto au premier tour d’un héros, la rencontre pose ses pas un à un, la main absente, jusqu’à la fenêtre de fin, puis rend son issue', () => {
     const t = ouvrir('manuel');
     try {
@@ -240,7 +271,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('une victoire qui coûte une perte, donne des PX et laisse un vaincu à dépecer se lit au récit : les PX en suite, la perte en ligne, « Dépecer » au bout du vaincu, qui joue son jeu', () => {
-    const v = ouvrir('auto', 6, { adverses: ['gobelin', 'grand-loup'], px: 20 });
+    const v = ouvrir('auto', 21, { adverses: ['gobelin', 'grand-loup'], px: 20 });
     try {
       for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {
         avancerJusquALaMain(v.ecran, v.racine);

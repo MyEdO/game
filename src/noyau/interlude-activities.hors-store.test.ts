@@ -280,11 +280,11 @@ describe('Activités d’interlude (LDB 23)', () => {
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
     hero().expertConnu = expertDeTest(); // LDB 23 l.184
     const before = toBrass(partyMoneyTotal(banc.getState));
-    banc.getState().commanderLObjet(h.id, 'baton-enchante');
-    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, articleId: 'baton-enchante' }]);
+    banc.getState().commanderLObjet(h.id, 'baton-enchante|feu');
+    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, articleId: 'baton-enchante|feu' }]);
     expect(before - toBrass(partyMoneyTotal(banc.getState))).toBe(15 * PA_PER_CO);
     expect(st().left).toBe(2);
-    for (const id of ['licence-de-guilde', 'arme-improvisee', 'mains-nues']) {
+    for (const id of ['baton-enchante', 'licence-de-guilde', 'arme-improvisee', 'mains-nues']) {
       banc.getState().commanderLObjet(h.id, id);
       expect(banc.getState().pendingOrders, `${id} ne doit pas se commander`).toHaveLength(1);
     }

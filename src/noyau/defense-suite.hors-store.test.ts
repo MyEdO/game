@@ -333,7 +333,8 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null,
       net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } });
-    return { h, e1, e2 };
+    const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    return { h: enJeu('h'), e1: enJeu('e1'), e2: enJeu('e2') };
   }
 
   it('Frénésie qui balaie : la chaîne porte la restitution, l’Action est rendue après le maillon', () => {

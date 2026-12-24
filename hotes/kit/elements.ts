@@ -189,6 +189,9 @@ export const facesDuD100 = (resultat: string | null): string[] => {
 /** Ce que le jet `j` éprouve, en clair : le poste que tient le héros, puis son Test, dits une fois s'ils portent le même nom. */
 export const eprouve = (j: Pick<Jet, 'poste' | 'libelle'>): string[] => [...new Set([j.poste?.nom, j.libelle])].filter((t): t is string => !!t);
 
+/** Le nom de qui jette le jet `j`, un personnage ou ce qui n'en est pas un (`Jet.porteur`) ; vide quand rien ne le dit. */
+export const quiJette = (j: Pick<Jet, 'qui' | 'porteur'>): string => j.qui ?? j.porteur ?? '';
+
 /** Le seuil du jet `j` : survolé, il montre ce qui pèse sur le jet, une influence par ligne. */
 export const seuilDuJet = (j: Pick<Jet, 'cible' | 'modificateurs'>): string => (j.modificateurs.length
   ? `<span tabindex="0" data-bulle="${esc(j.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')).join('\n'))}">${esc(j.cible ?? '')}</span>`
@@ -205,7 +208,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote): string {
     : deNumerique && j.cible !== null
     ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: sens === 'echec' ? '' : sens })
     : deNumerique ? d10(de) : esc(de ?? '');
-  const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
+  const qui = quiJette(j) ? nom({ texte: esc(quiJette(j)), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
@@ -233,7 +236,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
   const cote = p.symbole * L;
   const ref = refDesMotifs([...p.points.flatMap((x) => (x.symbole ? [x.symbole] : [])), ...p.decor.poses.map((x) => x.symbole)], `${p.id}/`);
   const point = new Map(p.points.map((x) => [x.id, [x.x * L, x.y * H] as const]));
-  const traits = p.traits.map((t) => `<polyline data-id="${esc(t.id)}" data-ton="${t.ton}" fill="none" points="${pointsAuCadre(t.trace, L, H)}"/>`);
+  const traits = p.traits.map((t) => `<polyline data-id="${esc(t.id)}" data-ton="${t.ton}"${t.voie ? ` data-voie="${t.voie}"` : ''} fill="none" points="${pointsAuCadre(t.trace, L, H)}"/>`);
   const points = p.points.map((x) => {
     const [px, py] = point.get(x.id)!;
     return `<g data-id="${esc(x.id)}" data-ton="${x.ton}"><title>${esc(x.nom)}</title>${x.symbole ? poseDuSymbole(ref.get(x.symbole)!, motifs, px, py, cote) : x.sortie ? flecheDeSortie(px, py, x.sortie, cote) : `<circle cx="${px}" cy="${py}" r="${cote / 4}"/>`}<text x="${px}" y="${py + cote}">${esc(x.nom)}</text></g>`;

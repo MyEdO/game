@@ -2,10 +2,12 @@
  * LE FORMULAIRE D'UNE EMPRISE tiré de son schéma (`empriseSchema`), hors de toute session d'édition : ce que l'Atelier
  * des villes règle d'une emprise, sur le patron du formulaire de l'atelier du Compendium (`formulaireDeLAtelier`). Il
  * offre l'identifiant, le libellé, la graine et les ajouts ; d'une maison marchande, ses valeurs
- * (`champsDesValeursDeMaison`) et ses fenêtres tracées seules ; d'une clôture, sa hauteur et ses teintes.
+ * (`champsDesValeursDeMaison`) et ses fenêtres tracées seules ; d'une clôture, sa hauteur et ses teintes ;
+ * d'un monument, sa masse, ses teintes et ses volumes.
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { ajoutDEmpriseSchema, champsDesValeursDeCloture, champsDesValeursDeMaison, empriseSchema, formeDEmprise } from '../../data/schemas/grammaire/bati';
+import { champsDesValeursDeMonument } from '../../data/schemas/grammaire/monument';
 import type { ModeleDeTrace } from '../monde/bati/tracerEmprise';
 import type { Emprise } from '../monde/scene';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -32,6 +34,7 @@ const SANS_SOURCE: SourceDeLEdition = { manifeste: null, chapitres: {} };
 const CHAMPS_DU_BATISSEUR: Partial<Record<NonNullable<Emprise['batisseur']>['type'], readonly string[]>> = {
   maisonMarchande: [...Object.keys(champsDesValeursDeMaison), 'fenetresManuelles'],
   cloture: Object.keys(champsDesValeursDeCloture),
+  monument: Object.keys(champsDesValeursDeMonument),
 };
 
 /** La forme du formulaire de l'emprise `e` : ses champs communs, puis ceux de son bâtisseur (`CHAMPS_DU_BATISSEUR`). */

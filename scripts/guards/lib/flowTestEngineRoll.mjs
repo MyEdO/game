@@ -78,7 +78,7 @@ const NODE_TYPES = new Set(['FlowTest', 'FlowTestNode', 'CritTestNode', 'ShipCre
 const FLOWTEST_FIELDS = new Set([
   'skill', 'characteristic', 'difficulty', 'difficultyBy', 'requireSL', 'sense', 'stake', 'gate',
   'opposed', 'menace', 'noSupport', 'tool', 'argDifficulty', 'argGroup', 'onlyGroups',
-  'exceptGroups', 'vsGroups', 'vsStatus', 'begging', 'vsCapricieux', 'easierIf',
+  'exceptGroups', 'vsGroups', 'vsStatus', 'contexte', 'vsCapricieux', 'easierIf',
 ]);
 
 /** Motifs de roulage BRUT — les mêmes trois que `ROLL_SEAM_RX` (le seam et ce garde nomment le même

@@ -174,7 +174,7 @@ describe('le porteur qui s’ouvre dans une séquence d’un autre `purpose` la 
     runFlowDeScene(sequence(effet({ type: 'fall', target: 'groupe', metres: 4 }), testDeForce(), journal('APRES')));
     const chute = get().pendingCascade!.participants[0];
     expect(chute.kind).toBe('chuteDe');
-    get().jetImposerLeResultat('cascadeTirage', 8, chute.id);
+    get().jetImposerLeResultat('cascadeTirage', 1, chute.id); // sans Blessure critique
     get().jetValider('cascade');
     expect(get().pendingTest).not.toBeNull();
     expect(marqueurs(), 'X ne se joue pas sous la modale du Test').toEqual([]);

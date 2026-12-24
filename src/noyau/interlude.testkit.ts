@@ -79,6 +79,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.vise === undefined ? [] : [['interlude', 'vise', c.vise, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.sens === undefined ? [] : [['interlude', 'sens', c.sens, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.identite === undefined ? [] : [['interlude', 'identite', c.identite, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.parTalent === undefined ? [] : [['interlude', 'parTalent', c.parTalent, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.dieu === undefined ? [] : [['interlude', 'dieu', c.dieu, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),

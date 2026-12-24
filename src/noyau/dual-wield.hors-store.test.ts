@@ -2,7 +2,7 @@ import { tientLeTour } from './monde/combatants';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { setCadence, CADENCE_DEFAULT } from '../engine/cadence';
+import { cadence, setCadence, CADENCE_DEFAULT } from '../engine/cadence';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialFields } from './stateFields';
 import { resolveDualSecond, applyAttackResult, advanceTurn, runEnemyAI } from './combatFlow';
@@ -548,8 +548,8 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
   const poursuivre = (id: string) => {
     for (let i = 0; i < 100 && aLaMain(id) && !g().pendingDefense; i++) {
       const avant = g();
-      if (avant.pendingCascade) draineCascade(g, 1);
-      else if (!banc.jusquA((s) => !!s.pendingCascade || !tientLeTour(s.battle, id), 50)) break;
+      if (avant.pendingCascade && cadence() !== 'auto') draineCascade(g, 1);
+      else if (!avant.pendingCascade && !banc.jusquA((s) => !!s.pendingCascade || !tientLeTour(s.battle, id), 50)) break;
       if (g() === avant && !banc.jusquALaProchaine()) break; // l'étape d'un héros en Auto-combat se joue au tick de la cadence
     }
   };

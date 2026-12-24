@@ -18,7 +18,6 @@ import { d100, makeRNG } from '../engine/dice';
 import { alcoholFailures, DRUNK_CARACS, isDrunk } from '../engine/drunkenness';
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bestForcedRoll, evaluateTest, cibleDuTest, jetPose } from '../engine/tests';
@@ -38,18 +37,17 @@ import { snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, type TavernPayload, type TavernCombinedState, HABITUE } from './tavernFlow';
+import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { issueEntiere } from './cascade';
 import { garanti } from '../lib/garanti';
 import { pnjAuProfil } from './monde/sceneNpc';
-import { TESTE_DE_TEST } from './cascade.testkit';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { redigerLEntree } from '../hote/journal';
-import { BatchParticipant } from './pendings';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -87,16 +85,12 @@ function partie(challengerId: string, etat?: Partial<TavernCombinedState>, marks
  *  à l'Initiative Accessible du camp, se fait dessus. NADJ 16 l.90 */
 function tour(actorId: string, mien: { roll: number; target: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
   const joueur = garanti(get().party.find((h) => h.id === actorId), actorId, 'joueur');
-  const rangee = (id: string, { roll, target, sl }: { roll: number; target: number; sl: number }, initiative: number): BatchParticipant => ({
-    id, label: id, teste: TESTE_DE_TEST, difficulty: 'accessible', base: target, target, interactive: id !== HABITUE,
-    result: { roll, target, sl: drFixe(sl), success: evaluateTest(roll, cibleDuTest(target)).success, secondeLecture: jetPose(evaluateTest(roll, cibleDuTest(initiative, 'accessible'))) },
+  const camp = (id: string, { roll, target, sl }: { roll: number; target: number; sl: number }, initiative: number) => ({
+    id, base: target,
+    jet: { roll, target, sl: drFixe(sl), success: evaluateTest(roll, cibleDuTest(target)).success, secondeLecture: jetPose(evaluateTest(roll, cibleDuTest(initiative, 'accessible'))) },
   });
-  const step: CascadeStep = {
-    id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, label: fixtureText('Le Cerevis'),
-    participants: [rangee(actorId, mien, testValue(joueur, { characteristic: 'initiative' })), rangee(HABITUE, { ...sien, target: OPPONENT + 20 }, OPPONENT)],
-    meta: { gameId: 'cerevis', opponentName: NOM_HABITUE, stakeBrass: 0, round: 2 },
-  };
-  return { participants: [step] };
+  return mancheDeTaverneClose({ gameId: 'cerevis', opponentName: NOM_HABITUE, stakeBrass: 0 }, 2, 'accessible',
+    [camp(actorId, mien, testValue(joueur, { characteristic: 'initiative' })), camp(HABITUE, { ...sien, target: OPPONENT + 20 }, OPPONENT)]);
 }
 
 /** Le compte tenu par la partie en cours. */

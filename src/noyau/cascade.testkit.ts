@@ -300,6 +300,12 @@ export function tirerLaSeverite(get: () => Jeu, de?: number): CascadeStep {
   return etape()!;
 }
 
+/** Tire la sévérité de la Blessure critique sous le curseur, son dé posé à `de` ou lancé, et la fait subir. LDB 63 l.30 */
+export function subirLaSeverite(get: () => Jeu, de?: number): void {
+  tirerLaSeverite(get, de);
+  avanceEtapeCascade(get, undefined, (e) => e.options?.find((o) => o.key === 'subir')?.key);
+}
+
 /** Joue les étapes de la cascade ouverte, dés posés par `poser`, jusqu'à la première du genre `kind`, qu'il rend. */
 export function avanceJusquAuGenre(get: () => Jeu, kind: string, poser?: PoseDe, max = 200): CascadeStep {
   for (let i = 0; i < max; i++) {

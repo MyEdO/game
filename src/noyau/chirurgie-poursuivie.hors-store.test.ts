@@ -18,7 +18,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { testScene } from '../scenes/test-fixture';
-import { finalizeBattle } from './combatFlow';
+import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combatFlow';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { applyEffects } from './combatEffects';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -58,10 +58,16 @@ beforeEach(() => {
 afterEach(() => seedBattleRng(1));
 
 const s = () => banc.getState();
+/** La mort en suspens s'offre à la fin du verbe (`partie.ts`), et le joueur survit. LDB 17 l.29-31 */
+const survivreAuDestin = () => {
+  constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+  expect(s().pendingFateSave).toMatchObject({ source: 'immediate' });
+  s().fenetreChoisir('destin', 'issue', 'survivre');
+};
 const lePatient = () => s().party.find((c) => c.id === 'p')!;
 const leChirurgien = () => s().party.find((c) => c.id === 'doc')!;
 
-/** Arme l'opération sur la Fracture et joue sa première passe, au jet imposé `jet` (Guérison 70). */
+/** Arme l'opération sur la Fracture et joue sa première passe, au jet imposé `jet` (Guérison 70), sa Critique comprise. */
 function opererUnePasse(p: Combatant, jet: number, doc: Combatant = chirurgien()): void {
   banc.setState({ mode: 'exploration', battle: null, party: [doc, p], pendingHeal: null, pendingSurgery: null, medic: null, pendingCascade: null, journal: [], gameTime: 0 });
   s().ouvrirLeMedecin('p');
@@ -74,7 +80,7 @@ function passe(jet: number): void {
   s().jetLancer('chirurgie');
   s().jetImposerLeResultat('chirurgie', jet);
   s().jetValider('chirurgie');
-  if (s().pendingCascade?.participants[s().pendingCascade!.cursor]?.kind === 'blessuresDeChirurgie') avanceEtapeCascade(s);
+  for (const genre of ['blessuresDeChirurgie', 'deviation']) if (s().pendingCascade?.participants[s().pendingCascade!.cursor]?.kind === genre) avanceEtapeCascade(s);
 }
 
 /** L'opération reste armée sans passe posée : le brouillon de l'infirmerie en offre la reprise. */
@@ -92,6 +98,20 @@ function soigner(mode: 'hemorragique' | 'blessures', jet: number): void {
   s().jetValider('soins');
   draineCascade(s);
 }
+
+it('une extraction : sa propre cible de DR, ses minutes par passe, ni Blessure, ni Hémorragie, ni infection à la fin, ni Blessure critique soldée (RM 31 l.33)', () => {
+  const eclat = { id: 'eclat-loge-de-test', type: 'traumas', label: 'Éclat logé', desc: 'Séquelle de test.', source: { book: 'livre-de-base', page: 1 }, needsSurgery: true, extraction: { drCible: 8, minutes: 30 } };
+  const { catalogue } = s();
+  banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), 'traumas.json': [...collectionDuCatalogue('traumas', catalogue), eclat] as never }));
+  const etat = () => [lePatient().wounds.current, hasCondition(lePatient(), 'hemorragique', s().catalogue), s().gameTime, lePatient().traumas?.length, lePatient().criticalWounds, lePatient().roundsAvantMortParCritiques];
+  opererUnePasse(patient(12, { criticalWounds: 1, roundsAvantMortParCritiques: 2, traumas: [{ uid: 'eclat', traumaId: eclat.id, label: eclat.label, location: 'corps', needsSurgery: true }] as never }), 30);
+  draineCascade(s);
+  expect([s().medic?.surgery?.drCible, ...etat()]).toEqual([8, 12, false, 30, 1, 1, 2]);
+  s().jetRegler('soins', 'mode', 'chirurgie');
+  s().jetLancer('soins');
+  passe(30);
+  expect([s().medic?.surgery, s().pendingCascade, ...etat()]).toEqual([undefined, null, 12, false, 60, 0, 1, 2]);
+});
 
 describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul (LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 12 l.172)', () => {
   it('l’Hémorragie arrêtée puis des Blessures rendues entre deux passes : le cumul gardé, l’opération réussie à sa reprise', () => {
@@ -255,6 +275,8 @@ describe('#5173 — Destin et mort lente hors combat (LDB 17 l.31 ; LDB 18 l.34)
     const p = heros({ id: 'p', label: 'Mourant', fate: 1, wounds: blessuresDeBase(12, 0), criticalWounds: 4, conditions: [{ id: 'inconscient', value: 1 }] });
     banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [] });
     s().laisserPasserLeTemps(TIME_COST.combatRound);
+    expect([lePatient().dead ?? false, lePatient().fate]).toEqual([false, 1]);
+    survivreAuDestin();
     expect(lePatient().dead).toBeFalsy();
     expect(lePatient().fate).toBe(0);
     expect(lePatient().wounds.current).toBe(1);
@@ -276,6 +298,8 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     banc.setState({ mode: 'exploration', battle: null, party: [H], pendingCascade: null, journal: [] });
     seedBattleRng(15);
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
+    survivreAuDestin();
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
     const apres = s().party.find((c) => c.id === H.id)!;
     expect(etatDe(apres)).toMatchObject({ dead: false, fate: 4, hemo: false, extenue: true });
     expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
@@ -295,6 +319,8 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     projeterLesEtats(H, [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }, { id: COND.inconscient, value: 1 }]);
     banc.setState({ mode: 'exploration', battle: null, party: [H], pendingCascade: null, journal: [] });
     seedBattleRng(15);
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
+    survivreAuDestin();
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
     const apres = s().party.find((c) => c.id === H.id)!;
     expect(etatDe(apres)).toMatchObject({ dead: false, fate: 4, hemo: false, extenue: true });
@@ -350,6 +376,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
       const E = s().battle!.combatants.find((c) => c.kind === 'ennemi')!;
       W.fate = 3;
       applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, sort: { id: sort.id }, targetId: W.id, mode: 'forcerLaReussite' }]);
+      survivreAuDestin();
       const apres = s().battle!.combatants.find((c) => c.id === W.id)!;
       expect(apres.dead).toBeFalsy();
       expect(apres).toMatchObject({ fate: 2, outOfRencontre: true, exitReason: 'destin' });

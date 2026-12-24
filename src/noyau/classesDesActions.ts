@@ -58,7 +58,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   annulerLeDeplacement: 'invité', terminerLeTour: 'invité', desarmerLeMode: 'invité',
   // Les gestes d'un lanceur et d'un porteur, en combat comme hors combat : `netOwnership.ROUTES`.
   incanterLeSort: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', seRemettre: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
-  prendreLaPanoplie: 'invité', basculerLaVisiere: 'invité', depenserLaDetermination: 'invité',
+  prendreLaPanoplie: 'invité', garnirLEmplacement: 'invité', basculerLaVisiere: 'invité', depenserLaDetermination: 'invité',
   // Le franchissement d'une arête (escalade, chute volontaire, enjambement d'une croisée #700) : la possession de l'actif
   // (repli universel) ; la DÉCLARATION de rangée d'une chute est routée par le siège du tombant (`netOwnership`).
   franchirLArete: 'invité',
@@ -101,8 +101,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ═══ invité : ce que possède un héros — sa progression (PX), son historique, ses faveurs, ses panoplies (1ᵉʳ argument),
   // ses objets (le porteur de l'objet, lu dans l'état) et ses possessions (leur propriétaire, `siegeDe`) : le siège de
   // son propriétaire, `netOwnership.ROUTES` (#5287). ═══
-  acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', acheterLeTrait: 'invité', donnerDesPx: 'invité', acheterLeSort: 'invité', entrainerLaMainSecondaire: 'invité',
-  fixerLAmbition: 'invité',
+  acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', quitterLeTalent: 'invité', acheterLeTrait: 'invité', donnerDesPx: 'invité', acheterLeSort: 'invité', entrainerLaMainSecondaire: 'invité',
+  fixerLAmbition: 'invité', declarerLEtape: 'invité',
   changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', prendreDansSesPoches: 'invité', ecrireLHistorique: 'invité',
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',

@@ -128,7 +128,7 @@ describe('Magie environnementale au catalogue du lanceur', () => {
         saturationLevels: [], windSaturationEffects: [], tables: [],
         phenomena: [{
           id, label: 'Jonction témoin', kind: 'nexus', gatedByRule: { id: 'magie-vdm-environnementale' }, source, desc: '',
-          testMods: [{ tests: ['incantation'], dr: 2, source, desc: '' }],
+          testMods: [{ tests: ['incantation'], dr: 2, source }],
           niMods: [{ delta: 1, source }],
           critOnTens: true,
         }],

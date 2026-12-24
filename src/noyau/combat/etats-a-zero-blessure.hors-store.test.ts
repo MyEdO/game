@@ -132,6 +132,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const h = combattant({ id: 'h1', label: 'Hardi', kind: 'heros', wounds: blessuresDeBase(15, 2), advantage: elanFixe(2), weapons: [PISTOLET] });
     combat([h, combattant({ id: 'e1', label: 'Brigand', kind: 'ennemi', pos: { x: 5, y: 0 } } as Partial<Combatant>)]);
     applyOups(banc.getState, banc.setState, h, PISTOLET, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 88, kind: 'misfire', label: 'Incident de Tir', explosion: { dr: 8 } }, new Map([['sauvegarde', 1], ['casse', 1]]));
+    draineCascade(banc.getState);
     const journal = banc.getState().battle!.log.map((l) => l.entree);
     const iPerte = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures');
     expect(faitsDe(journal).filter((f) => f.genre === 'blessures'), 'la perte réelle, une fois').toEqual([{ genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -2 }]);
@@ -163,6 +164,7 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
     banc.getState().jetImposerLeResultat('chirurgie', 85); // la cible manquée
     banc.getState().jetValider('chirurgie');
     expect(avanceEtapeCascade(banc.getState)).toBe('blessuresDeChirurgie');
+    expect(avanceEtapeCascade(banc.getState), 'la sévérité de la Blessure critique').toBe('deviation');
     expect(banc.getState().party.find((c) => c.id === 'p')!.conditions.find((c) => c.id === 'hemorragique')?.value, '1 porté, 1 de la passe, 2 de la Blessure critique').toBe(4);
     expect(banc.getState().journal.slice(1).map(donneeDe), 'après la ligne du dé imposé : la passe, ses États, la Critique de l’excédent (corps, 50)').toEqual([
       { sorte: 'etendu', test: 'chirurgie', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 7 },

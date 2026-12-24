@@ -42,16 +42,22 @@ describe('mort suspendue — les sources des morts sans nouveaux Dégâts', () =
     expect(c.dead).toBeFalsy();
   });
 
-  it('`fateSaveOrDie` (kill, maladie, entretien) : suspendue, le Destin intact et le seul fait dit ; sans le sort, le Destin part', () => {
+  it('`fateSaveOrDie` (kill, maladie, entretien) : suspendue, le Destin intact et le seul fait dit ; sans le sort, un PNJ dépense d’office, un héros attend son choix (LDB 17 l.29)', () => {
     const sauf = sousLeSort(mourant());
     const a: Applique = [];
     expect(fateSaveOrDie(sauf, { genre: 'effet' }, null, false, a)).toBe(true);
     expect([sauf.dead ?? false, sauf.fate]).toEqual([false, 1]);
     expect(a.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte))).toEqual(['mortSuspendue']);
 
-    const temoin = mourant();
-    expect(fateSaveOrDie(temoin, { genre: 'effet' }, null, false, [])).toBe(true);
-    expect(temoin.fate).toBe(0);
+    const pnj: Combatant = { ...mourant(), kind: 'ennemi' };
+    expect([fateSaveOrDie(pnj, { genre: 'effet' }, null, false, []), pnj.fate, pnj.mortEnSuspens]).toEqual([true, 0, undefined]);
+
+    const temoin: Combatant = { ...mourant(), kind: 'heros' };
+    const attente: Applique = [];
+    expect(fateSaveOrDie(temoin, { genre: 'effet' }, 'tueur', false, attente)).toBe(true);
+    expect(fateSaveOrDie(temoin, { genre: 'noyade' }, null, false, attente)).toBe(true);
+    expect([temoin.fate, temoin.dead ?? false, temoin.mortEnSuspens, attente]).toEqual([1, false, { cause: { genre: 'effet' }, auteur: 'tueur' }, []]);
+    temoin.fate = 0;
     const fin: Applique = [];
     expect(fateSaveOrDie(temoin, { genre: 'effet' }, null, false, fin)).toBe(false);
     expect([temoin.dead, fin.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte))]).toEqual([true, ['mort']]);

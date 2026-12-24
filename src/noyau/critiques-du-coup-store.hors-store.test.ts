@@ -371,7 +371,7 @@ describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 07 l.25, l
   const subi = { tenu: true, choisir: () => 'subir' } as const;
 
   it("passage à 0 sur un impair : Impénétrable à la Localisation de touche n'ignore pas la Blessure, la Bâclée casse (LDB 63 l.78 ; LDB 60 l.50 ; #1595 c.6228496170 R2)", () => {
-    const { auJet, res, cible } = coup({ roll: 45, double: false, current: 2, chanceux: true, ...subi, pieces: [piece(['bacle', 'impenetrable'], 1, ['corps'])] });
+    const { auJet, res, cible } = coup({ roll: 45, double: false, current: 2, chanceux: true, de: 11, ...subi, pieces: [piece(['bacle', 'impenetrable'], 1, ['corps'])] });
     expect(auJet.critical, 'aucun double').toBe(false);
     expect(res.woundsLost, 'les Blessures appliquées font passer à 0').toBeGreaterThanOrEqual(2);
     expect(cible.wounds.current).toBe(0);
@@ -749,7 +749,7 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'melee') emis.push(p.result.critiques); });
     try { return { ...coup(o), emis }; } finally { lache(); }
   }
-  const aaChanceux = (choix: 'devier' | 'subir'): Coup => ({ roll: 21, double: false, current: 1, chanceux: true, tenu: true, choisir: () => choix, pieces: [piece(['bacle'], 2)] });
+  const aaChanceux = (choix: 'devier' | 'subir'): Coup => ({ roll: 21, double: false, current: 1, chanceux: true, de: 11, tenu: true, choisir: () => choix, pieces: [piece(['bacle'], 2)] });
 
   it("'aa', Chanceux, passage à 0 dévié : `critiques: 0`, la Bâclée casse", () => {
     banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));

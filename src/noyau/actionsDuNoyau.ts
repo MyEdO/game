@@ -1,5 +1,5 @@
 import type { RaisonDuRefus } from '../engine/journal';
-import type { CharKey, Difficulty, Main } from '../engine/types';
+import type { CharKey, Difficulty, Main, RangRapide } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
@@ -35,6 +35,8 @@ import type {
   IdDePorte,
   IdDIndice,
   IdDAmbition,
+  IdDEtapeDAmbition,
+  IdDeSorteDAmbition,
   IdDIntention,
   IdDIntimidation,
   IdDeLigneDeButin,
@@ -44,7 +46,9 @@ import type {
   IdDOffreDeCargaison,
   IdDeDepot,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDePanoplie,
+  IdDeGarniture,
   IdDeCondition,
   IdDeFaveur,
   IdDActivite,
@@ -237,6 +241,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ramasserLObjet: (entityId: IdDEntiteDeScene, key: IdDObjetRamassable, heroId?: IdDeHeros) => void;
   /** Prend le set d'armes `loadoutId` de `heroId`, Action gratuite (LDB 13 l.106), 1×/tour en combat. */
   prendreLaPanoplie: (heroId: IdDeHeros, loadoutId: IdDePanoplie) => void;
+  /** Range `garniture` dans l'emplacement rapide `rang` de l'actif `combattantId`, ou le vide (`null`) ; une garniture déjà
+   *  rangée échange sa case avec celle qu'elle prend. MyEdO/game#7778 */
+  garnirLEmplacement: (combattantId: IdDeCombattant, rang: RangRapide, garniture: IdDeGarniture | null) => void;
   /** Dépense un Point de Détermination de `combattantId` pour l'une de ses options, l'État `etat` pour le
    *  retrait (LDB 17 l.59-61). */
   depenserLaDetermination: (combattantId: IdDeCombattant, option: OptionDeDetermination, etat?: IdDeCondition) => void;
@@ -251,9 +258,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
   /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
-   *  (`emplacementsDAmbition`), à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
-   *  l'emplacement n'offre pas, ou d'une qui a avancé depuis la dernière séance. CRB 017 l.13, l.68 ; MyEdO/game#7315 */
-  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre, quittee?: IdDAmbition) => void;
+   *  (`emplacementsDAmbition`), sous sa sorte ou `sorteId`, à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
+   *  l'emplacement n'offre pas, ou à la place d'une qui a avancé depuis la dernière séance ou qui est tenace. CRB 017 l.13, l.68 ; HEPG 17 l.11, l.46 ; MyEdO/game#7315 */
+  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre, sorteId?: IdDeSorteDAmbition, quittee?: IdDAmbition) => void;
+  /** Déclare accomplie l'étape `etapeId` d'une Ambition que porte `membreId`, ou le groupe sans membre ; admis aussi en
+   *  combat, refusé, et dit, d'une étape qui n'est pas en cours ou qui ne se déclare pas (`declaree`). HEPG 18 l.11 */
+  declarerLEtape: (etapeId: IdDEtapeDAmbition, membreId?: IdDeMembre) => void;
   /** Marque VUS par son siège les indices affichés au Carnet, tels qu'affichés (`marquerVus`, #2415). */
   marquerLesIndices: (affiches: readonly IndiceAffiché[]) => void;
   /** Coop : pose (`levee`) ou retire la demande de pause du prochain début de Round (fenêtre Chance), du siège qui
@@ -358,10 +368,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   acheterLeTrait: (acheteurId: IdDePorteurDAvancement, trait: IdDeTrait) => void;
   /** Le propriétaire de la bête née en Personnage `possessionUid` lui donne `montant` de ses PX. ADE3 68 l.12 ; VDM 13 l.288 */
   donnerDesPx: (possessionUid: IdDePossession, montant: number) => void;
+  /** Se défait d'une prise du Talent au prix qu'il déclare (`rachat`). CRB 021 l.171 */
+  quitterLeTalent: (acheteurId: IdDePorteurDAvancement, talent: RefDesignee<IdDeTalent>) => void;
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
   designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
-  acheterLeSort: (acheteurId: IdDePorteurDAvancement, spellId: IdDeSort) => void;
+  acheterLeSort: (acheteurId: IdDePorteurDAvancement, sort: IdDeSortAApprendre) => void;
   /** Après perte de la main principale, rachète 1 DR en mêlée pour 100 PX. CRB 038 l.280 */
   entrainerLaMainSecondaire: (acheteurId: IdDePorteurDAvancement) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
@@ -568,9 +580,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   recruterLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
   /** Débarque `count` PNJ salariés du rôle `roleId` (#228). */
   renvoyerLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
-  /** Achète à quai `quantites` rations-jour par vivre de la cale et `tonneaux` tonneaux d'eau douce
-   *  (`devisDAvitaillement`, MDG 14 l.238, l.248-252 ; MDG 15 l.262). */
-  avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number) => void;
+  /** Achète à quai `quantites` rations-jour par vivre de la cale, `tonneaux` tonneaux d'eau douce et
+   *  `carburants` Enc de chaque marchandise que brûle le navire
+   *  (`devisDAvitaillement`, MDG 14 l.238, l.248-252 ; MDG 15 l.261 ; EER 014 l.43). */
+  avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number, carburants?: import('../engine/provisions').QuantitesDeCarburant) => void;
   /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
    *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */
   ouvrirLeMarche: () => void;

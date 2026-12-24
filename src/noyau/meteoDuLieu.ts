@@ -6,6 +6,7 @@
  */
 import type { Jeu } from './etat';
 import type { TravelRecapDay } from './travelFlow';
+import type { CirconstancesDeLaMagie } from '../engine/magieDesObjets';
 import type { Weather } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
 
@@ -36,3 +37,7 @@ export function meteoDuLieu(etat: Pick<Jeu, 'scene' | 'travelPlan'>): MeteoDuLie
   const visibilite = etat.travelPlan?.sea?.weather?.visibilite ?? scene?.visibilite?.id;
   return { ...(temps && { temps }), ...(visibilite && { visibilite }) };
 }
+
+/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
+export const circonstancesDuGroupe = (s: Pick<Jeu, 'gameTime' | 'travelPlan' | 'battle' | 'scene'>): CirconstancesDeLaMagie =>
+  ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });

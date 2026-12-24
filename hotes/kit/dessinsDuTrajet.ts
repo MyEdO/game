@@ -2,6 +2,7 @@
  * Les dessins de la route au kit (MyEdO/game#7160, #4411) : la carte du trajet à l'encre sur son parchemin, les vignettes
  * des arrêts, et les semis (sapins, monts, vagues) que les décors partagent. SVG en chaînes.
  */
+import type { Paysage } from '../../src/hote/elements';
 import { esc } from './kit';
 
 /** Un tirage reproductible de graine `graine`, dans [0, 1[ ; chaque dessin de la route en tient ses places. */
@@ -54,10 +55,8 @@ const buttes = (points: readonly (readonly [number, number, number])[]): string 
 const rose = (x: number, y: number, r: number): string =>
   `<g transform="translate(${x} ${y})" fill="none" stroke="#5a4028" stroke-width="1"><circle r="${r * .7}"/><circle r="${r * .45}"/><path d="M0 -${r}L${r * .16} 0 0 ${r} -${r * .16} 0zM-${r} 0L0 -${r * .16} ${r} 0 0 ${r * .16}z" fill="rgba(90,64,40,.25)"/><text y="-${r + 4}" text-anchor="middle" font-family="Fell SC" font-size="10" fill="#5a4028" stroke="none">N</text></g>`;
 
-/** L'eau d'un trajet : le fleuve qu'il longe ou traverse, celui qu'il descend, la mer. */
-export type EauDuTrajet = 'fleuve' | 'fleuve-voie' | 'mer';
-/** Un trajet dessiné : ses deux bouts, la part faite (de 0 à 1), son eau. */
-export interface TrajetDessine { de: string; vers: string; part: number; eau: EauDuTrajet }
+/** Un trajet dessiné : ses deux bouts, la part faite (de 0 à 1), la procédure de sa voie. */
+export interface TrajetDessine { de: string; vers: string; part: number; voie: NonNullable<Paysage['voie']> }
 
 /** Au-delà de ces lettres, le nom de l'arrivée se cale au bord de la carte. */
 const LONG = 13;
@@ -75,10 +74,10 @@ const RIVES = `<path d="M0 0H130C150 40 120 70 90 90S40 150 0 160z" fill="rgba(9
 const LIT = '<path d="M0 92C80 76 190 106 250 82S320 46 342 26" fill="none" stroke="#5f7a80" stroke-width="10" opacity=".9"/><path d="M0 92C80 76 190 106 250 82S320 46 342 26" fill="none" stroke="#a9bdbd" stroke-width="7"/>';
 
 /** La carte du trajet : d'où, vers où, la route faite d'un trait plein, celle qui reste en tirets, le groupe entre elles. */
-export function dessinDuTrajet({ de, vers, part, eau }: TrajetDessine): string {
+export function dessinDuTrajet({ de, vers, part, voie }: TrajetDessine): string {
   const fait = trace(0, part), reste = trace(part, 1), [ix, iy] = auPoint(part), { depart: a, arrivee: b } = BOUTS;
-  const voie = eau === 'fleuve-voie' ? `<path d="M${fait}" fill="none" stroke="#5f7a80" stroke-width="11" opacity=".9"/><path d="M${reste}" fill="none" stroke="#5f7a80" stroke-width="11" opacity=".9"/><path d="M${fait}L${reste}" fill="none" stroke="#a9bdbd" stroke-width="8"/>` : eau === 'fleuve' ? LIT : '';
-  return `<svg viewBox="0 0 342 214" preserveAspectRatio="none" role="img" aria-label="${esc(de)} – ${esc(vers)}">${eau === 'mer' ? RIVES : TERRE}${voie}
+  const eau = voie === 'fleuve' ? `<path d="M${fait}" fill="none" stroke="#5f7a80" stroke-width="11" opacity=".9"/><path d="M${reste}" fill="none" stroke="#5f7a80" stroke-width="11" opacity=".9"/><path d="M${fait}L${reste}" fill="none" stroke="#a9bdbd" stroke-width="8"/>` : voie === 'route' ? LIT : '';
+  return `<svg viewBox="0 0 342 214" preserveAspectRatio="none" role="img" aria-label="${esc(de)} – ${esc(vers)}">${voie === 'mer' ? RIVES : TERRE}${eau}
     <path d="M${reste}" fill="none" stroke="#3a2a18" stroke-width="1.6" stroke-dasharray="6 4" opacity=".8"/><path d="M${fait}" fill="none" stroke="#8a2416" stroke-width="3" stroke-linecap="round"/>
     <circle cx="${a[0]}" cy="${a[1]}" r="4.500" fill="#e6d5ad" stroke="#3a2a18" stroke-width="1.6"/><g transform="translate(${b[0]} ${b[1]})" fill="#3a2a18"><path d="M-11 4v-8h4v-4h3v4h3v-8h5v8h3v-4h4v12z"/></g>
     <circle cx="${ix}" cy="${iy}" r="7" fill="#9c2a1a" stroke="#5a130b" stroke-width="2"/>

@@ -79,6 +79,11 @@
     "empreinte": "87622e0640fb80ce26d4ad69e07fd22bc58479d806af63710e9841d9f98888be",
     "accord": "https://github.com/MyEdO/game/issues/7315#issuecomment-7930039974"
   },
+  "carnet-intrigue": {
+    "date": "2026-12-24",
+    "empreinte": "074d1ad0dcdb25a7310dc207d1f2ccd11594e8e604e5d7675cde54bd8acfb394",
+    "accord": "https://github.com/MyEdO/game/issues/7489#issuecomment-8027601976"
+  },
   "tableau-d-annonces-tableau": {
     "date": "2026-12-21",
     "empreinte": "c8f576b85bbb11062bef1b5baa4a96164b26b794449c18f3d5134eb6dd9d3a65",
@@ -968,5 +973,30 @@
     "date": "2026-12-23",
     "empreinte": "d471912298d3da78c33df847721f91c8dba42e89db9b059839c156dfa44b8815",
     "accord": "https://github.com/MyEdO/game/issues/7318#issuecomment-7987870275"
+  },
+  "tenir-un-lieu-lieu-hommes": {
+    "date": "2026-12-24",
+    "empreinte": "80ad4b7785cd711fa8a0ec2e04a84e8a2b1b88cbcc5bb3b17e8025aea570f942",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-travaux": {
+    "date": "2026-12-24",
+    "empreinte": "87ba145a8118d551eeee50fdda1955497a0af68c4e8716f670a5bff907549eee",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-chefs": {
+    "date": "2026-12-24",
+    "empreinte": "a593b61b950f9fc9083eae1cef74e4a12dd990bd351b78034d5fa4cc903e5f9d",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-habitants": {
+    "date": "2026-12-24",
+    "empreinte": "de390cda9415e74b296aedbf4bbab9fc1996e63e59d9b61c2fd302b9980d1324",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-vu-du-dehors": {
+    "date": "2026-12-24",
+    "empreinte": "496c3118613373693b8444fc6399ef61f10ed47cafd20df92216b3875a4c81ee",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
   }
 }

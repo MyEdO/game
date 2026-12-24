@@ -16,6 +16,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { openSequenceRound, setSequenceChargeUtile } from './sequenceCore';
+import { HABITUE, TAVERN_ROUND_KIND } from './tavernFlow';
 import { donnerUnTourNeuf, heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
 import { designeGaranti } from './ligneDeJet';
 import { testScene } from '../scenes/test-fixture';
@@ -101,8 +102,8 @@ describe('Bagarre d’un camp sans fiche, cœur 5e (CRB 037 l.13)', () => {
     banc.setState({ pendingCascade: null });
     imposerLesD100(61);
     openSequenceRound(banc.getState, banc.setState);
-    const etape = banc.getState().pendingCascade!.participants.find((s) => s.meta?.opposed)!;
-    return etape.meta!.opposed!.aT.roll;
+    const manche = banc.getState().pendingCascade!.participants.find((s) => s.kind === TAVERN_ROUND_KIND)!;
+    return manche.participants!.find((r) => r.id === HABITUE)!.result!.roll!;
   }
 
   it('le Momentum du camp de l’habitué est une source d’Advantage de sa cible', () => {

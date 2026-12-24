@@ -66,7 +66,7 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
   poserLEcranDeJsdom();
   const cle = 'wfrp4.save.ubersreik-joueur.auto';
 
-  /** Le groupe d'une recrue à Roche Noire, sauvé, puis frappé des `ops`, son premier tour joué. */
+  /** Le groupe d'une recrue à Roche Noire, sauvé, puis frappé des `ops`, le Point de Destin d'un mort en suspens dépensé, son premier tour joué. */
   function tourDuGroupeFrappe(ops: GameOp[]) {
     let ouverte: PartieAuGroupe;
     const campagne = { ...partie, ouvrir: (...entrees: Parameters<typeof partie.ouvrir>) => (ouverte = partie.ouvrir(...entrees)) };
@@ -87,7 +87,12 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
     ouverte!.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops }]) });
     ouverte!.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
     $('[data-tour]:enabled')!.click();
-    for (let i = 0; i < 10 && ouverte!.partie.etat().pendingCascade; i++) $('.vue [data-jeu*="jetValider"]:enabled')!.click();
+    const survivre = $('.vue [data-id*="survivre"]:enabled');
+    if (survivre) {
+      survivre.click();
+      $('[data-tour]:enabled')!.click();
+    }
+    for (let i = 0; i < 20 && ouverte!.partie.etat().pendingCascade; i++) ($('.vue [data-jeu*="jetValider"]:enabled') ?? $('.vue [data-jeu*="jetLancer"]:enabled'))!.click();
     return { section, $, stockage, retour, avant, etat: () => ouverte!.partie.etat() };
   }
 

@@ -14,8 +14,8 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
-import { draineCascade } from '../cascade.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
+import { draineCascade } from '../cascade.testkit';
 import { jouerLaManoeuvre } from '../combatFlow';
 import { bus, EVT } from '../bus';
 import { cliquerSurLeCombattant } from '../combatOrParty';
@@ -282,6 +282,7 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     expect(etapeEnCours()!.options!.map((o) => o.key).sort()).toEqual(['K', 'L', 'char']);
     reprendre();
     jouerLEtape(20, 'L');
+    jouerLEtape(20);
     expect(passes().slice(2)).toEqual([['V', 'L']]);
   });
   it('l’occupant qui a déjà agi est passé', () => {

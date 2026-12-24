@@ -185,7 +185,7 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
     expect(banc.getState().battle!.over).toBe('victoire');
   });
 
-  describe('woundsThreshold sur une coque à équipage (MDG 15 l.143)', () => {
+  describe('woundsThreshold sur une coque à équipage (MDG 15 l.138)', () => {
     const coqueEquipee = (): Combatant => {
       startFixtureCombat();
       const coque = poser(porteurs[0][1], 'coque-cible', 'ennemi');

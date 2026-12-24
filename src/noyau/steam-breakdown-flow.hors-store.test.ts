@@ -2,6 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { etapeCourante } from './cargaison.testkit';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -215,6 +216,9 @@ describe('Panne de Vapeur — chaque dé est une étape de la journée (MDG 12 l
     const mecano = engineerOf(get().party, get().catalogue)!;
     const avant = mecano.wounds.current;
     avanceEtapeCascade(get, () => 1);
+    expect(etapeCourante(get)?.kind, 'la Blessure critique de la personne d’abord').toBe('deviation');
+    avanceJusquAuGenre(get, 'critiqueDeNavire');
+    expect([get().party.find((h) => h.id === mecano.id)!.wounds.current, get().vessel!.criticals ?? []], 'la personne a encaissé la sienne, la coque attend').toEqual([0, []]);
     expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
     expect(get().party.find((h) => h.id === mecano.id)!.wounds.current).toBeLessThan(avant);
     expect(get().vessel!.upgrades!.some((u) => u.id === 'propulsion-a-vapeur')).toBe(false);

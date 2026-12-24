@@ -106,7 +106,7 @@ describe('la Dose comptée (MSRC 04 l.148, l.171, l.241)', () => {
     expect([bonus(h(banc)), h(banc).dosesDuJour]).toEqual([[1, 1, -20], { [COMPTEE]: 2 }]);
     banc.setState({ lastUpkeepDay: dayIndex(banc.getState().gameTime) });
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
-    runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
     expect(h(banc).dosesDuJour, 'le jour nouveau oublie le compte').toBeUndefined();
     const avant = bonus(h(banc));
     expect(prendre('c')).toBeNull();

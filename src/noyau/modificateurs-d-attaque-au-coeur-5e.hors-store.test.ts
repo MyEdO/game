@@ -293,9 +293,9 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
   const deLaRegle = (env: readonly LigneDeModificateur[], id: RegleChiffree) => env.filter((l) => l.ref?.id === id);
   /** Le tir de `a` sur `c` résolu par la production, le d100 imposé `d`. */
-  function tirer(get: Get, a: Combatant, c: Combatant, d: number, dansLeTas = false) {
+  function tirer(get: Get, a: Combatant, c: Combatant, d: number, dansLeTas = false, defense = 1) {
     const rng = battleRng();
-    poserBattleRng({ ...desEnSuite([d], { borne: true, ensuite: 1 }), graine: () => 0 });
+    poserBattleRng({ ...desEnSuite([d], { borne: true, ensuite: defense }), graine: () => 0 });
     try { return resolveAttack(get, a, c, ARC, jeterLeD100, undefined, undefined, dansLeTas, true)!; } finally { poserBattleRng(rng); }
   }
   /** Ce que le tir de `a` sur `c` au d100 `d` frappe au hasard : les éligibles et la touche du premier. */
@@ -387,7 +387,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const cible = tirer(get, t, c, 100).res.attackerDetail!.target;
     expect(hasard(get, t, c, cible + 1).eligibles, 'le −20 seul en cause').toEqual(['allie']);
     expect(hasard(get, t, c, cible + 21).eligibles, 'raté sans lui aussi').toEqual([]);
-    const touche = tirer(get, t, c, cible).res;
+    const touche = tirer(get, t, c, cible, false, 99).res;
     expect([touche.hit, tirAuHasard(get, t, c, ARC, touche, { tirImmobile: true })]).toEqual([true, null]);
     expect(tirAuHasard(get, t, c, ARC, { ...touche, hit: false }, { tirImmobile: true }), 'Test réussi, tir paré').toBeNull();
     const [as, visee, voisin] = melee(100);

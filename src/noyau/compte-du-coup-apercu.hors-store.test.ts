@@ -283,7 +283,7 @@ describe("aperçu au jet = application : la touche déviée se compte sur celui 
 
   it.each([
     { cas: 'tas', genre: null, attendu: { blessures: 9, perdues: 9, critiques: 0 } },
-    { cas: 'melee', genre: 'critique', attendu: { blessures: 8, perdues: 9, critiques: 1 } },
+    { cas: 'melee', genre: 'critique', attendu: { blessures: 4, perdues: 5, critiques: 1 } },
   ] as const)('$cas : la victime encaisse, la cible visée reste intacte', ({ cas, genre, attendu }) => {
     const { fenetre, etapes, ligneAppliquee, applique, surLaCibleVisee, res } = devieePuisApplication(cas);
     expect(etapes.filter((k) => k === 'victimeDuTir'), 'un dé entre deux éligibles, aucun pour un seul').toHaveLength(cas === 'tas' ? 1 : 0);

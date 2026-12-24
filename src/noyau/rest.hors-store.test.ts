@@ -247,13 +247,12 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     }
   });
 
-  it('un héros Hémorragique sans Destin SURVIT à la nuit (pas de spirale d’entretien — régression du bloquant)', () => {
+  it('un héros Hémorragique sans Destin, que rien ne soigne, coagule ou meurt dans la nuit (LDB 16 l.105)', () => {
     const c = hero({ id: 'a', wounds: blessuresDeBase(12), conditions: [{ id: 'hemorragique', value: 1 }], fate: 0 });
     banc.setState({ party: [c], gameTime: 12 * 60 });
     banc.getState().reposerLeGroupe();
     const after = banc.getState().party[0];
-    expect(after.dead).not.toBe(true);
-    expect(hasCondition(after, 'hemorragique')).toBe(true); // toujours à stabiliser (Guérison), pas mort en dormant
+    expect(!!after.dead || !hasCondition(after, 'hemorragique')).toBe(true);
   });
 
   it('reposerLeGroupe(3) avance ~3 jours et soigne davantage qu’une nuit', () => {
@@ -276,12 +275,10 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
   });
 
   it('un Empoisonné à 0 Blessure ne récupère pas, et la nuit dit pourquoi (LDB 16 l.74)', () => {
-    const c = hero({ id: 'a', conditions: [{ id: 'empoisonne', value: 1 }], fate: 0 });
+    const c = hero({ conditions: [{ id: 'empoisonne', value: 1 }] });
     c.wounds.current = 0;
-    banc.setState({ party: [c], gameTime: 12 * 60, lastUpkeepDay: 0 });
-    sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
     const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'soinBloque' } };
-    expect(banc.getState().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
+    expect(nuitDe(c)).toEqual({ log: [sans], tests: [] });
   });
 
   it('ne fait rien en plein combat', () => {
