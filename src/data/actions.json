@@ -1163,12 +1163,13 @@
     "surface": "pastille-entite",
     "gate": [
       "mouvement-intact",
-      "hors-verrou-d-etat"
+      "hors-verrou-d-etat",
+      "place-a-bord"
     ],
     "run": "prendreLaStation",
     "candidates": "stations-a-prendre",
     "coutAction": "mouvement",
-    "maison": "prendre une station n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ».",
+    "maison": "prendre une station n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ». L’allié avec qui l’on échange sa place change la sienne sans rien dépenser.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"
@@ -1198,6 +1199,28 @@
     "rendu": null
   },
   {
+    "id": "service-poste-a-bord",
+    "type": "actions",
+    "label": "Servir cette pièce",
+    "icon": "action/servir-l-engin",
+    "surface": "pastille-entite",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat",
+      "place-a-bord"
+    ],
+    "run": "servirLePoste",
+    "candidates": "pieces-a-bord",
+    "coutAction": "mouvement",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.31"
+    },
+    "rendu": null,
+    "maison": "l’allié avec qui l’on échange sa place change la sienne sans rien dépenser."
+  },
+  {
     "id": "abandon-poste",
     "type": "actions",
     "label": "Quitter la pièce",
@@ -1210,6 +1233,26 @@
       "book": "livre-de-base",
       "page": 158,
       "note": "LDB 13 l.106 « Actions gratuites »"
+    },
+    "rendu": null
+  },
+  {
+    "id": "abandon-poste-a-bord",
+    "type": "actions",
+    "label": "Quitter la pièce",
+    "icon": "action/quitter-le-poste",
+    "surface": "geste-d-etat",
+    "gate": [
+      "poste-a-bord-servi",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "quitterLePoste",
+    "coutAction": "mouvement",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.31"
     },
     "rendu": null
   },

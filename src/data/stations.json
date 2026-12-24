@@ -248,5 +248,54 @@
         }
       }
     ]
+  },
+  {
+    "id": "tir",
+    "type": "stations",
+    "label": "Poste de tir",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 24,
+      "note": "EW 19 l.5-9"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "using-steam-tank-weapons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8ac994cb27852abc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "trappe",
+    "type": "stations",
+    "label": "Trappe",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 24,
+      "note": "EW 19 l.13-15"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "opening-the-top-hatch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f2f157dcd47524f7"
+        }
+      ]
+    },
+    "cover": "totale"
   }
 ]

@@ -30,6 +30,7 @@ import { Combatant, Weapon } from '../../engine/types';
 import { Scene } from './scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../../geometry/grid';
 import { parUnitesDeCode } from '../../lib/ordre.mjs';
+import { bordQuiSepare } from './shipPostes';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
 import { franchissementsDeLaScene, type Franchissement } from '../aretes';
@@ -762,7 +763,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
 
   // Adversaires au Combat rapproché (au contact). Avec une arme de mêlée, on les frappe plutôt que
   // de tirer : une arme à distance sans Atout Pistolet ne tire pas en mêlée (LDB Armes l.297-298).
-  const adjacentFoes = heroes.filter(inMelee);
+  const adjacentFoes = heroes.filter((h) => inMelee(h) && !bordQuiSepare(input.combatants ?? heroes, enemy, h, cat)); // EW 19 l.11-15
   // Ligne de Vue (LDB 13 l.114) : on ne vise au tir/sort qu'une cible visible. Occupants ignorés
   // ici (une créature ne BLOQUE pas la vue — elle ne donne qu'un couvert imparfait, géré au jet).
   const visible = (h: Combatant): boolean => cibleDegagee(scene, pos, h, los.clear);

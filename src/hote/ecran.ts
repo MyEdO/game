@@ -33,7 +33,11 @@ import {
   armeDeLaRecharge,
   armesDuCombattant,
   iconeDeLObjet,
+  etatDeLaJauge,
+  jaugesTenues,
   rechargeDuTour,
+  refusDeLaPiece,
+  vehiculeDeBord,
   reloadProgressOf,
   seuilDeRecharge,
   attackTestOf,
@@ -108,6 +112,7 @@ import {
   infirmerieEnVue,
   type HealMode,
   type Combatant,
+  type RaisonDuRefus,
   type RollVerb,
   enTeteDuPorteur,
   fenetreDesParticipants,
@@ -1947,6 +1952,24 @@ const mouvementEnJetons = ([restant, total]: readonly [number, number], echelle:
   ],
 });
 
+/** Le véhicule où l'actif `c` est à bord : sa réserve sur son maximum, les places tenues de chaque bord, puis la pièce qu'il
+ *  sert, son prix, et pourquoi elle ne tire pas (`refusDeLaPiece`). EW 16 l.11-31 ; EW 18 l.7-15 ; EW 19 l.5-9 */
+function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue): Element[] {
+  const coque = vehiculeDeBord(combatants, c, cat);
+  if (!coque) return [];
+  const fiche = entreeDe('vehicles', coque.creatureId, cat);
+  const reserve = jaugesTenues(coque, cat).find((j) => j.surete);
+  const tenues = (id: string) => combatants.filter((x) => coque.crewIds?.includes(x.id) && fiche?.stations?.some((s) => s.bord?.id === id && s.station.id === x.station)).length;
+  const piece = coque.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
+  const refus = humanizeRefus(refusDeLaPiece(combatants, piece?.item.uid, cat), cat);
+  return [
+    ...(reserve?.surete ? [jauge('reserve', reserve.label, [etatDeLaJauge(coque.jauges, reserve).score, reserve.surete.max])] : []),
+    ...(fiche?.bords ?? []).map((b) => puce(`bord/${b.id}`, t(b.ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), t('ecran.jauge', { courant: tenues(b.id), max: b.places }))),
+    ...(piece?.cout ? [puce('piece', piece.item.label, `${piece.cout.points} ${entreeDe('jauges', piece.cout.en.id, cat)?.label}`, null, refus ? 'alerte' : 'neutre')] : []),
+    ...(refus ? [ligne('piece/refus', refus, 'alerte')] : []),
+  ];
+}
+
 /** L'actif du combat : son nom, son portrait, ses Blessures en jauge tant qu'il n'a pas ses emplacements rapides
  *  (`avecRapides` : ses Blessures se lisent alors sous son portrait dans l'ordre du tour, #6296), son Mouvement en
  *  jetons (`mouvementEnJetons`), puis son Avantage, son Action et chacun de ses États en puces ; les armes qu'il tient
@@ -1969,6 +1992,7 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
       puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
       puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
       ...etatsEnPuces(actif.etats, cat),
+      ...vehiculeDeLActif(b.combatants, porteur, cat),
     ],
     ...(arme.length ? { arme } : {}),
     reserves: reservesDuPorteur(porteur, 'test'),
@@ -2013,6 +2037,9 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
     ] } } : {}),
   };
 }
+
+/** Les refus qui ferment un candidat sans le retirer de la barre : il y reste, sa raison dite. EW 16 l.29-31 ; EW 19 l.5-7 */
+const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'reserveDuVehicule', 'tropGrandPourLaPlace', 'allieRetenu']);
 
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
@@ -2079,7 +2106,7 @@ function finDuTourFermee(raison: string): Choix {
  *  elles. Une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait) est un choix à elle, au dessin de son
  *  action, de son nom court (`nomDePastille`), ouvert sur une page au nom de son action (ce que la liste demande), en `alerte` quand l'un de ses candidats est armé, sous sa part, en liste au-delà de `CHOIX_EN_BOUTONS`
  *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
- *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, elle n'est
+ *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, ni fermé d'un refus dit (`REFUS_DITS`), elle n'est
  *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
  *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et le candidat d'une
  *  pastille du champ l'entité qui le porte (`sur`).
@@ -2111,9 +2138,9 @@ function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comba
     return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { parts: stock === null ? [] : [puce('nombre', stock, null)] }).page, detail: null };
   };
   const parCandidat = (o: (typeof offres)[number]): Choix[] => {
-    const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && k.refus === null ? [{
+    const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && (k.refus === null || REFUS_DITS.has(k.refus.motif)) ? [{
       type: 'bouton', id: `${o.id}/${Object.values(k.ctx).join('/')}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false,
-      touche: null, refus: null, ...pageDuCandidat(o, k),
+      touche: null, refus: humanizeRefus(k.refus, cat), ...pageDuCandidat(o, k),
       ...(['champ', 'etat'].includes(PLACE_DE_LA_SURFACE[action(o).surface]) && k.porteur !== undefined ? { sur: k.porteur } : {}),
     }] : []));
     return valeurs.length ? [{

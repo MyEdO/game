@@ -378,14 +378,14 @@
     "type": "raw.manifest",
     "label": "Places et charge d’un tank",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : le tank n’est pas au catalogue des véhicules."
+    "bloque": "Restent la charge transportée (EW 16 l.17) et le tank lui-même, qui n’est pas au catalogue des véhicules ; les places d’un bord et la Taille qui y monte sont jouées."
   },
   {
     "id": "4e/tank-a-vapeur#systemes-d-un-tank",
     "type": "raw.manifest",
     "label": "Systèmes d’un tank",
     "ticket": "#7491",
-    "bloque": "Restent les systèmes de la locomotion et de l’armement, et le Mouvement que prend un changement de système (EW 16 l.23-25, l.31) ; la chaudière et son geste unique par Round sont joués."
+    "bloque": "Reste la locomotion (EW 16 l.23) ; la chaudière, l’armement, leur geste unique par Round, la recharge à plusieurs et le Mouvement que prend un changement de place sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#points-de-vapeur",
@@ -420,7 +420,7 @@
     "type": "raw.manifest",
     "label": "Armes d’un tank",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucune arme de tank ni son prix en Points de Vapeur."
+    "bloque": "Restent les armes au catalogue (EW 19 l.25-110), l’arme démontée et la chaudière à l’arrêt (l.19), la mise en batterie d’un tir indirect payée en Points de Vapeur, et l’équipage atteint par la trappe (l.15) ; le prix d’un tir, son refus sous 0, le tir unique par Round et la trappe sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#combattre-un-tank",

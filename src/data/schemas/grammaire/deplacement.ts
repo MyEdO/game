@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
-import { recordDIds, ref } from './ref';
+import { recordDIds, ref, type PorteeLocale } from './ref';
 import { consequenceDeManiementSchema } from './reference';
 import { difficultySchema, enumNomme } from './valeurs';
 
@@ -15,13 +15,25 @@ export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObje
   lengthM: z.number().int().positive().optional(),
 }), { voie: { label: 'voie' }, m: { label: 'Mouvement' }, lengthM: { label: 'longueur en mètres' } }), { raison: 'les voies que parcourt un véhicule du catalogue', ticket: 7491 });
 
+/** Les bords d'un véhicule, que ses stations nomment. */
+export const BORDS_DU_VEHICULE = { collection: 'bords', catalogue: 'bords du véhicule' } as const satisfies PorteeLocale;
+
+/** Un bord d'un véhicule : ses places, et s'il enferme ceux qui s'y tiennent. EW 16 l.11-15 ; EW 19 l.11-15 */
+export const bordDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  places: z.number().int().positive(),
+  ferme: z.literal(true).optional(),
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
+
 /** Une station à bord d'un véhicule, et combien s'y tiennent. */
 export const stationDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   station: ref('station'),
   nombre: z.number().int().positive().optional(),
   /** EW 16 l.17-31 */
   unParRound: z.literal(true).optional(),
-}), { station: { label: 'station' }, nombre: { label: 'nombre de places' }, unParRound: { label: 'un seul geste par Round' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
+  /** EW 16 l.11-15 */
+  bord: ref(BORDS_DU_VEHICULE).optional(),
+}), { station: { label: 'station' }, nombre: { label: 'nombre de places' }, unParRound: { label: 'un seul geste par Round' }, bord: { label: 'bord' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
 
 /** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.311 ; MSRC 12 l.255 */
 export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({

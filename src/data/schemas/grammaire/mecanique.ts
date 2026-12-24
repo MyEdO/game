@@ -217,8 +217,8 @@ export type CoutChiffre = z.output<typeof coutChiffreSchema>;
 /** Le même en donnée d'auteur, ses points pouvant être l'Indice de l'instance porteuse (`avecLArgument`, `engine/flowCore.ts`). */
 export const coutDuChoixSchema = nommerChamps(z.strictObject({ en: reserveDuChoixSchema, points: ouReserve(z.number(), INDICE_TEMPLATE) }), METAS_DU_COUT);
 export type CoutDuChoix = z.output<typeof coutDuChoixSchema>;
-/** Coût d'une manœuvre, pris à la réserve du véhicule de son auteur. EW 16 l.17-31 */
-export const coutEnReserveSchema = structureDuDomaine(nommerChamps(z.strictObject({ en: ref('jauge', undefined, 'vehicule'), points: z.number().int().positive() }), METAS_DU_COUT), { raison: 'le prix d’une manœuvre dans la réserve du véhicule de son auteur', ticket: 7491 });
+/** Prix d'une manœuvre ou du tir d'une pièce, pris à la réserve du véhicule. EW 16 l.17-31 ; EW 19 l.7 */
+export const coutEnReserveSchema = nommerChamps(z.strictObject({ en: ref('jauge', undefined, 'vehicule'), points: z.number().int().positive() }), METAS_DU_COUT);
 
 /** Moment où le Destin se dépense (`FateSaveSource`) : sous un coup mortel, à l'hémorragie mortelle, à la mort lente, ou
  *  avant les Dégâts d'une attaque qui touche. LDB 17 l.29-32 ; CRB 025 l.25-27 */
