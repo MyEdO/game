@@ -641,7 +641,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
     banc.recomposer(avecLesProfils(catalogueDuBanc({ 'voyage-etapes': etapes })));
     seedBattleRng(1);
-    const rhume = () => contractDisease('rhume-commun', { incubation: enJours(1), duration: enJours(5) })!;
+    const rhume = (incubation = 1) => contractDisease('rhume-commun', { incubation: enJours(incubation), duration: enJours(5) })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
     const enRoute = hero({ id: 'nouveau', items: [ration('nouveau')] });
     // 60 km : le lendemain de la halte est encore en route.
@@ -650,7 +650,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
     drainCascade();
     expect(get().pendingRest).toBeTruthy();
 
-    set({ party: get().party.map((h) => h.id === enRoute.id ? { ...h, diseases: [rhume()] } : h) });
+    set({ party: get().party.map((h) => h.id === enRoute.id ? { ...h, diseases: [rhume(0.25)] } : h) });
     const phase = (id: string) => get().party.find((h) => h.id === id)?.diseases?.[0]?.phase;
     get().fenetreValider('repos');
     expect(phase(auDepart.id)).toBe('active');

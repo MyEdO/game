@@ -1182,7 +1182,7 @@ import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { ligneDeContraction } from './contraction';
 import {
-  avecLesTemps,
+  avecLesDus,
   bandeDeContraction,
   crochetDeMaladie,
   etapesDesEpreuves,
@@ -13409,7 +13409,7 @@ export const TABLES = {
     maladieDeFinDeCombat: bandeDeFinDeCombat((get, set, _band, row, hero, meta) => {
       const disease = typeof meta.disease === 'string' ? meta.disease : undefined;
       if (!disease) return [];
-      return avecLesTemps(get, set, (ouvrir) => applyContraction(hero, disease, row.result!.success, ouvrir, dayIndex(get().gameTime), meta.instant === true ? { instant: true } : undefined, get().catalogue));
+      return avecLesDus(get, set, (ouvrir) => applyContraction(hero, disease, row.result!.success, ouvrir, dayIndex(get().gameTime), meta.instant === true ? { instant: true } : undefined, get().catalogue));
     }),
     /** Conséquence d'une RANGÉE de bande `corruptionDeFinDeCombat` (LDB 19) : Test `influences-corruptrices` RÉSOLU →
      *  `corruptionGain` selon le Degré et le DR, puis `gainCorruption` (seuil/mutation via sa propre

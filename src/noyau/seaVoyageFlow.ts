@@ -33,7 +33,7 @@ import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
-import { avecLesTemps } from './maladiesALaPorte';
+import { avecLesDus } from './maladiesALaPorte';
 import { activitiesFor } from '../engine/activities';
 import { chargeDuNavireDeCampagne, faitsDeCargaison, nomDuNavire } from './carriers';
 import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
@@ -1620,7 +1620,7 @@ function bornerParLeCycleDeLEquipage(porteurs: ReturnType<typeof porteursABord>,
       maximum = Math.min(maximum, reste);
     }
     if (maladieDeclaree(maladie) && def?.mutation) {
-      maximum = Math.min(maximum, MINUTES_PER_DAY - (maladie.minutesActivesDuJour ?? 0));
+      maximum = Math.min(maximum, minutesUntilNext(debut, 0) || MINUTES_PER_DAY);
     }
   }
   return maximum;
@@ -3493,7 +3493,7 @@ export const TABLES = {
         const { porteur } = aLui;
         if (porteur.regimeDeBord) porteur.regimeDeBord = { ...porteur.regimeDeBord, joursDeSoupe: 0 };
         const { success } = row.result;
-        avecLesTemps(get, set, (ouvrir) => {
+        avecLesDus(get, set, (ouvrir) => {
           lignes.push(...applyContraction(porteur, 'scorbut', success, ouvrir, dayIndex(get().gameTime), undefined, catalogue));
           aLui.ecrire();
         });
@@ -3511,7 +3511,7 @@ export const TABLES = {
         const hero = porteurParId(get(), row.id);
         if (!hero || !row.result) continue;
         const { success } = row.result;
-        lignes.push(...avecLesTemps(get, set, (ouvrir) => applyContraction(hero, diseaseId, success, ouvrir, dayIndex(get().gameTime), undefined, catalogue)));
+        lignes.push(...avecLesDus(get, set, (ouvrir) => applyContraction(hero, diseaseId, success, ouvrir, dayIndex(get().gameTime), undefined, catalogue)));
       }
       touchParty(get, set);
       return { applique: lignes };

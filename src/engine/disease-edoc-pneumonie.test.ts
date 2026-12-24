@@ -1,4 +1,4 @@
-import { enJours, auxDes, avecSesTemps, maladieAuxDes } from './maladie.testkit';
+import { enJours, auxDes, avecSesTemps, maladieAuxDes, tickDisease, vivreUnJour } from './maladie.testkit';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -6,8 +6,7 @@ import type { Combatant, UpkeepDeferTest } from './types';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import type { RNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
-import { contractDisease, contractDiseaseOnce, tickDisease, aggravateDiseaseSymptom, diseaseDefs } from './disease';
-import { dailyDiseaseUpkeep } from './rest';
+import { contractDisease, contractDiseaseOnce, aggravateDiseaseSymptom, diseaseDefs } from './disease';
 import { applyOps } from './ops';
 import { syncDerivedConditions } from './conditions';
 import { spellOps } from './flowCore';
@@ -95,12 +94,12 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
   it('14 jours de symptômes : le rhume tient encore ; le 15ᵉ : il se transforme en pneumonie', () => {
     const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, cat)!] });
     // Le rhume ne porte aucun Test de cycle (Toux et éternuements / Malaise n'ont pas d'`onTick`) : rien n'est tiré.
-    tickDisease(c, 14 * MINUTES_PER_DAY, auxDes(seq([]), cat), ignore, undefined, undefined, cat);
+    tickDisease(c, 14 * MINUTES_PER_DAY, auxDes(seq([]), cat), ignore, undefined, cat);
     expect(c.diseases!.map((d) => d.id)).toEqual(['rhume-commun']);
     expect(c.diseases![0].activeDaysElapsed).toBe(14);
 
     // 15ᵉ jour : la durée de la PNEUMONIE contractée est 3d10 → 4+4+4 = 12 jours.
-    const log = tickDisease(c, MINUTES_PER_DAY, auxDes(seq([4, 4, 4]), cat), ignore, undefined, undefined, cat);
+    const log = tickDisease(c, MINUTES_PER_DAY, auxDes(seq([4, 4, 4]), cat), ignore, undefined, cat);
     expect(c.diseases!.map((d) => d.id)).toEqual(['pneumonie']);
     expect(faitsDe(log).filter((f) => f.genre === 'maladie'), 'la mue, puis la contraction').toEqual([
       { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'rhume-commun', issue: 'muee', vers: 'pneumonie', valeur: 1 },
@@ -110,10 +109,10 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
 
   it('la pneumonie née de la mue démarre ACTIVE avec ses symptômes RAW (l.100-102)', () => {
     const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, cat)!] });
-    tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([4, 4, 4]), cat), ignore, undefined, undefined, cat);
+    tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([4, 4, 4]), cat), ignore, undefined, cat);
     const pn = c.diseases![0];
     expect(pn.phase).toBe('active');
-    expect(pn.minutesLeft).toBe(12 * MINUTES_PER_DAY);
+    expect(pn.minutesLeft, 'née à minuit, elle a vécu jusqu’à midi').toBe(12 * MINUTES_PER_DAY - MINUTES_PER_DAY / 2);
     expect(pn.symptoms.map((s) => s.symptomId).sort()).toEqual(['fievre', 'malaise', 'touxEternuements']);
   });
 
@@ -123,7 +122,7 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
       'maladies.json': cat['maladies.json']!.map((m) => m.id === rhume.id ? { ...rhume, mutation: undefined } : m),
     });
     const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, sansMue)!] });
-    tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([]), sansMue), ignore, undefined, undefined, sansMue);
+    tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([]), sansMue), ignore, undefined, sansMue);
     expect(c.diseases!.map((d) => d.id)).toEqual(['rhume-commun']);
   });
 });
@@ -137,7 +136,7 @@ describe('Pneumonie : le Test de Résistance quotidien (EDOC 08 l.104-108)', () 
     // Le Test part à la porte ; l'issue est INJECTÉE (échec), la conséquence passe par l'applier.
     const jour = (success: boolean) => {
       const { specs, defer } = porteEntretien();
-      tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, undefined, cat);
+      tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, cat);
       for (const s of specs) applique(c, s, { success }, desDuTest, cat);
     };
     jour(false);
@@ -151,7 +150,7 @@ describe('Pneumonie : le Test de Résistance quotidien (EDOC 08 l.104-108)', () 
   it('réussite → rien ne s’aggrave (la Fièvre reste au palier de base)', () => {
     const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, cat);
     for (const s of specs) applique(c, s, { success: true }, desDuTest, cat); // issue INJECTÉE : réussite
     expect(fievre(c).severity).toBeUndefined();
     expect(symptomIds(c)).toEqual(['fievre', 'malaise', 'touxEternuements']);
@@ -160,7 +159,7 @@ describe('Pneumonie : le Test de Résistance quotidien (EDOC 08 l.104-108)', () 
   it('l’aggravation ne touche QUE l’instance portée (le catalogue partagé reste intact)', () => {
     const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, cat);
     for (const s of specs) applique(c, s, { success: false }, desDuTest, cat);
     expect(fievre(c).severity).toBe('grave');
     expect(diseaseDefs(cat)['pneumonie'].symptoms.find((s) => s.symptomId === 'fievre')!.severity).toBeUndefined();
@@ -172,7 +171,7 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
     const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const { specs, defer } = porteEntretien();
     // seq([]) : un seul jet tiré renverrait `undefined` — le moteur ne DOIT rien rouler.
-    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, cat);
     expect(specs.map((s) => s.kind)).toEqual(['maladie-test-quotidien']);
     expect(specs[0].difficulty).toBe('intermediaire');
     expect(specs[0].test, 'EDOC 08 l.104 — « Test de Résistance Intermédiaire (+0) »').toEqual({ skill: { id: 'resistance' } });
@@ -182,10 +181,10 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
     expect(fievre(c).severity, 'rien n’est pré-résolu').toBeUndefined();
   });
 
-  it('dailyDiseaseUpkeep(defer) : la même étape remonte depuis l’entretien quotidien', () => {
+  it('vivreUnJour(defer) : la même étape remonte depuis l’entretien quotidien', () => {
     const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const { specs, defer } = porteEntretien();
-    dailyDiseaseUpkeep(c, auxDes(seq([]), cat), defer, undefined, undefined, cat);
+    vivreUnJour(c, auxDes(seq([]), cat), defer, undefined, undefined, cat);
     expect(specs.map((s) => s.kind)).toEqual(['maladie-test-quotidien']);
   });
 
@@ -273,7 +272,7 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
       ],
     });
     // Aucun jet n'est roulé par le moteur (ils partent à la porte) : seule la MUE du 15ᵉ jour bouge la liste.
-    const log = tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([]), cat), ignore, undefined, undefined, cat);
+    const log = tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([]), cat), ignore, undefined, cat);
     expect(c.diseases!.map((d) => d.id), 'le rhume disparaît (la mue a bien eu lieu)').toEqual(['pneumonie']);
     expect(faitsDe(log).filter((f) => f.genre === 'maladie'), 'la mue, aucune 2ᵉ pneumonie').toEqual([
       { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'rhume-commun', issue: 'muee', vers: 'pneumonie', valeur: 1 },

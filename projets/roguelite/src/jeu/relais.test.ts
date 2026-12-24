@@ -94,7 +94,7 @@ describe('l’Auberge relais', () => {
       const avant = restant();
       expect(ameliorer(e, 'relais')).toBeNull();
       jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, MINUTES_PER_DAY / 2)]);
-      expect(restant()).toBe(avant - 2 * MINUTES_PER_DAY);
+      expect(restant()).toBe(avant - MINUTES_PER_DAY / 2 - MINUTES_PER_DAY);
       expect(ids.map((id) => lieu(e, id)!.depuis)).toEqual(arrivees);
 
       const relue = relireLaPartie(e);

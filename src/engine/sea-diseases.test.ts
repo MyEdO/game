@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes } from './maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, ecouler, tickDisease } from './maladie.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -6,12 +6,10 @@ import { Combatant } from './types';
 import { RNG, makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import {
-  avancerLesMaladies,
   applyContraction,
   contagiousDiseases,
   contractDisease,
   contractionDue,
-  tickDisease,
   type PorteurDeMaladies,
 } from './disease';
 import { mangerLaCale, noterLeRepas, type LotDeVivres } from './provisions';
@@ -88,7 +86,7 @@ describe('Mal de mer (MDG 14) — cycle de maladie réutilisé', () => {
     const c = sick({ diseases: [maladieAuxDes('mal-de-mer', seq([]), undefined, catalogue)!] });
     // Fin de durée → le Test de fin part à la porte ; issue INJECTÉE : réussite → guérison.
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), catalogue), defer, undefined, undefined, catalogue);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), catalogue), defer, undefined, catalogue);
     for (const s of specs) applique(c, s, { success: true }, desDuTest, catalogue);
     expect(c.diseases).toHaveLength(0);
     expect(c.maladiesSurvecues).toContain('mal-de-mer');
@@ -100,17 +98,17 @@ describe('Scorbut (MDG 14 l.232) — la Durée ne décroît qu’aux jours de vi
 
   it('sans vivre frais : la Durée reste entière, la maladie persiste', () => {
     const c = sick({ diseases: [scorbutDe(2)], regimeDeBord: { joursSansVivreFrais: 12, joursDeSoupe: 0 } });
-    tickDisease(c, 5 * MINUTES_PER_DAY, auxDes(seq([]), catalogue), () => {}, undefined, undefined, catalogue);
+    tickDisease(c, 5 * MINUTES_PER_DAY, auxDes(seq([]), catalogue), () => {}, undefined, catalogue);
     expect(c.diseases!.map((d) => [d.id, d.minutesLeft])).toEqual([['scorbut', 2 * MINUTES_PER_DAY]]);
   });
 
   it('aux jours de vivres frais : −1 jour par jour, puis guérison', () => {
     const c = sick({ diseases: [scorbutDe(2)] });
     noterLeRepas(c, FRAIS, catalogue);
-    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), catalogue), () => {}, undefined, undefined, catalogue);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), catalogue), () => {}, undefined, catalogue);
     expect(c.diseases![0].minutesLeft).toBe(MINUTES_PER_DAY);
     noterLeRepas(c, FRAIS, catalogue);
-    const log = tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), catalogue), () => {}, undefined, undefined, catalogue);
+    const log = tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), catalogue), () => {}, undefined, catalogue);
     expect(c.diseases).toEqual([]);
     expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([
       { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'scorbut', issue: 'guerie', valeur: -1 },
@@ -119,7 +117,7 @@ describe('Scorbut (MDG 14 l.232) — la Durée ne décroît qu’aux jours de vi
 
   it('une maladie sans `dureeAuFrais` décroît sans vivre frais', () => {
     const c = sick({ diseases: [contractDisease('mal-de-mer', { incubation: 'instant', duration: enJours(3) }, catalogue)!], regimeDeBord: { joursSansVivreFrais: 12, joursDeSoupe: 0 } });
-    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), catalogue), () => {}, undefined, undefined, catalogue);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), catalogue), () => {}, undefined, catalogue);
     expect(c.diseases![0].minutesLeft).toBe(2 * MINUTES_PER_DAY);
   });
 });
@@ -137,11 +135,11 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
     applyContraction(equipage, 'verole-urticante', false, auxDes(makeRNG(1), catalogue), 0, undefined, catalogue);
     expect(equipage.diseases!.map((d) => d.phase)).toEqual(['incubation']);
     const dz = equipage.diseases![0];
-    const log = avancerLesMaladies(equipage, dz.minutesLeft, auxDes(makeRNG(1), catalogue), undefined, catalogue);
+    const log = ecouler(equipage, dz.minutesLeft, auxDes(makeRNG(1), catalogue), catalogue);
     expect(dz.phase).toBe('active');
     expect(log).toHaveLength(1);
     expect(contagiousDiseases(equipage, catalogue).map((d) => d.id)).toEqual(['verole-urticante']);
-    const cure = avancerLesMaladies(equipage, dz.minutesLeft, auxDes(makeRNG(1), catalogue), undefined, catalogue);
+    const cure = ecouler(equipage, dz.minutesLeft, auxDes(makeRNG(1), catalogue), catalogue);
     expect(equipage.diseases).toEqual([]);
     expect(cure).toHaveLength(1);
     expect(equipage.maladiesSurvecues).toEqual(['verole-urticante']);
@@ -155,12 +153,12 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
         diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(20) }, catalogue)!],
       };
       for (let minute = 0; minute < 14 * MINUTES_PER_DAY; minute += pas) {
-        avancerLesMaladies(equipage, pas, auxDes(seq([]), catalogue), undefined, catalogue);
+        ecouler(equipage, pas, auxDes(seq([]), catalogue), catalogue);
       }
       expect(equipage.diseases).toMatchObject([{ id: 'rhume-commun', activeDaysElapsed: 14 }]);
       const rng = seq([1, 1, 1]);
       for (let minute = 0; minute < MINUTES_PER_DAY; minute += pas) {
-        avancerLesMaladies(equipage, pas, auxDes(rng, catalogue), undefined, catalogue);
+        ecouler(equipage, pas, auxDes(rng, catalogue), catalogue);
       }
       return equipage.diseases;
     };
@@ -172,10 +170,10 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
 
   it('scorbut du porteur sans fiche : ne décroît qu’aux jours de vivres frais', () => {
     const equipage: PorteurDeMaladies = { id: 'equipage', label: fixtureText('L’équipage'), kind: 'heros', diseases: [contractDisease('scorbut', { incubation: 'instant', duration: enJours(1) }, catalogue)!], regimeDeBord: { joursSansVivreFrais: 3, joursDeSoupe: 0 } };
-    avancerLesMaladies(equipage, 4 * MINUTES_PER_DAY, auxDes(makeRNG(1), catalogue), undefined, catalogue);
+    ecouler(equipage, 4 * MINUTES_PER_DAY, auxDes(makeRNG(1), catalogue), catalogue);
     expect(equipage.diseases!.map((d) => d.id)).toEqual(['scorbut']);
     noterLeRepas(equipage, FRAIS, catalogue);
-    avancerLesMaladies(equipage, MINUTES_PER_DAY, auxDes(makeRNG(1), catalogue), undefined, catalogue);
+    ecouler(equipage, MINUTES_PER_DAY, auxDes(makeRNG(1), catalogue), catalogue);
     expect(equipage.diseases).toEqual([]);
   });
 
@@ -183,7 +181,7 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
   const decompte = (lots: LotDeVivres[], jours: number, pas: number): number => {
     const equipage: PorteurDeMaladies = { id: 'equipage', label: fixtureText('L’équipage'), kind: 'heros', diseases: [contractDisease('scorbut', { incubation: 'instant', duration: enJours(10) }, catalogue)!] };
     for (const repas of mangerLaCale(lots, 1, jours, 0, catalogue).repas) noterLeRepas(equipage, repas, catalogue);
-    for (let k = 0; k < jours / pas; k++) avancerLesMaladies(equipage, pas * MINUTES_PER_DAY, auxDes(makeRNG(1), catalogue), undefined, catalogue);
+    for (let k = 0; k < jours / pas; k++) ecouler(equipage, pas * MINUTES_PER_DAY, auxDes(makeRNG(1), catalogue), catalogue);
     return 10 - equipage.diseases![0].minutesLeft / MINUTES_PER_DAY;
   };
 

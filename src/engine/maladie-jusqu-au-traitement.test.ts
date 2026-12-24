@@ -1,4 +1,4 @@
-import { auxDes, enJours, maladieAuxDes } from './maladie.testkit';
+import { auxDes, enJours, maladieAuxDes, ecouler, vivreUnJour } from './maladie.testkit';
 /**
  * Une maladie dont la Durée court jusqu'au traitement (#6280) : son incubation se tire, sa Durée ne s'écoule jamais,
  * ni au soin quotidien ; une Bénédiction de raccourcissement l'ignore ; seul un soin qui la vise la retire.
@@ -8,8 +8,8 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DU_TRAITEMENT, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps, opSansObjet, type GameOp } from './ops';
-import { avancerLesMaladies, type Disease } from './disease';
-import { dailyDiseaseUpkeep, maladieABenir } from './rest';
+import { type Disease } from './disease';
+import { maladieABenir } from './rest';
 import { MINUTES_PER_DAY } from './clock';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { deFixe, desDuTest } from './dice.testkit';
@@ -58,13 +58,13 @@ describe('Durée « jusqu’au traitement » (MSR 08 l.74)', () => {
     const c = heros();
     c.diseases = [maladieAuxDes(poux, deFixe(4), undefined, catalogue)!];
     expect(c.diseases[0]).toMatchObject({ phase: 'incubation', minutesLeft: 9 * 60 });
-    avancerLesMaladies(c, 9 * 60 - 1, auxDes(desDuTest, catalogue), undefined, catalogue);
+    ecouler(c, 9 * 60 - 1, auxDes(desDuTest, catalogue), catalogue);
     expect(c.diseases[0].phase).toBe('incubation');
-    avancerLesMaladies(c, 1, auxDes(desDuTest, catalogue), undefined, catalogue);
+    ecouler(c, 1, auxDes(desDuTest, catalogue), catalogue);
     expect(c.diseases[0].phase).toBe('active');
 
     const { defer, specs } = porteEntretien();
-    const journal = Array.from({ length: 365 }, () => dailyDiseaseUpkeep(c, auxDes(desDuTest, catalogue), defer, true, undefined, catalogue)).flat();
+    const journal = Array.from({ length: 365 }, () => vivreUnJour(c, auxDes(desDuTest, catalogue), defer, true, undefined, catalogue)).flat();
     expect(ids(c)).toEqual([poux]);
     expect(journal, 'aucune guérison ni aucune ligne').toEqual([]);
     expect(specs).toEqual([]);
@@ -73,7 +73,7 @@ describe('Durée « jusqu’au traitement » (MSR 08 l.74)', () => {
   it('se sauvegarde en nombres finis, intacte à l’aller-retour JSON', () => {
     const c = heros();
     c.diseases = [declaree(poux)];
-    avancerLesMaladies(c, 30 * MINUTES_PER_DAY, auxDes(desDuTest, catalogue), undefined, catalogue);
+    ecouler(c, 30 * MINUTES_PER_DAY, auxDes(desDuTest, catalogue), catalogue);
     const relue = JSON.parse(JSON.stringify(c.diseases)) as Disease[];
     expect(relue).toEqual(c.diseases);
     expect(relue.every((d) => Number.isFinite(d.minutesLeft) && Number.isFinite(d.durationMinutes))).toBe(true);
@@ -93,9 +93,9 @@ describe('contractée avec une Durée propre, elle finit à son terme (VDM 12 l.
     const c = heros();
     applyOps(c, [{ op: 'contractDisease', disease: { id: poux }, incubation: 'instant', duration: enJours(1) }], { ...contexte, onTempsDeMaladie: auxDes(desDuTest, catalogue) });
     expect(maladieABenir(c)?.id).toBe(poux);
-    avancerLesMaladies(c, MINUTES_PER_DAY - 1, auxDes(desDuTest, catalogue), undefined, catalogue);
+    ecouler(c, MINUTES_PER_DAY - 1, auxDes(desDuTest, catalogue), catalogue);
     expect(ids(c)).toEqual([poux]);
-    avancerLesMaladies(c, 1, auxDes(desDuTest, catalogue), undefined, catalogue);
+    ecouler(c, 1, auxDes(desDuTest, catalogue), catalogue);
     expect(ids(c)).toEqual([]);
   });
 
@@ -103,7 +103,7 @@ describe('contractée avec une Durée propre, elle finit à son terme (VDM 12 l.
     const c = heros();
     applyOps(c, [{ op: 'contractDisease', disease: { id }, incubation: 'instant', duration: enJours(1) }], { ...contexte, onTempsDeMaladie: auxDes(desDuTest, catalogue) });
     const { defer, specs } = porteEntretien();
-    dailyDiseaseUpkeep(c, auxDes(desDuTest, catalogue), defer, false, undefined, catalogue);
+    vivreUnJour(c, auxDes(desDuTest, catalogue), defer, false, undefined, catalogue);
     expect([ids(c), specs]).toEqual([[], []]);
   });
 });

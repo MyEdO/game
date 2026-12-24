@@ -1961,7 +1961,7 @@ export interface Combatant {
   finsDeSymptome?: { source: EffectSource; symptome: string }[];
   /** Pénalité RÉSIDUELLE (magnitude ≥ 0) aux Tests de Résistance-aux-maladies APRÈS la fin d'une maladie
    *  à `infectionPassive` (Vers du Reik : « Cette pénalité est réduite de 1 point par jour après la mort
-   *  du ver », MSRC 16 l.138) — décroît de 1 par jour (`tickDisease`) jusqu'à 0. Lue par `activeDiseaseTestMod`. */
+   *  du ver », MSRC 16 l.138) — décroît de 1 par jour (`dailyDiseaseUpkeep`) jusqu'à 0. Lue par `activeDiseaseTestMod`. */
   residualDiseaseTestMod?: number;
   /** Les expositions à une maladie reçues pendant le combat, posées par la seule op `exposeDisease` et jouées à sa fin.
    *  LDB 85 l.187, l.225 ; LDB 20 l.25, l.51 ; EDO App.2 l.228-230 */
@@ -2279,7 +2279,8 @@ export type TestIds =
 
 /** Spec d'un Test de Résistance d'entretien DIFFÉRÉ (cascade de nuit influençable) : le moteur le
  *  COLLECTE au lieu de le rouler (`noyau/upkeep` calcule la cible et en fait une étape de cascade,
- *  résolue par l'applicateur de `kind`). Garde l'invariante « si y'a un jet, y'a une étape ». */
+ *  résolue par l'applicateur de `kind`), à la minute d'horloge `minute` où il est dû, sinon au jour que traite l'appelant.
+ *  Garde l'invariante « si y'a un jet, y'a une étape ». */
 export type UpkeepDeferTest = (spec: {
   label: string;
   meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
@@ -2311,7 +2312,7 @@ export type UpkeepDeferTest = (spec: {
   | SansTest & { kind: 'temps-de-maladie'; de: { spec: DiceSpec; unite: string }; tirage?: never }
   /** Aucun Test encore : l'épreuve que la maladie `epreuve` tire. Lustria 79 l.111-126 */
   | SansTest & { kind: 'epreuve-de-maladie'; tirage: { epreuve: string }; de?: never }
-)) => void;
+), minute?: number) => void;
 
 /** Ce qu'un dé d'entretien n'est pas : un Test. */
 interface SansTest { difficulty?: never; test?: never; base?: never; mods?: never; modsDR?: never; sources?: never }

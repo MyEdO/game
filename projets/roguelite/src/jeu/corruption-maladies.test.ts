@@ -65,12 +65,16 @@ describe('l’horloge des maladies entre les expéditions', () => {
     expect(confierALHospice(base, id, 'chirurgie')).toBeNull();
     expect(soigne().sejour?.ou).toBe('hospice');
     const arrivee = base.etat.gameTime;
+    const reste = joursRestants(soigne());
+    const arriveeDuTemoin = temoin.etat.gameTime;
+    const resteDuTemoin = joursRestants(sansSoins());
+    const joursEcoules = (depuis: number, e: typeof base) => (e.etat.gameTime - depuis) / MINUTES_PER_DAY;
     const sortie = aubeApresNuits(arrivee, SEMAINE_DE_REPOS);
     const joursComplets = dayIndex(sortie) - Math.ceil(arrivee / MINUTES_PER_DAY);
     expect(attendreUneSemaine(base)).toBeNull();
     expect(attendreUneSemaine(temoin)).toBeNull();
-    expect(joursRestants(sansSoins()), 'à l’auberge, sans veilleur').toBe(20 - SEMAINE_DE_REPOS);
-    expect(joursRestants(soigne()), 'à l’hospice, veillé par les sœurs').toBe(20 - SEMAINE_DE_REPOS - joursComplets);
+    expect(joursRestants(sansSoins()), 'à l’auberge, sans veilleur').toBeCloseTo(resteDuTemoin - joursEcoules(arriveeDuTemoin, temoin));
+    expect(joursRestants(soigne()), 'à l’hospice, veillé par les sœurs').toBeCloseTo(reste - joursEcoules(arrivee, base) - joursComplets);
     expect(soigne().c.wounds.current, 'les nuits de l’hospice récupèrent des Blessures').toBeGreaterThan(1);
     expect(soigne().c.hunger?.days ?? 0, 'les sœurs nourrissent leurs patients').toBe(0);
   });

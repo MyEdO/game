@@ -3,10 +3,10 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps, opSansObjet, type GameOp } from './ops';
-import { cureDiseases, dailyDiseaseUpkeep } from './rest';
+import { cureDiseases } from './rest';
 import { avecSequelles } from './trauma';
-import { contractDisease, tickDisease } from './disease';
-import { auxDes, enJours } from './maladie.testkit';
+import { contractDisease } from './disease';
+import { auxDes, enJours, tickDisease, vivreUnJour } from './maladie.testkit';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { MINUTES_PER_DAY } from './clock';
@@ -102,18 +102,19 @@ describe('contractDisease — les temps de la maladie, sauf ceux que porte l’o
     expect(contracte({ incubation: 'instant' }, dummy({ diseases: [couvee()] }))).toEqual([declaree]);
     expect(contracte({}, dummy({ diseases: [couvee()] }))).toMatchObject([{ phase: 'incubation' }]);
     const malade = dummy({ diseases: [sick('couvee-instantanee-du-banc', 5), couvee()] });
-    tickDisease(malade, MINUTES_PER_DAY, auxDes(desDuTest, catalogue), () => {}, 0, undefined, catalogue);
+    tickDisease(malade, MINUTES_PER_DAY, auxDes(desDuTest, catalogue), () => {}, undefined, catalogue);
     expect(malade.diseases?.map((d) => [d.id, d.phase])).toEqual([['couvee-instantanee-du-banc', 'active'], [tanneur, 'active']]);
   });
 
   it('le cycle certain d’un symptôme suit les temps de son op, porté par une maladie ou octroyé par un effet', () => {
-    const attendue = expect.objectContaining({ id: tanneur, phase: 'incubation', minutesLeft: 2 * MINUTES_PER_DAY, durationMinutes: MINUTES_PER_DAY });
+    // Née au cycle de minuit, elle a vécu jusqu’à midi. LDB 20 l.12
+    const attendue = expect.objectContaining({ id: tanneur, phase: 'incubation', minutesLeft: 2 * MINUTES_PER_DAY - MINUTES_PER_DAY / 2, durationMinutes: MINUTES_PER_DAY });
     const ouvrir = auxDes(desDuTest, catalogue);
     const malade = dummy({ diseases: [sick('couvee-du-banc', 5)] });
-    tickDisease(malade, MINUTES_PER_DAY, ouvrir, () => {}, 0, undefined, catalogue);
+    tickDisease(malade, MINUTES_PER_DAY, ouvrir, () => {}, undefined, catalogue);
     expect(malade.diseases).toContainEqual(attendue);
     const empoisonne = dummy({ activeEffects: [{ label: 'Effet du banc', bonus: 0, duration: { scale: 'permanent' }, grantedSymptom: { symptomId: couveur } }] });
-    dailyDiseaseUpkeep(empoisonne, ouvrir, () => {}, false, undefined, catalogue);
+    vivreUnJour(empoisonne, ouvrir, () => {}, false, undefined, catalogue);
     expect(empoisonne.diseases).toEqual([attendue]);
   });
 

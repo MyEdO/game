@@ -1,4 +1,4 @@
-import { enJours, auxDes } from './maladie.testkit';
+import { enJours, auxDes, ecouler } from './maladie.testkit';
 /**
  * LA MALADIE À PHASES : au terme de sa Durée, ses symptômes cèdent la place à ceux de la phase suivante de `suite`, pour
  * la durée tirée de cette phase, dans l'ordre ; au terme de la dernière, elle guérit. Lustria 79 l.17-19
@@ -7,7 +7,7 @@ import { enJours, auxDes } from './maladie.testkit';
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { avancerLesMaladies, contractDisease, type PorteurDeMaladies } from './disease';
+import { contractDisease, type PorteurDeMaladies } from './disease';
 import { MINUTES_PER_DAY } from './clock';
 import { desEnSuite } from './dice.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -34,11 +34,11 @@ describe('la maladie à phases (Lustria 79 l.17-19)', () => {
     porteur.diseases = [contractDisease(A_PHASES, { incubation: 'instant', duration: enJours(1) }, catalogue)!];
     const etat = () => (porteur.diseases ?? []).map((d) => [d.symptoms.map((s) => s.symptomId), d.minutesLeft]);
     const releves = [etat()];
-    avancerLesMaladies(porteur, MINUTES_PER_DAY, auxDes(desEnSuite([3, 4]), catalogue), undefined, catalogue);
+    ecouler(porteur, MINUTES_PER_DAY, auxDes(desEnSuite([3, 4]), catalogue), catalogue);
     releves.push(etat());
-    avancerLesMaladies(porteur, 7 * 60, auxDes(desEnSuite([1, 1]), catalogue), undefined, catalogue);
+    ecouler(porteur, 7 * 60, auxDes(desEnSuite([1, 1]), catalogue), catalogue);
     releves.push(etat());
-    avancerLesMaladies(porteur, 2 * MINUTES_PER_DAY, auxDes(desEnSuite([]), catalogue), undefined, catalogue);
+    ecouler(porteur, 2 * MINUTES_PER_DAY, auxDes(desEnSuite([]), catalogue), catalogue);
     releves.push(etat());
     expect(releves).toEqual([
       [[[NAUSEE], MINUTES_PER_DAY]],

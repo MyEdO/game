@@ -411,7 +411,7 @@ describe('le logement de la réserve', () => {
 
     const tard = bancALaReserve([hero('temoin')], [malade('malade'), hero('soignant', { skills: GUERISON })]);
     tard.getState().installerLeMembre('malade', a('logis'));
-    tard.setState({ gameTime: 60 });
+    tard.getState().avancerLHorloge(60);
     tard.getState().installerLeMembre('soignant', a('logis'));
     tard.getState().avancerLeTemps(MINUTES_PER_DAY - 60);
     draineCascade(tard.getState);
@@ -484,8 +484,8 @@ describe('le logement de la réserve', () => {
 
     banc.getState().avancerLeTemps(1);
     draineCascade(banc.getState);
-    expect(dureeDe(membre(banc, 'patient').heros)).toBe(4 * MINUTES_PER_DAY);
-    expect(dureeDe(banc.getState().party[0])).toBe(4 * MINUTES_PER_DAY);
+    expect(dureeDe(membre(banc, 'patient').heros)).toBe(4 * MINUTES_PER_DAY - 1);
+    expect(dureeDe(banc.getState().party[0])).toBe(4 * MINUTES_PER_DAY - 1);
   });
 
   it('le verbe refuse un héros hors de la réserve et un nœud que la carte de l’état ne porte pas', () => {

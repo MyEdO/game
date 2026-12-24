@@ -10,7 +10,6 @@
  * consomme ce module, jamais l'inverse.
  */
 import { catalogueDu } from '../../engine/catalogueDu';
-import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
 import type { Possession } from '../../engine/possession';
@@ -238,13 +237,12 @@ export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possession
 /** CRB 038 l.13+27. Les bêtes qui accompagnent les `voyageurs`, chacune par `laBeteEnJeu` : celles d'un propriétaire
  *  engagé au groupe, là où est le groupe (`possessionLaOuEstLeGroupe` : avec lui, au lieu où il se tient, ou à bord d'un
  *  hôte qui l'est), ou celles d'un propriétaire de l'effectif d'une compagnie (`effectifDesVoyageurs`), là où est cette
- *  compagnie. Sans récupération en fin de jour, elles se reposent hors rencontre ou après son report (`apresLeReport`).
+ *  compagnie. En rencontre comme hors d'elle.
  *  MyEdO/game#7127 ; #7465 */
 export function betesALEntretien(s: Parameters<typeof betesHorsRencontre>[0], voyageurs: VoyageursDuTrajet = 'groupe'): Combatant[] {
   const proprietaires = new Set(effectifDesVoyageurs(s, voyageurs).map((h) => h.id));
   const compagnie = voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie;
   const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && proprietaires.has(p.ownerId) && possessionLaOuEstLeGroupe(s, p, compagnie));
-  if (!betes.length || (s.battle && !apresLeReport(s) && momentDeLaRecuperation(catalogueDu(s)) !== 'finDuJour')) return [];
   return betes.map((p) => laBeteEnJeu(s, p));
 }
 

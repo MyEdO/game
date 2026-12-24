@@ -173,7 +173,7 @@ import {
 import { etatDeLaRecolte, harvestSizeOf, harvestYield, testsDeConservation, testsDeRecolte } from '../engine/harvest';
 import { harvestProfileFor } from './recolteDeLaCreature';
 import { applySummon } from './summonFlow';
-import { avecLesTemps, bandeDeContraction, ouvrirLesEpreuves } from './maladiesALaPorte';
+import { avecLesDus, bandeDeContraction, ouvrirLesEpreuves } from './maladiesALaPorte';
 import { contractDiseaseOnce, exposerALaMaladie, applyContraction, expositionSansObjet } from '../engine/disease';
 import { HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
@@ -1644,7 +1644,7 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
     if (o.op !== 'exposeDisease' && o.op !== 'contractDisease') { ecartees++; continue; }
     if (env.get().battle) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
     if (o.op === 'exposeDisease') { expositions = exposerALaMaladie(expositions, o); continue; }
-    avecLesTemps(env.get, env.set, (ouvrir) => {
+    avecLesDus(env.get, env.set, (ouvrir) => {
       contractDiseaseOnce(equipage.porteur, garanti(o.disease, o.op, 'maladie nommée').id, ouvrir, o, env.get().catalogue).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
       equipage.ecrire();
     });
@@ -3317,7 +3317,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!cible) return;
       const { catalogue } = env.get();
       const contractee = { ...cible };
-      avecLesTemps(env.get, env.set, (ouvrir) => {
+      avecLesDus(env.get, env.set, (ouvrir) => {
         const applique = applyContraction(contractee, e.disease, false, ouvrir, dayIndex(env.get().gameTime), undefined, catalogue);
         if (!applique.length) return;
         const dz = garanti(contractee.diseases?.find((d) => d.id === e.disease), e.disease, 'maladie contractée');
@@ -3927,7 +3927,7 @@ const appliquerLaMaladieDeLEau: CascadeApplier = (get, set, step, hero) => {
   if (seRetire(hero, maladie, cat)) return { insert: [etapeDeMaladieDeLEau(hero, String(step.meta?.exposition), Number(step.meta?.mod), Number(step.meta?.rang) + 1, cat)] };
   const jour = dayIndex(get().gameTime);
   const sans = expositionSansObjet(hero, maladie, jour, cat);
-  return { applique: sans ? [entreeDeSansObjet(nomDe(hero), sans)] : avecLesTemps(get, set, (ouvrir) => applyContraction(hero, maladie, false, ouvrir, jour, undefined, cat)) };
+  return { applique: sans ? [entreeDeSansObjet(nomDe(hero), sans)] : avecLesDus(get, set, (ouvrir) => applyContraction(hero, maladie, false, ouvrir, jour, undefined, cat)) };
 };
 
 /**

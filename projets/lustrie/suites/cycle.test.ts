@@ -136,7 +136,7 @@ it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagn
 }, 60_000);
 
 it('part, fouille, passe au marché et ne rouvre la semaine qu’après le récit du retour', () => {
-  const o = ouvrir(1);
+  const o = ouvrir(9);
   const { zones, passer, choisir } = pilote(o);
   const etat = o.partie.etat;
   try {

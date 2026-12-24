@@ -207,10 +207,11 @@ describe('l’hébergement et ses sorties', () => {
     monte(AVEC_MJ);
     garder((c) => { blesser(11)(c); fievreFinissante(c); });
     s().avancerLeTemps(MINUTES_PER_DAY);
-    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['maladie-persistance', 'recuperation']);
+    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['maladie-persistance']);
     avanceEtapeCascade(s, () => 1);
-    expect(s().pnjsHeberges.map((h) => h.fiche.id)).toEqual(['soeur']);
     expect(soeur().diseases).toEqual([]);
+    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['recuperation']);
+    expect(s().pnjsHeberges.map((h) => h.fiche.id)).toEqual(['soeur']);
     draineCascade(s, 50, () => 1);
     expect(auRegistre()?.diseases).toEqual([]);
   });

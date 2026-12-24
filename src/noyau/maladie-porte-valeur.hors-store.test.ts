@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
 /**
  * #1657 B3-3 / #1685 — LE CYCLE DE MALADIE PASSE PAR LA PORTE, ET IL Y PORTE LA VALEUR DE LA PORTE.
  *
@@ -29,7 +29,7 @@ import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { battleRng } from './battleRng';
-import { contractDisease, tickDisease } from '../engine/disease';
+import { contractDisease } from '../engine/disease';
 import { porteEntretien, applique } from '../engine/upkeepPorte.testkit';
 import { testValue, skillBaseValue } from '../engine/skills';
 import { stacks, syncDerivedConditions, poserLEtat } from '../engine/conditions';
@@ -244,7 +244,8 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
 
     const parLaNuit = (() => {
       const h = banc.getState().party[0];
-      const dz = contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(1) })!;
+      // LDB 20 l.13
+      const dz = contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(0.5) })!;
       h.diseases = [dz];
       syncDerivedConditions(h);
       banc.setState((st) => ({ party: [...st.party] }));

@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes } from './maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, tickDisease } from './maladie.testkit';
 /**
  * Tests comportementaux — Fièvre Cérébrale Pourpre + symptômes Délire / Gonflement
  * Source : EDO (L'Ennemi dans l'Ombre) Appendice 2, p. 145-147.
@@ -16,9 +16,10 @@ import { enJours, auxDes, maladieAuxDes } from './maladie.testkit';
  */
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
-import { contractDisease, tickDisease, diseasePassiveOps } from './disease';
+import { contractDisease, diseasePassiveOps } from './disease';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import { findSymptomById, findDiseaseById } from '../data';
 import { deFixe, desDuTest } from './dice.testkit';
@@ -26,7 +27,7 @@ import { faitsDe } from './faits';
 import { campOf } from './relations';
 
 const sick = (over: Partial<Combatant> = {}): Combatant =>
-  ({ label: 'Cobaye', diseases: [], ...over }) as Combatant;
+  combattantDeTest({ label: 'Cobaye', diseases: [], ...over });
 
 // ── Maladie ────────────────────────────────────────────────────────────────────────────────────
 

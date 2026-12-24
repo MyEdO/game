@@ -1,4 +1,4 @@
-import { enJours, auxDes, avecSesTemps } from './maladie.testkit';
+import { enJours, auxDes, avecSesTemps, tickDisease } from './maladie.testkit';
 /**
  * Une conséquence de maladie, un fait (#4574 lot D) : chaque producteur de contraction rend exactement le fait `maladie`
  * de son porteur, jamais une ligne ; un immunisé ne contracte rien ; la Durée allongée ou raccourcie se dit par
@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps } from './ops';
-import { applyContraction, contractDisease, contractDiseaseOnce, tickDisease, type Disease } from './disease';
+import { applyContraction, contractDisease, contractDiseaseOnce, type Disease } from './disease';
 import { resolveWoundsHeal } from './healing';
 import { MINUTES_PER_DAY } from './clock';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -145,7 +145,7 @@ describe('symptôme poussé sans jet par la journée de la maladie : le même fa
   const { otherwise: _echelon, ...aggravation } = toussePlus;
   const effetDe = (op: unknown) => ({ genre: 'effet', cible: 'h', camp: 'groupe', op, valeur: 1 });
   const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptomId: toux, severity }, { symptomId: pousse }] });
-  const uneJournee = (c: Combatant) => tickDisease(c, MINUTES_PER_DAY, auxDes(desDuTest, catalogue), () => {}, 0, undefined, catalogue).filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet');
+  const uneJournee = (c: Combatant) => tickDisease(c, MINUTES_PER_DAY, auxDes(desDuTest, catalogue), () => {}, undefined, catalogue).filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet');
 
   it('l’aggravation, à la source de la maladie', () => {
     const c = heros({ diseases: [febrileDe('moderee')] });

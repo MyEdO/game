@@ -1,4 +1,4 @@
-import { auxDes } from '../engine/maladie.testkit';
+import { auxDes, tickDisease } from '../engine/maladie.testkit';
 /** CRB 038 l.31, CRB 039 l.63-69+173-175 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -10,7 +10,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { loseWounds } from '../engine/conditions';
 import { aucunDe, deFixe } from '../engine/dice.testkit';
-import { infectionsActives, issueDeLInfection, suspendSymptom, tickDisease } from '../engine/disease';
+import { infectionsActives, issueDeLInfection, suspendSymptom } from '../engine/disease';
 import { applyHealWounds, resolveSoinDEtat, resolveWoundsHeal } from '../engine/healing';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
@@ -107,7 +107,7 @@ describe('Plaies ouvertes', () => {
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'tresFacile' }]);
     issueDeLInfection(h, auxDes(aucunDe, cat), cat);
     expect(h.infectionsDePlaie).toBe(1);
-    tickDisease(h, 12 * MINUTES_PER_DAY, auxDes(aucunDe, cat), () => {}, 0, undefined, cat);
+    tickDisease(h, 12 * MINUTES_PER_DAY, auxDes(aucunDe, cat), () => {}, undefined, cat);
     expect(h.diseases).toMatchObject([{ id: 'blessure-purulente', phase: 'active' }]);
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'facile' }]);
     issueDeLInfection(h, auxDes(deFixe(3), cat), cat);

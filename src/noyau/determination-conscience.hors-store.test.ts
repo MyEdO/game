@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, vivreUnJour } from '../engine/maladie.testkit';
 /**
  * Fenêtre de CONSCIENCE par Détermination — LDB 20 l.170, verbatim :
  * « Si la fièvre dont vous souffrez est indiquée comme (Grave), vous vous retrouvez dans un état de
@@ -28,7 +28,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { contractDisease, symptomSuppressed, diseasePassiveOps } from '../engine/disease';
-import { dailyDiseaseUpkeep } from '../engine/rest';
 import {
   syncDerivedConditions,
   derivedStacks,
@@ -66,7 +65,7 @@ const malade = (): Combatant => {
   // Chemin RAW : le Test quotidien raté fait passer la Fièvre en (Grave) → EDOC 08 l.104.
   const dz = c.diseases![0];
   dz.symptoms = dz.symptoms.map((s) => (s.symptomId === 'fievre' ? { ...s, severity: 'grave' as const } : s));
-  dailyDiseaseUpkeep(c, auxDes(seq([])), () => {});
+  vivreUnJour(c, auxDes(seq([])), () => {});
   syncDerivedConditions(c);
   return c;
 };
@@ -164,7 +163,7 @@ describe('Détermination et État porté par un passif (LDB 20 l.170)', () => {
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
     const pendant = banc.getState().battle!.combatants[0];
     // PENDANT la fenêtre : la Fièvre est toujours un symptôme ACTIF (donc son Test de cycle quotidien
-    // et ses `onTick` tombent comme d'habitude — `tickDisease` (`engine/disease.ts`) les gate sur
+    // et ses `onTick` tombent comme d'habitude — `journeeDesMaladies` (`engine/disease.ts`) les gate sur
     // `symptomSuppressed`), et elle émet exactement les mêmes passifs qu'avant la dépense.
     expect(symptomSuppressed(pendant, 'fievre')).toBe(false);
     expect(diseasePassiveOps(pendant).length, 'la dépense a rogné les passifs de la maladie').toBe(avant);

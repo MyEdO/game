@@ -1,8 +1,8 @@
 import { enJours, auxDes } from '../engine/maladie.testkit';
 import { expect, it } from 'vitest';
-import { avancerLesMaladies, contractDisease, declareDisease } from '../engine/disease';
+import { avancerLesMaladies, contractDisease, declareDisease, vivreLesMaladies, type PorteurDeMaladies } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
-import { ouvrirLeBanc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { calculerLePasDExposition, calculerLesTestsDExposition } from './expositionAMaladie';
 import { fixtureText } from '../i18n/fixtureText';
 import { dayIndex } from '../engine/clock';
@@ -12,6 +12,12 @@ const maladieId = 'verole-urticante';
 const rng = makeRNG(1);
 /** Les heures d'exposition des Tests `dus`, tous jours confondus. */
 const heures = (dus: readonly ContagionSpec[]) => dus.reduce((n, t) => n + t.nombre, 0);
+/** `minutes` minutes d'horloge du banc, vécues par les maladies de `porteur`. */
+function vivre(banc: Banc, porteur: PorteurDeMaladies, minutes: number): void {
+  const { gameTime: depuis, catalogue } = banc.getState();
+  banc.getState().avancerLHorloge(minutes);
+  avancerLesMaladies(porteur, depuis, depuis + minutes, auxDes(rng), catalogue);
+}
 
 it.each([
   { debutIncubee: 15, nombre: 1 },
@@ -39,7 +45,7 @@ it.each([
   { phase: 'active', minutesLeft: 55, segments: [30, 40], attendus: [1, 1], allonge: 60 },
   { phase: 'incubation', minutesLeft: 20, segments: [10, 20], attendus: [0, 1] },
   { phase: 'incubation', minutesLeft: 20, segments: [10, 20], attendus: [0, 1], allonge: 60 },
-])('garde le repère d’une phase $phase inchangée entre deux pas d’horloge, sa Durée allongée de $allonge (LDB 20 l.12-13 ; EDOC 08 l.92)', ({ phase, minutesLeft, segments, attendus, allonge = 0 }) => {
+])('garde l’heure d’une phase $phase que ses pas d’horloge découpent, sa Durée allongée de $allonge (LDB 20 l.12-13 ; EDOC 08 l.92)', ({ phase, minutesLeft, segments, attendus, allonge = 0 }) => {
   const banc = ouvrirLeBanc();
   const maladie = {
     ...contractDisease(maladieId, { incubation: enJours(phase === 'incubation' ? 1 : 0), duration: enJours(1) })!,
@@ -49,7 +55,7 @@ it.each([
   const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
   const nombres = segments.map((minutes) => {
     const dus = calculerLesTestsDExposition(banc.getState, banc.setState, minutes, [[source, temoin]]);
-    banc.getState().avancerLHorloge(minutes);
+    vivre(banc, source.porteur, minutes);
     maladie.durationMinutes += allonge;
     if (phase === 'active') maladie.minutesLeft += allonge;
     return heures(dus);
@@ -93,8 +99,7 @@ it.each([{ segments: [1550] }, { segments: [50, 1500] }, { segments: [50, 20, 14
     let nombre = 0;
     for (const minutes of segments) {
       nombre += heures(calculerLesTestsDExposition(banc.getState, banc.setState, minutes, [[source, temoin]]));
-      avancerLesMaladies(source.porteur, minutes, auxDes(rng));
-      banc.getState().avancerLHorloge(minutes);
+      vivre(banc, source.porteur, minutes);
     }
     expect(nombre).toBe(24);
   },
@@ -107,8 +112,10 @@ it('démarre la durée à l’arrivée pour une incubation différée (EDOC 09 l
   const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
   const groupe = [[source, temoin]];
   expect(calculerLesTestsDExposition(banc.getState, banc.setState, 100, groupe, () => false)).toEqual([]);
-  avancerLesMaladies(source.porteur, 100, auxDes(rng));
+  const depuis = banc.getState().gameTime;
   banc.getState().avancerLHorloge(100);
+  vivreLesMaladies(source.porteur, depuis, depuis + 100, auxDes(rng), { defer: () => {}, peutDeclarer: () => false, journeeActive: () => {}, finDeDuree: () => false }, banc.getState().catalogue);
+  expect(maladie).toMatchObject({ phase: 'incubation', minutesLeft: 0 });
   const dus = calculerLesTestsDExposition(banc.getState, banc.setState, 1440, groupe);
   expect(heures(dus)).toBe(24);
 });
@@ -126,7 +133,7 @@ it('part de la déclaration observée quand la phase bascule sans temps d’infe
   expect(heures(dus)).toBe(24);
 });
 
-it('attend l’heure d’éclosion malgré la bascule anticipée par l’entretien calendaire (LDB 20 l.12, l.206)', () => {
+it('attend l’heure d’éclosion, le minuit franchi compris (LDB 20 l.12, l.206)', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease(maladieId, { incubation: enJours(1), duration: enJours(8) })!, minutesLeft: 1380 };
   const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [maladie] } };
@@ -134,14 +141,14 @@ it('attend l’heure d’éclosion malgré la bascule anticipée par l’entreti
   const groupe = [[source, temoin]];
   const pas = (minutes: number) => calculerLePasDExposition(banc.getState, banc.setState, minutes, groupe);
   expect(pas(960)).toEqual({ minutes: 960, tests: [] });
-  banc.getState().avancerLHorloge(960);
-  avancerLesMaladies(source.porteur, 1440, auxDes(rng));
-  expect(maladie.phase).toBe('active');
+  vivre(banc, source.porteur, 960);
+  expect(maladie).toMatchObject({ phase: 'incubation', minutesLeft: 420 });
 
   expect(pas(60)).toEqual({ minutes: 60, tests: [] });
-  banc.getState().avancerLHorloge(60);
+  vivre(banc, source.porteur, 60);
   expect(pas(480)).toEqual({ minutes: 360, tests: [] });
-  banc.getState().avancerLHorloge(360);
+  vivre(banc, source.porteur, 360);
+  expect(maladie.phase).toBe('active');
   expect(pas(120)).toEqual({
     minutes: 60,
     tests: [{ porteurId: temoin.id, diseaseName: maladieId, difficulty: 'accessible', nombre: 1, jour: dayIndex(banc.getState().gameTime) }],

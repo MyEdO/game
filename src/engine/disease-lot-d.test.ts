@@ -1,11 +1,16 @@
-import { enJours, auxDes } from './maladie.testkit';
+import { enJours, auxDes, tickDisease } from './maladie.testkit';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
-  diseaseDefs, contractDisease, applyContraction, tickDisease, diseasePassiveOps,
-  hasActiveCapability, contagiousDiseases, Disease,
+  diseaseDefs,
+  contractDisease,
+  applyContraction,
+  diseasePassiveOps,
+  hasActiveCapability,
+  contagiousDiseases,
+  Disease,
 } from './disease';
 import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
@@ -131,7 +136,7 @@ describe('Vérole Urticante — immunité après guérison (l.97)', () => {
     const c = mk({ diseases: [contractDisease('verole-du-banc', { incubation: 'instant', duration: enJours(1) }, catalogue)!] });
     // Le Test de fin part à la porte ; l'issue est INJECTÉE (réussite) → guérison + immunité.
     const { specs, defer } = porteEntretien();
-    tickDisease(c, 2 * MINUTES_PER_DAY, auxDes(makeRNG(3), catalogue), defer, undefined, undefined, catalogue);
+    tickDisease(c, 2 * MINUTES_PER_DAY, auxDes(makeRNG(3), catalogue), defer, undefined, catalogue);
     for (const s of specs) applique(c, s, { success: true }, desDuTest, catalogue);
     expect(c.diseases).toEqual([]);
     expect(c.maladiesSurvecues).toContain('verole-du-banc');

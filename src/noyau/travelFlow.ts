@@ -1279,6 +1279,7 @@ export function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursD
     for (const dz of h.diseases ?? []) {
       if (dz.phase !== 'incubation' || avant.has(cleDeMaladieDeVoyage(h.id, dz.id))) continue;
       lines.push(...declareDisease(h, dz));
+      dz.vecueJusqua = get().gameTime;
     }
   }
   if (lines.length) set(touchActors(get()));

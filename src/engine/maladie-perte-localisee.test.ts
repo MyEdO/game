@@ -1,10 +1,10 @@
-import { enJours, auxDes } from './maladie.testkit';
+import { enJours, auxDes, tickDisease } from './maladie.testkit';
 /** La Localisation d'une maladie et la perte qu'elle déclare. MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179-181 ; Lustria 79 l.105 */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty, HitLocation } from './types';
 import { MINUTES_PER_DAY } from './clock';
-import { compterLaPerteLocalisee, contractDisease, guerison, leverLesPertesLocalisees, localiserLaMaladie, tickDisease } from './disease';
+import { compterLaPerteLocalisee, contractDisease, guerison, leverLesPertesLocalisees, localiserLaMaladie } from './disease';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { desEnSuite, desDuTest } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -74,11 +74,11 @@ const cat = catalogueDeTest({
   ],
 });
 
-const malade = (mid: string) => combattantDeTest({ id: 'm', diseases: [contractDisease(mid, { incubation: 'instant', duration: enJours(10) }, cat)!] });
+const malade = (mid: string) => combattantDeTest({ id: 'm', characteristics: { endurance: 20 }, diseases: [contractDisease(mid, { incubation: 'instant', duration: enJours(10) }, cat)!] });
 /** Les specs remises à la porte par une journée d'entretien de `c`, BE 2. */
 function journee(c: ReturnType<typeof malade>) {
   const { specs, defer } = porteEntretien();
-  tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, 2, undefined, cat);
+  tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
   return specs;
 }
 /** L'issue d'un Test raté au d100 `roll`, à −3 DR. */

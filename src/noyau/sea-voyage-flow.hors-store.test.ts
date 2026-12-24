@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, ecouler } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import {
@@ -142,7 +142,7 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
 import type { CampaignVessel, NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
-import { avancerLesMaladies, contagiousDiseases, contractDisease } from '../engine/disease';
+import { contagiousDiseases, contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
 import { cibleDe, ECHEC_SANS_JET, estJete, evaluateTest, cibleDuTest } from '../engine/tests';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -2802,7 +2802,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       expect(get().lastUpkeepDay, 'aucun entretien en route').toBe(0);
       get().fenetreValider('repos');
       expect(get().lastUpkeepDay).toBe(2);
-      expect(get().party[0].diseases![0].minutesLeft, 'deux jours de maladie, chacun soigné').toBe(reste - 4 * MINUTES_PER_DAY);
+      expect(get().party[0].diseases![0].minutesLeft, 'le temps écoulé, et deux jours soignés').toBe(reste - (get().gameTime - 22 * 60) - 2 * MINUTES_PER_DAY);
     });
   });
 
@@ -2902,7 +2902,8 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
       ? { incubation: 'instant', duration: enJours(1) }
       : { incubation: enJours(1), duration: enJours(121 / MINUTES_PER_DAY) })!;
     const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros' as const, diseases: [verole] };
-    avancerLesMaladies(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), auxDes(rng));
+    ecouler(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), auxDes(rng));
+    delete verole.vecueJusqua;
     set({
       // Personne ne soigne à bord : LDB 09 l.265.
       party: get().party.map((h) => ({ ...h, skills: (h.skills ?? []).filter((s) => s.id !== 'guerison') })),
@@ -3498,7 +3499,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     enMer.items = [...(enMer.items ?? []), itemFromTrappingById(BISCUITS, idsDeTest)!];
     get().avancerLeTemps(MINUTES_PER_DAY);
     // LDB 09 l.265 ; MDG 14 l.232
-    expect(aLAuberge.diseases![0].minutesLeft).toBe(avant - 2 * MINUTES_PER_DAY);
+    expect(aLAuberge.diseases![0].minutesLeft).toBe(avant - MINUTES_PER_DAY - (get().gameTime % MINUTES_PER_DAY));
     expect(enMer.diseases![0].minutesLeft).toBe(avant);
   });
 
@@ -6201,7 +6202,7 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
   /** Les délais tirés au monde, dans l'ordre. */
   const delaisTires = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'de' && e.libelle === t('step.seaNextEvent') ? [e.total] : []));
 
-  it.each([{ graine: 1, tirage: 5 }, { graine: 5, tirage: 1 }])('après un événement, le délai suivant, tiré le lendemain, le pose autant de jours plus tard (graine $graine : $tirage)', ({ graine, tirage }) => {
+  it.each([{ graine: 1, tirage: 5 }, { graine: 6, tirage: 1 }])('après un événement, le délai suivant, tiré le lendemain, le pose autant de jours plus tard (graine $graine : $tirage)', ({ graine, tirage }) => {
     // Le groupe tient la traversée sans vivres : LDB 18 l.15, l.342.
     set({ party: get().party.map((h) => blessuresSurLeProfil({ ...h, wounds: blessuresDeBase(40) })) });
     appareiller(2, 1);

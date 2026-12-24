@@ -90,7 +90,7 @@ import { dechargerApresUsage, posteDeLaBataille } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { avecLesTemps } from './maladiesALaPorte';
+import { avecLesDus } from './maladiesALaPorte';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
@@ -353,7 +353,7 @@ export function contracterABord(
   const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue);
   if (sans) return [entreeDeSansObjet(nomDe(aLui.porteur), sans)];
   const { success } = row.result;
-  return avecLesTemps(get, set, (ouvrir) => {
+  return avecLesDus(get, set, (ouvrir) => {
     const contraction = applyContraction(aLui.porteur, diseaseId, success, ouvrir, jour, opts, get().catalogue);
     aLui.ecrire();
     return contraction;

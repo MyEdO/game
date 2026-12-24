@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes } from './maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, tickDisease, vivreUnJour } from './maladie.testkit';
 /**
  * États PORTÉS par un canal PASSIF — `syncDerivedConditions` (#1599).
  *
@@ -20,8 +20,8 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant, UpkeepDeferTest } from './types';
 import type { RNG } from './dice';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
-import { contractDisease, tickDisease, severiteEffective } from './disease';
-import { dailyDiseaseUpkeep, cureDiseases, applyRecoveryDay } from './rest';
+import { contractDisease, severiteEffective } from './disease';
+import { cureDiseases, applyRecoveryDay } from './rest';
 import {
   syncDerivedConditions,
   derivedStacks,
@@ -62,7 +62,7 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
 /** Un jour de Pneumonie, Test quotidien DIFFÉRÉ puis issue INJECTÉE (le moteur ne roule rien). */
 function jourDePneumonie(c: Combatant, success: boolean): Applique {
   const { specs, defer } = porteEntretien();
-  const log = dailyDiseaseUpkeep(c, auxDes(seq([])), defer);
+  const log = vivreUnJour(c, auxDes(seq([])), defer);
   for (const s of specs) log.push(...applique(c, s, { success }, desDuTest));
   return log;
 }
@@ -177,7 +177,7 @@ describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l
   it('l’incubation n’en porte AUCUN ; la phase active pose l’Exténué, marqué et nommé', () => {
     const c = infecte();
     expect(stacks(c, 'extenue')).toBe(0);
-    const log = dailyDiseaseUpkeep(c, auxDes(seq([10])), ignore); // jour 1 → symptômes déclarés
+    const log = vivreUnJour(c, auxDes(seq([10])), ignore); // jour 1 → symptômes déclarés
     expect(c.diseases![0].phase).toBe('active');
     expect(stacks(c, 'extenue')).toBe(1);
     expect(derivedStacks(c, 'extenue')).toBe(1);
@@ -201,7 +201,7 @@ describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l
 
   it('le SOMMEIL ne dissipe pas un Exténué que la maladie porte (« qu’une fois votre maladie guérie »)', () => {
     const c = infecte();
-    dailyDiseaseUpkeep(c, auxDes(seq([10])), ignore);
+    vivreUnJour(c, auxDes(seq([10])), ignore);
     expect(stacks(c, 'extenue')).toBe(1);
     applyRecoveryDay(c, null, []);
     expect(stacks(c, 'extenue'), 'la nuit l’a dissipé — il n’était pas collant').toBe(1);
@@ -209,7 +209,7 @@ describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l
 
   it('un Exténué NON dérivé (fatigue ordinaire) part au sommeil, celui du Malaise reste', () => {
     const c = infecte();
-    dailyDiseaseUpkeep(c, auxDes(seq([10])), ignore);
+    vivreUnJour(c, auxDes(seq([10])), ignore);
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus()); // deux pions de fatigue ordinaire
     expect(stacks(c, 'extenue')).toBe(3);
     applyRecoveryDay(c, null, []);

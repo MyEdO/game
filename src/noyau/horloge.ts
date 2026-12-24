@@ -3,7 +3,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { echeancesDuPas, type EcheanceDHorloge, type ExpositionRetenue, jouerLEcheance, jouerLesExpositions, releverLesCadences } from './clockHooks';
 import { touchActors } from './combatOrParty';
-import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn } from './upkeep';
+import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
@@ -39,10 +39,11 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
   return {
     avancerLHorloge: (minutes) => {
       const echeances = echeancesDuPas(get, minutes);
-      const avant = comptePorteursDeSuite(get());
       const depuis = get().gameTime;
       set({ gameTime: depuis + minutes });
       vieillirAuNouvelAn(get, set, depuis);
+      vivreLesMaladiesDuPas(get, set, depuis);
+      const avant = comptePorteursDeSuite(get());
       fireScheduledEffects(get, set);
       if (echeances.length && comptePorteursDeSuite(get()) > avant) confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances, minutes, retenues: [] }]);
       else jouerLesEcheances(get, set, echeances, minutes, []);

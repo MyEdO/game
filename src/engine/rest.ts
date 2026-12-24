@@ -10,10 +10,10 @@
  *
  * #T3 (cascade d'horloge) : la PROGRESSION des maladies (LDB 20 — incubation/durée en jours
  * CALENDAIRES) et la CONVALESCENCE des traumas (LDB 18 l.222)
- * ne dépendent PAS du sommeil : elles sont décomptées par l'entretien quotidien (`noyau/upkeep.ts`,
- * sur franchissement de jour, quel que soit le chemin — avancerLeTemps, repos, voyage). `restRecovery`
- * ne garde que ce qui dépend du SOMMEIL. `dailyDiseaseUpkeep` (ci-dessous) reste dans ce module
- * (pur) car il réconcilie les États DÉRIVÉS des passifs de maladie (`syncDerivedConditions`), ce qui
+ * ne dépendent PAS du sommeil : la première suit chaque pas d'horloge (`vivreLesMaladiesDeLaFiche`) et son cycle le minuit
+ * (`dailyDiseaseUpkeep`), la seconde l'entretien quotidien (`noyau/upkeep.ts`, sur franchissement de jour, quel que soit le
+ * chemin — avancerLeTemps, repos, voyage). `restRecovery` ne garde que ce qui dépend du SOMMEIL. Les maladies d'une fiche
+ * restent dans ce module (pur) car il réconcilie les États DÉRIVÉS des passifs de maladie (`syncDerivedConditions`), ce qui
  * importe `conditions` — interdit dans `disease.ts` (cycle d'import via characteristics).
  */
 import { CATEGORY_BY_SOURCE_KIND, Combatant, UpkeepDeferTest, type Difficulty } from './types';
@@ -40,15 +40,17 @@ import {
   contractDiseaseOnce,
   cycleDeFiche,
   cycleDuSymptome,
-  tickDisease,
   diseaseBlesseCount,
   applyDiseasePersist,
   entreeDeDureeDeMaladie,
   guerison,
   idsDuNoeud,
+  journeeDesMaladies,
   maladieDeclaree,
   poserLeTemps,
+  rejouerLAttente,
   sansEcheance,
+  vivreLesMaladies,
   type CycleDeFiche,
   type Disease,
   type OuvreurDeTemps,
@@ -100,31 +102,24 @@ function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal |
   return cause ? entreeDeSansObjet(nomDe(c), { motif: 'sansRecuperation', cause }) : null;
 }
 
-/**
- * UNE journée de maladie (LDB 20) pour `c` — appelée par l'entretien quotidien (#T3) à CHAQUE
- * franchissement de jour (repos OU PAS) : fait avancer incubation/durée (`tickDisease`), applique les
- * soins d'un soignant (LDB 09 l.265 ; CRB 039 l.201) sur une Durée qui court ce jour-là (MDG 14 l.232), puis réconcilie
- * les États PORTÉS par les passifs des symptômes (Malaise → Exténué l.188, Fièvre (Grave) → Inconscient
- * l.170) — SOCLE `syncDerivedConditions`, jamais un delta de compte par symptôme —, joue le cycle quotidien des symptômes
- * octroyés sans maladie (`cycleDuSymptome`), et diffère le Test de chaque fin de symptôme due (`finsDeSymptome`,
- * LDB 20 l.163 ; CRB 039 l.197).
- * Mute `c`, renvoie le journal.
- */
-export function dailyDiseaseUpkeep(
-  c: Combatant, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest, caredFor = false,
-  peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined, cat: Catalogue = catalogueDuProcessus(),
+/** Le cycle des maladies de la fiche `c` (`cycleDeFiche`), à son Bonus d'Endurance. */
+const cycleDe = (c: Combatant, defer: UpkeepDeferTest, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue): CycleDeFiche =>
+  cycleDeFiche(c, defer, () => bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat);
+
+/** Le temps de `depuis` à `jusqua`, en minutes d'horloge, vécu par les maladies de la fiche `c` (`vivreLesMaladies`), Tests de fin
+ *  différés à `defer`, puis ses États portés réconciliés et le Test de chaque fin de symptôme due (`finsDeSymptome`) différé.
+ *  Mute `c`, rend le journal. LDB 20 l.10-14, l.163, l.170, l.188 ; CRB 039 l.197 */
+export function vivreLesMaladiesDeLaFiche(
+  c: Combatant, { depuis, jusqua }: { depuis: number; jusqua: number }, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
 ): EntreeDuJournal[] {
   if (c.dead) return [];
-  const log: EntreeDuJournal[] = [];
-  if (c.diseases?.length) {
-    log.push(...tickDisease(c, MINUTES_PER_DAY, ouvrir, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, caredFor));
-    log.push(...syncDerivedConditions(c, cat));
-  }
-  // CRB 040 l.7 ; CRB 039 l.195
-  const contracter: Parameters<typeof cycleDuSymptome>[2] = (maladie, temps) => { log.push(...contractDiseaseOnce(c, maladie, ouvrir, temps, cat)); };
-  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat);
+  const log = c.diseases?.length
+    ? [...vivreLesMaladies(c, depuis, jusqua, ouvrir, cycleDe(c, defer, peutDeclarer, cat), cat), ...syncDerivedConditions(c, cat)] : [];
   // LDB 20 l.163 ; CRB 039 l.197
-  for (const fin of c.finsDeSymptome ?? []) {
+  const fins = c.finsDeSymptome ?? [];
+  c.finsDeSymptome = undefined;
+  for (const fin of fins) {
     const noeud = garanti(entreeDe('symptoms', fin.symptome, cat)?.aLaFin, fin.symptome, 'Test à la fin du symptôme');
     defer({
       kind: 'maladie-fin-de-symptome',
@@ -134,7 +129,29 @@ export function dailyDiseaseUpkeep(
       meta: { source: fin.source, symptomId: fin.symptome },
     });
   }
-  c.finsDeSymptome = undefined;
+  return log;
+}
+
+/**
+ * Le `minuit` des maladies (LDB 20) de `c`, appelé par l'entretien quotidien (#T3) à CHAQUE franchissement de jour (repos OU
+ * PAS) : leur cycle du jour, soin d'un soignant compris (`journeeDesMaladies`, LDB 09 l.265 ; CRB 039 l.201), celui des symptômes
+ * octroyés sans maladie (`cycleDuSymptome`), puis leur vie de ce minuit à `jusqua` (`vivreLesMaladies`) ; les États PORTÉS par
+ * les passifs des symptômes (Malaise → Exténué l.188, Fièvre (Grave) → Inconscient l.170) se réconcilient par le SOCLE
+ * `syncDerivedConditions`, jamais un delta de compte par symptôme. Mute `c`, renvoie le journal.
+ */
+export function dailyDiseaseUpkeep(
+  c: Combatant, { minuit, jusqua }: { minuit: number; jusqua: number }, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest, caredFor = false,
+  peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined, cat: Catalogue = catalogueDuProcessus(),
+): EntreeDuJournal[] {
+  if (c.dead) return [];
+  // MSRC 16 l.138
+  if (c.residualDiseaseTestMod) c.residualDiseaseTestMod = c.residualDiseaseTestMod - 1 || undefined;
+  const log = c.diseases?.length
+    ? [...journeeDesMaladies(c, minuit, caredFor, ouvrir, cycleDe(c, defer, peutDeclarer, cat), cat), ...syncDerivedConditions(c, cat)] : [];
+  // CRB 040 l.7 ; CRB 039 l.195
+  const contracter: Parameters<typeof cycleDuSymptome>[2] = (maladie, temps) => { log.push(...contractDiseaseOnce(c, maladie, ouvrir, temps, cat)); };
+  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat);
+  log.push(...vivreLesMaladiesDeLaFiche(c, { depuis: minuit, jusqua }, ouvrir, defer, peutDeclarer, cat));
   return log;
 }
 
@@ -144,24 +161,29 @@ export function poserLeTempsDeLaFiche(
   c: Combatant, maladieId: string, sur: TempsDu['sur'], total: number, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
   peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
 ): EntreeDuJournal[] {
-  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDeFiche(c, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat), cat);
+  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDe(c, defer, peutDeclarer, cat), cat);
   log.push(...syncDerivedConditions(c, cat));
   return log;
 }
 
 /**
  * L'issue `issue` du Test de fin de Durée de la maladie `diseaseName` de `c` : elle se résout (`applyDiseasePersist`), `jouer`
- * applique les ops qu'elle rend, puis les États portés par les symptômes se réconcilient (`syncDerivedConditions`). Mute `c`,
- * rend le journal. LDB 20 l.188, l.200
+ * applique les ops qu'elle rend, la maladie qui reste vit ce qui l'attendait (`rejouerLAttente`), ses temps à `ouvrir` et ses Tests
+ * à `defer`, puis les États portés par les symptômes se réconcilient (`syncDerivedConditions`). Mute `c`, rend le journal.
+ * LDB 20 l.188, l.200 ; MDG 14 l.220
  *
  * Le foyer est CE module et non `disease.ts` : la réconciliation lit `conditions`, que `disease.ts` ne
  * peut pas importer (cycle mesuré `conditions` → `trauma` → `disease`).
  */
 export function applyDiseaseEnd(
-  c: Combatant, diseaseName: string, issue: IssueDeTest, jouer: (ops: GameOp[]) => Applique, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, diseaseName: string, issue: IssueDeTest, jouer: (ops: GameOp[]) => Applique, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
 ): EntreeDuJournal[] {
   const { applique, ops } = applyDiseasePersist(c, diseaseName, issue, cat);
-  return [...applique, ...(ops.length ? jouer(ops) : []), ...syncDerivedConditions(c, cat)];
+  return [
+    ...applique, ...(ops.length ? jouer(ops) : []),
+    ...rejouerLAttente(c, diseaseName, ouvrir, cycleDe(c, defer, peutDeclarer, cat), cat), ...syncDerivedConditions(c, cat),
+  ];
 }
 
 /** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée ; une séquelle a déjà guéri.

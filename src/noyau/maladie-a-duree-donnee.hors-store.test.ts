@@ -7,9 +7,8 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { auxDes } from '../engine/maladie.testkit';
+import { auxDes, vivreUnJour } from '../engine/maladie.testkit';
 import { applyOps } from '../engine/ops';
-import { dailyDiseaseUpkeep } from '../engine/rest';
 import type { UpkeepDeferTest } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { catalogueDuJeu5e } from './banc.testkit';
@@ -25,7 +24,7 @@ describe.each([['4e', catalogueDu({})], ['5e', catalogueDuJeu5e()]] as const)('l
     const differes: string[] = [];
     const defer: UpkeepDeferTest = (s) => { differes.push(s.kind); };
     const phases = [1, 2, 3].map(() => {
-      dailyDiseaseUpkeep(c, ouvrir, defer, false, undefined, cat);
+      vivreUnJour(c, ouvrir, defer, false, undefined, cat);
       return c.diseases?.map((d) => [d.phase, d.minutesLeft / MINUTES_PER_DAY]);
     });
     expect(phases).toEqual([[['incubation', 1]], [['active', 1]], []]);

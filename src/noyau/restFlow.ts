@@ -56,7 +56,6 @@ import {
   expositionDue,
   protegerDeLaMaladie,
   compterLaPerteLocalisee,
-  differerLeTestDeFin,
   difficulteDeContraction,
   dansLaMaladie,
   localiserLaMaladie,
@@ -514,18 +513,19 @@ function suitesPuisVague(get: Get, band: CascadeStep | undefined, suites: readon
 }
 
 /** Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
- *  `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie. Une Durée encore écoulée
- *  doit son Test, inséré à l'issue du précédent (MDG 14 l.220). */
+ *  `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie. Les Tests que doit la maladie qui
+ *  reste, sa Durée encore écoulée ou les minuits qu'elle attendait, s'insèrent à l'issue du précédent (MDG 14 l.220). */
 const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   const cat = get().catalogue;
   const diseaseName = String(row.meta?.diseaseName ?? '');
   const suivant: DeferredUpkeepTest[] = [];
   const defer = differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat);
   const issue = issueDeTest(row.result!, { requis: 0 }, cat);
+  const ouvrir = tempsALEntretien(defer, cat);
+  const incubation = incubationPendantLeVoyage(get);
   const applique = applyDiseaseEnd(hero, diseaseName, issue,
-    (ops) => opsDeLaSource(get, set, hero, ops, { kind: 'maladie', id: diseaseName }, { issue, onTempsDeMaladie: tempsALEntretien(defer, cat) }), cat);
-  const dz = hero.diseases?.find((d) => d.id === diseaseName && d.endTestPending);
-  if (dz) differerLeTestDeFin(hero, dz, defer, cat);
+    (ops) => opsDeLaSource(get, set, hero, ops, { kind: 'maladie', id: diseaseName }, { issue, onTempsDeMaladie: ouvrir }),
+    ouvrir, defer, incubation && ((id) => incubation(hero.id, id)), cat);
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
 });
 

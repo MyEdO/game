@@ -32,13 +32,14 @@ export function porteEntretien(): { specs: SpecEntretien[]; defer: UpkeepDeferTe
   return { specs, defer: (s) => { specs.push(s); } };
 }
 
-/** ISSUE INJECTÉE d'un Test différé → sa conséquence, par la MÊME route que l'applier de nuit. */
+/** ISSUE INJECTÉE d'un Test différé → sa conséquence, par la MÊME route que l'applier de nuit ; les Tests qu'elle doit, à `defer`. */
 export function applique(
   c: Combatant,
   spec: SpecEntretien,
   res: { success: boolean; sl?: number },
   rng: RNG,
   catalogue: Catalogue = catalogueDuProcessus(),
+  defer: UpkeepDeferTest = () => {},
 ): EntreeDuJournal[] {
   const sl = res.sl ?? 0;
   const meta = spec.meta ?? {};
@@ -46,7 +47,7 @@ export function applique(
   const source = { kind: 'maladie' as const, id: String(meta.diseaseName ?? '') };
   const contexte = { auteurId: null, idNeuf: idsDeTest, rng, onTempsDeMaladie: auxDes(rng, catalogue), issue, catalogue };
   if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree' || spec.kind === 'maladie-epreuve-tiree') {
-    return applyDiseaseEnd(c, source.id, issue, (ops) => applyOps(c, [...ops], { ...contexte, source }), catalogue);
+    return applyDiseaseEnd(c, source.id, issue, (ops) => applyOps(c, [...ops], { ...contexte, source }), auxDes(rng, catalogue), defer, undefined, catalogue);
   }
   if (spec.kind === 'maladie-perte-localisee') {
     const { applique: journal, perte } = compterLaPerteLocalisee(c, source.id, issue, Number(meta.be ?? 0), catalogue);

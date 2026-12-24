@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes } from './maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, tickDisease, vivreUnJour } from './maladie.testkit';
 /**
  * Une maladie et un symptôme partagés, republiés au CRB, jouent leur forme CRB sous le cœur 5e et leur forme LDB sous le
  * cœur 4e, par les lecteurs du moteur ; le `null` d'une variante complète retire le champ ; le jour veillé suit le
@@ -13,9 +13,8 @@ import type { Coeur } from './modeleDeProgression';
 import { MINUTES_PER_DAY } from './clock';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { aucunDe } from './dice.testkit';
-import { activeSymptoms, contractDisease, tickDisease } from './disease';
+import { activeSymptoms, contractDisease } from './disease';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { dailyDiseaseUpkeep } from './rest';
 import type { UpkeepDeferTest } from './types';
 import { applique, porteEntretien } from './upkeepPorte.testkit';
 
@@ -83,7 +82,7 @@ describe('maladie et symptôme partagés à variante de cœur complète', () => 
     const testsDuJour = (coeur: Coeur) => {
       const { c, cat } = malade(coeur);
       const tests: Parameters<UpkeepDeferTest>[0][] = [];
-      tickDisease(c, MINUTES_PER_DAY, auxDes(aucunDe, cat), (s) => tests.push(s), 0, undefined, cat);
+      tickDisease(c, MINUTES_PER_DAY, auxDes(aucunDe, cat), (s) => tests.push(s), undefined, cat);
       return tests.filter((s) => s.meta?.symptomId === 'symptome-partage-de-fixture').map((s) => [s.kind, s.difficulty]);
     };
     expect(testsDuJour('4e')).toEqual([['maladie-test-quotidien', 'accessible']]);
@@ -94,13 +93,13 @@ describe('maladie et symptôme partagés à variante de cœur complète', () => 
 it('le jour veillé raccourcit la Durée jusqu’au plancher de la règle du cœur : un jour sous 4e, aucun sous 5e', () => {
   const restant = (coeur: Coeur) => {
     const cat = catalogueDeTest({ 'maladies.json': [{ ...MALADIE, symptoms: [], variants: undefined }], 'regles.json': REGLES_DU_TRAITEMENT, coeur });
-    const dz = contractDisease(MALADIE.id, { incubation: 'instant', duration: enJours(2) }, cat)!;
+    const dz = { ...contractDisease(MALADIE.id, { incubation: 'instant', duration: enJours(2) }, cat)!, vecueJusqua: 0 };
     const c = combattantDeTest({ diseases: [dz] });
-    dailyDiseaseUpkeep(c, auxDes(aucunDe, cat), () => {}, true, undefined, cat);
+    vivreUnJour(c, auxDes(aucunDe, cat), () => {}, true, undefined, cat);
     return c.diseases?.[0]?.minutesLeft;
   };
   expect(restant('4e')).toBe(MINUTES_PER_DAY);
-  expect(restant('5e')).toBe(0);
+  expect(restant('5e'), 'la Durée épuisée, la maladie est finie (CRB 039 l.201)').toBeUndefined();
 });
 
 /** Un symptôme partagé dont la variante 5e porte le Test quotidien, sur une maladie SANS variante : l'échec aggrave le
@@ -141,7 +140,7 @@ describe('symptôme partagé dont l’échec aggrave sans nommer sa maladie', ()
   /** Un jour de cycle : les Tests différés de la Toxine, ratés par la même route que l'applier de nuit. */
   const jourRate = ({ c, cat }: ReturnType<typeof porteur>) => {
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, auxDes(aucunDe, cat), defer, 0, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(aucunDe, cat), defer, undefined, cat);
     const tests = specs.filter((s) => s.meta?.symptomId === 'toxine-de-fixture');
     for (const s of tests) applique(c, s, { success: false }, aucunDe, cat);
     return tests.map((s) => [s.kind, s.difficulty]);
@@ -159,10 +158,10 @@ describe('symptôme partagé dont l’échec aggrave sans nommer sa maladie', ()
 
   it('voie inline, sous 5e : l’aggravation sans maladie vise la maladie du cycle', () => {
     const p = porteur('5e', 'spasme-de-fixture');
-    tickDisease(p.c, MINUTES_PER_DAY, auxDes(aucunDe, p.cat), () => {}, 0, undefined, p.cat);
+    tickDisease(p.c, MINUTES_PER_DAY, auxDes(aucunDe, p.cat), () => {}, undefined, p.cat);
     expect(severite(p.c, 'spasme-de-fixture')).toBe('grave');
     expect(p.c.dead).toBeFalsy();
-    tickDisease(p.c, MINUTES_PER_DAY, auxDes(aucunDe, p.cat), () => {}, 0, undefined, p.cat);
+    tickDisease(p.c, MINUTES_PER_DAY, auxDes(aucunDe, p.cat), () => {}, undefined, p.cat);
     expect(p.c.dead).toBe(true);
   });
 

@@ -93,11 +93,11 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     expect(banc.getState().party[0].traumas!.length).toBe(0); // guéri sans avoir « dormi »
   });
 
-  it('anti-double-comptage : une nuit de repos = UN seul jour de maladie décompté', () => {
+  it('anti-double-comptage : une nuit de repos ne décompte à la maladie que son temps', () => {
     const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
     banc.setState({ party: [c], gameTime: 12 * 60, lastUpkeepDay: 0 });
     banc.getState().reposerLeGroupe(); // dort jusqu'à l'aube → 1 franchissement de jour
-    expect(banc.getState().party[0].diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY); // 6 − 1 jour, PAS − 2
+    expect(banc.getState().party[0].diseases![0].minutesLeft).toBe(6 * MINUTES_PER_DAY - (banc.getState().gameTime - 12 * 60)); // LDB 20 l.13
   });
 
   it('un contrecoup d’incantation à durée d’horloge expiré est purgé par le REPOS (bug A1)', () => {

@@ -1,4 +1,4 @@
-import { enJours, persistanceDeTest, auxDes, epreuvesAuxDes, maladieAuxDes } from './maladie.testkit';
+import { enJours, persistanceDeTest, auxDes, epreuvesAuxDes, maladieAuxDes, tickDisease, vivreUnJour } from './maladie.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
@@ -9,16 +9,14 @@ import { campOf } from './relations';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import { RNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
-import { cureDiseases, dailyDiseaseUpkeep } from './rest';
+import { cureDiseases } from './rest';
 import {
   contractDisease,
-  tickDisease,
   diseaseBlesseCount,
   diseasePassiveOps,
   diseasePsychTraits,
   applyContraction,
   applyDiseasePersist,
-  differerLeTestDeFin,
   symptomOnTick,
   diseaseTestModLines,
   expositionSansObjet,
@@ -140,9 +138,9 @@ const catalogue = catalogueDeTest({
 
 const contracter = (id: string, rng: RNG, opts?: Parameters<typeof contractDisease>[1]) => maladieAuxDes(id, rng, opts, catalogue);
 const avancer = (c: Combatant, minutes: number, rng: RNG, differe: UpkeepDeferTest) =>
-  tickDisease(c, minutes, auxDes(rng, catalogue), epreuvesAuxDes(c, rng, differe, catalogue), undefined, undefined, catalogue);
-const consequence = (c: Combatant, spec: Parameters<typeof applique>[1], resultat: Parameters<typeof applique>[2], rng: RNG) =>
-  applique(c, spec, resultat, rng, catalogue);
+  tickDisease(c, minutes, auxDes(rng, catalogue), epreuvesAuxDes(c, rng, differe, catalogue), undefined, catalogue);
+const consequence = (c: Combatant, spec: Parameters<typeof applique>[1], resultat: Parameters<typeof applique>[2], rng: RNG, differe?: UpkeepDeferTest) =>
+  applique(c, spec, resultat, rng, catalogue, differe);
 
 /** RNG scripté : renvoie les valeurs dans l'ordre (déjà dans les bornes attendues). */
 function seq(values: number[]): RNG {
@@ -220,16 +218,14 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(c.diseases!.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([['mal-de-mer-temporaire', 60, undefined]]);
   });
 
-  /** Joue jusqu'au succès la chaîne des Tests de fin de `c` : chaque Test raté dont la maladie attend encore en doit un
-   *  autre, du même producteur que l'applier de nuit (`differerLeTestDeFin`). Rend le nombre de Tests joués. */
+  /** Joue jusqu'au succès la chaîne des Tests de fin de `c` : chaque Test raté dont la Durée neuve est déjà
+   *  écoulée en doit un autre (`applyDiseaseEnd`). Rend le nombre de Tests joués. */
   const chaineDesTestsDeFin = (c: Combatant, premier: Parameters<typeof applique>[1], issues: boolean[]): number => {
     let spec: Parameters<typeof applique>[1] | undefined = premier;
     let joues = 0;
     while (spec) {
-      consequence(c, spec, { success: issues[joues++] ?? false, sl: -1 }, seq([]));
-      const dz = c.diseases?.find((d) => d.endTestPending);
       const { specs, defer } = porteEntretien();
-      if (dz) differerLeTestDeFin(c, dz, defer, catalogue);
+      consequence(c, spec, { success: issues[joues++] ?? false, sl: -1 }, seq([]), defer);
       spec = specs[0];
     }
     return joues;
@@ -274,7 +270,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     const { specs, defer } = porteEntretien();
     avancer(c, 3 * MINUTES_PER_DAY, seq([]), defer);
     expect(specs.map((s) => s.kind), 'le Test en attente ne se redemande pas').toEqual(['maladie-fin-de-duree']);
-    expect(c.diseases![0].minutesLeft).toBe(-2 * MINUTES_PER_DAY);
+    expect(c.diseases![0].attente?.filter((pas) => 'minuit' in pas), 'les deux minuits suivants l’attendent').toHaveLength(2);
     expect(chaineDesTestsDeFin(c, specs[0], [false, false, false]), 'trois Durées écoulées, trois Tests').toBe(3);
     expect(c.diseases!.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([['mal-de-mer', MINUTES_PER_DAY, undefined]]);
   });
@@ -418,7 +414,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     // Fin de durée → Test persistant (Accessible) RÉUSSI (issue injectée) → guérison → Traits retirés
     // d'office (dérivation, zéro bookkeeping : la maladie n'est plus active donc plus rien à dériver).
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, auxDes(lowRng, stock), defer, undefined, undefined, stock);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(lowRng, stock), defer, undefined, stock);
     for (const s of specs) applique(c, s, { success: true }, desDuTest, stock);
     expect(c.diseases).toHaveLength(0);
     expect(effectivePsychTraits(c)).toEqual([]);
@@ -696,9 +692,10 @@ describe('MSRC 16 — Vers du Reik : rampe −5/30j sur TOUTE l’infection + d�
     avancer(c, 7 * MINUTES_PER_DAY, seq([]), ignore); // épuise la durée active → guérison → résidu figé
     expect(c.diseases?.length ?? 0).toBe(0);
     expect(c.residualDiseaseTestMod).toBe(10); // 2 × 5, survit à la mort du ver
-    avancer(c, 3 * MINUTES_PER_DAY, seq([]), ignore); // −1/jour × 3
+    const passer = (jours: number) => { for (let k = 0; k < jours; k++) vivreUnJour(c, auxDes(seq([]), catalogue), ignore, false, undefined, catalogue); };
+    passer(3); // −1/jour × 3
     expect(c.residualDiseaseTestMod).toBe(7);
-    avancer(c, 7 * MINUTES_PER_DAY, seq([]), ignore); // −7 → 0 → nettoyé
+    passer(7); // −7 → 0 → nettoyé
     expect(c.residualDiseaseTestMod).toBeUndefined();
   });
 });
@@ -725,7 +722,7 @@ describe('fin d’un symptôme à Test de fin (LDB 20 l.163 ; CRB 039 l.197)', (
   it('la guérison naturelle diffère, le même jour, le Test de fin du seul symptôme qui le déclare', () => {
     const c = sick({ diseases: [contracter('pustules-du-banc', desDuTest, { incubation: 'instant', duration: enJours(1) })!] });
     const { specs, defer } = porteEntretien();
-    dailyDiseaseUpkeep(c, auxDes(desDuTest, catalogue), defer, false, undefined, catalogue);
+    vivreUnJour(c, auxDes(desDuTest, catalogue), defer, false, undefined, catalogue);
     expect([specs.map((r) => [r.kind, r.meta, r.test, r.difficulty]), c.finsDeSymptome]).toEqual([
       [['maladie-fin-de-symptome', { source: { kind: 'maladie', id: 'pustules-du-banc' }, symptomId: 'cicatrisant' }, { skill: resistance }, 'accessible']],
       undefined,

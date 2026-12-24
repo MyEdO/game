@@ -1125,7 +1125,7 @@ export interface EtatDeJeu {
   lastUpkeepDay: number;
   /** Jour de la dernière aube traitée pour la réserve. */
   derniereAubeDeLaReserve: number;
-  /** Fenêtres ouvertes et repères de phase observés chez leurs sources. LDB 20 l.12-13, l.206 */
+  /** Fenêtres d'exposition ouvertes. LDB 20 l.206 */
   etatDeContagion: EtatDeContagion;
   /** Budget d'heures de voyage CONSOMMÉ le jour calendaire courant (#340) — SOURCE UNIQUE keyée sur
    *  `dayIndex(gameTime)`, remise à zéro au franchissement de jour. `foot`/`mount` = heures à pied / en
@@ -1182,7 +1182,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     gameTime: debut,
     lastUpkeepDay: jour,
     derniereAubeDeLaReserve: jour - 1,
-    etatDeContagion: { fenetres: [], sources: [] },
+    etatDeContagion: { fenetres: [] },
     travelDayHours: { day: jour, foot: 0, mount: 0, marched: false },
     lastNightDay: jour,
     vessel: null,
