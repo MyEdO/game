@@ -137,7 +137,7 @@ export const TABLES = {
     issueDuTest: (get, set, { actorId, reussi, sl, jet }) => {
       const fired = jouerLIssueDuTest(get, actorId, { reussi, sl, jet, rng: battleRng(), set });
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });
-      set(touchActors(get()));
+      set(touchActors(get(), [actorId]));
     },
   },
 } satisfies FragmentDeTables;

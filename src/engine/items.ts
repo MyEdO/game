@@ -2384,9 +2384,9 @@ function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'ep
   return !deja && it.destroyed ? 'brisee' : 'usee';
 }
 
-/** LDB 62 l.135, l.262 */
+/** LDB 62 l.135, l.262 ; LDB 14 l.155 */
 export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
-  if (weapon.natural) return 'intacte';
+  if (weapon.natural || isUnarmed(weapon)) return 'intacte';
   const it = objetSourceDeLArme(c, weapon);
   if (it) {
     const issue = endommagerLObjetArme(it, cat);

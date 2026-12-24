@@ -119,7 +119,8 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     if (!libres.has(c.id)) return c;
     const voulus = voulusPour(c, seul(c));
     return memes(c, voulus) ? c : { ...c, passifsProjetes: voulus };
-  }, !battle && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
+  }, !battle && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k])
+    && JSON.stringify([...desRoles]) === JSON.stringify([...passifsDesRolesABord(prev)]) ? prev : undefined);
   return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
 }
 

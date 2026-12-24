@@ -182,10 +182,10 @@ describe('les vies du duché', () => {
     }
   }, 120_000);
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, à la graine 23 757, avec ses machines ou sans. */
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, à la graine 2, avec ses machines ou sans. */
   const assautDeLaTour = (assaillante: string, avecSesMachines = true) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
-    graine: 23_757,
+    graine: 2,
     camps: ({ data }) => {
       if (!avecSesMachines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
       return [[data.compagnies!.find((c) => c.faction === assaillante)!], [data.compagnies!.find((c) => c.position?.lieu === 'tour-hohewacht')!]];
