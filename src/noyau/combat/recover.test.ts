@@ -166,6 +166,16 @@ describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.3
     expect(portes(c)).toEqual([[suite, 1], [suivant, 4]]);
   });
 
+  it('la suite de sortie à durée d’horloge porte son échéance', () => {
+    const datee = catalogueDeTest({
+      'reglesOptionnelles.json': REGLES_DES_FLUX,
+      'etats.json': [{ ...etat, id, label: 'Sorti', aLaSortie: [{ op: 'condition', id: { id: suite }, durationMinutes: 5 }] }, { ...etat, id: suite, label: 'Trace' }],
+    });
+    const [banc, c] = [ouvrirLeBanc({ catalogue: datee, etat: { gameTime: 100 } }), porteur(1)];
+    appliquerLaRecuperation(banc.getState, banc.setState, c, id, { success: true, netSL: 0 }, { kind: 'action', id: 'liberation' });
+    expect(c.conditions).toContainEqual({ id: suite, value: 1, untilTime: 105 });
+  });
+
   it('un Test qui n’en ôte qu’une part ne joue ni l’une ni les autres', () => {
     const [banc, c] = [ouvrirLeBanc({ catalogue }), porteur(9)];
     appliquerLaRecuperation(banc.getState, banc.setState, c, id, { success: true, netSL: 3 }, { kind: 'action', id: 'liberation' });

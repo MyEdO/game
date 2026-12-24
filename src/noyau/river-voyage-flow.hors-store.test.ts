@@ -595,7 +595,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
       party: [pilote],
       vessel: { uid: 'navire-1', vehicleId, jauges: moralDeTest() },
     });
-    expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, total: 1 });
+    expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, troupe: 0, total: 1 });
     expect(effectifNominal).toBeGreaterThan(1);
 
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });

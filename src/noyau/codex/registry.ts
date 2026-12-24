@@ -3523,6 +3523,10 @@ const CODEX_SPECS = {
               k: typeof fait === 'string' ? libelleDeValeur(constatDuBordSchema, fait) : tr('codex.fiche.seulVivre', { vivre: refLabelAuCatalogue('trappings', fait.vivreSeul, undefined, cat) }),
             })),
           },
+          {
+            title: tr('codex.fiche.membresParOfficier'), layout: 'list',
+            rows: [idRefRow('creatures', c.encadrement.officier.id, undefined, undefined, cat), ...c.encadrement.paliers.map((p): CodexRow => ({ t: 'kv', k: fourchette(p.min, p.max), v: p.facteur ? facteur(p.facteur.id) : '—' }))],
+          },
         ),
       }];
     },
