@@ -10,7 +10,6 @@ import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
 import { createHero } from '../engine/character';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
-import { aucunDe } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,7 +17,7 @@ import { cibleBrute, evaluateTest, jetPose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { onLabel } from './codex/triggerLabels';
 import { applyTriggeredTestBranch } from './combat/triggeredTest';
@@ -61,7 +60,7 @@ const etapes = (): CascadeStep[] => banc.getState().pendingCascade?.participants
 const montre = () => etapes().map((e) => [e.kind, e.label, e.de?.spec.sides, e.de?.unite]);
 const dejouer = (effet: TriggeredEffect, ctx: Partial<Parameters<typeof applyTriggeredEffects>[4]> = {}) => {
   const porteur = banc.getState().battle!.combatants[0];
-  return applyTriggeredEffects(banc.getState, porteur, [effet], effet.trigger, { rng: battleRng(), set: banc.setState, ...ctx });
+  return applyTriggeredEffects(banc.getState, porteur, [effet], effet.trigger, { set: banc.setState, ...ctx });
 };
 /** Pose `valeur` sur le dé de l'étape courante, et la valide. */
 const pose = (valeur: number): void => { expect(avanceEtapeCascade(banc.getState, () => valeur)).toBe('ciblesDeLEffet'); };
@@ -93,7 +92,7 @@ describe('rayon en Formule', () => {
 
   it.each([[3, ['a1', 'a2', 'a3']], [{ bonusOf: 'force' } as const, ['a1', 'a2', 'a3']]])('%j se lit sur le porteur, sans dé ni étape', (radiusMeters, attendus) => {
     arene(creature('porteur', 0), enLigne(4));
-    dejouer(blesse({ near: 'soi', radiusMeters }), { rng: aucunDe });
+    dejouer(blesse({ near: 'soi', radiusMeters }), {});
     expect([blesses(), etapes()]).toEqual([attendus, []]);
   });
 
@@ -134,7 +133,7 @@ describe('`parmi` et `auHasard`', () => {
 
   it('aucun admissible : ni étape, ni effet, ni erreur', () => {
     arene(creature('porteur', 0), enLigne(1));
-    expect(dejouer(auHasard({ parmi: { kind: 'personnageJoueur', who: 'target' } }), { rng: aucunDe })).toEqual([]);
+    expect(dejouer(auHasard({ parmi: { kind: 'personnageJoueur', who: 'target' } }), {})).toEqual([]);
     expect([etapes(), blesses()]).toEqual([[], []]);
   });
 
@@ -157,7 +156,7 @@ describe('`parmi` et `auHasard`', () => {
   it('`personnageJoueur` : un héros l’est, même passé à l’adversaire ; une créature alliée non', () => {
     const heros = { ...joueur(1), id: 'heros', kind: 'ennemi' as const };
     arene(creature('porteur', 0), [heros, { ...creature('allie', 2), kind: 'heros' as const }]);
-    dejouer(auHasard({ parmi: NON_JOUEUR }), { rng: aucunDe });
+    dejouer(auHasard({ parmi: NON_JOUEUR }), {});
     expect(blesses()).toEqual(['allie']);
   });
 });
@@ -255,7 +254,7 @@ describe('`maladresse` dans la branche d’un Test de combat', () => {
 
   const branche = { kind: 'si', condition: { kind: 'maladresse' }, alors: perte(50), sinon: perte(1) } as TriggeredEffect['flow'];
   const eff = { trigger: 'onMiscast', on: 'soi', source: { kind: 'trait', id: 'demoniaque' }, flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'sonde' }, reussite: { kind: 'sequence', etapes: [] }, echec: branche } } as TriggeredEffect;
-  const joue = (c: Combatant) => applyTriggeredEffects(banc.getState, c, [eff], 'onMiscast', { rng: battleRng(), set: banc.setState });
+  const joue = (c: Combatant) => applyTriggeredEffects(banc.getState, c, [eff], 'onMiscast', { set: banc.setState });
   const pbDe = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.wounds.current;
   /** La première graine dont le d100 suivant est `d100`. */
   const graineDu = (d100: number): number => { let s = 1; while (makeRNG(s).int(1, 100) !== d100) s++; return s; };

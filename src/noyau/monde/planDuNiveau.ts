@@ -24,6 +24,7 @@ import { degatsSubis, isRepairable } from '../../engine/repair';
 import { hashSeed, makeRNG, tirerUn } from '../../engine/dice';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
 import { priestCult } from '../../engine/magic';
+import { castingKindOf } from '../../engine/combatFeatures/dispatch';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
 import { poolDuJoker } from '../../engine/character';
@@ -50,8 +51,8 @@ import { remettreEtPorter } from '../remiseDObjets';
 import { gesteDAchatDuSort, simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
 import { buildAdvancementView, type EtatDAvancement } from './advancement';
 
-/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau. */
-export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, horsPartie: true };
+/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau, aucun porteur. */
+export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, party: [], compagnies: [], detenus: [], possessions: [], horsPartie: true };
 
 type PlanDeCarriere = EntreeDuDataset<'plansDeCarriere'>;
 
@@ -392,9 +393,15 @@ export function divinitesDeLaCarriere(carriere: string, cat: Catalogue = catalog
   )))];
 }
 
-/** La sélection qui ne retient, des Talents de Prière (`estUnTalentDePriere`), que ceux du dieu `dieu`. */
+/** La divinité que nomme le Talent de Prière `id` d'un fidèle de `divinite` : au Talent des Bénédictions (`castingKind`
+ *  `beni`), le dieu dont elle est un aspect (`aspectDe`) ; sinon elle-même. DSLF 016 l.31, l.37 ; MyEdO/game#7519 */
+export const diviniteDuTalentDePriere = (id: string, divinite: string, cat: Catalogue = catalogueDuProcessus()): string =>
+  (castingKindOf(id, cat) === 'beni' ? entreeDe('gods', divinite, cat)?.aspectDe?.id : undefined) ?? divinite;
+
+/** La sélection qui ne retient, des Talents de Prière (`estUnTalentDePriere`), que ceux de la divinité `dieu`
+ *  (`diviniteDuTalentDePriere`). */
 export const selectionDeLaDivinite = (dieu: string, cat: Catalogue = catalogueDuProcessus()): SelectionDuJeu =>
-  (a) => a.genre !== 'talent' || !a.ref.spec || !estUnTalentDePriere(a.ref.id, cat) || memeSpecialisation(a.ref.spec, dieu);
+  (a) => a.genre !== 'talent' || !a.ref.spec || !estUnTalentDePriere(a.ref.id, cat) || memeSpecialisation(a.ref.spec, diviniteDuTalentDePriere(a.ref.id, dieu, cat));
 
 /** L'offre de Talent que le plan de `c` prend parmi `offres` au pas de clé `cle` : parmi celles que `selection` retient,
  *  le Talent de Prière du culte de `c` (`priestCult`) s'il y en a, puis une tirée à la graine stable du héros et du pas ;

@@ -15,7 +15,7 @@ import { prose } from './pages';
 import { calque } from './paysage';
 import { poste } from './scene';
 import { de, ligne, rubrique } from './textes';
-import { etatDuNavire } from './trajet';
+import { eauDe, etatDuNavire } from './trajet';
 
 /** Le gabarit du bord. */
 export const BORD = {
@@ -29,7 +29,7 @@ export const BORD = {
 
 /** Ce que le kit écrit lui-même du bord. */
 const MOTS = { postes: 'Postes de bord', semaine: 'Activités de la semaine', onglet: 'La semaine', chacun: 'une Activité par héros', station: 'Station',
-  jouera: 'Ce que la journée jouera', marins: 'marins', jour: 'jour en mer', plafond: 'Plafond', revenir: 'Revenir à la traversée' };
+  jouera: 'Ce que la journée jouera', marins: 'marins', jour: { mer: 'jour en mer', fleuve: 'jour de navigation' }, plafond: 'Plafond', revenir: 'Revenir à la traversée' };
 
 /** Ce que l'écran tient hors de la partie : le héros que l'on affecte, et sa station ouverte à la place du navire. */
 export interface TenueDuBord { membre?: string; station?: boolean }
@@ -37,6 +37,8 @@ type Zones = Partial<ZonesDeLEcran>;
 type DuType<T extends Element['type']> = Extract<Element, { type: T }>;
 const elementsDe = <T extends Element['type']>(es: readonly Element[], type: T) => es.filter((e): e is DuType<T> => e.type === type);
 
+/** Le trajet des zones `z` descend-il un fleuve ? */
+const surLeFleuve = (z: Zones): boolean => eauDe(z['fenetre.corps'] ?? []) === 'fleuve-voie';
 const HEROS = 'bord/heros/';
 const boutonsDe = (h: Entite, base: string): Bouton[] => elementsDe(h.elements, 'bouton').filter((b) => b.id.startsWith(base));
 const tenuPar = (h: Entite, base: string) => boutonsDe(h, base).find((b) => b.presse);
@@ -90,7 +92,7 @@ export function bord(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', membr
     .map((b) => plaque(esc(b.libelle), `${gesteDuBouton(b)} aria-pressed="${b.presse}"`, { armee: b.presse, fermee: b.refus !== null, titre: esc(b.refus ?? '') })).join('');
 
   const duNavire = () => ({
-    corps: `${avis}${etatDuNavire(puces)}${horsDuPont ? `<div class="au-bord">${horsDuPont}</div>` : ''}${navire.jouera?.length ? `${filet({ fondu: true })}${rubrique({ texte: MOTS.jouera })}
+    corps: `${avis}${etatDuNavire(navire)}${horsDuPont ? `<div class="au-bord">${horsDuPont}</div>` : ''}${navire.jouera?.length ? `${filet({ fondu: true })}${rubrique({ texte: MOTS.jouera })}
     ${navire.jouera.map((p) => ligneDeListe({ marque: rond(d.icone(p.icone ?? 'navigation/des'), esc(p.libelle), '', 'menu', { arme: true, marque: true }), nom: esc(p.libelle), precision: auxSeparateurs(p.valeur ?? '') })).join('')}` : ''}`,
     geste: auChoixDuJeu('poste/'),
   });
@@ -119,7 +121,7 @@ export function bord(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', membr
     cadres: [
       decor,
       cartoucheAuTitre({ icone: d.icone('nautique/cordage'), nom: semaine ? MOTS.semaine : MOTS.postes, cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
-        sous: [[esc(navire.nom), !semaine && marins && `${esc(marins)} ${MOTS.marins}`, jour && `${esc(jour)}${jour === '1' ? 'ᵉʳ' : 'ᵉ'} ${MOTS.jour}`].filter(Boolean).join(separateur()), ...(semaine ? [MOTS.chacun] : [])] }),
+        sous: [[esc(navire.nom), !semaine && marins && marins !== '0' && `${esc(marins)} ${MOTS.marins}`, jour && `${esc(jour)}${jour === '1' ? 'ᵉʳ' : 'ᵉ'} ${MOTS.jour[surLeFleuve(z) ? 'fleuve' : 'mer']}`].filter(Boolean).join(separateur()), ...(semaine ? [MOTS.chacun] : [])] }),
       `<div class="au-pont" data-zone="fenetre.corps">${offerts.slice(0, places.length).map((b, k) => auPont(b, places[k], membres.filter((h) => tenuPar(h, base)?.id === b.id), d)).join('')}</div>`,
       cadre(colonneAuxPlaces('colonne-droite', semaine ? deLaSemaine() : ouverte ? deLaStation() : duNavire()), {
         fond: 'bois', tete: onglets(tetes.map((t, k) => [`onglet-${k + 1}`, t]), `onglet-${ouverte + 1}`, { place: (id) => aLaPlace('colonne-droite', id, 'onglets') }),
@@ -146,11 +148,26 @@ const COGUE = `<svg aria-hidden="true" class="cogue" viewBox="0 0 1280 720">
     <path d="M246 -86l90 -34 2 5-88 36z" fill="#07050a"/>
     <path d="M-250 -42h390" stroke="#3b2a1c" stroke-width="2" opacity=".8"/>
   </g></svg>`;
-/** Le navire vu de travers sur la mer du soir, sous les postes. */
-const decorDuBord = (d: DessinsDeLHote): string => `<div class="mer-du-bord">${calque(d.paysage(['ciel-soir', 'relief-mer', 'voile-coins']))}${COGUE}</div>`;
+const BARGE = `<svg aria-hidden="true" class="cogue" viewBox="0 0 1280 720">
+  <g transform="translate(602 560) scale(1.2)">
+    <path d="M-330 -40h640l-44 58h-552z" fill="#07050a"/><path d="M-344 -48h668v10h-668z" fill="#07050a"/>
+    <path d="M-250 -112h210v66h-210z" fill="#07050a"/><path d="M-264 -122h238v12h-238z" fill="#07050a"/>
+    <path d="M-222 -94h34v24h-34zM-162 -94h34v24h-34zM-102 -94h34v24h-34z" fill="#c9923c" opacity=".55"/>
+    <path d="M60 -48v-292" stroke="#07050a" stroke-width="9"/><path d="M-44 -306l208 -18" stroke="#07050a" stroke-width="6"/>
+    <path d="M-38 -302c60 12 136 6 196 -16 10 54 8 108 -8 160-54 20-128 24-184 10-14-50-14-104-4-154z" fill="#5a1a1a"/>
+    <path d="M-38 -302c60 12 136 6 196 -16 10 54 8 108 -8 160-54 20-128 24-184 10-14-50-14-104-4-154z" fill="url(#ombreVoileBarge)"/>
+    <defs><linearGradient id="ombreVoileBarge"><stop stop-color="#000" stop-opacity=".5"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>
+    <path d="M60 -336L300 -44M60 -336L-300 -44" stroke="#07050a" stroke-width="1.4" fill="none"/>
+    <path d="M150 -48v-26h34v26M196 -48v-34h40v34" fill="#07050a"/>
+    <path d="M-318 -40L-420 26" stroke="#07050a" stroke-width="6"/><path d="M-440 20l32 18-14 12-34 -16z" fill="#07050a"/>
+    <path d="M-330 -26h626" stroke="#3b2a1c" stroke-width="2" opacity=".8"/>
+  </g></svg>`;
+/** Le navire vu de travers sur la mer du soir, ou la barge entre ses rives, sous les postes. */
+const decorDuBord = (d: DessinsDeLHote, auFleuve: boolean): string =>
+  `<div class="mer-du-bord">${calque(d.paysage(['ciel-soir', auFleuve ? 'relief-fleuve' : 'relief-mer', 'voile-coins']))}${auFleuve ? BARGE : COGUE}</div>`;
 
 /** Le bord que tient le panneau `disposition` de l'hôte : la semaine en mer, ou les postes que la page ouvre (`postes`) ;
  *  vide pour tout autre. */
 export function bordDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string, avis: string, { postes = false, ...tenue }: TenueDuBord & { postes?: boolean } = {}): string {
-  return disposition === 'activitesEnMer' || postes ? bord(z, d, { ...tenue, avis, decor: decorDuBord(d) }) : '';
+  return disposition === 'activitesEnMer' || postes ? bord(z, d, { ...tenue, avis, decor: decorDuBord(d, surLeFleuve(z)) }) : '';
 }

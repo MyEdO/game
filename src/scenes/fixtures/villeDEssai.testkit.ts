@@ -11,7 +11,7 @@ export const M = 2;
 const repere = { origineDuReleve: { x: 0, z: 0 }, metresPerTile: M };
 /** Un point donné en mètres du relevé d'essai. */
 export const en = (x: number, y: number, z = 0) => ({ x: x / M, y: y / M, z });
-const PORTE = { type: 'porteCintree', z: 0.1, r: 0.6, naissance: 1.6, couleur: '#b9a898', teinte: '#68462e' } as const;
+const PORTE = { type: 'porteDeFacade', modele: 'cintree', z: 0.1, largeur: 1.2, hauteur: 2.2, couleur: '#b9a898', teinte: '#68462e' } as const;
 
 /** Une maison d'un étage, contour en mètres, une porte au milieu de chacun des murs `portes`. */
 export const maison = (id: string, [x0, y0, x1, y1]: number[], portes: number[] = []): Emprise => ({

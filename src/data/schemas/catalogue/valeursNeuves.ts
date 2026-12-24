@@ -12,12 +12,15 @@ import {
   classeSemee,
   contactSeme,
   croissanceSemee,
+  dieuSeme,
   factionSemee,
   objetSeme,
   regleSemee,
   sorteSemee,
   traitSeme,
   activiteSemee,
+  astreSeme,
+  groupeSeme,
 } from './semences';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
@@ -63,6 +66,17 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
+    case 'astreVisible': {
+      if (cond.kind === kind) return cond;
+      const id = astreSeme(cat);
+      return id === undefined ? undefined : { kind, astre: { id } };
+    }
+    case 'objetIdentifie': return { kind };
+    case 'respectDesExigences': {
+      if (cond.kind === kind) return cond;
+      const id = dieuSeme(cat);
+      return id === undefined ? undefined : { kind, dieu: { id }, jours: 1 };
+    }
     case 'interlocuteur': return cond.kind === kind ? cond : { kind, groupes: [] };
     case 'ecartAvecLInterlocuteur': return cond.kind === kind ? cond : { kind, ecart: 'echelon', op: '>=', value: 1 };
     case 'environnement': return cond.kind === kind ? cond : { kind, est: 'sauvage' };
@@ -150,6 +164,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       if (cond.kind === kind) return cond;
       const id = traitSeme(cat);
       return id === undefined ? undefined : { kind, trait: { id } };
+    }
+    case 'abattu': {
+      if (cond.kind === kind) return cond;
+      const id = groupeSeme(cat);
+      return id === undefined ? undefined : { kind, cible: { id } };
     }
     case 'faveurDue': return cond.kind === kind ? cond : { kind, niveaux: ['majeure'] };
     case 'gereUneEntreprise': return cond.kind === kind ? cond : { kind };

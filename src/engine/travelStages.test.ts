@@ -56,7 +56,7 @@ const meteoA = {
   maison: 'Témoin',
   seasons: [{ id: saisonId, label: 'Saison A', ...debut, die: { n: 1, sides: 6 }, entries: rangs }],
   physicalTestChars: ['force'],
-  conditions: [{ id: 'pluie', label: 'Bruine A', physicalTestMod: -4 }],
+  conditions: [{ id: 'pluie', label: 'Bruine A', icon: 'meteo/beau', physicalTestMod: -4 }],
   temperatures: [],
 } satisfies NonNullable<LivreDeTest['weather.json']>;
 const meteoB = {
@@ -67,7 +67,7 @@ const meteoB = {
     entries: [{ min: 1, max: 8, weather: { id: 'blizzard' } }],
   }],
   physicalTestChars: ['agilite'],
-  conditions: [{ id: 'pluie', label: 'Bruine B', physicalTestMod: -7 }],
+  conditions: [{ id: 'pluie', label: 'Bruine B', icon: 'meteo/beau', physicalTestMod: -7 }],
 } satisfies NonNullable<LivreDeTest['weather.json']>;
 const catA = catalogueDeTest({ 'weather.json': meteoA, 'reglesOptionnelles.json': regles, ...LIVRE_DES_PROFILS });
 const catB = catalogueDeTest({
@@ -256,12 +256,12 @@ const sousLesTemperatures = (() => {
     'weather.json': {
       ...meteoA,
       conditions: [
-        { id: 'pluie', label: 'Bruine de test', temperature: FRISQUET },
-        { id: 'neige', label: 'Neige de test', temperature: FRISQUET },
-        { id: 'pluie-diluvienne', label: 'Déluge de test', temperature: MORDANT },
-        { id: 'blizzard', label: 'Blizzard de test', temperature: MORDANT },
-        { id: 'sec', label: 'Sec de test', temperature: TIEDE },
-        { id: 'beau', label: 'Beau de test' },
+        { id: 'pluie', label: 'Bruine de test', icon: 'meteo/beau', temperature: FRISQUET },
+        { id: 'neige', label: 'Neige de test', icon: 'meteo/beau', temperature: FRISQUET },
+        { id: 'pluie-diluvienne', label: 'Déluge de test', icon: 'meteo/beau', temperature: MORDANT },
+        { id: 'blizzard', label: 'Blizzard de test', icon: 'meteo/beau', temperature: MORDANT },
+        { id: 'sec', label: 'Sec de test', icon: 'meteo/beau', temperature: TIEDE },
+        { id: 'beau', label: 'Beau de test', icon: 'meteo/beau' },
       ],
       temperatures: [
         { id: 'frisquet', label: 'Frisquet de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', source },

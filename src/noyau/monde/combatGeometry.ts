@@ -10,7 +10,18 @@ import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { croisement } from '../../geometry/contour';
 import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
-import { auContact, debordDuCorps, EN_DECA_M, footprintTiles, footprintN, occupiesTile, porteParLaScene, rayonDeLEntite, rayonDuCorps } from './footprint';
+import {
+  auContact,
+  debordDuCorps,
+  EN_DECA_M,
+  footprintTiles,
+  footprintN,
+  footprintsOverlap,
+  occupiesTile,
+  porteParLaScene,
+  rayonDeLEntite,
+  rayonDuCorps,
+} from './footprint';
 import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { inBattleId } from './combatants';
@@ -21,6 +32,7 @@ import type { Designe } from '../../engine/journal';
 import {
   barrierTilesFor,
 } from './zones';
+import { terrainsFermesA } from './passages';
 import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -99,6 +111,14 @@ export function casesTenues(combatants: readonly Combatant[], retenu: (c: Combat
   return s;
 }
 
+/** Deux corps posés au même niveau se chevauchent-ils : leurs empreintes, au déplacement libre leurs disques. LDB 15 l.12 */
+export function seChevauchent(scene: Scene, a: Combatant, b: Combatant, cat: Catalogue): boolean {
+  if (!a.pos || !b.pos || !memeNiveau(scene, a.pos, b.pos, cat)) return false;
+  if (scene.deplacement !== 'libre') return footprintsOverlap(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
+  const mpt = sceneMetresPerTile(scene);
+  return distanceEntre(echelleDe(scene), a.pos, b.pos) * mpt < rayonDuCorps(a, mpt, cat) + rayonDuCorps(b, mpt, cat) - EN_DECA_M;
+}
+
 /** Le camp de `active` à son contact (`auContact`), lui compris. LDB 15 l.12. */
 export function campAuContact(scene: Scene | null, battle: BattleState, active: Combatant): Combatant[] {
   return battle.combatants.filter((c) => campOf(c) === campOf(active) && (c.id === active.id || auContact(scene, active, c)));
@@ -116,6 +136,7 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
   const swim = requiredTerrains(mover);
+  const terrainsFermes = terrainsFermesA(mover, cat);
   // `traverse` : Grimpant (LDB 85 l.160-162) — omis si aucune capacité (byte-identique à l'ancien env).
   const traverse = climbTraverseFor(mover.traits);
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
@@ -125,6 +146,7 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   const rayonM = scene?.deplacement === 'libre' ? rayonDuCorps(mover, sceneMetresPerTile(scene), cat) : null;
   return {
     blocked: occupied(scene, battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
+    ...(terrainsFermes ? { terrainsFermes } : {}),
     ...(scene && rayonM !== null ? {
       corps: [...corpsDe(scene, barreA(mover, cat)), ...barrieres(rayonM)], corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),
       corpsEcartes: corpsDe(scene, (c) => c.id !== mover.id && !barreA(mover, cat)(c) && !traverseSansArret(mover, cat)(c)), rayonM,

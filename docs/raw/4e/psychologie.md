@@ -19,6 +19,7 @@
   - [Camaraderie](#camaraderie)
   - [Phobie](#phobie)
   - [Trauma](#trauma)
+  - [Yenlui](#yenlui)
 - [Traits de créature psychologiques](#traits-de-créature-psychologiques)
   - [Animosité (Cible) — créature](#animosité-cible--créature)
   - [Belliqueux](#belliqueux)
@@ -367,6 +368,52 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 
 **Voir aussi** : `src/data/traumatisme.md` (`traumatisme.md` pour les Blessures Critiques)
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologietrauma)
+
+---
+
+### Yenlui
+
+Équilibre spirituel des elfes entre l'ombre et la lumière (règle optionnelle `yenlui`, aux deux éditions). Trois états : Sombre, Équilibré, Clair.
+
+> « Yenlui is tracked as a Psychology Trait. If an Elf behaves with moderation or balances the light and dark sides of their nature, there is no need to note Yenlui. » — `HEPG 16 l.13`
+
+> « The GM may decide that Yenlui is altered as the result of a dramatic act. They may also review an Elf 's general behaviour at the end of each month or at the commencement of any downtime period and adjust Yenlui accordingly. » — `HEPG 16 l.15`
+
+**Ce qui déplace l'état** (`HEPG 16 l.17-26`) :
+
+| Vers le Sombre | Vers le Clair |
+|---|---|
+| Acte de cruauté | Acte de bonté exceptionnelle |
+| Excès de plaisirs | S'abstenir des plaisirs |
+| Gain d'un Point de Corruption | Méditation profonde avec un éclat de pierre gardienne, ou au sanctuaire d'un dieu Cadai |
+
+**Effets, en DR, selon l'âge** (`HEPG 16 l.42-46`, `l.56-64`, `l.66-74`) ; l'état Équilibré ne change rien. Le modificateur d'Incantation et celui des autres Tests sont deux colonnes : le second ne touche pas l'Incantation.
+
+| État | Âge | Incantation | Autres Tests |
+|---|---|---|---|
+| Sombre | jusqu'à 350 ans | Haute Magie −2 | Endurance et Force Mentale −1 |
+| Sombre | plus de 350 ans | Haute Magie −3 | Endurance et Force Mentale −2 ; Sociabilité −1 |
+| Sombre | plus de 870 ans | Haute Magie −4 | Endurance, Force Mentale et Sociabilité −3 ; Agilité, Dextérité et Intelligence −2 |
+| Clair | jusqu'à 350 ans | Magie noire −2 | Endurance et Initiative −1 |
+| Clair | plus de 350 ans | Magie noire −3 | Endurance et Initiative −2 ; Sociabilité −1 |
+| Clair | plus de 870 ans | Magie noire −4 | Endurance, Initiative et Sociabilité −3 ; Capacité de Combat, Capacité de Tir et Force −2 |
+
+**Éclat de pierre gardienne** (700 CO, Enc 0, Rare, `HEPG 09 l.174`) :
+
+> « A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — `HEPG 09 l.188`
+
+**Jeu sans meneur** (valeurs maison, `src/data/jauges.json`) : chaque conduite se note et toutes jouent ensemble, d'un pas chacune, à la fin du mois ou à l'ouverture de l'interlude. Le joueur choisit l'excès, l'abstinence et la méditation comme des Activités ; une scène note la cruauté, la bonté et le sanctuaire. « Dark Magic » couvre le Dhar, la Nécromancie et la Démonologie.
+
+**Voir aussi** : l'Activité que doit un elfe hors de cette règle, [`../5e/activites.md`](../5e/activites.md#duties--responsibilities--burdens-of-power-elves-and-yenlui)
+
+**Sources RAW** :
+- `HEPG 16 l.5-9` — origine et sens
+- `HEPG 16 l.11-26` — suivi et facteurs
+- `HEPG 16 l.28-46` — états et effets
+- `HEPG 16 l.48-52` — interprétation, sans règle
+- `HEPG 16 l.54-74` — elfes âgés
+
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologieyenlui)
 
 ---
 

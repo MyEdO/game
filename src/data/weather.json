@@ -377,6 +377,155 @@
         "page": 202,
         "note": "Lustria 83 l.27-36"
       }
+    },
+    {
+      "id": "tunnels-ungdrin-ankor",
+      "label": "Tunnels de l’Ungdrin Ankor",
+      "lieu": {
+        "id": "ungdrin-ankor"
+      },
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "entries": [
+        {
+          "min": 1,
+          "max": 2,
+          "weather": {
+            "id": "tunnel-patrouille"
+          }
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "weather": {
+            "id": "tunnel-entretenu"
+          }
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "weather": {
+            "id": "tunnel-deserte"
+          }
+        },
+        {
+          "min": 7,
+          "max": 8,
+          "weather": {
+            "id": "tunnel-delabre"
+          }
+        },
+        {
+          "min": 9,
+          "max": null,
+          "weather": {
+            "id": "tunnel-occupe"
+          }
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 53,
+        "note": "LSS 35 l.17-23"
+      }
+    },
+    {
+      "id": "tunnels-frontiere-naine",
+      "label": "Tunnels de la frontière naine",
+      "lieu": {
+        "id": "frontiere-naine"
+      },
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "entries": [
+        {
+          "min": 1,
+          "max": 1,
+          "weather": {
+            "id": "tunnel-patrouille"
+          }
+        },
+        {
+          "min": 2,
+          "max": 3,
+          "weather": {
+            "id": "tunnel-entretenu"
+          }
+        },
+        {
+          "min": 4,
+          "max": 5,
+          "weather": {
+            "id": "tunnel-deserte"
+          }
+        },
+        {
+          "min": 6,
+          "max": 7,
+          "weather": {
+            "id": "tunnel-delabre"
+          }
+        },
+        {
+          "min": 8,
+          "max": null,
+          "weather": {
+            "id": "tunnel-occupe"
+          }
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 53,
+        "note": "LSS 35 l.17-23"
+      }
+    },
+    {
+      "id": "terriers-redoutes",
+      "label": "Terriers redoutés",
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "entries": [
+        {
+          "min": 1,
+          "max": 1,
+          "weather": {
+            "id": "tunnel-entretenu"
+          }
+        },
+        {
+          "min": 2,
+          "max": 4,
+          "weather": {
+            "id": "tunnel-deserte"
+          }
+        },
+        {
+          "min": 5,
+          "max": 7,
+          "weather": {
+            "id": "tunnel-delabre"
+          }
+        },
+        {
+          "min": 8,
+          "max": null,
+          "weather": {
+            "id": "tunnel-occupe"
+          }
+        }
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 53,
+        "note": "LSS 35 l.17-23"
+      }
     }
   ],
   "physicalTestChars": [
@@ -395,7 +544,8 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
         "note": "EDOC 8 — Météo, « Temps sec » l.52-59 (aucun effet de combat/mouvement ; -10 Approvisionnement porté par l'Activité)."
-      }
+      },
+      "icon": "meteo/sec"
     },
     {
       "id": "beau",
@@ -404,11 +554,26 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
         "note": "EDOC 8 — Météo, « Beau temps » l.52-59 (aucun effet)."
-      }
+      },
+      "icon": "meteo/beau"
     },
     {
       "id": "pluie",
       "label": "Pluie",
+      "visibiliteM": 25,
+      "attaque": {
+        "id": "tir-sous-la-pluie"
+      },
+      "temperature": {
+        "id": "intemperies"
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 33,
+        "note": "EDOC 8 « Pluie » l.76"
+      },
+      "icon": "meteo/pluie",
+      "couche": "meteo-pluie",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "ch": "08",
@@ -422,37 +587,11 @@
             "sum": "10ecda8d2db4de44"
           }
         ]
-      },
-      "visibiliteM": 25,
-      "attaque": {
-        "id": "tir-sous-la-pluie"
-      },
-      "temperature": {
-        "id": "intemperies"
-      },
-      "source": {
-        "book": "ennemi-dans-l-ombre-compagnon",
-        "page": 33,
-        "note": "EDOC 8 « Pluie » l.76"
       }
     },
     {
       "id": "pluie-diluvienne",
       "label": "Pluie diluvienne",
-      "descRef": {
-        "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "08",
-        "parts": [
-          {
-            "kind": "blocs",
-            "sec": "pluie-diluvienne",
-            "secOcc": 1,
-            "b0": 0,
-            "b1": 0,
-            "sum": "cebb56c5b8446a44"
-          }
-        ]
-      },
       "visibiliteM": 5,
       "physicalTestMod": -10,
       "powderUseless": true,
@@ -468,11 +607,76 @@
         "page": 33,
         "note": "EDOC 8 « Pluie diluvienne » l.82"
       },
+      "icon": "meteo/pluie-diluvienne",
+      "couche": "meteo-pluie-diluvienne",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "08",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "pluie-diluvienne",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "cebb56c5b8446a44"
+          }
+        ]
+      },
       "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec."
     },
     {
       "id": "neige",
       "label": "Neige",
+      "visibiliteM": 45,
+      "movementWalkOnly": true,
+      "temperature": {
+        "id": "intemperies"
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 33,
+        "note": "EDOC 8 « Neige » l.86"
+      },
+      "epreuve": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible",
+          "chacun": "pourSoi",
+          "stake": {
+            "key": {
+              "dataset": "meteo",
+              "kind": "neige"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "enjeu": "Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*.",
+      "icon": "meteo/neige",
+      "couche": "meteo-neige",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "ch": "08",
@@ -486,26 +690,64 @@
             "sum": "b6b27165890bd0b2"
           }
         ]
-      },
-      "visibiliteM": 45,
-      "movementWalkOnly": true,
-      "resistanceTest": {
-        "difficulty": "accessible",
-        "onFail": "extenue",
-        "enjeu": "Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*."
-      },
-      "temperature": {
-        "id": "intemperies"
-      },
-      "source": {
-        "book": "ennemi-dans-l-ombre-compagnon",
-        "page": 33,
-        "note": "EDOC 8 « Neige » l.86"
       }
     },
     {
       "id": "blizzard",
       "label": "Blizzard",
+      "visibiliteM": 5,
+      "movementWalkOnly": true,
+      "rangedUseless": true,
+      "temperature": {
+        "id": "intemperies-violentes"
+      },
+      "attaque": {
+        "id": "climat-extreme"
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 34,
+        "note": "EDOC 8 « Blizzard » l.127"
+      },
+      "epreuve": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire",
+          "chacun": "pourSoi",
+          "stake": {
+            "key": {
+              "dataset": "meteo",
+              "kind": "blizzard"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "enjeu": "Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*",
+      "icon": "meteo/blizzard",
+      "couche": "meteo-blizzard",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "ch": "08",
@@ -519,25 +761,6 @@
             "sum": "c67a1172c7a1ffbf"
           }
         ]
-      },
-      "visibiliteM": 5,
-      "movementWalkOnly": true,
-      "rangedUseless": true,
-      "resistanceTest": {
-        "difficulty": "intermediaire",
-        "onFail": "extenue",
-        "enjeu": "Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*"
-      },
-      "temperature": {
-        "id": "intemperies-violentes"
-      },
-      "attaque": {
-        "id": "climat-extreme"
-      },
-      "source": {
-        "book": "ennemi-dans-l-ombre-compagnon",
-        "page": 34,
-        "note": "EDOC 8 « Blizzard » l.127"
       },
       "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable."
     },
@@ -565,7 +788,8 @@
         "book": "lustria",
         "page": 202,
         "note": "Lustria 83 l.40"
-      }
+      },
+      "icon": "meteo/beau"
     },
     {
       "id": "temps-clement",
@@ -588,7 +812,8 @@
         "book": "lustria",
         "page": 203,
         "note": "Lustria 83 l.44"
-      }
+      },
+      "icon": "meteo/beau"
     },
     {
       "id": "vapeurs-persistantes",
@@ -620,7 +845,8 @@
         "page": 203,
         "note": "Lustria 83 l.48"
       },
-      "maison": "Les « early hours of the day » (Lustria 83 l.48) vont de 5 h à 9 h. Une Étape sous ces vapeurs joue sa Rencontre et ses autres périls dans la brume, à toute heure. Valeurs maison révisables."
+      "maison": "Les « early hours of the day » (Lustria 83 l.48) vont de 5 h à 9 h. Une Étape sous ces vapeurs joue sa Rencontre et ses autres périls dans la brume, à toute heure. Valeurs maison révisables.",
+      "icon": "meteo/brume"
     },
     {
       "id": "averses",
@@ -650,7 +876,9 @@
         "book": "lustria",
         "page": 203,
         "note": "Lustria 83 l.52"
-      }
+      },
+      "icon": "meteo/pluie",
+      "couche": "meteo-pluie"
     },
     {
       "id": "pluie-torrentielle",
@@ -772,7 +1000,9 @@
         "page": 203,
         "note": "Lustria 83 l.56"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec."
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
+      "icon": "meteo/pluie-diluvienne",
+      "couche": "meteo-pluie-diluvienne"
     },
     {
       "id": "tempete-tropicale",
@@ -941,7 +1171,314 @@
         "page": 203,
         "note": "Lustria 83 l.60"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec."
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
+      "icon": "meteo/pluie-diluvienne",
+      "couche": "meteo-pluie-diluvienne"
+    },
+    {
+      "id": "tunnel-patrouille",
+      "label": "Tunnel patrouillé",
+      "icon": "objet/bouclier",
+      "descRef": {
+        "book": "lords-of-stone-and-steel",
+        "ch": "35",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "patrolled",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 2,
+            "sum": "90a3a42101f7e4aa"
+          }
+        ]
+      },
+      "rencontresTirees": 2,
+      "maison": "LSS 35 l.33 laisse au MJ la rencontre d’une patrouille, son troc et son péage : elle n’est pas jouée.",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 54,
+        "note": "LSS 35 l.31-41"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 0
+      }
+    },
+    {
+      "id": "tunnel-entretenu",
+      "label": "Tunnel entretenu",
+      "icon": "feu/flamme",
+      "descRef": {
+        "book": "lords-of-stone-and-steel",
+        "ch": "35",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "maintained",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "be5d9f95d3b1ef60"
+          }
+        ]
+      },
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 54,
+        "note": "LSS 35 l.43-49"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 0
+      }
+    },
+    {
+      "id": "tunnel-deserte",
+      "label": "Tunnel déserté",
+      "icon": "son/coupe",
+      "descRef": {
+        "book": "lords-of-stone-and-steel",
+        "ch": "35",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "deserted",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 1,
+            "sum": "f8af85a64e441493"
+          }
+        ]
+      },
+      "passive": [
+        {
+          "op": "testMod",
+          "amount": 1,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "ouie"
+        },
+        {
+          "op": "testMod",
+          "amount": -1,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "calme"
+            }
+          ]
+        }
+      ],
+      "activitesFermees": [
+        "recuperer-sous-terre"
+      ],
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 54,
+        "note": "LSS 35 l.51-59"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 10
+      }
+    },
+    {
+      "id": "tunnel-delabre",
+      "label": "Tunnel délabré",
+      "icon": "journal/chute",
+      "descRef": {
+        "book": "lords-of-stone-and-steel",
+        "ch": "35",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "crumbling",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 1,
+            "sum": "268cf3903cc127d7"
+          }
+        ]
+      },
+      "activitesFermees": [
+        "recuperer-sous-terre"
+      ],
+      "epreuve": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire",
+          "chacun": "pourSoi",
+          "stake": {
+            "key": {
+              "dataset": "voyage",
+              "kind": "etape-tunnel-delabre",
+              "entryId": "tunnel-delabre",
+              "entryCategory": "weatherConditions"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "choix",
+          "invite": "S’épuiser plutôt qu’ébranler le tunnel ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "perilDuLieu",
+                  "acte": "traversee",
+                  "plus": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 54,
+        "note": "LSS 35 l.61-69"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 20
+      }
+    },
+    {
+      "id": "tunnel-occupe",
+      "label": "Tunnel occupé",
+      "icon": "scenario/embuscade",
+      "descRef": {
+        "book": "lords-of-stone-and-steel",
+        "ch": "35",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "occupied",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 3,
+            "sum": "1c419de7aa4e80f6"
+          }
+        ]
+      },
+      "activitesFermees": [
+        "recuperer-sous-terre"
+      ],
+      "epreuve": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "discretion",
+            "spec": "souterrains"
+          },
+          "difficulty": "accessible",
+          "chacun": "compter",
+          "stake": {
+            "key": {
+              "dataset": "voyage",
+              "kind": "etape-tunnel-occupe",
+              "entryId": "tunnel-occupe",
+              "entryCategory": "weatherConditions"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "poursuiteDeRoute",
+                "distance": 2,
+                "perSL": {
+                  "every": 1,
+                  "amount": 1
+                },
+                "competence": {
+                  "id": "athletisme"
+                },
+                "poursuivants": {
+                  "id": "gobelin",
+                  "nombre": 3
+                },
+                "rattrape": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 8,
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "min": 1,
+                        "localisationAuHasard": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "maison": "LSS 35 l.73 nomme plusieurs occupants sans les compter : trois gobelins donnent la chasse. Les rattrapés tombent dans l’embuscade de la route si elle en a une ; sinon chacun d’eux reçoit 8 Dégâts en fuyant, comme au Danger tapi (LSS 37 l.15). Valeurs maison révisables.",
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 54,
+        "note": "LSS 35 l.71-83"
+      },
+      "integrite": {
+        "regle": {
+          "id": "souterrain"
+        },
+        "score": 10
+      }
     }
   ],
   "temperatures": [

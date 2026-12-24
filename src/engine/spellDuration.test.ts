@@ -8,6 +8,8 @@ describe('spellRangeFormat — affichage DÉRIVÉ de la Durée', () => {
     [{ kind: 'rounds', value: { bonusOf: 'force-mentale' } }, '(Bonus de Force Mentale) Rounds'],
     [{ kind: 'clock', value: 1, unit: 'hours' }, '1 heure'],
     [{ kind: 'clock', value: { charOf: 'force-mentale' }, unit: 'minutes' }, '(Force Mentale) minutes'],
+    [{ kind: 'clock', value: 1, de: { n: 1, sides: 10 }, unit: 'hours' }, '1d10 heures'],
+    [{ kind: 'clock', value: { charOf: 'force-mentale' }, de: { n: 1, sides: 10 }, unit: 'minutes' }, '(Force Mentale) × 1d10 minutes'],
     [{ kind: 'untilDawn' }, "Jusqu'au lever du soleil"],
   ];
   for (const [d, prose] of ds) it(JSON.stringify(d), () => expect(formatSpellDuration(d)).toBe(prose));

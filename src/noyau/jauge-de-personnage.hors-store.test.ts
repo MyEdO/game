@@ -11,13 +11,12 @@ import { conditionSchema, mecaniqueDe, OP_DEFS, REGIMES_DE_SCENE } from '../data
 import { conditionLockCtx } from '../engine/actorView';
 import { createHero } from '../engine/character';
 import { dayIndex, fromDate, MINUTES_PER_DAY } from '../engine/clock';
-import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, charDRBonusOf, skillDRBonus } from '../engine/ops';
 import { testValue } from '../engine/skills';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
@@ -78,14 +77,14 @@ beforeEach(() => {
 
 it('un palier franchi pèse sur les Tests du héros visé, au nom du palier ; quitté, il ne pèse plus', () => {
   const charme = { skill: { id: 'charme' } };
-  const lire = () => [testValue(heros(), charme), testValue(heros(), { skill: { id: 'athletisme' } }), skillDRBonus(heros(), { id: 'charme' }), charDRBonusOf(heros(), 'force')];
+  const lire = () => [testValue(heros(), charme), testValue(heros(), { skill: { id: 'athletisme' } }), skillDRBonus(heros(), { id: 'charme' }), sommeDesModificateursDR(charDRBonusOf(heros(), 'force', catalogueDuProcessus()))];
   const avant = lire();
   jouer(glisser(HUMEUR, 'ombre'));
   expect(heros().jauges).toEqual({ [HUMEUR]: { score: -1 } });
   expect(banc.getState().party[1].jauges).toBeUndefined();
   expect(lire()).toEqual([avant[0] - 20, avant[1] - 10, avant[2] - 1, avant[3] - 2]);
   expect(faitsDe(banc.getState().journal)).toEqual([expect.objectContaining({ genre: 'jauge', cible: heros().id, valeur: -1, total: -1, bande: { id: 'sombre', nom: 'Sombre' } })]);
-  expect(ficheDuPorteur(banc.getState(), heros().id)!.jauges).toEqual([{ id: HUMEUR, libelle: 'Humeur du banc', score: -1, palier: 'Sombre' }]);
+  expect(ficheDuPorteur(banc.getState(), heros().id)!.jauges).toEqual([{ id: HUMEUR, libelle: 'Humeur du banc', score: -1, palier: 'Sombre', effets: paliers[0].passive }]);
   const etat = banc.getState();
   const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: heros().id } }, null, []);
   expect(zones['fiche.porteur'][0].elements.find((e) => e.id === `jauge/${HUMEUR}`)).toMatchObject({ type: 'puce', libelle: 'Humeur du banc', valeur: '-1', detail: 'Sombre' });
@@ -114,7 +113,7 @@ it('à cadence, un facteur se note et se tire à l’échéance du mois', () => 
 
 it('à cadence, une op jouée sans horloge laisse la période s’ouvrir au premier entretien', () => {
   const debut = aLaDate(10);
-  applyOps(heros(), [glisser(LUNE, 'ombre') as never], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null });
+  applyOps(heros(), [glisser(LUNE, 'ombre') as never], { idNeuf: idsDeTest, auteurId: null });
   expect(heros().jauges![LUNE]).toEqual({ score: 0, notes: ['ombre'] });
   passer(1);
   expect(heros().jauges![LUNE]).toEqual({ score: 0, depuis: minuitApres(debut), notes: ['ombre'] });

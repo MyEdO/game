@@ -6,6 +6,7 @@ import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
 import { idDe, ref } from '../grammaire/ref';
 import { SANS_CONVALESCENCE } from '../grammaire/sousListes';
+import { graviteDeFractureSchema } from '../grammaire/valeurs';
 import { estObjet } from '../../../lib/objet.mjs';
 
 /** LDB 18 l.247/251/273/277/281 */
@@ -42,7 +43,7 @@ const doc = document(
     ops: passifsDe().optional(),
     effetCrb: effetCrbSchema.optional(),
     kind: z.enum(['dechirure', 'fracture']).optional(),
-    severity: z.enum(['mineur', 'majeur']).optional(),
+    severity: graviteDeFractureSchema.optional(),
     prosthesis: z.array(protheseSchema).optional(),
     cumul: cumulSchema.optional(),
     needsSurgery: z.boolean().optional(),

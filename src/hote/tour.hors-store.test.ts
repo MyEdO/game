@@ -226,7 +226,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
 describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan § 3.13)', () => {
   /** La graine où la compagnie vaincue sur la route reste en état de combattre au lieu d'où elle venait : mesurée, la
    *  première de 1 à 40. */
-  const GRAINE_DE_LA_ROUTE = 1;
+  const GRAINE_DE_LA_ROUTE = 2;
   it('deux compagnies de l’IA qui se croisent sur la route se battent au combat de cette route, sa scène et sa rencontre, et l’issue désigne la route (MyEdO/game#6082)', () => {
     const [X, Y] = ['x', 'y'].map((id) => lieuDeTest(`chemin-${id}`));
     const carteDuChemin: WorldMap = {
@@ -455,7 +455,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect(joueur.affaire(null), 'aucune avant le tour').toBeNull();
       joueur.tourSuivant(null);
       const r = joueur.affaire(null);
-      if (!r || 'coup' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
+      if (!r || 'sansJoueur' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
       expect(etat().tourDeCampagne!.numero, 'le tour attend l’issue').toBe(numero);
       expect(() => joueur.tourSuivant(null)).toThrow(t('refus.tourRevele'));
       const { issue } = jouerLeCombat(r.derivee, r.recus);
@@ -478,6 +478,18 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect(o.partie.rendreLaRencontre(tue).issue).toBe('appliquee');
       const morts = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'mort' ? [e.fait] : []));
       expect(morts.map((f) => [f.compagnie.id, f.heros.id]), 'le meneur, du groupe').toEqual([[groupe, 'meneur']]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('les adversaires abattus à la rencontre du groupe entrent aux abattus du monde, dont le combat est lu puis oublié', () => {
+    const { o } = partieDuGroupe();
+    try {
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      const rapport = rapportDeLaRencontre(o.partie.etat(), 'victoire');
+      expect(o.partie.rendreLaRencontre({ ...rapport, abattus: ['g1'], combatsRapportes: [[{ id: 'g1', groupes: [] }]] }).issue).toBe('appliquee');
+      expect([o.partie.etat().abattus, o.partie.etat().combatsRapportes]).toEqual([['g1'], []]);
     } finally {
       o.partie.fermer();
     }

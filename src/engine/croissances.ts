@@ -8,6 +8,7 @@
 import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ApportDuNiveau, MarqueDeSorte, NiveauDEtablissement, SourceDeRevenu } from '../data/schemas/grammaire/etablissement';
+import { conscienceDe } from './gages';
 import { statusMeets } from './social';
 import type { Status } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
@@ -17,26 +18,29 @@ import type { GameOp } from './ops';
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
  *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), ses marques et ses membres.
  *  Lustria 87 l.127 ; DSLF 060 ; DSLF 061 */
-export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques' | 'membres'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
+export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques' | 'membres' | 'ordre'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
 
 /** Ce que la partie seule écrit d'un établissement de sa carte (`PlaceService`), jamais le document d'auteur : ses
  *  `marques`, que ses Événements ont posées ; `dernierCout`, le dernier coût payé pour le bâtir ou le développer, en sous
  *  de cuivre ; `membres`, les héros qui lui doivent un quota sans le tenir ; `recels`, ce que son receleur a écoulé dans le
  *  mois pour chacun des siens ; `exploitation`, ce que son exploitation a noté depuis son dernier règlement ; `tiragesDus`,
- *  les Événements échus qu'il reste à tirer (`evenementDInterlude.tousLes`). DSLF 060 ; DSLF 061 l.11 ; DSLF 066 l.31-35 ;
- *  Salzenmund 65 l.74-95 */
+ *  les Événements échus qu'il reste à tirer (`evenementDInterlude.tousLes`) ; `ordre`, ses gens mis au travail jusqu'à la
+ *  clôture de l'interlude (op `mettreAuTravail`). DSLF 060 ; DSLF 061 l.11 ; DSLF 066 l.31-35 ; Salzenmund 65 l.74-95 ;
+ *  AA 09 l.467 */
 export interface EtatDeLEtablissement {
   readonly marques?: readonly MarquePosee[]; readonly dernierCout?: number; readonly membres?: readonly Membre[]; readonly recels?: readonly Recel[];
-  readonly exploitation?: readonly CompteDExploitation[]; readonly tiragesDus?: number;
+  readonly exploitation?: readonly CompteDExploitation[]; readonly tiragesDus?: number; readonly ordre?: true;
 }
 
-/** Ce qu'a noté la ligne `ligne` de la marque `marque` (`LigneDExploitation`) sous la part du profit `part` : ses `unites`, et
+/** Ce qu'a noté la ligne `ligne` de la marque `marque` (`LigneDExploitation`) sous la part du profit `part` : ses `unites`,
+ *  leur taux `pct` en centièmes, et
  *  leur montant tiré, en sous de cuivre, une fois le dé tombé. Salzenmund 65 l.74-90 */
-export interface CompteDExploitation { readonly marque: string; readonly ligne: string; readonly part?: number; readonly unites: number; readonly brass?: number }
+export interface CompteDExploitation { readonly marque: string; readonly ligne: string; readonly part?: number; readonly pct?: number; readonly unites: number; readonly brass?: number }
 
 /** Une marque posée sur un établissement (`EtatDeLEtablissement.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
- *  n'agit pas. DSLF 060 */
-export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true }
+ *  n'agit pas, et la rangée de Conscience professionnelle qu'ont tirée les gens d'un poste ; ceux d'un même poste se comptent
+ *  à part sous chacune, et absents (`attente`). DSLF 060 ; AA 09 l.450-471 */
+export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true; conscience?: string }
 
 /** Un héros membre d'un établissement (`EtatDeLEtablissement.membres`), `quota` : le rang du mois jusqu'où son quota est
  *  payé (`rangDuMois`). DSLF 061 l.11 */
@@ -53,6 +57,10 @@ export const marqueDeLaSorte = (sorte: string, id: string, cat: Catalogue): Marq
 /** Les marques de l'établissement `s` qui agissent. DSLF 060 */
 export const marquesActives = (s: Pick<EtablissementCompte, 'marques'>): readonly MarquePosee[] => (s.marques ?? []).filter((m) => !m.attente);
 
+/** L'établissement `s` a-t-il des gens à l'un de ses postes (`MarqueDeSorte.poste`) ? PUR. ADE3 06 l.42 */
+export const aDesGens = (s: Pick<EtablissementCompte, 'kind' | 'marques'>, cat: Catalogue): boolean =>
+  (s.marques ?? []).some((m) => marqueDeLaSorte(s.kind.id, m.id, cat)?.poste);
+
 /** Les places de l'établissement `s` aux avantages du niveau `niveau` : celles du dernier niveau atteint qui en ouvre, et
  *  celles de chaque unité de ses marques agissantes (`places`) ; `undefined` : aucun niveau n'en compte. PUR. Salzenmund 65 l.57-66 */
 function placesDeLEtablissement(s: Pick<EtablissementCompte, 'kind' | 'marques'>, niveau: number, cat: Catalogue): number | undefined {
@@ -60,19 +68,36 @@ function placesDeLEtablissement(s: Pick<EtablissementCompte, 'kind' | 'marques'>
   return places === undefined ? undefined : marquesActives(s).reduce((n, m) => n + (marqueDeLaSorte(s.kind.id, m.id, cat)?.places ?? 0) * (m.compte ?? 1), places);
 }
 
-/** Le compte de chaque marque agissante de l'établissement `s`, 1 sans compte ; celles qui occupent une place (`occupe`) s'en
- *  partagent les siennes dans l'ordre où elles y sont posées, le surnombre sans place. `libres` : les places restantes,
- *  `undefined` sans places comptées. PUR. Salzenmund 65 l.57-72 */
-export function effectifsEnPlace(s: Pick<EtablissementCompte, 'kind' | 'marques' | 'niveau'>, cat: Catalogue): { comptes: ReadonlyMap<string, number>; libres: number | undefined } {
+/** Le compte de la marque `id` parmi les `marques`, 1 sans compte, sous toutes les Consciences professionnelles. PUR. */
+export const compteDeLaMarque = (marques: readonly MarquePosee[], id: string): number => marques.reduce((n, m) => (m.id === id ? n + (m.compte ?? 1) : n), 0);
+
+/** Un des postes agissants de l'établissement `s` garde-t-il à l'œuvre les gens du poste `poste` (`tient`) ? PUR. Salzenmund 65 l.77 */
+export const tenuALOeuvre = (s: Pick<EtablissementCompte, 'kind' | 'marques'>, poste: string, cat: Catalogue): boolean =>
+  marquesActives(s).some((m) => marqueDeLaSorte(s.kind.id, m.id, cat)?.poste?.tient?.includes(poste));
+
+/** Les unités de la marque `m` de l'établissement `s` sont-elles à l'œuvre : celles d'un poste que leur Conscience
+ *  professionnelle rend oisifs ne le sont que tenues (`tenuALOeuvre`), sur ordre si elle en attend un (`ordre`), sinon sous
+ *  l'œil du patron (`presence` au lieu, ou une marque du poste). PUR. AA 09 l.467-471 ; Salzenmund 65 l.77 */
+export function estALOeuvre(s: Pick<EtablissementCompte, 'kind' | 'marques' | 'ordre'>, m: MarquePosee, cat: Catalogue, presence = false): boolean {
+  const bacle = conscienceDe(m.conscience, cat)?.bacle;
+  if (!bacle || tenuALOeuvre(s, m.id, cat)) return true;
+  if (bacle.ordre) return s.ordre === true;
+  const sous = marqueDeLaSorte(s.kind.id, m.id, cat)?.poste?.presence;
+  return presence || marquesActives(s).some((x) => sous?.includes(x.id));
+}
+
+/** Les marques agissantes de l'établissement `s`, chacune à son compte, 1 sans compte ; celles qui occupent une place
+ *  (`occupe`) s'en partagent les siennes dans l'ordre où elles y sont posées, le surnombre sans place. `libres` : les places
+ *  restantes, `undefined` sans places comptées. PUR. Salzenmund 65 l.57-72 */
+export function effectifsEnPlace(s: Pick<EtablissementCompte, 'kind' | 'marques' | 'niveau'>, cat: Catalogue): { enPlace: readonly (MarquePosee & { compte: number })[]; libres: number | undefined } {
   let libres = placesDeLEtablissement(s, niveauSousLesMarques(s, s.niveau ?? 0, cat), cat);
-  const comptes = new Map<string, number>();
-  for (const m of marquesActives(s)) {
+  const enPlace = marquesActives(s).map((m) => {
     const compte = m.compte ?? 1;
     const placee = libres !== undefined && marqueDeLaSorte(s.kind.id, m.id, cat)?.occupe ? Math.min(compte, libres) : undefined;
     if (libres !== undefined && placee !== undefined) libres -= placee;
-    comptes.set(m.id, placee ?? compte);
-  }
-  return { comptes, libres };
+    return { ...m, compte: placee ?? compte };
+  });
+  return { enPlace, libres };
 }
 
 /** Le niveau `niveau` de l'établissement `s` sous l'écart de ses marques agissantes : celles de tout son niveau, ou celles
@@ -134,6 +159,11 @@ export function etablissementsBatis<E extends EtablissementCompte>(place: { read
   return (place.services ?? []).filter((s) => sortes.includes(s.kind.id)
     && (entreeDe('lieuxServices', s.kind.id, cat)?.niveaux === undefined || (s.niveau ?? 0) >= 1));
 }
+
+/** Les gens que le niveau `niveau` d'une sorte aux `niveaux` emploie en tout, par poste, pour `investisseurs` investisseurs :
+ *  ceux que déclare le plus haut niveau atteint qui en déclare (`personnel`). PUR. ADE3 06 l.42 ; ADE3 11 l.21 */
+export const gensDuNiveau = (niveaux: readonly NiveauDEtablissement[], niveau: number, investisseurs: number): ReadonlyMap<string, number> =>
+  new Map((niveaux.slice(0, niveau).flatMap((n) => (n.personnel ? [n.personnel] : [])).slice(-1)[0] ?? []).map((p) => [p.id, p.nombre * (p.parInvestisseur ? investisseurs : 1)]));
 
 /** L'apport `cle` du niveau atteint `niveau` d'une sorte aux `niveaux` : celui que fixe le plus haut niveau atteint qui en
  *  déclare un (`apporte`) ; `undefined` sans. SEULE lecture d'un apport de niveau qui ÉCRASE celui des niveaux inférieurs ;

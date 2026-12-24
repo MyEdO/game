@@ -18,6 +18,7 @@ import {
 } from '../../../src/noyau';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { t } from '../../../src/i18n';
+import { nombreDHommes } from '../../../src/engine/effectifs';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { contenu, partie } from '../skeggi';
@@ -42,7 +43,12 @@ const monde = ({ data: { compagnies, tenants, tourDeCampagne, gameTime, faitsDuT
 describe('la partie de Skeggi et Pahuax sur sa carte', () => {
   it('s’ouvre sur la carte du paquet, sous le cœur 5e, pour un héros, le groupe à la Playa ; chaque compagnie de départ est posée à son lieu, ralliée à sa faction, les homonymes numérotées', () => {
     const s = o.partie.etat();
-    expect(s.worldMap).toEqual(paquetDuJeu(contenu.campagnes[0]).worldMap);
+    const { places: duPaquet, ...carte } = paquetDuJeu(contenu.campagnes[0]).worldMap!;
+    const sansHommes = ({ effectif: _, ...lieu }: (typeof duPaquet)[number]) => lieu;
+    expect({ ...s.worldMap, places: s.worldMap!.places.map(sansHommes) }).toEqual({ ...carte, places: duPaquet.map(sansHommes) });
+    const deSesCompagnies = (lieu: string) => s.compagnies.filter((c) => c.position?.lieu === lieu).flatMap((c) => c.reserve).filter((m) => m.homme).length;
+    expect(s.worldMap!.places.map((p) => [p.id, nombreDHommes(p.effectif) + deSesCompagnies(p.id)]), 'les hommes d’une compagnie de départ viennent de son lieu (MyEdO/game#7672)')
+      .toEqual(duPaquet.map((p) => [p.id, nombreDHommes(p.effectif)]));
     expect(sauver(o).coeur).toBe('5e');
     expect(s.tailleDuGroupe).toBe(1);
     expect(positionDuGroupe(s), 'le groupe au départ de la carte (MyEdO/game#7148)').toEqual({ lieu: idDeLieuSchema.parse('playa') });

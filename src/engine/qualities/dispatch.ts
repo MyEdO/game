@@ -17,15 +17,18 @@ import type { QualityDef } from './types';
 import type { QualityCapabilities } from '../../data/schemas/defs/qualities';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
 import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
 import { garanti } from '../../lib/garanti';
 import { refKey } from '../careerSlots';
+import { groupMatch } from '../groups';
 import { avecLArgument, flowFromEffects, spellEffectOps, type ArgumentDInstance } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
+type GriefDeQualite = NonNullable<QualityData['grief']>;
 type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
 
 /** Tout porteur de qualités (Weapon ou ItemInstance) — seul `qualities` est requis ; `weaponGroup`/
@@ -36,7 +39,9 @@ type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
  *  VDM 05 *Défaut*) — retirées APRÈS la fusion de famille ; `passive` : ops passives conférées par cette
  *  même altération, lues au MÊME point que le `passive` d'un Atout de registre (`weaponPassiveOps`). */
 export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: string | null; subType?: string | null; noFamilyQualities?: boolean;
-  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[];
+  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[]; visiereOuverte?: true;
+  /** La magie de l'objet dort (`ItemInstance.magieEndormie`) : ses Qualités propres d'objet magique n'agissent pas. */
+  magieEndormie?: string
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
   type?: string; kind?: string };
 
@@ -77,16 +82,63 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
   return [...resolveQualities(w, cat).flatMap((r) => r.passive), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
 }
 
-/** Qualités présentes sur l'objet, propres, de famille et conférées (`confere`), chacune une fois par argument (`refKey`) sauf
+/** Les Qualités propres de `w` qui agissent : toutes, hors celles d'objet magique quand sa magie dort. ADE II 04 l.159-172 */
+const propresEveillees = (w: QualityCarrier, cat: Catalogue): QualityInstance[] =>
+  w.magieEndormie === undefined ? w.qualities ?? [] : (w.qualities ?? []).filter((q) => !entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique);
+
+/** La magie de la fiche de l'objet `it` dort-elle : un artefact du catalogue, sa magie endormie ? ADE II 04 l.25-36, l.159-172 */
+export const magieDeFicheEndormie = (it: Pick<ItemInstance, 'artefact' | 'magieEndormie'>): boolean =>
+  it.artefact !== undefined && it.magieEndormie !== undefined;
+
+/** La Particularité qui endort la magie de l'objet `it`, si le groupe la connaît. */
+export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie'>): { id: string } | null =>
+  (it.magieEndormie === undefined || it.identified === false ? null : { id: it.magieEndormie });
+
+/** Les griefs que valent à son porteur les Qualités de l'objet `it`, sa magie endormie comprise : aucun de celles qu'une
+ *  Qualité `sauf` de l'objet délie. ADE II 04 l.160, l.361, l.363 */
+export const griefsDeLObjet = (it: Pick<ItemInstance, 'qualities'>, cat: Catalogue): GriefDeQualite[] =>
+  it.qualities.flatMap((q) => {
+    const grief = entreeDe('qualities', q.id, cat)?.grief;
+    return grief && !grief.sauf?.some((s) => it.qualities.some((autre) => autre.id === s)) ? [grief] : [];
+  });
+
+/** Les ops passives que la fiche de l'objet `it` donne à son porteur ; aucune d'un artefact dont la magie dort. */
+export const passifsDeLaFiche = (it: Pick<ItemInstance, 'artefact' | 'magieEndormie' | 'passive'>): readonly OpPassive[] =>
+  (magieDeFicheEndormie(it) ? [] : it.passive ?? []);
+
+/** Les Qualités de l'arme `w` et celles qui dorment en l'objet `source` dont elle se projette : ce qu'elle est. */
+export const qualitesDeLArmeEtDeSonObjet = (w: QualityCarrier, source: QualityCarrier | undefined, cat: Catalogue): ResolvedQuality[] => {
+  if (source?.magieEndormie === undefined) return resolveQualities(w, cat);
+  const eveillees = new Set(propresEveillees(source, cat));
+  return resolveQualities({ ...w, qualities: [...w.qualities, ...source.qualities.filter((q) => !eveillees.has(q))] }, cat);
+};
+
+/** L'objet `it` tel que l'arme qu'il devient le lit : sans la magie qui y dort, ses Qualités d'objet magique et, pour un
+ *  artefact, les effets d'arme de sa fiche. ADE II 04 l.159-172, l.214 */
+export function sansMagieEndormie<T extends Pick<ItemInstance, 'artefact' | 'magieEndormie' | 'onHitEffects' | 'passifDArme' | 'qualities'>>(it: T, cat: Catalogue): T {
+  if (it.magieEndormie === undefined) return it;
+  return { ...it, qualities: propresEveillees(it, cat), ...(magieDeFicheEndormie(it) ? { onHitEffects: undefined, passifDArme: undefined } : {}) };
+}
+
+/** Les Qualités que l'objet `w` A, que sa magie dorme ou non : ce qu'il est, là où `resolveQualities` dit ce qui agit. */
+export const qualitesDeLObjet = (w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] =>
+  resolveQualities(w?.magieEndormie === undefined ? w : { ...w, magieEndormie: undefined }, cat);
+
+/** Qualités qui agissent sur l'objet, propres, de famille, gagnées visière ouverte et conférées (`confere`), chacune une fois par argument (`refKey`) sauf
  *  `repetable`, avec sa définition du catalogue si elle existe, dépliées selon l'objet (`selonLObjet`). LDB 60 l.26 ;
- *  LDB 62 l.302, l.323 ; ADE II 04 l.216, l.224, l.343, l.365 */
+ *  LDB 62 l.302, l.323 ; ADE3 25 l.34 ; ADE II 04 l.216, l.224, l.343, l.365 */
 export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (!w) return [];
-  const own = w.qualities ?? [];
+  const own = propresEveillees(w, cat);
   const propres = new Set(own.map((q) => refKey(q.id, q.arg)));
   const groupe = groupeDeLArme(w, cat);
   const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupe, cat)?.qualities ?? []);
   const merged = [...own, ...familyQualities.filter((q) => !propres.has(refKey(q.id, q.arg))).map(qualityInstance)];
+  if (!merged.length) return [];
+  if (w.visiereOuverte) {
+    const gagnees = merged.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.visiere?.qualites ?? []);
+    merged.push(...gagnees.filter((id) => !merged.some((q) => q.id === id)).map((id) => qualityInstance({ id })));
+  }
   // VDM 05 ; ZI 13 l.224, l.240
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;
@@ -125,7 +177,7 @@ function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Cata
 export function qualiteRefusee(w: QualityCarrier, id: string, cat: Catalogue): boolean {
   const { groupesExclus = [], exclut = [] } = entreeDe('qualities', id, cat) ?? {};
   const groupe = groupeDeLArme(w, cat);
-  return groupesExclus.some((g) => g === groupe) || (exclut.length > 0 && resolveQualities(w, cat).some((r) => exclut.some((e) => e === r.id)));
+  return groupesExclus.some((g) => g === groupe) || (exclut.length > 0 && qualitesDeLObjet(w, cat).some((r) => exclut.some((e) => e === r.id)));
 }
 
 /** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère.
@@ -141,7 +193,7 @@ export function capacitesDeLObjet(w: QualityCarrier, cat: Catalogue): QualityIns
 export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Catalogue): boolean {
   const capacites = entreeDe('qualities', q.id, cat)?.capabilities;
   if (qualiteRefusee(w, q.id, cat)) return true;
-  if (!capacites?.repetable && resolveQualities(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return true;
+  if (!capacites?.repetable && qualitesDeLObjet(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return true;
   if (!capacites?.objetMagique) return false;
   const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
   return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax;
@@ -245,17 +297,30 @@ export function isUnbreakable(w: QualityCarrier | undefined, cat: Catalogue = ca
   return resolveQualities(w, cat).some((r) => r.caps?.unbreakable);
 }
 
-/** Les lignes de DR d'un Test raté utilisant l'objet `w` (LDB 60 l.22, l.58) : chaque passif `weaponRollMod` de phase
- *  `testRate` des sources de `weaponPassiveOps`, nommé par sa qualité, sinon par l'objet ; aucune si le Test est réussi. */
-export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
-  if (success || !w) return [];
+/** Les lignes de DR des passifs `weaponRollMod` que `retient` garde parmi les sources de `weaponPassiveOps` de l'objet `w`,
+ *  chacune nommée par sa qualité, sinon par l'objet. */
+function lignesDeDRDeLObjet(w: ObjetALignes, retient: (op: Extract<GameOp, { op: 'weaponRollMod' }>) => boolean, cat: Catalogue): LigneDeDR[] {
   const ligne = (op: GameOp, label: string, ref: LigneDeDR['ref']): LigneDeDR[] =>
-    (op.op === 'weaponRollMod' && op.phase === 'testRate' && op.drMod ? [{ label, famille: 'jet', dr: op.drMod, ref }] : []);
+    (op.op === 'weaponRollMod' && op.drMod && retient(op) ? [{ label, famille: 'jet', dr: op.drMod, ref }] : []);
   const objet = w.trappingId ? { category: 'trappings', id: w.trappingId } : undefined;
   return [
     ...resolveQualities(w, cat).flatMap((r) => r.passive.flatMap((op) => ligne(op, r.def.key, { category: 'qualities', id: r.id }))),
     ...[...(w.passive ?? []), ...(w.passifDArme ?? [])].flatMap((op) => ligne(op, w.label, objet)),
   ];
+}
+
+/** Les lignes de DR d'un Test raté utilisant l'objet `w` (LDB 60 l.22, l.58) : ses passifs de phase `testRate` ; aucune si
+ *  le Test est réussi. */
+export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  return success || !w ? [] : lignesDeDRDeLObjet(w, (op) => op.phase === 'testRate', cat);
+}
+
+/** Les lignes de DR de tout Test fait avec l'objet `w` : ses passifs de phase `toutTest` dont la `presence` se vérifie devant les
+ *  `presents`, les Groupes de chaque autre personne présente. ADE II 04 l.168 */
+export function lignesDuTestALObjet(w: ObjetALignes | undefined, presents: () => readonly (readonly string[])[], cat: Catalogue): LigneDeDR[] {
+  if (!w) return [];
+  const seulHors = (hors: readonly string[]) => presents().every((groupes) => hors.some((g) => groupMatch(g, groupes, cat)));
+  return lignesDeDRDeLObjet(w, (op) => op.phase === 'toutTest' && (!op.presence || seulHors(op.presence.hors) === op.presence.seul), cat);
 }
 
 /** Ajustement de DR d'un Test utilisant l'objet : la somme de `lignesDuTestRateALObjet`. */
@@ -343,6 +408,11 @@ export function qualiteACapacite(
   const qualite = resolveQualities(w, cat).find((x) => x.caps?.[cap]);
   return qualite && { qualite, indice: qualite.indice ?? 1 };
 }
+
+/** Ce que les Qualités de l'arme `w` ajoutent au jet du Tableau des Critiques de la Blessure critique qu'elle inflige à
+ *  `lieu` (`severiteDesCritiques`). ADE II 04 l.147 */
+export const severiteDesCritiquesDe = (w: QualityCarrier | undefined, lieu: HitLocation, cat: Catalogue): number =>
+  resolveQualities(w, cat).reduce((n, { caps }) => n + (caps?.severiteDesCritiques?.localisations.includes(critTableKeyFor(lieu)) ? caps.severiteDesCritiques.valeur : 0), 0);
 
 /** Indice de Protectrice de `w` contre `attaque`, majorations comprises (`protectriceMajoree`), 0 si la qualité `cap` est
  *  absente. LDB 62 l.296 ; CRB 087 l.32-40 ; ADE II 04 l.393-394 */

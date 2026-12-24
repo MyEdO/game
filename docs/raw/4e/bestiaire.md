@@ -32,6 +32,7 @@
 - Trait de créature : Créature marine (MDG) — `MDG 16 l.15-19`
 - Trait Redoutable — variante de formulation (MDG, clause Avantage de groupe AA) — `MDG 16 l.9-13`
 - [Traits de créature de *L'Empire en Ruine* (EER, EERC)](#traits-de-créature-de-lempire-en-ruine-eer-eerc) — `EER 103 l.141-145`, `EERC 078 l.29`, `EERC 079 l.21`, `EERC 080 l.25-27`
+- [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
 
 ---
 
@@ -314,7 +315,7 @@ La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une C
 
 Le cœur 5e porte la même règle sans la clause d'adaptation : [`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire) ; ses profils d'espèce : [`../5e/bestiaire.md`](../5e/bestiaire.md).
 
-La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.108`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.110` ; `LDB 05 l.339` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 05 l.341`). Sous `creation-5e`, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : base plus 2d10 (#5216).
+La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.108`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.110` ; `LDB 05 l.339` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 05 l.341`). Au cœur 5e, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : un profil varié au hasard et une base d'espèce suivent toujours −10 + 2d10 (#5216, #5883).
 
 Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.108` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
 
@@ -559,6 +560,50 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 **Voir aussi** : [Index des Traits de créature](#index-des-traits-de-créature).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairetraits-de-creature-de-l-empire-en-ruine-eer-eerc)
+
+## Gabarits de morts-vivants et du Chaos (TNP, WBM)
+
+**Source RAW** : `TNP 06 l.7-19`, `TNP 07 l.7`, `TNP 08 l.7`, `TNP 12 l.5-7`, `TNP 13 l.5-17`, `TNP 14 l.5-15`, `TNP 23 l.25-33`, `WBM 10 l.19`, `WBM 13 l.5`, `WBM 14 l.5`
+
+Un gabarit ajoute ses modificateurs de Caractéristiques, Traits, Compétences et Talents à un profil de base. Ces deux livres sont en VO et fournissent la donnée ([`sources.md`](../sources.md)).
+
+**Profils de base** :
+
+> « The following template can be applied to either the Zombie or Skeleton Characteristics. » — `TNP 06 l.7`
+
+- Seigneur liche et Liche maître des cadavres : Caractéristiques de base du Zombie, sans le Trait *Fabriqué* (`TNP 07 l.7`, `TNP 08 l.7`).
+- Morts de fosse commune : la CT est réduite à 0 (`TNP 06 l.19`).
+
+**Montures mortes-vivantes** :
+
+> « The following templates can be applied to any creature that might normally have the *Trained (Mount)* Trait, whose Size Trait is *Large* or smaller. Where a Characteristic reads '-1/2,' that Trait is halved with the final value rounded down. Where it reads '-All,' that Characteristic can no longer be used. » — `TNP 12 l.7`
+
+- Compétences supplémentaires du cavalier : Chevaucher (Monture putréfiée) +20 ou Chevaucher (Monture squelettique) +20 pour un Squelette, un Zombie, un Revenant ou une Liche ; Chevaucher (Charrette à cadavres) +20 pour une Liche ou un Nécromancien (`TNP 12 l.5`).
+- Trait *Vol* : perdu par la Monture squelettique (`TNP 13 l.5`), réduit de moitié pour la Monture putréfiée (`TNP 14 l.5`).
+- Intelligence, Force Mentale et Sociabilité ramenées à 0 (`TNP 13 l.17`, `TNP 14 l.15`).
+
+**Charrette à cadavres**, *Vigor Mortis* et *Balefire Brazier* :
+
+> « Any Undead within 8 of the Corpse Cart are no longer subject to the *Unstable* rule. The Corpse Cart itself continues to be subject to this, reflecting the dangerous nature of the magic it holds. » — `TNP 23 l.25`
+
+> « In addition, any attempt to cast a spell from the Lore of Necromancy within 8 of the Corpse Cart is made at +20. These effects end should the Corpse Cart be destroyed. » — `TNP 23 l.27`
+
+> « These warpstone torches burn with witchlight, consuming the winds of magic and forcing all Lore (Magic) checks made within 8 of them to suffer a -20 penalty. » — `TNP 23 l.31`
+
+Le brasero remplace le bonus de la charrette aux Sorts de Nécromancie (`TNP 23 l.33`).
+
+**Guerriers et sorciers du Chaos** :
+
+- Réprouvé du Chaos : extrémités armées, équivalentes à un coup-de-poing (`WBM 10 l.19`).
+- Domaines d'un Sorcier du Chaos : Feu, Mort, Métal ou Ombre ; avec la Marque d'un dieu, le Domaine de Tzeentch, de Slaanesh ou de Nurgle (`WBM 13 l.5`).
+
+> « Chaos Sorcerers suffer from the effects of wearing armour like other spellcasters. However, many of them are gifted with suits of Chaos Armour by their patron gods, and Chaos Armour does not inhibit spellcasting. » — `WBM 14 l.5`
+
+Les profils et les exemples nommés sont au [catalogue](catalogue-creatures.md).
+
+**Voir aussi** : [Créez le vôtre — PNJ de carrière (EDO)](#créez-le-vôtre--pnj-de-carrière-edo) ; [Index des Traits de créature](#index-des-traits-de-créature).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-de-morts-vivants-et-du-chaos-tnp-wbm)
 
 ## Bilan de fidélité
 

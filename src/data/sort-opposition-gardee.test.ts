@@ -9,7 +9,7 @@ const sortGarde = (garde: unknown) => ({
   id: 'sort-oppose-garde-de-test', type: 'spells', label: 'Sort de test', family: 'arcane', ecole: 'Magie des Arcanes',
   subType: null, cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
-  opposed: { kind: 'resist', characteristic: 'force-mentale', garde },
+  opposed: { characteristic: 'force-mentale', garde },
 });
 
 describe('schéma — `opposed.garde` est une Condition', () => {

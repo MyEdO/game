@@ -82,12 +82,12 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeFormula({ charOf: 'endurance' }, CAT)).toBe('la Endurance');
     expect(humanizeFormula({ dice: { n: 1, sides: 10, plus: 2 } }, CAT)).toBe('1d10+2');
     expect(humanizeFormula(5, CAT)).toBe('5');
-    // AA 07 l.113, LDB 18 l.88
+    // AA 07 l.113, LDB 18 l.110
     expect(humanizeFormula({ minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } }, CAT))
       .toBe('1d10 + le Bonus d’Endurance × -1 (minimum de 1)');
   });
 
-  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.88)', () => {
+  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.110)', () => {
     const DUREE: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
     expect(humanizeOp({ op: 'maxWeaponHands', hands: 1, durationRounds: DUREE } as GameOp, CAT))
       .toBe('ne peut manier que des armes à 1 main pendant 1d10 + le Bonus d’Endurance × -1 (minimum de 1) Rounds');
@@ -108,6 +108,18 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40 } as GameOp, CAT)).toBe('subit −40 en Intelligence');
   });
 
+  it('humanizeOp : le cran de Difficulté dit son sens, sa Compétence et son nombre (ADE II 04 l.160)', () => {
+    const cat = catalogueDeTest({ 'skills.json': [{ id: 'discretion', type: 'skills', label: 'Discrétion', characteristic: 'agilite', acces: 'base', source }] });
+    const dire = (op: object) => humanizeOp({ op: 'testMod', unite: 'cran', ...op } as GameOp, cat);
+    expect(dire({ amount: -1, skills: [{ id: 'discretion' }] })).toBe('subit 1 cran de Difficulté de plus aux Tests de Discrétion');
+    expect(dire({ amount: 2 })).toBe('gagne 2 crans de Difficulté de moins aux Tests');
+  });
+  it('humanizeOp : le Test fait avec l’objet dit son DR et les présences qu’il lit (ADE II 04 l.168)', () => {
+    const cat = catalogueDeTest({ 'groups.json': [{ id: 'animaux', type: 'groups', label: 'Animaux' }] });
+    const dire = (seul: boolean) => humanizeOp({ op: 'weaponRollMod', phase: 'toutTest', drMod: -1, presence: { seul, hors: ['animaux'] } } as GameOp, cat);
+    expect(dire(true)).toBe('−1 DR à ses Tests faits avec l’objet quand il est seul (hors Animaux)');
+    expect(dire(false)).toBe("−1 DR à ses Tests faits avec l’objet quand d'autres personnes sont présentes (hors Animaux)");
+  });
   it('humanizeOp : État en libellé italique, jamais l’id', () => {
     const op: GameOp = { op: 'condition', id: { id: 'en-flammes' } };
     expect(humanizeOp(op, CAT)).toBe("gagne l'État *En flammes*");
@@ -133,7 +145,7 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
     const dit = humanizeOp(AMENDE, cat);
     expect(dit).toContain('perd');
     expect(dit).toContain('12');
-    expect(dit).toContain('sou(s) de cuivre');
+    expect(dit).toContain('sous de cuivre');
     expect(dit).toContain('règle « Mendier : amende des gardes locaux »');
     expect(dit, 'un id brut a fui à l’écran').not.toContain('mendier-amende-sous');
     expect(dit, 'le signe se DIT, il ne s’imprime pas').not.toContain('× -1');
@@ -144,7 +156,7 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
     expect(humanizeOp(AMENDE, cat)).toContain('30');
     const credit: GameOp = { op: 'money', montant: { brass: { rule: 'mendier-amende-sous' } } };
     expect(humanizeOp(credit, cat)).toBe(
-      'gagne 30 sou(s) de cuivre dans sa bourse (règle « Mendier : amende des gardes locaux »)',
+      'gagne 30 sous de cuivre dans sa bourse (règle « Mendier : amende des gardes locaux »)',
     );
   });
 
@@ -242,6 +254,23 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'charDRBonus', characteristic: 'agilite', bonus: 2 })).toBe('gagne +2 DR aux Tests d’Agilité');
     expect(dit({ op: 'statusMod', amount: -1, pourLaProchaineAventure: 'pendant' })).toBe('perd 1 Standing pour la prochaine aventure');
     expect(dit({ op: 'statusMod', amount: -1, durationDays: 30 })).toBe('perd 1 Standing pendant 30 jours');
+    expect(dit({ op: 'attrMod', attr: 'wounds', mod: -1 })).toBe('perd 1 Blessure (maximum)');
+    expect(dit({ op: 'attrMod', attr: 'wounds', mod: 2 })).toBe('gagne +2 Blessures (maximum)');
+    expect(dit({ op: 'attrMod', attr: 'fortune', mod: -1, pourLaProchaineAventure: 'pendant' })).toMatch(/^perd 1 Chance \(maximum\)/);
+    expect(dit({ op: 'attrMod', attr: 'wounds', mod: { times: { of: { bonusOf: 'endurance' }, factor: -1 } } })).toBe('perd le Bonus d’Endurance Blessures (maximum)');
+    expect(dit({ op: 'sbBonus', amount: -1 })).toBe('perd 1 au Bonus de Force');
+    expect(dit({ op: 'corruption', amount: -1 })).toBe('perd 1 point de Corruption');
+  });
+
+  it('un compte s’accorde au singulier, au pluriel et à la formule', () => {
+    expect([1, 2, -1, -2].map((amount) => dit({ op: 'gainResource', resource: 'fate', amount }))).toEqual([
+      'gagne 1 point de Destin', 'gagne 2 points de Destin', 'perd 1 point de Destin', 'perd 2 points de Destin',
+    ]);
+    expect(dit({ op: 'wounds', amount: 1, ignoreAP: false })).toBe('subit 1 Blessure');
+    expect(dit({ op: 'wounds', amount: { bonusOf: 'endurance' }, ignoreAP: false })).toBe('subit le Bonus d’Endurance Blessures');
+    expect(dit({ op: 'money', montant: { brass: 1 } })).toBe('gagne 1 sc dans sa bourse');
+    expect(dit({ op: 'mandat', vivant: { brass: 1 } } as GameOp)).toBe('est recherché, vivant, contre une prime de 1 sc');
+    expect(dit({ op: 'etapes', n: -1 })).toBe('−1 Étape au trajet, au minimum 1');
   });
 
   // AA 08 l.236
@@ -264,6 +293,14 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(opRow(op, undefined, CAT_DES_OPS)).toMatchObject({ t: 'ref', category: 'skills', id: 'calme', badge: '+2 DR (terrains : Forêt ou Prairie)' });
   });
 
+  it('testMod : le contexte du Test, ses Domaines, et le contexte excepté', () => {
+    const cat = catalogueDeTest({ 'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', desc: '', source }, { id: 'ombres', type: 'domains', label: 'Ombres', desc: '', source }] });
+    const portee = (champs: object) => humanizeOp({ op: 'testMod', amount: -1, unite: 'dr', ...champs } as GameOp, cat).replace(/^.*?aux Tests/, 'aux Tests');
+    expect(portee({ contexte: 'incantation', domains: ['feu', 'ombres'] })).toBe('aux Tests pour incanter un Sort (Feu ou Ombres)');
+    expect(portee({ contexte: 'incantation' })).toBe('aux Tests pour incanter un Sort');
+    expect(portee({ saufContexte: 'incantation' })).toBe('aux Tests, sauf pour incanter un Sort');
+  });
+
   it('un compte s’accorde, jamais le pluriel-code « (s) »', () => {
     expect(dit({ op: 'ignoreStatePenalties', count: 1 })).toBe('ignore les pénalités de son pire État');
     expect(dit({ op: 'ignoreStatePenalties', count: 2 })).toBe('ignore les pénalités de ses 2 pires États');
@@ -276,6 +313,14 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 })).toBe('voit ses Talents Béni, Invocation suspendus pendant 3 jours');
     expect(dit({ op: 'aura', rangeChar: 'force-mentale', affects: 'allies', passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura de rayon égal à son Bonus de Force Mentale en mètres sur les alliés : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 4 mètres à la ronde sur son maître : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 8, affects: 'chacun', sourceUnique: true, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 8 mètres à la ronde sur chacun, lui compris, une seule fois quel que soit le nombre de sources : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 1, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 1 mètre à la ronde sur les autres : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 8, groupes: ['mort-vivant'], passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 8 mètres à la ronde sur les autres (Groupes : mort-vivant) : gagne +10 aux Tests');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');

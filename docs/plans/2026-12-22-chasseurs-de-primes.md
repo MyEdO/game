@@ -102,4 +102,4 @@ ceux du Guet. La prime à toucher suit déjà `position`. À Ubersreik, une comp
 - P7. Termes favorables : délit Mineur ou Modéré, ou aucun ; à ce même seuil, qui ne se rend pas fuit, au-delà il se bat. Le livre dit
   « minor » et « likely execution » (DSLF 104 l.17-19) ; la frontière est maison.
 - P8. Les déserteurs de Skeggi valent la rangée 3 du livre, 5 couronnes, vivants seulement : l'expédition veut ses hommes.
-- P9. Le dernier héros vivant du groupe n'est jamais pris (J5 de MyEdO/game#7420) : la chasse continue, aucune prime n'est due.
+- P9. Le dernier héros vivant du groupe n'est jamais pris (J5 de MyEdO/game#7420) : la chasse continue, aucune prime n'est due. Amendé le 2026-12-23 (MyEdO/game#7658) : là où un tour de campagne mène la partie, un chasseur le livre à la justice ; dû à une compagnie qui paie, il reste intouchable.

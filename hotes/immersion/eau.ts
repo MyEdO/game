@@ -1,4 +1,17 @@
-import { Box3, Frustum, MathUtils, Matrix4, PlaneGeometry, ShaderMaterial, UnsignedByteType, type FogExp2, type Vector3, type WebGLRenderer } from 'three';
+import {
+  Box3,
+  Frustum,
+  MathUtils,
+  Matrix4,
+  ShaderMaterial,
+  Shape,
+  ShapeGeometry,
+  UnsignedByteType,
+  Vector2,
+  type FogExp2,
+  type Vector3,
+  type WebGLRenderer,
+} from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import type { Scene } from '../../src/noyau/index';
 import type { Atmosphere } from './atmosphere';
@@ -7,6 +20,15 @@ import { CHAMP } from './matieres';
 /** Le plan d'eau que sert le relevé (`eau.json`), en mètres du relevé. */
 export interface EauDuReleve { plan: { centre: [number, number, number]; dimensions: [number, number] } }
 export interface EauDuPanorama extends EauDuReleve { fleuve: NonNullable<Scene['fleuve']> }
+
+/** Le retrait (m) des rives sous le quai, qui couvre le pied de ses murs. */
+const SOUS_LE_QUAI_M = 1;
+
+/** Le tour du lit entre ses deux rives, élargi sous le quai de chacune, au plan du miroir centré en (`ox`, `oz`) : le nord vers le haut. */
+const contourDuFleuve = (fleuve: EauDuPanorama['fleuve'], [ox, , oz]: EauDuReleve['plan']['centre']): Vector2[] => [
+  ...fleuve.map(({ x, nord }) => new Vector2(x - ox, oz - nord + SOUS_LE_QUAI_M)),
+  ...fleuve.map(({ x, sud }) => new Vector2(x - ox, oz - sud - SOUS_LE_QUAI_M)).reverse(),
+];
 
 /** `teufel` (optics.js), projeté dans le repère du miroir de three. */
 const RIDES = `
@@ -57,7 +79,7 @@ const RIDES = `
   }`;
 
 export function miroirDuPanorama(rendu: WebGLRenderer, { plan, fleuve }: EauDuPanorama, atmosphere: Atmosphere, brume: FogExp2, direction: Vector3, origine: { x: number; z: number }) {
-  const miroir = new Reflector(new PlaneGeometry(...plan.dimensions), {
+  const miroir = new Reflector(new ShapeGeometry(new Shape(contourDuFleuve(fleuve, plan.centre))), {
     textureWidth: 768, textureHeight: 432, multisample: 0,
     shader: {
       name: 'Rides',

@@ -20,7 +20,7 @@ import {
 import { COLONIE, RELAIS_DU_COMPTOIR } from '../cote';
 import { garanti } from '../../../src/lib/garanti';
 import { cycle } from '../cycle';
-import { pilote, premierePartie } from '../pilote.testkit';
+import { immobilises, pilote, premierePartie } from '../pilote.testkit';
 import { ouvrir, ouvrirLInterlude } from '../partie';
 import { jouerLeCombat } from '../../../src/hote/combat';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
@@ -55,7 +55,7 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
     expect(vue.gaspille).toEqual({ gold: 30, silver: 0, brass: 0 });
     expect(cycle(o).aide).toContain(formatMoney(vue.gaspille!));
     expect(cycle(o).aide).toContain('Planquer');
-    const { geste } = vue.heros.find((h) => h.depot.max >= 240)!.depot;
+    const { geste } = vue.heros.find((h) => h.depot!.max >= 240)!.depot!;
     agir({ type: geste.verbe, args: [...geste.args, 'planque', 240] });
     const montant = interludeEnVue(o.partie.etat())!.gaspille!;
     expect(montant).toEqual({ gold: 29, silver: 0, brass: 0 });
@@ -93,16 +93,6 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
     expect(cycle(o).commandes).toEqual([]);
   } finally { o.partie.fermer(); }
 }, 60_000);
-
-/** Le départ aux Terres des cendres, d'un groupe déjà épuisé, s'arrête en route, un héros hors d'état de marcher. */
-function immobilises(o: PartieDeLHote): boolean {
-  const { passer, choisir, agir } = pilote(o);
-  passer();
-  agir(o.partie.jouerLeFlowDeScene({ label: 'Veillée', flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 3 }] }]) }));
-  choisir('terres-des-cendres');
-  passer();
-  return cycle(o).objectif === 'Groupe immobilisé';
-}
 
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
   const { o } = premierePartie(immobilises);

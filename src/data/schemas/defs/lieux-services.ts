@@ -55,8 +55,8 @@ const doc = document(
     /** Les Activités dont le héros qui tient un établissement de cette sorte doit prendre l'une à chaque interlude, dans sa
      *  ville ; sans elle, l'établissement perd un niveau à la clôture (`entretiensManques`). DSLF 058 l.7 ; DSLF 099 l.45-51 */
     entretien: refs('activity', { min: 1 }).optional(),
-    /** Les états durables qu'un Événement pose sur un établissement de cette sorte (op `marquer`, `EtatDeLEtablissement.marques`).
-     *  DSLF 060 */
+    /** Les états durables et les gens (`MarqueDeSorte.poste`) qu'un établissement de cette sorte porte (op `marquer`,
+     *  `EtatDeLEtablissement.marques`). DSLF 060 ; ADE3 06 l.42 */
     marques: marquesSchema.optional(),
     /** La table que son héros tire à chaque interlude pour un établissement de cette sorte, après son propre Événement
      *  (`noyau/interludeFlow.ts`). DSLF 060 l.5 */
@@ -97,7 +97,7 @@ const doc = document(
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
     bienDeHeros: { label: 'Bien d’un héros', hint: 'Le héros qui bâtit un établissement de cette sorte le tient et le développe par son Activité' },
     entretien: { label: 'Entretien', hint: 'Les Activités dont son héros prend l’une à chaque interlude, sans quoi l’établissement perd un niveau' },
-    marques: { label: 'Marques', hint: 'Les états durables que ses Événements posent sur un établissement de cette sorte' },
+    marques: { label: 'Marques', hint: 'Les états durables et les gens que porte un établissement de cette sorte, le premier poste celui d’une recrue sans poste nommé' },
     evenementDInterlude: { label: 'Événement d’interlude', hint: 'La table que son héros tire pour lui à chaque interlude' },
     quotaParNiveau: { label: 'Quota par niveau', hint: 'Ce que son membre lui doit chaque mois, en pièces de son Échelon, par niveau de l’établissement' },
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },

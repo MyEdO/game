@@ -98,12 +98,13 @@
               ],
               "ajouts": [
                 {
-                  "type": "porteCintree",
+                  "type": "porteDeFacade",
+                  "modele": "cintree",
                   "cote": 2,
                   "x": 0.8,
                   "z": 0.1,
-                  "r": 0.45,
-                  "naissance": 1.4,
+                  "largeur": 0.9,
+                  "hauteur": 1.85,
                   "couleur": "#8a7d6c",
                   "teinte": "#5a4030"
                 },
@@ -322,12 +323,13 @@
           ],
           "ajouts": [
             {
-              "type": "porteCintree",
+              "type": "porteDeFacade",
+              "modele": "cintree",
               "cote": 2,
               "x": 0.8,
               "z": 0.1,
-              "r": 0.45,
-              "naissance": 1.4,
+              "largeur": 0.9,
+              "hauteur": 1.85,
               "couleur": "#8a7d6c",
               "teinte": "#5a4030"
             },
@@ -533,12 +535,13 @@
           ],
           "ajouts": [
             {
-              "type": "porteCintree",
+              "type": "porteDeFacade",
+              "modele": "cintree",
               "cote": 0,
               "x": -1.2,
               "z": 0.1,
-              "r": 0.5,
-              "naissance": 1.45,
+              "largeur": 1,
+              "hauteur": 1.95,
               "couleur": "#8a7d6c",
               "teinte": "#5a4030"
             },
@@ -738,12 +741,13 @@
           ],
           "ajouts": [
             {
-              "type": "porteCintree",
+              "type": "porteDeFacade",
+              "modele": "cintree",
               "cote": 2,
               "x": -1,
               "z": 0.1,
-              "r": 0.5,
-              "naissance": 1.45,
+              "largeur": 1,
+              "hauteur": 1.95,
               "couleur": "#8a7d6c",
               "teinte": "#5a4030"
             },
@@ -796,12 +800,13 @@
               "volets": true
             },
             {
-              "type": "porteCintree",
+              "type": "porteDeFacade",
+              "modele": "cintree",
               "cote": 1,
               "x": 0.9,
               "z": 0.1,
-              "r": 0.4,
-              "naissance": 1.4,
+              "largeur": 0.8,
+              "hauteur": 1.8,
               "couleur": "#8a7d6c",
               "teinte": "#5a4030"
             },
@@ -980,12 +985,13 @@
           ],
           "ajouts": [
             {
-              "type": "porteCintree",
+              "type": "porteDeFacade",
+              "modele": "cintree",
               "cote": 1,
               "x": 0,
               "z": 0.1,
-              "r": 0.78,
-              "naissance": 1.75,
+              "largeur": 1.56,
+              "hauteur": 2.53,
               "couleur": "#b9a898",
               "teinte": "#68462e"
             }

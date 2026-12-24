@@ -21,10 +21,9 @@ import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE }
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
-import { ajusterLaScene } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
-import { esc, jauge, plaque } from '../kit/kit';
-import { glose } from '../kit/textes';
+import { esc, plaque } from '../kit/kit';
+import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
 import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, rencontresDuPlan, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { redigerLEntree } from '../../src/hote/journal';
@@ -190,24 +189,22 @@ export function pageDeCampagne(config: Campagne) {
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
 function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
   page.classList.add('page-de-campagne');
-  page.innerHTML = '<div class="monde" hidden></div><div class="combat" hidden></div><section class="accueil-de-campagne"></section>';
+  const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage();
   const theme = page.dataset.theme;
-  const seuil = page.querySelector<HTMLElement>('.accueil-de-campagne')!;
-  const racine = page.querySelector<HTMLElement>('.monde')!;
-  const combat = page.querySelector<HTMLElement>('.combat')!;
   const combats: IssueDuCombat[] = [];
   let gardee = true;
   let dernier: EcranDeLaCarte;
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
   let interrompue = false;
+  const vues = survol ? [{ libelle: 'Panoramas de la ville en 3D', attrs: 'data-panorama', icone: dessinDeLIcone('interface/oeil') }] : [];
   const modele = (): EcranDeLaCarte => interrompue ? {
-    ...dernier,
+    ...dernier, vues,
     avertissement: gardee ? 'La partie a été interrompue. Elle reprend à sa dernière sauvegarde.' : 'La partie a été interrompue, et le navigateur n’a pas pu la sauvegarder.',
     appel: { ...dernier.appel, libelle: 'Revenir au titre', attrs: 'data-accueil', fermee: false },
   } : {
-    ...dernier, appel: { ...dernier.appel, fermee: enCours },
+    ...dernier, vues, appel: { ...dernier.appel, fermee: enCours },
     avertissement: dernier.avertissement ?? (gardee ? null : 'Le navigateur n’a plus de place : cette partie ne se sauvegarde pas.'),
   };
   const rendre = (rendu: RenduDeLaPartie): void => {
@@ -227,14 +224,13 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     if (!ecran) {
       ecran = ouvrirLEcranDeLaCarte(racine, modele);
       if (survol) {
-        racine.insertAdjacentHTML('beforeend', plaque('Panoramas', 'data-panorama title="Voir la ville en 3D"', { taille: 'petite' }));
         const survoler = () => {
           if (racine.hidden || enCours || !combat.hidden || !page.isConnected) return;
           racine.hidden = true;
           const panorama = survol.vues.find((id) => location.hash === '#' + id) ?? survol.vues[0];
           explorer(page, { ...survol.accueil, panorama }, () => revenirALaCarte('[data-panorama]'));
         };
-        racine.querySelector('[data-panorama]')!.addEventListener('click', survoler);
+        racine.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-panorama]')) survoler(); });
         const depuisLeLien = () => {
           if (survol.vues.some((id) => location.hash === '#' + id)) survoler();
         };
@@ -246,11 +242,10 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     enCours = false;
     ecran.redessiner({ anime: true });
   };
-  const dessins = dessinsDeLaPage(() => { throw new Error('écran titre : aucune partie'); });
+  const dessins = dessinsSansPartie();
   /** L'annonce `vue` hors de la partie, dans le conteneur `dans`. */
   const dire = (dans: HTMLElement, vue: Omit<VueDeLAnnonce, 'titre'>) => {
-    dans.innerHTML = monterLeGabarit('annonce', { titre, ...vue }, dessins);
-    ajusterLaScene(720);
+    poserLEcran(dans, monterLeGabarit('annonce', { titre, ...vue }, dessins));
   };
   const attendre = (echec: boolean) => dire(racine, echec
     ? { role: 'alert', texte: 'La campagne n’a pas pu démarrer.', reponses: [{ nom: 'Réessayer', attrs: 'data-recommencer' }] }
@@ -324,7 +319,6 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, null);
     titrer();
   });
-  addEventListener('resize', () => { if (!ecran) ajusterLaScene(720); });
   const revenirALaCarte = (selecteur: string) => {
     racine.hidden = false;
     ecran?.redessiner();
@@ -384,18 +378,20 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   });
 }
 
+/** Les dessins d'un écran hors de toute partie. */
+const dessinsSansPartie = () => dessinsDeLaPage(() => { throw new Error('écran hors de la partie : aucun combattant à dessiner'); });
+
 function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
+  const dessins = dessinsSansPartie();
   const retourVers = visite.service ? 'au groupe' : 'à la carte';
   const section = document.createElement('section');
   section.className = 'visite-de-campagne';
-  section.innerHTML = '<div class="vue-de-la-visite"></div>'
-    + plaque('Retour ' + retourVers, 'data-retour-carte', { taille: 'petite' })
-    + `<div role="status">${glose({ texte: 'Chargement de la visite…' })}</div>`;
+  const { vue, barre } = poserLesCouches(section, { vue: { classes: 'vue-de-la-visite' }, barre: { classes: 'barre-de-la-visite' } });
   page.append(section);
-  const vue = section.querySelector<HTMLElement>('.vue-de-la-visite')!;
   vue.tabIndex = -1;
-  const bouton = section.querySelector<HTMLElement>('[data-retour-carte]')!;
-  const aide = section.querySelector<HTMLElement>('[role="status"]')!;
+  const dire = (dit: Parameters<typeof monterLeGabarit<'visite'>>[1]['dit']) =>
+    poserLEcran(barre, monterLeGabarit('visite', { retour: 'Retour ' + retourVers, dit }, dessins));
+  dire({ texte: 'Chargement de la visite…' });
   const controle = new AbortController();
   const { signal } = controle;
   const fermer = () => {
@@ -406,8 +402,8 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
     section.remove();
     retour();
   };
-  bouton.addEventListener('click', fermer, { signal });
-  bouton.focus();
+  barre.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-retour-carte]')) fermer(); }, { signal });
+  barre.querySelector<HTMLElement>('[data-retour-carte]')!.focus();
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.repeat || section.hidden) return;
     if (document.pointerLockElement) document.exitPointerLock();
@@ -416,18 +412,15 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   void import('./immersion').then(async ({ ouvrirLaVisite }) => {
     if (signal.aborted) return;
     await ouvrirLaVisite(vue, visite, signal, (part) => {
-      aide.innerHTML = glose({ texte: 'Chargement de la visite…' }) + jauge(part, { teinte: 'or', taille: 'forte' });
+      dire({ texte: 'Chargement de la visite…', part });
     });
     if (signal.aborted) return;
-    if (visite.ville) {
-      aide.remove();
-      return;
-    }
+    if (visite.ville) return dire(null);
     const afficherLesCommandes = () => {
       const regard = vue.contains(document.pointerLockElement)
         ? 'Souris pour regarder · Échap pour libérer la souris'
         : 'Glisser avec le bouton gauche pour regarder · Échap pour revenir';
-      aide.innerHTML = glose({ texte: `ZQSD pour marcher · Maj pour courir · ← → pour tourner · E ou clic pour les portes · ${regard}` });
+      dire({ texte: `ZQSD pour marcher · Maj pour courir · ← → pour tourner · E ou clic pour les portes · ${regard}` });
     };
     document.addEventListener('pointerlockchange', afficherLesCommandes, { signal });
     afficherLesCommandes();
@@ -435,8 +428,7 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
     if (signal.aborted) return;
     console.error('Impossible d’ouvrir la visite 3D.', erreur);
     vue.replaceChildren();
-    aide.setAttribute('role', 'alert');
-    aide.innerHTML = glose({ texte: `Impossible d’ouvrir la visite 3D. Revenez ${retourVers} pour réessayer.`, variante: 'avertissement' });
+    dire({ texte: `Impossible d’ouvrir la visite 3D. Revenez ${retourVers} pour réessayer.`, alerte: true });
   });
   return {
     fermer,

@@ -13,8 +13,6 @@ import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
 import { applyOps } from './ops';
 import { sourceDeLEtat, stacks, projeterLesEtats } from './conditions';
 import { inanimateCombatant } from './inanimate';
-import { makeRNG } from './dice';
-import { desDuTest } from './dice.testkit';
 
 const ship = () => inanimateCombatant({
   id: 'coque-du-temoin', refId: 'diligence', label: 'Coque du témoin', bodyShape: 'vehicule',
@@ -51,7 +49,7 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur ship-criticals.
     expect(r.shrapnel).toBe(6);
     expect(r.ops).toEqual([{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }]);
     const c = ship();
-    applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest }); // l'appelant applique → l'État NAVAL data-driven se pose
+    applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest }); // l'appelant applique → l'État NAVAL data-driven se pose
     expect(stacks(c, 'voie-d-eau')).toBe(1);
   });
 
@@ -59,13 +57,13 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur ship-criticals.
     const fire1 = lireCritiqueDeNavire('cargaison', 3);
     expect(fire1.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 1 }]);
     const c = ship();
-    applyOps(c, fire1.ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, fire1.ops, { auteurId: null, idNeuf: idsDeTest });
     expect(stacks(c, 'en-flammes-navire')).toBe(1);
 
     const boom = lireCritiqueDeNavire('cargaison', 10);
     expect(boom.critique.rangee.id).toBe('explosion-du-depot-de-munitions');
     expect(boom.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3 }]);
-    expect(demandesDuCritique(boom, ship(), undefined, { rng: desDuTest, idNeuf: idsDeTest, auteurId: null }).map((d) => d.spec), 'MDG 13 l.702 : 1d10 Critiques de Coque').toEqual([{ n: 1, sides: 10 }]);
+    expect(demandesDuCritique(boom, ship(), undefined, { idNeuf: idsDeTest, auteurId: null }).map((d) => d.spec), 'MDG 13 l.702 : 1d10 Critiques de Coque').toEqual([{ n: 1, sides: 10 }]);
   });
 
   it('Gréement 10 → Mât brisé, Éclats 10 (rendu pour l’équipage, pas appliqué au navire)', () => {
@@ -117,7 +115,7 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur ship-criticals.
     const critique = lireCritiqueDeNavire('greement', 10);
     const improvisee = marquerLaVoileImprovisee(cleDuCritiqueDeNavire(critique));
     coque.critEntriesSuffered = [improvisee];
-    appliquerCritiqueDeNavire(coque, [], critique, makeRNG(1), idsDeTest, null);
+    appliquerCritiqueDeNavire(coque, [], critique, idsDeTest, null);
     expect(coque.critEntriesSuffered).toEqual([improvisee, improvisee]);
     coque.critEntriesSuffered = coque.critEntriesSuffered.slice(1);
     expect(voileImproviseeDuNavire(coque.critEntriesSuffered)).toBe(true);
@@ -131,7 +129,7 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur ship-criticals.
       label: 'Critique de test', shrapnel: 0,
       ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }],
     };
-    appliquerCritiqueDeNavire(coque, [], critique, makeRNG(1), idsDeTest, 'assaillant');
+    appliquerCritiqueDeNavire(coque, [], critique, idsDeTest, 'assaillant');
     expect(sourceDeLEtat(coque, 'voie-d-eau')).toBe('assaillant');
   });
 

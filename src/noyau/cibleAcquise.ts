@@ -76,14 +76,15 @@ export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcqu
 }
 
 /** Le Trauma psychologique de `c` : il choisit, à une étape `traitDeTraumatisme` ajoutée à la séquence d'accueil et
- *  sans choix par défaut, l'un des Traits `TRAITS_DE_TRAUMA`, dont il choisit ensuite la Cible. ADE II 09 l.21 ;
+ *  sans choix par défaut autre que `parDefaut`, l'un des Traits `TRAITS_DE_TRAUMA`, dont il choisit ensuite la Cible. ADE II 09 l.21 ;
  *  LDB 21 l.93 ; #4056 */
-export function ouvrirLeTrauma(set: Set, c: Combatant, cat: Catalogue): void {
+export function ouvrirLeTrauma(set: Set, c: Combatant, cat: Catalogue, parDefaut?: TypeAcquis): void {
   pushStep(set, (i) => choiceStep({
     id: `traitDeTraumatisme-${c.id}-${i}`,
     kind: 'traitDeTraumatisme', actorId: c.id, icon: 'mecanique/psychologie',
     label: t('step.traitDeTraumatisme', { name: nomDe(c) }),
     options: TRAITS_DE_TRAUMA.map((type) => ({ key: type, label: refLabel('psychologies', { id: type }, undefined, cat) })),
+    ...(parDefaut !== undefined ? { defaultChoice: parDefaut } : {}),
   }), revealPurpose('sequence', false));
 }
 

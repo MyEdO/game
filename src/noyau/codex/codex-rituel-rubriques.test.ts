@@ -15,18 +15,20 @@ const textOf = (item: CodexItem): string =>
 const factOf = (item: CodexItem, label: string): string | undefined => (item.meta ?? []).find((f) => f.label === label)?.value;
 
 describe('fiche Codex — chaque rubrique admise atteint le lecteur', () => {
-  it('les quatre rubriques de prose sont rendues VERBATIM, pour les 17', () => {
+  it('les quatre rubriques de prose sont rendues VERBATIM, ou par le `descRef` de la fiche', () => {
     for (const r of RITUELS) {
       const item = items.get(r.id)!;
       expect(item, r.id).toBeTruthy();
       const md = textOf(item);
       for (const k of ['type', 'components', 'conditions', 'sacrifices', 'consequences'] as const) {
-        expect(md, `${r.id}.${k}`).toContain(r.ritual![k]);
+        const prose = r.ritual![k];
+        if (prose === undefined) expect([k === 'type', r.descRef !== undefined], `${r.id}.${k}`).toEqual([false, true]);
+        else expect(md, `${r.id}.${k}`).toContain(prose);
       }
     }
   });
 
-  it('les PX d’apprentissage sont un fait d’en-tête, pour les 17', () => {
+  it('les PX d’apprentissage sont un fait d’en-tête, pour chacun', () => {
     for (const r of RITUELS) {
       const attendu = r.ritual!.reduced ? `${r.ritual!.xp} (${r.ritual!.reduced.xp})` : String(r.ritual!.xp);
       expect(factOf(items.get(r.id)!, 'PX d’apprentissage'), r.id).toBe(attendu);

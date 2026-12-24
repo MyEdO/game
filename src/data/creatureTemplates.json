@@ -3595,5 +3595,1854 @@
       }
     ],
     "exclusif": "signe-des-temps"
+  },
+  {
+    "id": "morts-de-fosse-commune",
+    "type": "creatureTemplates",
+    "label": "Morts de fosse commune",
+    "source": {
+      "book": "night-parade",
+      "page": 8,
+      "note": "TNP 06 l.7-19, Mass Grave Dead"
+    },
+    "caracteristiques": {
+      "force": 20,
+      "endurance": 20,
+      "agilite": -5,
+      "dexterite": -5
+    },
+    "caracteristiquesFixees": {
+      "capacite-de-tir": 0
+    },
+    "ajouteTraits": [
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "stupide"
+      },
+      {
+        "id": "nuee"
+      }
+    ],
+    "options": [
+      {
+        "id": "bestial",
+        "ajouteTraits": [
+          {
+            "id": "bestial"
+          }
+        ]
+      },
+      {
+        "id": "regeneration",
+        "ajouteTraits": [
+          {
+            "id": "regeneration"
+          }
+        ]
+      },
+      {
+        "id": "taille-grande",
+        "ajouteTraits": [
+          {
+            "id": "taille",
+            "arg": "grande"
+          }
+        ]
+      },
+      {
+        "id": "territorial",
+        "ajouteTraits": [
+          {
+            "id": "territorial"
+          }
+        ]
+      }
+    ],
+    "seulement": [
+      "squelette",
+      "zombie"
+    ]
+  },
+  {
+    "id": "liche-maitre-des-cadavres",
+    "type": "creatureTemplates",
+    "label": "Liche maître des cadavres",
+    "source": {
+      "book": "night-parade",
+      "page": 8,
+      "note": "TNP 07 l.7-21, Liche Corpsemaster ; TNP 12 l.5, Ride (Corpse Cart) ; Focalisation au Dhar de la Magie noire (LDB 45 l.109)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "capacite-de-tir": 20,
+      "endurance": 10,
+      "initiative": 15,
+      "intelligence": 40,
+      "force-mentale": 45,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "spec": "dhar"
+          },
+          {
+            "id": "langue",
+            "spec": "nehekhara"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "calme"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "magie-des-arcanes"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "necromancie"
+      },
+      {
+        "id": "dur-a-cuire"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "retireTraits": [
+      "fabrique"
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "robes"
+      },
+      {
+        "id": "composant-d-incantation"
+      },
+      {
+        "id": "baton-de-combat"
+      }
+    ],
+    "sorts": {
+      "mineure": 3,
+      "domaine": 2,
+      "parDomaine": [
+        {
+          "domaine": {
+            "id": "necromancie"
+          },
+          "nombre": 1
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "charrette-a-cadavres",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "charrette-a-cadavres"
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "charrette-a-cadavres"
+        }
+      }
+    ],
+    "seulement": [
+      "zombie"
+    ]
+  },
+  {
+    "id": "seigneur-liche",
+    "type": "creatureTemplates",
+    "label": "Seigneur liche",
+    "source": {
+      "book": "night-parade",
+      "page": 8,
+      "note": "TNP 08 l.7-21, Liche Lord ; TNP 12 l.5, Ride (Corpse Cart)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 20,
+      "capacite-de-tir": 20,
+      "endurance": 20,
+      "initiative": 30,
+      "dexterite": 10,
+      "intelligence": 65,
+      "force-mentale": 70,
+      "sociabilite": 20
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": [
+              "dhar",
+              "mort"
+            ]
+          },
+          {
+            "id": "langue",
+            "spec": "nehekhara"
+          },
+          {
+            "id": "commandement"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          }
+        ]
+      },
+      {
+        "plus": 25,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "mort"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "necromancie"
+      },
+      {
+        "id": "dur-a-cuire"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "menacant",
+        "times": 2
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "mage-de-guerre"
+      }
+    ],
+    "retireTraits": [
+      "fabrique"
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "robes"
+      },
+      {
+        "id": "composant-d-incantation"
+      },
+      {
+        "id": "baton-de-combat"
+      }
+    ],
+    "sorts": {
+      "mineure": 4,
+      "domaine": 8,
+      "parDomaine": [
+        {
+          "domaine": {
+            "id": "necromancie"
+          },
+          "nombre": 3
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "charrette-a-cadavres",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "charrette-a-cadavres"
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "charrette-a-cadavres"
+        }
+      }
+    ],
+    "seulement": [
+      "zombie"
+    ]
+  },
+  {
+    "id": "revenant",
+    "type": "creatureTemplates",
+    "label": "Revenant",
+    "source": {
+      "book": "night-parade",
+      "page": 9,
+      "note": "TNP 09 l.7-17, Wight"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 15,
+      "capacite-de-tir": 10,
+      "force": 10,
+      "endurance": 15,
+      "initiative": 10,
+      "intelligence": 10,
+      "force-mentale": 10,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "commandement"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "deux-mains"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "robuste"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "chausses-de-mailles"
+      },
+      {
+        "id": "coiffe-de-mailles"
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "bouclier"
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      }
+    ],
+    "seulement": [
+      "squelette",
+      "zombie"
+    ]
+  },
+  {
+    "id": "champion-revenant",
+    "type": "creatureTemplates",
+    "label": "Champion revenant",
+    "source": {
+      "book": "night-parade",
+      "page": 9,
+      "note": "TNP 10 l.7-17, Wight Champion ; Plate Armour à l’Armure 3 de l’exemple, Mheava (TNP 18 l.23)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 25,
+      "initiative": 20,
+      "intelligence": 30,
+      "force-mentale": 40,
+      "sociabilite": 30
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "deux-mains"
+            ]
+          },
+          {
+            "id": "commandement"
+          },
+          {
+            "id": "savoir",
+            "spec": "histoire"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "langue",
+            "spec": "classique"
+          },
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "robuste"
+      },
+      {
+        "id": "coup-puissant",
+        "times": 2
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "metal"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "bouclier"
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      }
+    ],
+    "seulement": [
+      "squelette",
+      "zombie"
+    ]
+  },
+  {
+    "id": "monture-squelettique",
+    "type": "creatureTemplates",
+    "label": "Monture squelettique",
+    "source": {
+      "book": "night-parade",
+      "page": 10,
+      "note": "TNP 13, Skeletal Steed ; TNP 12 l.7"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": -10,
+      "capacite-de-tir": -10,
+      "initiative": -10,
+      "agilite": -10
+    },
+    "caracteristiquesFixees": {
+      "intelligence": 0,
+      "force-mentale": 0,
+      "sociabilite": 0
+    },
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "instable"
+      }
+    ],
+    "retireTraits": [
+      "vol"
+    ],
+    "options": [
+      {
+        "id": "corruption",
+        "ajouteTraits": [
+          {
+            "id": "corruption",
+            "arg": "mineure"
+          }
+        ]
+      },
+      {
+        "id": "infecte",
+        "ajouteTraits": [
+          {
+            "id": "infecte"
+          }
+        ]
+      },
+      {
+        "id": "territorial",
+        "ajouteTraits": [
+          {
+            "id": "territorial"
+          }
+        ]
+      }
+    ],
+    "admet": {
+      "traits": [
+        "dresse-monture"
+      ],
+      "tailleMax": "grande"
+    },
+    "exclusif": "monture-mort-vivante"
+  },
+  {
+    "id": "monture-putrefiee",
+    "type": "creatureTemplates",
+    "label": "Monture putréfiée",
+    "source": {
+      "book": "night-parade",
+      "page": 10,
+      "note": "TNP 14, Rotting Mount ; TNP 12 l.7"
+    },
+    "caracteristiques": {
+      "initiative": -25,
+      "agilite": -20
+    },
+    "caracteristiquesFixees": {
+      "intelligence": 0,
+      "force-mentale": 0,
+      "sociabilite": 0
+    },
+    "moitie": {
+      "caracteristiques": [
+        "capacite-de-combat"
+      ],
+      "traits": [
+        "vol"
+      ]
+    },
+    "mouvement": -1,
+    "ajouteTraits": [
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "instable"
+      }
+    ],
+    "options": [
+      {
+        "id": "maladie",
+        "ajouteTraits": [
+          {
+            "id": "maladie"
+          }
+        ]
+      },
+      {
+        "id": "perturbant",
+        "ajouteTraits": [
+          {
+            "id": "perturbant"
+          }
+        ]
+      },
+      {
+        "id": "infecte",
+        "ajouteTraits": [
+          {
+            "id": "infecte"
+          }
+        ]
+      },
+      {
+        "id": "parasite",
+        "ajouteTraits": [
+          {
+            "id": "parasite"
+          }
+        ]
+      },
+      {
+        "id": "territorial",
+        "ajouteTraits": [
+          {
+            "id": "territorial"
+          }
+        ]
+      }
+    ],
+    "admet": {
+      "traits": [
+        "dresse-monture"
+      ],
+      "tailleMax": "grande"
+    },
+    "exclusif": "monture-mort-vivante"
+  },
+  {
+    "id": "cavalier-mort-vivant",
+    "type": "creatureTemplates",
+    "label": "Cavalier mort-vivant",
+    "source": {
+      "book": "night-parade",
+      "page": 10,
+      "note": "TNP 12 l.5, Undead Mounts"
+    },
+    "caracteristiques": {},
+    "options": [
+      {
+        "id": "monture-decharne",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "monture-putrefiee"
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "monture-decharne"
+        },
+        "pour": [
+          "squelette",
+          "zombie",
+          "chevalier-mort-vivant-revenant"
+        ]
+      },
+      {
+        "id": "destrier-squelettique",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "monture-squelettique"
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "destrier-squelettique"
+        },
+        "pour": [
+          "squelette",
+          "zombie",
+          "chevalier-mort-vivant-revenant"
+        ]
+      },
+      {
+        "id": "charrette-a-cadavres",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "charrette-a-cadavres"
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "charrette-a-cadavres"
+        },
+        "pour": [
+          "necromancien",
+          "necromancien-puissant"
+        ]
+      }
+    ],
+    "seulement": [
+      "squelette",
+      "zombie",
+      "chevalier-mort-vivant-revenant",
+      "necromancien",
+      "necromancien-puissant"
+    ]
+  },
+  {
+    "id": "elu-du-chaos",
+    "type": "creatureTemplates",
+    "label": "Élu du Chaos",
+    "source": {
+      "book": "warband-of-bayl",
+      "page": 8,
+      "note": "WBM 08 l.7-17, Chosen ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 5,
+      "endurance": 5,
+      "initiative": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "langue",
+            "spec": "bataille"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "determine"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 5
+      }
+    ],
+    "dotations": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "arme-simple"
+          },
+          {
+            "id": "fleau"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "bouclier"
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "armes-d-hast"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chevalier-du-chaos",
+    "type": "creatureTemplates",
+    "label": "Chevalier du Chaos",
+    "source": {
+      "book": "warband-of-bayl",
+      "page": 8,
+      "note": "WBM 09 l.7-17, Chaos Knight ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 5,
+      "initiative": 5,
+      "agilite": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "soin-aux-animaux"
+          },
+          {
+            "id": "langue",
+            "spec": "bataille"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "cavalerie"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "chevaucher",
+            "spec": "cheval"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "cavalier-emerite"
+      },
+      {
+        "id": "coup-puissant"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 5
+      }
+    ],
+    "dotations": [
+      {
+        "id": "lance-de-cavalerie"
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "bouclier"
+      }
+    ],
+    "options": [
+      {
+        "id": "destrier-du-chaos",
+        "monture": {
+          "id": "destrier-du-chaos"
+        }
+      }
+    ]
+  },
+  {
+    "id": "reprouve-du-chaos",
+    "type": "creatureTemplates",
+    "label": "Réprouvé du Chaos",
+    "source": {
+      "book": "warband-of-bayl",
+      "page": 8,
+      "note": "WBM 10 l.7-19, Forsaken ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17) ; Beweaponed Extremities tenues pour un Coup-de-poing (WBM 10 l.19)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": -15,
+      "capacite-de-tir": -30,
+      "initiative": -10,
+      "agilite": -10,
+      "intelligence": -20,
+      "force-mentale": 15,
+      "sociabilite": -20
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "corps-a-corps",
+            "spec": "bagarre"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "sans-peur",
+        "spec": "tout"
+      },
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "endurci"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 5
+      }
+    ],
+    "dotations": [
+      {
+        "id": "coup-de-poing"
+      }
+    ],
+    "options": [
+      {
+        "id": "mutation",
+        "ajouteTraits": [
+          {
+            "id": "mutation"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "heros-exalte-du-chaos",
+    "type": "creatureTemplates",
+    "label": "Héros exalté du Chaos",
+    "source": {
+      "book": "warband-of-bayl",
+      "page": 9,
+      "note": "WBM 11 l.7-19, Exalted Hero ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 10,
+      "force": 15,
+      "endurance": 15,
+      "initiative": 25,
+      "agilite": 20,
+      "intelligence": 10,
+      "force-mentale": 25,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "langue",
+            "spec": "bataille"
+          },
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "maitrise-du-combat"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 5
+      }
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "armes-d-hast"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "destrier-du-chaos",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "cheval"
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "destrier-du-chaos"
+        }
+      }
+    ]
+  },
+  {
+    "id": "seigneur-du-chaos",
+    "type": "creatureTemplates",
+    "label": "Seigneur du Chaos",
+    "source": {
+      "book": "warband-of-bayl",
+      "page": 9,
+      "note": "WBM 12 l.7-19, Chaos Lord ; Full Plate Armour à l’Armure 5 des exemples (WBM 19 l.17 ; WBM 21 l.17)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 10,
+      "force": 25,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 25,
+      "intelligence": 15,
+      "force-mentale": 35,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 25,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "intuition"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "langue",
+            "spec": "bataille"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "maitrise-du-combat"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 5
+      }
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "armes-d-hast"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "destrier-du-chaos",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "cheval"
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "destrier-du-chaos"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sorcier-du-chaos",
+    "type": "creatureTemplates",
+    "label": "Sorcier du Chaos",
+    "source": {
+      "book": "warband-of-bayl",
+      "page": 9,
+      "note": "WBM 15 l.7-21, Chaos Sorcerer ; WBM 13 l.5, Spell Lists ; WBM 14 l.5, Chaos Sorcerers and Armour"
+    },
+    "caracteristiques": {
+      "endurance": 10,
+      "initiative": 15,
+      "dexterite": 10,
+      "intelligence": 20,
+      "force-mentale": 20,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": [
+              "feu",
+              "mort",
+              "metal",
+              "ombres",
+              "dhar"
+            ]
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "intuition"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "divertissement",
+            "spec": "narration"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "magie-des-arcanes",
+            "choix": [
+              "feu",
+              "mort",
+              "metal",
+              "ombres"
+            ]
+          },
+          {
+            "id": "magie-du-chaos",
+            "choix": [
+              "tzeentch",
+              "slaanesh",
+              "nurgle"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "retireTraits": [
+      "armure"
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "baton-de-combat"
+      },
+      {
+        "id": "robes"
+      },
+      {
+        "text": "Objet magique"
+      }
+    ],
+    "sorts": {
+      "mineure": 3,
+      "domaine": 6
+    },
+    "options": [
+      {
+        "id": "destrier-du-chaos",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "cheval"
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "destrier-du-chaos"
+        }
+      },
+      {
+        "id": "armure-ordinaire",
+        "ajouteTraits": [
+          {
+            "id": "armure",
+            "value": 5,
+            "matiere": "metal"
+          }
+        ]
+      },
+      {
+        "id": "armure-du-chaos",
+        "ajouteTraits": [
+          {
+            "id": "armure",
+            "value": 5,
+            "matiere": "chaos"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seigneur-sorcier-du-chaos",
+    "type": "creatureTemplates",
+    "label": "Seigneur sorcier du Chaos",
+    "source": {
+      "book": "warband-of-bayl",
+      "page": 9,
+      "note": "WBM 16 l.7-21, Chaos Sorcerer Lord ; WBM 13 l.5, Spell Lists ; WBM 14 l.5, Chaos Sorcerers and Armour"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 5,
+      "endurance": 15,
+      "initiative": 20,
+      "agilite": 15,
+      "dexterite": 20,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": [
+              "feu",
+              "mort",
+              "metal",
+              "ombres",
+              "dhar"
+            ]
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          }
+        ]
+      },
+      {
+        "plus": 25,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "divertissement",
+            "spec": "narration"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "savoir",
+            "spec": "theologie"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "magie-des-arcanes",
+            "choix": [
+              "feu",
+              "mort",
+              "metal",
+              "ombres"
+            ]
+          },
+          {
+            "id": "magie-du-chaos",
+            "choix": [
+              "tzeentch",
+              "slaanesh",
+              "nurgle"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 2
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "retireTraits": [
+      "armure"
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "baton-de-combat"
+      },
+      {
+        "id": "robes"
+      },
+      {
+        "text": "Objet magique"
+      }
+    ],
+    "sorts": {
+      "mineure": 6,
+      "domaine": 12
+    },
+    "options": [
+      {
+        "id": "destrier-du-chaos",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "spec": "cheval"
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "destrier-du-chaos"
+        }
+      },
+      {
+        "id": "armure-ordinaire",
+        "ajouteTraits": [
+          {
+            "id": "armure",
+            "value": 5,
+            "matiere": "metal"
+          }
+        ]
+      },
+      {
+        "id": "armure-du-chaos",
+        "ajouteTraits": [
+          {
+            "id": "armure",
+            "value": 5,
+            "matiere": "chaos"
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -16,6 +16,7 @@ const CAT = catalogueDeTest({
   'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
   'trappings.json': [OBJET_DE_L_ATELIER],
   'classes.json': [CLASSE_DE_L_ATELIER],
+  'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'actions.json': [{
     id: 'desarmer', type: 'actions', label: 'Action du banc', icon: 'melee/au-contact', surface: 'situation', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
     run: 'tenterDeDesarmer', coutAction: 'action', source, rendu: null,

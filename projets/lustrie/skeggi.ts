@@ -3,15 +3,36 @@
  *  des navires de chaque semaine (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partieDeCampagne`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
-import { campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import { campagneDuPaquet, PA_PER_CO, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
 import skeggiProjet from './skeggi-projet.json';
 
 /** Le paquet : la Playa, le Stockade, la tour d'Eriksson, le Cast Away et Pahuax, leurs compagnies de départ, la scène de
  *  rencontre de chaque lieu et les plateaux de ses routes. MyEdO/game#7011 */
 const paquet: BuiltinCampaign = campagneDuPaquet(skeggiProjet, 'skeggi-projet.json');
 
+const surLeHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
+
+/** Ce que rapporte au thrall une semaine réussie au service du sterk : deux couronnes d'or, et une par DR. */
+const PECULE = surLeHeros({ op: 'money', montant: { brass: { times: { of: { sum: [2, { sl: true }] }, factor: PA_PER_CO } } } });
+const auService = (skill: object) => ({ kind: 'test', test: { skill, difficulty: 'intermediaire' }, reussite: PECULE, echec: { kind: 'sequence', etapes: [] } });
+
+/** Le livre de Skeggi : le service du thrall, qui se bat pour son sterk ou endure, et gagne de quoi se racheter.
+ *  Valeur d'adaptation MyEdO/game#7658 */
+const LIVRE_DE_SKEGGI = {
+  'activities.json': [{
+    id: 'servir-le-sterk', type: 'activities', label: 'Servir le sterk', icon: 'repos/chope', contexts: ['interlude'],
+    source: { book: 'lustria', page: 41 }, maison: 'Le livre montre les thralls des jakkers sans dire qu’ils gagnent quoi que ce soit : deux couronnes d’or pour une semaine réussie, et une de plus par DR, sur les dix de la liberté.',
+    enGeole: { seulement: true }, when: { kind: 'etablissements', sortes: ['maison-de-maitre'], min: 1 }, refus: { texte: 'Seul un thrall sert un maître.' }, temps: { activites: 1 },
+    flow: { kind: 'choix', invite: 'Se battre pour amuser le sterk plutôt que d’endurer ses corvées ?', oui: auService({ id: 'corps-a-corps', spec: 'bagarre' }), non: auService({ id: 'resistance' }) },
+    stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'deux couronnes d’or, et une par DR, à mettre de côté pour racheter sa liberté.' }, { genre: 'echec', titre: 'Échec', effet: 'une semaine de coups, et rien à mettre de côté.' }], stakeForm: 'descripteur',
+  }],
+};
+
+/** Les profils des compagnies de Skeggi, sous son livre. */
+type Profils = ProfilsDeCompagnie<typeof LIVRE_DE_SKEGGI>;
+
 /** Une recrue de profil. */
-type Recrue = ProfilsDeCompagnie[string]['recrues'][number];
+type Recrue = Profils[string]['recrues'][number];
 
 /** `n` recrues de la carrière `carriere`, engagées sans PX et avec `or` couronnes d'or (absent : aucune) : la partie au
  *  cœur 5e n'engage que des héros bâtis sous son édition, et chacune reçoit à l'engagement la richesse de départ de son
@@ -23,21 +44,22 @@ const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['ca
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
-type OrdresDuProfil = NonNullable<ProfilsDeCompagnie[string]['ordres']>;
+type OrdresDuProfil = NonNullable<Profils[string]['ordres']>;
 
 /** Un profil des compagnies, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée de 30 km,
- *  huit heures de marche par jour, un repli sous la moitié de son effectif, et `preparation`, ce qu'il se procure avant de
- *  marcher, ses vivres et ses Bandages par défaut, une couronne d'or toujours gardée en bourse. Valeur d'adaptation MyEdO/game#7011 ; MyEdO/game#5602 */
-const profil = (buts: OrdresDuProfil['buts'], liste: readonly Recrue[], preparation: OrdresDuProfil['preparation'] = ['vivres', 'pansement'], postes: OrdresDuProfil['postes'] = []): ProfilsDeCompagnie[string] => ({
+ *  huit heures de marche par jour, un repli sous la moitié de son effectif, deux hommes pour trois en face au moins pour
+ *  attaquer, et `preparation`, ce qu'il se procure avant de marcher, ses vivres et ses Bandages par défaut, une couronne
+ *  d'or toujours gardée en bourse. Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7672, MyEdO/game#5602 */
+const profil = (buts: OrdresDuProfil['buts'], liste: readonly Recrue[], preparation: OrdresDuProfil['preparation'] = ['vivres', 'pansement'], postes: OrdresDuProfil['postes'] = []): Profils[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2, preparation, postes, reserve: 240 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, preparation, postes, reserve: 240 },
 });
 
 /** Les compagnies que lève la cité-temple pour reprendre ce qu'on lui a pris : la bande de six Saurus et six Skinks
  *  (Lustria 85 l.27), l'équipe d'élite de six Caméléons (Lustria 85 l.39), la cohorte de douze Saurus (Lustria 85 l.45)
  *  et l'armée de douze Saurus et douze Skinks (Lustria 85 l.51), les deux dernières à leur taille d'adaptation ; toutes
  *  chassent, l'armée assiège d'abord. Valeur d'adaptation MyEdO/game#6501 */
-const PROFILS_DES_LEZARDS: ProfilsDeCompagnie = {
+const PROFILS_DES_LEZARDS: Profils = {
   'bande-de-la-cite': profil({ chasser: 1 }, [...creatures(6, 'saurus'), ...creatures(6, 'skinks')]),
   'chasseurs-d-elite': profil({ chasser: 1 }, creatures(6, 'cameleons')),
   'cohorte-de-la-cite': profil({ chasser: 1 }, creatures(12, 'saurus')),
@@ -56,7 +78,7 @@ const PROFILS_DES_LEZARDS: ProfilsDeCompagnie = {
  *  un déserteur, un jakker sorti des rangs, se terre au Cast Away (Lustria 22 l.17).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129, MyEdO/game#7210,
  *  MyEdO/game#7460, MyEdO/game#7467 */
-const PROFILS: ProfilsDeCompagnie = {
+const PROFILS: Profils = {
   'garnison-de-la-dodvakt': profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')),
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
@@ -103,12 +125,16 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
  *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 */
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99 };
 
-const surLeHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
 
-/** La justice de Skeggi, qui n'a ni loi ni procès (Lustria 18 l.5) : un délit Mineur vaut la correction, tout autre la
- *  confiscation et les chaînes de Chain Rock, un jour pour qui s'y bat bien, sept pour les autres (Lustria 21 l.91-93).
- *  Valeur d'adaptation MyEdO/game#7651 */
+/** Le prix d'un thrall à son sterk, en sous de cuivre : dix couronnes d'or, le double de la prime d'un déserteur
+ *  (MyEdO/game#7467). Lustria 18 l.37 ; valeur d'adaptation MyEdO/game#7658 */
+const RACHAT = 10 * PA_PER_CO;
+
+/** La justice de Skeggi, qui n'a ni loi ni procès (Lustria 18 l.5) : un délit Mineur vaut la correction ; un délit Odieux,
+ *  ou la récidive, tout ce qu'il porte et l'esclavage, sept jours enchaîné au Keðja Nes (Lustria 21 l.69-71), puis chez le
+ *  sterk qui l'achète (Lustria 18 l.21) ; tout autre, la confiscation et les chaînes de Chain Rock, un jour pour qui s'y
+ *  bat bien, sept pour les autres (Lustria 21 l.91-93). Valeurs d'adaptation MyEdO/game#7651, MyEdO/game#7658 */
 const JUSTICE_DE_SKEGGI = {
   'presence-du-guet': { label: 'La présence des Gardes' },
   interpellation: { label: 'Interpellé par les Gardes' },
@@ -116,20 +142,29 @@ const JUSTICE_DE_SKEGGI = {
   'justice-du-lieu': {
     label: 'La justice de Skeggi',
     source: { book: 'lustria', page: 50 },
-    maison: 'Skeggi n’a ni loi ni procès. Un délit Mineur se règle dans la rue, par une correction. Tout autre coûte la bourse, l’objet le plus précieux et les chaînes de Chain Rock : un Test de Corps à corps (Bagarre) contre les autres captifs, réussi, vous y laisse un jour ; manqué, sept jours et une Blessure critique.',
+    maison: 'Skeggi n’a ni loi ni procès. Un délit Mineur se règle dans la rue, par une correction. Un délit Odieux, ou un délit Modéré ou pire d’un héros déjà condamné, lui coûte tout ce qu’il porte et la liberté : sept jours enchaîné au Keðja Nes, puis vendu à un sterk, jusqu’à son rachat pour dix couronnes d’or ou son évasion. Tout autre coûte la bourse, l’objet le plus précieux et les chaînes de Chain Rock : un Test de Corps à corps (Bagarre) contre les autres captifs, réussi, vous y laisse un jour ; manqué, sept jours et une Blessure critique.',
     entries: [{
       id: 'devant-les-gardes', min: 1, max: null, label: 'Devant les Gardes', ops: [],
       consequence: {
         kind: 'si', condition: { kind: 'casier', gravite: 'modere' },
         alors: {
-          kind: 'sequence', etapes: [
-            surLeHeros({ op: 'confisquer' }, { op: 'delitSolde', issue: 'coupable' }),
-            {
-              kind: 'test', test: { skill: { id: 'corps-a-corps', spec: 'bagarre' }, difficulty: 'intermediaire' },
-              reussite: surLeHeros(enchaine(1)),
-              echec: surLeHeros({ op: 'blessureCritique', lieu: 'aleatoire' }, enchaine(7)),
-            },
-          ],
+          kind: 'si', condition: { kind: 'any', of: [{ kind: 'casier', gravite: 'odieux' }, { kind: 'casier', condamne: true }] },
+          alors: surLeHeros(
+            { op: 'confisquer', tout: true },
+            { op: 'emprisonner', geole: 'prison', terme: { jours: 7, puis: [{ op: 'emprisonner', geole: 'maitre', terme: { amende: { brass: RACHAT } } }] } },
+            { op: 'delitSolde', issue: 'coupable' },
+          ),
+          sinon: {
+            kind: 'sequence', etapes: [
+              surLeHeros({ op: 'confisquer' }),
+              {
+                kind: 'test', test: { skill: { id: 'corps-a-corps', spec: 'bagarre' }, difficulty: 'intermediaire' },
+                reussite: surLeHeros(enchaine(1)),
+                echec: surLeHeros({ op: 'blessureCritique', lieu: 'aleatoire' }, enchaine(7)),
+              },
+              surLeHeros({ op: 'delitSolde', issue: 'coupable' }),
+            ],
+          },
         },
         sinon: surLeHeros({ op: 'blessureCritique', lieu: 'aleatoire' }, { op: 'delitSolde', issue: 'coupable' }),
       },
@@ -139,10 +174,10 @@ const JUSTICE_DE_SKEGGI = {
 
 /** Un héros, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
- *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e et la justice de Skeggi (`JUSTICE_DE_SKEGGI`), avec le voyage par
+ *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, le livre de Skeggi (`LIVRE_DE_SKEGGI`) et sa justice (`JUSTICE_DE_SKEGGI`), avec le voyage par
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), un trajet durant sa distance à sa vitesse (EDOC 08 l.9 ;
  *  valeur d'adaptation MyEdO/game#7616) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
-export const contenu: ContenuDUnJeu = {
+export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   id: 'lustrie-skeggi',
   formatDuContenu: null,
   successionDuPatron: null,
@@ -150,7 +185,7 @@ export const contenu: ContenuDUnJeu = {
   tientUneReserve: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'voyage-etapes': true }, coeur: '5e', modifications: { effectTables: JUSTICE_DE_SKEGGI } },
+  composition: { regles: { 'voyage-etapes': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } } } },
   tailleDuGroupe: 1,
   campagnes: [paquet],
   scenarios: [],

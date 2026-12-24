@@ -2123,6 +2123,23 @@
     }
   },
   {
+    "id": "sort-de-contact-test",
+    "type": "stakes",
+    "label": "Toucher la cible d’un Sort",
+    "cascade": "flux",
+    "template": "Test pour toucher la cible du Sort : touchée, elle le subit ; manquée, le Sort est dépensé sans l’atteindre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "sort-de-contact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 236,
+      "note": "LDB 46 l.105"
+    }
+  },
+  {
     "id": "au-contact-choix",
     "type": "stakes",
     "label": "Au contact — le choix du vainqueur",
@@ -2578,6 +2595,74 @@
     }
   },
   {
+    "id": "essayage-d-armure",
+    "type": "stakes",
+    "label": "Essayage d’une armure",
+    "cascade": "flux",
+    "template": "L’armure va, gêne ou ne va pas. Mal ajustée, elle pèse tout son Encombrement même portée. Un seul essai par héros.",
+    "form": "descripteur",
+    "rule": {
+      "id": "armure-recuperee",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.11-33"
+    }
+  },
+  {
+    "id": "usure-d-armure",
+    "type": "stakes",
+    "label": "Usure d’une armure",
+    "cascade": "flux",
+    "template": "La pièce perd son Point d’Armure, y résiste, ou voit son mécanisme d’ouverture se bloquer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "degats-de-l-armet",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.21-28"
+    }
+  },
+  {
+    "id": "deblocage-du-mecanisme",
+    "type": "stakes",
+    "label": "Déblocage d’un mécanisme",
+    "cascade": "flux",
+    "template": "Réussite : le mécanisme est réparé et la pièce s’ôte de nouveau. Échec : il reste bloqué. L’essai prend une heure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "degats-de-l-armet",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.28"
+    }
+  },
+  {
+    "id": "reparation-d-armure",
+    "type": "stakes",
+    "label": "Réparation ou ajustement d’une armure",
+    "cascade": "flux",
+    "template": "Chaque Test prend une heure et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible ou à l’arrêt, chaque tranche entière du DR que demande 1 PA en paie un : rendu à l’armure abîmée, ou gagné sur l’ajustement d’une armure mal ajustée. Les heures passées comptent, même sans PA.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-une-armure-par-le-metier",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 35,
+      "note": "ADE3 24 l.17-24"
+    }
+  },
+  {
     "id": "perception-detecter",
     "type": "stakes",
     "label": "Détection",
@@ -2791,6 +2876,23 @@
       "book": "livre-de-base",
       "page": 309,
       "note": "LDB 75 l.7"
+    }
+  },
+  {
+    "id": "travail-bacle",
+    "type": "stakes",
+    "label": "Travail bâclé",
+    "cascade": "combat",
+    "template": "Échec : l’employé bâcle son travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "commandement",
+      "type": "skill"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 116,
+      "note": "AA 09 l.467"
     }
   },
   {
@@ -3207,6 +3309,23 @@
     }
   },
   {
+    "id": "vents-tourbillonnants-table",
+    "type": "stakes",
+    "label": "Force des Vents",
+    "cascade": "combat",
+    "template": "Un d10 sur le tableau des Vents Tourbillonnants : la ligne tirée donne le modificateur du Test d’Incantation.",
+    "form": "descripteur",
+    "rule": {
+      "id": "vents-tourbillonnants",
+      "type": "quality"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.181 ; LDB 46 l.183-190"
+    }
+  },
+  {
     "id": "incantation-imparfaite-table",
     "type": "stakes",
     "label": "Incantation Imparfaite",
@@ -3391,6 +3510,23 @@
       "book": "deft-steps-light-fingers",
       "page": 53,
       "note": "DSLF 053 l.9"
+    }
+  },
+  {
+    "id": "interlude-humeur-des-nains",
+    "type": "stakes",
+    "label": "Humeur des Nains",
+    "cascade": "combat",
+    "template": "L’humeur des Nains du lieu : elle pèse sur vos Tests envers eux jusqu’à la fin de la prochaine aventure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "humeur-des-nains",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 74,
+      "note": "LSS 48 l.39-48"
     }
   },
   {
@@ -4264,6 +4400,244 @@
     }
   },
   {
+    "id": "combat-integrite",
+    "type": "stakes",
+    "label": "Ébranler le lieu",
+    "cascade": "combat",
+    "template": "L’instabilité du lieu s’ajoute au dé. Plus le total est haut, plus le lieu souffre : fissures, éboulement, effondrement.",
+    "form": "descripteur",
+    "rule": {
+      "id": "souterrain",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 59,
+      "note": "LSS 38 l.86-118"
+    }
+  },
+  {
+    "id": "combat-degagement",
+    "type": "stakes",
+    "label": "Se dégager des décombres",
+    "cascade": "combat",
+    "template": "Les DR de tous s’ajoutent. À {drCible} DR, les ensevelis creusent une sortie. En dessous, l’air manque et ils suffoquent, sauf Point de Destin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "souterrain",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 59,
+      "note": "LSS 38 l.104-106"
+    }
+  },
+  {
+    "id": "etape-peripetie",
+    "type": "stakes",
+    "label": "Rencontre de l’Étape — le dé",
+    "cascade": "voyage",
+    "template": "Sur un résultat de {seuil}, une rencontre survient et se tire sur la table de l’Étape ; sinon, rien à cette Étape.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.5"
+    }
+  },
+  {
+    "id": "etape-tunnel-delabre",
+    "type": "stakes",
+    "label": "Tunnel délabré — traverser",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage passe sans rien ébranler. Échec : il reçoit un État Exténué, ou il ébranle le tunnel, qui risque de s’effondrer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-etape",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 54,
+      "note": "LSS 35 l.65"
+    }
+  },
+  {
+    "id": "etape-tunnel-occupe",
+    "type": "stakes",
+    "label": "Tunnel occupé — passer sans bruit",
+    "cascade": "voyage",
+    "template": "Réussi par chaque Personnage : le groupe passe inaperçu. Un seul échec : les occupants le prennent en chasse, d’autant plus loin que plus de Personnages ont réussi.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-etape",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 54,
+      "note": "LSS 35 l.75-77"
+    }
+  },
+  {
+    "id": "etape-rencontre-passage-bouche",
+    "type": "stakes",
+    "label": "Passage bouché — le dégager",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage dégage sa part. Échec : il s’épuise et reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.14"
+    }
+  },
+  {
+    "id": "etape-rencontre-danger-tapi",
+    "type": "stakes",
+    "label": "Danger tapi — esquiver",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage évite l’attaque. Échec : il reçoit 8 Dégâts à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.15"
+    }
+  },
+  {
+    "id": "etape-rencontre-marche-penible",
+    "type": "stakes",
+    "label": "Marche pénible — tenir l’allure",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage suit le rythme. Échec : il reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.16"
+    }
+  },
+  {
+    "id": "etape-rencontre-sens-perdu",
+    "type": "stakes",
+    "label": "Sens perdu — garder le cap",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe garde son cap. Échec : le voyage dure une Étape de plus.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.17"
+    }
+  },
+  {
+    "id": "etape-rencontre-terre-empoisonnee",
+    "type": "stakes",
+    "label": "Terre empoisonnée — ne pas s’intoxiquer",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage ne souffre de rien. Échec : il perd 1 Blessure, +1 par DR négatif.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.18"
+    }
+  },
+  {
+    "id": "etape-rencontre-gouffre-beant",
+    "type": "stakes",
+    "label": "Gouffre béant — le franchir",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage passe sans encombre. Échec : il passe, mais perd son bien le plus précieux.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.19"
+    }
+  },
+  {
+    "id": "etape-rencontre-detour-possible",
+    "type": "stakes",
+    "label": "Détour possible — trouver le filon",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe découvre des minéraux de valeur. Échec : le détour ne donne rien.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.20"
+    }
+  },
+  {
+    "id": "etape-rencontre-vestiges",
+    "type": "stakes",
+    "label": "Vestiges — repérer le butin",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe trouve des objets de valeur. Échec : rien ne vaut d’être emporté.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.21"
+    }
+  },
+  {
+    "id": "etape-rencontre-raccourci",
+    "type": "stakes",
+    "label": "Raccourci — en profiter",
+    "cascade": "voyage",
+    "template": "Réussi : le voyage dure une Étape de moins, s’il en reste une. Échec : le groupe garde sa route.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 56,
+      "note": "LSS 37 l.22"
+    }
+  },
+  {
     "id": "reaction-de-l-idole",
     "type": "stakes",
     "label": "Réaction de l’idole sauvage",
@@ -4309,6 +4683,20 @@
       "book": "archives-de-l-empire-2",
       "page": 54,
       "note": "ADE II 04 l.98"
+    }
+  },
+  {
+    "id": "invocations-sans-nom",
+    "type": "stakes",
+    "label": "Invocations sans nom",
+    "cascade": "combat",
+    "template": "Un d10, plus le DR du Test de Calme, sur la table des invocations sans nom : l’entité qui répond.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.433"
     }
   }
 ]
