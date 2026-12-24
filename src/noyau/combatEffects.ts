@@ -110,6 +110,7 @@ import {
   TEMPS_DU_DIFFERE,
   type OpDesAmbitions,
   tablesDepliees,
+  DECISION_DE_RELANCE,
 } from '../engine/faitsDOp';
 import { referentDuLancer, valeurAuxDes, valeurSansTirage, type Referent } from '../engine/formule';
 import {
@@ -1129,6 +1130,15 @@ function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ct
     },
   } as const;
   const purpose = revealPurpose('sequence', false);
+  if (demande.decision !== undefined) {
+    const { label, ...etape } = spec;
+    ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => choiceStep({
+      ...etape, id: `${spec.id}-${i}`, icon: 'navigation/des', label, actorId: porteur.id,
+      options: [{ key: 'garder', label: t('op.tirage.garder', { resultat: demande.decision! }) }, { key: 'relancer', label: t('verbe.relancer') }],
+      defaultChoice: 'garder',
+    }), purpose));
+    return;
+  }
   const deuxFois = demande.deuxJets !== undefined && lanceDeuxFois(cible, demande.deuxJets, get().catalogue); // MSRC 17 l.307
   if (demande.table) {
     const { enjeu, ...table } = demande.table;
@@ -1286,7 +1296,7 @@ export function desDeLaGrappe(step: CascadeStep, { steps, index }: { steps: Casc
   const des = new Map<string, number>();
   for (const s of steps.slice(0, index + 1)) {
     const cle = s.meta?.opsDeCle;
-    const valeur = s.de?.result?.total ?? s.table?.result?.roll;
+    const valeur = s.de?.result?.total ?? s.table?.result?.roll ?? (s.kind === 'operationsDe' && (s.chosen === 'garder' || s.chosen === 'relancer') ? DECISION_DE_RELANCE[s.chosen] : undefined);
     if (groupeDe(s) === groupe && typeof cle === 'string' && valeur !== undefined) des.set(cle, valeur);
   }
   return des;
@@ -4588,7 +4598,7 @@ export const TABLES = {
      */
     operationsDe: (get, set, step, porteur, sctx) => {
       const ops = opsDeLEtape(step);
-      if (!ops || (!step.de?.result && !step.table?.result)) return;
+      if (!ops || (!step.de?.result && !step.table?.result && !step.chosen)) return;
       const cibleId = step.meta?.choiceTargetId;
       const membre = cibleId ? porteurParId(get(), cibleId) : porteur;
       const visee = membre || !cibleId ? null : coqueReprise(get, set, cibleId);

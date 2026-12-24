@@ -2252,7 +2252,7 @@ function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string,
   const [reserve, id] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
   const depense = reserve && id ? depenseOfferteDe(reserve, id, cat) : undefined;
   if (!reserve || !depense) return e;
-  const gratuite = verbe === 'relancer' && porteur?.activeEffects?.some((x) => x.freeReroll);
+  const gratuite = verbe === 'relancer' && porteur?.activeEffects?.some((x) => x.freeReroll && !x.regimeDeRelance?.jouee);
   return { ...e, apercu: { nom: depense.label, ...(gratuite ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }
 

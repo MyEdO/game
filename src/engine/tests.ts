@@ -300,8 +300,8 @@ export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): Mod
 /** Les DR que le porteur d'un jet ajoute à sa cible, une fois, à la naissance de son issue : à toute issue (`toute`), à la
  *  seule réussite (`reussite`), et le plafond de DR qu'il y pose (`plafondDR`). Lue par `jeterLeDe`, `reussiteForcee` et
  *  `evaluerLeDeChoisi`, sans effet. Le noyau la pose (`brancherLeJeu`). Absente ⇒ aucune part. LDB 10 l.19 ; MDG 16 l.17 ;
- *  LDB 40 l.57 */
-export type LectureDuPorteur = (jet: JetDeTest, cible: Cible) => { toute: number; reussite: number; plafondDR?: number };
+ *  LDB 40 l.57 ; `deuxJets` : le Test se jette deux fois (`jeterLeD100`), VDM 07 l.422 */
+export type LectureDuPorteur = (jet: JetDeTest, cible: Cible) => { toute: number; reussite: number; plafondDR?: number; deuxJets?: true };
 
 let lecture: LectureDuPorteur | undefined;
 
@@ -412,11 +412,21 @@ export function relireContre(t: JetPose, cible: Cible, base: number, cat: Catalo
   };
 }
 
+/** Le d100 à juger pour `jet` contre `cible` : un dé, ou le moins bon de deux quand son porteur le jette deux fois
+ *  (`LectureDuPorteur`). LDB 12 l.7-13 ; VDM 07 l.422 */
+export function jeterLeD100(jet: JetDeTest, cible: Cible, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
+  const premier = d100(rng);
+  if (!lecture?.(jet, cible).deuxJets) return premier;
+  const second = d100(rng);
+  const rang = (r: number): number => rangDeLIssue(evaluateTest(r, cible, undefined, undefined, cat));
+  return rang(second) < rang(premier) ? second : premier;
+}
+
 /** Le d100 jeté pour `jet` contre `cible` (LDB 12 l.7-13). */
 export function jeterLeTest(
   jet: JetDeTest, cible: Cible, rng: RNG, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
-  return jeterLeDe(jet, d100(rng), cible, base, policy, cat);
+  return jeterLeDe(jet, jeterLeD100(jet, cible, rng, cat), cible, base, policy, cat);
 }
 
 /** Effectue un Test simple contre une valeur cible (d100 ≤ valeur, LDB 12 l.7-13).
@@ -485,6 +495,18 @@ export const sommeDesDRComptes = (t: { readonly sources?: readonly LigneDeSource
 const sousLePlafond = (success: boolean, sl: number, plafondDR: number | undefined): number =>
   (success && plafondDR !== undefined ? Math.min(plafondDR, sl) : sl);
 
+/** L'issue `success`, `sl` telle que les sources de `cible` la changent (`issueDuTest`), au dé inchangé : sous un plancher,
+ *  un échec réussit à ce DR et une réussite ne descend pas dessous ; un palier se gagne, jamais ne se perd.
+ *  LDB 43 l.162 ; VDM 09 l.362 ; DSLF 019 l.53 */
+function sousLesIssues(success: boolean, sl: number, cible: Cible, paliers: SeuilsDesPaliers): { success: boolean; sl: number } {
+  const seuils: Record<SLTier, number> = { minime: 0, ...paliers };
+  return cible.sources.reduce((r, { issue }) => {
+    if (!issue) return r;
+    if (!r.success) return issue.plancher !== undefined ? { success: true, sl: issue.plancher } : issue.echec ? { ...r, sl: Math.min(r.sl, -seuils[issue.echec]) } : r;
+    return { ...r, sl: Math.max(r.sl, issue.plancher ?? r.sl, issue.reussite ? seuils[issue.reussite] : r.sl) };
+  }, { success, sl });
+}
+
 /** Un d100 est-il un « double » (11, 22, …, 99, 00=100) ? Génère Critique (réussi) ou Maladresse (raté). */
 export function isDoubleRoll(roll: number): boolean {
   return roll === 100 || roll % 11 === 0;
@@ -518,7 +540,8 @@ export function evaluateTest(
   const mesure = clampTarget(cible, p, cat);
   const { target } = mesure;
   if (p.verdict === 'dr') {
-    const { success, sl } = issueAuCoeur5e(r, target, cible, p);
+    const du = issueAuCoeur5e(r, target, cible, p);
+    const { success, sl } = sousLesIssues(du.success, du.sl, cible, p.paliers);
     return { roll: r, success: enVerdict(success), sl: enDR(sousLePlafond(success, sl, cible.plafondDR)), isDouble: isDoubleRoll(r), ...(base != null ? { base } : {}), ...mesure };
   }
   // 1) Réussite « numérique » : jet ≤ cible.
@@ -540,7 +563,8 @@ export function evaluateTest(
   // 4) DR auto des bandes (LDB 12 l.119/l.121) : réussite forcée ≥ +1 ; échec forcé ≤ −1.
   const sl = forced === 'success' ? Math.max(1, baseSL) : forced === 'fail' ? Math.min(-1, baseSL) : baseSL;
   const total = sl + cible.dr;
-  return { roll: r, success: enVerdict(success), sl: enDR(sousLePlafond(success, success ? avecLesUnites(r, total, cible) + cible.reussite : total, cible.plafondDR)), isDouble: isDoubleRoll(r), ...(base != null ? { base } : {}), ...mesure };
+  const issue = sousLesIssues(success, success ? avecLesUnites(r, total, cible) + cible.reussite : total, cible, p.paliers);
+  return { roll: r, success: enVerdict(issue.success), sl: enDR(sousLePlafond(issue.success, issue.sl, cible.plafondDR)), isDouble: isDoubleRoll(r), ...(base != null ? { base } : {}), ...mesure };
 }
 
 /** L'issue du dé `r` contre la valeur bornée `target` et les modificateurs de DR de `cible`, au `5e` : `−0` est

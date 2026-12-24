@@ -1,5 +1,6 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import { apportsDeLaFiche, type ApportsDuPorteur, type JetDUneFiche, type PartieDuPorteur } from '../engine/apportsDeLaFiche';
+import { jetteDeuxFois } from '../engine/conditions';
 import { evalCondition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
 import { possesses } from '../engine/skills';
@@ -98,8 +99,9 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
 export function lireLePorteur(s: PartieLue, jet: JetDeTest, cible: Cible): ReturnType<LectureDuPorteur> {
   const { teste } = jet;
   if ('puissance' in teste) return { toute: 0, reussite: 0 };
-  const a = apportsDuPorteur(s, { ...jet, teste }, porteurDuJet(s, jet), cible, true);
-  return { toute: a.dr, reussite: a.reussite, ...(a.cible.plafondDR === undefined ? {} : { plafondDR: a.cible.plafondDR }) };
+  const c = porteurDuJet(s, jet);
+  const a = apportsDuPorteur(s, { ...jet, teste }, c, cible, true);
+  return { toute: a.dr, reussite: a.reussite, ...(c && jetteDeuxFois(c, jet, catalogueDu(s)) ? { deuxJets: true } : {}), ...(a.cible.plafondDR === undefined ? {} : { plafondDR: a.cible.plafondDR }) };
 }
 
 type JetDuPorteur = JetDUneFiche & Pick<JetDeTest, 'porteur'>;

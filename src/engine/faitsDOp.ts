@@ -314,6 +314,8 @@ export interface DemandeDe {
   auMJ?: true;
   /** Le genre de dé que sa cible peut lancer deux fois (`lanceDeuxFois`). MSRC 17 l.307 */
   deuxJets?: GenreDeDeuxJets;
+  /** Le tirage tombé que sa cible garde ou relance (`DECISION_DE_RELANCE`) : une décision, aucun dé. DSLF 022 l.5 */
+  decision?: string;
 }
 
 /**
@@ -367,6 +369,8 @@ export interface DeDeclare<C extends string = string> {
   table?: TableDeLOp;
   posee?: true;
   deuxJets?: GenreDeDeuxJets;
+  /** Le tirage tombé que sa cible garde ou relance (`DECISION_DE_RELANCE`) : une décision, aucun dé. DSLF 022 l.5 */
+  decision?: string;
 }
 
 /**
@@ -410,10 +414,14 @@ const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
 const diviseurDeTirage = (o: OpDeTirage): number | undefined => ('diviseur' in o ? o.diviseur : undefined);
 
 /** Le tirage tombé sur la rangée `rangee` se rejoue-t-il (`relance`) ? ADE II 04 l.112 */
-const seRelance = (o: OpDeTirage, rangee: string | undefined): boolean =>
-  !!o.table && rangee !== undefined && !!o.relance?.rangees.includes(rangee);
+const seRelance = (relance: { rangees: readonly string[] }, rangee: string | undefined): boolean => rangee !== undefined && relance.rangees.includes(rangee);
 
-type RangeeDeTirage = { id?: string; min: number; max: number; ops: GameOp[] };
+/** La valeur du dé de décision d'une relance au choix (`rollTable.relance.auChoix`), qui ne roule jamais : un joueur la
+ *  choisit, l'automate garde. DSLF 022 l.5 */
+export const DECISION_DE_RELANCE = { garder: 1, relancer: 2 } as const;
+const DE_DE_DECISION: DiceSpec = { n: 1, sides: 1 };
+
+type RangeeDeTirage = { id?: string; label?: string; min: number; max: number; ops: GameOp[] };
 
 /** Les rangées d'une op `rollTable` : en ligne (`entries`) ou de la table de `tables.json` (`table`). */
 const rangeesDeLaTable = (o: OpDeTirage, cat: Catalogue): RangeeDeTirage[] => (o.table ? findEffectTableById(o.table.id, cat).entries : o.entries);
@@ -426,11 +434,12 @@ const rangeeRefusee = (ops: readonly GameOp[], objets: readonly ItemInstance[], 
   ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat))));
 
 /** Un dé d'une op `rollTable`, à son modificateur ; `rangee` et la face qui la donne (`rolled`) quand l'op la joue. */
-type DeDuTirage = { champ: string; mod: number } & ({ rolled: number; rangee: RangeeDeTirage } | { rolled?: undefined; rangee?: undefined });
+type DeDuTirage = { champ: string; mod: number; decision?: RangeeDeTirage } & ({ rolled: number; rangee: RangeeDeTirage } | { rolled?: undefined; rangee?: undefined });
 
 /** Les dés d'une op `rollTable` dans l'ordre où ils tombent, `lire` rendant la face de chacun (`undefined` : pas encore
  *  tombé, et la suite de son tirage attend). Le dé se relance tant que l'un des `objets` en jeu refuse la rangée, si une autre
- *  leur convient, puis selon la `relance` de l'op. VDM 03 l.698 ; EDOC 13 l.276 ; ADE II 04 l.112, l.351 */
+ *  leur convient, puis selon la `relance` de l'op ; `decision` : le tirage que son porteur garde ou relance. VDM 03 l.698 ; EDOC 13 l.276 ;
+ *  ADE II 04 l.112, l.351 ; DSLF 022 l.5 */
 export function* desDuTirage(o: OpDeTirage, ctx: ContexteDuTirage, lire: (champ: string) => number | undefined, objets: readonly ItemInstance[] = []): Generator<DeDuTirage> {
   const cat = catalogueDu(ctx);
   const rangees = rangeesDeLaTable(o, cat);
@@ -450,11 +459,18 @@ export function* desDuTirage(o: OpDeTirage, ctx: ContexteDuTirage, lire: (champ:
     }
   }
   const mod = modificateurDeTirage(o, ctx);
+  const relance = 'relance' in o ? o.relance : undefined;
   for (let i = 0; i < nombreDeTirages(o, ctx); i++) {
     let retenue = yield* jusquALaRetenue(`tirage${i}`, mod);
-    if (retenue && 'relance' in o && o.relance && seRelance(o, retenue.rangee.id)) {
+    if (retenue && relance && 'auChoix' in relance) {
+      const decision = lire(`decision${i}`);
+      yield { champ: `decision${i}`, mod, decision: retenue.rangee };
+      if (decision !== DECISION_DE_RELANCE.garder) yield { champ: retenue.champ, mod };
+      if (decision === undefined) return;
+      if (decision === DECISION_DE_RELANCE.relancer) retenue = yield* jusquALaRetenue(`relance${i}`, mod);
+    } else if (retenue && relance && 'rangees' in relance && seRelance(relance, retenue.rangee.id)) {
       yield { champ: retenue.champ, mod };
-      retenue = yield* jusquALaRetenue(`relance${i}`, mod + o.relance.mod);
+      retenue = yield* jusquALaRetenue(`relance${i}`, mod + relance.mod);
     }
     if (retenue) yield retenue;
   }
@@ -468,10 +484,10 @@ export function tablesDepliees(ops: readonly GameOp[], ctx: ContexteDuTirage, de
   for (const [rang, o] of ops.entries()) {
     if (o.op !== 'rollTable') { sortie.push(o); continue; }
     const cleDe = (champ: string): string => prefixe + cleDeDe(rang, champ);
-    for (const { champ, mod, rangee } of desDuTirage(o, ctx, (c) => des.get(cleDe(c)))) {
+    for (const { champ, mod, rangee, decision } of desDuTirage(o, ctx, (c) => des.get(cleDe(c)))) {
       if (!rangee) {
         if (des.has(cleDe(champ))) continue;
-        return { manque: { cle: cleDe(champ), spec: deDuTirage(o, cat), ...habillageDuTirage(o, mod, cat) } };
+        return { manque: { cle: cleDe(champ), ...demandeDuTirage(o, mod, decision, cat) } };
       }
       const dessous = tablesDepliees(rangee.ops, ctx, des, cleDe(champ));
       if (dessous.manque) return dessous;
@@ -497,6 +513,11 @@ function habillageDuTirage(o: OpDeTirage, mod: number, cat: Catalogue): Pick<DeD
   const diviseur = diviseurDeTirage(o);
   return table ? { ...nu, table: { ...table, ...(diviseur === undefined ? {} : { diviseur }) } } : nu;
 }
+
+/** Ce que demande un dé de l'op `o`, à son modificateur `mod` : le dé de sa table, ou de garder le tirage `decision`. */
+const demandeDuTirage = (o: OpDeTirage, mod: number, decision: RangeeDeTirage | undefined, cat: Catalogue): Omit<DeDeclare, 'champ'> => (decision
+  ? { spec: DE_DE_DECISION, libelle: habillageDuTirage(o, mod, cat).libelle, decision: decision.label ?? decision.id ?? '' }
+  : { spec: deDuTirage(o, cat), ...habillageDuTirage(o, mod, cat) });
 
 /** Le dé `champ` d'un tirage sur la table de Cibles `table`. */
 const deDeLaCible = <C extends string>(champ: C, table: TableDeCibles, cat: Catalogue): DeDeclare<C> =>
@@ -666,9 +687,8 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   rollTable: (o, target, ctx, avant, rang) => {
     const cat = catalogueDu(ctx);
     const { objets, ...vu } = enJeuApres(avant, target, ctx);
-    const spec = deDuTirage(o, cat);
-    return [...desDuTirage(o, ctx, (champ) => ctx.des?.get(cleDeDe(rang, champ)), objets)].flatMap(({ champ, mod, rolled, rangee }): DeDeclare[] => {
-      const de = { champ, spec, ...habillageDuTirage(o, mod, cat) };
+    return [...desDuTirage(o, ctx, (champ) => ctx.des?.get(cleDeDe(rang, champ)), objets)].flatMap(({ champ, mod, rolled, rangee, decision }): DeDeclare[] => {
+      const de = { champ, ...demandeDuTirage(o, mod, decision, cat) };
       if (!rangee) return [de];
       const dessous = { ...vu.ctx, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true as const } : {}) };
       return [de, ...demandesDeDes(rangee.ops, vu.target, dessous).map(({ cle, ...d }) => ({ champ: `${champ}${cle}`, ...d }))];

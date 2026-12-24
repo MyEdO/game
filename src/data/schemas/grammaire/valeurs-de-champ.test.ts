@@ -204,7 +204,7 @@ const NOMMES = [
   'immobile|disparition',
   'poste|prison|maitre',
   'mineure|moderee|majeure',
-  // `palierDeBandeSchema` (#5274) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`).
+  // `palierDuJetSchema` (#5274, #6255) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`), ou que l'op `issueDuTest` donne.
   'minime|normal|impressionnant|stupefiant',
   'minuscule|tres-petite|petite|moyenne|grande|enorme|monstrueuse',
   // `sizeCategorySchema` (#1688) : la porte UNIQUE des defs qui nomment une catégorie de Taille
@@ -521,6 +521,10 @@ const NOMMES = [
   // (`grammaire/mecanique.ts`) ;
   // `porteeDAssautSchema` (`grammaire/valeurs.ts`), source du type moteur `PorteeDAssaut`.
   'melee|distance|all',
+  // `attaqueAIssueSchema` (#6255) : l'attaque dont `issueDuTest` donne l'issue. VDM 09 l.362
+  'melee|distance|all|empoignade',
+  // `freeReroll.cadence` (#6255). PDTC 35 l.13 ; EDOC 13 l.481
+  'round|illimitee',
   'action|movement',
   // La créature qu'un tour imposé attaque ou rejoint (op `tourImpose`). PDTC 27 l.192, l.383 ; VDM 08 l.346
   'adversaires|tous',

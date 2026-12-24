@@ -13,6 +13,7 @@ import type { Equipe } from '../../../engine/relations';
 import { texteDeLaFaute } from '../../../engine/fauteDeDonnee';
 import { refusDuTermeDeBareme, type PosteDeRecompense } from '../../../engine/modeleDeProgression';
 import { z } from 'zod';
+import type { SLTier } from '../../../engine/tests';
 import { ECHELONS_DE_STATUT, libelleDEchelon, type Money, type Status } from '../../../engine/money';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable, type PorteurDeDe } from '../../../engine/tables';
@@ -204,6 +205,9 @@ export const contexteDeTestSchema = enumNomme({
 /** L'issue d'un Test que lit une bande de DR. MDG 15 l.274-286 ; HEPG 51 l.197-208 */
 export const issueDuTestSchema = enumNomme({ reussite: 'Succès', echec: 'Échec' });
 
+/** Le palier d'un jet (`palierDuJet`, `engine/tests.ts`) : celui qui ouvre une bande, ou que donne l'op `issueDuTest`. */
+export const palierDuJetSchema = enumNomme({ minime: 'Minime', normal: 'Normal', impressionnant: 'Impressionnant', stupefiant: 'Stupéfiant' } satisfies Record<SLTier, string>);
+
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */
 export const amateurSchema = enumNomme({
   amateurDArt: 'amateur d’art',
@@ -317,8 +321,11 @@ export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 /** PORTÉE d'attaque : celle d'un ASSAILLANT que vise un passif du défenseur (`incomingAttackMod`, `incomingAdvantage`,
  *  `src/engine/ops.ts`), ou celle qu'un Statut interdit (`gatingDeStatutSchema`) ; `all` = mêlée ET distance. Source du
  *  type moteur. */
-export const porteeDAssautSchema = enumNomme({ melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' });
+const PORTEES_D_ASSAUT = { melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' } as const;
+export const porteeDAssautSchema = enumNomme(PORTEES_D_ASSAUT);
 export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
+/** L'attaque dont `issueDuTest` donne l'issue : sa portée, ou l'Empoignade déclarée. VDM 09 l.362 */
+export const attaqueAIssueSchema = enumNomme({ ...PORTEES_D_ASSAUT, empoignade: 'pour empoigner' });
 
 /** Ce qu'un Statut (`gating` de `etats.json` et de `psychology.json`) ou un effet (op `restriction`) ôte à son porteur, lu
  *  par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true`

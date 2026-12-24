@@ -34,7 +34,7 @@ export interface SortActif {
 export type DispellableSpell = SortActif & { ni: number };
 
 /** Le lancer (sort, lanceur) dont `trace` est l'œuvre. */
-function lancerDe({ spell, source }: TraceDeLancer): Pick<SortActif, 'spellId' | 'casterId'> | undefined {
+export function lancerDe({ spell, source }: TraceDeLancer): Pick<SortActif, 'spellId' | 'casterId'> | undefined {
   if (spell) return spell;
   return source?.lancer && (source.kind === 'sort' || source.kind === 'priere') ? { spellId: source.id, casterId: source.lancer.parId } : undefined;
 }

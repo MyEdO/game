@@ -81,7 +81,7 @@ import {
 import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
-import { d100, plageNaturelle } from '../engine/dice';
+import { plageNaturelle } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { arreterLeTestEtendu } from './testsDeScene';
@@ -91,8 +91,7 @@ import {
   lancerLAttaque,
   lancerLIncantation,
   renoncerALIncantation,
-  resolveAttack,
-  feinteDuCoupEnAttente,
+  resoudreLAttaqueEnAttente,
   attackWeaponOf,
   firedWeapon,
   effectiveSpellOf,
@@ -105,7 +104,6 @@ import {
   previewAttack,
   previewCast,
   ligneDeDefense,
-  attaqueGratuite,
 } from './combatFlow';
 import {
   bestDefenseMode,
@@ -162,6 +160,7 @@ import {
   refusSansJet,
   type EchecSansJet,
   jeterLeTest,
+  jeterLeD100,
   jeterLeDe,
   type CeQueTeste,
   type JetDeTest,
@@ -981,6 +980,7 @@ export const FLOWS = paresseux({
    * Le cycle Chance/Pacte/Résilience/dé choisi vit ICI, identique à tous les flux.
    */
   attaque: () => makeRollFlow<PendingAttack>({
+    attaque: true,
     key: 'pendingAttack',
     issueDejaJouee: () => true,
     malus: (s, p, actor, _p, get) => {
@@ -1037,7 +1037,7 @@ export const FLOWS = paresseux({
       }
       const battle = s.battle;
       if (!battle) return null;
-      const r = resolveAttack(get, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, battle, actor, target, p, get().catalogue), p.location ?? undefined, p.fromCharge, p.dansLeTas, p.tirImmobile, p.withhold, p.siege, p.feinte ? feinteDuCoupEnAttente(s) : undefined, undefined, attaqueGratuite(s, actor, p), p.emplacement);
+      const r = resoudreLAttaqueEnAttente(get, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, battle, actor, target, p, get().catalogue), p);
       // MÊME gel que `jetLancer('attaque')` : l'OBJET arme réellement tiré (jamais l'uid, qui porte le choix du
       // joueur et discrimine l'attaque naturelle) — sans lui, toute re-dérivation re-passe par
       // `pickAttackWeaponList`, qui reprend la MÊLÉE dès qu'elle est à portée (`mount.ts`).
@@ -1523,7 +1523,8 @@ export const FLOWS = paresseux({
         return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, die, { plancher: plancherDeCascade(st, stepOpposedFreeze(st), st.requireSL) })) };
       }
       if (st.evaluation === 'seuil') return { result: roulerDeEtape(st, battleRng()) };
-      const t = jeterLEtape(jetDeLEtape(st), st, d100(battleRng()));
+      const jet = jetDeLEtape(st);
+      const t = jeterLEtape(jet, st, jeterLeD100(jet, cibleDe(st), battleRng()));
       // Test OPPOSÉ : l'issue success/sl du défenseur vient de `resolveOpposed(jetDéfenseur, aT figé)`
       // (l'attaquant garde son jet — calque `recover`/`disengage`), PAS de `roll ≤ target`. Le défenseur
       // RÉSISTE si l'attaquant ne l'emporte PAS (défenseur OU égalité). Simple sinon (réussite ≤ cible).
