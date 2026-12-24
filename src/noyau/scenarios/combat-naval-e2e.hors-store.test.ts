@@ -27,6 +27,7 @@ import type { BattleState } from '../../noyau/etat';
 import type { Scene } from '../../noyau/monde/scene';
 import { buildScene } from '../../noyau/mapSpec';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { draineEtapes } from '../cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,11 +37,14 @@ const COGUE = 'cogue-pirate';
 const BARGE = 'barge-du-groupe';
 
 /** Lance le scénario par le lanceur du menu (`lancerLeScenario`, combat direct) ; les échéances de l'IA restent en
- *  attente sur le banc, qui ne les reprend pas : on PILOTE le combat pas à pas (jets déterministes). */
-function launch(seed = 7, scene?: (scene: Scene) => Scene): BattleState {
-  seedBattleRng(seed);
+ *  attente sur le banc, qui ne les reprend pas : on PILOTE le combat pas à pas (jets déterministes) ;
+ *  `seed` se sème une fois l'Initiative départagée. */
+function launch(seed = 2399460293, scene?: (scene: Scene) => Scene): BattleState {
+  seedBattleRng(7);
   const lancement = lancementDuScenario(scen, idsDeTest, banc.getState().catalogue);
   lancerLeScenario(banc.getState, banc.setState, scene ? { ...lancement, scene: scene(lancement.scene) } : lancement);
+  draineEtapes(banc.getState);
+  seedBattleRng(seed);
   if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
   return banc.getState().battle!;
 }
@@ -198,7 +202,7 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
  */
 describe('Combat naval e2e — VICTOIRE par ABORDAGE', () => {
   it('la cogue vient au contact, le Tueur y monte en escalade, abat l’équipage, et la cogue est prise → victoire', () => {
-    const battle = launch(11);
+    const battle = launch(2399460297);
     const tueur = 'tueur-de-test'; // boarder de mêlée (le Tueur du groupe d'arène)
     const cogue = byId(battle, COGUE);
     const crewIds = [...cogue.crewIds!];
@@ -247,7 +251,7 @@ describe('Combat naval e2e — VICTOIRE par ABORDAGE', () => {
  */
 describe('Affordance de tir de pièce servie — ok / range / arc (chemin joueur)', () => {
   const arm = (scene?: (scene: Scene) => Scene): { get: () => ReturnType<typeof banc.getState>; gunner: Combatant; cogue: Combatant; barge: Combatant } => {
-    launch(7, scene);
+    launch(2399460293, scene);
     const get = () => banc.getState();
     const battle = get().battle!;
     const gunner = battle.combatants.find((c) => c.kind === 'heros' && c.mannedPoste)!;
@@ -292,7 +296,7 @@ describe('Affordance de tir de pièce servie — ok / range / arc (chemin joueur
  */
 describe('Combat naval e2e — VICTOIRE par PRISE sous le feu du pierrier', () => {
   it('le pierrier touche la cogue et son équipage, la bande fuit, la cogue est prise à flot → victoire', () => {
-    launch(23);
+    launch(2399460309);
     const { gunner } = servant();
     const crewIds = [...byId(banc.getState().battle!, COGUE).crewIds!];
     expect(checkBattleOver(() => banc.getState(), banc.setState)).toBe(false);
@@ -321,7 +325,7 @@ describe('Combat naval e2e — VICTOIRE par PRISE sous le feu du pierrier', () =
  */
 describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
   it('les balistes amènent la coque à 0, un Critique ouvre une Voie d’eau, la cogue coule et son équipage avec elle → victoire', () => {
-    launch(23, aLaBaliste);
+    launch(2399460309, aLaBaliste);
     const { gunner, piece } = servant();
     const crewIds = [...byId(banc.getState().battle!, COGUE).crewIds!];
     const blessuresDeLEquipage = () => crewIds.map((id) => byId(banc.getState().battle!, id).wounds.current);

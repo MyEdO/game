@@ -170,10 +170,28 @@ export const AVAILABILITIES = ['commune', 'limitee', 'rare', 'exotique'] as cons
  *  Test de Disponibilité au marché (`disponibilite`), Difficulté d'Artisanat (`activities`),
  *  décalage par qualité (`craftEconomy`). */
 export type Availability = (typeof AVAILABILITIES)[number];
-/** CRB 048 l.163-170 */
-export const ETAPES_D_INVENTION = { plan: 'plan', pret: 'pret' } as const;
-/** CRB 048 l.163-170 */
-export type EtapeDInvention = (typeof ETAPES_D_INVENTION)[keyof typeof ETAPES_D_INVENTION];
+/** Un ouvrage qu'un héros mène d'un interlude à l'autre (`Combatant.ouvrages`) : l'Activité qui l'a engagé, ses DR réunis
+ *  (`fait`) sur ceux à réunir (`cible`), et ce qu'il fait — un objet du catalogue (`objet`), ou un travail à DR fixe aux
+ *  `options` prises, par groupe. LDB 23 l.76-102 ; LSS 42 l.15-73 */
+export interface OuvrageEnCours {
+  uid: string;
+  activite: string;
+  fait: number;
+  cible: number;
+  /** `spec`, le Sort ou le Groupe qu'il portera ; `composant`, l'état des pièces versées et si l'une fut prise sur une
+   *  dépouille (ZI 13 l.447-466, l.804) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
+   *  l'engagement de sa Construction, `drDuPlan` les DR du Plan ajoutés à chacun de ses Tests (CRB 048 l.163-170) ;
+   *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`). CRB 021 l.149 */
+  objet?: { id: Id<'trapping'>; spec?: string; atouts: string[]; defauts: string[]; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; aConstruire?: true; drDuPlan?: number; concoction?: string };
+  options?: Record<string, string[]>;
+  /** Le lieu où il se mène, quand il ne se poursuit que là. LSS 42 l.15 */
+  lieu?: IdDeLieu;
+  /** Une séance s'y est faite cet interlude. LSS 42 l.44 */
+  oeuvre?: true;
+  /** Ceux qui l'ont poursuivi, et celui d'entre eux qui tient le Test de l'équipe (`equipe.voie`). LSS 42 l.17 */
+  equipiers?: string[];
+  specialiste?: string;
+}
 /** Les Disponibilités qui se TESTENT au d100 (LDB 59 l.25-30) : Commune est toujours en stock,
  *  Exotique jamais — seules ces deux-là portent un %. Sous-ensemble NOMMÉ dérivé du canon : c'est le
  *  SEUL site qui nomme ce couple, et `unions-canon.test.ts` verrouille son égalité avec le schéma zod
@@ -347,6 +365,9 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  par `subType`) restent NET-IDENTIQUES. Posé par les profils EXHAUSTIFS (improvisée, Retenir ses coups) qui remplacent la liste de qualités par un ensemble volontairement
    *  clos — sans ce drapeau, une qualité de FAMILLE réapparaîtrait (absente de la liste propre). */
   noFamilyQualities?: boolean;
+  /** Sévérité que ses altérations ajoutent aux Blessures critiques qu'elle inflige (`WeaponEnchant.severiteDesCritiques`,
+   *  lue par `severiteDesCritiquesDe`). HEPG 30 l.45 */
+  severiteDesCritiques?: number;
   /** La frappe portée avec cette arme compte comme en Charge, elle seule (`grantFreeAttack.enCharge`). SWC 05 */
   enCharge?: true;
   /** Passifs d'ARME conférés par une ALTÉRATION (op `augmentWeapon.passive`, repliés par `applyEnchants`) —
@@ -474,6 +495,8 @@ export interface WeaponEnchant {
   damage?: number;
   /** Dégâts supplémentaires (Marteau ardent : +BSoc) — déjà résolu. */
   damageBonus?: number;
+  /** Ce que le jet du Tableau des Critiques ajoute aux Blessures critiques de l'arme, déjà résolu. HEPG 30 l.45 */
+  severiteDesCritiques?: number;
   /** Ignorance de PA conférée (Épée de justice → 'all') — descripteur général ArmourBypass. */
   bypass?: ArmourBypass;
   /** Effets DÉCLENCHÉS « à la touche » — forme `TriggeredEffect` (Marteau ardent → En flammes/À Terre). */
@@ -801,8 +824,9 @@ export interface ActiveEffect {
   expiresOnRespite?: true;
   /** SORT SOURCE de cet effet actif (posé à l'incantation via `OpsCtx.sourceSpell`) : identité + NI, pour
    *  la DISSIPATION (LDB 46 l.158-162 : Test étendu de Langue (Magick) jusqu'au NI → retrait de TOUS les
-   *  effets de ce sort). Absent = effet non-magique ou sort instantané (rien à dissiper). */
-  spell?: { spellId: string; ni: number; casterId: string; label: string };
+   *  effets de ce sort), et le Domaine où il fut lancé (`domaineDuLancement`, HEPG 35 l.29). Absent = effet non-magique
+   *  ou sort instantané (rien à dissiper). */
+  spell?: { spellId: string; ni: number; casterId: string; label: string; domaine?: string };
   /** id STABLE du sort/prière SOURCE de cet effet actif (posé à l'incantation via `OpsCtx.sourceSpellId`),
    *  posé pour TOUT effet durable issu d'un lancement — Prières COMPRISES (contrairement à `spell`, réservé
    *  aux Sorts dissipables). Ne porte AUCUNE sémantique de dissipation : sert l'IDENTITÉ du sort (anti-spam
@@ -1036,6 +1060,9 @@ export interface ActiveEffect {
    *  que l'État À Terre/Empêtré (engine/conditions `isMovementSkill`). Lu par `testValue`/`defenseValue`
    *  (Esquive). Absent = tous les Tests de la carac visée. */
   testModMovementOnly?: boolean;
+  /** RESTREINT `testMod`/`testModDR` aux Tests de ces Compétences (op `testMod.skills`, `porteeDuTestMod`). HEPG 30 l.57 ;
+   *  TOS 29 l.21, l.49 */
+  testModSkills?: readonly RefDesignee[];
   /** La case où l'effet agit, celle où il fut posé (op `effetDurable.surPlace`) : ailleurs, il ne donne rien. DPG 26 l.31 */
   surPlace?: { x: number; y: number; z?: number };
   /** RESTREINT `testMod` aux Tests de ce contexte (op `testMod.contexte`), lu par `effectGlobalTestLines` contre le contexte
@@ -1277,6 +1304,8 @@ export interface GriefDeLObjet {
 /** Instance d'objet portée par un personnage (dérivée d'un trapping à stats). */
 export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   uid: string;
+  /** L'Entreprise dont cet objet est le bien. ADE3 06 l.42 */
+  bien?: import('./possession').BienDEntreprise;
   // ── ÉTAT DE CHARGE de CET objet-arme : chaque arme à distance possédée gère son propre
   // rechargement et sa propre munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance
   // elles gèrent chacune leur propre rechargement et munition ») —
@@ -1911,15 +1940,8 @@ export interface Combatant {
    *  DR cumulé vers la NI d'UN sort durable (identifié par sort + lanceur). Persiste entre Rounds de combat
    *  (une Action/Round) ; effacé à la dissipation (DR ≥ NI) ou à la fin du combat. Cf. `caster.focus`. */
   dispel?: { spellId: string; spellCasterId: string; total: number };
-  /** Artisanat en cours (« Tout travail inachevé peut être conservé », LDB 23 l.102) — DONNÉE
-   *  PERSISTÉE AU HÉROS (survit à la clôture d'un interlude — `InterludeState.perHero` est
-   *  reconstruit à neuf à CHAQUE ouverture, `ouvrirLInterlude`). `trappingId` = id de l'objet
-   *  fabriqué, `spec` = le Sort qu'il portera ; `atouts`/`defauts` = ids de qualité (runtime). Une invention y vit aussi : `etape` `plan` le temps du Test
-   *  du Plan, `pret` du Plan réussi à l'engagement de sa Construction ; `composant`, l'état des pièces versées et si l'une fut
-   *  prise sur une dépouille (ZI 13 l.447-466, l.804) ; `drDuPlan`, les DR du Plan ajoutés à chaque Test
-   *  d'Artisanat ; `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`). CRB 048 l.163-170 ;
-   *  CRB 021 l.149 */
-  craft?: { trappingId: Id<'trapping'>; spec?: string; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; etape?: EtapeDInvention; drDuPlan?: number; concoction?: string };
+  /** Les ouvrages qu'il mène d'un interlude à l'autre, du premier au dernier engagé. LDB 23 l.102 ; CRB 048 l.127 */
+  ouvrages?: OuvrageEnCours[];
   /** Mouvement (cases par tour, dérivé de la table de Mouvement). */
   movement: number;
   // Destin / Résilience (LDB 17 l.9)
@@ -2108,6 +2130,9 @@ export interface Combatant {
   /** L'auteur de la dernière mise hors de combat (`isOutOfAction`) ou chute à 0 Blessure, écrit par la primitive de bascule
    *  (`basculerHorsDeCombat`) ; `null` quand le chemin n'en a pas. #5347 */
   misHorsDeCombatPar?: string | null;
+  /** Le dernier coup d'arme encaissé (`marquerLeCoup`, `noyau/combatFlow.ts`) : son auteur et son type d'attaque, jusqu'au
+   *  balayage des mises hors de combat, qui le lit pour `onKill`. TOS 29 l.9 ; #7492 */
+  dernierCoup?: { par: string; attaque: Weapon['type'] };
   /** Les ids des adversaires que ce combattant a mis hors de combat dans la rencontre (`onKill`). #5347 */
   misHorsDeCombat?: string[];
   /** Les ids des cadavres récents que ce combattant a rencontrés dans la rencontre (`onCorpseFound`). LDB 85 l.17 ; #5576 */
@@ -2287,9 +2312,8 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
 
 /** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
  *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 27 `kind` réellement émis : 16 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont le tirage `localisation-de-maladie` et l'entretien des bêtes `animal-neglige` et
- *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit (l'abri de fortune, Test de groupe, n'en est pas :
- *  LDB 12 l.187-200),
- *  2 par le camp d'une compagnie au monde (`campement`, `campement-resistance`, `upkeep.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
+ *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit,
+ *  2 par le camp d'une compagnie (`campement`, `campement-resistance`, `restFlow.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
  *  les ORDRES d'une traversée ne commandent que le sien, cf. `voyageCadence.KINDS_SOUS_ORDRES`), 1 par l'Étape de
  *  voyage (`etapeExposition`, même règle, route terrestre).
  *  Union au TYPE = premier rideau : un kind inventé ne compile pas ; le résolveur d'enjeu jette en

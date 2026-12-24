@@ -57,6 +57,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const INCONSCIENT = { conditions: [{ id: 'inconscient', value: 1 }] } satisfies Partial<Combatant>;
 /** Une action authorée de la donnée, nommée comme `engine/activities.ts` nomme la sienne (`dataLabel(def.label)`). */
 const ACTION_AUTHOREE = { label: 'Calfatage d’urgence' };
+/** Le refus qu'un Talent porte en donnée. */
+const TALENT_AUTHORE = { refus: 'Isha refuse.' };
 const CALFATAGE = dataLabel(ACTION_AUTHOREE.label);
 const [HILDA, DAGUE, MULE, CHARRETTE] = [{ label: 'Hilda' }, { label: 'Dague' }, { label: 'Mule' }, { label: 'Charrette' }].map((e) => dataLabel(e.label));
 
@@ -165,6 +167,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: null, quoi: { action: CALFATAGE } }],
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   roleHorsDuProfil: [{ role: { id: 'timonier' } }],
+  statutTropBas: [{ statut: { tier: 'argent', standing: 3 } }],
+  siegeDUneAutreClasse: [{ classes: ['citadins', 'riverains'] }],
   travailFini: [{ travail: { id: 'remplir-les-douves' } }], equipeComplete: [{ travail: { id: 'condamner-les-portes' }, places: 3 }], posteRefuseDeServir: [{ poste: 'milice' }],
   pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],
   jetFerme: [{ fermeture: garanti(FERMETURES[0], 0, 'fermeture d’un jet') }, ...FERMETURES.slice(1).map((fermeture) => ({ fermeture }))],
@@ -306,7 +310,9 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
   protectionInterdite: [{ qui: HILDA, carriere: { id: 'tueur' } }],
   carriereAProlonger: [{ carriere: { id: 'chasseur' }, niveau: 2 }],
-  prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2 }],
+  prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2, seuils: { augmentations: 20, sorts: 8 } }],
+  conditionsManquantes: [{ texte: dataLabel(TALENT_AUTHORE.refus), manque: [{ kind: 'talent', id: 'magie-mineure' }, { kind: 'career', id: 'mage', acheve: 2 }] }],
+  plafondDeFocalisation: [{ domaine: { id: 'mort' }, augmentations: 11 }],
   herosInconnu: [{ id: 'absent' }],
   lanceurAbsent: [{ id: 'absent' }],
   cibleAbsente: [{ id: 'absent' }],
@@ -401,7 +407,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   apportMinimal: [{ minimum: { gold: 1, silver: 2, brass: 3 } }],
   mecenatMin: [{ min: { gold: 1, silver: 2, brass: 3 } }],
   possessionRequiseManquante: [{ qui: HILDA, objets: [{ id: 'hache-naine' }, { id: 'grande-hache-naine' }] }],
-  craftBusy: [{ qui: HILDA, ouvrage: { id: 'corde' } }],
   equipementInconnu: [{ objet: { id: 'corde' } }],
   artefactSansTarif: [{ objet: { id: 'corde' } }],
   inventionSansRecette: [{ objet: { id: 'corde' } }],

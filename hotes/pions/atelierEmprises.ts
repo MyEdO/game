@@ -6,6 +6,7 @@ import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceD
 import { brancherLesElements, dessinerLesElements } from '../kit/elements';
 import { esc, plaque } from '../kit/kit';
 import { CONSIGNES_D_INTERIEUR, estDInterieur, monterLInterieur, VOLET_DE_L_INTERIEUR, type OutilDInterieur } from './atelierInterieur';
+import { ouvrirLeCatalogue } from './catalogueDuTrace';
 import { elementsDuTrace, gesteDuTrace } from './formulaireDuTrace';
 import { dessinsDeLaPage } from './page';
 import type {
@@ -288,7 +289,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         <h3 data-total></h3>
         <select data-choix aria-label="Bâtiment ou clôture à sélectionner"></select>
         <div data-mesures></div>
-        <details data-valeurs open><summary>Valeurs</summary><fieldset class="ae-formulaire" data-formulaire><div data-formulaire-valeurs></div><ol class="ae-ajouts" data-ajouts></ol><div data-formulaire-ajout></div></fieldset></details>
+        <details data-valeurs open><summary>Valeurs</summary><fieldset class="ae-formulaire" data-formulaire><button type="button" data-catalogue>Choisir en images</button><div data-formulaire-valeurs></div><ol class="ae-ajouts" data-ajouts></ol><div data-formulaire-ajout></div></fieldset></details>
         <details data-identite><summary>Façades</summary>
           <div class="ae-acces" data-acces-facade hidden>
             ${outil('porte', 'Porte')}
@@ -1390,20 +1391,46 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (('valeur' in geste && geste.valeur !== undefined) || ouvert === undefined) return ouvert;
     return ouvert === rang ? undefined : ouvert > rang ? ouvert - 1 : ouvert;
   }
-  /** Joue le geste du formulaire `jeu` sur l'emprise choisie : la valeur écrite à son chemin, la hauteur suivant ses
-   *  niveaux (`hauteurAuxNiveaux`), ou l'élément de liste monté. */
-  function jouerLeFormulaire(jeu: Jeu) {
+  /** Ce qu'écrit le geste du formulaire `jeu` sur l'emprise choisie : la valeur à son chemin, la hauteur suivant ses
+   *  niveaux (`hauteurAuxNiveaux`), ou l'élément de liste monté ; ou son refus. */
+  function ecritureDuJeu(jeu: Jeu): { geste: GesteDuFormulaire<unknown>; emprise: Emprise } | string | undefined {
     const e = selection(), montre = formulaireMontre;
-    if (!e || !montre || montre.emprise !== e || conteneurDuFormulaire.disabled) return;
+    if (!e || !montre || montre.emprise !== e || conteneurDuFormulaire.disabled) return undefined;
     const geste = gesteDuTrace(jeu, [...montre.valeurs, ...montre.ajout]);
-    if (!geste || geste.porteur !== e.id) return;
+    if (!geste || geste.porteur !== e.id) return undefined;
     const ecrite = geste.geste === 'valeur' ? options.formulaire.ecritureDEmprise(e, geste.chemin, geste.valeur, options.catalogue)
       : options.formulaire.monteeDEmprise(e, geste.chemin, options.catalogue);
-    if (!ecrite.ok) return message(refusDeValeurDit(ecrite.refus, geste.chemin), true);
+    if (!ecrite.ok) return refusDeValeurDit(ecrite.refus, geste.chemin);
     const [tete, cle] = geste.chemin;
-    if (tete === 'id') return renommer(e, ecrite.valeur.id);
-    if (tete === 'ajouts' && typeof cle === 'number') montre.ouvert = ouvertApres(montre.ouvert, geste, e.ajouts?.length ?? 0);
-    remplacer(tete === 'batisseur' && (cle === 'floors' || cle === 'story') ? hauteurAuxNiveaux(e, ecrite.valeur) : ecrite.valeur);
+    return { geste, emprise: tete === 'batisseur' && (cle === 'floors' || cle === 'story') ? hauteurAuxNiveaux(e, ecrite.valeur) : ecrite.valeur };
+  }
+  /** Joue le geste du formulaire `jeu` sur l'emprise choisie (`ecritureDuJeu`). */
+  function jouerLeFormulaire(jeu: Jeu) {
+    const ecrite = ecritureDuJeu(jeu), e = selection(), montre = formulaireMontre;
+    if (typeof ecrite === 'string') return message(ecrite, true);
+    if (!ecrite || !e || !montre) return;
+    const [tete, cle] = ecrite.geste.chemin;
+    if (tete === 'id') return renommer(e, ecrite.emprise.id);
+    if (tete === 'ajouts' && typeof cle === 'number') montre.ouvert = ouvertApres(montre.ouvert, ecrite.geste, e.ajouts?.length ?? 0);
+    remplacer(ecrite.emprise);
+  }
+  /** Le catalogue en images des choix du formulaire montré, ceux de l'ajout ouvert en tête. */
+  function montrerLeCatalogue() {
+    const montre = formulaireMontre;
+    if (!montre) return;
+    ouvrirLeCatalogue(cadre, {
+      elements: [...montre.ajout, ...montre.valeurs],
+      peindre(jeu, taille) {
+        const ecrite = ecritureDuJeu(jeu);
+        if (!ecrite) return '';
+        if (typeof ecrite === 'string') return ecrite;
+        const [tete, rang] = ecrite.geste.chemin;
+        try {
+          return options.trace.vignetteDuTrace(ecrite.emprise, repere, options.catalogue, taille, tete === 'ajouts' && typeof rang === 'number' ? rang : undefined);
+        } catch (refus) { return texteDErreur(refus); }
+      },
+      jouer: (jeu) => tenter(() => jouerLeFormulaire(jeu)),
+    });
   }
   function choisir(id?: string) {
     etat = { ...etat, selection: id };
@@ -1576,8 +1603,6 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       ...(coiffeChoisie() === 'poivriere' && entree('recourbee').checked && { recourbee: true }),
     }));
   }
-  /** L'id de l'emprise neuve tirée de `base` : celui du champ « Id du prochain tracé », ou l'id libre
-   *  `<secteur>-batiment-<n>` (`<secteur>-cloture-<n>` d'une clôture) du secteur ouvert. */
   /** L'id que demande « Id du prochain tracé », ou le premier libre des `genre` du secteur ouvert, dont `voisins` sont ceux de la ville. */
   function idNeufDe(genre: 'cloture' | 'batiment' | GenreDeTerrain, voisins: readonly { id: string }[], rangDeDepart: number) {
     const secteur = etat.secteurOuvert;
@@ -1941,6 +1966,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   });
   clic('fermer', terminer);
   clic('rectangle', completerLesMurs);
+  clic('catalogue', montrerLeCatalogue);
   for (const part of [conteneurDuFormulaire, choixDeLEscalier]) brancherLesElements(part, (jeu) => tenter(() => jouerLeFormulaire(jeu)));
   listeDesAjouts.addEventListener('click', (ev) => {
     const ligne = ev.target instanceof Element ? ev.target.closest<HTMLElement>('[data-ajout]') : null;

@@ -92,7 +92,7 @@ export const REPORT_DE_COMBATTANT = {
   focus: rencontre('Focalisation en cours d’une incantation de la rencontre'),
   traitement: rencontre('estampille au Round de la rencontre'), // LDB 67 l.13 ; CRB 091 l.9
   dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.158-162
-  craft: PERSISTE, movement: PERSISTE,
+  ouvrages: PERSISTE, movement: PERSISTE,
   fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, usagesDeSeance: PERSISTE,
   motivation: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
   tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.90
@@ -132,6 +132,7 @@ export const REPORT_DE_COMBATTANT = {
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
+  dernierCoup: rencontre('dernier coup d’arme encaissé, lu par le balayage de la rencontre'),
   misHorsDeCombat: { sort: true, entree: [] }, // #5347
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
   corpsConsacre: PERSISTE, // LDB 42 l.110 ; CRB 067 l.93

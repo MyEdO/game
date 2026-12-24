@@ -27630,6 +27630,10 @@
     ],
     "provenanceDesMilieux": {
      "maison": "les champs du Bourg et de Felsbach, valeur d’adaptation"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un bourg et quelques villages, valeur d’adaptation"
     }
    },
    {

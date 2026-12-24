@@ -89,10 +89,9 @@ describe('Manche opposée contre la salle — la Difficulté du challenger ne s�
     const a = heros(0, true);
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
-    const etape = get().pendingCascade!.participants[0];
-    expect(etape.difficulty, 'le challenger, un cran plus facile').toBe('facile');
-    const aT = etape.meta!.opposed!.aT!;
-    expect(aT.target - aT.base!, 'l’habitué : Accessible (+20), sans le Talent').toBe(20);
-    expect(etape.meta!.opposed!.difficulty).toBe('accessible');
+    const [challenger, habitue] = get().pendingCascade!.participants[0].participants!;
+    expect(challenger.difficulty, 'le challenger, un cran plus facile').toBe('facile');
+    expect(habitue.difficulty, 'l’habitué, sans le Talent').toBe('accessible');
+    expect(habitue.target - habitue.base).toBe(20);
   });
 });

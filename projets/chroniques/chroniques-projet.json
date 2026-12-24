@@ -4,7 +4,7 @@
  "label": "Chroniques",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.500), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les morts-vivants et les gardes de Wittgenstein, chacun au lieu où son livre le situe : Helspire (LDB 56 l.24), Fort du Sang (LRC 079 l.58 ; ADE I 05 l.166), Drachenfels (Adventures Afoot in the Reikland 09), Tertre de Krell (ADE I 05 l.454-460), Furdienst (EW 05 l.31), Vorbergland (TNP 03-04), Château Wittgenstein (MSR 09 l.14, l.18, l.546, l.896), les garnisons de Helspire et du Fort du Sang aux nombres d’adaptation, MyEdO/game#7495",
+ "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.500), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; ce que les livres taisent des conseils des villes : les penchants de chaque voix, la répartition des treize sièges de Kemperbad entre marchands, artisans, familles et cultes (EDOC 05 l.110), la voix du bourgmestre d’Ubersreik et l’opposition de Dame Nacht, qui y tient le véritable pouvoir (WH4_FR_BI_Livre_Ubersreik, ch. 1), la constance des débardeurs de Bögenhafen contre les conducteurs, écrite en penchants contraires (EDO 10 l.53), les classes de carrière à qui s’ouvre un siège à pourvoir, et le Baronnet de Diesdorf encore en vie, valeurs d’adaptation MyEdO/game#7769 ; les morts-vivants et les gardes de Wittgenstein, chacun au lieu où son livre le situe : Helspire (LDB 56 l.24), Fort du Sang (LRC 079 l.58 ; ADE I 05 l.166), Drachenfels (Adventures Afoot in the Reikland 09), Tertre de Krell (ADE I 05 l.454-460), Furdienst (EW 05 l.31), Vorbergland (TNP 03-04), Château Wittgenstein (MSR 09 l.14, l.18, l.546, l.896), les garnisons de Helspire et du Fort du Sang aux nombres d’adaptation, MyEdO/game#7495",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -90036,6 +90036,155 @@
      "milice": {
       "id": "chef-veteran-de-la-garde-du-village"
      }
+    },
+    "gouvernement": {
+     "label": "Conseil municipal de Bögenhafen",
+     "habitants": 10500,
+     "sieges": [
+      {
+       "id": "magirius",
+       "label": "Friederich Magirius",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "teugen",
+       "label": "Johannes Teugen",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "haagen",
+       "label": "Jochen Haagen",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "ruggbroder",
+       "label": "Heironymus Ruggbroder",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "steinhager",
+       "label": "Franz Steinhäger",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "petits-marchands",
+       "label": "Les petites maisons de commerce",
+       "corps": "Guilde des Marchands",
+       "poids": 3,
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "rotation"
+      },
+      {
+       "id": "medecins",
+       "label": "Doktor Schlüsselbaum",
+       "corps": "Guilde des Médecins",
+       "penchants": {
+        "commerce": 2,
+        "ordre": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "tisserands",
+       "label": "Heinrich Dwaart",
+       "corps": "Guilde des Tisserands et des Tailleurs",
+       "penchants": {
+        "commerce": 2,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "conducteurs",
+       "label": "Bengt Schwegel",
+       "corps": "Guilde des Conducteurs",
+       "penchants": {
+        "humbles": 2,
+        "impot": -1,
+        "foi": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "debardeurs",
+       "label": "Gurney Dumkopf",
+       "corps": "Guilde des Débardeurs",
+       "penchants": {
+        "humbles": -1,
+        "impot": 1,
+        "commerce": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "pleureurs",
+       "label": "La prêtresse de Morr",
+       "corps": "Guilde des Pleureurs",
+       "penchants": {
+        "foi": 2,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "corporations",
+       "label": "Un chef de corporation",
+       "corps": "Guildes d’artisans",
+       "penchants": {
+        "humbles": 2,
+        "impot": -1
+       },
+       "pourvu": "rotation"
+      },
+      {
+       "id": "edel",
+       "label": "Ludo Édel",
+       "corps": "Culte de Sigmar",
+       "penchants": {
+        "foi": 2,
+        "ordre": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "richter",
+       "label": "Heinz Richter",
+       "corps": "Premier magistrat",
+       "sansVote": true,
+       "penchants": {
+        "ordre": 2
+       },
+       "pourvu": "fonction"
+      }
+     ]
     }
    },
    {
@@ -90471,6 +90620,113 @@
      "milice": {
       "id": "chef-veteran-de-la-garde-du-village"
      }
+    },
+    "gouvernement": {
+     "label": "Conseil municipal d’Ubersreik",
+     "habitants": 7500,
+     "sieges": [
+      {
+       "id": "maler",
+       "label": "Ernst Maler",
+       "corps": "Bourgmestre",
+       "penchants": {
+        "commerce": 1,
+        "humbles": 1
+       },
+       "pourvu": "nomination",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        },
+        {
+         "id": "courtisans"
+        }
+       ]
+      },
+      {
+       "id": "fuhrmann",
+       "label": "Hans Fuhrmann",
+       "corps": "Guilde des charretiers",
+       "penchants": {
+        "commerce": 1,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "marchands",
+       "label": "Marta Müller",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "bateliers",
+       "label": "Karsten Rugger",
+       "corps": "Guilde des Bateliers",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "constructeurs",
+       "label": "Kurt Prochnow",
+       "corps": "Guilde des Constructeurs de bateaux et des Accastilleurs",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "forgerons",
+       "label": "Petronilla Merkle",
+       "corps": "Guilde des Forgerons",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "charpentiers",
+       "label": "Ernst Zimmermann",
+       "corps": "Guilde des Charpentiers",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "nacht",
+       "label": "Dame Emmanuelle Nacht",
+       "corps": "Héraut impérial",
+       "sansVote": true,
+       "veto": true,
+       "penchants": {
+        "ordre": 2,
+        "defense": 1
+       },
+       "pourvu": "nomination"
+      },
+      {
+       "id": "dabernick",
+       "label": "Général Jendrick von Dabernick",
+       "corps": "Les armées de l’Empereur",
+       "sansVote": true,
+       "penchants": {
+        "defense": 2,
+        "foi": 1
+       },
+       "pourvu": "nomination"
+      }
+     ]
     }
    },
    {
@@ -90745,6 +91001,84 @@
      "milice": {
       "id": "chef-veteran-de-la-garde-du-village"
      }
+    },
+    "gouvernement": {
+     "label": "Conseil des treize",
+     "habitants": 9600,
+     "sieges": [
+      {
+       "id": "marchands",
+       "label": "Les marchands",
+       "corps": "Guildes marchandes",
+       "poids": 4,
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        },
+        {
+         "id": "riverains"
+        }
+       ]
+      },
+      {
+       "id": "artisans",
+       "label": "Les artisans",
+       "corps": "Guildes d’artisans",
+       "poids": 3,
+       "penchants": {
+        "humbles": 1,
+        "commerce": 1,
+        "impot": -1
+       },
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        },
+        {
+         "id": "lettres"
+        }
+       ]
+      },
+      {
+       "id": "familles",
+       "label": "Les grandes familles",
+       "corps": "Les familles puissantes",
+       "poids": 4,
+       "penchants": {
+        "ordre": 2,
+        "impot": 1,
+        "commerce": 1
+       },
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "courtisans"
+        }
+       ]
+      },
+      {
+       "id": "cultes",
+       "label": "Les cultes",
+       "corps": "Les cultes de la ville",
+       "poids": 2,
+       "penchants": {
+        "foi": 2,
+        "humbles": 1
+       },
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "lettres"
+        }
+       ]
+      }
+     ]
     }
    },
    {
@@ -91905,6 +92239,64 @@
      "milice": {
       "id": "officier",
       "nom": "Theocritus von Hayek"
+     }
+    },
+    "gouvernement": {
+     "label": "Conseil municipal de Diesdorf",
+     "seigneur": {
+      "label": "Le Baronnet",
+      "penchants": {
+       "defense": 2,
+       "impot": 1,
+       "ordre": 1
+      }
+     },
+     "habitants": 1600,
+     "sieges": [
+      {
+       "id": "kurtz",
+       "label": "Sœur Cordula Kurtz",
+       "corps": "Culte de Shallya",
+       "penchants": {
+        "humbles": 2,
+        "foi": 1
+       },
+       "pourvu": "nomination",
+       "ouvertA": [
+        {
+         "id": "lettres"
+        }
+       ]
+      },
+      {
+       "id": "pielstock",
+       "label": "Johann Pielstock",
+       "corps": "Les guildes",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "nomination",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        }
+       ]
+      },
+      {
+       "id": "hayek",
+       "label": "Capitaine Theocritus von Hayek",
+       "corps": "Collège militaire",
+       "sansVote": true,
+       "penchants": {
+        "defense": 2,
+        "ordre": 1
+       },
+       "pourvu": "fonction"
+      }
+     ],
+     "departage": {
+      "id": "hayek"
      }
     }
    },

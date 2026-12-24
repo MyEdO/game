@@ -15,6 +15,7 @@ import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
+import { refusDeBatir } from '../../../src/noyau/developpement';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
@@ -158,9 +159,12 @@ describe('les vies du duché', () => {
     expect(etablissement(banc, 'buttes-de-vongal', 'bande-de-hors-la-loi')?.membres?.map((m) => m.id)).toEqual([lui(banc).id]);
   }, 60_000);
 
-  it('le noble fonde son domaine à Grunwächt', () => {
+  it('le noble de sang fonde son domaine à Grunwächt, terre tenue ; un autre y est refusé (ADE3 17 l.49)', () => {
     const banc = ouvrir('noble');
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, talents: h.talents.filter((t) => t.talentId !== 'noblesse') })) }));
     interludeAuLieu(banc, lieuDeTest('grunwacht'), 3);
+    expect(refusDeBatir(banc.getState(), 'entreprise-domaine', [lui(banc).id])).toEqual({ motif: 'prerequisNonRempli' });
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, talents: [...h.talents, { talentId: 'noblesse', times: 1 }] })) }));
     expect(refusDuChoix(banc.getState(), 'interlude', 'activite', 'fonder-une-entreprise', lui(banc).id)).toBeNull();
     pratiquer(banc.getState, lui(banc).id, 'fonder-une-entreprise', { batiment: 'entreprise-domaine', apports: [[lui(banc).id, 1200]] });
     draineCascade(banc.getState);

@@ -91364,6 +91364,18 @@
       "page": 55
      }
     },
+    "etendue": "province",
+    "provenanceDeLEtendue": {
+     "maison": "un duché du Reikland"
+    },
+    "terreTenue": true,
+    "provenanceDeLaTenure": {
+     "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 26,
+      "note": "ADE3 17 l.51"
+     }
+    },
     "contour": [
      {
       "x": 56.56,
@@ -91864,6 +91876,10 @@
     "chefLieu": {
      "id": "roche-noire"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 66.38,
@@ -92112,6 +92128,10 @@
     "chefLieu": {
      "id": "schluesselschloss"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 25.19,
@@ -92255,6 +92275,10 @@
     },
     "chefLieu": {
      "id": "tour-hohewacht"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -92436,6 +92460,10 @@
     "chefLieu": {
      "id": "aschaffen"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 80,
@@ -92559,6 +92587,10 @@
     },
     "chefLieu": {
      "id": "neufaljung"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -92715,6 +92747,10 @@
     },
     "chefLieu": {
      "id": "graustadt"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -92916,6 +92952,10 @@
     "chefLieu": {
      "id": "manoir-steirlich"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 56.56,
@@ -93087,6 +93127,10 @@
     },
     "chefLieu": {
      "id": "karstadt"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -93292,6 +93336,10 @@
     "chefLieu": {
      "id": "graumarkschlosse"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 22.81,
@@ -93401,6 +93449,10 @@
       "book": "boite-d-initiation",
       "page": 14
      }
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "une ville"
     },
     "plan": {
      "pos": {

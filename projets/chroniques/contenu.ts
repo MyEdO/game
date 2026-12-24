@@ -139,8 +139,8 @@ const CONTRAT_DE_BRUNNER = 20 * 240;
  *  recherché, seul, se terre, sans but ; l'équipe du gang d'un héros, qui ne quitte pas sa
  *  ville, ou de sa bande, à deux, vit de ses délits
  *  (MyEdO/game#7728). Les morts sans repos, chacun à la page de son lieu : les chevaliers squelettes de Helspire, à la tête de soixante de ses morts en nombre (`troupe`) (LDB 56 l.24),
- *  les esprits de Drachenfels (Adventures Afoot in the Reikland 09), Krell et ses revenants (ADE I 05 l.454-460 ; EERC 115
- *  l.25-27), les momies du Furdienst (EW 05 l.31 ; EW 11), le cœur de la Parade nocturne (TNP 22, « Bring Out Your Dead ») et ses
+ *  les esprits de Drachenfels (Adventures Afoot in the Reikland 09), Krell et ses revenants (ADE I 05 l.454-460 ;
+ *  EERC 115 l.25-27), les momies du Furdienst (EW 05 l.31 ; EW 11), le cœur de la Parade nocturne (TNP 22, « Bring Out Your Dead ») et ses
  *  traînards (TNP 22, « Mop Up the Stragglers ») ; la patrouille de Kratz, six gardes et un homme-bête (MSR 08 l.488). Valeur
  *  d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467, MyEdO/game#7495 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {

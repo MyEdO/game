@@ -1,7 +1,7 @@
 /** La page de gestion d'une compagnie, son panneau, ses onglets et la place du combat. MyEdO/game#5236 */
 import { zonesDeLAccueil, zonesDeLEcranTitre, type TitreDuJeu } from '../../src/hote/accueil';
 import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes, type ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
-import { preparerAQuai, type TenueAuCommerce } from '../../src/hote/commerce';
+import { auService, preparerAQuai, type TenueAuCommerce } from '../../src/hote/commerce';
 import { quitteLeLieuTenu } from '../../src/hote/lieuTenu';
 import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../src/hote/ecran';
 import { clesARetenir, cleDuJeu } from '../../src/hote/fenetreDeCombat';
@@ -22,6 +22,7 @@ import { sceau } from '../kit/marques';
 import { decorDuCabinet } from '../kit/decorDuCabinet';
 import { decorDuMarche } from '../kit/decorDuMarche';
 import { decorDeLaBataille } from '../kit/bataille';
+import { decorDeLaSalle } from '../kit/decorDeLaSalle';
 import type { TenueDeLaNuit } from '../kit/nuit';
 import type { CadrageDeLaCarte, TenueDeLaCarte } from '../kit/carteDuMonde';
 import type { TenueDuCampement } from '../kit/campement';
@@ -63,9 +64,14 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'gestion'; zones: ZonesDeLEcran; depart: DepartDeLaCompagnie }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; tenir?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; pagesDuLieu?: Record<PageDuLieu, (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null>; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | ({ type: 'onglets'; pages: readonly { id: string; libelle: string; icone: string; ouvert: boolean }[]; campement: Omit<TenueDuCampement, 'deployee'> } & ({ bande: Entite[] } | { zones: ZonesDuPanneau }))
 );
+
+/** Les pages que l'écran d'un lieu ouvre, la plaque qui y mène et leur décor. */
+const PLAQUES_DU_LIEU = { tenir: 'ecran.lieuTenu.tenir', gouverner: 'ecran.gouverner.gouverner' } as const;
+type PageDuLieu = keyof typeof PLAQUES_DU_LIEU;
+const DECORS_DU_LIEU: Record<PageDuLieu, (d: DessinsDeLHote) => string> = { tenir: decorDeLaBataille, gouverner: () => decorDeLaSalle([], 4) };
 
 const texteDeLaConsigne = ({ objectif, aide }: Consigne) => glose({ texte: '<strong>' + esc(objectif) + '</strong> · ' + esc(aide) });
 
@@ -137,7 +143,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   // dont un jet décide, les gestes à retenir avant de les jouer, et ce que le prochain dessin amène en vue sur une colonne.
   let negoce: { vue: Extract<Vue, { type: 'panneau' }>; auQuai: boolean; tenue: TenueAuCommerce; etal?: ZonesDuPanneau; aRetenir: ReadonlySet<string>; montrer?: string } | undefined;
   // Le lieu dont on commande les hommes, que sa plaque ouvre sur l'écran du lieu et que son retour ferme. MyEdO/game#7672
-  let lieuTenu = false;
+  let pageDuLieu: PageDuLieu | undefined;
   let escale: Extract<Vue, { type: 'panneau' }> | undefined;
   let postes = false;
   let marin = '';
@@ -205,8 +211,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       else tableau = undefined;
       return afficher(montree);
     }
-    if (montree && (ev.target as Element).closest('[data-tenir]')) {
-      lieuTenu = true;
+    const auLieu = (ev.target as Element).closest<HTMLElement>('[data-page-du-lieu]')?.dataset.pageDuLieu as PageDuLieu | undefined;
+    if (montree && auLieu) {
+      pageDuLieu = auLieu;
       return afficher(montree);
     }
     const auVolet = (ev.target as Element).closest<HTMLElement>('[data-volet]')?.dataset.volet as VoletDuLieu | undefined;
@@ -294,7 +301,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       if (!cible || cible.closest('[inert]')) return;
       const { commerceService: service, commerceChoisi: choisi, commerceVoie: voie } = cible.dataset;
       const { tenue } = negoce;
-      negoce.tenue = service ? { service } : choisi ? { ...tenue, choisi, voie: undefined, recrues: undefined, hommes: undefined } : { ...tenue, voie, hommes: undefined };
+      negoce.tenue = service ? auService(tenue, service) : choisi ? { ...tenue, choisi, voie: undefined, recrues: undefined, hommes: undefined } : { ...tenue, voie, hommes: undefined };
       negoce.montrer = service ? '[data-piece="hotes"]' : '[data-piece="page"], .compte';
       // Le geste que la même pièce porte se joue ensuite, et sa vue redessine la page.
       if (!(ev.target as Element).closest('[data-jeu]')) afficher(negoce.vue);
@@ -367,13 +374,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const sansRonds = (ecran: EcranMonte, apres?: () => void): void => poser(ecran, apres, '');
     if (v.type === 'panneau') {
       const tenue = negoce?.tenue ?? {};
-      lieuTenu &&= alEcranDuLieu(v, v.disposition ?? '');
-      const duCommerce = lieuTenu ? v.tenir?.(tenue) : v.commerce?.(tenue);
+      if (!alEcranDuLieu(v, v.disposition ?? '')) pageDuLieu = undefined;
+      const duCommerce = pageDuLieu ? v.pagesDuLieu?.[pageDuLieu](tenue) : v.commerce?.(tenue);
       const auMarche = !!duCommerce?.['commerce.services']?.length, auJet = !!duCommerce?.['fenetre.titre']?.length;
       const etal = v.disposition === 'marchand' ? v.zones : auJet && !auMarche ? negoce?.etal : undefined;
       if (duCommerce || etal) {
         const auQuai = v.disposition === 'port' || (auJet && !!negoce?.auQuai);
-        const z = { ...v.zones, 'journal.lignes': [], ...duCommerce }, o = { avis: message, decor: lieuTenu ? decorDeLaBataille(dessins) : decorDuMarche(auQuai) };
+        const z = { ...v.zones, 'journal.lignes': [], ...duCommerce }, o = { avis: message, decor: pageDuLieu ? DECORS_DU_LIEU[pageDuLieu](dessins) : decorDuMarche(auQuai) };
         const montrer = auJet ? '[data-piece="fenetre"]' : negoce?.montrer;
         const haut = negoce ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
         // Une liste garde son défilement tant que ce qui l'ouvre ne change pas.
@@ -485,7 +492,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           const haut = relu ? defile()?.scrollTop ?? 0 : 0, page = relu ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
           return poser(monterLeGabarit('lieuOuvert', { 'journal.lignes': [], ...v.zones }, dessins, {
             surface: v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : '',
-            ...v.auLieu, gestes: (v.tenir?.({}) ? plaque(t('ecran.lieuTenu.tenir'), 'data-tenir') : '') + (v.auLieu?.gestes ?? ''), nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
+            ...v.auLieu, gestes: (Object.keys(PLAQUES_DU_LIEU) as PageDuLieu[]).map((p) => (v.pagesDuLieu?.[p]({}) ? plaque(t(PLAQUES_DU_LIEU[p]), `data-page-du-lieu="${p}"`) : '')).join('') + (v.auLieu?.gestes ?? ''), nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
           }), () => {
             retenirLeDecor();
             const fond = defile();
@@ -547,7 +554,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       // Ce qui se prépare à quai et la valeur à retenir d'un choix restent à la page ; ce qui se joue les solde.
       const auCommerce = (n: NonNullable<typeof negoce>, jeu: Appel): void => {
         if (quitteLeLieuTenu(jeu)) {
-          lieuTenu = false;
+          pageDuLieu = undefined;
           return afficher(n.vue);
         }
         const preparee = preparerAQuai(n.tenue, jeu), cle = cleDuJeu(jeu);

@@ -30,7 +30,8 @@ import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { chancesDuJet } from './soldeDuJet';
-import { forceCrewRole, rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
+import { forceCrewRole } from './shipManeuver';
 import { tableTotale } from '../lib/tableTotale';
 
 type Coeur = '4e' | '5e';

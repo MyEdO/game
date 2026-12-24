@@ -29747,9 +29747,6 @@
     "rangement": {
       "id": "dos"
     },
-    "capabilities": {
-      "prolongeLeContact": true
-    },
     "variants": [
       {
         "when": {
@@ -29855,6 +29852,9 @@
     "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents.",
     "artefact": {
       "id": "baton"
+    },
+    "capabilities": {
+      "prolongeLeContact": true
     }
   },
   {
@@ -43147,6 +43147,79 @@
         }
       ]
     }
+  },
+  {
+    "id": "grande-epee-de-hoeth",
+    "type": "trappings",
+    "label": "Grande épée de Hoeth",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "taille"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "weapons",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "f6ab74c057d2169b"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2000,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 33,
+      "note": "HEPG 09 l.40-46"
+    },
+    "shape": {
+      "id": "zweihander"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "jacinthe-sauvage",

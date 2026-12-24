@@ -1163,7 +1163,6 @@
         "difficulty": "intermediaire"
       }
     ],
-    "resolver": "craftExtended",
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -1185,7 +1184,10 @@
         "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total de l'ouvrage ; à la cible atteinte, l'équipement est fabriqué avec ses Atouts et ses Défauts. Le travail inachevé se conserve."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "ouvrage": {
+      "cote": "bareme"
+    }
   },
   {
     "id": "craft-5e",
@@ -1233,7 +1235,6 @@
         "difficulty": "intermediaire"
       }
     ],
-    "resolver": "craftExtended",
     "stake": [
       {
         "genre": "etendu",
@@ -1241,7 +1242,10 @@
         "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total de l'ouvrage ; à la cible atteinte, l'équipement est fabriqué avec ses Atouts et ses Défauts. Le travail inachevé se conserve."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "ouvrage": {
+      "cote": "bareme"
+    }
   },
   {
     "id": "learn",
@@ -7499,7 +7503,7 @@
         "condition": {
           "kind": "slThreshold",
           "op": "<=",
-          "value": -6
+          "value": "stupefiant"
         },
         "alors": {
           "kind": "sequence",
@@ -7796,7 +7800,7 @@
             "condition": {
               "kind": "slThreshold",
               "op": "<=",
-              "value": -6
+              "value": "stupefiant"
             },
             "alors": {
               "kind": "effet",
@@ -11539,6 +11543,52 @@
     }
   },
   {
+    "id": "nouveau-numero",
+    "type": "activities",
+    "label": "Créer un nouveau numéro",
+    "icon": "scenario/opera",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 27,
+      "note": "ADE3 18 l.19"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "fois": 3,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "gereUneEntreprise",
+      "sorte": {
+        "id": "entreprise-troupe"
+      }
+    },
+    "refus": {
+      "texte": "Seul un héros d’une Troupe de spectacle lui crée un numéro.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 27
+      }
+    }
+  },
+  {
     "id": "debaucher-chez-un-concurrent",
     "type": "activities",
     "label": "Débaucher chez un concurrent",
@@ -12461,28 +12511,30 @@
           "difficulty": "intermediaire",
           "opposed": {
             "attacker": "force-mentale",
-            "attackerSkill": "calme",
+            "attackerSkill": {
+              "id": "calme"
+            },
             "adversaire": {
               "id": "chef-de-hors-la-loi-dslf"
-            },
-            "bonus": [
-              {
-                "when": {
-                  "kind": "etablissements",
-                  "sortes": [
-                    "bande-de-hors-la-loi"
-                  ],
-                  "min": 1,
-                  "duHeros": true,
-                  "marque": {
-                    "id": "bon-camp"
-                  }
-                },
-                "dr": 2,
-                "label": "Camp bien tenu"
-              }
-            ]
-          }
+            }
+          },
+          "bonusSL": [
+            {
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "bande-de-hors-la-loi"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "bon-camp"
+                }
+              },
+              "dr": 2,
+              "label": "Camp bien tenu"
+            }
+          ]
         },
         "reussite": {
           "kind": "effet",
@@ -12507,7 +12559,9 @@
           "difficulty": "intermediaire",
           "opposed": {
             "attacker": "force-mentale",
-            "attackerSkill": "calme",
+            "attackerSkill": {
+              "id": "calme"
+            },
             "adversaire": {
               "id": "chef-de-hors-la-loi-dslf"
             }
@@ -17706,6 +17760,157 @@
     "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
   },
   {
+    "id": "rituel-de-purification",
+    "type": "activities",
+    "label": "Rituel de purification",
+    "icon": "ressource/determination",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c456639d6fd7711c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.23-27"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": "<=",
+              "value": -1
+            },
+            "difficulty": "tresDifficile"
+          }
+        ],
+        "requireSL": 1
+      },
+      "reussite": {
+        "kind": "choix",
+        "invite": "Accomplir le Rituel au lever du soleil, vers le Clair (sinon : au coucher, vers le Sombre)",
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "yenlui"
+                },
+                "delta": {
+                  "sign": 1,
+                  "dice": {
+                    "n": 0,
+                    "sides": 10,
+                    "plus": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "yenlui"
+                },
+                "delta": {
+                  "sign": -1,
+                  "dice": {
+                    "n": 0,
+                    "sides": 10,
+                    "plus": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "1 DR",
+        "effet": "ton yenlui monte d’un pas vers le Clair, ou descend d’un pas vers le Sombre."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le yenlui garde son état."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "danse-de-l-epee"
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "grande-epee-de-hoeth"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un danseur de l’épée accomplit ce Rituel, sa grande épée de Hoeth en main.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 68
+      }
+    },
+    "maison": "Le Rituel se joue en Activité, d’un pas de yenlui ; le joueur choisit l’aube ou le couchant (HEPG 30 l.5, l.27). Hors combat, l’échec ne coûte ni Avantage ni jet au Tableau des Oups ! (HEPG 30 l.17). Valeur maison révisable."
+  },
+  {
     "id": "se-defaire-de-son-obsession",
     "type": "activities",
     "label": "Se défaire de son Obsession",
@@ -18116,5 +18321,1011 @@
         }
       }
     ]
+  },
+  {
+    "id": "brasser-un-brassin",
+    "type": "activities",
+    "label": "Brasser sa bière",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brew-batch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "1ac7cc3c4d0d7fe7"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.46-73"
+    },
+    "maison": "LSS 42 l.50 ne dit pas ce que donne un brassin : huit pintes, dont ses 6 sous d’ingrédients sont le quart du prix (LDB 23 l.76), à celui de la Bière du Livre de base. La force va d’Intermédiaire (+0) à Très difficile (−30), sans DR de plus. La brasserie est l’atelier que donne la taille du lieu. Valeurs maison révisables.",
+    "icon": "objet/tonneau",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "brasseur"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 5,
+      "materiaux": {
+        "brass": 6
+      },
+      "outillage": true,
+      "donne": {
+        "objet": {
+          "id": "biere-de-brassin"
+        },
+        "unites": 8
+      },
+      "options": [
+        {
+          "id": "force",
+          "label": "Force",
+          "valeurs": [
+            {
+              "id": "intermediaire",
+              "specialisation": "intermediaire"
+            },
+            {
+              "id": "complexe",
+              "specialisation": "complexe"
+            },
+            {
+              "id": "difficile",
+              "specialisation": "difficile"
+            },
+            {
+              "id": "tresDifficile",
+              "specialisation": "tresDifficile"
+            }
+          ]
+        },
+        {
+          "id": "particularites",
+          "label": "Particularités",
+          "auPlus": 3,
+          "valeurs": [
+            {
+              "id": "exaltante",
+              "dr": 2,
+              "qualite": {
+                "id": "brassee-exaltante"
+              }
+            },
+            {
+              "id": "reparatrice",
+              "dr": 4,
+              "qualite": {
+                "id": "brassee-reparatrice"
+              }
+            },
+            {
+              "id": "fortifiante",
+              "dr": 6,
+              "qualite": {
+                "id": "brassee-fortifiante"
+              }
+            },
+            {
+              "id": "vivifiante",
+              "dr": 2,
+              "qualite": {
+                "id": "brassee-vivifiante"
+              }
+            },
+            {
+              "id": "stabilisante",
+              "dr": 2,
+              "qualite": {
+                "id": "brassee-stabilisante"
+              }
+            },
+            {
+              "id": "clemente",
+              "dr": 4,
+              "qualite": {
+                "id": "brassee-clemente"
+              }
+            },
+            {
+              "id": "punitive",
+              "dr": -4,
+              "qualite": {
+                "id": "brassee-punitive"
+              }
+            },
+            {
+              "id": "indigeste",
+              "dr": -4,
+              "qualite": {
+                "id": "brassee-indigeste"
+              }
+            },
+            {
+              "id": "ruineuse",
+              "dr": -4,
+              "qualite": {
+                "id": "brassee-ruineuse"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total du brassin ; à la cible atteinte, la bière est prête, à la force et aux particularités choisies. Le brassin inachevé se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "id": "nain",
+      "kind": "race"
+    },
+    "refus": {
+      "texte": "Seul un Nain connaît ces recettes de brassage.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 65
+      }
+    }
+  },
+  {
+    "id": "creuser-un-tunnel",
+    "type": "activities",
+    "label": "Creuser un tunnel",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "advance-underground",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "fc1cd3047491e07d"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 64,
+      "note": "LSS 42 l.13-44"
+    },
+    "maison": "LSS 42 l.20-41 ouvre deux DR sans les fermer (« 20+ », « +5 or more ») : ils valent 20 et 5. La moitié d’un ouvrage court s’arrondit au supérieur et se prend avant le DR du secret. Un héros tient un seul tunnel par ville, et la grande caverne se réserve à qui a le Métier (Ingénieur). Le premier équipier à passer le Test de Savoir (Géologie), un autre y ayant déjà travaillé, le garde tant qu’il est du groupe (LSS 42 l.17). Les mineurs sont ceux des mines du groupe dans la même ville, un seul tunnel chacun, s’il a eu une séance cet interlude (LSS 42 l.44). Valeurs maison révisables.",
+    "icon": "objet/marteau",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 0,
+      "surPlace": true,
+      "acheve": {
+        "kind": "effet",
+        "effet": {
+          "type": "batir",
+          "sorte": {
+            "id": "tunnel"
+          }
+        }
+      },
+      "options": [
+        {
+          "id": "espace",
+          "label": "Espace",
+          "valeurs": [
+            {
+              "id": "boyau",
+              "label": "Boyau",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "boyau"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "passage-bas",
+              "label": "Passage bas",
+              "dr": 10,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "passage-bas"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "grande-caverne",
+              "label": "Grande caverne",
+              "dr": 20,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "grande-caverne"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "id": "metier",
+                "spec": "ingenieur",
+                "kind": "skill",
+                "advances": 1
+              },
+              "refus": {
+                "texte": "Seules les machines à vapeur d’un ingénieur ouvrent un tunnel de cette ampleur.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "visibilite",
+          "label": "Visibilité",
+          "valeurs": [
+            {
+              "id": "noir-complet",
+              "label": "Noir complet",
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "noir-complet"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "lueur-lointaine",
+              "label": "Lueur lointaine",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "lueur-lointaine"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "eclaire",
+              "label": "Éclairé",
+              "dr": 10,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "eclaire"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "integrite",
+          "label": "Intégrité",
+          "valeurs": [
+            {
+              "id": "fragile",
+              "label": "Fragile",
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "fragile"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "use",
+              "label": "Usé",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "use"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "solide",
+              "label": "Solide",
+              "dr": 10,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "solide"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "etendue",
+          "label": "Étendue",
+          "valeurs": [
+            {
+              "id": "ordinaire",
+              "label": "Ordinaire"
+            },
+            {
+              "id": "courte",
+              "label": "Courte ou peu profonde",
+              "moitie": true
+            },
+            {
+              "id": "longue",
+              "label": "Très longue",
+              "dr": 5
+            }
+          ]
+        },
+        {
+          "id": "discretion",
+          "label": "Discrétion",
+          "valeurs": [
+            {
+              "id": "aucune",
+              "label": "Aucune"
+            },
+            {
+              "id": "secret",
+              "label": "Dans le plus grand secret",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "secret"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "equipe": {
+        "voie": {
+          "skill": {
+            "id": "savoir",
+            "spec": "geologie"
+          },
+          "difficulty": "accessible"
+        },
+        "aide": {
+          "sorte": {
+            "id": "mine"
+          },
+          "marque": "mineurs"
+        }
+      },
+      "when": {
+        "kind": "not",
+        "of": {
+          "kind": "etablissements",
+          "sortes": [
+            "tunnel"
+          ],
+          "min": 1,
+          "duHeros": true
+        }
+      },
+      "refus": {
+        "texte": "Vous tenez déjà un tunnel dans cette ville : renforcez-le ou sapez-le.",
+        "adapteDe": {
+          "book": "lords-of-stone-and-steel",
+          "page": 64
+        }
+      }
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total du chantier ; à la cible atteinte, le tunnel est ouvert. Le chantier inachevé se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "id": "nain",
+      "kind": "race"
+    },
+    "refus": {
+      "texte": "Seul un Nain sait mener un tel chantier.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 64
+      }
+    }
+  },
+  {
+    "id": "reprendre-un-tunnel",
+    "type": "activities",
+    "label": "Renforcer ou saper un tunnel",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "success-levels-required-to-complete-a-tunnel",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "c6f1981bd2967076"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 64,
+      "note": "LSS 42 l.42-44"
+    },
+    "maison": "LSS 42 l.42 ne chiffre que l’Intégrité perdue, sans DR. Étayer coûte l’écart entre les deux Intégrités (LSS 42 l.33-36), et l’espace du tunnel compte dans les deux cas. Un héros ne reprend que son propre tunnel. L’équipe et les mineurs suivent les mêmes règles que pour en creuser un. Valeurs maison révisables.",
+    "icon": "voyage/reparer",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 0,
+      "surPlace": true,
+      "options": [
+        {
+          "id": "espace",
+          "label": "Espace",
+          "valeurs": [
+            {
+              "id": "boyau",
+              "label": "Boyau",
+              "dr": 5,
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "boyau"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’a pas cette ampleur.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "passage-bas",
+              "label": "Passage bas",
+              "dr": 10,
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "passage-bas"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’a pas cette ampleur.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "grande-caverne",
+              "label": "Grande caverne",
+              "dr": 20,
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "grande-caverne"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’a pas cette ampleur.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "integrite",
+          "label": "Intégrité",
+          "valeurs": [
+            {
+              "id": "etayer-use",
+              "label": "Étayer jusqu’à Usé",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "fragile"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "use"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "fragile"
+                }
+              },
+              "refus": {
+                "texte": "Seul un tunnel fragile s’étaye jusque-là.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "etayer-solide",
+              "label": "Étayer de Fragile à Solide",
+              "dr": 10,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "fragile"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "solide"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "fragile"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’est pas fragile.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "consolider",
+              "label": "Étayer d’Usé à Solide",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "use"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "solide"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "use"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’est pas usé.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "saper-use",
+              "label": "Saper jusqu’à Usé",
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "solide"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "use"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "solide"
+                }
+              },
+              "refus": {
+                "texte": "Seul un tunnel solide se sape jusque-là.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "saper-fragile",
+              "label": "Saper jusqu’à Fragile",
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "use",
+                        "solide"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "fragile"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "tunnel"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "use"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "tunnel"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "solide"
+                    }
+                  }
+                ]
+              },
+              "refus": {
+                "texte": "Votre tunnel est déjà fragile.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "etendue",
+          "label": "Étendue",
+          "valeurs": [
+            {
+              "id": "ordinaire",
+              "label": "Ordinaire"
+            },
+            {
+              "id": "courte",
+              "label": "Courte ou peu profonde",
+              "moitie": true
+            },
+            {
+              "id": "longue",
+              "label": "Très longue",
+              "dr": 5
+            }
+          ]
+        },
+        {
+          "id": "discretion",
+          "label": "Discrétion",
+          "valeurs": [
+            {
+              "id": "aucune",
+              "label": "Aucune"
+            },
+            {
+              "id": "secret",
+              "label": "Dans le plus grand secret",
+              "dr": 5
+            }
+          ]
+        }
+      ],
+      "equipe": {
+        "voie": {
+          "skill": {
+            "id": "savoir",
+            "spec": "geologie"
+          },
+          "difficulty": "accessible"
+        },
+        "aide": {
+          "sorte": {
+            "id": "mine"
+          },
+          "marque": "mineurs"
+        }
+      },
+      "when": {
+        "kind": "etablissements",
+        "sortes": [
+          "tunnel"
+        ],
+        "min": 1,
+        "duHeros": true
+      },
+      "refus": {
+        "texte": "Vous ne tenez aucun tunnel dans cette ville.",
+        "adapteDe": {
+          "book": "lords-of-stone-and-steel",
+          "page": 64
+        }
+      }
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total du chantier ; à la cible atteinte, le tunnel prend l'Intégrité voulue. Le chantier inachevé se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "id": "nain",
+      "kind": "race"
+    },
+    "refus": {
+      "texte": "Seul un Nain sait mener un tel chantier.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 64
+      }
+    }
   }
 ]

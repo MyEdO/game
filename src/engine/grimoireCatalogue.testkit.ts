@@ -23,8 +23,13 @@ const sort = (id: string, family: Sort['family'], ecole: string, subType: string
   cn: family === 'arcane' ? 4 : null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE,
 });
 
+/** Le prix des Sorts des Talents de Magie mineure et des Arcanes. LDB 10 l.680-686, l.714 */
+const PRIX: Partial<Record<CastingKind, NonNullable<Talent['combat']>['prixDesSorts']>> = {
+  mineure: { base: 50, bandeDe: 'force-mentale', premiereBandeIncluse: true }, arcane: { base: 100, bandeDe: 'intelligence' },
+};
+
 const talent = (id: string, label: string, castingKind: CastingKind, specsSource?: Talent['specsSource']): Talent => ({
-  id, type: 'talents', label, source: SOURCE, max: null, test: null, combat: { castingKind }, specsSource,
+  id, type: 'talents', label, source: SOURCE, max: null, test: null, combat: { castingKind, ...(PRIX[castingKind] ? { prixDesSorts: PRIX[castingKind] } : {}) }, specsSource,
 });
 
 const culte = (id: string, label: string, { blessings = [], miracles = [], chaosSpells }: Partial<Dieu>): Dieu =>
