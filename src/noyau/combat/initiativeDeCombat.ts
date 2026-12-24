@@ -19,6 +19,7 @@ import { lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
 import { strikesLast } from '../../engine/qualities/dispatch';
 import { estJete, resolveOpposed } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
+import { RULE_REF } from '../../engine/ruleRefs';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';
 import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { TestDesigne } from '../../engine/skills';
@@ -83,7 +84,7 @@ export function ouvrirLaPhaseDInitiative(get: Get, set: SetFn, porteurs: readonl
     const due = initiativeDue(c, combatants, catalogue);
     if (due.par === 'valeur') c.initiative = due.valeur;
     else if (due.par === 'de') pousseSi(steps, etapeDuDe(get, c, due.mod));
-    else tests.push({ actor: c, ligne: { test: INITIATIVE, ...(due.ajout ? { surLaCible: [{ label: t('step.initiativeDeCombat'), value: due.ajout, famille: 'circonstance', ref: { category: 'reglesOptionnelles', id: 'combat-methode-initiative' } }] } : {}) } });
+    else tests.push({ actor: c, ligne: { test: INITIATIVE, ...(due.ajout ? { surLaCible: [{ label: t('step.initiativeDeCombat'), value: due.ajout, famille: 'circonstance', ref: RULE_REF.initiative }] } : {}) } });
   }
   pousseSi(steps, buildBand(get, {
     id: DR_D_INITIATIVE, kind: DR_D_INITIATIVE, icon: ICONE, label: t('step.initiativeDeCombat'), porteurs: tests, difficulty: DIFFICULTE_PAR_DEFAUT,

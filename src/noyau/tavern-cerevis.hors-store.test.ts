@@ -38,6 +38,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, type TavernPayload, type TavernCombinedState, HABITUE } from './tavernFlow';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { issueEntiere } from './cascade';
@@ -89,7 +90,7 @@ function tour(actorId: string, mien: { roll: number; target: number; sl: number 
     id, base: target,
     jet: { roll, target, sl: drFixe(sl), success: evaluateTest(roll, cibleDuTest(target)).success, secondeLecture: jetPose(evaluateTest(roll, cibleDuTest(initiative, 'accessible'))) },
   });
-  return mancheDeTaverneClose({ gameId: 'cerevis', opponentName: NOM_HABITUE, stakeBrass: 0 }, 2, 'accessible',
+  return mancheDeTaverneClose(fixtureText('cerevis'), { gameId: 'cerevis', opponentName: NOM_HABITUE, stakeBrass: 0 }, 2, 'accessible',
     [camp(actorId, mien, testValue(joueur, { characteristic: 'initiative' })), camp(HABITUE, { ...sien, target: OPPONENT + 20 }, OPPONENT)]);
 }
 
