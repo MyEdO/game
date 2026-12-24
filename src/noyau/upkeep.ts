@@ -351,7 +351,7 @@ function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
   set(touchActors(get()));
 }
 
-/** MDG 15 l.204 */
+/** MDG 15 l.161 */
 function engagerLesRecueillisEchus(get: Get, set: Set): EntreeDuJournal[] {
   const lignes = engagerLesRecueillis(get, set, (jusqua) => jusqua !== undefined && jusqua <= get().gameTime);
   get().ecrireAuJournal(lignes);

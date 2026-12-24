@@ -172,12 +172,12 @@ export function pointeurDeplace(battle: BattleState, id: string, turn: number): 
 /** La série d'attaques subies hors bataille (`EtatDeJeu.serieSubie`). `apresSuite` : la suite que le dé `nombre` faisait
  *  attendre (#1508), remise par son applier et jouée à la sortie unique de la série (`fermerLaSerieSubie`). L'hôte de
  *  la cible : le groupe, qui la rend telle qu'`avant` la rencontre (`sortieDeRencontre`), ou la série, qui héberge le
- *  `membre` de l'équipage tiré à son `poste` (`MembreDuBord`). MDG 15 l.161-164, l.176-178 */
+ *  `membre` de l'équipage tiré à son `poste` (`MembreDuBord`). MDG 15 l.145, l.149 */
 export type SerieSubie = { assaillant: Combatant; cibleId: string; restantes: number; apresSuite?: Suite }
   & ({ avant: Combatant; membre?: never } | { membre: MembreDuBord; avant?: never });
 
 /** Le poste d'un inscrit : son rôle, le registre qui l'y compte, et le terme de son service sans solde (`jusqua`).
- *  MDG 14 l.293-302 ; MDG 15 l.204 */
+ *  MDG 14 l.293-302 ; MDG 15 l.161 */
 export interface PosteDInscrit extends Omit<import('../engine/crewMorale').CrewHireATerme, 'count'> { registre: RegistreDuBord }
 /** Ce qu'est un membre du bord sans fiche : un inscrit à son poste, ou un homme de la troupe du groupe. MyEdO/game#7672 */
 export type PosteDuBord = PosteDInscrit | { homme: import('../engine/effectifs').HommeDuLieu };
@@ -468,7 +468,7 @@ export interface PaquetALancer {
  *  UN type, lu par l'état comme par son poseur : les deux ne peuvent plus diverger. */
 export type PendingInteract = { id: string; actionId?: string; at: Pt };
 
-/** Les registres de l'équipage par rôle : les salariés (`crew`), puis les recueillis sans solde. MDG 14 l.293-302 ; MDG 15 l.258 */
+/** Les registres de l'équipage par rôle : les salariés (`crew`), puis les recueillis sans solde. MDG 14 l.293-302 ; MDG 15 l.257 */
 export const REGISTRES_DU_BORD = ['crew', 'recueillisSansSolde'] as const satisfies readonly (keyof CampaignVessel)[];
 export type RegistreDuBord = (typeof REGISTRES_DU_BORD)[number];
 
@@ -483,7 +483,7 @@ export interface CampaignVessel {
   /** #30 — Blessures de COQUE persistantes (absent = coque intacte). Synchronisées par le voyage
    *  maritime (`persistHullWounds`) et les réparations ; la coque de trajet en repart. */
   wounds?: { current: number; max: number };
-  /** MDG 15 l.200 */
+  /** MDG 15 l.159 */
   usure?: number;
   /** Améliorations d'INSTANCE posées au chantier (MDG 12 — Clinfoc, Blindage, Ancre…), recopiées
    *  sur la coque au départ (`voyageShip`). */
@@ -505,7 +505,7 @@ export interface CampaignVessel {
   /** Les États persistants de sa coque (`EtatData.persistsAfterCombat`), écrits avec ses Blessures (`persistHullWounds`),
    *  recopiés sur la coque au départ (`voyageShip`). MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105 */
   conditions?: import('../engine/types').Combatant['conditions'];
-  /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.184-185, l.187-188 */
+  /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.152, l.154 */
   modificateurs?: import('../engine/seaVoyage').ModificateurDuNavire[];
   /** Météos imposées par un événement (op `meteoImposee`), valables en mer comme au départ d'un port. MDG 15 l.248 */
   meteosImposees?: import('../engine/seaVoyage').MeteoImposeeDuNavire[];
@@ -531,27 +531,27 @@ export interface CampaignVessel {
   wagesOwed?: number;
   /** Recueillis à un rôle d'équipage qui servent SANS SOLDE (op `equipage`, `sansSolde`) : jusqu'au prochain port, où ils
    *  rejoignent `crew` (`accosterLeNavire`), ou jusqu'à la minute `jusqua` de `gameTime`, où ils le rejoignent
-   *  (`purgeSurAvanceDHorloge`). MDG 15 l.204, l.213-218 */
+   *  (`purgeSurAvanceDHorloge`). MDG 15 l.161, l.165 */
   recueillisSansSolde?: import('../engine/crewMorale').CrewHireATerme[];
   /** Lieu de la carte où stationne la coque, posé à l'accostage et levé à l'appareillage.
    *  MDG 15 l.129 ; MSRC 7 l.109-111 */
   escale?: IdDeLieu;
   /** Colis à livrer (op `commission`) : le lieu de destination (`placeId`), le montant reçu à l'accostage dans ce
-   *  lieu (sous de cuivre) et la source ; chaque commission tombe à sa livraison. MDG 15 l.261 */
+   *  lieu (sous de cuivre) et la source ; chaque commission tombe à sa livraison. MDG 15 l.260 */
   commissions?: { label: string; placeId: IdDeLieu; brass: number }[];
   /** Constructeur de navires de l'escale (op `constructeurDEscale`) : la Compétence de son Test de réparation et la
    *  durée en jours de chacun de ses travaux, tirée à chaque réparation ou Amélioration ; levé à l'appareillage.
-   *  MDG 15 l.255 */
+   *  MDG 15 l.254 */
   constructeurDEscale?: { competence: number; duree: Formula };
   /** Prix de la ration-jour de vivres frais à l'escale (op `rationsDEscale`), en sous de cuivre ; levé à l'appareillage.
-   *  MDG 15 l.262 */
+   *  MDG 15 l.261 */
   rationsDEscale?: number;
   /** Enc de cargaison perdus au PROCHAIN déchargement dans le port de l'escale (op `cargaison`,
    *  `perteAuDechargement`) ; levé à l'accostage suivant. MDG 15 l.250 */
   perteAuDechargement?: number;
   /** INFESTATION de la cale (op `infestation`) jusqu'à son extermination : `progres` DR cumulés au Test
    *  étendu `crewTestType` ; `chaqueNuit` joue à chaque nuit en mer ; `assaillie`, posé par une étape à DR
-   *  négatif, fait jouer `surDRNegatif` au soir. MDG 15 l.159-164, l.174-178 ; MDG 14 l.98-104 */
+   *  négatif, fait jouer `surDRNegatif` au soir. MDG 15 l.145, l.149 ; MDG 14 l.98-104 */
   infestation?: {
     label: string;
     crewTestType: string;
@@ -559,9 +559,9 @@ export interface CampaignVessel {
     drCible: number;
     progres: number;
     chaqueNuit: import('../engine/flowCore').Flow;
-    /** MDG 15 l.161, l.176 */
+    /** MDG 15 l.145, l.149 */
     surDRNegatif?: import('../engine/flowCore').Flow;
-    /** MDG 15 l.161, l.176 */
+    /** MDG 15 l.145, l.149 */
     assaillie?: true;
   };
 }
@@ -955,7 +955,7 @@ export interface EtatDeJeu {
   /** La SÉRIE D'ATTAQUES SUBIES hors bataille (op `attaquesSubies`) : l'assaillant, seul hôte hors du groupe, lu par
    *  `porteurParId` et `touchActors` ; `cibleId`, le héros attaqué, au contact de l'assaillant ; `avant`, ce héros tel
    *  qu'il était avant d'entrer dans la rencontre ; `restantes`, les attaques encore dues. `null` hors série.
-   *  MDG 15 l.163-164, l.177-178 */
+   *  MDG 15 l.145, l.149 */
   serieSubie: SerieSubie | null;
   /** Les PNJ DE SCÈNE hébergés hors combat, chacun sous sa scène (`hebergerLePnjGarde`) : celui qui incante (effet
    *  `castSpell`) et ceux qui doivent un Test d'entretien ou vivent des Rounds écoulés, le temps des étapes qu'ils
@@ -1252,7 +1252,7 @@ export interface EtatDeJeu {
    *  via l'état initial. MyEdO/game#7023 */
   tradeRumours: import('../engine/landCargo').TradeRumour[];
   /** Altérations TEMPORAIRES du marché des ports (op `marcheDuPort`), lues par le port ouvert (`currentPort`) :
-   *  levées au départ du navire (`escale`) ou à leur échéance d'horloge. MDG 15 l.253, l.256, l.259, l.263 */
+   *  levées au départ du navire (`escale`) ou à leur échéance d'horloge. MDG 15 l.252, l.255, l.258, l.262 */
   alterationsDuMarche: import('../engine/seaVoyage').AlterationDuMarche[];
   /** Écran MARCHÉ TERRESTRE ouvert (commerce de cargaison à un Lieu `market` de la carte — MSRC 13 l.3) :
    *  offres d'achat générées à l'arrivée. `null` = fermé. */

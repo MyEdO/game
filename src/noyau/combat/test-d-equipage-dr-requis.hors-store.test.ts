@@ -72,7 +72,7 @@ function jouer(requireSL: number | undefined, dr: number, bonusSL?: number) {
   return { requireSL: etape.requireSL, flags: get().flags };
 }
 
-describe('Test d’équipage à DR exigé (`FlowTest.requireSL`) : la branche suit le verdict au seuil (ZI 02 l.176 ; MDG 15 l.144-145)', () => {
+describe('Test d’équipage à DR exigé (`FlowTest.requireSL`) : la branche suit le verdict au seuil (ZI 02 l.176 ; MDG 15 l.139)', () => {
   it('un total positif SOUS le DR exigé prend la branche échec', () => {
     const r = jouer(50, 1);
     expect(r.requireSL, 'l’étape porte le DR exigé de la donnée').toBe(50);

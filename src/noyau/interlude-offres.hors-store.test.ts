@@ -132,7 +132,7 @@ describe('Recherche de savoir — la Compétence avancée du preneur (LDB 09 l.3
   });
 });
 
-describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le testeur seul (MDG 15 l.197 ; LDB 23 l.197)', () => {
+describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le testeur seul (MDG 15 l.157 ; LDB 23 l.197)', () => {
   /** Ragot durci pour qui n'est pas Mendiant : décidé sur le groupe, le Mendiant B l'adoucirait pour A. */
   const DURCI: Flow = {
     kind: 'test',
