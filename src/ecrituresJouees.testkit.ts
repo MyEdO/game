@@ -575,7 +575,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
     ['revealClue', ['indiceId', 'stade']],
     ['discreditClue', ['indiceId']],
     ['startPursuit', ['encounter']],
-    ['engendrer', ['entityId', 'des']],
+    ['engendrer', ['entityId', 'des', 'relance']],
   ] as const;
   for (const [type, chemins] of references) {
     const effet = jouer(flow, gesteDuChoix(flow, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === type));
@@ -717,7 +717,7 @@ function ecrituresDuNiveau(out: EcritureJouee[]): void {
 
 /** Le tirage d'un établissement, que l'inspecteur n'offre que si un générateur rend sa sorte : le projet de test ouvert sous
  *  le livre de `TAVERNE`, une auberge de sa sorte ajoutée au premier lieu de la carte, tirée, chacune de ses étapes
- *  relancée. MyEdO/game#7489 */
+ *  relancée, puis ses étapes parties à l'inspecteur. MyEdO/game#7489 */
 function ecrituresDuTirage(out: EcritureJouee[]): void {
   const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [TAVERNE] })), 'document/carte');
   const lieu = presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`);
@@ -727,6 +727,7 @@ function ecrituresDuTirage(out: EcritureJouee[]): void {
   const services = projetEdite(tiree).worldMap!.places[0].services!;
   for (const etape of Object.keys(services[services.length - 1].tirage!.des))
     consigner(tiree, `${tirage}/etape/${etape}/relancer`, ['services', services.length - 1, 'tirage', 'des', etape], out);
+  jouerLInspecteur(tiree, out, [`valeur/services/${services.length - 1}/tirage/parties`]);
 }
 
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :

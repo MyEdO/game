@@ -113,7 +113,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|travail-bacle|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poudre-de-veine|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits',
+  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|travail-bacle|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -367,11 +367,15 @@ const NOMMES = [
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   'premier|courant|extreme',
-  // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
-  'presenceDuGuet',
+  // `modDuLieu` d'une table (#7420, #7489) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22 ; LDB 23 l.118
+  'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|contact|froid',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|intrigue|contact|froid',
+  // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
+  'indice|raison|degre',
+  'humeur|tout',
+  'jeu|interlude',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
   'avantage|unites|dispense',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
@@ -502,7 +506,7 @@ const NOMMES = [
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown|navalTrait',
   // `defs/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
-  'rencontre',
+  'rencontre|accueil',
   'rencontre|jour|aube',
   'positives|fortuites|dangereuses',
   // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.

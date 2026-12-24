@@ -110,6 +110,7 @@ import {
   estUneAgglomeration,
 } from './croissances';
 import { faveursDuesDe } from './favor';
+import { intrigueRepond } from './intrigues';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
@@ -591,6 +592,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.rival && (!rival || (cond.rival === 'peuple' && (!geree?.niveau || !aDesGens(rival, ctx.monde.cat))))) return false;
       return !!ref && geree !== undefined && (!cond.employes || aDesGens(geree, ctx.monde.cat)) && (!cond.expansee || (geree.niveau ?? 0) - (ctx.monde.entreprises[cleDuNoeud(ref)]?.dette?.niveauSuspendu ? 1 : 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
     }
+    case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
@@ -740,7 +742,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
           : !!niveau?.avocat && !!m.casier?.gravite && rangDeGravite(m.casier.gravite) <= rangDeGravite(niveau.avocat);
       }));
     }
-    case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
+    case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu !== undefined && (!cond.trompeur || !!m.expertConnu.trompeur));
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (m.spells ?? []).filter((id) => cond.sorts.some((x) => x === id)).length >= cond.min);
@@ -768,9 +770,9 @@ export function tableQuiRemplace(
 /** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
  *  accès réservé (`Acces`), route, établissement, offre et Activité de voyage ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
 export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx, cat: Catalogue = catalogueDu({ catalogue: ctx.monde?.cat })): Extract<RaisonDuRefus, { motif: 'accesReserve' }> | null {
-  return acces.when !== undefined && !evalCondition(acces.when, ctx, cat)
-    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
-    : null;
+  if (acces.when === undefined || evalCondition(acces.when, ctx, cat)) return null;
+  const refus = garanti(acces.refus, 'refus', 'accès réservé');
+  return { motif: 'accesReserve', texte: dataLabel((refus.cas?.find((c) => evalCondition(c.when, ctx, cat)) ?? refus).texte) };
 }
 
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
@@ -795,6 +797,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** L'auteur du Flow jette le Test ; sans lui, sa cible. #7491 */
   jeteur?: 'auteur';
+  /** Tiré par le noyau sans fenêtre ni influence. LDB 23 l.118 ; CRB 048 l.90 */
+  secret?: z.output<typeof testDeSceneSchema>['secret'];
   /** Les cases que le Test examine à la vue, dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
   regarde?: z.output<typeof testDeSceneSchema>['regarde'];
   /** Le Trait Psychologique auquel le Test résiste sous le contexte `psych`, et les Groupes de sa source : le moteur les

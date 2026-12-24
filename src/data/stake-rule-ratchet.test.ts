@@ -37,6 +37,7 @@ import {
   species,
   careers,
   lieuxServices,
+  methodesDIntrigue,
   stars,
   jauges,
   motivations,
@@ -204,6 +205,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       imparfaiteRows: datasetArray('imparfaites').flatMap((t) => t.entries),
       effectTableRows: rangeesNommees().map((r) => r.rangee),
       lieuxServices,
+      methodesDIntrigue,
     };
     const muettes: string[] = [];
     for (const e of STAKES) {

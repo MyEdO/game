@@ -360,10 +360,12 @@ export type ContrepartieDeMarchandage = { titre: PlayerText } & (
 );
 
 /** L'opposant d'un Marchandage, résolu à l'ouverture : son nom et sa valeur de Marchandage NUE (grandeur du départage,
- *  LDB 12 l.160). */
+ *  LDB 12 l.160), et sa fiche quand il est un personnage de la scène, dont les Psychologies pèsent sur son jet
+ *  (`modificateursSociauxPsy`). LDB 21 l.19 */
 export interface OpposantDeMarchandage {
   label: PlayerText;
   valeur: number;
+  pnj?: Combatant;
 }
 
 /** Attaque en attente : la modale affiche « Lancer », puis le résultat + Chance. */
@@ -1582,6 +1584,9 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
 export interface OpposedFreeze {
   /** Jet COMPLET de l'attaquant (porteur), figé. */
   aT: TestResult;
+  /** Le jet figé de l'attaquant envers chaque membre qui peut jeter ce Test de groupe, au même dé : `aT` devient celui du
+   *  jeteur choisi (`poserLeJetDuGroupe`). Absent, le jeteur n'y change rien. LDB 21 l.19 ; #7489 */
+  selonLeJeteur?: Readonly<Record<string, TestResult>>;
   /** Id de l'attaquant, porteur du jet figé (`JetDeTest.porteur`), quand il a une fiche — porte l'en-tête A→B
    *  (`VsHeader`). Absent pour un adversaire ABSTRAIT (table sans Combatant, ex. jeux de taverne contre la maison). */
   attackerId?: string;
@@ -1928,6 +1933,7 @@ export interface CascadeStepMeta {
     | import('./embuscade').ActeDEmbuscade
     | readonly { naturel: number; effectif: number }[]
     | import('./chasse').ActeDeTraque
+    | import('./intrigueFlow').ActeEnJeu
     | BladeTrapFreeze
     | boolean
     | import('./recolte').Chasse
@@ -2221,6 +2227,8 @@ export interface CascadeStepMeta {
   flowUnanime?: true;
   /** L'Effet dont l'étape `etapeDuTirage` tire une étape, celle que nomme `opsDeCle` (`engendrer.ts`). MyEdO/game#7489 */
   engendrer?: Extract<Effect, { type: 'engendrer' }>;
+  /** L'acte d'intrigue que l'étape joue (`intrigueFlow.ts`). MyEdO/game#7489 */
+  intrigue?: import('./intrigueFlow').ActeEnJeu;
   /** Coût d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
   cout?: CoutChiffre;
   /** Prix du OUI d'une étape `choixDeFlux` ou `choixDeclenche`, résolu à l'offre en sous de cuivre, ses objets, son fret

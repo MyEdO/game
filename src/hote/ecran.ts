@@ -16,6 +16,7 @@ import {
   formatDice,
   CADRE,
   carnetEnVue,
+  type IntrigueEnVue,
   type GainDAmbition,
   texteDuGain,
   LARGEUR_DU_SYMBOLE,
@@ -67,6 +68,7 @@ import {
   herosDuGroupeEmployes,
   libreAuTerme,
   lieuEnVue,
+  type VisiteurEnVue,
   type GesteDuService,
   MINUTES_PER_DAY,
   avecLeMontant,
@@ -905,7 +907,7 @@ function domaineSurPlace(etat: Jeu): Entite[] {
 }
 
 /** Le geste `g` d'un service : une offre qui engage le groupe en entité `offre/<id>`, nommée par son libellé, ce qu'elle
- *  engage (le récit, le poseur, le montant et le délai de l'objectif) puis le bouton `prendre`,
+ *  engage (le récit, le poseur, le montant et le délai de l'objectif, ou les gages de la semaine) puis le bouton `prendre`,
  *  fermé par sa raison, la forme d'une annonce du carnet (`carnet`, `hotes/kit/carnet.ts`) ; tout autre geste, son
  *  bouton. MyEdO/game#7024 ; MyEdO/game#7025 */
 function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
@@ -916,15 +918,21 @@ function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
     ...(e.recit ? [ligne('recit', e.recit)] : []),
     ...(e.poseur ? [puce('poseur', t('carnet.poseur'), e.poseur.nom)] : []),
     ...(e.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(e.montantAuSolde)))]),
+    ...(e.gages === undefined ? [] : [puce('gages', t('ecran.gages'), formatMoney(fromBrass(e.gages)))]),
     ...(e.delaiJours === undefined ? [] : [puce('delai', t('carnet.delai'), t('op.frag.jours', { n: e.delaiJours, s: pluriel(e.delaiJours) }))]),
   ];
   return { type: 'entite', id: `offre/${g.id}`, ton: 'neutre', nom: g.libelle, elements: [...engage, boutonDeGeste('prendre', t('lieu.prendre'), g.geste, refus)] };
 }
 
+/** Ce qui vaut son accueil au héros de `v` : son écart, l'étiquette qui lui manque, et la source de la règle. GMB 33 l.23-25 */
+export const detailDeLAccueil = (v: VisiteurEnVue): string => [
+  t('ecran.lieu.ecart', { n: v.ecart, s: pluriel(v.ecart) }), ...(v.etiquette === null ? [] : [t('ecran.lieu.sansEtiquette', { etiquette: v.etiquette })]), ...(v.source === null ? [] : [v.source]),
+].join(' · ');
+
 /** L'écran du lieu (`lieuEnVue`), dont le nom est le titre de la fenêtre : la date impériale (`lieu/date`), puis sa
  *  description (`lieu/description`), quand il en a une ; le plan de la carte vu d'ici (`lieu/plan`, `planDeLaCarte`, rien sous ses lieux) et le bouton
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
- *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`), chaque rangée vue de son tirage (`vue/<étape>`), son texte au détail, et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
+ *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`), chaque rangée vue de son tirage (`vue/<étape>`), son texte au détail, l'accueil réservé à chaque héros (`accueil/<héros>`, `detailDeLAccueil`), et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; son site (`site`), ses fouilles puis l'entrée ou la sortie ; sous leur titre (`lieu/compagnies`), chaque
  *  compagnie que le groupe rejoint ou quitte (`compagnie/<id>`), ce qu'elle fait (`but`) et le geste ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
  *  (`departDuTrajet`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
@@ -946,6 +954,7 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
         { type: 'icone', id: 'icone', icone: svc.icone },
         ...(svc.accueil ? [ligne('accueil', svc.accueil)] : []),
         ...svc.vues.map((v) => puce(`vue/${v.etape}`, v.libelle, v.rangee, v.texte)),
+        ...svc.visiteurs.map((v) => puce(`accueil/${v.id}`, v.nom, v.traits.join(' · '), detailDeLAccueil(v))),
         ...svc.gestes.map((g) => gesteDuServiceEnElement(g, cat)),
       ],
     })),
@@ -2243,6 +2252,35 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
   return Object.fromEntries(Object.entries<Element[]>(zones).map(([zone, elements]) => [zone, elements.map((e) => refaire(e, f))])) as Z;
 }
 
+/** L'intrigue `i` d'un objectif au carnet : sa cible, où elle en est, ses leviers et ses modificateurs, la réponse attendue,
+ *  et ses actes, chacun avec la raison qui le ferme. MyEdO/game#7489 */
+function intrigueEnElement(i: IntrigueEnVue, cat: Catalogue): Entite {
+  return {
+    type: 'entite', id: 'intrigue', nom: t('carnet.intrigue'), ton: 'neutre',
+    elements: [
+      puce('cible', t('carnet.intrigue.cible'), i.cible),
+      puce('complexite', t('carnet.intrigue.complexite'), i.complexite),
+      ...(i.adhesion ? [puce('adhesion', t('carnet.intrigue.adhesion'), i.adhesion)] : []),
+      ...(i.rivaux ? [puce('rivaux', t('carnet.intrigue.rivaux'), String(i.rivaux))] : []),
+      ...(i.reponse ? [puce('reponse', t('carnet.intrigue.reponse'), i.reponse.date)] : []),
+      ...(i.reponse?.devinee ? [ligne('devinee', i.reponse.devinee)] : []),
+      ...i.leviers.map((l, n): Entite => ({
+        type: 'entite', id: `levier/${n}`, nom: l.nom, ton: 'neutre',
+        elements: [
+          puce('tactique', t('carnet.intrigue.tactique'), l.tactique),
+          ...(l.dr === undefined ? [] : [puce('dr', t('carnet.intrigue.modificateur'), montantAffiche({ dr: l.dr }))]),
+          ...(l.contrecoup === undefined ? [] : [puce('contrecoup', t('carnet.intrigue.contrecoup'), t('carnet.intrigue.pct', { pct: l.contrecoup }))]),
+          ...(l.sourd ? [ligne('sourd', t('carnet.intrigue.sourd'))] : []),
+        ],
+      })),
+      ...i.modificateurs.map((m, n) => puce(`modificateur/${n}`, [m.nom, m.tactique, m.heros].filter((x) => x !== undefined).join(' · '), montantAffiche(m))),
+      ...i.actes.map((a): Entite => ({
+        type: 'entite', id: `acte/${a.acte.id}`, nom: a.acte.nom, ton: 'neutre', elements: a.refus ? [ligne('refus', humanizeRefus(a.refus, cat))] : [],
+      })),
+    ],
+  };
+}
+
 /** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
  * dans le volet des pièces, même quand il croise plusieurs pistes. Après les affaires, chaque objectif (`objectif/<id>`
  * nommé par son titre : son récit, son poseur, son montant, son échéance au jour impérial et les jours qui restent avant
@@ -2302,6 +2340,7 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
         ...(o.restant === undefined ? [] : [puce('restant', t('carnet.restant'), t('op.frag.jours', { n: o.restant, s: pluriel(o.restant) }))]),
         puce('etat', t(`carnet.etat.${o.etat}`), null),
         ...(o.lieu ? [puce('lieu', t('carnet.lieu'), o.lieu.nom)] : []),
+        ...(o.intrigue ? [intrigueEnElement(o.intrigue, cat)] : []),
       ],
     }
     : {

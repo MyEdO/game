@@ -24,8 +24,9 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } from './tables';
 import { d10, type DiceSpec, type RNG } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, type JaugesPortees } from './jauges';
-import { rollTest, type JetDeTest, type TestResult } from './tests';
-import type { Difficulty } from './types';
+import { getTestPolicy } from './testPolicy';
+import { avecSource, cibleDuTest, jeterLeTest, relireContre, type Cible, type JetDeTest, type TestResult } from './tests';
+import { sommeDesModificateursDR, type Difficulty, type ModificateursDuTest } from './types';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import type { AggravationMeteo } from './ops';
 import type { Season } from './travelStages';
@@ -262,9 +263,20 @@ export function rollMerchantSkill(cosmopolite: boolean, rng: RNG, cat: Catalogue
  *  du seam de jet (`noyau/rollSeam.ts`, `openRoll`), le marchand roule ICI (moteur PUR, reçoit `rng`,
  *  ne décide jamais du surfaçage — whitelist `src/engine/**` du garde #274). `merchantValue` est la
  *  valeur NUE du marchand (archétype tiré par `rollMerchantSkill`, aucun modificateur) : elle se pose
- *  telle quelle en grandeur de départage à DR égal (LDB 12 l.160). */
-export function rollMerchantOpposition(merchantValue: number, rng: RNG): TestResult {
-  return { ...rollTest(JET_DU_MARCHAND, merchantValue, 'intermediaire', rng), base: merchantValue };
+ *  telle quelle en grandeur de départage à DR égal (LDB 12 l.160). `envers` : ce que ses Psychologies pèsent sur ce Test
+ *  envers le négociateur (`modificateursSociauxPsy`). LDB 21 l.19 */
+export function rollMerchantOpposition(merchantValue: number, rng: RNG, envers: ModificateursDuTest | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  return jeterLeTest(JET_DU_MARCHAND, cibleDuMarchand(merchantValue, envers, cat), rng, merchantValue, undefined, cat);
+}
+
+/** Le jet `aT` du marchand (`rollMerchantOpposition`), son dé gardé (`relireContre`), envers un autre négociateur. LDB 21 l.19 */
+export const oppositionEnvers = (aT: TestResult, merchantValue: number, envers: ModificateursDuTest, cat: Catalogue): TestResult =>
+  relireContre(aT, cibleDuMarchand(merchantValue, envers, cat), merchantValue, cat);
+
+/** La cible du Marchandage du marchand de valeur nue `merchantValue`, sous ce que ses Psychologies y pèsent (`envers`). */
+function cibleDuMarchand(merchantValue: number, envers: ModificateursDuTest | undefined, cat: Catalogue): Cible {
+  const { mods = [], modsDR = [], sources = [] } = envers ?? {};
+  return sources.reduce(avecSource, cibleDuTest(merchantValue, 'intermediaire', mods.reduce((n, m) => n + m.value, 0), getTestPolicy(cat), sommeDesModificateursDR(modsDR)));
 }
 
 /** Le marchand PNJ, sans fiche, teste son Marchandage. */

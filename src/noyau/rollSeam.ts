@@ -67,7 +67,11 @@ import {
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
-import { contexteDuJet, type CadreDuTest, type VainqueurOppose } from '../engine/tests';
+import {
+  contexteDuJet,
+  type VainqueurOppose,
+  type CadreDuTest,
+} from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -695,7 +699,8 @@ export function candidatsDuTest(
     const declaree = voie.difficulty ?? ligne.difficulty;
     const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
     const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
-    const surLeDR = ligne.surLeDR?.(actor) ?? [];
+    const surLeDRDe = (c: Combatant) => [...(ligne.surLeDR?.(c) ?? []), ...(voie.surLeDR?.(c) ?? [])];
+    const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
     const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
@@ -716,7 +721,7 @@ export function candidatsDuTest(
         }),
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
-        ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+        ...(surLeDR.length ? { surLeDR } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
         whenHolds: ligne.whenHolds,
       }, cat);
@@ -737,9 +742,10 @@ export function candidatsDuTest(
     const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.filter((id) => !employes.includes(id)).map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
+      const sesDR = surLeDRDe(aidant);
       return { id, ...cibleMesuree(rollStep({
         actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
-        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+        ...(surLaCible.length ? { surLaCible } : {}), ...(sesDR.length ? { surLeDR: sesDR } : {}),
       }, cat)) };
     }) : [];
     return {

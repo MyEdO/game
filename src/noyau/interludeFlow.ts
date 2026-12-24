@@ -4,6 +4,7 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
+import { engagementDeLaPersonne, metierDeLaPersonne } from './creation/engagement';
 import {
   estDetenu,
   herosDeLInterlude,
@@ -45,6 +46,8 @@ import {
   type CibleMesuree,
   type DR,
   type Verdict,
+  contexteDuJet,
+  cibleDe,
 } from '../engine/tests';
 import { aggregateBatchRolls, pushStep, startCascade } from './cascade';
 import { appliquerLeChoixDeLEntreprise, jouerLesOpsDuMonde } from './opsDuMonde';
@@ -59,7 +62,6 @@ import {
   lierLaSuite,
   MAIN_RENDUE,
   runFlow,
-  ccDuTesteur,
 } from './combatEffects';
 import { appliquerLeBonusDeDressage, ciblesDeDressage, resoudreLeDressage } from './dressageDInterlude';
 import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetes';
@@ -75,7 +77,8 @@ import {
   type ModificateurDIntermede,
   regionOuSeTientLeGroupe,
 } from './opsDIntermede';
-import { type RollLineParts } from './ligneDeJet';
+import { tirerEnSecret } from './testSansFenetre';
+import { type RollLineParts, designeGaranti, rollLine } from './ligneDeJet';
 import type { CascadeStep, CascadeStepMeta, Cloture, CommandeDOuvrage, SoupconDObjet } from './pendings';
 import { pnjSansCase } from './monde/spawn';
 import type { ConfierUneActivite, Flow, SeFaireAider } from '../data/schemas/defs-scenes/effets';
@@ -95,6 +98,7 @@ import {
   type MetaDuPrix,
   type PrixResolu,
   conditionCtxDe,
+  ccDuTesteur,
 } from './bourseFlow';
 import { lieuDuGroupe, nomDuLieu, tailleDuLieu } from './worldMap';
 import {
@@ -246,6 +250,7 @@ import {
   bonusDesEchecs,
   soutienDInterlude,
 } from './verdictsDInterlude';
+import { oublierLInterlude } from './intrigueFlow';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
@@ -355,6 +360,7 @@ import {
   type RaisonDuRefus,
   type SourceDuFait,
   entreeDeCompte,
+  entreeDuJetCache,
 } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 
@@ -686,9 +692,9 @@ function etapeDeLEffetDiffere(hero: Combatant, { flow, label }: Extract<Jeu['pen
   };
 }
 
-/** Le PNJ `id` d'un exécutant payé, nommé par sa carrière. MyEdO/game#7489 */
-const executantDe = ({ profil, carriere, niveau }: ConfierUneActivite['executant'], id: string, cat: Catalogue): Combatant =>
-  pnjSansCase({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } }, id, refLabel('careers', carriere, undefined, cat), cat);
+/** Le PNJ `id` d'un exécutant payé, à sa carrière sous l'édition de la partie, qui le nomme. MyEdO/game#7489 */
+const executantDe = (executant: ConfierUneActivite['executant'], id: string, cat: Catalogue): Combatant =>
+  pnjSansCase(engagementDeLaPersonne(executant, cat).fiche, id, metierDeLaPersonne(executant, undefined, cat), cat);
 
 /** Pourquoi l'employeur `heroId` ne confie pas l'Activité de `e` : absent du groupe, Activité hors de l'interlude ou de son
  *  édition (`offertASonEdition`), qui ne se confie pas (`fautesDeLActiviteConfiee`) ou qui lui est réservée, Test que l'exécutant ne peut tenter.
@@ -761,7 +767,8 @@ function faireLeTravailPaye(get: Get, set: Set, { travail, flowLabel, flowPorteu
 }
 
 /** Ouvre le Test de l'Activité confiée : une étape de l'interlude, jetée par l'exécutant, sa Difficulté jugée sur lui,
- *  porteuse de la suite (`differeLaSuite`), au modificateur `malus` du travail qu'il bâcle. HOW 02 l.17 ; AA 09 l.467-470 ;
+ *  porteuse de la suite (`differeLaSuite`), ou, secret, le tire
+ *  et joue sa suite (`tirerEnSecret`), au modificateur `malus` du travail qu'il bâcle. HOW 02 l.17 ; AA 09 l.467-470 ;
  *  MyEdO/game#7489 */
 function jouerLActiviteConfiee(get: Get, set: Set, { activite, executant, revers }: ConfierUneActivite, heroId: string, label: string, malus?: number): void {
   const cat = get().catalogue;
@@ -774,9 +781,20 @@ function jouerLActiviteConfiee(get: Get, set: Set, { activite, executant, revers
   const actor = executantDe(executant, `${id}-executant`, cat);
   const decision = resoudreFlowTest(test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
   const suite = (branche: Flow): Flow => structuredClone({ kind: 'sequence', etapes: [branche, ...(revers ? [revers] : [])] });
-  const etape = decision.joue && monoStep({
+  if (!decision.joue) return;
+  const ligne = {
+    test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, ...surLeDRDuJeteur(test),
+    ...(malus ? { surLaCible: [{ label: libelleDeValeur(effetDurableSchema, 'travail-bacle'), value: malus, famille: 'jet' as const, ref: { category: 'reglesOptionnelles', id: CONSCIENCE_PROFESSIONNELLE } }] } : {}),
+  };
+  if (test.secret) {
+    const teste = designeGaranti(decision.sujet, actor.id);
+    get().ecrireAuJournal(entreeDuJetCache(nomDe(actor), teste));
+    const reussi = tirerEnSecret({ porteur: actor.id, teste, ...contexteDuJet(test) }, cibleDe(rollLine({ ...ligne, actor, difficulty: decision.difficulty }, cat)), test.requireSL ?? 0, cat);
+    return jouerFlowEntier(runFlow(get, set, suite(reussi ? flow.reussite : flow.echec), label, { heroId }));
+  }
+  const etape = monoStep({
     id, kind: 'activiteConfiee', label: stepDetail(dataLabel(def.label), dataLabel(actor.label)), icon: def.icon, actor, difficulty: decision.difficulty,
-    ligne: { test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, ...surLeDRDuJeteur(test), ...(malus ? { surLaCible: [{ label: libelleDeValeur(effetDurableSchema, 'travail-bacle'), value: malus, famille: 'jet', ref: { category: 'reglesOptionnelles', id: CONSCIENCE_PROFESSIONNELLE } }] } : {}) },
+    ligne,
     stake: test.stake, ...(test.requireSL ? { requireSL: test.requireSL } : {}),
     meta: {
       differeLaSuite: true, source: { kind: 'activite', id: def.id }, onSuccess: suite(flow.reussite), onFail: suite(flow.echec), flowLabel: label, flowPorteur: { heroId },
@@ -2401,6 +2419,7 @@ function cloreLInterlude(get: Get, set: Set): void {
   const devis = devisDeCloture({ ...get(), interlude: itl });
   const { lignes: lines, impayes } = appliquerLeDevis(get, set, devis);
   cloreLesEntreprises(get, set);
+  oublierLInterlude(set);
   // LDB 23 l.149 ; #509
   resetInterruptedFavorProgress(get, set);
   set({ interlude: null, ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });

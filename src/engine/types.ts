@@ -910,6 +910,8 @@ export interface ActiveEffect {
   competencesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
   relanceSurEchecSeulement?: true;
+  /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.118 ; CRB 048 l.90 */
+  relanceTrompeuse?: true;
   /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
    *  `lanceDeuxFois`. LDB 41 l.170 */
   deuxJets?: GenreDeDeuxJets[];
@@ -1842,9 +1844,9 @@ export interface Combatant {
   /** Tentatives ratées d'« Apprentissage particulier », par clé de Talent (`cleDuTalentAApprendre`) : chacune vaut +10 à la
    *  suivante ; le Talent appris les efface (maison). LDB 23 l.72 */
   echecsDApprentissage?: Record<string, number>;
-  /** Le héros connaît un expert : posé par l'op `expertTrouve`, lu par la Condition `expertConnu` et par ce qui l'exige
-   *  (`ActivityDef.expert`). CRB 048 l.80, l.88 */
-  expertConnu?: true;
+  /** L'expert que le héros connaît : posé par l'op `expertTrouve`, lu par la Condition `expertConnu`, par ce qui l'exige
+   *  (`ActivityDef.expert`) et par l'Effet `engagerAGages`. LDB 23 l.126 ; CRB 048 l.80, l.88 ; LDB 75 l.5-7 */
+  expertConnu?: import('../data/schemas/grammaire/mecanique').ExpertConnu;
   /** Ce que la justice retient de lui (`engine/justice.ts`), lu par la Condition `casier`. DSLF 085 ; MyEdO/game#7420 */
   casier?: import('./justice').Casier;
   /** Les lieux dont la ville lui interdit ses Revenus, jusqu'à ceux qu'il prend dans une autre (op `revenusInterdits`
@@ -2259,8 +2261,8 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
  *  `tempeteEnMer` CRB 021 l.562 ; `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
- *  `contact` LDB 10 l.741, CRB 021 l.250 ; `froid` RM 48 l.121. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'froid' | Amateur;
+ *  `contact` LDB 10 l.741, CRB 021 l.250 ; `froid` RM 48 l.121 ; `intrigue` HEPG 52 l.11-13. */
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'froid' | 'intrigue' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

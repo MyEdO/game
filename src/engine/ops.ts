@@ -374,6 +374,7 @@ export {
   type NomDOpDuWalkerDeCombat,
   type OpABord,
   type OpDuTrajet,
+  estOpDeLExpert,
   estOpDesContacts,
   estOpDesAmbitions,
 } from './faitsDOp';
@@ -2660,8 +2661,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           freeReroll: true,
           ...(o.competences ? { competencesDeRelance: [...o.competences] } : {}),
           ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
+          ...(o.trompeuse ? { relanceTrompeuse: true } : {}),
         });
-        appliquer(o, duree);
+        const { trompeuse: _, ...montree } = o;
+        appliquer(montree, duree);
         break;
       }
       case 'critTwice': {
@@ -3169,6 +3172,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'leverDesCompagnies':
       case 'etablirUnContact':
       case 'contactEvolue':
+      case 'expertTrouve':
       case 'accorderUneAmbition':
       case 'accomplirUneAmbition':
       case 'attaquesSubies':
@@ -3414,13 +3418,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree = durationFromCtx(ctx);
         suspendSource(target, { category: 'trappings', id: o.origine.id }, duree, nomDeSource(ctx), `suspension/${o.origine.id}`);
         appliquer(o, duree);
-        break;
-      }
-      // LDB 23 l.126 ; CRB 048 l.88
-      case 'expertTrouve': {
-        if (target.expertConnu) break;
-        target.expertConnu = true;
-        appliquer(o);
         break;
       }
       // CRB 047 l.21

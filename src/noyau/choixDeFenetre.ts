@@ -5,6 +5,8 @@
  * ouvre vivent dans la table totale `OUVERTS_DU_CHOIX`, que lisent le refus du verbe (`refusDuChoix`) et les hôtes du
  * noyau (`reglagesDesChoix`) ; son corps vit dans la table totale `CorpsDesChoix`, assemblée par `fabriquesDuNoyau.ts`.
  */
+import { gagesDeLaPersonne, type PersonneAEngager } from './creation/engagement';
+import { walkFlow } from '../engine/flowCore';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -896,9 +898,25 @@ export const OUVERTS_DU_CHOIX = {
   },
 } as const satisfies OuvertsDuChoix;
 
+/** Les gages d'une semaine que coûte chaque Activité qui engage quelqu'un (Effet `engagerAGages`), l'expert que connaît le
+ *  héros `pid` compris. LDB 75 l.5 ; CRB 101 l.13 */
+const gagesDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
+  const cat = catalogueDu(s);
+  const expert = membreParId(s, pid)?.expertConnu;
+  return new Map(collectionDuCatalogue('activities', cat).flatMap((def) => {
+    const engages: PersonneAEngager[] = [];
+    if (def.flow) walkFlow(def.flow, (n) => {
+      if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages') return;
+      const personne = n.effet.personne === 'expert' ? expert : n.effet.personne;
+      if (personne) engages.push(personne);
+    });
+    return engages.length ? [[def.id, { prix: gagesDeLaPersonne(engages[0], cat) }] as const] : [];
+  }));
+};
+
 /** Ce que coûte chaque valeur des choix de l'interlude qui coûtent, par sa valeur, au héros `pid` (`OUVERTS_DU_CHOIX`). */
 export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, pid: IdDeHeros) => ReadonlyMap<string, CoutDeLaValeur>>> = {
-  talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT),
+  activite: gagesDesActivites, talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT),
 };
 
 /** Le réglage du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée

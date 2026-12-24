@@ -36,7 +36,10 @@ import {
 import { matieresEmployees, prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
-import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
+import { modificateursSociauxPsy, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
+import { sourceCombattant } from '../engine/psychology';
+import { accueilDuGroupe, haisDuPnj, refusDInteragir } from './accueil';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { appraiseEstimate } from '../engine/appraisal';
 import { makeRNG } from '../engine/dice';
@@ -113,8 +116,8 @@ import { ecrireActeur, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { CascadeRoll, CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage } from './pendings';
-import { etapeDeMarchandage, oppositionDuMarchand, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
-import { rollMerchantOpposition } from '../engine/seaVoyage';
+import { etapeDeMarchandage, marchandeurDuGroupe, oppositionDuMarchand, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
+import { oppositionEnvers, rollMerchantOpposition } from '../engine/seaVoyage';
 import { battleRng } from './battleRng';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
@@ -837,9 +840,19 @@ function stockDeLEchoppe(etat: EtatDeLEchoppe, entityId: string, arch: MerchantA
 /** L'entité marchande `entityId` de la scène, `undefined` si la scène n'en porte pas. */
 const marchandDeLaScene = (s: Pick<Jeu, 'scene'>, entityId: string) => s.scene?.entities.find((e) => e.id === entityId && e.merchant);
 
-/** Pourquoi la boutique de l'entité `entityId` ne s'ouvre pas : la scène n'a pas ce marchand ; `null` sinon. PUR. */
-export const refusDuMarchand = (s: Pick<Jeu, 'scene'>, entityId: string): RaisonDuRefus | null =>
-  (marchandDeLaScene(s, entityId) ? null : { motif: 'marchandAbsent', id: entityId });
+/** Pourquoi la boutique de l'entité `entityId` ne s'ouvre pas : la scène n'a pas ce marchand, ou il refuse d'interagir avec
+ *  chaque héros présent (`refusDInteragir`) ; `null` sinon. PUR. LDB 21 l.39 */
+export const refusDuMarchand = (s: Parameters<typeof refusDInteragir>[0], entityId: string): RaisonDuRefus | null =>
+  (marchandDeLaScene(s, entityId) ? refusDInteragir(s, entityId) : { motif: 'marchandAbsent', id: entityId });
+
+/** La fiche du marchand de l'échoppe `m`, s'il est un personnage de la scène. */
+const ficheDuMarchand = (s: Jeu, m: MerchantState): Combatant | undefined => ficheDuPnjDeScene(s, m.entityId, accueilDuGroupe(s));
+
+/** Ceux de `heros` avec qui le marchand `pnj` ne refuse pas d'interagir (`haisDuPnj`). LDB 21 l.39 */
+function sansLesHais(s: Jeu, pnj: Combatant | undefined, heros: readonly Combatant[]): Combatant[] {
+  const hais = new Set((pnj ? haisDuPnj(s, pnj) : []).map((h) => h.heros.id));
+  return heros.filter((h) => !hais.has(h.id));
+}
 
 export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
   const ent = marchandDeLaScene(get(), entityId);
@@ -1643,16 +1656,22 @@ function reparerLObjet(get: Get, set: Set, cle: IdDeTravail): void {
 
 /** Ouvre le Marchandage des négociateurs `negociateurs`, soutenus par le groupe, contre l'`opposant` et son jet figé à
  *  l'ouverture, pour la `contrepartie` : l'étape de Marchandage (`etapeDeMarchandage`), porte UNIQUE des deux
- *  contreparties (marchand, billet). LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 01 l.142 */
+ *  contreparties (marchand, billet). La fiche de l'opposant (`pnj`) lui vaut ses Psychologies envers celui qui marchande (`OpposedFreeze.selonLeJeteur`).
+ *  LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 01 l.142 ; LDB 21 l.19, l.39 */
 export function ouvrirMarchandage(get: Get, set: Set, contrepartie: ContrepartieDeMarchandage, opposant: OpposantDeMarchandage, negociateurs: Combatant[]): void {
   const s = get();
   const cat = s.catalogue;
   const { titre, ...c } = contrepartie;
+  const { pnj } = opposant;
+  const marchandeur = pnj && marchandeurDuGroupe(negociateurs, cat)?.actor;
+  const envers = (de: Combatant, h: Combatant) => modificateursSociauxPsy(de, sourceCombattant(h), cat);
+  const aT = rollMerchantOpposition(opposant.valeur, battleRng(), pnj && marchandeur && envers(pnj, marchandeur), cat);
+  const selonLeJeteur = pnj && Object.fromEntries(negociateurs.map((h) => [h.id, h === marchandeur ? aT : oppositionEnvers(aT, opposant.valeur, envers(pnj, h), cat)]));
   const meta = {
     ...(c.kind === 'marchand' ? { mode: c.mode } : { routeId: c.routeId, vehicule: c.vehicule, depuis: c.depuis }),
-    opposed: oppositionDuMarchand(rollMerchantOpposition(opposant.valeur, battleRng()), opposant.label),
+    opposed: { ...oppositionDuMarchand(aT, opposant.label), ...(selonLeJeteur ? { selonLeJeteur } : {}) },
   };
-  ouvrirLEtape(get, set, etapeDeMarchandage(s, negociateurs, MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, cat), meta, {}, cat), titre);
+  ouvrirLEtape(get, set, etapeDeMarchandage(s, negociateurs, MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, cat), meta, {}, cat, sansLesHais(s, pnj, s.party)), titre);
 }
 
 /**
@@ -1665,7 +1684,7 @@ export function refusDeMarchandage(s: Jeu, m: MerchantState, mode: ModeDeMarche,
   if (m.soured) return { motif: 'marchandMefiant' };
   if (m.bargainLocked) return { motif: 'marchandageVerrouille' };
   if (mode === 'achat' ? m.bargainBuy : m.bargainSell) return { motif: 'dejaMarchande' };
-  return porteursDeLaVisite(s, m).some((h) => peutTenter(h, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, cat)) ? null : { motif: 'sansNegociateur' };
+  return sansLesHais(s, ficheDuMarchand(s, m), porteursDeLaVisite(s, m)).some((h) => peutTenter(h, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, cat)) ? null : { motif: 'sansNegociateur' };
 }
 
 function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
@@ -1673,7 +1692,8 @@ function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
   const { merchant, catalogue: cat } = s;
   const m = garanti(merchant, 'marchand', 'échoppe ouverte');
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'marchandage');
-  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: dataLabel(arch.label), valeur: arch.bargainSkill }, porteursDeLaVisite(s, m));
+  const pnj = ficheDuMarchand(s, m);
+  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: dataLabel(arch.label), valeur: arch.bargainSkill, ...(pnj ? { pnj } : {}) }, sansLesHais(s, pnj, porteursDeLaVisite(s, m)));
 }
 
 /** Ce que fait le Marchandage jeté `step`, le groupe défendant contre le jet figé de l'opposant (`VAINQUEUR_DU_GROUPE`) :

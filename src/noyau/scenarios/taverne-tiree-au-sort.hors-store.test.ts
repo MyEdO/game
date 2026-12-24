@@ -1,6 +1,6 @@
 /**
  * Scénario `taverne-tiree-au-sort` (MyEdO/game#7489) : la parole de l'aubergiste tire la taverne, dont le groupe prend les
- * offres à l'écran du lieu. TAV 04, 06, 10, 16 à 18, 21, 24
+ * offres à l'écran du lieu, dont celle d'engager un client. TAV 04, 06, 10, 16 à 18, 21, 23, 24 ; LDB 75 l.5
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -23,7 +23,7 @@ import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/taverne-tiree-au-sort';
 
 /** Les dés des étapes que le scénario laisse au sort. */
-const DES_LAISSES = { nom: 42, ambiance: 5, boissons: 1, spectacle: 1, 'seconds-clients': 6 };
+const DES_LAISSES = { nom: 42, ambiance: 5, boissons: 1, spectacle: 1 };
 const SOLDAT = 'soldat-de-test';
 const CHASSEUR = 'chasseur-de-test';
 
@@ -75,7 +75,7 @@ function consommer(id: string, trapping: string, d10?: number, d100?: number): {
 }
 
 it('l’aubergiste, le serviteur et le videur tiennent leur profil', () => {
-  expect(['aubergiste', 'serviteur', 'videur'].map((id) => ficheDuPnjDeScene(s(), id)?.creatureId)).toEqual(['aubergiste', 'serviteur-de-taverne', 'videur']);
+  expect(['aubergiste', 'serviteur', 'videur'].map((id) => ficheDuPnjDeScene(s(), id, null)?.creatureId)).toEqual(['aubergiste', 'serviteur-de-taverne', 'videur']);
 });
 
 describe('la taverne tirée', () => {
@@ -96,8 +96,8 @@ describe('la taverne tirée', () => {
     expect(taverne().label).toBe(noms.find((r) => (r.min ?? 0) <= DES_LAISSES.nom && (r.max ?? Infinity) >= DES_LAISSES.nom)?.label);
     const enVue = garanti(lieuEnVue(s())?.services.find((sv) => sv.id === taverne().id), 'taverne', 'établissement en vue');
     expect(enVue.gestes.map((g) => [g.id, g.refus])).toEqual([
-      'dormir', 'informations', 'boire-biere', 'manger-plat-simple', 'manger-repas-mauvais', 'jouer-dominos-argent', 'passer-la-soiree',
-      'parler-clients-convoyeurs-de-betes', 'parler-clients-buveurs',
+      'dormir', 'informations', 'boire-biere', 'manger-plat-simple', 'manger-repas-mauvais', 'jouer-dominos-argent', 'passer-la-soiree', 'attendre-d-autres-clients',
+      'parler-clients-convoyeurs-de-betes', 'parler-exotique-guerisseur', 'engager-exotique-guerisseur',
     ].map((id) => [id, null]));
   });
 });
@@ -144,6 +144,21 @@ describe('les offres de la taverne', () => {
     expect(s().tradeRumours.map((r) => r.placeId)).toEqual(Array(rumeurs).fill('bourg-voisin'));
   });
 
+  it('le guérisseur s’engage aux gages que montre son offre et quitte la taverne ; attendre quatre heures fait venir d’autres clients', () => {
+    const [groupe, avant, enseigne] = [s().party.map((h) => h.id), bourse(banc, SOLDAT) + bourse(banc, CHASSEUR), taverne().label];
+    const montre = lieuEnVue(s())!.services[0].gestes.find((g) => g.id === 'engager-exotique-guerisseur')?.engage?.gages;
+    expect(prendre('engager-exotique-guerisseur')).toEqual([]);
+    const guerisseur = garanti(s().party.find((h) => !groupe.includes(h.id)), 'guérisseur', 'engagé');
+    expect([guerisseur.kind, guerisseur.gages !== undefined]).toEqual(['heros', true]);
+    expect(avant - bourse(banc, SOLDAT) - bourse(banc, CHASSEUR)).toBe(montre);
+    const deLaRangee = () => taverne().offres.filter((o) => o.id.endsWith('-exotique-guerisseur')).map((o) => o.id);
+    expect(deLaRangee()).toEqual([]);
+    const heure = s().gameTime;
+    const tirees = prendre('attendre-d-autres-clients');
+    expect([s().gameTime - heure, taverne().label]).toEqual([240, enseigne]);
+    expect(tirees.map((e) => e.meta?.opsDeCle)).toEqual(expect.arrayContaining(['premiers-clients', 'seconds-clients']));
+  });
+
   it('la nuit passe au prix du lit et du repas ; qui a soupé n’a pas faim, qui s’en passe jeûne un jour', () => {
     const avant = { heure: s().gameTime, bourse: bourse(banc, SOLDAT) + bourse(banc, CHASSEUR) };
     prendre('dormir');
@@ -160,7 +175,7 @@ describe('les offres de la taverne', () => {
   });
 });
 
-it('anti-grind : tout le chemin nominal tient en dix-sept gestes et neuf étapes', () => {
+it('anti-grind : tout le chemin nominal tient en dix-sept gestes et huit étapes', () => {
   tirerLaTaverne();
   consommer('boire-biere', 'biere-pinte');
   consommer('manger-repas-mauvais', 'repas-mauvais');
@@ -172,5 +187,5 @@ it('anti-grind : tout le chemin nominal tient en dix-sept gestes et neuf étapes
   prendre('dormir');
   jouer(() => s().fenetreValider('repos'));
   expect(s().gameTime).toBeGreaterThan(soir);
-  expect([gestes, etapes]).toEqual([17, 9]);
+  expect([gestes, etapes]).toEqual([17, 8]);
 });

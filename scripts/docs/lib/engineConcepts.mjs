@@ -198,6 +198,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/size.ts', 'Taille'],
   ['src/engine/skillCombatApps.ts', 'Applications de compétence en combat'],
   ['src/engine/skills.ts', 'Compétences'],
+  ['src/engine/intrigues.ts', "Intrigue : paliers, leviers et réponse de la cible"],
   ['src/engine/social.ts', 'Interaction sociale, Standing'],
   ['src/engine/dettes.ts', "Dettes d'un personnage : ce qu'il doit, réclamé à la clôture de l'intermède"],
   ['src/engine/spellDuration.ts', 'Durée de sort'],

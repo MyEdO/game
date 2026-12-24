@@ -7,6 +7,7 @@ import {
   advancementLabel,
   autresCarrieres,
   buildAdvancementView,
+  carriereSousLEdition,
   cleDuContact,
   contactPresent,
   MINUTES_PER_DAY,
@@ -37,6 +38,7 @@ import {
   LOCALISATIONS_DE_COUP,
   locationLabel,
   membreParId,
+  metierDeLaPersonne,
   modeleDe,
   niveauSuivant,
   nomEnVue,
@@ -166,7 +168,8 @@ export interface ZonesDeLaFiche {
    * `ferme`, ses gestes `prendre` et `oter`, puis `creer` ; ce qu'il porte (`porte`) et ce qui est en vrac ou rangé
    * (`vrac`), chaque possession en bouton, sa `page` son dessin, son nom nu, son contenant (`ou`) et son nombre ; ses
    * Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre, sa `page` son dessin, son niveau et son solde ; ses
-   * Contacts (`contacts`), chacun en bouton qui l'ouvre, sa `page` son dessin, son service, sa relation et son absence.
+   * Contacts (`contacts`), chacun en bouton qui l'ouvre, sa `page` son dessin, son service, sa relation et son absence ;
+   * l'expert qu'il connaît (`experts`), en bouton qui l'ouvre, sa `page` son dessin et son métier.
    */
   'fiche.sections': Entite[];
   /** le livre et la page du profil dont le combattant est l'instance, en puce qui ouvre le Compendium sur ce livre
@@ -192,7 +195,8 @@ export interface ZonesDeLaFiche {
    * groupe, avec le contenu de son contenant (`poserLObjet`) ; l'évaluer, la détecter. Sa `page` : son dessin, son
    * nom nu, son contenant (`sous`). Ou la Faveur choisie (`faveur/<id>`) : le geste qui la rompt, sa `page` son
    * dessin, à qui elle est due (`sous`), sa nature et son solde. Ou le Contact choisi (`contact/<clé>`) : le bouton
-   * « Compendium » de sa sorte (`renvoi`), sa `page` son dessin, son service, sa relation et son absence.
+   * « Compendium » de sa sorte (`renvoi`), sa `page` son dessin, son service, sa relation et son absence. Ou l'expert (`expert`) : le
+   * bouton « Compendium » de sa carrière (`renvoi`), sa `page` son dessin et son métier.
    */
   'fiche.objet': Entite[];
 }
@@ -754,6 +758,11 @@ const nomDuContact = (etat: Jeu & Partial<CatalogueDeLaPartie>, c: Contact): str
   t('ecran.contact.nom', { sorte: entreeDe('contacts', c.sorte, catalogueDu(etat))?.label ?? c.sorte, lieu: nomDuLieu(etat.worldMap, c.lieu) });
 /** Le dessin d'un Contact. */
 const ICONE_DE_CONTACT = iconeDe('social/accord');
+/** L'expert que connaît `f`, en page : son nom et son métier ; `undefined` : aucun. LDB 23 l.126 ; CRB 048 l.88 */
+const pageDeLExpert = (etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): Entite | undefined => {
+  const expert = membreParId(etat, f.id)?.expertConnu;
+  return expert && entite('expert', expert.nom, [ICONE_DE_CONTACT, puce('metier', t('ecran.expert.metier'), metierDeLaPersonne(expert, expert.sexe, catalogueDu(etat)))]);
+};
 /** Le dessin d'une Faveur. */
 const ICONE_DE_FAVEUR = iconeDe('fichier/document');
 
@@ -846,6 +855,8 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     const nom = nomDuContact(etat, c);
     return { ...boutonDeFiche(id, nom, { porteur: f.id, ...(choisi ? {} : { objet: id }) }, choisi), page: entite(id, nom, [ICONE_DE_CONTACT, ...pucesDuContact(etat, c)]) };
   });
+  const expert = pageDeLExpert(etat, f);
+  const choisi = ouverte.objet === 'expert';
   return entite('possessions', t('ecran.statbloc.possessions'), [
     armure,
     ...panoplies,
@@ -853,6 +864,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     entite('vrac', t('ecran.fiche.vrac'), parSorte(false)),
     ...(faveurs.length ? [entite('faveurs', t('ecran.fiche.faveurs'), faveurs)] : []),
     ...(contacts.length ? [entite('contacts', t('ecran.fiche.contacts'), contacts)] : []),
+    ...(expert ? [entite('experts', t('ecran.fiche.expert'), [{ ...boutonDeFiche('expert', expert.nom ?? '', { porteur: f.id, ...(choisi ? {} : { objet: 'expert' }) }, choisi), page: expert }])] : []),
   ]);
 }
 
@@ -884,6 +896,16 @@ function contactDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     ...entite(objet, nom, boutonDuRenvoi(renvoyable('contacts', c.sorte, nom, catalogueDu(etat)))),
     page: entite(objet, nom, [ICONE_DE_CONTACT, ...pucesDuContact(etat, c)]),
   }];
+}
+
+/** L'expert de `f`, ouvert : sa page, et le bouton « Compendium » de sa carrière. LDB 23 l.126 ; CRB 048 l.88 */
+function expertDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): Entite[] {
+  const cat = catalogueDu(etat);
+  const page = pageDeLExpert(etat, f);
+  const carriere = membreParId(etat, f.id)?.expertConnu?.carriere.id;
+  if (!page || carriere === undefined) return [];
+  const nom = page.nom ?? '';
+  return [{ ...entite('expert', nom, boutonDuRenvoi(renvoyable('careers', carriereSousLEdition(carriere, cat) ?? carriere, nom, cat))), page }];
 }
 
 function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalogue): Element[] {
@@ -1067,6 +1089,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
   if (ouverte.objet.startsWith('bien/')) return dossierDeLaFiche(etat, f, ouverte.objet);
   if (ouverte.objet.startsWith('faveur/')) return faveurDeLaFiche(etat, f, ouverte.objet);
   if (ouverte.objet.startsWith('contact/')) return contactDeLaFiche(etat, f, ouverte.objet);
+  if (ouverte.objet === 'expert') return expertDeLaFiche(etat, f);
   const volet = volets.get(ouverte.objet);
   if (volet) return [volet()];
   const p = f.possessions.find((x) => x.uid === ouverte.objet);
