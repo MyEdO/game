@@ -33,6 +33,7 @@ import {
   etatReserveALaMagie,
   suiteDUnMalMagique,
   exceptionDeLEtat,
+  annoncerLEtatPsychologique,
   retirerLEtat,
   retirerLesPions,
   isConditionLocked,
@@ -114,8 +115,8 @@ import { qualityInstance } from '../data/schemas/catalogue/objets';
 import {
   dernierIndex,
   grantTrait,
-  grantPsychTrait,
   memeTraitPsy,
+  remplacerParLeTraitPsy,
   removeGrantedTrait,
   sameInstance,
   surLesIndicesPropres,
@@ -240,6 +241,8 @@ import {
   suppressPsychTraits,
   type CibleEnVue,
   type PsychAffliction,
+  possedeLeTraitPsy,
+  traitOuRemplacant,
 } from './psychology';
 import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage, type NomDIndividu } from './psych/ciblage';
 import { traitOctroye } from './psych/opsPsy';
@@ -932,11 +935,12 @@ export interface PerteHorsCoup {
 }
 
 /** La source d'une Exposition corruptrice : son niveau avant tout abri de la cible, l'entité et l'auteur de l'op qui
- *  l'impose. ADE3 70 l.47 */
+ *  l'impose, la Puissance du Chaos dont elle vient. ADE3 70 l.47 ; HEPG 48 l.29 */
 export interface SourceDExposition {
   niveau: ExposureLevel;
   entite?: EffectSource;
   auteurId: string | null;
+  align?: ChaosAlign;
 }
 
 /** Une op que joue l'occupant d'un objet. ADE II 04 l.179 */
@@ -2142,11 +2146,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.psychState = list;
         const apres = isPsychAfflictionActive(next, cat);
         if (avant !== apres) emettre(target, { genre: 'psychologie', ...sur(target), id: type, valeur: apres ? 1 : -1 });
+        const entre = !avant && apres;
         // L'échéance que la pose déclare : l'effet porteur met fin, à son expiration, à l'entrée de même identité. LDB 09 l.204
         if (o.durationRounds != null || o.jusquALaFinDuProchainTour) {
           const fin: GameOp = { op: 'endPsych', type: o.type, ...(o.sourceId !== undefined && o.cause ? { sourceId: o.sourceId, cause: o.cause } : {}) };
           poserUnPorteur(target, { flowAtExpiry: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [fin] } } }, ctx, dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)));
         }
+        if (entre) annoncerLEtatPsychologique(target, type);
         break;
       }
       case 'grantPsychTrait': {
@@ -2154,17 +2160,21 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // noyau PARTAGÉ `grantPsychTrait` (`grantedTraits.ts`) — même chemin qu'`attachMutation` (permanent).
         // À durée d'horloge, l'`ActiveEffect` porteur EST la durée (patron `grantTrait`).
         if (o.envers === 'personneChoisie') throw new Error(`grantPsychTrait « ${o.psychType.id} » : \`envers\` non résolu — le noyau le résout en Cible d'individu avant applyOps (noyau/personneChoisie.ts).`);
-        const { type, cible: groupe } = traitOctroye(o);
+        if (o.groupeAdverse) throw new Error('op `grantPsychTrait` : `groupeAdverse` non figé, seul un effet déclenché le lit à l’événement (`figerLEvenement`).');
+        const { type: voulu, cible: groupe } = traitOctroye(o);
         const cible = o.envers === 'porteur' ? ciblePsy.individu(garanti(ctx.caster, o.op, 'porteur de l’effet').id) : groupe;
-        if (!psychologieOfferte(type, cat)) break; // #1816
-        if (o.envers === 'porteur' && target.psychTraits?.some(memeTraitPsy({ type, cible, src: source }))) break;
-        const pose = grantPsychTrait(target, type, cible, source);
+        if (o.remplacant && cible !== undefined && possedeLeTraitPsy(target, o.remplacant.id, cible)) break;
+        const acquis = traitOuRemplacant(target, voulu, o.remplacant?.id, cible);
+        if (!psychologieOfferte(acquis.type, cat)) break; // #1816
+        if (o.envers === 'porteur' && target.psychTraits?.some(memeTraitPsy({ type: voulu, cible, src: source }))) break;
+        const pose = remplacerParLeTraitPsy(target, acquis, cible, source);
         const duree = aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : undefined;
         if (duree) {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, grantedPsychTrait: pose });
         }
-        appliquer(sansDuree(o), duree, undefined, enversDeLaCible(cible, ctx.nomDIndividu).envers);
+        const { remplacant: _remplacant, ...octroi } = sansDuree(o);
+        appliquer({ ...octroi, psychType: { id: acquis.type } }, duree, undefined, enversDeLaCible(cible, ctx.nomDIndividu).envers);
         break;
       }
       case 'removePsychTrait': {
@@ -2254,10 +2264,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           appliquer({ op: 'corruptionExposure', easeSteps: o.easeSteps }, duree);
           break;
         }
+        if (o.parade) {
+          (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx), corruptionParade: structuredClone(o.parade) });
+          appliquer(o, durationFromCtx(ctx));
+          break;
+        }
         // LDB 19 l.29 ; VDM 05 l.269
         const niveau = o.level ?? 'mineure';
         if (ctx.onCorruptionExposure) {
-          lines.push(...ctx.onCorruptionExposure(target, { niveau, entite: ctx.source, auteurId: ctx.auteurId }, o.nature, o.difficulty));
+          lines.push(...ctx.onCorruptionExposure(target, { niveau, entite: ctx.source, auteurId: ctx.auteurId, ...(o.align ? { align: o.align } : {}) }, o.nature, o.difficulty));
           break;
         }
         const level = easeExposure(niveau, corruptionEaseSteps(target));

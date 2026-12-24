@@ -11,6 +11,9 @@
  */
 import { campOf, effectivelyHostile, estPersonnageJoueur } from '../engine/relations';
 import { groupesPercus } from '../engine/groups';
+import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
+import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
+import { maxBy } from '../engine/pick';
 import { nomDe } from '../engine/nom';
 import { t as tr } from '../i18n';
 import { elanDe } from '../engine/elan';
@@ -466,6 +469,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   /** ID de l'État qui vient d'être GAGNÉ (déclencheur `onGainCondition`) — filtre les effets dont
    *  `condition` ne le matche pas (Mâchoires d'acier : `condition:'sonne'`). */
   conditionName?: string;
+  /** Le Trait Psychologique qui vient d'emporter le porteur (`onEtatPsychologique`) — filtre les effets par `psych`. */
+  etatPsychologique?: string;
   /** La pose de l'État `conditionName` met-elle l'élan du porteur en jeu (`FaitsDeLaPose`, `onGainCondition`) — alimente
    *  la Condition `elanEnJeu`. CRB 021 l.518 */
   elanEnJeu?: boolean;
@@ -670,6 +675,7 @@ export function ciblesDeLEffet(
   if (eff.trigger !== trigger) return { cibles: [] };
   // Filtre `onGainCondition` : ne réagit qu'à l'État effectivement gagné (Mâchoires → 'sonne').
   if (eff.condition && eff.condition !== ctx.conditionName) return { cibles: [] };
+  if (eff.psych && eff.psych !== ctx.etatPsychologique) return { cibles: [] };
   // Filtre par TYPE d'attaque (onHit/onWoundLoss) : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return { cibles: [] };
   if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return { cibles: [] };
@@ -706,22 +712,34 @@ function temoinsDe({ battle, scene, catalogue: cat }: ReturnType<Get>, porteur: 
     && !sourcesEnVue(battle, scene, c, (s) => s.id === porteur.id, cat).next().done);
 }
 
+/** Le Groupe que portent, tel que perçu, le plus d'adversaires debout de `porteur` ; à égalité, le premier du catalogue ;
+ *  `undefined` sans adversaire. HEPG 49 l.45 */
+function groupeAdverseDe({ battle, catalogue: cat }: ReturnType<Get>, porteur: Combatant): string | undefined {
+  const portes = (battle?.combatants ?? []).filter((c) => effectivelyHostile(c, porteur) && !isOutOfAction(c, cat)).flatMap((c) => groupesPercus(c, cat));
+  return maxBy(idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, cat).filter((id) => portes.includes(id)), (id) => portes.filter((g) => g === id).length)?.item;
+}
+
 /** L'effet `eff` de `porteur`, ce que son Flow lit de l'événement FIGÉ, au moment où chaque émetteur le joue (le bus, le
  *  collecteur de fin de Round `collectRoundEndTestSteps`, `resolveFreeAttacks`) : chaque feuille `on:'compagnonsTemoins'` en une
- *  `sequence` d'une feuille par témoin (`temoinsDe`), son libellé au nom du porteur, et `testMod.groupesAdverses` en les
- *  Groupes perçus des adversaires en présence. Ce que l'événement n'a pas tombe ; `undefined` : il n'en reste aucune
- *  feuille. Immuable. GMB 23 l.23 */
+ *  `sequence` d'une feuille par témoin (`temoinsDe`), son libellé au nom du porteur, `testMod.groupesAdverses` en les
+ *  Groupes perçus des adversaires en présence, et `grantPsychTrait.groupeAdverse` en la Cible `groupeAdverseDe`. Ce que l'événement n'a pas tombe ; `undefined` : il n'en reste aucune
+ *  feuille. Immuable. GMB 23 l.23 ; HEPG 49 l.45 */
 export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: TriggeredEffect): TriggeredEffect | undefined {
   const { flow, source } = eff;
   const auxTemoins = !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.on === 'compagnonsTemoins' ? 'stop' : undefined));
-  if (!auxTemoins && !flowPorteUneOp(flow, (o) => o.op === 'testMod' && !!o.groupesAdverses)) return eff;
+  if (!auxTemoins && !flowPorteUneOp(flow, (o) => (o.op === 'testMod' && !!o.groupesAdverses) || (o.op === 'grantPsychTrait' && !!o.groupeAdverse))) return eff;
   const temoins = temoinsDe(s, porteur);
   const adverses = new Set((s.battle?.combatants ?? []).filter((c) => effectivelyHostile(c, porteur)).flatMap((c) => groupesPercus(c, s.catalogue)));
   const groupes = collectionDuCatalogue('groups', s.catalogue).map((g) => g.id).filter((id) => adverses.has(id));
+  const adverse = groupeAdverseDe(s, porteur);
   const label = tr('op.souvenir', { evenement: source ? refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], source, undefined, s.catalogue) : nomDeSource(undefined), nom: nomDe(porteur) });
   const fige = reecrireFlow(flow, (n) => {
     if (n.kind !== 'effet' || n.effet.type !== 'ops') return n;
     const effet = { ...n.effet, ops: n.effet.ops.flatMap((o) => {
+      if (o.op === 'grantPsychTrait' && o.groupeAdverse) {
+        const { groupeAdverse: _lu, ...op } = o;
+        return adverse === undefined ? [] : [{ ...op, cible: { id: adverse } }];
+      }
       if (o.op !== 'testMod' || !o.groupesAdverses) return [o];
       const { groupesAdverses: _lus, ...op } = o;
       return groupes.length ? [{ ...op, groupes }] : [];
@@ -871,7 +889,7 @@ export function exercerSurLaCible(
     // Le gain et l'entretien des États confient leur suite à la cascade pendant le Test.
     // Les effets opt-in passent par le même Flow de choix.
     if (set) {
-      routeTriggeredTest(get, set, t, actor, flowOffert(eff), flowCtx, eff.trigger === 'onGainCondition' || eff.trigger === 'onRoundEnd' || eff.trigger === 'onHorloge');
+      routeTriggeredTest(get, set, t, actor, flowOffert(eff), flowCtx, eff.trigger === 'onGainCondition' || eff.trigger === 'onEtatPsychologique' || eff.trigger === 'onRoundEnd' || eff.trigger === 'onHorloge');
       return designee;
     }
     return eff.optional ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];

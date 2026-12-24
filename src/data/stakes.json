@@ -516,6 +516,23 @@
     ]
   },
   {
+    "id": "fureur-rituelle",
+    "type": "stakes",
+    "label": "Fureur de Khaine",
+    "cascade": "flux",
+    "template": "Raté : la Haine du Groupe adverse.",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-de-khaine",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    }
+  },
+  {
     "id": "animal-neglige",
     "type": "stakes",
     "label": "Bête négligée",
@@ -2842,6 +2859,40 @@
       "book": "livre-de-base",
       "page": 182,
       "note": "LDB 19 l.27-29"
+    }
+  },
+  {
+    "id": "combat-parade-de-corruption",
+    "type": "stakes",
+    "label": "Parade d’un gain de Corruption",
+    "cascade": "combat",
+    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s).",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-d-atharti",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    }
+  },
+  {
+    "id": "combat-parade-de-corruption-aggravee",
+    "type": "stakes",
+    "label": "Parade risquée d’un gain de Corruption",
+    "cascade": "combat",
+    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s), et autant de plus que de DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-d-atharti",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
     }
   },
   {

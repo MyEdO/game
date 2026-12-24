@@ -11,6 +11,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
+import { structureDuDomaine } from '../grammaire/interne/domaine';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
@@ -29,9 +30,12 @@ import {
   reachSchema,
   sourceRefSchema,
   gainsDeCorruptionSchema,
+  chaosAlignSchema,
+  effetDurableSchema,
 } from '../grammaire/valeurs';
 import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
+import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { listeCle } from '../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
 import { preparationsSchema } from '../grammaire/fabrication';
@@ -44,6 +48,7 @@ import {
   peurInfligeeSchema,
   quantiteDuTestSchema,
   groupeDeSymptomesSchema,
+  triggeredEffectSchema,
 } from '../grammaire/mecanique';
 
 export const file = 'regles.json';
@@ -201,6 +206,22 @@ const doc = document(
     epreuvesDePoursuite: epreuvesDePoursuiteSchema.optional(),
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
     gains: gainsDeCorruptionSchema.optional(),
+    /** HEPG 48 l.29 */
+    faveurDuPacte: structureDuDomaine(nommerChamps(z.strictObject({
+      onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
+      skills: refs('skill', { min: 1 }),
+      dr: z.number().int().positive(),
+      align: chaosAlignSchema,
+      effet: effetDurableSchema,
+      effects: z.array(triggeredEffectSchema).min(1),
+    }), {
+      onlyGroups: { label: 'Groupes', texte: { regime: 'technique' } },
+      skills: { label: 'Compétences', hint: 'Les Compétences dont la relance reçoit la faveur' },
+      dr: { label: 'DR de la relance' },
+      align: { label: 'Puissance du Chaos', hint: 'Celle dont vient le Point de Corruption du Pacte' },
+      effet: { label: 'effet durable', hint: 'Ce que le Pacte laisse au personnage' },
+      effects: { label: 'Effets déclenchés' },
+    }), { raison: 'ce que la règle du Sombre Pacte ajoute à certains Groupes : seule une règle le déclare', ticket: 7494 }).optional(),
     /** LDB 46 l.105 */
     contactDeLAllie: z.boolean().optional(),
     /** CRB 070 l.35 */
@@ -241,6 +262,7 @@ const doc = document(
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
+    faveurDuPacte: { label: 'Faveur du Sombre Pacte', hint: 'Ce qu’un Sombre Pacte sur ces Compétences donne et coûte aux personnages de ces Groupes' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },

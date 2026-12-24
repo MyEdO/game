@@ -2,49 +2,33 @@
  * Le rituel de Khaine pris au lieu de culte, et l'état d'Aeskhaine. HEPG 49 l.23, l.45
  */
 import { describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import type { Banc } from './banc.testkit';
 import { ouvrirLeCombat } from './combatDeTest.testkit';
-import { draineCascade } from './cascade.testkit';
-import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { lieuEnVue } from './lieuEnVue';
-import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
+import { aLEffetDurable, auLieuDeCulte, CULTE, toutJouer, traitsEnvers } from './cultes.testkit';
 import { createHero } from '../engine/character';
 import { effectiveChar } from '../engine/characteristics';
 import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { sortieDeRencontre } from '../engine/persistence';
 import { isFrenzyCapable } from '../engine/psychology';
 import { varierLaReserve } from '../engine/talentEffects';
 import { testScene } from '../scenes/test-fixture';
 
-const CULTE = etablissementDeTest('culte');
 const RITUEL = 'priere-rituelle-a-khaine';
 
-const heros = (speciesId: string) => createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: 'H', seed: 1 });
+const heros = (speciesId: string, label = 'H') => createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label, seed: 1 });
 
-function auCulte(speciesId: string): Banc {
-  resetSceneRegistry();
-  const banc = ouvrirLeBanc();
-  const place = emptyScene('place', 6, 6);
-  place.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
-  const h = heros(speciesId);
+const auCulte = (...especes: string[]): Banc => auLieuDeCulte('culte-de-khaine', especes.map((e) => {
+  const h = heros(e, e);
   h.skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 10 });
-  banc.getState().fixerLeGroupe([h]);
-  banc.getState().chargerLeProjet({ scenes: [place], entryId: 'place', projet: null, worldMap: {
-    id: 'carte', label: 'Carte', routes: [],
-    places: [{ id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [{ id: CULTE, kind: { id: 'culte-de-khaine' } }] }],
-  } });
-  banc.getState().ouvrirLeLieu();
-  return banc;
-}
-/** Le rituel pris, ses Tests de Prière et de Calme réussis ou ratés. */
+  return h;
+}));
+/** Le rituel pris par tout Elfe, ses Tests de Prière et de Calme réussis ou ratés. */
 function prier(banc: Banc, priere: boolean, calme: boolean): void {
   banc.getState().prendreLOffre(CULTE, RITUEL);
-  for (const reussi of [priere, calme]) confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
-  draineCascade(banc.getState);
+  toutJouer(banc, ({ skill }) => (skill === 'priere' ? priere : calme));
 }
 const lui = (banc: Banc) => banc.getState().battle?.combatants.find((c) => c.kind === 'heros') ?? banc.getState().party[0];
 const enCombat = (banc: Banc) => ouvrirLeCombat(banc, testScene(), banc.getState().party, 'enc-mutants');
@@ -53,6 +37,24 @@ describe('Le rituel de Khaine', () => {
   it('se ferme à un groupe sans Elfe', () => {
     const refus = (espece: string) => lieuEnVue(auCulte(espece).getState())!.services.find((s) => s.id === CULTE)!.gestes[0].refus;
     expect([refus('hauts-elfes-nagarythe'), refus('humains-reiklander') !== null]).toEqual([null, true]);
+  });
+
+  it('chaque Elfe du groupe décide pour lui et passe ses Tests ; l’humain n’y est jamais convié', () => {
+    const banc = auCulte('humains-reiklander', 'hauts-elfes', 'elfes-sylvains');
+    const [humain, haut, sylvain] = banc.getState().party.map((h) => h.id);
+    banc.getState().prendreLOffre(CULTE, RITUEL);
+    const { questions, tests } = toutJouer(banc, ({ id }) => id !== sylvain);
+    expect(questions).toEqual([haut, sylvain]);
+    expect(tests).toEqual([[haut, 'priere'], [haut, 'calme'], [sylvain, 'priere'], [sylvain, 'calme']]);
+    const etat = (id: string) => { const h = banc.getState().party.find((x) => x.id === id)!; return [aLEffetDurable(h, 'ferveur-rituelle'), isFrenzyCapable(h)]; };
+    expect([humain, haut, sylvain].map(etat)).toEqual([[false, false], [true, false], [false, true]]);
+  });
+
+  it('l’Elfe qui décline ne passe aucun Test', () => {
+    const banc = auCulte('hauts-elfes', 'elfes-sylvains', 'humains-reiklander');
+    const [haut, sylvain] = banc.getState().party.map((h) => h.id);
+    banc.getState().prendreLOffre(CULTE, RITUEL);
+    expect(toutJouer(banc, () => true, (id) => (id === haut ? 'non' : 'oui')).tests).toEqual([[sylvain, 'priere'], [sylvain, 'calme']]);
   });
 
   it('Prière réussie : une Détermination et un Avantage à chaque combat, la Détermination non dépensée reprise à sa fin', () => {
@@ -75,6 +77,19 @@ describe('Le rituel de Khaine', () => {
     expect(isFrenzyCapable(lui(banc))).toBe(true);
     enCombat(banc);
     expect([lui(banc).resolve, lui(banc).advantage]).toEqual([avant, 0]);
+  });
+
+  it.each([[true, []], [false, ['cultiste']]] as const)('la Frénésie qui l’emporte demande un Test de Calme, une fois par entrée (réussi : %s)', (reussi, haines) => {
+    const banc = auCulte('hauts-elfes');
+    prier(banc, true, false);
+    enCombat(banc);
+    toutJouer(banc, () => true);
+    const entrer = (reste: object = {}) => {
+      applyOps(lui(banc), [{ op: 'beginPsych', type: { id: 'frenesie' }, ...reste }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), catalogue: banc.getState().catalogue });
+      return toutJouer(banc, () => reussi).tests.map(([, skill]) => skill);
+    };
+    expect([entrer(), entrer({ lastTestRound: 1 })]).toEqual([['calme'], []]);
+    expect(traitsEnvers(lui(banc), 'haine')).toEqual(haines);
   });
 });
 

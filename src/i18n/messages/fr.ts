@@ -3835,6 +3835,7 @@ export const fr = {
   'cf.cedeALaPsychologie': '{name} cède à la Psychologie.',
   // Cible d'individu sans nom connu (`libelleDeCible`, `engine/psych/ciblage.ts`).
   'cible.personneDeLaScene': 'une personne de la scène',
+  'cible.groupeAdverse': 'le Groupe adverse',
   'cible.personneChoisie': 'une personne choisie',
   'cible.porteur': 'le porteur',
   // Recette navigateur (DEV, __wfrp) — messages de couture, hors narration de partie.
@@ -4233,6 +4234,7 @@ export const fr = {
   // Le titre de la révélation d'une Incantation Imparfaite, et l'en-tête court de son étape.
   'step.incantationImparfaite': 'Incantation Imparfaite',
   'step.imparfaite': 'Imparfaite',
+  'step.paradeDeLaCorruption': 'Écarter la Corruption',
   'step.expoCorruption': 'Exposition à la Corruption',
   'step.fuite': 'Fuite',
   // Corruption / mutation
@@ -6604,6 +6606,10 @@ export const fr = {
   'codex.op.expositionALaCorruption': 'est exposé à une influence corruptrice',
   'codex.sens.vue': 'un œil',
   'codex.sens.ouie': 'une oreille',
+  'codex.op.paradeDeLaCorruption': 'fait un Test {de} ({diff}) à chaque gain de Corruption{align} : réussi, le gain est annulé{aggravee}',
+  'codex.op.paradeDeLaCorruption.align': ' lié à {puissance}',
+  'codex.op.paradeDeLaCorruption.aggravee': ' ; raté, le DR d’échec s’y ajoute',
+  'codex.op.expositionALaCorruption.align': 'est exposé à une influence corruptrice de {puissance}',
   'codex.op.abriDeLaCorruption': 'est abrité : toute Influence corruptrice est réduite de {n} cran{s}',
   'codex.op.gainDeRessource.gagne': 'gagne {n} point{s} de {res}',
   'codex.op.gainDeRessource.perd': 'perd {n} point{s} de {res}',
@@ -6643,6 +6649,7 @@ export const fr = {
   'codex.op.modificateurDeTrait': 'voit l’Indice de son Trait {trait} changer de {n}{max}{duree}',
   'codex.op.modificateurDeTrait.max': ' (au plus {max})',
   'codex.op.octroiDeTraitPsychologique': "gagne l'état psychologique {nom}{duree}",
+  'codex.op.octroiDeTraitPsychologique.remplacant': ' ({nom} s’il l’a déjà)',
   'codex.op.octroiDeTraitPsychologique.amis': ', résistible si la cible et la personne sont amies',
   'codex.op.octroiDeTalent': 'gagne le Talent {nom}{duree}',
   'codex.op.octroiDeTalent.enPlus': 'ajoute +{n} au niveau de son Talent {nom}',
@@ -7248,6 +7255,7 @@ export const fr = {
   'codex.flow.alternative': 'au choix : {branches}',
   'codex.flow.alternative.ou': ', ou ',
   'codex.flow.choix': 'au choix{cout} « {invite} »{prix} : si oui, {oui}{non}',
+  'codex.flow.choix.chacun': ' de chacun ({groupes})',
   'codex.flow.choix.cout': ' ({cout})',
   'codex.flow.choix.prix': ' contre {montant} (payeur : {payeur})',
   'codex.flow.choix.prix.cout': '{pct} % du coût de son Entreprise',
