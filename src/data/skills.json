@@ -2737,8 +2737,11 @@
         "source": {
           "book": "guide-des-nains",
           "page": 80,
-          "note": "DPG 21 l.11"
-        }
+          "note": "DPG 21 l.5, l.11"
+        },
+        "races": [
+          "nain"
+        ]
       }
     ],
     "descRef": {

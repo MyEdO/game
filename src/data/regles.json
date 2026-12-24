@@ -11405,5 +11405,50 @@
       "page": 196,
       "note": "CRB 048 l.33-37"
     }
+  },
+  {
+    "id": "runes-naines-regles",
+    "type": "regles",
+    "label": "Règles des runes naines",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rule-of-three",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "76b4ed17cb9da8ba"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rule-of-form",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6a70c2f13c592af8"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rule-of-jealousy",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2adfa18745ecced8"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 125,
+      "note": "DPG 33 l.17, l.29-33, l.43"
+    },
+    "maison": "DPG 33 l.17 fait échouer d’office tout Test d’une quatrième rune, sauf le graveur d’un talent « once-in-a-generation » qu’aucune règle ne dit : la quatrième se refuse avant l’Activité.",
+    "runesNaines": {
+      "parObjet": 3,
+      "majeuresParObjet": 1
+    }
   }
 ]

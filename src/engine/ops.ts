@@ -1754,7 +1754,7 @@ interface RangeeTiree { id?: string; ops: GameOp[]; rolled: number }
 
 /** La rangée `ops` pose-t-elle à l'un des `objets` une Qualité qu'il ne peut pas recevoir (`qualiteRefusee`) ? ADE II 04 l.351, l.371 */
 const rangeeRefusee = (ops: readonly GameOp[], objets: readonly ItemInstance[], cat: Catalogue): boolean =>
-  ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat))));
+  ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat) !== null)));
 
 /** Développe une op `rollTable` en rangées tirées, sans rien appliquer : un jet par rangée rendue, tiré à la
  *  demande (l'appelant qui applique une rangée avant la suivante garde l'ordre des tirages de `rng`). Le dé se relance tant
@@ -2285,7 +2285,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const jusquA = o.jours === undefined ? ctx.defaultUntilTime : garanti(ctx.now, o.op, 'heure de jeu') + formuleDuCtx(o.jours, sujets, ctx) * MINUTES_PER_DAY;
         for (const objet of munitions ? [munitions] : enJeu) {
           const posees = tirees.filter((q) => {
-            const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA });
+            const gravee = ctx.now !== undefined && entreeDe('qualities', q.id, cat)?.rune !== undefined;
+            const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA }, gravee ? { rune: { le: ctx.now, ...(o.defaut ? { defaut: o.defaut } : {}) } } : {});
             if (qualiteSuperflue(objet, instance, cat)) return false;
             objet.qualities = fondreLesQualites(objet.qualities, [instance], cat);
             return true;

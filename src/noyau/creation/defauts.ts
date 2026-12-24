@@ -141,7 +141,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
     const retenue = speciesSkillPick(cur, ref, cat);
     if (retenue && attendSaSpec(retenue, cat)) {
       const autres = [...cur.speciesPlus5, ...cur.speciesPlus3].filter((r) => r !== retenue);
-      const libre = libreDEspece(sp, ref, autres);
+      const libre = libreDEspece(sp, ref, autres, cat);
       cur = withSpeciesSkillSpec(cur, ref, designer('skill', ref, undefined, libre, undefined, cat).spec ?? '', cat);
     }
   }

@@ -50,11 +50,12 @@ export function talentAcquisitions(
   return prises(hero, talentId, (t) => !parSpec || memeSpecialisation(t.spec, spec));
 }
 
-/** La Compétence ou le Talent `ref` est-il interdit à l'espèce de `porteur` : réservé à d'autres races (`fermeeALaRace`), ou
+/** La Compétence ou le Talent `ref` est-il interdit à l'espèce de `porteur` : lui ou sa Spécialisation réservé à d'autres races (`fermeeALaRace`), ou
  *  de ceux qu'elle s'interdit (`SpeciesData.interdits`) ? DPG 21 l.5, l.37 ; VDM 13 l.440, l.532 ; VDM 02 l.788 */
 export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'skill' | 'talent', ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const dataset = quoi === 'skill' ? 'skills' : 'talents';
-  return fermeeALaRace(entreeDe(dataset, ref.id, cat), porteur.species, cat)
+  const entree = entreeDe(dataset, ref.id, cat);
+  return fermeeALaRace(entree, porteur.species, cat) || fermeeALaRace(entree?.specs?.find((s) => s.id === ref.spec), porteur.species, cat)
     || (entreeDe('species', porteur.species, cat)?.interdits?.[dataset].some((r) => refCouvre(r, ref)) ?? false);
 }
 

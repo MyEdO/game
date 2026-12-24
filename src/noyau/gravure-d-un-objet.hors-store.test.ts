@@ -72,6 +72,8 @@ const ouvrages = (banc: Banc) => lui(banc).ouvrages ?? [];
 const reste = (banc: Banc) => banc.getState().interlude!.perHero[A].left;
 const runes = (banc: Banc, uid: string, id = A) => lui(banc, id).items!.find((i) => i.uid === uid)?.qualities.map((q) => q.id);
 const offertes = (banc: Banc, axe: 'objet' | 'ajouterLaQualite' | 'ouvrage') => (reglageDuChoixDeFenetre(banc.getState(), 'interlude', axe, A).valeurs ?? []).map((v) => v.valeur);
+/** Les runes que la composition montre, chacune avec le motif qui la ferme (`null` : ouverte). */
+const runesOffertes = (banc: Banc) => Object.fromEntries((reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ajouterLaQualite', A).valeurs ?? []).map((v) => [v.valeur, v.refus?.motif ?? null]));
 const refus = (banc: Banc) => refusDuChoix(banc.getState(), 'interlude', 'activite', GRAVER, A);
 const composer = (banc: Banc, itemUid?: string) => {
   banc.actions.fenetreChoisir('interlude', 'activite', GRAVER, A);
@@ -95,17 +97,17 @@ function engagee(qualite = SIMPLE) {
 }
 
 describe('ce qui se grave (DPG 33 l.7, l.29)', () => {
-  it('l’objet qu’une rune apprise peut marquer, puis les runes apprises de sa forme ; un autre objet oublie la rune choisie', () => {
+  it('l’objet qu’une rune apprise peut marquer, puis les runes apprises, celles d’une autre forme fermées par leur raison ; un autre objet oublie la rune choisie', () => {
     const [lame, plastron] = [objet(LAME), objet(PLASTRON)];
     const banc = interlude(graveur([lame, plastron, objet(CAILLOU)]));
     composer(banc);
     expect([offertes(banc, 'objet'), offertes(banc, 'ajouterLaQualite'), offertes(banc, 'ouvrage')]).toEqual([[lame.uid, plastron.uid], [], []]);
     composer(banc, lame.uid);
-    expect(offertes(banc, 'ajouterLaQualite')).toEqual([SIMPLE, REINE]);
+    expect(runesOffertes(banc)).toEqual({ [SIMPLE]: null, [REINE]: null, [DE_PLATES]: 'runeHorsForme' });
     banc.actions.fenetreChoisir('interlude', 'ajouterLaQualite', SIMPLE, A);
     expect(offertes(banc, 'ajouterLaQualite'), 'une rune par gravure').toEqual([]);
     banc.actions.fenetreChoisir('interlude', 'objet', plastron.uid, A);
-    expect([banc.getState().interlude!.perHero[A].composition!.atouts, offertes(banc, 'ajouterLaQualite')]).toEqual([[], [DE_PLATES]]);
+    expect([banc.getState().interlude!.perHero[A].composition!.atouts, runesOffertes(banc)]).toEqual([[], { [SIMPLE]: 'runeHorsForme', [REINE]: 'runeHorsForme', [DE_PLATES]: null }]);
   });
 
   it('sans objet, sans rune ou sans rien à graver, la gravure ne s’engage pas', () => {
@@ -148,7 +150,7 @@ describe('la gravure (DPG 33 l.7-9, l.19)', () => {
     composer(banc, uid);
     banc.actions.fenetreChoisir('interlude', 'chantier', null, A);
     banc.actions.fenetreChoisir('interlude', 'objet', uid, A);
-    expect(offertes(banc, 'ajouterLaQualite')).toEqual([SIMPLE]);
+    expect(runesOffertes(banc)).toEqual({ [SIMPLE]: null, [REINE]: 'runesMajeuresAuMaximum', [DE_PLATES]: 'runeHorsForme' });
     const seconde = engagee();
     seance(seconde.banc, 10);
     engager(seconde.banc, seconde.uid);

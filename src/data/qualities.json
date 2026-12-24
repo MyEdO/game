@@ -6258,7 +6258,8 @@
       "note": "ADE II 04 l.361, l.343 (pp.62-63)"
     },
     "capabilities": {
-      "objetMagique": true
+      "objetMagique": true,
+      "matiereSeule": true
     },
     "artefacts": [
       "armure"
@@ -6846,7 +6847,8 @@
       "objetMagique": true,
       "protectriceMajoree": {
         "valeur": 1
-      }
+      },
+      "matiereSeule": true
     },
     "artefacts": [
       "bouclier"

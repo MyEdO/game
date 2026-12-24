@@ -41,7 +41,6 @@ import {
   qualitesDesViviers,
   type VivierDOuvrage,
   porteUnSort,
-  viseUnGroupe,
   entrainementOptions,
   cleDuTalentAApprendre,
   learnableTalents,
@@ -75,7 +74,7 @@ import {
   ouvrageVise,
   refusDAbandonner,
   sortDeLOuvrage,
-  groupesAViser,
+  groupesDeLaComposition,
   sortsALier,
   sortsEnCommande,
   materiauxOfferts,
@@ -88,6 +87,7 @@ import {
   etablissementsAViser,
   viseUnEtablissement,
   refusDeLaComposition,
+  refusDeLaRuneAGraver,
   refusDeLaValeur,
   sortesABatir,
   bornesDuMontant,
@@ -282,8 +282,8 @@ const enCreation: LueDeLaComposition = (d, h, cat, c) => faitUnOuvrage(d) && !ou
 const aCommander: LueDeLaComposition = (d) => commandeDOuvrage(d) !== undefined;
 /** L'ouvrage à engager ou à commander qui porte un Sort (`porteUnSort`). ADE II 04 l.400 */
 const aLier: LueDeLaComposition = (d, h, cat, c) => (aEngager(d, h, cat, c) || aCommander(d, h, cat, c)) && porteUnSort(entreeDe('trappings', c.ouvrage, cat));
-/** L'artefact à engager ou à commander qui vise un Groupe (`viseUnGroupe`). ADE II 04 l.468 */
-const aViser: LueDeLaComposition = (d, h, cat, c) => (aEngager(d, h, cat, c) || aCommander(d, h, cat, c)) && viseUnGroupe(entreeDe('trappings', c.ouvrage, cat));
+/** L'ouvrage à engager ou à commander qui demande un Groupe (`groupesDeLaComposition`). ADE II 04 l.468 ; DPG 34 l.53 */
+const aViser: LueDeLaComposition = (d, h, cat, c) => (aEngager(d, h, cat, c) || aCommander(d, h, cat, c)) && groupesDeLaComposition(d, c, cat).length > 0;
 /** L'artefact en cours du héros, à qui l'Artisanat donne une séance. ADE II 04 l.98 */
 const poursuitUnArtefact: LueDeLaComposition = (d, h, cat, c) => !!ouvrageVise(h, d, c.cibles) && enCreation(d, h, cat, c);
 /** L'invention à planifier (`refusDInvention`). CRB 048 l.163 */
@@ -481,9 +481,9 @@ const coutsDe = <T>(c: CibleACout<T>) => (
   return new Map(lu ? c.liste(lu.h, lu.def, s, lu.c, cat).flatMap((x) => { const cout = c.cout(x, cat); return cout ? [[c.valeur(x), cout] as const] : []; }) : []);
 };
 /** Un Atout ou un Défaut d'Artisanat, nommé, avec ses prises quand il en a plusieurs. */
-const qualite = (id: string, cat: Catalogue, prises = 1): ValeurDuReglage => {
+const qualite = (id: string, cat: Catalogue, prises = 1, refus: RaisonDuRefus | null = null): ValeurDuReglage => {
   const { label } = garanti(describeQuality({ id }, cat), id, 'qualité d’artisanat');
-  return ouverte(id, prises > 1 ? t('valeur.prises', { qualite: label, prises }) : label);
+  return ouverte(id, prises > 1 ? t('valeur.prises', { qualite: label, prises }) : label, refus);
 };
 /** Les viviers dont l'Activité que `lue` retient offre les qualités à la composition. */
 interface OffreDeQualites { lue: LueDeLaComposition; viviers: (def: ActivityDef) => readonly VivierDOuvrage[] }
@@ -494,12 +494,16 @@ const QUALITES_OFFERTES: readonly OffreDeQualites[] = [
   { lue: aCommander, viviers: () => ['capaciteMagique'] },
   { lue: sousPlafond, viviers: () => ['atoutDObjet'] },
 ];
-/** Les valeurs que `lire` fait des qualités visées de l'ouvrage que compose le héros et de celles qu'il offre (`QUALITES_OFFERTES`). */
-const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: (visees: readonly string[], offertes: readonly string[], cat: Catalogue) => ValeurDuReglage[]) =>
+/** Les valeurs que `lire` fait des qualités visées de l'ouvrage que compose le héros, de celles qu'il offre (`QUALITES_OFFERTES`)
+ *  et de ce qui les ferme à l'objet possédé (`refusDeLaRuneAGraver`). */
+const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: (visees: readonly string[], offertes: readonly string[], cat: Catalogue, refusDe: (q: string) => RaisonDuRefus | null) => ValeurDuReglage[]) =>
   reglage('interlude', axe, (s, pid, cat) => {
     for (const { lue, viviers } of QUALITES_OFFERTES) {
       const lu = composee(s, pid, lue, cat);
-      if (lu) return lire([...lu.c.atouts, ...lu.c.defauts], qualitesDesViviers(viviers(lu.def), cat, { ...lu.c, artisan: lu.h, objet: lu.h.items?.find((i) => i.uid === lu.c.cibles.itemUid) }), cat);
+      if (!lu) continue;
+      const objet = viseUnObjetPossede(lu.def) ? lu.h.items?.find((i) => i.uid === lu.c.cibles.itemUid) : undefined;
+      return lire([...lu.c.atouts, ...lu.c.defauts], qualitesDesViviers(viviers(lu.def), cat, { ...lu.c, artisan: lu.h, objet }), cat,
+        (q) => (objet ? refusDeLaRuneAGraver({ ...s, catalogue: cat }, objet, q) : null));
     }
     return [];
   });
@@ -739,8 +743,8 @@ export const OUVERTS_DU_CHOIX = {
       ...valeursDeLaCible('ouvrage', OBJET_COMPOSE)(s, pid, cat), ...valeursDeLaCible('ouvrage', OBJET_AU_NOIR)(s, pid, cat),
     ],
       (s, pid, cat) => composee(s, pid, (...lu) => [aFaireNaitre, aCommander, aPlanifier, aSpecialiser, aComposer].some((lue) => lue(...lu)), cat)?.c.ouvrage ?? null),
-    ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', (visees, offertes, cat) =>
-      offertes.filter((q) => !visees.includes(q) || entreeDe('qualities', q, cat)?.capabilities?.repetable).map((q) => qualite(q, cat))),
+    ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', (visees, offertes, cat, refusDe) =>
+      offertes.filter((q) => !visees.includes(q) || entreeDe('qualities', q, cat)?.capabilities?.repetable).map((q) => qualite(q, cat, 1, refusDe(q)))),
     retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', (visees, _offertes, cat) =>
       [...new Set(visees)].map((q) => qualite(q, cat, visees.filter((x) => x === q).length))),
     objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def, s, _c, cat) => {
@@ -752,9 +756,9 @@ export const OUVERTS_DU_CHOIX = {
     } }, (...lu) => duCatalogue(...lu) || aGraver(...lu)),
     sort: reglage('interlude', 'sort', (s, pid, cat) => [...valeursDeLaCible('sort', SORT)(s, pid, cat), ...valeursDeLaCible('sort', SORT_LIE)(s, pid, cat)],
       (s, pid, cat) => composee(s, pid, (...lu) => duCatalogue(...lu) || aLier(...lu), cat)?.c.cibles.spellId ?? null),
-    // ADE II 04 l.468
+    // ADE II 04 l.468 ; DPG 34 l.53, l.295
     groupe: reglage('interlude', 'groupe', valeursDeLaCible('groupe', {
-      lue: aViser, liste: (_h, _activite, _s, c, cat) => groupesAViser(c.ouvrage, cat), valeur: (id) => id, libelle: (id, cat) => refLabel('groups', { id }, undefined, cat),
+      lue: aViser, liste: (_h, def, _s, c, cat) => groupesDeLaComposition(def, c, cat), valeur: (id) => id, libelle: (id, cat) => refLabel('groups', { id }, undefined, cat),
     }), (s, pid, cat) => composee(s, pid, aViser, cat)?.c.cibles.groupId ?? null),
     traitPsychologique: cibleDuCatalogue('traitPsychologique', 'traitPsy', {
       liste: (h, def, s, _c, cat) => ciblesDActivite({ ...s, catalogue: cat }, h, def).traitsPsy,

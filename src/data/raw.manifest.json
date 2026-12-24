@@ -336,28 +336,28 @@
     "type": "raw.manifest",
     "label": "Forger une rune (Crafting Runes)",
     "ticket": "#7464",
-    "bloque": "L’Activité Forge Rune (DPG 33 l.7) ne se joue pas : son Test étendu attend l’ouvrage commun à DR cumulés."
+    "bloque": "L’Activité `graver-une-rune` se joue. L’atelier y est le sien ou celui, bâti, de la ville : ni mentor ni échange d’une Faveur mineure contre un atelier (DPG 33 l.7) n’existent au jeu. Un engin (forme `rune-d-ingenierie`) ne se grave pas, faute d’engin possédé (C2)."
   },
   {
     "id": "4e/runes-naines#regles-des-runes-trois-forme-orgueil-jalousie-rules-of-the-runes",
     "type": "raw.manifest",
     "label": "Règles des runes : trois, forme, orgueil, jalousie (Rules of the Runes)",
     "ticket": "#7464",
-    "bloque": "Aucun support ni aucune des quatre règles (DPG 33 l.17-43) n’est lu : ils attendent la gravure."
+    "bloque": "Trois et Forme se jouent, et la rune maîtresse unique (DPG 33 l.17, l.29-33, l.43). Restent Orgueil et Jalousie (l.35-43), qui attendent une rune qui s’endort (C3)."
   },
   {
     "id": "4e/runes-naines#defauts-runiques-flawed-creations",
     "type": "raw.manifest",
     "label": "Défauts runiques (Flawed Creations)",
     "ticket": "#7464",
-    "bloque": "Ni le +5 DR du défaut choisi (DPG 33 l.49) ni sa table (l.57-60) ne se jouent."
+    "bloque": "Le défaut choisi donne ses 5 DR et reste caché dans la rune (`QualityInstance.rune.defaut`, DPG 33 l.49). Sa table (l.53-60) ne se joue pas (C4)."
   },
   {
     "id": "4e/runes-naines#competences-et-talents-du-graveur-de-runes",
     "type": "raw.manifest",
     "label": "Compétences et Talents du graveur de runes",
     "ticket": "#7464",
-    "bloque": "Sans mécanique : les trois Doom Runes de la première prise de `magie-des-runes-maitresses` (l.155), `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613). La réserve aux nains (l.5) ne ferme pas la spécialisation Savoir (Runes)."
+    "bloque": "Sans mécanique : les trois Doom Runes de la première prise de `magie-des-runes-maitresses` (l.155), `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613)."
   },
   {
     "id": "4e/runes-naines#carriere-de-maitre-des-runes-runesmith",
@@ -391,7 +391,7 @@
     "type": "raw.manifest",
     "label": "Runes de protection (Protection Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-purification` (toxines, A15), `rune-de-decouverte` (aucun objet ne déclare le métal ni la gemme qu’elle cherche, et le graveur les choisit : lot gravure), `rune-de-verrouillage` (A16), `rune-de-chatiment` et `rune-de-lenteur` (A17). En partie : `rune-d-alarme` sonne toujours, sans la phrase enregistrée de deux runes ni le message télépathique de trois, que le graveur choisit (lot gravure)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-purification` (toxines, A15), `rune-de-decouverte` (rien ne déclare le métal ni la gemme qu’elle cherche : `matiere` ne vaut que `metal` dans `trappings.json`, sur des armes ; `cargoes.json` n’a que `metaux` ; un gisement ou une veine de `lieux-services.json` ne nomme pas ce qu’il donne), `rune-de-verrouillage` (A16), `rune-de-chatiment` et `rune-de-lenteur` (A17). En partie : `rune-d-alarme` sonne toujours, sans la phrase enregistrée de deux runes ni le message télépathique de trois : l’instance ne garde ni texte ni graveur, et la veille ne connaît pas l’instance qui sonne."
   },
   {
     "id": "4e/runes-naines#runes-d-ingenierie-engineering-runes",
@@ -425,6 +425,6 @@
     "type": "raw.manifest",
     "label": "Lectures maison",
     "ticket": "#7464",
-    "bloque": "Dissiper par la Résistance à la Magie se joue (règle maison `resistance-a-la-magie-dissipe`) ; le support voisin à -20 et la quatrième rune refusée ne se jouent pas ; le code crédité est celui du livre de base que la section cite."
+    "bloque": "Dissiper par la Résistance à la Magie se joue (règle maison `resistance-a-la-magie-dissipe`), comme le support voisin à -20 et la quatrième rune refusée ; le code crédité est celui du livre de base que la section cite."
   }
 ]

@@ -204,7 +204,7 @@ export interface ChoixDesFenetres {
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
     sort: IdDeSort;
-    /** ADE II 04 l.468 : le Groupe que vise l'artefact à créer. */
+    /** ADE II 04 l.468 ; DPG 34 l.53, l.295 : le Groupe que vise l'artefact à créer, ou la rune à graver. */
     groupe: IdDeGroupe;
     /** Le Trait psychologique à éliminer. */
     traitPsychologique: IdDeTraitPsyPorte;

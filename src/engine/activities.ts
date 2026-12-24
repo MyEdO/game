@@ -43,7 +43,6 @@ import { levelsForCareer, ligneDuHeros } from '../data/schemas/catalogue/porteur
 import {
   capacitesMagiques,
   matieresDeLObjet,
-  supportRunique,
   groupeDeLArme,
   matieresDOuvrage,
   qualitesDArtisanat,
@@ -709,7 +708,7 @@ const VIVIERS_D_OUVRAGE: Record<VivierDOuvrage, (cat: Catalogue, pour?: OuvrageC
   capaciteMagique: (cat, pour) => (pour ? capacitesDeLOuvrage(pour.ouvrage, cat, pour.atouts) : capacitesMagiques(cat)),
   matiere: (cat, pour) => (pour ? matieresDeLObjet(entreeDe('trappings', pour.ouvrage, cat), cat) : matieresDOuvrage(cat)),
   rune: (cat, pour) => (!pour ? SOURCES_DE_RUNES.flatMap((specsSource) => poolDeSpecs({ specsSource }, cat))
-    : pour.artisan && pour.objet && !pour.atouts.length ? runesAGraver(pour.artisan, pour.objet, cat) : []),
+    : pour.artisan && pour.objet && !pour.atouts.length ? runesApprises(pour.artisan, cat) : []),
 };
 
 /** Les Qualités des `viviers` (`VIVIERS_D_OUVRAGE`), toutes ou celles que peut encore recevoir l'ouvrage composé `pour`. */
@@ -723,25 +722,15 @@ export function capacitesDeLOuvrage(ouvrage: string | undefined, cat: Catalogue,
   const genre = t && genreDArtefactDe(t, cat);
   if (!genre) return [];
   const objet = { subType: groupeDeLArme(t, cat), qualities: [...t.qualities.map(qualityInstance), ...atouts.map((id) => ({ id }))] };
-  return capacitesMagiques(cat, genre.id).filter((id) => !qualiteSuperflue(objet, { id }, cat));
+  return capacitesMagiques(cat, genre.id).filter((id) => qualiteSuperflue(objet, { id }, cat) === null);
 }
 
 /** Les sources des Talents qui enseignent une rune. DPG 21 l.147, l.163 */
 const SOURCES_DE_RUNES = ['runes', 'runesMajeures'] as const;
 
-/** Les runes que `artisan` a apprises et que l'objet `objet`, en l'état et avec ce qu'il y grave déjà, peut encore recevoir
- *  (`supportRunique`, `qualiteSuperflue`). DPG 33 l.7, l.19, l.29 */
-export function runesAGraver(artisan: Pick<Combatant, 'talents' | 'ouvrages'>, objet: ItemInstance, cat: Catalogue): string[] {
-  const { trappingId } = objet;
-  if (trappingId === undefined || objet.destroyed) return [];
-  const apprises = artisan.talents.flatMap(({ talentId, spec }) => (spec !== undefined && SOURCES_DE_RUNES.some((x) => x === entreeDe('talents', talentId, cat)?.specsSource) ? [spec] : []));
-  const enCours = (artisan.ouvrages ?? []).flatMap((o) => (o.objet.uid === objet.uid ? o.qualites.map((id) => ({ id })) : []));
-  const grave = { ...objet, qualities: [...objet.qualities, ...enCours] };
-  return [...new Set(apprises)].filter((id) => {
-    const q = entreeDe('qualities', id, cat);
-    return q?.rune?.dr !== undefined && q.artefacts?.some((genre) => supportRunique(genre, { type: 'trapping', id: trappingId }, cat) === 'support') && !qualiteSuperflue(grave, { id }, cat);
-  });
-}
+/** Les runes que `artisan` a apprises et qui se gravent. DPG 33 l.7 */
+export const runesApprises = (artisan: Pick<Combatant, 'talents'>, cat: Catalogue): string[] => [...new Set(artisan.talents.flatMap(({ talentId, spec }) =>
+  (spec !== undefined && SOURCES_DE_RUNES.some((x) => x === entreeDe('talents', talentId, cat)?.specsSource) && entreeDe('qualities', spec, cat)?.rune?.dr !== undefined ? [spec] : [])))];
 
 /** La cote de l'ouvrage que fait l'Activité `def` : au prix, la Difficulté de sa Disponibilité `avail`, et les DR requis, de `base` ou
  *  de l'échelon `tier` ; à la Qualité visée, la Difficulté et les DR de sa fiche (`rune`) ; puis un pas par Qualité de `visees`, vivier par vivier.

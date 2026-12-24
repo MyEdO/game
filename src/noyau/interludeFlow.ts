@@ -1173,8 +1173,9 @@ function graver(get: Get, set: Set, heroId: string, def: ActivityDef, c: Composi
   if ('refus' in lu) throw new Error(`Gravure de ${heroId} engagée sans Compétence`);
   const { uid: objetUid, trappingId } = isolerDuLot(h, garanti(c.cibles.itemUid, heroId, 'objet à graver'), forgerUnId, cat);
   const { dr, difficulty } = coteDeLOuvrage(def, undefined, c.atouts, cat);
+  const { groupId } = c.cibles;
   const uid = forgerUnId('ouvrage');
-  ecrireLOuvrage(h, uid, { activite: def.id, objet: { trappingId: garanti(idDObjet(garanti(trappingId, objetUid, 'Possession gravée'), cat), objetUid, 'Possession gravée'), uid: objetUid }, qualites: [...c.atouts], fait: 0, cible: dr, difficulte: difficulty });
+  ecrireLOuvrage(h, uid, { activite: def.id, objet: { trappingId: garanti(idDObjet(garanti(trappingId, objetUid, 'Possession gravée'), cat), objetUid, 'Possession gravée'), ...(groupId === undefined ? {} : { spec: groupId }), uid: objetUid }, qualites: [...c.atouts], fait: 0, cible: dr, difficulte: difficulty });
   set(ecrireActeur(get(), heroId, () => h));
   for (const e of journaliserLOuvrage(get, h, uid, lu.metier, {}, source)) get().ecrireAuJournal(e);
 }
@@ -2493,7 +2494,9 @@ export function choixDInterlude(get: Get, set: Set) {
       retirerLaQualite: (q, pid) => {
         const c = composee(pid);
         const sansUnePrise = (prises: typeof c.atouts) => prises.filter((_, i) => i !== prises.indexOf(q));
-        composer(get, set, pid, { ...c, atouts: sansUnePrise(c.atouts), defauts: sansUnePrise(c.defauts) });
+        const { groupId, ...cibles } = c.cibles;
+        const garde = groupId !== undefined && !entreeDe('qualities', q, get().catalogue)?.specsSource ? { groupId } : {};
+        composer(get, set, pid, { ...c, cibles: { ...cibles, ...garde }, atouts: sansUnePrise(c.atouts), defauts: sansUnePrise(c.defauts) });
       },
       objet: poser('objet'),
       sort: poser('sort'),
