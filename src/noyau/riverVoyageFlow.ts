@@ -425,7 +425,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   if (derivant || horsDeControle) {
     const reparation = monoStep({
       id: 'river-repair', kind: 'fleuveReparationDeCommande', icon: 'voyage/reparer', label: t('step.riverRepair'),
-      difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue), groupe: { membres: get().party }, test: VOIES_DU_CALFAT,
+      difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue), groupe: { membres: get().party }, test: VOIES_DU_CALFAT, contexte: 'reparation',
       stake: stakeRef('voyage', 'fleuve-reparation-greement', { values: { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty } }, catalogue),
     }, catalogue);
     if (reparation) steps.push(reparation);
@@ -667,7 +667,7 @@ function holeBoat(get: Get, set: Set, idPrefix: string): Applique {
   const st = monoStep({
     id: `${idPrefix}-hole`, kind: 'fleuveReparationDeBreche', icon: 'voyage/reparer',
     label: t('step.fleuveReparationDeBreche'), difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue),
-    groupe: { membres: get().party }, test: VOIES_DU_CALFAT,
+    groupe: { membres: get().party }, test: VOIES_DU_CALFAT, contexte: 'reparation',
     stake: stakeRef('voyage', 'fleuve-calfatage', { values: { minutes } }, catalogue),
   }, catalogue);
   if (!st) return [...applique, entreeDeRefus({ motif: 'reparationNonTentable', reparation: 'breche' }), ...sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') })];

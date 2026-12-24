@@ -1122,7 +1122,36 @@
           "book": "core-rulebook-5e",
           "page": 116,
           "note": "CRB 021 l.79-81"
-        }
+        },
+        "rachat": 100,
+        "colereAuRachat": true,
+        "maison": "« with effects determined by your GM » : le dieu délaissé répond par un jet sur la table de la Colère des dieux, au Péché du porteur. Valeur maison révisable.",
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "resistance-a-la-magie",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ]
       }
     ],
     "grantGroups": [
@@ -1323,7 +1352,59 @@
     "source": {
       "book": "livre-de-base",
       "page": 133
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tinker",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "49f1d8e205c2ba7d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.688"
+        },
+        "max": 1,
+        "test": {
+          "raw": "Advantage on Tests to repair associated items",
+          "matches": [
+            {
+              "skill": {
+                "id": "metier"
+              },
+              "contexte": "reparation",
+              "siAugmentee": true,
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "reparationPlusRapide": 2
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "metier"
+            },
+            "contexte": "reparation"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "brouet",
@@ -3552,7 +3633,38 @@
     },
     "combat": {
       "castNoMiscastOnDouble": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "instinctive-diction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "002280ecc2091649"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.344"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "imparfaiteMineure": -20
+        }
+      }
+    ]
   },
   {
     "id": "discret",
@@ -6562,7 +6674,37 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "holy-hatred",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "828bf5869f825d15"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.316"
+        },
+        "max": 1,
+        "combat": {
+          "blessuresDeMiracle": 2
+        }
+      }
+    ]
   },
   {
     "id": "harmonisation-aethyrique",
@@ -6602,7 +6744,50 @@
     },
     "combat": {
       "focusNoMiscastOnDouble": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "aethyric-attunement",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4d86be2978f935fe"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.17"
+        },
+        "max": 2,
+        "test": null,
+        "combat": {
+          "parPrise": [
+            {
+              "deuxJets": [
+                "imparfaiteMineure"
+              ]
+            },
+            {
+              "deuxJets": [
+                "imparfaiteMineure",
+                "imparfaiteMajeure"
+              ]
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "identite-secrete",
@@ -7239,10 +7424,81 @@
       "page": 139
     },
     "combat": {
-      "castingKind": "invocation"
+      "castingKind": "invocation",
+      "apprentissage": {
+        "offerts": 1,
+        "cout": 100,
+        "pas": 100,
+        "tranche": 1
+      }
     },
     "grantGroups": [
       "veritables-fideles"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "invoke-deity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "0299e9b9d1b2c62a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.348-358"
+        },
+        "rachat": 100,
+        "colereAuRachat": true,
+        "maison": "« with effects determined by your GM » : le dieu délaissé répond par un jet sur la table de la Colère des dieux, au Péché du porteur. Valeur maison révisable.",
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "resistance-a-la-magie",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ],
+        "combat": {
+          "castingKind": "invocation",
+          "apprentissage": {
+            "offerts": 1,
+            "cout": 100,
+            "pas": 100,
+            "tranche": 5,
+            "plafond": 5
+          }
+        }
+      }
     ]
   },
   {
@@ -7789,6 +8045,11 @@
           "book": "core-rulebook-5e",
           "page": 128,
           "note": "CRB 021 l.728"
+        },
+        "combat": {
+          "incantationLibre": {
+            "niMax": 5
+          }
         }
       }
     ]
@@ -7812,8 +8073,61 @@
       "page": 140
     },
     "combat": {
-      "castingKind": "arcane"
-    }
+      "castingKind": "arcane",
+      "apprentissage": {
+        "offerts": 0,
+        "cout": 100,
+        "pas": 100,
+        "tranche": {
+          "bonusOf": "intelligence"
+        },
+        "domaineSuivant": {
+          "sorts": 8,
+          "augmentations": 20
+        }
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "arcane-magic-lore",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "cde7441f45a3c866"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.33-43"
+        },
+        "rachat": 100,
+        "combat": {
+          "castingKind": "arcane",
+          "apprentissage": {
+            "offerts": 1,
+            "cout": 100,
+            "pas": 100,
+            "tranche": 5,
+            "plafond": 5,
+            "domaineSombreSeul": true,
+            "domaineSuivant": {
+              "sorts": 8
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "magie-du-chaos",
@@ -7832,9 +8146,55 @@
       "page": 140
     },
     "combat": {
-      "castingKind": "chaos"
+      "castingKind": "chaos",
+      "apprentissage": {
+        "offerts": 1,
+        "cout": 100,
+        "pas": 0,
+        "tranche": 1,
+        "unePrise": true,
+        "corruption": 1
+      }
     },
-    "grantSpecGroups": true
+    "grantSpecGroups": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "chaos-magic-lore",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "c8f84b69777e27bc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.117-129"
+        },
+        "max": 1,
+        "combat": {
+          "castingKind": "chaos",
+          "apprentissage": {
+            "offerts": 1,
+            "cout": 100,
+            "pas": 100,
+            "tranche": 5,
+            "plafond": 5,
+            "corruption": 1
+          }
+        }
+      }
+    ]
   },
   {
     "id": "magie-mineure",
@@ -7866,8 +8226,55 @@
       "page": 140
     },
     "combat": {
-      "castingKind": "mineure"
-    }
+      "castingKind": "mineure",
+      "apprentissage": {
+        "offerts": {
+          "bonusOf": "force-mentale"
+        },
+        "cout": 50,
+        "pas": 50,
+        "tranche": {
+          "bonusOf": "force-mentale"
+        }
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "petty-magic",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "c28f94bd8fd48d78"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.468-478"
+        },
+        "rachat": 100,
+        "combat": {
+          "castingKind": "mineure",
+          "apprentissage": {
+            "offerts": 3,
+            "cout": 50,
+            "pas": 50,
+            "tranche": 5,
+            "plafond": 5
+          }
+        }
+      }
+    ]
   },
   {
     "id": "magnum-opus",
@@ -12926,6 +13333,70 @@
           "id": "langue",
           "spec": "magick"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "witch",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "75b75bc2f94744a5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.744-746"
+        },
+        "max": 1,
+        "rachat": 100,
+        "combat": {
+          "castingKind": "arcane",
+          "apprentissage": {
+            "offerts": 1,
+            "cout": 200,
+            "pas": 100,
+            "tranche": 1,
+            "domaines": [
+              "bete",
+              "cieux",
+              "mort",
+              "feu",
+              "lumiere",
+              "metal",
+              "ombres",
+              "vie",
+              "sorcellerie"
+            ]
+          }
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            }
+          },
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "focalisation"
+            },
+            "desSortsAppris": true
+          }
+        ]
       }
     ]
   },

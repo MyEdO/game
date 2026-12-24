@@ -16,7 +16,10 @@ import { effetsAgissants } from '../engine/suspension';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
-import { prayerForActionBy } from '../engine/magic';
+import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/magic';
+import { niDIncantationLibre } from '../engine/combatFeatures/dispatch';
+import { isFrenzied } from '../engine/psychology';
+import { spendableAdvantage } from './combat/advantagePool';
 import {
   isControlledMount,
   mountMovement,
@@ -94,6 +97,25 @@ export function refusActionIndisponible(battle: Pick<BattleState, 'acted'>, c: C
 export function refusPriereImposee(c: Combatant): RaisonDuRefus | null {
   const source = prayerForActionBy(c);
   return source ? { motif: 'priereImposee', qui: nomDe(c), source: dataLabel(source) } : null;
+}
+
+/** Un Test de magie est clos ce Tour : l'actif a incanté en Action gratuite ; `spell`, une Prière, reste ouvert.
+ *  CRB 021 l.728 */
+export function refusDeMagieDuTour(battle: Pick<BattleState, 'magieDuTour'>, spell?: SpellLike): RaisonDuRefus | null {
+  return battle.magieDuTour === 'libre' && !(spell && castInfoIsPrayer(spell)) ? { motif: 'magieDuTourClose' } : null;
+}
+
+/** `spell` est-il de ceux que `c` incante en Action gratuite : ni Prière ni Rituel, d'un NI au plus celui de sa capacité ?
+ *  CRB 021 l.728 */
+export const sIncanteEnActionGratuite = (c: Combatant, spell: SpellLike & { isRitual?: boolean }, cat: Catalogue): boolean =>
+  !castInfoIsPrayer(spell) && !spell.isRitual && (spell.cn ?? 0) <= niDIncantationLibre(c, cat) && niDIncantationLibre(c, cat) > 0;
+
+/** Verdict UNIQUE de l'incantation de `spell` par `c` en Action gratuite : l'offre, le geste et l'IA. CRB 021 l.728 */
+export function refusDIncantationLibre(battle: BattleState, c: Combatant, spell: SpellLike & { isRitual?: boolean }, cat: Catalogue): RaisonDuRefus | null {
+  if (!sIncanteEnActionGratuite(c, spell, cat)) return { motif: 'sortHorsDeLActionGratuite', ni: niDIncantationLibre(c, cat) };
+  if (battle.magieDuTour) return { motif: 'magieDuTourClose' };
+  if (isFrenzied(c)) return { motif: 'frenzyOnly' };
+  return refusHorsDAction(c, cat) ?? (spendableAdvantage(battle, c) > 0 ? null : { motif: 'noMomentum' });
 }
 
 /** Une coque n'a pas de corps de fantassin (`engine/vehicle.ts`). */

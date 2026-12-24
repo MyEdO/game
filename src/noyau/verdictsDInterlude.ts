@@ -2043,11 +2043,14 @@ function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityD
   }
 }
 
+/** Le contexte du Test d'un travail sur une armure : la réparer, jamais l'ajuster. CRB 021 l.688 */
+const contexteDuTravail = (travail: CiblesDActivite['armures'][number]): { contexte?: ContexteDeTest } => (travail.pour ? {} : { contexte: 'reparation' });
+
 /** Pourquoi `h` ne peut pas faire le travail `travail` sur une armure (`ciblesDActivite`) : son Métier, qu'il ne peut pas tenter, puis ses outils et son atelier. LDB 63 l.66 */
 function refusDuTravail(s: EtatDInterlude, h: Combatant, travail: CiblesDActivite['armures'][number] | undefined): RaisonDuRefus | null {
   const reparation = travail && reparationParUnHeros(travail.item, catalogueDu(s), travail.pour);
   if (!reparation) return null;
-  return peutTenter(h, { skill: reparation.metier }, catalogueDu(s)) ? refusDAcces(reparation, conditionCtxDe(s)) : refusNePeutTenter(h, { skill: reparation.metier });
+  return peutTenter(h, { skill: reparation.metier, ...contexteDuTravail(travail) }, catalogueDu(s)) ? refusDAcces(reparation, conditionCtxDe(s)) : refusNePeutTenter(h, { skill: reparation.metier });
 }
 
 function refusDeDressage(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
@@ -2545,7 +2548,7 @@ function voiesDuTest(
     case 'reparationDArmure': {
       const travail = ciblesDActivite(s, h, def).armures.find((x) => x.cle === cibles.itemUid);
       const reparation = travail && reparationParUnHeros(travail.item, cat, travail.pour);
-      return reparation ? { voies: [{ test: { skill: reparation.metier } }] } : undefined;
+      return reparation ? { voies: [{ test: { skill: reparation.metier } }], ...contexteDuTravail(travail) } : undefined;
     }
     case 'knowledgeResearch': {
       const savoirs = h.skills.filter((k) => k.id === 'savoir' && (k.advances ?? 0) > 0);

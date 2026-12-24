@@ -267,6 +267,15 @@ Rubriques de `CRB 066 l.47-203` ; en-têtes verbatim.
 - **SL** : chaque tranche de 2 SL ajoute à Range, Targets **ou** Duration sa valeur initiale, et non le +6 / +1 / +6 des Bénédictions (`CRB 067 l.9`). Un Miracle « You » ne s'étend ni en portée ni en cibles, un Miracle « Instant » ne s'allonge pas. L'Area of Effect n'est pas dans la liste.
 - **Contact** : toucher qui s'y refuse demande un Opposed Test de Melee (Brawling) ou Sleight of Hand contre Dodge ou Melee ; ce Test, inversé, donne au besoin la Hit Location (`CRB 067 l.13`). Même règle pour les Sorts : [`magie.md`](magie.md#touch-spells-in-combat--sorts-de-contact).
 
+**Talents qui donnent ou renforcent un Miracle**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Invoke (Deity)* | « Upon learning the Talent, you gain one Miracle of your choice from those available to your patron. You may now memorise additional Miracles from those available to your patron for the following cost in XP. » | `CRB 021 l.348` |
+| *Holy Hatred* | « When causing Wounds with a Miracle, you may deal +2 Wounds. » | `CRB 021 l.316` |
+
+Un Miracle de plus coûte 100 XP jusqu'à 5 Miracles connus, 200 de 6 à 10, 300 de 11 à 15, 400 de 16 à 20, 500 au-delà (`CRB 021 l.352-358`).
+
 **Implémente :** [État calculé](../implemente.generated.md#5ereligionsuccess-levels-et-touch-miracles-regles-des-miracles)
 
 ## Index des 60 Miracles, par culte

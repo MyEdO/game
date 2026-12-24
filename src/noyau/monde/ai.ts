@@ -229,6 +229,8 @@ export interface EnemyTurnInput {
   /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
    *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
   sansAction?: boolean;
+  /** La décision ne porte que sur une incantation, celle qu'une Action gratuite offre. CRB 021 l.728. ABSENT = toute action. */
+  incantationSeule?: true;
   /** La cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33), posée par l'appelant ; `null` ou ABSENT :
    *  aucune contrainte. */
   cibleDeFrenesie?: Combatant | null;
@@ -1472,7 +1474,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // TRACE (DEV gated) : classement des candidats (top 8 par utilité décroissante) = l'« intention » du tour.
   if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
-    && (!input.sansAction || SANS_L_ACTION.has(c.kind)));
+    && (!input.sansAction || SANS_L_ACTION.has(c.kind)) && (!input.incantationSeule || c.kind === 'incantation' || c.kind === 'incantationDeZone'));
   const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables);
   if (chosen) return { action: chosen.action, utilite: chosen.utility };
 

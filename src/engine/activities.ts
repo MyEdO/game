@@ -7,7 +7,7 @@
  */
 import { RNG, rollDice } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
-import type { CharKey, Combatant, Difficulty, ItemInstance, SkillInstance, Availability } from './types';
+import type { CharKey, Combatant, ContexteDeTest, Difficulty, ItemInstance, SkillInstance, Availability } from './types';
 import type { Formula, GameOp } from './ops';
 import type { Prix } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -465,7 +465,7 @@ export type TravelActivitySpec = {
 export function travelActivitySpec(
   actor: Combatant,
   def: ActivityDef,
-  opts: { skillMod?: number; stages?: number; freeSkill?: RefDesignee; voies?: readonly VoieDActivite[]; mods?: readonly ModLine[] | ((test: TestDesigne) => readonly ModLine[]) } = {},
+  opts: { skillMod?: number; stages?: number; freeSkill?: RefDesignee; voies?: readonly VoieDActivite[]; mods?: readonly ModLine[] | ((test: TestDesigne) => readonly ModLine[]); contexte?: ContexteDeTest } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivitySpec | null {
   const drTarget = def.extended && opts.stages != null ? (def.extended.drPerStage ?? 1) * opts.stages : undefined;
@@ -484,7 +484,7 @@ export function travelActivitySpec(
   });
   // Meilleure voie TENTABLE par cible (first-max, `maxBy`) ; aucune → la première et son refus nommé,
   // patron `crewRoleValue` (LDB 09 l.30 ; LDB 16 l.113).
-  const tentable = ({ test }: VoieDActivite): boolean => peutTenter(actor, test, cat);
+  const tentable = ({ test }: VoieDActivite): boolean => peutTenter(actor, { ...test, contexte: opts.contexte }, cat);
   const best = maxBy(lues.filter((l) => tentable(l.voie)), (l) => l.brute.valeur)?.item;
   const retenue = best ?? lues[0];
   const { test } = retenue.voie;

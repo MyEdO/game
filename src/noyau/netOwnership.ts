@@ -798,6 +798,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     }],
     // Les gestes d'un LANCEUR, en combat comme hors combat : le siège du lanceur (1ᵉʳ argument).
     ['incanterLeSort', PAR_ARG0],
+    ['incanterEnActionGratuite', PAR_ARG0],
     ['focaliserLeSort', PAR_ARG0],
     ['quitterLaFocalisation', PAR_ARG0],
     // Celui qui se remet d'un État ou d'un effet (1ᵉʳ argument).

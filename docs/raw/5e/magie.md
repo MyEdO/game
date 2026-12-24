@@ -292,6 +292,36 @@ La table ne dit pas ce que valent les SL entre deux rangées, ni si un même sur
 
 Quatre familles : Petty, Lore, Arcane, Chaos. Le prix en XP d'un Sort mémorisé est au Talent *Petty Magic*, *Arcane Magic* ou *Chaos Magic* (`CRB 021`).
 
+**Talents qui donnent des Sorts, et leur prix**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Arcane Magic (Lore)* | « Upon learning the Talent, you gain one Spell of your choice from your chosen Lore. » | `CRB 021 l.33` |
+| *Chaos Magic (Lore)* | « Each time you obtain a Spell of your chosen Lore, you gain a Corruption Point as the spell infiltrates your mind, never to be forgotten. » | `CRB 021 l.119` |
+| *Petty Magic* | « Upon learning the Talent, you manifest three Petty Magic Spells of your choice. You can learn additional Petty Magic Spells for the following cost in XP. » | `CRB 021 l.468` |
+| *Witch!* | « Gain one Spell of your choice from any Colour Lore or the Lore of Witchcraft, even if you lack the appropriate *Arcane Magic* Talent. Further, treat that Spell's Channelling Skill and Language (Magick) Skill as a Basic Skills. » | `CRB 021 l.744` |
+| *Witch!* | « You can memorise an additional such Spell, and treat its Channelling and Language (Magick) Skills as Basic, for 200 XP; further Spells cost 100 XP more each time. » | `CRB 021 l.744` |
+
+**Prix d'un Sort de plus, en XP, selon le nombre de Sorts connus**
+
+| Sorts connus | *Arcane Magic*, *Chaos Magic* | *Petty Magic* |
+|---|---|---|
+| 5 au plus | 100 | 50 |
+| 6 à 10 | 200 | 100 |
+| 11 à 15 | 300 | 150 |
+| 16 à 20 | 400 | 200 |
+| 21 et plus | 500 | 250 |
+
+Tables : *Arcane Magic* (`CRB 021 l.37-43`), *Chaos Magic* (`CRB 021 l.123-129`), *Petty Magic* (`CRB 021 l.472-478`). **Lecture retenue** : le Sort offert se compte par Talent et par Domaine, le palier par famille de Sorts (« Number of Spells currently known »).
+
+**Talents qui changent une Imparfaite ou l'incantation**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Aethyric Attunement* | « If you would roll on the **Minor Miscast Table**, you may roll twice and choose whichever result you prefer. You may purchase this Talent a second time to gain the same benefit when rolling on the **Major Miscast Table**. » | `CRB 021 l.17` |
+| *Instinctive Diction* | « If you are required to roll on the **Minor Miscast Table**, you may reduce the result by 20. If the final result is less than 01, then no Miscast occurs. If you generate a **Major Miscast** this Talent has no effect. » | `CRB 021 l.344` |
+| *War Wizard* | « As a Free Action, you may lose Momentum to attempt to cast one Spell with a Casting Number of 5 or less. If you do this, you may not perform any other Test related to spellcasting this Turn, including Channelling Tests. » | `CRB 021 l.728` |
+
 **Implémente :** [État calculé](../implemente.generated.md#5emagiespells-quatre-familles-et-memorisation)
 
 ## Grimoires — lancer depuis le livre
@@ -361,6 +391,10 @@ Soumis à une Corrupting Influence, tout jet de Minor Miscast Table se fait sur 
 > « An elf spellcaster may learn a number of Arcane Lores equal to their Willpower Bonus. An elf Character may not purchase a new Arcane Magic Talent until they have learned at least 8 Spells from the previous Lore. Any spellcaster may learn a single Dark Lore in addition to another Lore. » — `CRB 070 l.159`
 
 Un elfe apprend jusqu'à Willpower Bonus Arcane Lores, chacun après 8 Sorts du précédent. Tout lanceur peut ajouter un seul Dark Lore à un autre Lore.
+
+> « You may normally learn only one Arcane Lore of Magic. Dark Lores are an exception: depending on your path of study (and with the GM's permission), you may learn a single Dark Lore in addition to one of the other Arcane Lores. » — `CRB 021 l.35`
+
+> « Under normal circumstances, you may not learn more than one Lore of Chaos. Unlike the *Arcane Lore* Talent, once learned, this Talent may never be unlearned. » — `CRB 021 l.121`
 
 **Implémente :** [État calculé](../implemente.generated.md#5emagiemultiple-arcane-lores-plusieurs-lores)
 

@@ -60,6 +60,8 @@ const testMatchSchema = nommerChamps(z.strictObject({
   /** CRB 021 l.514 */
   menaceDeLInstance: z.literal(true).optional(),
   apresLUsage: z.literal(true).optional(),
+  /** CRB 021 l.688 */
+  siAugmentee: z.literal(true).optional(),
   /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; absent : LDB 10 l.19 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
@@ -91,6 +93,7 @@ const testMatchSchema = nommerChamps(z.strictObject({
   manual: { label: 'Manuel' },
   menaceDeLInstance: { label: 'Menace de l’instance' },
   apresLUsage: { label: 'Après l’usage de séance', hint: 'Compte une fois l’usage de séance du Talent pris' },
+  siAugmentee: { label: 'Compétence augmentée', hint: 'Compte si le porteur a une Augmentation au moins dans la Compétence du Test' },
   donne: { label: 'Donne', hint: 'Absent : +1 DR par Niveau sur un Test réussi' },
   jusqua: { label: 'Dispense jusqu’à', hint: 'Absent : quelle que soit la Difficulté' },
 });
@@ -105,7 +108,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite', 'rachat', 'incompatible'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite', 'rachat', 'colereAuRachat', 'incompatible'] as const;
 
 const doc = document(
   'talents',
@@ -127,8 +130,10 @@ const doc = document(
     confereTrait: ref('trait').optional(),
     /** LDB 10 l.570 ; CRB 021 l.574-576 */
     identite: enumNomme({ testsSociaux: 'aux Tests sociaux', interlude: 'aux Tests sociaux, à la banque et aux Revenus' }).optional(),
-    /** CRB 021 l.171 */
+    /** CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
     rachat: z.number().int().min(1).optional(),
+    /** Le porteur qui se défait du Talent prend la Colère des dieux. CRB 021 l.81, l.350 */
+    colereAuRachat: z.literal(true).optional(),
     /** `elanEnJeu` n'y est admise qu'aux déclencheurs qui la posent (`DECLENCHEURS_DE_L_ELAN_EN_JEU`, `affinerEntree`). */
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
@@ -139,7 +144,7 @@ const doc = document(
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
     surincantation: surincantationDuDomaineSchema.optional(),
-    /** CRB 021 l.394 */
+    /** CRB 021 l.81, l.350, l.394 */
     incompatible: incompatibleSchema.optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
@@ -154,6 +159,7 @@ const doc = document(
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     size: { label: 'Taille requise' },
     rachat: { label: 'PX pour s’en défaire', hint: 'Absent : le Talent ne se quitte pas' },
+    colereAuRachat: { label: 'Colère des dieux à l’abandon', hint: 'Un jet sur la table de la Colère des dieux' },
     specsSource: { label: 'Registre de spécialisations' },
     grantGroups: { label: 'Groupes accordés' },
     grantSpecGroups: {

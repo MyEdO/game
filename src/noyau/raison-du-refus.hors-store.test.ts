@@ -300,7 +300,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   verrouDeLEtat: [{ etat: { id: 'a-terre' } }, { etat: { id: 'brise' } }],
   determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
   carriereAProlonger: [{ carriere: { id: 'chasseur' }, niveau: 2 }],
-  prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2 }],
+  prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2, sorts: 8, augmentations: 20 }],
   herosInconnu: [{ id: 'absent' }],
   lanceurAbsent: [{ id: 'absent' }],
   cibleAbsente: [{ id: 'absent' }],

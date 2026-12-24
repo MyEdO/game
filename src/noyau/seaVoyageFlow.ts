@@ -132,6 +132,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
+import { diviseurDeReparation } from '../engine/repair';
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
 import { valeurLiee } from '../engine/formule';
 import { applyOps, entreeSansObjet, type Formula, type GameOp, type OpsCtx, type PairedSense } from '../engine/ops';
@@ -2994,7 +2995,7 @@ export function reparateurDuGroupe(party: Combatant[], fluvial = false, cat: Cat
       ref: RULE_REF[fluvial ? 'reparer-des-bateaux' : 'reparer-les-navires'],
     }] } : {}) },
   ];
-  return party.some((h) => voies.some((v) => peutTenter(h, v.test, cat))) ? { groupe: { membres: party }, test: voies } : null;
+  return party.some((h) => voies.some((v) => peutTenter(h, { ...v.test, contexte: 'reparation' }, cat))) ? { groupe: { membres: party }, test: voies } : null;
 }
 
 /** La réparation par le groupe : ses membres, et les Tests de Métier au choix. */
@@ -3009,7 +3010,7 @@ function etapeDeReparation(
   get: Get, id: string, titre: PlayerText, kind: GenreDEtape, porteur: PorteurDeReparation, stake: StakeRef, meta?: CascadeStepMeta,
 ): BuiltCascadeStep | undefined {
   return monoStep({
-    ...porteur, id, kind, icon: 'voyage/reparer',
+    ...porteur, id, kind, icon: 'voyage/reparer', contexte: 'reparation',
     label: composeRollLabel(undefined, titre, porteur.monde ? porteur.ligne.test : {}, get().catalogue),
     difficulty: DIFFICULTE_PAR_DEFAUT, stake, meta,
   }, get().catalogue);
@@ -3162,7 +3163,19 @@ function chantierDeLaReparation(s: Jeu, step: CascadeStep, cat: Catalogue): Chan
   if (constructeur !== undefined) return chantier.cale.constructeur === constructeur ? chantier : undefined;
   if (!chantier.cale.materiauxPourLeGroupe || typeof specialiteReparation !== 'string') return undefined;
   const artisan = s.party.find((hero) => hero.id === artisanId);
-  return artisan && peutTenter(artisan, { skill: { id: 'metier', spec: specialiteReparation } }, cat) ? chantier : undefined;
+  return artisan && peutTenter(artisan, { skill: { id: 'metier', spec: specialiteReparation }, contexte: 'reparation' }, cat) ? chantier : undefined;
+}
+
+/** L'artisan de l'étape `step` et sa Spécialisation, tels que ses dés les portent (`minutesDeLaReparation`). */
+const artisanDe = (step: CascadeStep): CascadeStepMeta => ({ artisanId: step.actorId, specialiteReparation: step.teste?.skill?.spec });
+
+/** Les minutes que valent les `heures` tirées de la réparation que porte `step`, à l'allure de son artisan
+ *  (`diviseurDeReparation`). CRB 021 l.688 */
+function minutesDeLaReparation(s: Jeu, step: CascadeStep, heures: number, cat: Catalogue): number {
+  const { artisanId, specialiteReparation } = step.meta ?? {};
+  const artisan = s.party.find((h) => h.id === artisanId);
+  const allure = artisan && typeof specialiteReparation === 'string' ? diviseurDeReparation(artisan, { id: 'metier', spec: specialiteReparation }, cat) : 1;
+  return heures * 60 / allure;
 }
 
 /** MSRC 7 l.109-111 */
@@ -3189,7 +3202,7 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
     idNeuf: get().forgerUnId, auteurId: null, label: t('fleuve.caleSeche'),
   }) : [];
   const levee = permanente ? leverLaReparationTemporaire(get, set, { libelle: t('fleuve.caleSeche') }) : [];
-  get().avancerLeTemps(heures * 60);
+  get().avancerLeTemps(minutesDeLaReparation(s, step, heures, s.catalogue));
   const refus = permanente ? [] : [entreeDeRefus(devis.missing > 0
     ? { motif: 'bourseInsuffisante', cout: toMoney({ gold: devis.tarif }) } : { motif: 'aucuneBlessureARestaurer' })];
   return { applique: [
@@ -3732,7 +3745,7 @@ export const TABLES = {
       const levee = step.result.success && blessuresDeCoqueARestaurer(vessel, cat).missing <= 0
         ? leverLaReparationTemporaire(get, set, { libelle: t('sv.reparationDuGroupe') }) : [];
       return { applique: levee, insert: desDeReparation(
-        step, { kind: 'mer-reparation-du-groupe-duree', tirage: reparation.testHours },
+        { ...step, meta: { ...step.meta, ...artisanDe(step) } }, { kind: 'mer-reparation-du-groupe-duree', tirage: reparation.testHours },
         blessures ? { kind: 'mer-reparation-du-groupe-blessures', tirage: reparation.woundsPerTest, label: t('sv.reparationDuGroupeBlessures') } : undefined,
       ) };
     },
@@ -3749,14 +3762,14 @@ export const TABLES = {
       const horsQuai = refusDeGesteAQuai(get());
       if (horsQuai) return { applique: [entreeDeRefus(horsQuai)] };
       const heures = step.de.result.total;
-      get().avancerLeTemps(heures * 60);
+      get().avancerLeTemps(minutesDeLaReparation(get(), step, heures, get().catalogue));
       return { applique: [] };
     },
     [TEST_DE_REPARATION_FLUVIALE]: (get, _set, step) => {
       if (!step.result) return;
       const s = get();
       // L'artisan est le testeur désigné, et sa spécialité le Test qu'il a pris : les dés de la réparation les portent.
-      const artisan = step.meta?.constructeur === undefined ? { artisanId: step.actorId, specialiteReparation: step.teste?.skill?.spec } : {};
+      const artisan = step.meta?.constructeur === undefined ? artisanDe(step) : {};
       const jete = { ...step, meta: { ...step.meta, ...artisan } };
       if (!chantierDeLaReparation(s, jete, s.catalogue)) return { applique: [entreeDeRefus({ motif: 'chantierInterrompu' })] };
       if (!step.result.success) return {};

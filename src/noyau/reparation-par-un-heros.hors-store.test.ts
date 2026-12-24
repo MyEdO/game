@@ -1,6 +1,7 @@
 /**
  * La réparation d'une armure par un héros (#7468) : son Métier, ses outils, l'atelier de la plate, ses heures, son Test
- * étendu d'une heure par Test et son Activité. LDB 63 l.66 ; ADE3 24 l.5-30 ; CRB 031 l.21
+ * étendu d'une heure par Test et son Activité. LDB 63 l.66 ; ADE3 24 l.5-30 ; CRB 031 l.21 ;
+ * CRB 021 l.688
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -21,6 +22,10 @@ import { itemFromTrappingById } from '../engine/items';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { remettreEnEtat } from '../engine/repair';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { sourcesDAvantage } from '../engine/conditions';
+import { peutTenter } from '../engine/skills';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { nomDe } from '../engine/nom';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -266,4 +271,54 @@ it('des PA se rendent un à un, à l’Emplacement alors le plus abîmé', () =>
   expect(it.usure).toEqual({ corps: 1, brasG: 1 });
   remettreEnEtat(it, catADE3, 5);
   expect(it.usure).toBeUndefined();
+});
+
+describe('le Talent qui répare tout (CRB 021 l.688)', () => {
+  const REPARE_TOUT = {
+    id: idDeFixture('talent', 'talent-repare-tout-de-test'), type: 'talents', label: 'repare-tout', source: { book: 'core-rulebook-5e', page: 1 }, max: 1,
+    test: { raw: 'repair', matches: [{ skill: { id: 'metier' }, contexte: 'reparation', siAugmentee: true, donne: 'avantage' }] },
+    combat: { reparationPlusRapide: 2 },
+    passive: [{ op: 'competenceDeBase', skill: { id: 'metier' }, contexte: 'reparation' }],
+  };
+  poserLeDataset('talents', (livre) => [...livre, REPARE_TOUT as unknown as (typeof livre)[number]]);
+  const doue = (h: Combatant): Combatant => ({ ...h, talents: [{ talentId: REPARE_TOUT.id, times: 1 }] });
+  const abime = () => [objet('veste-de-cuir', { usure: { corps: 1, brasG: 1 } }), objet('outils-professionnels')];
+  const skill = { id: 'metier', spec: 'tailleur' } as const;
+
+  it('tout Métier est de Base pour réparer, et pour cela seul', () => {
+    const [sans, avec] = [heros('Sans', abime()), doue(heros('Avec', abime()))];
+    expect([sans, avec].map((h) => peutTenter(h, { skill, contexte: 'reparation' }, catalogueDuBanc()))).toEqual([false, true]);
+    expect(peutTenter(avec, { skill }, catalogueDuBanc())).toBe(false);
+    expect(refusDeReparerParLeMetier(aBourg([sans]).getState(), 'veste-de-cuir')).toMatchObject({ motif: 'nonTentable' });
+    expect(refusDeReparerParLeMetier(aBourg([avec]).getState(), 'veste-de-cuir')).toBeNull();
+  });
+
+  it('l’Avantage, avec une Augmentation du Métier et pour réparer seulement', () => {
+    const avantages = (h: Combatant, contexte?: 'reparation') => sourcesDAvantage(h, { skill, ...(contexte ? { contexte } : {}) }, () => true, catalogueDuBanc()).length;
+    const [novice, tailleur] = [doue(heros('Novice', [])), doue(heros('Tailleur', [], 'tailleur'))];
+    expect([avantages(novice, 'reparation'), avantages(tailleur, 'reparation'), avantages(tailleur)]).toEqual([0, 1, 0]);
+  });
+
+  it('un Test étendu d’une heure par Test en prend la moitié', () => {
+    const duree = (h: Combatant) => {
+      const banc = aBourg([h], { catalogue: catalogueDuBanc({ 'armures-ade3': true }) });
+      banc.actions.reparerParLeMetier('veste-de-cuir');
+      const p = banc.getState().pendingExtendedTest!;
+      banc.setState({ pendingExtendedTest: { ...p, rounds: [{ ...p.rounds[0], result: { target: 50, roll: 13, sl: drFixe(p.drCible), success: verdictFixe(true) } }] } });
+      banc.actions.jetValider('testEtendu');
+      expect(banc.getState().pendingExtendedTest).toBeNull();
+      return banc.getState().gameTime - SOIR;
+    };
+    expect([duree(heros('Tailleur', abime(), 'tailleur')), duree(doue(heros('Doué', abime(), 'tailleur')))]).toEqual([HEURE, HEURE / 2]);
+  });
+
+  it('la moitié du temps, avec une Augmentation du Métier seulement', () => {
+    const duree = (h: Combatant) => {
+      const banc = aBourg([h]);
+      banc.actions.reparerParLeMetier('veste-de-cuir');
+      expect(usureDe(banc.getState(), 'veste-de-cuir')).toBeUndefined();
+      return banc.getState().gameTime - SOIR;
+    };
+    expect([duree(heros('Tailleur', abime(), 'tailleur')), duree(doue(heros('Doué', abime(), 'tailleur'))), duree(doue(heros('Novice', abime())))]).toEqual([2 * HEURE, HEURE, 2 * HEURE]);
+  });
 });
