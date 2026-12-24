@@ -5,8 +5,8 @@
  *   - l'enjeu de nuit `contagion` renvoie à la maladie exposée.
  *
  * ENTRÉES : `maladies.json`, `reglesOptionnelles.json`, `stakes.json` (les SEULS écrits). TABLES FIGÉES, relues au livre le
- * 2026-12-23. IDEMPOTENT : une édition qui déclare le champ, la règle déjà posée et l'enjeu déjà tourné vers la maladie ne
- * sont pas des gestes. Un document à écrire hors de son formatage : ARRÊT nominatif (exit 1), AUCUNE écriture.
+ * 2026-12-23. IDEMPOTENT : une édition qui déclare le champ, la règle sans maladie à tourner ou déjà posée, et l'enjeu absent
+ * ou déjà tourné vers la maladie ne sont pas des gestes. Un document à écrire hors de son formatage : ARRÊT nominatif (exit 1), AUCUNE écriture.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -60,27 +60,29 @@ const poserLeContact = (maladies) => {
   return n;
 };
 
-const poserLaRegle = (regles) => {
-  if (regles.some((r) => r.id === REGLE.id)) return 0;
+const poserLaRegle = (regles, contacts) => {
+  if (!contacts || regles.some((r) => r.id === REGLE.id)) return 0;
   regles.splice(regles.findIndex((r) => r.id === 'maladie-mode') + 1, 0, REGLE);
   return 1;
 };
 
 const tournerLEnjeu = (enjeux) => {
   const e = enjeux.find((x) => x.id === 'contagion');
-  if (e.entryCategory) return 0;
+  if (!e || e.entryCategory) return 0;
   delete e.rule;
   Object.assign(e, ENJEU);
   return 1;
 };
 
 const arrets = [];
+let contacts = 0;
 const sorties = Object.entries({ maladies: poserLeContact, reglesOptionnelles: poserLaRegle, stakes: tournerLEnjeu }).map(([nom, geste]) => {
   const chemin = join(ROOT, 'src/data', `${nom}.json`);
   const brut = readFileSync(chemin, 'utf8');
   const doc = JSON.parse(brut);
   const canonique = brut === serializeDataset(doc);
-  const gestes = geste(doc);
+  const gestes = geste(doc, contacts);
+  if (nom === 'maladies') contacts = gestes;
   if (gestes && !canonique) arrets.push(`${nom}.json : forme non canonique`);
   return { chemin, gestes, texte: serializeDataset(doc) };
 });
