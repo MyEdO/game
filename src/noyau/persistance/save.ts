@@ -246,7 +246,7 @@ const causeDuDecesSchema = z.discriminatedUnion('genre', [
 
 const dossiersDeDestineeSchema = z.record(idHerosDeSuccession, z.strictObject({
   nom: z.string().min(1),
-  talentId: z.string().min(1),
+  talent: z.strictObject({ id: z.string().min(1) }),
   px: z.int().nonnegative().optional(),
   prophetie: prophetieDeSuccessionSchema.refine((p) => p.nature !== 'proposee'),
   cause: causeDuDecesSchema,

@@ -157,7 +157,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   encumbranceFactor: z.number().optional(),
   /** ADE II 2 l.751 */
   consumptionFactor: z.number().optional(),
-  /** La Caractéristique d'un Test de lancement, et la Compétence du seul Test où elle vaut. ADE II 2 l.771 ; Salzenmund 59 l.95 */
+  /** La Caractéristique d'un Test de lancement, et la Compétence du seul Test où elle vaut, ou que le Trait de Prière
+   *  permet de tenter. ADE II 2 l.771 ; Salzenmund 59 l.95 ; LDB 85 l.53-55, l.231-233 */
   castingChar: charKeySchema.optional(),
   castingSkill: refOuSpec('skill').optional(),
   /** ADE II 2 l.769 */
@@ -227,7 +228,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   encumbranceFactor: { label: 'Facteur d’Encombrement' },
   consumptionFactor: { label: 'Facteur de consommation' },
   castingChar: { label: 'Caractéristique d’incantation', hint: 'Celle que teste le lancement à la place de la Caractéristique de sa Compétence' },
-  castingSkill: { label: 'Compétence d’incantation', hint: 'La Compétence du Test que change la Caractéristique d’incantation ; vide, tout Test de lancement' },
+  castingSkill: { label: 'Compétence d’incantation', hint: 'La Compétence du Test que change la Caractéristique d’incantation, ou que le Trait de Prière permet de tenter ; vide, tout Test de lancement' },
   castingHunger: { label: 'Faim à l’incantation' },
 });
 

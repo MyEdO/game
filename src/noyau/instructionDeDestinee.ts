@@ -30,11 +30,11 @@ import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 
 type Prophetie = { nature: 'convenue'; texte: string } | Extract<Destinee, { nature: 'table' }>;
 
-/** Le Talent qui a prédit la mort (`talentId`), et la part des PX du défunt quand c'est elle qu'il laisse (`px`), sinon un
+/** Le Talent qui a prédit la mort (`talent`), et la part des PX du défunt quand c'est elle qu'il laisse (`px`), sinon un
  *  Point de Destin. LDB 10 l.315 ; CRB 021 l.203 ; CRB 004 l.21 */
 export interface DossierDeDestinee {
   nom: PlayerText;
-  talentId: string;
+  talent: { id: string };
   px?: number;
   prophetie: Prophetie;
   cause: CauseDuDeces;
@@ -84,7 +84,7 @@ export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>
     const participantId = joueurDe(s.succession, defunt.id);
     nouveautes.push([defunt.id, {
       nom: nomDuMembre(s, defunt),
-      talentId: talent.talentId,
+      talent: { id: talent.talentId },
       ...(talent.succession === 'px' ? { px: partDuSuccesseur(defunt) } : {}),
       prophetie,
       cause: structuredClone(defunt.deces),
@@ -96,7 +96,7 @@ export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>
   return Object.fromEntries(nouveautes);
 }
 
-const talentDuDossier = ({ talentId }: DossierDeDestinee) => ({ category: 'talents', id: talentId });
+const talentDuDossier = ({ talent: { id } }: DossierDeDestinee) => ({ category: 'talents', id });
 
 function entreeDeLaCause(s: Jeu, d: DossierDeDestinee) {
   const { cause } = d;

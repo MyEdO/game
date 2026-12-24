@@ -1462,7 +1462,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'montureRetrouvee': return t('codex.op.montureRetrouvee');
     case 'monturePerdue': return t('codex.op.monturePerdue');
     case 'testDExposition': return t('codex.op.testDExposition');
-    case 'noyade': return t('codex.op.noyade');
+    case 'noyade': return t('codex.op.noyade', { etat: refLabel('etats', o.etat, undefined, cat) });
     case 'marcheDuPort': return o.colonnes !== undefined
       ? t(o.colonnes === 'penurie' ? 'codex.op.marcheDuPort.penurie' : 'codex.op.marcheDuPort.saturation')
       : o.offre !== undefined

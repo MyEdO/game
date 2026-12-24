@@ -1,10 +1,10 @@
 /**
- * LA NOYADE HORS COMBAT : un héros qu'une étreinte (l'État Empêtré) tient sous l'eau lutte Round après Round, chacun un
+ * LA NOYADE HORS COMBAT : un héros qu'une étreinte (un État que l'op `noyade` nomme) tient sous l'eau lutte Round après Round, chacun un
  * Test opposé contre elle ; inconscient, un compagnon plonge à sa place ; libre, il reprend son souffle.
  * LDB 16 l.66 ; LDB 18 l.344-346 ; SYL 09 l.145
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { COND, causeDeLaMortLente, hasCondition, inDeathCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
+import { causeDeLaMortLente, hasCondition, inDeathCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
 import { effectiveChar } from '../engine/characteristics';
 import type { Applique } from '../engine/faits';
 import { fateSaveOrDie } from '../engine/fortune';
@@ -28,7 +28,8 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['lutteContreLaNoyade'] as const;
 
-const SOURCE: EffectSource = { kind: 'etat', id: COND.empetre };
+/** La source des effets de l'étreinte : l'État `etat`. */
+const sourceDe = (etat: string): EffectSource => ({ kind: 'etat', id: etat });
 const FORCE = { characteristic: 'force' } as const;
 
 /** Qui se débat contre ce qui tient `noye` : lui, sinon le plus fort de ses compagnons en état de plonger. SYL 09 l.145 */
@@ -38,38 +39,38 @@ function lutteur(get: Get, noye: Combatant, cat: Catalogue): Combatant | undefin
   return get().party.filter((c) => c.id !== noye.id && apte(c)).sort((a, b) => effectiveChar(b, 'force', cat) - effectiveChar(a, 'force', cat))[0];
 }
 
-/** Ce qui suit `applique` pour `noye` : libre, il reprend son souffle ; sinon l'étape `id` du Round, précédée de ceux que
+/** Ce qui suit `applique` pour `noye`, que tient l'État `etat` : libre, il reprend son souffle ; sinon l'étape `id` du Round, précédée de ceux que
  *  personne ne lutte. Le Destin qui le sauve de la mort le libère. LDB 18 l.346 ; LDB 17 l.29-37 */
-function roundSuivant(get: Get, noye: Combatant, applique: Applique, id: string): { applique: Applique; insert?: BuiltCascadeStep[] } {
+function roundSuivant(get: Get, noye: Combatant, etat: string, applique: Applique, id: string): { applique: Applique; insert?: BuiltCascadeStep[] } {
   const cat = get().catalogue;
-  while (!noye.dead && hasCondition(noye, COND.empetre, cat)) {
+  while (!noye.dead && hasCondition(noye, etat, cat)) {
     const acteur = lutteur(get, noye, cat);
-    const etape = acteur && etapeDeRecuperation(get, noye, COND.empetre, {
+    const etape = acteur && etapeDeRecuperation(get, noye, etat, {
       id, kind: GENRES_D_ETAPE[0], icon: 'nautique/natation',
       label: t('step.noyade', { nom: nomDe(noye) }), meta: { choiceTargetId: noye.id },
     }, acteur);
     if (etape) return { applique, insert: [etape] };
-    finirLeRound(noye, applique, cat);
+    finirLeRound(noye, etat, applique, cat);
   }
-  reprendreSonSouffle(noye, SOURCE);
+  reprendreSonSouffle(noye, sourceDe(etat));
   return { applique };
 }
 
 /** La fin d'un Round sous l'eau : une Blessure, l'Inconscience, puis la mort au bout du décompte. LDB 18 l.346 */
-function finirLeRound(noye: Combatant, applique: Applique, cat: Catalogue): void {
+function finirLeRound(noye: Combatant, etat: string, applique: Applique, cat: Catalogue): void {
   applique.push(...suffocationTick(noye, cat));
   if (inDeathCondition(noye, cat) && fateSaveOrDie(noye, causeDeLaMortLente(noye), null, false, applique, cat)) {
-    applique.push(...retirerLEtat(noye, COND.empetre, 'tous', cat, { entite: SOURCE }));
+    applique.push(...retirerLEtat(noye, etat, 'tous', cat, { entite: sourceDe(etat) }));
   }
 }
 
-/** Les héros `heros`, tenus sous l'eau, suffoquent et se débattent. LDB 18 l.346 ; SYL 09 l.145 */
-export function seNoyer(get: Get, set: Set, heros: readonly string[]): Applique {
+/** Les héros `heros`, que l'État `etat` tient sous l'eau, suffoquent et se débattent. LDB 18 l.346 ; SYL 09 l.145 */
+export function seNoyer(get: Get, set: Set, heros: readonly string[], etat: string): Applique {
   const { catalogue, forgerUnId } = get();
   const applique: Applique = [];
   for (const noye of heros.flatMap((id) => porteurParId(get(), id) ?? []).filter((c) => !c.dead)) {
-    applique.push(...applyOps(noye, [{ op: 'suffocate' }], { idNeuf: forgerUnId, caster: noye, auteurId: null, catalogue, source: SOURCE }));
-    const { insert = [] } = roundSuivant(get, noye, applique, idDansLaSequence(get, `noyade-${noye.id}`));
+    applique.push(...applyOps(noye, [{ op: 'suffocate' }], { idNeuf: forgerUnId, caster: noye, auteurId: null, catalogue, source: sourceDe(etat) }));
+    const { insert = [] } = roundSuivant(get, noye, etat, applique, idDansLaSequence(get, `noyade-${noye.id}`));
     for (const etape of insert) pushStep(set, etape, purposeDeLaCascadeEnCours);
   }
   set(touchActors(get()));
@@ -81,11 +82,12 @@ export const TABLES = {
   appliers: {
     lutteContreLaNoyade: (get, set, step) => {
       const { result } = step;
+      const etat = String(step.meta?.etat);
       const noye = porteurParId(get(), garanti(step.meta?.choiceTargetId, step.id, 'noyé'));
       if (!estJete(result) || !noye) return;
       const applique = issueDeLaRecuperation(get, noye, { ...step, result });
-      if (hasCondition(noye, COND.empetre, get().catalogue)) finirLeRound(noye, applique, get().catalogue);
-      const suite = roundSuivant(get, noye, applique, `${step.id}-suivant`);
+      if (hasCondition(noye, etat, get().catalogue)) finirLeRound(noye, etat, applique, get().catalogue);
+      const suite = roundSuivant(get, noye, etat, applique, `${step.id}-suivant`);
       set(touchActors(get()));
       return suite;
     },

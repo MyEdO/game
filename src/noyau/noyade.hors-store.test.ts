@@ -32,7 +32,7 @@ function happer(party: Combatant[], pions: number, mains: number, lutte: number)
   lesDesA(5, mains, () => {
     applyEffects(get, banc.setState, [
       { type: 'ops', on: 'heros', heroId: party[0].id, ops: [{ op: 'condition', id: { id: 'empetre' }, value: pions, escapeStrength: 45 }] },
-      { type: 'ops', on: 'heros', heroId: party[0].id, ops: [{ op: 'noyade' }] },
+      { type: 'ops', on: 'heros', heroId: party[0].id, ops: [{ op: 'noyade', etat: { id: 'empetre' } }] },
     ]);
     etapes = draineEtapes(get, 40, (e) => (e.kind === 'lutteContreLaNoyade' ? lutte : undefined));
   });
@@ -67,7 +67,7 @@ describe('la lutte sous l’eau', () => {
 
   it('sans étreinte, personne ne se noie', () => {
     banc.setState({ party: [heros('rolf', 30)] });
-    applyEffects(get, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'rolf', ops: [{ op: 'noyade' }] }]);
+    applyEffects(get, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'rolf', ops: [{ op: 'noyade', etat: { id: 'empetre' } }] }]);
     expect(get().pendingCascade).toBeNull();
     expect(get().party[0].suffocationCountdown).toBeUndefined();
   });

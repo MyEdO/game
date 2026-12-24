@@ -159,7 +159,8 @@
       {
         "book": "gm-screen-booklet",
         "page": 13,
-        "note": "GMB 30 l.85"
+        "note": "GMB 30 l.85",
+        "quote": "Perfection"
       }
     ]
   },
@@ -605,7 +606,8 @@
       {
         "book": "gm-screen-booklet",
         "page": 13,
-        "note": "GMB 30 l.101"
+        "note": "GMB 30 l.101",
+        "quote": "Revenge"
       }
     ]
   },
@@ -706,7 +708,8 @@
       {
         "book": "gm-screen-booklet",
         "page": 12,
-        "note": "GMB 30 l.65"
+        "note": "GMB 30 l.65",
+        "quote": "Knowledge"
       }
     ]
   },
@@ -751,7 +754,8 @@
       {
         "book": "gm-screen-booklet",
         "page": 12,
-        "note": "GMB 30 l.53"
+        "note": "GMB 30 l.53",
+        "quote": "Hope"
       }
     ],
     "ruineuse": true
@@ -815,7 +819,8 @@
       {
         "book": "gm-screen-booklet",
         "page": 13,
-        "note": "GMB 30 l.125"
+        "note": "GMB 30 l.125",
+        "quote": "Violence"
       }
     ],
     "ruineuse": true

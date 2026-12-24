@@ -67,7 +67,7 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
 }, 60_000);
 
 it('guide vers le relais puis propose une autre activité', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(11);
   const { passer, agir } = pilote(o);
   try {
     passer(() => o.partie.etat().interlude?.phase === 'activities');

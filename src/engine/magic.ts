@@ -634,11 +634,13 @@ export function focusSkillFor(c: Combatant, spell: SpellLike, cat: Catalogue = c
 }
 
 /** Le lanceur peut-il tenter le Test de Compétence d'incantation `skill` : il la possède (`possesses`), ou il porte le
- *  Trait « Lanceur de Sorts », ou pour une Prière un Trait de Prière, dont le Test se fait sur la Caractéristique seule (`castingValue`). Le Trait vaut aussi
+ *  Trait « Lanceur de Sorts », ou un Trait de Prière au Test de sa `castingSkill` : le Test se fait sur la Caractéristique
+ *  seule (`castingValue`). Le Trait « Lanceur de Sorts » vaut aussi
  *  Langue (Magick) pour dissiper : https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717.
  *  LDB 09 l.30 ; LDB 85 l.205-207 ; LDB 76 l.9 ; LDB 46 l.156 */
 export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return possesses(c, skill, cat) || traitCapability(c.traits, 'spellcaster', cat) || (skill.id === 'priere' && traitCapability(c.traits, 'castingKind', cat));
+  return possesses(c, skill, cat) || traitCapability(c.traits, 'spellcaster', cat)
+    || (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities).some((k) => k?.castingKind && k.castingSkill && refCouvre(k.castingSkill, skill));
 }
 
 /**

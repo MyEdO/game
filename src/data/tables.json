@@ -47763,7 +47763,15 @@
             "skill": {
               "id": "perception"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "flux",
+                "kind": "piege-a-reperer",
+                "entryId": "piege-assommoir",
+                "entryCategory": "effectTableRows"
+              }
+            }
           },
           "reussite": {
             "kind": "sequence",
@@ -47775,7 +47783,15 @@
               "skill": {
                 "id": "esquive"
               },
-              "difficulty": "complexe"
+              "difficulty": "complexe",
+              "stake": {
+                "key": {
+                  "dataset": "flux",
+                  "kind": "piege-a-eviter",
+                  "entryId": "piege-assommoir",
+                  "entryCategory": "effectTableRows"
+                }
+              }
             },
             "reussite": {
               "kind": "sequence",
@@ -47831,7 +47847,15 @@
             "skill": {
               "id": "perception"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "flux",
+                "kind": "piege-a-reperer",
+                "entryId": "piege-assommoir-au-filet",
+                "entryCategory": "effectTableRows"
+              }
+            }
           },
           "reussite": {
             "kind": "sequence",
@@ -47843,7 +47867,15 @@
               "skill": {
                 "id": "esquive"
               },
-              "difficulty": "complexe"
+              "difficulty": "complexe",
+              "stake": {
+                "key": {
+                  "dataset": "flux",
+                  "kind": "piege-a-eviter",
+                  "entryId": "piege-assommoir-au-filet",
+                  "entryCategory": "effectTableRows"
+                }
+              }
             },
             "reussite": {
               "kind": "sequence",
@@ -47894,7 +47926,15 @@
             "skill": {
               "id": "perception"
             },
-            "difficulty": "complexe"
+            "difficulty": "complexe",
+            "stake": {
+              "key": {
+                "dataset": "flux",
+                "kind": "piege-a-reperer",
+                "entryId": "piege-fosse-a-pieux",
+                "entryCategory": "effectTableRows"
+              }
+            }
           },
           "reussite": {
             "kind": "sequence",
@@ -47906,7 +47946,15 @@
               "skill": {
                 "id": "athletisme"
               },
-              "difficulty": "complexe"
+              "difficulty": "complexe",
+              "stake": {
+                "key": {
+                  "dataset": "flux",
+                  "kind": "piege-a-eviter",
+                  "entryId": "piege-fosse-a-pieux",
+                  "entryCategory": "effectTableRows"
+                }
+              }
             },
             "reussite": {
               "kind": "sequence",
@@ -47962,7 +48010,15 @@
             "skill": {
               "id": "perception"
             },
-            "difficulty": "tresDifficile"
+            "difficulty": "tresDifficile",
+            "stake": {
+              "key": {
+                "dataset": "flux",
+                "kind": "piege-a-reperer",
+                "entryId": "piege-collet",
+                "entryCategory": "effectTableRows"
+              }
+            }
           },
           "reussite": {
             "kind": "sequence",
@@ -48906,7 +48962,10 @@
                     "on": "heros",
                     "ops": [
                       {
-                        "op": "noyade"
+                        "op": "noyade",
+                        "etat": {
+                          "id": "empetre"
+                        }
                       }
                     ]
                   }
@@ -54968,7 +55027,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "01",
+              "row": "‘The one that got away’…",
               "col": "What",
               "sum": "bd108b917f47d15e"
             }
@@ -54989,7 +55048,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "03",
+              "row": "A beleaguered bailiff in the colours of a local Baron…",
               "col": "What",
               "sum": "4cd76540cff55a81"
             }
@@ -55010,7 +55069,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "05",
+              "row": "A Lowhaven blackmailer who knows something they shouldn’t…",
               "col": "What",
               "sum": "09ed3e078b36ab84"
             }
@@ -55031,7 +55090,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "07",
+              "row": "A bored State Soldier…",
               "col": "What",
               "sum": "bfde4be8fa585957"
             }
@@ -55052,7 +55111,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "09",
+              "row": "A brooding Witch Hunter…",
               "col": "What",
               "sum": "025b8b76f251e167"
             }
@@ -55073,7 +55132,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "11",
+              "row": "A charitable charlatan selling trinkets of Ranald…",
               "col": "What",
               "sum": "193ba4923e6c346f"
             }
@@ -55094,7 +55153,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "13",
+              "row": "A cocky Pistoleer with a Nulner accent…",
               "col": "What",
               "sum": "cb1c12ed39da9c10"
             }
@@ -55115,7 +55174,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "15",
+              "row": "A noble connoisseur of the ‘unusual’…",
               "col": "What",
               "sum": "381fea2a726dafad"
             }
@@ -55136,7 +55195,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "17",
+              "row": "A corrupt Handrachian coachman…",
               "col": "What",
               "sum": "571754f51c92b046"
             }
@@ -55157,7 +55216,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "19",
+              "row": "A criminal in shackles, marked for Morr’s Realm…",
               "col": "What",
               "sum": "05e6da19192766e0"
             }
@@ -55178,7 +55237,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "21",
+              "row": "A deranged rat catcher and their small but vicious dog…",
               "col": "What",
               "sum": "431ddf559e74d388"
             }
@@ -55199,7 +55258,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "23",
+              "row": "A drunken Dwarf Slayer…",
               "col": "What",
               "sum": "1f2796f42138799b"
             }
@@ -55220,7 +55279,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "25",
+              "row": "A family member in need…",
               "col": "What",
               "sum": "d8df743fe313c4ac"
             }
@@ -55241,7 +55300,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "27",
+              "row": "A fishmonger with some decidedly fish-like features…",
               "col": "What",
               "sum": "58504462c2527ead"
             }
@@ -55262,7 +55321,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "29",
+              "row": "An Ulrican flagellant with an unsettling smile…",
               "col": "What",
               "sum": "b5cb44026ec69493"
             }
@@ -55283,7 +55342,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "31",
+              "row": "A Halfling who’s willing to share some secrets about things they have no right to know…",
               "col": "What",
               "sum": "a7d7958d766fb080"
             }
@@ -55304,7 +55363,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "33",
+              "row": "A greedy miner who stole the wrong thing from the wrong Dwarf…",
               "col": "What",
               "sum": "1a4ce98aeb030853"
             }
@@ -55325,7 +55384,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "35",
+              "row": "A grizzled watchman who sees rat-shaped shadows behind every corner…",
               "col": "What",
               "sum": "30f59c8bbaac129e"
             }
@@ -55346,7 +55405,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "37",
+              "row": "A Halfling who you just can’t say no to…",
               "col": "What",
               "sum": "4eb5a0b11f096652"
             }
@@ -55367,7 +55426,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "39",
+              "row": "A huffer who has just had the worst day imaginable…",
               "col": "What",
               "sum": "7dd565f2268c4be9"
             }
@@ -55388,7 +55447,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "41",
+              "row": "A letter, addressed to you, from an unknown source…",
               "col": "What",
               "sum": "b3d65082ed9ff4f1"
             }
@@ -55409,7 +55468,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "43",
+              "row": "A long-lost cousin…",
               "col": "What",
               "sum": "f46ec9fd0e7cd13a"
             }
@@ -55430,7 +55489,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "45",
+              "row": "A magnanimous hunter covered head-to-foot in charms and icons…",
               "col": "What",
               "sum": "16d121fea593bae3"
             }
@@ -55451,7 +55510,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "47",
+              "row": "A money-grubbing merchant from Marienburg…",
               "col": "What",
               "sum": "aa023abaa3ec0fbf"
             }
@@ -55472,7 +55531,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "49",
+              "row": "A Myrmidian nun of ill-repute…",
               "col": "What",
               "sum": "87b6b67c33ec1b53"
             }
@@ -55493,7 +55552,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "51",
+              "row": "A pernicious Halfling pit fighter…",
               "col": "What",
               "sum": "8e05f3545cc45aff"
             }
@@ -55514,7 +55573,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "53",
+              "row": "A rambunctious Strigany riverwoman…",
               "col": "What",
               "sum": "a114e08400417183"
             }
@@ -55535,7 +55594,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "55",
+              "row": "A recent friend…",
               "col": "What",
               "sum": "ed3089d1299f3b60"
             }
@@ -55556,7 +55615,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "57",
+              "row": "A renowned bawd from Tilea…",
               "col": "What",
               "sum": "10b33cd6d9d67f47"
             }
@@ -55577,7 +55636,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "59",
+              "row": "A riverwarden not one week from retirement…",
               "col": "What",
               "sum": "a36518f8f93fb273"
             }
@@ -55598,7 +55657,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "61",
+              "row": "A sanctimonious hedge witch…",
               "col": "What",
               "sum": "129cee1bce603b68"
             }
@@ -55619,7 +55678,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "63",
+              "row": "A shadowy voice, half-heard through the walls…",
               "col": "What",
               "sum": "4c52a270f598e0df"
             }
@@ -55640,7 +55699,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "65",
+              "row": "A sickly scholar who can’t stop itching…",
               "col": "What",
               "sum": "951691f2fd3b51e7"
             }
@@ -55661,7 +55720,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "67",
+              "row": "A sly advisor to an Imperial Herald…",
               "col": "What",
               "sum": "8b81c19c7eb771b1"
             }
@@ -55682,7 +55741,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "69",
+              "row": "A starving urchin with a curious birthmark…",
               "col": "What",
               "sum": "54e055f825a3a8e7"
             }
@@ -55703,7 +55762,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "71",
+              "row": "A stuffy noble with an unwieldy powdered wig…",
               "col": "What",
               "sum": "d920138e30895991"
             }
@@ -55724,7 +55783,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "73",
+              "row": "A talkative thief with many secrets to spill…",
               "col": "What",
               "sum": "371e88fa9493da0b"
             }
@@ -55745,7 +55804,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "75",
+              "row": "A waif in need…",
               "col": "What",
               "sum": "1877e44e2714c6cd"
             }
@@ -55766,7 +55825,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "77",
+              "row": "A Ghyran wizard of dubious legality…",
               "col": "What",
               "sum": "3718a9c6f41c374b"
             }
@@ -55787,7 +55846,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "79",
+              "row": "A wounded messenger from the Mootland…",
               "col": "What",
               "sum": "de2fb2ffc237b25a"
             }
@@ -55808,7 +55867,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "81",
+              "row": "An aggravated newsheet vendor…",
               "col": "What",
               "sum": "28dd92361c0f44d7"
             }
@@ -55829,7 +55888,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "83",
+              "row": "An anonymous benefactor…",
               "col": "What",
               "sum": "56aedc205b3b64d7"
             }
@@ -55850,7 +55909,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "85",
+              "row": "An enigmatic entertainer wearing a half-moon mask…",
               "col": "What",
               "sum": "cfbf527d0241b874"
             }
@@ -55871,7 +55930,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "87",
+              "row": "An honest wrecker…",
               "col": "What",
               "sum": "c01734adabb7deba"
             }
@@ -55892,7 +55951,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "89",
+              "row": "An obnoxious outlaw with a flare for the dramatic…",
               "col": "What",
               "sum": "ae58ba1c63bccdb1"
             }
@@ -55913,7 +55972,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "91",
+              "row": "An Ogre who thinks you owe them something (but can’t remember what)…",
               "col": "What",
               "sum": "cb4ccd04c2e7e813"
             }
@@ -55934,7 +55993,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "93",
+              "row": "An outrageous racketeer with an even more outrageous Bretonnian accent…",
               "col": "What",
               "sum": "37e74acffed9b444"
             }
@@ -55955,7 +56014,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "95",
+              "row": "An overworked (and underpaid) Ogre stevedore…",
               "col": "What",
               "sum": "c9f4bfb1a279285a"
             }
@@ -55976,7 +56035,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "97",
+              "row": "An unjustifiably satisfied townsman with far too many ruffles…",
               "col": "What",
               "sum": "fa63b49fdd00bbd8"
             }
@@ -55997,7 +56056,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "99",
+              "row": "An unusually knowledgeable villager…",
               "col": "What",
               "sum": "2abd72932aa04652"
             }
@@ -56041,7 +56100,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "01",
+              "row": "‘The one that got away’…",
               "col": "Why",
               "sum": "745751cf1c7cea14"
             }
@@ -56062,7 +56121,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "03",
+              "row": "A beleaguered bailiff in the colours of a local Baron…",
               "col": "Why",
               "sum": "5ca4b5ff71a51bdc"
             }
@@ -56083,7 +56142,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "05",
+              "row": "A Lowhaven blackmailer who knows something they shouldn’t…",
               "col": "Why",
               "sum": "fbf328b34fd30aa8"
             }
@@ -56104,7 +56163,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "07",
+              "row": "A bored State Soldier…",
               "col": "Why",
               "sum": "b3e779cf717ed7a0"
             }
@@ -56125,7 +56184,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "09",
+              "row": "A brooding Witch Hunter…",
               "col": "Why",
               "sum": "a8d68f8cd1fe3489"
             }
@@ -56146,7 +56205,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "11",
+              "row": "A charitable charlatan selling trinkets of Ranald…",
               "col": "Why",
               "sum": "bd12d660f711515f"
             }
@@ -56167,7 +56226,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "13",
+              "row": "A cocky Pistoleer with a Nulner accent…",
               "col": "Why",
               "sum": "fa7668ead6c32fab"
             }
@@ -56188,7 +56247,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "15",
+              "row": "A noble connoisseur of the ‘unusual’…",
               "col": "Why",
               "sum": "3254e8f0fb53b8b1"
             }
@@ -56209,7 +56268,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "17",
+              "row": "A corrupt Handrachian coachman…",
               "col": "Why",
               "sum": "78de02b9d5f1f93c"
             }
@@ -56230,7 +56289,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "19",
+              "row": "A criminal in shackles, marked for Morr’s Realm…",
               "col": "Why",
               "sum": "95f1962a09d6a211"
             }
@@ -56251,7 +56310,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "21",
+              "row": "A deranged rat catcher and their small but vicious dog…",
               "col": "Why",
               "sum": "0ebc4843c2b0e6b4"
             }
@@ -56272,7 +56331,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "23",
+              "row": "A drunken Dwarf Slayer…",
               "col": "Why",
               "sum": "5f23ed5763a4dba6"
             }
@@ -56293,7 +56352,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "25",
+              "row": "A family member in need…",
               "col": "Why",
               "sum": "188f4e0bf242d1b4"
             }
@@ -56314,7 +56373,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "27",
+              "row": "A fishmonger with some decidedly fish-like features…",
               "col": "Why",
               "sum": "abea78036eb1c408"
             }
@@ -56335,7 +56394,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "29",
+              "row": "An Ulrican flagellant with an unsettling smile…",
               "col": "Why",
               "sum": "b72639b46d3a72bd"
             }
@@ -56356,7 +56415,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "31",
+              "row": "A Halfling who’s willing to share some secrets about things they have no right to know…",
               "col": "Why",
               "sum": "da56f9004f557149"
             }
@@ -56377,7 +56436,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "33",
+              "row": "A greedy miner who stole the wrong thing from the wrong Dwarf…",
               "col": "Why",
               "sum": "4f19ee572448ea4a"
             }
@@ -56398,7 +56457,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "35",
+              "row": "A grizzled watchman who sees rat-shaped shadows behind every corner…",
               "col": "Why",
               "sum": "4f126fc901181496"
             }
@@ -56419,7 +56478,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "37",
+              "row": "A Halfling who you just can’t say no to…",
               "col": "Why",
               "sum": "579206b9587011a8"
             }
@@ -56440,7 +56499,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "39",
+              "row": "A huffer who has just had the worst day imaginable…",
               "col": "Why",
               "sum": "fb1017a61aa55a2f"
             }
@@ -56461,7 +56520,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "41",
+              "row": "A letter, addressed to you, from an unknown source…",
               "col": "Why",
               "sum": "24d0fa2273e1add9"
             }
@@ -56482,7 +56541,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "43",
+              "row": "A long-lost cousin…",
               "col": "Why",
               "sum": "4ca135ac80530821"
             }
@@ -56503,7 +56562,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "45",
+              "row": "A magnanimous hunter covered head-to-foot in charms and icons…",
               "col": "Why",
               "sum": "9e44974c70a81ced"
             }
@@ -56524,7 +56583,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "47",
+              "row": "A money-grubbing merchant from Marienburg…",
               "col": "Why",
               "sum": "230e2724f3444511"
             }
@@ -56545,7 +56604,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "49",
+              "row": "A Myrmidian nun of ill-repute…",
               "col": "Why",
               "sum": "277661ac61c9227b"
             }
@@ -56566,7 +56625,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "51",
+              "row": "A pernicious Halfling pit fighter…",
               "col": "Why",
               "sum": "b36a334793a8f65a"
             }
@@ -56587,7 +56646,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "53",
+              "row": "A rambunctious Strigany riverwoman…",
               "col": "Why",
               "sum": "172559675d6196ec"
             }
@@ -56608,7 +56667,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "55",
+              "row": "A recent friend…",
               "col": "Why",
               "sum": "e30e625e69a978c9"
             }
@@ -56629,7 +56688,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "57",
+              "row": "A renowned bawd from Tilea…",
               "col": "Why",
               "sum": "7815171522afe56e"
             }
@@ -56650,7 +56709,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "59",
+              "row": "A riverwarden not one week from retirement…",
               "col": "Why",
               "sum": "67b76d0d9911fca0"
             }
@@ -56671,7 +56730,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "61",
+              "row": "A sanctimonious hedge witch…",
               "col": "Why",
               "sum": "2aa6a09221011c99"
             }
@@ -56692,7 +56751,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "63",
+              "row": "A shadowy voice, half-heard through the walls…",
               "col": "Why",
               "sum": "67badbe203e0f41b"
             }
@@ -56713,7 +56772,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "65",
+              "row": "A sickly scholar who can’t stop itching…",
               "col": "Why",
               "sum": "1f79bb6eae8ec89b"
             }
@@ -56734,7 +56793,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "67",
+              "row": "A sly advisor to an Imperial Herald…",
               "col": "Why",
               "sum": "03991bfc10791a83"
             }
@@ -56755,7 +56814,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "69",
+              "row": "A starving urchin with a curious birthmark…",
               "col": "Why",
               "sum": "f1954baea30cf341"
             }
@@ -56776,7 +56835,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "71",
+              "row": "A stuffy noble with an unwieldy powdered wig…",
               "col": "Why",
               "sum": "b6636249b387546a"
             }
@@ -56797,7 +56856,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "73",
+              "row": "A talkative thief with many secrets to spill…",
               "col": "Why",
               "sum": "7ac472839683ab1e"
             }
@@ -56818,7 +56877,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "75",
+              "row": "A waif in need…",
               "col": "Why",
               "sum": "0868b54e9b6ecad3"
             }
@@ -56839,7 +56898,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "77",
+              "row": "A Ghyran wizard of dubious legality…",
               "col": "Why",
               "sum": "1f8484c747d19000"
             }
@@ -56860,7 +56919,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "79",
+              "row": "A wounded messenger from the Mootland…",
               "col": "Why",
               "sum": "ddba3830b6125777"
             }
@@ -56881,7 +56940,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "81",
+              "row": "An aggravated newsheet vendor…",
               "col": "Why",
               "sum": "19cf24e3d4ffa5d8"
             }
@@ -56902,7 +56961,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "83",
+              "row": "An anonymous benefactor…",
               "col": "Why",
               "sum": "6da684c0cb86a313"
             }
@@ -56923,7 +56982,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "85",
+              "row": "An enigmatic entertainer wearing a half-moon mask…",
               "col": "Why",
               "sum": "89a54d7b49d0fb9e"
             }
@@ -56944,7 +57003,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "87",
+              "row": "An honest wrecker…",
               "col": "Why",
               "sum": "ad60b5dcb1f2e5dd"
             }
@@ -56965,7 +57024,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "89",
+              "row": "An obnoxious outlaw with a flare for the dramatic…",
               "col": "Why",
               "sum": "659ad8f393a6d730"
             }
@@ -56986,7 +57045,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "91",
+              "row": "An Ogre who thinks you owe them something (but can’t remember what)…",
               "col": "Why",
               "sum": "08208db9ecfdf28e"
             }
@@ -57007,7 +57066,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "93",
+              "row": "An outrageous racketeer with an even more outrageous Bretonnian accent…",
               "col": "Why",
               "sum": "e3d375cd2f0e6f1e"
             }
@@ -57028,7 +57087,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "95",
+              "row": "An overworked (and underpaid) Ogre stevedore…",
               "col": "Why",
               "sum": "65b4427c04a0fea7"
             }
@@ -57049,7 +57108,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "97",
+              "row": "An unjustifiably satisfied townsman with far too many ruffles…",
               "col": "Why",
               "sum": "46f52b4bb2a1b09a"
             }
@@ -57070,7 +57129,7 @@
               "kind": "cellule",
               "sec": "i-need-a-job",
               "secOcc": 1,
-              "row": "99",
+              "row": "An unusually knowledgeable villager…",
               "col": "Why",
               "sum": "72656dbc7fb75155"
             }

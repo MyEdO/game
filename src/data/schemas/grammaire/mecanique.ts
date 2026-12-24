@@ -1807,8 +1807,8 @@ const DECLARATIONS_D_OPS = {
   monturePerdue: nommerChamps(z.strictObject({ op: z.literal('monturePerdue') }), { op: { label: "opération" } }),
   /** Le héros visé fait un Test d'Exposition sous la Météo de l'Étape terrestre en cours. EDOC 08 l.90, l.233 ; LDB 18 l.326-334 */
   testDExposition: nommerChamps(z.strictObject({ op: z.literal('testDExposition') }), { op: { label: "opération" } }),
-  /** Le héros visé suffoque sous l'eau tant que l'État Empêtré l'y tient, et lutte Round après Round. LDB 18 l.344-346 ; SYL 09 l.145 */
-  noyade: nommerChamps(z.strictObject({ op: z.literal('noyade') }), { op: { label: "opération" } }),
+  /** Le héros visé suffoque sous l'eau tant que l'État `etat` l'y tient, et lutte Round après Round. LDB 18 l.344-346 ; SYL 09 l.145 */
+  noyade: nommerChamps(z.strictObject({ op: z.literal('noyade'), etat: refDEtatSchema }), { op: { label: "opération" }, etat: { label: "État qui retient" } }),
 
   failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),
   /** Une Faveur de niveau `level` que sa rangée vaut au héros visé : due AU héros, ou PAR lui (`sens: 'due'`), au lieu
@@ -4850,7 +4850,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   montureRetrouvee: 'Monture retrouvée (voyage)',
   monturePerdue: 'Monture perdue (voyage)',
   testDExposition: 'Test d’Exposition (voyage)',
-  noyade: 'Noyade, tant qu’Empêtré retient le héros sous l’eau',
+  noyade: 'Noyade, tant qu’un État retient le héros sous l’eau',
   argentParEchelon: 'Somme selon l’Échelon (intermède)',
   reparerUnObjet: 'Objet au choix remis en état ou amélioré (intermède)',
   faveurAcquise: 'Faveur due au héros, ou par lui',

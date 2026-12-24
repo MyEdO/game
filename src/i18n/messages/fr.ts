@@ -7412,7 +7412,7 @@ export const fr = {
   'codex.op.montureEnFuite': 'une monture du groupe s’enfuit',
   'codex.op.montureRetrouvee': 'la monture en fuite est retrouvée',
   'codex.op.monturePerdue': 'la monture en fuite est perdue',
-  'codex.op.noyade': 'suffoque sous l’eau et lutte à chaque Round, tant qu’Empêtré',
+  'codex.op.noyade': 'suffoque sous l’eau et lutte à chaque Round, tant qu’il porte l’État {etat}',
   'codex.op.testDExposition': 'Test d’Exposition sous la Météo de l’Étape',
   'codex.op.prixDesAliments': 'majore de {pct} % le prix des aliments pour la prochaine aventure',
   'codex.op.prixDesMateriaux': 'change de {pct} % le prix des matériaux d’Artisanat et des réparations jusqu’à la fin de la prochaine aventure',

@@ -56,8 +56,9 @@ const construireHalte = (id: string, label: string, cat: Catalogue): Scene => bu
   startMessage: { texte: `${label}. (Reprenez la carte pour repartir.)` },
 }, cat);
 
-const PROFIL = { profilDeVoyage: { id: 'sylvanie' as const }, provenanceDuProfilDeVoyage: { source: { book: 'sylvania', page: 20, note: 'SYL 09 l.49-55' } } };
-const milieux = <M extends 'foret' | 'marais'>(milieu: M, page: number, note: string) => ({ milieux: [milieu], provenanceDesMilieux: { source: { book: 'sylvania', page, note } } });
+// SYL 09 l.49-55 ; SYL 10 l.25 ; SYL 11 l.29
+const PROFIL = { profilDeVoyage: { id: 'sylvanie' as const }, provenanceDuProfilDeVoyage: { source: { book: 'sylvania', page: 20 } } };
+const milieux = <M extends 'foret' | 'marais'>(milieu: M, page: number) => ({ milieux: [milieu], provenanceDesMilieux: { source: { book: 'sylvania', page } } });
 
 // Distances et positions : valeurs d'adaptation du scénario, le livre n'en chiffre aucune.
 const construireCarte = (): CarteEcrite => ({
@@ -65,8 +66,8 @@ const construireCarte = (): CarteEcrite => ({
   label: 'Sylvanie (test)',
   regions: [
     { id: 'sylvanie', label: 'Sylvanie', ...PROFIL },
-    { id: 'foret-de-sylvanie', label: 'Forêt de Sylvanie', parent: { id: 'sylvanie' }, ...milieux('foret', 25, 'SYL 10 l.25') },
-    { id: 'marais-de-sylvanie', label: 'Marais de Sylvanie', parent: { id: 'sylvanie' }, ...milieux('marais', 27, 'SYL 11 l.29') },
+    { id: 'foret-de-sylvanie', label: 'Forêt de Sylvanie', parent: { id: 'sylvanie' }, ...milieux('foret', 25) },
+    { id: 'marais-de-sylvanie', label: 'Marais de Sylvanie', parent: { id: 'sylvanie' }, ...milieux('marais', 27) },
   ],
   places: [
     { id: 'waldenhof', label: 'Waldenhof', pos: { x: 20, y: 50 }, scene: { id: 'test-sylvanie-quai' }, region: { id: 'sylvanie' }, amarrage: 'simple' },

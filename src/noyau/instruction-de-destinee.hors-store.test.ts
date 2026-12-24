@@ -105,7 +105,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     for (const [choix, droits] of [['conforme', [{ sortantId: 'v', participantId: 0, don: 'px', px: 352 }]], ['ecartee', []]] as const) {
       const banc = ouvrirLeBanc({ etat: { party: [victime, allie], succession: { titulaireParHeros: { v: 0 }, droits: [] } } });
       applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] }]);
-      expect(banc.getState().dossiersDeDestinee.v).toMatchObject({ prophetie: prediction, talentId: 'destinee', px: 352, allies: [] });
+      expect(banc.getState().dossiersDeDestinee.v).toMatchObject({ prophetie: prediction, talent: { id: 'destinee' }, px: 352, allies: [] });
       chargerSurLeBanc(banc, sauverLeBanc(banc));
       avanceEtapeCascade(banc.getState, undefined, () => choix);
       expect([banc.getState().succession.droits, banc.getState().party[1].fortune]).toEqual([droits, 0]);

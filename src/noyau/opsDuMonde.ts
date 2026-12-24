@@ -291,7 +291,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   },
   noyade: {
     refus: (s) => (s.battle ? { motif: 'batailleEnCours' } : null),
-    jouer: (get, set, _o, ctx) => seNoyer(get, set, ctx.heros()),
+    jouer: (get, set, o, ctx) => seNoyer(get, set, ctx.heros(), o.etat.id),
   },
 };
 

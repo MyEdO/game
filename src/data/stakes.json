@@ -4438,6 +4438,34 @@
     }
   },
   {
+    "id": "piege-a-reperer",
+    "type": "stakes",
+    "label": "Piège — le repérer",
+    "cascade": "flux",
+    "template": "Réussi : le Personnage voit le piège avant de le déclencher. Échec : le piège se déclenche.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "salzenmund",
+      "page": 130,
+      "note": "Salzenmund 67 l.87-91"
+    }
+  },
+  {
+    "id": "piege-a-eviter",
+    "type": "stakes",
+    "label": "Piège — lui échapper",
+    "cascade": "flux",
+    "template": "Réussi : le Personnage échappe au piège déclenché. Échec : le piège le prend.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "salzenmund",
+      "page": 130,
+      "note": "Salzenmund 67 l.87-91"
+    }
+  },
+  {
     "id": "mendier-ennuis",
     "type": "stakes",
     "label": "Ennuis du mendiant",
