@@ -39,8 +39,9 @@ export interface CompteDExploitation { readonly marque: string; readonly ligne: 
 
 /** Une marque posée sur un établissement (`EtatDeLEtablissement.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
  *  n'agit pas, et la rangée de Conscience professionnelle qu'ont tirée les gens d'un poste ; ceux d'un même poste se comptent
- *  à part sous chacune, et absents (`attente`). DSLF 060 ; AA 09 l.450-471 */
-export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true; conscience?: string }
+ *  à part sous chacune, et absents (`attente`) ; `recrue` : ils remplacent des perdus depuis le dernier appel, auquel ils ne
+ *  répondent pas. DSLF 060 ; AA 09 l.450-471 */
+export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true; conscience?: string; recrue?: true }
 
 /** Un héros membre d'un établissement (`EtatDeLEtablissement.membres`), `quota` : le rang du mois jusqu'où son quota est
  *  payé (`rangDuMois`). DSLF 061 l.11 */
