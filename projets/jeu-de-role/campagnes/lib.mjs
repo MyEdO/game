@@ -130,7 +130,7 @@ function validateFlowRefs(node) {
   if (Array.isArray(node)) { node.forEach(validateFlowRefs); return; }
   if (!node || typeof node !== 'object') return;
   if (typeof node.skill === 'string') node.skill = skillId(node.skill);
-  if (typeof node.attackerSkill === 'string') node.attackerSkill = skillId(node.attackerSkill);
+  if (typeof node.attackerSkill?.id === 'string') node.attackerSkill.id = skillId(node.attackerSkill.id);
   if (node.type === 'learnSpell' || node.type === 'castSpell') spellId(node.sort.id);
   for (const v of Object.values(node)) validateFlowRefs(v);
 }

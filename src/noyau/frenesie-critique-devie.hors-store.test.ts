@@ -9,7 +9,7 @@ import { etatDeTourNeuf } from './combatFlow';
 import { opPsy } from '../engine/psych/opsPsy';
 import { makeRNG } from '../engine/dice';
 import { openAttackCascade } from './combatFlow';
-import { avanceEtapeCascade, tirerLesLocalisations } from './cascade.testkit';
+import { avanceEtapeCascade, tirerLesLocalisations, draineEtapes } from './cascade.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 
@@ -36,9 +36,11 @@ const defenseEchoue = (id: string) => {
 
 function monte() {
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'entrainement')!, idsDeTest, banc.getState().catalogue));
+  draineEtapes(banc.getState);
   reglerLaPartie('combat-frappe-mortelle', true);
   reglerLaPartie('combat-deviation-critique', true);
   g().lancerLeCombat('enc-entrainement');
+  draineEtapes(g);
   expect(g().battle).toBeTruthy();
   if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
   nePeutPasDifferer(applyEffects(g, banc.setState, [{ type: 'ops', on: 'heros', heroId: H, ops: [opPsy.pose('frenesie')] }]), 'frenesie-critique-devie');

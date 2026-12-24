@@ -80,7 +80,7 @@ describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit 
 });
 
 /** Le Test de Force à DR +3 exigé et DR +2 accordé au jeteur : le d100 75 (DR +1) l'atteint. */
-const BONUS: FlowTest = { ...TEST, bonusSL: 2 };
+const BONUS: FlowTest = { ...TEST, bonusSL: [{ dr: 2, label: 'Bonus de la fixture' }] };
 /** La branche `reussite` du Test : elle pose l'État de la fixture sur son porteur. */
 const REUSSITE = ECHEC;
 
@@ -88,7 +88,7 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
   afterEach(() => { vi.restoreAllMocks(); });
 
   it('la ligne du bonus renvoie à la fiche du foyer de l’enjeu du Test', () => {
-    expect(surLeDRDuJeteur(BONUS).surLeDR).toEqual([expect.objectContaining({ dr: 2, ref: { category: 'etats', id: MARQUE } })]);
+    expect(surLeDRDuJeteur(BONUS, { flags: {}, gameTime: 0 }, CAT).surLeDR).toEqual([expect.objectContaining({ dr: 2, label: 'Bonus de la fixture', ref: { category: 'etats', id: MARQUE } })]);
   });
 
   it('Test de scène (`openSkillTest`) : DR +1 et +2 accordés atteignent le DR exigé, branche réussite', () => {

@@ -30,6 +30,7 @@ import {
   REGIMES_DU_MONDE,
   executeesDe,
   mecaniqueDe,
+  palierDuJetSchema,
   prixDActiviteSchema,
   REGIMES_DES_HEROS_VISES,
   stageOutcomeSchema,
@@ -45,7 +46,7 @@ import type { GameOp } from '../../../engine/ops';
 import { recordDIds, ref, refOuSpec, refs } from '../grammaire/ref';
 import { voieDeGroupeSchema } from '../grammaire/dressage';
 import { campDEtapeSchema } from '../grammaire/campDEtape';
-import type { SLTier } from '../../../engine/tests';
+import { ouvrageDActiviteSchema } from '../grammaire/ouvrage';
 import { CONDITION_KINDS_CARTE, conditionAuxKinds, type ConditionCondCtx } from '../grammaire/campagne';
 
 type TestFixe = z.output<typeof testFixeSchema>;
@@ -116,7 +117,7 @@ export const battleCondSchema = enumNomme({
  *  Un résolveur de plus = une ligne ici ET sa branche moteur. */
 const activityResolverSchema = z.enum([
   // Interlude — socle (LDB 23, ACE Annexe I)
-  'income', 'craftExtended', 'learnTalent', 'identify', 'entrainement', 'mecenat',
+  'income', 'learnTalent', 'identify', 'entrainement', 'mecenat',
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
@@ -143,14 +144,11 @@ export const sceneKindSchema = enumNomme({
 /** Issue du Test qui ouvre une bande (absente = toute issue). */
 export const outcomeOnSchema = enumNomme({ reussite: 'Succès', echec: 'Échec', maladresse: 'Maladresse' });
 
-/** Palier du jet qui ouvre une bande (`palierDuJet`, `engine/tests.ts`). */
-const palierDeBandeSchema = enumNomme({ minime: 'Minime', normal: 'Normal', impressionnant: 'Impressionnant', stupefiant: 'Stupéfiant' } satisfies Record<SLTier, string>);
-
 const outcomeBandSchema = nommerChamps(z.strictObject({
   on: outcomeOnSchema.optional(),
   minSL: z.number().optional(),
   maxSL: z.number().optional(),
-  palier: palierDeBandeSchema.optional(),
+  palier: palierDuJetSchema.optional(),
   jet: z.number().int().min(1).max(100).optional(),
   /** Les ops du monde y sont jouées sur le héros qui pratique (`appliquerLActivite`, `noyau/interludeFlow.ts`), en
    *  interlude seul. LSS 41 l.33 */
@@ -182,11 +180,11 @@ const doc = document(
     combined: z.boolean().optional(),
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
-    /** Test ÉTENDU (LDB 12 l.170-185) : les DR requis par Étape, ou une réussite à chacune (`reussiteParEtape`), et ce que
-     *  l'achèvement applique à l'auteur du jet qui atteint la cible. EDOC 08 l.161 ; LSS 36 l.31 */
+    /** LDB 12 l.170-185 */
     extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional() })
       .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }),
     { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" } }).optional(),
+    ouvrage: ouvrageDActiviteSchema.optional(),
     camp: campDEtapeSchema.optional(),
     failExtenue: z.boolean().optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
@@ -304,6 +302,7 @@ const doc = document(
       hint: 'Compétences parmi lesquelles le joueur choisit celle pratiquée ; une Compétence sans Spécialisation les couvre toutes',
     },
     extended: { label: 'Test étendu', hint: 'DR requis = un montant par Étape, ou une réussite à chaque Étape' },
+    ouvrage: { label: 'Ouvrage', hint: 'Son Test étendu se poursuit d’un interlude à l’autre' },
     camp: { label: 'Camp', hint: 'Les DR que le camp réussi offre en plus des siens, et la Compétence dont le succès soigne ; absent, chaque DR retire un Exténué ou soigne' },
     failExtenue: { label: 'Échec inflige Exténué' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
@@ -413,6 +412,11 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : l’Entretien du navire relève du contexte mer` });
           }
           if (!a.stake) ctx.addIssue({ code: 'custom', path: ['stake'], message: `${a.id} : l’Entretien du navire exige un enjeu de Test` });
+        }
+        if ((v as { ouvrage?: object }).ouvrage) {
+          if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : un ouvrage se mène par les Tests de l’Activité.` });
+          if (a.resolver) ctx.addIssue({ code: 'custom', path: ['resolver'], message: `${a.id} : un ouvrage n’a pas de résolveur.` });
+          if (a.contexts.length !== 1 || !a.contexts.includes('interlude')) ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : un ouvrage se mène en interlude.` });
         }
         const variantes = a.variants ?? [];
         if ((a.tests || variantes.some((x) => x.tests)) && a.difficulty) {

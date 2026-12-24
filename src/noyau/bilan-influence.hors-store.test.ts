@@ -38,7 +38,7 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
 const ration = (uid: string) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
 
 /** Fige un ÉCHEC (dé 100, DR négatif) sur l'étape `stepId` : sur sa RANGÉE `rowId` si c'est une bande (#1117 L3, le
- *  jet d'un Test de nuit vit sur sa rangée), sur l'étape elle-même sinon (l'abri de fortune, Test de groupe) — pour
+ *  jet d'un Test de nuit vit sur sa rangée), sur l'étape elle-même sinon — pour
  *  exercer l'influence sur un jet raté. */
 function forceFail(stepId: string, rowId?: string): void {
   const p = banc.getState().pendingCascade!;
@@ -205,16 +205,18 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
 describe('#253 — EXPOSITION de campement : étape de cascade influençable', () => {
   it('nuit de pluie dehors sans abri → jets d’Exposition DIFFÉRÉS, Chance proposable', () => {
     const sc = emptyScene('scene-test', 10, 10);
-    sc.weather = { id: 'pluie' }; // difficile → Tests d'Exposition ; aucune compétence Survie → pas d'abri, jets directs
+    sc.weather = { id: 'pluie' }; // difficile → Tests d'Exposition ; camp raté → pas d'abri
     const a = hero({ id: 'A', label: 'Transi', fortune: 2 });
     banc.setState({ party: [a], scene: sc });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreChoisir('repos', 'couchage', 'dehors', 'A'); banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'A');
     banc.getState().fenetreValider('repos');
 
-    // L'abri de fortune (Survie en extérieur) ouvre la séquence ; son échec INSÈRE les jets d'Exposition.
-    const abri = stepOfKind('abri-de-fortune');
-    if (abri) { forceFail(abri.id); banc.getState().jetValider('cascade'); }
+    // L'échec du Test du camp INSÈRE la Résistance du testeur puis les jets d'Exposition.
+    for (const kind of ['campement', 'campement-resistance'] as const) {
+      forceFail(stepOfKind(kind)!.id, 'A');
+      banc.getState().jetValider('cascade');
+    }
 
     const expo = stepOfKind('exposition-nocturne');
     expect(expo).toBeTruthy();

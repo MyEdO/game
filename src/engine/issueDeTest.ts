@@ -5,7 +5,18 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isFumble } from './oups';
 import { getTestPolicy } from './testPolicy';
-import { auDRRequis, estJete, issueAgregee, verdictNaturel, type DR, type EchecSansJet, type JetPose, type Verdict } from './tests';
+import {
+  auDRRequis,
+  estJete,
+  issueAgregee,
+  verdictNaturel,
+  verdictStupefiantAuDouble,
+  type DR,
+  type EchecSansJet,
+  type JetPose,
+  type Verdict,
+  type VerdictDuJet,
+} from './tests';
 
 declare const MARQUE_ISSUE: unique symbol;
 
@@ -16,6 +27,8 @@ export interface IssueDeTest {
   readonly sl: DR;
   /** Échec sur un double. LDB 12 l.127 ; CRB 024 l.43-46 */
   readonly maladresse: boolean;
+  /** Le verdict que le double du jet rend Stupéfiant (`verdictStupefiantAuDouble`) ; absent d'un Test de groupe. LDB 12 l.127 */
+  readonly stupefiant?: VerdictDuJet;
   readonly [MARQUE_ISSUE]: true;
 }
 
@@ -28,15 +41,16 @@ type LectureDuTest =
   | { readonly gagne: boolean; readonly net: number };
 
 // eslint-disable-next-line murs/marques -- #6204 : l'unique cast d'`IssueDeTest`, frappé par les deux fabriques de ce module.
-const fabriquer = (reussi: Verdict, sl: DR, maladresse: boolean): IssueDeTest => ({ reussi, sl, maladresse }) as IssueDeTest;
+const fabriquer = (reussi: Verdict, sl: DR, maladresse: boolean, stupefiant?: VerdictDuJet): IssueDeTest => ({ reussi, sl, maladresse, ...(stupefiant ? { stupefiant } : {}) }) as IssueDeTest;
 
 /** L'issue du Test que `jet` résout, lue par `lecture`. Un Test sans jet échoue, sans Maladresse. LDB 12 l.92-94, l.127 */
 export function issueDeTest(jet: JetPose | EchecSansJet, lecture: LectureDuTest, cat: Catalogue): IssueDeTest {
+  const stupefiant = estJete(jet) && !('rangees' in lecture) ? verdictStupefiantAuDouble(jet, cat) : undefined;
   if ('requis' in lecture) {
-    return fabriquer(auDRRequis(jet, lecture.requis), jet.sl, (lecture.rangees ?? [jet]).some((r) => estJete(r) && isFumble(r.roll, r.success)));
+    return fabriquer(auDRRequis(jet, lecture.requis), jet.sl, (lecture.rangees ?? [jet]).some((r) => estJete(r) && isFumble(r.roll, r.success)), stupefiant);
   }
   const { sl, success } = issueAgregee(lecture.net, lecture.gagne);
-  return fabriquer(success, sl, estJete(jet) && isFumble(jet.roll, verdictNaturel(jet, getTestPolicy(cat))));
+  return fabriquer(success, sl, estJete(jet) && isFumble(jet.roll, verdictNaturel(jet, getTestPolicy(cat))), stupefiant);
 }
 
 /** L'issue d'un DR qui n'est pas celui d'un Test à branches (marge d'une touche, DR d'une Incantation) : aucune Maladresse à

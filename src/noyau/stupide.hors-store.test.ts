@@ -53,6 +53,12 @@ function herosCretin(): Combatant {
   return h;
 }
 
+/** La scène de fixture à un seul mutant : sous un dé constant, deux mutants à égalité se départageraient sans fin. */
+function sceneAUnMutant() {
+  const scene = testScene();
+  return { ...scene, encounters: scene.encounters.map((e) => (e.id === 'enc-mutants' ? { ...e, members: e.members!.slice(0, 1) } : e)) };
+}
+
 /** Le budget du tour de `id`, s'il est l'actif. */
 function budgetDe(id: string) {
   const b = g().battle!;
@@ -146,7 +152,7 @@ describe('Stupide à l’ouverture du Round 1 : le héros premier de l’ordre (
       const h = herosCretin();
       h.characteristics = { ...h.characteristics, initiative: 99, agilite: 99 };
       banc.setState({ screen: 'campaign', party: [h] });
-      g().lancerLaScene(testScene());
+      g().lancerLaScene(sceneAUnMutant());
       deDeCombat(DE[issue]);
       g().lancerLeCombat('enc-mutants');
       lancerLeRoundDu(banc);
@@ -167,7 +173,7 @@ describe('Stupide au Round 1, la pause validée avant le Test d’ouverture : h�
     const h = herosCretin();
     h.characteristics = { ...h.characteristics, initiative: 99, agilite: 99 };
     banc.setState({ screen: 'campaign', party: [h] });
-    g().lancerLaScene(testScene());
+    g().lancerLaScene(sceneAUnMutant());
     deDeCombat(DE.echec);
     g().lancerLeCombat('enc-mutants');
     // Le Test d'ouverture tient la main : la validation de la pause, jouée avant lui, n'ouvre aucun tour.
@@ -243,8 +249,9 @@ describe('Stupide : le journal du début de Round suit l’ordre des porteurs, a
       return h;
     };
     const [a, b] = [regenerant(), regenerant()];
+    b.characteristics = { ...b.characteristics, agilite: a.characteristics.agilite - 1 };
     banc.setState({ screen: 'campaign', party: [a, b] });
-    g().lancerLaScene(testScene());
+    g().lancerLaScene(sceneAUnMutant());
     deDeCombat(DE.echec);
     g().lancerLeCombat('enc-mutants');
     const ids = [a.id, b.id];

@@ -796,7 +796,8 @@
         "mouvement": "entier",
         "delaiHeures": 12,
         "ouverte": {
-          "kind": "engaged"
+          "kind": "engaged",
+          "auDebutDuTour": true
         },
         "ciblage": "toutAutour",
         "range": {
@@ -1601,6 +1602,4408 @@
     "stake": "Test de Force Mentale Intermédiaire (+0) — réussi : 1d10 Horreurs roses entrent dans le combat à ses côtés. Raté : aucun démon ne vient, l’Action est prise.",
     "stakeForm": "descripteur",
     "rendu": null
+  },
+  {
+    "id": "envol-du-phenix",
+    "type": "maneuvers",
+    "label": "Envol du Phénix",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.29-33"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "arme",
+          "ref": {
+            "id": "grande-epee-de-hoeth"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "engaged"
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "deux-mains"
+            },
+            "jeteur": "auteur",
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<=",
+                  "value": -1
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "requireSL": 1
+          },
+          "reussite": {
+            "kind": "pourChaque",
+            "qui": {
+              "auChoix": {
+                "nombre": 1,
+                "portee": {
+                  "sum": [
+                    {
+                      "bonusOf": "force"
+                    },
+                    {
+                      "bonusOf": "force-mentale"
+                    },
+                    {
+                      "sl": true
+                    }
+                  ]
+                },
+                "enVue": true
+              }
+            },
+            "faire": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantFreeAttack",
+                    "weapon": "held",
+                    "when": "immediate",
+                    "surLeJetDeLAuteur": true,
+                    "qualites": [
+                      "perforante"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "spendAdvantage"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "oups"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "1 DR : l’épée lancée frappe un adversaire en vue, sur ce jet, avec l’Atout Perforante, à Bonus de Force + Bonus de Force Mentale + DR mètres ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !. Jamais Engagé.",
+    "maison": "« Each +1 SL » : le DR total du Test (HEPG 30). Lecture révisable."
+  },
+  {
+    "id": "voie-du-soleil",
+    "type": "maneuvers",
+    "label": "Voie du Soleil",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.35-39"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "has",
+      "who": "caster",
+      "what": "arme",
+      "ref": {
+        "id": "grande-epee-de-hoeth"
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "deux-mains"
+            },
+            "jeteur": "auteur",
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<=",
+                  "value": -1
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "requireSL": 1
+          },
+          "reussite": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 1
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Garder un niveau de Seigneur de guerre et tous les DR en Rounds (sinon : un niveau de plus)",
+              "oui": {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "caster",
+                  "what": "talent",
+                  "ref": {
+                    "id": "seigneur-de-guerre"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "seigneur-de-guerre"
+                        },
+                        "enPlus": 1,
+                        "durationRounds": {
+                          "sum": [
+                            {
+                              "bonusOf": "force-mentale"
+                            },
+                            {
+                              "sl": "auteur"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "seigneur-de-guerre"
+                        },
+                        "durationRounds": {
+                          "sum": [
+                            {
+                              "bonusOf": "force-mentale"
+                            },
+                            {
+                              "sl": "auteur"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "non": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 2
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Garder 2 niveaux de Seigneur de guerre et le reste en Rounds (sinon : un niveau de plus)",
+                  "oui": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "talent",
+                      "ref": {
+                        "id": "seigneur-de-guerre"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "grantTalent",
+                            "talent": {
+                              "id": "seigneur-de-guerre"
+                            },
+                            "enPlus": 2,
+                            "durationRounds": {
+                              "sum": [
+                                {
+                                  "bonusOf": "force-mentale"
+                                },
+                                {
+                                  "sl": "auteur"
+                                },
+                                -1
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "grantTalent",
+                            "talent": {
+                              "id": "seigneur-de-guerre"
+                            },
+                            "durationRounds": {
+                              "sum": [
+                                {
+                                  "bonusOf": "force-mentale"
+                                },
+                                {
+                                  "sl": "auteur"
+                                },
+                                -1
+                              ]
+                            }
+                          },
+                          {
+                            "op": "grantTalent",
+                            "talent": {
+                              "id": "seigneur-de-guerre"
+                            },
+                            "enPlus": 1,
+                            "durationRounds": {
+                              "sum": [
+                                {
+                                  "bonusOf": "force-mentale"
+                                },
+                                {
+                                  "sl": "auteur"
+                                },
+                                -1
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "non": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 3
+                    },
+                    "alors": {
+                      "kind": "choix",
+                      "invite": "Garder 3 niveaux de Seigneur de guerre et le reste en Rounds (sinon : un niveau de plus)",
+                      "oui": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "has",
+                          "who": "caster",
+                          "what": "talent",
+                          "ref": {
+                            "id": "seigneur-de-guerre"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "grantTalent",
+                                "talent": {
+                                  "id": "seigneur-de-guerre"
+                                },
+                                "enPlus": 3,
+                                "durationRounds": {
+                                  "sum": [
+                                    {
+                                      "bonusOf": "force-mentale"
+                                    },
+                                    {
+                                      "sl": "auteur"
+                                    },
+                                    -2
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "sinon": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "grantTalent",
+                                "talent": {
+                                  "id": "seigneur-de-guerre"
+                                },
+                                "durationRounds": {
+                                  "sum": [
+                                    {
+                                      "bonusOf": "force-mentale"
+                                    },
+                                    {
+                                      "sl": "auteur"
+                                    },
+                                    -2
+                                  ]
+                                }
+                              },
+                              {
+                                "op": "grantTalent",
+                                "talent": {
+                                  "id": "seigneur-de-guerre"
+                                },
+                                "enPlus": 2,
+                                "durationRounds": {
+                                  "sum": [
+                                    {
+                                      "bonusOf": "force-mentale"
+                                    },
+                                    {
+                                      "sl": "auteur"
+                                    },
+                                    -2
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "non": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": ">=",
+                          "value": 4
+                        },
+                        "alors": {
+                          "kind": "choix",
+                          "invite": "Garder 4 niveaux de Seigneur de guerre et le reste en Rounds (sinon : un niveau de plus)",
+                          "oui": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "has",
+                              "who": "caster",
+                              "what": "talent",
+                              "ref": {
+                                "id": "seigneur-de-guerre"
+                              }
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "grantTalent",
+                                    "talent": {
+                                      "id": "seigneur-de-guerre"
+                                    },
+                                    "enPlus": 4,
+                                    "durationRounds": {
+                                      "sum": [
+                                        {
+                                          "bonusOf": "force-mentale"
+                                        },
+                                        {
+                                          "sl": "auteur"
+                                        },
+                                        -3
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "sinon": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "grantTalent",
+                                    "talent": {
+                                      "id": "seigneur-de-guerre"
+                                    },
+                                    "durationRounds": {
+                                      "sum": [
+                                        {
+                                          "bonusOf": "force-mentale"
+                                        },
+                                        {
+                                          "sl": "auteur"
+                                        },
+                                        -3
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "op": "grantTalent",
+                                    "talent": {
+                                      "id": "seigneur-de-guerre"
+                                    },
+                                    "enPlus": 3,
+                                    "durationRounds": {
+                                      "sum": [
+                                        {
+                                          "bonusOf": "force-mentale"
+                                        },
+                                        {
+                                          "sl": "auteur"
+                                        },
+                                        -3
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "non": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": ">=",
+                              "value": 5
+                            },
+                            "alors": {
+                              "kind": "choix",
+                              "invite": "Garder 5 niveaux de Seigneur de guerre et le reste en Rounds (sinon : un niveau de plus)",
+                              "oui": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "has",
+                                  "who": "caster",
+                                  "what": "talent",
+                                  "ref": {
+                                    "id": "seigneur-de-guerre"
+                                  }
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "seigneur-de-guerre"
+                                        },
+                                        "enPlus": 5,
+                                        "durationRounds": {
+                                          "sum": [
+                                            {
+                                              "bonusOf": "force-mentale"
+                                            },
+                                            {
+                                              "sl": "auteur"
+                                            },
+                                            -4
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "sinon": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "seigneur-de-guerre"
+                                        },
+                                        "durationRounds": {
+                                          "sum": [
+                                            {
+                                              "bonusOf": "force-mentale"
+                                            },
+                                            {
+                                              "sl": "auteur"
+                                            },
+                                            -4
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "seigneur-de-guerre"
+                                        },
+                                        "enPlus": 4,
+                                        "durationRounds": {
+                                          "sum": [
+                                            {
+                                              "bonusOf": "force-mentale"
+                                            },
+                                            {
+                                              "sl": "auteur"
+                                            },
+                                            -4
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "non": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "has",
+                                  "who": "caster",
+                                  "what": "talent",
+                                  "ref": {
+                                    "id": "seigneur-de-guerre"
+                                  }
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "seigneur-de-guerre"
+                                        },
+                                        "enPlus": 6,
+                                        "durationRounds": {
+                                          "sum": [
+                                            {
+                                              "bonusOf": "force-mentale"
+                                            },
+                                            {
+                                              "sl": "auteur"
+                                            },
+                                            -5
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "sinon": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "seigneur-de-guerre"
+                                        },
+                                        "durationRounds": {
+                                          "sum": [
+                                            {
+                                              "bonusOf": "force-mentale"
+                                            },
+                                            {
+                                              "sl": "auteur"
+                                            },
+                                            -5
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "seigneur-de-guerre"
+                                        },
+                                        "enPlus": 5,
+                                        "durationRounds": {
+                                          "sum": [
+                                            {
+                                              "bonusOf": "force-mentale"
+                                            },
+                                            {
+                                              "sl": "auteur"
+                                            },
+                                            -5
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "sinon": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "has",
+                                "who": "caster",
+                                "what": "talent",
+                                "ref": {
+                                  "id": "seigneur-de-guerre"
+                                }
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "grantTalent",
+                                      "talent": {
+                                        "id": "seigneur-de-guerre"
+                                      },
+                                      "enPlus": 5,
+                                      "durationRounds": {
+                                        "sum": [
+                                          {
+                                            "bonusOf": "force-mentale"
+                                          },
+                                          {
+                                            "sl": "auteur"
+                                          },
+                                          -4
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "sinon": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "grantTalent",
+                                      "talent": {
+                                        "id": "seigneur-de-guerre"
+                                      },
+                                      "durationRounds": {
+                                        "sum": [
+                                          {
+                                            "bonusOf": "force-mentale"
+                                          },
+                                          {
+                                            "sl": "auteur"
+                                          },
+                                          -4
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "op": "grantTalent",
+                                      "talent": {
+                                        "id": "seigneur-de-guerre"
+                                      },
+                                      "enPlus": 4,
+                                      "durationRounds": {
+                                        "sum": [
+                                          {
+                                            "bonusOf": "force-mentale"
+                                          },
+                                          {
+                                            "sl": "auteur"
+                                          },
+                                          -4
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "sinon": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "has",
+                            "who": "caster",
+                            "what": "talent",
+                            "ref": {
+                              "id": "seigneur-de-guerre"
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "grantTalent",
+                                  "talent": {
+                                    "id": "seigneur-de-guerre"
+                                  },
+                                  "enPlus": 4,
+                                  "durationRounds": {
+                                    "sum": [
+                                      {
+                                        "bonusOf": "force-mentale"
+                                      },
+                                      {
+                                        "sl": "auteur"
+                                      },
+                                      -3
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "sinon": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "grantTalent",
+                                  "talent": {
+                                    "id": "seigneur-de-guerre"
+                                  },
+                                  "durationRounds": {
+                                    "sum": [
+                                      {
+                                        "bonusOf": "force-mentale"
+                                      },
+                                      {
+                                        "sl": "auteur"
+                                      },
+                                      -3
+                                    ]
+                                  }
+                                },
+                                {
+                                  "op": "grantTalent",
+                                  "talent": {
+                                    "id": "seigneur-de-guerre"
+                                  },
+                                  "enPlus": 3,
+                                  "durationRounds": {
+                                    "sum": [
+                                      {
+                                        "bonusOf": "force-mentale"
+                                      },
+                                      {
+                                        "sl": "auteur"
+                                      },
+                                      -3
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "talent",
+                        "ref": {
+                          "id": "seigneur-de-guerre"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "grantTalent",
+                              "talent": {
+                                "id": "seigneur-de-guerre"
+                              },
+                              "enPlus": 3,
+                              "durationRounds": {
+                                "sum": [
+                                  {
+                                    "bonusOf": "force-mentale"
+                                  },
+                                  {
+                                    "sl": "auteur"
+                                  },
+                                  -2
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "grantTalent",
+                              "talent": {
+                                "id": "seigneur-de-guerre"
+                              },
+                              "durationRounds": {
+                                "sum": [
+                                  {
+                                    "bonusOf": "force-mentale"
+                                  },
+                                  {
+                                    "sl": "auteur"
+                                  },
+                                  -2
+                                ]
+                              }
+                            },
+                            {
+                              "op": "grantTalent",
+                              "talent": {
+                                "id": "seigneur-de-guerre"
+                              },
+                              "enPlus": 2,
+                              "durationRounds": {
+                                "sum": [
+                                  {
+                                    "bonusOf": "force-mentale"
+                                  },
+                                  {
+                                    "sl": "auteur"
+                                  },
+                                  -2
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "caster",
+                    "what": "talent",
+                    "ref": {
+                      "id": "seigneur-de-guerre"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "seigneur-de-guerre"
+                          },
+                          "enPlus": 2,
+                          "durationRounds": {
+                            "sum": [
+                              {
+                                "bonusOf": "force-mentale"
+                              },
+                              {
+                                "sl": "auteur"
+                              },
+                              -1
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "seigneur-de-guerre"
+                          },
+                          "durationRounds": {
+                            "sum": [
+                              {
+                                "bonusOf": "force-mentale"
+                              },
+                              {
+                                "sl": "auteur"
+                              },
+                              -1
+                            ]
+                          }
+                        },
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "seigneur-de-guerre"
+                          },
+                          "enPlus": 1,
+                          "durationRounds": {
+                            "sum": [
+                              {
+                                "bonusOf": "force-mentale"
+                              },
+                              {
+                                "sl": "auteur"
+                              },
+                              -1
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "caster",
+                "what": "talent",
+                "ref": {
+                  "id": "seigneur-de-guerre"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "seigneur-de-guerre"
+                      },
+                      "enPlus": 1,
+                      "durationRounds": {
+                        "sum": [
+                          {
+                            "bonusOf": "force-mentale"
+                          },
+                          {
+                            "sl": "auteur"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "seigneur-de-guerre"
+                      },
+                      "durationRounds": {
+                        "sum": [
+                          {
+                            "bonusOf": "force-mentale"
+                          },
+                          {
+                            "sl": "auteur"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "spendAdvantage"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "oups"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "1 DR : un niveau de Seigneur de guerre pendant Bonus de Force Mentale Rounds, chaque DR un niveau ou un Round de plus ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !.",
+    "maison": "« Each +1 SL » : le DR total du Test (HEPG 30). Lecture révisable. Le joueur partage ses DR entre niveaux et Rounds, cinq niveaux de plus au maximum ; un choix joué d’office les met tous en Rounds."
+  },
+  {
+    "id": "voie-du-givre",
+    "type": "maneuvers",
+    "label": "Voie du Givre",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.41-45"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "has",
+      "who": "caster",
+      "what": "arme",
+      "ref": {
+        "id": "grande-epee-de-hoeth"
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "deux-mains"
+            },
+            "jeteur": "auteur",
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<=",
+                  "value": -1
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "requireSL": 1
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "augmentWeapon",
+                  "durationRounds": {
+                    "bonusOf": "capacite-de-combat"
+                  },
+                  "passive": [
+                    {
+                      "op": "armourPierce",
+                      "amount": 1
+                    }
+                  ],
+                  "severiteDesCritiques": {
+                    "times": {
+                      "of": 10,
+                      "factor": {
+                        "sl": "auteur"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "spendAdvantage"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "oups"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "1 DR : pendant Bonus de Capacité de Combat Rounds, l’arme ignore 1 PA et ses Critiques ajoutent 10 par DR à leur Tableau ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !.",
+    "maison": "« Each +1 SL » : le DR total du Test (HEPG 30). Lecture révisable."
+  },
+  {
+    "id": "voie-de-la-tempete",
+    "type": "maneuvers",
+    "label": "Voie de la Tempête",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.47-51"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "has",
+      "who": "caster",
+      "what": "arme",
+      "ref": {
+        "id": "grande-epee-de-hoeth"
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "deux-mains"
+            },
+            "jeteur": "auteur",
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<=",
+                  "value": -1
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "requireSL": 1
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "augmentWeapon",
+                  "durationRounds": {
+                    "sum": [
+                      {
+                        "bonusOf": "initiative"
+                      },
+                      {
+                        "sl": "auteur"
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "parerLesTirs"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "spendAdvantage"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "oups"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "1 DR : pendant Bonus d’Initiative + DR Rounds, l’arme pare tout tir ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !.",
+    "maison": "« Each +1 SL » : le DR total du Test (HEPG 30). Lecture révisable."
+  },
+  {
+    "id": "voie-de-la-pluie",
+    "type": "maneuvers",
+    "label": "Voie de la Pluie",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.53-57"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "has",
+      "who": "caster",
+      "what": "arme",
+      "ref": {
+        "id": "grande-epee-de-hoeth"
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "deux-mains"
+            },
+            "jeteur": "auteur",
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<=",
+                  "value": -1
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "requireSL": 2
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "unite": "dr",
+                  "skills": [
+                    {
+                      "id": "esquive"
+                    }
+                  ],
+                  "amount": 1,
+                  "perSL": {
+                    "every": 1,
+                    "amount": 1,
+                    "de": "auteur"
+                  },
+                  "durationRounds": {
+                    "sum": [
+                      {
+                        "bonusOf": "agilite"
+                      },
+                      {
+                        "sl": "auteur"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "spendAdvantage"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "oups"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "2 DR : +1 DR en Esquive, +1 par DR, pendant Bonus d’Agilité + DR Rounds ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !.",
+    "maison": "« Each +1 SL » : le DR total du Test (HEPG 30). Lecture révisable."
+  },
+  {
+    "id": "ombres-de-loec",
+    "type": "maneuvers",
+    "label": "Ombres de Loec",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.59-63"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "has",
+      "who": "caster",
+      "what": "arme",
+      "ref": {
+        "id": "grande-epee-de-hoeth"
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "deux-mains"
+            },
+            "jeteur": "auteur",
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<=",
+                  "value": -1
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "requireSL": 2
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "pourChaque",
+                "qui": "engages",
+                "faire": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "initiative",
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "surpris"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "teleport",
+                      "terrain": true,
+                      "meters": {
+                        "minimum": 5,
+                        "of": {
+                          "times": {
+                            "of": {
+                              "mouvement": true
+                            },
+                            "factor": {
+                              "sl": "auteur"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "spendAdvantage"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "oups"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "2 DR : le danseur reparaît à Mouvement × DR mètres au plus, et chaque adversaire Engagé réussit un Test d’Initiative ou est Surpris ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !."
+  },
+  {
+    "id": "voie-du-faucon",
+    "type": "maneuvers",
+    "label": "Voie du Faucon",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.65-69"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "has",
+      "who": "caster",
+      "what": "arme",
+      "ref": {
+        "id": "grande-epee-de-hoeth"
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "deux-mains"
+            },
+            "jeteur": "auteur",
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<=",
+                  "value": -1
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "requireSL": 3
+          },
+          "reussite": {
+            "kind": "pourChaque",
+            "qui": {
+              "auChoix": {
+                "nombre": {
+                  "sum": [
+                    1,
+                    {
+                      "sl": true
+                    }
+                  ]
+                },
+                "portee": {
+                  "sum": [
+                    {
+                      "bonusOf": "force-mentale"
+                    },
+                    {
+                      "sl": true
+                    }
+                  ]
+                }
+              }
+            },
+            "faire": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "complexe"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "sum": [
+                          10,
+                          {
+                            "sl": "auteur"
+                          }
+                        ]
+                      },
+                      "ignoreTB": false,
+                      "ignoreAP": true
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "assourdi"
+                      },
+                      "value": 2
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "spendAdvantage"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "oups"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "3 DR : 1 + DR adversaires à Bonus de Force Mentale + DR mètres réussissent un Test Complexe (-10) de Résistance ou subissent 10 + DR Dégâts, PA ignorés, et 2 États Assourdi ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !.",
+    "maison": "« Each +1 SL » : le DR total du Test (HEPG 30). Lecture révisable."
+  },
+  {
+    "id": "voie-des-eaux-vives",
+    "type": "maneuvers",
+    "label": "Voie des Eaux vives",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.71-73"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "has",
+      "who": "caster",
+      "what": "arme",
+      "ref": {
+        "id": "grande-epee-de-hoeth"
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "deux-mains"
+            },
+            "jeteur": "auteur",
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<=",
+                  "value": -1
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "requireSL": 3
+          },
+          "reussite": {
+            "kind": "pourChaque",
+            "qui": "engages",
+            "aPortee": true,
+            "faire": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "nuee"
+                }
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "grantFreeAttack",
+                          "weapon": "held",
+                          "when": "immediate"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "grantFreeAttack",
+                          "weapon": "held",
+                          "when": "immediate"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "grantFreeAttack",
+                          "weapon": "held",
+                          "when": "immediate"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "grantFreeAttack",
+                      "weapon": "held",
+                      "when": "immediate"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "spendAdvantage"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "oups"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "3 DR : une attaque contre chaque adversaire Engagé à portée de l’arme, trois contre une Nuée ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !."
+  },
+  {
+    "id": "coup-final-du-maitre",
+    "type": "maneuvers",
+    "label": "Coup final du Maître",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "melee",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.71-77"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "has",
+      "who": "caster",
+      "what": "arme",
+      "ref": {
+        "id": "grande-epee-de-hoeth"
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "deux-mains"
+            },
+            "jeteur": "auteur",
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "jauge": {
+                      "id": "yenlui"
+                    }
+                  },
+                  "op": "<=",
+                  "value": -1
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "requireSL": 4
+          },
+          "reussite": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "tresDifficile"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantFreeAttack",
+                    "weapon": "held",
+                    "when": "immediate",
+                    "surLeJetDeLAuteur": true,
+                    "bonusDegats": 4
+                  }
+                ]
+              }
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "spendAdvantage"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "oups"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": "4 DR : l’adversaire réussit un Test Très Difficile (-30) d’Esquive ou est frappé sur ce jet, +4 Dégâts ; raté : tout l’Avantage perdu, un Échec stupéfiant tire le Tableau des Oups !.",
+    "maison": "« Each +1 SL » : le DR total du Test (HEPG 30). Lecture révisable."
+  },
+  {
+    "id": "cri-de-guerre-de-khaine",
+    "type": "maneuvers",
+    "label": "Cri de guerre de Khaine",
+    "kind": "technique",
+    "activation": "free",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.13-15"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "trait",
+          "ref": {
+            "id": "sang-verse-pour-khaine"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "don-de-khaine-invoque"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Invoquer le Don sans Test",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "pourChaque",
+                    "qui": "engages",
+                    "aPortee": true,
+                    "faire": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "type": {
+                              "id": "terreur"
+                            },
+                            "indice": 1
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "capacite-de-combat",
+                  "jeteur": "auteur",
+                  "difficulty": "intermediaire",
+                  "requireSL": 4,
+                  "bonusSL": [
+                    {
+                      "when": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mise-a-mort-pour-khaine"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Coup mortel"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "pourChaque",
+                      "qui": "engages",
+                      "aPortee": true,
+                      "faire": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "beginPsych",
+                              "type": {
+                                "id": "terreur"
+                              },
+                              "indice": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "group",
+                        "ref": {
+                          "id": "haut-elfe"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "jauge",
+                              "jauge": {
+                                "id": "yenlui"
+                              },
+                              "delta": {
+                                "sign": -1,
+                                "dice": {
+                                  "n": 0,
+                                  "sides": 10,
+                                  "plus": 2
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "stake": "4 DR : chaque adversaire à portée de l’arme éprouve sur-le-champ la Terreur (1) ; ou 1 point de Chance, sans Test. Un coup mortel ajoute 2 DR.",
+    "maison": "Terreur d’Indice 1 : le livre n’imprime pas d’Indice (TOS 29 l.15). Chaque adversaire fait son Test dès le cri, une seule fois par porteur (LDB 21 l.54). Valeurs maison révisables."
+  },
+  {
+    "id": "danse-funeste-de-khaine",
+    "type": "maneuvers",
+    "label": "Danse funeste de Khaine",
+    "kind": "technique",
+    "activation": "free",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.17-19"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "trait",
+          "ref": {
+            "id": "sang-verse-pour-khaine"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "don-de-khaine-invoque"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Invoquer le Don sans Test",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "unite": "dr",
+                          "skills": [
+                            {
+                              "id": "esquive"
+                            }
+                          ],
+                          "amount": 2,
+                          "jusquALaFinDuProchainTour": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "capacite-de-combat",
+                  "jeteur": "auteur",
+                  "difficulty": "intermediaire",
+                  "requireSL": 1,
+                  "bonusSL": [
+                    {
+                      "when": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mise-a-mort-pour-khaine"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Coup mortel"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "testMod",
+                            "unite": "dr",
+                            "skills": [
+                              {
+                                "id": "esquive"
+                              }
+                            ],
+                            "amount": 2,
+                            "jusquALaFinDuProchainTour": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "group",
+                        "ref": {
+                          "id": "haut-elfe"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "jauge",
+                              "jauge": {
+                                "id": "yenlui"
+                              },
+                              "delta": {
+                                "sign": -1,
+                                "dice": {
+                                  "n": 0,
+                                  "sides": 10,
+                                  "plus": 2
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "stake": "1 DR : +2 DR en Esquive jusqu’à la fin du prochain Tour ; ou 1 point de Chance, sans Test. Un coup mortel ajoute 2 DR.",
+    "maison": "« until their next Turn » : jusqu’à la fin du prochain Tour (TOS 29 l.19).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 75,
+          "note": "SWC 04 l.141-143"
+        },
+        "ouverte": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        },
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "soi",
+            "flow": {
+              "kind": "choix",
+              "invite": "Invoquer le Don",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "don-de-khaine-invoque"
+                          },
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "unite": "dr",
+                          "skills": [
+                            {
+                              "id": "esquive"
+                            }
+                          ],
+                          "amount": 2,
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "stake": "1 point de Chance : +2 DR en Esquive pendant 1 Round."
+      }
+    ]
+  },
+  {
+    "id": "dague-de-khaine",
+    "type": "maneuvers",
+    "label": "Dague de Khaine",
+    "kind": "technique",
+    "activation": "free",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.21-23"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "trait",
+          "ref": {
+            "id": "sang-verse-pour-khaine"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "don-de-khaine-invoque"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Invoquer le Don sans Test",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "addQualities": [
+                            "devastatrice",
+                            "magique",
+                            "precise"
+                          ],
+                          "jusquALaFinDuProchainTour": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "capacite-de-combat",
+                  "jeteur": "auteur",
+                  "difficulty": "intermediaire",
+                  "requireSL": 1,
+                  "bonusSL": [
+                    {
+                      "when": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mise-a-mort-pour-khaine"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Coup mortel"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "augmentWeapon",
+                            "addQualities": [
+                              "devastatrice",
+                              "magique",
+                              "precise"
+                            ],
+                            "jusquALaFinDuProchainTour": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "group",
+                        "ref": {
+                          "id": "haut-elfe"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "jauge",
+                              "jauge": {
+                                "id": "yenlui"
+                              },
+                              "delta": {
+                                "sign": -1,
+                                "dice": {
+                                  "n": 0,
+                                  "sides": 10,
+                                  "plus": 2
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "stake": "1 DR : l’arme gagne Dévastatrice, Magique et Précise jusqu’à la fin du prochain Tour ; ou 1 point de Chance, sans Test. Un coup mortel ajoute 2 DR."
+  },
+  {
+    "id": "tourment-eternel-de-khaine",
+    "type": "maneuvers",
+    "label": "Tourment éternel de Khaine",
+    "kind": "technique",
+    "activation": "free",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.25-27"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "trait",
+          "ref": {
+            "id": "mise-a-mort-pour-khaine"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "don-de-khaine-invoque"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Invoquer le Don sans Test",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "gainResource",
+                          "resource": "fortune",
+                          "amount": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "capacite-de-combat",
+                  "jeteur": "auteur",
+                  "difficulty": "intermediaire",
+                  "requireSL": 3,
+                  "bonusSL": [
+                    {
+                      "when": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mise-a-mort-pour-khaine"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Coup mortel"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "gainResource",
+                            "resource": "fortune",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "group",
+                        "ref": {
+                          "id": "haut-elfe"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "jauge",
+                              "jauge": {
+                                "id": "yenlui"
+                              },
+                              "delta": {
+                                "sign": -1,
+                                "dice": {
+                                  "n": 0,
+                                  "sides": 10,
+                                  "plus": 2
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "stake": "3 DR, après un coup mortel : 1 point de Chance gagné ; ou 1 point de Chance, sans Test. Un coup mortel ajoute 2 DR.",
+    "maison": "Le corps que nul ne relève et l’âme que nul ne joint restent au texte du livre (TOS 29 l.27)."
+  },
+  {
+    "id": "main-de-khaine",
+    "type": "maneuvers",
+    "label": "Main de Khaine",
+    "kind": "technique",
+    "activation": "free",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.29-31"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "trait",
+          "ref": {
+            "id": "sang-verse-pour-khaine"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "don-de-khaine-invoque"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Invoquer le Don sans Test",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "pourChaque",
+                    "qui": {
+                      "auChoix": {
+                        "nombre": 1,
+                        "engages": true
+                      }
+                    },
+                    "faire": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "opposed": {
+                          "attacker": "agilite",
+                          "attackerSkill": {
+                            "id": "representation",
+                            "spec": "danser"
+                          }
+                        }
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "surpris"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "capacite-de-combat",
+                  "jeteur": "auteur",
+                  "difficulty": "intermediaire",
+                  "requireSL": 1,
+                  "bonusSL": [
+                    {
+                      "when": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mise-a-mort-pour-khaine"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Coup mortel"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "pourChaque",
+                      "qui": {
+                        "auChoix": {
+                          "nombre": 1,
+                          "engages": true
+                        }
+                      },
+                      "faire": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "calme"
+                          },
+                          "opposed": {
+                            "attacker": "agilite",
+                            "attackerSkill": {
+                              "id": "representation",
+                              "spec": "danser"
+                            }
+                          }
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "surpris"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "group",
+                        "ref": {
+                          "id": "haut-elfe"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "jauge",
+                              "jauge": {
+                                "id": "yenlui"
+                              },
+                              "delta": {
+                                "sign": -1,
+                                "dice": {
+                                  "n": 0,
+                                  "sides": 10,
+                                  "plus": 2
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "stake": "1 DR : un adversaire Engagé l’emporte en Calme contre Représentation (Danser), ou est Surpris ; ou 1 point de Chance, sans Test. Un coup mortel ajoute 2 DR.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 75,
+          "note": "SWC 04 l.145-147"
+        },
+        "ouverte": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        },
+        "mouvement": "entier",
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "soi",
+            "flow": {
+              "kind": "choix",
+              "invite": "Invoquer le Don",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "don-de-khaine-invoque"
+                          },
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "pourChaque",
+                    "qui": {
+                      "auChoix": {
+                        "nombre": 1,
+                        "enVue": true
+                      }
+                    },
+                    "faire": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "opposed": {
+                          "attacker": "agilite",
+                          "attackerSkill": {
+                            "id": "representation",
+                            "spec": "danser"
+                          }
+                        }
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "surpris"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "stake": "1 point de Chance et tout le Mouvement : un adversaire en vue l’emporte en Calme contre Représentation (Danser), ou est Surpris."
+      }
+    ]
+  },
+  {
+    "id": "lame-cachee-de-khaine",
+    "type": "maneuvers",
+    "label": "Lame cachée de Khaine",
+    "kind": "technique",
+    "activation": "free",
+    "coutEnAvantage": 0,
+    "ciblage": "melee",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.33-35"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "trait",
+          "ref": {
+            "id": "sang-verse-pour-khaine"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "don-de-khaine-invoque"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Invoquer le Don sans Test",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "grantFreeAttack",
+                          "weapon": {
+                            "objet": {
+                              "id": "dague"
+                            }
+                          },
+                          "when": "immediate"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "capacite-de-combat",
+                  "jeteur": "auteur",
+                  "difficulty": "intermediaire",
+                  "requireSL": 2,
+                  "bonusSL": [
+                    {
+                      "when": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mise-a-mort-pour-khaine"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Coup mortel"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "grantFreeAttack",
+                            "weapon": {
+                              "objet": {
+                                "id": "dague"
+                              }
+                            },
+                            "when": "immediate"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "group",
+                        "ref": {
+                          "id": "haut-elfe"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "jauge",
+                              "jauge": {
+                                "id": "yenlui"
+                              },
+                              "delta": {
+                                "sign": -1,
+                                "dice": {
+                                  "n": 0,
+                                  "sides": 10,
+                                  "plus": 2
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "stake": "2 DR : une attaque gratuite à la dague ; ou 1 point de Chance, sans Test. Un coup mortel ajoute 2 DR."
+  },
+  {
+    "id": "dard-de-khaine",
+    "type": "maneuvers",
+    "label": "Dard de Khaine",
+    "kind": "technique",
+    "activation": "free",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.37-39"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "trait",
+          "ref": {
+            "id": "sang-verse-pour-khaine"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "don-de-khaine-invoque"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Invoquer le Don sans Test",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "durationRounds": 6,
+                          "onHitEffects": [
+                            {
+                              "trigger": "onHit",
+                              "on": "victime",
+                              "flow": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "woundsDealt",
+                                  "op": ">",
+                                  "value": 0
+                                },
+                                "alors": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "not",
+                                    "of": {
+                                      "kind": "has",
+                                      "who": "target",
+                                      "what": "immunity",
+                                      "ref": {
+                                        "id": "poison"
+                                      }
+                                    }
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "condition",
+                                          "id": {
+                                            "id": "empoisonne"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "capacite-de-combat",
+                  "jeteur": "auteur",
+                  "difficulty": "intermediaire",
+                  "requireSL": 2,
+                  "bonusSL": [
+                    {
+                      "when": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mise-a-mort-pour-khaine"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Coup mortel"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "augmentWeapon",
+                            "durationRounds": 6,
+                            "onHitEffects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "woundsDealt",
+                                    "op": ">",
+                                    "value": 0
+                                  },
+                                  "alors": {
+                                    "kind": "si",
+                                    "condition": {
+                                      "kind": "not",
+                                      "of": {
+                                        "kind": "has",
+                                        "who": "target",
+                                        "what": "immunity",
+                                        "ref": {
+                                          "id": "poison"
+                                        }
+                                      }
+                                    },
+                                    "alors": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "condition",
+                                            "id": {
+                                              "id": "empoisonne"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "group",
+                        "ref": {
+                          "id": "haut-elfe"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "jauge",
+                              "jauge": {
+                                "id": "yenlui"
+                              },
+                              "delta": {
+                                "sign": -1,
+                                "dice": {
+                                  "n": 0,
+                                  "sides": 10,
+                                  "plus": 2
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "stake": "2 DR : pendant 6 Rounds, chaque Dégât de l’arme pose un État Empoisonné ; ou 1 point de Chance, sans Test. Un coup mortel ajoute 2 DR."
+  },
+  {
+    "id": "toucher-de-khaine",
+    "type": "maneuvers",
+    "label": "Toucher de Khaine",
+    "kind": "technique",
+    "activation": "free",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.41-43"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "trait",
+          "ref": {
+            "id": "sang-verse-pour-khaine"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "don-de-khaine-invoque"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Invoquer le Don sans Test",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "unite": "dr",
+                          "skills": [
+                            {
+                              "id": "corps-a-corps"
+                            }
+                          ],
+                          "amount": 3,
+                          "jusquALaFinDuProchainTour": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "capacite-de-combat",
+                  "jeteur": "auteur",
+                  "difficulty": "intermediaire",
+                  "requireSL": 2,
+                  "bonusSL": [
+                    {
+                      "when": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mise-a-mort-pour-khaine"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Coup mortel"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "testMod",
+                            "unite": "dr",
+                            "skills": [
+                              {
+                                "id": "corps-a-corps"
+                              }
+                            ],
+                            "amount": 3,
+                            "jusquALaFinDuProchainTour": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "has",
+                        "who": "caster",
+                        "what": "group",
+                        "ref": {
+                          "id": "haut-elfe"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "jauge",
+                              "jauge": {
+                                "id": "yenlui"
+                              },
+                              "delta": {
+                                "sign": -1,
+                                "dice": {
+                                  "n": 0,
+                                  "sides": 10,
+                                  "plus": 2
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "stake": "2 DR : +3 DR en Corps à corps jusqu’à la fin du prochain Tour ; ou 1 point de Chance, sans Test. Un coup mortel ajoute 2 DR.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 75,
+          "note": "SWC 04 l.149-151"
+        },
+        "ouverte": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "don-de-khaine-invoque"
+            }
+          }
+        },
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "soi",
+            "flow": {
+              "kind": "choix",
+              "invite": "Invoquer le Don",
+              "cout": {
+                "en": "fortune",
+                "points": 1
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "don-de-khaine-invoque"
+                          },
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "unite": "dr",
+                          "skills": [
+                            {
+                              "id": "corps-a-corps"
+                            }
+                          ],
+                          "amount": 2,
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "group",
+                      "ref": {
+                        "id": "haut-elfe"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "yenlui"
+                            },
+                            "delta": {
+                              "sign": -1,
+                              "dice": {
+                                "n": 0,
+                                "sides": 10,
+                                "plus": 2
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "stake": "1 point de Chance : +2 DR en Corps à corps pendant 1 Round."
+      }
+    ]
   },
   {
     "id": "s-essuyer-les-yeux",

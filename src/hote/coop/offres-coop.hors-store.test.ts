@@ -18,6 +18,7 @@ import { testScene } from '../../scenes/test-fixture';
 import { initialNet, type NetState } from '../../noyau/etat';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';
+import { draineEtapes } from '../../noyau/cascade.testkit';
 
 const NET: NetState = {
   ...initialNet(), mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -55,6 +56,7 @@ function enPause(): ReturnType<typeof table> {
   const t = table();
   t.banc.getState().lancerLaScene(testScene());
   t.banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(t.banc.getState);
   return t;
 }
 

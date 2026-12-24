@@ -122,12 +122,12 @@ export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return [...new Set([...connus, ...offerts])];
 }
 
-/** Les sorts que les effets et les passifs `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît et la
+/** Les sorts que les effets et les passifs `sortOuvert` de `c`, les siens et ceux qu'on lui projette, lui ouvrent, avec leur modificateur s'il les connaît et la
  *  divinité sous laquelle il les prie. Lustria 86 l.82 ; Salzenmund 59 l.95 ; #6733 */
 export function sortsOuverts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): NonNullable<ActiveEffect['sortOuvert']>[] {
   return [
     ...effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : [])),
-    ...opsDuPorteur(c, 'sortOuvert', cat).flatMap((o) => (o.spell ? [{ spell: o.spell.id, ...(o.mod === undefined ? {} : { mod: o.mod }), ...(o.dieu ? { dieu: o.dieu.id } : {}) }] : [])),
+    ...[...opsDuPorteur(c, 'sortOuvert', cat), ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'sortOuvert' ? [op] : []))].flatMap((o) => (o.spell ? [{ spell: o.spell.id, ...(o.mod === undefined ? {} : { mod: o.mod }), ...(o.dieu ? { dieu: o.dieu.id } : {}) }] : [])),
   ];
 }
 

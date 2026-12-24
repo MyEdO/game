@@ -14,6 +14,7 @@ import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
+import { draineEtapes } from './cascade.testkit';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { joursParSemaine } from '../engine/clock';
@@ -61,7 +62,7 @@ const REUSSITE = 5;
 describe('bête négligée (AA 09 l.15)', () => {
   it.each([1, 3])('sleepParty sur %i nuit(s), groupe sans soigneur : un Échec par jour, un Exténué par Échec sur la possession', (nuits) => {
     const b = banc([heros('h1')], [bete('mule', 'h1')]);
-    lesDesA(5, ECHEC, () => sleepParty(b.getState, b.setState as never, nuits, { fedDaily: 'offert' }));
+    lesDesA(5, ECHEC, () => { sleepParty(b.getState, b.setState as never, nuits, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(extenue(b, 'mule')).toBe(nuits);
     expect(possession(b, 'mule').corps?.hunger?.days).toBe(nuits);
   });
@@ -77,7 +78,7 @@ describe('bête négligée (AA 09 l.15)', () => {
 
   it('sleepParty, la bête réussit : aucun Exténué', () => {
     const b = banc([heros('h1')], [bete('mule', 'h1')]);
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    lesDesA(5, REUSSITE, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(extenue(b, 'mule')).toBe(0);
   });
 
@@ -103,11 +104,11 @@ describe('bête négligée (AA 09 l.15)', () => {
 
   it('négligée la nuit 1, soignée la nuit 2 : la seconde nuit récupère normalement', () => {
     const b = banc([heros('h1')], [bete('mule', 'h1', { blessures: 3 })]);
-    lesDesA(5, ECHEC, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    lesDesA(5, ECHEC, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(extenue(b, 'mule'), 'prémisse : négligée et en Échec').toBe(1);
     expect(possession(b, 'mule').blessures, 'prémisse : la nuit privée ne soigne pas').toBe(3);
     b.setState({ party: [heros('h1', true)] });
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    lesDesA(5, REUSSITE, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(extenue(b, 'mule')).toBe(0);
     expect(possession(b, 'mule').corps?.hunger).toBeUndefined();
     expect(possession(b, 'mule').blessures ?? Infinity).toBeGreaterThan(3);
@@ -159,7 +160,7 @@ describe('la pitance du demigriffon (AA 09 l.167)', () => {
   }
   const solde = (b: Banc, id = 'h1') => toBrass(bourseOf(b.getState().party.find((h) => h.id === id)!));
   const dormir = (b: Banc, nuits: number, fedDaily: 'offert' | 'paye' = 'offert') =>
-    lesDesA(5, ECHEC, () => sleepParty(b.getState, b.setState as never, nuits, { fedDaily }));
+    lesDesA(5, ECHEC, () => { sleepParty(b.getState, b.setState as never, nuits, { fedDaily }); draineEtapes(b.getState); });
 
   it.each(['demigriffon-adulte', 'demigriffon'])('%s : 2 CO par semaine, prélevées une fois, et le soigneur le nourrit', (id) => {
     const b = auBanc(3 * SEMAINE, [demigriffon('griffe', 'h1', id)]);
@@ -185,7 +186,7 @@ describe('la pitance du demigriffon (AA 09 l.167)', () => {
     expect(extenue(b, 'griffe')).toBe(2);
     expect(possession(b, 'griffe').corps?.hunger?.days).toBe(2);
     creditBourse(b.getState, b.setState as never, 'h1', fromBrass(1));
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    lesDesA(5, REUSSITE, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(solde(b)).toBe(0);
     expect(possession(b, 'griffe').corps?.hunger).toBeUndefined();
   });

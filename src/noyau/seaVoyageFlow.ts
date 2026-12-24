@@ -32,7 +32,6 @@
 import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
-import { battleRng } from './battleRng';
 import { avecLesTemps } from './maladiesALaPorte';
 import { activitiesFor } from '../engine/activities';
 import { chargeDuNavireDeCampagne, faitsDeCargaison, nomDuNavire } from './carriers';
@@ -134,7 +133,7 @@ import { estUnAeronef } from '../engine/airNavigation';
 import { formatDice, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute } from '../engine/tests';
+import { evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -2281,44 +2280,60 @@ function issueDeCrise(step: CascadeStep): { success: boolean; sl: number; isDoub
   return { success: step.result?.success ?? false, sl: step.result?.sl ?? capToSuccesMinime(UNDERCREW_DR), isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) };
 }
 
-/**
- * Cœur d'UNE manche de CRISE (Poursuite ch.13 l.354-370 / Tourbillon ch.13 l.514-528) : dispatche sur
- * `sea.crisis.kind`, applique l'issue et journalise (recap). `issue` = l'issue de la manche, son DR net de l'équipage
- * (`issueDeCrise`). Peut ouvrir l'abordage (Poursuite « caught », `startChaseBoarding` →
- * `interrupted`) : appelée par les seuls appliers `poursuite`/`tourbillon`, sous le pilote du jour.
- */
-function resolveSeaCrisisRound(get: Get, set: Set, issue: { success: boolean; sl: number; isDouble: boolean }): EntreeDuJournal[] {
-  const plan = get().travelPlan;
-  const sea = plan?.sea;
-  if (!sea?.crisis) return [];
-  const rng = battleRng();
-  if (sea.crisis.kind === 'poursuite') {
-    const cat = get().catalogue;
-    const c = sea.crisis;
-    const eff = effectiveSeaM(get);
-    const myM = eff.m ?? 1;
-    const foe = rollTest({ porteur: null, teste: { skill: c.foeTest } }, c.foeSkill, 'intermediaire', rng);
-    const avance = eff.propulsion.avarie.bloque ? 0 : pursuitDistanceGain(myM, issue.sl + pursuitLowMPenalty(myM, cat), cat);
-    const gain = avance - pursuitDistanceGain(c.foeM, foe.sl + pursuitLowMPenalty(c.foeM, cat), cat);
-    const distance = c.distance + gain;
-    const j: EntreeDuJournal[] = [entreeDeCompte({ flux: 'poursuite', quoi: 'manche', enMer: true, ecart: gain })];
-    const outcome = pursuitOutcome(distance, c.escapeAt);
-    if (outcome === 'escaped') {
-      patchSea(get, set, { crisis: undefined, boarding: undefined });
-      // MDG 13 l.362
-      j.push(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'escaped' }));
-    } else if (outcome === 'caught') {
-      patchSea(get, set, { crisis: undefined });
-      // MDG 13 l.420
-      j.push(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'caught' }));
-      startChaseBoarding(get, set);
-    } else {
-      patchSea(get, set, { crisis: { ...c, distance } });
-    }
-    noteSeaLine(get, set, j);
-    return j;
+/** L'étape du Test de Navigation du navire hostile d'une course-poursuite. MDG 13 l.376 */
+const VOILE_ADVERSE = 'mer-voile-du-poursuivant';
+
+/** Le Test de Navigation du navire hostile d'une manche de Poursuite, après celui de l'équipage au DR `drDeLEquipage`.
+ *  MDG 13 l.376 */
+function voileDuPoursuivantDeLaManche(get: Get, drDeLEquipage: number): BuiltCascadeStep | undefined {
+  const crise = get().travelPlan?.sea?.crisis;
+  if (crise?.kind !== 'poursuite') return undefined;
+  const cat = get().catalogue;
+  const test: TestDesigne = { skill: crise.foeTest };
+  return monoStep({
+    id: idDansLaSequence(get, VOILE_ADVERSE), kind: VOILE_ADVERSE, monde: dataLabel(crise.label), icon: 'voyage/navire-a-voile',
+    label: composeRollLabel(undefined, crise.label, test, cat), difficulty: 'intermediaire',
+    ligne: { valeur: crise.foeSkill, test },
+    stake: stakeRef('voyage', VOILE_ADVERSE, undefined, cat),
+    meta: { drDeLEquipage },
+  }, cat);
+}
+
+/** Une manche de POURSUITE (MDG 13 l.354-370) : le DR net de l'équipage et celui du navire hostile actualisent la
+ *  Distance. Peut ouvrir l'abordage (« caught », `startChaseBoarding` → `interrupted`), sous le pilote du jour. */
+function jouerLaMancheDePoursuite(get: Get, set: Set, dr: { equipage: number; poursuivant: number }): EntreeDuJournal[] {
+  const c = get().travelPlan?.sea?.crisis;
+  if (c?.kind !== 'poursuite') return [];
+  const cat = get().catalogue;
+  const eff = effectiveSeaM(get);
+  const myM = eff.m ?? 1;
+  const avance = eff.propulsion.avarie.bloque ? 0 : pursuitDistanceGain(myM, dr.equipage + pursuitLowMPenalty(myM, cat), cat);
+  const gain = avance - pursuitDistanceGain(c.foeM, dr.poursuivant + pursuitLowMPenalty(c.foeM, cat), cat);
+  const distance = c.distance + gain;
+  const j: EntreeDuJournal[] = [entreeDeCompte({ flux: 'poursuite', quoi: 'manche', enMer: true, ecart: gain })];
+  const outcome = pursuitOutcome(distance, c.escapeAt);
+  if (outcome === 'escaped') {
+    patchSea(get, set, { crisis: undefined, boarding: undefined });
+    // MDG 13 l.362
+    j.push(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'escaped' }));
+  } else if (outcome === 'caught') {
+    patchSea(get, set, { crisis: undefined });
+    // MDG 13 l.420
+    j.push(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'caught' }));
+    startChaseBoarding(get, set);
+  } else {
+    patchSea(get, set, { crisis: { ...c, distance } });
   }
-  const c = sea.crisis;
+  noteSeaLine(get, set, j);
+  return j;
+}
+
+/** Une manche de TOURBILLON (MDG 13 l.514-528) à l'issue `issue` (`issueDeCrise`) : la coque encaisse, l'évasion
+ *  progresse. */
+function jouerLaMancheDeTourbillon(get: Get, set: Set, issue: { success: boolean; sl: number; isDouble: boolean }): EntreeDuJournal[] {
+  const plan = get().travelPlan;
+  const c = plan?.sea?.crisis;
+  if (c?.kind !== 'tourbillon') return [];
   const w = findWhirlpool(c.whirlpoolId, get().catalogue)!;
   // LDB 12 l.174 ; MDG 13 l.528, l.533-537 ; CRB 076 l.113 ; #6162 (maison)
   const { total, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR, isDouble: issue.isDouble }, c.need, getTestPolicy(get().catalogue));
@@ -3437,7 +3452,7 @@ export const GENRES_D_ETAPE = [
   TEST_DE_REPARATION_FLUVIALE, DEGATS_DE_REPARATION_FLUVIALE, DUREE_DE_REPARATION_FLUVIALE,
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', PANNE_DE_VAPEUR, DUREE_DE_LA_PANNE, REDEMARRAGE, 'mer-fuite-de-vapeur', 'mer-fuite-de-vapeur-degats', 'mer-survitesse',
   'mer-salissures', REPARATION_AU_PORT, BLESSURES_REPAREES_AU_PORT, DUREE_DE_LA_REPARATION_AU_PORT, 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', 'equipage-phare', 'equipage-embuscade',
-  'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', 'equipage-tourbillon', 'equipage-extermination',
+  'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', VOILE_ADVERSE, 'equipage-tourbillon', 'equipage-extermination',
   'mer-degagement', 'mer-degagement-debris', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
   'merPiratesTribut', 'merPiratesMarin', 'merDesertion',
 ] as const;
@@ -3881,10 +3896,15 @@ export const TABLES = {
       const insert = buildPostProgressionSteps(get);
       return insert.length ? { insert } : undefined;
     },
-    /** Manche de Poursuite (ch.13 l.354-370) — issue partagée avec la poursuite terrestre (`engine/pursuit`). */
-    'equipage-poursuite': (get, set, step) => ({ applique: resolveSeaCrisisRound(get, set, issueDeCrise(step)) }),
+    /** Manche de Poursuite (ch.13 l.354-370) : l'équipage, puis le navire hostile. */
+    'equipage-poursuite': (get, _set, step) => {
+      const voile = voileDuPoursuivantDeLaManche(get, issueDeCrise(step).sl);
+      return voile && { insert: [voile] };
+    },
+    [VOILE_ADVERSE]: (get, set, step) => (step.result
+      ? { applique: jouerLaMancheDePoursuite(get, set, { equipage: Number(step.meta?.drDeLEquipage), poursuivant: step.result.sl }) } : undefined),
     /** Manche d'Évasion du Tourbillon (ch.13 l.514-528) : chaque manche coûte des Dégâts de collision. */
-    'equipage-tourbillon': (get, set, step) => ({ applique: resolveSeaCrisisRound(get, set, issueDeCrise(step)) }),
+    'equipage-tourbillon': (get, set, step) => ({ applique: jouerLaMancheDeTourbillon(get, set, issueDeCrise(step)) }),
     /** Extermination des nuisibles : MDG 14 l.98-104 ; MDG 15 l.145, l.149 */
     'equipage-extermination': (get, set, step) => {
       if (!step.result) return;

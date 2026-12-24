@@ -10,7 +10,8 @@ import { buildNightCascade, deferredUpkeepSteps, type PendingRest } from './rest
 import { runDailyUpkeep, type DeferredUpkeepTest } from './upkeep';
 import { dayIndex } from '../engine/clock';
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
-import { inexplique, soutienDe, jetDe } from './cascade.testkit';
+import { draineEtapes, inexplique, soutienDe, jetDe } from './cascade.testkit';
+import { startCascade } from './cascade';
 import { skillBaseValue, testValue } from '../engine/skills';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
@@ -134,7 +135,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     fresh([affame]);
     set({ lastUpkeepDay: -1 } as never);
     const deferred: DeferredUpkeepTest[] = [];
-    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {}, onCamp: () => {} });
     const faim = deferred.find((t) => t.kind === 'faim');
     expect(faim, 'un jour sans ration diffère bien le Test de Faim').toBeTruthy();
 
@@ -178,7 +179,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     set({ lastUpkeepDay: dayIndex(get().gameTime) - 1 });
     const deferred: DeferredUpkeepTest[] = [];
     banc.recomposer(catalogueDuBanc({ 'penurie-d-eau': true }));
-    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {}, onCamp: () => {} });
 
     const kinds = deferred.map((t) => t.kind).sort();
     expect(kinds, 'la journée doit bien produire les 4 familles visées').toEqual(['convalescence-fracture', 'dessoulage', 'faim', 'soif']);
@@ -207,7 +208,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     fresh([ivre]);
     set({ lastUpkeepDay: -1 } as never);
     const deferred: DeferredUpkeepTest[] = [];
-    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {}, onCamp: () => {} });
     const desso = deferred.find((t) => t.kind === 'dessoulage')!;
     const st = deferredUpkeepSteps(get(), [desso])[0];
     // RAW verbatim (LDB 09 l.485) : « effectuez un Test de Résistance à l'alcool Intermédiaire (+0) ».
@@ -220,8 +221,8 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
 
 /**
  * VOLET A (#1153) — les 5 étapes de nuit de `restFlow` montent leur ligne par `rollStep` : la base est la valeur nue,
- * la Difficulté et les pénalités restent des lignes que le cliquet lexical et `inexplique` voient ; l'abri de fortune
- * garde le Soutien du testeur hors de la base.
+ * la Difficulté et les pénalités restent des lignes que le cliquet lexical et `inexplique` voient ; le Test du
+ * camp se fait sans Soutien.
  */
 describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 volet A)', () => {
   const restPending = (party: Combatant[], lodging: string): PendingRest => ({
@@ -266,7 +267,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     expect(inexplique(st)).toBe(0);
   });
 
-  it('Abri de fortune : le Soutien FONDU (LDB 12) ressort en ligne nommée, la cible ne bouge pas', () => {
+  it('Camp : la cible porte la seule valeur du meilleur campeur, sans Soutien, à la Difficulté de la pluie ou de la neige (LDB 09 l.554 ; LDB 12 l.189)', () => {
     const meneur = campeur({
       id: 'men', label: 'Meneur',
       skills: [{ id: 'survie-en-exterieur', advances: 30, characteristic: 'agilite' },
@@ -279,14 +280,13 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     fresh([meneur, aide]);
     set({ scene: { ...scene, weather: { id: 'neige' } } } as never);
     const { steps } = buildNightCascade(get, set, restPending([meneur, aide], 'dehors'), { fedDaily: 'offert' });
-    const st = jetDe(steps.find((s) => s.kind === 'abri-de-fortune')!);
+    const st = jetDe(steps.find((s) => s.kind === 'campement')!);
 
-    const assiste = testeurDOffice({ membres: get().party }, { skill: { id: 'survie-en-exterieur' } }, 'sansSiege')!;
-    expect(assiste.support.bonus, 'l’aide doit réellement soutenir — sinon le test ne prouve rien').toBeGreaterThan(0);
-    // CIBLE : la valeur de l'aidé, Soutien compris, plus la Difficulté.
-    expect(st.target).toBe(clampTarget(cibleDuTest(assiste.value + modificateurDeDifficulte('intermediaire', '4e'))).target);
-    expect(soutienDe(st), 'le Soutien a SA ligne, distincte de la base').toBe(assiste.support.bonus);
-    expect(st.base, 'Niveau de Compétence NU du meneur').toBe(skillBaseValue(assiste.actor, { skill: { id: 'survie-en-exterieur' } }));
+    const survie = { skill: { id: 'survie-en-exterieur' } };
+    expect(testeurDOffice({ membres: get().party }, survie, 'sansSiege')!.support.bonus, 'l’aide pourrait soutenir — sinon le test ne prouve rien').toBeGreaterThan(0);
+    expect(st.target).toBe(clampTarget(cibleDuTest(testValue(meneur, survie) + modificateurDeDifficulte('intermediaire', '4e'))).target);
+    expect(soutienDe(st)).toBe(0);
+    expect(st.base, 'Niveau de Compétence NU du meneur').toBe(skillBaseValue(meneur, survie));
     expect(inexplique(st)).toBe(0);
   });
 
@@ -298,7 +298,8 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     fresh([transi]);
     set({ scene: { ...scene, weather: { id: 'blizzard' } } } as never);
     const { steps } = buildNightCascade(get, set, restPending([transi], 'dehors'), { fedDaily: 'offert' });
-    const expo = steps.filter((s) => s.kind === 'exposition-nocturne');
+    startCascade(get, set, { title: 'Nuit', purpose: 'night', steps });
+    const expo = draineEtapes(get, 60, () => 1).filter((s) => s.kind === 'exposition-nocturne');
     expect(expo.length, 'une nuit extrême SOUS TENTE garde le rythme difficile').toBeGreaterThan(0);
     const st = jetDe(expo[0]);
     const pen = Number(rule('exposition-sans-manteau'));

@@ -411,8 +411,9 @@ export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalog
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
     const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
-    if (advances < 20 || known < 8) {
-      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known } };
+    const seuils = entreeDe('careers', hero.career, cat)?.seuilsDesDomaines ?? entreeDe('species', hero.species, cat)?.seuilsDesDomaines;
+    if (seuils && (advances < seuils.augmentations || known < seuils.sorts)) {
+      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known, seuils } };
     }
   }
   return { ok: true };
