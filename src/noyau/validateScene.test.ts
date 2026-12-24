@@ -73,7 +73,7 @@ const CAT = catalogueDeTest({
   ],
   'vehicles.json': [{
     id: 'diligence', type: 'vehicles', label: 'Diligence de test', icon: 'voyage/diligence', source,
-    hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', propulsion: 'terrestre', footprint: 2 },
+    hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', footprint: 2 }, voies: [{ voie: { id: 'terrestre' } }],
   }],
   'apparences.json': [
     { id: 'epee', type: 'apparences', label: 'Épée' },

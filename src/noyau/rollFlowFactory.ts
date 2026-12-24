@@ -633,11 +633,11 @@ export function opReroll<P extends PendingBase>(
   depenserLaChance(actor, get, set, (depense) => commit(patch, { rerolled: true, touch: true, depense }));
 }
 
-/** Un Point de Chance de `actor` dépensé par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; son
- *  fait se journalise sur le canal du moment. LDB 17 l.23-24 */
-function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depense: () => void) => void): void {
+/** `points` de Chance de `actor` dépensés par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; leur
+ *  fait se journalise sur le canal du moment. LDB 17 l.23-25 */
+export function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depense: () => void) => void, points = 1): void {
   let fait: FaitDeReserve | null = null;
-  commettre(() => { fait = varierLaReserve(actor, 'fortune', -1); });
+  commettre(() => { fait = varierLaReserve(actor, 'fortune', -points); });
   if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
   corrompreParLaChance(get, set, actor, fait);
 }

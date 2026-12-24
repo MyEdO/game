@@ -99,6 +99,7 @@ function sitesDeFlow(flow: Flow<unknown>, chemin: Chemin, ou: Ou, out: Sortie): 
       case 'test': return sitesDeTest(noeud.test, [...ici, 'test'], ou, out);
       case 'sequence':
       case 'choix':
+      case 'pourChaque':
         return;
       default:
         noeud satisfies never;

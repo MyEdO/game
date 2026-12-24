@@ -192,7 +192,7 @@ function rendu() {
       try { parsed = JSON.parse(readFileSync(f, 'utf8')) } catch { continue }
       walkJson(parsed, null, f, 0)
     }
-    // Données MANUSCRITES déclarées dans le code (criticals, shipCriticals, defs/…) : pas d'`id` remontable
+    // Données MANUSCRITES déclarées dans le code (criticals, defs/…) : pas d'`id` remontable
     // sans typage — le fichier suffit à prouver l'usage.
     for (const f of fichiersSources(DATA_ROOT, EXTENSIONS_DE_SCRIPT).filter((f) => f !== MECA_SRC)) {
       const text = readFileSync(f, 'utf8')

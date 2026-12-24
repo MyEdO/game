@@ -41,7 +41,7 @@ import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './t
 import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
-import { traitsConferes, varierLaReserve } from './talentEffects';
+import { traitsPortes, varierLaReserve } from './talentEffects';
 import { opsDuPorteur, passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
@@ -555,11 +555,11 @@ export function cibleEnVue(porteur: Combatant, affliction: PsychAffliction, sour
   return { present: membres.length > 0, hostile: membres.some((s) => hostile(s, porteur, cat)) };
 }
 
-/** Le combattant peut-il entrer en Frénésie : Trait posé ou conféré par un Talent, ou Trait psy effectif ; jamais
+/** Le combattant peut-il entrer en Frénésie : Trait porté (`traitsPortes`), ou Trait psy effectif ; jamais
  *  sous un effet de suppression des Traits psy. LDB 21 l.31 ; LDB 10 l.506 ; LDB 43 l.70 */
 export function isFrenzyCapable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (psySuspendue(c)) return false;
-  return traitCapability([...(c.traits ?? []), ...traitsConferes(c, cat)], 'frenzyCapable', cat)
+  return traitCapability(traitsPortes(c, cat), 'frenzyCapable', cat)
     || effectivePsychTraits(c, cat).some((p) => p.type === PSY.frenesie);
 }
 
@@ -639,11 +639,11 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
   traits.filter((p) => !deja.some((q) => q.cible && p.cible && identiteDeCiblage(q.type, q.cible) === identiteDeCiblage(p.type, p.cible)));
 
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
- *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsConferes`), que masque un effet
+ *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`), que masque un effet
  *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
  *  (`psychologieOfferte`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
-  const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsConferes(c, cat), cat).psychTraits ?? [])];
+  const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
   const devenus = opsDuPorteur(c, 'psychDevient', cat);
   const joue = (p: PsychTrait): PsychTrait => {

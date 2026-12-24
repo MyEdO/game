@@ -26,7 +26,7 @@ import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references
 const COMPETENCE = IDS_PAR_ESPACE['skills.json'][0];
 const TALENT = IDS_PAR_ESPACE['talents.json'][0];
 const TRAIT = IDS_PAR_ESPACE['traits.json'][0];
-const POSTE = IDS_PAR_ESPACE['ship-stations.json'][0];
+const POSTE = IDS_PAR_ESPACE['stations.json'][0];
 
 type Flux = { skill?: string; steps?: Flux[] };
 const flux: z.ZodType<Flux> = z.lazy(() => z.strictObject({ skill: idDe('skill').optional(), steps: z.array(flux).optional() }));
@@ -72,14 +72,14 @@ describe('reperesDuParse — le path de DONNÉE de chaque référence validée p
   });
 
   it('CLÉ DE RECORD : la référence portée par une clé est rendue `parCle`', () => {
-    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(z.record(idDe('shipStation'), z.number()), { [POSTE]: 3 }))).toEqual([{ path: [POSTE], type: 'shipStation', parCle: true }]);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(z.record(idDe('station'), z.number()), { [POSTE]: 3 }))).toEqual([{ path: [POSTE], type: 'station', parCle: true }]);
   });
 
   it('`recordDIds` : la clé est rendue `parCle`, la référence de sa valeur à son path', () => {
-    const s = recordDIds('shipStation', z.strictObject({ s: idDe('skill') }));
+    const s = recordDIds('station', z.strictObject({ s: idDe('skill') }));
     expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(s, { [POSTE]: { s: COMPETENCE } }))).toEqual([
       { path: [POSTE, 's'], type: 'skill', parCle: false },
-      { path: [POSTE], type: 'shipStation', parCle: true },
+      { path: [POSTE], type: 'station', parCle: true },
     ]);
     expect(parserSousCatalogue(s, { [POSTE]: { s: COMPETENCE } }, catalogueDuProcessus()).success, 'hors mesure, le record valide sans issue').toBe(true);
   });
@@ -271,14 +271,14 @@ describe('GARDE DU MASQUAGE — aucun nœud ne perd au parse de mesure une réf�
   });
 
   it('D — record dont la clé ET la valeur portent une référence : la valeur n’est plus parsée', () => {
-    const s = z.record(idDe('shipStation'), z.strictObject({ s: idDe('skill') }));
+    const s = z.record(idDe('station'), z.strictObject({ s: idDe('skill') }));
     expect(masquagesDuTemoin(s, { [POSTE]: { s: COMPETENCE } })).toEqual([
       `témoin SAUT : témoin{}.s « ${COMPETENCE} » validée 1× au parse normal, 0× au parse de mesure`,
     ]);
   });
 
   it('D′ — `recordDIds` : la clé ET la valeur sont mesurées', () => {
-    const s = recordDIds('shipStation', z.strictObject({ s: idDe('skill') }));
+    const s = recordDIds('station', z.strictObject({ s: idDe('skill') }));
     expect(masquagesDuTemoin(s, { [POSTE]: { s: COMPETENCE } })).toEqual([]);
   });
 

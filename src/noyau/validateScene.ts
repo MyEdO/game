@@ -1,3 +1,4 @@
+import { estVoieTerrestre, procedureDeLaVoie } from '../engine/coque';
 import {
   dansLaZoneJouable,
   heightAt,
@@ -8,6 +9,7 @@ import {
   startOf,
   type Scene,
 } from './monde/scene';
+import { vehiculeDeBord } from './monde/shipPostes';
 import { groupePosable } from './monde/exploreNav';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { aUnRoleEnJeu } from './monde/usable';
@@ -327,11 +329,11 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         if (!target) addWm(r.id, `Route « ${r.id} » → scène d'embuscade inexistante « ${amb.scene.id} »`);
         else if (!rencontre)
           addWm(r.id, `Route « ${r.id} » → rencontre d'embuscade inexistante « ${amb.encounter} » dans « ${amb.scene.id} »`);
-        else if (r.sea && placeDeLAdversaire(target, rencontre))
+        else if (procedureDeLaVoie(r.voie?.id, cat) === 'mer' && placeDeLAdversaire(target, rencontre))
           addWm(r.id, `Route « ${r.id} » → la rencontre d'embuscade « ${amb.encounter} » attend un adversaire, que la mer ne tire pas : nomme ses participants`);
         else if (dangers && !dangers.candidats.length && placeDeLAdversaire(target, rencontre))
           addWm(r.id, `Route « ${r.id} » → aucun agresseur de ses milieux ne tient sous la valeur des rencontres de sa région (${dangers.valeur}) : l'embuscade « ${amb.encounter} » serait vide`);
-      } else if (dangers && !r.sea && !r.river && peutTomberDansUneEmbuscade(worldMap, r, cat))
+      } else if (dangers && estVoieTerrestre(r.voie?.id, cat) && peutTomberDansUneEmbuscade(worldMap, r, cat))
         addWm(r.id, `Route « ${r.id} » → sa région dit la valeur de ses rencontres et ses tables peuvent tendre une embuscade, mais la route n'en déclare aucune : pose-lui sa scène d'embuscade`);
     }
     // DÉPART DU GROUPE d'une scène-DESTINATION. Le runtime replie toujours (`noyau/entreeEnScene.ts` : `lancerLaScene`
@@ -647,6 +649,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
           if (terme) add('warn', 'dialogue', d.id, avisLibelleRecopie(d.id, c.label, terme));
         }
     const entById = new Map(s.entities.map((e) => [e.id, e] as const));
+    const corpsABord = s.entities.map((e) => ({ id: e.id, crewIds: e.crewIds, station: e.station?.id, creatureId: e.vehicule?.id, upgrades: e.upgrades }));
     for (const e of s.encounters) {
       // onVictory est APPLIQUÉ À PLAT à la victoire (finishVictory → flattenFlow), pour préserver la
       // déférence transition/dialogue → « Continuer ». flattenFlow lève sur un nœud interactif → on
@@ -659,7 +662,8 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         // EMPREINTE du combattant (`noyau/monde/footprint`, la même géométrie qu'au spawn) : une Grande 2×2 posée
         // au ras d'un mur déborde sur des cases qui ne l'accueillent pas — le placement se corrige à
         // l'authoring, pas au jeu. L'ancre seule ne suffit donc pas à juger la pose. Le sol se juge sans le corps du
-        // membre (`aUnCorpsSolide`) : une entité ne barre pas ses propres cases.
+        // membre (`aUnCorpsSolide`) : une entité ne barre pas ses propres cases, ni le véhicule sans ponts où elle tient
+        // une station (`vehiculeDeBord`).
         const n = coteDeLEmpreinte(membre, cat);
         const z = membre.z ?? 0;
         const tuiles = footprintTiles(membre.pos, n);
@@ -667,7 +671,8 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         const dehors = tuiles.filter((t) => !within(t.x, t.y));
         if (dehors.length)
           add('warn', 'entity', membre.id, `${nom} : empreinte ${n}×${n} débordant hors de la carte — ${dehors.map((t) => `(${t.x},${t.y})`).join(' ')}.`);
-        const sansLui = { ...vue, entities: vue.entities.filter((x) => x.id !== membre.id) };
+        const bord = vehiculeDeBord(corpsABord, { id: membre.id, station: membre.station?.id }, cat);
+        const sansLui = { ...vue, entities: vue.entities.filter((x) => x.id !== membre.id && x.id !== bord?.id) };
         const barrees = echelleDuPas ? tuiles.filter((t) => within(t.x, t.y) && !solPraticable(sansLui, t.x, t.y, z, undefined, cat)) : [];
         if (barrees.length)
           add('warn', 'entity', membre.id, `${nom} : empreinte ${n}×${n} posée sur ${barrees.length} case(s) non marchable(s) (mur, eau ou décor) — ${barrees.map((t) => `(${t.x},${t.y})`).join(' ')} à l'étage ${z}.`);

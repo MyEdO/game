@@ -11543,7 +11543,7 @@
                 },
                 "difficulty": "tresDifficile",
                 "noSupport": true,
-                "testePar": "caster"
+                "jeteur": "auteur"
               },
               "reussite": {
                 "kind": "effet",
