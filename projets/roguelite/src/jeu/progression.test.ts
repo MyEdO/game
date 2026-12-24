@@ -127,13 +127,13 @@ describe('progression : plan conseillé', () => {
     expect(achatsMetier).toHaveLength(1);
     const premier = achatsMetier[0];
     if (premier?.genre !== 'competence') throw new Error('Le plan doit acheter un Métier.');
-    const apres = jouerLesAchatsAuNoyau(c, [premier]);
+    const apres = jouerLesAchatsAuNoyau(c, [premier], '4e');
     expect(apres.refus).toBeNull();
     expect(apres.couts).toEqual([premier.cout]);
     expect(metiers(apres.heros)).toEqual([{ spec: premier.ref.spec, points: 10 }]);
     expect(competencesTenues(apres.heros)).toBe(7);
 
-    const joue = verifierLePrixDuPlan(c, plan);
+    const joue = verifierLePrixDuPlan(c, plan, '4e');
     expect(joue.careerLevel).toBe(3);
     expect(competencesTenues({ ...joue, careerLevel: 2 })).toBe(8);
   });

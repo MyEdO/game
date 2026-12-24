@@ -1116,7 +1116,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'maladresseIgnoree': return t('codex.op.maladresseIgnoree') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'premierCoupAmorti': return t('codex.op.premierCoupAmorti') + pendant(o, cat);
     case 'penalitesDeStatutIgnorees': return t('codex.op.penalitesDeStatutIgnorees') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
-    case 'competenceDeBase': return t('codex.op.competenceDeBase', { competence: refLabel('skills', o.skill, undefined, cat) }) + (o.augmentations ? t('codex.op.competenceDeBase.bonus', { n: o.augmentations }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'competenceDeBase': return t('codex.op.competenceDeBase', { competence: refLabel('skills', o.skill, undefined, cat) }) + (o.contexte ? t('codex.op.competenceDeBase.usage', { contexte: libelleDeValeur(contexteDeTestSchema, o.contexte) }) : '') + (o.desSortsAppris ? t('codex.op.competenceDeBase.sorts') : '') + (o.augmentations ? t('codex.op.competenceDeBase.bonus', { n: o.augmentations }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'sortOuvert': return t('codex.op.sortOuvert', { sort: o.spell ? refLabel('spells', o.spell, undefined, cat) : t('codex.op.sortOuvert.benediction') })
       + (o.mod ? t('codex.op.sortOuvert.connu', { mod: avecSigne(o.mod) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'piecesMaintenues': return t('codex.op.piecesMaintenues', { n: o.enc });

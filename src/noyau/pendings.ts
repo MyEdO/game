@@ -1164,6 +1164,8 @@ export interface PendingMiscastStep {
   sansRemplacement?: readonly string[];
   /** Le jet le plus haut que le composant du lancement réduit, le jet gardé sur la table suivante. CRB 072 l.81 */
   composantJusqua?: number;
+  /** La réduction du résultat est tranchée, ou sans prise sur ce jet : une relance, ou une majeure dégradée. CRB 021 l.342 */
+  reductionTranchee?: true;
   /** CIBLES de l'incantation qui a déclenché le tirage : elles reçoivent les `targetOps` de la ligne
    *  (« vos cibles », LDB 40 l.64). Absent : tirage sans incantation ciblée. */
   targetIds?: string[];
@@ -1359,6 +1361,8 @@ export interface PendingCast {
   /** Le Soutien du lanceur, de ceux qui l'assistent (`assiste`), que règle `participants` avant le jet. ADE3 71 l.11 ;
    *  LDB 12 l.189-198 */
   soutien?: SupportDetail;
+  /** Incantation en Action gratuite, contre 1 Momentum. CRB 021 l.728 */
+  libre?: true;
   /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
   /** Incantation forcée par Résilience (LDB 17 l.68) → le joueur peut CHOISIR la valeur du dé. */
@@ -1592,6 +1596,8 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
    *  Test de la Caractéristique `characteristic`. LDB 12 l.42 */
   skill?: RefDesignee;
   characteristic?: CharKey;
+  /** Le contexte du Test. CRB 021 l.688 */
+  contexte?: ContexteDeTest;
   drCible: number; // DR CUMULÉ à atteindre (LDB 12 : « une valeur cible »)
   total: number; // DR cumulé courant (dépend des Rounds précédents → c'est ce qui rend le flux SÉQUENTIEL)
   rounds: ExtendedTestRound[];

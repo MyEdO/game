@@ -392,11 +392,13 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|intrigue|contact|etat|froid|oppose|mendicite',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|intrigue|contact|etat|froid|oppose|mendicite|reparation',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',
   'jeu|interlude',
+  // `genreDeDeuxJetsSchema` : les dés lancés deux fois. MSRC 17 l.307 ; CRB 021 l.17, l.141
+  'mutation|initiative|critique|imparfaiteMineure|imparfaiteMajeure',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
   'avantage|unites|dispense',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.

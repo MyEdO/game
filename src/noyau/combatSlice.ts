@@ -182,7 +182,7 @@ import { actionDePlusOfferte, endTurnArmed, turnEconomyStamp, wastesAction } fro
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects, flowFromEffects, testFlow } from '../engine/flowCore';
 import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
-import { sourcesDesGratuitesDArme, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
+import { sourcesDesGratuitesDArme, refusActionDepensee, refusDeMagieDuTour, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import {
   mountUp,
   harnacher,
@@ -526,7 +526,7 @@ export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, 
 }
 
 /** Refus d'incanter `spell` de `lanceur`, lu sur l'objet `supportUid` s'il en désigne un. En combat : le tour (`refusDuTourDe`),
- *  l'Action dépensée, un Rituel, qui ne se joue pas en combat, le sort indisponible (`refusDuSortIndisponible`), l'objet ou les
+ *  l'Action dépensée, la magie close ce Tour (`refusDeMagieDuTour`), un Rituel, qui ne se joue pas en combat, le sort indisponible (`refusDuSortIndisponible`), l'objet ou les
  *  mains qui l'empêchent de le lire (`refusDuSupport`) ; la cible s'y désigne au clic. Hors combat : l'étape qui l'attend
  *  (`refusDuLanceurOccupe`), un Projectile magique, un Rituel (`refusDuRituel`), le sort indisponible, le lanceur hors d'état
  *  d'agir (`refusHorsDEtatDAgir`), la cible `cibleId` qui n'est pas de celles de `cibleHorsCombat`, puis `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort`
@@ -536,7 +536,7 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   const deMemoire = supportUid === undefined ? refusDuSortIndisponible(lanceur, spell, cat) : null;
   if (s.battle) {
     return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle)
-      ?? (spell.isRitual ? { motif: 'rituelEnCombat', sort: { id: spell.id } } : deMemoire ?? refusDuSupport(s, lanceur, spell, supportUid));
+      ?? refusDeMagieDuTour(s.battle, spell) ?? (spell.isRitual ? { motif: 'rituelEnCombat', sort: { id: spell.id } } : deMemoire ?? refusDuSupport(s, lanceur, spell, supportUid));
   }
   const occupe = refusDuLanceurOccupe(s, lanceur);
   if (occupe) return occupe;
@@ -1531,7 +1531,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active) return;
       // Arme une attaque pour le clic-ennemi (mode neutre : `action===null`). Re-sélectionner revient à l'Arme.
       const next = battle.selectedAttack === attaqueId ? 'arme' : attaqueId;
-      set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, preview: null }, pendingSiegeAim: null });
+      set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, pendingSiegeAim: null });
       // Pièce INDIRECTE servie (mortier/catapulte, AA 10 l.169/171) : ARMER l'option « Servir … » ouvre le PLACEUR
       // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
       if (next === attaqueId) {
@@ -2510,7 +2510,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Quitter le mode incantation oublie le sort sélectionné. Le déplacement et l'attaque sont
       // implicites au clic (cliquerLaCaseDuCombat/cliquerLeCombattant), sans mode : le reachable stocké ne
       // porte que les budgets spéciaux (Course, post-Désengagement), on ne le touche pas ici.
-      const sortElu = a === 'incantation' ? { selectedSpellId: battle.selectedSpellId, selectedSupportUid: battle.selectedSupportUid } : { selectedSpellId: null, selectedSupportUid: undefined };
+      const sortElu = a === 'incantation' ? { selectedSpellId: battle.selectedSpellId, selectedSupportUid: battle.selectedSupportUid, sortLibre: battle.sortLibre } : { selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined };
       // Changer (ou quitter) le mode armé oublie le PORTEUR élu du mode Dissiper : son panneau de
       // paramètre n'a plus de déclencheur allumé d'où naître.
       // Le mode Pousser peint SA portée (`reachable`, `pousserLEngin`) : le quitter la purge.
@@ -2575,7 +2575,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const refus = refusDIncantation(s, lanceur, spell, cibleId, supportUid);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       if (battle) {
-        set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: supportUid, reachable: new Map() } });
+        set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: supportUid, sortLibre: undefined, reachable: new Map() } });
         castZoneSpell(get, set, lanceur, spellId, supportUid); // no-op si le sort n'est pas une ZdE chiffrable
         bus.emit(EVT.SCENE_DIRTY);
         return;
@@ -2624,6 +2624,23 @@ export function createCombatSlice(get: Get, set: Set) {
      *  son étape (`etapeDeFocalisation`). En combat, l'actif à sa barre, au verdict de l'entrée `focalisation` ; hors combat,
      *  un lanceur du groupe, aux verdicts `refusHorsDEtatDAgir`, `refusDeFocalisation` et `refusDeLireAuGrimoire`, un Rituel s'y ouvrant entier
      *  (`ouvrirLeRituel`) ; puis, partout, `refusDuSortIndisponible`. */
+    // CRB 021 l.728
+    incanterEnActionGratuite: (lanceurId: string, spellId: string) => {
+      const s = get();
+      const battle = s.battle;
+      const lanceur = actorIn(s, lanceurId);
+      const spell = entreeDe('spells', spellId, s.catalogue);
+      if (!battle || !lanceur || !spell) return;
+      const refus = refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) });
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      if (refuseParSonEntree(get, set, 'incantation-gratuite', lanceur, battle, { spellId })) return;
+      const indisponible = refusDuSortIndisponible(lanceur, spell, s.catalogue);
+      if (indisponible) return void refuserGesteDuSiege(get, set, indisponible);
+      set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: undefined, sortLibre: true, reachable: new Map() } });
+      castZoneSpell(get, set, lanceur, spellId, undefined, true);
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
     focaliserLeSort: (lanceurId: string, spellId: string) => {
       const s = get();
       const battle = s.battle;

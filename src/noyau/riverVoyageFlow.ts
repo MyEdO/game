@@ -435,7 +435,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   if (derivant || horsDeControle) {
     const reparation = monoStep({
       id: 'river-repair', kind: 'fleuveReparationDeCommande', icon: 'voyage/reparer', label: t('step.riverRepair'),
-      difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue), groupe: { membres: get().party }, test: VOIES_DU_CALFAT,
+      difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue), groupe: { membres: get().party }, test: VOIES_DU_CALFAT, contexte: 'reparation',
       stake: stakeRef('voyage', 'fleuve-reparation-greement', { values: { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty } }, catalogue),
     }, catalogue);
     if (reparation) steps.push(reparation);
@@ -688,7 +688,7 @@ export function holeBoat(get: Get, set: Set, coque: Combatant): Applique {
   const st = monoStep({
     id: idDansLaSequence(get, 'fleuve-breche', accueilDuMonde(get())), kind: 'fleuveReparationDeBreche', icon: 'voyage/reparer',
     label: t('step.fleuveReparationDeBreche'), difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue),
-    groupe: { membres: party }, test: VOIES_DU_CALFAT,
+    groupe: { membres: party }, test: VOIES_DU_CALFAT, contexte: 'reparation',
     stake: stakeRef('voyage', 'fleuve-calfatage', { values: { minutes } }, catalogue),
   }, catalogue);
   if (st) {

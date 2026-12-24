@@ -25,6 +25,8 @@ import { deFixe } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { garanti } from '../lib/garanti';
 
 let banc: Banc;
@@ -365,9 +367,14 @@ describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
  * échouer réussit par le Talent, sur chaque voie mesurée. Dés choisis pour que le Talent décide de l'issue.
  */
 describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-63)', () => {
-  /** Incantation : armure PA 2, Diction instinctive ×1 ; sous l'armure, le dé 30 échoue sans le Talent. */
+  const AU_DR = idDeFixture('talent', 'talent-au-dr-des-tests-de-magie');
+  poserLeDataset('talents', (livre) => [...livre, {
+    id: AU_DR, type: 'talents', label: 'Au DR', max: 2, source: { book: 'core-rulebook-5e', page: 1 },
+    test: { raw: 'Tests de magie', matches: [{ skill: { id: 'langue', spec: 'magick' } }, { skill: { id: 'focalisation' } }] },
+  } as unknown as (typeof livre)[number]]);
+  /** Incantation : armure PA 2, le Talent ×1 ; sous l'armure, le dé 30 échoue sans le Talent. */
   const DE_INC = 30;
-  /** Focalisation : armure PA 1, Harmonisation aethyrique ×2 ; sous l'armure, le dé 40 échoue sans le Talent. */
+  /** Focalisation : armure PA 1, le Talent ×2 ; sous l'armure, le dé 40 échoue sans le Talent. */
   const DE_FOC = 40;
   beforeEach(() => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
@@ -375,7 +382,7 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   });
 
   it('incantation : naturel === saisi, et l’estimation compte les mêmes Sorts partis', () => {
-    const hero = lanceur(PA);
+    const hero = { ...lanceur(PA), talents: [{ talentId: AU_DR, times: 1 }] };
     const spell = findSpellById(SPELL_ID)!;
     const sansTalent = { ...hero, talents: [] };
     poser(sansTalent);
@@ -394,7 +401,7 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   });
 
   it('incantation, jet POSÉ : dé saisi === naturel ; Résilience avant le jet === naturel (CRB 025 l.32)', () => {
-    const hero = { ...lanceur(PA), fate: 3 };
+    const hero = { ...lanceur(PA), talents: [{ talentId: AU_DR, times: 1 }], fate: 3 };
     const spell = findSpellById(SPELL_ID)!;
     poser(hero);
     const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, deFixe(88), undefined, undefined, undefined, undefined, {}) };
@@ -412,7 +419,7 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   });
 
   it('Focalisation : naturel === saisi === Résilience', () => {
-    const hero = { ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: 'harmonisation-aethyrique', times: 2 }] } as unknown as Combatant;
+    const hero = { ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: AU_DR, times: 2 }] } as unknown as Combatant;
     expect(auDeNaturel({ ...hero, items: [] }, DE_FOC), 'prémisse : le dé réussit sans armure').toMatchObject({ roll: DE_FOC, success: true, dr: 2 });
     expect(auDeNaturel({ ...hero, talents: [] }, DE_FOC), 'prémisse : l’armure fait échouer le dé').toMatchObject({ success: false });
     expect(auDeNaturel(hero, DE_FOC), 'jet naturel : le Talent n’a pas jugé le dé').toMatchObject({ roll: DE_FOC, success: true, dr: 1 });

@@ -674,7 +674,7 @@ export function candidatsDuTest(
 ): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[]; voie?: IdDeVoie; voies?: CascadeStep['voies'] } | null {
   if (Array.isArray(voies) && voies.length > 1) {
     const { impose } = groupe;
-    const tentables = impose ? (voies as readonly VoieDuTest[]).filter((v) => peutTenter(impose, v.test, cat)) : voies;
+    const tentables = impose ? (voies as readonly VoieDuTest[]).filter((v) => peutTenter(impose, { ...v.test, contexte: ligne.contexte }, cat)) : voies;
     const parVoie = new Map<IdDeVoie, NonNullable<ReturnType<typeof candidatsDuTest>>>();
     // LDB 12 l.195
     for (const v of tentables.length ? tentables : voies) {
@@ -962,15 +962,15 @@ export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: strin
  *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. */
 export function openPartyTest(
   get: Get, set: Set,
-  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
+  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
   kind: GenreDEtape,
   meta?: CascadeStepMeta,
 ): void {
-  const { skill, characteristic, sansSoutien, sense, menace, actionLabel, difficulty, stake } = spec;
+  const { skill, characteristic, sansSoutien, sense, menace, contexte, actionLabel, difficulty, stake } = spec;
   const cat = catalogueDu(get());
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
-    ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
+    ...(menace ? { menace } : {}), ...(contexte ? { contexte } : {}), ...(meta ? { meta } : {}),
     groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
   }, cat);
   if (step) ouvrirLEtape(get, set, step, actionLabel);
@@ -2155,11 +2155,6 @@ export function pushChoice(set: Set, spec: Declaree<ChoiceSpec>): void {
 /** APPEND d'un jet mono à la séquence de combat. */
 export function pushMono(set: Set, spec: Declaree<MonoSpec>, cat: Catalogue = catalogueDuProcessus()): void {
   pushStep(set, (index) => monoStep(declare(spec, index), cat), 'combat');
-}
-
-/** APPEND d'un tirage À POSER à la séquence de combat. */
-export function pushTable(set: Set, spec: Declaree<TableSpec>): void {
-  pushStep(set, (index) => tableStep(declare(spec, index)), 'combat');
 }
 
 /** APPEND d'un tirage DÉJÀ RÉSOLU à la séquence de combat. */

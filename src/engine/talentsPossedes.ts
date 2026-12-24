@@ -1,7 +1,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Disease } from './disease';
 import { usagesDeSeancePris } from './usagesDeSeance';
 import type { PassiveMod } from './ops';
@@ -173,7 +173,7 @@ export function viseLeTest(m: TestVise, q: SujetDeLaLigneTests, cat: Catalogue, 
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `niveauxAuDR`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when` pour le porteur `c`, que le moteur
  *  ne résout pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
- *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612 */
+ *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612, l.688 */
 export function matchApplies(
   m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: Combatant, t: Pick<TalentInstance, 'talentId' | 'spec'>,
   q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue,
@@ -181,6 +181,7 @@ export function matchApplies(
   if (m.manual) return false;
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
   if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
+  if (m.siAugmentee && !c.skills.some((s) => s.advances > 0 && q.skill !== undefined && refCouvre(q.skill, s))) return false;
   if (!viseLeTest(m, q, cat, m.specFromInstance ? t.spec : m.skill?.spec)) return false;
   return m.when ? whenHolds(m.when, c) : true;
 }

@@ -45,8 +45,11 @@ interface Modele {
 /** L'objet du porteur `heros` que l'offre `o` désigne, au catalogue. */
 const trappingDeLOffre = (o: Offre, heros: Combatant): string | undefined => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId;
 
+const MODELE_DE_SORT: Modele = { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat) => entreeDe('spells', id, cat)?.label, sort: (id) => id, deLOffre: (o) => o.args.spellId };
+
 const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
-  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat) => entreeDe('spells', id, cat)?.label, sort: (id) => id, deLOffre: (o) => o.args.spellId },
+  'sorts-du-heros': MODELE_DE_SORT,
+  'sorts-en-action-gratuite': MODELE_DE_SORT,
   consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: trappingDeLOffre },
   parchemins: {
     prefixe: CLE_DE_PARCHEMIN,

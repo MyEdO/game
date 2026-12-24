@@ -2,6 +2,9 @@ import type { Combatant, HitLocation, ItemInstance } from './types';
 import { isImprovised } from './weaponDamage';
 import { essaiPour, objetAuProfilEffectif } from './items';
 import { refKey } from './careerSlots';
+import { hasSkillAdvance } from './skills';
+import { featuresOf } from './combatFeatures/dispatch';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { paDeLaPiece } from './pieceDArmure';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
@@ -69,6 +72,11 @@ export function reparationParUnHeros(item: ItemInstance, cat: Catalogue, pour?: 
 /** Les heures que prend à un héros, sans Test, l'ouvrage entier de l'armure `item` (`paARendre`). LDB 63 l.66 */
 export const heuresDeReparation = (item: ItemInstance, drParPA: number, cat: Catalogue, pour?: Pick<Combatant, 'id'>): number =>
   Math.floor(drParPA / regle('reparation-dr-par-heure', cat)) * paARendre(item, cat, pour);
+
+/** Ce qui divise le temps que met `artisan` à une réparation de son `metier`, s'il y a une Augmentation (`reparationPlusRapide`) ;
+ *  1 sans rien qui l'abrège. CRB 021 l.688 */
+export const diviseurDeReparation = (artisan: Combatant, metier: RefDesignee | undefined, cat: Catalogue): number =>
+  metier && hasSkillAdvance(artisan, metier, cat) ? Math.max(1, ...featuresOf(artisan, cat).map(({ def }) => def.reparationPlusRapide ?? 1)) : 1;
 
 /** Coût de l'ouvrage d'une armure (`paARendre`), en sous de cuivre. LDB 63 l.21, l.64 ; ADE3 22 l.27 ; #4973 */
 export function repairCostBrass(item: PieceAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus(), pour?: Pick<Combatant, 'id'>): number {

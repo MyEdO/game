@@ -675,6 +675,7 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Sprinter* | « You gain Advantage on Athletics Tests to run and jump. » | `CRB 021 l.612` |
 | *Super Numerate* | « You gain Advantage on Evaluate Tests, and you can keep track of the passage of time accurately so long as you are conscious. » | `CRB 021 l.668` |
 | *Supportive* | « You not only ignore the penalty to using Charm on those of a higher Status Tier, but also gain Advantage on Charm Tests made to ingratiate yourself with those of higher Status. » | `CRB 021 l.672` |
+| *Tinker* | « You count all Trade Skills as Basic when repairing broken items. If you have at least 1 Advance in a Trade Skill, you have Advantage on Tests to repair associated items, and such repairs take half as much time. » | `CRB 021 l.688` |
 | *Trapper* | « You gain Advantage on Set Trap Tests. » | `CRB 021 l.696` |
 | *Tunnel Fighter* | « You gain Advantage on Stealth (Underground) Tests, and can easily tell how far you have travelled underground and roughly how deep beneath the surface you are. » | `CRB 021 l.704` |
 

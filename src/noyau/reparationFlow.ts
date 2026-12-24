@@ -4,7 +4,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { itemLabel, objetTenu } from '../engine/items';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
-import { heuresDeReparation, paARendre, remettreEnEtat, reparationParUnHeros } from '../engine/repair';
+import { diviseurDeReparation, heuresDeReparation, paARendre, remettreEnEtat, reparationParUnHeros } from '../engine/repair';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { nomDe } from '../engine/nom';
@@ -54,7 +54,7 @@ function travailDeReparation(s: EtatDeReparation, { item, heros }: { item: ItemI
     label: t(pour ? 'ajustement.titre' : 'reparation.titre', { objet: itemLabel(item, cat) }), drCible: reparation.drParPA * paARendre(item, cat, pour),
     stake: stakeRef('flux', 'reparation-d-armure', undefined, cat),
   };
-  return { pour, reparation, test };
+  return { pour, reparation, test, ...(pour ? {} : { contexte: 'reparation' as const }) };
 }
 
 /** L'objet `uid` qu'un héros du groupe peut travailler une heure, ou son refus : l'inventaire fermé, le temps qui ne peut pas
@@ -79,7 +79,7 @@ export function refusDeReparerParLeMetier(s: EtatDeReparation, uid: string, ajus
   if ('refus' in porte) return porte.refus;
   const travail = travailDeReparation(s, porte, ajuster);
   if (!travail) return { motif: ajuster ? 'inajustable' : 'irreparable', objet: dataLabel(itemLabel(porte.item, cat)) };
-  const groupe = candidatsDuTestEtendu(s, travail.test);
+  const groupe = candidatsDuTestEtendu(s, travail.test, travail.contexte);
   return 'refus' in groupe ? groupe.refus : refusDAcces(travail.reparation, conditionCtxDe(s));
 }
 
@@ -108,15 +108,16 @@ export function creerActionsDeReparation(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       const cat = s.catalogue;
       const porte = garanti(objetPorte(s, uid), uid, 'objet réparé');
-      const { pour, test, reparation: { drParPA } } = garanti(travailDeReparation(s, porte, ajuster), uid, 'travail de l’armure');
+      const { pour, test, contexte, reparation: { drParPA } } = garanti(travailDeReparation(s, porte, ajuster), uid, 'travail de l’armure');
       if (regleActive('armures-ade3', cat)) {
-        ouvrirLeTestEtenduDuGroupe(get, test, { minutesParRound: MINUTES_PAR_TEST, outcome: { kind: 'reparationDArmure', meta: { itemUid: uid, drParPA, ajuster } } });
+        ouvrirLeTestEtenduDuGroupe(get, test, { ...(contexte ? { contexte } : {}), minutesParRound: MINUTES_PAR_TEST, outcome: { kind: 'reparationDArmure', meta: { itemUid: uid, drParPA, ajuster } } });
         return;
       }
-      const groupe = candidatsDuTestEtendu(s, test);
+      const groupe = candidatsDuTestEtendu(s, test, contexte);
       if ('refus' in groupe) return;
-      get().ecrireAuJournal(rendreLesPA(get, set, uid, groupe.propose.id, paARendre(porte.item, cat, pour), pour));
-      get().avancerLeTemps(heuresDeReparation(porte.item, drParPA, cat, pour) * MINUTES_PAR_TEST);
+      const artisan = garanti(porteurParId(s, groupe.propose.id), groupe.propose.id, 'héros qui répare');
+      get().ecrireAuJournal(rendreLesPA(get, set, uid, artisan.id, paARendre(porte.item, cat, pour), pour));
+      get().avancerLeTemps(heuresDeReparation(porte.item, drParPA, cat, pour) * MINUTES_PAR_TEST / (contexte ? diviseurDeReparation(artisan, test.skill, cat) : 1));
     },
   } satisfies FabriqueDuNoyau;
 }
