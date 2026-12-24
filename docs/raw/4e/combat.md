@@ -60,6 +60,8 @@
 - [ADE II : combat de masse (Puissance de Bataille) et machines de guerre](#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre)
 - [EERC : préparer une ville à un siège](#eerc--préparer-une-ville-à-un-siège)
 - [Armes et armures des ogres (ADE II)](#armes-et-armures-des-ogres-ade-ii)
+- [HEPG : danse de l'épée](#hepg--danse-de-lépée)
+- [TOS et SWC : Dons de Khaine](#tos-et-swc--dons-de-khaine)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
 - MDG : combat naval — Endurance, Blessures et Localisation des Dégâts d'un navire
@@ -3723,7 +3725,7 @@ Trois statblocs du *Zoo impérial* impriment un Type de Souffle absent de la lis
 
 | Type | Règle | Créature |
 |---|---|---|
-| **Bave gluante** | « les Blessures infligées ignorent les Points d'Armure. Pendant un nombre de Rounds égal au Bonus d'Endurance de la gueule d'effroi, les créatures touchées par cette substance doivent effectuer un Test d'**Agilité Accessible (+20)** chaque fois qu'elles veulent agir. En cas d'échec, elles glissent à cause de la substance et gagnent immédiatement l'État *À Terre*. » — `ZI 02 l.56` | Gueule d'effroi (`ZI 02 l.54`) |
+| **Bave gluante** | « les Blessures infligées ignorent les Points d'Armure. Pendant un nombre de Rounds égal au Bonus d'Endurance de la gueule d'effroi, les créatures touchées par cette substance doivent effectuer un Test d'**Agilité Accessible (+20)** chaque fois qu'elles veulent agir. En cas d'échec, elles glissent à cause de la substance et gagnent immédiatement l'État *À Terre*. » — `ZI 02 l.60` | Gueule d'effroi (`ZI 02 l.58`) |
 | **Soporifique** | « le Souffle soporifique ignore les Points d'Armure. Toute cible blessée par cette attaque doit effectuer un Test de **Force Mentale Difficile (-20)**. En cas d'échec, elle gagne le Trait Stupide pendant un nombre de Rounds égal au Bonus d'Endurance du dragon. » — `ZI 03 l.27` | Dragon de la forêt (`ZI 03 l.25`) |
 | **Cauchemars** | « toute Blessure infligée par le Souffle du fantasma ignore les Points d'Armure. Les cibles blessées doivent immédiatement faire un Test contre l'effet du Trait Terreur 2 basé sur la Résistance plutôt que sur le Calme. Remarque : même les cibles immunisées contre la *Peur* ou la *Terreur* doivent effectuer ce Test, car il ne s'agit pas d'un effet psychologique, mais de l'effet distordu d'un poison. » — `ZI 13 l.128` | Le Fantasma (`ZI 13 l.126`) |
 
@@ -3826,7 +3828,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 
 ### Traits de défense additionnels (autres livres — consolidation)
 
-**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.79-80`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
+**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.79-81`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
 
 **Amorphe** *(L'Ennemi dans l'Ombre — Appendice 2, Nouvelles règles)*. « La créature est un blob amorphe. Il **divise par deux toutes les Blessures subies par des dégâts autres que le feu, le froid ou la magie**. Il **ignore toutes les Blessures critiques** et **ne peut être détruit qu'en étant réduit à 0 Blessure par le froid extrême, le feu ou la magie**. **S'il est réduit à 0 Blessure par d'autres moyens, il tombe en torpeur pendant 1d10 Rounds, puis régénère +1 Blessure.** Les créatures amorphes évitent les sources intense de chaleur ou de froid. » (Trait porté notamment par l'Amibe, EDO ch. 7.) — `EDO 11 l.224-226`
 
@@ -3846,7 +3848,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 - `LDB 85 l.187-187` — **Infecté** : forcer une perte de PB sur cible non Mort-vivant → Test de Résistance Facile (+40) ou *Blessure Purulente*.
 - `LDB 85 l.256-257` — **Parasité** : −10 à tous les adversaires pour la toucher au Corps à corps.
 - `LDB 85 l.198-199` — **Instable** : fin de Round Engagé contre Avantage supérieur → perd (Avantage adverse − son Avantage) PB ; à 0 PB, « meurt ».
-- `ZI 01 l.79-80` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
+- `ZI 01 l.79-81` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
 - `EDO 11 l.224-226` — **Amorphe** (L'Ennemi dans l'Ombre) : Blessures non-feu/froid/magie ÷2, ignore tous les Critiques, détruit seulement à 0 PB par feu/froid extrême/magie ; sinon torpeur 1d10 Rounds puis +1 Blessure.
 
 > « Lancer 1d10 après chaque coup reçu. En cas de résultat supérieur ou égal à *Indice*, le coup est ignoré même s'il s'agit d'un Critique. » — `LDB 85 l.278` (Protection)
@@ -4155,9 +4157,9 @@ Le Trait **Dressé** liste entre parenthèses les disciplines acquises via la Co
 
 Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouissement (Indice)** :
 - Pour se déplacer, la créature peut **creuser dans le sol sur une distance en mètres égale à son *Indice***. En fouissant, elle **ignore tout obstacle, personnage ou terrain difficile**. À la fin, elle choisit **de sortir de terre ou de rester enfouie**. Elle **peut s'en servir pour Charger**. **Si elle commence son tour sous terre, elle doit se déplacer par fouissement.**
-- **Pour attaquer une cible enfouie**, on calcule la distance au sol normalement mais on **augmente la Portée de 2 niveaux** : un tir à Portée Moyenne passe à Extrême, et **un tir à Portée Longue ou Extrême devient impossible**. (ZI 02 l.66-70, l.2952-2958)
+- **Pour attaquer une cible enfouie**, on calcule la distance au sol normalement mais on **augmente la Portée de 2 niveaux** : un tir à Portée Moyenne passe à Extrême, et **un tir à Portée Longue ou Extrême devient impossible**. (ZI 02 l.70-74, l.2952-2958)
 
-> « Cette créature peut se déplacer en creusant un tunnel dans la terre ou la pierre à une vitesse inimaginable. […] Lorsqu'elle fouit, elle ignore tout obstacle, personnage ou terrain difficile sur son passage. » — `ZI 2 l.68`
+> « Cette créature peut se déplacer en creusant un tunnel dans la terre ou la pierre à une vitesse inimaginable. […] Lorsqu'elle fouit, elle ignore tout obstacle, personnage ou terrain difficile sur son passage. » — `ZI 2 l.72`
 
 **Sources RAW** :
 - `LDB 85 l.62-63` — **Bond** : double le Mouvement en Charge/Course, ignore terrains et personnages traversés.
@@ -4174,7 +4176,7 @@ Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouisseme
 - `LDB 85 l.110` — **Dressé : Guerre** : +10 CC, ignore Nerveux (bruits forts).
 - `LDB 85 l.141-142` — **Fabriqué** : pas d'Int/FM/Soc (Tests auto-réussis), Blessures calculées sur le bonus de **Force** (et non de FM), toutes Attaques Magiques, erre sans contrôle ni Territorial.
 - `LDB 85 l.357-370` — **Modificateurs de Taille en Combat** (support de l'Attaque de Piétinement de Se Cabrer) : ×Dégâts par écart de catégories, Atouts Dévastatrice/Percutante, Frappe Mortelle, +10 toucher pour le plus petit, −2 DR/catégorie en défense CC.
-- `ZI 02 l.66-70` / `ZI 14 l.1029-1035` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
+- `ZI 02 l.70-74` / `ZI 14 l.1029-1035` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
 - `AU1 04 l.17` — exemple d'application de Foulée (basilic Mouvement 6 → 22 m de Course en un Round sans Test d'Athlétisme) ; renvoie au trait LDB 85 p.339.
 
 **Voir aussi** : Taille des créatures et modificateurs de combat · Charge, Course et Désengagement · Bandes de portée (À distance) · Initiative et Avantage · Traits d'attaque de créature (Arme, Morsure, Cornes, Attaque Caudale)
@@ -4372,12 +4374,12 @@ Le profil ci-dessous porte le Trait **Nuée\*** (l'astérisque sur la créature 
 **Traits :** Bestial, Bond, Infecté, Infravision, **Nuée\***
 **Traits d'attaque :** Arme (Gueule pleine de crocs) +9
 
-— `ZI 02 l.136-140`
+— `ZI 02 l.138-142`
 
 **Sources RAW** :
 - `LDB 85 l.252-253` — Définition complète et faisant foi du Trait Nuée : agit comme une seule créature ; ignore Psychologie (p.190), Engagement pendant le Mouvement, et **toutes** les règles de Taille ; toute attaque réussie active **Frappe Mortelle** (même sans tuer, p.160) ; chaque opposant Engagé perd **1 PB en fin de Round** (auto) ; **×5 PB** d'une créature-type ; **+10 CC** ; **+40 au toucher** pour tirer sur la nuée.
 - `ZI 14 l.1147` — Reformulation condensée identique en mécanique dans le tableau de référence des Traits du Zoo Impérial (CONSOLIDÉE : confirme chaque clause, « considérée comme une seule créature », +40 au tir, ×5 PB, +10 CC, −1 PB/Round, Frappe Mortelle).
-- `ZI 02 l.136-140` — Application concrète : **Nuée de Squigs des Cavernes**, Trait **Nuée\*** ; CC **55\*** (base +10 CC déjà appliqué), B **60\*** (PB d'un squig ×5 déjà appliqué) ; rappelle que les valeurs astérisquées du statbloc incorporent la transformation Nuée.
+- `ZI 02 l.138-142` — Application concrète : **Nuée de Squigs des Cavernes**, Trait **Nuée\*** ; CC **55\*** (base +10 CC déjà appliqué), B **60\*** (PB d'un squig ×5 déjà appliqué) ; rappelle que les valeurs astérisquées du statbloc incorporent la transformation Nuée.
 - `LDB 14 l.6-7` — Règle optionnelle **Frappe Mortelle** activée par la nuée : se déplacer sur l'emplacement de la cible touchée et frapper un autre adversaire, jusqu'à BCC fois ; certaines créatures (dont la nuée) l'activent sans tuer.
 - `LDB 85 l.346-355` — Tableau des sept catégories de Taille (Minuscule → Monstrueuse) que la nuée ignore intégralement.
 
@@ -6764,6 +6766,88 @@ Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie e
 **Voir aussi** : Artillerie navale (MDG) ; AA : Structures et armes de Siège (définitions jumelles d'*Arme d'équipe* et de *Salve*) ; Atouts et Défauts d'arme (Recharge, Dangereuse, Imprécise, Tir de zone, Explosion) ; AA : armes à poudre à canon et munitions — tables ; Combat à Distance : restrictions et règles de tir (bandes de portée).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatatout-tir-de-zone-indice)
+
+## HEPG : danse de l'épée
+
+Un Talent (Maxi 1) et dix techniques des Maîtres des épées de Hoeth, jouées en combat à la place d'une attaque.
+
+> « You learn the Ritual of Cleansing technique. You can learn additional techniques for 100 XP per technique you currently know. So, if you already know 3 techniques, your next technique costs 300 XP to purchase. » — `HEPG 30 l.13`
+
+> « If your SL reaches the target number (the SL listed in the individual technique description), you succeed and perform the technique as explained in its description. If you fail, you lose all Advantage. On an Astounding Failure, you must also roll on the **Oops! Table** » — `HEPG 30 l.17`
+
+**Le Test** (`HEPG 30 l.15-21`) : Corps à corps (Deux mains) Intermédiaire (+0), yenlui Équilibré ou Clair ; Très Difficile (−30), yenlui Sombre. **L'arme** : la grande épée de Hoeth, 2 000 CO, Enc 2, Unique, allonge Longue, +BF+6, Dévastatrice, Solide 3, Raffiné 3, Taille (`HEPG 09 l.40-46`).
+
+| Technique | DR | Effet | Source |
+|---|---|---|---|
+| Ritual of Cleansing | 1 | Yenlui d'un pas, vers le Clair au lever du soleil, vers le Sombre au coucher | `HEPG 30 l.23-27` |
+| Flight of the Phoenix | 1 | Lame lancée à BF + BFM mètres, Dégâts de l'arme, Perforante ; portée et Dégâts +1 par DR ; jamais Engagé | `HEPG 30 l.29-33` |
+| Path of the Sun | 1 | +1 niveau de Seigneur de guerre pendant BFM Rounds ; par DR, un niveau ou un Round de plus | `HEPG 30 l.35-39` |
+| Path of Frost | 1 | BCC Rounds : l'arme ignore 1 PA ; +10 par DR au Tableau des Critiques | `HEPG 30 l.41-45` |
+| Path of the Storm | 1 | BI Rounds, +1 par DR : tout tir se pare au Corps à corps (Deux mains) | `HEPG 30 l.47-51` |
+| Path of the Rain | 2 | BAg Rounds : +1 DR en Esquive ; par DR, +1 DR et +1 Round | `HEPG 30 l.53-57` |
+| Shadows of Loec | 2 | Réapparaît à DR × Mouvement (5 au moins) ; chaque adversaire Engagé : Initiative (+0) ou Surpris | `HEPG 30 l.59-63` |
+| Path of the Hawk | 3 | Cible à BFM mètres : Résistance (−10) ou 10 + DR Dégâts, PA ignorés, et 2 Assourdi ; portée et nombre de cibles +1 par DR | `HEPG 30 l.65-69` |
+| Path of Falling Water | 3 | Une attaque contre chaque adversaire Engagé à portée d'arme, trois contre une Nuée | `HEPG 30 l.71-73` |
+| Final Stroke of the Master | 4 | Esquive (−30) ou coup imparable, +4 Dégâts ; +1 par DR | `HEPG 30 l.71-77` |
+
+**Lectures maison** (révisables, `src/data/maneuvers.json`, `talents.json`, `activities.json`) :
+- « Each +1 SL » compte le DR total du Test, seuil compris.
+- *Path of the Sun* : le joueur partage ses DR entre niveaux et Rounds, cinq niveaux de plus au maximum ; un choix joué d'office les met tous en Rounds.
+- *Ritual of Cleansing* : une Activité d'interlude, l'aube ou le couchant au choix du joueur ; hors combat, l'échec ne coûte ni Avantage ni jet au Tableau des Oups !.
+- Un DR positif sous le seuil est un échec : l'Avantage tombe, sans jet au Tableau des Oups !.
+- L'épée héritée des colonies recluses (`HEPG 30 l.7`) n'a pas d'entrée au catalogue : les techniques exigent la grande épée de Hoeth.
+
+**Voir aussi** : [Yenlui](psychologie.md#yenlui) · Maladresses et *Oups !* · Avantage.
+
+**Sources RAW** :
+- `HEPG 30 l.3-7` — la voie de l'épée, les colonies recluses
+- `HEPG 30 l.9-21` — Talent, Test, yenlui
+- `HEPG 30 l.23-77` — les dix techniques
+- `HEPG 09 l.3-14, l.40-46` — la grande épée de Hoeth
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombathepg-danse-de-l-epee)
+
+---
+
+## TOS et SWC : Dons de Khaine
+
+Huit faveurs de combat des fidèles de Khaine, qu'une blessure de mêlée ouvre.
+
+> « If this Character draws blood from an opponent using a Melee Skill, they can take a **Challenging (+0) Weapon Skill** Test to use a Gift of Khaine as a Free Action. They must succeed by the appropriate SL to use the gift. Blows that kill an opponent add +2 SL. By spending a Fortune Point, they may invoke a Gift without a Test. » — `TOS 29 l.9`
+
+> « Using a Gift of Khaine puts any high elf automatically into the Dark Yenlui state » — `TOS 29 l.11`
+
+| Don | DR | Effet | Source |
+|---|---|---|---|
+| Cry of War | 4 | Trait Terreur contre tout adversaire à portée d'arme | `TOS 29 l.13-15` |
+| Dance of Doom | 1 | +2 DR en Esquive jusqu'au prochain Tour | `TOS 29 l.17-19` |
+| Dagger of Khaine (« Knife of Khaine », `TOS 38 l.235`) | 1 | L'arme gagne Dévastatrice, Magique et Précise jusqu'à la fin du prochain Tour | `TOS 29 l.21-23` |
+| Eternal Torment | 3 | Après un coup mortel seulement : +1 point de Chance ; ni nécromancie ni contact avec l'âme | `TOS 29 l.25-27` |
+| Hand of Khaine | 1 | Représentation (Danser) contre Calme : la cible est Surprise | `TOS 29 l.29-31` |
+| Hidden Blade | 2 | Attaque gratuite à la dague, Corps à corps (Base) | `TOS 29 l.33-35` |
+| Sting in the Tail | 2 | 6 Rounds : 1 Empoisonné à chaque Dégât de l'arme | `TOS 29 l.37-39` |
+| Touch of Khaine | 2 | +3 DR en Corps à corps jusqu'à la fin du prochain Tour | `TOS 29 l.41-43` |
+
+**Sous le cœur 4e** (`SWC 04 l.137-151`) : pour un PNJ fidèle, *Dance of Doom* (+2 DR en Esquive), *Hand of Khaine* (prend le Mouvement ; l'adversaire voit le porteur) et *Touch of Khaine* (+2 DR en Corps à corps) se jouent en Action gratuite pour 1 point de Chance, sans blessure ni Test, pour le reste du Tour. Les cinq autres gardent la règle de TOS.
+
+**Lectures maison** (révisables, `src/data/maneuvers.json`, `talents.json`) :
+- Le premier Don vient avec le Talent, chaque suivant coûte 100 PX par Don connu, au barème de la danse de l'épée : le livre n'imprime ni nombre ni prix.
+- Un Don s'invoque au Tour du porteur, une fois par Round, réussi ou non, dans le Round où il a versé le sang.
+- *Cry of War* : Terreur d'Indice 1, éprouvée dès le cri par chaque adversaire Engagé à portée de l'arme, une seule fois par porteur (`LDB 21 l.54`).
+- *Dance of Doom*, « until their next Turn » : jusqu'à la fin du prochain Tour. *Dance* et *Touch* en 4e, « for the rest of the Turn » : un Round.
+- *Eternal Torment* : le sort du corps et de l'âme reste au texte.
+- La conduite approuvée par Khaine (`SWC 04 l.139`) est tenue pour vraie en combat.
+
+**Voir aussi** : [Yenlui](psychologie.md#yenlui) · [Terreur](psychologie.md#terreur-indice) · Surprise.
+
+**Sources RAW** :
+- `TOS 29 l.3-11` — Talent, Test, yenlui
+- `TOS 29 l.13-43` — les huit Dons
+- `SWC 04 l.137-151` — les trois Dons des PNJ, 4e
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattos-et-swc-dons-de-khaine)
+
+---
 
 ## Bilan de fidélité — passe de vérification adversariale
 

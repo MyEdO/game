@@ -161,6 +161,7 @@ import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as generateursDef from './schemas/defs/generateurs';
 import type * as methodesDIntrigueDef from './schemas/defs/methodes-d-intrigue';
 import type * as croissancesDef from './schemas/defs/croissances';
+import type * as affairesDeVilleDef from './schemas/defs/affaires-de-ville';
 import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as astresDef from './schemas/defs/astres';
 import type * as jaugesDef from './schemas/defs/jauges';
@@ -295,6 +296,7 @@ import profilsDeVoyageJson from './profils-de-voyage.json';
 import generateursJson from './generateurs.json';
 import methodesDIntrigueJson from './methodes-d-intrigue.json';
 import croissancesJson from './croissances.json';
+import affairesDeVilleJson from './affaires-de-ville.json';
 import artefactsJson from './artefacts.json';
 import astresJson from './astres.json';
 import jaugesJson from './jauges.json';
@@ -1191,6 +1193,8 @@ export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 export const methodesDIntrigue = datasetDe<typeof methodesDIntrigueDef>(methodesDIntrigueJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
+/** Les affaires d'une ville (`affaires-de-ville.json`, MyEdO/game#7769). */
+export const affairesDeVille = datasetDe<typeof affairesDeVilleDef>(affairesDeVilleJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
 export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
 /** Les astres d'où un objet magique tire sa puissance (`astres.json`, MyEdO/game#738). */
@@ -1516,7 +1520,7 @@ export function godLabel(id: string): PlayerText {
 /** Ids des cultes À BÉNÉDICTIONS, triés — DÉRIVÉ de la donnée (choix de culte du joker
  *  « Béni (Au choix) » à la création/avancement). Les fiches de SAVEUR (dieux nains/elfes/halflings,
  *  provinciaux, Puissances de la Ruine) n'accordent ni Bénédictions ni Miracles (LDB 37 l.17,
- *  LDB 36 l.9) → exclues de tout choix de Prière. */
+ *  LDB 36 l.9, LDB 38 l.9) → exclues de tout choix de Prière. */
 export const cultIds = memoParVersion('gods', (): string[] => gods.filter((g) => g.blessings.length > 0).map((g) => g.id).sort());
 /** Les six Bénédictions d'un culte, IDS de sort (le runtime/grimoire compare par id ; l'UI résout en
  *  libellé). Culte inconnu → []. */

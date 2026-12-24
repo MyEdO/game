@@ -46,7 +46,7 @@ const rien = { kind: 'sequence', etapes: [] };
 const COUPABLE = { op: 'delitSolde', issue: 'coupable' };
 const CRITIQUE = { op: 'blessureCritique', lieu: 'aleatoire' };
 const oppose = (skill: object, attacker: string, attackerSkill: string, adversaire: string) =>
-  ({ skill, difficulty: 'intermediaire', opposed: { attacker, attackerSkill, adversaire: { id: adversaire } } });
+  ({ skill, difficulty: 'intermediaire', opposed: { attacker, attackerSkill: { id: attackerSkill }, adversaire: { id: adversaire } } });
 const profil = (id: string, skill: string) => ({
   id, type: 'creatures', label: id, title: null, folder: 'Fixture', source, traits: [], optionals: [], talents: [], trappings: [], spells: [], skills: [{ id: skill, value: 40 }],
   char: { M: 4, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, B: 12 },

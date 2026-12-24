@@ -18,7 +18,7 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { depecer, outiller, piecesDe, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { depecer, outiller, piecesDe, pratiquer, tirerSansEffet, approcherLesOuvrages } from './interlude.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -142,7 +142,7 @@ describe('ce qu’on prépare d’une pièce, et combien de temps (l.447-466)', 
     tirerSansEffet(banc.getState);
     const etat = piece(banc).recolte!.etat;
     pratiquer(banc.getState, 'A', 'craft', { ouvrage: 'boursoufleur' });
-    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, craft: { ...h.craft!, drDone: h.craft!.drTarget - 1 } })) }));
+    approcherLesOuvrages(banc);
     pratiquer(banc.getState, 'A', 'craft');
     banc.actions.jetLancer('activite');
     banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));

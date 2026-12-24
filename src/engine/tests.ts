@@ -988,6 +988,9 @@ export function slTier(sl: number, seuils: SeuilsDesPaliers): SLTier {
   return 'minime';
 }
 
+/** Le DR où commence le palier `palier` sous les seuils `seuils`. LDB 12 l.104-114 ; CRB 024 l.97-108 */
+export const seuilDuPalier = (palier: SLTier, seuils: SeuilsDesPaliers): number => (palier === 'minime' ? 0 : seuils[palier]);
+
 /** Le palier d'un jet de DR `sl` et de d100 `roll` (`null` : une résolution sans dé), sous le catalogue reçu.
  *  LDB 12 l.127 ; CRB 024 l.43-46 */
 export function palierDuJet(sl: number, roll: number | null, cat: Catalogue = catalogueDuProcessus()): SLTier {
@@ -996,6 +999,12 @@ export function palierDuJet(sl: number, roll: number | null, cat: Catalogue = ca
 
 /** Le verdict d'un Test tombé. */
 export type VerdictDuJet = 'reussite' | 'echec';
+
+/** Le verdict naturel du jet que son double rend Stupéfiant (`palierDuJet`, son DR à part), `undefined` sans lui. LDB 12 l.127 */
+export function verdictStupefiantAuDouble(jet: JetPose, cat: Catalogue = catalogueDuProcessus()): VerdictDuJet | undefined {
+  if (palierDuJet(0, jet.roll, cat) !== 'stupefiant') return undefined;
+  return verdictNaturel(jet, getTestPolicy(cat)) ? 'reussite' : 'echec';
+}
 
 /** « Succès Impressionnant ou mieux ». */
 export const isImpressiveSuccess = (success: boolean, sl: number, paliers: SeuilsDesPaliers): boolean => success && sl >= paliers.impressionnant;

@@ -449,9 +449,9 @@ import {
 import { groupesPris, optionsDuLancement, optionsPrises, type GroupeDuLancement, type OptionDuLancement } from '../engine/optionsDuLancement';
 import {
   slBonus,
-  valeurSansTirage,
   type DrsDuCtx,
   valeurAuDR,
+  valeurSansTirage,
 } from '../engine/formule';
 import { demandesDeDes } from '../engine/faitsDOp';
 import {
@@ -527,6 +527,8 @@ import { effetsDeLaLecture, lectureDe, parcheminsDe, refusDeLier } from '../engi
 import { refusDInventaire } from './verrousDeFiche';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { effectiveCastingNumber } from '../engine/castingNumber';
+import { franchiseDuSurmenage, surmenageEncouru } from '../engine/surmenage';
+import { risquerLeSurmenage } from './surmenage';
 import {
   rollMiscast, cadrerLeContrecoup, contrecoupALier, componentDowngrade, miscastTableId, miscastTableRows, miscastRowSource, miscastDie, miscastTables, LIBELLE_DE_GRAVITE,
   type MiscastSeverity, type MiscastResult,
@@ -828,6 +830,7 @@ import {
   sauvegardeImperdable,
   effectiveWeapon,
   armeSousLaConsequence,
+  supplementDeLaFrappe,
   sansEquipe,
   type WeaponContext,
 } from '../engine/weaponDamage';
@@ -978,6 +981,7 @@ import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachi
 import { machineEnMarche, machineSansEmploi, pushCrewOk } from './siegePush';
 import { executerPoussee, preparerPoussee } from './pousseeDeCombat';
 import {
+  canalSubi,
   fearSourceFor,
   groupesDeSource,
   groupesDesVises,
@@ -1697,7 +1701,7 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   };
   // Embusqueur (Discrétion, FIGÉE comme attaquant opposé) vs guetteurs (Perception, les défenseurs qui jettent).
   const difficulty: Difficulty = 'intermediaire';
-  const opposition: NonNullable<FlowTest['opposed']> = { attacker: 'agilite', attackerSkill: 'discretion' };
+  const opposition: NonNullable<FlowTest['opposed']> = { attacker: 'agilite', attackerSkill: { id: 'discretion' } };
   const test: FlowTest = {
     skill: { id: 'perception' }, difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat), opposed: opposition,
   };
@@ -2442,7 +2446,7 @@ export function previewCast(
     ? lignesDuTestDeMagie(lanceur, 'incantation', part, { spell, sea: jet.sea, env: jet.env }, cat) : []);
   const surReussite = !jete ? lignes('reussite').map((l) => ({ ...l, label: tr('incantation.dr.surReussite', { ligne: l.label }) }))
     : jete.success ? lignes('reussite') : [];
-  const modsDR = [...(knowsCastingSkill(lanceur, ci.skill, cat) ? [...drDesEffets(lanceur, test, cat), ...drDuPorteur(lanceur, test, false, partieDuPorteur(s, lanceur, test), cat).toute] : []), ...lignes('toujours'), ...lignes('porteur'), ...surReussite];
+  const modsDR = [...(knowsCastingSkill(lanceur, ci.skill, cat) ? [...drDesEffets(lanceur, { ...test, skill: test.teste.skill.id }, cat), ...drDuPorteur(lanceur, test, false, partieDuPorteur(s, lanceur, test), cat).toute] : []), ...lignes('toujours'), ...lignes('porteur'), ...surReussite];
   return { base, mods, difficulty, target, ...(clamped ? { clamped } : {}), ...(sources?.length ? { sources } : {}), ...(modsDR.length ? { modsDR } : {}) };
 }
 
@@ -2851,7 +2855,7 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
         label: dataLabel(f.label), options: corps.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: corps[0].id, meta: { frappe: f, differeLaSuite: true },
       }));
     } else {
-      const fa: FreeAttackFreeze = { targetId: corps[0].id, cap: (frappeur.freeAttacksThisRound?.[f.cle] ?? 0) + 1, key: f.cle };
+      const fa: FreeAttackFreeze = { targetId: corps[0].id, cap: (frappeur.freeAttacksThisRound?.[f.cle] ?? 0) + 1, key: f.cle, ...(f.designee ? { designee: true } : {}) };
       if (!flowOffreUneAttaqueGratuite(get, frappeur, f.flow, fa)) continue;
       runCombatFlow({ get, set, target: frappeur, caster: frappeur, label: f.label, freeAttack: fa, ...(f.jetDeLAuteur ? { opsCtx: { jetDeLAuteur: f.jetDeLAuteur } } : {}) }, f.flow);
     }
@@ -3342,14 +3346,20 @@ export function instantaneAvantLeCoup(porteur: Combatant): Combatant {
   return structuredClone(porteur);
 }
 
+/** `cible` encaisse le coup de `auteur` à l'arme `arme` (`Combatant.dernierCoup`). TOS 29 l.9 ; #7492 */
+function marquerLeCoup(cible: Combatant, auteur: Combatant, arme: Weapon): void {
+  cible.dernierCoup = { par: auteur.id, attaque: arme.type };
+}
+
 /** `onKill` sur `auteurId` s'il est debout et adversaire de `c`, qui note la victime (`misHorsDeCombat`), ses lignes
- *  sous l'auteur en tête de `parActeur`. LDB 85 l.17 ; #5347 */
+ *  sous l'auteur en tête de `parActeur` ; le type d'attaque est celui du coup d'arme de l'auteur (`dernierCoup`), absent d'une
+ *  autre cause. LDB 85 l.17 ; #5347 */
 function crediterLAuteur(get: Get, set: SetFn, c: Combatant, auteurId: string | null | undefined, parActeur: { actorId: string; lines: EntreeDuJournal[] }[]): void {
   const auteur = auteurId ? porteurParId(get(), auteurId) : undefined;
   if (!auteur || isOutOfAction(auteur, get().catalogue) || !effectivelyHostile(auteur, c)) return;
   auteur.misHorsDeCombat = [...(auteur.misHorsDeCombat ?? []), c.id];
   const deLAuteur: EntreeDuJournal[] = [];
-  emitCombatEvent('onKill', { get, set, battle: get().battle, self: auteur, sink: (entree) => deLAuteur.push(entree), triggerCtx: { victim: c } });
+  emitCombatEvent('onKill', { get, set, battle: get().battle, self: auteur, sink: (entree) => deLAuteur.push(entree), triggerCtx: { victim: c, ...(c.dernierCoup?.par === auteur.id ? { attackType: c.dernierCoup.attaque } : {}) } });
   parActeur.unshift({ actorId: auteur.id, lines: deLAuteur });
 }
 
@@ -3458,6 +3468,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
     }
     const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
+    delete c.dernierCoup;
     touche ||= gardes[0] !== c.zeroNotifie || gardes[1] !== c.slainNotified || gardes[2] !== c.mortNotifiee;
   }
   if (touche) set(touchActors(get()));
@@ -4175,12 +4186,13 @@ function subirLeCritiqueSec(
   ctx: Pick<DeviationCtx, 'attackerId' | 'weapon' | 'weaponObj' | 'sourceSpellId'>, log: EntreeDuJournal[], auteur: Combatant | undefined, avantLeCoup: Combatant, mode?: ModeDeTouche,
 ): boolean {
   const cat = get().catalogue;
+  if (auteur && ctx.weaponObj) marquerLeCoup(victim, auteur, ctx.weaponObj);
   // LDB 60 l.50
   const casserLaBaclee = (): void => { if (estUnCoupCritique(origine)) breakBacleArmour(victim, loc, log, cat); };
   // LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
   const heroConcerned = victim.kind === 'heros' || auteur?.kind === 'heros';
   const garde = mode ? undefined : gardeDuCritique(auteur, ctx.weaponObj, victim, loc, cat);
-  const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: garde, severite: severiteDuCritique(auteur, ctx.weaponObj, origine, loc, cat) };
+  const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: garde, severite: severiteDuCritique(auteur, undefined, ctx.weaponObj, origine, loc, cat) };
   const duMode = mode && critiqueDesigne(victim, loc, { modeDeTouche: mode }, cat);
   const deviable = regimeDePorteur(victim, cat).fenetre && regleActive('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
   if (deviable && !tenuParUnHumain(get(), victim.id)) {
@@ -4338,10 +4350,18 @@ const libelleDuCoup = (coup: CoupSuspendu): string | undefined => {
   return coup.mode === 'melee' ? coup.weapon?.label : coup.touche.spell.label;
 };
 
-/** Ce que l'arme `arme` d'`auteur` ajoute au jet d'une Blessure critique d'origine `origine` à `lieu` : ses Qualités
- *  (`severiteDesCritiquesDe`), et les capacités de l'auteur sur un Coup Critique seul. ADE II 04 l.147 ; DPG 21 l.109 */
-const severiteDuCritique = (auteur: Combatant | undefined, arme: Weapon | undefined, origine: OrigineCritique, lieu: HitLocation, cat: Catalogue): number =>
-  severiteDesCritiquesDe(arme, lieu, cat) + (auteur && arme && estUnCoupCritique(origine) ? severiteEnPlus(auteur, arme, cat) : 0);
+/** Le Projectile magique du coup, absent d'un coup d'arme. */
+const projectileDuCoup = (coup: CoupSuspendu): SpellLike | undefined => {
+  if (coup.mode === 'sansJet') return projectileDuCoup(coup.sansJet);
+  return coup.mode === 'projectile' ? coup.touche.spell : undefined;
+};
+
+/** Ce que le coup d'`auteur` ajoute au jet d'une Blessure critique d'origine `origine` à `lieu` : son Projectile magique,
+ *  sinon les Qualités de son arme `arme` (`severiteDesCritiquesDe`), et les capacités de l'auteur sur un Coup Critique
+ *  seul. ADE II 04 l.147 ; HEPG 30 l.45 ; DPG 21 l.109 */
+const severiteDuCritique = (auteur: Combatant | undefined, coup: CoupSuspendu | undefined, arme: Weapon | undefined, origine: OrigineCritique, lieu: HitLocation, cat: Catalogue): number =>
+  ((coup && projectileDuCoup(coup))?.severiteDesCritiques ?? severiteDesCritiquesDe(arme, lieu, cat))
+  + (auteur && arme && estUnCoupCritique(origine) ? severiteEnPlus(auteur, arme, cat) : 0);
 
 /**
  * LES BLESSURES CRITIQUES D'UN COUP, PLANIFIÉES (#1426 ; #1595 c.6220635824) — UNE fenêtre par Blessure
@@ -4364,7 +4384,7 @@ function planifierLesCritiques(get: Get, set: SetFn, p: PlanDesCritiques): { pla
   const { plan, compte, fenetre } = deroulerLesCritiques(s, p, s.catalogue);
   if (!fenetre) return { plan, compte };
   const { entree, lieu: cloc, deviable, twice } = fenetre;
-  const severite = severiteDuCritique(p.attacker, armeDuCoup(p.coup), entree.origine, cloc, s.catalogue);
+  const severite = severiteDuCritique(p.attacker, p.coup, armeDuCoup(p.coup), entree.origine, cloc, s.catalogue);
   pushDeviationStep(get, set, { targetId: target.id, offerte: deviable, severite: {
     ...p.coup, attackerId: p.attacker?.id ?? '', targetId: target.id, decides: plan, location: cloc, overkill: entree.overkill, origine: entree.origine,
     ctx: { attackerId: p.attacker?.id, weapon: libelleDuCoup(p.coup), ...(twice ? { critTwice: twice } : {}), severite },
@@ -4538,7 +4558,7 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
     if (!devie) {
       // « Subir » applique LA Blessure déjà montrée, sans la re-révéler ; le Critique d'une fenêtre sans voies
       // (pose du dé, #942 L4) garde sa révélation.
-      issue = applyCritAndFinalize(a.get, a.set, target, lieu, entree.overkill, entree.origine, log, { ...ctx, critTwice: garde(lieu), severite: severiteDuCritique(a.auteur, (ctx.coup && armeDuCoup(ctx.coup)) ?? ctx.weaponObj, entree.origine, lieu, cat) }, a.auteur, a.avantLeCoup, decision.crit, !!decision.crit && !!decision.deviation, finsDuCoup, plaies);
+      issue = applyCritAndFinalize(a.get, a.set, target, lieu, entree.overkill, entree.origine, log, { ...ctx, critTwice: garde(lieu), severite: severiteDuCritique(a.auteur, ctx.coup, (ctx.coup && armeDuCoup(ctx.coup)) ?? ctx.weaponObj, entree.origine, lieu, cat) }, a.auteur, a.avantLeCoup, decision.crit, !!decision.crit && !!decision.deviation, finsDuCoup, plaies);
       a.apres?.(issue, entree.origine, lieu);
       if (issue !== 'aucune') infligees++;
     }
@@ -4575,6 +4595,7 @@ interface EncaissementDuCoup {
 function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; infligees: number } {
   const { get, set, cible, log, avantLeCoup } = e;
   const { lieu, compte: { blessures } } = e.compte;
+  if (e.arme && e.auteur) marquerLeCoup(cible, e.auteur, e.arme);
   const currentBefore = cible.wounds.current;
   const auteurId = e.ctx.attackerId ?? null;
   const ctx: DeviationCtx = { ...e.ctx, ...(e.arme ? { weaponObj: e.arme } : {}), woundsDealt: blessures };
@@ -4632,7 +4653,7 @@ export function recompterLeCoupDevie(get: Get, set: SetFn, porteur: Combatant, l
     const critTwice = gardeDuCritique(auteur, armeDuCoup(ctx.coup), porteur, loc, cat);
     ouvrirLaSeverite(get, set, {
       mode: 'self', attackerId: auteur?.id ?? '', targetId: porteur.id, location: loc, origine: entree.origine, overkill: entree.overkill,
-      ctx: { ...ctx, critTwice, severite: severiteDuCritique(auteur, armeDuCoup(ctx.coup), entree.origine, loc, cat) },
+      ctx: { ...ctx, critTwice, severite: severiteDuCritique(auteur, ctx.coup, armeDuCoup(ctx.coup), entree.origine, loc, cat) },
     }, true, avantLeCoup);
     return;
   }
@@ -4941,6 +4962,7 @@ function appliquerLaTouche(
     const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
     const avantLeCoup = instantaneAvantLeCoup(target);
     const mort: Applique = [];
+    marquerLeCoup(target, attacker, weapon);
     viderLesBlessures(target, attacker.id, mort, get().catalogue);
     finalizeHeroDeath(get, set, target, avantLeCoup, mort, attacker);
     delierLeHorsDeCombat(get, target);
@@ -7236,7 +7258,7 @@ const flowOffreUneAttaqueGratuite = (get: Get, actor: Combatant, flow: Flow, fa:
 
 /** L'arme employée par `actor` contre `target` dans l'attaque gratuite `op`, sous son contexte (`weaponContextOf`) : celle que
  *  `op.weapon` désigne, `uid` d'abord, ou celle du catalogue qu'il nomme, tenue ou non ; la frappe `enCharge` la porte
- *  comme en Charge, et `bonusDegats` s'y ajoute. LDB 10 l.500 ; SWC 05 ; TOS 29 ; HEP 30 */
+ *  comme en Charge, et son supplément s'y ajoute (`supplementDeLaFrappe`). LDB 10 l.500 ; SWC 05 ; TOS 29 ; HEP 30 */
 function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, uid?: string): Weapon | undefined {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
   const resolveTrapping = objetDuNarratif(campaignNarratif, cat);
@@ -7248,7 +7270,7 @@ function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Combatant, o
   const sousSonContexte = choisie && { ...choisie, ...(op.enCharge ? { enCharge: true as const } : {}) };
   const arme = sousSonContexte ? effectiveWeapon(sousSonContexte, weaponContextOf(actor, sousSonContexte, target, undefined, cat), cat)
     : firedWeapon(resolveTrapping, scene, actor, target, uid, battle?.combatants, undefined, undefined, cat);
-  return op.bonusDegats === undefined ? arme : armeSousLaConsequence(arme, { damageBonus: valeurSansTirage(op.bonusDegats, actor, cat) });
+  return armeSousLaConsequence(arme, supplementDeLaFrappe(op, actor, cat));
 }
 
 /** Résout UNE attaque gratuite de talent contre la cible `fa.targetId` (un TIERS : le chargeur pour Frappe
@@ -7272,7 +7294,8 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   if (!arme) return undefined;
   // CRB 036 l.209 : le Pistolet de l'autre main.
   if (arme.type !== 'melee' && !(autreMain && canFireWhileEngaged(arme, cat))) return undefined;
-  if (op.surLeJetDeLAuteur && (!jetDeLAuteur?.success || distanceDeLAttaque({ scene: get().scene, battle: garanti(get().battle, actor.id, 'combat de la frappe') }, actor, target, arme, cat) > reachTiles(arme, sceneMetresPerTile(get().scene)))) return undefined;
+  if (op.surLeJetDeLAuteur && !jetDeLAuteur?.success) return undefined;
+  if (op.surLeJetDeLAuteur && !fa.designee && distanceDeLAttaque({ scene: get().scene, battle: garanti(get().battle, actor.id, 'combat de la frappe') }, actor, target, arme, cat) > reachTiles(arme, sceneMetresPerTile(get().scene))) return undefined;
   // CRB 086 l.246
   const sansOpposition = !!autreMain && !!fa.apresLeCoup?.touche && porteLaParade(actor, arme, cat);
   if (!attaqueGratuiteOffrable(get, actor, op, fa) || !acheterUneAttaque(get, actor, coutDeLAttaqueGratuite(op))) return undefined;
@@ -8809,6 +8832,7 @@ export function resoudreLeSortDeZone(
     pose,
     rituel: pc.rituel,
     aidants: pc.soutien?.ids,
+    drDeSurincantation: drDeSurincantation(caster, pc, spell, get().catalogue),
   }), true));
 }
 
@@ -9074,6 +9098,10 @@ export function surincantationDuMoteur(
   };
 }
 
+/** Les DR que l'incantation `pc` de `lanceur` dépense en Surincantation : pas des axes, échelle et options prises. HEPG 39 l.13 */
+export const drDeSurincantation = (lanceur: Combatant, pc: Pick<PendingCast, 'overcast' | 'optionsDeSurincantation'>, spell: SpellData, cat: Catalogue): number =>
+  -drRestantsDeSurincantation(overcastSourceOf(spell), 0, pc.overcast ?? {}, optionsPrises(optionsDuLancement(lanceur, spell, cat), pc.optionsDeSurincantation), cat);
+
 /** La forme que le moteur retient pour le lanceur qu'il conduit : celle qui vaut le plus (`spellActionValue`), la première à
  *  valeur égale. LDB 48 l.23 ; CRB 070 l.415 ; CRB 071 l.27 */
 const formeDuMoteur = (caster: Combatant, spell: SpellData, cat: Catalogue): string | undefined =>
@@ -9099,7 +9127,7 @@ export function aiOvercastPlan(
   critChoice: CritChoice | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Pick<PendingCast, 'overcast' | 'extraTargetIds' | 'optionsDeSurincantation'> {
   const source = overcastSourceOf(spell);
-  const surplus = castOvercastSurplus(spell, res, critChoice, caster, cat);
+  const surplus = Math.min(castOvercastSurplus(spell, res, critChoice, caster, cat), franchiseDuSurmenage(caster, domaineDuLancement(caster, spell, cat), cat)); // HEPG 39 l.13
   if (surplus <= 0) return {};
   const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: pc.formeChoisie };
   const retenues = (sort: SortJoue, r: number, capacite: number): Combatant[] => (capacite <= 0 ? [] : overcastTargetCandidates(scene, pool, caster, pc.targetId, sort, r, sight, cat)
@@ -9474,6 +9502,7 @@ function sourceDissipableDe(s: Jeu, spell: SortJoue, caster: Combatant, cat: Cat
   const zdeDiam = zdeDiameterMeters(spell.target, caster, cat);
   return {
     spellId: spell.id, ni: niSansFocalisation(spell, caster, magieDuLieu(s), cat), casterId: caster.id, label: spell.label,
+    domaine: domaineDuLancement(caster, spell, cat),
     ...(zdeDiam != null ? { zde: { diametreM: zdeDiam, rayonM: zoneRadiusMeters(spell, caster, cat)! } } : {}),
   };
 }
@@ -9928,6 +9957,8 @@ export function applyCast(
     rituel?: RituelEnCours;
     /** Ceux qui ont soutenu le Test, chacun pour son Action (`payerLesActions`). ADE3 71 l.11 */
     aidants?: readonly string[];
+    /** Les DR dépensés en Surincantation (`drDeSurincantation`). HEPG 39 l.13 */
+    drDeSurincantation?: number;
   },
 ) {
   const suitesAvant = comptePorteursDeSuite(get());
@@ -10253,6 +10284,7 @@ export function applyCast(
   // Point d'émission = incantation résolue (LDB 46, post-runCastFlow). Inerte sans donnée. Hors combat :
   // battle absent, runCombatHooks('onCastResolved') est un no-op (aucune machinerie abonnée).
   emitCombatEvent('onCastResolved', { get, set, battle: battle!, self: caster, ...(res.cast && !res.dispelled ? { targets: ciblesDuLancer, sort: spell } : {}), sink: (entree) => logLines.push(entree), triggerCtx: { ...(ancre ? { victim: ancre } : {}) } });
+  if (res.cast && !res.dispelled) risquerLeSurmenage(set, caster, spell, extras?.drDeSurincantation ?? 0, get().catalogue);
   if (extras?.aidants?.length) logLines.push(...payerLesActions(get, set, extras.aidants, entiteDAction('incantation')));
   finishPlayerAction(get, set, { auteur: caster.id }, logLines, 'sort'); // sortie commune combat (log+conso Action) / hors combat (journal)
   // VDM 02 l.391
@@ -10694,6 +10726,32 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
  *  ou de Focalisation (`horsDuTest`). ADE II 04 l.162, l.450 */
 export function crochetDImparfaite(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onImparfaite'>> {
   return { onImparfaite: ({ gravite }, cible) => applyMiscast(get, set, cible, gravite, { horsDuTest: true }) };
+}
+
+/** Le crochet d'`applyOps` qui JOUE l'op `oups` (`OpsCtx.onOups`) : la Maladresse de `cible` à l'arme de sa main principale, au
+ *  d100 du Test manqué. HEPG 30 l.17 ; LDB 14 l.19 */
+export function crochetDeLOups(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onOups'>> {
+  return { onOups: (cible, jetDuTest) => { ecrireLaMaladresse(get, set, cible, armeDeMainPrincipale(cible, get().catalogue), { tableau: 'oups', jetDuTest }); return []; } };
+}
+
+/** Le crochet d'`applyOps` qui fait éprouver à `cible` la Terreur qu'un auteur lui inspire (`OpsCtx.onTerreur`), sur-le-champ : son
+ *  Test à la bande des passes de Round, ou la Peur que son immunité lui laisse. Rien pour qui est hors d'action, immunisé, ou a déjà
+ *  affronté l'auteur. LDB 21 l.25, l.41, l.54 */
+export function crochetDeLaTerreur(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onTerreur'>> {
+  return {
+    onTerreur: (cible, terreur, auteurId) => {
+      const { battle, catalogue: cat } = get();
+      const auteur = inBattleId(battle, auteurId);
+      if (!battle || !auteur || isOutOfAction(cible, cat) || isPsychImmune(cible, avantageDesEngages(battle, cible), cat) || sourceDejaAffrontee(cible, auteurId)) return;
+      const source = sourceCombattant(auteur);
+      const subi = canalSubi(cible, source, terreur, cat);
+      if (!subi) return;
+      const neuve: SourceNeuve = { source, id: auteurId, label: libelleDeSource(source), ...subi };
+      if (subi.kind === PSY.peur && !sansPeurVs(cible, source)) { journaliserPsy(get, set, cible, PSY.peur, poserLesPeurs(get, cible, [neuve])); return; }
+      const dues = passeDePsy(get, set, (_get, c) => (c.id === cible.id ? [dueDeSource(c, neuve, cat)] : []), battle.round);
+      for (const etape of combatPsychBands(cat)(dues)) pushStep(set, (i) => ({ ...etape, id: `${etape.id}-${cible.id}-${i}` }), revealPurpose('sequence', false));
+    },
+  };
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, ou
@@ -12583,7 +12641,7 @@ function techniqueVoulue(get: Get, enemy: Combatant, cible: Combatant, offres: r
   const arme = enemy.weapons.find((w) => w.uid !== undefined && w.uid === weaponUid);
   const kind = (arme ? arme.type === 'melee' : contact <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(scene))) ? 'melee' : 'tir';
   const frappe = frappeEsperee(buildAiInput(enemy, get), { kind, targetId: cible.id, ...(weaponUid ? { weaponUid } : {}) });
-  const ctx = { elan: spendableAdvantage(battle, enemy), refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants };
+  const ctx = { elan: spendableAdvantage(battle, enemy), refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants, scene };
   const meilleure = maxBy(atteignent, ({ offre, def, affected }) => {
     const avecIndice = { ...ctx, indice: attaqueDeCle(traitsPortes(enemy, cat), offre.id, cat)?.indice };
     return valeurDeLaManoeuvre(def, enemy, affected, avecIndice) - tortAuxSiens(def, enemy, affected, avecIndice);
@@ -13550,7 +13608,11 @@ export function collectRoundEndPsych(get: Get, c: Combatant, round: number): Psy
  *  sa source, et rend ce que leurs poses ont fait. LDB 21 l.25 ; #3045 */
 function enregistrerLesPeursNeuves(get: Get, c: Combatant): EntreeDuJournal[] {
   const neuves = (lecturePsy(get, c)?.neuves ?? []).filter((n) => n.kind === PSY.peur && !sansPeurVs(c, n.source));
-  if (!neuves.length) return [];
+  return neuves.length ? poserLesPeurs(get, c, neuves) : [];
+}
+
+/** Pose sans Test sur `c` les Peurs `neuves`, chacune nommant sa source, et rend ce que leurs poses ont fait. LDB 21 l.25 */
+function poserLesPeurs(get: Get, c: Combatant, neuves: readonly SourceNeuve[]): EntreeDuJournal[] {
   return [
     ...neuves.flatMap((n) => applyOps(c, [opPsy.pose(PSY.peur, { indice: n.indice, sourceId: n.id, calmeDR: 0 })], { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label: n.label, catalogue: get().catalogue })),
     ...psychologiesEclipsees(c, get().catalogue),
@@ -14049,7 +14111,7 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
     const reste = elan - garanti(avantageDebite(battle, enemy, def), def.id, 'prix de la manœuvre offerte');
     let frappe: number | null = 0;
     let frenetique = false;
-    for (const { poids, ops } of issuesDeLaManoeuvre(def, enemy, enemy, reste, cat, battle.combatants)) {
+    for (const { poids, ops } of issuesDeLaManoeuvre(def, enemy, enemy, reste, cat, { combatants: battle.combatants, scene: s.scene })) {
       const clone = cloneSousLesOps(enemy, ops.map((o) => o.op), { kind: 'manoeuvre', id: def.id }, cat);
       poserLElan(clone, reste);
       const entre = isFrenzied(clone) && !isFrenzied(enemy);
@@ -14060,7 +14122,7 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
       frappe = frappe == null || sienne == null ? null : frappe + poids * sienne;
     }
     if (frappe == null || frappe < sB) continue;
-    const valeur = valeurDeLaManoeuvre(def, enemy, [enemy], { elan, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants });
+    const valeur = valeurDeLaManoeuvre(def, enemy, [enemy], { elan, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants, scene: s.scene });
     if (frappe === sB && !frenetique && valeur <= 0) continue;
     if (!meilleure || frappe > meilleure.frappe || (frappe === meilleure.frappe && valeur > meilleure.valeur)) meilleure = { id: def.id, frappe, valeur };
   }
@@ -15044,7 +15106,8 @@ export const TABLES = {
           return { ...(etape ? { insert: [etape] } : {}), applique: [entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) } })] };
         }
       }
-      const m = rollMiscast(ctx.severity, liveSinPoints(caster, ctx.severity), domaineDuContrecoup(caster, ctx, catalogue), { tableId: table.tableId, roll: rolled.roll, mod: ctx.mod }, catalogue);
+      const domaine = domaineDuContrecoup(caster, ctx, catalogue);
+      const m = rollMiscast(ctx.severity, liveSinPoints(caster, ctx.severity), domaine, { tableId: table.tableId, roll: rolled.roll, mod: ctx.mod }, catalogue, surmenageEncouru(caster, domaine, catalogue));
       // GARDE DE LIGNE : le moteur doit retomber sur la ligne AFFICHÉE par le résolveur d'étape. Les deux
       // lisent le même compteur vivant ; s'il bougeait entre le dé et la validation, on appliquerait une
       // autre ligne que celle montrée — ça s'arrête ici, ça ne se subit pas en silence.
@@ -15129,13 +15192,14 @@ export const TABLES = {
       if (isOutOfAction(attacker, get().catalogue)) return;
       const cat = get().catalogue;
       const stake = combatStakeRef('piege-lame-force', undefined, cat);
+      const drDuPiege = pbt.defSL ? { bonusSL: [{ dr: pbt.defSL }] } : {};
       const breakBlade: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'breakBlade' }] } };
       if (hasBladeTrap(parade, cat) === 'arrachement') {
         const saisie = step.chosen === 'saisir' || step.chosen === 'saisirEtBriser';
         const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, mode: { regime: 'arrachement', saisie, brisure: false } };
         if (step.chosen === 'briser' || step.chosen === 'saisirEtBriser') {
           runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
-            testFlow<Effect>({ characteristic: 'force', difficulty: 'tresDifficile', label: 'Piège-lame', stake, bonusSL: pbt.defSL }, breakBlade, breakBlade));
+            testFlow<Effect>({ characteristic: 'force', difficulty: 'tresDifficile', label: 'Piège-lame', stake, ...drDuPiege }, breakBlade, breakBlade));
           return;
         }
         nePeutPasDifferer(applyBladeTrap(get, set, defender, bt, 0), 'Piège-lame sans Test de brisure');
@@ -15144,7 +15208,7 @@ export const TABLES = {
       const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, mode: { regime: 'opposeDeForce' } };
       // `defenderMustWin` : le piégeur est le jeteur de ce Test, la lame ne s'arrache qu'à SA victoire. LDB 62 l.280
       runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
-        testFlow<Effect>({ characteristic: 'force', label: 'Piège-lame', stake, bonusSL: pbt.defSL, opposed: { attacker: 'force', defenderMustWin: true } }, breakBlade, EMPTY_FLOW));
+        testFlow<Effect>({ characteristic: 'force', label: 'Piège-lame', stake, ...drDuPiege, opposed: { attacker: 'force', defenderMustWin: true } }, breakBlade, EMPTY_FLOW));
     },
     /** Applier de BANDE de Psychologie de combat : la déclaration de règle est celle de l'ÉTAPE, la
      *  conséquence se joue RANGÉE PAR RANGÉE (résultat, charge utile et Détermination du porteur), et

@@ -3943,6 +3943,63 @@
     ]
   },
   {
+    "id": "peser-sur-un-conseil",
+    "type": "regles",
+    "label": "Peser sur un conseil",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "une-offre-que-vous-ne-pouvez-pas-refuser",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "524f1ff67168ea15"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 87,
+      "note": "EERC 100 l.63"
+    },
+    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Chaque tentative rend la suivante plus dure d’un cran ; à la quatrième, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne.",
+    "tests": [
+      {
+        "id": "charme",
+        "label": "Convaincre une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "intimidation",
+        "label": "Faire pression sur une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ]
+  },
+  {
     "id": "bras-de-fer-en-ville",
     "type": "regles",
     "label": "Bras de fer en ville",
@@ -12388,6 +12445,89 @@
     "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
   },
   {
+    "id": "bareme-d-artisanat",
+    "type": "regles",
+    "label": "Barème d’Artisanat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "artisanat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5589aa8cf1a1c84f"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76-95"
+    },
+    "maison": "LDB 23 l.95 ouvre le DR d’un objet au prix en couronnes d’or (« 15+ ») sans dire ce qui le relève : il vaut 15. La moitié que prend un Défaut s’arrondit au supérieur, et le prix des matériaux au sou inférieur.",
+    "artisanat": {
+      "gammes": [
+        {
+          "gamme": "bronze",
+          "dr": 5
+        },
+        {
+          "gamme": "argent",
+          "dr": 10
+        },
+        {
+          "gamme": "or",
+          "dr": 15
+        }
+      ],
+      "difficultes": {
+        "commune": "accessible",
+        "limitee": "intermediaire",
+        "rare": "complexe",
+        "exotique": "tresDifficile"
+      },
+      "drParAtout": 5,
+      "partDuPrix": 25
+    },
+    "variants": [
+      {
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "048",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crafting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 5,
+              "sum": "181a5eb359748fc8"
+            },
+            {
+              "kind": "blocs",
+              "sec": "custom-gear",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 2,
+              "sum": "68d668f3a085f73e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 198,
+          "note": "CRB 048 l.100-127"
+        },
+        "when": {
+          "coeur": "5e"
+        }
+      }
+    ]
+  },
+  {
     "id": "creation-d-artefact",
     "type": "regles",
     "label": "Création d’un artefact magique",
@@ -13437,6 +13577,82 @@
       "book": "core-rulebook-5e",
       "page": 196,
       "note": "CRB 048 l.33-37"
+    }
+  },
+  {
+    "id": "dieux-de-l-empire",
+    "type": "regles",
+    "label": "Les dieux de l'Empire",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "les-dieux-du-chaos",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ff0db34e43bdfa9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 202,
+      "note": "LDB 24 l.3-55"
+    }
+  },
+  {
+    "id": "principaux-cultes-de-l-empire",
+    "type": "regles",
+    "label": "Les principaux cultes de l'Empire",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-principaux-cultes-de-l-empire",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-de-l-empire",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "58e1d066b76fb8bd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 204,
+      "note": "LDB 25 l.26-51"
+    }
+  },
+  {
+    "id": "dieux-du-chaos",
+    "type": "regles",
+    "label": "Les dieux du Chaos",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-chaos",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "12d9eddb37f84178"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 217,
+      "note": "LDB 39 l.3-11"
     }
   }
 ]

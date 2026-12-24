@@ -1154,18 +1154,19 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
-type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace'> & { psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
+type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace'> & { skills?: readonly { readonly id: string }[]; psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
 
-/** Un `testMod` borné au contexte `contexte` ou à tout autre que `saufContexte`, sous le contexte `psych` aux Traits
- *  Psychologiques `psych`, sous le contexte `incantation` aux Domaines `domains`, aux Tests qui résistent à `menace`, et aux
- *  membres de l'un des Groupes `groupes` (l'interlocuteur du Test, la source du Trait sous le contexte `psych`), porte-t-il
- *  sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif.
- *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; MSRC 04 l.128 ; RM 48 l.183 */
+/** Un `testMod` borné aux Compétences `skills`, au contexte `contexte` ou à tout autre que `saufContexte`, sous le contexte
+ *  `psych` aux Traits Psychologiques `psych`, sous le contexte `incantation` aux Domaines `domains`, aux Tests qui résistent
+ *  à `menace`, et aux membres de l'un des Groupes `groupes` (l'interlocuteur du Test, la source du Trait sous le contexte
+ *  `psych`), porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif.
+ *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; HEPG 30 l.57 ; MSRC 04 l.128 ; RM 48 l.183 */
 function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: Catalogue): boolean {
-  return (portee.contexte == null || contexteTenu(portee.contexte, ctx, cat))
+  return (portee.skills == null || portee.skills.some((r) => r.id === ctx.skill))
+    && (portee.contexte == null || contexteTenu(portee.contexte, ctx, cat))
     && (portee.saufContexte == null || !contexteTenu(portee.saufContexte, ctx, cat))
     && (portee.menace == null || portee.menace === ctx.menace)
     && (portee.domains == null || (ctx.domaine !== undefined && portee.domains.includes(ctx.domaine)))
@@ -1175,7 +1176,7 @@ function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: C
 
 /** L'effet `e` porte-t-il sur le Test `ctx` (`porteeDuTestMod`). */
 const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolean =>
-  porteeDuTestMod({ contexte: e.testModContexte, saufContexte: e.testModSaufContexte, menace: e.testModMenace as MenaceId | undefined, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
+  porteeDuTestMod({ skills: e.testModSkills, contexte: e.testModContexte, saufContexte: e.testModSaufContexte, menace: e.testModMenace as MenaceId | undefined, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
 
 /** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
  *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
@@ -1440,7 +1441,6 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
 function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
   if (!porteeDuTestMod(op, ctx, cat)) return false;
   if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
-  if (op.skills && !op.skills.some((r) => r.id === ctx.skill)) return false;
   if (op.exceptSkills?.some((r) => r.id === ctx.skill)) return false;
   if (op.characteristic && op.characteristic !== (ctx.characteristic ?? entreeDe('skills', ctx.skill, cat)?.characteristic)) return false;
   if (op.attaque && !(ctx.attaque && (op.attaque === 'all' || op.attaque === ctx.attaque))) return false;

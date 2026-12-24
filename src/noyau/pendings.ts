@@ -1359,7 +1359,7 @@ export interface ChargeDeChoc {
  *  (`freeAttacksThisRound`), le Flow qui l'accorde et le Test de l'auteur qu'elle peut lire ; `arretSansCible` : sa cible
  *  hors jeu, la file s'arrête là, sans sa fin. JSON-sérialisable : elle voyage dans sa clôture. CRB 035 l.57 ; #7491 */
 export interface FileDeFrappes {
-  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; arretSansCible?: true }[];
+  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; arretSansCible?: true; designee?: true }[];
   fin: Suite;
 }
 
@@ -1763,10 +1763,14 @@ export interface FreeAttackFreeze {
   /** La prise que l'attaquant lâche sur la cible une fois la frappe appliquée (`SuiteDeCoup.lacherLaCible`). LDB 85 l.213 ;
    *  CRB 115 l.328 */
   lacherLaCible?: true;
+  /** La cible, que l'auteur de la manœuvre a désignée, est à la portée de sa désignation. HEPG 30 l.33 */
+  designee?: true;
   /** L'attaque répond à l'État que l'acteur vient de gagner : son choix est toujours une étape, qui se joue après le coup
    *  en cours, et l'acteur la porte même hors de combat, à chaque gain. DPG 21 l.97, l.99 */
   auGain?: true;
 }
+/** Les frappes qu'accorde une manœuvre : leur clé d'imputation, et leur désignation. #7491 */
+export type FrappesDeManoeuvre = Pick<FreeAttackFreeze, 'key' | 'designee'>;
 /** Contexte SÉRIALISABLE de la conséquence d'un Piège-lame (op `breakBlade`, ou `applyBladeTrap` sans Test) porté par une
  *  étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel) et le régime de la
  *  Qualité (`mode`). Tout est primitif → mirroir dans `meta.piegeALame` pour la voie cascade. LDB 62 l.280 ; CRB 086 l.272 */
@@ -1937,7 +1941,7 @@ export type Cloture =
   | { verbe: 'ramenerLesMarins'; cle: string; suite: Flow; avant: Pick<CampaignVessel, RegistreDuBord>; label: string }
   /** Reste d'une pile de Flow d'effet déclenché, rejoué par le walker de COMBAT (`runCombatFlow`) sur
    *  sa cible et avec le contexte porté de sa pile, celui de ses frappes accordées compris. */
-  | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string; freeAttack?: FreeAttackFreeze | Pick<FreeAttackFreeze, 'key'> }
+  | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string; freeAttack?: FreeAttackFreeze | FrappesDeManoeuvre }
   /** Le contrecoup tiré au Tableau d'Incantation Imparfaite, dénoué une fois liés la durée et le rayon de sa rangée
    *  (`combatFlow.denouerLeContrecoup`). CRB 070 l.177, l.196 */
   | { verbe: 'denouerLeContrecoup'; contrecoup: PendingMiscastStep; resultat: MiscastResult; label: string }
@@ -2027,6 +2031,9 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
+/** Le sous-Flow qu'un auteur joue contre chacun des adversaires `choisis`, `reste` à désigner, l'étape en cours comprise. HEPG 30 ;
+ *  TOS 29 */
+type DesignationEnCours = { faire: Flow; choisis: string[]; reste: number };
 /** L'option de création dont l'étape tire l'accès ou la mutation, et la rangée vécue dont elle tire la Carrière.
  *  HEPG 19 l.13, l.27 ; HEPG 20 l.9 */
 type OptionAuJet = { id: string; rangee?: string };
@@ -2060,6 +2067,7 @@ export interface CascadeStepMeta {
     | CoutChiffre
     | readonly DeclarationDeContreSort[]
     | DesarmementEnSuspens
+    | DesignationEnCours
     | DispersionDifferee
     | [import('./combatEffects').EffetATirer]
     | EffectSource
@@ -2113,6 +2121,7 @@ export interface CascadeStepMeta {
     | TirAuHasardDu
     | TirsDeBordee
     | [import('../engine/flowCore').TriggeredEffect]
+    | import('../engine/croissances').OrigineDAmenagement
     | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
@@ -2240,14 +2249,17 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
-  /** Le héros dont l'étape avance ou achève l'artefact (`Combatant.craft`). ADE II 04 l.94-104 */
+  /** Le héros dont l'étape avance ou achève l'artefact, et l'uid de cet ouvrage (`Combatant.ouvrages`). ADE II 04 l.94-104 */
   ouvrageDe?: string;
+  chantier?: string;
   /** L'uid de l'artefact commandé dont l'étape jette le produit fini (`EtatDeJeu.pendingOrders`) ; absent, celui que le
    *  héros fabrique. ADE II 04 l.102 */
   objetCommande?: string;
   /** L'établissement d'un héros dont l'étape tire l'Événement (`evenementDInterlude`), et la rangée d'une autre table
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
   bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;
+  /** Le choix d'aménagement que fait l'étape à l'établissement `bien` (`noyau/amenagements.ts`). ADE3 06 l.42 */
+  amenagement?: import('../engine/croissances').OrigineDAmenagement;
   rangeeDeSuite?: string;
   /** Le travail payé dont l'étape tire la Conscience professionnelle de l'employé, ou teste l'ordre que l'employeur lui
    *  donne (`interludeFlow.ouvrirLeTravailPaye`), et le modificateur de l'employé qui le bâcle faute d'ordre.
@@ -2415,12 +2427,17 @@ export interface CascadeStepMeta {
   /** Contexte d'attaque gratuite (Frappe réactive : la branche success porte `grantFreeAttack`) — la frappe
    *  vise le tiers `targetId` ; sans lui, elle entre en file à sa seule clé (`FileDeFrappes`). Reconstruit l'`exec` impur
    *  de l'applier. Absent ⇒ branche purement data. */
-  freeAttack?: FreeAttackFreeze | Pick<FreeAttackFreeze, 'key'>;
+  freeAttack?: FreeAttackFreeze | FrappesDeManoeuvre;
+  /** Ce que porte une étape `cibleChoisie`. */
+  designation?: DesignationEnCours;
   /** La frappe dont l'étape `corpsAFrapper` choisit le corps. #7491 */
   frappe?: FileDeFrappes['frappes'][number];
   /** Contexte de Piège-lame GAGNÉ (la branche success porte `breakBlade`) — désarme/brise la lame de
    *  l'attaquant ciblé. Reconstruit l'`exec` impur de l'applier. Absent ⇒ branche purement data. */
   piegeALame?: BladeTrapFreeze;
+  /** Le Domaine et le risque, en %, du dé de `surmenage` (`risquerLeSurmenage`). HEPG 39 l.13 */
+  domaineDuSurmenage?: string;
+  chanceDeSurmenage?: number;
   /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
   intimidation?: import('./combatManeuvers').IntimidationEngagee;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +

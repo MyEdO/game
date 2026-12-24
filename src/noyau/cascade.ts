@@ -1512,9 +1512,9 @@ export function denouerLaRangee(row: BatchParticipant, a: Applique): RecapLine[]
   return lignes;
 }
 
-/** La clôture `issueChoisie` du jet `jet` de `actorId` dont il a décidé l'issue. HEPG 17 l.21 */
+/** La clôture `issueChoisie` du jet `jet` de `actorId` dont il a décidé l'issue par un usage de séance. HEPG 17 l.21 */
 export const issueDecideeDe = (actorId: string, { decidee }: Pick<PendingBase, 'decidee'>): Cloture[] =>
-  (decidee ? [{ verbe: 'issueChoisie', actorId, de: decidee.de }] : []);
+  (decidee?.de ? [{ verbe: 'issueChoisie', actorId, de: decidee.de }] : []);
 
 /** Les issues décidées des jets de l'étape `step`. HEPG 17 l.21 */
 const issuesDecideesDeLEtape = (step: CascadeStep): Cloture[] =>

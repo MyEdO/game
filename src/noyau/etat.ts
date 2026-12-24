@@ -634,6 +634,27 @@ export interface EtatDesPostes {
   readonly jauges?: import('../engine/jauges').JaugesPortees;
 }
 
+/** Une délibération ouverte à une ville : la minute où elle se tranche, et l'issue que chaque voix dit soutenir, par id de siège ou de héros,
+ *  `seigneur` pour le sien ; absente : ses penchants. MyEdO/game#7769 */
+export interface DeliberationEnCours { readonly echeance: number; readonly dites?: Readonly<Record<string, string>> }
+
+/** Une ville gouvernée telle que la partie l'a changée (`noyau/villes.ts`) : sa caisse, en sous de cuivre ; son impôt, absent :
+ *  ordinaire ; `rues`, absent : tenues ; `corvee` : son conseil a mis la milice aux travaux ; ses affaires en cours, par id, et la minute où chacune a été
+ *  tranchée ; ses élections, par siège, et leur candidat ; les héros qui y siègent, par siège ; les tentatives faites sur chaque voix ; la
+ *  minute de la dernière proposition d'un élu. MyEdO/game#7769 */
+export interface EtatDeVille {
+  readonly caisse: number;
+  readonly impot?: import('../engine/gouvernement').NiveauDImpot;
+  readonly rues?: import('../engine/gouvernement').SoinDesRues;
+  readonly corvee?: true;
+  readonly affaires?: Readonly<Record<string, DeliberationEnCours>>;
+  readonly tranchees?: Readonly<Record<string, number>>;
+  readonly scrutins?: Readonly<Record<string, DeliberationEnCours & { readonly candidat: { readonly id: string } }>>;
+  readonly tenus?: Readonly<Record<string, readonly { readonly id: string }[]>>;
+  readonly tentatives?: Readonly<Record<string, number>>;
+  readonly proposition?: number;
+}
+
 /** Un membre de la réserve : le héros, et son logement (`null` : sans logement, il est à la position de sa compagnie, et
  *  le temps lui joue l'entretien de son sac, et sa nuit si sa compagnie se tient au monde, `compagnieAuMonde`).
  *  MyEdO/game#5302 ; MyEdO/game#5474 ; MyEdO/game#5585 */
@@ -1185,6 +1206,8 @@ export interface EtatDeJeu {
   /** Les chefs que la partie a perdus ou remplacés et les morts à remplacer des lieux de la carte, par id de lieu
    *  (`noyau/garde.ts`, `noyau/chefsDePoste.ts`). MyEdO/game#7672 */
   postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
+  /** Les villes gouvernées telles que la partie les a changées, par id de lieu (`noyau/villes.ts`). MyEdO/game#7769 */
+  villes: Record<import('../lib/idDeLieu').IdDeLieu, EtatDeVille>;
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
   recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
@@ -1295,6 +1318,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     blocus: {},
     guetRenforce: {},
     postesDesLieux: {},
+    villes: {},
     recherchesDuMilieu: {},
     jungle: {},
     worldMapOpen: false,
