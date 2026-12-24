@@ -272,8 +272,16 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 319,
-          "note": "CRB 104 l.61"
+          "note": "CRB 104 l.5"
         },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 320,
+            "note": "CRB 104 l.61",
+            "quote": "DWARF"
+          }
+        ],
         "char": {
           "M": 3,
           "capacite-de-combat": 40,
@@ -659,8 +667,16 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 319,
-          "note": "CRB 104 l.95"
+          "note": "CRB 104 l.5"
         },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 320,
+            "note": "CRB 104 l.95",
+            "quote": "HIGH ELF OR WOOD ELF"
+          }
+        ],
         "traits": [
           {
             "id": "arme",
