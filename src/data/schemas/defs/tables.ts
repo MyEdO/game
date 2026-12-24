@@ -132,8 +132,9 @@ const doc = document(
     borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional(),
     remplace: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
     auChoix: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
-    /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun`, le total borné aux rangées. DSLF 084 l.13-22 */
-    modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet' }).optional(),
+    /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun` ou de l'`expertTrouve`, le total borné aux rangées.
+     *  DSLF 084 l.13-22 ; LDB 23 l.118 */
+    modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet', taille: 'La taille du lieu' }).optional(),
     nature: enumNomme({ rencontre: 'Rencontre de voyage', accueil: 'Accueil selon le Statut' }).optional(),
     lieu: ref('milieu').optional(),
     categorie: enumNomme({ positives: 'Positives', fortuites: 'Fortuites', dangereuses: 'Dangereuses' }).optional(),

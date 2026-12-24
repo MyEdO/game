@@ -1,3 +1,4 @@
+import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import { avecSigne } from '../lib/avecSigne';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { IconId } from '../data/schemas/icons';
@@ -24,7 +25,7 @@ import {
 import { franchirLesEtapes, terminerLaSeance, transmettreDesDefunts } from './paieDesAmbitions';
 import { dropExpiredGrantedPsych, grantPsychTrait, memeTraitPsy } from '../engine/grantedTraits';
 import { cibleDeRef, type CiblePsy } from '../engine/psych/ciblage';
-import { engagementDeLaPersonne, engagementNomme, refusDeLaFiche, type PersonneAEngager } from './creation/engagement';
+import { engagementDeLaPersonne, engagementDeLExpert, refusDeLaFiche, type PersonneAEngager } from './creation/engagement';
 import { avecLeDepart } from './generateur';
 import { etablissementEcrit, majLieu } from './worldMapEdit';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -149,6 +150,7 @@ import {
   ECHEC_SANS_JET,
   contexteDuJet,
   estJete,
+  type Verdict,
 } from '../engine/tests';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { constaterDeces, restoreFortune } from '../engine/fortune';
@@ -357,6 +359,7 @@ import {
   openSequence,
   pushDie,
   tableStep,
+  tirerEnSecret,
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
@@ -444,6 +447,7 @@ import {
   type EntreeDuJournal,
   type RaisonDuRefus,
   entreeDePiste,
+  entreeDuJetCache,
 } from '../engine/journal';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
 import { drDeReussiteDuTest } from './rollFlowSpecs';
@@ -1843,6 +1847,19 @@ export function previsualiserLeTest(
   return { ligne, seuil: seuilDuJet(s, jet, cibleDe(ligne)), chances: chancesDuJet(s, jet, cibleDe(ligne)), teste };
 }
 
+/** Joue le Test SECRET `spec` (`FlowTest.secret`) du candidat que proposerait sa fenêtre (`preparerLeTestDeScene`) : sa
+ *  ligne « jet caché » au journal, et s'il est réussi ; `undefined` si personne ne le tente. LDB 23 l.118 ; CRB 048 l.90 */
+function jouerLeTestSecret(get: Get, spec: FlowTest, cc: ConditionCtx, qui: { actorId?: string; parmi?: readonly string[]; porteur?: PorteurDuFlow }): Verdict | undefined {
+  const s = get();
+  const impose = qui.actorId === undefined ? undefined : porteurParId(s, qui.actorId);
+  const preparation = preparerLeTestDeScene(s, spec, cc, qui.parmi, s.catalogue, { impose, reaction: undefined, groupe: effectifDuFlow(s, qui.porteur?.heroId), dresses: [] });
+  if (!preparation) return undefined;
+  const { propose } = preparation;
+  const teste = garanti(propose.teste, propose.id, 'ce que teste le Test secret');
+  s.ecrireAuJournal(entreeDuJetCache(nomDe(garanti(porteurParId(s, propose.id), propose.id, 'jeteur du Test secret')), teste));
+  return tirerEnSecret({ porteur: propose.id, teste, ...contexteDuJet(spec) }, cibleDe(propose), spec.requireSL ?? 0, s.catalogue);
+}
+
 /** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
  *  passent), jeté et soutenu par le groupe du Flow de son `porteur` (`effectifDuFlow`). `onSuccess`/`onFailure` = branches (Flows) ; `after` = continuation reprise APRÈS la
  *  branche (suite d'un `sequence`). Choix du meilleur PJ effectif (malus social compris), candidats,
@@ -2036,8 +2053,15 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       const parmi = testeursAdmis(porteur === undefined ? get().party : seul === undefined ? groupeDuFlow() : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
       if (seul !== undefined && parmi && !parmi.includes(seul)) return after;
       // LDB 09 l.30 ; CRB 020 l.17
-      if (porteurEnJeu && !saitTenter(porteurEnJeu, node.test, cc)) return { kind: 'sequence', etapes: [node.echec, after] };
+      if (porteurEnJeu && !saitTenter(porteurEnJeu, node.test, cc)) {
+        if (node.test.secret) get().ecrireAuJournal(entreeDuJetCache(nomDe(porteurEnJeu), designeGaranti(node.test, porteurEnJeu.id)));
+        return { kind: 'sequence', etapes: [node.echec, after] };
+      }
       const qui = { ...(seul !== undefined ? { actorId: seul } : parmi ? { parmi } : {}), ...(porteur !== undefined ? { porteur } : {}) };
+      if (node.test.secret) {
+        const reussi = jouerLeTestSecret(get, node.test, cc, qui);
+        return reussi === undefined ? after : { kind: 'sequence', etapes: [reussi ? node.reussite : node.echec, after] };
+      }
       return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, qui), after, after);
     },
     choix: (node, reste) => {
@@ -2445,6 +2469,15 @@ const personneSemee = (cat: Catalogue): PersonneAEngager =>
 
 /** Un engagé l'est à gages. LDB 75 l.5 ; CRB 101 l.13 */
 const A_GAGES: OptionsDeRecrutement = { aGages: true };
+
+/** Engage à gages, dans la compagnie `compagnie`, l'expert que connaît le héros `heroId`, sous l'id qu'il garde d'un
+ *  engagement à l'autre (`ExpertConnu.engage`). LDB 75 l.5-7 ; CRB 101 l.13 */
+function engagerLExpert(get: Get, set: SetFn, heroId: string, compagnie: IdDeCompagnie | undefined): void {
+  const s = get();
+  const connu = garanti(membreParId(s, heroId)?.expertConnu, heroId, 'expert connu');
+  const expert = { ...connu, engage: connu.engage ?? s.forgerUnId(GENRE_DU_HEROS) };
+  if (recruterLeHeros(get, set, engagementDeLExpert(expert, s.catalogue), compagnie, A_GAGES)) set(ecrireActeur(get(), heroId, (h) => ({ ...h, expertConnu: expert })));
+}
 
 const sequelleSemee = (cat: Catalogue) =>
   premierOffert(collectionDuCatalogue('traumas', cat), 'Séquelle semée par un effet neuf');
@@ -2939,20 +2972,29 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   engagerAGages: {
     group: 'Récompenses', label: libelleEffet('engagerAGages'), icon: 'interface/ajouter',
     make: (cat) => ({ type: 'engagerAGages', personne: personneSemee(cat) }),
-    refusDOuverture: (e, s) => refusDeRecruter(s, engagementDeLaPersonne(e.personne, catalogueDu(s)), e.compagnie?.id, A_GAGES),
+    refusDOuverture: (e, s, porteurId) => {
+      const cat = catalogueDu(s);
+      if (e.personne !== 'expert') return refusDeRecruter(s, engagementDeLaPersonne(e.personne, cat), e.compagnie?.id, A_GAGES);
+      const preneur = porteurId === undefined ? undefined : membreParId(s, porteurId);
+      if (!preneur) return { motif: 'aucuneCible' };
+      return preneur.expertConnu ? refusDeRecruter(s, engagementDeLExpert(preneur.expertConnu, cat), e.compagnie?.id, A_GAGES) : { motif: 'sansExpert', qui: nomDe(preneur) };
+    },
     apply: (e, env) => {
       const refus = EFFECT_HANDLERS.engagerAGages.refusDOuverture(e, env.get(), env.porteurId);
       if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
       const { catalogue } = env.get();
-      if (!recruterLeHeros(env.get, env.set, engagementNomme(e.personne, battleRng(), catalogue), e.compagnie?.id, A_GAGES) || !e.lieu) return;
+      if (e.personne === 'expert') return engagerLExpert(env.get, env.set, garanti(env.porteurId, e.type, 'preneur'), e.compagnie?.id);
+      if (!recruterLeHeros(env.get, env.set, engagementDeLaPersonne(e.personne, catalogue), e.compagnie?.id, A_GAGES) || !e.lieu) return;
+      const { personne } = e;
       const { lieu, etablissement } = refDeLieuDe(e.lieu);
       ecrireLaCarte(env.get, env.set, (carte) => {
         const place = placeById(carte, lieu);
         const quitte = place?.services?.find((sv) => sv.id === etablissement);
-        return place && quitte ? majLieu(carte, lieu, etablissementEcrit(place, avecLeDepart(quitte, e.personne, catalogue))) : carte;
+        return place && quitte ? majLieu(carte, lieu, etablissementEcrit(place, avecLeDepart(quitte, personne, catalogue))) : carte;
       });
     },
     refs: (e, { catalogue = catalogueDuProcessus() }) => {
+      if (e.personne === 'expert') return [];
       const refus = refusDeLaFiche(engagementDeLaPersonne(e.personne, catalogue).fiche, catalogue);
       return refus ? [{ level: 'error', message: `Engager à gages « ${e.personne.profil.id} » : ${humanizeRefus(refus, catalogue)}` }] : [];
     },

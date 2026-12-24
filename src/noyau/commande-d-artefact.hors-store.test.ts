@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { clore, pratiquer, tirerSansEffet, type Composee, expertDeTest } from './interlude.testkit';
 import { draineCascade, type ChoisitCle } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avecLaPosition } from './compagnies';
@@ -30,7 +30,7 @@ const COEURS: Coeur[] = [QUATRE, { coeur: '5e', activite: 'equipement-sur-mesure
 
 function client(id: string, coeur: Coeur['coeur'], or = 5000): Combatant {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 738 }), { gold: or, silver: 0, brass: 0 }, idsDeTest);
-  return { ...h, id, expertConnu: true, ...(coeur === '5e' ? { progression: coeur } : {}) };
+  return { ...h, id, expertConnu: expertDeTest(), ...(coeur === '5e' ? { progression: coeur } : {}) };
 }
 const catalogueDe = (coeur: Coeur['coeur']) => (coeur === '5e' ? { catalogue: catalogueDuJeu5e() } : {});
 

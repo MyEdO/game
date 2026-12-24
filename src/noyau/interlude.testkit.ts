@@ -6,6 +6,8 @@
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert
  * (`bancDeLInterlude`) et celui d'un mercenaire de scène qui sert l'interlude suivant (`auMercenaire`).
  */
+import { type ExpertConnu } from '../data/schemas/grammaire/mecanique';
+import { lesDesA } from './battleRng.testkit';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
@@ -164,6 +166,19 @@ export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, 
   banc.actions.jetLancer('test');
   banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll, success: verdictFixe(success), sl: drFixe(sl) } }));
   banc.actions.jetValider('test');
+}
+
+/** Un expert connu de fixture (`Combatant.expertConnu`), `pour` par-dessus. */
+export const expertDeTest = (pour: Partial<ExpertConnu> = {}): ExpertConnu =>
+  ({ profil: { id: 'humain' }, carriere: { id: 'erudit' }, niveau: 3, nom: 'Ilse Kessler', sexe: 'F', ...pour });
+
+/** Le héros `heroId` cherche un expert par l'Activité `activite`, son Test secret réussi (d100 à 1) ou raté (99), le dé de la
+ *  table des experts posé à `de` ; rend les étapes jouées. */
+export function chercherUnExpert(banc: Banc, heroId: string, activite: string, reussi: boolean, de = 1): string[] {
+  lesDesA(1, reussi ? 1 : 99, () => pratiquer(banc.getState, heroId, activite));
+  let etapes: string[] = [];
+  sousDesFixes(() => { etapes = draineCascade(banc.getState, 20, poseSurDeNonTombe(de)); });
+  return etapes;
 }
 
 /** L'entrée d'offre `a` joue-t-elle l'op `op` dans son Flow ? Une entrée se lit par sa FORME, jamais par son id. */

@@ -5414,6 +5414,8 @@
             "op": "coutDActivite",
             "activites": [
               "semer-dissension-5e",
+              "consulter-un-expert-5e",
+              "chercher-un-autre-expert-5e",
               "dernieres-nouvelles-5e"
             ],
             "delta": 1
@@ -27192,11 +27194,39 @@
               "savoir"
             ],
             "pourLaProchaineAventure": "jusquALaFin"
-          },
-          {
-            "op": "expertTrouve"
           }
-        ]
+        ],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "expertConnu"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "expertTrouve",
+                  "personne": {
+                    "profil": {
+                      "id": "nain"
+                    },
+                    "carriere": {
+                      "id": "erudit"
+                    },
+                    "niveau": 3
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Respect your Elders (LSS 41 l.85) : « A longbeard corners you in a tavern ». L’ancien est un Érudit nain de troisième Niveau ; qui connaît déjà un expert le garde."
       },
       {
         "id": "karak-jeune-apprenti",
@@ -45295,6 +45325,92 @@
           ]
         },
         "ops": []
+      }
+    ]
+  },
+  {
+    "id": "experts",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les experts du lieu",
+    "maison": "Le livre nomme les Lettrés, l’Apothicaire et l’Érudit de Verena (LDB 23 l.122) sans dire qui l’on trouve où, et fait dépendre la recherche de la taille du lieu (l.118). La table se tire à 1d4 plus la taille du lieu, 1 pour un hameau, 4 pour une grande ville : l’herboriste au village, puis l’apothicaire, puis l’érudit, chacun de troisième Niveau. L’Érudit tient lieu de savant de Verena, dont aucune Carrière ne porte le métier. Le Magister des Collèges de Magie n’y est pas : ses sorts ne se tirent pas.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.118-122 ; CRB 048 l.88-94"
+    },
+    "die": {
+      "n": 1,
+      "sides": 4
+    },
+    "modDuLieu": "taille",
+    "borneHauteOuverte": true,
+    "enjeu": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "expert-herboriste",
+        "min": 1,
+        "max": 4,
+        "label": "Herboriste",
+        "ops": [
+          {
+            "op": "expertTrouve",
+            "personne": {
+              "profil": {
+                "id": "humain"
+              },
+              "carriere": {
+                "id": "herboriste"
+              },
+              "niveau": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "expert-apothicaire",
+        "min": 5,
+        "max": 6,
+        "label": "Apothicaire",
+        "ops": [
+          {
+            "op": "expertTrouve",
+            "personne": {
+              "profil": {
+                "id": "humain"
+              },
+              "carriere": {
+                "id": "apothicaire"
+              },
+              "niveau": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "expert-erudit",
+        "min": 7,
+        "max": null,
+        "label": "Érudit",
+        "ops": [
+          {
+            "op": "expertTrouve",
+            "personne": {
+              "profil": {
+                "id": "humain"
+              },
+              "carriere": {
+                "id": "erudit"
+              },
+              "niveau": 3
+            }
+          }
+        ]
       }
     ]
   }

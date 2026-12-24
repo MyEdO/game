@@ -32,6 +32,7 @@
  *     DÉJÀ CHIFFRÉS par le flux propriétaire via `meta` NEUTRE (`aggregateFlatDR`/`aggregateCapTo`/
  *     `aggregateOpposeSl`, `CascadeStepMeta`) ; par défaut 0/absent.
  */
+import { issueDeTest } from '../engine/issueDeTest';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
@@ -67,7 +68,7 @@ import {
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
-import { contexteDuJet, type VainqueurOppose } from '../engine/tests';
+import { contexteDuJet, type VainqueurOppose, jeterLeTest, type Cible, type JetDeTest, type Verdict } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -2177,4 +2178,13 @@ export function rollSansPilote(
     if (import.meta.env?.DEV) throw new Error(msg);
   }
   return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy, catalogueDu(get()), support?.avantage);
+}
+
+/**
+ * PORTE DU TEST SECRET (`FlowTest.secret`) — le Test que la règle demande de tirer à l'insu des joueurs, piloté ou non :
+ * aucune surface, aucune influence, aucun événement de Test, et l'appelant n'apprend que s'il est réussi au DR `requis`.
+ * LDB 23 l.118 ; CRB 048 l.90
+ */
+export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat: Catalogue): Verdict {
+  return issueDeTest(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), { requis }, cat).reussi;
 }

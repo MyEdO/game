@@ -4008,22 +4008,43 @@
         "kind": "expertConnu"
       },
       "alors": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "freeReroll",
-              "competences": [
-                "savoir"
-              ],
-              "pourLaProchaineAventure": "jusquALaFin"
-            },
-            {
-              "op": "expertTrouve"
-            }
-          ]
+        "kind": "si",
+        "condition": {
+          "kind": "expertConnu",
+          "trompeur": true
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "trompeuse": true,
+                "pourLaProchaineAventure": "jusquALaFin"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "pourLaProchaineAventure": "jusquALaFin"
+              }
+            ]
+          }
         }
       },
       "sinon": {
@@ -4057,7 +4078,8 @@
               },
               "label": "Taille du lieu"
             }
-          ]
+          ],
+          "secret": true
         },
         "reussite": {
           "kind": "effet",
@@ -4079,8 +4101,25 @@
           }
         },
         "echec": {
-          "kind": "sequence",
-          "etapes": []
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "trompeuse": true,
+                "pourLaProchaineAventure": "jusquALaFin"
+              },
+              {
+                "op": "expertTrouve",
+                "trompeur": true
+              }
+            ]
+          }
         }
       }
     },
@@ -4088,12 +4127,17 @@
       "activites": 1
     },
     "consultationLibre": true,
-    "maison": "Consulter un expert (LDB 23 l.118-124) : un échec ne donne ni expert ni conseil (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés », l.118) ; l’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
+    "maison": "Consulter un expert (LDB 23 l.118-126) : le Test se tire caché et les deux issues se présentent de même (« vous ne saurez jamais si vous avez trouvé la perle rare », l.118) ; à l’échec, seule la relance trompe, le pire de deux dés (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés »), et le beau parleur ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. L’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
     "stake": [
       {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure."
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
       },
       {
         "genre": "regle",
@@ -4102,6 +4146,183 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "chercher-un-autre-expert",
+    "type": "activities",
+    "label": "Chercher un autre expert",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consulter-un-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "bfd66035e0e787ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.110-126"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "when": {
+      "kind": "expertConnu"
+    },
+    "refus": {
+      "texte": "Il faut déjà connaître un expert pour en chercher un autre.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 197
+      }
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire",
+        "modificateurs": [
+          {
+            "when": {
+              "kind": "regle",
+              "regle": {
+                "id": "ragot-selon-la-taille"
+              },
+              "valeur": true
+            },
+            "mod": {
+              "times": {
+                "of": {
+                  "sum": [
+                    {
+                      "tailleDuLieu": true
+                    },
+                    -2
+                  ]
+                },
+                "factor": 10
+              }
+            },
+            "label": "Taille du lieu"
+          }
+        ],
+        "secret": true
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "freeReroll",
+              "competences": [
+                "savoir"
+              ],
+              "pourLaProchaineAventure": "jusquALaFin"
+            },
+            {
+              "op": "expertTrouve"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "freeReroll",
+              "competences": [
+                "savoir"
+              ],
+              "trompeuse": true,
+              "pourLaProchaineAventure": "jusquALaFin"
+            },
+            {
+              "op": "expertTrouve",
+              "trompeur": true
+            }
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "Chercher un autre expert (LDB 23 l.118-126) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur et le tirage de l’expert sont ceux de « Consulter un expert ».",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert précédent",
+        "effet": "le nouveau prend sa place."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "engager-votre-expert",
+    "type": "activities",
+    "label": "Engager votre expert",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "75",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mercenaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7e0707ba366426dd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 309,
+      "note": "LDB 75 l.5-7"
+    },
+    "icon": "interface/ajouter",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "engagerAGages",
+        "personne": "expert"
+      }
+    },
+    "temps": {
+      "activites": 0
+    },
+    "maison": "Engager votre expert (LDB 75 l.5-7 : « Vous pouvez engager n’importe quelle Carrière avec l’accord du MJ ») : l’accord est acquis pour l’expert que le héros connaît, sans dépenser d’Activité. Il entre au groupe à ses gages de la semaine, la première d’avance."
   },
   {
     "id": "consulter-un-expert-5e",
@@ -4142,22 +4363,43 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "freeReroll",
-                  "competences": [
-                    "savoir"
-                  ],
-                  "pourLaProchaineAventure": "jusquALaFin"
-                },
-                {
-                  "op": "expertTrouve"
-                }
-              ]
+            "kind": "si",
+            "condition": {
+              "kind": "expertConnu",
+              "trompeur": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "trompeuse": true,
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  }
+                ]
+              }
             }
           },
           {
@@ -4206,7 +4448,8 @@
               },
               "label": "Taille du lieu"
             }
-          ]
+          ],
+          "secret": true
         },
         "reussite": {
           "kind": "sequence",
@@ -4247,19 +4490,59 @@
         },
         "echec": {
           "kind": "sequence",
-          "etapes": []
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "trompeuse": true,
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  },
+                  {
+                    "op": "expertTrouve",
+                    "trompeur": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "grantFavor",
+                "level": "mineure",
+                "owedTo": "l’expert consulté",
+                "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+                "adapteDe": {
+                  "book": "core-rulebook-5e",
+                  "page": 197
+                }
+              }
+            }
+          ]
         }
       }
     },
     "temps": {
       "activites": 1
     },
-    "maison": "Consulter un expert (CRB 048 l.86-96) : un échec ne donne ni expert ni conseil (« the quality of their advice is up to the GM », l.90) ; l'expert trouvé demande une Faveur Mineure à chaque consultation (« The GM determines what, if anything, the expert demands », l.92) ; la consultation donne à la fois le contact et l'Expert Reroll, valable sur un Test de Savoir (le « Test directly related to the knowledge », l.96) jusqu'à la fin de la prochaine aventure.",
+    "maison": "Consulter un expert (CRB 048 l.86-96) : le Test se tire caché et les deux issues se présentent de même, car l’échec donne « the loudest self-proclaimed authority in the area » (l.90) ; seule sa relance trompe, le pire de deux dés (« the quality of their advice is up to the GM »), et il ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. L’expert trouvé demande une Faveur Mineure à chaque consultation (« The GM determines what, if anything, the expert demands », l.92) ; la consultation donne à la fois le contact et l’Expert Reroll, valable sur un Test de Savoir (le « Test directly related to the knowledge », l.96) jusqu’à la fin de la prochaine aventure.",
     "stake": [
       {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure."
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
       },
       {
         "genre": "regle",
@@ -4268,6 +4551,219 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "chercher-un-autre-expert-5e",
+    "type": "activities",
+    "label": "Chercher un autre expert",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consult-an-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "72774f5188e93a70"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.86-96"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "when": {
+      "kind": "expertConnu"
+    },
+    "refus": {
+      "texte": "Il faut déjà connaître un expert pour en chercher un autre.",
+      "adapteDe": {
+        "book": "core-rulebook-5e",
+        "page": 197
+      }
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire",
+        "modificateurs": [
+          {
+            "when": {
+              "kind": "regle",
+              "regle": {
+                "id": "ragot-selon-la-taille"
+              },
+              "valeur": true
+            },
+            "mod": {
+              "times": {
+                "of": {
+                  "sum": [
+                    {
+                      "tailleDuLieu": true
+                    },
+                    -2
+                  ]
+                },
+                "factor": 10
+              }
+            },
+            "label": "Taille du lieu"
+          }
+        ],
+        "secret": true
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "competences": [
+                    "savoir"
+                  ],
+                  "pourLaProchaineAventure": "jusquALaFin"
+                },
+                {
+                  "op": "expertTrouve"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "grantFavor",
+              "level": "mineure",
+              "owedTo": "l’expert consulté",
+              "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 197
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "competences": [
+                    "savoir"
+                  ],
+                  "trompeuse": true,
+                  "pourLaProchaineAventure": "jusquALaFin"
+                },
+                {
+                  "op": "expertTrouve",
+                  "trompeur": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "grantFavor",
+              "level": "mineure",
+              "owedTo": "l’expert consulté",
+              "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 197
+              }
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "Chercher un autre expert (CRB 048 l.86-96) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur et le tirage de l’expert sont ceux de « Consulter un expert ».",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert précédent",
+        "effet": "le nouveau prend sa place."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "engager-votre-expert-5e",
+    "type": "activities",
+    "label": "Engager votre expert",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "101",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hirelings",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "21f506448f2fa309"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 317,
+      "note": "CRB 101 l.5, l.13"
+    },
+    "icon": "interface/ajouter",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "engagerAGages",
+        "personne": "expert"
+      }
+    },
+    "temps": {
+      "activites": 0
+    },
+    "maison": "Engager votre expert (CRB 101 l.5-13 : « You can hire any Career with GM permission ») : l’accord est acquis pour l’expert que le héros connaît, sans dépenser d’Activité. Il entre au groupe à ses gages de la semaine, la première d’avance."
   },
   {
     "id": "passer-commande",

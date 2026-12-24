@@ -101,7 +101,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       const id = classeSemee(cat);
       return id === undefined ? undefined : { kind, classes: [id] };
     }
-    case 'expertConnu': return { kind: 'expertConnu' };
+    case 'expertConnu': return cond.kind === kind ? cond : { kind };
     case 'casier': return cond.kind === 'casier' ? cond : { kind: 'casier', condamne: true };
     case 'contact': {
       if (cond.kind === kind) return cond;
