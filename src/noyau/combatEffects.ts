@@ -36,7 +36,7 @@ import {
 } from './partyFlow';
 import { consignerLeSolde, franchirLesEtapes, terminerLaSeance, proposerLesReprises, transmettreDesDefunts } from './paieDesAmbitions';
 import { abattusParLeGroupe } from '../engine/abattus';
-import { dropExpiredGrantedPsych, grantPsychTrait, memeTraitPsy } from '../engine/grantedTraits';
+import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, memeTraitPsy, sameInstance } from '../engine/grantedTraits';
 import { cibleDeRef, type CiblePsy } from '../engine/psych/ciblage';
 import { engagementDeLaPersonne, engagementDeLExpert, refusDeLaFiche, type PersonneAEngager } from './creation/engagement';
 import { avecLeDepart } from './generateur';
@@ -126,7 +126,7 @@ import {
 import { catalogueDu } from '../engine/catalogueDu';
 import { estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
-import { verdictApprentissage } from '../engine/grimoire';
+import { retenirLeSort, verdictApprentissage } from '../engine/grimoire';
 import { attaqueSaCible } from '../engine/magic';
 import { degatsDeChute, fallFromTest } from '../engine/movement';
 import { chuteToujoursDeliberee, lanceDeuxFois } from '../engine/combatFeatures/dispatch';
@@ -180,6 +180,7 @@ import {
   sourceCombattant,
   sourceInterlocuteur,
 } from '../engine/psychology';
+import type { TraitInstance } from '../engine/statEntry';
 import { faitDuTraitCible, testerLeTrauma } from './cibleAcquise';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import {
@@ -195,7 +196,7 @@ import {
 } from '../engine/items';
 import type { IdDeCompagnie, IdDeLigneDeButin } from './designations';
 import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
-import { ambitionDuNarratif, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { ambitionsDeLaPartie, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { revealClue, discreditClue } from './monde/clues';
 import { jaugeDuMoral, scoreDuMoral } from '../engine/crewMorale';
 import { jaugesNeuves } from '../engine/jauges';
@@ -3131,7 +3132,7 @@ function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: EffectE
 /** Les échecs de Faim ou de Soif que l'aventure impose, un par jour, leurs dés à la porte (`appliquerLEchecDePrivation`).
  *  LDB 18 l.340-342 ; CRB 037 l.65-67 */
 const infligerLaPrivation = (besoin: Besoin) => (e: Extract<Effect, { type: 'inflictHunger' | 'inflictThirst' }>, env: EffectEnv): void => {
-  const sorties = env.targets(e.target ?? 'groupe', e.heroId).map((c) => appliquerLEchecDePrivation(env.get, c, besoin, Math.max(1, e.days ?? 1)));
+  const sorties = env.targets(e.target ?? 'groupe', e.heroId).map((c) => appliquerLEchecDePrivation(env.get, env.set, c, besoin, Math.max(1, e.days ?? 1)));
   if (!sorties.length) return;
   env.set(touchActors(env.get()));
   for (const l of sorties.flatMap((s) => s.applique)) env.get().ecrireAuJournal(l, env.porteurId);
@@ -3263,16 +3264,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'poserAmbition', ambitionId: '' }),
     // Une Ambition de groupe va au porteur du Flow, la partie sans héros. LDB 05 l.816 ; MyEdO/game#7020
     refusDOuverture: (e, s, porteurId) => {
-      const ambition = ambitionDuNarratif(s.campaignNarratif)(e.ambitionId);
-      return ambition && sorteDe(ambition, catalogueDu(s)).portee === 'groupe' ? null : refusSansHeros(s, porteurId, e.heroId);
+      const ambition = ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).get(e.ambitionId);
+      return ambition && sorteDe(ambition, s).portee === 'groupe' ? null : refusSansHeros(s, porteurId, e.heroId);
     },
     apply: (e, env) => {
-      const ambition = garanti(ambitionDuNarratif(env.get().campaignNarratif)(e.ambitionId), e.ambitionId, 'Ambition du narratif');
+      const ambition = garanti(ambitionsDeLaPartie(env.get().campaignNarratif, env.get().catalogue).get(e.ambitionId), e.ambitionId, 'Ambition de la partie');
       const designe = e.heroId ?? env.porteurId;
-      const personnelle = sorteDe(ambition, env.get().catalogue).portee === 'heros';
+      const personnelle = sorteDe(ambition, env.get()).portee === 'heros';
       const heros = personnelle ? env.hero(designe) : undefined;
       if (personnelle && !heros) return;
-      poserLesEtapes(env.get, env.set, ambition, porteurDeLaSorte(env.get(), sorteDe(ambition, env.get().catalogue), heros?.id ?? designe));
+      poserLesEtapes(env.get, env.set, ambition, porteurDeLaSorte(env.get(), sorteDe(ambition, env.get()), heros?.id ?? designe));
     },
   },
   clearObjective: {
@@ -3448,7 +3449,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!a) return;
       if ('refus' in a) return void env.get().ecrireAuJournal(entreeDeRefus(a.refus), env.porteurId);
       const { sp, who } = a;
-      env.mutateHero(who.id, (h) => ({ ...h, spells: [...(h.spells ?? []), sp.id] }));
+      env.mutateHero(who.id, (h) => { const apprenti = { ...h }; retenirLeSort(apprenti, sp, undefined, env.get().catalogue); return apprenti; });
       env.get().ecrireAuJournal(entreeDeFait(who, faitDAcquis(who, { quoi: 'sort', sort: { id: sp.id } }, false)), env.porteurId);
     },
   },
@@ -4260,14 +4261,15 @@ export function poserLObjectif(get: Get, set: SetFn, objectif: Objective): void 
 }
 
 /** Pose à `porteur` (absent : la partie) les étapes de l'Ambition `ambition` qu'il n'a pas franchies
- *  (`Jeu.etapesFranchies`), toutes d'un coup, la première au sommet de la pile : chacune se solde par son `quand`. Une
+ *  (`Jeu.etapesFranchies`), toutes d'un coup, la première au sommet de la pile : chacune se solde par son `quand`, sinon à la déclaration du joueur
+ *  (`declarerLEtape`) ou d'un Effet. Une
  *  étape n'a qu'une phrase, son titre et son texte. L'Effet `poserAmbition` et le geste `fixerLAmbition`.
  *  MyEdO/game#7019 ; MyEdO/game#7024 ; MyEdO/game#7315 */
 export function poserLesEtapes(get: Get, set: SetFn, ambition: Ambition, porteur: PorteurDObjectif | undefined): void {
   const franchies = get().etapesFranchies;
   for (const etape of ambition.etapes.filter((e) => !franchies.some((f) => memeCleDObjectif(f, { id: e.id, porteur }))).reverse()) {
     const texte = garanti(etape.desc, etape.id, 'texte de l’étape matérialisé');
-    poserLObjectif(get, set, { id: etape.id, titre: texte, text: texte, quand: structuredClone(etape.quand), ...(porteur ? { porteur } : {}) });
+    poserLObjectif(get, set, { id: etape.id, titre: texte, text: texte, ...(etape.quand ? { quand: structuredClone(etape.quand) } : {}), ...(porteur ? { porteur } : {}) });
   }
 }
 
@@ -4275,8 +4277,8 @@ export function poserLesEtapes(get: Get, set: SetFn, ambition: Ambition, porteur
  *  (`porteurDeLaSorte`) ; `false` s'il n'en a aucune en cours. ADE II 09 l.21 */
 function perdreLAmbition(get: Get, set: SetFn, ambitionId: string, heroId: string): boolean {
   const s = get();
-  const ambition = garanti(ambitionDuNarratif(s.campaignNarratif)(ambitionId), ambitionId, 'Ambition du narratif');
-  const porteur = porteurDeLaSorte(s, sorteDe(ambition, s.catalogue), heroId);
+  const ambition = garanti(ambitionsDeLaPartie(s.campaignNarratif, s.catalogue).get(ambitionId), ambitionId, 'Ambition de la partie');
+  const porteur = porteurDeLaSorte(s, sorteDe(ambition, s), heroId);
   const enCours = s.objectives.filter((o) => ambition.etapes.some((e) => memeCleDObjectif(o, { id: e.id, porteur })));
   solderLesObjectifs(get, set, enCours, true);
   return enCours.length > 0;
@@ -4296,7 +4298,7 @@ function placeAAccorder(s: Jeu & Partial<CatalogueDeLaPartie>, sortes: readonly 
   const [premiere, ...autres] = sortes.map((id) => garanti(entreeDe('sortesDAmbition', id, cat), id, 'sorte d’Ambition'))
     .map((sorte) => ({ sorte, porteur: porteurDeLaSorte(s, sorte, heroId) }))
     .filter(({ sorte, porteur }) => sorteOuverte(sorte, coeur, contexteDuPorteur(s, porteur), cat)
-      && !ambitionsDuPorteur(s, porteur).some(({ ambition, enPile }) => enPile.length > 0 && placesExclusives(placeDeLaSorte(sorte), placeDeLaSorte(sorteDe(ambition, cat)), coeur)));
+      && !ambitionsDuPorteur(s, porteur).some((a) => a.enPile.length > 0 && placesExclusives(placeDeLaSorte(sorte), placeDeLaSorte(a.sorte), coeur)));
   if (!premiere) return undefined;
   const { porteur } = premiere;
   return { sortes: [premiere, ...autres.filter((x) => memeCleDObjectif({ id: '', porteur: x.porteur }, { id: '', porteur }))].map(({ sorte }) => sorte.id), ...(porteur ? { porteur } : {}) };
@@ -4309,9 +4311,10 @@ export function refusDeLOpDesAmbitions(o: OpDesAmbitions, s: Jeu & Partial<Catal
   return vises.some((id) => placeAAccorder(s, o.sortes, id)) ? null : { motif: 'sorteDAmbitionFermee', sorte: { id: o.sortes[0] } };
 }
 
-/** Joue l'op d'Ambition `o` sur les héros `heros` : une place par porteur distinct, ou la plus ancienne accomplie de chacun. */
+/** Joue l'op d'Ambition `o` sur les héros `heros` : une place par porteur distinct, la plus ancienne accomplie de chacun, ou celles d'une sorte perdues. */
 export function jouerLOpDesAmbitions(get: Get, set: SetFn, o: OpDesAmbitions, heros: readonly string[]): [] {
   if (o.op === 'accomplirUneAmbition') heros.forEach((id) => accomplirLaPlusAncienne(get, set, o.sortes, id, !!o.partout));
+  else if (o.op === 'abandonnerLAmbition') heros.forEach((id) => abandonnerLaSorte(get, set, o.sorte.id, id));
   else {
     const places = heros.flatMap((id) => placeAAccorder(get(), o.sortes, id) ?? []);
     const memePorteur = (a: PorteurDObjectif | undefined, b: PorteurDObjectif | undefined) => memeCleDObjectif({ id: '', porteur: a }, { id: '', porteur: b });
@@ -4320,11 +4323,17 @@ export function jouerLOpDesAmbitions(get: Get, set: SetFn, o: OpDesAmbitions, he
   return [];
 }
 
+/** Perd chaque Ambition en cours du héros `heroId` qu'il porte sous la sorte `sorteId` (Effet `ambitionLost`). HEPG 17 l.46 */
+function abandonnerLaSorte(get: Get, set: SetFn, sorteId: string, heroId: string): void {
+  for (const { ambition } of ambitionsDuPorteur(get(), { heros: heroId }).filter(({ sorte, enPile }) => sorte.id === sorteId && enPile.length > 0)) perdreLAmbition(get, set, ambition.id, heroId);
+}
+
 /** Accomplit la plus ancienne Ambition en cours du héros `heroId` parmi les sortes `sortes` : ses étapes en cours se soldent,
  *  atteintes ; `partout`, chez tous ceux qui la portent. LSS 41 l.105, l.133 */
 function accomplirLaPlusAncienne(get: Get, set: SetFn, sortes: readonly string[], heroId: string, partout: boolean): void {
   const s = get();
-  const siennes = (s.campaignNarratif?.ambitions ?? []).filter((a) => sortes.includes(a.sorte.id)).map((ambition) => ({ ambition, porteur: porteurDeLaSorte(s, sorteDe(ambition, s.catalogue), heroId) }));
+  const siennes = [...ambitionsDeLaPartie(s.campaignNarratif, s.catalogue).values()].map((ambition) => ({ ambition, porteur: porteurDeLaSorte(s, sorteDe(ambition, s), heroId) }))
+    .filter(({ ambition, porteur }) => sortes.includes(sorteDe(ambition, s, porteur).id));
   const ancienne = s.objectives.flatMap((o) => siennes.find(({ ambition, porteur }) => ambition.etapes.some((e) => memeCleDObjectif(o, { id: e.id, porteur }))) ?? [])[0];
   if (!ancienne) return;
   solderLesObjectifs(get, set, s.objectives.filter((o) => ancienne.ambition.etapes.some((e) => (partout ? o.id === e.id : memeCleDObjectif(o, { id: e.id, porteur: ancienne.porteur })))));
@@ -4345,7 +4354,7 @@ const herosVivantDuPorteur = (s: Jeu, o: Objective): Combatant | undefined => {
  *  premier de la cotisation de sa compagnie, le groupe pour la partie. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
  *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en piste. Sans objectif soldé, l'état ne change pas.
  *  CRB 101 l.5 (maison) ; MyEdO/game#7017 */
-function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], echoue?: true): void {
+export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], echoue?: true): void {
   if (!soldes.length) return;
   set((s: Jeu) => ({
     objectives: s.objectives.filter((o) => !soldes.some((solde) => memeCleDObjectif(o, solde))),
@@ -4372,7 +4381,10 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
   if (echoue) {
     const s = get();
     const perdues = soldes.filter((o) => o.porteur === undefined || herosVivantDuPorteur(s, o));
-    for (const a of (s.campaignNarratif?.ambitions ?? []).filter((x) => x.etapes.some((e) => perdues.some((o) => o.id === e.id)))) consignerLeSolde(get, set, a, true);
+    for (const a of ambitionsDeLaPartie(s.campaignNarratif, s.catalogue).values()) {
+      const perdue = perdues.find((o) => a.etapes.some((e) => e.id === o.id));
+      if (perdue) consignerLeSolde(get, set, a, perdue.porteur, true);
+    }
     return;
   }
   franchirLesEtapes(get, set, soldes);
@@ -4456,42 +4468,62 @@ function annoncerLesContrats(get: Get, set: SetFn): void {
 const cibleEnCours = ({ cible, heritiers = [] }: Pick<Ambition, 'cible' | 'heritiers'>, cc: ConditionCtx | undefined, cat: Catalogue): Ambition['cible'] =>
   heritiers.reduce((c, h) => (cc && evalCondition(h.quand, cc, cat) ? h.cible : c), cible);
 
-/** Un Trait tenu d'une Ambition : il a une Cible. */
-type TraitDAmbition = PsychTrait & { cible: CiblePsy };
+/** Ce qu'une Ambition fait tenir : un Trait psychologique envers sa Cible, ou un Trait de la fiche, sans Cible. */
+type TraitDAmbition = { psy: PsychTrait & { cible: CiblePsy } } | { fiche: TraitInstance };
 
-/** Les Traits psychologiques que tient `heros` de ses Ambitions en cours et de celles du groupe (`tantQuElleCourt`), chacun
- *  une fois, envers la Cible en cours de l'Ambition (`cibleEnCours`), sa sorte pour provenance. DPG 22 l.49, l.53, l.67 ; MyEdO/game#7318 */
+/** Deux Traits d'Ambition sont-ils le même : même Trait, même Cible, même provenance. */
+const memeTraitDAmbition = (a: TraitDAmbition) => (b: TraitDAmbition): boolean =>
+  ('psy' in a ? 'psy' in b && memeTraitPsy(a.psy)(b.psy) : 'fiche' in b && sameInstance(a.fiche, b.fiche));
+
+/** Les Traits que tient `heros` de ses Ambitions en cours et de celles du groupe (`tantQuElleCourt`), chacun une fois, sa
+ *  sorte pour provenance : le Trait psychologique envers la Cible en cours de l'Ambition (`cibleEnCours`), le Trait ordinaire sans elle.
+ *  DPG 22 l.49, l.53, l.67 ; HEPG 17 l.7-21 ; MyEdO/game#7318 */
 function traitsDesAmbitions(s: ReturnType<Get>, heros: Combatant): TraitDAmbition[] {
   const porteur = { heros: heros.id };
-  return [porteur, undefined].flatMap((p) => ambitionsDuPorteur(s, p)).flatMap(({ ambition, enPile }): TraitDAmbition[] => {
-    const tenu = enPile.length ? sousLeCoeurDe(sorteDe(ambition, s.catalogue), heros, s.catalogue)?.tantQuElleCourt : undefined;
-    const cc = tenu && contexteDuPorteur(s, porteur);
-    const cible = tenu && cibleEnCours(ambition, cc, s.catalogue);
-    if (!tenu || !cible || (tenu.when && !(cc && evalCondition(tenu.when, cc, s.catalogue)))) return [];
-    return [{ type: tenu.trait.id, cible: cibleDeRef(cible), src: { kind: 'ambition', id: ambition.sorte.id } }];
-  }).filter((pt, i, tous) => tous.findIndex(memeTraitPsy(pt)) === i);
+  return [porteur, undefined].flatMap((p) => ambitionsDuPorteur(s, p)).flatMap(({ ambition, sorte, enPile }): TraitDAmbition[] => {
+    const tenu = enPile.length ? sousLeCoeurDe(sorte, heros, s.catalogue)?.tantQuElleCourt : undefined;
+    if (!tenu) return [];
+    const cc = contexteDuPorteur(s, porteur);
+    if (tenu.when && !(cc && evalCondition(tenu.when, cc, s.catalogue))) return [];
+    const { trait: { id } } = tenu;
+    const src = { kind: 'ambition' as const, id: sorte.id };
+    if (!entreeDe('psychologies', id, s.catalogue)) return [{ fiche: { id, src } }];
+    const cible = cibleEnCours(ambition, cc, s.catalogue);
+    return cible ? [{ psy: { type: id, cible: cibleDeRef(cible), src } }] : [];
+  }).filter((t, i, tous) => tous.findIndex(memeTraitDAmbition(t)) === i);
 }
 
 /** Rapproche, pour chaque héros vivant de la compagnie du groupe, réserve comprise, les Traits qu'il tient d'une Ambition
- *  (`PsychTrait.src`, suspendus compris) de ceux que lui donnent les siennes et celles du groupe (`traitsDesAmbitions`) :
+ *  (leur `src`, suspendus compris) de ceux que lui donnent les siennes et celles du groupe (`traitsDesAmbitions`) :
  *  pose les neufs, retire ceux d'une Ambition qui ne court plus, avec leur affliction, et dit chacun au journal. Sans
  *  écart, l'état ne change pas. DPG 22 l.49, l.67 ; MyEdO/game#7318 */
 function tenirLesTraitsDesAmbitions(get: Get, set: SetFn): void {
   const s = get();
+  const cat = s.catalogue;
   const entrees = membresDeLaCompagnieDuGroupe(s).flatMap((heros): EntreeDuJournal[] => {
     if (heros.kind !== 'heros' || heros.dead) return [];
     const dus = traitsDesAmbitions(s, heros);
-    const tenus = traitsPsyPossedes(heros).filter((pt): pt is TraitDAmbition => pt.src?.kind === 'ambition' && pt.cible !== undefined);
-    const neufs = dus.filter((pt) => !tenus.some(memeTraitPsy(pt)));
-    const echus = tenus.filter((pt) => !dus.some(memeTraitPsy(pt)));
+    const tenus: TraitDAmbition[] = [
+      ...traitsPsyPossedes(heros).flatMap((pt) => (pt.src?.kind === 'ambition' && pt.cible !== undefined ? [{ psy: { ...pt, cible: pt.cible } }] : [])),
+      ...(heros.traits ?? []).flatMap((fiche) => (fiche.src?.kind === 'ambition' ? [{ fiche }] : [])),
+    ];
+    const neufs = dus.filter((t) => !tenus.some(memeTraitDAmbition(t)));
+    const echus = tenus.filter((t) => !dus.some(memeTraitDAmbition(t)));
     if (!neufs.length && !echus.length) return [];
     set((etat: Jeu) => ecrireActeur(etat, heros.id, (h) => {
       const c = structuredClone(h);
-      dropExpiredGrantedPsych(c, echus.map((grantedPsychTrait) => ({ grantedPsychTrait })));
-      for (const pt of neufs) grantPsychTrait(c, pt.type, pt.cible, pt.src);
+      dropExpiredGrantedPsych(c, echus.flatMap((t) => ('psy' in t ? [{ grantedPsychTrait: t.psy }] : [])));
+      dropExpiredGrantedTraits(c, echus.flatMap((t) => ('fiche' in t ? [{ grantedTrait: t.fiche }] : [])), cat);
+      for (const t of neufs) {
+        if ('psy' in t) grantPsychTrait(c, t.psy.type, t.psy.cible, t.psy.src);
+        else grantTrait(c, t.fiche, undefined, cat);
+      }
       return c;
     }));
-    return [...echus.map((pt) => faitDuTraitCible(s, heros, pt, 'removePsychTrait')), ...neufs.map((pt) => faitDuTraitCible(s, heros, pt, 'grantPsychTrait'))];
+    const fait = (t: TraitDAmbition, gagne: boolean): EntreeDuJournal => ('psy' in t
+      ? faitDuTraitCible(s, heros, t.psy, gagne ? 'grantPsychTrait' : 'removePsychTrait')
+      : entreeDeFait(heros, { genre: 'effet', cible: heros.id, camp: campOf(heros), op: { op: 'grantTrait', trait: { id: t.fiche.id } }, ...(gagne ? { valeur: 1 } : { valeur: -1 }) }, { entite: t.fiche.src! }));
+    return [...echus.map((t) => fait(t, false)), ...neufs.map((t) => fait(t, true))];
   });
   if (entrees.length) get().ecrireAuJournal(entrees);
 }

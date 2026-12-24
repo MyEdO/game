@@ -281,7 +281,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     get().reprendreLeVoyage();
     const log = get().travelPlan!.log!;
     expect(log, 'le jour interrompu est clos, tel quel').toEqual([jourInterrompu]);
-    expect(ouvertureDEtape(), 'la journée neuve passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['etapeFinDEtape', 'etape-meteo']);
+    expect(ouvertureDEtape(), 'la journée neuve joue son trajet et passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['suiteDuTrajet', 'etapeFinDEtape', 'etape-meteo']);
   });
 
   it('à pied, nuit passée en scène puis reprise : une carte = un jour, la journée neuve a sa météo', () => {
@@ -296,7 +296,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     const log = get().travelPlan!.log!;
     expect(log).toHaveLength(1);
     expect(log[0].hours).toBeLessThanOrEqual(6.01);
-    expect(ouvertureDEtape(), 'la journée neuve passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['etapeFinDEtape', 'etape-meteo']);
+    expect(ouvertureDEtape(), 'la journée neuve joue son trajet et passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['suiteDuTrajet', 'etapeFinDEtape', 'etape-meteo']);
   });
 
   it('allure forcée, conducteur joueur : la journée neuve ouvre la Conduite d’attelage à la porte, aucun Test roulé hors porte', () => {

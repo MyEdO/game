@@ -9,7 +9,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { donneeDe } from '../engine/journal.testkit';
 import { etatInitialDuJeu } from './etat';
 
-const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
+const initial = etatInitialDuJeu();
 
 const hero = (id: string, current: number): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind: 'heros', dead: false, wounds: blessuresDeBase(30, current), advantage: elanFixe(0), conditions: [],
@@ -18,7 +18,7 @@ const hero = (id: string, current: number): Combatant =>
 
 function fakeStore(party: Combatant[], partyPos: { x: number; y: number }) {
   const ecrit: EntreeDuJournal[] = [];
-  let s: any = { battle: undefined, pendingLogQueue: [], suspendedCascades: [], possessions: [], pnjsHeberges: [], party, compagnies, compagnieDuGroupe, detenus, partyPos, flags: {}, journal: [], ecrireAuJournal: (m: EntreeDuJournal | EntreeDuJournal[]) => { ecrit.push(...[m].flat()); } };
+  let s: any = { ...initial, party, partyPos, flags: {}, journal: [], ecrireAuJournal: (m: EntreeDuJournal | EntreeDuJournal[]) => { ecrit.push(...[m].flat()); } };
   const get = () => s;
   const set = (patch: any) => { s = { ...s, ...(typeof patch === 'function' ? patch(s) : patch) }; };
   return { get, set, state: () => s, ecrit };
@@ -47,7 +47,7 @@ describe('zoneBlast — souffle dans un DISQUE en combat (cibles par position)',
   const combatant = (id: string, pos: { x: number; y: number }): Combatant =>
     ({ ...hero(id, 30), kind: 'ennemi', pos } as unknown as Combatant);
   function combatStore(combatants: Combatant[]) {
-    let s: any = { battle: { combatants }, pendingLogQueue: [], suspendedCascades: [], possessions: [], party: [], partyPos: { x: 0, y: 0 }, flags: {}, journal: [], ecrireAuJournal: () => {} };
+    let s: any = { ...initial, battle: { combatants }, party: [], partyPos: { x: 0, y: 0 }, flags: {}, journal: [], ecrireAuJournal: () => {} };
     return { get: () => s, set: (patch: any) => { s = { ...s, ...(typeof patch === 'function' ? patch(s) : patch) }; }, state: () => s };
   }
   it('les combattants dans le rayon encaissent dégâts + État ; ceux hors rayon intacts', () => {

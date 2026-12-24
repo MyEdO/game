@@ -263,7 +263,7 @@ const premierChoix = (v: VueDuPont) => gestesDessines(v).flatMap((g) => (g.type 
 const nomsDessines = (v: VueDuPont) => [...(v.projection.combat?.voisins.liste ?? []), ...(v.projection.exploration?.heros ?? [])].map((c) => c.nom);
 
 describe('le texte du jeu ne nomme pas un combattant hors de vue (#4017)', () => {
-  it.each(['embuscade-fluviale', 'melee-dans-le-noir'])('%s : 80 gestes, ni le journal ni les zones de l’écran ne nomment un combattant hors de vue', { timeout: 120_000 }, (scenario) => {
+  it.each(['embuscade-fluviale', 'melee-dans-le-noir'])('%s : 150 gestes, ni le journal ni les zones de l’écran ne nomment un combattant hors de vue', { timeout: 120_000 }, (scenario) => {
     const { appel } = table();
     /** Chaque `Suite` de la réponse `r`, celles des programmes repris comprises. */
     const suitesDe = (r: Reponse): Suite[] => {
@@ -282,7 +282,7 @@ describe('le texte du jeu ne nomme pas un combattant hors de vue (#4017)', () =>
       const etat = () => jeuBranche()!.get() as unknown as Jeu;
       const fuites: string[] = [];
       let neutres = 0;
-      for (let n = 0; n < 80 && !vue.projection.combat?.fin; n++) {
+      for (let n = 0; n < 150 && !vue.projection.combat?.fin; n++) {
         const geste = enFocus(vue)?.jeu ?? premierChoix(vue) ?? { type: 'terminerLeTour', args: [] };
         const suites = suitesDe(appel('jouer', geste));
         const caches = (etat().battle?.combatants ?? []).filter((c) => !combattantEnVue(etat(), c)).map((c) => c.label);

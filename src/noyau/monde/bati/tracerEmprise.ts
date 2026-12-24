@@ -4,6 +4,7 @@ import earcut from 'earcut';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
 import { champsDesValeursDeMaison, empriseSchema } from '../../../data/schemas/grammaire/bati';
+import { libellesDesValeursDeMonument, type VolumeDeMonument } from '../../../data/schemas/grammaire/monument';
 import { champsDuTerrain, refusDesCourbes, type ListeDuTerrain } from '../../../data/schemas/grammaire/terrain';
 import {
   aireCommune,
@@ -23,6 +24,7 @@ import { atelierDeBati } from './atelier';
 import { liaisonsDePortails } from './clotures';
 import { HAUTEUR_RAMPE } from './escaliersDuBati';
 import { lotDe } from './lot';
+import { versantsAPenteEgale } from './penteEgale';
 import { poserVis, profilDeTour } from './visExterieure';
 
 export type PointTrace = { x: number; y: number };
@@ -181,11 +183,26 @@ function projection(r: Repere, { origineDuReleve: o, metresPerTile: m }: RepereT
 }
 
 export function segmentsDeToit(e: Emprise, rep: RepereTrace): SegmentTrace[] {
+  if (e.batisseur?.type === 'monument' && e.repere) return volumesAuPlan(e.batisseur.volumes, projection(e.repere, rep).carte);
   if (e.batisseur?.type !== 'maisonMarchande') return [];
   verifierRepere(rep);
   const { repere, comble } = lotDe(e, rep);
   const { carte } = projection(repere, rep);
   return comble.lignes().map(({ a, b }) => [carte(a[0], a[2]), carte(b[0], b[2])]);
+}
+
+/** Le pourtour de chaque volume d'un monument. */
+function volumesAuPlan(volumes: readonly VolumeDeMonument[], carte: (u: number, v: number) => PointTrace): SegmentTrace[] {
+  return volumes.flatMap((v) => {
+    const a = ((v.a ?? 0) * Math.PI) / 180, [c, s] = [Math.cos(a), Math.sin(a)], pose = ([x, z]: readonly [number, number]) => carte(v.x + c * x - s * z, v.z + s * x + c * z);
+    const cadre = (w: number, z0: number, z1: number) => ([[-w / 2, z0], [w / 2, z0], [w / 2, z1], [-w / 2, z1]] as const).map(pose);
+    const points = v.type === 'tour' ? Array.from({ length: v.pans }, (_, k) => pose([v.rayonM * Math.sin((k * 2 * Math.PI) / v.pans), v.rayonM * Math.cos((k * 2 * Math.PI) / v.pans)]))
+      : v.type === 'arcades' ? cadre(v.travees * v.traveeM, 0, v.saillieM)
+      : v.type === 'trompe' ? cadre(v.l / 8, 0, v.l)
+      : v.type === 'portail' || v.type === 'etendard' ? cadre(v.w, 0, 1)
+      : cadre(v.w, -v.d / 2, v.d / 2);
+    return points.map((p, i): SegmentTrace => [p, suivant(points, i)]);
+  });
 }
 
 /** Le faîte suit l’axe v et partage l’étendue transversale en deux. */
@@ -242,6 +259,18 @@ export function couperEmprise(e: Emprise, id: string, a: PointTrace, b: PointTra
   }
   const modele: ModeleDeTrace = { style, batisseur: bati };
   return [{ ...creerEmprise(e.id, droite, rep, modele), graine, ...(label !== undefined && { label }) }, creerEmprise(id, gauche, rep, modele)];
+}
+
+/** La maison `e` changée en monument : sa masse de pierre et un toit en croupe, à ses mesures et à ses teintes. */
+export function enMonument(e: Emprise): Emprise {
+  const { bati: { h, rise, pierre, couleurDuToit }, repere } = maison(e), { id, label, style, lieu, graine, contour } = e;
+  if (e.ajouts?.length) throw new Error('Retirez les ajouts de la maison avant de la changer en monument.');
+  const { w, d } = repere, pose = { x: 0, z: 0 };
+  const batisseur: Emprise['batisseur'] = {
+    type: 'monument', h, pierre, couleurDuToit, parement: libellesDesValeursDeMonument.parement.neuve, bois: libellesDesValeursDeMonument.bois.neuve,
+    volumes: [{ type: 'corps', ...pose, y: 0, w, d, h }, { type: 'croupe', ...pose, y: h, w, d, h: Math.max(rise, 1), faiteW: Math.max(w - d, 0.1 * w), faiteD: 0.1 * d }],
+  };
+  return { id, ...(label !== undefined && { label }), style, ...(lieu && { lieu }), graine, contour, repere, batisseur };
 }
 
 type MaisonMarchande = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
@@ -370,6 +399,13 @@ export function tracerToit(e: Emprise, a: PointTrace, b: PointTrace, rep: Repere
   return tracerPans(e, pansDuFaite(e.contour, a, b, forme), rep);
 }
 
+/** Un versant par mur, tous de même pente, la hauteur du toit au plus haut faîte. */
+export function toitAPenteEgale(e: Emprise, rep: RepereTrace, forme: FormeDeToit): Emprise {
+  verifierContour(e.contour);
+  const pans = versantsAPenteEgale(e.contour, forme === 'pignon'), haut = Math.max(...pans.flat().map((p) => p.t));
+  return tracerPans(e, pans.map((pan) => pan.map((p) => ({ ...p, t: p.t === haut ? 1 : p.t / haut }))), rep);
+}
+
 type AjoutDeFacade = NonNullable<Emprise['ajouts']>[number];
 
 function niveauDePiece(e: Emprise, piece: AjoutDeFacade) {
@@ -494,7 +530,7 @@ export function modifierContour(e: Emprise, contour: PointTrace[], rep: RepereTr
   verifierContour(contour);
   if (aireOrientee(e.contour) * aireOrientee(contour) <= 0) throw new Error('Le contour ne doit pas se retourner.');
   const points = contour.map(({ x, y }) => ({ x, y }));
-  if (e.batisseur?.type === 'cloture') return { ...e, contour: points };
+  if (e.batisseur?.type === 'cloture' || e.batisseur?.type === 'monument') return { ...e, contour: points };
   const memeNombre = e.contour.length === points.length;
   const modifiee = memeNombre ? { ...e, contour: points } : changerLesCotes(e, points, rep.metresPerTile);
   verifierLargeurDesPortes(modifiee, rep, e);

@@ -136,7 +136,7 @@ function unanchoredCallsites(): Callsite[] {
  */
 const BASELINE: string[] = [
   'engine/shipCritical.ts | crit.ops | { idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
-  "engine/shipCritical.ts | garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque') | { idNeuf, auteurId: auteur, catalogue: cat }", // éclats d'un critique de navire
+  "engine/shipCritical.ts | garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque') | { idNeuf, auteurId: auteur, catalogue: cat, ...crochets }", // éclats d'un critique de navire
 ];
 
 describe('ancrage de règle des ActiveEffect posés', () => {

@@ -9,6 +9,7 @@ import { finalizeBattle } from './combatFlow';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
 import { bourseOf } from '../engine/bourse';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ACTION_CANDIDATES } from './actionRegistry';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
@@ -117,7 +118,7 @@ describe('ecrireActeur — chaque handler migré écrit là où le jeu lit (#231
     jouer({ type: 'learnSpell', sort: { id: 'sommeil' }, heroId: hero.id });
     const battle = banc.getState().battle as BattleState;
     const sorts = ACTION_CANDIDATES['sorts-du-heros']({ active: auCombat(hero.id), battle, state: banc.getState() } as never);
-    expect(sorts).toContain('sommeil');
+    expect(sorts).toContainEqual({ id: 'sommeil', label: entreeDe('spells', 'sommeil', banc.getState().catalogue)!.label });
     finalizeBattle(() => banc.getState(), banc.setState);
     expect(auGroupe(hero.id).spells).toContain('sommeil');
   });

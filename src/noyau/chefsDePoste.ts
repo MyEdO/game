@@ -101,7 +101,7 @@ export function pourvoirLesPostes(get: Get, set: Set): void {
       if (chef.heros) {
         const ou = placeDuHeros(s, chef.heros.id);
         const c = ou && !ou.heros.dead ? compagnieParId(s, compagnieDeLaPlace(s, ou)) : undefined;
-        if (!c || !(tenantEnPersonne(s, lieu, c) || (c.faction !== undefined && c.faction === factionDuPoste(s, place, poste)))) viderLePoste(get, set, lieu, poste);
+        if (!c || !(tenantEnPersonne(s, lieu, c) || (c.faction !== undefined && c.faction === factionDuPoste(s, place, poste)))) viderLePoste(get, set, lieu, poste, ou?.heros.dead === true);
         continue;
       }
       const [premier] = place.effectif?.[poste] ?? [];

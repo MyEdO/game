@@ -43,6 +43,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { nourri } from '../engine/privation.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { avecLaCompagnie, avecLaPosition } from './compagnies';
 import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -242,9 +243,9 @@ const ICI = lieuDeTest('ville-des-entreprises');
 const MENEUR = 'meneur';
 const ASSOCIE = 'associe';
 
-/** Le héros `id`, `brass` sous de cuivre en bourse, porteur de `items`, sa fiche complétée de `fiche`. */
+/** Le héros `id`, nourri, `brass` sous de cuivre en bourse, porteur de `items`, sa fiche complétée de `fiche`. */
 const heros = (id: string, brass: number, items: Combatant['items'] = [], fiche: Partial<Combatant> = {}): Combatant =>
-  withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT);
+  nourri(withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT));
 
 /** Les entrées que chaque banc écrit à son journal, dès son ouverture (`capterLesEntrees`). */
 const JOURNAUX = new WeakMap<Banc, EntreeDuJournal[]>();

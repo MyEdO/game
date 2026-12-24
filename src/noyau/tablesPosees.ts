@@ -47,6 +47,7 @@ import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
+import type * as combatArea from './combatArea';
 import type * as testsDeScene from './testsDeScene';
 import type * as corruptionFlow from './corruptionFlow';
 import type * as rollSeam from './rollSeam';
@@ -67,6 +68,7 @@ import type * as poursuiteComplexe from './poursuiteComplexe';
 import type * as poursuiteDuDesengage from './poursuiteDuDesengage';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as restFlow from './restFlow';
+import type * as airVoyageFlow from './airVoyageFlow';
 import type * as rituelFlow from './rituelFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
 import type * as reparationFlow from './reparationFlow';
@@ -135,6 +137,7 @@ export type GenreDEtape =
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
+  | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
@@ -157,6 +160,7 @@ export type GenreDEtape =
   | (typeof restFlow.GENRES_D_ETAPE)[number]
   | (typeof rituelFlow.GENRES_D_ETAPE)[number]
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
+  | (typeof airVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof shipManeuver.GENRES_D_ETAPE)[number]

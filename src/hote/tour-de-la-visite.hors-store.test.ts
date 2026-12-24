@@ -82,6 +82,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
         expect([e().party.map((h) => h.id), e().detenus]).toEqual([['r1'], []]);
         derivee.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
         expect(derivee.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: 'r1', ops: [{ op: 'kill' }] }]) }).refus).toBeUndefined();
+        e().fenetreChoisir('destin', 'issue', 'accepter');
         e().avancerLeTemps(1);
         expect(e().partyWiped).toBe(true);
       } finally {

@@ -10,7 +10,7 @@ import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { Ambition, DocumentNarratif, Indice, NarratifBlock, PresetPnj, ProfilDePreset } from '../../data/schemas/defs-scenes/narratif';
 import { REGISTRES_NARRATIFS, type CleDeRegistreNarratif } from '../../data/schemas/defs-scenes/registres-narratifs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { trappingDesObjetsPuisDuCatalogue } from '../../data/schemas/catalogue/objets';
 import { trappingsInstanciables } from '../../data/schemas/catalogue/trappingsInstanciables';
 import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
@@ -48,8 +48,17 @@ export const indiceDuNarratif = (n: Narratif) => (id: string): Indice | undefine
 /** Le résolveur de document remis au joueur (#679) d'un narratif donné. */
 export const documentDuNarratif = (n: Narratif) => (id: string): DocumentNarratif | undefined => tablesDuNarratif(n).documents.get(id);
 
-/** Le résolveur d'Ambition d'un narratif donné. MyEdO/game#7019 */
-export const ambitionDuNarratif = (n: Narratif) => (id: string): Ambition | undefined => tablesDuNarratif(n).ambitions.get(id);
+const memoDesAmbitions = memoParIdentiteEtDeps<readonly EntreeDuDataset<'sortesDAmbition'>[], ReadonlyMap<string, Ambition>>();
+
+/** Les Ambitions d'une partie, par leur id : celles du narratif `n`, puis les `exemples` de chaque sorte du catalogue `cat`,
+ *  à leur sorte. Lecture UNIQUE des Ambitions d'une partie. MyEdO/game#7019 ; MyEdO/game#7492 */
+export function ambitionsDeLaPartie(n: Narratif, cat: Catalogue): ReadonlyMap<string, Ambition> {
+  const sortes = collectionDuCatalogue('sortesDAmbition', cat);
+  return memoDesAmbitions(sortes, [n], () => new Map([
+    ...tablesDuNarratif(n).ambitions,
+    ...sortes.flatMap(({ id, exemples = [] }) => exemples.map((e) => [e.id, { ...e, sorte: { id } }] as const)),
+  ]));
+}
 
 const memoDuResolveurDObjets = memoParIdentiteEtDeps<TablesDuNarratif['objets'], TrappingResolver>();
 

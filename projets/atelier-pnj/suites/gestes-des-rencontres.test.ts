@@ -180,7 +180,7 @@ describe('tirer au hasard', () => {
     // Chaque valeur s'affiche arrondie : leur somme s'écarte d'une unité au plus de celle du camp.
     const ecart = () => Math.abs(chiffre(p.camp('ennemi').valeur) - duMj - tiree());
     p.jouer('tirerUneBande');
-    p.jouer('lieuDuTirage', { valeur: 'foret' });
+    p.jouer('lieuDuTirage', { valeur: 'souterrain' });
     p.jouer('tirerLaBande');
     const [mien] = p.camp('ennemi').lignes.map((l) => l.id);
     expect(ecart()).toBeLessThanOrEqual(1);

@@ -14,6 +14,7 @@ import { testValue, type TestDesigne } from '../../engine/skills';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
   poserLEtat,
+  hasCondition,
   isOutOfAction,
   COND,
   tickDeath,
@@ -30,8 +31,11 @@ import { prisesDuRound } from '../monde/zones';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
 import { rollSansPilote } from '../testSansFenetre';
-import { applyTriggeredEffects, fireTriggers, sourcesDEtats } from '../triggeredEffects';
-import { flowHasTest, flowPorteUneOp, reecrireLesOps } from '../../engine/flowCore';
+import {
+  fireTriggers,
+  sourcesDEtats,
+  fireConditionEffects,
+} from '../triggeredEffects';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
@@ -40,6 +44,8 @@ import { inBattleId } from '../monde/combatants';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
+import { attendSonDestin } from './hitModifiers';
+import { crochetsDeBlessure } from './perteHorsCoup';
 import { ouvrirLesTestsDuRound } from './turnHooks';
 import { etapeDAgonie } from './agonie';
 import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -71,22 +77,18 @@ const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 // `roundBoundary.golden.hors-store.test.ts` fige (ordre et tirages).
 // ============================================================================================
 
+/** Hors d'action, `c` vit-il encore ses États : Inconscient, en vie, dans la rencontre, sa mort non suspendue. */
+const vitSesEtats = (get: Get, c: Combatant): boolean =>
+  !c.dead && !c.outOfRencontre && !attendSonDestin(get(), c) && hasCondition(c, COND.inconscient);
+
 /** Le Test de récupération d'un porteur piloté est collecté par `collectHeroRoundEndUpkeep`.
- *  Hors d'action, seule la perte de Blessures de l'Hémorragique de l'Inconscient reste due. CRB 042 l.53-55 */
+ *  L'Inconscient en vie ne joue que ses États (`vitSesEtats`). LDB 16 l.70-84, l.105 ; CRB 042 l.41-55, l.101-103 */
 function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] {
   const { catalogue } = get();
   const ctx = { set, deferInteractiveTest: true };
   delete c.perteDeFinDeRound; // CRB 042 l.13
   if (!isOutOfAction(c, catalogue)) return fireTriggers(get, c, 'onRoundEnd', ctx);
-  if (c.dead || c.outOfRencontre || c.wounds.current <= 0 || !c.conditions.some((e) => e.id === COND.inconscient)
-    || regimeDesBlessures(catalogue).regime !== 'crb') return [];
-  return sourcesDEtats(c, catalogue).flatMap(({ effects, stacks }) => {
-    const pertes = effects.filter((e) => e.trigger === 'onRoundEnd' && e.on === 'soi'
-      && e.source?.kind === 'etat' && e.source.id === COND.hemorragique
-      && !flowHasTest(e.flow) && flowPorteUneOp(e.flow, (op) => op.op === 'wounds'))
-      .map((e) => ({ ...e, flow: reecrireLesOps(e.flow, (op) => op.op === 'wounds' ? op : null) }));
-    return pertes.length ? applyTriggeredEffects(get, c, pertes, 'onRoundEnd', { ...ctx, stacks }) : [];
-  });
+  return vitSesEtats(get, c) ? fireConditionEffects(get, c, 'onRoundEnd', ctx) : [];
 }
 
 /** DÉBUT DE ROUND, chemin UNIQUE du Round 1 (`lancerLeCombat`) et du franchissement (crochet `fire-round-start-triggers`) :
@@ -162,6 +164,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   // cadence manuelle) ; en rapide/auto, ou sans siège pour le tenir, il est auto-résolu COMME un monstre →
   // ses Tests se résolvent sans fenêtre dans les hooks ci-dessus, qui portent le prédicat MIROIR.
   const { catalogue } = get();
+  if (surfaceOf(get, c.id) && vitSesEtats(get, c)) return collectRoundEndTestSteps(get, c, sourcesDEtats(c, catalogue));
   if (!aSonPilote(get, c)) return [];
   const steps: BuiltCascadeStep[] = [];
   // 0) Récupération d'États en DONNÉES (Empoisonné Résistance LDB 16 l.70-72 ; plus tard En Flammes/Sonné) —
@@ -354,7 +357,7 @@ export const TABLES = {
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         for (const c of battle.combatants) {
-          const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, get().gameTime); // machinerie : ops récurrentes + décrément des durées
+          const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, get().gameTime, crochetsDeBlessure(get, set)); // machinerie : ops récurrentes + décrément des durées
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
           for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);

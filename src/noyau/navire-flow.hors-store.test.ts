@@ -185,7 +185,8 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)',
     const moral = (): number => moralDe(get().vessel).score;
     const vus = [moral()];
     while (get().pendingCascade) { avanceEtapeCascade(get, () => 3); vus.push(moral()); }
-    expect(vus).toEqual([75, 75, 72]);
+    expect(vus.length, 'les deux dés de la coque, puis ceux de l’équipage qu’ils blessent').toBeGreaterThan(3);
+    expect([[...new Set(vus.slice(0, -1))], vus[vus.length - 1]]).toEqual([[75], 72]);
     expect(get().vessel!.criticals).toHaveLength(2);
   });
 

@@ -15,11 +15,11 @@ import { isControlledMount } from './mount';
  *  le combat ajoute à son Initiative, ou une valeur sans dé. */
 export type InitiativeDue = { par: 'de'; mod: number } | { par: 'test'; ajout: number } | { par: 'valeur'; valeur: number };
 
-/** L'Initiative de combat de `c`, selon le cœur et `combat-methode-initiative`, Combat instinctif
+/** L'Initiative de combat de `c` parmi `tous`, selon le cœur et `combat-methode-initiative`, Combat instinctif
  *  (`talentInitiativeBonus`) et arme (`bonusDInitiativeDeLArme`) compris. LDB 13 l.29, l.37-41 ; LDB 10 l.216 ;
  *  CRB 033 l.29 ; CRB 086 l.224 */
-export function initiativeDue(c: Combatant, cat: Catalogue): InitiativeDue {
-  const enCombat = initiativeEnCombat(c, cat);
+export function initiativeDue(c: Combatant, tous: readonly Combatant[], cat: Catalogue): InitiativeDue {
+  const enCombat = initiativeEnCombat(c, tous, cat);
   if (coeurDeLaPartie(cat) === '5e') return { par: 'de', mod: bonus(enCombat) + bonusDInitiativeDeLArme(c, cat) };
   const initiative = enCombat + talentInitiativeBonus(c, cat);
   switch (regle('combat-methode-initiative', cat)) {
@@ -36,13 +36,13 @@ export function initiativeDue(c: Combatant, cat: Catalogue): InitiativeDue {
 
 /** L'ordre de deux combattants au cœur 5e : Initiative de combat décroissante, puis Initiative décroissante ; `0` pour une
  *  égalité exacte, que tranche un Test d'Initiative opposé. CRB 033 l.29 */
-const comparerEn5e = (a: Combatant, b: Combatant, cat: Catalogue): number =>
-  (b.initiative ?? 0) - (a.initiative ?? 0) || initiativeEnCombat(b, cat) - initiativeEnCombat(a, cat);
+const comparerEn5e = (a: Combatant, b: Combatant, tous: readonly Combatant[], cat: Catalogue): number =>
+  (b.initiative ?? 0) - (a.initiative ?? 0) || initiativeEnCombat(b, tous, cat) - initiativeEnCombat(a, tous, cat);
 
 /** L'ordre de deux combattants, Initiative déjà fixée, selon le cœur ; `0` pour une égalité exacte, que tranche un Test
  *  opposé. LDB 13 l.31 ; CRB 033 l.29 */
-export const comparerLInitiative = (a: Combatant, b: Combatant, cat: Catalogue): number =>
-  (coeurDeLaPartie(cat) === '5e' ? comparerEn5e : comparerEn4e)(a, b, cat);
+export const comparerLInitiative = (a: Combatant, b: Combatant, tous: readonly Combatant[], cat: Catalogue): number =>
+  (coeurDeLaPartie(cat) === '5e' ? comparerEn5e(a, b, tous, cat) : comparerEn4e(a, b, cat));
 
 /**
  * Ordre d'Initiative (`battle.order`) des combattants (`comparerLInitiative`, une égalité exacte gardant l'ordre d'entrée),
@@ -51,6 +51,6 @@ export const comparerLInitiative = (a: Combatant, b: Combatant, cat: Catalogue):
  * CRB 115 l.274
  */
 export function combatOrder(all: Combatant[], merScale: boolean, cat: Catalogue): string[] {
-  const ordered = [...all].sort((a, b) => comparerLInitiative(a, b, cat)).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
+  const ordered = [...all].sort((a, b) => comparerLInitiative(a, b, all, cat)).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
   return [...ordered.filter((c) => !strikesLast(c, cat)), ...ordered.filter((c) => strikesLast(c, cat))].map((c) => c.id);
 }

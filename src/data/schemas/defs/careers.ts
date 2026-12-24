@@ -56,6 +56,8 @@ const doc = document(
     mutationALEntreeDeNiveau: mutationALEntreeDeNiveauSchema.optional(),
     /** LSS 50 l.29 */
     sansDevoirsDuPouvoir: ref('regleOptionnelle').optional(),
+    /** DPG 20 l.231-237 */
+    sansProtection: ref('regleOptionnelle').optional(),
     /** MSRC 17 l.303 */
     ascension: z.literal(true).optional(),
     /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`prendreApresLeTirage`).
@@ -90,6 +92,7 @@ const doc = document(
       hint: 'Présente : chaque niveau de la carrière atteint pour la première fois ouvre un dé de cette chance ; s’il réussit, le porteur subit une mutation, sa table physique prise à la colonne nommée',
     },
     sansDevoirsDuPouvoir: { label: 'Dispense des devoirs du rang', hint: 'Présente : sous cette règle optionnelle, qui suit la carrière ne perd pas de niveau pour avoir négligé ses Revenus pendant un interlude' },
+    sansProtection: { label: 'Ni armure ni bouclier', hint: 'Présent : sous cette règle optionnelle, qui a pris un jour cette carrière ne porte plus ni armure ni bouclier, même passé à une autre' },
     ascension: {
       label: 'Ascension vers le pouvoir',
       hint: 'Présente : monter à un niveau supérieur de la carrière exige une offrande au niveau courant, un recrutement dans sa compagnie ou un lieu qu’elle prend, sous la règle optionnelle « Ascension vers le pouvoir »',
@@ -105,6 +108,7 @@ const doc = document(
   },
   {
     exiges: ['desc', 'source'],
+    variantes: ['descRef', 'source'],
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
         const cat = lire.catalogueLu('careerLevel');
@@ -133,4 +137,7 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
+
 export const exposition = doc.exposition;
+export const cles = doc.cles;

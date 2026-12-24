@@ -27,7 +27,7 @@ const cat = catalogueDeTest({
       ragotSiSurplus: { difficulty: 'intermediaire', cibleParTaille: 10 },
       drDuVendeur: { sansProduction: 0, demande: 0, production: 0, surplus: 0 }, pctDeBradage: 0, source,
     },
-    surcharge: { pctPlafond: 100, paliers: [], source },
+    surcharge: { pctPlafond: 100, seuilInclus: false, paliers: [], source },
     opportunite: {
       encInvestiMax: false, test: { skill: { id: 'marchandage' }, difficulty: 'intermediaire' },
       drCible: 10, tentativesMax: 1, outcomes: [], source,

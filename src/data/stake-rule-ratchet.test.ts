@@ -39,9 +39,9 @@ import {
   lieuxServices,
   methodesDIntrigue,
   stars,
-  jauges,
   motivations,
   sortesDAmbition,
+  jauges,
   optionsDeCreation,
   gods,
 } from './index';

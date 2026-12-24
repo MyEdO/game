@@ -201,16 +201,16 @@ describe('recette du projet malepierre', () => {
     expect(patrons(o.partie.etat().party)).toEqual([undefined, patron, patron, patron, patron]);
 
     const scene = buildScene({ id: 'fosse', label: 'Fosse', size: [8, 8], terrain: 'herbe', heroStart: [2, 4], ambientLight: 'jour', encounters: [] });
-    const kill = { op: 'kill' } as const;
     const autel = {
       id: 'autel', kind: 'prop', decor: { id: 'table' }, pos: { x: 3, y: 4 },
-      usable: { actions: [{ id: 'frapper', label: 'Frapper', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [kill, kill, kill, kill, kill, kill] } } }] },
+      usable: { actions: [{ id: 'frapper', label: 'Frapper', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'kill' }] } } }] },
     } satisfies Scene['entities'][number];
     scene.entities.push(autel);
     expect(o.partie.lancer({ party: o.partie.etat().party, scene, projet: null }).issue).toBe('appliquee');
     const vivants = o.partie.etat().party.filter((h) => h.id !== patron);
     const successeur = maxBy(vivants, (h) => testValue(h, { skill: { id: 'commandement' } }))!.item.id;
     expect(o.partie.envoyer({ type: 'jouerAction', args: [autel.id, 'frapper'] }).issue).toBe('appliquee');
+    if (o.partie.etat().pendingFateSave) expect(o.partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] }).issue).toBe('appliquee');
 
     const s = o.partie.etat();
     expect(s.party.find((h) => h.id === patron)?.dead).toBe(true);

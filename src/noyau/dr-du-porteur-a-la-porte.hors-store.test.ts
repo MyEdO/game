@@ -8,9 +8,9 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { spyApplier } from './cascade.testkit';
-import { startCascade } from './cascade';
+import { rollBatchParticipant, startCascade } from './cascade';
 import { emptyScene } from './monde/scene';
-import { monoStep } from './rollSeam';
+import { bandRowOfStep, monoStep } from './rollSeam';
 import { tablesDuJeu } from './tablesDuJeu';
 import { jetsEnVue } from './jetsEnVue';
 import { forceCrewRole } from './shipManeuver';
@@ -24,7 +24,10 @@ import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
 import { resolveCasting } from '../engine/magic';
-import { drDuCritiqueDeNavire, propulsionAvarieeDuNavire } from '../engine/shipCritical';
+import {
+  drDuCritiqueDeNavire,
+  propulsionAvarieeDuNavire,
+} from '../engine/shipCritical';
 import { applyOps, type GameOp } from '../engine/ops';
 import { cibleDuTest, type CadreDuTest } from '../engine/tests';
 import { JET_DE_TEST, jete } from '../engine/tests.testkit';
@@ -60,8 +63,8 @@ describe('chaque voie du dé d’une étape', () => {
     },
     'forcé (Résilience)': { reussi: true, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); } },
     'forcé, dé choisi': { reussi: true, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); g().jetImposerLeResultat('cascade', 23, 'mono'); } },
-    'Résistance (Menace)': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { g().jetResister('cascade', 'mono'); } },
-    'Résistance sur un jet réussi': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { imposerLesD100(23); g().jetLancer('cascade', 'mono'); g().jetResister('cascade', 'mono'); } },
+    'Résistance (Menace)': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
+    'Résistance sur un jet réussi': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { imposerLesD100(23); g().jetLancer('cascade', 'mono'); g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
   };
   const ouvrir = ({ over, meta, cadreDuTest, domaine }: Etape, nu: boolean): void => {
     setDesFixes(false);
@@ -103,6 +106,16 @@ describe('chaque voie du dé d’une étape', () => {
       return jetsEnVue(g()).flatMap((j) => j.lignes).flatMap((l) => ('modsDR' in l ? l.modsDR : undefined) ?? []).map((l) => l.dr);
     };
     expect([drs('cieux'), drs('feu')]).toEqual([[1], []]);
+  });
+
+  it('une étape passée en rangée de bande garde le cadre qui ouvre un DR : le Domaine (CRB 046 l.17)', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND]: spyApplier([], () => null) } });
+    const dr = (domaine: string) => {
+      ouvrir({ domaine, over: { activeEffects: [{ label: 'Azyr', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'calme' }, domaine: 'cieux', bonus: 1 }] }] as never } }, true);
+      return rollBatchParticipant(bandRowOfStep(g().pendingCascade!.participants[0]), deFixe(23)).sl;
+    };
+    expect(dr('cieux') - dr('feu')).toBe(1);
   });
 
   it('réussite forcée au dé 48 sous −3 DR d’étape : le plancher se vérifie après eux, DR 1 (LDB 17 l.68)', () => {

@@ -60,7 +60,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
 
   describe.each([['un héros', () => heros()], ['une créature', () => creature(cat)]] as const)('%s', (_nom, porteur) => {
     it('l’Initiative d’ouverture, sous chaque méthode (LDB 13 l.29, l.40 ; CRB 033 l.29)', () => {
-      const par = (methode: 'fixed-i' | 'roll-i' | 'roll-bi') => initiativeDue(porteur(), catalogue(coeur, {}, { 'combat-methode-initiative': methode }));
+      const par = (methode: 'fixed-i' | 'roll-i' | 'roll-bi') => initiativeDue(porteur(), [], catalogue(coeur, {}, { 'combat-methode-initiative': methode }));
       expect([par('fixed-i'), par('roll-i'), par('roll-bi')]).toEqual(coeur === '5e'
         ? [{ par: 'de', mod: 3 }, { par: 'de', mod: 3 }, { par: 'de', mod: 3 }]
         : [{ par: 'valeur', valeur: 30 }, { par: 'de', mod: 30 }, { par: 'de', mod: 3 + 3 }]);
@@ -73,7 +73,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
     });
 
     it('l’ordre sans Initiative posée se lit au profil', () => {
-      expect(comparerLInitiative(autre({ characteristics: { initiative: 28 } }), porteur(), cat)).toBeGreaterThan(0);
+      expect(comparerLInitiative(autre({ characteristics: { initiative: 28 } }), porteur(), [], cat)).toBeGreaterThan(0);
     });
 
     it('l’Encombrement maximal', () => {

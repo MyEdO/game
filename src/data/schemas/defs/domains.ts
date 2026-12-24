@@ -3,11 +3,12 @@ import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/pr
 /** LDB 48. */
 import { z } from 'zod';
 import {
-  castingKindSchema,
   charKeySchema,
   couleurHexSchema,
   enumNomme,
+  matiereDArmureSchema,
   sourceRefSchema,
+  castingKindSchema,
   environnementDeSceneSchema,
 } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
@@ -62,7 +63,7 @@ export const domainCircumstanceSchema = enumNomme({
 
 /** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 ; CRB 072 l.9-11, l.81 */
-export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'focalisePar', 'composant'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant'] as const;
 
 const doc = document(
   'domains',
@@ -70,6 +71,10 @@ const doc = document(
   {
 
     wind: z.string().optional(),
+    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 02 l.1015 ; CRB 070 l.99 ; CRB 072 l.81 */
+    focalisation: refs('domain', { min: 1 }).optional(),
+    /** LDB 46 l.150-152 ; HEPG 41 l.11 */
+    armureIgnoree: z.array(matiereDArmureSchema).min(1).optional(),
     /** #3771 */
     couleur: couleurHexSchema.optional(),
     /** #3771 */
@@ -122,8 +127,6 @@ const doc = document(
       if (b.mod !== undefined && !b.environments.length) ctx.addIssue({ code: 'custom', path: ['environments'], message: 'Un modificateur de lieu nomme au moins un environnement.' });
       if (b.donne !== undefined && b.tests?.join() !== 'focalisation') ctx.addIssue({ code: 'custom', path: ['tests'], message: 'L’Avantage d’un lieu vaut au seul Test de Focalisation (CRB 070 l.71).' });
     }).optional(),
-    /** CRB 070 l.99 ; CRB 072 l.81 */
-    focalisePar: refs('domain', { min: 1 }).optional(),
     /** CRB 072 l.9-11, l.81 */
     composant: composantDuDomaineSchema.optional(),
     /** LDB 49. */
@@ -185,6 +188,8 @@ const doc = document(
   },
   {
     wind: { label: 'Vent de magie', hint: 'Couleur associée (Aqshy, Ghyran…), extraite du texte' },
+    focalisation: { label: 'Focalisations', hint: 'Les Spécialisations de Focalisation qui canalisent le Domaine, l’une d’elles suffit ; vide : la sienne' },
+    armureIgnoree: { label: 'Matières d’armure sans malus', hint: 'Les matières d’armure qui ne pénalisent pas l’Incantation et la Focalisation des Sorts du Domaine' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },
@@ -207,7 +212,6 @@ const doc = document(
       label: 'Bonus de lieu',
       hint: 'Ce que gagne l’Incantation ou la Focalisation là où le Vent se rassemble : un environnement de Scène, ou ses Vents prépondérants',
     },
-    focalisePar: { label: 'Focalisations admises', hint: 'Domaines dont la Focalisation sert aussi les Sorts de celui-ci' },
     composant: { label: 'Composant du Domaine', hint: 'Ce que le composant d’un Sort du Domaine a de propre' },
     sorcery: { label: 'Domaine de Sorcellerie' },
     seaModifier: {

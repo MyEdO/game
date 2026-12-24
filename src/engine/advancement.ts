@@ -21,7 +21,7 @@ import {
 } from './careerSlots';
 import { retirerTalent } from './acquisitionTalents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
   ligneDuHeros,
   niveauVise,
@@ -34,6 +34,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { prixRemise } from './talentEffects';
 import type { RaisonDuRefus } from './journal';
 import { prixFixeDUneAugmentation } from './combatFeatures/dispatch';
+import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
@@ -176,8 +177,8 @@ export function buyTalent(hero: Combatant, talentId: string, spec: string | unde
   return { ok: true, cost };
 }
 
-/** CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
-export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combatant['traumas']>[number], rang: 1 | 2, cost: number): void {
+/** LDB 18 l.263 ; CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
+export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combatant['traumas']>[number], rang: NonNullable<typeof perte.reeducationMainSecondaire>, cost: number): void {
   hero.traumas = hero.traumas?.map((t) => t === perte ? { ...t, reeducationMainSecondaire: rang } : t);
   hero.xp = (hero.xp ?? 0) - cost;
 }
@@ -189,10 +190,11 @@ export function quitterUnePrise(hero: Combatant, talentId: string, spec: string 
   hero.xp = (hero.xp ?? 0) - cost;
 }
 
-/** Mémorise le sort `spellId` contre `cost` PX, prix et refus jugés par l'appelant. Mute le héros. LDB 46 l.20 */
-export function buySpell(hero: Combatant, spellId: string, cost: number): void {
+/** Mémorise le sort `spell`, sous `domaine` s'il se retient sous un Domaine (`retenirLeSort`), contre `cost` PX, prix et
+ *  refus jugés par l'appelant. Mute le héros. LDB 46 l.20 ; HEPG 35 l.27 */
+export function buySpell(hero: Combatant, spell: EntreeDuDataset<'spells'>, domaine: string | undefined, cost: number, cat: Catalogue = catalogueDuProcessus()): void {
   hero.xp = (hero.xp ?? 0) - cost;
-  hero.spells = [...(hero.spells ?? []), spellId];
+  retenirLeSort(hero, spell, domaine, cat);
 }
 
 // ── Changer de Carrière (LDB 07 l.111-140) ──
@@ -401,6 +403,10 @@ export function mentorBlocks(inCareer: boolean, policyOn: boolean, hasMentor: bo
 export function carrieresAtteintes(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>): Readonly<Record<string, number>> {
   return hero.careerHistory ?? (hero.career ? { [hero.career]: hero.careerLevel ?? 1 } : {});
 }
+
+/** La Carrière, présente ou passée, qui interdit à `hero` toute armure et tout bouclier, sous sa règle. DPG 20 l.231-237 */
+export const carriereSansProtection = (hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, cat: Catalogue): string | undefined =>
+  Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
 
 /** Le Niveau `level` de `career` est-il atteint par `hero` pour la première fois ? EDOC 13 l.143 */
 export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, career: string, level: number): boolean {

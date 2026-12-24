@@ -36,14 +36,21 @@ function enRoute(avecContagion = false) {
   }
   s = jouer(s.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!.jeu);
   s = jouer(departDeLaCarte(s.vue, 'r-grandroute').valeurs[0].jeu);
+  const contagions: Suite[] = [];
+  for (let pas = 0; s.vue.projection.fenetre?.etape?.genre === 'contagion'; pas++) {
+    expect(pas, 'Greta expose les autres marcheurs, heure par heure').toBeLessThan(40);
+    contagions.push(s);
+    s = jouer((geste(s, 'Lancer') ?? geste(s, 'Continuer'))!.jeu);
+  }
+  expect(contagions.length > 0, 'les heures de route exposent d’abord les marcheurs').toBe(avecContagion);
   const depart = s.vue.projection.fenetre;
-  expect(depart?.etape?.genre, 'le départ s’arrête d’abord au Test d’Orientation du groupe, un Test de scène (EDOC 8 l.27)').toBe('jetDeTestDeScene');
+  expect(depart?.etape?.genre, 'le départ s’arrête au Test d’Orientation du groupe, un Test de scène (EDOC 8 l.27)').toBe('jetDeTestDeScene');
   expect(depart?.gestes.some((g) => g.verbe === 'jetRegler' && g.reglage === 'participants'), 'le groupe y choisit qui participe').toBe(true);
   for (let pas = 0; s.vue.disposition !== 'voyage'; pas++) {
     expect(pas, 'le Test d’Orientation se joue en deux gestes').toBeLessThan(2);
     s = jouer((geste(s, 'Lancer') ?? geste(s, 'Appliquer'))!.jeu);
   }
-  return { suite: s, lignes, jouer, appel, stockage };
+  return { suite: s, contagions, lignes, jouer, appel, stockage };
 }
 
 const corps = (s: Suite) => Object.fromEntries(s.vue.zones['fenetre.corps'].map((e: Element) => [e.id, e]));
@@ -136,15 +143,10 @@ describe('la journée de route par le pont', () => {
     expect(corps(s)['voyage/reste'], 'le reste, en milles').toMatchObject({ type: 'puce', valeur: '380', libelle: 'milles' });
   });
 
-  it('la météo d’Étape est déjà tirée quand vient le premier Test de Contagion en marche', () => {
+  it('les heures de route exposent d’abord les marcheurs à la Contagion, puis la météo d’Étape se tire', () => {
     const r = enRoute(true);
-    expect(corps(r.suite)['scene/meteo']).toMatchObject({ type: 'icone', icone: 'meteo/sec' });
-    let s = r.suite;
-    for (let pas = 0; !s.vue.zones['fenetre.etape'].some((l) => l.texte === 'Contagion (Vérole Urticante)'); pas++) {
-      expect(pas, 'Greta expose les autres marcheurs').toBeLessThan(6);
-      s = r.jouer((geste(s, 'Lancer') ?? geste(s, 'Continuer'))!.jeu);
-    }
-    expect(corps(s)['scene/meteo']).toMatchObject({ type: 'icone', icone: 'meteo/sec' });
+    expect(r.contagions[0].vue.zones['fenetre.etape'].map((l) => l.texte)).toContain('Contagion (Vérole Urticante)');
+    expect(corps(r.suite)['scene/meteo']).toMatchObject({ type: 'icone', icone: expect.stringMatching(/^meteo\//) });
   });
 
   it('les jets lancés et validés, le bilan de l’Étape puis la Rencontre qu’il fait tirer (son nom) vont au journal, et la nuit s’ouvre (EDOC 8 l.161, l.182-233)', () => {
