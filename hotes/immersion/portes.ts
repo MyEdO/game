@@ -7,6 +7,7 @@ import { seCoupent } from '../../src/geometry/contour';
 import {
   type AltitudeDeLaScene, battantDePorte, distanceAuDebattement, EYE_H, porteBatieOuverte, type PorteDuBati, RAYON_DE_L_OEIL_M, type Scene, vantauxDePorte,
 } from '../../src/noyau/index';
+import { boutonDuGeste } from './geste';
 import { maillageDuLot } from './lotDuBati';
 
 type Point = { x: number; z: number };
@@ -225,15 +226,7 @@ export async function poserLesPortes(
     }
     return indice;
   };
-  const aide = racine.ownerDocument.createElement('button');
-  aide.type = 'button';
-  aide.hidden = true;
-  Object.assign(aide.style, {
-    position: 'absolute', zIndex: '1', bottom: '19%', left: '50%', transform: 'translateX(-50%)', cursor: 'pointer',
-    background: 'var(--chene-nuit)', color: 'var(--ivoire)', border: '1px solid var(--or-moyen)',
-    padding: '7px 14px', font: 'inherit', whiteSpace: 'nowrap',
-  });
-  racine.append(aide);
+  const aide = boutonDuGeste(racine);
   const indiquer = (auRez = true) => {
     const i = auRez ? visee() : -1;
     aide.hidden = i < 0;

@@ -73,7 +73,8 @@ import { solDeLaVille } from './sol';
 import { respiration } from './respiration';
 import { installerLesHabitants, type ServiceDeVisite } from './habitants';
 import { maillageDesTouffes, touffesAuPiedDesMurs } from './herbes';
-import { posesDesVehicules } from './vehicules';
+import { poseDUneCoque, posesDesVehicules } from './vehicules';
+import { armerLesBarques, suivreLesBarques } from './passeurs';
 import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from './lumiere';
 import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
 import { geometrieDuMaillage, ouvrirLeSol } from './monde';
@@ -171,6 +172,13 @@ async function lireAuReleve<T>(adresse: string, signal?: AbortSignal): Promise<T
   return r.json();
 }
 
+/** La coque d'un véhicule seule, son origine à l'origine. */
+async function coqueSeule(definition: string, cat: JeuDuNoyau['catalogue'], servis: Servis) {
+  const coque = new Group();
+  await instancier(coque, [await poseDUneCoque(definition, cat, servis)], servis.fichiers, texturesServies(new TextureLoader(), servis.textures));
+  return coque;
+}
+
 async function chargerLaFlotte({ base, signal }: Ville, cat: JeuDuNoyau['catalogue'], servis: Servis) {
   const flotte = new Group();
   await instancier(flotte, await posesDesVehicules(base, signal, cat, servis), servis.fichiers, texturesServies(new TextureLoader(), servis.textures));
@@ -261,6 +269,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const tranche = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: TRANCHE, side: DoubleSide, depthFunc: AlwaysDepth }));
   // Les murs vus par leur chant affleurent la coupe au-dessus de leur tranche.
   tranche.renderOrder = 1;
+  const passeurs = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis));
+  if (passeurs) ensemble.add(passeurs.flotte);
   if (flotte) {
     flotte.position.set(-origine.x, 0, -origine.z);
     ensemble.add(flotte);
@@ -352,6 +362,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   let oeil: ReturnType<typeof menerLOeil> | null = null;
   let etages: ReturnType<typeof suivreLesEscaliers> | undefined;
   let battants: Awaited<ReturnType<typeof poserLesPortes>> = null;
+  let barques: ReturnType<typeof suivreLesBarques> | undefined;
   let oeilDuVisiteurM = plateau.oeilM;
   const visible = () => !demonte && racine.isConnected && racine.clientWidth > 0 && racine.clientHeight > 0;
   const taille = new ResizeObserver(ajuster);
@@ -375,6 +386,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     taille.disconnect();
     oeil?.demonter();
     battants?.demonter();
+    barques?.demonter();
     indications.remove();
     rendu.dispose();
     rendu.forceContextLoss();
@@ -483,6 +495,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       oeil?.suspendre(!!survol || discussions > 0);
     };
     let t = 0;
+    barques = passeurs && suivreLesBarques(racine, camera, passeurs.barques, (x, z) => auSol(x / mpc, z / mpc, 0, 0) ?? plateau.oeilM);
     const image = (maintenant: number) => {
       if (!visible()) { derniere = undefined; return; }
       const dt = derniere === undefined ? 0 : Math.min(0.1, (maintenant - derniere) / 1000);
@@ -493,12 +506,14 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         survol.pilote.avancer(dt);
         survol.pilote.cadrer();
       }
+      if (!survol && barques?.avancer(dt)) rendu.shadowMap.needsUpdate = true;
       const mouvement = oeil?.avancer(dt), rotation = battants?.avancer(dt);
       habitants?.avancer(dt);
       if (rotation) rendu.shadowMap.needsUpdate = true;
       if (!survol && (mouvement || rotation)) {
         etages?.indiquer();
         battants?.indiquer(etages?.auRez());
+        barques?.indiquer(etages?.auRez());
       }
       if (!aDessiner && !mouvement && !rotation && !fumer && !survol && !ville && !(averses && instantFixe?.fx.temps?.precip)) return;
       fumer?.(t, camera.position.x, camera.position.z);
@@ -519,6 +534,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
           habitants?.suspendre(true);
           indications.hidden = true;
           battants?.indiquer(false);
+          barques?.indiquer(false);
         }
         survol.pilote.cadrer();
       } else {
@@ -584,6 +600,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       camera.fov = vue.champDeg ?? CHAMP_DE_L_OEIL;
       camera.updateProjectionMatrix();
       oeil?.demonter();
+      barques?.debarquer();
       const batiLibre = avecBattants(oeilM > plateau.oeilM ? () => true
         : z ? passageDeLOeil(scene3d, cat, z, oeilM, [], () => false) : (...trajet) => marche(oeilM).auRez.passe(...trajet));
       const libre: Passage = !z && oeilM <= plateau.oeilM
@@ -594,7 +611,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         ? suivreLesEscaliers(indications, camera, scene3d, mpc, oeilM, escaliers, libre, conduits) : undefined;
       const interieur = plans.length && !z && oeilM <= plateau.oeilM ? marcheDansLesBatiments(oeilM) : undefined;
       oeil = menerLOeil(camera, toile, mpc, z, (x, y, niveau) => hauteur(x, y, niveau, camera.position.y - oeilM), libre,
-        (clic) => (etages?.auRez() ?? true) && !!battants?.actionner(clic), etages, interieur);
+        (clic) => (etages?.auRez() ?? true) && (!!battants?.actionner(clic) || (!clic && !!barques?.actionner())), etages, interieur, barques?.aBord);
       oeil.suspendre(discussions > 0);
       battants?.indiquer();
       derniere = undefined;

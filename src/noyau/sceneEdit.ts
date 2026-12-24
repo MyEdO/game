@@ -1447,7 +1447,7 @@ function elementDeLaSceneRenomme(scene: Scene, _id: string, de: string, vers: st
   if (parent === undefined && porte(emprises)) return champ(setSceneEmprises(scene, renomme(emprises)), 'batiments', scene.batiments && batimentsDeLEmpriseRenommee(batiments, de, id));
   if (parent === 'batiments' && porte(batiments)) return { ...scene, batiments: renomme(batiments) };
   if (parent === 'quais' && porte(quais)) return { ...scene, quais: renomme(quais) };
-  if (parent === 'pontons' && porte(pontons)) return { ...scene, pontons: renomme(pontons) };
+  if (parent === 'pontons' && porte(pontons)) return { ...scene, pontons: renomme(pontons).map((p) => (p.traversee?.vers === de ? { ...p, traversee: { ...p.traversee, vers: id } } : p)) };
   if (duTerrain && porte(traces)) return { ...scene, [duTerrain]: renomme(traces) };
   return scene;
 }

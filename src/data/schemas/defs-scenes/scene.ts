@@ -1012,6 +1012,10 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         idsOuvrages.add(id);
       });
     }
+    scene.pontons?.forEach(({ id, traversee }, i) => {
+      if (traversee && !scene.pontons!.some((p) => p.id === traversee.vers && p.id !== id))
+        ctx.addIssue({ code: 'custom', path: ['pontons', i, 'traversee', 'vers'], message: 'La traversée ne mène à aucun autre ponton : ' + traversee.vers });
+    });
     const refusDuRelief = refusDesCourbes(scene.courbesDeNiveau ?? []);
     if (refusDuRelief) ctx.addIssue({ code: 'custom', path: ['courbesDeNiveau'], message: refusDuRelief });
     empriseEnDeuxBatiments(scene.batiments ?? []).forEach(({ rang, message }) => ctx.addIssue({ code: 'custom', path: ['batiments', rang, 'emprises'], message }));
