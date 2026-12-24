@@ -136,7 +136,7 @@ import { peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTes
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
 import { valeurLiee } from '../engine/formule';
 import { applyOps, entreeSansObjet, type Formula, type GameOp, type OpsCtx, type PairedSense } from '../engine/ops';
-import { damageHull, healHull } from './monde/shipDamage';
+import { damageHull, healHull, type LotDeCoque } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
 import { currentSeason, temperatureDef } from '../engine/travelStages';
 import { distanceDeRoute } from '../engine/travel';
@@ -619,7 +619,7 @@ export function setVesselHull(get: Get, set: Set, current: number, max: number):
  *  `vessel.wounds` (#296) — UNE écriture, jamais un `damageHull` orphelin de sa persistance (c'était le
  *  double chemin : certains sites persistaient au coup par coup, d'autres seulement en fin de jour, la
  *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). */
-export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: Pick<OpsCtx, 'label' | 'source'>): EntreeDuJournal[] {
+export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: LotDeCoque): EntreeDuJournal[] {
   const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId });
   const plan = get().travelPlan;
   if (plan) set({ travelPlan: { ...plan } }); // bump de référence : la mutation en place de `hull` doit se voir
@@ -3773,7 +3773,7 @@ export const TABLES = {
       const hull = coqueParId(get(), String(step.meta?.hullId));
       if (!hull) return { applique: [entreeDeConsequencePerdue({ libelle: t('sv.reparationTemporaireDegats') }, 'cible')] };
       const n = Math.max(0, step.de.result.total);
-      const faits = damageVesselHull(get, set, hull, n, { label: String(step.label) });
+      const faits = damageVesselHull(get, set, hull, n, { label: String(step.label), sansDeduction: true });
       set(touchActors(get()));
       noteSeaLine(get, set, faits);
       return { applique: faits };

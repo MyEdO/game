@@ -116,6 +116,7 @@ describe('l’Auberge relais', () => {
         c.hunger = { days: 1, tests: 0, failures: 0 };
         c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
         c.wounds.current = 1;
+        c.soinRencontreUtilise = true;
         return c.id;
       });
       const [recrute, voyageur] = candidats;

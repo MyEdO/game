@@ -1899,7 +1899,7 @@ describe('les écluses de la route (MSRC 06 l.53-85 ; MyEdO/game#7624)', () => {
     return { genres, franchies: eclusesFranchies, porteAbimee };
   };
   const tomber = (kind: 'fleuve-ecluse-choc' | 'fleuve-ecluse-porte' | 'fleuve-ecluse-heures' | 'fleuve-ecluse-blessures' | 'fleuve-ecluse-amende', total: number, meta?: CascadeStep['meta']) => {
-    const step = { id: 't', kind, icon: 'nautique/coque' as const, label: fixtureText('Dé'), meta, de: { spec: { n: 1, sides: 10 }, result: { roll: total, total } } } as CascadeStep;
+    const step: CascadeStep = { id: 't', kind, icon: 'nautique/coque', label: fixtureText('Dé'), meta, de: { spec: { n: 1, sides: 10 }, result: { roll: total, total } } };
     return applierDe(kind)!(get, set, step, undefined, { steps: [step], index: 0 })?.insert ?? [];
   };
   const charpentier = (success: boolean, meta?: CascadeStep['meta']) => {

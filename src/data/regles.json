@@ -12134,5 +12134,29 @@
       "page": 196,
       "note": "CRB 048 l.33-37"
     }
+  },
+  {
+    "id": "mercenaires",
+    "type": "regles",
+    "label": "Mercenaires",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "75",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mercenaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bc3c1c95155e4270"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 309,
+      "note": "LDB 75 l.5-7"
+    }
   }
 ]

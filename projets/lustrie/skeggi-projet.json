@@ -39461,6 +39461,8 @@
             },
             "qty": 5,
             "price": {
+             "gold": 0,
+             "silver": 0,
              "brass": 72
             }
            }
@@ -39474,6 +39476,8 @@
             },
             "qty": 5,
             "price": {
+             "gold": 0,
+             "silver": 0,
              "brass": 72
             }
            }
@@ -39487,6 +39491,8 @@
             },
             "qty": 5,
             "price": {
+             "gold": 0,
+             "silver": 0,
              "brass": 72
             }
            }
@@ -39500,6 +39506,8 @@
             },
             "qty": 5,
             "price": {
+             "gold": 0,
+             "silver": 0,
              "brass": 72
             }
            }

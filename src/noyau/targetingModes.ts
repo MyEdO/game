@@ -278,7 +278,8 @@ export function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side
   const { battle } = get();
   const cat = catalogueDu(get());
   return piecesQuiTirent(get, ship, side).filter((p) => {
-    const tireur = battle?.combatants.find((c) => c.id === p.crewIds?.[0] && c.pos && !c.outOfRencontre && !isOutOfAction(c, cat)) ?? ship;
+    const chef = p.crewIds?.length ? inBattleId(battle, p.crewIds[0]) : undefined;
+    const tireur = chef?.pos && !chef.outOfRencontre && !isOutOfAction(chef, cat) ? chef : ship;
     return !castTargetSightBlocked(get, pointDeVueDe(tireur, tireur.pos!), target);
   });
 }

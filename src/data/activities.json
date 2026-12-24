@@ -1569,7 +1569,11 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : un porteur pour dix points d’Encombrement (LDB 75 l.21) ; engagé, il porte ce que lui laissent ses Bonus de Force et d’Endurance (LDB 61 l.5), et la fenêtre en demande un autre tant qu’il en reste. Une charrette à bras lui pèse le dixième de son poids chargé, une chaise ou une litière, tout (EDOC 07 l.248-249)."
+    "maison": "MyEdO/game#7625 : un porteur pour dix points d’Encombrement (LDB 75 l.21) ; engagé, il porte ce que lui laissent ses Bonus de Force et d’Endurance (LDB 61 l.5), et la fenêtre en demande un autre tant qu’il en reste. Une charrette à bras lui pèse le dixième de son poids chargé, une chaise ou une litière, tout (EDOC 07 l.248-249).",
+    "rule": {
+      "id": "mercenaires",
+      "type": "regle"
+    }
   },
   {
     "id": "mener-l-attelage",
@@ -1604,7 +1608,11 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : le livre engage toute Carrière à la journée (LDB 75 l.5), sans compter les conducteurs d’un convoi. Un par véhicule qui porte des marchandises."
+    "maison": "MyEdO/game#7625 : le livre engage toute Carrière à la journée (LDB 75 l.5), sans compter les conducteurs d’un convoi. Un par véhicule qui porte des marchandises.",
+    "rule": {
+      "id": "mercenaires",
+      "type": "regle"
+    }
   },
   {
     "id": "servir-a-l-equipage",
@@ -1645,7 +1653,11 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : le livre donne l’Équipage de chaque bateau (MDG 12 l.21) et engage toute Carrière à la journée (LDB 75 l.5), sans dire qui le sert. Un rameur ou un gabier par place (MSRC 06 l.71)."
+    "maison": "MyEdO/game#7625 : le livre donne l’Équipage de chaque bateau (MDG 12 l.21) et engage toute Carrière à la journée (LDB 75 l.5), sans dire qui le sert. Un rameur ou un gabier par place (MSRC 06 l.71).",
+    "rule": {
+      "id": "mercenaires",
+      "type": "regle"
+    }
   },
   {
     "id": "escorter-la-cargaison",
@@ -1681,7 +1693,11 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : le livre donne le prix d’un garde (LDB 75 l.20), jamais le nombre qu’une cargaison demande. Un garde pour 2 CO de marchandises, moins que ce qu’il coûte à la semaine, puis selon la racine de la valeur : deux pour 8 CO, trois pour 18, quatre pour 32, qu’une compagnie de quatre garde sans recruter."
+    "maison": "MyEdO/game#7625 : le livre donne le prix d’un garde (LDB 75 l.20), jamais le nombre qu’une cargaison demande. Un garde pour 2 CO de marchandises, moins que ce qu’il coûte à la semaine, puis selon la racine de la valeur : deux pour 8 CO, trois pour 18, quatre pour 32, qu’une compagnie de quatre garde sans recruter.",
+    "rule": {
+      "id": "mercenaires",
+      "type": "regle"
+    }
   },
   {
     "id": "etablir-cartes",

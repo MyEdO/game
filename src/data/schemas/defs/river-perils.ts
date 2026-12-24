@@ -2,7 +2,7 @@ import { nommerChamps } from '../grammaire/meta';
 /** MSRC 7 l.119-166 ; MSRC 06 l.69-85 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
+import { maisonSchema, sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
 import { ecluseSchema } from '../grammaire/ecluse';
 import { marquerCollection, marqueDeListe } from '../grammaire/collection-cle';
 
@@ -50,6 +50,7 @@ const doc = document(
         ecluse: ecluseSchema.optional(),
         ref: z.string(),
         source: sourceRefSchema,
+        maison: maisonSchema.optional(),
       }), {
         id: { label: 'Identifiant' },
         label: { label: 'Libellé' },
@@ -61,6 +62,7 @@ const doc = document(
         ecluse: { label: 'Écluse' },
         ref: { label: 'Référence' },
         source: { label: 'Source' },
+        maison: { label: 'arbitrage maison' },
       }),
     ).superRefine((perils, ctx) => {
       // Un péril qui fait LANCER dit ce que l'échec coûte : sans `onFail`, l'enjeu du Test d'évitement

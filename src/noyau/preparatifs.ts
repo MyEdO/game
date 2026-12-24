@@ -59,7 +59,7 @@ export const idDuPreparatif = ({ sorte, activite, voies }: Pick<Preparatif, 'sor
 
 type Trapping = ReturnType<typeof collectionDuCatalogue<'trappings'>>[number];
 /** L'objet `o` se vend-il, à un prix, sous les règles de la partie ? */
-const duCommerce = (o: Trapping, cat: Catalogue): boolean => o.price !== null && o.price !== 'ND' && ouvertParSaRegle(o, cat);
+const duCommerce = (o: Trapping, cat: Catalogue): boolean => typeof o.price === 'object' && o.price !== null && ouvertParSaRegle(o, cat);
 /** Les objets du commerce qui passent `garde`, une voie chacun. */
 const voiesDuCommerce = (cat: Catalogue, garde: (o: Trapping) => boolean): ObjetDuPreparatif[][] =>
   collectionDuCatalogue('trappings', cat).filter((o) => duCommerce(o, cat) && garde(o)).map((o) => [{ id: o.id }]);
@@ -148,6 +148,7 @@ function cartesDeLaRoute(s: Pick<Jeu, 'worldMap'>, voyageurs: readonly Combatant
     if (cond) walkConditionLeaves(cond, (c) => { if (c.kind === 'hasItem' && c.duTrajet) couvrants.set(c.objet.id, aide); });
   };
   for (const test of testsAuDepart(profil)) {
+    // lecture déclarée : l'objet que nomme chaque Condition s'emporte avant que le Test ne se décide
     for (const d of test.difficultyBy ?? []) lire(d.cond, 'crans' in d ? { crans: d.crans } : { difficulte: d.difficulty });
     for (const { when, mod } of test.modificateurs ?? []) lire(when, typeof mod === 'number' ? { mod } : null);
   }
