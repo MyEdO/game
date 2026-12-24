@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dansLeContour, seCoupent } from '../../geometry/contour';
+import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 import { atelierDuMonde, decorsDuBati } from '../../noyau/monde/bati/atelierDuMonde';
 import { battantDePorte, battantsOuverts, vantauxDePorte } from '../../noyau/monde/bati/charniere';
 import { maisonsVoisines, signalementsDuBatiment } from '../../noyau/monde/batiment/verifications';
@@ -53,7 +54,8 @@ export function jugerLesInterieurs(fichiers: readonly string[], url: string) {
     const meubles = obstaclesDesDecors(scene, cat, EYE_H), pleins = [...battantsOuverts(portes), ...conduits, ...meubles];
     const debattements = portes.filter((p) => !p.leveeM).flatMap((p) => vantauxDePorte(p).flatMap((v) => Array.from({ length: 19 }, (_, i): Plein => (
       { bas: p.baseM ?? 0, haut: (p.baseM ?? 0) + p.hauteur, contour: battantDePorte(v, i / 20).map(({ x, z }) => ({ x, y: z })) }))));
-    const genants = meubles.filter((m) => [...conduits, ...debattements].some((o) => seTouchent(m, o)));
+    const unGenant = indexDeBoites([...conduits, ...debattements].map((o) => [boiteDe(o.contour), o] as const), 1);
+    const genants = meubles.filter((m) => { const { x0, y0, x1, y1 } = boiteDe(m.contour); return unGenant({ x: x0, y: y0 }, { x: x1, y: y1 }, (o) => seTouchent(m, o)); });
     expect([...batiments.flatMap((b, i) => signalementsDuBatiment(b, plans[i], [...pleins, ...maisonsVoisines(scene, b)])), ...isoles.map((e) => e.id), ...froids.map(() => `${id} : un foyer sans conduit`),
       ...genants.map(({ contour: [{ x, y }] }) => `${id} : le meuble en ${x.toFixed(1)}, ${y.toFixed(1)} est dans un conduit ou devant une porte`)]).toEqual([]);
   });
