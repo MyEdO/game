@@ -980,7 +980,7 @@ function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Ca
 export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuProcessus()) {
   return (hero.spells ?? []).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
-    return sp && prendUnComposant(sp)
+    return sp && prendUnComposant(sp, cat)
       ? [{ id, prix: coutDuComposant(hero, sp, cat), geste: { verbe: 'acheterLaComposante', args: [hero.id, id] } satisfies GesteDuNoyau, refus: refusAchatDeComposant(hero, id, cat) }]
       : [];
   });
@@ -990,7 +990,7 @@ export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuP
 function refusDuSortDuComposant(hero: Combatant, spellId: string, cat: Catalogue): RaisonDuRefus | null {
   const sp = entreeDe('spells', spellId, cat);
   if (!sp) return { motif: 'sortAbsent', id: spellId };
-  if (!prendUnComposant(sp)) return { motif: 'componentArcaneOnly', sort: { id: sp.id } };
+  if (!prendUnComposant(sp, cat)) return { motif: 'componentArcaneOnly', sort: { id: sp.id } };
   if (!(hero.spells ?? []).includes(spellId)) return { motif: 'spellUnknown', qui: nomDe(hero), sort: { id: sp.id } };
   return null;
 }

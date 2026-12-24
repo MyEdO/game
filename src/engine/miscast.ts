@@ -37,6 +37,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { MsgKey } from '../i18n';
 import type { CodexTarget } from './ruleRefs';
+import type { Surmenage } from './surmenage';
 
 export type MiscastSeverity = 'mineure' | 'majeure' | 'colere';
 
@@ -61,7 +62,7 @@ export interface MiscastResult {
   /** Effets IMMÉDIATS à appliquer à chaque CIBLE de l'incantation qui a déclenché le tirage, le lanceur
    *  en contexte (`OpsCtx.caster`). LDB 40 l.64 */
   targetOps: GameOp[];
-  /** Nœud de Flow `test` imbriqué de l'entrée (« Résistance Accessible ou Sonné »), résolu CADENCE-AWARE
+  /** Flow de l'entrée, son Test imbriqué (« Résistance Accessible ou Sonné ») ou l'issue du surmenage, résolu CADENCE-AWARE
    *  par `applyMiscast`→`runCombatFlow` APRÈS les `ops` immédiats. Absent si l'entrée n'a pas de Test. */
   testFlow?: Flow;
   /** RELANCE prescrite par la ligne tirée : le tirage s'ARRÊTE avant de relancer (`ops` vide, rien
@@ -204,17 +205,19 @@ function rowOps(row: Row, sin: number, tableId: ReturnType<typeof domainRowTable
  * Lit le dé POSÉ `pose.roll` sur la table `pose.tableId` d'Incantation Imparfaite / Colère des dieux et
  * renvoie les ops mécaniques et le tirage. `sinPoints` ajoute +10 par point au jet de Colère
  * (LDB 40 l.46). `domainId` = Domaine du Sort/de la Focalisation à l'origine du contrecoup, qui résout les
- * rangées à `domainTable`. Une rangée à RELANCE n'applique rien : elle rend `relance`, et l'appelant
+ * rangées à `domainTable`. `surmenage` : celui que court le lanceur (`surmenageEncouru`), dont l'issue `marque` prend la
+ * place d'une telle rangée (HEPG 41 l.21). Une rangée à RELANCE n'applique rien : elle rend `relance`, et l'appelant
  * insère l'étape suivante, chaque niveau pilotable.
  */
 export function rollMiscast(
   severity: MiscastSeverity, sinPoints: number, domainId: string | undefined,
-  pose: { tableId: string; roll: number }, cat: Catalogue,
+  pose: { tableId: string; roll: number }, cat: Catalogue, surmenage?: Surmenage,
 ): MiscastResult {
   const { tableId } = pose;
   const roll = severity === 'colere' ? pose.roll + sinPoints * 10 : pose.roll;
   const row = miscastRowAt(tableId, roll, cat);
   const tirage: TirageDeFiasco = { gravite: severity, jet: roll, rangee: { category: CATEGORY_BY_SOURCE_KIND.imparfaite, id: row.id } };
+  if (row.domainTable && surmenage) return { tirage, ops: [], targetOps: [], testFlow: surmenage.marque };
   const tableDuDomaine = domainRowTable(row, domainId, cat);
 
   // La table de Marques du Domaine prime sur la relance de sa rangée. VDM 02 l.238

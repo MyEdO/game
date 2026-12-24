@@ -1,14 +1,15 @@
 /**
  * Ce qu'un SORT compose et que d'autres défs relisent : sa Portée, sa Cible, sa Durée, le Flow de ses effets et ses
- * options de Surincantation. Lu par `spells.json` et `talents.json`.
+ * options de Surincantation ; ce qu'un DOMAINE y ajoute. Lu par `spells.json`, `talents.json` et `domains.json`.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { diceSpecSchema, enumNomme, formuleAuDRSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
-import { conditionSchema, executeesDe, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
+import { conditionSchema, executeesDe, flowSchema, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref, refs } from './ref';
+import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { structureDuDomaine } from './interne/domaine';
 import { isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
 
@@ -126,6 +127,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   teleportations: 'admis',
   rebonds: 'admis',
   dureeDeLaSource: 'admis',
+  jeteurDuTest: 'admis',
 }).flow
   .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
 
@@ -231,3 +233,24 @@ export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.s
   domaine: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
   groupes: { label: 'Groupes d’options' },
 }), { raison: 'le Domaine dont un Talent ouvre les options de Surincantation : seul le def des Talents la compose', ticket: 7492 });
+
+/** Les DR que des Vents affaiblis retirent à la Focalisation du Domaine qui les réunit, par seuil. HEPG 38 l.7 */
+export const ventsAffaiblisSchema = z.array(structureDuDomaine(nommerChamps(z.strictObject({
+  des: z.number().int().min(1),
+  dr: z.number().int().min(1),
+}), { des: { label: 'Vents touchés, au moins' }, dr: { label: 'DR' } }), { raison: 'un seuil de Vents affaiblis : seul le def des Domaines le compose', ticket: 7492 })).min(1);
+
+/** Ce qu'une Surincantation excessive fait risquer au lanceur d'un Domaine. HEPG 39 l.11-15 ; HEPG 41 l.21 */
+export const surmenageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
+  franchise: formuleSansTirageSchema,
+  temporaire: flowSchema,
+  definitif: flowSchema,
+  marque: flowSchema,
+}), {
+  onlyGroups: { label: 'Groupes concernés' },
+  franchise: { label: 'DR sans risque', hint: 'Chaque DR de Surincantation dépensé au-delà donne 1 % de risque' },
+  temporaire: { label: 'Au résultat simple', hint: 'Joué sur le lanceur, le résultat du dé en main' },
+  definitif: { label: 'Au double', hint: 'Joué sur le lanceur' },
+  marque: { label: 'À la place d’une Marque arcanique', hint: 'Joué sur le lanceur' },
+}), { raison: 'le surmenage magique d’un Domaine : seul le def des Domaines le compose', ticket: 7492 });

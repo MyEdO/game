@@ -82,7 +82,7 @@ import {
   overcastBudget,
   valeurSurincantee,
 } from './overcast';
-import { arcaneDomainIdOf, featuresOf, chaosDomainOf, estMagieDuChaos } from './combatFeatures/dispatch';
+import { featuresOf, chaosDomainOf, estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import {
   domainMissileMods,
@@ -153,6 +153,8 @@ import {
   domainesDuLancement,
   domainesPratiques,
   focalisationDuDomaine,
+  surplusDesTalents,
+  ventToujoursAccessible,
   ritualReduction,
   canCastFromGrimoire,
   GRIMOIRE_NI_MODS,
@@ -272,15 +274,16 @@ export function isArcaneSpell(spell: SpellLike): boolean {
   return spell.family === 'arcane' || spell.family === 'chaos';
 }
 
-/** Un composant se lie à ce Sort : d'Arcane ou de Domaine (Chaos compris), à NI. LDB 46 l.113 */
-export function prendUnComposant(spell: SpellLike): boolean {
-  return isArcaneSpell(spell) && spell.cn != null;
+/** Un composant se lie à ce Sort : d'Arcane ou de Domaine (Chaos compris), à NI, hors d'un Domaine `sansComposant`.
+ *  LDB 46 l.113 ; HEPG 39 l.7 */
+export function prendUnComposant(spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return isArcaneSpell(spell) && spell.cn != null && !entreeDe('domains', spell.domainId?.id, cat)?.sansComposant;
 }
 
 /** Lie chaque composant à lier de `c` au Sort à composant suivant de ses Sorts connus, dans leur ordre, en
  *  cycle : la liaison d'un PNJ (arbitrage #4132 du 2026-11-16). LDB 46 l.113 */
 export function lierLesComposants(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
-  const sorts = (c.spells ?? []).filter((id) => { const sp = entreeDe('spells', id, cat); return !!sp && prendUnComposant(sp); });
+  const sorts = (c.spells ?? []).filter((id) => { const sp = entreeDe('spells', id, cat); return !!sp && prendUnComposant(sp, cat); });
   if (!sorts.length) return;
   let k = 0;
   for (const it of c.items ?? []) if (itemCapability(it, 'isSpellComponent') && !it.sortLie) it.sortLie = sorts[k++ % sorts.length];
@@ -879,6 +882,8 @@ export interface CastResult extends CibleMesuree {
   sansTest?: true;
   /** NI du Sort dont le lancement n'exige aucun NI (parchemin) : seuil de sa Surincantation. LDB 47 l.17 */
   niDeReference?: number;
+  /** DR que les Talents du lanceur ajoutent à son surplus de Surincantation (`surplusDesTalents`). HEPG 38 l.21 */
+  surplusDuTalent?: number;
   /** Modificateur de DR le plus fort du TALENT Résistance à la Magie dans la ZONE des cibles de ce
    *  lancement (`LDB 10 l.1026`) — posé par le site qui connaît la zone (state), lu par
    *  `spellDRModFor`/`evaluateMissile`. Absent = la cible est sa propre zone. */
@@ -1034,11 +1039,12 @@ export function lignesDuTestDeMagie(
       ? domainSeaFocalisationDR(sort, !!ctx.sea?.atSea, cat)
       : domainSeaIncantationDR(sort, !!ctx.sea?.atSea, ctx.sea?.wind, cat);
     const vent = sort && kind !== 'dissipation' ? domainWindDR(sort, kind, ctx.wind ?? {}, cat) : 0;
+    const accessible = kind === 'incantation' && ventToujoursAccessible(caster, sort?.domainId?.id, cat); // HEPG 38 l.21
     const domaine = sort?.domainId && { category: 'domains', id: sort.domainId.id };
     const nomDuVent = ventDuDomaine(sort?.domainId?.id, cat) ?? '';
     return [
-      ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
-      ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
+      ...(mer && !(accessible && mer < 0) ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
+      ...(vent && !(accessible && vent < 0) ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
       ...lieu,
     ];
   };
@@ -1227,13 +1233,14 @@ function jugeDeLIncantation(
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
   // seam de jet a chargé de la valeur TESTÉE (Avantage, contrecoup, ward, Soutien fondus). LDB 12 l.160.
   const base = castingBaseValue(caster, info, cat);
+  const surplusDuTalent = priere ? 0 : surplusDesTalents(caster, domaineDuLancement(caster, spell, cat), cat);
   return (t) => {
     const jet = sansDR && t.success && t.sl > 0 ? bumpSL(t, -t.sl) : t;
     const cast = jet.success && (!info.requireNI || jet.sl >= ni);
     const finitParZero = jet.roll % 10 === 0;
     const isCritical = (jet.isDouble || (finitParZero && (elargiEnMer || elargiAuLieu))) && jet.success;
     const isFumble = (jet.isDouble || (finitParZero && elargiEnMer)) && !jet.success;
-    return { cast, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base, isCritical, isFumble, ...(info.requireNI ? { niRequired: ni } : spell.lecture ? { niDeReference: ni } : {}) };
+    return { cast, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base, isCritical, isFumble, ...(info.requireNI ? { niRequired: ni } : spell.lecture ? { niDeReference: ni } : {}), ...(surplusDuTalent ? { surplusDuTalent } : {}) };
   };
 }
 
@@ -1378,20 +1385,20 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
   };
 }
 
-/** Domaine d'incantation d'un contre-lanceur pour l'appariement du Test Soutenu (`LDB 46 l.162` :
- *  « S'ils incantent en utilisant le même Domaine ») : Arcanes, sinon Chaos. `undefined` = aucun
- *  Domaine déclaré → jamais appariable. */
-export function counterspellDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  return arcaneDomainIdOf(c, cat) ?? chaosDomainOf(c, cat);
+/** Les Domaines où `c` peut incanter une dissipation : tous ceux d'Arcane qu'il pratique, sinon celui du Chaos ; vide :
+ *  jamais appariable. LDB 46 l.162 ; HEPG 35 l.23 */
+function domainesDeDissipation(c: Combatant, cat: Catalogue): string[] {
+  const chaos = chaosDomainOf(c, cat);
+  const arcanes = domainesPratiques(c, cat);
+  return arcanes.length || chaos === undefined ? arcanes : [chaos];
 }
 
-/** Partenaires de Test Soutenu de `c` parmi `candidates` : même Domaine (`LDB 46 l.162`) et non
+/** Partenaires de Test Soutenu de `c` parmi `candidates` : un même Domaine de dissipation (`LDB 46 l.162`) et non
  *  mutuellement hostiles (on n'unit pas sa voix à celle d'un adversaire — maison, `effectivelyHostile`
  *  est la SOURCE UNIQUE du camp). PUR. */
 export function soutenuPartners(c: Combatant, candidates: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const dom = counterspellDomainOf(c, cat);
-  if (!dom) return [];
-  return candidates.filter((o) => o.id !== c.id && counterspellDomainOf(o, cat) === dom && !effectivelyHostile(c, o));
+  const domaines = domainesDeDissipation(c, cat);
+  return candidates.filter((o) => o.id !== c.id && domainesDeDissipation(o, cat).some((d) => domaines.includes(d)) && !effectivelyHostile(c, o));
 }
 
 export interface MissileResult extends CastResult {
@@ -1506,11 +1513,11 @@ export function overcastSL(res: CastResult, critChoice: CritChoice | undefined, 
 
 /** Surplus de Surincantation d'un lancement résolu, en DR — SITE UNIQUE (modale, réglage `cast.surincantation*`, plan de
  *  l'IA) : le DR au-delà du NI effectif figé au jet (`niRequired`), DR augmenté par « Puissance
- *  totale » (`overcastSL`). 0 si le jet n'a pas lancé le Sort ou s'il est dissipé.
+ *  totale » (`overcastSL`), plus ce qu'ajoutent les Talents (`surplusDuTalent`). 0 si le jet n'a pas lancé le Sort ou s'il est dissipé.
  *  `LDB 47 l.17`, `l.21` ; `LDB 46 l.132`, `l.156` ; `LDB 41 l.21` ; `LDB 42 l.13` ; `VDM 02 l.55`, `l.196`. */
 export function castOvercastSurplus(res: CastResult, critChoice: CritChoice | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!res.cast || !castAfterCrit(res, critChoice)) return 0;
-  return Math.max(0, overcastSL(res, critChoice, cat) - (res.niRequired ?? res.niDeReference ?? 0));
+  return Math.max(0, overcastSL(res, critChoice, cat) - (res.niRequired ?? res.niDeReference ?? 0)) + (res.surplusDuTalent ?? 0);
 }
 
 /** Le BUDGET en pas que ce surplus (`castOvercastSurplus`) paie sur les axes généraux. `LDB 47 l.17` ; `VDM 02 l.196`. */

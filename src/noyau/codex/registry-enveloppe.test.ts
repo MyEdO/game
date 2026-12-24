@@ -99,7 +99,7 @@ const CLES: Record<string, string> = {
   "effectTables": 'eb342bc76187eff2',
   "maneuvers": '5837eb6693a3d9e3',
   "psychologie": 'bbc92b778bdff0c9',
-  "domains": 'de1aa7f76f613e28',
+  "domains": 'c49614e773f75bc9',
   "spells": '5837eb6693a3d9e3',
   "gods": 'e4610b46055d1cf2',
   "ventsTourbillonnants": 'cc7975018f78a439',

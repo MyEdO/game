@@ -1631,6 +1631,155 @@
       "book": "lustria",
       "page": 127,
       "note": "Lustria 53 l.3"
-    }
+    },
+    "wind": "Qhaysh",
+    "plafondDeFocalisation": [
+      "feu",
+      "cieux",
+      "metal",
+      "bete",
+      "vie",
+      "lumiere",
+      "mort",
+      "ombres"
+    ],
+    "ventsAffaiblis": [
+      {
+        "des": 2,
+        "dr": 1
+      },
+      {
+        "des": 5,
+        "dr": 2
+      }
+    ],
+    "sansComposant": true,
+    "surmenage": {
+      "onlyGroups": [
+        "elfe"
+      ],
+      "franchise": {
+        "bonusOf": "force-mentale"
+      },
+      "temporaire": {
+        "kind": "choix",
+        "invite": "Un point de Chance écarte le surmenage",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": -1
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "blocked": true,
+                "days": {
+                  "tire": "jours",
+                  "de": {
+                    "rolled": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "definitif": {
+        "kind": "choix",
+        "invite": "Un point de Destin écarte le surmenage définitif",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fate",
+                "amount": -1
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "blocked": true
+              }
+            ]
+          }
+        }
+      },
+      "marque": {
+        "kind": "choix",
+        "invite": "Un point de Chance écarte le surmenage",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": -1
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "blocked": true,
+                "days": {
+                  "tire": "jours",
+                  "de": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 84,
+        "quote": "You cast High Magic spells with the usual verbal requirement, however, material ingredients provide no safety benefits for High Magic spells."
+      }
+    ],
+    "maison": "Vents affaiblis : −1 DR dès 2 des 8 Vents en malus, −2 DR dès 5, bonus en miroir, là où HEPG 38 l.7 laisse la valeur au MJ. Le dé de surmenage se jette après la résolution du Sort (HEPG 39 l.15), réactions comprises. Le lanceur choisit de le racheter au moment où il tombe."
   }
 ]

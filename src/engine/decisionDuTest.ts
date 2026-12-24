@@ -17,6 +17,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
 import { peutLancerLeTest } from './structures';
 import { dosageDe, dosesALaTaille } from './size';
+import { garanti } from '../lib/garanti';
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
 type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'psychGroups'>;
@@ -99,3 +100,8 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
     sujet: { ...(ft.skill ? { skill: structuredClone(ft.skill) } : {}), ...(ft.characteristic ? { characteristic: ft.characteristic } : {}), ...contexteDuJet(ft), ...(ft.psychGroups ? { psychGroups: ft.psychGroups } : {}) }, // #2097
   };
 }
+
+/** Qui jette le Test `ft` d'un Flow joué sur `cible` : l'auteur du Flow quand le Test le désigne (`jeteur`), sinon la cible.
+ *  HEPG 36 l.29 ; HEPG 37 l.87 */
+export const jeteurDuTest = (ft: Pick<FlowTest, 'jeteur'>, cible: Combatant, auteur: Combatant | undefined): Combatant =>
+  (ft.jeteur === 'auteur' ? garanti(auteur, cible.id, 'auteur du Test') : cible);

@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { proseNommee } from './prose';
-import { conditionCondCtxSchema } from './campagne';
+import { conditionCondCtxSchema, conditionDuPorteurSchema } from './campagne';
 
 /** `refus` d'un accès réservé : la raison du refus dite au joueur. */
 export const refusDAccesSchema = proseNommee(nommerChamps(z.strictObject({}), {}), 'acces.refus.texte');
@@ -17,8 +17,11 @@ export const champsDAcces = {
   refus: refusDAccesSchema.optional(),
 };
 
+/** L'accès réservé d'une entrée que prend un héros, jugé sur lui seul (`champsDAcces`). HEPG 38 l.15, l.21 */
+export const champsDAccesDuPorteur = { ...champsDAcces, when: conditionDuPorteurSchema.optional() };
+
 /** Les libellés des champs d'un accès réservé (`champsDAcces`). */
-export const META_DE_L_ACCES = { when: { label: 'condition' }, refus: { label: 'refus' } } as const;
+export const META_DE_L_ACCES = { when: { label: 'Condition' }, refus: { label: 'Refus' } } as const;
 
 /** Refuse un accès réservé muet : `when` posé sans `refus`, le joueur ne saurait pas pourquoi `porteur` lui est fermé ; `cles`,
  *  les champs qui les portent. */

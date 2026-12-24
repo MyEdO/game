@@ -474,7 +474,7 @@ export type RaisonDuRefus =
   | { motif: 'carriereAProlonger'; carriere: { id: string }; niveau: number }
   | { motif: 'interditALEspece' | 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
   | { motif: 'domainCap'; cap: number }
-  | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number }
+  | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number; seuils: { augmentations: number; sorts: number } }
   | { motif: 'campSansCompagnie' | 'groupeEngage' }
   | { motif: 'sansBienDePrix' }
   | { motif: 'reserveInsuffisante'; qui: NomDeDonnee; reserve: ReserveVariee; n: number; stock: number }
@@ -668,6 +668,8 @@ export type RaisonDuRefus =
   | { motif: 'sansNiveau' | 'autreSorte'; sorte: { id: string } }
   | { motif: 'contactDejaSolide'; contact: NomDeDonnee }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
+  | { motif: 'conditionsManquantes'; texte: NomDeDonnee; manque: Condition[] }
+  | { motif: 'plafondDeFocalisation'; domaine: { id: string }; augmentations: number }
   | { motif: 'sorteDAmbitionFermee'; sorte: { id: string } }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }

@@ -46417,6 +46417,9 @@
     "domainId": {
       "id": "haute-magie"
     },
+    "onlyGroups": [
+      "hommes-lezards"
+    ],
     "cn": 10,
     "range": {
       "kind": "special",
@@ -46508,6 +46511,9 @@
     "domainId": {
       "id": "haute-magie"
     },
+    "onlyGroups": [
+      "hommes-lezards"
+    ],
     "cn": 12,
     "range": {
       "kind": "special",
@@ -46602,6 +46608,9 @@
     "domainId": {
       "id": "haute-magie"
     },
+    "onlyGroups": [
+      "hommes-lezards"
+    ],
     "cn": 7,
     "range": {
       "kind": "special",
@@ -52004,6 +52013,553 @@
       "book": "guide-des-hauts-elfes",
       "page": 82,
       "note": "HEPG 37 l.117"
+    }
+  },
+  {
+    "id": "benir-une-fleche",
+    "type": "spells",
+    "label": "Bénir une flèche",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "requiresWeapon": [
+                  "arc",
+                  "arc_court",
+                  "arc_elfique",
+                  "arc_long"
+                ],
+                "magie": "absente",
+                "addQualities": [
+                  "magique"
+                ],
+                "damageBonus": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cn-0",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "62a79cae4e513b63"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 80,
+      "note": "HEPG 36 l.7"
+    }
+  },
+  {
+    "id": "oter-la-salete",
+    "type": "spells",
+    "label": "Ôter la saleté",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "souille"
+              },
+              {
+                "op": "narrative",
+                "text": "If cast on a surface, you clean an area equal to your Willpower Bonus yards in diameter."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7308be2f7e6d29c6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 36 l.55"
+    }
+  },
+  {
+    "id": "reveler-la-magie",
+    "type": "spells",
+    "label": "Révéler la magie",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "seconde-vue"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Magical objects and creatures within range glow brightly enough to be seen, even if they're hidden."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5d44ca4732bc4662"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 36 l.67"
+    }
+  },
+  {
+    "id": "masquer-l-esprit",
+    "type": "spells",
+    "label": "Masquer l'esprit",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "mort",
+      "ombres"
+    ],
+    "cn": 4,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "incomingTestMod",
+                "skills": [
+                  {
+                    "id": "intuition"
+                  }
+                ],
+                "amount": -30
+              },
+              {
+                "op": "narrative",
+                "text": "Casting Tests for mind-reading or scrying spells targeted on you are also Very Hard (–30)."
+              },
+              {
+                "op": "narrative",
+                "text": "you cannot be forced to tell the truth."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "winds-shyish-ulgu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d1328c46a8818607"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 82,
+      "note": "HEPG 37 l.59"
+    }
+  },
+  {
+    "id": "parler-aux-animaux",
+    "type": "spells",
+    "label": "Parler aux animaux",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "cieux",
+      "bete"
+    ],
+    "cn": 3,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "intelligence"
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "competenceALaPlace",
+                "skill": {
+                  "id": "charme"
+                },
+                "tests": [
+                  {
+                    "skill": {
+                      "id": "emprise-sur-les-animaux"
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "The language spoken is unintelligible to everyone else, although characters who know Anoqeyån can attempt an **Average (+20) Language (Magick)** Test to understand the exchange."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "winds-azyr-ghur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1399c4f1c8d283a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 82,
+      "note": "HEPG 37 l.89"
+    }
+  },
+  {
+    "id": "apaiser",
+    "type": "spells",
+    "label": "Apaiser",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-1",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "dbb1191f0ea5786e"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "sociabilite",
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "prejuge"
+                  }
+                },
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "animosite"
+                  }
+                },
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "peur"
+                  }
+                },
+                {
+                  "op": "endPsych",
+                  "type": {
+                    "id": "frenesie"
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 80,
+      "note": "HEPG 36 l.19"
+    }
+  },
+  {
+    "id": "purifier-le-corps",
+    "type": "spells",
+    "label": "Purifier le corps",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "vie",
+      "lumiere"
+    ],
+    "cn": 6,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "range-touch",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "4713e3a6580d12b1"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "choix",
+            "invite": "Purger un poison (sinon : une maladie)",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "all": true
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "cureDisease",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "maladresse"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "If you Fumble the Test, you contract the disease or poison yourself."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 82,
+      "note": "HEPG 37 l.75"
     }
   }
 ]

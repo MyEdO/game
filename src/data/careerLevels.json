@@ -55890,5 +55890,386 @@
       "page": 188,
       "note": "VDM 13 l.623"
     }
+  },
+  {
+    "id": "mage-1",
+    "type": "careerLevels",
+    "label": "Novice",
+    "career": {
+      "id": "mage"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "art",
+            "spec": "calligraphie"
+          },
+          {
+            "id": "art",
+            "spec": "gravure"
+          }
+        ]
+      },
+      {
+        "id": "focalisation",
+        "choix": true
+      },
+      {
+        "id": "charme"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "langue",
+        "spec": "magick"
+      },
+      {
+        "id": "savoir",
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "spec": "theologie"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "priere"
+      }
+    ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "craie"
+          },
+          {
+            "id": "ciseau"
+          }
+        ]
+      },
+      {
+        "id": "symbole-religieux",
+        "spec": "Isha"
+      },
+      {
+        "id": "robes"
+      }
+    ],
+    "characteristics": [
+      "intelligence",
+      "force-mentale",
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 90,
+      "note": "HEPG 43 l.19"
+    }
+  },
+  {
+    "id": "mage-2",
+    "type": "careerLevels",
+    "label": "Étudiant mage",
+    "labelF": "Étudiante mage",
+    "career": {
+      "id": "mage"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "focalisation",
+        "choix": true
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "recherche"
+      }
+    ],
+    "talents": [
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "grimoire"
+      },
+      {
+        "id": "symbole-religieux",
+        "spec": "Hoeth"
+      }
+    ],
+    "characteristics": [
+      "dexterite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 90,
+      "note": "HEPG 43 l.27"
+    },
+    "when": {
+      "kind": "sorts",
+      "sorts": [
+        "benir-une-fleche",
+        "apaiser",
+        "oter-la-salete",
+        "reveler-la-magie"
+      ],
+      "min": 4
+    },
+    "refus": {
+      "texte": "Un Étudiant mage a d’abord appris quatre des petits sorts qui montrent la faveur d’Isha.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 79,
+        "note": "HEPG 35 l.19"
+      }
+    }
+  },
+  {
+    "id": "mage-3",
+    "type": "careerLevels",
+    "label": "Mage",
+    "career": {
+      "id": "mage"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "focalisation",
+        "spec": "haute-magie"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "chevaucher",
+        "spec": "cheval"
+      }
+    ],
+    "talents": [
+      {
+        "id": "beni-d-isha"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "haute-magie"
+      },
+      {
+        "id": "benediction-de-lileath"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "epee"
+      },
+      {
+        "id": "cheval-de-guerre-leger",
+        "type": "creature"
+      },
+      {
+        "id": "symbole-religieux",
+        "spec": "Lileath"
+      },
+      {
+        "id": "baton-de-lileath"
+      },
+      {
+        "id": "eclat-de-pierre-gardienne"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 90,
+      "note": "HEPG 43 l.33"
+    }
+  },
+  {
+    "id": "mage-4",
+    "type": "careerLevels",
+    "label": "Haut mage",
+    "labelF": "Haute mage",
+    "career": {
+      "id": "mage"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "esquive"
+      }
+    ],
+    "talents": [
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "volonte-de-fer"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "menacant"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "baguette-de-jade"
+          },
+          {
+            "id": "baguette-de-jais"
+          },
+          {
+            "id": "baguette-tellurique"
+          },
+          {
+            "id": "baguette-des-vents"
+          }
+        ]
+      }
+    ],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 3
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 90,
+      "note": "HEPG 43 l.43 ; ADE II 04 l.448-451"
+    }
+  },
+  {
+    "id": "mage-5",
+    "type": "careerLevels",
+    "label": "Archimage",
+    "career": {
+      "id": "mage"
+    },
+    "level": 5,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "savant",
+        "spec": "magie"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "mage-de-guerre"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Bibliothèque (Magie)",
+        "nature": "immeuble"
+      },
+      {
+        "id": "atelier",
+        "spec": "Magie"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 6
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 90,
+      "note": "HEPG 43 l.51"
+    }
   }
 ]

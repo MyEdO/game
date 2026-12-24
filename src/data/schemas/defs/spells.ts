@@ -23,6 +23,7 @@ import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
 import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 
 export const file = 'spells.json';
@@ -108,6 +109,8 @@ const champs = {
   commun: z.literal(true).optional(),
   /** HEPG 37 l.5 */
   vents: refs('domain', { min: 2 }).optional(),
+  /** Lustria 53 l.136 */
+  onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
   /** VDM 02 l.363 ; VDM 12 l.646-647 ; VDM 14 l.489 */
   isRitual: z.boolean().optional(),
   /** VDM 02 l.377-393 */
@@ -161,6 +164,7 @@ const doc = document(
     subType: { label: 'Sous-type' },
     domainId: { label: 'Domaine', inverseCodex: true, hint: 'Domaine arcanique ou de culte auquel le sort appartient' },
     commun: { label: 'Sort d’Arcane commun', hint: 'Ouvert au Talent Magie des Arcanes de tout Domaine' },
+    onlyGroups: { label: 'Groupes autorisés', hint: 'Présent : seuls leurs membres apprennent ce Sort' },
     vents: { label: 'Vents réunis', inverseCodex: true, hint: 'Les Domaines que le lanceur doit tous pratiquer et canaliser ; exclut le Domaine et le Sort d’Arcane commun' },
     isRitual: { label: 'Est un Rituel' },
     ritual: {

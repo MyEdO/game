@@ -7362,7 +7362,11 @@
       "page": 140
     },
     "combat": {
-      "castingKind": "arcane"
+      "castingKind": "arcane",
+      "prixDesSorts": {
+        "base": 100,
+        "bandeDe": "intelligence"
+      }
     }
   },
   {
@@ -7416,7 +7420,12 @@
       "page": 140
     },
     "combat": {
-      "castingKind": "mineure"
+      "castingKind": "mineure",
+      "prixDesSorts": {
+        "base": 50,
+        "bandeDe": "force-mentale",
+        "premiereBandeIncluse": true
+      }
     }
   },
   {
@@ -14319,26 +14328,225 @@
     "max": 1,
     "test": null,
     "descRef": {
-      "book": "lustria",
-      "ch": "53",
+      "book": "guide-des-hauts-elfes",
+      "ch": "38",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "new-talent-blessed-by-isha",
+          "sec": "max-1",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 1,
-          "sum": "c787424bf017db70"
+          "b0": 0,
+          "b1": 0,
+          "sum": "adcb99b72fdd5f60"
         }
       ]
     },
     "specs": [],
     "source": {
-      "book": "lustria",
-      "page": 127,
-      "note": "Lustria 53 l.15"
+      "book": "guide-des-hauts-elfes",
+      "page": 83,
+      "note": "HEPG 38 l.13"
     },
-    "codexOnly": true
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 127,
+        "quote": "Only Elves can take this Talent. You served as a novice of Isha and received the Everqueen's blessing in Ulthuan (if you are of the Asur), or Ariel's blessing in Athel Loren (if you are of the Asrai). You may now take the *High Magic* Talent."
+      }
+    ],
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "group",
+          "ref": {
+            "id": "elfe"
+          }
+        },
+        {
+          "kind": "talent",
+          "id": "magie-mineure"
+        },
+        {
+          "kind": "sorts",
+          "sorts": [
+            "benir-une-fleche",
+            "apaiser",
+            "oter-la-salete",
+            "reveler-la-magie"
+          ],
+          "min": 4
+        },
+        {
+          "kind": "career",
+          "id": "mage",
+          "acheve": 2
+        },
+        {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "characteristic": "force-mentale"
+          },
+          "op": ">=",
+          "value": 80
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "feu",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "feu"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "feu"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "cieux",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "cieux"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "cieux"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "metal",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "metal"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "metal"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "bete",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "bete"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "bete"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "vie",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "vie"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "vie"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "lumiere",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "lumiere"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "lumiere"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "mort",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "mort"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "mort"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "ombres",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "ombres"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "ombres"
+          },
+          "min": 4
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Isha ne bénit qu’un Elfe qui a appris les huit Vents.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 80,
+        "note": "HEPG 35 l.37"
+      }
+    }
   },
   {
     "id": "haute-magie",
@@ -14359,26 +14567,70 @@
       ]
     },
     "descRef": {
-      "book": "lustria",
-      "ch": "53",
+      "book": "guide-des-hauts-elfes",
+      "ch": "38",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "new-talent-high-magic",
+          "sec": "talent-high-magic",
           "secOcc": 1,
-          "b0": 2,
+          "b0": 0,
           "b1": 2,
-          "sum": "30f956ec119f1685"
+          "sum": "f34a9416945aa3c7"
         }
       ]
     },
     "specs": [],
     "source": {
-      "book": "lustria",
-      "page": 127,
-      "note": "Lustria 53 l.33"
+      "book": "guide-des-hauts-elfes",
+      "page": 83,
+      "note": "HEPG 38 l.19"
     },
-    "codexOnly": true
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 127,
+        "quote": "If a spell is cast successfully, your level in High Magic is added to the Overcasting SL for purposes of invoking bonus effects of High Magic spells."
+      }
+    ],
+    "grantGroups": [
+      "magie",
+      "lanceurs-de-sorts"
+    ],
+    "combat": {
+      "castingKind": "arcane",
+      "domaine": {
+        "id": "haute-magie"
+      },
+      "prixDesSorts": {
+        "base": 200,
+        "bandeDe": "intelligence"
+      },
+      "surincantationParNiveau": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "haute-magie",
+          "advances": 1
+        },
+        {
+          "kind": "talent",
+          "id": "beni-d-isha"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "La Haute Magie demande de canaliser Qhaysh et la bénédiction d’Isha.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 83,
+        "note": "HEPG 38 l.21"
+      }
+    }
   },
   {
     "id": "assistant-animal",
@@ -14465,5 +14717,48 @@
         "mutation"
       ]
     }
+  },
+  {
+    "id": "benediction-de-lileath",
+    "type": "talents",
+    "label": "Bénédiction de Lileath",
+    "max": {
+      "bonusOf": "initiative"
+    },
+    "test": {
+      "raw": "Channelling (Qhaysh)",
+      "matches": []
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-channelling-qhaysh",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6f22d75746b1d18e"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 83,
+      "note": "HEPG 38 l.33"
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "focalisation",
+          "spec": "haute-magie"
+        },
+        "bonus": 1
+      }
+    ],
+    "maison": "La ligne « Tests » et la description donnent le même +1 DR par niveau (HEPG 38 l.37-39) : compté une fois, le Test réussi ou non."
   }
 ]
