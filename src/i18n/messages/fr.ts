@@ -4868,6 +4868,7 @@ export const fr = {
   'sv.reparationTemporaireDegats': 'Dégâts de la réparation temporaire',
   'sv.exhaustion': 'Épuisement',
   'sv.exhaustionTitle': 'Entretien — Épuisement',
+  'sv.zoneDeMer': '{zone} ({dr} DR) : {repere}',
   'sv.courseChange': 'Changement de cap (dérive {side}) : {desc}',
   'sv.courseChangeSansDerive': 'Changement de cap : {desc}',
   // Les côtés d'un navire (`FireArc`). MDG 13 l.322
@@ -7924,6 +7925,8 @@ export const fr = {
   'codex.fiche.manMNavReparation': 'Man {manDR} · M{mMod} · Nav {navDR} · réparation {repairPctOfBase} % — {desc}',
   'codex.fiche.orientationReperes1TestJour': 'Orientation — Repères (1 Test/jour)',
   'codex.fiche.aDr': ', +{bonusDeDeriveMajeure} à DR {v}',
+  'codex.fiche.zoneDeMer': '{zone} : {milles} milles, un Test par jour',
+  'codex.fiche.drSigne': '{dr} DR',
   'codex.fiche.changementDeCap': 'Changement de cap ({die}{v})',
   'codex.fiche.pharesClochers': 'Phares & clochers',
   'codex.fiche.longsVoyages': 'Longs voyages',

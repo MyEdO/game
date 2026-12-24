@@ -499,9 +499,13 @@ const idRefRow = (category: string, id: string, spec: string | undefined, show: 
   return { t: 'ref', category, id, label, show: show ?? label };
 };
 
+type QualiteAuCodex = Parameters<typeof qualityRefLabel>[0];
 /** Rangées de référence des Qualités `qualites`, valeur d’Indice comprise. */
-const rangeesDeQualites = (qualites: readonly Parameters<typeof qualityRefLabel>[0][] | undefined, cat: Catalogue): CodexRow[] =>
+const rangeesDeQualites = (qualites: readonly QualiteAuCodex[] | undefined, cat: Catalogue): CodexRow[] =>
   (qualites ?? []).map((q) => idRefRow('qualities', q.id, undefined, qualityRefLabel(q, cat), cat));
+/** AA 08 l.67-77 ; Lustria 38 l.13 */
+const atoutsAuChoixSection = ({ qualities, qualitesAuChoix }: { qualities: readonly QualiteAuCodex[]; qualitesAuChoix?: readonly string[] }, cat: Catalogue) =>
+  chips(tr('codex.fiche.atoutsAuChoix'), rangeesDeQualites(qualities.filter((q) => qualitesAuChoix?.includes(q.id)), cat));
 /** Rangée du FOYER d'une règle (`{ id, type }`) : sa fiche Codex (`cibleCodex`). */
 const foyerRow = (foyer: FoyerDeRegle, cat: Catalogue): CodexRow => {
   const { category, id } = cibleCodex(foyer);
@@ -1852,8 +1856,7 @@ const CODEX_SPECS = {
         meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact),
         sections: sections(
           chips(tr('codex.fiche.qualites'), fixes.map((r) => idRefRow('qualities', r.id, undefined, qualityRefLabel(r.instance, cat), cat))),
-          chips(tr('codex.fiche.atoutsAuChoix'), auChoix.map((id) =>
-            idRefRow('qualities', id, undefined, qualityRefLabel(t.qualities.find((q) => q.id === id)!, cat), cat))),
+          atoutsAuChoixSection(t, cat),
           outillageSection(t.outillage, cat),
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
           prixParSujetSection(t, cat),
@@ -1877,7 +1880,8 @@ const CODEX_SPECS = {
           : fact(tr('codex.fiche.portee'), rangeSpecLabel(t.range)),
       ),
       sections: sections(
-        chips(tr('codex.fiche.qualites'), rangeesDeQualites(t.qualities, cat)),
+        chips(tr('codex.fiche.qualites'), rangeesDeQualites(t.qualities.filter((q) => !t.qualitesAuChoix?.includes(q.id)), cat)),
+        atoutsAuChoixSection(t, cat),
         ...reverseSections('siegeEngines', t.id, bibliotheque, cat),
       ),
     }, cat)),
@@ -3074,6 +3078,14 @@ const CODEX_SPECS = {
             title: tr('codex.fiche.changementDeCap', { die: formatDice(deDeLaTableTiree(n.orientation.changementDeCap)), v: derive ? tr('codex.fiche.aDr', { bonusDeDeriveMajeure: n.orientation.bonusDeDeriveMajeure, v: fourchette(derive.min, derive.max) }) : '' }), layout: 'list',
             rows: n.orientation.changementDeCap.entries.map((r) => ({ t: 'kv', k: fourchette(r.min, r.max, facesDuDe(deDeLaTableTiree(n.orientation.changementDeCap))), v: r.desc } as CodexRow)),
           },
+          ...n.zones.map((z) => ({
+            title: tr('codex.fiche.zoneDeMer', { zone: z.label, milles: z.largeur }), layout: 'list' as const,
+            rows: [
+              ...z.modificateurs.map((m) => ({ t: 'kv', k: m.label, v: tr('codex.fiche.drSigne', { dr: avecSigne(m.dr) }) } as CodexRow)),
+              ...z.reperes.map((r) => ({ t: 'kv', k: `DR ${fourchette(r.min, r.max)}`, v: r.label } as CodexRow)),
+              { t: 'text', text: z.maison } as CodexRow,
+            ],
+          })),
           {
             title: composeRollLabel(undefined, tr('codex.fiche.pharesClochers'), { skill: { id: 'perception' } }, cat), layout: 'list',
             rows: n.phares.voirLaLumiere.map((r) => ({ t: 'kv', k: tr('codex.fiche.milles', { v: fourchette(r.min, r.max) }), v: libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat)) } as CodexRow)),

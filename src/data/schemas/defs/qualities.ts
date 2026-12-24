@@ -34,6 +34,7 @@ import {
 } from '../grammaire/objetMagique';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { visiereSchema } from '../grammaire/casque';
+import { salveSchema } from '../grammaire/salve';
 import { entreeDe } from '../catalogue/catalogue';
 
 
@@ -85,8 +86,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   echelonAuDessus: refs('skill', { min: 1 }).optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
-  /** Salve : chargeur (Indice), pénalité de chaque tir suivant du Round. */
-  salvo: z.number().optional(),
+  /** Salve : chargeur (Indice). AA 10 l.260-264 ; Lustria 38 l.31 */
+  salvo: salveSchema.optional(),
   /** Tir de zone : nuage de projectiles (Indice). */
   areaFire: z.boolean().optional(),
   /** À Explosion : l'Indice chiffre le rayon ou le diamètre de l'aire autour du point visé. LDB 62 l.254 ; CRB 086 l.212 */
@@ -197,7 +198,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
   echelonAuDessus: { label: 'Un Échelon de Statut au-dessus', hint: 'Aux Tests de ces Compétences, l’interlocuteur traite le porteur comme s’il était d’un Échelon au-dessus du sien' },
   magazine: { label: 'Chargeur' },
-  salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
+  salvo: { label: 'Salve', hint: 'L’arme tire Indice fois avant de se recharger, plusieurs fois dans la même Action' },
   areaFire: { label: 'Tir de zone' },
   explosion: { label: 'Explosion', hint: 'Ce que l’Indice chiffre de l’aire : son rayon ou son diamètre' },
   sansOpposition: { label: 'Sans opposition', hint: 'L’attaque de l’arme n’offre aucun mode de défense' },

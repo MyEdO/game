@@ -420,7 +420,9 @@ const ORPHELINS: string[] = [
   "reseau-routier.json#0",
   "river-navigation.json#1",
   "sea-cargo.json#0",
-  "sea-navigation.json#1",
+  // Les zones de mer, identifiées pour que le trajet désigne la sienne : même angle mort.
+  "sea-navigation.json#0",
+  "sea-navigation.json#2",
   "sea-weather.json#0",
   "sea-weather.json#1",
 ];

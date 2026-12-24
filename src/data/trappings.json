@@ -45764,5 +45764,42 @@
       "note": "TOS 19 l.34, l.47"
     },
     "maison": "Le tir d’un seul trait puissant : les Dégâts +8 ou +10 de la table, le second au trait unique, qui ôte Salve."
+  },
+  {
+    "id": "carte-marine-magique",
+    "type": "trappings",
+    "label": "Carte marine magique",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": null,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-shifting-isles",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "23a3fc5ea2750f0b"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.43"
+    }
   }
 ]

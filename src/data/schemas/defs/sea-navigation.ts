@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { document, tableTiree, type EnveloppeDocument } from '../grammaire/document';
 import { deDuParse, difficultySchema, ecartsDeCouverture, maisonSchema, plageOuverteSchema, sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
+import { zoneDeMerSchema } from '../grammaire/zoneDeMer';
+import { listeCle } from '../grammaire/collection-cle';
 import { facesDuDe } from '../../../engine/tables';
 import { totalDuDe } from '../../../engine/dice';
 
@@ -105,6 +107,8 @@ const champs = {
     coteDeLaDerive: { label: 'Côté de dérive' },
     changementDeCap: { label: 'Changement de cap' },
   }),
+  /** SWC 02 l.35-67 */
+  zones: listeCle(zoneDeMerSchema, 'id'),
   phares: nommerChamps(z.strictObject({
     voirLaLumiere: z.array(nommerChamps(tableRange.extend({ difficulty: difficultySchema, source: sourceRefSchema }), { ...metaDesChamps(tableRange, { exigees: true }), difficulty: { label: 'Difficulté' }, source: { label: 'Source' } })),
     perilSpotBonus: z.number(),
@@ -210,6 +214,7 @@ const doc = document(
     },
     salissures: { label: 'Salissures de coque', hint: 'Paliers d’encrassement — pénalités de manœuvre/Navigation et coût de nettoyage' },
     orientation: { label: 'Orientation', hint: 'Repères de route et Changement de cap : issues par fourchette de DR' },
+    zones: { label: 'Zones de mer', hint: 'Bandes de mer devant des ports, où un Test quotidien à table propre remplace celui d’Orientation' },
     phares: { label: 'Phares et clochers', hint: 'Portée de détection des phares, orientation par clocher' },
     longsVoyages: { label: 'Longs voyages', hint: 'Milles par jour et par point de Mouvement, progression par DR, vivres et eau achetés pour la cale' },
     poursuite: { label: 'Course-poursuite', hint: "Distances d'échappement, delta de DR, pénalité à faible Mouvement" },
@@ -228,6 +233,7 @@ const doc = document(
         const tables: [string[], Bande[], number | 'ouverte', number | 'ouverte'][] = [
           [['vitesseMax', 'table'], d.vitesseMax?.table ?? [], (d.vitesseMax?.safeBonus ?? 0) + 1, 'ouverte'],
           [['orientation', 'reperes'], d.orientation?.reperes ?? [], 'ouverte', 'ouverte'],
+          ...(d.zones ?? []).map((zone, i) => [['zones', String(i), 'reperes'], zone.reperes, 'ouverte', 'ouverte'] as [string[], Bande[], 'ouverte', 'ouverte']),
           [['poursuite', 'drDeltas'], d.poursuite?.drDeltas ?? [], 'ouverte', 'ouverte'],
           [['phares', 'voirLaLumiere'], d.phares?.voirLaLumiere ?? [], 'ouverte', 15],
           ...(cap && deDuCap ? [[['orientation', 'changementDeCap', 'entries'], cap.entries, totalDuDe(deDuCap, deDuCap.n), facesDuDe(deDuCap) + (d.orientation?.bonusDeDeriveMajeure ?? 0)] as [string[], Bande[], number, number]] : []),

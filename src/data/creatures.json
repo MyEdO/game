@@ -112796,7 +112796,8 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "elfe",
-      "haut-elfe"
+      "haut-elfe",
+      "heritiers-de-mathlann"
     ],
     "milieux": [
       "mer",
@@ -113032,7 +113033,8 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "elfe",
-      "haut-elfe"
+      "haut-elfe",
+      "heritiers-de-mathlann"
     ],
     "milieux": [
       "mer",

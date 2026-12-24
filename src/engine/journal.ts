@@ -153,6 +153,8 @@ type DetailDeDonnee =
   | { nature: 'ventDuFleuve'; force: string; direction: RiverWindDirId }
   /** La rangée de Repères (`cible` : seaNavigation) au DR `dr` du Test, signal du port compris (`phare`). MDG 13 l.307-331 */
   | { nature: 'reperes'; dr: number; phare?: { signal: SignalDuPort; dr: number }; repere: PlayerText }
+  /** Le Repère de la `zone` de mer au DR `dr` de son Test (`cible` : seaNavigation). SWC 02 l.63-67 */
+  | { nature: 'zoneDeMer'; dr: number; zone: PlayerText; repere: PlayerText }
   /** Le changement de cap (`cible` : seaNavigation), la dérive à `cote`, sa `rangee`. MDG 13 l.307-331 */
   | { nature: 'changementDeCap'; cote?: 'tribord' | 'babord'; rangee: PlayerText }
   /** Le `palier` de surcharge de la cale, à `pct` % de sa Contenance. MDG 12 l.70-75 */

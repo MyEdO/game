@@ -1532,5 +1532,15 @@
       "note": "LDB 51 l.221"
     },
     "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 08 l.227), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
+  },
+  {
+    "id": "heritiers-de-mathlann",
+    "type": "groups",
+    "label": "Héritiers de Mathlann",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 31,
+      "note": "SWC 03 l.418"
+    }
   }
 ]

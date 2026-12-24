@@ -1052,6 +1052,40 @@
     }
   },
   {
+    "id": "equipage-zone-de-mer",
+    "type": "stakes",
+    "label": "Traversée de la zone",
+    "cascade": "voyage",
+    "template": "Le total de DR se lit à la table de la zone : arrivée hâtée, passage tenu, attente avant un nouveau Test, sortie loin de la route, ou retour au point d’entrée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-orientation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.49-67"
+    }
+  },
+  {
+    "id": "mer-zone-prealable",
+    "type": "stakes",
+    "label": "Lecture de la zone",
+    "cascade": "voyage",
+    "template": "Réussi : +{dr} DR au Test de la zone aujourd’hui.",
+    "form": "descripteur",
+    "rule": {
+      "id": "savoir",
+      "type": "skill"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.43, l.54"
+    }
+  },
+  {
     "id": "equipage-phare",
     "type": "stakes",
     "label": "Signal du port",

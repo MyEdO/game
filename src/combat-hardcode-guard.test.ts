@@ -50,7 +50,7 @@ const BASELINES: Record<string, number> = {
   'src/engine/oups.ts': 2,
   'src/engine/warMachineCrew.ts': 1,
   'src/engine/weaponDamage.ts': 2,
-  'src/noyau/combatFlow.ts': 3,
+  'src/noyau/combatFlow.ts': 2,
   'src/noyau/testsDeScene.ts': 1,
 };
 

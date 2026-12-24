@@ -1017,9 +1017,9 @@ export function attackModifiers(
     const pointage = attacker.pointage?.arme === weapon.uid ? qualiteACapacite(weapon, 'pointage', cat) : undefined;
     if (pointage && attacker.pointage) out.mods.push({ label: pointage.qualite.def.key, value: attacker.pointage.mod, famille: 'jet', ref: { category: 'qualities', id: pointage.qualite.id } });
     // Salve (Aux Armes p.126) : la pénalité par tir SUPPLÉMENTAIRE du Round est celle de la qualité.
-    const salve = resolveQualities(weapon, cat).find((q) => q.caps?.salvo !== undefined);
-    const salvoShots = salve ? (attacker.shotsThisTurn ?? 0) : 0;
-    if (salve && salvoShots > 0) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: salve.caps!.salvo! * salvoShots, famille: 'jet', ref: { category: 'qualities', id: salve.id } });
+    const salve = qualiteACapacite(weapon, 'salvo', cat)?.qualite;
+    const suivants = (salve?.caps?.salvo?.parTirSuivant ?? 0) * (attacker.shotsThisTurn ?? 0);
+    if (salve && suivants) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: suivants, famille: 'jet', ref: { category: 'qualities', id: salve.id } });
     // Une Nuée ignore la Taille (LDB 85 l.253) ; son bonus au tir est une op de son trait.
     const ignorees = reglesIgnorees(attacker, weapon, cat);
     if (target) verser(out, ...incomingAttackLines(target, 'distance', { attaquant: attacker, deja: opts.env, sansCouvert: ignorees.has('cible-sous-couverture') }, cat));

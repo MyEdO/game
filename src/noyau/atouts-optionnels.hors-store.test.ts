@@ -1,20 +1,22 @@
 import { findTrappingById } from '../data';
 import { describe, expect, it } from 'vitest';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { backstabWeapon, resolveMelee } from '../engine/combat';
 import { deSelonLaPlage } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingRef, weaponFromItem } from '../engine/items';
-import { hasQuality } from '../engine/qualities/dispatch';
+import { hydratePoste, itemFromTrappingRef, recomputeLoadout, weaponFromItem } from '../engine/items';
+import { hasQuality, magazineSize } from '../engine/qualities/dispatch';
+import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import type { Weapon } from '../engine/types';
 import { gesteDuVerbe, SANS_PISTE } from '../hote/geste';
 import { fenetreADessiner } from '../hote/gestes';
 import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc } from './banc.testkit';
+import { draineEtapes } from './cascade.testkit';
 import { attackWeaponOf, firedWeapon, openAttackCascade } from './combatFlow';
-import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
+import { combatReduit, heroDuDuel, heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { composerLeJeu } from '../hote/catalogue';
 
@@ -113,5 +115,51 @@ describe('Atouts optionnels (AA 08 l.69-77, l.302)', () => {
     const arme = banc.getState().pendingAttack?.weapon;
     expect(arme).toBeDefined();
     expect(profil(arme!)).toEqual([]);
+  });
+});
+
+/** Un héros et son servant arment la Baliste Serre d'Aigle, huit carreaux au coffre, face à un ennemi à huit cases. */
+function ouvrirLaBaliste() {
+  const banc = ouvrirLeBanc();
+  const servir = { skills: [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir' as const, advances: 60 }] };
+  const { H: [H, servant], E: [E] } = combatReduit(banc, testScene(), [{ ...heroDuDuel(), ...servir }, { ...heroDuDuel(), id: 'servant', label: 'Servant', ...servir }], 1);
+  E.pos = { x: H.pos!.x + 8, y: H.pos!.y };
+  E.wounds = blessuresDeBase(200);
+  const poste = hydratePoste({ engin: { id: 'serre-d-aigle' }, ammo: { 'carreau-de-baliste': 8 } }, 'baliste-de-test');
+  poste.crewIds = [H.id, servant.id];
+  poste.item.loaded = true;
+  H.mannedPoste = poste;
+  recomputeLoadout(H);
+  const tirer = (atout?: 'precise' | 'volee') => {
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: poste.item.uid }, 'Attaque', 'action/attaquer');
+    if (atout) banc.getState().jetRegler('attaque', 'atoutOptionnel', atout);
+    const s = banc.getState();
+    const arme = attackWeaponOf(findTrappingById, s.scene, s.battle!, H, E, s.pendingAttack!);
+    seedBattleRng(3);
+    banc.getState().jetLancer('attaque');
+    const tombe = banc.getState().pendingAttack!;
+    const salve = (tombe.result?.attackerDetail?.mods ?? []).filter((m) => m.ref?.id === 'volee' || m.ref?.id === 'salve');
+    banc.getState().jetValider('attaque');
+    draineEtapes(banc.getState);
+    return { arme, salve, consommee: banc.getState().battle!.acted };
+  };
+  return { banc, H, poste, tirer };
+}
+
+describe('Précise ou Volée 6 (Lustria 38 l.13, l.31)', () => {
+  it('sans choix, la Baliste tire un coup Précis à +13 et l’Action est dépensée', () => {
+    const { tirer } = ouvrirLaBaliste();
+    const { arme, consommee } = tirer();
+    expect([hasQuality(arme, 'precise'), magazineSize(arme), effectiveWeaponDamage(arme, { bf: 3, passif: 0 })]).toEqual([true, undefined, 13]);
+    expect(consommee).toBe(true);
+  });
+
+  it('en Volée, chaque tir a son Test sans malus de tir suivant, à +9, et l’Action tient jusqu’au sixième', () => {
+    const { tirer } = ouvrirLaBaliste();
+    const tirs = Array.from({ length: 6 }, () => tirer('volee'));
+    expect(tirs.map(({ arme }) => [hasQuality(arme, 'precise'), magazineSize(arme), effectiveWeaponDamage(arme, { bf: 3, passif: 0 })]))
+      .toEqual(Array.from({ length: 6 }, () => [false, 6, 9]));
+    expect(tirs.map((t) => t.salve)).toEqual(Array.from({ length: 6 }, () => []));
+    expect(tirs.map((t) => t.consommee)).toEqual([false, false, false, false, false, true]);
   });
 });

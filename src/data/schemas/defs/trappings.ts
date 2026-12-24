@@ -182,6 +182,8 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   range: weaponRangeSpecSchema.nullable().optional(),
   damage: weaponDamageSpecSchema.nullable().optional(),
   qualities: listeSansCle(z.array(qualiteDObjetRefSchema)),
+  /** AA 08 l.67-77 ; Lustria 38 l.13 */
+  qualitesAuChoix: z.array(idDe('quality')).min(2).optional(),
   /** DPG 25 l.56, l.63 */
   removedQualities: refs('quality', { min: 1 }).optional(),
 }), {
@@ -203,6 +205,7 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   range: { label: 'Portée', hint: 'Mètres fixes, ou Bonus de Force × multiplicateur (armes de jet)' },
   damage: { label: 'Dégâts' },
   qualities: { label: 'Qualités' },
+  qualitesAuChoix: { label: 'Atouts au choix', hint: 'Qualités du profil qui s’excluent. La première s’applique en l’absence de choix.' },
   removedQualities: { label: 'Qualités de famille retirées', hint: 'Qualités du Groupe que l’objet n’a pas ; d’une munition, celles que perd l’arme qui la tire' },
 });
 
@@ -237,6 +240,21 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
 /** Le Trait posé, ou l'un de ceux qu'il confère, laisse-t-il son Indice à une fourchette (`plage`) ? */
 const porteUneFourchette = (t: TraitPose): boolean => t.plage !== undefined || (t.confere ?? []).some(porteUneFourchette);
 
+/** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 08 l.67-77 */
+export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix }: QualitesDuProfil, ctx: z.RefinementCtx, chemin: (string | number)[] = []): void {
+  const imprimees = new Set<string>(qualities.map((q) => q.id));
+  const vues = new Set<string>();
+  for (const [i, choix] of (qualitesAuChoix ?? []).entries()) {
+    if (!imprimees.has(choix)) {
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix', i], message: `${id} : l’Atout au choix « ${choix} » doit figurer parmi les Qualités de ce profil` });
+    }
+    if (vues.has(choix)) {
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix', i], message: `${id} : l’Atout au choix « ${choix} » est répété` });
+    }
+    vues.add(choix);
+  }
+}
+
 function affinerLesQualites(
   { id, categorie, atoutsPayants, qualitesHorsArme }: EntreeDePossessionAAffiner,
   { qualities, qualitesAuChoix }: QualitesDuProfil,
@@ -255,22 +273,11 @@ function affinerLesQualites(
     if (!qualities.some((q) => q.id === payant)) ctx.addIssue({ code: 'custom', path: [...chemin, 'atoutsPayants', i], message: `${id} : l’Atout payant « ${payant} » doit figurer parmi les Qualités de ce profil` });
   });
   if (qualitesAuChoix === undefined) return;
-  const cheminDuChoix = [...chemin, 'qualitesAuChoix'];
   const charge: readonly string[] = chargeParDiscriminant[categorie];
   if (chemin.length && !charge.includes('qualitesAuChoix')) {
-    ctx.addIssue({ code: 'custom', path: cheminDuChoix, message: `${id} : seuls les profils d'arme portent des Atouts au choix` });
+    ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix'], message: `${id} : seuls les profils d'arme portent des Atouts au choix` });
   }
-  const imprimees = new Set<string>(qualities.map((q) => q.id));
-  const vues = new Set<string>();
-  for (const [i, choix] of qualitesAuChoix.entries()) {
-    if (!imprimees.has(choix)) {
-      ctx.addIssue({ code: 'custom', path: [...cheminDuChoix, i], message: `${id} : l’Atout au choix « ${choix} » doit figurer parmi les Qualités de ce profil` });
-    }
-    if (vues.has(choix)) {
-      ctx.addIssue({ code: 'custom', path: [...cheminDuChoix, i], message: `${id} : l’Atout au choix « ${choix} » est répété` });
-    }
-    vues.add(choix);
-  }
+  affinerLesAtoutsAuChoix(id, { qualities, qualitesAuChoix }, ctx, chemin);
 }
 
 const doc = document(
@@ -279,8 +286,6 @@ const doc = document(
   {
     ...profilDArmeDeCatalogueSchema.shape,
     onHitEffects: effetsAToucheDeCampagne.optional(),
-    /** AA 08 l.67-77 */
-    qualitesAuChoix: z.array(idDe('quality')).min(2).optional(),
     /** ADE I 08 l.80 */
     atoutsPayants: z.array(idDe('quality')).min(1).optional(),
     /** ADE I 08 l.99 */
@@ -400,7 +405,6 @@ const doc = document(
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
-    qualitesAuChoix: { label: 'Atouts au choix', hint: 'Qualités du profil qui s’excluent. La première s’applique en l’absence de choix.' },
     atoutsPayants: { label: 'Atouts payants', hint: 'Qualités de la munition que le tireur choisit avant son Test et paie d’une munition de plus par cible touchée' },
     qualitesHorsArme: { label: 'Qualités hors de ses armes', hint: 'Ce que la munition donne à une arme de sa famille qui ne la nomme pas ; présent, une telle arme la charge, sur choix seulement' },
     rangement: { label: 'Rangement', hint: 'Emplacement du corps où l’objet porté se range hors des mains' },

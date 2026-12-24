@@ -1,14 +1,14 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { qualityInstance } from '../data/schemas/catalogue/objets';
+import { groupeDeSiege, qualityInstance } from '../data/schemas/catalogue/objets';
 import type { QualityInstance, Weapon } from './types';
 
-/** AA 08 l.69-77 */
+/** AA 08 l.69-77 ; Lustria 38 l.13 */
 function atoutsOptionnelsDe(
-  arme: Pick<Weapon, 'trappingId'>,
+  arme: Pick<Weapon, 'trappingId' | 'subType'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): QualityInstance[] {
-  const profil = entreeDe('trappings', arme.trappingId, cat);
+  const profil = groupeDeSiege(arme.subType, cat) ? entreeDe('siegeEngines', arme.trappingId, cat) : entreeDe('trappings', arme.trappingId, cat);
   if (!profil?.qualitesAuChoix) return [];
   return profil.qualitesAuChoix.flatMap((id) => {
     const qualite = profil.qualities.find((q) => q.id === id);

@@ -385,7 +385,7 @@ export function dangerousNine(w: QualityCarrier | undefined, roll: number, succe
 /** Chargeur (Indice) avant rechargement complet : À répétition (LDB 62 l.229/231) ou Salve (Aux Armes
  *  p.126) — l'arme tire Indice fois avant d'exiger un rechargement. undefined si l'arme n'en a pas. */
 export function magazineSize(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number | undefined {
-  const r = resolveQualities(w, cat).find((x) => x.caps?.magazine || x.caps?.salvo !== undefined);
+  const r = resolveQualities(w, cat).find((x) => x.caps?.magazine || x.caps?.salvo);
   return r ? r.indice ?? 1 : undefined;
 }
 

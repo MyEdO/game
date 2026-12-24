@@ -2050,7 +2050,9 @@
       "page": 126
     },
     "capabilities": {
-      "salvo": -10
+      "salvo": {
+        "parTirSuivant": -10
+      }
     }
   },
   {
@@ -5060,6 +5062,14 @@
       "book": "lustria",
       "page": 89,
       "note": "Lustria 38 l.31"
+    },
+    "indice": {
+      "label": "Indice"
+    },
+    "capabilities": {
+      "salvo": {
+        "degats": -4
+      }
     }
   },
   {
