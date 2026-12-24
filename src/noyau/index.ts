@@ -109,7 +109,7 @@ export {
 } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
 export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/critical';
-export { type CritiqueDuNavire } from '../engine/shipCritical';
+export { entreeDuCritiqueDeNavire, type CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
@@ -1121,7 +1121,7 @@ export { refusDeConsommer } from './verdictDeConsommation';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
-export { premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coque';
+export { isVehicle, premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coque';
 export { cleDuContact } from './contacts';
 export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';

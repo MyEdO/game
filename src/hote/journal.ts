@@ -366,6 +366,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
           return t(j.eaux ? `journal.jalon.voyage.arrivee.${j.eaux}` : 'journal.jalon.voyage.arrivee', { lieu });
         }
         case 'naufrage': return t('journal.jalon.voyage.naufrage');
+        case 'ecrasement': return j.lieu ? t('journal.jalon.voyage.ecrasement', { lieu: j.lieu.nom }) : t('journal.jalon.voyage.ecrasement.surPlace');
         default: { const jamais: never = j; return jamais; }
       }
     case 'naufrage': return j.moment === 'ouverture'
@@ -990,7 +991,7 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   if (sansPrise === 'bouclier-anti-fleches') return t('cf.bouclierAntiFlechesDesagrege', { name: touche.cible });
   const tete = touche.surSoi ? t('touche.teteSurSoi', { attaquant: touche.attaquant }) : touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: refLabel('spells', touche.sort), cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
   if (touche.coque) return t('touche.sansEffetCoque', { tete, raison: t(touche.coque === 'petites-armes' ? 'touche.coquePetitesArmes' : 'touche.coqueTropPetit') });
-  const nomme = chiffres.lieu ? locationLabel(chiffres.lieu, touche.forme) : chiffres.emplacement ? refLabel('localisationsDeCoque', { id: chiffres.emplacement }) : '';
+  const nomme = chiffres.emplacement ? refLabel('localisationsDeCoque', { id: chiffres.emplacement }) : chiffres.lieu ? locationLabel(chiffres.lieu, touche.forme) : '';
   const aTirer = chiffres.relance === 'aTirer';
   const lieu = aTirer ? t('touche.nouvelleLocalisationATirer') : nomme && chiffres.relance ? t('touche.nouvelleLocalisation', { lieu: nomme }) : nomme;
   const localisee = lieu ? t('touche.localisee', { tete, lieu }) : tete;
@@ -1064,6 +1065,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'etablissementBati': return t('eff.batir.bati', { sorte: libelle(), lieu: detail.lieu });
     case 'etablissementDetruit': return t('eff.destructions.detruit', { sorte: libelle(), lieu: detail.lieu });
     case 'ravitaillementEnPlus': return t('eff.ravitaillementEnPlus', { sorte: libelle(), lieu: detail.lieu });
+    case 'perche': return t(detail.redescend ? 'ecrasement.redescend' : 'ecrasement.perche', { name: detail.nom, m: detail.hauteur });
     case 'coqueSinistree': return t('eff.sinistreDesCoques.detruite', { nom: detail.nom });
     case 'ouvrageAuTravail': return t(OUVRAGE_AU_TRAVAIL[detail.etat], { name: detail.nom, objet: libelle(), semaines: detail.semaines });
     case 'detteRemboursee': return t(detail.reste > 0 ? 'entreprise.remboursee' : 'entreprise.detteSoldee', { name: detail.nom, entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });

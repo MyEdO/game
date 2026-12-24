@@ -36,6 +36,7 @@ import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession, zonesDeLEdi
 import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
 import { jeuDuFormulaire, marcher, zonesRetenues, type BancDuFormulaire } from './formulaireJoue.testkit';
 import { creatureTemplates, psychologies } from './data';
+import { estUnAeronef } from './engine/airNavigation';
 import { NATURE_DES_MOTIFS, type IdDeMotif } from './data/schemas/motifs';
 import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
@@ -49,6 +50,7 @@ import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
 import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
 import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 import type { Catalogue } from './data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 import { catalogueAOptions, MOYEN, PEUPLE, RECENT } from './hote/optionDeCreation.testkit';
 import { catalogueAVariantes, ESPECE } from './hote/varianteDEspece.testkit';
 import { catalogueAvec } from './data/catalogueAvec.testkit';
@@ -387,6 +389,13 @@ const personnageDuDialogue = (): SessionDEdition => poserPersonnage(ajouter(pres
 /** La `COQUE`, sélectionnée. */
 const coqueChoisie = (): SessionDEdition => cliquer(presser(presser(projetDeTest(), `scenes/${COQUE.scene}`), 'outil/select'), COQUE.case.x, COQUE.case.y);
 
+/** La branche d'un aéronef, et la `COQUE` devenue le premier que son formulaire offre. */
+const BRANCHES_DU_VOL = ['valeur/altitude'] as const;
+function coqueEnVol(): SessionDEdition {
+  const coque = coqueChoisie();
+  return jouer(coque, gesteDuChoix(coque, 'valeur/vehicule/id', (v) => typeof v === 'string' && estUnAeronef(v, catalogueDuProcessus())));
+}
+
 /** Les branches du premier personnage que l'équipage de la `COQUE` offre, membre de celui-ci. */
 const BRANCHES_DU_BORD = ['valeur/station'] as const;
 /** Ce personnage, à bord et sélectionné. */
@@ -444,7 +453,7 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  branche `effet` (`EFFET_DU_DECOR`), puis sur l'adresse de prose de l'un d'eux et sa cellule (`PROSE_DU_DECOR`),
  *  sur un personnage de
  *  la première des `FICHES` posé dans la scène `A_DIALOGUE`, et sur la coque
- *  `COQUE`, sélectionnée, sur un membre de son équipage (`membreDeLaCoque`), sur chacun des `GABARITS` qu'elle reçoit, et sur un personnage de la première des `FICHES`
+ *  `COQUE`, sélectionnée, sur elle en aéronef (`coqueEnVol`), sur un membre de son équipage (`membreDeLaCoque`), sur chacun des `GABARITS` qu'elle reçoit, et sur un personnage de la première des `FICHES`
  *  posé dans une scène neuve du projet de test ouvert sous le catalogue de la variante (`catalogueAVariantes`), créé
  *  façon PJ (`A_VARIANTES`), et sous celui des options de création (`A_OPTIONS`) ; chacun joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa
  *  constante (`FICHES`, `ENROLE`, `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `GABARITS`, `A_VARIANTES`, `A_OPTIONS`), une écriture
@@ -509,6 +518,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
   jouerLInspecteur(coqueChoisie(), out, COQUE.branches);
+  jouerLInspecteur(coqueEnVol(), out, BRANCHES_DU_VOL);
   jouerLInspecteur(membreDeLaCoque(), out, BRANCHES_DU_BORD);
   const heros = heroDeLEspece(catalogueAVariantes(true), ESPECE);
   const variante = ecrire(heros, gesteDuChoix(heros, A_VARIANTES.ajout, (v) => estObjet(v) && 'mutation' in v), 'saisieChoix', out);
@@ -530,6 +540,7 @@ export function ecrituresDesPorteursSeuls(): EcritureJouee[] {
     [poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5), BRANCHES_DU_PRESET],
     [personnageDuDialogue(), A_DIALOGUE.branches],
     [coqueChoisie(), COQUE.branches],
+    [coqueEnVol(), BRANCHES_DU_VOL],
     [membreDeLaCoque(), BRANCHES_DU_BORD],
   ];
   return avecModele('scene', seuls.flatMap(([s, branches]) => {

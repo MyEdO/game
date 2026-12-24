@@ -38,7 +38,7 @@ import * as travelFlow from './travelFlow';
 import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
-import { continueAirDayAfterCascade, continueAirDayAfterHealth } from './airVoyageFlow';
+import { altitudeDuDecollage, appareilAuxCommandes, changerDAltitude, continueAirDayAfterCascade, continueAirDayAfterHealth } from './airVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
 import { depenserLaChance } from './rollFlowFactory';
@@ -170,6 +170,7 @@ import { passageARamper, prendreLesPostures, seMettreATerreAuPassage } from './m
 import type { SautDuTour } from './saut';
 import {
   smokeOf,
+  combatantsWithinRadius,
   captureMoveSnapshot,
   capDeLaFormation,
   formationDeCombat,
@@ -342,7 +343,10 @@ import {
   leaveChef,
   rechargeDuTour,
   dechargerApresUsage,
+  planifierTranslationFormation,
+  translaterFormation,
 } from './monde/shipPostes';
+import { decalage } from './translationDeLaScene';
 import { preparerPoussee } from './pousseeDeCombat';
 import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, viragesAdmis } from './shipManeuver';
 import {
@@ -389,10 +393,11 @@ import {
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
-import { facingToward, type Dir8 } from '../geometry/dir8';
+import { DIR8_DELTA, secteurDe, type Dir8 } from '../geometry/dir8';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
+import { estUnAeronef } from '../engine/airNavigation';
 import { estNavire, isVehicle, voieEnVigueur } from '../engine/coque';
 import { estAmarree, poserLesGrappins } from './grappins';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
@@ -433,8 +438,8 @@ import { optionsPrises } from '../engine/optionsDuLancement';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { tileKey, Pt } from './monde/path';
-import { chebyshev, distanceEntre } from '../engine/grid';
-import { coteDeLEmpreinte, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
+import { distanceEntre } from '../engine/grid';
+import { corpsDe, coteDeLEmpreinte, directionDesCorps, distanceAuSol, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
 import { combatOrder, departageEn5e, rollInitiative, type Departage } from './combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './combat/initiativeDeCombat';
 import { dansLaZoneJouable, isMerScene, type Scene } from './monde/scene';
@@ -664,6 +669,24 @@ function reprendreApresLeDestin(get: Get, set: Set, source: FateSaveSource): voi
   else if (!checkBattleOver(get, set)) resumeEnemyTurn(get, set);
 }
 
+/** Le pilote actif fait prendre l'air à son appareil au sol (`envol`), ou le pose où il est, de son Mouvement ; ce qu'il
+ *  porte arrive avec lui, sur des cases libres au sol. DPG 29 l.21, l.58 */
+function piloterLAppareil(get: Get, set: Set, envol: boolean): void {
+  const { battle, scene, catalogue: cat } = get();
+  const active = battle && !battle.over ? activeCombatant(battle) : undefined;
+  const vol = battle && active && appareilAuxCommandes(battle, active, cat);
+  if (!vol || battle.movementUsed > 0 || envol === !!vol.coque.altitude) return;
+  const { coque, pilotes } = vol;
+  const pieds = envol ? altitudeDuDecollage(coque, cat) : 0;
+  if (envol && !pieds) return void refuserGesteDuSiege(get, set, { motif: 'plafondNul' });
+  const aBord = new Set([coque.id, ...(coque.crewIds ?? [])]);
+  const auSol = battle.combatants.map((c) => (aBord.has(c.id) ? { ...c, altitude: undefined } : c));
+  if (!envol && !planifierTranslationFormation(auSol, scene, aBord)((p) => p)) return void refuserGesteDuSiege(get, set, { motif: 'pose', pose: 'occupee', navire: nomDe(coque) });
+  const pris = prendreToutLeMouvement(battle, active, echelleDe(scene), cat);
+  set({ battle: { ...battle, movementUsed: Math.max(1, pris.movementUsed), action: null, preview: null, reachable: new Map() } });
+  changerDAltitude(get, set, coque, pilotes, pieds);
+}
+
 /** OUVERTURE partagée d'un Test d'équipage MULTI (MDG 14) : contributeurs par rôle (`crewTestContributors` —
  *  UN jet par poste, PJ interactifs, l.9/39/41), Manque de bras (l.55) et DR plats (`drPlatsDEquipage`) dérivés du
  *  navire. SOURCE UNIQUE des flux jumeaux (manœuvre / bordée) — le pending appelant y ajoute ses champs propres
@@ -748,26 +771,32 @@ function applyBatteryVolley(get: Get, set: Set, ship: Combatant, target: Combata
  * placement authoré (~150 m, aucun avantage). Mute pos + facing.
  */
 function applyNavalSurprisePosition(get: Get, set: Set, surprisedSide: 'groupe' | 'ennemis'): void {
-  const { battle, scene } = get();
+  const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
   const campSurpris = surprisedSide === 'groupe' ? 'groupe' : 'hostile';
-  const ambushers = battle.combatants.filter((c) => estNavire(c, get().catalogue) && campOf(c) !== campSurpris && c.pos);
-  const victims = battle.combatants.filter((c) => estNavire(c, get().catalogue) && campOf(c) === campSurpris && c.pos);
+  const ambushers = battle.combatants.filter((c) => estNavire(c, cat) && campOf(c) !== campSurpris && c.pos);
+  const victims = battle.combatants.filter((c) => estNavire(c, cat) && campOf(c) === campSurpris && c.pos);
   if (!ambushers.length || !victims.length) return;
   const mpt = sceneMetresPerTile(scene);
   const gap = Math.max(1, Math.round(75 / mpt)); // ~portée moyenne du canon (MDG 12 l.401)
   const facing = { ...get().facing };
   for (const amb of ambushers) {
-    const victim = victims.reduce((a, b) => (chebyshev(amb.pos!, b.pos!) < chebyshev(amb.pos!, a.pos!) ? b : a));
+    const victim = victims.reduce((a, b) => (distanceAuSol(scene, corpsDe(amb)!, corpsDe(b)!, cat) < distanceAuSol(scene, corpsDe(amb)!, corpsDe(a)!, cat) ? b : a));
+    const vise = corpsDe(victim)!;
     // Rapprochement le long de l'axe ambusher→victime, arrêt à ~`gap` cases (jamais plus près, jamais hors de la zone jouable).
-    const dx = Math.sign(victim.pos!.x - amb.pos!.x), dy = Math.sign(victim.pos!.y - amb.pos!.y);
-    let nx = amb.pos!.x, ny = amb.pos!.y;
-    while (chebyshev({ x: nx + dx, y: ny + dy }, victim.pos!) >= gap
-      && dansLaZoneJouable(scene, nx + dx, ny + dy)) { nx += dx; ny += dy; }
-    if (nx !== amb.pos!.x || ny !== amb.pos!.y) placeCombatant(amb, scene, { x: nx, y: ny }, get().catalogue);
+    const depart = corpsDe(amb)!, arrivees: { x: number; y: number }[] = [];
+    let corps = depart;
+    for (;;) {
+      const { gx, gy } = DIR8_DELTA[secteurDe(directionDesCorps(scene, corps, vise, cat))];
+      const pas = { ...corps, pos: { x: corps.pos.x + gx, y: corps.pos.y + gy } };
+      if (distanceAuSol(scene, pas, vise, cat) < gap || !dansLaZoneJouable(scene, pas.pos.x, pas.pos.y)) break;
+      corps = pas;
+      arrivees.unshift(pas.pos);
+    }
+    arrivees.some((p) => translaterFormation(battle.combatants, scene, [amb.id, ...amb.crewIds ?? []], decalage(p.x - depart.pos.x, p.y - depart.pos.y)));
     // Bord le plus armé DÉJÀ aligné en batterie sur la victime (l'assaillant a choisi son bord d'attaque).
     const primary = mostArmedSide(amb);
-    if (primary) facing[amb.id] = headingToBear(primary, facingToward(amb.pos!, victim.pos!));
+    if (primary) facing[amb.id] = headingToBear(primary, secteurDe(directionDesCorps(scene, corpsDe(amb)!, vise, cat)));
     battle.log = prolonger(get(), battle.log, [evDuGeste('detail', { id: amb.id, nom: nomDe(amb) }, { verbe: 'surgir', cible: { id: victim.id, nom: nomDe(victim) } })]);
   }
   set({ facing, battle: { ...battle } });
@@ -1306,6 +1335,9 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
+    decoller: () => piloterLAppareil(get, set, true),
+    sePoser: () => piloterLAppareil(get, set, false),
+
     // AA 09 l.63
     calmerLaMonture: (etat: string) => {
       const barre = barreDuGeste(get());
@@ -1612,19 +1644,16 @@ export function createCombatSlice(get: Get, set: Set) {
       if (step) ouvrirLEtape(get, set, step, t('fenetre.course'));
     },
 
-    // ── Manœuvre navale (MDG 13) : le barreur (héros ACTIF, à la barre) dépense son Action pour un Test
-    //    de Navigation → vire le cap (re-mappe les bordées) + avance la coque. « Un jet = une Action » : le
-    //    jet passe par pendingShipManeuver, `acted` consommé au confirm. La direction se choisit au pré-jet. ──
+    // MDG 13 l.49-75 ; MDG 14 l.13
     manoeuvrerLeNavire: (id: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || active.id !== id || !canTakeAction(active, get().catalogue)) return;
-      // À l'échelle MER, le NAVIRE est l'acteur (`id` = la coque, barreur = meilleur de l'équipage) ; au person-scale,
-      // un héros-équipage prend la barre (`id` = le héros, navire dérivé via `shipOfCrew`).
       const ship = [active, shipOfCrew(battle.combatants, id)].find((c) => c && estNavire(c, get().catalogue));
       if (!ship) return;
       if (estAmarree(battle, ship.id)) return void refuserGesteDuSiege(get, set, { motif: 'navireAmarre', navire: nomDe(ship) }); // MSRC 14 l.161
+      if (estUnAeronef(ship.creatureId, get().catalogue) && !ship.altitude) return void refuserGesteDuSiege(get, set, { motif: 'auSol', qui: nomDe(ship) });
       const opened = openCrewTestPending(get, ship, 'manoeuvre');
       if (!opened) return; // aucun rôle tenu → le navire ne peut pas manœuvrer
       set({
@@ -1649,7 +1678,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // clic tirait hors de portée, et l'arc ne se disait qu'au journal — invisible en combat.
       const block = batteryBlock(get, ship, target);
       if (block) return void refuserGeste(get, set, block.refus);
-      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
+      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue)); // bord qui porte (auto-dérivé de la cible)
       const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
       if (!opened) return; // aucun Artilleur apte → pas de bordée
       const modsDR = visibiliteDeLaBordee(get, ship, target);
@@ -1671,7 +1700,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const ship = inBattleId(battle, shipId);
       const target = inBattleId(battle, targetId);
       if (!ship || !target || !ship.pos || !target.pos || !estNavire(ship, get().catalogue)) return false; // MDG 14 l.128
-      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
+      const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue)); // bord qui porte (auto-dérivé de la cible)
       if (!bearingPostes(ship, side).length) return false; // aucune pièce chargée sur ce bord → rien à lâcher
       const navigation = navigationDuNavire(get, ship);
       const assignments = shipCrewAssignments(ship, battle.combatants, 'batterie', navigation, get().catalogue); // équipage abstrait → rôles tenus (Artilleur ★)
@@ -1969,7 +1998,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
       const scene = get().scene;
       const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, undefined, battle.combatants, undefined, undefined, get().catalogue);
-      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, hero.pos, target, makeLosMemo(scene, smokeOf(battle), get().catalogue).clear, get().catalogue);
+      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, { ...hero.pos, altitude: hero.altitude }, target, makeLosMemo(scene, smokeOf(battle), get().catalogue).clear, get().catalogue);
       // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
       if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
       if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
@@ -2226,9 +2255,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const gunner = inBattleId(battle, sa.gunnerId);
       get().fenetreFermer('viseeDeSiege'); // referme le placeur — MÊME porte que la sortie d'interlude
       if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return;
-      const aim = battle.combatants
-        .filter((c) => campOf(c) !== campOf(gunner) && !isOutOfAction(c, get().catalogue) && c.pos && distanceEntre(echelleDe(get().scene), pt, c.pos) <= sa.radius)
-        .sort((a, b) => distanceEntre(echelleDe(get().scene), pt, a.pos!) - distanceEntre(echelleDe(get().scene), pt, b.pos!))[0];
+      const [aim] = combatantsWithinRadius(get().scene, pt, 0, sa.radius, battle.combatants, (c) => campOf(c) !== campOf(gunner) && !isOutOfAction(c, get().catalogue));
       if (!aim) {
         if (controlsCombatant(get(), gunner)) refuserGeste(get, set, { motif: 'siegeSansCible', qui: nomDe(gunner) });
         return;
@@ -3484,7 +3511,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           resoudreLeSortDeZone(get, set, pc, caster, spell, lance, []);
           return;
         }
-        const centre = ancreDeLaZdE(spell) === 'caster' ? caster.pos : aiDriven(get(), caster) ? pc.zone.autoCenter : undefined;
+        const centre = ancreDeLaZdE(spell) === 'caster' ? caster.pos : aiDriven(get(), caster) && pc.zone.autoCenter ? { ...pc.zone.autoCenter, altitude: pc.zone.autoCenter.altitude ?? 0 } : undefined;
         if (centre && get().battle) castCommitZone(get, set, centre);
         else get().jetRegler('incantation', 'carte', 'zone');
         return;

@@ -93,6 +93,7 @@ import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { drDuTypeDeTest, hullNavalTraits, navalTestTypeDR, shipHasNavalTrait } from '../engine/navalTraits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { applyOps } from '../engine/ops';
+import { estUnAeronef } from '../engine/airNavigation';
 import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -565,13 +566,14 @@ export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
  *    resterait un ennemi « vivant »).
  * KIND-AGNOSTIQUE (coque amie ou ennemie) mais ne s'active QUE sur une coque à équipage DÉCLARÉ
  * (`crewIds.length`) : une coque SANS équipage n'est jamais déclarée prise (l'ensemble vide serait vacuément
- * vaincu), et ne tient pas son camp dans l'issue du combat (`tientSonCamp`, MDG 13 l.119 ; MDG 14 l.128). Mute EN PLACE, renvoie le
+ * vaincu), et ne tient pas son camp dans l'issue du combat (`tientSonCamp`, MDG 13 l.119 ; MDG 14 l.128). Une
+ * coque écrasée laisse son équipage au sol (`ecrasement.ts`, EER 014 l.109). Mute EN PLACE, renvoie le
  * journal ; idempotent (une unité déjà résolue reste `outOfRencontre`). Appelé par `checkBattleOver`.
  */
 export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): Applique {
   const lines: Applique = [];
   for (const hull of combatants) {
-    if (!estNavire(hull, cat) || !hull.crewIds?.length || !hull.wounds) continue;
+    if (!estNavire(hull, cat) || !hull.crewIds?.length || !hull.wounds || (estUnAeronef(hull.creatureId, cat) && isOutOfAction(hull, cat))) continue;
     const crew = hull.crewIds
       .map((id) => combatants.find((c) => c.id === id))
       .filter((c): c is Combatant => !!c);

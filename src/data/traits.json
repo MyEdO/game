@@ -5812,6 +5812,7 @@
     "type": "traits",
     "label": "Vol",
     "icon": "nautique/vent",
+    "marqueCouleur": "#8ab8e0",
     "indice": {
       "label": "Indice"
     },

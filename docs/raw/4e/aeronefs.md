@@ -49,7 +49,7 @@ yards par Tour au combat et en miles par heure en voyage (DPG 28 l.19).
 
 ## Piloter un aéronef
 
-**Source :** EER 014 l.7 · DPG 21 l.27-33 · DPG 29 l.21
+**Source :** EER 014 l.7 · DPG 21 l.27-33 · DPG 29 l.21, l.58
 
 La Compétence est **Voile (Aéronef)** (DPG 21 l.27-33) :
 
@@ -68,6 +68,11 @@ Décoller et atterrir demandent toujours un Test **Accessible (+20)** ; raté, i
 imprimé :
 
 > « Take-off and landing always require an **Average (+20)** Test, with failed Tests delaying departure, or inflicting damage on the vehicle, its occupants, or the landing zone. » — DPG 21 l.31
+
+> « Gyrocopters cannot take-off and land in combat without expending a Move to do so » — DPG 29 l.58
+
+**Lecture du jeu** (maison, révisable, #7421). Tout aéronef suit la phrase du gyrocoptère : en combat, le pilote prend son
+Mouvement et fait le Test ; raté, l'appareil reste où il est. Au sol, il n'avance pas et ne manœuvre pas.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefspiloter-un-aeronef)
 
@@ -163,7 +168,12 @@ Le *Loup du Ciel* monte jusqu'à 600 mètres :
 **Lecture du jeu** (maison, révisable, #7421). La règle de la cible en vol du Trait Vol (LDB 85 l.437) vaut pour tout appareil
 en vol et son équipage : du sol, la Portée monte d'une catégorie, Extrême est hors de portée, comme toute cible en vol d'une arme
 à Portée unique ; un tireur en vol garde la Portée ordinaire. Deux corps d'altitudes différentes ne sont pas au contact, et une
-aire ne prend que qui est à l'altitude de son centre. Limite : une créature au Trait Vol n'a pas d'état « en vol » dans le jeu,
+aire ne prend que qui est à l'altitude de son centre. Une Zone d'Effet de Sort est à l'altitude du corps en vol qui occupe sa
+case centrale, sinon au sol ; une attaque en chaîne ne rebondit qu'à l'altitude de la cible précédente ; un Sort de contact ne
+traverse pas deux altitudes. Un Sort à portée chiffrée n'a pas de catégorie de Portée : LDB 85 l.437 mesure la distance
+horizontale, sa portée ne change pas. Un corps ne barre le passage, l'arrêt et la place, et ne couvre d'un tir, qu'à son altitude :
+on marche et l'on s'arrête sous un appareil en vol. Une fumée garde l'altitude de sa pose : entre deux corps à cette altitude elle
+coupe la Ligne de Vue ; quand l'un des deux est à une autre altitude, elle ne la coupe que si celui qui est à la sienne s'y tient. Limite : une créature au Trait Vol n'a pas d'état « en vol » dans le jeu,
 elle se vise et se frappe comme au sol.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsaltitude)
@@ -172,7 +182,13 @@ elle se vise et se frappe comme au sol.
 
 ## Localisations d'un dirigeable
 
-**Source :** EER 014 l.49-58
+**Source :** EER 014 l.49-58 · DPG 28 l.23
+
+> « If a melee attack is made against a stationary vehicle, or a vehicle the attacker is on board, the defender does not roll and counts as scoring –10 SL. » — DPG 28 l.23
+
+Au corps à corps, un appareil en vol n'est à portée que de son propre bord : la phrase vaut pour chaque coup de mêlée que le jeu
+porte à un aéronef, et l'opposition à la Voile du pilote (DPG 28 l.23) n'y a aucun cas. L'esquive en vol et son charbon
+(EER 014 l.43) n'en ont pas davantage.
 
 L'Endurance modifie les Dégâts subis, les Blessures disent ce qu'il encaisse. La Localisation se lit au dé d'attaque inversé, ou à
 1d100, selon le côté d'où vient l'attaque (EER 014 l.49).
@@ -201,7 +217,12 @@ L'Endurance modifie les Dégâts subis, les Blessures disent ce qu'il encaisse. 
 - **Moteur** : vitesse −25 %, et −1 DR à tous les Tests de Voile (EER 014 l.99).
 - **Ballon** : altitude maximum −150 mètres ; au quatrième Coup Critique, il redescend jusqu'au sol (EER 014 l.103).
 
-DPG ajoute à tout Critique contre un appareil en vol une perte soudaine d'altitude (DPG 29 l.21).
+DPG ajoute à tout Critique contre un appareil en vol une perte soudaine d'altitude :
+
+> « A Critical hit against a flying vehicle results in a sudden loss of altitude — startling and nauseating the crew at best, triggering a crash with nearby terrain at worst. » — DPG 29 l.21
+
+**Lecture du jeu** (maison, révisable, #7421). La perte est celle de la tempête, 2d10 pieds (EER 014 l.29). L'altitude maximum
+baissée par un Critique du ballon ramène aussitôt l'appareil qui la dépasse ; le quatrième le pose, sans autre perte.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefscritiques-d-un-dirigeable)
 
@@ -226,6 +247,11 @@ bidons d'eau, Test de **Métier (Ingénieur) Accessible (+20)**, −2d10, un usa
 (−10)**, −1d10, trois usages (EER 014 l.79). Éteindre le ballon demande un Test d'**Athlétisme Intermédiaire (+0)** pour y grimper
 (EER 014 l.105). Un feu du pont qui se répand ajoute un État *En flammes* à la coque (EER 014 l.95).
 
+**Lecture du jeu** (maison, révisable, #7421). Un feu du ballon se répand au pont, à 1d10 États. Un feu qui devrait gagner une
+partie déjà en flammes s'attise de 1d10 (MDG 13 l.601), sauf du pont à la coque, où l'État s'ajoute (EER 014 l.95). La bataille
+finie, le feu se joue encore au même rythme tant qu'un membre du groupe est debout à bord et qu'il reste des Blessures à
+l'appareil ; puis il est éteint.
+
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsincendie-a-bord-d-un-dirigeable)
 
 ---
@@ -238,6 +264,11 @@ bidons d'eau, Test de **Métier (Ingénieur) Accessible (+20)**, −2d10, un usa
 
 Chacun à bord fait un Test de **Dextérité Intermédiaire (+0)** sous peine de tomber de 20 mètres, ou dépense un Point de Destin pour finir
 dans les branches, à 2d10 mètres du sol (EER 014 l.109). Qui se trouve sous l'épave subit d10+2 Blessures (EER 014 l.111).
+
+**Lecture du jeu** (maison, révisable, #7421). Une perte brutale d'altitude, Coup Critique ou tempête, qui amène l'appareil à
+65 pieds ou moins, les 20 mètres de la chute, l'écrase sur tout terrain ; la descente au plafond du Ballon crevé, non. Le Point
+de Destin s'offre après le Test raté. Qui finit dans les branches quitte le combat jusqu'à sa fin. L'équipage d'un appareil
+abattu se bat au sol. En voyage, le groupe perd son appareil et sa cale, et gagne à pied le lieu connu le plus proche.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefss-ecraser)
 

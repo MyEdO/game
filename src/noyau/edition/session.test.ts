@@ -1374,9 +1374,15 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
   const choix = (s: SessionDEdition, chemin: Segment[]) => choixDuChamp('entite', coque(s), chemin, cadreDeLaSession(s))?.map((c) => c.valeur);
   const engins = siegeEngines().map((e) => e.id);
 
+  it('une coque offre ses postes, et son altitude quand elle vole ou en porte une', () => {
+    const offerts = (s: SessionDEdition) => formulaireDe('entite', coque(s), cadreDeLaSession(s)).map((f) => f.key).filter((k) => k === 'postes' || k === 'altitude').sort();
+    const dirigeable = jouer(cogue, valeur(['vehicule', 'id'], 'dirigeable-petit'));
+    expect([cogue, dirigeable, jouer(dirigeable, valeur(['altitude'], 90), valeur(['vehicule', 'id'], coque(cogue).vehicule!.id))].map(offerts))
+      .toEqual([['postes'], ['altitude', 'postes'], ['altitude', 'postes']]);
+  });
+
   it('un poste s’ajoute par son engin de siège, sa pièce se choisit parmi eux, ses servants parmi les personnages de la scène sans coque ni autre poste, son coffre parmi les munitions de sa pièce, sa munition dans son coffre, qu’elle ne quitte pas', () => {
     const postes = coque(cogue).postes!;
-    expect(formulaireDe('entite', coque(cogue), cadreDeLaSession(cogue)).map((f) => f.key)).toEqual(expect.arrayContaining(['postes', 'altitude']));
     expect(choix(cogue, ['postes', postes.length])).toEqual(engins.map((id) => ({ engin: { id } })));
     const ajoute = jouer(cogue, valeur(['postes'], [...postes, { engin: { id: engins[0] } }]), valeur(['postes', postes.length, 'engin', 'id'], engins[1]));
     expect(coque(ajoute).postes?.[postes.length]).toEqual({ engin: { id: engins[1] } });

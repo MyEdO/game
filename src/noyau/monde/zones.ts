@@ -19,7 +19,7 @@ import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/
 import type { CastResult } from '../../engine/magic';
 import type { SpellData } from '../../data';
 import { chebyshev, porteeEnCases } from '../../engine/grid';
-import type { Combatant, EffectSource } from '../../engine/types';
+import type { AireDEffet, Combatant, EffectSource } from '../../engine/types';
 import type { FormuleSansTirage, GameOp, PerSL, RaisonSansObjet } from '../../engine/ops';
 import { type OpsCtx } from '../../engine/ops';
 import { slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
@@ -35,8 +35,12 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
- *  ou au départ de sa ligne, qui va `vers` un point. */
-export type PartDeZone = PiedPose & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt };
+ *  ou au départ de sa ligne, qui va `vers` un point ; une fumée y joint l'`altitude` de sa pose (`losBlockingTiles`). */
+export type PartDeZone = PoseDeZone['centre'] & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt };
+
+/** La pose d'une ZdE : sa visée, à l'altitude du corps qui la tient (LDB 85 l.437), et, quand sa forme est chiffrée, ses
+ *  cases (`casesDeLaZdE`). */
+export type PoseDeZone = { centre: PiedPose & Pick<AireDEffet, 'altitude'>; cases?: PartDeZone[] };
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
@@ -45,6 +49,8 @@ export interface BattleZone {
   id?: string;
   label: string;
   tiles: PartDeZone[];
+  /** L'altitude de sa pose, en pieds ; absente : au sol. LDB 85 l.437 */
+  altitude?: number;
   /** Rounds restants (décrément à la frontière de Round, dissipation à 0). */
   rounds: number;
   /** Zone PERMANENTE (piège/hasard authoré dans la scène) : ignore le TTL — ne se dissipe jamais. */
@@ -127,12 +133,14 @@ export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = c
 export const casesCouvrent = (tiles: readonly PartDeZone[], p: PiedPose, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean =>
   tiles.some((t) => t.forme ? dansLaForme(t, p) && memeNiveau(scene, t, p, cat) : t.x === p.x && t.y === p.y && (t.z ?? 0) === (p.z ?? 0));
 
-export const zoneCovers = (z: BattleZone, p: PiedPose, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean => casesCouvrent(z.tiles, p, scene, cat);
+/** La zone couvre-t-elle le point `p` (`casesCouvrent`), à son altitude ? LDB 85 l.437 */
+export const zoneCovers = (z: BattleZone, p: PoseDeZone['centre'], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  (z.altitude ?? 0) === (p.altitude ?? 0) && casesCouvrent(z.tiles, p, scene, cat);
 
-/** Le chemin `path` passe-t-il dans la zone : par l'un de ses points, ou par un trajet entre deux d'entre eux qui en coupe
- *  une forme ? LDB 48 l.286 */
-export const zoneTraversee = (z: BattleZone, path: readonly PiedPose[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  path.some((p) => zoneCovers(z, p, scene, cat)) || path.slice(1).some((b, i) => z.tiles.some((t) =>
+/** Le chemin `path` passe-t-il dans la zone, à son altitude : par l'un de ses points, ou par un trajet entre deux d'entre
+ *  eux qui en coupe une forme ? LDB 48 l.286 ; LDB 85 l.437 */
+export const zoneTraversee = (z: BattleZone, path: readonly PoseDeZone['centre'][], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  path.some((p) => zoneCovers(z, p, scene, cat)) || path.slice(1).some((b, i) => (z.altitude ?? 0) === (b.altitude ?? 0) && z.tiles.some((t) =>
     t.forme && cordesDeLaPart(t)(path[i], b).length > 0 && [path[i], b].some((p) => memeNiveau(scene, t, p, cat))));
 
 /** Où s'ancre une part de forme exacte posée en `p`, à l'étage `z`. */
@@ -186,9 +194,9 @@ export const voilesDe = (scene: Scene, parts: readonly PartDeZone[], cat: Catalo
   return { cordes: cordesDeLaPart(t), bas, haut: bas + METRES_PER_LEVEL };
 });
 
-/** Cases bloquant la Ligne de Vue (toutes zones opaques confondues). */
+/** Cases bloquant la Ligne de Vue (toutes zones opaques confondues), chacune à l'altitude de sa zone. LDB 85 l.437 */
 export const losBlockingTiles = (zones: BattleZone[] | undefined): PartDeZone[] =>
-  (zones ?? []).filter((z) => z.blocksLoS).flatMap((z) => z.tiles);
+  (zones ?? []).filter((z) => z.blocksLoS).flatMap(({ tiles, altitude }) => (altitude ? tiles.map((t) => ({ ...t, altitude })) : tiles));
 
 /** Disque de Chebyshev de `radiusTiles` cases (`porteeEnCases` d'un rayon en mètres). `z` propagé
  *  sur chaque case (défaut absent/0, byte-identique sans lui) — un disque posé à l'étage `z` ne
@@ -304,11 +312,11 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
 /** Cases d'un combattant `mover` BLOQUÉES par les barrières actives (`battle.zones[].barrier`) :
  *  une barrière sans `blockGroups` bloque tout le monde ; sinon seulement les Groupes correspondants
  *  (groupMatch), lus en direct par `groupesDe` ; un mover inconnu est bloqué par prudence quand un
- *  filtre existe. Injecté dans `occupied()` → respecté par TOUT déplacement. */
+ *  filtre existe, et celui qui n'est pas à l'altitude de la zone n'est pas bloqué (LDB 85 l.437). Injecté dans `occupied()` → respecté par TOUT déplacement. */
 export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): PartDeZone[] {
   const out: PartDeZone[] = [];
   for (const z of zones ?? []) {
-    if (!z.barrier) continue;
+    if (!z.barrier || (mover && (z.altitude ?? 0) !== (mover.altitude ?? 0))) continue;
     if (z.gate && (!mover || !zoneTargets(z, mover, cat))) continue;
     const filter = z.barrier.blockGroups;
     const blocks = !filter?.length || !mover || filter.some((g) => groupMatch(g, groupesDe(mover)));
@@ -371,7 +379,7 @@ export type PriseDeZone = {
 export function priseDeLaTraversee(
   z: BattleZone, mover: Combatant, path: Pt[], resolveCaster: (id: string) => Combatant | undefined, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus(),
 ): PriseDeZone | null {
-  if (mover.dead || isOutOfAction(mover, cat) || (!z.onCross?.length && !z.crossTest) || !zoneTraversee(z, path, scene, cat)) return null;
+  if (mover.dead || isOutOfAction(mover, cat) || (!z.onCross?.length && !z.crossTest) || !zoneTraversee(z, path.map((p) => ({ ...p, altitude: mover.altitude })), scene, cat)) return null;
   const sansEffet = zoneSansEffetSur(z, mover, cat);
   return {
     zone: z, cible: mover, ops: z.onCross ?? [], ...(z.casterId ? { caster: resolveCaster(z.casterId) } : {}),
@@ -386,7 +394,7 @@ export function prisesDuRound(z: BattleZone, combatants: Combatant[], scene: Sce
   if (!ops?.length) return [];
   const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
   const occupants = combatants.filter((c) =>
-    c.pos && !c.dead && !isOutOfAction(c, cat) && zoneCovers(z, c.pos, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+    c.pos && !c.dead && !isOutOfAction(c, cat) && zoneCovers(z, { ...c.pos, altitude: c.altitude }, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
   const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
   return occupants.map((cible) => ({
     zone: z, cible, caster, ops, ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, cible, zoneTalentMod, cat) }),

@@ -47654,5 +47654,91 @@
         ]
       }
     ]
+  },
+  {
+    "id": "intensite-du-feu",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Intensité du feu",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.594-601 ; EER 014 l.70-77"
+    },
+    "maison": "La bataille finie, le feu se joue encore au même rythme tant qu’un membre du groupe est debout à bord et qu’il reste des Blessures à la coque ; puis il est éteint. #7421",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "mourant",
+        "min": 1,
+        "max": 1,
+        "label": "Mourant",
+        "ops": [
+          {
+            "op": "removeCondition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "stable",
+        "min": 2,
+        "max": 4,
+        "label": "Stable",
+        "ops": []
+      },
+      {
+        "id": "intense",
+        "min": 5,
+        "max": 8,
+        "label": "Intense",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "grandissant",
+        "min": 9,
+        "max": 10,
+        "label": "Grandissant",
+        "gagne": true,
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -1,12 +1,12 @@
 /** Schéma de `tables-de-coque.json` — où un coup porte sur une coque, et ce qui vaut pour tous ses Critiques :
- *  MDG 13 l.571-584, l.656-668, l.678-688 ; MSRC 07 l.48-74 ; EER 014 l.49-62. */
+ *  MDG 13 l.571-601, l.656-668, l.678-688 ; MSRC 07 l.48-74 ; EER 014 l.49-105. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { executeesDe, refuserLesDes } from '../grammaire/mecanique';
 import { ecartsDeCouverture, enumNomme } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
-import { tablesDeChuteSchema, tirageDeCoqueSchema } from '../grammaire/localisation';
+import { feuDeCoqueSchema, tablesDeChuteSchema, tirageDeCoqueSchema } from '../grammaire/localisation';
 
 export const file = 'tables-de-coque.json';
 export const famille = 'entite';
@@ -22,6 +22,10 @@ const doc = document(
     critiqueAZero: enumNomme({ toutCoup: 'Tout coup à 0 Blessure', depassement: 'Le coup qui dépasse les Blessures restantes' }),
     /** MDG 13 l.603-637 ; DPG 28 l.23 */
     comparaisonDesTailles: z.literal(true).optional(),
+    /** DPG 28 l.23 */
+    drDuDefenseurImmobile: z.number().int().negative().optional(),
+    /** MDG 13 l.590-601 ; EER 014 l.68-105 */
+    feu: feuDeCoqueSchema.optional(),
     /** MDG 13 l.664-668 */
     shrapnelHit: executeesDe().optional(),
     /** MDG 13 l.678-688 */
@@ -32,6 +36,8 @@ const doc = document(
     parDefaut: { label: 'Localisation par défaut', hint: 'Celle qui encaisse le coup à l’équipage quand aucun marin n’est exposé, et le Critique que rien ne localise' },
     critiqueAZero: { label: 'Critique à 0 Blessure', hint: 'Le coup qui cause une Blessure critique sur une coque à bout de Blessures' },
     comparaisonDesTailles: { label: 'Comparaison des Tailles', hint: 'Au corps à corps, le Bonus d’Endurance de la coque suit le tableau de comparaison des Tailles ; elle ignore aussi les tirs de petites armes. Vide : la coque encaisse comme un personnage' },
+    drDuDefenseurImmobile: { label: 'DR du défenseur immobile', hint: 'Attaqué au corps à corps à l’arrêt, ou depuis son bord, l’appareil ne jette pas et compte ce DR. Vide : l’attaque ne rencontre aucune opposition' },
+    feu: { label: 'Feu à bord', hint: 'Ce qui ne brûle pas, où le feu se répand et ce qu’il gâte. Vide : la coque ne prend pas feu' },
     shrapnelHit: { label: 'Éclats', hint: 'Effets posés sur les occupants touchés par les éclats' },
     tablesDeChute: { label: 'Tables de hauteur de chute', hint: 'Hauteur dont tombe un membre d’équipage, par Taille de bateau et par présence à bord' },
   },

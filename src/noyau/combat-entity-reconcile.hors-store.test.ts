@@ -10,7 +10,6 @@ import { inanimateCombatant } from '../engine/inanimate';
 import { isInanimate } from '../engine/structures';
 import { vehicleCombatant } from '../engine/vehicle';
 import { poserLEtat } from '../engine/conditions';
-import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import type { Combatant } from '../engine/types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest, vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
@@ -205,7 +204,7 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
 
     it('la coque coulée au-dessus du seuil, son équipage par-dessus bord → victoire', () => {
       const coque = coqueEquipee();
-      poserLEtat(coque, ETATS_HORS_DE_COMBAT.vehicule, 1, CAT, { auteur: null });
+      poserLEtat(coque, 'naufrage', 1, CAT, { auteur: null });
       constater();
       expect(banc.getState().battle!.over).toBe('victoire');
     });

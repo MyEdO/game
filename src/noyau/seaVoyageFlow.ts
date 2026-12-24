@@ -91,7 +91,8 @@ import { buildAuthorPerilSteps, applyPerilEffectsNow } from './authorPerils';
  *  interrupteur sur-le-champ (`reprendreLeVoyage` rejoue la traversée). Exporté pour être NOMMÉ par les
  *  contrats, jamais recopié en littéral. */
 export const SEA_PERIL_INTERRUPT = 'voyage-mer';
-import { type Scene, type VictoryCondition } from './monde/scene';
+import { type Scene, type SceneEntity, type VictoryCondition } from './monde/scene';
+import { coteDeLEmpreinte, distanceAuSol } from './monde/footprint';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 import { provenanceDesNavires } from './planDeNavire';
@@ -126,7 +127,6 @@ import {
 } from '../engine/shipBuild';
 import { estUnAeronef } from '../engine/airNavigation';
 import { formatDice, type Tirage } from '../engine/dice';
-import { chebyshev } from '../engine/grid';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -1106,7 +1106,7 @@ function signalDuPortDArrivee(get: Get): SignalDuPort | undefined {
   return plan && worldMap ? placeById(worldMap, plan.toPlaceId)?.port?.signal : undefined;
 }
 
-/** Écart des coques à l'ouverture préparée de la rencontre (#212). */
+/** Écart des coques, de bord à bord, à l'ouverture préparée de la rencontre (#212). LDB 15 l.12 */
 function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<MapRoute['ambush']>): number | undefined {
   const scene = sceneDuRegistre(ambush.scene.id);
   const encounter = scene?.encounters.find((e) => e.id === ambush.encounter);
@@ -1128,7 +1128,8 @@ function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<MapRoute['
   if (!bord) return undefined;
   const hostiles = coques.filter(({ membre }) => membre.side !== 'allie');
   if (!hostiles.length) return undefined;
-  return Math.min(...hostiles.map(({ entite }) => chebyshev(bord.entite.pos, entite.pos))) * sceneMetresPerTile(scene);
+  const corps = (e: SceneEntity) => ({ pos: e.pos, footprint: coteDeLEmpreinte(e, catalogue) });
+  return Math.min(...hostiles.map(({ entite }) => distanceAuSol(scene, corps(bord.entite), corps(entite), catalogue))) * sceneMetresPerTile(scene);
 }
 
 const METRES_PAR_MILLE_MARIN = 1852;

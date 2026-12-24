@@ -1017,7 +1017,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
 });
 
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
-  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true, damnation: true, retourABord: true, poursuite: true } as const satisfies Record<RaisonDuRetrait, true>;
+  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true, damnation: true, retourABord: true, poursuite: true, perche: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
     it(`${raison} : \`sortirDeLaRencontre\` émet exactement son fait, que le journal dit`, () => {
       const c = heros();
@@ -1102,6 +1102,7 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
     ['Humeur de Manann en hausse', faitDeJauge(coque(), { id: 'humeur-de-manann', nom: 'Humeur de Manann' }, 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
     ['Salissures en hausse, une perte', faitDeJauge(coque(), 'salissures', 1, 2), 'La Sirène : Salissures +1 (niveau 2).', 'echec'],
     ['sabotage qui cesse', faitDeJauge(coque(), 'sabotage', 2, 0), 'La Sirène : sabotage des Tests d’équipage +2 DR (0).', 'reussite'],
+    ['altitude perdue', faitDeJauge(coque(), 'altitude', -12, 78), 'La Sirène : altitude −12 pieds (78).', 'echec'],
     ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membre(s) (à bord 13 sur 15).', 'echec'],
     ['mort, au rôle', faitDEquipage(coque(), 'mort', -1, 14, 15, { role: { id: 'navigateur', nom: 'Navigateur' } }), 'La Sirène : 1 membre(s) de l’équipage mort(s) (« Navigateur ») (à bord 14 sur 15).', 'echec'],
     ['désertion', faitDEquipage(coque(), 'desertion', -3, 12, 15), 'La Sirène : 3 marin(s) ne sont pas revenus à bord (à bord 12 sur 15).', 'echec'],
@@ -1388,6 +1389,8 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer' }, '— Accostage à Marienburg —'],
     ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
     ['voyage achevé par le naufrage', { flux: 'voyage', moment: 'naufrage' }, "— Le voyage fluvial s'achève dans le naufrage —"],
+    ['voyage achevé par l’écrasement (EER 014 l.109)', { flux: 'voyage', moment: 'ecrasement', lieu: lieu('Nuln') }, '— L’appareil est perdu : le groupe gagne Nuln à pied —'],
+    ['voyage achevé par l’écrasement, hors carte', { flux: 'voyage', moment: 'ecrasement', lieu: null }, '— L’appareil est perdu : le voyage s’arrête là —'],
     ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],
     ['naufrage, rescapés', { flux: 'naufrage', moment: 'cloture', rescapes: [lieu('Anna'), lieu('Berthold')], rivage: lieu('la grève') }, "Les rescapés (Anna, Berthold) s'échouent à la grève."],
     ['naufrage, nul rescapé', { flux: 'naufrage', moment: 'cloture', rescapes: [], rivage: lieu('la grève') }, 'Nul rescapé ne touche terre.'],
@@ -1607,6 +1610,8 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
       'Secousse : 50 (40 + 10), le plafond se fissure. Le lieu est désormais Fragile.'],
     ['lieu risqué, sans suite (LSS 38 l.106-118)', { nature: 'integrite', risque: fixtureText('Secousse'), jet: 40, score: 0, issue: 'aucune', palier: fixtureText('Solide') }, { category: 'regles', id: 'souterrain' },
       'Secousse : 40 (40 + 0), le plafond tient.'],
+    ['dans les branches, au combat (EER 014 l.109)', { nature: 'perche', nom: fixtureText('Anna'), hauteur: 7, redescend: false }, { category: 'etats', id: 'ecrase' }, 'Anna est dans les branches, à 7 mètres du sol, sans une blessure, jusqu’à la fin du combat.'],
+    ['dans les branches, en route (EER 014 l.109)', { nature: 'perche', nom: fixtureText('Anna'), hauteur: 7, redescend: true }, { category: 'etats', id: 'ecrase' }, 'Anna finit dans les branches, à 7 mètres du sol, sans une blessure, puis redescend.'],
     ['ensevelis dégagés (LSS 38 l.104)', { nature: 'degagement', dr: 11, cible: 10, reussi: true }, { category: 'regles', id: 'souterrain' }, 'Les ensevelis se dégagent (DR 11 sur 10).'],
     ['Problème de véhicule (EDOC 07 l.259-264)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'problemesVehicule', id: 'accident' },
       `Problème de véhicule (Coche) : ${refLabel('problemesVehicule', { id: 'accident' })}.`],

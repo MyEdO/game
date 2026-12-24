@@ -2739,6 +2739,32 @@
     "nonCumulable": true
   },
   {
+    "id": "ecrase",
+    "type": "etats",
+    "label": "Écrasé",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.109"
+    },
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "014",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "s-ecraser",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "eba3a2fffd2c1752"
+        }
+      ]
+    },
+    "marqueCouleur": "#6a4a3a",
+    "nonCumulable": true
+  },
+  {
     "id": "vehicule-hors-d-usage",
     "type": "etats",
     "label": "Véhicule hors d'usage",

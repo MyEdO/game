@@ -17,9 +17,10 @@ import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
 import { coupsRestants, crewedTeamIndice, indiceDeRepetition, type QualityCarrier } from '../../engine/qualities/dispatch';
 import { warMachineCrewRequired } from '../../engine/warMachineCrew';
-import { auContact, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
+import { auContact, EN_DECA_M, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
 import { espaceDeLaScene } from './espaceDeLaScene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
+import { distanceEntre } from '../../engine/grid';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, DELTA_DIR8, type Dir8 } from '../../geometry/dir8';
 import { dansLaZoneJouable, isWalkable, tileAt, type Scene } from './scene';
 import { pointDeCase, tileKey } from './path';
@@ -65,7 +66,8 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
 
 /** La formation des combattants `ids` de `combatants` portée d'un bloc par une application de cases, ou `null` si une
  *  arrivée est interdite : hors de la zone jouable de `scene`, sur une case absente ou tenue par un autre ; au déplacement
- *  libre, là où son corps ne tient pas à l'écart des autres (`MarcheDansLEspace.tient`). Chacun
+ *  libre, là où son corps ne tient pas à l'écart des autres (`MarcheDansLEspace.tient`). En vol, elle survole terrain, bâti
+ *  et corps d'une autre altitude (LDB 85 l.437). Chacun
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
@@ -77,12 +79,14 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
   const mobiles = [...new Set(corps)]
     .filter((c): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !!c?.pos);
   const parId = new Set(mobiles.map((m) => m.id));
-  const prises = casesTenues(combatants, (c) => !parId.has(c.id));
-  const autres = scene?.deplacement === 'libre' ? corpsEnPlace(scene, combatants, (c) => !parId.has(c.id), catalogueDuProcessus()) : [];
+  const altitude = mobiles[0]?.altitude ?? 0;
+  const autre = (c: Combatant) => !parId.has(c.id);
+  const prises = casesTenues(combatants, altitude, autre);
+  const autres = scene?.deplacement === 'libre' ? corpsEnPlace(scene, combatants, altitude, autre, catalogueDuProcessus()) : [];
   const caseValide = (x: number, y: number, z: number) => {
     if (prises.has(tileKey(x, y, z))) return false;
     if (!scene) return true;
-    return dansLaZoneJouable(scene, x, y) && !estAbsent(tileAt(scene, x, y, z));
+    return dansLaZoneJouable(scene, x, y) && (altitude > 0 || !estAbsent(tileAt(scene, x, y, z)));
   };
   return (carte) => {
     if (mobiles.some((mobile) => porteParLaScene(mobile))) return null; // `placeCombatant` ne les déplace pas
@@ -94,8 +98,14 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
       const monture = mobile.mountId ? mobiles.find((m) => m.id === mobile.mountId) : undefined;
       return { mobile, depart: { ...mobile.pos }, arrivee: arriveeDe(monture ?? mobile) };
     });
+    const tientLibre = (libre: Scene, mobile: Combatant, arrivee: Pt) => {
+      const mpt = sceneMetresPerTile(libre), rayonM = rayonDuCorps(mobile, mpt);
+      return altitude > 0
+        ? dansLaZoneJouable(libre, arrivee.x, arrivee.y) && autres.every(({ p, rayonM: r }) => distanceEntre(echelleDe(libre), arrivee, p) * mpt >= rayonM + r - EN_DECA_M)
+        : espaceDeLaScene(libre).pour(rayonM).tient(arrivee, autres);
+    };
     return translation.every(({ mobile, arrivee }) => scene?.deplacement === 'libre'
-      ? espaceDeLaScene(scene).pour(rayonDuCorps(mobile, sceneMetresPerTile(scene))).tient(arrivee, autres)
+      ? tientLibre(scene, mobile, arrivee)
       : footprintTiles(arrivee, footprintN(mobile)).every(({ x, y }) => caseValide(x, y, arrivee.z ?? 0)),
     ) ? translation : null;
   };
@@ -229,14 +239,14 @@ export function posteCrewSplit(poste: ShipPoste, combatants: Combatant[], cat: C
 }
 
 /**
- * Une pièce MONTÉE (`weapon.mountSide`) porte-t-elle sur `targetPos` ? `heading` = cap du support (coque), `supportPos`
- * = sa position. Aucune contrainte d'arc (→ true) si l'arme n'est PAS montée, ou si le cap/la position du support
- * ne sont pas résolus (pièce au sol sans support, setup partiel…). Réutilise `inFireArc` (déjà général). PUR.
+ * Une pièce MONTÉE (`weapon.mountSide`) porte-t-elle sur sa cible ? `heading` = cap du support (coque), `vers` = la
+ * direction du support à la cible (`directionDesCorps`). Aucune contrainte d'arc (→ true) si l'arme n'est PAS montée, ou si
+ * l'un des deux n'est pas résolu (pièce au sol sans support, setup partiel…). Réutilise `inFireArc` (déjà général). PUR.
  */
-export function mountedWeaponBears(weapon: { mountSide?: FireArc }, heading: Dir8 | undefined, supportPos: Pt | undefined, targetPos: Pt): boolean {
+export function mountedWeaponBears(weapon: { mountSide?: FireArc }, heading: Dir8 | undefined, vers: Pt | undefined): boolean {
   if (!weapon.mountSide) return true;
-  if (!heading || !supportPos) return true;
-  return inFireArc(weapon.mountSide, heading, supportPos, targetPos);
+  if (!heading || !vers) return true;
+  return inFireArc(weapon.mountSide, heading, vers);
 }
 
 /** Cap-MONDE (Dir8) vers lequel pointe un `FireArc` relatif au cap `heading` de la coque. PUR. */

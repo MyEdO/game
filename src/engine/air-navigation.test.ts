@@ -34,6 +34,7 @@ const AIR = {
   louvoyage: { difficulty: 'accessible' as const, source }, decollageEtAtterrissage: { difficulty: 'accessible' as const, source },
   tenirLAir: { difficulty: 'complexe' as const, source }, guet: { difficulty: 'intermediaire' as const, source },
   altitudeDeCroisiere: 100, tempete: { altitudePerdue: { dice: { n: 2, sides: 10 } }, facteurDeCarburant: 2, source, maison: 'test' },
+  ecrasement: { altitudeAuPlus: 30, difficulty: 'accessible' as const, chute: 9, branches: { dice: { n: 1, sides: 6 } }, sousLEpave: { dice: { n: 1, sides: 4 } }, source, maison: 'Écrasement du témoin' },
   surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [1, 2, 3, 4, 5].map(palier), source },
   rate: { heuresParDR: 1, heuresAuMoins: 1, degatsDeCoque: { dice: de }, source, maison: 'Raté du témoin' },
   heuresParPilote: { heures: 12, maison: 'Quart du témoin' },
@@ -201,12 +202,12 @@ describe('le pilote', () => {
     expect([drs(pilote(VOILE_D_AERONEF), ZEPPELIN, 125), drs(pilote(VOILE_D_AERONEF, FORGE), ZEPPELIN, 125)]).toEqual([[-2, -2], [-2]]);
   });
 
-  it('perd le DR des Critiques du moteur à son Test de Voile, et de lui seul (EER 014 l.99)', () => {
+  it('perd le DR de chaque Critique du moteur à son Test de Voile, une ligne chacun à sa fiche, et de lui seul (EER 014 l.99)', () => {
     const livre = catalogueDuProcessus();
     const moteur = critiqueLu('dirigeable', 'moteur', null).critique.rangee.id;
     const lignes = (critEntriesSuffered: string[], competence: string) =>
-      lignesDeDRDuPilote(pilote(VOILE_D_AERONEF, { id: 'savoir', spec: 'ingenierie' }), { creatureId: 'dirigeable-moyen', critEntriesSuffered }, competence, cargoOverload(0, 120, 'air', livre), livre).map((l) => l.dr);
-    expect([lignes([], 'voile'), lignes([moteur], 'voile'), lignes([moteur, moteur], 'voile'), lignes([moteur], 'ramer')]).toEqual([[], [-1], [-2], []]);
+      lignesDeDRDuPilote(pilote(VOILE_D_AERONEF, { id: 'savoir', spec: 'ingenierie' }), { creatureId: 'dirigeable-moyen', critEntriesSuffered }, competence, cargoOverload(0, 120, 'air', livre), livre).map((l) => [l.dr, l.ref?.id]);
+    expect([lignes([], 'voile'), lignes([moteur], 'voile'), lignes([moteur, moteur], 'voile'), lignes([moteur], 'ramer')]).toEqual([[], [[-1, moteur]], [[-1, moteur], [-1, moteur]], []]);
   });
 
   it('raté, il perd une heure par DR d’échec, une au moins, et la coque souffre à l’Échec stupéfiant (DPG 29 l.21)', () => {

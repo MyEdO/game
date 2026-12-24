@@ -26,7 +26,7 @@ export function* sourcesEnVue(
   battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean = () => true,
   cat: Catalogue = catalogueDuProcessus(),
 ): Generator<Combatant, void, undefined> {
-  const depuis = porteur.pos;
+  const depuis = porteur.pos && { ...porteur.pos, altitude: porteur.altitude };
   if (!depuis) return;
   const voit = makeLosMemo(scene, smokeOf(battle), cat).clear;
   for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;

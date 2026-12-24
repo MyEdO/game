@@ -28,6 +28,7 @@ import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNav
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
+import { estUnAeronef } from '../engine/airNavigation';
 import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, jetDuRole, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
@@ -60,7 +61,7 @@ import type { CrewRoleRoll } from './pendings';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
 import { evDuGeste, journaliser } from './combatLog';
-import { footprintTiles, footprintN, porteParLaScene } from './monde/footprint';
+import { footprintN, footprintsOverlap, porteParLaScene } from './monde/footprint';
 import { applyShipCollision } from './monde/shipCollision';
 import {
   CAPS_DES_PONTS,
@@ -382,6 +383,10 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       const dir = capEnCombat(etat, shipId);
       const hull = inBattleId(battle, shipId);
       if (!battle || !hull?.pos || !dir) return 0;
+      if (estUnAeronef(hull.creatureId, cat) && !hull.altitude) {
+        refuserGeste(get, set, { motif: 'auSol', qui: nomDe(hull) });
+        return 0;
+      }
       const d = DIR8_DELTA[dir];
       let moved = 0;
       let victim: Combatant | undefined;
@@ -411,10 +416,10 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
           return 0;
         }
         // Autres NAVIRES percutables (≠ self, pos connue) : une tuile occupée par un navire arrête l'avance ADJACENT
-        // (pas de chevauchement) et déclenche la collision (MDG 13 l.423-465).
-        const otherHulls = battle.combatants.filter((c) => c.id !== shipId && estNavire(c, cat) && c.pos);
-        const hullAt = (x: number, y: number) => otherHulls.find((c) => footprintTiles(c.pos!, footprintN(c)).some((t) => t.x === x && t.y === y));
-        // Avance PAS-À-PAS le long du cap (coque 1×1) : on s'arrête au dernier pas libre — sortie de la zone jouable OU coque devant.
+        // (pas de chevauchement) et déclenche la collision (MDG 13 l.423-465), à la même altitude (LDB 85 l.437).
+        const otherHulls = battle.combatants.filter((c) => c.id !== shipId && estNavire(c, cat) && c.pos && (c.altitude ?? 0) === (hull.altitude ?? 0));
+        const hullAt = (x: number, y: number) => otherHulls.find((c) => footprintsOverlap({ x, y }, footprintN(hull, cat), c.pos!, footprintN(c, cat)));
+        // Avance PAS-À-PAS le long du cap : on s'arrête au dernier pas libre — sortie de la zone jouable OU coque devant.
         for (let step = 1; step <= Math.max(0, cases); step++) {
           const nx = hull.pos.x + d.gx * step, ny = hull.pos.y + d.gy * step;
           if (scene && !dansLaZoneJouable(scene, nx, ny)) break;

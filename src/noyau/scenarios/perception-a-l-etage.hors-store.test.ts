@@ -33,14 +33,14 @@ describe('#5864 — l’IA perçoit un héros posé à l’étage', () => {
   it('sur le tablier, l’ennemi perçoit et vise le héros à sa case d’étage, dont le plancher cache le sol dessous', () => {
     const { H, E } = duelAuPont({ x: 10, y: 7, z: 1 }, { x: 5, y: 7, z: 1 });
     const input = buildAiInput(E, banc.getState);
-    expect([input.perceived?.has('10,7,1'), input.perceived?.has('10,7,0')], 'la case du héros en vue, le sol dessous caché').toEqual([true, false]);
+    expect([input.perceived?.().has('10,7,1'), input.perceived?.().has('10,7,0')], 'la case du héros en vue, le sol dessous caché').toEqual([true, false]);
     expect(chooseEnemyAction(input)).toMatchObject({ kind: 'tir', targetId: H.id });
   });
 
   it('sous le tablier, l’ennemi ne perçoit pas le héros posé dessus', () => {
     const { H, E } = duelAuPont({ x: 9, y: 7, z: 1 }, { x: 7, y: 7, z: 0 });
     const input = buildAiInput(E, banc.getState);
-    expect(input.perceived?.has('9,7,0'), 'la case du sol sous le héros est en vue').toBe(true);
+    expect(input.perceived?.().has('9,7,0'), 'la case du sol sous le héros est en vue').toBe(true);
     setAiTrace(true);
     try {
       chooseEnemyAction(input);

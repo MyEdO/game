@@ -59,7 +59,7 @@ import {
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
-import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
+import { advantageModLine, type AttackResult, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
 import {
   drDesEffets,
 } from './conditions';
@@ -1359,7 +1359,7 @@ export function soutenuPartners(c: Combatant, candidates: readonly Combatant[], 
   return candidates.filter((o) => o.id !== c.id && counterspellDomainOf(o, cat) === dom && !effectivelyHostile(c, o));
 }
 
-export interface MissileResult extends CastResult {
+export interface MissileResult extends CastResult, Pick<AttackResult, 'emplacement'> {
   hit: boolean;
   location?: HitLocation;
   damage?: number; // dégâts bruts (avant mitigation)

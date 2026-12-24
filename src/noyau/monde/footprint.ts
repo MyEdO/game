@@ -217,6 +217,21 @@ export const estCoqueTerrestrePosee = (scene: Pick<Scene, 'metresPerTile' | 'dim
 /** Un corps posé : son ancre (coin NO) et ce dont `footprintN` tire son côté, lus sur le MÊME objet. */
 export interface Corps { pos: PiedPose; size?: SizeCategory; footprint?: number }
 
+/** La direction du corps `de` vers le corps `vers`, en vecteur : sur une grille, le signe de leur écart d'empreinte par axe,
+ *  celui de leurs `pos` quand elles se chevauchent ; sur une échelle continue, le vecteur de centre à centre. Le sud quand
+ *  leurs `pos` se confondent. LDB 14 l.62 ; EER 014 l.49 */
+export function directionDesCorps(scene: Parameters<typeof echelleDe>[0], de: Corps, vers: Corps, cat: Catalogue = catalogueDuProcessus()): Pt {
+  const x = vers.pos.x - de.pos.x, y = vers.pos.y - de.pos.y;
+  if (!x && !y) return { x: 0, y: 1 };
+  if (estContinue(echelleDe(scene))) return { x, y };
+  const n = footprintN(de, cat), m = footprintN(vers, cat);
+  const chevauche = footprintsOverlap(de.pos, n, vers.pos, m);
+  return {
+    x: chevauche || gapAxis(de.pos.x, n, vers.pos.x, m) ? Math.sign(x) : 0,
+    y: chevauche || gapAxis(de.pos.y, n, vers.pos.y, m) ? Math.sign(y) : 0,
+  };
+}
+
 /** Les points du plan que tient le corps `c` ancré en `pos` : les cases de son empreinte, son centre au déplacement libre. */
 export const pointsDuCorps = (scene: Scene | null, c: Pick<Combatant, 'size' | 'footprint'>, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt[] =>
   scene?.deplacement === 'libre' ? [pos] : footprintTiles(pos, footprintN(c, cat)).map((p) => ({ x: p.x, y: p.y, z: pos.z }));

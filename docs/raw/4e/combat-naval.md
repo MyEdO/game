@@ -416,6 +416,8 @@ d'un personnage (`LDB 18 l.53`) ; ni MDG ni MSRC ne disent quel lancer elle pren
 **État du code.** `applyHullCritical` résout la localisation en combat. En voyage, `applyVesselCritical`
 reçoit celle de l’événement. Les deux appellent la résolution de rangée qui pose les États de coque,
 les Éclats et les coups à l’équipage. Le cumul d’inondation et l’écopage hors combat relèvent de #1595.
+✅ **Intensité du feu.** À chaque fin de Round, un d10 par Localisation en feu (`MDG 13 l.594-601`, `src/noyau/incendieDeCoque.ts`),
+et 1d10 Enc de cargaison perdus par État de la Cargaison (`MDG 13 l.592`), sauf ce qui résiste au feu : le métal et le sel (maison).
 ✅ (R1) **« tout coup à B=0 = Critique »**. `resolveVolley` critique sur `wounds.current ≤ 0`.
 ✅ bordée : Critique (double 1d100 OU B=0) **gaté par le succès** du Test d'équipage (`crewTestSuccess`).
 

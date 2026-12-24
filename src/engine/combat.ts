@@ -9,6 +9,7 @@
 import { elanDe, type UniteDElan } from './elan';
 import { d100, RNG } from './dice';
 import { t } from '../i18n';
+import { avecSigne } from '../lib/avecSigne';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -58,8 +59,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import type { z } from 'zod';
-import { tableDeLaCoque } from './shipBuild';
-import { findTableEntry } from './tables';
+import { localisationDeLaCoque, tableDeLaCoque } from './shipBuild';
 import {
   Combatant,
   HitLocation,
@@ -1067,6 +1067,8 @@ export function attackModifiers(
     verser(out, ...incomingAttackLines(target, 'melee', { attaquant: attacker, flankRear: opts.flankRear, deja: opts.env }, cat));
     // Option « Longueur d'Arme » (LDB 62 l.172).
     verser(out, weaponReachPenalty(weapon, target.weapons?.find((w) => w.type === 'melee'), cat));
+    const immobile = defenseurImmobile(target, cat);
+    if (immobile) out.modsDR.push({ label: t('ecran.jet.defenseurImmobile', { dr: avecSigne(immobile.dr) }), dr: -immobile.dr, famille: 'circonstance', ref: { category: 'tablesDeCoque', id: immobile.table } }); // DPG 28 l.23
   }
   // Le plus petit, mêlée ET tir (LDB 85 l.366). Une Nuée ignore TOUTES les règles de Taille (l.253).
   if (target && !attacker.swarm && !target.swarm && sizeGap(attacker.size, target.size, cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
@@ -1659,6 +1661,12 @@ function attackTestDR(attacker: Combatant, defender: Combatant, weapon: Weapon, 
   return atk.sl + craftTestDRAdjust(weapon, atk.success, cat) + attackDRAdjust(weapon, atk.success, cat) + psychDRAdjust(attacker, defender, cat);
 }
 
+/** Le DR que compte sans jeter un véhicule attaqué au corps à corps, et sa table (`tables-de-coque.json › drDuDefenseurImmobile`). DPG 28 l.23 */
+function defenseurImmobile(defender: Combatant, cat: Catalogue): { dr: number; table: string } | undefined {
+  const table = isVehicle(defender) ? tableDeLaCoque(defender, cat) : undefined;
+  return table?.drDuDefenseurImmobile === undefined ? undefined : { dr: table.drDuDefenseurImmobile, table: table.id };
+}
+
 /** Issue d'un jet d'attaque NON opposé dont le breakdown est composé : SOURCE UNIQUE de la résolution
  *  passive (`resolveMeleePassive`, `resolveRanged`) et de sa re-dérivation (`rederivePassiveAttack`). */
 function passiveOutcome(
@@ -1675,8 +1683,9 @@ function passiveOutcome(
 ): AttackResult {
   const cat = catalogueDu(derivation);
   const dr = attackTestDR(attacker, defender, weapon, atkBd, cat);
-  // LDB 13 l.125 ; LDB 15 l.63 ; arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
-  if (!atkBd.success) return {
+  // DPG 28 l.23 ; LDB 13 l.125 ; LDB 15 l.63 ; arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
+  const oppose = kind === 'melee' && defenseurImmobile(defender, cat) !== undefined;
+  if (oppose ? dr <= 0 : !atkBd.success) return {
     hit: false,
     attackerRoll: atk.roll,
     attackerDetail: atkBd,
@@ -2271,10 +2280,7 @@ function applyHit(
   // Un OBJET INANIMÉ (structure/véhicule/affût) n'a PAS de Tableau de Localisation → aucune localisation
   // (l'affichage omet alors le membre, et le résolveur de Blessures l'ignore déjà : armure 0 partout).
   const loc = isInanimate(defender) ? undefined : (forcedLoc ?? hitLocationByShape(reverseRoll(atkBd.roll), defender.bodyShape, cat));
-  const tirage = isVehicle(defender) ? tableDeLaCoque(defender, cat)?.tirage : undefined;
-  // EDOC 07 l.334 ; EER 014 l.49-58.
-  const emplacement = derivation.emplacement
-    ?? (tirage?.selon === 'cote' ? findTableEntry(tirage.entries, reverseRoll(atkBd.roll))[derivation.cote ?? 'cote'].id : undefined);
+  const emplacement = derivation.emplacement ?? localisationDeLaCoque(defender, atkBd.roll, derivation.cote, cat);
   // Coup Critique (LDB 13 l.183 ; LDB 62 l.248). Le compte des Blessures critiques, dépassement compris,
   // vit dans `critiquesDuCoup` (#1595 c.6220635824).
   const empale = atkBd.success && testDArmeOuDeCorpsACorps(atkBd) && qualityCritTriggered(weapon, atkBd.roll, cat);

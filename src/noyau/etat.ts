@@ -32,6 +32,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { MoveSnapshot } from './monde/combatGeometry';
 import type {
   BattleZone,
+  PoseDeZone,
   PartDeZone,
   Teleportation,
 } from './monde/zones';
@@ -124,7 +125,7 @@ export type GesteDeSuite =
   | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
   | { kind: 'poursuivre' }
   | { kind: 'sort'; spellId: string; cibleId: string; supportUid?: string }
-  | { kind: 'zone'; spellId: string; centre: Pt; supportUid?: string }
+  | { kind: 'zone'; spellId: string; centre: PoseDeZone['centre']; supportUid?: string }
   | { kind: 'deplacer'; vers: Pt; thenTargetId: string; allure: Exclude<AllureDeLIA, 'charge'>; mouvementAvant: number };
 
 /** L'allure que la décision de l'IA porte à son approche (`aiApproachPlan`) : la Marche ou la Course, jouées par le

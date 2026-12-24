@@ -53,6 +53,8 @@ import { isInanimate, isStructure, structureImmune } from '../engine/structures'
 import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import {
+  corpsDe,
+  directionDesCorps,
   distanceDeContact,
   footprintN,
   occupiesTile,
@@ -288,7 +290,7 @@ function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
 export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { reason: 'arc' | 'range'; refus: RaisonDuRefus } | null {
   const s = get();
   const cat = catalogueDu(s);
-  const side = targetArc(capEnCombat(s, ship.id) ?? 'N', ship.pos!, target.pos!);
+  const side = targetArc(capEnCombat(s, ship.id) ?? 'N', directionDesCorps(s.scene, corpsDe(ship)!, corpsDe(target)!, cat));
   const postes = bearingPostes(ship, side); // sur ce bord ET chargées (pas en cours de recharge, ch.12)
   if (!postes.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
   // PORTÉE : les BANDES du socle (`rangeBandId`, rangées de `portee-d-une-arme`, LDB 62 l.198-206).
@@ -308,7 +310,7 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
   if (campOf(target) === campOf(active) || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
   const block = batteryBlock(get, active, target);
   if (block) return { kind: 'invalid', reason: block.reason };
-  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', active.pos!, target.pos!);
+  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', directionDesCorps(get().scene, corpsDe(active)!, corpsDe(target)!, catalogueDu(get())));
   return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
 }
 

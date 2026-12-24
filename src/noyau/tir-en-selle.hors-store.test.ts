@@ -78,6 +78,16 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
     expect(resolveAttack(banc.getState, cavalier, cible('S'), arme)).toBeNull();
   });
 
+  it('la monture de deux cases a sa cible derrière elle sur ses deux colonnes', () => {
+    selle('heros', pistolet('main'));
+    epuiser();
+    const blocages = [0, 1, 2].map((dx) => {
+      cible('S').pos = { x: CENTRE.x + dx, y: CENTRE.y + 5 };
+      return previewAttack(banc.getState, cavalier, cible('S')).blocked;
+    });
+    expect(blocages).toEqual(['horsDuTirEnSelle', 'horsDuTirEnSelle', null]);
+  });
+
   it('les côtés suivent le cap de la monture', () => {
     selle('heros', arc, 'E');
     epuiser();

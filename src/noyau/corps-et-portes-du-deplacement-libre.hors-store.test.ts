@@ -158,7 +158,7 @@ describe('une porte de la ville s’actionne au contact', () => {
     const decision = (ici: Pt, la: Pt) => {
       const moi = pose(ici, { ...arme, id: 'moi', kind: 'ennemi' }), lui = pose(la, { ...arme, id: 'lui', kind: 'heros' });
       const p = auMonde('battle', ici, rue, [lui]), battle = { ...p.g().battle!, combatants: [moi, lui], order: ['moi', 'lui'], movementUsed: 0, reachable: new Map() };
-      return chooseEnemyAction({ enemy: moi, heroes: [lui], scene: rue, env: moveEnv(rue, battle, moi, cat), movement: 4, spells: [], manoeuvresSurSoiOffertes: [], perceived: new Set(), catalogue: cat });
+      return chooseEnemyAction({ enemy: moi, heroes: [lui], scene: rue, env: moveEnv(rue, battle, moi, cat), movement: 4, spells: [], manoeuvresSurSoiOffertes: [], perceived: () => new Set(), catalogue: cat });
     };
     for (const [ici, la] of [[auMur(0, -0.7), RUE], [auMur(-0.7, -0.8), RUE], [auMur(0.7, -0.8), RUE], [RUE, CHAMBRE]] as const) {
       const pas = decision(ici, la);

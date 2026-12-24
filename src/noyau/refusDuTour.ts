@@ -153,7 +153,7 @@ export function refusMouvementEntame(battle: Pick<BattleState, 'movementUsed'>):
 
 /** Le Mouvement du Tour n'est pas à donner tout entier : aucun à dépenser, ou déjà entamé. */
 export function refusSansMouvementIntact(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  return refusSansMouvement(scene, battle, c, cat) ?? refusMouvementEntame(battle);
+  return (isVehicle(c) ? null : refusSansMouvement(scene, battle, c, cat)) ?? refusMouvementEntame(battle);
 }
 
 /** Un statut ne laisse que ramper (`gating.movement: 'crawl'`, LDB 16 l.35). */

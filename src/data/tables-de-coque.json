@@ -6,7 +6,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.571-584, l.656-668, l.678-688"
+      "note": "MDG 13 l.571-601, l.656-668, l.678-688"
     },
     "tirage": {
       "selon": "propulsion",
@@ -157,7 +157,29 @@
           }
         ]
       }
-    ]
+    ],
+    "feu": {
+      "ignifuges": [
+        {
+          "id": "equipage"
+        }
+      ],
+      "foyers": [
+        {
+          "localisation": {
+            "id": "cargaison"
+          },
+          "gate": {
+            "parPion": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        }
+      ]
+    }
   },
   {
     "id": "navire-fluvial",
@@ -168,7 +190,7 @@
       "page": 29,
       "note": "MSRC 07 l.48-74"
     },
-    "maison": "MSRC 07 l.70 laisse au MJ le choix entre la coque et la superstructure quand aucun membre d'équipage n'est exposé ; il n'y a pas de MJ (CLAUDE.md règle 7) → arbitrage FIXE et éditable : la coque, comme le fait le RAW maritime (MDG 13 l.584). #1657",
+    "maison": "MSRC 07 l.70 laisse au MJ le choix entre la coque et la superstructure quand aucun membre d'équipage n'est exposé ; il n'y a pas de MJ (CLAUDE.md règle 7) → arbitrage FIXE et éditable : la coque, comme le fait le RAW maritime (MDG 13 l.584). #1657 MSRC 07 ne dit rien du feu : il se joue comme en mer (MDG 13 l.586-601), sans rien gâter, la cale n’étant pas une localisation de cette table. #7421",
     "tirage": {
       "selon": "propulsion",
       "entries": [
@@ -243,7 +265,14 @@
       "id": "coque"
     },
     "critiqueAZero": "toutCoup",
-    "comparaisonDesTailles": true
+    "comparaisonDesTailles": true,
+    "feu": {
+      "ignifuges": [
+        {
+          "id": "equipage"
+        }
+      ]
+    }
   },
   {
     "id": "vehicule-a-quatre-roues",
@@ -286,9 +315,9 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 38,
-      "note": "EER 014 l.49-62"
+      "note": "EER 014 l.49-62, l.68-77, l.95, l.99, l.105 ; DPG 28 l.23"
     },
-    "maison": "EER 014 l.49 tire la Localisation selon le côté de l'attaque, sans dire laquelle lire quand rien ne vient d'un côté connu : la colonne Côté. Un Critique que rien ne localise porte sur la coque, comme en mer (MDG 13 l.584). #7421",
+    "maison": "EER 014 l.49 tire la Localisation selon le côté de l'attaque, sans dire laquelle lire quand rien ne vient d'un côté connu : la colonne Côté. Un Critique que rien ne localise porte sur la coque, comme en mer (MDG 13 l.584). EER 014 l.105 ne dit pas où se répand un feu du ballon : au pont, à 1d10 États, comme un feu de la coque. Une partie qui brûle déjà ne prend pas un second feu : le premier s’attise (MDG 13 l.601). #7421",
     "tirage": {
       "selon": "cote",
       "entries": [
@@ -349,7 +378,56 @@
     "parDefaut": {
       "id": "coque"
     },
-    "critiqueAZero": "toutCoup"
+    "critiqueAZero": "toutCoup",
+    "drDuDefenseurImmobile": -10,
+    "feu": {
+      "ignifuges": [
+        {
+          "id": "moteur"
+        }
+      ],
+      "foyers": [
+        {
+          "localisation": {
+            "id": "coque"
+          },
+          "gagne": {
+            "localisation": {
+              "id": "pont"
+            }
+          },
+          "gate": {
+            "parPion": 1,
+            "bien": {
+              "id": "charbon"
+            }
+          }
+        },
+        {
+          "localisation": {
+            "id": "pont"
+          },
+          "auDe": -1,
+          "gagne": {
+            "localisation": {
+              "id": "coque"
+            },
+            "pions": 1
+          }
+        },
+        {
+          "localisation": {
+            "id": "ballon"
+          },
+          "auDe": -1,
+          "gagne": {
+            "localisation": {
+              "id": "pont"
+            }
+          }
+        }
+      ]
+    }
   },
   {
     "id": "gyrocoptere",
@@ -358,7 +436,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 38,
-      "note": "EER 014 l.49-62"
+      "note": "EER 014 l.49-62, l.68-77, l.95, l.99 ; DPG 28 l.23"
     },
     "maison": "DPG 28 l.27 renvoie à EER 014 pour les véhicules aériens, qui n'imprime que la table du dirigeable : un appareil sans enveloppe la lit, le Ballon y devenant la Coque. Sans côté connu, la colonne Côté ; un Critique que rien ne localise porte sur la coque (MDG 13 l.584). #7421",
     "tirage": {
@@ -421,6 +499,44 @@
     "parDefaut": {
       "id": "coque"
     },
-    "critiqueAZero": "toutCoup"
+    "critiqueAZero": "toutCoup",
+    "drDuDefenseurImmobile": -10,
+    "feu": {
+      "ignifuges": [
+        {
+          "id": "moteur"
+        }
+      ],
+      "foyers": [
+        {
+          "localisation": {
+            "id": "coque"
+          },
+          "gagne": {
+            "localisation": {
+              "id": "pont"
+            }
+          },
+          "gate": {
+            "parPion": 1,
+            "bien": {
+              "id": "charbon"
+            }
+          }
+        },
+        {
+          "localisation": {
+            "id": "pont"
+          },
+          "auDe": -1,
+          "gagne": {
+            "localisation": {
+              "id": "coque"
+            },
+            "pions": 1
+          }
+        }
+      ]
+    }
   }
 ]

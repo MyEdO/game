@@ -288,5 +288,5 @@ export function spawnFacing(pos: { x: number; y: number }, zone: RectDeCases): D
   const dx = zone.x + (zone.w - 1) / 2 - pos.x;
   const dy = zone.y + (zone.h - 1) / 2 - pos.y;
   if (dx === 0 && dy === 0) return 'S';
-  return secteurDe(dx, dy);
+  return secteurDe({ x: dx, y: dy });
 }

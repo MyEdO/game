@@ -21,6 +21,7 @@ import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/sche
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { arena } from './mapSpec';
 import { avecRencontres } from './monde/encounterAuthoring';
+import { poserLAltitude } from './monde/shipPostes';
 import { garanti } from '../lib/garanti';
 import { redigerLEntree } from '../hote/journal';
 
@@ -82,7 +83,7 @@ function frondeur(idNeuf: FabriqueDId): Combatant {
 /** Le combat où `role` (le soldat au contact, le chasseur à trois cases) tient le tour face à `vehicule` et à ses deux
  *  occupants, que le même siège mène en MJ : chaque dé de la coque s'ouvre. `depuis` : sa case ; `aZero` : la coque n'a
  *  plus de Blessures. */
-function face(vehicule: string, role: typeof SOLDAT | typeof CHASSEUR, cat = CAT, { depuis = { x: role === SOLDAT ? 7 : 4, y: 6 }, aZero = false } = {}): void {
+function face(vehicule: string, role: typeof SOLDAT | typeof CHASSEUR, cat = CAT, { depuis = { x: role === SOLDAT ? 7 : 4, y: 6 }, aZero = false, altitude = 0 } = {}): void {
   const entreesDuJeu: EntreesDeLaPartie = { graine: 7, catalogue: cat, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
   const brigand = (y: number) => ({ creature: { id: 'humain' }, pos: { x: 15, y }, label: `Occupant ${y}` });
   const scene = avecRencontres(arena({ id: 'cour', label: 'Cour', w: 20, h: 14, heroStart: { x: 3, y: 6 } }), [
@@ -98,6 +99,7 @@ function face(vehicule: string, role: typeof SOLDAT | typeof CHASSEUR, cat = CAT
   const heros = battle.combatants.find((c) => c.kind === 'heros')!;
   heros.pos = depuis;
   if (aZero) battle.combatants.find((c) => c.id === COQUE)!.wounds.current = 0;
+  poserLAltitude(battle.combatants, battle.combatants.find((c) => c.id === COQUE)!, altitude);
   partie = creerPartie({ ...garde, net: { ...garde.net, gmSeat: 0 }, battle: { ...battle, turn: battle.order.indexOf(heros.id), acted: false, movementUsed: 0 } }, entreesDuJeu);
 }
 
@@ -246,6 +248,27 @@ describe('où porte chaque coup sur un aéronef : le dé d’attaque inversé, a
     face('dirigeable-moyen', CHASSEUR, CAT, { depuis });
     declarer();
     expect(frapper()).not.toContain('localisationDeNavire');
+    expect(critiquesDits().map((c) => c.localisation)).toEqual([lieu]);
+  });
+
+  it('en vol, le double tiré du sol fait tomber le dé d’altitude : l’appareil et son équipage descendent (DPG 29 l.21)', () => {
+    face('dirigeable-moyen', CHASSEUR, CAT, { depuis: FLANC, altitude: 90 });
+    declarer();
+    expect(frapper(14)).toEqual(['altitudePerdue']);
+    expect(critiquesDits().map((c) => c.localisation)).toEqual(['ballon']);
+    expect([COQUE, ...OCCUPANTS].map((id) => enJeu(id).altitude)).toEqual([76, 76, 76]);
+    expect(entrees().map((e) => redigerLEntree(e)).join('\n')).toContain('altitude −14 pieds (76)');
+  });
+
+  it.each([
+    ...[8, 9, 10].map((x) => [`devant sa colonne ${x}`, { x, y: 2 }, 'coque'] as const),
+    ...[6, 7, 8].map((y) => [`au flanc, à sa rangée ${y}`, { x: 4, y }, 'ballon'] as const),
+    ...[8, 9, 10].map((x) => [`derrière sa colonne ${x}`, { x, y: 11 }, 'moteur'] as const),
+    ['au-delà de son coin', { x: 11, y: 2 }, 'ballon'] as const,
+  ])('trois cases de côté, cap au nord : un double 11 %s', (_, depuis, lieu) => {
+    face('dirigeable-moyen', CHASSEUR, CAT, { depuis });
+    declarer();
+    frapper();
     expect(critiquesDits().map((c) => c.localisation)).toEqual([lieu]);
   });
 

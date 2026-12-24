@@ -9,7 +9,6 @@ import { designeLeLieu, lieuDuGroupe, placeById, visiblePlaces, type WorldMap, t
 import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { hasCondition, isOutOfAction, rentrerDansLaRencontre } from '../engine/conditions';
-import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { constaterDeces } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -80,7 +79,7 @@ function nearestPlaceTo(places: MapPlace[], pos: { x: number; y: number }): MapP
 
 /** Lieu d'échouage : le plus proche de la position estimée sur la traversée (`kmDone/km` interpolé entre
  *  départ et arrivée), sinon le lieu où se tient le groupe. `undefined` = pas de carte (on reste sur place). */
-function shorePlace(get: Get): MapPlace | undefined {
+export function shorePlace(get: Get): MapPlace | undefined {
   const map = get().worldMap as WorldMap | undefined;
   if (!map) return undefined;
   const plan = get().travelPlan;
@@ -96,12 +95,14 @@ function shorePlace(get: Get): MapPlace | undefined {
   return lieuDuGroupe(get());
 }
 
+const NAUFRAGE = 'naufrage';
+
 /** Le navire de campagne sombre : l'État Naufrage sur sa coque, à moins que l'Inondation ne l'y ait déjà posé.
  *  MDG 13 l.674 */
 function sombrerAvecLeNavire(get: Get, set: Set): Applique {
   const coque = navireVise(get())?.coque;
-  if (!coque || hasCondition(coque, ETATS_HORS_DE_COMBAT.vehicule, get().catalogue)) return [];
-  return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: ETATS_HORS_DE_COMBAT.vehicule }, value: 1 }] }, {
+  if (!coque || hasCondition(coque, NAUFRAGE, get().catalogue)) return [];
+  return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: NAUFRAGE }, value: 1 }] }, {
     idNeuf: get().forgerUnId, auteurId: null, label: t('wreck.title'),
   });
 }

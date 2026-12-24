@@ -68,14 +68,14 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
 
   it('Cargaison 3 → En flammes 1 ; Cargaison 10 → En flammes 3 + 1d10 Critiques de Coque', () => {
     const fire1 = critiqueLu('navire', 'cargaison', 3);
-    expect(fire1.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 1 }]);
+    expect(fire1.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 1, emplacement: { id: 'cargaison' } }]);
     const c = ship();
     applyOps(c, fire1.ops, { auteurId: null, idNeuf: idsDeTest });
-    expect(stacks(c, 'en-flammes-navire')).toBe(1);
+    expect(c.conditions.find((x) => x.id === 'en-flammes-navire')?.pionsLies?.map((p) => p.emplacement)).toEqual(['cargaison']);
 
     const boom = critiqueLu('navire', 'cargaison', 10);
     expect(boom.critique.rangee.id).toBe('explosion-du-depot-de-munitions');
-    expect(boom.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3 }]);
+    expect(boom.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3, emplacement: { id: 'cargaison' } }]);
     expect(demandesDuCritique(boom, ship(), undefined, { idNeuf: idsDeTest, auteurId: null }).map((d) => d.spec), 'MDG 13 l.702 : 1d10 Critiques de Coque').toEqual([{ n: 1, sides: 10 }]);
   });
 

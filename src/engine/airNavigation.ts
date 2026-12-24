@@ -12,7 +12,7 @@ import { basculesDeForce } from './forceDuVent';
 import { riverForces } from './riverNavigation';
 import type { CargoOverload } from './seaVoyage';
 import type { PropulsionDuNavire } from './shipBuild';
-import { drDuCritiqueDeNavire } from './shipCritical';
+import { drDuCritiqueDeNavire, entreeDuCritiqueDeNavire } from './shipCritical';
 import { possesses } from './skills';
 import { palierDuJet } from './tests';
 import type { Combatant, LigneDeDR } from './types';
@@ -89,8 +89,11 @@ export function lignesDeDRDuPilote(
     lignes.push({ label: t('air.sansLaCompetence', { competence: refLabel('skills', savoir.competence, undefined, cat) }), dr: savoir.dr, famille: 'circonstance', ref: { category: 'skills', id: savoir.competence.id } });
   if (surcharge.drDeManoeuvre !== 0)
     lignes.push({ label: surcharge.label, dr: surcharge.drDeManoeuvre, famille: 'circonstance', ref: { category: 'airNavigation', id: 'airNavigation' } });
-  const critiques = drDuCritiqueDeNavire(coque.critEntriesSuffered, competence, cat);
-  if (critiques !== 0) lignes.push({ label: t('codex.fiche.rangeesDeCritiqueDeCoque'), dr: critiques, famille: 'circonstance' });
+  for (const cle of coque.critEntriesSuffered ?? []) {
+    const dr = drDuCritiqueDeNavire([cle], competence, cat);
+    const { id, label } = entreeDuCritiqueDeNavire(cle, cat).entree;
+    if (dr !== 0) lignes.push({ label, dr, famille: 'circonstance', ref: { category: 'rangeesDeCritiqueDeCoque', id } });
+  }
   return lignes;
 }
 

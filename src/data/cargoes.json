@@ -70,7 +70,9 @@
       "book": "mer-des-griffes",
       "page": 137,
       "note": "ch.15 « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base (l.406-434)."
-    }
+    },
+    "resisteAuFeu": true,
+    "maison": "MDG 13 l.592 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
   },
   {
     "id": "bois-mer",
@@ -144,7 +146,9 @@
       "book": "mer-des-griffes",
       "page": 137,
       "note": "ch.15 « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base (l.406-434)."
-    }
+    },
+    "resisteAuFeu": true,
+    "maison": "MDG 13 l.592 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
   },
   {
     "id": "huile",
@@ -302,7 +306,9 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
       "note": "ch.11 « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE (l.71-89)."
-    }
+    },
+    "resisteAuFeu": true,
+    "maison": "MDG 13 l.592 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
   },
   {
     "id": "bois-terre",

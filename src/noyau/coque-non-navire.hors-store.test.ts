@@ -121,7 +121,7 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
   it('son cap est celui de la scène : sans cap d’auteur, le nord, jamais tournée vers l’ennemi ni par un geste', () => {
     const { dil, heros } = auCombat();
     expect([banc.getState().facing.dil, capEnCombat(banc.getState(), 'dil')]).toEqual([undefined, 'N']);
-    banc.getState().orienterVers('dil', dil.pos!, heros.pos!);
+    banc.getState().orienterVers(dil, heros);
     expect([banc.getState().facing.dil, capEnCombat(banc.getState(), 'dil')]).toEqual([undefined, 'N']);
   });
 });
@@ -165,11 +165,11 @@ describe('un véhicule mobile ne vire que par son déplacement ou sa manœuvre',
   });
 
   it('un geste d’attaque ou de Sort ne le tourne pas, qu’il en soit la cible ou l’auteur', () => {
-    const vol = enVol();
+    const vol = enVol(), aPied = banc.getState().battle!.combatants.find((c) => c.id === HEROS.id)!;
     banc.setState({ facing: { [HEROS.id]: 'N', vol: 'N' } });
-    banc.setState((s) => avecLesCapsDuGeste(s, { [HEROS.id]: 'E', vol: 'O' }));
+    banc.setState((s) => avecLesCapsDuGeste(s, [[aPied, vol], [vol, aPied]]));
     expect(caps()).toEqual(['E', 'N']);
-    banc.getState().orienterVers('vol', vol.pos!, { x: 2, y: 5 });
+    banc.getState().orienterVers(vol, aPied);
     expect(caps()).toEqual(['E', 'N']);
   });
 

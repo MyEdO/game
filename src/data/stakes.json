@@ -3111,6 +3111,23 @@
     }
   },
   {
+    "id": "vol-en-bataille",
+    "type": "stakes",
+    "label": "Décollage ou atterrissage en combat",
+    "cascade": "combat",
+    "template": "Réussi : l’appareil prend l’air, ou se pose. Échec ou DR négatif : il reste où il est.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.21, l.58"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
     "id": "manoeuvre-du-barreur",
     "type": "stakes",
     "label": "Manœuvre d’un navire",
@@ -3399,6 +3416,23 @@
       "book": "mer-des-griffes",
       "page": 117,
       "note": "MDG 13 l.664"
+    }
+  },
+  {
+    "id": "feu-a-bord",
+    "type": "stakes",
+    "label": "Feu à bord",
+    "cascade": "combat",
+    "template": "Un d10 par foyer à chaque Round : le feu faiblit, tient, forcit, ou gagne une autre partie du véhicule.",
+    "form": "descripteur",
+    "rule": {
+      "id": "en-flammes-navire",
+      "type": "etat"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.590-601 ; EER 014 l.68-77"
     }
   },
   {
@@ -4610,6 +4644,23 @@
       "book": "lords-of-stone-and-steel",
       "page": 59,
       "note": "LSS 38 l.86-118"
+    }
+  },
+  {
+    "id": "combat-ecrasement",
+    "type": "stakes",
+    "label": "Sauter de l’appareil qui s’écrase",
+    "cascade": "combat",
+    "template": "Réussi : au sol, à côté de l’épave. Raté : une chute de {chute} mètres, ou un Point de Destin pour finir dans les branches sans se blesser.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ecrase",
+      "type": "etat"
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.109"
     }
   },
   {

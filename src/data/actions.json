@@ -1431,6 +1431,56 @@
     "rendu": null
   },
   {
+    "id": "decollage",
+    "type": "actions",
+    "label": "Décoller",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-au-sol",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "decoller",
+    "coutAction": "mouvement",
+    "maison": "DPG 29 l.58 fait prendre le Mouvement au gyrocoptère pour décoller ou se poser en combat : tout aéronef le suit. Raté, le Test ne coûte au combat que ce Mouvement, l’appareil reste où il est. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.21, l.58"
+    },
+    "rendu": null
+  },
+  {
+    "id": "atterrissage",
+    "type": "actions",
+    "label": "Se poser",
+    "icon": "nautique/vent",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "sePoser",
+    "coutAction": "mouvement",
+    "maison": "DPG 29 l.58 fait prendre le Mouvement au gyrocoptère pour décoller ou se poser en combat : tout aéronef le suit. Raté, le Test ne coûte au combat que ce Mouvement, l’appareil reste où il est. #7421",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.21, l.58"
+    },
+    "rendu": null
+  },
+  {
     "id": "manoeuvre-du-navire",
     "type": "actions",
     "label": "Manœuvrer",

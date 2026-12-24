@@ -381,7 +381,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     const servant = banc.getState().battle!.combatants.find((c) => c.id === 'crew-canon')!;
     expect(servant.pos?.z).toBe(1);
     const input = buildAiInput(servant, banc.getState);
-    const percus = adversairesDe(input).filter((h) => h.pos && input.perceived?.has(`${h.pos.x},${h.pos.y},0`));
+    const percus = adversairesDe(input).filter((h) => h.pos && input.perceived?.().has(`${h.pos.x},${h.pos.y},0`));
     expect(percus.length, 'adversaires au sol perçus depuis le rempart').toBeGreaterThan(0);
   });
 

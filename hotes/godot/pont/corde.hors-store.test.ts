@@ -50,7 +50,7 @@ describe('la ligne de grappin dans la vue', () => {
     const heros = battle.combatants.find((h) => h.kind === 'heros' && !isVehicle(h))!;
     const scene = etat().scene!;
     const [corde, contact] = cordes.flatMap((c) => {
-      const debout = tientDebout(scene, c.pos!, casesTenues(battle.combatants, () => true));
+      const debout = tientDebout(scene, c.pos!, casesTenues(battle.combatants, undefined, () => true));
       return [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => pointDeCase(c.pos!.x + dx, c.pos!.y + dy, c.pos!.z ?? 0)))
         .filter((p) => debout(p.x, p.y) && distanceDeContact(scene, { ...heros, pos: p }, c) === 1).map((p) => [c, p] as const);
     })[0];

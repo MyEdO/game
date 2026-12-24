@@ -104,7 +104,31 @@
       "note": "EER 014 l.29"
     },
     "facteurDeCarburant": 2,
-    "maison": "EER 014 l.43 fait brûler 1 Enc par Round à qui continue dans un vent Très fort de côté ou contraire : à l’échelle d’une tranche de voyage, la consommation double. #7421"
+    "maison": "EER 014 l.43 fait brûler 1 Enc par Round à qui continue dans un vent Très fort de côté ou contraire : à l’échelle d’une tranche de voyage, la consommation double. DPG 29 l.21 ôte de l’altitude à chaque Critique reçu en vol, sans chiffre : la même perte de 2d10 pieds, en bataille comme en voyage. #7421"
+  },
+  "ecrasement": {
+    "altitudeAuPlus": 65,
+    "difficulty": "intermediaire",
+    "chute": 20,
+    "branches": {
+      "dice": {
+        "n": 2,
+        "sides": 10
+      }
+    },
+    "sousLEpave": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 2
+      }
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.109-111"
+    },
+    "maison": "EER 014 l.109 fait s’écraser l’appareil contre des cimes ou des rochers, sans dire leur hauteur : les 20 mètres dont on tombe, 65 pieds, en tiennent lieu sur tout terrain. Qui finit dans les branches quitte le combat jusqu’à sa fin, puis redescend. Un groupe privé de son appareil en route gagne à pied le lieu connu le plus proche. #7421"
   },
   "surcharge": {
     "pctPlafond": 150,

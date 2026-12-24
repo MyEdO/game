@@ -524,6 +524,8 @@ export interface ConditionInstance {
     /** Ce pion inflige ses Dégâts au porteur que l'État ne blesse pas (`etatSansDegats`) : sa source est magique, hors du
      *  Domaine admis. VDM 13 l.510 */
     blesse?: true;
+    /** La partie de la coque que ce pion touche. MDG 13 l.588 */
+    emplacement?: string;
   })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
   id: ConditionId;
@@ -1587,7 +1589,9 @@ export type RaisonDuRetrait =
   /** MDG 15 l.161-164 */
   | 'retourABord'
   /** LDB 15 l.94 */
-  | 'poursuite';
+  | 'poursuite'
+  /** EER 014 l.109 */
+  | 'perche';
 
 /** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
 export type RaisonDeLEntree =

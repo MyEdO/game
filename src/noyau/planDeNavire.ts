@@ -22,7 +22,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { idDEntiteNeuf, type IdsDesAutresScenes } from './monde/idsDEntites';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { CAP_IDENTITE_PROP } from '../data/schemas/props.types';
-import { DIR4_ORDER, facingToward, rotateDir8, type Dir4, type Dir8 } from '../geometry/dir8';
+import { DIR4_ORDER, rotateDir8, type Dir4, type Dir8 } from '../geometry/dir8';
 import { garanti } from '../lib/garanti';
 import type { Scene, SceneEffectZone, SceneEntity, WallSeg } from './monde/scene';
 import {
@@ -43,8 +43,19 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { edgeKey } from './monde/facades';
 import { targetArc } from './monde/fireArc';
 import type { Pt } from './monde/path';
-import { coteDeLEmpreinte, entiteFootTiles, estCoqueTerrestrePosee, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
+import {
+  corpsDe,
+  coteDeLEmpreinte,
+  directionDesCorps,
+  entiteFootTiles,
+  estCoqueTerrestrePosee,
+  footprintN,
+  footprintTiles,
+  porteParLaScene,
+} from './monde/footprint';
 import { casesTenues, isFlankOrRear } from './monde/combatGeometry';
+import { corpsQuiPorte } from './mount';
+import type { BattleState } from './etat';
 import { tileKey } from './monde/path';
 import { estNavire } from '../engine/coque';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
@@ -135,7 +146,7 @@ function poseDe(scene: Pick<Scene, 'metresPerTile' | 'dimensions'>, ent: SceneEn
   return rectangle && { ...rectangle, id: ent.id, ref: ent.vehicule.id, upgrades: ent.upgrades ?? [], z: ent.z ?? 0 };
 }
 
-type SceneDesNavires = Pick<Scene, 'entities' | 'metresPerTile' | 'dimensions'>;
+type SceneDesNavires = Pick<Scene, 'entities' | 'metresPerTile' | 'dimensions' | 'deplacement'>;
 const posesDe = (scene: SceneDesNavires, cat: Catalogue): PoseDeNavire[] => scene.entities.flatMap((e) => poseDe(scene, e, cat) ?? []);
 
 const memoriserLesPoses = memoByRefDeps<SceneDesNavires, ReadonlyMap<string, PoseDeNavire>>();
@@ -172,13 +183,16 @@ export const seMontreParLeMonde = (scene: SceneDesNavires | null | undefined, id
 export const capEnCombat = (etat: { scene?: SceneDesNavires | null; facing?: Readonly<Record<string, Dir8>>; catalogue?: Catalogue }, id: string): Dir8 | undefined =>
   capDeLaScene(etat.scene, id, catalogueDu(etat)) ?? etat.facing?.[id];
 
-/** D'où l'attaquant frappe sa cible, d'après le cap et la case de celle-ci : de face ou non, et de quel côté d'une coque ;
- *  sans l'un des deux, ni de face ni d'un côté connu. LDB 14 l.62 ; EER 014 l.49 */
-export function provenanceDuCoup(etat: Parameters<typeof capEnCombat>[0], attaquant: Pick<Combatant, 'pos'>, cible: Pick<Combatant, 'id' | 'pos'>): Pick<DerivationDeTir, 'deFace' | 'cote'> {
+/** D'où l'attaquant frappe sa cible, d'après le cap de celle-ci et les corps qui les portent (`corpsQuiPorte`) : de face ou
+ *  non, et de quel côté d'une coque ; sans l'un d'eux, ni de face ni d'un côté connu. LDB 14 l.62 ; EER 014 l.49 */
+export function provenanceDuCoup(etat: Parameters<typeof capEnCombat>[0] & { battle?: Pick<BattleState, 'combatants'> | null }, attaquant: Combatant, cible: Combatant): Pick<DerivationDeTir, 'deFace' | 'cote'> {
   const cap = capEnCombat(etat, cible.id);
-  if (!cap || !attaquant.pos || !cible.pos) return { deFace: false };
+  const combattants = etat.battle?.combatants ?? [];
+  const deLa = corpsDe(corpsQuiPorte(combattants, attaquant)), ici = corpsDe(corpsQuiPorte(combattants, cible));
+  if (!cap || !deLa || !ici) return { deFace: false };
+  const vers = directionDesCorps(etat.scene, ici, deLa, catalogueDu(etat));
   const cotes = { proue: 'avant', babord: 'cote', tribord: 'cote', poupe: 'arriere' } as const;
-  return { deFace: !isFlankOrRear(cap, facingToward(cible.pos, attaquant.pos)), cote: cotes[targetArc(cap, cible.pos, attaquant.pos)] };
+  return { deFace: !isFlankOrRear(cap, vers), cote: cotes[targetArc(cap, vers)] };
 }
 
 /** La case hôte, en cases continues, de chaque point (x, y) des ponts `navire` posés selon `pose`. */
@@ -544,7 +558,8 @@ export function refusDeLaPose(courante: Scene, auteur: Scene, id: string, vers: 
   const cases = pose ? casesDeFlottaison(pose, pose.z) : [];
   if (!pose || cases.some((c) => !dansLaZoneJouable(courante, c.x, c.y))) return { kind: 'horsDeLaZone' };
   const { cases: ponts, flottaison } = provenanceDesNavires(courante, cat);
-  const coques = combatants.filter((c) => c.id !== id && c.pos && estNavire(c, cat) && !porteParLaScene(c, cat));
+  const altitude = combatants.find((c) => c.id === id)?.altitude ?? 0;
+  const coques = combatants.filter((c) => c.id !== id && (c.altitude ?? 0) === altitude && c.pos && estNavire(c, cat) && !porteParLaScene(c, cat)); // LDB 85 l.437
   for (const c of cases) {
     const autre = flottaison.get(`${c.x},${c.y},${pose.z}`);
     const coque = coques.find((h) => (h.pos!.z ?? 0) === pose.z && footprintTiles(h.pos!, footprintN(h, cat)).some((t) => t.x === c.x && t.y === c.y));
@@ -555,7 +570,7 @@ export function refusDeLaPose(courante: Scene, auteur: Scene, id: string, vers: 
   const element = new Set([...flottaison].filter(([, n]) => n === id).map(([cle]) => terrainAuteur(...(cle.split(',').map(Number) as [number, number, number]))));
   if (cases.some((c) => !element.has(terrainAuteur(c.x, c.y, pose.z)))) return { kind: 'echouage' };
   const aBord = (p: Pt, z = 0) => ponts.get(`${p.x},${p.y},${z}`) === id;
-  const tenues = casesTenues(combatants, (c) => !aBord(c.pos!, c.pos!.z) && !estNavire(c, cat));
+  const tenues = casesTenues(combatants, altitude, (c) => !aBord(c.pos!, c.pos!.z) && !estNavire(c, cat));
   const mpt = sceneMetresPerTile(courante);
   const decors = new Set(courante.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) === pose.z && !aBord(e.pos, e.z))
     .flatMap((e) => entiteFootTiles(e, mpt, cat)).map((t) => tileKey(t.x, t.y, pose.z)));

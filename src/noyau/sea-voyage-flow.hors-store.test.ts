@@ -1804,6 +1804,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] } } as never); // lancerLaScene remet le vessel de campagne — repose-le
   }
 
+  /** Deux coques séparées de `ecartEnCases` cases de bord à bord, la première en x = 1. */
   function abordageAvecCoques(ecartEnCases: number, metresPerTile = 1, alliees: AuthoredEnemy[] = [
     { vehicule: { id: 'cogue' }, side: 'allie', navireDeCampagne: true, pos: { x: 1, y: 5 } },
   ]) {
@@ -1811,9 +1812,11 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     scene.metresPerTile = metresPerTile;
     return avecRencontres(scene, [{
       id: 'enc-abordage',
-      enemies: [...alliees, { vehicule: { id: 'cogue' }, pos: { x: 1 + ecartEnCases, y: 5 } }],
+      enemies: [...alliees, { vehicule: { id: 'cogue' }, pos: { x: 1 + (COTE_DE_LA_COGUE - 1) + ecartEnCases, y: 5 } }],
     }]);
   }
+
+  const COTE_DE_LA_COGUE = 3;
 
   function jourDAbordageAvecVisibilite(visibilite: NonNullable<MeteoImposee['visibilite']>['id'], scene = abordageScene()) {
     freshAmbush(abordageMap, scene);
@@ -1899,11 +1902,11 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       ],
     });
     const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [hostile, repli, { ...designee, ship, propulsions, hull: undefined }] });
-    const scene = avecRencontres({ ...emptyScene('ls-abordage', 17, 10), metresPerTile: 1 }, [{
+    const scene = avecRencontres({ ...emptyScene('ls-abordage', 19, 10), metresPerTile: 1 }, [{
       id: 'enc-abordage', enemies: [
         { vehicule: { id: repli.id }, side: 'allie', pos: { x: 3, y: 5 } },
         { vehicule: { id: designee.id }, side: 'allie', navireDeCampagne: true, pos: { x: 2, y: 5 } },
-        { vehicule: { id: hostile.id }, pos: { x: 13, y: 5 } },
+        { vehicule: { id: hostile.id }, pos: { x: 15, y: 5 } },
       ],
     }]);
     for (const catalogue of [catA, catB, catA]) {

@@ -95,7 +95,7 @@ export interface ShipCriticalResolved {
 const VOILE_IMPROVISEE = '/voile-improvisee';
 
 /** La rangée d'un Critique mémorisé (`Combatant.critEntriesSuffered`), sa localisation, et la voile improvisée. */
-function entreeDuCritiqueDeNavire(cle: string, cat: Catalogue): { entree: ShipCritEntry; localisation: string; improvisee: boolean } {
+export function entreeDuCritiqueDeNavire(cle: string, cat: Catalogue): { entree: ShipCritEntry; localisation: string; improvisee: boolean } {
   const improvisee = cle.endsWith(VOILE_IMPROVISEE);
   const id = improvisee ? cle.slice(0, -VOILE_IMPROVISEE.length) : cle;
   const { document, rangee } = garanti(rangeesDeCritiqueDeCoque(cat).find((r) => r.rangee.id === id), id, 'rangée de Critique de coque');
@@ -115,7 +115,7 @@ export function synchroniserLesEtatsNavals(cible: Combatant, source: Combatant, 
   const idsNavals = idsDesEtatsDuLivre('mer-des-griffes', cat);
   if (!idsNavals?.size) return;
   const naval = (etat: ConditionInstance) => idsNavals.has(etat.id);
-  projeterLesEtats(cible, [...cible.conditions.filter((etat) => !naval(etat)), ...source.conditions.filter(naval).map((etat) => ({ ...etat }))]);
+  projeterLesEtats(cible, [...cible.conditions.filter((etat) => !naval(etat)), ...source.conditions.filter(naval).map((etat) => structuredClone(etat))]);
 }
 
 /** MDG 13 l.718 */

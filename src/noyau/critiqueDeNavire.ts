@@ -23,6 +23,7 @@ import type { OrigineCritique } from '../engine/critical';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { altitudePerdue, perdreDeLAltitude } from './airVoyageFlow';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { applyLeafOps, drainPendingLog, MAIN_RENDUE } from './combatEffects';
@@ -98,11 +99,17 @@ function coqueDeLaFile(get: Get, { coqueId }: FileDeCritiques): { coque: Combata
 /** La coque `coqueId` tient-elle la scène ou la bataille ? Celle du trajet porte le groupe. */
 const enScene = (etat: Jeu, coqueId: string | undefined): coqueId is string => coqueId !== undefined && !!actorIn(etat, coqueId);
 
-const porteurDeLEtape = (etat: Jeu, { coqueId }: FileDeCritiques) => (enScene(etat, coqueId) ? { actorId: coqueId } : { worldOwner: true });
+type EtapeDeCoque = (commun: { meta: CascadeStepMeta; actorId?: string; worldOwner?: boolean }, index: number) => BuiltCascadeStep | undefined;
 
-function pousser(get: Get, set: Set, f: FileDeCritiques, etape: (commun: { meta: CascadeStepMeta; actorId?: string; worldOwner?: boolean }, index: number) => BuiltCascadeStep | undefined): void {
+/** Met à la porte l'`etape` d'un dé de la coque `coqueId` : à elle quand elle tient la scène ou la bataille, au monde sinon. */
+export function pousserPourLaCoque(get: Get, set: Set, coqueId: string | undefined, meta: CascadeStepMeta, etape: EtapeDeCoque): void {
+  const porteur = enScene(get(), coqueId) ? { actorId: coqueId } : { worldOwner: true };
+  pushStep(set, (index) => etape({ ...porteur, meta: { differeLaSuite: true, ...meta } }, index), accueilDuMonde);
+}
+
+function pousser(get: Get, set: Set, f: FileDeCritiques, etape: EtapeDeCoque): void {
   const critiquesDeNavire = { ...f, file: f.file.map((tete) => (typeof tete === 'string' ? tete : { id: tete.id })) };
-  pushStep(set, (index) => etape({ ...porteurDeLEtape(get(), f), meta: { differeLaSuite: true, critiquesDeNavire } }, index), accueilDuMonde);
+  pousserPourLaCoque(get, set, f.coqueId, { critiquesDeNavire }, etape);
 }
 
 /** OUVRE la file `f` à la porte : le premier dé que sa tête attend, ou, quand elle n'en attend aucun, son application puis
@@ -159,15 +166,25 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     return [];
   }
   const { vessel } = get();
-  const deCampagne = f.coqueId === undefined || estLeNavireDeCampagne(coque, vessel);
   if (f.coqueId === undefined) coque.critEntriesSuffered = vessel?.criticals;
-  else if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
+  const frappee = { ...coque, critEntriesSuffered: [...(coque.critEntriesSuffered ?? []), crit.critique.rangee.id] };
+  if (!des.has('altitudePerdue') && altitudePerdue(get, frappee, { id: 'altitudePerdue', worldOwner: true })) {
+    pousser(get, set, f, ({ meta, ...commun }, index) => altitudePerdue(get, frappee, {
+      ...commun, id: `altitude-perdue-${crit.critique.rangee.id}-${index}`,
+      stake: combatStakeRef('navire-critique', { entryId: crit.critique.rangee.id, entryCategory: crit.critique.rangee.category }, cat),
+      meta: { ...meta, opsDeCle: 'altitudePerdue' },
+    }));
+    return [];
+  }
+  const deCampagne = f.coqueId === undefined || estLeNavireDeCampagne(coque, vessel);
+  if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
   const voiesAvant = stacks(coque, VOIE_D_EAU, cat);
   const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
   const applique: Applique = [...issue.lines];
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
   if (vessel && deCampagne && neufs.length) set({ vessel: { ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs] } });
+  applique.push(...perdreDeLAltitude(get, set, coque, des.get('altitudePerdue') ?? 0));
   set(touchActors(get()));
   if (!enScene(get(), f.coqueId)) set((s) => (s.travelPlan ? { travelPlan: { ...s.travelPlan } } : {}));
   const { crewHit } = issue;

@@ -483,7 +483,7 @@ export interface DetailDeMort {
 export interface DetailDePresence {
   /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `renfort`, `assailli` ou `rejoint` ; de la
    *  sortie (`valeur` −1) : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`,
-   *  `finDInvocation`, `damnation`, `retourABord` ou `poursuite`. */
+   *  `finDInvocation`, `damnation`, `retourABord`, `poursuite` ou `perche`. */
   raison: RaisonDeLEntree | RaisonDuRetrait;
 }
 

@@ -5,7 +5,7 @@ import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { recordDIds, ref } from './ref';
-import { enumNomme, formulaSchema, hitLocationSchema, plageSchema, shipSizeSchema } from './valeurs';
+import { enumNomme, formulaSchema, hitLocationSchema, plageSchema, shipSizeSchema, tirageSchema } from './valeurs';
 
 /** Une rangée de la table de Localisation d'une forme de corps. LDB 13 l.137-145 ; LDB 76 l.15-29 */
 export const rangeeDeCorpsSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageSchema.shape, loc: hitLocationSchema }), {
@@ -65,6 +65,31 @@ export const tirageDeCoqueSchema = z.discriminatedUnion('selon', [
   nommerNoeud(tirageParCoteSchema, { label: 'Selon le côté de l’attaque' }),
   nommerNoeud(tirageCommunSchema, { label: 'Une seule colonne' }),
 ]);
+
+const ADMISSION_DU_FEU = { raison: 'le feu d’une table de coque', ticket: 7421 };
+
+/** Le feu à bord : les emplacements qui ne brûlent pas, et les particularités de ceux qui brûlent. MDG 13 l.590-601 ;
+ *  EER 014 l.68-77, l.95, l.99, l.105 */
+export const feuDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ignifuges: z.array(ref('localisationDeCoque')).min(1),
+  foyers: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+    localisation: ref('localisationDeCoque'),
+    auDe: z.number().int().optional(),
+    gagne: structureDuDomaine(nommerChamps(z.strictObject({ localisation: ref('localisationDeCoque'), pions: z.number().int().positive().optional() }), {
+      localisation: { label: 'partie gagnée' },
+      pions: { label: 'États ajoutés', hint: 'S’ajoutent à un feu déjà pris. Vide : le dé de la table, sur une partie qui ne brûle pas encore' },
+    }), ADMISSION_DU_FEU).optional(),
+    gate: structureDuDomaine(nommerChamps(z.strictObject({ parPion: z.union([z.number().int().positive(), tirageSchema]), bien: ref('cargo').optional() }), {
+      parPion: { label: 'Encombrement perdu par État et par Round' },
+      bien: { label: 'marchandise', hint: 'Vide : toute marchandise qui ne résiste pas au feu' },
+    }), ADMISSION_DU_FEU).optional(),
+  }), {
+    localisation: { label: 'localisation' },
+    auDe: { label: 'modificateur au dé', hint: 'S’ajoute au dé de l’intensité du feu' },
+    gagne: { label: 'où le feu se répand', hint: 'Vide : un tirage de localisation' },
+    gate: { label: 'cargaison perdue' },
+  }), ADMISSION_DU_FEU)).optional(),
+}), { ignifuges: { label: 'ne brûlent pas' }, foyers: { label: 'foyers' } }), ADMISSION_DU_FEU);
 
 /** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 13 l.678-688 */
 const tableDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({

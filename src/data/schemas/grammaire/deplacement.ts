@@ -121,6 +121,20 @@ export const tempeteEnVolSchema = structureDuDomaine(nommerChamps(z.strictObject
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'la tempête en vol', ticket: 7421 });
 
+/** L'appareil qui s'écrase : jusqu'à quelle altitude, le Test de ses passagers, leur chute, ceux qu'il couvre. EER 014 l.109-111 */
+export const ecrasementSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  altitudeAuPlus: z.number().positive(), difficulty: difficultySchema, chute: z.number().positive(), branches: tirageSchema, sousLEpave: tirageSchema,
+  source: sourceRefSchema, maison: maisonSchema,
+}), {
+  altitudeAuPlus: { label: 'Altitude au plus (pieds)' },
+  difficulty: { label: 'Difficulté du Test de Dextérité' },
+  chute: { label: 'Chute (mètres)' },
+  branches: { label: 'Hauteur dans les branches (mètres)' },
+  sousLEpave: { label: 'Blessures sous l’épave' },
+  source: { label: 'Source' },
+  maison: { label: 'Arbitrage maison' },
+}), { raison: 'l’écrasement d’un aéronef', ticket: 7421 });
+
 /** Ce que coûte un décollage ou un atterrissage raté. DPG 29 l.21 */
 export const volRateSchema = structureDuDomaine(nommerChamps(z.strictObject({
   heuresParDR: z.number().positive(), heuresAuMoins: z.number().positive(), degatsDeCoque: tirageSchema, source: sourceRefSchema, maison: maisonSchema,

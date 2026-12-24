@@ -26,6 +26,7 @@
  * échec inflige 1d10−4 Dégâts. Lissage : réparation +50 % sinon perte du bénéfice (ch.12 l.295).
  */
 import { findTableEntry } from './tables';
+import { reverseRoll } from './tests';
 import { reparationMaritime } from './seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { datasetDe } from '../data/schemas/datasets';
@@ -34,10 +35,10 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { garanti } from '../lib/garanti';
 import { getTestPolicy } from './testPolicy';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { NavalTraitRef, VehicleData } from './types';
-import type { ShipRig } from './combat';
+import type { Combatant, NavalTraitRef, VehicleData } from './types';
+import type { DerivationDeTouche, ShipRig } from './combat';
 import { navalTraitsDe } from './navalTraits';
-import { premiereVoie, type CoqueEnVoie } from './coque';
+import { isVehicle, premiereVoie, type CoqueEnVoie } from './coque';
 import { dureeEnJours } from './clock';
 
 export { hullShipSize, shipSizeOfLength } from './coque';
@@ -82,6 +83,13 @@ export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuP
     ? !!vehicule && rigDuNavire(vehicule, cat) !== null
     : !!vehicule?.voies.some((v) => v.voie.id === coque.voie);
   return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
+}
+
+/** La Localisation que lit sur `coque` le d100 `jet` inversé d'un coup venu du côté `cote`, à une table qui se tire selon le
+ *  côté ; `undefined` pour une autre table ou un autre corps. EDOC 07 l.334 ; EER 014 l.49-58. PUR. */
+export function localisationDeLaCoque(coque: Pick<Combatant, 'bodyShape'> & CoqueEnVoie, jet: number, cote: DerivationDeTouche['cote'], cat: Catalogue = catalogueDuProcessus()) {
+  const tirage = isVehicle(coque) ? tableDeLaCoque(coque, cat)?.tirage : undefined;
+  return tirage?.selon === 'cote' ? findTableEntry(tirage.entries, reverseRoll(jet))[cote ?? 'cote'].id : undefined;
 }
 
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie
