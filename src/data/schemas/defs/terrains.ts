@@ -46,6 +46,8 @@ const doc = document(
     walkable: z.boolean(),
     difficulte: enumNomme({ profond: 'Terrain profond', boue: 'Boue' } satisfies Record<Exclude<RangeeDe<'neige-eau-terrain-difficile'>, 'esquive-en-terrain-profond'>, string>).optional(),
     passage: ref('regle').optional(),
+    /** Les milieux de la case, en plus de ceux de la scène. CRB 115 l.292 */
+    milieux: refs('milieu', { min: 1 }).optional(),
     priority: z.number().int().min(0),
     opaque: z.literal(true).optional(),
     built: z.literal(true).optional(),
@@ -85,6 +87,7 @@ const doc = document(
       label: 'Passage étroit',
       hint: 'La règle à passage (hauteur, espace clos) que subit qui se tient sur ce terrain — sol franchissable seulement',
     },
+    milieux: { label: 'Milieux', hint: 'Les milieux où se tient qui est sur cette case, en plus de ceux de la scène' },
     priority: {
       label: 'Précédence de raccord',
       hint: 'Un terrain de priorité plus haute déborde sur ses voisins de priorité plus basse',

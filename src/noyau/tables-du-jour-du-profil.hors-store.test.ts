@@ -67,7 +67,7 @@ const tablesTirees = (r: MapRoute) => rencontresDuJour(get, r, 'jour').map((e) =
 
 describe('la table du jour est celle du lieu', () => {
   it.each([
-    ['la rivière', route({ river: true }), RIVIERE],
+    ['la rivière', route({ voie: { id: 'fluvial' } }), RIVIERE],
     ['le site hors-piste, par ses milieux', route({ horsPiste: true }), MARAIS],
     ['la route, par la table de tout lieu', route(), PARTOUT],
   ])('%s', (_lieu, r, attendue) => {

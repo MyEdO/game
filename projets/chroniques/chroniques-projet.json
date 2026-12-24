@@ -4,7 +4,7 @@
  "label": "Chroniques",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584",
+ "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.500), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -88443,6 +88443,17 @@
        "nombre": 26000
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -88634,6 +88645,11 @@
        "nombre": 50
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     }
     }
    },
    {
@@ -88709,6 +88725,17 @@
        "nombre": 125
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -88772,6 +88799,11 @@
        "nombre": 50
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     }
     }
    },
    {
@@ -88838,6 +88870,11 @@
        "nombre": 1000
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -88922,6 +88959,15 @@
        "nombre": 500
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Reiner Goertrin"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89106,6 +89152,17 @@
        "nombre": 100
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89193,6 +89250,18 @@
        "nombre": 400
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Holst Belbmann"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89321,6 +89390,19 @@
        "nombre": 500
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier",
+      "nom": "Erwin Blucher"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Andréa Pfeffer"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89470,6 +89552,17 @@
        "nombre": 150
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89573,6 +89666,17 @@
        "nombre": 500
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -90725,6 +90829,15 @@
        "nombre": 25
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     },
+     "milice": {
+      "id": "officier",
+      "nom": "Theocritus von Hayek"
+     }
     }
    },
    {
@@ -90962,6 +91075,11 @@
        "nombre": 100
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -91041,6 +91159,11 @@
        "nombre": 200
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -91340,6 +91463,14 @@
        "nombre": 2800
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     },
+     "milice": {
+      "id": "nain"
+     }
     }
    },
    {
@@ -91411,6 +91542,14 @@
        "nombre": 3200
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     },
+     "milice": {
+      "id": "nain"
+     }
     }
    },
    {
@@ -92131,7 +92270,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92156,7 +92297,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92181,7 +92324,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92206,7 +92351,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92231,7 +92378,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92256,7 +92405,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92281,7 +92432,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92306,7 +92459,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92331,7 +92486,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92356,7 +92513,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92381,7 +92540,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92406,7 +92567,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92431,7 +92594,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92456,7 +92621,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92481,7 +92648,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92506,7 +92675,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92531,7 +92702,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92556,7 +92729,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92581,7 +92756,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92606,7 +92783,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92631,7 +92810,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92656,7 +92837,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92681,7 +92864,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92706,7 +92891,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92731,7 +92918,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92756,7 +92945,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92781,7 +92972,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92806,7 +92999,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92831,7 +93026,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92856,7 +93053,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92881,7 +93080,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92906,7 +93107,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92931,7 +93134,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92956,7 +93161,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92981,7 +93188,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93006,7 +93215,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93031,7 +93242,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93056,7 +93269,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93081,7 +93296,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93106,7 +93323,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -93131,7 +93350,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -93156,7 +93377,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93181,7 +93404,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93206,7 +93431,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"

@@ -1,3 +1,6 @@
+import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -7,8 +10,6 @@ import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { bandeTriggeredTest } from './combat/triggeredTest';
-import { lireCritiqueDeNavire } from '../engine/shipCritical';
-import { SHIP_CRIT_SET, findFallTable } from '../data/shipCriticals';
 import { t } from '../i18n';
 import { hullShipSize } from '../engine/shipBuild';
 import { hasCondition } from '../engine/conditions';
@@ -18,7 +19,6 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -60,7 +60,7 @@ const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => texteRedige(
 const chutesLues = () => faitsDe([...(get().battle?.log ?? []).map((e) => e.entree), ...get().journal]).flatMap((f) => (f.genre === 'chute' ? [f] : []));
 
 /** Le nœud RÉEL de « Mât brisé » (MDG 13 l.718) — jamais un littéral. */
-const noeudMatBrise = () => lireCritiqueDeNavire('greement', 10, SHIP_CRIT_SET).crewHit!.test!;
+const noeudMatBrise = () => critiqueLu('navire', 'greement', 10).crewHit!.test!;
 
 function aBord(party: Combatant[], coque: Combatant): void {
   banc.setState({
@@ -78,10 +78,10 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
   it('(i) la bande PORTE l’id de la coque, et la Taille s’en déduit (MDG 12 l.122-129)', () => {
     const coque = coqueMoyenne();
     const [gabier, vigie] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
-    const party = [{ ...gabier, shipStation: 'greement' }, { ...vigie, shipStation: 'nid-de-pie' }];
+    const party = [{ ...gabier, station: 'greement' }, { ...vigie, station: 'nid-de-pie' }];
     aBord(party, coque);
 
-    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-chute', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque });
+    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-chute', { auteurId: null, idNeuf: idsDeTest, label: 'Mât brisé', hull: coque });
     expect(bande, 'aucune bande : le Test d’Athlétisme est resté silencieux').toBeTruthy();
     expect(bande!.participants!.map((p) => p.id)).toEqual(party.map((h) => h.id));
     expect(bande!.meta!.hullId, 'sans cet id, la branche d’échec n’a plus de Taille de bateau').toBe(coque.id);
@@ -92,9 +92,9 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
   it('(ii) l’ÉCHEC fait tomber chacun de SA hauteur : 2d10 m au gréement, 25 m au nid-de-pie (l.686)', () => {
     const coque = coqueMoyenne();
     const [gabier, vigie] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
-    const party = [{ ...gabier, shipStation: 'greement' }, { ...vigie, shipStation: 'nid-de-pie' }];
+    const party = [{ ...gabier, station: 'greement' }, { ...vigie, station: 'nid-de-pie' }];
     aBord(party, coque);
-    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-chute', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque })!;
+    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-chute', { auteurId: null, idNeuf: idsDeTest, label: 'Mât brisé', hull: coque })!;
     const pvAvant = new Map(get().party.map((h) => [h.id, h.wounds.current]));
 
     const rates: CascadeStep = {
@@ -113,7 +113,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     expect(pourLe(gabier.id).map((s) => s.de!.spec), 'gréement d’une coque Moyenne = 2d10 m (l.686), puis les Dégâts')
       .toEqual([{ n: 2, sides: 10 }]);
     expect(pourLe(gabier.id).map((s) => s.label), 'le dé de hauteur nomme sa table (MDG 13 l.684)')
-      .toEqual([t('op.chute.deHauteur', { table: garanti(findFallTable('tomberDuGreement'), 'tomberDuGreement', 'table').label })]);
+      .toEqual([t('op.chute.deHauteur', { table: garanti(findFallTable('tomberDuGreement', catalogueDuProcessus()), 'tomberDuGreement', 'table').label })]);
     expect(pourLe(vigie.id).map((s) => s.de!.spec), 'nid-de-pie : hauteur FIXE (25 m, l.687) — seuls les Dégâts se tirent')
       .toEqual([{ n: 1, sides: 10 }]);
     for (const h of get().party) expect(h.wounds.current, `${h.id} a encaissé AVANT ses dés`).toBe(pvAvant.get(h.id));
@@ -137,9 +137,9 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
 
   it('(iii) la RÉUSSITE ne fait tomber personne (la branche d’échec porte seule la conséquence)', () => {
     const coque = coqueMoyenne();
-    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h) => ({ ...h, shipStation: 'greement' }));
+    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h) => ({ ...h, station: 'greement' }));
     aBord(party, coque);
-    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-chute', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque })!;
+    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-chute', { auteurId: null, idNeuf: idsDeTest, label: 'Mât brisé', hull: coque })!;
     const reussies: CascadeStep = {
       ...bande,
       participants: bande.participants!.map((p) => ({
@@ -153,7 +153,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
   it('(v) voie COMBAT : la coque vit dans la FILE (arbitrage 2026-07-16 « les navires sont des combattants »)', () => {
     const coque = coqueMoyenne();
     const [gabier] = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
-    const party = [{ ...gabier, shipStation: 'greement' }];
+    const party = [{ ...gabier, station: 'greement' }];
     aBord(party, coque);
     // Aucun trajet : la coque n'est atteignable QUE par la file de combat.
     banc.setState({
@@ -165,7 +165,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
       },
     } as never);
 
-    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-combat', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque })!;
+    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-combat', { auteurId: null, idNeuf: idsDeTest, label: 'Mât brisé', hull: coque })!;
     expect(bande.meta!.hullId).toBe(coque.id);
     const rates: CascadeStep = {
       ...bande,
@@ -191,9 +191,9 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     // un combat s'ouvre, une scène change), et sa reprise (`resumeSuspendedCascade`) tombe après la
     // fin du voyage : `travelPlan.vehicle` n'existe plus, et la coque n'est dans aucune file.
     const coque = coqueMoyenne();
-    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1).map((h) => ({ ...h, shipStation: 'greement' }));
+    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1).map((h) => ({ ...h, station: 'greement' }));
     aBord(party, coque);
-    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-disparue', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque })!;
+    const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-disparue', { auteurId: null, idNeuf: idsDeTest, label: 'Mât brisé', hull: coque })!;
     const pvAvant = get().party[0].wounds.current;
 
     banc.setState({ travelPlan: null, battle: null } as never); // le voyage s'achève, la coque sort de l'état
@@ -222,14 +222,14 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
       skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       wounds: blessuresDeBase(200), advantage: elanFixe(0), movement: 4, bodyShape: 'humanoide',
-      shipStation: 'greement',
+      station: 'greement',
     }) as unknown as Combatant;
 
     // Le PNJ est ENREGISTRÉ à la file de combat (il est en jeu), mais absent du groupe : personne ne le
     // tient. La chute doit donc l'ATTEINDRE — un porteur en jeu n'encaisse pas dans le vide.
     set({ battle: { combatants: [...party, gabier, coque], log: [], round: 1, turn: 0, over: false } } as never);
 
-    const bande = bandeTriggeredTest(get, set, [...party, gabier], noeudMatBrise(), 'sonde-inline', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque });
+    const bande = bandeTriggeredTest(get, set, [...party, gabier], noeudMatBrise(), 'sonde-inline', { auteurId: null, idNeuf: idsDeTest, label: 'Mât brisé', hull: coque });
     expect(bande!.participants!.map((p) => p.id), 'le PNJ ne prend PAS de rangée').toEqual(party.map((h) => h.id));
     // #1508 : la voie inline ANNONCE elle aussi son dé. Aucun siège ne tient ce PNJ → le socle le tire
     // d'office, et la HAUTEUR ouverte est celle de SA coque (Moyenne = 2d10 m, MDG 13 l.684) : c'est là

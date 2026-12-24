@@ -9,7 +9,6 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { applyOps, type GameOp } from '../engine/ops';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { deFixe } from '../engine/dice.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 
 /** Les ops `condition` d'un Flow, à toute profondeur. */
@@ -31,9 +30,10 @@ describe('la gueule de bois du Tableau d’Ivresse ne pose jamais un État de du
       for (let sl = -6; sl <= 12; sl++) {
         for (const endurance of [10, 30, 50, 70, 90]) {
           const c = combattantDeTest({ id: 'b', characteristics: { endurance } });
-          applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), catalogue: cat, now: 1000, issue: issueDeMarge(sl) });
+          applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, now: 1000, issue: issueDeMarge(sl) });
           const pose = c.conditions.find((x) => x.id === op.id.id);
-          if (pose?.untilTime !== undefined && pose.untilTime <= 1000) ecarts.push(`${op.id.id} DR ${sl} E ${endurance} : ${pose.untilTime - 1000} min`);
+          const fin = pose?.untilTime ?? pose?.pionsLies?.[0].jusquA;
+          if (fin === undefined || fin <= 1000) ecarts.push(`${op.id.id} DR ${sl} E ${endurance} : ${fin === undefined ? 'sans échéance' : `${fin - 1000} min`}`);
         }
       }
     }

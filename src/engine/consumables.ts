@@ -44,7 +44,7 @@ export interface UsageDeConsommable {
   preparation?: PreparationId;
   consumable: Flow;
   consumableDuration?: ConsumableDuration;
-  dose?: PeriodeDeDose;
+  dose?: RegimeDeDose;
 }
 
 type FicheDeConsommable = Pick<TrappingData, 'gibier' | 'consumable' | 'consumableDuration' | 'dose' | 'preparation' | 'preparations'>;
@@ -143,7 +143,11 @@ const preparationsDe = (t: FicheDeConsommable | undefined): PreparationId[] =>
 /** Période d'une Dose (`TrappingData.dose`). LDB 72 l.22-30 ; #4839 */
 export type PeriodeDeDose = 'rencontre' | 'jour' | 'blessureCritique';
 
-type PorteurDeDoses = Pick<Combatant, 'dosesDeRencontre' | 'marquesDeDose' | 'critEntriesSuffered'>;
+/** Le régime de Dose d'un usage : sa période, ou `comptee`, sans limite, au compte tenu du jour (`Combatant.dosesDuJour`).
+ *  MSRC 04 l.148, l.171, l.241 */
+export type RegimeDeDose = PeriodeDeDose | 'comptee';
+
+type PorteurDeDoses = Pick<Combatant, 'dosesDeRencontre' | 'marquesDeDose' | 'dosesDuJour' | 'critEntriesSuffered'>;
 
 /** Marque de la période en cours d'une Dose datée : le jour de jeu, ou le compte des Blessures Critiques subies. */
 function marqueDeDose(periode: Exclude<PeriodeDeDose, 'rencontre'>, c: PorteurDeDoses, jour: number): number {
@@ -183,6 +187,11 @@ function avecLesParticularites(flow: Flow, qualites: ItemInstance['qualities'] |
     reussite: branche(n.reussite, boissons.flatMap(({ boisson }) => boisson.reussite ?? [])),
     echec: branche(n.echec, boissons.flatMap(({ boisson }) => boisson.echec ?? [])),
   } : n));
+}
+
+/** Compte sur `c` une dose de plus de l'objet `id` ce jour. MSRC 04 l.148, l.171, l.241 */
+export function compterLaDose(c: PorteurDeDoses, id: string): void {
+  c.dosesDuJour = { ...c.dosesDuJour, [id]: (c.dosesDuJour?.[id] ?? 0) + 1 };
 }
 
 /** Flow jouable de l'usage `vise` (`usageDeLObjet`), issu de la fiche courante de l'objet et paramétré par sa spécialisation
@@ -313,6 +322,7 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'si': return { kind: 'si', condition: f.condition, alors: bake(f.alors), ...(f.sinon ? { sinon: bake(f.sinon) } : {}) };
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
       case 'choix': return { ...f, oui: bake(f.oui), ...(f.non ? { non: bake(f.non) } : {}) };
+      case 'pourChaque': return { ...f, faire: bake(f.faire) };
     }
   };
   return bake(flow);

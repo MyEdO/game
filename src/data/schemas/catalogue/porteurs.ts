@@ -1,7 +1,7 @@
 import { sizeFromProfile, sizeFromTalents, type SizeCategory } from '../../../engine/size';
 import type { z } from 'zod';
 import type { RefDesignee } from '../grammaire/ref';
-import type { harvestRaritySchema } from '../grammaire/valeurs';
+import type { harvestRaritySchema, moneySchema } from '../grammaire/valeurs';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 
@@ -137,6 +137,11 @@ export function rareteDeLaCreature(creature: ProfilARecolter, cat: Catalogue): z
   }
   return undefined;
 }
+
+/** Le coût de la pitance de `creature` par semaine : la sienne, sinon celle du plus proche de ses genres qui en dit une.
+ *  AA 09 l.167 */
+export const pitanceDeLaCreature = (creature: Pick<EntreeDuDataset<'creatures'>, 'genre' | 'pitance'>, cat: Catalogue): z.infer<typeof moneySchema> | undefined =>
+  (creature.pitance ?? genresDeLaCreature(creature, cat).find((e) => e.pitance)?.pitance)?.parSemaine;
 
 /** LDB 77 l.7 */
 export const profilsStandardDe = (especes: readonly Pick<EntreeDuDataset<'species'>, 'profilStandard'>[]): string[] =>

@@ -39,16 +39,16 @@ describe('corruptionThreshold : une formule par niveau', () => {
 });
 
 describe('guerisonEnPlus : à la récupération', () => {
-  const guerir = (times: number, test: { sl: number; success: boolean } | null, journeeDeRepos: boolean) => {
+  const guerir = (times: number, test: { sl: number; success: boolean } | null, journeesDeRepos: number) => {
     const c = porteur(times, { wounds: blessuresDeBase(30, 5) });
-    applyRecoveryDay(c, test, [], livre({ guerisonEnPlus: 2 }, '4e'), { journeeDeRepos });
+    applyRecoveryDay(c, test, [], livre({ guerisonEnPlus: 2 }, '4e'), { journeesDeRepos });
     return c.wounds.current - 5;
   };
   it('deux de plus quand le Test guérit ; rien sans Test, ni quand rien ne guérit', () => {
     const reussi = { sl: 1, success: true };
-    expect([guerir(0, reussi, false), guerir(1, reussi, false)]).toEqual([5, 7]);
-    expect([guerir(1, { sl: -1, success: false }, true), guerir(0, null, true), guerir(1, null, true)], 'le repos seul, avec puis sans Test').toEqual([6, 4, 4]);
-    expect(guerir(1, { sl: -1, success: false }, false)).toBe(0);
+    expect([guerir(0, reussi, 0), guerir(1, reussi, 0)]).toEqual([5, 7]);
+    expect([guerir(1, { sl: -1, success: false }, 1), guerir(0, null, 1), guerir(1, null, 1)], 'le repos seul, avec puis sans Test').toEqual([6, 4, 4]);
+    expect(guerir(1, { sl: -1, success: false }, 0)).toBe(0);
   });
 });
 

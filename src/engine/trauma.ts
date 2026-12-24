@@ -15,7 +15,8 @@ import { perdreLaBase } from './perteDeBase';
 import { pertesDesPieds } from './jambes';
 import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { regimeDesBlessures } from './regimeDesBlessures';
-import { joursParSemaine } from './clock';
+import { poolDeNonCumul, retenirParPool } from './characteristics';
+import { joursParSemaine, MINUTES_PER_DAY } from './clock';
 import type { Duration } from './duration';
 import {
   Combatant,
@@ -48,9 +49,10 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
-import { talentPassiveMods, traitsConferes } from './talentsPossedes';
+import { talentPassiveMods, traitsPortes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { sourceSuspended, effetsAgissants } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
@@ -150,7 +152,7 @@ export function poserDesSequellesPassageres(c: Combatant, neuves: readonly Seque
   return lignes;
 }
 
-/** Retire de `c` les séquelles que portaient les effets `partis` (`poserDesSequellesPassageres`). RM 48 l.405 */
+/** Retire de `c` les séquelles que portaient les effets `partis` (`poserDesSequellesPassageres`). RM 48 l.405 ; CRB 070 l.198 */
 export function leverLesSequellesPassageres(c: Combatant, partis: readonly Pick<ActiveEffect, 'sequelles'>[]): boolean {
   const uids = new Set(partis.flatMap((e) => e.sequelles ?? []));
   if (!uids.size) return false;
@@ -1000,6 +1002,43 @@ export function treatTrauma(c: Combatant, dr: number, success = true, cat: Catal
   return log;
 }
 
+/** La marque (`ActiveEffect.effectId`) des séquelles passagères d'une lésion, là où elle en laisse : l'articulation remise en
+ *  place. LDB 18 l.120, l.179 */
+export const MARQUE_DE_CONVALESCENCE = { luxation: 'membre-remis-en-place' } as const satisfies Partial<Record<Lesion, string>>;
+
+/** Les sortes de lésions dont une op abrège la convalescence. */
+type Lesion = Extract<GameOp, { op: 'convalescenceAbregee' }>['lesions'][number];
+
+/** Une lésion dont la convalescence court : un trauma, ou les séquelles passagères d'un membre remis en place. */
+type LesionEnConvalescence = { trauma: Trauma } | { effets: ActiveEffect[] };
+
+/** La lésion de `c`, de l'une des sortes `lesions`, dont il reste le plus à guérir, au-delà de sa dernière journée pour un
+ *  trauma ; un trauma d'abord. MSRC 04 l.116 */
+export function lesionAAbreger(c: Combatant, lesions: readonly Lesion[]): LesionEnConvalescence | undefined {
+  const trauma = (c.traumas ?? [])
+    .filter((t) => t.kind && lesions.includes(t.kind) && (t.recoveryDays ?? 0) > 1)
+    .reduce<Trauma | undefined>((a, b) => (!a || b.recoveryDays! > a.recoveryDays! ? b : a), undefined);
+  if (trauma) return { trauma };
+  const marques = lesions.map((l) => (MARQUE_DE_CONVALESCENCE as Partial<Record<Lesion, string>>)[l]);
+  const effets = (c.activeEffects ?? []).filter((e) => e.effectId !== undefined && marques.includes(e.effectId) && e.duration.scale === 'clock');
+  return effets.length ? { effets } : undefined;
+}
+
+/** Retire `jours` jours à la convalescence de `lesion` (`lesionAAbreger`) de `c`, la dernière journée d'un trauma restant à
+ *  vivre. MSRC 04 l.116 */
+export function abregerLaConvalescence(c: Combatant, lesion: LesionEnConvalescence, jours: number): Applique {
+  if ('trauma' in lesion) {
+    const t = lesion.trauma;
+    const avant = t.recoveryDays!;
+    t.recoveryDays = Math.max(1, avant - jours);
+    return [entreeDeConvalescence(c, t, { etape: 'raccourcie', jours: avant - t.recoveryDays, reste: t.recoveryDays })];
+  }
+  return lesion.effets.map((e) => {
+    if (e.duration.scale === 'clock') e.duration = { ...e.duration, until: e.duration.until - jours * MINUTES_PER_DAY };
+    return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'convalescenceAbregee', lesions: ['luxation'], jours }, valeur: 1 }, { libelle: dataLabel(e.label) });
+  });
+}
+
 /** Palier d'entraînement d'une prothèse, tel que son entrée de catalogue le DÉCLARE (LDB 73). */
 export type ProsthesisTier = NonNullable<import('../data').TrappingData['prosthesisTraining']>[number];
 
@@ -1065,10 +1104,9 @@ function isAmputationTrauma(t: SequelleNeuve, cat: Catalogue): boolean {
 }
 
 /** Insensible à la douleur (LDB 85 l.195) : les pénalités de Blessures Critiques NE DÉCOULANT PAS
- *  d'amputations sont ignorées (les États restent subis). Pur — lit le trait sur `c.traits` et sur les Traits que
- *  confèrent ses Talents (`traitsConferes`). CRB 021 l.274 */
+ *  d'amputations sont ignorées (les États restent subis). Pur — lit les Traits portés (`traitsPortes`). CRB 021 l.274 */
 function painlessIgnores(c: Combatant, t: Trauma, cat: Catalogue): boolean {
-  return isPainless([...(c.traits ?? []), ...traitsConferes(c, cat)], cat) && !isAmputationTrauma(t, cat);
+  return isPainless(traitsPortes(c, cat), cat) && !isAmputationTrauma(t, cat);
 }
 
 /** Quels « annulateurs » neutralisent chaque `kind` d'effet passif — TABLE de la fondation unifiée
@@ -1095,8 +1133,7 @@ export const annulateurDeSequelles = Object.freeze({
 });
 
 /** Le `kind` est-il ADDITIF (sommé dans la BASE : mutation/qualité, corps/équipement permanent) plutôt que
- *  VOLATIL (trauma/maladie/faim/sort, lu par `effectiveChar`/`traumaSkillPenalty`) ? Seuls les
- *  `charMod`/`skillMod` distinguent les deux. */
+ *  VOLATIL (trauma/maladie/faim/sort, lu par `effectiveChar`) ? Seuls les `charMod` distinguent les deux. */
 function isAdditiveKind(kind: PassiveKind | undefined): boolean {
   return (kind ?? 'intrinseque') === 'intrinseque';
 }
@@ -1213,7 +1250,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   out.push(...horsDeSaTailleMods(c, cat)); // ADE II 02 l.753
   // Objets PORTÉS (equipped) ou TENUS (arme du loadout actif `c.weapons`) : leur `passive: OpPassive[]`
   // (skillMod des Bésicles…) émis kind 'intrinseque' — comme les mutations. Les objets RANGÉS (inside) ne
-  // comptent pas (ni equipped ni tenus). Lu par `passiveSkillSum` → `testValue`.
+  // comptent pas (ni equipped ni tenus). Lu par `skillModSum` → `testValue`.
   for (const { objet, src, ops } of passifsDeFicheDesObjets(c)) {
     const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c);
     for (const gabarit of ops) {
@@ -1248,15 +1285,17 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
 }
 
-/** `passiveMods`, ses Traits INHÉRENTS compris, chacun une fois : pour les passifs qu'un profil de bestiaire ne cuit pas. */
-export function passifsDuPorteur(c: Combatant, cat: Catalogue): PassiveMod[] {
+/** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`) :
+ *  pour les ops qu'un profil ne cuit pas dans ses Caractéristiques (source d'Avantage, DR, Compétence de base).
+ *  CRB 115 l.11, l.62 */
+export function passifsAvecLesTraits(c: Combatant, cat: Catalogue): PassiveMod[] {
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
   return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
 }
 
-/** Les ops `nom` des passifs de `c` (`passifsDuPorteur`). */
+/** Les ops `nom` des passifs de `c` (`passifsAvecLesTraits`). */
 export const opsDuPorteur = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): Extract<OpPassive, { op: N }>[] =>
-  passifsDuPorteur(c, cat).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : []));
+  passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : []));
 
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :
  *  `additive===false` → volatil (trauma/maladie/sort) ; `additive===true` → Σ dans la base (mutation/qualité) ;
@@ -1312,28 +1351,6 @@ export function sommeCharModsAdditifs(mods: readonly PassiveMod[], key: CharKey)
  *  par nature quel que soit le kind. Lu par `effectiveMovement` (sommé avant tout demi-Mouvement). */
 export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return pmods(c, 'moveMod', undefined, cat).reduce((s, o) => s + o.mod, 0);
-}
-
-/** Ce qu'il reste du pool `candidats` d'auras : la pire pénalité et le meilleur bonus, chacun le premier de sa grandeur
- *  (`montant`). LDB 85 l.262 */
-export function extremesDuPoolDAuras<T>(candidats: readonly T[], montant: (c: T) => number): T[] {
-  const extreme = (signe: 1 | -1) => candidats.filter((c) => montant(c) * signe > 0)
-    .reduce<T | undefined>((tenant, c) => (tenant === undefined || montant(c) * signe > montant(tenant) * signe ? c : tenant), undefined);
-  return [extreme(-1), extreme(1)].filter((c): c is T => c !== undefined);
-}
-
-/** Les `skillMod` ADDITIFS (mutation, qualité, port d'armure, kind `intrinseque`), puis ceux des auras
- *  (`extremesDuPoolDAuras`), dont la Compétence couvre celle du Test `skill` (`refCouvre`). Lu par `testValue` ; distinct des pénalités de séquelles
- *  (`traumaSkillPenalty`). */
-export function passiveSkillParts(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  if (!skill) return [];
-  const duSujet = (mods: readonly PassiveMod[]) => mods.filter((m) => m.op.op === 'skillMod' && refCouvre(m.op.skill, skill));
-  return [...duSujet(pmodsFull(c, 'skillMod', true, cat)), ...extremesDuPoolDAuras(duSujet(c.passifsProjetes ?? []), (m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).mod)];
-}
-
-/** Σ de `passiveSkillParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function passiveSkillSum(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return passiveSkillParts(c, skill, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
 }
 
 /** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite`) pour la Caractéristique `charKey` — mutation
@@ -1414,22 +1431,6 @@ export function traumaCharPenalties(c: Combatant, key: CharKey, cat: Catalogue =
   return traumaCharPenaltiesLabeled(c, key, cat).map((p) => p.mod);
 }
 
-/** Pénalité de mobilité/Esquive due aux traumatismes de jambe (≤ 0 ; sommée, LDB 14 l.95). Une prothèse
- *  qui annule TOUT (Merveille d'ingénierie, LDB 73) lève aussi l'Esquive ; la Fausse jambe SEULE laisse le
- *  −20 subsister tant qu'elle n'est pas ENTRAÎNÉE (200 PX, `ItemInstance.prosthesisTrained` — `entrainerLaProthese`,
- *  noyau/partyFlow.ts) : entraînée, `prosthesisCancels` l'élève à `'all'` et lève aussi l'Esquive. */
-export function traumaDodgePenaltyParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  return pmodsFull(c, 'skillMod', false, cat).filter((m) => {
-    const o = m.op as Extract<GameOp, { op: 'skillMod' }>;
-    return o.skill.id === 'esquive' && o.mod < 0;
-  });
-}
-
-/** Σ de `traumaDodgePenaltyParts` — SOURCE UNIQUE. */
-export function traumaDodgePenalty(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return traumaDodgePenaltyParts(c, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
-}
-
 /** Un `skillMod` restreint à un `sense` (Surdité : « Tests de Perception basés sur l'ouïe », LDB 18)
  *  s'applique-t-il à un Test qui sollicite `testSense` ? Sans restriction (`opSense` absent, ex. Cécité —
  *  déjà scopée par compétence nommée) → toujours. Restreint mais le sens du Test COURANT est INCONNU
@@ -1440,20 +1441,20 @@ function senseMatches(opSense: PairedSense | undefined, testSense: PairedSense |
   return opSense == null || testSense == null || opSense === testSense;
 }
 
-/** Pénalités permanentes à une Compétence nommée dues aux traumatismes (séquelle de fracture,
- *  LDB 18 l.202/212 — ex. −5/−10 « Langue » après une fracture à la Tête). `testSense` restreint les `skillMod`
- *  qui portent un `sense` (Surdité, LDB 18 : Perception auditive seulement — `senseMatches`) au Test COURANT ;
- *  transmis par `testValue`. Sommées (LDB 14 l.95) ; ≤ 0. */
-export function traumaSkillPenaltyParts(c: Combatant, skill: string | undefined = undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+/** Les `skillMod` de `c` au Test de la Compétence `skill`, malus comme bonus, de toute source que `passiveMods` collecte
+ *  (séquelles, mutations, port d'armure, objets, effets posés), chacun nommé par sa source ; `testSense` restreint ceux
+ *  qui portent un `sense` (`senseMatches`), et un pool de non-cumul, celui des auras subies compris, ne garde que son
+ *  meilleur bonus et sa pire pénalité (`retenirParPool`). LDB 14 l.95 ; LDB 85 l.262 ; LDB 18 l.202, l.285 ; LDB 40 l.19 ; LDB 46 l.119 ; LDB 71 l.29 */
+export function skillModParts(c: Combatant, skill: RefDesignee | undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof passivePartLine>[] {
   if (!skill) return [];
-  // Esquive est porté par traumaDodgePenalty (defenseValue) → EXCLU ici.
-  return pmodsFull(c, 'skillMod', false, cat).filter((m) => {
-    const o = m.op as Extract<GameOp, { op: 'skillMod' }>;
-    return o.skill.id !== 'esquive' && o.skill.id === skill && o.mod < 0 && senseMatches(o.sense, testSense);
-  });
+  const auras = (c.passifsProjetes ?? []).map((m) => (m.src ? m : { ...m, label: tr('cond.natureAura') }));
+  const duTest = (mods: readonly PassiveMod[], pool: (m: PassiveMod) => string | undefined) => mods.flatMap((m) =>
+    (m.op.op === 'skillMod' && refCouvre(m.op.skill, skill) && senseMatches(m.op.sense, testSense) ? [{ ...passivePartLine(m, m.op.mod, cat), pool: pool(m) }] : []));
+  return retenirParPool([...duTest(passiveMods(c, cat), (m) => poolDeNonCumul(m.src, cat)), ...duTest(auras, () => 'aura')])
+    .map(({ pool: _pool, ...ligne }) => ligne);
 }
 
-/** Σ de `traumaSkillPenaltyParts` — SOURCE UNIQUE. */
-export function traumaSkillPenalty(c: Combatant, skill: string | undefined = undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return traumaSkillPenaltyParts(c, skill, testSense, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
+/** Σ de `skillModParts`. */
+export function skillModSum(c: Combatant, skill: RefDesignee | undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return skillModParts(c, skill, testSense, cat).reduce((s, l) => s + l.value, 0);
 }

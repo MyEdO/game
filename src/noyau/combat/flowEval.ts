@@ -11,15 +11,16 @@
 import { type Combatant } from '../../engine/types';
 import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { appliquerLesOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
+import { applyOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type ConditionCtx } from '../../engine/flowCore';
+import { evalCondition, executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type ConditionCtx } from '../../engine/flowCore';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
+import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 
 
 /** SOURCE UNIQUE du `ConditionCtx` de combat : vues des acteurs + l'`OpsCtx` de la touche/du Round (géométrie
  *  d'arène, issue/location/woundsDealt, verdict de Cible en vue…). `target` = le combattant visé ou qui jette
- *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`). Toute clé d'`OpsCtx` lue par une Condition
+ *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`) ; `victime` = l'autre combattant de l'événement. Toute clé d'`OpsCtx` lue par une Condition
  *  passe ICI, pour toutes les voies (cascade, inline, nœud `si` de `runCombatFlow`). `monde` : la vue du monde que lisent
  *  les Conditions de campagne, dérivée à la première qui la lit. */
 export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, monde?: () => ConditionCtx['monde']): ConditionCtx {
@@ -31,9 +32,15 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, enPleineLumiere: ctx.enPleineLumiere, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
-    target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat),
+    target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat), victime: buildActorView(ctx.victime, cat),
     get monde() { return monde?.(); },
   };
+}
+
+/** Le Projectile magique du Sort frappe-t-il `cible`, ou n'en reçoit-elle que les effets (`missileContre`) ? LDB 48 l.582 ;
+ *  CRB 071 l.127 */
+export function projectileFrappe(caster: Combatant, spell: Pick<EntreeDuDataset<'spells'>, 'missileContre'>, cible: Combatant, now: number | undefined, cat: Catalogue): boolean {
+  return !spell.missileContre || evalCondition(spell.missileContre, combatConditionCtx(cible, { caster, now, catalogue: cat }), cat);
 }
 
 /** La vue de la cible, avec les Blessures qu'elle reçoit de la touche courante. LDB 51 l.17
@@ -58,7 +65,7 @@ function vueDeLaCible(vue: ActorView | undefined, blessuresRecues: number | unde
  * PROUVÉS sans nœud `test` au 1ᵉʳ niveau (un trigger `test` top-level est routé en amont par `routeTriggeredTest`,
  * une branche de Test n'en contient pas) ; si un `test` enfoui apparaît un jour (Lot 4), l'erreur le rend
  * détectable au lieu de redevenir un jet silencieux. MÊME doctrine pour une op qui DEMANDE UN DÉ
- * (#1508) : sa magnitude s'ouvre à la porte (`applyLeafOps`/`ouvrirChute`), et `appliquerLesOps` la tirerait
+ * (#1508) : sa magnitude s'ouvre à la porte (`applyLeafOps`/`ouvrirChute`), et `applyOps` la tirerait
  * ici en silence — un `fall` authoré sur un passif/trait y perdait ses deux dés. */
 export function runPureFlowLines(target: Combatant, caster: Combatant | undefined, flow: Flow, ctx: OpsCtx, monde?: () => ConditionCtx['monde']): EntreeDuJournal[] {
   const catalogue = catalogueDu(ctx);
@@ -75,7 +82,7 @@ export function runPureFlowLines(target: Combatant, caster: Combatant | undefine
         const unit = f.effet.on === 'caster' ? caster : target;
         // Contexte de FEUILLE (`leafOpsCtx`) : untilTime/label bakés (consommable) priment sur le ctx
         // appelant. Les ops IMPURES (`delayed`…) sont routées en amont vers runCombatFlow (flowHasImpureOp).
-        if (unit) lines.push(...appliquerLesOps(unit, f.effet.ops, leafOpsCtx(contexte, f.effet)));
+        if (unit) lines.push(...applyOps(unit, f.effet.ops, leafOpsCtx(contexte, f.effet)));
       }
       return undefined;
     },

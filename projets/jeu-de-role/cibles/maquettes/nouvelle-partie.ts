@@ -4,10 +4,11 @@
  * de la création (`groupe.gestes`) et du salon (`salon.sieges`)
  * (`hotes/godot/cibles/propositions/accueil-et-systeme.md`, section `nouvelle-partie`). États : `pretires` ; `roster`,
  * l'onglet « Mes personnages », « Exporter » et « Supprimer » sous « Recruter » ; `coeur`, le choix des règles ; `coop`, le
- * siège de la place libre (`siegesOfferts`, `src/noyau/sieges.ts`).
+ * siège de la place libre (`siegesOfferts`, `src/noyau/sieges.ts`) ; `gages`, les candidats de « À gages » et ce que chacun
+ * demande.
  */
 import type { Bouton, Entite } from '../../../../src/hote/elements.ts';
-import { bouton, choix, entite, jauge, ligne, portrait } from '../../../../hotes/godot/cibles/propositions/sources/maquettes/elements.ts';
+import { bouton, choix, entite, jauge, ligne, portrait, puce } from '../../../../hotes/godot/cibles/propositions/sources/maquettes/elements.ts';
 import type { CompagnieAComposer, Ecran } from '../../../../hotes/godot/cibles/propositions/sources/maquettes/maquette.ts';
 
 type Zones = CompagnieAComposer['zones'];
@@ -29,17 +30,23 @@ const roster = ([id, nom, espece, carriere]: readonly [string, string, string, s
   page: ouvert(id, nom, carriere),
 });
 const MES_PERSONNAGES = ([['kirsten', 'Astrid Holz', 'Humaine', 'Artiste'], ['harbull', 'Odo Brandebouc', 'Halfling', 'Batelier'], ['sigrid', 'Greta Vogt', 'Humaine', 'Soldate']] as const).map(roster);
+const candidat = ([id, nom, espece, carriere, gages]: readonly [string, string, string, string, string]): Entite => ({
+  ...entite(`candidat/${id}`, nom, [ligne('fiche', `${espece} · ${carriere}`), puce('gages', 'Gages', gages),
+    bouton(`engager/${id}`, `Engager · ${gages}`, { type: 'changerDeCompagnie', args: [id] })]),
+  page: ouvert(id, nom, carriere),
+});
+const CANDIDATS = ([['harbull', 'Tobold Grasfoin', 'Halfling', 'Batelier', '14/–'], ['kirsten', 'Ilse Kranz', 'Humaine', 'Artiste', '1 CO'], ['sigrid', 'Berta Halm', 'Humaine', 'Gladiatrice', '3 CO']] as const).map(candidat);
 
 const campagne = (id: string, nom: string, icone: string, desc?: string, page?: Entite): Entite =>
   ({ ...entite(`campagne/${id}`, nom, [...(desc ? [ligne('desc', desc)] : []), bouton(`lancer/${id}`, 'Lancer', { lancer: id })]), icone, ...(page ? { page } : {}) });
 const heros = (id: string, nom: string, carriere: string, gestes: (id: string) => Bouton[]): Entite => entite(`heros/${id}`, nom, [portrait(id), ligne('carriere', carriere), ...gestes(id)]);
 const renvoyer = (id: string) => bouton(`renvoyer/${id}`, 'Renvoyer', { type: 'renvoyer', args: [id] });
-const modifier = (id: string) => bouton(`modifier/${id}`, 'Modifier', { creation: { geste: 'ouvrir', args: [] } });
+const modifier = (id: string) => bouton(`modifier/${id}`, 'Modifier', { creation: { geste: 'ouvrir', args: [id] } });
 const GROUPE = [['bjorn', 'Bjorn', 'Chasseur'], ['mira', 'Mira', 'Éclaireuse'], ['aldric', 'Aldric', 'Érudit']] as const;
 const groupe = (gestes: (id: string) => Bouton[]) => GROUPE.map(([id, nom, carriere]) => heros(id, nom, carriere, gestes));
 
 const ZONES: Zones = {
-  'groupe.titre': [entite('compagnie', 'La Compagnie', [ligne('sous', 'Composer le groupe'), { ...jauge('places', 'Places', 3, 4), texte: '3 sur 4' }])],
+  'groupe.titre': [entite('compagnie', 'La Compagnie', [ligne('sous', 'Composer le groupe'), { ...jauge('places', 'Places', 3, 4), texte: '3 sur 4' }, puce('bourse', 'Bourse', '12 CO 8/–')])],
   'groupe.coeur': [],
   'groupe.gestes': [bouton('creation', 'Créer un personnage', { creation: { geste: 'ouvrir', args: [] } })],
   'groupe.import': [bouton('importer', 'Importer un personnage…', { roster: { importer: true } })],
@@ -61,6 +68,7 @@ export default {
   etats: [
     etat('pretires', {}),
     etat('roster', { provenance: 'groupe.roster' }, { 'groupe.heros': groupe((id) => [renvoyer(id), modifier(id)]) }),
+    etat('gages', { provenance: 'groupe.candidats' }, { 'groupe.candidats': CANDIDATS }),
     etat('coeur', {}, { 'groupe.coeur': [choix('coeur', 'Règles', [regle('4e', true), regle('5e', false)])] }),
     etat('coop', {}, { 'groupe.heros': groupe((id) => [renvoyer(id), modifier(id)]), 'salon.sieges': [choix('emplacement/3', 'Aventurier 4', [siege('0', 'Vous'), siege('1', 'Lena', true), siege('2', 'Otto')])] }),
   ],

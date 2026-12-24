@@ -5,7 +5,8 @@ import {
   maxForcedRoll,
   bestForcedRoll,
   rollTest,
-  evaluateCombinedTest,
+  jeterLeCombine,
+  type JetDeTest,
   slTier,
   isImpressiveSuccess,
   isImpressiveFailure,
@@ -100,27 +101,16 @@ describe('bestForcedRoll — dé PAR DÉFAUT de la Résilience, DR-MAX selon la 
   });
 });
 
-describe('evaluateCombinedTest — Test Combiné (LDB 12 l.202-206) : un jet vs DEUX valeurs', () => {
-  it('les deux réussies → succès complet (full) ; DR par compétence', () => {
-    const r = evaluateCombinedTest(35, cibleDuTest(60), cibleDuTest(40), P(), cat);
-    expect(r.level).toBe('full');
-    expect(r.a.success).toBe(true);
-    expect(r.b.success).toBe(true);
-  });
-  it('une seule réussie → réussite partielle (partial)', () => {
-    const r = evaluateCombinedTest(50, cibleDuTest(60), cibleDuTest(40), P(), cat); // 50 ≤ 60 (a) ; 50 > 40 (b)
-    expect(r.level).toBe('partial');
-    expect(r.a.success).toBe(true);
-    expect(r.b.success).toBe(false);
-  });
-  it('aucune → échec (fail)', () => {
-    const r = evaluateCombinedTest(70, cibleDuTest(60), cibleDuTest(40), P(), cat);
-    expect(r.level).toBe('fail');
-  });
-  it('même jet pour les deux (cohérence)', () => {
-    const r = evaluateCombinedTest(42, cibleDuTest(80), cibleDuTest(30), P(), cat);
-    expect(r.a.roll).toBe(42);
-    expect(r.b.roll).toBe(42);
+describe('jeterLeCombine — Test Combiné (LDB 12 l.202-206) : un jet vs DEUX valeurs', () => {
+  const jet = (skill: string): JetDeTest => ({ porteur: null, teste: { skill: { id: skill } } });
+  it.each([
+    { de: 35, a: true, b: true },
+    { de: 50, a: true, b: false },
+    { de: 70, a: false, b: false },
+  ])('le dé $de contre 60 et 40 : $a, $b, chaque lecture à son DR', ({ de, a, b }) => {
+    const r = jeterLeCombine(jet('chevaucher'), jet('perception'), de, cibleDuTest(60), cibleDuTest(40), P(), cat);
+    expect(r).toMatchObject({ roll: de, success: a, sl: evaluateTest(de, cibleDuTest(60), undefined, P(), cat).sl });
+    expect(r.secondeLecture).toMatchObject({ roll: de, target: 40, success: b, sl: evaluateTest(de, cibleDuTest(40), undefined, P(), cat).sl });
   });
 });
 

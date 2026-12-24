@@ -15,7 +15,6 @@
  *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan).
  *    EDOC 08 l.90, l.131, l.133, l.195
  */
-import { battleRng } from './battleRng';
 import {
   travelActivitySpec,
   activitesDeVoyage,
@@ -70,7 +69,7 @@ import {
 } from '../engine/travelStages';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { weatherTestMods } from '../engine/weatherTestMod';
- // #341
+import { procedureDeLaVoie } from '../engine/coque';
 import { partyHasTent, exposureFirstFailChars } from '../engine/exposure';
 import { donnerLesRations, estNourriParLeFourrage, joursDeVivres, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
@@ -113,7 +112,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';
 import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
-import { generateTradeRumour } from './landMarketFlow';
+import { entendreUneRumeur } from './rumeursDeCommerce';
 import { deDeRencontreDeLEtape, etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 
@@ -400,7 +399,7 @@ export interface MarcheurEnVue { id: IdDeHeros; nom: string; roles: (GesteFermab
 function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): { route: IdDeRoute }[] {
   const ou = ouSeTient(s);
   if (!ou || !('lieu' in ou)) return [];
-  return (s.worldMap?.routes ?? []).filter((r) => !r.sea && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
+  return (s.worldMap?.routes ?? []).filter((r) => procedureDeLaVoie(r.voie?.id, catalogueDu(s)) !== 'mer' && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
 }
 
 /** Le rôle de marche de chaque membre vivant du groupe (`MarcheurEnVue`), sous la règle des Étapes de voyage ; aucun sans
@@ -482,14 +481,14 @@ function bandeSupplementaire(get: Get, voyageurs: VoyageursDuTrajet, heros: read
 // ── APPLIERS des étapes de l'Étape (purpose `travelDay`) : conséquence RAW par `kind`, moteur PUR ──
 
 /** Ce qu'une issue d'Étape individuelle donne à son titulaire `hero`, des `voyageurs` : son Étape de repos
- *  (`etapeDeRepos`), ou la rumeur qui circule, gardée par sa compagnie (`generateTradeRumour`). EDOC 08 l.153, l.176 */
+ *  (`etapeDeRepos`), ou la rumeur qui circule, gardée par sa compagnie (`entendreUneRumeur`). EDOC 08 l.153, l.176 */
 function donnerLIssueIndividuelle(get: Get, set: Set, voyageurs: VoyageursDuTrajet, hero: Combatant, issue: StageOutcome | undefined): Applique {
   if (issue === 'countsAsRest') {
     hero.etapeDeRepos = { du: dayIndex(get().gameTime) };
     return [entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'seMenager' })];
   }
   if (issue !== 'gatherInfo') return [];
-  return generateTradeRumour(get, set, { auteur: hero, porteur: voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie }, null, battleRng());
+  return entendreUneRumeur(get, set, { auteur: hero, porteur: voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie }, null);
 }
 
 /** UN poste RÉSOLU : son issue (`appliquerIssueActivite`, source unique terre et mer) enregistrée dans le
@@ -826,7 +825,7 @@ export const TABLES = {
       const plan = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
       const profil = profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue);
-      const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route), stageEncounterCategory(plan.stage?.results ?? []), catalogue);
+      const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route, catalogue), stageEncounterCategory(plan.stage?.results ?? []), catalogue);
       const id = `etape-rencontre${suffixeDEtape(plan.stage?.index)}`;
       pousseSi(solde.insert, profil.cadence ? deDeRencontreDeLEtape(profil, voyageurs, tables, id, catalogue) : etapeDeRencontre(get, voyageurs, tables, id));
       return solde;

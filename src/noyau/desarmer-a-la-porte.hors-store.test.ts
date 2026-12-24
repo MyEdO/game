@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyLeafOps, MAIN_RENDUE } from './combatEffects';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -24,7 +23,7 @@ function heros(droite: string, gauche?: string) {
 }
 const desarmer = (location: HitLocation) => {
   const { getState, setState } = banc;
-  return applyLeafOps(getState, setState, getState().party[0], { type: 'ops', on: 'target', ops: [{ op: 'disarm' }] }, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), location });
+  return applyLeafOps(getState, setState, getState().party[0], { type: 'ops', on: 'target', ops: [{ op: 'disarm' }] }, { auteurId: null, idNeuf: idsDeTest, location });
 };
 const tenues = (): Main[] => {
   const l = banc.getState().party[0].loadouts![0];

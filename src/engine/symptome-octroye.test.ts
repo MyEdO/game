@@ -57,7 +57,7 @@ const MALADIE = {
 const cat = catalogueAvec({ 'symptoms.json': [OCTROYE, CERTAIN, CONTAGIEUX, VISIBLE, TARDIF], 'maladies.json': [MALADIE] });
 
 const ctx = (champs: Partial<OpsCtx> = {}): OpsCtx =>
-  ({ auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat, ...champs });
+  ({ auteurId: null, idNeuf: idsDeTest, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat, ...champs });
 const octroi = (id: string, champs: Record<string, unknown> = { durationHours: 2 }): GameOp =>
   ({ op: 'grantSymptom', symptom: { id }, ...champs }) as GameOp;
 const empoisonne = (id = OCTROYE.id): Combatant => {
@@ -121,7 +121,7 @@ describe('cycle quotidien d’un symptôme octroyé', () => {
     const { specs, defer } = porteEntretien();
     dailyDiseaseUpkeep(c, auxDes(aucunDe, cat), defer, false, undefined, cat);
     expect(specs.map((s) => [s.kind, s.difficulty, s.test, s.meta])).toEqual([[
-      'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' } },
+      'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' }, contexte: 'etat' },
       { source: POISON, symptomId: OCTROYE.id, opsEchec: [{ op: 'condition', id: { id: 'extenue' } }] },
     ]]);
   });

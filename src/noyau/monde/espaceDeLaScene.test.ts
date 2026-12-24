@@ -42,6 +42,16 @@ describe('les chemins', () => {
     expect(m.cheminsDepuis(en(40, 30), { corps: corps(45, 30) }).cout(en(50, 30))).toBeCloseTo(2 * Math.hypot(5, 0.8), 6);
   });
 
+  it('gagne une terrasse par son escalier, et non par le mur qui la tient', () => {
+    const contour = [en(20, 10), en(40, 10), en(40, 30), en(20, 30)].map(({ x, y }) => ({ x, y }));
+    const montee = [en(15, 21), en(15, 19), en(20, 19), en(20, 21)].map(({ x, y }) => ({ x, y }));
+    const scene = (altitudeM: number, escalier: boolean) => ({ ...villeDe([]), terrasses: [{ id: 't', altitudeM, contour }], ...(escalier && { montees: [{ id: 'm', marches: true as const, contour: montee }] }) });
+    const cout = (s: ReturnType<typeof scene>) => espace(s).pour(HOMME_M).cheminsDepuis(en(10, 12)).cout(en(24, 12));
+    expect(cout(scene(0.3, false)), 'un muret s’enjambe').toBeCloseTo(14, 6);
+    expect(cout(scene(3, false))).toBeNull();
+    expect(cout(scene(3, true))).toBeGreaterThan(2 * Math.hypot(5, 7));
+  });
+
   it('contourne un meuble de l’étage, et lui seul de cet étage', () => {
     const nue = villeDe([maison('m', [10, 10, 26, 20], [0])]), pos = en(16, 15), [de, a] = [en(14, 15, 1), en(18, 15, 1)];
     const meublee = { ...nue, entities: [...nue.entities, { id: 'table', kind: 'prop' as const, label: 'Table', pos: { x: pos.x, y: pos.y }, z: 1, decor: { id: 'table' } }] };

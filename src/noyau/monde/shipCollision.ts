@@ -1,26 +1,24 @@
 /**
  * COLLISION / ÉPERONNAGE appliqué (MDG 13 l.423-465) — couche STATE mince au-dessus du résolveur PUR
  * `engine/collision.ts` : (1) mapper une coque-`Combatant` en `CollisionShip`, (2) appeler `resolveCollision`,
- * (3) APPLIQUER les Dégâts à chaque coque via `appliquerLesOps` (op `wounds`, qui en fait la mitigation).
+ * (3) APPLIQUER les Dégâts à chaque coque via `applyOps` (op `wounds`, qui en fait la mitigation).
  */
 import { entreeDeGeste, type EntreeDuJournal } from '../../engine/journal';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Combatant } from '../../engine/types';
 import { collisionIndex, resolveCollision, type CollisionShip, type CollisionDamage } from '../../engine/collision';
 import { belierRam, hullNavalTraits } from '../../engine/navalTraits';
-import { appliquerLesOps } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
 import { nomDe } from '../../engine/nom';
-import type { MilieuDeNavigation } from '../../engine/shipBuild';
-import { avarieDeVoile, propulsionAvarieeDuNavire } from '../../engine/shipCritical';
+import { mApresAvarie, propulsionAvarieeDuNavire } from '../../engine/shipCritical';
 import { garanti } from '../../lib/garanti';
 
-/** Mappe une coque-`Combatant` en `CollisionShip` (vue Dégâts) : IC = `collisionIndex` ; M = `propulsionDuNavire` dans
- *  le `milieu` du flux ; Bélier lu dans les Traits du TYPE + Améliorations d'INSTANCE (`belierRam`) ; `struck`, où elle
+/** Mappe une coque-`Combatant` en `CollisionShip` (vue Dégâts) : IC = `collisionIndex` ; M = celui de sa propulsion en vigueur
+ *  sur la `voie`, après avarie ; Bélier lu dans les Traits du TYPE + Améliorations d'INSTANCE (`belierRam`) ; `struck`, où elle
  *  est frappée. PUR. */
-function toCollisionShip(hull: Combatant, milieu: MilieuDeNavigation, struck?: CollisionShip['struck']): CollisionShip {
-  const propulsion = garanti(propulsionAvarieeDuNavire(hull.creatureId, hull.upgrades, milieu, hull.critEntriesSuffered), hull.creatureId, 'propulsion du navire');
-  const avarie = propulsion.mode === 'voile' ? avarieDeVoile(hull.critEntriesSuffered) : undefined;
-  const m = avarie ? Math.max(0, propulsion.m + avarie.mMod) * avarie.facteur : propulsion.m;
+function toCollisionShip(hull: Combatant, voie: string | undefined, struck?: CollisionShip['struck']): CollisionShip {
+  const { m: conception, avarie } = garanti(propulsionAvarieeDuNavire(hull.creatureId, hull.upgrades, voie, hull.critEntriesSuffered), hull.creatureId, 'propulsion du navire');
+  const m = mApresAvarie(conception, avarie);
   return { ic: collisionIndex(hull), m, belier: belierRam(hullNavalTraits(hull)), ...(struck ? { struck } : {}) };
 }
 
@@ -30,12 +28,12 @@ function toCollisionShip(hull: Combatant, milieu: MilieuDeNavigation, struck?: C
  * qui en fait la mitigation (Bonus d'Endurance, PA de coque, `extraAP`). Mute les deux coques. Renvoie le geste `percuter` suivi des faits des deux coques, et les Dégâts résolus. MDG 13 l.444-464
  */
 export function applyShipCollision(
-  causer: Combatant, victim: Combatant, milieu: MilieuDeNavigation, opts: { frontal?: boolean; ramProue?: boolean; struck?: CollisionShip['struck'] }, idNeuf: FabriqueDId,
+  causer: Combatant, victim: Combatant, voie: string | undefined, opts: { frontal?: boolean; ramProue?: boolean; struck?: CollisionShip['struck'] }, idNeuf: FabriqueDId,
 ): { lines: EntreeDuJournal[]; causer: CollisionDamage; victim: CollisionDamage } {
-  const res = resolveCollision(toCollisionShip(causer, milieu), toCollisionShip(victim, milieu, opts.struck), opts);
+  const res = resolveCollision(toCollisionShip(causer, voie), toCollisionShip(victim, voie, opts.struck), opts);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: causer.id, nom: nomDe(causer) }, { verbe: 'percuter', cible: { id: victim.id, nom: nomDe(victim) }, ...(opts.frontal ? { deFront: true as const } : {}) })];
   // Dégâts sur la Coque (l.464), mitigés DANS l'op : BE + PA de coque + extraAP (armorBonus situationnel).
-  lines.push(...appliquerLesOps(victim, [{ op: 'wounds', amount: res.victim.damage, ignoreTB: false, ignoreAP: false, extraAP: res.victim.armorBonus }], { idNeuf, auteurId: causer.id }));
-  lines.push(...appliquerLesOps(causer, [{ op: 'wounds', amount: res.causer.damage, ignoreTB: false, ignoreAP: false, extraAP: res.causer.armorBonus }], { idNeuf, auteurId: null }));
+  lines.push(...applyOps(victim, [{ op: 'wounds', amount: res.victim.damage, ignoreTB: false, ignoreAP: false, extraAP: res.victim.armorBonus }], { idNeuf, auteurId: causer.id }));
+  lines.push(...applyOps(causer, [{ op: 'wounds', amount: res.causer.damage, ignoreTB: false, ignoreAP: false, extraAP: res.causer.armorBonus }], { idNeuf, auteurId: null }));
   return { lines, causer: res.causer, victim: res.victim };
 }

@@ -83,7 +83,7 @@ const CLOISONS_ETAGE: WallSpec[] = [
   { x: 5, y: 1, side: 'E', z: 1 }, { x: 5, y: 2, side: 'E', z: 1 }, { x: 5, y: 3, side: 'E', z: 1 },
   { x: 4, y: 4, side: 'N', z: 1 }, { x: 5, y: 4, side: 'N', z: 1 },
   // Garde-corps de la trémie de l'escalier.
-  { x: 1, y: 5, side: 'N', z: 1 }, { x: 2, y: 5, side: 'N', z: 1 }, { x: 3, y: 5, side: 'N', z: 1 }, { x: 3, y: 5, side: 'E', z: 1 },
+  ...([[1, 'N'], [2, 'N'], [3, 'N'], [3, 'E']] as const).map(([x, side]): WallSpec => ({ x, y: 5, side, z: 1, structure: 'cloture-en-clayonnage' })),
 ];
 
 const DIALOGUES: Dialogue[] = [

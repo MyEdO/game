@@ -345,7 +345,8 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
     c.hunger = { days: 2, tests: 1, failures: 0 };
     c.wounds.current = 5;
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
-    const log = restRecovery(c, makeRNG(1), SANS_ISSUE, [true], undefined, catalogue);
+    c.etapeDeRepos = { du: 0 };
+    const log = restRecovery(c, makeRNG(1), SANS_ISSUE, [{ jour: 0 }], undefined, catalogue);
     expect(c.wounds.current).toBe(5);
     expect(stacks(c, 'extenue')).toBe(2);
     expect(log).toContainEqual({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'prive' } });
@@ -355,7 +356,8 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
     const c = hero({ rations: 1 });
     c.wounds.current = 5;
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
-    restRecovery(c, makeRNG(1), SANS_ISSUE, [true], undefined, catalogue);
+    c.etapeDeRepos = { du: 0 };
+    restRecovery(c, makeRNG(1), SANS_ISSUE, [{ jour: 0 }], undefined, catalogue);
     expect(c.wounds.current).toBeGreaterThan(5);
     expect(stacks(c, 'extenue')).toBe(0);
   });
@@ -439,7 +441,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
 describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 02 l.751)', () => {
   const REPAS: GameOp = { op: 'nourrir' };
   const EN_CAS: GameOp = { op: 'nourrir', enCas: true };
-  const ctx = { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue };
+  const ctx = { auteurId: null, idNeuf: idsDeTest, catalogue };
   const manger = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, ctx);
   const jour = (c: Combatant) => jourDeVivres(c, rationsDuSac(c), 30, fixed(100), catalogue);
 

@@ -8,14 +8,22 @@
       "size": "minuscule",
       "costGold": 10,
       "crew": 1,
-      "sail": {
-        "m": 3,
-        "crew": 1
-      },
-      "oars": {
-        "m": 3,
-        "crew": 1
-      },
+      "propulsions": [
+        {
+          "propulsion": {
+            "id": "voile"
+          },
+          "m": 3,
+          "crew": 1
+        },
+        {
+          "propulsion": {
+            "id": "avirons"
+          },
+          "m": 3,
+          "crew": 1
+        }
+      ],
       "lengthM": {
         "min": 1,
         "max": 10
@@ -34,14 +42,22 @@
       "size": "tres-petite",
       "costGold": 50,
       "crew": 2,
-      "sail": {
-        "m": 4,
-        "crew": 2
-      },
-      "oars": {
-        "m": 4,
-        "crew": 2
-      },
+      "propulsions": [
+        {
+          "propulsion": {
+            "id": "voile"
+          },
+          "m": 4,
+          "crew": 2
+        },
+        {
+          "propulsion": {
+            "id": "avirons"
+          },
+          "m": 4,
+          "crew": 2
+        }
+      ],
       "lengthM": {
         "min": 11,
         "max": 15
@@ -60,14 +76,22 @@
       "size": "petite",
       "costGold": 200,
       "crew": 5,
-      "sail": {
-        "m": 5,
-        "crew": 4
-      },
-      "oars": {
-        "m": 5,
-        "crew": 12
-      },
+      "propulsions": [
+        {
+          "propulsion": {
+            "id": "voile"
+          },
+          "m": 5,
+          "crew": 4
+        },
+        {
+          "propulsion": {
+            "id": "avirons"
+          },
+          "m": 5,
+          "crew": 12
+        }
+      ],
       "lengthM": {
         "min": 16,
         "max": 20
@@ -86,14 +110,22 @@
       "size": "moyenne",
       "costGold": 500,
       "crew": 20,
-      "sail": {
-        "m": 6,
-        "crew": 8
-      },
-      "oars": {
-        "m": 5,
-        "crew": 20
-      },
+      "propulsions": [
+        {
+          "propulsion": {
+            "id": "voile"
+          },
+          "m": 6,
+          "crew": 8
+        },
+        {
+          "propulsion": {
+            "id": "avirons"
+          },
+          "m": 5,
+          "crew": 20
+        }
+      ],
       "lengthM": {
         "min": 21,
         "max": 35
@@ -112,14 +144,22 @@
       "size": "grande",
       "costGold": 1000,
       "crew": 30,
-      "sail": {
-        "m": 7,
-        "crew": 15
-      },
-      "oars": {
-        "m": 4,
-        "crew": 30
-      },
+      "propulsions": [
+        {
+          "propulsion": {
+            "id": "voile"
+          },
+          "m": 7,
+          "crew": 15
+        },
+        {
+          "propulsion": {
+            "id": "avirons"
+          },
+          "m": 4,
+          "crew": 30
+        }
+      ],
       "lengthM": {
         "min": 36,
         "max": 50
@@ -138,10 +178,15 @@
       "size": "enorme",
       "costGold": 2500,
       "crew": 50,
-      "sail": {
-        "m": 8,
-        "crew": 30
-      },
+      "propulsions": [
+        {
+          "propulsion": {
+            "id": "voile"
+          },
+          "m": 8,
+          "crew": 30
+        }
+      ],
       "lengthM": {
         "min": 51,
         "max": 80
@@ -160,10 +205,15 @@
       "size": "monstrueuse",
       "costGold": 5000,
       "crew": 100,
-      "sail": {
-        "m": 9,
-        "crew": 80
-      },
+      "propulsions": [
+        {
+          "propulsion": {
+            "id": "voile"
+          },
+          "m": 9,
+          "crew": 80
+        }
+      ],
       "lengthM": {
         "min": 81,
         "max": null

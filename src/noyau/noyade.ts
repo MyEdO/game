@@ -8,7 +8,7 @@ import { COND, causeDeLaMortLente, hasCondition, inDeathCondition, isOutOfAction
 import { effectiveChar } from '../engine/characteristics';
 import type { Applique } from '../engine/faits';
 import { fateSaveOrDie } from '../engine/fortune';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import { peutTenter } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { reprendreSonSouffle, suffocationTick } from '../engine/suffocation';
@@ -68,7 +68,7 @@ export function seNoyer(get: Get, set: Set, heros: readonly string[]): Applique 
   const { catalogue, forgerUnId } = get();
   const applique: Applique = [];
   for (const noye of heros.flatMap((id) => porteurParId(get(), id) ?? []).filter((c) => !c.dead)) {
-    applique.push(...appliquerLesOps(noye, [{ op: 'suffocate' }], { idNeuf: forgerUnId, caster: noye, auteurId: null, catalogue, source: SOURCE }));
+    applique.push(...applyOps(noye, [{ op: 'suffocate' }], { idNeuf: forgerUnId, caster: noye, auteurId: null, catalogue, source: SOURCE }));
     const { insert = [] } = roundSuivant(get, noye, applique, idDansLaSequence(get, `noyade-${noye.id}`));
     for (const etape of insert) pushStep(set, etape, purposeDeLaCascadeEnCours);
   }

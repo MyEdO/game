@@ -13,166 +13,112 @@
       "page": 310,
       "note": "LDB 76 l.25",
       "quote": "LOCALISATIONS ALTERNATIVES"
+    },
+    {
+      "book": "aux-armes",
+      "page": 107,
+      "note": "AA 09 l.92-106",
+      "quote": "ATTAQUES CONTRE LES QUADRUPÈDES"
     }
   ],
-  "personnage": {
-    "shapes": {
-      "humanoide": [
-        {
-          "min": 1,
-          "max": 9,
-          "loc": "tete"
-        },
-        {
-          "min": 10,
-          "max": 24,
-          "loc": "brasG"
-        },
-        {
-          "min": 25,
-          "max": 44,
-          "loc": "brasD"
-        },
-        {
-          "min": 45,
-          "max": 79,
-          "loc": "corps"
-        },
-        {
-          "min": 80,
-          "max": 89,
-          "loc": "jambeG"
-        },
-        {
-          "min": 90,
-          "max": 100,
-          "loc": "jambeD"
-        }
-      ],
-      "serpent": [
-        {
-          "min": 1,
-          "max": 19,
-          "loc": "tete"
-        },
-        {
-          "min": 20,
-          "max": 100,
-          "loc": "corps"
-        }
-      ],
-      "araignee": [
-        {
-          "min": 1,
-          "max": 9,
-          "loc": "tete"
-        },
-        {
-          "min": 10,
-          "max": 79,
-          "loc": "jambeD"
-        },
-        {
-          "min": 80,
-          "max": 100,
-          "loc": "corps"
-        }
-      ]
-    }
-  },
-  "navire": {
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 115,
-      "note": "MDG 13 l.573"
-    },
-    "entries": [
+  "shapes": {
+    "humanoide": [
       {
         "min": 1,
         "max": 9,
-        "avirons": "equipage",
-        "voile": "equipage",
-        "mixte": "equipage"
+        "loc": "tete"
       },
       {
         "min": 10,
-        "max": 20,
-        "avirons": "avirons",
-        "voile": "greement",
-        "mixte": "greement"
+        "max": 24,
+        "loc": "brasG"
       },
       {
-        "min": 21,
-        "max": 40,
-        "avirons": "coque",
-        "voile": "coque",
-        "mixte": "avirons"
+        "min": 25,
+        "max": 44,
+        "loc": "brasD"
       },
       {
-        "min": 41,
-        "max": 65,
-        "avirons": "coque",
-        "voile": "coque",
-        "mixte": "coque"
+        "min": 45,
+        "max": 79,
+        "loc": "corps"
       },
       {
-        "min": 66,
-        "max": 84,
-        "avirons": "equipements",
-        "voile": "equipements",
-        "mixte": "equipements"
+        "min": 80,
+        "max": 89,
+        "loc": "jambeG"
       },
       {
-        "min": 85,
+        "min": 90,
         "max": 100,
-        "avirons": "cargaison",
-        "voile": "cargaison",
-        "mixte": "cargaison"
+        "loc": "jambeD"
+      }
+    ],
+    "serpent": [
+      {
+        "min": 1,
+        "max": 19,
+        "loc": "tete"
+      },
+      {
+        "min": 20,
+        "max": 100,
+        "loc": "corps"
+      }
+    ],
+    "araignee": [
+      {
+        "min": 1,
+        "max": 9,
+        "loc": "tete"
+      },
+      {
+        "min": 10,
+        "max": 79,
+        "loc": "jambeD"
+      },
+      {
+        "min": 80,
+        "max": 100,
+        "loc": "corps"
+      }
+    ],
+    "quadrupede": [
+      {
+        "min": 1,
+        "max": 16,
+        "loc": "tete"
+      },
+      {
+        "min": 17,
+        "max": 56,
+        "loc": "corps"
+      },
+      {
+        "min": 57,
+        "max": 67,
+        "loc": "brasG"
+      },
+      {
+        "min": 68,
+        "max": 78,
+        "loc": "brasD"
+      },
+      {
+        "min": 79,
+        "max": 89,
+        "loc": "jambeG"
+      },
+      {
+        "min": 90,
+        "max": 100,
+        "loc": "jambeD"
       }
     ]
   },
-  "navire-fluvial": {
-    "source": {
-      "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
-      "note": "MSRC 07 l.50"
-    },
-    "entries": [
-      {
-        "min": 1,
-        "max": 30,
-        "avirons": "equipage",
-        "voile": "equipage",
-        "mixte": "equipage"
-      },
-      {
-        "min": 31,
-        "max": 50,
-        "avirons": "equipage",
-        "voile": "greement",
-        "mixte": "greement"
-      },
-      {
-        "min": 51,
-        "max": 60,
-        "avirons": "avirons",
-        "voile": "gouvernail",
-        "mixte": "gouvernail"
-      },
-      {
-        "min": 61,
-        "max": 80,
-        "avirons": "coque",
-        "voile": "coque",
-        "mixte": "coque"
-      },
-      {
-        "min": 81,
-        "max": 100,
-        "avirons": "coque",
-        "voile": "superstructure",
-        "mixte": "superstructure"
-      }
-    ]
+  "formesOptionnelles": {
+    "quadrupede": {
+      "id": "combat-localisation-quadrupedes"
+    }
   }
 }

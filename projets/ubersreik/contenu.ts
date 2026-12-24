@@ -80,7 +80,14 @@ const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   harde: profil(GARDIEN, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')], PORTEE.fief),
 };
 
-const PROFILS: ProfilsDeCompagnie = { ...PROFILS_DE_LA_VILLE, ...PROFILS_DU_DUCHE };
+/** Les équipes des repaires des héros, à deux : les gros bras d'un gang vivent de leurs délits en ville, les hors-la-loi d'une
+ *  bande guettent les voyageurs, et sévissent faute de route. Valeur d'adaptation MyEdO/game#7728 */
+const PROFILS_DES_EQUIPES: ProfilsDeCompagnie = {
+  'equipe-de-gang': profil({ sevir: 1 }, creatures(2, 'racketteur-dslf', { ranconneur: 2 })),
+  'equipe-de-bande': profil({ detrousser: 1, sevir: 0.8 }, creatures(2, 'hors-la-loi-dslf', { 'hors-la-loi': 2 }), PORTEE.fief),
+};
+
+const PROFILS: ProfilsDeCompagnie = { ...PROFILS_DE_LA_VILLE, ...PROFILS_DU_DUCHE, ...PROFILS_DES_EQUIPES };
 
 /** La levée de chaque puissance de la ville, sous le profil de ses compagnies de départ, au plafond de celles-ci plus
  *  une : les gangs chaque semaine, le Guet et les Doigts Crochus chaque quinzaine ; les chasseurs de primes chaque quinzaine,
@@ -116,13 +123,19 @@ const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
 
 const LEVEES: NonNullable<ReglageDuTour['levees']> = { ...LEVEES_DE_LA_VILLE, ...LEVEES_DU_DUCHE };
 
-/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier) et les levées
- *  (`LEVEES`) ; une rencontre de rue se joue au combat de sa rue (`MapRoute.ambush`). Valeur d'adaptation
+/** L'équipe qu'envoie chaque repaire d'un héros. Valeur d'adaptation MyEdO/game#7728 */
+const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
+  gang: { poste: 'gros-bras', profil: 'equipe-de-gang', label: 'Gros bras du gang', faction: 'gangs-des-aventuriers', enVille: true },
+  'bande-de-hors-la-loi': { poste: 'hors-la-loi', profil: 'equipe-de-bande', label: 'Hommes de la bande', faction: 'bandes-des-aventuriers' },
+};
+
+/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier), les levées
+ *  (`LEVEES`) et les équipes des repaires (`EQUIPES`) ; une rencontre de rue se joue au combat de sa rue (`MapRoute.ambush`). Valeur d'adaptation
  *  MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#6082 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, rencontres: 'jouees' };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, rencontres: 'jouees' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
- *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison ; sa
+ *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56) ; sa
  *  seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu = {
   id: 'ubersreik',
@@ -132,7 +145,7 @@ export const contenu: ContenuDUnJeu = {
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: {} },
+  composition: { regles: { 'cout-de-la-guerre': true } },
   tailleDuGroupe: 4,
   campagnes: [ubersreik],
   scenarios: [],

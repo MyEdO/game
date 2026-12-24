@@ -12,7 +12,6 @@ import { poserLEtat } from '../../engine/conditions';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../../engine/types';
 import { fireConditionEffects } from '../triggeredEffects';
-import { makeRNG } from '../../engine/dice';
 import { advanceTurn, etatDeTourNeuf, firedAttackBlock } from '../combatFlow';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { emptyScene } from '../monde/scene';
@@ -61,7 +60,7 @@ describe.each([
   ] } as never, { regles: {}, coeur });
   it(`en combat, le porteur perd ${attendu} Blessures`, () => {
     const c = porteur(cat, 'brulant', 'saignant');
-    fireConditionEffects(banc.getState, c, 'onRoundEnd', { rng: makeRNG(1), set: banc.setState });
+    fireConditionEffects(banc.getState, c, 'onRoundEnd', { set: banc.setState });
     expect(30 - c.wounds.current).toBe(attendu);
   });
   it(`hors combat, le porteur perd ${attendu} Blessures par Round`, () => {
@@ -75,7 +74,7 @@ describe.each([
 it('au cœur 5e, trois pertes de 3, 1 et 3 : la plus forte seule, même suivie d’une plus faible', () => {
   const cat = catalogueAvec({ 'etats.json': [['brulant', 3], ['saignant', 1], ['ardent', 3]].map(([id, n]) => etat(String(id), { condition: true, effects: [perte(Number(n))] })) } as never, { regles: {}, coeur: '5e' });
   const c = porteur(cat, 'brulant', 'saignant', 'ardent');
-  fireConditionEffects(banc.getState, c, 'onRoundEnd', { rng: makeRNG(1), set: banc.setState });
+  fireConditionEffects(banc.getState, c, 'onRoundEnd', { set: banc.setState });
   expect(30 - c.wounds.current).toBe(3);
 });
 

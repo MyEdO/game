@@ -14,7 +14,7 @@
  *  - cible = navire (`estNavire`) : son ÉQUIPAGE EXPOSÉ (`exposedCrew`, même précédent que les Éclats d'un Critique de
  *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.584 ; MDG 12 l.466-472.
  *
- * APPLIQUE les effets (mute via `loseWounds` + `fireTriggers`) et renvoie les lignes de journal. RNG injecté.
+ * APPLIQUE les effets (mute via `loseWounds` + `fireTriggers`) et renvoie les lignes de journal.
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -54,7 +54,6 @@ import { exposedCrew } from '../engine/shipCritical';
 import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { faitsDeLArmeAdverse } from './triggeredEffects';
-import { RNG } from '../engine/dice';
 import type { Pt } from './monde/path';
 
 /** Contexte d'une touche à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
@@ -131,7 +130,7 @@ function surLeTrajet(scene: Scene, combattants: readonly Combatant[], hit: AreaH
 
 /** Le jet pris par `cibles` : chacune y oppose son Esquive, en une bande pour celles qu'un siège tient (`esquiveDuJet`),
  *  sans fenêtre pour les autres ; contre qui ne peut esquiver, l'attaque est un Test simple. EW 19 l.66 ; LDB 16 l.135 */
-function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, cibles: readonly Combatant[], attaque: TestResult, qualite: string, rng: RNG): EntreeDuJournal[] {
+function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, cibles: readonly Combatant[], attaque: TestResult, qualite: string): EntreeDuJournal[] {
   const cat = get().catalogue;
   const { attacker, weapon } = hit;
   const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
@@ -149,11 +148,11 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, cibles: readonly C
       },
     }));
   }
-  const toucher = (cible: Combatant, dr: number): EntreeDuJournal[] => hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, dr, cat), qualite, rng);
+  const toucher = (cible: Combatant, dr: number): EntreeDuJournal[] => hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, dr, cat), qualite);
   return reactions.flatMap(({ cible, reaction }) => {
     if (!reaction) return attaque.success ? toucher(cible, attaque.sl) : [];
     if (tenues.some((c) => c.cible === cible)) return [];
-    return reagirSansFenetre(get, set, cible, reaction, attaque, rng, (jet, opposition) => [
+    return reagirSansFenetre(get, set, cible, reaction, attaque, battleRng(), (jet, opposition) => [
       entreeDOppositionFigee(adverse, campDuJet(nomDe(cible), { teste: reaction.teste, difficulte: 'intermediaire' }, jet), opposition.winner, cat),
       ...(opposition.attackerWins ? toucher(cible, opposition.netSL) : []),
     ]);
@@ -163,7 +162,7 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, cibles: readonly C
 /** Applique les Dégâts `damage` à une cible SECONDAIRE, au nom de la qualité `qualite` qui la prend, et propage les États
  *  « infligés par l'arme » (chemin générique `onHit`). Renvoie les faits de la touche + ceux des effets déclenchés. */
 function hitSecondary(
-  get: Get, set: SetFn, hit: Pick<AreaHit, 'attacker' | 'weapon' | 'location' | 'jet' | 'margin'>, victim: Combatant, damage: number, qualite: string, rng: RNG,
+  get: Get, set: SetFn, hit: Pick<AreaHit, 'attacker' | 'weapon' | 'location' | 'jet' | 'margin'>, victim: Combatant, damage: number, qualite: string,
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, -paIgnoresParLaTouche(victim, hit.location, hit.weapon, hit.jet, cat), 0, hit.attacker, cat); // plancher 0 (navire/ricochet)
@@ -174,8 +173,8 @@ function hitSecondary(
   // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
   // les effets qui EXIGENT une Blessure se gardent EUX-MÊMES (Condition Flow `woundsDealt > 0` : Venin/Empoisonnement).
   if (!isOutOfAction(victim, cat)) {
-    emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, jet: hit.jet, woundsDealt: wl, blessuresRecues: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type, rng } });
-    emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], location: hit.location, sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon, get().catalogue), rng } });
+    emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, jet: hit.jet, woundsDealt: wl, blessuresRecues: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type} });
+    emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], location: hit.location, sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon, get().catalogue)} });
   }
   return lines;
 }
@@ -186,7 +185,7 @@ function hitSecondary(
  * NE re-jette AUCUN jet de toucher (RAW : un nuage de projectiles / un souffle ne re-teste pas).
  */
 export function resolveWeaponArea(
-  get: Get, set: SetFn, hit: AreaHit, targetsFor: (qualite: ResolvedQuality) => AreaTargets, rng: RNG,
+  get: Get, set: SetFn, hit: AreaHit, targetsFor: (qualite: ResolvedQuality) => AreaTargets,
 ): { lines: EntreeDuJournal[] } {
   const lines: EntreeDuJournal[] = [];
   const { primaryTarget: target, weapon } = hit;
@@ -215,7 +214,7 @@ export function resolveWeaponArea(
       const voit = scene && depuis ? makeLosMemo(scene, battle ? smokeOf(battle) : [], cat).clear : undefined;
       const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
       for (const sec of visibles.slice(0, indice))
-        lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id, rng));
+        lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id));
     }
   }
 
@@ -224,11 +223,11 @@ export function resolveWeaponArea(
   if (expl) {
     const aire = targetsFor(expl)(hit, cat);
     if (hit.attaque && enJet(weapon, cat)) {
-      lines.push(...prendreDansLeJet(get, set, hit, [...aire, ...(scene ? surLeTrajet(scene, battle?.combatants ?? [], hit, aire, cat) : [])], hit.attaque, expl.id, rng));
+      lines.push(...prendreDansLeJet(get, set, hit, [...aire, ...(scene ? surLeTrajet(scene, battle?.combatants ?? [], hit, aire, cat) : [])], hit.attaque, expl.id));
       return { lines };
     }
     for (const victim of aire)
-      lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id, rng));
+      lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id));
   }
 
   return { lines };
@@ -253,7 +252,7 @@ export const TABLES = {
         if (!cible || !estJete(rangee.result) || rangee.result.success) continue;
         const { netSL } = resoudreOppositionDeCascade(hydrateTR({ ...rangee.result, base: rangee.base }, cat), { aT }, rangee.base);
         journal.push(...hitSecondary(get, set, { attacker, weapon: touche.arme, location: touche.location, jet: touche.jet, ...(touche.margin != null ? { margin: touche.margin } : {}) },
-          cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), touche.qualite, battleRng()));
+          cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), touche.qualite));
       }
       set(touchActors(get()));
       return { applique: journal };

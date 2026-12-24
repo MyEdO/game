@@ -100,6 +100,21 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
     expect(devantLaPorteBlindee({ structures: undefined })).toStrictEqual({ kind: 'fin' });
   });
 
+  it('au contact d’un battant, il le frappe, et son Action prise l’attend, sans courir à l’autre battant', () => {
+    const scene = siegeScene();
+    scene.walls = Array.from({ length: 30 }, (_, x) => ({ x, y: 38, side: 'N' as const, ...(x === 14 || x === 15 ? { structure: 'porte-blindee' } : {}) }));
+    const battants = [14, 15].map((x) => {
+      const battant = structureCombatant(findStructureById('porte-blindee')!, `battant-${x}`);
+      battant.pos = { x, y: 38 };
+      battant.structureEdge = { x, y: 38, side: 'N', z: 0 };
+      return battant;
+    });
+    const soldat = mkActor('soldat', 'ennemi', { x: 13, y: 37 }, [{ uid: 'hache', name: 'Hache', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon]);
+    const tour = { ...input(soldat, battants), scene, movement: 4 };
+    expect(chooseEnemyAction(tour)).toMatchObject({ kind: 'melee', targetId: 'battant-14' });
+    expect(chooseEnemyAction({ ...tour, sansAction: true })).toStrictEqual({ kind: 'fin' });
+  });
+
   // LDB 62 l.333, AA 10 l.138 — #4187.
   const unloadedGunner = (): Combatant => {
     const g = mkGunner();

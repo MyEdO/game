@@ -10,7 +10,6 @@ import { initiativeEnCombat } from '../engine/combat';
 import { hasCondition, tickDurations } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
-import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { sauvegardesDeCoque } from '../engine/navalTraits';
 import { applyOps, type GameOp } from '../engine/ops';
@@ -43,7 +42,7 @@ const cat = catalogueAvec({
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 const avec = (...ids: string[]) => ids.map((id) => ({ id })) as Combatant['traits'];
-const jouer = (c: Combatant, op: object, ctx: object = {}) => applyOps(c, [op as GameOp], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Banc', ...ctx });
+const jouer = (c: Combatant, op: object, ctx: object = {}) => applyOps(c, [op as GameOp], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Banc', ...ctx });
 
 it('l’Initiative change d’autant face à un adversaire du groupe, et à lui seul (SHP 06 l.23)', () => {
   const c = combattantDeTest({ id: 'h', kind: 'heros', liveTraits: avec('lent-face-aux-morts-fx') });
@@ -93,7 +92,7 @@ it('un effet suspend un Trait de son porteur tant qu’il dure (FOB 23 l.15)', (
 
 it('la séquelle posée hors Critique se loge à la Localisation du coup et ne compte pour aucune Blessure critique (RM 31 l.33)', () => {
   const c = combattantDeTest({ criticalWounds: 0 });
-  jouer(c, { op: 'poserLaSequelle', trauma: { id: 'eclat-loge-fx' } }, { location: 'jambeG', rng: deFixe(1) });
+  jouer(c, { op: 'poserLaSequelle', trauma: { id: 'eclat-loge-fx' } }, { location: 'jambeG' });
   expect([c.traumas, c.criticalWounds]).toMatchObject([[{ traumaId: 'eclat-loge-fx', location: 'jambeG', needsSurgery: true }], 0]);
 });
 
@@ -118,7 +117,7 @@ describe.each(['4e', '5e'] as const)('Empoisonné à 0 Blessure, cœur %s (LDB 1
     const c = combattantDeTest({ id: 'h', kind: 'ennemi', characteristics: { endurance: 30 }, wounds: { current: 0, max: 12 } as never });
     banc.setState({ battle: { combatants: [c], order: ['h'], baseOrder: ['h'], turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: emptyScene('s', 5, 5) });
     const vif = banc.getState().battle!.combatants[0];
-    const poser = (ops: object[]) => applyOps(vif, ops as GameOp[], { catalogue: partie, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Banc' });
+    const poser = (ops: object[]) => applyOps(vif, ops as GameOp[], { catalogue: partie, auteurId: null, idNeuf: idsDeTest, label: 'Banc' });
     poser([{ op: 'condition', id: { id: 'empoisonne' }, value: 4 }, ...(endormant ? [{ op: 'effetDurable', effet: 'venin-qui-endort' }] : [])]);
     poserBattleRng({ ...makeRNG(1), int: () => 99 });
     let mort: number | undefined;
@@ -127,7 +126,7 @@ describe.each(['4e', '5e'] as const)('Empoisonné à 0 Blessure, cœur %s (LDB 1
       if (chutes.includes(round)) poser([{ op: 'condition', id: { id: 'inconscient' } }]);
       if (round === reveil) poser([{ op: 'removeCondition', id: { id: 'inconscient' } }]);
       jouerLesFinsDEffet(banc.getState, banc.setState, vif, tickDurations(vif, partie).echus);
-      fireTriggers(banc.getState, vif, 'onRoundEnd', { rng: deFixe(99) });
+      fireTriggers(banc.getState, vif, 'onRoundEnd', {});
       if (vif.dead) mort = round;
     }
     return { mort, inconscient: hasCondition(vif, 'inconscient', partie) };

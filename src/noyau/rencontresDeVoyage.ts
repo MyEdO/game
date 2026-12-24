@@ -137,7 +137,7 @@ export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voya
   if (cadence.regle !== undefined && !regleActive(cadence.regle, cat)) return undefined;
   const de = deDeLaTableTiree(cadence);
   const face = route.perilDie ?? carte?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
-  const tables = (tablesDuJour[lieuDeLaRoute(route)] ?? []).map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table du jour'));
+  const tables = (tablesDuJour[lieuDeLaRoute(route, cat)] ?? []).map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table du jour'));
   return Number.isInteger(face) && face >= 1 && face <= facesDuDe(de) && tables.length ? { de, face, tables } : undefined;
 }
 
@@ -146,7 +146,8 @@ export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voya
  *  SYL 10 l.25 ; SYL 11 l.29 */
 export function tableDuJourDuProfil(carte: WorldMap | null | undefined, route: MapRoute, cat: Catalogue): { table: TableDeRencontre; tirages: number; sansMarcher?: number } | undefined {
   const { tablesDuJour = [], milieuxDesRoutes } = profilDeVoyageDeLaRoute(carte, route.id, cat);
-  const milieux = route.river ? [lieuDeLaRoute(route)] : route.horsPiste ? milieuxAuSite(carte, { route: route.id }, cat) : milieuxDesRoutes;
+  const lieu = lieuDeLaRoute(route, cat);
+  const milieux = lieu === 'riviere' ? [lieu] : route.horsPiste ? milieuxAuSite(carte, { route: route.id }, cat) : milieuxDesRoutes;
   for (const { table: { id }, ...tirage } of tablesDuJour) {
     const table = garanti(entreeDe('effectTables', id, cat), id, 'table du jour');
     if (!table.lieu || trouveDans(milieux, [table.lieu.id], cat)) return { table, ...tirage };

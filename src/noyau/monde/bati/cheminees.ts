@@ -26,6 +26,8 @@ export interface Conduit {
   contour: Point[];
   bas: number;
   haut: number;
+  /** La souche, du comble à sa bouche. */
+  sortie?: true;
 }
 
 /** Les fenêtres de chaque emprise, à plat sur leur mur. */
@@ -116,7 +118,7 @@ function trajet(s: Souche, f: FoyerDuBati, redresser = false) {
     const bas = sections[i - 1], haut = sections[i];
     conduits.push({ emprise, contour: enveloppeConvexe([...bas.contour, ...haut.contour]), bas: bas.y, haut: haut.y });
   }
-  conduits.push({ emprise, contour: sommet, bas: s.low, haut: s.high });
+  conduits.push({ emprise, contour: sommet, bas: s.low, haut: s.high, sortie: true });
   return { f, s, conduits, sections, gaine, hotte, depart, pas: ecart / n, rapport: ecart / (s.low - depart) };
 }
 
@@ -214,7 +216,7 @@ function redresserConduit(initial: ReturnType<typeof trajet>, plan: Emprise3,
 
 export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: Souche[], pieces: PieceDeBati[],
   portes: readonly PorteDuBati[], escaliers: readonly EscalierDuBati[], interieurs: readonly PlanDuBatiment[]) {
-  const conduits: Conduit[] = [], cheminees: PointDeBati[] = [];
+  const conduits: Conduit[] = [], cheminees: { emprise: string; bouche: PointDeBati }[] = [];
   if (!souches.length) return { conduits, cheminees };
   const plans = emprisesDuBati(scene), atelier = atelierDeBati();
   const fenetres = releverLesVitres(pieces, plans);
@@ -274,7 +276,7 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
       if (initiale.horsDesTours && !initiale.horsDesTours(assemblage.pieces)) continue;
     }
     pieces.push(...assemblage.pieces);
-    cheminees.push(assemblage.fumee);
+    cheminees.push({ emprise: id, bouche: assemblage.fumee });
   }
   for (const p of atelier.pieces) pieces.push(p);
   return { conduits, cheminees };

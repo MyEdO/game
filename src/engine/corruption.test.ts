@@ -12,7 +12,7 @@ import {
 } from './corruption';
 import { catalogueDeTest, MAINS_NUES_DE_TEST, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { mutationById, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
-import { passiveSkillSum, passiveTestMod } from './trauma';
+import { skillModSum, passiveTestMod } from './trauma';
 import { effectiveChar } from './characteristics';
 import { testValue } from './skills';
 import { effectiveMovement } from './encumbrance';
@@ -217,7 +217,7 @@ describe('effets de mutation lus à la volée', () => {
     const c = hero({ skills: [{ id: 'pistage', advances: 5 } as never, { id: 'charme', advances: 0 } as never] });
     attacherLaMutation(c, { type: 'mutations', id: 'groin-poilu', label: 'Groin poilu', desc: '', kind: 'physique', roll: 93, passive: [{ op: 'skillMod', skill: { id: 'pistage' }, mod: 10 }] }, [], [], cat);
     attacherLaMutation(c, { type: 'mutations', id: 'visage-inverse', label: 'Visage inversé', desc: '', kind: 'physique', roll: 53, passive: [{ op: 'testMod', amount: -20, characteristic: 'sociabilite' }] }, [], [], cat);
-    expect(passiveSkillSum(c, { id: 'pistage' })).toBe(10); // compétence nommée → collecteur passif (Σ, intrinsèque)
+    expect(skillModSum(c, { id: 'pistage' })).toBe(10); // compétence nommée → collecteur passif (Σ, intrinsèque)
     expect(passiveTestMod(c, 'sociabilite')).toBe(-20); // Tests char-qualifiés (Visage inversé) → collecteur passif
     expect(testValue(c, { skill: { id: 'charme' } }, undefined, cat)).toBe(30 - 20); // Soc 30, Tests de Sociabilité −20 (bout en bout)
   });

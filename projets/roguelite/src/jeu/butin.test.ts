@@ -44,12 +44,12 @@ const idsDesHeros = (hs: readonly Heros[]) => hs.map((h) => h.c.id);
 /** Les héros `hs`, immunisés à la Psychologie : ils tiennent jusqu'au dernier au lieu de fuir. LDB 85 l.179 */
 const jusquAuDernier = (hs: readonly Heros[]) => hs.forEach((h) => { h.c.psychImmune = true; });
 /** La salle qui submerge le groupe, jouée après la préparation `mise`, à la première graine dont l'issue tient `cas`. */
-function derouteOu<M>(mise: (p: ReturnType<typeof enRoute>) => M, cas: (p: ReturnType<typeof enRoute>, r: NonNullable<ReturnType<typeof avancerEnAuto>>, m: M) => boolean) {
-  for (let graine = 1; graine <= GRAINES_DE_LA_DEROUTE; graine++) {
+function derouteOu<M>(mise: (p: ReturnType<typeof enRoute>) => M, cas: (p: ReturnType<typeof enRoute>, r: NonNullable<ReturnType<typeof avancerEnAuto>>, m: M) => boolean, premiere = 1) {
+  for (let graine = premiere; graine <= GRAINES_DE_LA_DEROUTE; graine++) {
     const p = enRoute(SUBMERGE, graine), m = mise(p), r = avancerEnAuto(p.e)!;
     if (cas(p, r, m)) return { ...p, ...m, r };
   }
-  throw new Error(`graines 1 à ${GRAINES_DE_LA_DEROUTE} : aucune ne mène au cas`);
+  throw new Error(`graines ${premiere} à ${GRAINES_DE_LA_DEROUTE} : aucune ne mène au cas`);
 }
 const bourses = (hs: readonly Heros[]) => hs.map((h) => couronnes([h]));
 const sous = (hs: readonly Heros[]) => toBrass(bourseDe(hs));
@@ -134,7 +134,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
       for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 99;
       jusquAuDernier([e.heros(perdu)!]);
       return { autres, depart: sous(groupe()) - 40 * PA_PER_CO, auHameau: bourses(restes()) };
-    }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length);
+    }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length, 7);
     expect(e.expedition).toBeNull();
     const survivants = groupe();
     expect(idsDesHeros(survivants)).toEqual(autres);

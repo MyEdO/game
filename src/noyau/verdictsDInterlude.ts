@@ -60,7 +60,7 @@ import {
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RNG } from '../engine/dice';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import {
@@ -78,7 +78,7 @@ import { DIFFICULTY_LADDER, reverseRoll } from '../engine/tests';
 import type { ConfierUneActivite, Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef, type SpellData } from '../data';
 import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/formule';
-import { totalDuDe } from '../engine/dice';
+import { totalDuDe, type DiceSpec } from '../engine/dice';
 import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration';
 import { coutDesMateriaux, type EtatDuMarche, type ModificateurDIntermede } from './opsDIntermede';
@@ -137,6 +137,7 @@ import { etablissementDe, memeVille, tenantDe } from '../engine/factions';
 import {
   aidantsEligibles,
   possesses,
+  employesQuiAssistent,
   soutienDe,
   soutienMod,
   testValue,
@@ -674,20 +675,30 @@ export function standingDesRevenus(s: EtatDInterlude, h: Combatant, sourceId?: I
   return revenusDeLaPeriode(s, h, sourceId).effets.reduce((n, e) => n + (e.standing ?? 0), 0);
 }
 
-/** Le gain des Revenus de `h` à `payoutPct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien
- *  (`statutDesGains`), au Standing accru par la période (`standingDesRevenus`), tiré à `rng`, deux fois et le plus haut
- *  gardé sous `meilleurDeDeux`, puis ajusté du pourcentage
- *  cumulé des modificateurs de la période (`revenusDeLaPeriode`) : le gain en sous de cuivre et ces modificateurs. Calcul
- *  UNIQUE des Revenus de l'interlude (`gagnerLesRevenus`) et de la paie d'une compagnie au travail (`revenusDuTravail`).
- *  PUR. LDB 08 l.110-118 ; LDB 23 l.191 ; CRB 047 l.25 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 ;
- *  Salzenmund 71 l.95 */
-export function gainDesRevenus(s: EtatDInterlude & Partial<EtatDesEntreprises>, h: Combatant, payoutPct: number, rng: RNG, statut?: StatutDesGains, sourceId?: IdDeSource): { brass: number; effets: ReturnType<typeof revenusDeLaPeriode>['effets'] } {
+/** Un gain de Revenus : `payoutPct` pour cent du gain d'un Statut, ajusté de `pct` pour cent. LDB 08 l.110-118 ; LDB 23 l.191 */
+export interface GainDeRevenus extends Pick<Status, 'tier' | 'standing'> { payoutPct: number; pct: number }
+/** Les Revenus à prendre : leur gain, s'il se tire deux fois, et les modificateurs de la période qui y pèsent. */
+export interface RevenusAPrendre { gain: GainDeRevenus; deuxFois: boolean; effets: ReturnType<typeof revenusDeLaPeriode>['effets'] }
+
+/** Les Revenus de `h` à `payoutPct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien
+ *  (`statutDesGains`), au Standing accru par la période (`standingDesRevenus`), sous ses modificateurs (`revenusDeLaPeriode`) :
+ *  ceux de l'interlude comme ceux d'une compagnie au travail (`gainDesRevenus.ts`). PUR. LDB 08 l.110-118 ; LDB 23 l.191 ;
+ *  CRB 047 l.25 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 ; Salzenmund 71 l.95 */
+export function revenusAPrendre(s: EtatDInterlude & Partial<EtatDesEntreprises>, h: Combatant, payoutPct: number, statut?: StatutDesGains, sourceId?: IdDeSource): RevenusAPrendre {
   const { tier, standing } = statutDesGains(actorStatus(h, catalogueDu(s)), statut);
   const { effets, pct } = revenusDeLaPeriode(s, h, sourceId);
-  const tirer = () => toBrass(statusIncome(tier, standing + standingDesRevenus(s, h, sourceId), rng, payoutPct));
-  const brass = effets.some((e) => e.meilleurDeDeux) ? Math.max(tirer(), tirer()) : tirer();
-  return { brass: effets.length ? Math.max(0, Math.floor((brass * (100 + pct)) / 100)) : brass, effets };
+  return { gain: { tier, standing: standing + standingDesRevenus(s, h, sourceId), payoutPct, pct }, deuxFois: effets.some((e) => e.meilleurDeDeux), effets };
 }
+
+/** Le dé du gain `gain` ; `undefined` pour un gain certain : celui d'un Statut Or, ou un gain nul. PUR. LDB 08 l.114-118 */
+export function deDuGain({ tier, standing, payoutPct, pct }: GainDeRevenus): DiceSpec | undefined {
+  const { de } = gainDeStatut(tier, standing);
+  return de.n > 0 && payoutPct > 0 && pct > -100 ? de : undefined;
+}
+
+/** Le gain `gain` en sous de cuivre au `total` de son dé (`deDuGain`), absent d'un gain certain. PUR. */
+export const gainAuTotal = ({ tier, standing, payoutPct, pct }: GainDeRevenus, total = 0): number =>
+  Math.max(0, Math.floor((toBrass(statusIncome(tier, standing, () => total, payoutPct)) * (100 + pct)) / 100));
 
 /** Les modificateurs de la période sur l'Activité `activiteId` du héros pour sa Classe, celui qui n'ôte que le malus de
  *  Classe seulement où il le subit. CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 */
@@ -1363,7 +1374,7 @@ export function flowDeLActivite(
   const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
   const ouvrage = specialisation?.ouvrage;
   const situation = [...(ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : []), ...(periode?.mods ?? [])];
-  return reecrireFlow(def.flow, (n) => {
+  return reecrireFlow(def.flow, (n): FlowDeScene => {
     if (n.kind === 'test') {
       const enjeue = poserEnjeu(n.test, enjeu);
       const test = contact === undefined ? enjeue : avecLeContactChoisi(enjeue, contact);
@@ -1374,7 +1385,7 @@ export function flowDeLActivite(
       return { ...n, test: { ...sans, ...(modificateurs.length ? { modificateurs } : {}), ...(bonusSL ? { bonusSL } : {}) } };
     }
     const sorte = n.kind === 'effet' && n.effet.type === 'batir' ? n.effet.sortes?.find((x) => x === batiment) : undefined;
-    if (sorte !== undefined) return { ...n, effet: { type: 'batir', sorte: { id: sorte }, ...(benediction === undefined ? {} : { benediction: { id: benediction } }), ...(dieu === undefined ? {} : { dieu: { id: dieu } }), ...(entreprise ? { entreprise } : {}) } };
+    if (n.kind === 'effet' && sorte !== undefined) return { ...n, effet: { type: 'batir', sorte: { id: sorte }, ...(benediction === undefined ? {} : { benediction: { id: benediction } }), ...(dieu === undefined ? {} : { dieu: { id: dieu } }), ...(entreprise ? { entreprise } : {}) } };
     if (n.kind === 'effet' && n.effet.type === 'developper' && !n.effet.cible && cible?.etablissement !== undefined) {
       return { ...n, effet: { type: 'developper', cible: { lieu: { id: cible.lieu }, etablissement: { id: cible.etablissement } }, ...(entreprise ? { entreprise } : {}), ...(releve === undefined ? {} : { releve: { source: releve } }) } };
     }
@@ -2082,7 +2093,7 @@ export function testConfie(flow: FlowDeScene): Extract<FlowDeScene, { kind: 'tes
 }
 
 /** Ce qui empêche l'Effet `e` de se jouer quel que soit l'employeur : son Activité sans Flow, d'un Flow qui n'est pas un
- *  Test simple, à son propre prix, ou dont la composition demande un choix ; un `revers` qui porte un Test. MyEdO/game#7489 */
+ *  Test simple, à son propre prix, ou dont la composition demande un choix ; un `revers` qui porte un Test, ou qui suit un Test secret. LDB 23 l.118 ; MyEdO/game#7489 */
 export function fautesDeLActiviteConfiee({ activite, revers }: Pick<ConfierUneActivite, 'activite' | 'revers'>, cat: Catalogue): string[] {
   const def = activityById(activite.id, cat);
   const flow = def?.flow;
@@ -2093,6 +2104,7 @@ export function fautesDeLActiviteConfiee({ activite, revers }: Pick<ConfierUneAc
       : def.prix ? ['cette Activité a son propre prix, que l’offre ne prend pas']
       : demandeUnChoix({ ...def, flow }, cat) ? ['la composition de cette Activité demande un choix à son preneur'] : []),
     ...(revers && porteUnTest(revers) ? ['le `revers` porte un Test, que l’employeur jetterait'] : []),
+    ...(revers && confie?.test.secret ? ['le `revers` suit le Test secret de cette Activité, dont il trahirait l’issue'] : []),
   ];
 }
 
@@ -2484,6 +2496,15 @@ function voiesDuTest(
 /** Le bonus au Test d'apprentissage d'un Talent après `echecs` tentatives ratées. LDB 23 l.72 */
 export const bonusDesEchecs = (echecs: number): number => 10 * echecs;
 
+/** La ligne du Soutien que ses familiers et les employés de son Entreprise donnent au héros `h` sur le Test `test` d'une
+ *  Activité ; aucune sans aidant. PUR. LDB 12 l.195 ; VDM 13 l.528 ; ADE3 11 l.21 */
+export function soutienDInterlude(s: EtatDInterlude, h: Combatant, test: SujetDuJet): ModLine[] {
+  const cat = catalogueDu(s);
+  const familiers = animauxDuHeros(s, h, { auFamilier: true }).map((p) => laBeteHorsRencontre(p, cat));
+  const aidants = [...aidantsEligibles(familiers, h, test, undefined, cat).map((c) => c.id), ...employesQuiAssistent(h, test)];
+  return [soutienMod(soutienDe(h, test, aidants, cat), cat) ?? []].flat();
+}
+
 /** PRÉ-JET d'une Activité d'interlude : la voie, sa valeur, sa Difficulté et ses modificateurs, par la
  *  spec UNIQUE des Activités (`travelActivitySpec`), et sa LIGNE de jet montée par `rollLine` (base nue,
  *  composantes nommées, cible). Le geste (`openCatalogActivity`) en pose son pending, le volet en rend la
@@ -2496,13 +2517,7 @@ export function preJetDActivite(
   const cat = catalogueDu(s);
   const jouee = activiteALaPeriode(s, heroId, def);
   if (!h || !voies) return undefined;
-  // LDB 12 l.195 ; VDM 13 l.528
-  const familiers = animauxDuHeros(s, h, { auFamilier: true }).map((p) => laBeteHorsRencontre(p, cat));
-  const soutienA = (test: TestDesigne): ModLine[] => {
-    const soutien = soutienMod(soutienDe(h, test, aidantsEligibles(familiers, h, test, undefined, cat).map((c) => c.id), cat), cat);
-    return soutien ? [soutien] : [];
-  };
-  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id), ...soutienA(test)] }, cat);
+  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id), ...soutienDInterlude(s, h, test)] }, cat);
   if (!spec || spec.target === null) return undefined;
   // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.
   const valeurPosee = (voies.voies ?? []).some((v) => v.valeur != null);
@@ -2690,7 +2705,7 @@ export function activitesNettes(s: Partial<Pick<Jeu, 'interlude'>>, heroId: stri
   const st = interlude?.perHero[heroId];
   if (!interlude || !st) return 0;
   const enAttente = interlude.phase === 'tirage' ? activitesDeLaPeriode({ interlude }, heroId).reduce((n, m) => n + m.delta, 0) : 0;
-  return Math.max(0, st.left + enAttente);
+  return Math.min(st.plafond ?? Infinity, Math.max(0, st.left + enAttente));
 }
 
 /** Un modificateur de la période exige-t-il que les dépôts en banque réputée vérifient leur faillite ? LDB 22 l.111 */

@@ -1,6 +1,18 @@
 /** La consultation des colonies et des Entreprises, commune à la carte, au lieu et à l'interlude.
  * MyEdO/game#5236, #5481, #6503 */
-import { catalogueDu, humanizeRefus, type Catalogue, domainesEnVue, formatMoney, fromBrass, libelleDuStatut, type IconId, type Jeu } from '../noyau/index';
+import {
+  catalogueDu,
+  humanizeRefus,
+  type Catalogue,
+  domainesEnVue,
+  formatMoney,
+  fromBrass,
+  libelleDuStatut,
+  tientSonPoste,
+  type EmploiEnArmes,
+  type IconId,
+  type Jeu,
+} from '../noyau/index';
 
 interface FaitDuDomaine { libelle: string; valeur: string }
 /** `duGroupe` : le bien d'un héros du groupe (`biensDesHeros`). */
@@ -13,9 +25,9 @@ type MarqueEnVue = ReturnType<typeof domainesEnVue>[number]['etablissements'][nu
 const UNITES: Record<NonNullable<MarqueEnVue['borne']>, readonly [string, string]> = {
   cloture: ['interlude', 'interludes'], aventure: ['aventure', 'aventures'], semaine: ['semaine', 'semaines'], mois: ['mois', 'mois'],
 };
-const etatDeLaMarque = ({ nom, conscience, compte, reste, borne }: MarqueEnVue): FaitDuDomaine => fait(nom, [
+const etatDeLaMarque = ({ nom, conscience, compte, reste, borne, absents }: MarqueEnVue): FaitDuDomaine => fait(nom, [
   ...(conscience === undefined ? [] : [conscience]),
-  ...(compte === undefined ? [] : [compte]),
+  ...(absents ? [`${compte ?? 1} en absence`] : compte === undefined ? [] : [compte]),
   ...(reste === undefined || !borne ? [] : [`encore ${reste} ${UNITES[borne][reste > 1 ? 1 : 0]}`]),
 ].join(', ') || 'Oui');
 const occupation = ({ tenant, factions }: { tenant: string | null; factions: string[] }): FaitDuDomaine[] => [
@@ -23,11 +35,24 @@ const occupation = ({ tenant, factions }: { tenant: string | null; factions: str
   ...(factions.length ? [fait('Présences', factions.join(', '))] : []),
 ];
 
+type GardeEnVue = ReturnType<typeof domainesEnVue>[number]['garde'];
+const POSTES: Record<GardeEnVue['postes'][number]['poste'], string> = { garnison: 'Garnison', guet: 'Guet', milice: 'Milice' };
+/** Les hommes d'un lieu, ses travaux et l'humeur de ses habitants. MyEdO/game#7672 */
+const garde = ({ postes, travaux, humeurs }: GardeEnVue): FaitDuDomaine[] => [
+  ...postes.map(({ poste, hommes, auTravail, morts, refuse, chef }) => fait(POSTES[poste], [
+    `${hommes} ${hommes > 1 ? 'hommes' : 'homme'}`,
+    ...(auTravail ? [`${auTravail} aux travaux`] : []), ...(morts ? [`${morts} à remplacer`] : []), ...(refuse ? ['refuse de servir'] : []),
+    ...(chef === undefined ? [] : [chef === null ? 'sans chef' : `chef : ${chef}`]),
+  ].join(', '))),
+  ...travaux.map(({ nom, faites, journees }) => fait(nom, `${faites} / ${journees} journées`)),
+  ...humeurs.map(({ nom, palier }) => fait(nom, palier ?? '')),
+];
+
 export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue }): DomaineEnVue[] {
   const cat = catalogueDu(etat);
   return domainesEnVue(etat).map((lieu) => {
     const { colonie, taille, richesse } = lieu;
-    const faits = occupation(lieu);
+    const faits = [...occupation(lieu), ...garde(lieu.garde)];
     if (taille !== undefined) faits.push(fait('Taille', taille));
     if (richesse !== undefined) faits.push(fait('Richesse', richesse));
     if (colonie) {
@@ -68,3 +93,6 @@ export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue 
     };
   });
 }
+
+/** Ce que les rues d'une ville demandent à la partie `etat` : l'habitant en armes y tient-il encore son poste. MyEdO/game#7672 */
+export const presenceAuPoste = (etat: () => Jeu) => (emploi: EmploiEnArmes, rang: number): boolean => tientSonPoste(etat(), emploi, rang);

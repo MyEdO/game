@@ -5,17 +5,20 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { poserLEtat, removeActiveEffects, stacks, testStatePenalty } from './conditions';
 import { jeuDeCritique, severiteDuPorteur } from './critical';
+import type { RNG } from './dice';
 import { deFixe, desDuTest } from './dice.testkit';
+import { opsAuxDes } from './opsAuxDes.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 import { itemFromTrappingById, loadoutSetSlot, recomputeLoadout } from './items';
-import { applyOps, opSansObjet, type GameOp, type OpsCtx } from './ops';
+import { opSansObjet, type GameOp, type OpsCtx } from './ops';
 import { effectivePsychTraits } from './psychology';
 import { estMagique, hasQuality } from './qualities/dispatch';
 import { varierLaReserve } from './talentEffects';
 import { dechirureFractureFicheId } from './trauma';
 import { traumaAuxDes } from './trauma.testkit';
 import type { Combatant } from './types';
+import type { MenaceId } from './menace';
 import { effectiveWeapon } from './weaponDamage';
 
 const source = { book: 'livre-du-banc', page: 1 };
@@ -29,8 +32,8 @@ const cat = catalogueAvec({
   ] }] as never,
   'qualities.json': [contre('huile-du-banc', 'magique'), contre('huile-double-du-banc', 'devastatrice')],
 });
-const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}) =>
-  applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort du banc', ...ctx });
+const jouer = (c: Combatant, ops: GameOp[], { rng = desDuTest, ...ctx }: Partial<OpsCtx> & { rng?: RNG } = {}) =>
+  opsAuxDes(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Sort du banc', ...ctx }, rng);
 
 describe('abréger une fracture (RM 48 l.35)', () => {
   const abreger: GameOp = { op: 'abregerLaFracture', dice: { n: 1, sides: 10 }, dicePerSL: { every: 1, amount: 1 } };
@@ -130,7 +133,7 @@ it('psychDevient : le Préjugé se joue comme une Haine de la même cible (RM 48
 it('testMod à menace : seul le Test qui résiste à cette menace en est changé (RM 48 l.183)', () => {
   const c = combattantDeTest();
   jouer(c, [{ op: 'testMod', amount: -10, menace: 'magie' }]);
-  const malus = (menace?: string) => testStatePenalty(c, undefined, { characteristic: 'force-mentale', ...(menace ? { menace } : {}) }, cat);
+  const malus = (menace?: MenaceId) => testStatePenalty(c, undefined, { characteristic: 'force-mentale', ...(menace ? { menace } : {}) }, cat);
   expect([malus('magie'), malus('poison'), malus()]).toEqual([-10, 0, 0]);
 });
 

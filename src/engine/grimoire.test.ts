@@ -11,7 +11,6 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { applyOps } from './ops';
 import { resoudreLeChoixDOp } from './opAChoix';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import {
   CAT_DE_SORTS as CAT, SORT_LISTE_PAR_LE_FEU, SORT_MINEUR_PROPRE, SORT_SANS_DOMAINE, TALENT_MINEUR, dieuDeTest, sortDeTest as sp,
@@ -87,6 +86,15 @@ describe('ce qu’ouvre Magie des Arcanes (LDB 47 l.309 ; LRCC 23 l.105) — MyE
 });
 
 describe('coûts de mémorisation (Talents LDB 10)', () => {
+  it('un passif `remiseEnPx` à `sorts` rabat le prix, arrondi au supérieur ; sans `sorts`, le prix reste (HEPG 19 l.23)', () => {
+    const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: ['alerte', 'bruits', 'choc'] });
+    const prix = (op: { sorts: true } | { talents: ['affable'] }, pct = 50) => {
+      const h = structuredClone(c);
+      h.activeEffects = [{ label: 'remise', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'remiseEnPx', pct, ...op }] }];
+      return spellCost(h, sp('flechette'), CAT);
+    };
+    expect([spellCost(c, sp('flechette'), CAT), prix({ sorts: true }), prix({ sorts: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
+  });
   it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, l.587), puis bandes inclusives ×50', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0); // « vous mémorisez… BFM Sorts » au Talent
@@ -198,7 +206,7 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }],
     });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(true);
-    applyOps(c, [resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
+    applyOps(c, [resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(false);
   });
 });

@@ -77,7 +77,7 @@ const construireCarte = (): CarteEcrite => ({
   ],
   routes: [
     { id: 'r-route', a: { id: 'waldenhof' }, b: { id: 'templehof' }, km: 40, modes: ['pied', 'diligence'], region: { id: 'sylvanie' } },
-    { id: 'r-fleuve', a: { id: 'waldenhof' }, b: { id: 'schwartzhafen' }, km: 90, modes: ['barge-fluviale'], river: true, region: { id: 'sylvanie' } },
+    { id: 'r-fleuve', a: { id: 'waldenhof' }, b: { id: 'schwartzhafen' }, km: 90, modes: ['barge-fluviale'], voie: { id: 'fluvial' }, region: { id: 'sylvanie' } },
     { id: 'r-foret', a: { id: 'waldenhof' }, b: { id: 'clairiere' }, km: 20, modes: ['pied'], horsPiste: true, region: { id: 'foret-de-sylvanie' } },
     { id: 'r-marais', a: { id: 'waldenhof' }, b: { id: 'ilot' }, km: 20, modes: ['pied'], horsPiste: true, region: { id: 'marais-de-sylvanie' } },
   ],

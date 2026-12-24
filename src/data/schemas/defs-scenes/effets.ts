@@ -29,6 +29,7 @@ import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee, listeCle } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { champsDeLIntrigue, controleDeLaMethode, META_DE_L_INTRIGUE, type DefinitionDIntrigue } from '../grammaire/intrigue';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { champAdapteDe, champsProse, proseNommee } from '../grammaire/prose';
 import {
@@ -46,7 +47,10 @@ import {
 import {
   arbreDeFlow,
   conditionSchema,
+  controleDesMethodesDIntrigue,
+  rangeeDeMethodeSchema,
   controleDuVivreDeCale,
+  coutChiffreSchema,
   effectOpDeSceneSchema,
   executantSchema,
   executeesDe,
@@ -625,6 +629,18 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
+/** Engage à gages la personne `personne`, ou l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`), dans la
+ *  compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
+ *  de son espèce ou celui de l'expert ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
+ *  établissement l'écrit sans `lieu` ni `compagnie`, que sa prise remplit (`avecLEtablissement`). LDB 75 l.5-7 ;
+ *  CRB 101 l.13 ; MyEdO/game#7489 */
+export const engagerAGagesSchema = nommerChamps(z.strictObject({
+  type: z.literal('engagerAGages'),
+  personne: z.union([executantSchema, nommerNoeud(z.literal('expert'), { label: 'expert connu' })]),
+  lieu: refDeLieuSchema.optional(),
+  compagnie: compagnieDeLaPartieSchema.optional(),
+}), { type: { label: "type" }, personne: { label: "personne", hint: "« expert » : celui que connaît le héros qui joue l’effet" }, lieu: { label: "lieu", hint: "L’établissement que la personne quitte" }, compagnie: { label: "compagnie" } });
+
 /** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
 export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
@@ -636,11 +652,12 @@ export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.liter
 export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
 /** Un Effet `engendrer` désigne ce que rend son générateur, et rien d'autre : un personnage pour un PNJ, un lieu, facultatif,
- *  pour un établissement, un compagnon pour un tirage qui lie deux héros ; ses dés imposés sont ceux d'étapes du générateur, dans l'étendue de leur table.
+ *  pour un établissement, un compagnon pour un tirage qui lie deux héros ; ses dés imposés sont ceux d'étapes du générateur,
+ *  dans l'étendue de leur table ; les étapes qu'il relance (`relance`), celles d'un générateur d'établissement.
  *  MyEdO/game#7489 */
-const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: unknown; lieu?: unknown; avec?: unknown; des?: Readonly<Record<string, number>> }>((lire) => {
+const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: unknown; lieu?: unknown; avec?: unknown; des?: Readonly<Record<string, number>>; relance?: readonly string[] }>((lire) => {
   const cat = lire.catalogueLu('generateur', 'table', 'especesAleatoires', 'carrieresAleatoires', 'species');
-  return ({ generateur, entityId, lieu, avec, des }, ctx) => {
+  return ({ generateur, entityId, lieu, avec, des, relance }, ctx) => {
     const gen = entreeDe('generateurs', generateur.id, cat());
     if (!gen) return;
     const dire = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message: `engendrer : « ${gen.id} » ${message}` });
@@ -651,6 +668,8 @@ const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: s
     if (genre !== 'etablissement' && lieu !== undefined) dire(['lieu'], 'ne rend pas un établissement, « lieu » est refusé');
     if (lie && avec === undefined) dire(['avec'], 'lie deux héros, « avec » nomme le compagnon');
     if (!lie && avec !== undefined) dire(['avec'], 'ne lie pas deux héros, « avec » est refusé');
+    if (genre !== 'etablissement' && relance !== undefined) dire(['relance'], 'ne rend pas un établissement, « relance » est refusé');
+    for (const [i, id] of (relance ?? []).entries()) if (!gen.etapes.some((e) => e.id === id)) dire(['relance', String(i)], `n’a pas d’étape « ${id} »`);
     for (const { chemin, message } of fautesDesDesImposes(gen, des ?? {}, cat())) ctx.addIssue({ code: 'custom', path: ['des', ...chemin], message });
   };
 });
@@ -658,7 +677,9 @@ const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: s
 /** Tire les étapes du générateur `generateur` (`generateurs.json`), une à une à la porte des jets, hors celles que `des`
  *  impose, et en écrit la sortie : le personnage `entityId` de la scène devient le PNJ tiré ; une affaire se pose en
  *  objectif, d'id celui du générateur ; un établissement réécrit celui que `lieu` désigne, ou s'ajoute au lieu, par défaut
- *  celui du groupe ; un tirage de héros se garde sur la fiche du porteur, lié au compagnon `avec`. MyEdO/game#7489 */
+ *  celui du groupe ; un tirage de héros se garde sur la fiche du porteur, lié au compagnon `avec`. `relance` garde le tirage
+ *  de l'établissement et n'en rejette que ces étapes ; l'offre d'un établissement l'écrit sans `lieu`, que sa prise remplit
+ *  (`avecLEtablissement`). MyEdO/game#7489 */
 export const engendrerSchema = nommerChamps(z.strictObject({
   type: z.literal('engendrer'),
   generateur: ref('generateur'),
@@ -666,12 +687,25 @@ export const engendrerSchema = nommerChamps(z.strictObject({
   lieu: refDeLieuSchema.optional(),
   avec: z.string().min(1).optional(),
   des: desDesEtapesSchema.optional(),
+  relance: z.array(z.string().min(1)).min(1).optional(),
 }).check(controleDeLaSortieEngendree), {
   type: { label: "type" }, generateur: { label: "générateur", texte: { regime: "technique" } },
   entityId: { label: "personnage", texte: { regime: "technique" }, hint: "Celui que le générateur réécrit, pour une sortie « PNJ »" },
   lieu: { label: "lieu", hint: "Pour une sortie « Établissement » : le lieu qui le reçoit, ou celui de ses établissements qui le devient ; absent, le lieu du groupe" },
   avec: { label: "compagnon", texte: { regime: "technique" }, hint: "Pour une sortie « Héros » qui lie deux personnages : l’id de l’autre" },
   des: { label: "dés imposés", texte: { regime: "technique" }, hint: "Le dé naturel des étapes que l’auteur fixe ; les autres se tirent" },
+  relance: { label: "étapes relancées", texte: { regime: "technique" }, hint: "Pour un établissement déjà tiré : les seules étapes qui se tirent de nouveau, les autres gardent leur dé" },
+});
+
+/** Joue l'acte `acte` d'une intrigue ouverte de la compagnie du porteur : celle de l'objectif `objectif`, sinon celle que le
+ *  joueur choisit parmi celles qui l'admettent (`noyau/intrigueFlow.ts`). HEPG 51 ; MyEdO/game#7489 */
+export const intriguerSchema = nommerChamps(z.strictObject({
+  type: z.literal('intriguer'),
+  acte: rangeeDeMethodeSchema,
+  objectif: z.string().min(1).optional(),
+}).check(controleDesMethodesDIntrigue), {
+  type: { label: 'type' }, acte: { label: 'acte' },
+  objectif: { label: 'objectif', texte: { regime: 'technique' }, hint: 'Celui dont l’intrigue se joue ; vide, le joueur choisit' },
 });
 
 /** LDB 23 l.139-153 */
@@ -773,7 +807,7 @@ export const petitePriereSchema = z.strictObject({
 });
 
 /** Activité d'interlude menée pour le héros employeur, le porteur du Flow sinon le meneur : `executant` en jette le Test, ses
- *  conséquences vont à l'employeur, qui n'y dépense aucune Activité (`ouvrirLActiviteConfiee`). `revers`, joué après elles
+ *  conséquences vont à l'employeur, qui n'y dépense aucune Activité (`jouerLActiviteConfiee`). `revers`, joué après elles
  *  au même jet : ses Conditions en lisent le DR (`slThreshold`) et la Maladresse (`maladresse`). HOW 02 l.17 ;
  *  HOW 09 l.7-11 ; MyEdO/game#7489 */
 export const confierUneActiviteSchema = z.strictObject({
@@ -817,6 +851,7 @@ export type SetObjective = {
   auSolde?: FlowDeScene;
   pendantJours?: number;
   mandat?: { cible: string; lieu: IdDeLieu };
+  intrigue?: DefinitionDIntrigue & { demasque?: FlowDeScene };
 } & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
 /** Activité confiée — quatrième variante récursive (son `revers` est un `Flow`) ; ANNOTE `confierUneActiviteSchema`. */
@@ -906,6 +941,8 @@ export type Effect =
   | z.infer<typeof leverLeBlocusSchema>
   | z.infer<typeof franchirLaGardeSchema>
   | z.infer<typeof engendrerSchema>
+  | z.infer<typeof intriguerSchema>
+  | z.infer<typeof engagerAGagesSchema>
   | z.infer<typeof startPursuitSchema>
   | z.infer<typeof openTavernGamesSchema>
   | z.infer<typeof openWorldMapSchema>
@@ -986,6 +1023,8 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     leverLeBlocusSchema,
     franchirLaGardeSchema,
     engendrerSchema,
+    intriguerSchema,
+    engagerAGagesSchema,
     startPursuitSchema,
     openTavernGamesSchema,
     openWorldMapSchema,
@@ -998,7 +1037,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
 /** L'arbre `arbreDeFlow` (`grammaire/mecanique.ts`) de feuille l'union `Effect`, de Test `testDeSceneSchema`
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est
  *  `FlowDeScene`. */
-export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, z.number(), testDeSceneSchema).superRefine((flow, ctx) => {
+export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutChiffreSchema, testDeSceneSchema).superRefine((flow, ctx) => {
   for (const chemin of participantsHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
 });
 
@@ -1027,7 +1066,11 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   /** Le recherché `cible` et le lieu `lieu` de son mandat (`Objective.mandat`), que l'offre d'une prime pose
    *  (`offresDesMandats`, `noyau/mandats.ts`). MyEdO/game#7467 */
   mandat: nommerChamps(z.strictObject({ cible: z.string(), lieu: idDeLieuSchema }), { cible: { label: 'recherché', texte: { regime: 'technique' } }, lieu: { label: 'lieu du mandat', texte: { regime: 'technique' } } }).optional(),
-}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" } }), 'setObjective.desc');
+  /** L'intrigue que l'objectif mène (`Objective.intrigue`). HEPG 51 ; MyEdO/game#7489 */
+  intrigue: nommerChamps(z.strictObject({ ...champsDeLIntrigue, demasque: sceneFlowSchema.optional() }).check(controleDeLaMethode), {
+    ...META_DE_L_INTRIGUE, demasque: { label: 'Démasqué', hint: 'Joué sur l’intrigant, l’objectif échoué' },
+  }).optional(),
+}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" }, intrigue: { label: "intrigue" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
@@ -1068,6 +1111,8 @@ nommerEffet(leverLaRuineSchema, "Lever la ruine d’une colonie");
 nommerEffet(leverLeBlocusSchema, "Lever le blocus d’un port");
 nommerEffet(franchirLaGardeSchema, "Franchir la garde d’un site");
 nommerEffet(engendrerSchema, "Tirer un générateur");
+nommerEffet(intriguerSchema, "Intriguer");
+nommerEffet(engagerAGagesSchema, "Engager à gages");
 nommerEffet(effectOpDeSceneSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");

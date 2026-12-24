@@ -162,7 +162,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'metal-changeant', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'miroir-mystique', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'morsure-du-loup', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'mort-rapide', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'mouchard', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'murmure-de-la-nature', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'murmures', occurrence: 1 },

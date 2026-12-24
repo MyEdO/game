@@ -12,7 +12,7 @@ import {
   plageOuverteSchema,
   plageSchema,
 } from '../grammaire/valeurs';
-import { executeesDe, testFixeSchema, porteurDeTestFixe, jetSchema, sujetDuJetSchema } from '../grammaire/mecanique';
+import { executeesDe, testFixeSchema, porteurDeTestFixe, jetSchema, refuserLesDes, sujetDuJetSchema } from '../grammaire/mecanique';
 import { specialSchema } from '../grammaire/jeu-de-taverne';
 import { idDe } from '../grammaire/ref';
 import { EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE, type DepartageDeSequence, type SequenceTableRow } from '../../../engine/sequenceVocab';
@@ -68,7 +68,7 @@ const doc = document(
       winner: { label: 'Vainqueur' },
       attrition: { label: 'Attrition' },
       attritionEvery: { label: 'Fréquence d’attrition' },
-    }).optional(),
+    }).superRefine((v, ctx) => refuserLesDes(v.winner, ctx, 'winner')).optional(),
     /** Effectif RAW d'un camp d'un jeu d'ÉQUIPE (Middenball l.119 : 11 par équipe) — le groupe le
      *  complète de figurants (`src/noyau/tavernFlow.ts`). */
     team: nommerChamps(z.strictObject({ size: z.number() }), { size: { label: 'Taille' } }).optional(),

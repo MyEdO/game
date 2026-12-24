@@ -27,7 +27,7 @@ import { sansLesFichesGardees } from './combatPlacement';
 import { membreParId, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { avecLePnj, etablissementTire, etapesSansDe, tirageDeLEtape, tirer } from './generateur';
+import { avecLePnj, desGardes, etablissementTire, etapesSansDe, tirageDeLEtape, tirer } from './generateur';
 import { ecrireActeur, rencontreEngagee } from './monde/combatants';
 import type { CascadeStepMeta, PendingCascade } from './pendings';
 import { persisterLeHeros } from './plateforme';
@@ -61,13 +61,26 @@ const noeudVise = (s: Jeu, { lieu }: Engendrer): RefDeLieu | undefined => {
   return ici && { lieu: ici.id };
 };
 
-/** Le refus d'écrire l'établissement de la sorte `sorte` : aucun lieu désigné, un nœud absent de la carte, ou un
- *  établissement d'une autre sorte. PUR. */
+/** L'établissement de la carte au nœud `ref` ; `undefined` : aucun n'est désigné, ou il n'y est pas. */
+const etablissementDe = (s: Jeu, ref: RefDeLieu): PlaceService | undefined =>
+  s.worldMap && ref.etablissement !== undefined ? placeById(s.worldMap, ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement) : undefined;
+
+/** Le tirage de l'établissement que relance l'Effet `effet` ; `undefined` : il n'en garde aucun de ce générateur. */
+function tirageRelance(s: Jeu, effet: Engendrer): TirageDuGenerateur | undefined {
+  const ref = noeudVise(s, effet);
+  const tirage = ref && etablissementDe(s, ref)?.tirage;
+  return tirage?.generateur.id === effet.generateur.id ? tirage : undefined;
+}
+
+/** Le refus d'écrire l'établissement de la sorte `sorte` : aucun lieu désigné, un nœud absent de la carte, un
+ *  établissement d'une autre sorte, ou une relance sans tirage à relancer. PUR. */
 function refusDeLEtablissement(s: Jeu, effet: Engendrer, sorte: PlaceService['kind']): RaisonDuRefus | null {
   const ref = noeudVise(s, effet);
   if (!ref) return { motif: 'horsDesLieux' };
-  const deLAuteur = s.worldMap && placeById(s.worldMap, ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement);
-  return refusDuNoeud(s, ref) ?? (deLAuteur && deLAuteur.kind.id !== sorte.id ? { motif: 'autreSorte', sorte: { id: sorte.id } } : null);
+  const deLAuteur = etablissementDe(s, ref);
+  return refusDuNoeud(s, ref)
+    ?? (deLAuteur && deLAuteur.kind.id !== sorte.id ? { motif: 'autreSorte', sorte: { id: sorte.id } } : null)
+    ?? (effet.relance && !tirageRelance(s, effet) ? { motif: 'offreAbsente', action: null } : null);
 }
 
 /** Le refus d'écrire la sortie de l'Effet `effet` : d'un établissement, `refusDeLEtablissement` ; de la
@@ -118,10 +131,13 @@ function tirerLaSuite(get: Get, set: Set, gen: Generateur, des: Des, effet: Enge
   }), table.tableId, 'table de l’étape') };
 }
 
-/** Ouvre le tirage de l'Effet `effet`, porté par le héros `porteurId`, à la première étape qu'il laisse à tirer ; sans
- *  aucune, en écrit la sortie. MyEdO/game#7489 */
-export function engendrer(get: Get, set: Set, effet: Engendrer, porteurId: string | undefined): void {
-  const gen = generateurDe(effet, get().catalogue);
+/** Ouvre le tirage de l'Effet `ecrit`, porté par le héros `porteurId`, à la première étape qu'il laisse à tirer ; sans
+ *  aucune, en écrit la sortie. Une relance impose les dés gardés du tirage de l'établissement (`tirageRelance`).
+ *  MyEdO/game#7489 */
+export function engendrer(get: Get, set: Set, ecrit: Engendrer, porteurId: string | undefined): void {
+  const gen = generateurDe(ecrit, get().catalogue);
+  const relance = ecrit.relance && tirageRelance(get(), ecrit);
+  const effet: Engendrer = relance ? { ...ecrit, des: { ...desGardes(relance.des, ecrit.relance!), ...ecrit.des } } : ecrit;
   const suite = tirerLaSuite(get, set, gen, effet.des ?? {}, effet, porteurId === undefined ? {} : { flowPorteur: { heroId: porteurId } });
   if ('des' in suite) return journaliser(get, set, ecrireLaSortie(get, set, gen, suite.des, effet, porteurId));
   openSequence(get, set, { title: gen.label, icon: 'navigation/des', purpose: sequenceDAccueil(get()), steps: [suite.etape] });
@@ -163,7 +179,8 @@ function ecrireLEtablissement(get: Get, set: Set, gen: Parameters<typeof etablis
   const lieu = s.worldMap && ref && placeById(s.worldMap, ref.lieu);
   if (!lieu) return false;
   const deLAuteur = lieu.services?.find((sv) => sv.id === ref.etablissement);
-  const tire = etablissementTire(deLAuteur ?? etablissementNeuf(lieu, gen.sortie.sorte.id, s.catalogue), gen, tirage, s.catalogue);
+  const parties = effet.relance ? (deLAuteur?.tirage?.parties ?? []).filter((id) => !effet.relance!.includes(id)) : [];
+  const tire = etablissementTire(deLAuteur ?? etablissementNeuf(lieu, gen.sortie.sorte.id, s.catalogue), gen, { ...tirage, ...(parties.length ? { parties } : {}) }, s.catalogue);
   if ('fautes' in tire) return false;
   ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, deLAuteur
     ? { services: lieu.services?.map((sv) => (sv === deLAuteur ? tire.service : sv)) }

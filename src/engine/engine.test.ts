@@ -1,6 +1,7 @@
 import { hitLocationByShape } from './localisationDuCoup';
 import { elanFixe } from './elan.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
@@ -241,7 +242,7 @@ describe('États en combat (LDB 16)', () => {
   it('Empoisonné : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {stacks})', () => {
     const c = combattantDeTest({ wounds: blessuresDeBase(10) });
     poserLEtat(c, 'empoisonne', 2, catalogueDuProcessus(), { auteur: null });
-    endOfRound(c, desDuTest, idsDeTest);
+    endOfRound(c, idsDeTest);
     // Dégâts de poison portés par la donnée (etats.json + fireConditionEffects, cf. state/etat-perround.test) :
     // endOfRound ne les applique pas → PB inchangés ici.
     expect(c.wounds.current).toBe(10);
@@ -249,13 +250,13 @@ describe('États en combat (LDB 16)', () => {
   it('En Flammes : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {sum})', () => {
     const c = combattantDeTest({ characteristics: { endurance: 70 }, wounds: blessuresDeBase(20) });
     poserLEtat(c, 'en-flammes', 3, catalogueDuProcessus(), { auteur: null });
-    endOfRound(c, deFixe(4), idsDeTest); // dégâts de feu portés par la donnée (cf. state/etat-perround.test)
+    endOfRound(c, idsDeTest); // dégâts de feu portés par la donnée (cf. state/etat-perround.test)
     expect(c.wounds.current).toBe(20); // endOfRound seul : aucun dégât de feu
   });
   it('Sonné : endOfRound NE touche plus le Sonné — Test de Résistance migré en DONNÉES (l.125-127)', () => {
     const c = combattantDeTest({ characteristics: { endurance: 50 }, wounds: blessuresDeBase(10) });
     poserLEtat(c, 'sonne', 2, catalogueDuProcessus());
-    endOfRound(c, deFixe(5), idsDeTest); // la Résistance au Sonné est `effects: onRoundEnd test` (etats.json), résolue par le dispatcher
+    endOfRound(c, idsDeTest); // la Résistance au Sonné est `effects: onRoundEnd test` (etats.json), résolue par le dispatcher
     expect(c.conditions.some((x) => x.id === 'sonne')).toBe(true);   // endOfRound ne retire aucun pion (cf. noyau/combat/round-upkeep-cascade.hors-store.test)
     expect(c.conditions.some((x) => x.id === 'extenue')).toBe(false);
   });
@@ -305,7 +306,7 @@ import {
 import { resolveFocus } from './focalisation.testkit';
 import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
-import { deFixe, desDuTest } from './dice.testkit';
+import { deFixe } from './dice.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
 
 describe('Tests & DR', () => {
@@ -357,9 +358,15 @@ describe('Localisation', () => {
 });
 
 describe('Localisation par forme du corps (LDB « Point d’Impact des Créatures » p.312)', () => {
-  it('humanoïde / quadrupède / oiseau partagent le tableau humanoïde (mêmes cases)', () => {
+  it('le quadrupède a son tableau, ou celui de l’humanoïde sans sa règle optionnelle (AA 09 l.92-106)', () => {
+    const bornes = [1, 16, 17, 56, 57, 67, 68, 78, 79, 89, 90, 100];
+    expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede'))).toEqual(['tete', 'tete', 'corps', 'corps', 'brasG', 'brasG', 'brasD', 'brasD', 'jambeG', 'jambeG', 'jambeD', 'jambeD']);
+    const cat = catalogueDuProcessus();
+    const sans = composer(bibliothequeDe(cat), { ...cat.composition, regles: { ...cat.composition.regles, 'combat-localisation-quadrupedes': false } });
+    expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede', sans))).toEqual(bornes.map((r) => hitLocation(r)));
+  });
+  it('humanoïde / oiseau partagent le tableau humanoïde (mêmes cases)', () => {
     for (const r of [5, 18, 32, 60, 85, 95]) {
-      expect(hitLocationByShape(r, 'quadrupede')).toBe(hitLocation(r));
       expect(hitLocationByShape(r, 'oiseau')).toBe(hitLocation(r));
       expect(hitLocationByShape(r)).toBe(hitLocation(r)); // défaut humanoïde
     }
@@ -528,9 +535,9 @@ describe('Magie — routage du test par branche', () => {
 describe('Magie — analyse des descriptions', () => {
   it('missileDamage lit les champs de données (Dégâts / ignore PA / ignore BE)', () => {
     const sp = (o: Partial<SpellLike>): SpellLike => ({ label: 'X', ecole: 'T', cn: 0, ...o });
-    expect(missileDamage(sp({ missile: true, damage: 8 }))).toEqual({ damage: 8, ignorePA: false, ignoreBE: false });
-    expect(missileDamage(sp({ missile: true, damage: 0, ignorePA: true }))).toEqual({ damage: 0, ignorePA: true, ignoreBE: false });
-    expect(missileDamage(sp({ missile: true, damage: 10, ignorePA: true, ignoreBE: true }))).toEqual({ damage: 10, ignorePA: true, ignoreBE: true });
+    expect(missileDamage(sp({ missile: true, damage: 8 }))).toEqual({ damage: 8, bypass: undefined, ignoreBE: false });
+    expect(missileDamage(sp({ missile: true, damage: 0, bypass: 'all' }))).toEqual({ damage: 0, bypass: 'all', ignoreBE: false });
+    expect(missileDamage(sp({ missile: true, damage: 10, bypass: 'all', ignoreBE: true }))).toEqual({ damage: 10, bypass: 'all', ignoreBE: true });
     expect(missileDamage(sp({ missile: false }))).toBeNull();
   });
   it('isMagicMissile détecte les Projectiles magiques', () => {
@@ -615,7 +622,7 @@ describe('Magie — effets actifs (buffs temporisés)', () => {
     const c = caster({ 'capacite-de-combat': 35 });
     const eff: ActiveEffect = { label: 'Bénédiction de Bataille', source: { kind: 'sort', id: 's-Bénédiction de Bataille' }, characteristic: 'capacite-de-combat', bonus: 10, duration: { scale: 'rounds', left: 1 } };
     c.activeEffects = [eff];
-    endOfRound(c, desDuTest, idsDeTest);
+    endOfRound(c, idsDeTest);
     expect(c.activeEffects.length).toBe(0);
     expect(effectiveChar(c, 'capacite-de-combat')).toBe(35);
   });
@@ -652,7 +659,7 @@ describe('Magie — correctifs de fidélité (audit)', () => {
       duration: { kind: 'instant' },
       missile: true,
       damage: 10,
-      ignorePA: true,
+      bypass: 'all',
       ignoreBE: true,
     };
     const res = resolveMagicMissile(c, target, spell, makeRNG(5), undefined, undefined, undefined, {});
@@ -743,9 +750,9 @@ describe('Magie — compétences Avancées (gating)', () => {
     const chanteur = caster({ intelligence: 40 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 10 }]);
     const castT = { roll: 40, target: 50, base: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
     const gagne = counterspellOutcomeFrom(chanteur, { roll: 10, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, castT);
-    expect([gagne.dispelled, gagne.casterNetSL]).toEqual([true, -6]);
+    expect([gagne.dispelled, gagne.drDuSort]).toEqual([true, -6]);
     const perdu = counterspellOutcomeFrom(chanteur, { roll: 90, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false }, castT);
-    expect([perdu.dispelled, perdu.casterNetSL], '« le DR du Test opposé »').toEqual([false, 6]);
+    expect([perdu.dispelled, perdu.drDuSort], '« le DR du Test opposé »').toEqual([false, 6]);
   });
 
   it('Dissipation : seul un SORT se dissipe — pas une Prière (LDB 46 « Si un Sort vous cible »)', () => {

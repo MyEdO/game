@@ -75,10 +75,10 @@ export const travelModeLabels = (cat: Catalogue = catalogueDuProcessus()): Recor
 /** Une distance exacte et son unité. */
 export interface Distance { valeur: number; unite: 'km' | 'milles' }
 
-/** Distance d'une route : une route `sea` (mode `'mer'`) porte ses MILLES dans le même champ `km`
+/** Distance d'une route : une route de procédure `mer` porte ses MILLES dans le même champ `km`
  *  (MDG 13/15 l.57-78, en-tête de `src/noyau/seaVoyageFlow.ts`). Source UNIQUE de l'unité. */
-export function distanceDeRoute(km: number, sea: boolean | undefined): Distance {
-  return { valeur: km, unite: sea ? 'milles' : 'km' };
+export function distanceDeRoute(km: number, enMer: boolean): Distance {
+  return { valeur: km, unite: enMer ? 'milles' : 'km' };
 }
 
 /** « <valeur arrondie> <unité traduite> », sous le kilomètre en mètres, à la cinquantaine : seule composition du texte
@@ -245,9 +245,9 @@ export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue 
 export function forcedMarchTest(c: Combatant, rng: RNG, issueDe: IssueSansFenetre, cat: Catalogue = catalogueDuProcessus()): ForcedMarchResult | null {
   if (c.dead) return null;
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
-  const base = testValue(c, { skill: test.skill }, undefined, cat);
+  const base = testValue(c, { skill: test.skill, contexte: 'etat' }, undefined, cat);
   const sujet = { teste: { skill: test.skill }, difficulte: test.difficulty };
-  const tr = rollTest({ porteur: c.id, teste: sujet.teste }, base, sujet.difficulte, rng);
+  const tr = rollTest({ porteur: c.id, teste: sujet.teste, contexte: 'etat' }, base, sujet.difficulte, rng);
   const d = testDetail(refLabel('skills', test.skill, undefined, cat), base, tr, sujet.difficulte);
   const applique = applyForcedMarch(c, tr.success, cat);
   const issue = issueDe(c, sujet.teste, tr);

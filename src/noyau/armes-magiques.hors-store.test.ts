@@ -125,7 +125,7 @@ describe('Avantage compté en plus face à une créature Instable (l.241)', () =
     banc.setState({ battle: { combatants: [z, h], order: ['z', 'h'], baseOrder: ['z', 'h'], turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: emptyScene('s', 5, 5) });
     const vif = banc.getState().battle!.combatants[0];
     const avant = vif.wounds.current;
-    fireTriggers(banc.getState, vif, 'onRoundEnd', { rng: makeRNG(1) });
+    fireTriggers(banc.getState, vif, 'onRoundEnd', {});
     return avant - vif.wounds.current;
   };
   it('à Avantage égal, l’arme fait perdre 3 Blessures ; une arme ordinaire, aucune', () => {
@@ -197,7 +197,7 @@ describe.each(COEURS)('ce que l’arme change au tour, cœur %s', (_nom, cat) =>
   it('au début du Round, le joueur choisit un Atout que l’arme n’a pas, pour ce Round (l.249)', () => {
     auTour(porteur(cat, arme('m', 'melee', 'changeante-fx', 'lourde-fx')));
     const options = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'choixDOp')?.options?.map((o) => o.key);
-    const declencher = () => fireTriggers(banc.getState, vif(), 'onRoundStart', { rng: makeRNG(1), set: banc.setState });
+    const declencher = () => fireTriggers(banc.getState, vif(), 'onRoundStart', { set: banc.setState });
     declencher();
     expect(options()).toEqual(['prompte-fx']);
     banc.getState().jetRegler('cascade', 'choix', 'prompte-fx', banc.getState().pendingCascade!.participants[0].id);
@@ -209,7 +209,7 @@ describe.each(COEURS)('ce que l’arme change au tour, cœur %s', (_nom, cat) =>
   it('sans siège qui le tienne, le porteur prend le premier Atout qui manque à l’arme', () => {
     const m = porteur(cat, arme('m', 'melee', 'changeante-fx', 'prompte-fx'));
     auTour({ ...m, kind: 'ennemi' });
-    fireTriggers(banc.getState, vif(), 'onRoundStart', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, vif(), 'onRoundStart', { set: banc.setState });
     expect(hasQuality(vif().weapons[0], 'lourde-fx' as never, cat)).toBe(true);
   });
 });

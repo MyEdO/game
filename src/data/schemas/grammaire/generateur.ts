@@ -123,11 +123,19 @@ export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
   }, { label: 'Établissement' }), DU_GENERATEUR),
 ]);
 
+/** Les champs d'un tirage durable, et leurs libellés. */
+const champsDuTirage = { generateur: ref('generateur'), des: desDesEtapesSchema };
+const META_DU_TIRAGE = { generateur: { label: 'générateur', texte: { regime: 'technique' } }, des: { label: 'dés des étapes' } } as const;
+
 /** Le tirage durable d'un générateur : le dé NATUREL de chacune de ses étapes, dont ses rangées se relisent. */
-export const tirageDuGenerateurSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  generateur: ref('generateur'),
-  des: desDesEtapesSchema,
-}), { generateur: { label: 'générateur', texte: { regime: 'technique' } }, des: { label: 'dés des étapes' } }), { raison: 'le tirage qu’un PNJ de scène ou un établissement de la carte garde de son générateur', ticket: 7489 });
+export const tirageDuGenerateurSchema = structureDuDomaine(nommerChamps(z.strictObject(champsDuTirage), META_DU_TIRAGE), { raison: 'le tirage qu’un PNJ de scène ou un établissement de la carte garde de son générateur', ticket: 7489 });
 export type TirageDuGenerateur = z.output<typeof tirageDuGenerateurSchema>;
 /** Le tirage qu'un personnage garde sur sa fiche, et le compagnon `avec` qui le partage. GMB 36 l.154-156 */
 export type TirageDePersonnage = TirageDuGenerateur & { avec?: string };
+
+/** Le tirage d'un établissement (`tirageDuGenerateurSchema`), et les étapes dont la personne tirée est partie, engagée
+ *  (`avecLeDepart`). */
+export const tirageDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...champsDuTirage,
+  parties: z.array(z.string().min(1)).min(1).optional(),
+}), { ...META_DU_TIRAGE, parties: { label: 'étapes parties', hint: 'Les étapes dont la personne est partie avec le groupe : elles n’apportent plus rien', texte: { regime: 'technique' } } }), { raison: 'le tirage d’un établissement, dont une personne engagée est partie', ticket: 7489 });

@@ -20,7 +20,6 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { sourceCombattant, targetCausedTrigger } from '../engine/psychology';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -53,7 +52,7 @@ function setup(coeur: Coeur, heros: number, ennemis: number) {
 /** La Peur que l'action `cause` de `source` a posée sur `porteur`, d'Indice `indice` quand il est nommé. */
 const effrayerPar = (porteur: string, source: string, cause: string, indice?: number): void => void applyOps(lu(porteur),
   [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: source, cause: { id: cause }, ...(indice !== undefined ? { indice } : {}) }] as never,
-  { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: g().catalogue });
+  { auteurId: null, idNeuf: idsDeTest, catalogue: g().catalogue });
 
 /** Les rangées de `id` dans les bandes ouvertes, par type de Psychologie et Indice. */
 const rangeesDe = (id: string) => bandes().filter((s) => s.participants!.some((p) => p.id === id)).map((s) => [s.psychologieDeCombat!.kind, s.psychologieDeCombat!.indice]);

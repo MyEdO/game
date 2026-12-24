@@ -3695,6 +3695,182 @@
     ]
   },
   {
+    "id": "crb-projection-au-hasard",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Projection au hasard",
+    "maison": "Le livre laisse la direction au hasard sans dé (CRB 070 l.192) : huit cases voisines au d10, 9 et 10 relancés.",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 239,
+      "note": "CRB 070 l.192"
+    },
+    "entries": [
+      {
+        "id": "nord",
+        "min": 1,
+        "max": 1,
+        "label": "Nord",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "id": "nord-est",
+        "min": 2,
+        "max": 2,
+        "label": "Nord-est",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "NE"
+          }
+        ]
+      },
+      {
+        "id": "est",
+        "min": 3,
+        "max": 3,
+        "label": "Est",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "E"
+          }
+        ]
+      },
+      {
+        "id": "sud-est",
+        "min": 4,
+        "max": 4,
+        "label": "Sud-est",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "SE"
+          }
+        ]
+      },
+      {
+        "id": "sud",
+        "min": 5,
+        "max": 5,
+        "label": "Sud",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "S"
+          }
+        ]
+      },
+      {
+        "id": "sud-ouest",
+        "min": 6,
+        "max": 6,
+        "label": "Sud-ouest",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "SO"
+          }
+        ]
+      },
+      {
+        "id": "ouest",
+        "min": 7,
+        "max": 7,
+        "label": "Ouest",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "O"
+          }
+        ]
+      },
+      {
+        "id": "nord-ouest",
+        "min": 8,
+        "max": 8,
+        "label": "Nord-ouest",
+        "ops": [
+          {
+            "op": "push",
+            "meters": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "direction": "NO"
+          }
+        ]
+      },
+      {
+        "id": "relance",
+        "min": 9,
+        "max": 10,
+        "label": "Relance",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "crb-projection-au-hasard"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "tableau-des-evenements",
     "type": "tables",
     "kind": "tiree",
@@ -5420,6 +5596,8 @@
             "op": "coutDActivite",
             "activites": [
               "semer-dissension-5e",
+              "consulter-un-expert-5e",
+              "chercher-un-autre-expert-5e",
               "dernieres-nouvelles-5e"
             ],
             "delta": 1
@@ -5880,7 +6058,7 @@
     "id": "tableau-des-destinees-5e",
     "type": "tables",
     "kind": "tiree",
-    "label": "Tableau des Destinées (5e)",
+    "label": "Tableau des Destinées",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "021",
@@ -12503,8 +12681,14 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "demarquer",
+            "auHasard": true,
+            "absents": true
+          }
+        ],
+        "maison": "L’état qu’y gagne un employé de l’Entreprise l’éloigne de son poste jusqu’à l’interlude suivant (ADE3 09 l.27). Une Possession ne s’y dégrade pas tant que le lot F (#5481) ne les pose pas : écart au manifeste RAW."
       },
       {
         "id": "entreprise-new-competition",
@@ -12534,9 +12718,18 @@
           {
             "op": "revenusObliges",
             "parLEntreprise": true
+          },
+          {
+            "op": "rivalite",
+            "geste": "ouvrir"
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "entreprise-rival-debauche",
+            "quand": "chaqueInterlude"
           }
         ],
-        "maison": "Nouvelle concurrence : la menace durable de l’affaire rivale est narrative"
+        "maison": "« The rival business remains an ongoing threat » (ADE3 09 l.31) : le concurrent est un établissement de la même sorte, ouvert dans la ville au niveau de l’Entreprise, avec ses gens ; tiré de nouveau, l’Événement le fait monter d’un niveau. Il ne ferme que réduit à rien."
       },
       {
         "id": "entreprise-forced-to-diversify",
@@ -12805,8 +12998,13 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "demarquer",
+            "auHasard": true
+          }
+        ],
+        "maison": "Un des employés de l’Entreprise la quitte, tiré au dé ; elle le remplace à la clôture de l’interlude (ADE3 09 l.59)."
       },
       {
         "id": "entreprise-new-creditor",
@@ -12913,8 +13111,13 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "marquer",
+            "compte": 1
+          }
+        ],
+        "maison": "La recrue prend le premier poste de l’Entreprise, en plus de ceux que son niveau emploie, et tire sa Conscience professionnelle là où ce poste en a une (ADE3 09 l.75)."
       },
       {
         "id": "entreprise-breakup-opportunity",
@@ -13097,7 +13300,7 @@
           ]
         },
         "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "maison": "La Compétence qu’y gagne un employé et l’état dont il guérit restent sans effet joué : ses gens n’ont pas de profil, et un absent revient de lui-même à l’interlude suivant. Une Possession ne s’y améliore pas tant que le lot F (#5481) ne les pose pas : écart au manifeste RAW."
       },
       {
         "id": "entreprise-merger-opportunity",
@@ -13434,8 +13637,8 @@
     "label": "Suites des Événements d’Entreprise",
     "source": {
       "book": "archives-de-l-empire-3",
-      "page": 14,
-      "note": "ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
+      "page": 9,
+      "note": "ADE3 09 l.31 ; ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
     },
     "entries": [
       {
@@ -13607,6 +13810,81 @@
             "parLEntreprise": true
           }
         ]
+      },
+      {
+        "id": "entreprise-rival-debauche",
+        "min": 7,
+        "max": 7,
+        "label": "Le concurrent débauche",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "14-16-new-competition",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "45f5ca9b19031f8c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "rival": "ouvert"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "gereUneEntreprise",
+              "employes": true
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "commandement"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rivalite",
+                      "geste": "subir"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "suiteLevee",
+                  "rangee": "entreprise-rival-debauche"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "« may even interfere with the Character's adventures » (ADE3 09 l.31) : à chaque interlude, tant que le concurrent est ouvert et que l’Entreprise a des employés, un Test de Commandement Intermédiaire raté en fait partir un, tiré au dé ; le concurrent l’engage s’il lui manque quelqu’un à ce poste."
       }
     ]
   },
@@ -15443,11 +15721,14 @@
                 "on": "heros",
                 "ops": [
                   {
-                    "op": "marquer",
+                    "op": "demarquer",
                     "sorte": {
                       "id": "gang"
                     },
-                    "marque": "gros-bras-perdus"
+                    "marques": [
+                      "gros-bras"
+                    ],
+                    "n": 2
                   },
                   {
                     "op": "testMod",
@@ -16417,6 +16698,16 @@
                     "id": "bande-de-hors-la-loi"
                   },
                   "marque": "homme-perdu"
+                },
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "bande-de-hors-la-loi"
+                  },
+                  "marques": [
+                    "hors-la-loi"
+                  ],
+                  "n": 1
                 }
               ]
             }
@@ -24823,6 +25114,67 @@
     ]
   },
   {
+    "id": "accueil-selon-le-statut",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "L’accueil selon le Statut",
+    "maison": "L’écart compte les Échelons entre le visiteur et les gens du lieu, et un cran de plus quand il lui manque l’étiquette du lieu, même à Échelon égal. Une édition sans le Préjugé ne joue pas le premier cran.",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 15,
+      "note": "GMB 33 l.19-43"
+    },
+    "borneHauteOuverte": true,
+    "nature": "accueil",
+    "entries": [
+      {
+        "id": "un-cran",
+        "min": 1,
+        "max": 1,
+        "label": "Un cran",
+        "ops": [
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "prejuge"
+            },
+            "envers": "porteur"
+          }
+        ]
+      },
+      {
+        "id": "deux-crans",
+        "min": 2,
+        "max": 2,
+        "label": "Deux crans",
+        "ops": [
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "animosite"
+            },
+            "envers": "porteur"
+          }
+        ]
+      },
+      {
+        "id": "trois-crans-et-plus",
+        "min": 3,
+        "max": null,
+        "label": "Trois crans et plus",
+        "ops": [
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "haine"
+            },
+            "envers": "porteur"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "evasion-du-donjon-mundsen",
     "type": "tables",
     "kind": "parValeur",
@@ -28173,11 +28525,39 @@
               "savoir"
             ],
             "pourLaProchaineAventure": "jusquALaFin"
-          },
-          {
-            "op": "expertTrouve"
           }
-        ]
+        ],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "expertConnu"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "expertTrouve",
+                  "personne": {
+                    "profil": {
+                      "id": "nain"
+                    },
+                    "carriere": {
+                      "id": "erudit"
+                    },
+                    "niveau": 3
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Respect your Elders (LSS 41 l.85) : « A longbeard corners you in a tavern ». L’ancien est un Érudit nain de troisième Niveau ; qui connaît déjà un expert le garde."
       },
       {
         "id": "karak-jeune-apprenti",
@@ -29209,10 +29589,6 @@
                   },
                   "marques": [
                     "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller",
                     "contremaitre",
                     "ingenieur",
                     "alchimiste",
@@ -29274,11 +29650,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "n": {
                     "tire": "menaces",
@@ -29393,10 +29765,6 @@
                       },
                       "marques": [
                         "mineurs",
-                        "mineurs-aux-jours-chomes",
-                        "mineurs-exigeants",
-                        "mineurs-tire-au-flanc",
-                        "mineurs-a-surveiller",
                         "contremaitre",
                         "ingenieur",
                         "alchimiste",
@@ -29434,50 +29802,6 @@
                             "duHeros": true,
                             "marque": {
                               "id": "mineurs"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-aux-jours-chomes"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-exigeants"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-tire-au-flanc"
-                            }
-                          },
-                          {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "mine"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "mineurs-a-surveiller"
                             }
                           },
                           {
@@ -29726,64 +30050,15 @@
             "kind": "all",
             "of": [
               {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-aux-jours-chomes"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-exigeants"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-tire-au-flanc"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-a-surveiller"
-                    }
-                  }
-                ]
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "mineurs"
+                }
               },
               {
                 "kind": "not",
@@ -29998,50 +30273,6 @@
                     "min": 1,
                     "duHeros": true,
                     "marque": {
-                      "id": "mineurs-aux-jours-chomes"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-exigeants"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-tire-au-flanc"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mineurs-a-surveiller"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
                       "id": "contremaitre"
                     }
                   },
@@ -30167,11 +30398,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "chance": 65
                 }
@@ -30190,11 +30417,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "chance": 35
                 }
@@ -30252,11 +30475,7 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller"
+                    "mineurs"
                   ],
                   "n": {
                     "tire": "perdus",
@@ -30344,11 +30563,7 @@
                               "id": "mine"
                             },
                             "marques": [
-                              "mineurs",
-                              "mineurs-aux-jours-chomes",
-                              "mineurs-exigeants",
-                              "mineurs-tire-au-flanc",
-                              "mineurs-a-surveiller"
+                              "mineurs"
                             ],
                             "n": {
                               "tire": "ensevelis",
@@ -30391,11 +30606,7 @@
                             "id": "mine"
                           },
                           "marques": [
-                            "mineurs",
-                            "mineurs-aux-jours-chomes",
-                            "mineurs-exigeants",
-                            "mineurs-tire-au-flanc",
-                            "mineurs-a-surveiller"
+                            "mineurs"
                           ],
                           "n": {
                             "tire": "ensevelis"
@@ -30432,11 +30643,7 @@
                           "id": "mine"
                         },
                         "marques": [
-                          "mineurs",
-                          "mineurs-aux-jours-chomes",
-                          "mineurs-exigeants",
-                          "mineurs-tire-au-flanc",
-                          "mineurs-a-surveiller"
+                          "mineurs"
                         ],
                         "n": {
                           "tire": "ensevelis"
@@ -30925,7 +31132,7 @@
             }
           ]
         },
-        "maison": "Conscience professionnelle (AA 09 l.462) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à l’ouverture du prochain interlude ; à la mine, son congé ne coûte rien."
+        "maison": "Conscience professionnelle (AA 09 l.462) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à l’ouverture du prochain interlude ; à chaque investisseur, quand son Entreprise congédie."
       },
       {
         "id": "conscience-diligent",
@@ -57658,6 +57865,92 @@
         "max": 100,
         "label": "Figure connue de sa communauté",
         "ops": []
+      }
+    ]
+  },
+  {
+    "id": "experts",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les experts du lieu",
+    "maison": "Le livre nomme les Lettrés, l’Apothicaire et l’Érudit de Verena (LDB 23 l.122) sans dire qui l’on trouve où, et fait dépendre la recherche de la taille du lieu (l.118). La table se tire à 1d4 plus la taille du lieu, 1 pour un hameau, 4 pour une grande ville : l’herboriste au village, puis l’apothicaire, puis l’érudit, chacun de troisième Niveau. L’Érudit tient lieu de savant de Verena, dont aucune Carrière ne porte le métier. Le Magister des Collèges de Magie n’y est pas : ses sorts ne se tirent pas.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.118-122 ; CRB 048 l.88-94"
+    },
+    "die": {
+      "n": 1,
+      "sides": 4
+    },
+    "modDuLieu": "taille",
+    "borneHauteOuverte": true,
+    "enjeu": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "expert-herboriste",
+        "min": 1,
+        "max": 4,
+        "label": "Herboriste",
+        "ops": [
+          {
+            "op": "expertTrouve",
+            "personne": {
+              "profil": {
+                "id": "humain"
+              },
+              "carriere": {
+                "id": "herboriste"
+              },
+              "niveau": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "expert-apothicaire",
+        "min": 5,
+        "max": 6,
+        "label": "Apothicaire",
+        "ops": [
+          {
+            "op": "expertTrouve",
+            "personne": {
+              "profil": {
+                "id": "humain"
+              },
+              "carriere": {
+                "id": "apothicaire"
+              },
+              "niveau": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "expert-erudit",
+        "min": 7,
+        "max": null,
+        "label": "Érudit",
+        "ops": [
+          {
+            "op": "expertTrouve",
+            "personne": {
+              "profil": {
+                "id": "humain"
+              },
+              "carriere": {
+                "id": "erudit"
+              },
+              "niveau": 3
+            }
+          }
+        ]
       }
     ]
   }

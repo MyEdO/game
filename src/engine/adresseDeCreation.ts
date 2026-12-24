@@ -47,6 +47,8 @@ export const adresseDeCreation = {
   ajout: (skillId: string): AdresseDeCreation => marquer(`ajout:${skillId}`),
   // eslint-disable-next-line murs/marques -- #1988 : fabrique, gabarit de la famille `signe` — composer l'adresse EST son corps de métier (cf. JSDoc).
   signe: (k: number): AdresseDeCreation => marquer(`signe:${k}`),
+  /** L'op `k` de la rangée choisie de l'option de création `option`. */
+  option: (option: string, k: number): AdresseDeCreation => marquer(`option:${option}:${k}`),
   /** `chemin` : la position dans la liste des dotations (`dotationsDuHeros`, `dotationsDuPnj`), puis l'index de branche de chaque `{pick, of}`
    *  traversé, et le segment `0` de l'Atout au choix d'un joker (`sousEmplacements`, `engine/trappingChoices.ts`). */
   // eslint-disable-next-line murs/marques -- #1988 : fabrique, gabarit de la famille `dotation` — composer l'adresse EST son corps de métier (cf. JSDoc).
@@ -54,7 +56,7 @@ export const adresseDeCreation = {
 };
 
 /** Famille d'un emplacement : le premier segment d'une adresse de `adresseDeCreation`. */
-export type FamilleDAdresse = 'espece' | 'carriere' | 'ajout' | 'signe' | 'dotation';
+export type FamilleDAdresse = 'espece' | 'carriere' | 'ajout' | 'signe' | 'option' | 'dotation';
 
 /** L'adresse `cle` est de l'une des `familles`. */
 export const deFamille = (cle: string, ...familles: readonly FamilleDAdresse[]): boolean =>
@@ -63,7 +65,7 @@ export const deFamille = (cle: string, ...familles: readonly FamilleDAdresse[]):
 /** L'adresse `cle` est un tirage (`especeTirage`) de l'entrée d'espèce `talent` (`especeTalent`). */
 export const tirageSous = (cle: string, talent: AdresseDeCreation): boolean => cle.startsWith(`${talent}:tirage:`);
 
-const FORME = /^(espece:talents:\d+(:tirage:\d+)?|carriere:competences:\d+|ajout:[^:]+|signe:\d+|dotation:\d+(\.\d+)*)$/;
+const FORME = /^(espece:talents:\d+(:tirage:\d+)?|carriere:competences:\d+|ajout:[^:]+|signe:\d+|option:[^:]+:\d+|dotation:\d+(\.\d+)*)$/;
 
 /** Une clé lue d'un JSON persisté, si elle a la forme d'une adresse de `adresseDeCreation`. */
 export function adresseLue(cle: string): AdresseDeCreation | undefined {
