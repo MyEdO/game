@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
-import { choisirSansJoueur, jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
+import { choisirSansJoueur, jouerLaRencontre, rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import type { CustomStatblock } from '../engine/statblock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -63,6 +63,22 @@ describe('jouerLaRencontre (#4829)', () => {
     for (const h of r.groupe) {
       const a = avant.find((x) => x.id === h.id)!;
       for (const champ of CHAMPS_DE_RENCONTRE) expect(h[champ], `${h.id}.${champ} sort de la rencontre`).toEqual(a[champ]);
+    }
+  });
+
+  it('menée par à-coups, elle cède la main en chemin et finit sur la même issue (MyEdO/game#7689)', () => {
+    const groupe = [heros('h1', 60, ['epee-batarde'])];
+    const duneTraite = jouer(ouvrir(1, structuredClone(groupe), ['jeune-gobelin'])).issue;
+    const o = ouvrir(1, groupe, ['jeune-gobelin']);
+    try {
+      const travail = rencontreParReprise(o, [o.lancement], {});
+      let cede = 0;
+      let pas = travail.next();
+      for (; !pas.done; pas = travail.next()) cede++;
+      expect(cede).toBeGreaterThan(1);
+      expect(pas.value).toEqual(duneTraite);
+    } finally {
+      o.partie.fermer();
     }
   });
 
