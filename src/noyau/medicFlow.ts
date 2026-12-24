@@ -80,7 +80,7 @@ import {
   type MedicNpc,
   type MedicState,
 } from './acteDeSoin';
-import { porteurParId, porteursDuGroupe } from './monde/combatants';
+import { estMembreHorsGroupe, porteurParId, porteursDuGroupe } from './monde/combatants';
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { consignerLaDose, runConsumable } from './consumableFlow';
@@ -535,7 +535,8 @@ export function soignerDOffice(get: Get, set: Set, patient: Combatant, soigneurs
   return acte && jouerLActeDOffice(get, set, patient, acte, soigneursDuRound)?.soigneur;
 }
 
-/** Les soins du soir du groupe, hors des héros que tient un joueur (`tenuParUnHumain`), et de la réserve à l'entretien
+/** Les soins du soir du groupe, hors des héros que tient un joueur (`tenuParUnHumain`) à la compagnie du groupe, et de la
+ *  réserve à l'entretien, un détaché qu'il tient compris (`estMembreHorsGroupe`), sa troupe le soignant
  *  (`reserveSoumiseALEntretien`), joués d'office avant la clôture du jour, hors combat : chaque acte qui s'offre, hors
  *  remède, opération et incision, dans l'ordre des actes (`actesDeSoin`), une fois s'il demande un Test, tant qu'il
  *  s'offre sinon. CRB 038 l.17, l.31 ; CRB 039 l.67 ; CRB 042 l.57 ; MyEdO/game#7616 */
@@ -543,7 +544,7 @@ export function soignerLesCompagnies(get: Get, set: Set): void {
   if (get().battle) return;
   const actes = actesDeSoin(get().catalogue).filter((a) => a !== 'remede' && a !== 'incision' && !estOperation(a));
   for (const id of [...get().party, ...reserveSoumiseALEntretien(get()).map((m) => m.heros)].map((h) => h.id)) {
-    if (tenuParUnHumain(get(), id)) continue;
+    if (tenuParUnHumain(get(), id) && !estMembreHorsGroupe(get(), id)) continue;
     for (const acte of actes) {
       let pose = true;
       while (pose) {
@@ -569,13 +570,13 @@ function infirmerieDOffice(get: Get, patient: Combatant, pris: readonly string[]
 const acteDOfficeOuvert = (get: Get, patient: Combatant, acte: HealMode, pris?: readonly string[]): boolean =>
   refusDeLActeALInfirmerie(infirmerieDOffice(get, patient, pris), acte) === null;
 
-/** Joue d'office l'acte ouvert `acte` sur `patient`, un Bandage de ceux qui sont auprès de lui, hors des héros que
+/** Joue d'office l'acte ouvert `acte` sur `patient`, un Bandage à lui ou de ceux qui sont auprès de lui, hors des héros que
  *  tient un joueur (`tenuParUnHumain`), engagé s'il panse (`bandagesRepris`), et rend son soigneur, `sansTest` si aucun
  *  Test ne l'a jugé ; `undefined` : une pose sans Bandage. CRB 042 l.57 */
 function jouerLActeDOffice(get: Get, set: Set, patient: Combatant, acte: HealMode, pris?: readonly string[]): { soigneur: string; sansTest: boolean } | undefined {
   const { catalogue } = get();
   const s = infirmerieDOffice(get, patient, pris);
-  const bandage = porteursDuSoin(s, null, patient).flatMap((h) => (tenuParUnHumain(get(), h.id) ? [] : h.items ?? [])).find((i) => i.trappingId === BANDAGES && unitesDeLObjet(i) > 0);
+  const bandage = porteursDuSoin(s, null, patient).flatMap((h) => (h.id !== patient.id && tenuParUnHumain(get(), h.id) ? [] : h.items ?? [])).find((i) => i.trappingId === BANDAGES && unitesDeLObjet(i) > 0);
   const soin = soinDeLActe(s, acte, bandage?.uid ?? null);
   if (soinSansTest(soin.test, catalogue, null, acte)) {
     if (soin.fourniture === null) return undefined;
