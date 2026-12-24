@@ -1,6 +1,6 @@
 import {
-  Box3, BoxGeometry, type BufferGeometry, Color, Float32BufferAttribute, type Group, InstancedMesh, type Material,
-  Matrix4, type PerspectiveCamera, Ray, Raycaster, TorusGeometry, Vector2, Vector3,
+  Box3, BoxGeometry, type BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, type Material,
+  Matrix4, type Mesh, type PerspectiveCamera, Ray, Raycaster, TorusGeometry, Vector2, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { seCoupent } from '../../src/geometry/contour';
@@ -59,8 +59,9 @@ function menuiserie() {
   return { cadre: mergeGeometries(cadre), planches: mergeGeometries(planches), ferrures: mergeGeometries(ferrures) };
 }
 
+/** Les portes de la ville : ce que l'œil en touche et en ouvre ; `monter` en dessine. */
 export async function poserLesPortes(
-  racine: HTMLElement, monde: Group, camera: PerspectiveCamera, portes: readonly PorteDuBati[],
+  racine: HTMLElement, camera: PerspectiveCamera, portes: readonly PorteDuBati[],
   milieu: { origine: Point; contours: readonly (readonly Point[])[]; altitude?: AltitudeDeLaScene }, matiere: (nom: string) => Promise<Material>,
   scene: EtatDesPortes, { auContact, actionner: jouer, passant }: {
     /** Les portes que l'œil touche (`PorteDuBati.id`). */
@@ -73,21 +74,12 @@ export async function poserLesPortes(
   if (!portes.length) return null;
   const [bois, metal] = await Promise.all([matiere('ash'), matiere('iron')]);
   const modele = menuiserie();
+  const rangs = new Map(portes.map((p, i) => [p.id, i]));
   const vantaux = portes.map(vantauxDePorte);
   const debattements = vantaux.map((groupe) => groupe.map(distanceAuDebattement));
   const occupee = (i: number, point: Point) => debattements[i].some((distance) => distance(plan(point)) < RAYON_DE_L_OEIL_M - 1e-8);
-  const simples = portes.filter((p) => !p.vantail && p.epaisseurM === undefined);
   /** La porte est-elle à l'étage de l'œil. */
   const auNiveau = (p: PorteDuBati) => Math.abs(camera.position.y - (p.baseM ?? 0) - EYE_H) < 1.4;
-  const nombreDePlanches = vantaux.reduce((n, groupe) => n + (groupe[0].vantail ? 0 : groupe.length), 0);
-  const instances = (g: BufferGeometry, m: Material, nombre = nombreDePlanches) => {
-    const lot = new InstancedMesh(g, m, nombre);
-    lot.castShadow = lot.receiveShadow = true;
-    monde.add(lot);
-    return lot;
-  };
-  const cadre = instances(modele.cadre, bois, simples.length + simples.filter((p) => !p.maconnerie).length);
-  const planches = instances(modele.planches, bois), ferrures = instances(modele.ferrures, metal);
   const { origine, altitude } = milieu;
   const niveauDe = (p: PorteDuBati) => altitude?.deLEmprise(p.emprise) ?? altitude?.rue(p.x, p.z) ?? 0;
   const murs = milieu.contours.map((contour) => contour.map(plan));
@@ -108,48 +100,73 @@ export async function poserLesPortes(
   const retourner = new Matrix4().makeRotationY(Math.PI).setPosition(1, 0, 0);
   const interieur = new Matrix4().makeTranslation(0, 0, -0.235), exterieur = new Matrix4().makeTranslation(0, 0, 0.165);
   const dormant = new Matrix4();
-  let rang = 0, encadrement = 0;
-  for (const p of simples) {
-    const fixe = pose(p, 0);
-    if (p.gondADroite) fixe.multiply(retourner);
-    cadre.setMatrixAt(encadrement++, dormant.multiplyMatrices(fixe, interieur));
-    if (!p.maconnerie) cadre.setMatrixAt(encadrement++, dormant.multiplyMatrices(fixe, exterieur));
+  /** Les battants dessinés de chaque porte, posés à la matrice de sa pose. */
+  const mobiles = new Map<number, ((m: Matrix4) => void)[]>();
+  function placer(i: number, fraction: number) {
+    mobiles.get(i)?.forEach((poser, j) => poser(pose(vantaux[i][j], fraction)));
   }
-  async function monterVantail(p: PorteDuBati) {
-    if (p.vantail) {
-      const maillages = await Promise.all(p.vantail.map((lot) => maillageDuLot(lot, matiere)));
+  /** Dessine `dans` un groupe `parmi` des portes, leurs vantaux ouvragés avec elles ; la fonction rendue les efface. */
+  async function monter(parmi: readonly PorteDuBati[], dans: Group): Promise<() => void> {
+    const simples = parmi.filter((p) => !p.vantail && p.epaisseurM === undefined), groupe = new Group();
+    const instances = (g: BufferGeometry, m: Material, nombre: number) => {
+      const lot = new InstancedMesh(g, m, nombre);
+      lot.castShadow = lot.receiveShadow = true;
+      groupe.add(lot);
+      return lot;
+    };
+    const nombreDePlanches = parmi.reduce((n, p) => n + (p.vantail ? 0 : vantauxDePorte(p).length), 0);
+    const cadre = instances(modele.cadre, bois, simples.length + simples.filter((p) => !p.maconnerie).length);
+    const planches = instances(modele.planches, bois, nombreDePlanches), ferrures = instances(modele.ferrures, metal, nombreDePlanches);
+    let rang = 0, encadrement = 0;
+    for (const p of simples) {
+      const fixe = pose(p, 0);
+      if (p.gondADroite) fixe.multiply(retourner);
+      cadre.setMatrixAt(encadrement++, dormant.multiplyMatrices(fixe, interieur));
+      if (!p.maconnerie) cadre.setMatrixAt(encadrement++, dormant.multiplyMatrices(fixe, exterieur));
+    }
+    const ouvrages: Mesh[] = [];
+    async function monterLOuvrage(p: PorteDuBati, lots: NonNullable<PorteDuBati['vantail']>) {
+      const maillages = await Promise.all(lots.map((lot) => maillageDuLot(lot, matiere)));
       // Le modèle vient centré en mètres. Son décor reste dehors quel que soit le côté du gond.
       const repere = new Matrix4().makeScale(1 / p.largeur, 1 / p.hauteur, p.gondADroite ? -1 : 1).setPosition(0.5, 0, 0);
       for (const o of maillages) {
         o.matrixAutoUpdate = false;
-        monde.add(o);
+        ouvrages.push(o);
+        groupe.add(o);
       }
-      return {
-        maillages,
-        placer(m: Matrix4) {
-          m.multiply(repere);
-          for (const o of maillages) {
-            o.matrix.copy(m);
-            o.matrixWorldNeedsUpdate = true;
-          }
-        },
+      return (m: Matrix4) => {
+        m.multiply(repere);
+        for (const o of maillages) {
+          o.matrix.copy(m);
+          o.matrixWorldNeedsUpdate = true;
+        }
       };
     }
-    const i = rang++;
-    return {
-      maillages: [],
-      placer(m: Matrix4) {
-        planches.setMatrixAt(i, m);
-        ferrures.setMatrixAt(i, m);
-        planches.instanceMatrix.needsUpdate = ferrures.instanceMatrix.needsUpdate = true;
-      },
+    const siens = await Promise.all(parmi.map(async (p) => {
+      const poses = await Promise.all(vantauxDePorte(p).map((v) => {
+        if (v.vantail) return monterLOuvrage(v, v.vantail);
+        const i = rang++;
+        return (m: Matrix4) => {
+          planches.setMatrixAt(i, m);
+          ferrures.setMatrixAt(i, m);
+          planches.instanceMatrix.needsUpdate = ferrures.instanceMatrix.needsUpdate = true;
+        };
+      }));
+      return [rangs.get(p.id)!, poses] as const;
+    }));
+    for (const [i, poses] of siens) {
+      mobiles.set(i, poses);
+      placer(i, estOuverte(portes[i]) ? 1 : 0);
+    }
+    for (const lot of [cadre, planches, ferrures]) lot.computeBoundingSphere();
+    dans.add(groupe);
+    return () => {
+      dans.remove(groupe);
+      for (const [i] of siens) mobiles.delete(i);
+      for (const o of ouvrages) o.geometry.dispose();
+      for (const lot of [cadre, planches, ferrures]) lot.dispose();
     };
   }
-  const mobiles = await Promise.all(vantaux.map((groupe) => Promise.all(groupe.map(monterVantail))));
-  function placer(i: number, fraction: number) {
-    for (let j = 0; j < vantaux[i].length; j++) mobiles[i][j].placer(pose(vantaux[i][j], fraction));
-  }
-  portes.forEach((p, i) => placer(i, estOuverte(p) ? 1 : 0));
 
   const rayon = new Raycaster(), local = new Ray();
   const baie = new Box3(new Vector3(-0.02, 0, -0.07), new Vector3(1.02, 1, 0.07));
@@ -273,17 +290,10 @@ export async function poserLesPortes(
       }
       return true;
     },
+    monter,
     demonter() {
       aide.remove();
-      for (const groupe of mobiles) for (const { maillages } of groupe) for (const o of maillages) {
-        monde.remove(o);
-        o.geometry.dispose();
-      }
-      for (const lot of [cadre, planches, ferrures]) {
-        monde.remove(lot);
-        lot.dispose();
-        lot.geometry.dispose();
-      }
+      for (const g of Object.values(modele)) g.dispose();
     },
   };
 }
