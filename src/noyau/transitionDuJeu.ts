@@ -105,7 +105,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   let change = false;
   if (battle) {
-    const auras = aurasDuCombat(s.scene, battle.combatants, possessions);
+    const auras = aurasDuCombat(s.scene, battle.combatants, possessions, battle.zones);
     const desPassages = passifsDesPassages(s.scene, battle.combatants);
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages);

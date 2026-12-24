@@ -244,6 +244,14 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
     expect(jeter(p, -2).sources ?? []).toEqual([]);
   });
 
+  it('le Test qui prend l’usage prend aussi l’effet de son prochain Test (VDM 05 l.435)', () => {
+    const p = pnj({ talents: [{ talentId: TALENT, times: 1 }], activeEffects: [{ label: 'Essai', bonus: 0, duration: { scale: 'permanent' }, reverseToken: { characteristic: 'force', dr: 2 } }] as never });
+    const b = seul(catAvec(SANS_MALUS), heros({ talents: [] }));
+    b.setState({ party: [b.getState().party[0], p] });
+    jeter(p, -2);
+    expect([usages(b, 1), b.getState().party[1].activeEffects?.map((e) => e.reverseToken?.entame)]).toEqual([{ [TALENT]: 1 }, [true]]);
+  });
+
   it('la réussite d’office au premier Test contre sa menace, une fois ; jamais contre une autre', () => {
     const p = pnj({ talents: [{ talentId: TALENT, spec: SPEC, times: 1 }] });
     const b = seul(catAvec({ reussiteDeMenace: { moment: 'avantLeJet' } }, '5e', { specs: [{ id: SPEC, label: SPEC }] as Talent['specs'] }), heros({ talents: [] }));

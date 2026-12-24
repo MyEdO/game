@@ -4074,50 +4074,118 @@
                 "id": "jambe-gauche",
                 "label": "Jambe gauche : la jambe devient inutilisable, comme si elle avait été amputée (voir page 180)",
                 "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "amputer",
-                        "sequels": [
-                          "membre-inferieur-ampute"
-                        ],
-                        "loc": "jambeG",
-                        "passagere": true
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "enCourse"
+                        },
+                        "op": ">=",
+                        "value": 1
                       },
-                      {
-                        "op": "narrative",
-                        "text": "Malédiction de douleur paralysante : Si la cible était en train de courir, elle subit un État À Terre et des Dégâts de chute"
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "a-terre"
+                              }
+                            },
+                            {
+                              "op": "fall",
+                              "hauteur": {
+                                "metres": 1
+                              }
+                            }
+                          ]
+                        }
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "amputer",
+                            "sequels": [
+                              "membre-inferieur-ampute"
+                            ],
+                            "loc": "jambeG",
+                            "passagere": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               },
               {
                 "id": "jambe-droite",
                 "label": "Jambe droite : la jambe devient inutilisable, comme si elle avait été amputée (voir page 180)",
                 "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "amputer",
-                        "sequels": [
-                          "membre-inferieur-ampute"
-                        ],
-                        "loc": "jambeD",
-                        "passagere": true
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "enCourse"
+                        },
+                        "op": ">=",
+                        "value": 1
                       },
-                      {
-                        "op": "narrative",
-                        "text": "Malédiction de douleur paralysante : Si la cible était en train de courir, elle subit un État À Terre et des Dégâts de chute"
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "a-terre"
+                              }
+                            },
+                            {
+                              "op": "fall",
+                              "hauteur": {
+                                "metres": 1
+                              }
+                            }
+                          ]
+                        }
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "amputer",
+                            "sequels": [
+                              "membre-inferieur-ampute"
+                            ],
+                            "loc": "jambeD",
+                            "passagere": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -9562,9 +9630,23 @@
       "effects": {
         "kind": "si",
         "condition": {
-          "kind": "relation",
-          "who": "target",
-          "is": "adversaire"
+          "kind": "all",
+          "of": [
+            {
+              "kind": "relation",
+              "who": "target",
+              "is": "adversaire"
+            },
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "field": "armureDeMetal"
+              },
+              "op": ">=",
+              "value": 1
+            }
+          ]
         },
         "alors": {
           "kind": "effet",
@@ -9626,44 +9708,55 @@
           }
         },
         "sinon": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Inscription : Vous gravez une surface en métal avec des mots ou des images en passant simplement votre main dessus."
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "si",
-              "condition": {
-                "kind": "slThreshold",
-                "op": ">=",
-                "value": 2,
-                "de": "option"
-              },
-              "alors": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "relation",
+              "who": "target",
+              "is": "adversaire"
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
-                  "on": "caster",
+                  "on": "target",
                   "ops": [
                     {
                       "op": "narrative",
-                      "text": "Inscription : l'inscription peut être cryptée en tant que rune secrète. Un autre sorcier Doré peut révéler la rune secrète en lançant ce Sort sur sa surface, sans quoi elle est invisible."
+                      "text": "Inscription : Vous gravez une surface en métal avec des mots ou des images en passant simplement votre main dessus."
                     }
                   ]
                 }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 2,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Inscription : l'inscription peut être cryptée en tant que rune secrète. Un autre sorcier Doré peut révéler la rune secrète en lançant ce Sort sur sa surface, sans quoi elle est invisible."
+                      }
+                    ]
+                  }
+                }
               }
-            }
-          ]
+            ]
+          }
         }
       }
     }
@@ -15507,11 +15600,25 @@
               "ops": [
                 {
                   "op": "zone",
-                  "shape": "disc"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Silence : On ne peut entendre aucun son dans celle-ci et les personnes situées en dehors n'en perçoivent rien. Ceci perturbe l'incantation qui subit une pénalité de −3 DR."
+                  "shape": "disc",
+                  "passive": [
+                    {
+                      "op": "sonEtouffe",
+                      "sens": "interieur"
+                    },
+                    {
+                      "op": "sonEtouffe",
+                      "sens": "entree"
+                    },
+                    {
+                      "op": "skillDRBonus",
+                      "skill": {
+                        "id": "langue",
+                        "spec": "magick"
+                      },
+                      "bonus": -3
+                    }
+                  ]
                 }
               ]
             }

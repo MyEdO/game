@@ -609,7 +609,7 @@ export interface CastPenalty {
   maxZeroDR?: boolean;
   /** `ouvert` : ne vaut qu'au Test de lancement d'un sort qu'un effet `sortOuvert` ouvre au porteur. Lustria 87 l.143 */
   sort?: 'ouvert';
-  /** Domaine dont se sert le Test que `mod` vise. LDB 48 l.196 */
+  /** Domaine dont se sert le Test que `mod` vise. LDB 48 l.197 */
   domaine?: string;
   /** Vaut pour la prochaine aventure, purgée à l'ouverture de l'intermède suivant (`purgeAdventureEffects`). */
   aventure?: true;
@@ -896,7 +896,7 @@ export interface ActiveEffect {
   /** La forme remplace le profil entier (op `polymorph` à `entiere`) : ses Compétences tiennent lieu de celles du porteur
    *  (`competencesTenues`), dont les Talents propres sont suspendus (`effectiveTalents`). VDM 11 l.459 */
   formeEntiere?: { competences: SkillInstance[] };
-  /** La prochaine Blessure critique subie est la rangée du « 00 » (op `critiqueFatal`), consommée par elle. VDM 07 l.340 */
+  /** La prochaine Blessure critique subie est la rangée du « 00 » (op `critiqueFatal`), consommée par elle. VDM 07 l.368 */
   critiqueFatal?: boolean;
   /** Les mètres dont le porteur est tenu au-dessus du sol (op `soulever`). VDM 04 l.306 */
   souleveDe?: number;
@@ -1825,6 +1825,8 @@ export interface Combatant {
   pendingFreeAttacks?: string[];
   /** A Chargé ce tour (LDB 15 l.35). */
   chargedThisTurn?: boolean;
+  /** A couru (action `course`) depuis l'ouverture de son dernier Tour, jusqu'à celle du suivant. LDB 49 l.45 */
+  aCouru?: boolean;
   /** Sa Charge de ce tour lui a rapporté l'Avantage (LDB 15 l.37) — Attaque gratuite de Cornes, LDB 85 l.83. */
   chargeAvecAvantage?: boolean;
   /** Déplacements COMPLETS (départ→arrivée) accomplis ce tour, EN ATTENTE du déclencheur d'approche

@@ -100,5 +100,5 @@ export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, 
  *  `null` quand elle l'impose raté. CRB 024 l.50-63 */
 export function modulationDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie?: PartieDuPorteur): ModulationDuJet | null {
   const a = apportsDeLaFiche(c, jet, cible, cat, partie);
-  return a.echec ? null : { solde: soldeDuTest(c, a.q, a.cible, cat).net, dr: a.dr, reussite: a.reussite };
+  return a.echec ? null : { solde: soldeDuTest(c, a.q, a.cible, cat).net, dr: a.dr, reussite: a.reussite, ...(a.de ? { de: a.de } : {}) };
 }

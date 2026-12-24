@@ -81,7 +81,7 @@ export function changerLaZone(get: Get, set: SetFn, zone: BattleZone & { id: str
 }
 
 /** Invoque les vortex que déclare `vortex.mouvement`, chacun au cap que le lanceur choisit : le siège qui le tient à une étape,
- *  sinon le meilleur (`meilleurCap`). VDM 02 l.80 ; VDM 07 l.465 */
+ *  sinon le meilleur (`meilleurCap`). VDM 02 l.78 ; VDM 07 l.465 */
 export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone: BattleZone, vortex: VortexDeZone): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   const pilote = tenuParUnHumain(get(), lanceur.id);
@@ -103,7 +103,7 @@ export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone
   return lignes;
 }
 
-/** Pose le vortex `id` au contact de son lanceur vers `cap`, puis joue le Test de sa trajectoire. VDM 02 l.80 */
+/** Pose le vortex `id` au contact de son lanceur vers `cap`, puis joue le Test de sa trajectoire. VDM 02 l.78 */
 function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeDuJournal[] {
   const v = vortexDe(get, id);
   if (!v?.lanceur.pos) return v ? changerLaZone(get, set, v.zone, null) : [];
@@ -127,14 +127,14 @@ function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeDuJourna
   }, 0, getTestPolicy(cat));
 }
 
-/** Le Test réussi garde le cap choisi ; raté, le Tableau de mouvements le tire. VDM 02 l.81 */
+/** Le Test réussi garde le cap choisi ; raté, le Tableau de mouvements le tire. VDM 02 l.79 */
 function suivreLaTrajectoire(get: Get, set: SetFn, { zoneId, cap }: EtapeDeVortex, reussi: boolean): void {
   if (reussi && cap) { ouvrirLaDistance(get, set, zoneId, cap); return; }
   const v = vortexDe(get, zoneId);
   if (v) pushStep(set, () => etapeDeDirection(get, v.zone), revealPurpose('combat', false));
 }
 
-/** L'étape qui tire la direction du vortex `zone` à son Tableau de mouvements. VDM 02 l.83-97 */
+/** L'étape qui tire la direction du vortex `zone` à son Tableau de mouvements. VDM 02 l.82-97 */
 const etapeDeDirection = (get: Get, zone: ZoneVortex): BuiltCascadeStep | undefined => tableStep({
   id: `vortexDirection-${zone.id}-${garanti(get().battle, zone.id, 'combat du vortex').round}`, kind: 'vortexDirection', icon: 'navigation/des', actorId: zone.casterId,
   label: t('step.vortex.direction', { sort: dataLabel(zone.label) }), table: { tableId: zone.vortex.mouvement.mouvements.id },
@@ -186,7 +186,7 @@ export function toucherQuiEntre(get: Get, set: SetFn, mover: Combatant, path: re
 }
 
 /** Déplace le vortex `zoneId` de `metres` vers `cap`, ou le laisse sur place, puis touche une fois chacun de ceux qu'il balaie ;
- *  hors de la carte, ou éphémère, il disparaît. VDM 02 l.81-97 ; VDM 10 l.542 */
+ *  hors de la carte, ou éphémère, il disparaît. VDM 02 l.79-97 ; VDM 10 l.542 */
 function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres: number): EntreeDuJournal[] {
   const v = vortexDe(get, zoneId);
   if (!v) return [];
@@ -232,7 +232,7 @@ function produireUnPetit(get: Get, set: SetFn, parent: ZoneVortex, petits: NonNu
 }
 
 /** Ouvre le déplacement de ce Round des vortex du lanceur `parId`, à la fin de son tour, ou de tous ceux qui ne se sont pas
- *  déplacés, à la fin du Round ; `false` : aucun n'est dû. La séquence reprend le passage de tour. VDM 02 l.83 */
+ *  déplacés, à la fin du Round ; `false` : aucun n'est dû. La séquence reprend le passage de tour. VDM 02 l.82 */
 export function ouvrirLeDeplacementDesVortex(get: Get, set: SetFn, parId?: string): boolean {
   const { battle } = get();
   if (!battle || battle.over) return false;

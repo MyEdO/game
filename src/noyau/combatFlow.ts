@@ -1142,6 +1142,7 @@ import {
   type SignalDeSuite,
 } from './combatEffects';
 import { sonParvient } from '../engine/voix';
+import { refusDeRachat } from '../engine/rachat';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep, tirerLesVents } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
@@ -3400,7 +3401,7 @@ export function critSeverityDecl(
     ...(hasActiveFlag(target, 'critiqueFatal') ? { forcedRoll: DE_DU_CRITIQUE_FATAL } : {}),
   };
 }
-/** VDM 07 l.340 */
+/** VDM 07 l.368 */
 const DE_DU_CRITIQUE_FATAL = 100;
 
 /** L'étape de sévérité `etape` d'une Blessure critique que `choisit` inflige : doublée par la porte de garde sous
@@ -3689,7 +3690,7 @@ export function applyCriticalToTarget(
   const severity = prerolled ? undefined : resolveCritSeverity(target, location, overkill, ctx?.critTwice, undefined, { get, choisit: ctx?.attackerId, severite: ctx?.severite, entree: ctx?.entree });
   const crit = prerolled ?? severity!.crit;
   surLeCritique?.(crit);
-  consumeActiveFlag(target, 'critiqueFatal'); // VDM 07 l.340
+  consumeActiveFlag(target, 'critiqueFatal'); // VDM 07 l.368
   // AA 07 l.79
   const jeu = jeuDeCritique(!!ctx?.critTwice, cat);
   const aaTrivial = critiqueTriviale(jeu, crit.critique.localisation, crit.roll, cat);
@@ -5720,6 +5721,9 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     actif.defensiveStance = false;
     actif.dualStrikeDefensePenalty = undefined;
     actif.bouclierAFrappe = undefined;
+    actif.aCouru = undefined;
+    const monture = mountOf(battle, actif);
+    if (monture) monture.aCouru = undefined;
     if (actif.loseNextMovement) { ({ movementUsed } = mouvementDonne(get().scene, battle, actif, get().catalogue)); actif.loseNextMovement = undefined; }
     // VDM 02 l.139
     if (actif.loseNextAction) { acted = true; reserveTenue = actif.loseNextAction.cause === 'perdue' ? 'actionPerdue' : undefined; actif.loseNextAction = undefined; }
@@ -8730,6 +8734,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     attaqueRetenue: (id) => ciblesRefusees.has(id),
     // Ce que la porte du joueur imposera au geste : l'attaque qu'elle refuse sur l'arme qu'elle teste pour l'offre que le
     // geste arme (`offreDuGeste`), et sur l'arme décidée ; la cible de la Frénésie (LDB 21 l.33).
+    rachatRefuse: (id) => !!refusDeRachat(enemy, id, get().gameTime),
     attaqueRefusee: (w, cible) => !!firedAttackBlock(get, enemy, cible, offreDuGeste(get, enemy, w.uid)?.weaponUid) || !!firedAttackBlock(get, enemy, cible, w.uid)
       || (w.type === 'distance' && horsDuTirEnSelle(get(), battle, enemy, cible, w, get().catalogue) && !peutTournerSaMonture(battle, enemy, echelleDe(scene), false, get().catalogue)),
     cibleDeFrenesie,
@@ -9752,7 +9757,7 @@ function appliquerLeLancerSurCible(
 
 /** Ce que le lancer `lancer` fait à `cibles`, qu'un vortex balaie en un déplacement ou qu'un groupe désigné couvre : les Dégâts et
  *  les effets du Sort, et avec eux ceux du cœur du vortex à celles de `coeur` ; ce que touche le seul cœur n’en subit que les
- *  effets. LDB 47 l.28 ; VDM 02 l.81 ; VDM 07 l.465 ; VDM 09 l.301-303 */
+ *  effets. LDB 47 l.28 ; VDM 02 l.79 ; VDM 07 l.465 ; VDM 09 l.301-303 */
 export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, cibles: readonly Combatant[], coeur?: { effets: Flow; cibles: readonly Combatant[] }): EntreeDuJournal[] {
   const { spell, res } = lancer;
   const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, zoneTalentMod: zoneTalentSpellDRMod([...cibles], get().catalogue), cibles: cibles.map((c) => c.id) };
@@ -10161,7 +10166,7 @@ const voisinsDeLaZone = (get: Get, caster: Combatant, spell: SortJoue, centre: P
   occupants(get, poseDirecte(get, caster, spell, centre, paliers)?.cases ?? [], frappees);
 
 /** Un Sort qui n'agit qu'après sa pose : sur ce que ses zones couvrent (`toucheApresSaPose`), ou à son impact différé.
- *  VDM 02 l.80 ; VDM 07 l.465 ; LDB 48 l.147 ; CRB 071 l.237 */
+ *  VDM 02 l.78 ; VDM 07 l.465 ; LDB 48 l.147 ; CRB 071 l.237 */
 const agitApresSaPose = (spell: SortJoue): boolean => !!spell.impactDiffere || toucheApresSaPose(spell.effects);
 
 /** Pose au point `centre` la zone de l'impact différé du lancer `lancer`, visible jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
@@ -10378,6 +10383,7 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
     ...(pz.barrier ? { barrier: {} } : {}),
     ...(pz.gate ? { gate: pz.gate } : {}),
     ...(pz.noCorruption ? { noCorruption: true } : {}),
+    ...(pz.passive ? { passive: pz.passive } : {}),
     ...(source ? { source } : {}),
     ...(domaine ? { domainId: { id: domaine } } : {}),
     ...(pz.rendu ? { rendu: pz.rendu } : {}),
@@ -10385,7 +10391,7 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
 }
 
 /** Pose ce que touche le lancer `lancer` après le Sort : ses vortex, son impact différé au point `centre`, ou les groupes que le lanceur
- *  désigne. VDM 02 l.80 ; VDM 07 l.465 ; LDB 48 l.147 */
+ *  désigne. VDM 02 l.78 ; VDM 07 l.465 ; LDB 48 l.147 */
 function poserApresLeLancer(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: { zone: number; range: number }, centre: Pt | undefined, logLines: EntreeDuJournal[]): void {
   if (vortexDuSort(lancer.spell.effects)) poserLesVortex(get, set, caster, lancer, paliers.zone, logLines);
   else if (lancer.spell.impactDiffere) poserLImpact(get, set, caster, lancer, paliers.zone, centre, logLines);
@@ -10422,7 +10428,7 @@ function zoneDuLancer(get: Get, caster: Combatant, { spell, drDOption }: LancerD
 }
 
 /** Invoque les vortex du lancer `lancer` (op `zone` à `vortex`), au rayon de sa Zone d'Effet surincantée de `paliers` pas : au
- *  contact du lanceur, à la direction qu'il choisit (`invoquerLesVortex`). VDM 02 l.80 */
+ *  contact du lanceur, à la direction qu'il choisit (`invoquerLesVortex`). VDM 02 l.78 */
 function poserLesVortex(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: number, logLines: EntreeDuJournal[]): void {
   const { spell, res } = lancer;
   const { battle } = get();
@@ -12004,7 +12010,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
   for (let i = 0; i < battle.order.length; i++) {
     turn += 1;
     if (turn >= battle.order.length) {
-      // Les vortex dont le lanceur n'a pas eu de tour ce Round. VDM 02 l.83
+      // Les vortex dont le lanceur n'a pas eu de tour ce Round. VDM 02 l.82
       battle.turn = battle.order.length - 1;
       if (ouvrirLeDeplacementDesVortex(get, set)) return; // VDM 02 l.70-97
       // Franchissement de Round : upkeep (dégâts périodiques + 0 PB→Inconscient), puis la résolution
@@ -13289,6 +13295,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
   const b = { ...(sansAction ? garanti(get().battle, step.id, 'combat de la Course') : markActed(get, set)), ...budget };
   set({ battle: { ...b, ...depenserLeMouvement(b, c, cost, cat), moveSnapshot: null, action: null, reachable: new Map(), preview: null } });
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
+  if (cost) (monture ?? c).aCouru = true;
   if (arret && cost) applyZoneCrossings(get, set, c, arret.chemin);
   if (cost) courirDansLeNoir(get, set, c);
   if (cost) risquerLeLieu(get, set, c, { actes: ['course'], taille: effectiveSize(c.size) });

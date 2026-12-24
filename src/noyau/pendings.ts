@@ -1068,13 +1068,13 @@ export interface SortSurLaCible {
 }
 
 /** UN LANCER DE SORT ABOUTI, en DONNÉE : ce qu'il fixe pour chaque cible qu'il touche, Projectile (`ToucheDeProjectile`) ou non
- *  (`SortSurLaCible`), au lancement et à chaque déplacement du vortex qu'il pose. LDB 47 l.28 ; VDM 02 l.81-83 */
+ *  (`SortSurLaCible`), au lancement et à chaque déplacement du vortex qu'il pose. LDB 47 l.28 ; VDM 02 l.79-82 */
 export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' | 'duree' | 'overcastDurationSteps' | 'drDOption' | 'chosenTableRolls' | 'formeChoisie' | 'sourceSpell' | 'critWound' | 'coeur'>,
   Pick<ToucheDeProjectile, 'overcastDamageSteps'> {
   res: CastResult & Partial<MissileResult>;
 }
 
-/** L'étape d'un vortex : la zone qui se déplace, et le cap déjà choisi ou tiré. VDM 02 l.80-97 */
+/** L'étape d'un vortex : la zone qui se déplace, et le cap déjà choisi ou tiré. VDM 02 l.78-97 */
 export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
 
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
@@ -2130,7 +2130,7 @@ export interface CascadeStepMeta {
   ambitionIds?: string[];
   /** LDB 14 l.142-151 ; CRB 021 l.195 */
   dispersion?: DispersionDifferee;
-  /** VDM 02 l.80-97 */
+  /** VDM 02 l.78-97 */
   vortex?: EtapeDeVortex;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;

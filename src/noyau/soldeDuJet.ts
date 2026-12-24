@@ -96,7 +96,7 @@ type JetDuPorteur = JetDUneFiche & Pick<JetDeTest, 'porteur'>;
 function jetModule(s: PartieLue, jet: JetDuPorteur, cible: Cible): { cible: Cible; modulation: ModulationDuJet; echec: boolean } {
   const c = porteurDuJet(s, jet);
   const a = apportsDuPorteur(s, jet, c, cible);
-  return { cible: a.de ? { ...a.cible, valeur: a.cible.valeur - a.de } : a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr, reussite: a.reussite }, echec: a.echec };
+  return { cible: a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr, reussite: a.reussite, ...(a.de ? { de: a.de } : {}) }, echec: a.echec };
 }
 
 /** La modulation du jet neuf `jet` contre `cible` (`jetModule`), `null` quand son porteur échoue d'office. CRB 024 l.50-63 */

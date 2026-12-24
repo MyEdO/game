@@ -2,7 +2,7 @@
  * Les clauses de Sorts qui se jouent : la colonne durable de Tempête de flammes, le portail de Déchirer l'Aethyr, le Coup Critique
  * à « 00 » de Malédiction du Destin, la chute de Collet d'Abulla, le profil entier de Transformation de Kadon, les murs d'Appel
  * fissurant et les comportements de Bête indomptée.
- * VDM 10 l.520 ; EDOC 13 l.319-327 ; VDM 07 l.340 ; VDM 04 l.306 ; VDM 11 l.259-277, l.451-467 ; LRCC 23 l.187-197
+ * VDM 10 l.520 ; EDOC 13 l.319-327 ; VDM 07 l.368 ; VDM 04 l.306 ; VDM 11 l.259-277, l.451-467 ; LRCC 23 l.187-197
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

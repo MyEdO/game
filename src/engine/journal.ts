@@ -930,7 +930,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'dissipee' }
   /** La chute d'une zone qui attendait. LDB 48 l.137 */
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'tombee' }
-  /** Le déplacement d'une zone, `null` : sur place. VDM 02 l.81-97 ; LDB 48 l.137 */
+  /** Le déplacement d'une zone, `null` : sur place. VDM 02 l.79-97 ; LDB 48 l.137 */
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'deplacee'; deplacement: { cap: Dir8; metres: number } | null }
   /** Le geste `geste` que joue `acteur`, `null` : le groupe. */
   | { sorte: 'geste'; acteur: Designe | null; geste: GesteJoue }
