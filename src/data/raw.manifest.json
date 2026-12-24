@@ -426,13 +426,6 @@
     "bloque": "SWC 05 l.157-174 : bénéfices de la plate-forme et table de la mort d'une bête d'attelage, sans char au catalogue pour les jouer"
   },
   {
-    "id": "4e/elfes#cape-de-dragon-des-mers-4e",
-    "type": "raw.manifest",
-    "label": "Cape de dragon des mers (4e)",
-    "ticket": "#7494",
-    "bloque": "CCF 06 l.21 : l'enduit frais qui rend à la cape son état normal n'est pas joué, et `effetDurable` attache l'enduit au porteur, non à la cape"
-  },
-  {
     "id": "4e/elfes#navire-corbeau-et-equipage-du-raptor-s-talon-4e",
     "type": "raw.manifest",
     "label": "Navire corbeau et équipage du Raptor's Talon (4e)",
@@ -455,20 +448,6 @@
     "type": "raw.manifest",
     "label": "Événements à bord (1d100)",
     "bloque": "contenu de scénario (table d’événements de l’arche, TOS 10 l.103-124) : elle entre avec l’adaptation du lieu, aucune règle à implémenter"
-  },
-  {
-    "id": "5e/elfes-noirs#armures-des-elfes-noirs-et-cape-de-dragon-des-mers",
-    "type": "raw.manifest",
-    "label": "Armures des Elfes noirs et cape de dragon des mers",
-    "ticket": "#7494",
-    "bloque": "TOS 20 l.9 : l'enduit de vrasha s'attache au porteur (`effetDurable › cape-enduite`), non à la cape ; et rien ne refuse la réparation des PA perdus, que le livre dit irrécupérables"
-  },
-  {
-    "id": "5e/elfes-noirs#venins-potions-et-breuvages-druchii",
-    "type": "raw.manifest",
-    "label": "Venins, potions et breuvages druchii",
-    "ticket": "#7494",
-    "bloque": "TOS 21 l.7, l.23, l.25 : restent en pièce narrative le Test d'Exposition au froid retranché par le barvalk, les sens perdus et la permanence au dixième usage de la vrasha, et l'attaque de la créature la plus proche après le breuvage de sorcière"
   },
   {
     "id": "5e/elfes-noirs#chars-des-elfes-noirs",

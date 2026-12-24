@@ -853,9 +853,9 @@ export const EMPTY_FLOW = gelerLaConstante<{ kind: 'sequence'; etapes: [] }>({ k
 /** DÉCLENCHEUR d'un effet déclenché : la sortie d'`effectTriggerSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 
-/** Les déclencheurs où `resolveFreeAttacks` (`noyau/combatFlow.ts`) joue l'attaque gratuite d'un effet déclenché, dont le
- *  `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
-export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition'] as const satisfies readonly EffectTrigger[];
+/** Les déclencheurs où `resolveFreeAttacks`, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combatFlow.ts`), joue
+ *  l'attaque gratuite d'un effet déclenché, dont le `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
+export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition', 'onCombatEnd'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
 /** Les déclencheurs de l'issue d'un Test du porteur (`jouerLIssueDuTest`), les seuls à porter le Test joué. */

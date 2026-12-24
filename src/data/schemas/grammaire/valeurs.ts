@@ -1473,6 +1473,19 @@ export const shipSizeSchema = enumNomme({
   monstrueuse: 'Monstrueuse',
 });
 
+/** Le bord d'un poste d'artillerie. MDG 12-13 */
+export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
+
+/** Les pièces de conception d'un navire à un bord : l'engin, leur nombre, le coffre de chacune. HEPG 11 l.52-76 ; HEPG 13 l.13-17 ;
+ *  TOS 23 l.9-17 */
+export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  engin: ref('engin'),
+  side: posteSideSchema,
+  nombre: z.number().int().min(1),
+  ammo: recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition').optional(),
+}), { engin: { label: 'pièce' }, side: { label: 'côté' }, nombre: { label: 'nombre' }, ammo: { label: 'munitions par pièce', texte: { regime: 'technique' } } }),
+{ raison: 'les pièces de conception, qu’un seul document porte : le navire est seul à avoir des bords à armer', ticket: 7494 });
+
 /** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
  *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571) — déclaré ICI une fois : `ship-construction` (tableau
  *  standard) et `vehicles` le lisent. */

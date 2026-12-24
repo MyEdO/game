@@ -1210,7 +1210,7 @@ function effetDeLaFiche(fiche: string): string {
     else if (o.op === 'skillMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), refLabel('skills', o.skill)]);
     else if (o.op === 'moveScale') autres.push(t('tra.effetMouvement'));
     else if (o.op === 'maxWeaponHands') autres.push(t('tra.effetUneMain'));
-    else if (o.op === 'senseLoss') autres.push(t(o.sense === 'vue' ? 'tra.effetVue' : 'tra.effetOuie'));
+    else if (o.op === 'senseLoss' && (o.sense === 'vue' || o.sense === 'ouie')) autres.push(t(o.sense === 'vue' ? 'tra.effetVue' : 'tra.effetOuie'));
   }
   const chiffres = [...parMod].map(([mod, noms]) => t('tra.effetMod', { n: avecSigne(mod), noms: noms.join(', ') }));
   return [...chiffres, ...autres].join(' · ');

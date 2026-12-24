@@ -5,7 +5,8 @@ import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { backstabWeapon, resolveMelee } from '../engine/combat';
 import { deSelonLaPlage } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { hydratePoste, itemFromTrappingRef, recomputeLoadout, weaponFromItem } from '../engine/items';
+import { loadRegister } from '../engine/weaponLoad';
+import { hydratePoste, itemFromTrappingRef, loadWeapon, recomputeLoadout, spendChamberedRound, weaponFromItem } from '../engine/items';
 import { hasQuality, magazineSize } from '../engine/qualities/dispatch';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import type { Weapon } from '../engine/types';
@@ -130,8 +131,9 @@ function ouvrirLaBaliste() {
   poste.item.loaded = true;
   H.mannedPoste = poste;
   recomputeLoadout(H);
-  const tirer = (atout?: 'precise' | 'volee') => {
+  const tirer = (atout?: 'precise' | 'volee', avant?: () => void) => {
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: poste.item.uid }, 'Attaque', 'action/attaquer');
+    avant?.();
     if (atout) banc.getState().jetRegler('attaque', 'atoutOptionnel', atout);
     const s = banc.getState();
     const arme = attackWeaponOf(findTrappingById, s.scene, s.battle!, H, E, s.pendingAttack!);
@@ -161,5 +163,27 @@ describe('Précise ou Volée 6 (Lustria 38 l.13, l.31)', () => {
       .toEqual(Array.from({ length: 6 }, () => [false, 6, 9]));
     expect(tirs.map((t) => t.salve)).toEqual(Array.from({ length: 6 }, () => []));
     expect(tirs.map((t) => t.consommee)).toEqual([false, false, false, false, false, true]);
+  });
+
+  it('la Volée entamée garde son Atout jusqu’au rechargement (Lustria 38 l.23)', () => {
+    const { banc, H, poste, tirer } = ouvrirLaBaliste();
+    tirer('volee');
+    const suivant = tirer('precise', () => {
+      expect(fenetreDAttaque(banc.getState())?.choixDAtout ?? null).toBeNull();
+    });
+    expect([hasQuality(suivant.arme, 'precise'), magazineSize(suivant.arme), suivant.consommee]).toEqual([false, 6, false]);
+    loadWeapon(findTrappingById, H, H.weapons.find((w) => w.uid === poste.item.uid), poste);
+    expect(hasQuality(tirer('precise').arme, 'precise')).toBe(true);
+  });
+
+  it('un tir Précis ne lie pas le suivant, et une arme portée garde aussi son Atout entamé', () => {
+    const { H } = ouvrirLaBaliste();
+    const arme: Weapon = { label: 'Arbalète de fixture', type: 'distance', uid: 'arb', reload: 2, damage: { plusBF: false, flat: 9 }, qualities: [{ id: 'volee', value: 3 }] };
+    H.weapons.push(arme);
+    loadWeapon(findTrappingById, H, arme);
+    const entames = ['volee', undefined].map((atoutOptionnel) => { spendChamberedRound(H, { ...arme, atoutOptionnel }); return loadRegister(H, arme).atoutEntame; });
+    expect(entames).toEqual(['volee', undefined]);
+    spendChamberedRound(H, { ...arme, atoutOptionnel: 'volee' });
+    expect(loadRegister(H, arme).atoutEntame, 'le chargeur vide ne lie plus').toBeUndefined();
   });
 });

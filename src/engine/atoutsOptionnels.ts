@@ -1,7 +1,8 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeSiege, qualityInstance } from '../data/schemas/catalogue/objets';
-import type { QualityInstance, Weapon } from './types';
+import type { Combatant, QualityInstance, Weapon } from './types';
+import { loadRegister } from './weaponLoad';
 
 /** AA 08 l.69-77 ; Lustria 38 l.13 */
 function atoutsOptionnelsDe(
@@ -20,11 +21,12 @@ function atoutsOptionnelsDe(
 export const SANS_ATOUT = 'aucun';
 
 /** Ce que le tireur choisit avant son Test : les Atouts optionnels du profil, ou de payer ceux de sa munition (`qualite`
- *  absente : aucun). AA 08 l.69-77 ; ADE I 08 l.80 */
-export function atoutsAChoisir(arme: Weapon, cat: Catalogue): { id: string; qualite?: QualityInstance; payant?: true }[] {
+ *  absente : aucun) ; un chargeur entamé garde le sien. AA 08 l.69-77 ; ADE I 08 l.80 ; Lustria 38 l.23 */
+export function atoutsAChoisir(c: Combatant, arme: Weapon, cat: Catalogue): { id: string; qualite?: QualityInstance; payant?: true }[] {
   if (arme.atoutOptionnel === undefined) return [];
   if (arme.atoutsPayants) return [{ id: SANS_ATOUT }, ...arme.atoutsPayants.map((qualite) => ({ id: qualite.id, qualite, payant: true as const }))];
-  return atoutsOptionnelsDe(arme, cat).map((qualite) => ({ id: qualite.id, qualite }));
+  const { atoutEntame } = loadRegister(c, arme);
+  return atoutsOptionnelsDe(arme, cat).filter((q) => atoutEntame === undefined || q.id === atoutEntame).map((qualite) => ({ id: qualite.id, qualite }));
 }
 
 /** L'Atout que ce coup paie d'une munition par cible. ADE I 08 l.80 */

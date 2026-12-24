@@ -3177,8 +3177,7 @@
     },
     "munitions": [
       "carreau-de-baliste",
-      "carreau-nain-norse",
-      "trait-lourd-de-faucheuse"
+      "carreau-nain-norse"
     ],
     "id": "baliste-faucheuse",
     "label": "Baliste faucheuse",

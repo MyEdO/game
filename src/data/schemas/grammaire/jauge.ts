@@ -23,7 +23,7 @@ export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObje
   label: { label: 'Libellé' },
   effect: { label: 'Effet' },
   groupe: { label: 'Groupe non cumulatif', texte: { regime: 'technique' } },
-  aBord: { label: 'Compté au départ avec, à bord' },
+  aBord: { label: 'Compté tant qu’il y a, à bord' },
   source: { label: 'Source' },
 }), { raison: 'ce qui déplace une jauge : seul le catalogue des jauges (`jauges.json`) déclare des facteurs', ticket: 7488 });
 

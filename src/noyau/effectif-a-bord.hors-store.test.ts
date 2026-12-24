@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { decompterLeFacteur, jaugeDuCatalogue } from '../engine/jauges';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Possession } from '../engine/possession';
@@ -41,6 +42,29 @@ describe('une unité de dix Héritiers de Mathlann à bord (SWC 03 l.418)', () =
     auPort(profil, n);
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     expect(obtenu()).toBeUndefined();
+  });
+});
+
+describe('la faveur tient à l’unité qui est à bord (SWC 03 l.418)', () => {
+  const partir = () => { banc.setState({ travelPlan: null, pendingCascade: null, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }) }); get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' }); };
+  it('débarquée, elle reprend ce qu’elle a donné, et le redonne au prochain embarquement', () => {
+    auPort('heritier-de-mathlann', 10);
+    const { possessions } = get();
+    partir();
+    const donne = obtenu()!;
+    banc.setState({ vessel: { ...get().vessel!, jauges: { ...get().vessel!.jauges, 'humeur-de-manann': { ...get().vessel!.jauges['humeur-de-manann'], score: donne + 7 } } }, possessions: possessions.slice(1) });
+    partir();
+    expect([obtenu(), get().vessel!.jauges['humeur-de-manann'].score]).toEqual([undefined, 7]);
+    banc.setState({ possessions });
+    partir();
+    expect(get().vessel!.jauges['humeur-de-manann'].score).toBe(7 + obtenu()!);
+  });
+
+  it('décompte l’effet obtenu d’un facteur, positif ou négatif, et de lui seul', () => {
+    const { catalogue } = get();
+    const jauge = jaugeDuCatalogue('humeur-de-manann', catalogue);
+    const [f, autre] = jauge.facteurs;
+    expect(decompterLeFacteur({ score: 3, appliques: { [f.id]: -5, [autre.id]: 8 } }, jauge, f)).toEqual({ etat: { score: 8, appliques: { [autre.id]: 8 } }, delta: 5 });
   });
 });
 

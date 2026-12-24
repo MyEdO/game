@@ -12,6 +12,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
   Combatant,
   DIFFICULTE_PAR_DEFAUT,
+  AuthoredShipPoste,
   VehicleData,
   type Difficulty,
   type LigneDeModificateur,
@@ -46,6 +47,10 @@ export function vehicleCombatant(
   }, cat);
   return voie ? { ...coque, voie } : coque;
 }
+
+/** L'artillerie de conception du véhicule `v`, une entrée par pièce. HEPG 11 l.52-76 ; TOS 23 l.9-17 */
+export const postesDeSerie = (v: VehicleData): AuthoredShipPoste[] | undefined =>
+  v.postes?.flatMap(({ nombre, ...poste }) => Array.from({ length: nombre }, () => poste));
 
 // ── RÉPARATION DES VÉHICULES (EDOC 07 l.349-355) ──────────────────────────────────────
 
