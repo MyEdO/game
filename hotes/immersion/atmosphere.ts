@@ -4,7 +4,7 @@
  * poser une fois les change partout.
  */
 
-import { Matrix4, type DepthTexture } from 'three';
+import { Matrix4, type DataTexture, type DepthTexture, Vector4 } from 'three';
 import type { FxDuLieu } from '../../src/noyau/index';
 
 export interface InstantDuCiel {
@@ -21,6 +21,9 @@ export interface Atmosphere {
   versAbri: { value: Matrix4 };
   toit: { value: DepthTexture | null };
   profondeurAbri: { value: number };
+  /** L'altitude du sol levé et son cadre au relevé (`reliefDuSol`), nul d'une scène plate. */
+  carteDuSol: { value: DataTexture | null };
+  cadreDuSol: { value: Vector4 };
 }
 
 /** Une atmosphère neuve, ses uniformes aux valeurs initiales de l'`atmosphere` de `weather()`. */
@@ -28,8 +31,19 @@ export function atmosphere(): Atmosphere {
   return {
     wet: { value: 0 }, clock: { value: 0 }, rain: { value: 0 }, night: { value: 0 },
     versAbri: { value: new Matrix4() }, toit: { value: null }, profondeurAbri: { value: 0 },
+    carteDuSol: { value: null }, cadreDuSol: { value: new Vector4() },
   };
 }
+
+/** L'altitude (m) de la rue au point `lieu` du relevé. */
+export const SOL_LEVE = `
+ uniform highp sampler2D carteDuSol;
+ uniform vec4 cadreDuSol;
+ float altitudeDuSol(vec2 lieu) {
+   vec2 q = cadreDuSol.z > 0. ? (lieu - cadreDuSol.xy) / cadreDuSol.zw : vec2(-1.);
+   return any(lessThan(q, vec2(0.))) || any(greaterThan(q, vec2(1.))) ? 0. : texture2D(carteDuSol, q).r;
+ }
+`;
 
 /** Projection locale de la surface vers la carte verticale. La marge de hauteur écarte le relief propre du sol. */
 export const ABRIS = `

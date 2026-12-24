@@ -23,6 +23,7 @@ import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { EFFECTIF_MAX, dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, tirerUneBande, type Bande } from './bandeDeRencontre';
 import { battleRng } from './battleRng';
+import { issueSansFenetre } from './testSansFenetre';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
@@ -37,6 +38,7 @@ const LAND_PERIL_INTERRUPT = 'travel-land';
 import { ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
+import { laisserLesSedentaires } from './gages';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { betesHorsRencontre } from './monde/combatants';
@@ -74,8 +76,8 @@ import {
 import { bonus } from '../engine/characteristics';
 import { joursDeVivres, vivresAssuresParmi } from '../engine/provisions';
 import { nourrisAuSite } from './milieuxDeLaCarte';
-import { mountIncidentEffects} from '../engine/travelTables';
-import { jouerFlowEntier, applyEffectsLoot } from './combatEffects';
+import { mountIncidentEffects } from '../engine/travelTables';
+import { jouerFlowEntier, applyEffectsLoot, revealPurpose } from './combatEffects';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -101,7 +103,7 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
-import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
+import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, enPartance, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
 import {
   ecrireLEtatDEtape,
   etatInitialDEtape,
@@ -112,7 +114,7 @@ import {
   voyageursDuMeta,
   type TrajetDEtape,
 } from './voyageursDuTrajet';
-import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep, type Cloture, type PendingCascade, type Suite } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
 import {
@@ -311,7 +313,7 @@ export function baseHoursPerDay(map: WorldMap | null): number {
 }
 
 /** La vitesse à pied (km/h) des `voyageurs` (`marcheursDe`, `partyWalkSpeed`). PUR. */
-export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(s, voyageurs));
+export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(enPartance(s, voyageurs), voyageurs));
 
 /** Vitesse terrestre (km/h) du groupe sur `route` : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
  *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Sous la règle `voyage-etapes-duree`, sur une route qui
@@ -465,7 +467,7 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
   return passagers.map((h) => (pilotes.some((c) => aAugmente(h, c, cat)) ? part : 100));
 }
 
-/** Devis d'un départ des `voyageurs` sur `route` depuis `fromId` en `mode`. Le groupe : son effectif `party`, la marche
+/** Devis d'un départ des `voyageurs`, sans leurs sédentaires (`enPartance`), sur `route` depuis `fromId` en `mode`. Le groupe : son effectif `party`, la marche
  *  déjà faite du jour (`hoursTravelledToday`), sa coque de descente (`coqueDeDescente`), son billet en main et ses
  *  marchandages, ses bourses. Une compagnie du tour de campagne : ses membres debout (`marcheursDe`), partie au début de
  *  son jour, sans coque, sans billet ni marchandage, les vivants de son effectif pour passagers et pour payeurs sa
@@ -474,7 +476,8 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
  *  marcheurs (`etapesDuTrajet`) sous le voyage par Étapes. MyEdO/game#7014. `aPied` : la vitesse à pied de ces
  *  voyageurs (`vitesseAPied`), que l'appelant de plusieurs routes ne calcule qu'une fois (MyEdO/game#6761). SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
  *  et du départ d'une compagnie au tour de campagne (`tourDeCampagne.ts`, MyEdO/game#5753, #5585, #5894). PUR. */
-export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): DevisDeTrajet {
+export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): DevisDeTrajet {
+  const s = enPartance(etat, voyageurs);
   const groupe = voyageurs === 'groupe';
   const marcheurs = marcheursDe(s, voyageurs);
   const prior = groupe ? hoursTravelledToday(s) : AUCUNE_MARCHE;
@@ -517,7 +520,8 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
  *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse ; hors mer, un devis (`devisDeTrajet`) sans vitesse, un
  *  passage sans tarif, ou que la cotisation des voyageurs ne paie pas, montant nommé ; `null` : le trajet est admis. Lu par
  *  le départ du groupe (`refusDeDepart`) et par l'offre, l'ordre et la résolution du tour de campagne. PUR. */
-export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): RaisonDuRefus | null {
+export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): RaisonDuRefus | null {
+  const s = enPartance(etat, voyageurs);
   const cat = catalogueDu(s);
   if (mode === 'monture' && !regle('voyage-allures', cat)) return { motif: 'modeNonDesservi' };
   if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
@@ -590,6 +594,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     differerALAube(get, set, { mode, cause: 'budget' });
     return;
   }
+  laisserLesSedentaires(get, set, 'groupe');
 
   // Route MARITIME (MDG 13-15) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en
   // MILLES, résolution du jour déléguée à `seaVoyageFlow` (météo/vent, Tests d'équipage, événements).
@@ -1085,8 +1090,8 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     for (const id of ctx?.marchHeroes ?? []) {
       const h = get().party.find((x) => x.id === id);
       if (!h) continue;
-      const r = forcedMarchTest(h, battleRng(), get().catalogue);
-      if (r) { log(get, set, [r.entree, ...r.applique]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: r.applique, tone: r.applique.length ? 'echec' : 'reussite' }); }
+      const r = forcedMarchTest(h, battleRng(), issueSansFenetre(get), get().catalogue);
+      if (r) { log(get, set, [r.entree, ...r.applique, ...r.issue]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [...r.applique, ...r.issue], tone: r.applique.length ? 'echec' : 'reussite' }); }
     }
     set({ party: [...get().party] });
   };
@@ -1174,10 +1179,19 @@ function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): EntreeDuJourn
   }));
 }
 
-/** Le véhicule du trajet et ses occupants subissent la rangée `id`, `avant` ses entrées déjà dites, et la chaîne de
- *  Conduite se clôt sur le reste de `journee`. EDOC 07 l.266-286 */
-function subirLeProbleme(get: Get, set: Set, id: string, journee: NonNullable<LandDayContext['forcedPaceResult']>, avant: readonly EntreeDuJournal[]) {
-  return finalizeForcedPace(get, set, journee, infligerLeProbleme(get, set, id, get().party.filter((h) => !h.dead && !h.outOfRencontre), avant));
+/** Le véhicule du trajet et ses occupants subissent la rangée `id`, `avant` ses entrées déjà dites ; ses dés tombés, la
+ *  chaîne de Conduite se clôt sur le reste de `journee` (`cloreLePasDeCourse`), puis `suite`. EDOC 07 l.266-286 */
+function subirLeProbleme(get: Get, set: Set, id: string, journee: NonNullable<LandDayContext['forcedPaceResult']>, avant: readonly EntreeDuJournal[], suite: Suite) {
+  const applique = infligerLeProbleme(get, set, id, get().party.filter((h) => !h.dead && !h.outOfRencontre), avant);
+  return { applique, suite: [{ verbe: 'cloreLePasDeCourse', journee }, ...suite] satisfies Suite };
+}
+
+/** Clôt la chaîne de Conduite du jour une fois tombés les dés d'un Problème de véhicule : ses étapes suivent celle qui les
+ *  portait. EDOC 07 l.266-286 */
+function cloreLePasDeCourse(get: Get, set: Set, { journee }: Extract<Cloture, { verbe: 'cloreLePasDeCourse' }>): void {
+  const { applique, insert } = finalizeForcedPace(get, set, journee, []);
+  applique.forEach((l) => get().ecrireAuJournal(l));
+  insert?.forEach((etape) => pushStep(set, etape, revealPurpose('travelDay', false)));
 }
 
 /** Le CONDUCTEUR d'un attelage forcé et son Soutien, quand aucune étape ne le fait désigner : `conducteur` s'il tient
@@ -1485,7 +1499,7 @@ export const TABLES = {
       if (!tiree) return;
       const journee = journeeDuPasDeCourse(step);
       const { subie, aMaitriser, dites } = suiteDuProbleme(get, tiree.id);
-      if (!aMaitriser) return subirLeProbleme(get, set, subie, journee, dites);
+      if (!aMaitriser) return subirLeProbleme(get, set, subie, journee, dites, step.meta?.apresSuite ?? []);
       const driver = forcedPaceDriver(get, hero);
       const reprise = driver && monoStep({
         id: `${step.id}-control`, kind: 'rythmeForceATerreControle', icon: 'voyage/charrette',
@@ -1495,7 +1509,7 @@ export const TABLES = {
         meta: { ...journee, nonMaitrise: subie },
       }, get().catalogue);
       return reprise ? { applique: dites, insert: [reprise] }
-        : subirLeProbleme(get, set, subie, journee, [...dites, entreeDeRefus(refusPersonneNePeutTenter(CONDUITE_D_ATTELAGE))]);
+        : subirLeProbleme(get, set, subie, journee, [...dites, entreeDeRefus(refusPersonneNePeutTenter(CONDUITE_D_ATTELAGE))], step.meta?.apresSuite ?? []);
     },
     /** EDOC 07 l.284 */
     rythmeForceATerreControle: (get, set, step) => {
@@ -1503,9 +1517,10 @@ export const TABLES = {
       const journee = journeeDuPasDeCourse(step);
       return step.result.success
         ? finalizeForcedPace(get, set, journee, [])
-        : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, []);
+        : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, [], step.meta?.apresSuite ?? []);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: { cloreLePasDeCourse },
   famillesTirables: [tablesDeMeteo, tableDesProblemes],
   interruptionsDePeril: {
     // PROTOCOLE DE REPRISE TERRESTRE : les effets d'un péril interrompant ne s'appliquent PAS tout de

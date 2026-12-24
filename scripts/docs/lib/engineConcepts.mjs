@@ -47,6 +47,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/fixedDie.ts', 'Dés fixés'],
   ['src/engine/capabilities.ts', "Capacités d'entité (aptitudes)"],
   ['src/engine/careerSlots.ts', "Carrières : emplacements, statut en carrière"],
+  ['src/engine/naissanceDuFamilier.ts', 'Naissance du familier en Personnage'],
   ['src/engine/pnjDeCarriere.ts', 'Carrières : PNJ porté à ses Niveaux (EDO)'],
   ['src/engine/cargo.ts', 'Cargaison, fret'],
   ['src/engine/castingNumber.ts', "Magie : Nombre d'Incantation"],

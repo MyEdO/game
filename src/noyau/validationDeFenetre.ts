@@ -12,7 +12,12 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { estFenetreAValider, validationDeLaFenetre, type FenetreAValider } from './modalArbiter';
+import {
+  estFenetreAValider,
+  modalHolds,
+  validationDeLaFenetre,
+  type FenetreAValider,
+} from './modalArbiter';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import { fermetureDuQuorum, jouerOuMarquer } from './sortieDeFenetre';
@@ -33,15 +38,15 @@ type JeuAValider = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Ce qui ferme maintenant la validation d'une fenêtre ouverte, au-delà de son quorum : la note de la halte que les
  *  bourses du groupe ne couvrent pas (LDB 66), les Événements de la période encore à tirer (LDB 22 l.5), les Revenus qu'un
- *  héros doit et peut encore prendre (`obligationDeRevenus`, ADE3 09 l.31, l.55), l'échoppe ou le jet que l'interlude a
- *  ouverts, une échoppe sans achat à répartir, la semaine en mer dont
+ *  héros doit et peut encore prendre (`obligationDeRevenus`, ADE3 09 l.31, l.55), l'échoppe ou la modale ouverte par-dessus
+ *  l'interlude (`modalHolds`), une échoppe sans achat à répartir, la semaine en mer dont
  *  un choix n'est plus ouvert (`semaineAReprendre`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
 export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s: JeuAValider) => FermetureDuJet | null } = {
   repos: (s) => (noteDAubergeCouverte(s, catalogueDu(s)) ? null : 'noteNonCouverte'),
   interlude: (s) => {
     if (interludeDrawPending(s)) return 'evenementsATirer';
     if (Object.keys(s.interlude?.perHero ?? {}).some((id) => obligationDeRevenus(s, id) !== undefined)) return 'revenusObliges';
-    return s.merchant || s.pendingCascade ? 'actionEngagee' : null;
+    return s.merchant || modalHolds(s) ? 'actionEngagee' : null;
   },
   marchand: (s) => (s.merchant?.pendingDistribution?.length ? null : 'rienARepartir'),
   activitesEnMer: (s) => {

@@ -62,7 +62,7 @@ const quitter = (libelle: string, icone = 'interface/sortir') => ({ ...bouton('f
 const auberge = (qualite: 'pietre' | 'normale' | 'grande', titre: string, sous: string, corps: Element[], chambre: string, retour: string): Nuit => ({
   nom: `nuit-a-l-auberge-${qualite}`, gabarit: 'lieu-et-voyage', decor: 'auberge', qualite, kit: 'nuit',
   zones: {
-    'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': [], 'fenetre.reglages': [], 'groupe.gestes': [],
+    'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': [], 'fenetre.reglages': [],
     'fenetre.corps': [ligne('scene/date', sous), ...corps],
     'groupe.heros': dormeurs([{ id: 'chambre', nom: chambre, places: 4, tenants: HEROS }]),
     'fenetre.gestes': [quitter(retour), passer],
@@ -95,7 +95,7 @@ export default {
     {
       nom: 'jeux-de-taverne', gabarit: 'lieu-et-voyage', decor: 'taverne', kit: 'nuit',
       zones: {
-        'fenetre.titre': [ligne('titre', 'La Fin du Voyage')], 'fenetre.etape': [], 'fenetre.reglages': [], 'groupe.gestes': [],
+        'fenetre.titre': [ligne('titre', 'La Fin du Voyage')], 'fenetre.etape': [], 'fenetre.reglages': [],
         'fenetre.corps': [
           ligne('scene/date', 'Auberge · Teuerberg, Bögenhafen · le soir'),
           choix('maison/services', 'Services de la maison', ([['nuit', 'La nuit et le repas', 'repos/lit'], ['salle', 'La salle commune', 'journal/dialogue'], ['jeux', 'Les jeux', 'navigation/des'], ['barbier', 'Le barbier', 'journal/soin'], ['ecurie', 'L’écurie', 'voyage/en-selle']] as const)
@@ -126,7 +126,7 @@ export default {
     {
       nom: 'bivouac', gabarit: 'lieu-et-voyage', decor: 'bivouac', kit: 'nuit',
       zones: {
-        'fenetre.titre': [ligne('titre', 'La halte du soir')], 'fenetre.etape': [], 'groupe.gestes': [],
+        'fenetre.titre': [ligne('titre', 'La halte du soir')], 'fenetre.etape': [],
         'fenetre.corps': [
           { type: 'paysage', id: 'scene/paysage', paysage: ['halte-feu'] }, ligne('scene/date', '14 Pflugzeit · troisième nuit'), { ...puce('scene/ciel', 'ciel clair, gel', null), icone: 'meteo/neige' },
           ligne('scene/moment', 'La clairière est sèche et le bois mort ne manque pas.', 'neutre', 'Dans le Reikwald, à l’écart du chemin'),

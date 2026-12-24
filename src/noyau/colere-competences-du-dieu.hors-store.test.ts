@@ -89,7 +89,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     const p = pretre();
     const skills = associees(p);
     const avant = valeurs(p, skills);
-    const { m } = subirLaColere(p, 3, 26, desEnSuite([1, 7])); // 26 + 10 × 3 = 56 ; tirage → 2e Compétence ; 1d10 = 7 → 10 jours
+    const { m } = subirLaColere(p, 3, 26, desEnSuite([2, 7])); // 26 + 10 × 3 = 56 ; tirage → 2e Compétence ; 1d10 = 7 → 10 jours
     expect(m.tirage.rangee.id).toBe('colere-je-ne-vous-aiderai-pas');
     expect(valeurs(p, skills)).toEqual(avant.map((v, i) => (i === 1 ? v - 10 : v)));
     expect(echeances(p)).toEqual([MAINTENANT + 10 * MINUTES_PER_DAY]);
@@ -105,7 +105,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     const p = pretre();
     const skills = associees(p);
     const avant = valeurs(p, skills);
-    subirLaColere(p, 3, 26, desEnSuite([0, 7]));
+    subirLaColere(p, 3, 26, desEnSuite([1, 7]));
     expect(valeurs(p, skills)).toEqual(avant.map((v, i) => (i === 0 ? v - 10 : v)));
   });
 

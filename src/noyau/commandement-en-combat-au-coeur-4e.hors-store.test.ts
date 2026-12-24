@@ -15,6 +15,11 @@ import { combatAdvanceBlocked } from './combatGate';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
+import { runCascadeImmediate } from './cascade';
+import { cleDeFixture } from './noyau.testkit';
+import type { CascadeStep } from './pendings';
+import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { fixtureText } from '../i18n/fixtureText';
 import { applyOps } from '../engine/ops';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import { bonusDeForce } from '../engine/characteristics';
@@ -44,8 +49,8 @@ const SEIGNEUR_5E = catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [TAL
 describe('Commandement et Intimidation en combat au cœur 4e', () => {
   let banc: Banc;
   const vif = (c: Combatant): Combatant => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;
-  function combat(party: Combatant[], n: number, cat: Catalogue = DUEL_4E): { H: Combatant[]; E: Combatant[] } {
-    banc = ouvrirLeBanc({ catalogue: cat });
+  function combat(party: Combatant[], n: number, cat: Catalogue = DUEL_4E, desFixes = false): { H: Combatant[]; E: Combatant[] } {
+    banc = ouvrirLeBanc({ catalogue: cat, desFixes });
     banc.getState().ensemencerLeTirage(3);
     const { H, E } = combatDeLElan(banc, testScene(), party, n);
     const order = [...H, ...E].map((c) => c.id);
@@ -63,8 +68,8 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
   const causes = (c: Combatant) => (vif(c).psychState ?? []).filter(sousPeur).map((p) => [p.sourceId, p.cause, p.indice]);
   /** Le Test de scène ouvert, jeté au résultat `d100` et validé ; rend son DR. */
   function jeterLeTest(d100: number): number {
+    imposerLesD100(d100);
     banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', d100);
     const sl = banc.getState().pendingTest!.sl;
     banc.getState().jetValider('test');
     return sl;
@@ -307,11 +312,15 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
   });
 
   describe('Seigneur de guerre (LDB 10 l.1079-1085)', () => {
-    /** Le DR du Test de Force Mentale de `A`, jeté au résultat `d100`. */
-    function testDeForceMentale(A: Combatant, d100: number): number {
+    /** Ouvre le Test de Force Mentale de `A`. */
+    function ouvrirLaForceMentale(A: Combatant): void {
       banc.setState({ pendingTest: null });
       openSkillTest(banc.getState, banc.setState, { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Force Mentale' } as never,
         combatConditionCtx(vif(A), {}), EMPTY_FLOW, EMPTY_FLOW, { actorId: A.id });
+    }
+    /** Le DR du Test de Force Mentale de `A`, jeté au résultat `d100`. */
+    function testDeForceMentale(A: Combatant, d100: number): number {
+      ouvrirLaForceMentale(A);
       return jeterLeTest(d100);
     }
 
@@ -325,6 +334,66 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect([testDeForceMentale(A, 10), testDeForceMentale(A, 10)], 'le plus haut Niveau, une fois par Round').toEqual([sansSeigneur + 2, sansSeigneur]);
       banc.setState({ battle: { ...banc.getState().battle!, round: banc.getState().battle!.round + 1 } });
       expect(testDeForceMentale(A, 10), 'le Round suivant').toBe(sansSeigneur + 2);
+    });
+
+    it('4e : en étape comme en rangée de bande, une fois par Round, sur la réussite du jet propre', () => {
+      const { H: [M, A, B] } = combat([herosDeLElan(), herosDeLElan('A'), herosDeLElan('B')], 1, SEIGNEUR_4E);
+      apprendre(vif(M), SEIGNEUR);
+      const pris = () => [A, B].map((c) => vif(c).chefDeGuerreRound);
+      const teste = { characteristic: 'force-mentale' as const };
+      const ligne = { teste, difficulty: 'intermediaire' as const, base: 50, target: 50, result: null };
+      const fm = { id: 'fm', kind: cleDeFixture('force-mentale'), label: fixtureText('Force Mentale') };
+      /** Joue `etape` au d100 `de` sans l'appliquer ailleurs qu'au socle ; rend le DR de chaque jet. */
+      const jouer = (etape: CascadeStep, de: number): number[] => {
+        banc.setState({ pendingCascade: null });
+        imposerLesD100(de, de);
+        const [jouee] = runCascadeImmediate(banc.getState, banc.setState, [etape])!;
+        return (jouee.participants ?? [jouee]).map((j) => j.result!.sl);
+      };
+      const oppose = { opposed: { aT: { ...evaluateTest(1, cibleDuTest(90), 90), base: 90 }, attackerName: fixtureText('Adversaire'), attackerLabel: fixtureText('Adversaire') } };
+      expect([jouer({ ...fm, rollLabel: fm.label, actorId: A.id, ...ligne }, 70), pris()], 'l’échec ne prend rien').toEqual([[-2], [undefined, undefined]]);
+      expect([jouer({ ...fm, rollLabel: fm.label, actorId: A.id, ...ligne, meta: oppose }, 30), pris()], 'opposition perdue, jet propre réussi').toEqual([[3], [1, undefined]]);
+      expect([jouer({ ...fm, participants: [A, B].map((c) => ({ id: c.id, interactive: true, ...ligne })), aggregate: 'none' }, 30), pris()], 'A l’a déjà pris').toEqual([[2, 3], [1, 1]]);
+    });
+
+    it('4e : l’inversion qui fait réussir le Test le prend', () => {
+      const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1, SEIGNEUR_4E);
+      apprendre(vif(M), SEIGNEUR);
+      vif(A).activeEffects = [{ label: fixtureText('Pratiquer'), bonus: 0, duration: { scale: 'adventure' }, reverseToken: {} }] as never;
+      ouvrirLaForceMentale(A);
+      imposerLesD100(91);
+      banc.getState().jetLancer('test');
+      expect(vif(A).chefDeGuerreRound, 'le raté ne prend rien').toBeUndefined();
+      banc.getState().jetInverser('test');
+      expect([banc.getState().pendingTest!.success, vif(A).chefDeGuerreRound]).toEqual([true, 1]);
+    });
+
+    it('4e : le dé qui en remplace un le rend, puis le reprend s’il réussit', () => {
+      const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1, SEIGNEUR_4E, true);
+      const jeu = () => banc.getState();
+      const jetPose = () => [jeu().pendingTest!.sl, vif(A).chefDeGuerreRound];
+      const nu = testDeForceMentale(A, 10);
+      apprendre(vif(M), SEIGNEUR);
+      vif(A).resilience = 1;
+      vif(A).resolve = 1;
+      ouvrirLaForceMentale(A);
+      imposerLesD100(91);
+      jeu().jetLancer('test');
+      jeu().jetForcerLaReussite('test');
+      expect(vif(A).chefDeGuerreRound, 'la réussite achetée le prend').toBe(1);
+      jeu().jetImposerLeResultat('test', 10);
+      expect(jetPose(), 'le dé choisi').toEqual([nu + 1, 1]);
+      jeu().jetValider('test');
+      expect(testDeForceMentale(A, 10), 'pris par un Test d’avant').toBe(nu);
+
+      vif(A).chefDeGuerreRound = undefined;
+      ouvrirLaForceMentale(A);
+      imposerLesD100(10);
+      jeu().jetLancer('test');
+      jeu().jetImposerLeResultat('test', 91);
+      expect(vif(A).chefDeGuerreRound, 'le dé fixé raté le rend').toBeUndefined();
+      jeu().jetImposerLeResultat('test', 10);
+      expect(jetPose(), 'le dé fixé réussi le reprend').toEqual([nu + 1, 1]);
     });
 
     it('5e témoin : rien au DR', () => {

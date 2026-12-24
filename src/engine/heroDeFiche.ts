@@ -145,7 +145,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const skills: SkillInstance[] = [];
   for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances, cat);
   const variante = fiche.variante && garanti(poseDeLaVariante(espece, fiche.variante, cat), fiche.variante.facultatif, 'variante offerte');
-  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat) };
+  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat), talents };
 
   return assemblerLeHeros({
     espece: structuredClone(espece), // #2097

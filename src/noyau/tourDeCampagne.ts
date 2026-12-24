@@ -140,6 +140,7 @@ import {
 } from './combatEffects';
 import { issueOpposee, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
+import { laisserLesSedentaires } from './gages';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
 import { creerLaCompagnie, objectifsEnCours, poserLOffrande, sorteDe, type OptionsDeCreationDeCompagnie } from './partyFlow';
 import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCompagnies';
@@ -366,7 +367,7 @@ export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, prof
 
 /** Joue les ops du monde `ops`, sans référent ni héros visé. */
 const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
-  void jouerLesOpsDuMonde(get, set, ops, { rng: battleRng(), referent: () => undefined, heros: () => [] });
+  void jouerLesOpsDuMonde(get, set, ops, { referent: () => undefined, heros: () => [] });
 
 /** Pose au lieu `lieu` la compagnie `label` du profil `profil`, ralliée à la faction `faction`, et rend son id : numérotée
  *  quand une autre porte son nom (`numerote`, MyEdO/game#7576), créée sous son profil et selon `o` (`creerLaCompagnie`,
@@ -1424,6 +1425,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
     const { passage, etapes } = marche.devis;
+    laisserLesSedentaires(get, set, { compagnie: id });
     if (passage?.cost) payerLePassage(get, set, id, passage.cost);
     const { mode, arrivee, ...reste } = marcheDuTour(s, ordre, marche);
     quitterLeLogement(get, set, id);

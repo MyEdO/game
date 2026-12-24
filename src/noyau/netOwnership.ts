@@ -164,6 +164,10 @@ export function piloteIAAgit(): boolean {
   return actionDuSiege?.retour?.pilote === 'ia';
 }
 
+/** Un tirage du monde se montre-t-il à la table, ou tombe-t-il en silence ? Un siège MJ est présent et le pilote IA ne joue
+ *  pas le geste (`piloteIAAgit`). #273 ; MyEdO/game#5214 ; MyEdO/game#7472 */
+export const tirageVisible = (s: Pick<Jeu, 'net'>): boolean => s.net.gmSeat != null && !piloteIAAgit();
+
 /** Confie le refus de ce jeu au contexte du siège distant qui y agit. */
 export function refuserAuSiegeAgissant(etat: Jeu, raison: RaisonDuRefus): boolean {
   if (!actionDuSiege) return false;
@@ -811,7 +815,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
     ['embarquer', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     ...([
-      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
+      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',

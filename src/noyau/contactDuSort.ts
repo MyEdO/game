@@ -18,7 +18,7 @@ import { isOutOfAction } from '../engine/conditions';
 import { armesDuContact, testDuContact } from '../engine/sortDeContact';
 import { reachTiles } from '../engine/engagement';
 import { unarmedWeapon } from '../engine/items';
-import { castAfterCrit, talentTestSLBonus } from '../engine/magic';
+import { castAfterCrit } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { incomingAttackLines } from '../engine/ops';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
@@ -27,7 +27,7 @@ import { cibleSansVue } from '../engine/sequellesDuTest';
 import { sizeGap } from '../engine/size';
 import { effectiveSkillCharKey, peutTenter, type SujetContextualise, type TestDesigne } from '../engine/skills';
 import { getTestPolicy } from '../engine/testPolicy';
-import { bumpSL, cibleDe, estJete, verdictNaturel, type TestResult } from '../engine/tests';
+import { cibleDe, estJete, verdictNaturel } from '../engine/tests';
 import { verser, type Combatant, type Difficulty, type ModificateursDuTest, type Weapon } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { garanti } from '../lib/garanti';
@@ -114,14 +114,13 @@ function contactDu(get: Get, pc: PendingCast, lanceur: Combatant, cible: Combata
   if (!premiere) return undefined;
   const { sujet, arme, montee } = autres.reduce((m, v) => (chances(v) > chances(m) ? v : m), premiere);
   const teste = designeGaranti(sujet, 'contact du Sort');
-  const talents = talentTestSLBonus(lanceur, sujet, conditionsTenues(get()), cat);
   const etape = (index: number, jeteur: Pick<MonoSpec & { actor: Combatant }, 'actor'>, ce: TestDesigne, opposed?: OpposedFreeze) => ({
     id: `contact-${lanceur.id}-${cible.id}-${index}`, kind: 'contactDuSort' as const, label: dataLabel(label), rollLabel: testSkillLabel(ce, cat), difficulty,
     stake: stakeRef('flux', 'sort-de-contact-test', undefined, cat), ...jeteur, teste: ce,
     meta: { lancerRetenu: pc, contactDe: cible.id, ...(arme?.uid ? { armeDuContact: arme.uid } : {}), ...(opposed ? { opposed } : {}) } satisfies CascadeStepMeta,
   });
   const duLanceur = (opposed?: OpposedFreeze) => (index: number): MonoSpec => ({
-    ...etape(index, { actor: lanceur }, teste, opposed), montee, ...(sujet.contexte ? { contexte: sujet.contexte } : {}), ...(talents ? { bonusSlOnSuccess: talents } : {}),
+    ...etape(index, { actor: lanceur }, teste, opposed), montee, ...(sujet.contexte ? { contexte: sujet.contexte } : {}),
   });
   if (genre === 'simple') return duLanceur();
   const mode = bestDefenseMode(cible, cat);
@@ -132,8 +131,7 @@ function contactDu(get: Get, pc: PendingCast, lanceur: Combatant, cible: Combata
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
     aT: figerLeJet(cible, defense, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
   });
-  const jet = figerLeJet(lanceur, sujet, montee, cat);
-  const aT: TestResult = jet.success && talents ? { ...jet, ...bumpSL(jet, talents, getTestPolicy(cat)) } : jet;
+  const aT = figerLeJet(lanceur, sujet, montee, cat);
   return (index) => ({
     ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), montee: enDefense,
   });
@@ -144,8 +142,9 @@ function contactDu(get: Get, pc: PendingCast, lanceur: Combatant, cible: Combata
 export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
   const { catalogue: cat, battle } = get();
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
-  const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-  const cibles = [garanti(actorIn(get(), pc.targetId), pc.targetId, 'cible du sort'), ...castExtraTargets(get, pc)];
+  const enIncantation = { ...get(), pendingCast: pc };
+  const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
+  const cibles = [garanti(actorIn(enIncantation, pc.targetId), pc.targetId, 'cible du sort'), ...castExtraTargets(get, pc)];
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
   for (const cible of battle && castAfterCrit(lance, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles : []) {
     if (pc.contacts?.[cible.id] || pc.opposedOutcome?.[cible.id]?.resisted) continue;
@@ -165,6 +164,8 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     conjureForm: pc.conjureForm,
     opposedOutcome: pc.opposedOutcome,
     contacts: pc.contacts,
+    rituel: pc.rituel,
+    aidants: pc.soutien?.ids,
   });
 }
 

@@ -65,7 +65,7 @@ import type {
   PendingEtalLot,
   PendingHeal,
   PendingSurgery,
-  PendingCorruption,
+  PendingCorruption, ExpositionDUnLie,
   PendingCastOpposition,
   PendingCascade,
   ScheduledEffect,
@@ -855,11 +855,15 @@ export interface EtatDeJeu {
   explored: Record<string, string[]>;
   /** Derniers noms vus par le groupe, par scène puis par id de personne (#4017). */
   personnesVues: Record<string, Record<string, PlayerText>>;
-  /** Journal d'événements RÉCENTS (fenêtre glissante de 40, `ecrireAuJournal`) — CAMPAGNE-scopé : survit aux
+  /** Journal des événements : les 40 derniers, et avant eux les 160 dernières nouvelles du monde et les 160 derniers du groupe (sans la marque
+   *  `ailleurs`, `ecrireAuJournal`) — CAMPAGNE-scopé : survit aux
    *  transitions de scène (comme `clues`/`explored`), vidé en nouvelle partie (`lancerLaScene`). Verbatim
-   *  des dialogues (non borné à 40) : `dialogueHistory` ; faits du tour de campagne, au-delà de la fenêtre :
+   *  des dialogues (non borné) : `dialogueHistory` ; faits du tour de campagne, au-delà de la fenêtre :
    *  `faitsDuTour`. */
   journal: EntreeDuJournal[];
+  /** Le rang (`lignesAuJournal` à son écriture) et l'heure de jeu de chaque entrée du `journal`, dans le même ordre : clé
+   *  réservée, écrite avec lui. MyEdO/game#7160 */
+  reperesDuJournal: { rang: number; heure: number }[];
   /** Lignes écrites au `journal` depuis l'ouverture de la partie : clé réservée, augmentée par `ecrireAuJournal`
    *  (`journal.ts`) et par `lancerLaScene` (`entreeEnScene.ts`), jamais remise. Un invité compte par elle ce qu'un
    *  instantané lui apporte (`Partie.recevoir`). Le rang d'une entrée est la valeur de ce compte à son écriture. #3009 */
@@ -932,6 +936,9 @@ export interface EtatDeJeu {
    *  la MÊME bande de fin de combat) y ferait sinon tomber tous les suivants sur le repli auto-résolu :
    *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
   corruptionQueue: PendingCorruption[];
+  /** Les Expositions à la Corruption de l'instant courant chez un maître et ses bêtes liées, une par porteur et par source
+   *  (`crochetsDeCorruption`). ADE3 70 l.47 */
+  expositionsDesLies: ExpositionDUnLie[];
   pendingAttack: PendingAttack | null;
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
@@ -1191,6 +1198,8 @@ export interface EtatDeJeu {
   /** Écran MARCHÉ TERRESTRE ouvert (commerce de cargaison à un Lieu `market` de la carte — MSRC 13 l.3) :
    *  offres d'achat générées à l'arrivée. `null` = fermé. */
   landMarket: import('./landMarketFlow').LandMarketState | null;
+  /** Les étals (halle, port) déjà ouverts ce jour, tels que la compagnie les a laissés (`rangerLEtal`). MSRC 13 l.26 */
+  etalsDuJour: import('./etalLotFlow').EtalDuJour[];
   /** MDG 15 l.268 */
   pendingSeaActivities: import('./seaActivities').PendingSeaActivities | null;
   /** Permission de RELÂCHE À TERRE en attente de CHOIX, posée à l'accostage AVANT l'événement de
@@ -1218,6 +1227,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tradeRumours: [],
     alterationsDuMarche: [],
     landMarket: null,
+    etalsDuJour: [],
     worldMap: null,
     tenants: {},
     entreprises: {},
@@ -1289,6 +1299,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     explored: {},
     personnesVues: {},
     journal: [],
+    reperesDuJournal: [],
     lignesAuJournal: 0,
     faitsDuTour: [],
     combatsOuverts: 0,

@@ -248,7 +248,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
       const k = await p.$('.carton [data-a="action"][data-k="fouiller"]') ? 'fouiller' : await p.$('.carton [data-a="action"][data-k="intimider"]') ? 'intimider'
         : await p.$('.carton [data-a="action"][data-k="piller"]') ? 'piller' : 'reposer';
       if (k === 'piller') {
-        constater((await p.textContent('.carton [data-a="action"][data-k="piller"]')).includes('Raté : Corruption'), 'l’autel dit le risque de son échec : la Corruption');
+        constater((await p.textContent('.carton [data-a="action"][data-k="piller"]'))?.match(/Raté\s: Corruption/), 'l’autel dit le risque de son échec : la Corruption');
         await p.screenshot({ path: `${CAPTURES}/partie-autel.png` });
       }
       if (k === 'intimider') {

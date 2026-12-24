@@ -208,6 +208,14 @@
   /* de nuit, l'encadré d'un PNJ quitte le papier de l'imprimé */
   [data-theme-du-kit="sombre"] .fiche-de-pnj { --encre: var(--encre-vive); --fond-fiche: var(--feuille); --bord-fiche: var(--ligne-vive); --filet-fiche: var(--ligne-vive); --bandeau-fiche: var(--ligne); background-image: none; box-shadow: none; }
   [data-theme-du-kit] :focus-visible { outline: 2px solid var(--foyer); outline-offset: 1px; }
+  /* hors de toute matière : la phrase posée sur la page, le nom de l'ennemi sur la barre, la Voie au portrait, le lieu tenu du comptoir */
+  [data-theme-du-kit] :is(.joueur-de-campagne > header, .decision) > .glose { color: var(--encre-pale); }
+  @media (min-width: 900px) { [data-theme-du-kit] :has(> #barre) > #actif-portrait:has(> .portrait.ennemi) ~ #actif-nom .nom-propre { color: var(--mauvaise); } }
+  [data-theme-du-kit] .voie-au-portrait b { background: var(--feuille); }
+  [data-theme-du-kit] .comptoir-dessine [data-batiment]:is(:focus-visible, :hover, [aria-pressed=true]) :is(span, small) { background: var(--accent); color: var(--sur-accent); border-color: var(--accent-ecrit); }
+  /* l'aperçu des paliers : ceux à venir sur la page, l'actuel et le prochain sur leur feuille, le prochain cerné d'accent */
+  [data-theme-du-kit] .apercu .paliers-apercu :is(th, td) { background: var(--page-unie); font-family: var(--police-unie); }
+  [data-theme-du-kit] .apercu .paliers-apercu :is(.ici, .prochain) > * { background: var(--feuille); }
   /* la ligne écrite se cerne elle-même (`pieces.css`) : son champ ne double pas le cerne */
   [data-theme-du-kit] .ligne-ecrite .champ > input:focus-visible { outline: none; }
 }

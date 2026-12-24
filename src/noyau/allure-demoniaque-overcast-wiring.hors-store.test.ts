@@ -19,7 +19,7 @@ import { projeter } from '../hote/projection';
 import { pendingPlusExtensions, resolvePlusExtension, tickDurations } from '../engine/conditions';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { battleRng } from './battleRng';
-import { draineEtapes } from './cascade.testkit';
+import { draineEtapes, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { composerLeJeu } from '../hote/catalogue';
 import { drFixe } from '../engine/tests.testkit';
@@ -52,6 +52,7 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
     banc.getState().jetRegler('incantation', 'surincantationDuree', 2);
     expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0, option: 0 });
     banc.getState().jetValider('incantation'); // « Appliquer » — VRAI applyCast → runCastFlow (site sous test)
+    tomberLesDes(banc.getState);
     const heroAfter = banc.getState().battle?.combatants.find((c) => c.id === heroC.id) ?? banc.getState().party.find((h) => h.id === heroC.id)!;
     const octrois = (heroAfter.activeEffects ?? []).filter((e) => e.grantedTrait || e.grantedMutation);
     expect(octrois).toHaveLength(3); // 1 + 2 pas de Durée — PAS 1 (preuve du câblage)
@@ -86,6 +87,7 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
     banc.getState().jetRegler('incantation', 'jetsDeTable', 1);
     expect(banc.getState().pendingCast!.chosenTableRolls).toBe(1);
     banc.getState().jetValider('incantation');
+    tomberLesDes(banc.getState);
     const heroAfter = banc.getState().battle?.combatants.find((c) => c.id === heroId) ?? banc.getState().party.find((h) => h.id === heroId)!;
     const octrois = (heroAfter.activeEffects ?? []).filter((e) => e.grantedTrait || e.grantedMutation);
     expect(octrois).toHaveLength(2); // 1 + 1 jet choisi — PAS 3
@@ -97,6 +99,7 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
     banc.getState().jetRegler('incantation', 'jetsDeTable', 0);
     expect(banc.getState().pendingCast!.chosenTableRolls).toBe(0);
     banc.getState().jetValider('incantation');
+    tomberLesDes(banc.getState);
     const heroAfter = banc.getState().battle?.combatants.find((c) => c.id === heroId) ?? banc.getState().party.find((h) => h.id === heroId)!;
     const octrois = (heroAfter.activeEffects ?? []).filter((e) => e.grantedTrait || e.grantedMutation);
     expect(octrois).toHaveLength(1);
@@ -110,7 +113,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
   const SORT_DE_VIE = 'ecorce';
   const ORIGINE = { kind: 'sort', id: SORT };
 
-  function lancerAllure(graineDeTable: number) {
+  function lancerAllure() {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 3 });
     h.talents = [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }];
     h.spells = [SORT];
@@ -134,13 +137,16 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     jeu().jetLancer('incantation');
     jeu().jetImposerLeResultat('incantation', 7);
     expect(jeu().pendingCast?.result).toMatchObject({ roll: 7, cast: true });
-    jeu().ensemencerLeTirage(graineDeTable);
     return { banc, jeu, porteur, etape };
   }
 
   it('fait choisir le Domaine avant tout octroi, puis ouvre ses sorts jusqu’à l’expiration', () => {
-    const { banc, jeu, porteur, etape } = lancerAllure(4);
+    const { banc, jeu, porteur, etape } = lancerAllure();
     jeu().jetValider('incantation');
+    tomberLesDes(jeu, poseSurDeNonTombe(10));
+    jeu().ensemencerLeTirage(4);
+    const prochain = battleRng().int(1, 100);
+    jeu().ensemencerLeTirage(4);
     const choix = etape()!;
     const domaines = choix.options?.map(({ key }) => key);
     expect(choix).toMatchObject({ kind: 'choixDOp', actorId: porteur().id, meta: { opsDeCtx: { gele: { rolled: 10 } } } });
@@ -170,7 +176,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     expect(porteur().spells).toEqual([SORT]);
     expect(sortsDisponibles(porteur())).toContain(SORT_DE_FEU);
     expect(sortsDisponibles(porteur())).not.toContain(SORT_DE_VIE);
-    expect(battleRng().int(1, 100), 'choisir le Domaine ne retire aucun dé').toBe(34);
+    expect(battleRng().int(1, 100), 'choisir le Domaine ne retire aucun dé').toBe(prochain);
     jeu().incanterLeSort(porteur().id, SORT_DE_FEU, porteur().id);
     expect(jeu().pendingCast?.spellId).toBe(SORT_DE_FEU);
     jeu().jetAnnuler('incantation');
@@ -183,14 +189,16 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
   });
 
   it('deux rangées 10 font deux choix distincts sans relancer le Tableau', () => {
-    const { banc, jeu, porteur, etape } = lancerAllure(36);
+    const { banc, jeu, porteur, etape } = lancerAllure();
     const pending = jeu().pendingCast!;
     banc.setState({ pendingCast: { ...pending, result: { ...pending.result!, sl: drFixe(10) } } });
     jeu().jetRegler('incantation', 'surincantationDuree', 1);
     jeu().jetValider('incantation');
+    tomberLesDes(jeu, poseSurDeNonTombe(10));
     const premier = etape()!;
     jeu().jetRegler('cascade', 'choix', 'feu', premier.id);
     jeu().jetValider('cascade');
+    tomberLesDes(jeu, () => { throw new Error('le Tableau ne se relance pas'); });
     const second = etape()!;
     expect(second.kind).toBe('choixDOp');
     expect(second.id).not.toBe(premier.id);
@@ -200,6 +208,5 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     const accordes = (porteur().activeEffects ?? []).filter((e) => e.grantedTrait?.id === 'lanceur-de-sorts');
     expect(accordes.map((e) => e.grantedTrait!.arg)).toEqual(['feu', 'mort']);
     expect(accordes.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 8 }, { scale: 'rounds', left: 8 }]);
-    expect(battleRng().int(1, 100)).toBe(26);
   });
 });

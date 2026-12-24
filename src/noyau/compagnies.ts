@@ -18,6 +18,7 @@ import type { Tenant } from '../data/schemas/grammaire/faction';
 import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
+import { conscienceDe } from '../engine/gages';
 import { dayIndex } from '../engine/clock';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
@@ -92,6 +93,24 @@ export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursD
   const c = compagnieParId(s, voyageurs.compagnie);
   const loges = c ? logesQuiRestent(c) : new Set<string>();
   return effectifDeLaCompagnie(s, voyageurs.compagnie).filter((h) => !loges.has(h.id));
+}
+
+/** Les vivants de `voyageurs` que leur Conscience professionnelle retient chez eux (`conscienceDe`, `sedentaire`) ; aucun
+ *  quand personne d'autre ne part. AA 09 l.461 */
+export function sedentairesParmi(voyageurs: readonly Combatant[], cat: Catalogue): Combatant[] {
+  const vivants = voyageurs.filter((h) => !h.dead);
+  const restent = vivants.filter((h) => conscienceDe(h.conscience, cat)?.sedentaire);
+  return restent.length < vivants.length ? restent : [];
+}
+
+/** `s` tel que les `voyageurs` y prennent la route : sans leurs sédentaires (`sedentairesParmi`). PUR. AA 09 l.461 */
+export function enPartance<S extends EtatDesCompagnies & { readonly catalogue?: Catalogue }>(s: S, voyageurs: VoyageursDuTrajet): S {
+  const restent = new Set(sedentairesParmi(effectifDesVoyageurs(s, voyageurs), catalogueDu(s)).map((h) => h.id));
+  if (!restent.size) return s;
+  return {
+    ...s, party: s.party.filter((h) => !restent.has(h.id)),
+    compagnies: s.compagnies.map((c) => ({ ...c, reserve: c.reserve.filter((m) => !restent.has(m.heros.id)) })),
+  };
 }
 
 /** Les membres debout de la compagnie `id` : son effectif (`effectifDeLaCompagnie`) sans ceux qui sont hors de combat

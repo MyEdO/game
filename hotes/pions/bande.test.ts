@@ -37,7 +37,7 @@ function membre(id: string, label: string, sous: number, traumas: Trauma[] = [],
 function montrer(membres: Membre[]) {
   const hote = document.createElement('div');
   hote.innerHTML = monterLeGabarit('bande', { 'groupe.heros': zoneDeLaBande(membres, (c) => formatMoney(totalDesBourses([c]))) }, DESSINS, { campement: {
-    onglets: [['partie', 'Campement'], ['bande', 'Bande']], onglet: 'bande', bataille: { id: 'bataille', libelle: 'Livrer', refus: null }, formation: [], deployee: false, gestes: [],
+    bataille: { id: 'bataille', libelle: 'Livrer', refus: null }, formation: [], deployee: false, gestes: [],
     ouvrir: { type: 'bouton', id: 'recruter', libelle: 'Recruter', jeu: { creation: { geste: 'ouvrir', args: [] } }, presse: false, focus: false, detail: null, touche: null, refus: null },
   } });
   return hote;

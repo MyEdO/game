@@ -239,6 +239,7 @@ export interface MapSpec {
   origineDuReleve?: Scene['origineDuReleve'];
   batiments?: Scene['batiments'];
   fleuve?: Scene['fleuve'];
+  courbesDeNiveau?: Scene['courbesDeNiveau'];
   quais?: Scene['quais'];
   pontons?: Scene['pontons'];
   music?: Scene['music'];
@@ -670,6 +671,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.origineDuReleve !== undefined) s.origineDuReleve = spec.origineDuReleve;
   if (spec.batiments?.length) s.batiments = spec.batiments;
   if (spec.fleuve !== undefined) s.fleuve = spec.fleuve;
+  if (spec.courbesDeNiveau !== undefined) s.courbesDeNiveau = spec.courbesDeNiveau;
   if (spec.quais?.length) s.quais = spec.quais;
   if (spec.pontons?.length) s.pontons = spec.pontons;
   if (spec.rest !== undefined) s.rest = spec.rest;

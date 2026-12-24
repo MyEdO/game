@@ -127,7 +127,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
       expect([compagnie(r, errants), oublis(r)], 'à la clôture qui atteint le délai, oubliée').toEqual([undefined, [fait]]);
       expect(vivants.map((m) => m.id), 'ses seuls membres vivants').toEqual(['e1']);
       expect(leFait(r, 'dissolution'), 'aucune dissolution').toEqual([]);
-      for (let n = 0; n < 60 && r.partie.etat().journal.some((e) => e.sorte === 'tour' && e.fait.genre === 'oubli'); n++) resoudreLeTour(r);
+      for (let n = 0; n < 300 && r.partie.etat().journal.some((e) => e.sorte === 'tour' && e.fait.genre === 'oubli'); n++) resoudreLeTour(r);
       expect(r.partie.etat().journal.some((e) => e.sorte === 'tour' && e.fait.genre === 'oubli'), 'le fait est sorti de la fenêtre du journal').toBe(false);
       relue = rouverteChangee(r, (data) => data, jeuDeLOubli(2));
       const [archive] = oublis(relue);

@@ -6,6 +6,7 @@ import { isWalkable, layerTiles } from '../../noyau/monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { pathTo } from '../../noyau/monde/path';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { poseLeMaximum, tomberLesDes } from '../cascade.testkit';
 import { applyEffects, runFlow } from '../../noyau/combatEffects';
 import { testAnnonce } from '../../noyau/dialogue';
 import { condCtx } from '../../noyau/bourseFlow';
@@ -232,6 +233,7 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
     expect(banc.getState().party[0].wounds.current, 'la bombe attend').toBeGreaterThan(before - 15);
     banc.getState().jetLancer('test');
     banc.getState().jetValider('test');
+    tomberLesDes(banc.getState, poseLeMaximum);
     expect(banc.getState().party[0].wounds.current).toBeLessThanOrEqual(before - 15);
   });
 });

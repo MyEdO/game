@@ -18,14 +18,14 @@ const choisi = () => document.querySelector('.carte-de-la-partie .lieux .choisi'
 
 afterEach(() => { document.body.innerHTML = ''; });
 
-/** La page de la colonie fondée, son onglet Carte ouvert, et la carte de sa partie. */
+/** La page de la colonie fondée, sa page Carte ouverte, et la carte de sa partie. */
 function ouvrirLaCarte() {
   document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
   const stockage = stockageEnMemoire();
   demarrer(document.querySelector<HTMLElement>('#jeu')!, stockage, 7);
   quitterLAccueil(document);
   presser('[data-colonie="fonder"]');
-  presser('.navigation-colonie [data-k="carte"]');
+  presser('.navigation-colonie [data-colonie="carte"]');
   const partie = reprendre(stockage)!;
   try {
     return { stockage, carte: partie.partie.etat().worldMap! };
@@ -48,7 +48,7 @@ function cadres(carte: WorldMap) {
   return { ville, plan: [...new Set([...auPlan, ...bouts])].sort(), monde: monde.sort(), sites: [...auPlan].filter((id) => id !== COLONIE) };
 }
 
-it('l’onglet Carte s’ouvre sur le plan de la région où se tient la compagnie, sa sortie rend le monde, le symbole de la région rouvre son plan', () => {
+it('la page Carte s’ouvre sur le plan de la région où se tient la compagnie, sa sortie rend le monde, le symbole de la région rouvre son plan', () => {
   const { stockage, carte } = ouvrirLaCarte();
   const { ville, plan, monde, sites } = cadres(carte);
   expect([lieux(), sortie()?.textContent], 'le plan de la région, et les lieux du monde qui le bordent').toEqual([plan, expect.stringContaining(ville.label)]);

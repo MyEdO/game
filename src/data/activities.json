@@ -6051,11 +6051,7 @@
         }
       ]
     },
-    "maison": "Le passage ne fixe ni Compétence ni Difficulté PROPRES à l'Activité : chaque Activité est un Round de Focalisation (`VDM 02 l.129-141`, `resolveFocus`, `engine/magic.ts`) cumulant du DR jusqu'au NI réduit de moitié (`VDM 02 l.777`, `openRitualFocus`, `noyau/interludeFlow.ts`) ; Difficulté Intermédiaire non fixée par le RAW, alignée sur `resolveFocus` en combat. Composants/Conditions/Sacrifices/Conséquences (`SpellData['ritual']`) sont en PROSE non structurée — non consommés/appliqués (#879 volet 1). Les 3 Rituels au NI FORMULE (`cn: null`) ne sont pas engageables ici (#879 volet 2).",
-    "blocked": {
-      "ticket": "#879",
-      "raison": "Le moteur de Round de Focalisation existe (`resolveFocus`, `ritualFocus`), mais rien ne l'expose au joueur : aucun sélecteur ne permet de choisir quel Rituel focaliser (les cibles d'Activité n'offrent un sort qu'à la Recherche universitaire), les effets du Rituel achevé (`SpellData['ritual']`, Composants/Conditions/Sacrifices/Conséquences) ne sont pas appliqués à l'achèvement, et la progression (`InterludeHeroState.ritual`) n'est pas persistée d'un interlude à l'autre."
-    }
+    "maison": "Valeurs maison (#6925) : l’Activité et les composants se dépensent au début du Rituel, avec son sacrifice ; à chaque tour, le lanceur choisit de focaliser, d’incanter ou de renoncer ; renoncer, manquer l’Incantation ou tomber hors d’état fait échouer le Rituel et joue ses conséquences ; la Focalisation se vide au début et à la fin du Rituel. Le site de Saturation magique que MJ et Joueur conviendraient n’est pas offert."
   },
   {
     "id": "ameliorer-un-familier",
@@ -6079,12 +6075,14 @@
       "reussite": {
         "kind": "effet",
         "effet": {
-          "type": "journal",
-          "desc": "Ton familier peut entreprendre une Activité de son propre chef ; il lui reste à la réaliser pour en avoir les bénéfices.",
-          "adapteDe": {
-            "book": "vents-de-la-magie",
-            "page": 34
-          }
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "activiteOfferte",
+              "auFamilier": true
+            }
+          ]
         }
       },
       "echec": {
@@ -6099,6 +6097,7 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
+    "maison": "« celui-ci doit encore la réaliser » (VDM 02 l.783) : le livre ne dit ni qui paie le tuteur du familier, ni où il prend les objets magiques à tester. Son créateur paie de sa bourse, et les objets sont ceux de son sac ; les PX sont ceux du familier. L’offre s’accomplit « immédiatement » (VDM 02 l.785), où que soit le groupe, hors d’Altdorf compris. Valeurs d’adaptation du ticket MyEdO/game#7465.",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -6112,10 +6111,6 @@
           "sum": "87e83f5b19877cfe"
         }
       ]
-    },
-    "blocked": {
-      "ticket": "#731",
-      "raison": "Aucun familier n'existe en donnée ni en entité de jeu : l'Activité octroyée au familier n'a aucun porteur, et le budget d'Activités ne connaît que les héros du groupe."
     },
     "stake": [
       {
