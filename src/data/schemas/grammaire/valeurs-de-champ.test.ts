@@ -345,10 +345,10 @@ const NOMMES = [
   'toujours|competenceAvancee',
   // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 14 l.189, l.200).
   'tous',
-  'toutes|longues|flancs|devant',
   'tous|un',
   'tous|unSuffit|pourSoi|compter',
   'intermedeOuTrahison|prochainRegain',
+  'toutes|longues|flancs|devant',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
