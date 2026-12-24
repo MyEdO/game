@@ -248,7 +248,7 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // dispatché par `noyau/triggeredEffects` (pas ici).
 import { reecrireFlow, type ActorView, type TriggeredEffect } from './flowCore';
 import { dosageDe, effectiveSize, possessionASaTaille, type SizeCategory } from './size';
-import type { FlowTestNode } from './flowCore';
+import type { Flow, FlowTestNode } from './flowCore';
 import {
   type ActiveEffect,
   effectRef,
@@ -1287,6 +1287,17 @@ function dureePortee(o: OpDuree & { op: string }, ctx: OpsCtx, sujets: SujetsDeF
   const duree = durationFromOp(o, ctx, sujets);
   return garanti(duree.scale === 'permanent' ? undefined : duree, o.op, 'durée de l’op ou de sa source');
 }
+
+/** Ce que l'effet garde du lancement qui le pose, dont la dissipation et `duMemeLancement` le reconnaissent. */
+const traceDuLancement = (ctx: OpsCtx): Pick<ActiveEffect, 'spell' | 'sourceSpellId' | 'lancement'> => ({
+  ...(ctx.sourceSpell ? { spell: ctx.sourceSpell } : {}), ...(ctx.sourceSpellId ? { sourceSpellId: ctx.sourceSpellId } : {}), ...(ctx.lancement ? { lancement: ctx.lancement } : {}),
+});
+
+/** `e` est-il l'œuvre du lancement de `ctx` ? Une option de Surincantation s'y ajoute. LDB 47 l.17 */
+const duMemeLancement = (e: ActiveEffect, ctx: OpsCtx): boolean => e.lancement === ctx.lancement && e.sourceSpellId === ctx.sourceSpellId;
+
+/** La chute de `metres` que joue la fin de l'effet qui soulève. VDM 04 l.306 */
+export const chuteDe = (metres: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres } }] } });
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`) ou Flow à jouer pour s'en remettre (`rachat`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
@@ -2740,16 +2751,23 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'soulever': {
-        const duree = durationFromCtx(ctx);
-        const memeLancer = (e: ActiveEffect): boolean => e.souleveDe !== undefined && e.lancement === ctx.lancement && e.sourceSpellId === ctx.sourceSpellId;
-        const deja = (target.activeEffects ?? []).find(memeLancer);
+        const deja = (target.activeEffects ?? []).find((e) => e.souleveDe !== undefined && duMemeLancement(e, ctx));
+        const duree = deja?.duration ?? durationFromCtx(ctx);
         const metres = (deja?.souleveDe ?? 0) + o.metres;
+        const suspendu = o.attireA !== undefined && ctx.caster ? { parId: ctx.caster.id, metres: o.attireA } : deja?.suspendu;
+        const tantQueEtat = o.tantQueEtat?.id ?? deja?.tantQueEtat;
         target.activeEffects = [...(target.activeEffects ?? []).filter((e) => e !== deja), {
-          label: nomDeSource(ctx), bonus: 0, duration: deja?.duration ?? duree, souleveDe: metres,
-          ...(ctx.sourceSpell ? { spell: ctx.sourceSpell } : {}), ...(ctx.sourceSpellId ? { sourceSpellId: ctx.sourceSpellId } : {}), ...(ctx.lancement ? { lancement: ctx.lancement } : {}),
-          flowAtExpiry: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres } }] } },
+          label: nomDeSource(ctx), bonus: 0, duration: duree, souleveDe: metres, ...traceDuLancement(ctx),
+          ...(suspendu ? { suspendu } : {}), ...(tantQueEtat ? { tantQueEtat } : {}), flowAtExpiry: chuteDe(metres),
         }];
         appliquer(o, duree);
+        break;
+      }
+      case 'changerDeCamp': {
+        const { kind, aiControlled } = target;
+        target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, campDOrigine: { kind, aiControlled }, ...traceDuLancement(ctx) }];
+        Object.assign(target, campOf(target) === 'hostile' ? { kind: 'heros', aiControlled: true } : { kind: 'ennemi', aiControlled: undefined });
+        appliquer(o);
         break;
       }
       case 'noHunger': {

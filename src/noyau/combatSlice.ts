@@ -366,7 +366,7 @@ import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCam
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
-import { autresDuLien, capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
+import { autresDuLien, capDuGroupe, acteursEnJeu, actorIn, corpsEntraines, inBattleId, porteurParId } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { etapesQuiAttendent, refusDeDepenserLaDetermination } from './determinationDuJet';
@@ -1317,7 +1317,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const path = movement.path;
       const fromPos = { ...active.pos! };
       if (isActionLocked(active, get().catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 13 l.193
-      const corps = corpsDuCouple(battle, active);
+      const corps = corpsEntraines(battle, active);
       placerLeCouple(battle, scene, active, dest, get().catalogue);
       displaceSmaller(get, set, geom); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
       for (const c of corps) get().orienterSelonLeChemin(c.id, path);

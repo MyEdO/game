@@ -1569,6 +1569,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   // INCONDITIONNELLE — un `log?.push(...sync())` l'aurait court-circuitée chez tout appelant sans journal.
   const portes = syncDerivedConditions(c, cat);
   recueil.push(...rendus, ...portes);
+  for (const { campDOrigine } of removed) if (campDOrigine) Object.assign(c, campDOrigine); // VDM 11 l.267
   for (const e of removed) if (e.etatMisDeCote) recueil.push(...reposerLEtatMisDeCote(c, e.etatMisDeCote, cat));
   reconcilierLesBlessures(c, recueil, cat);
   recueil.push(...solderLesCritiques(c, cat));
@@ -1888,7 +1889,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
     if (c.perteDePBDansLaRencontre === false) c.perteDePBDansLaRencontre = true;
   }
   if (!avant && isOutOfAction(c, cat)) c.misHorsDeCombatPar = auteur;
-  if (pb != null && pb > 0 && c.wounds.current <= 0) c.reduitAZero = source ? { source } : {};
+  if (pb != null && pb > 0 && c.wounds.current <= 0) c.reduitAZero = source ? { source: structuredClone(source) } : {};
   return issue;
 }
 

@@ -254,7 +254,7 @@ import {
   refusDEsquiveDeDesengagement,
 } from './combat/desengagement';
 import { adversairesEngages, bouclierDuBinomeEnJeu, effectifAuContactParmi, surnombreDeLAttaque } from './combat/surnombre';
-import { ancreDeLaScene, auContact, corpsDe, distanceAuSol, distanceDeCombat, distanceDeContact } from './monde/footprint';
+import { ancreDeLaScene, auContact, corpsDe, distanceAuSol, distanceDeCombat, distanceDeContact, footprintN, footprintsOverlap } from './monde/footprint';
 import {
   isUnbreakable,
   hasQuality,
@@ -559,6 +559,7 @@ import {
   acteursEnJeu,
   betesSuivies,
   corpsDuCouple,
+  corpsEntraines,
 } from './monde/combatants';
 import { ecrireLeCorpsDeLaBete, estLieeAuMaitre, partageLaVie } from '../engine/possession';
 import { detruireLaPossession } from './possessionsFlow';
@@ -1063,6 +1064,7 @@ import {
   sujetDeLOpposition,
   frozenOpposedBatchStep,
   simpleBatchTestStep,
+  acheverLesEffetsSansEtat,
   jouerLesFinsDEffet,
 } from './combat/triggeredTest';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './combat/sentinelle';
@@ -7309,6 +7311,9 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     && (!s.battle || !target.pos || isOutOfAction(target, cat) || campOf(target) === 'neutre' || !effectivelyHostile(caster, target))) {
     return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
   }
+  if (spell.unSeulParCible && sortsActifs([target], [], cat).some((a) => a.spellId === spell.id && a.casterId === caster.id)) {
+    return { reason: 'cible-invalide', refus: { motif: 'sortDejaActif', sort: { id: spell.id } } };
+  }
   if (!viseSaBete(s, caster, spell, target)) return { reason: 'cible-invalide', refus: { motif: 'cibleHorsDesBetes', sort: { id: spell.id } } };
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
   const range = spell.breathAttack
@@ -9903,6 +9908,12 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
         for (const id of porteursDuDeplacement(battle, cible)) bus.emit(EVT.ANIM_MOVE, { id, path: [{ ...r.dest }] });
         applyZoneCrossings(get, set, cible, trajetSubi(scene, depart, r.dest)); // une poussée TRAVERSE (Mur de feu, L11)
       }
+      if (r.heurte === 'occupant' && op.impact?.attaque) {
+        const enFace = { ...corps.pos, x: corps.pos.x + sens.gx, y: corps.pos.y + sens.gy };
+        const heurtee = battle.combatants.find((x) => x.id !== cible.id && x.id !== corps.id && !!x.pos && !isOutOfAction(x, get().catalogue)
+          && footprintsOverlap(enFace, footprintN(corps, get().catalogue), x.pos, footprintN(x, get().catalogue)));
+        if (heurtee) jouerFlowEntier(doAttack(get, set, cible, heurtee));
+      }
       return { parcourus: bouge ? r.pushed * sceneMetresPerTile(scene) : 0, heurte: r.heurte };
     },
   };
@@ -10628,6 +10639,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines(navires, 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
   }
+  acheverLesEffetsSansEtat(get, set);
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
   constaterLesMisesHorsDeCombat(get, set);
   if (get().pendingFateSave) return true;
@@ -11513,9 +11525,10 @@ function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, { spellId, suppor
   get().jetValider('incantation');
 }
 
-/** Les porteurs d'un déplacement, dont l'hôte peut attendre la marche : l'acteur, et sa monture qui le porte. */
+/** Les porteurs d'un déplacement, dont l'hôte peut attendre la marche : l'acteur, et ceux qui l'accompagnent
+ *  (`corpsEntraines`). */
 function porteursDuDeplacement(battle: Pick<BattleState, 'combatants'>, acteur: Combatant): readonly string[] {
-  return corpsDuCouple(battle, acteur).map((c) => c.id);
+  return corpsEntraines(battle, acteur).map((c) => c.id);
 }
 
 /** Émet les effets de l’approche, à l'`allure` de l'action qui la résout, et désigne les porteurs dont l’hôte peut
@@ -12180,7 +12193,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
   if (arret && stop && (stop.x !== from.x || stop.y !== from.y)) {
     const sub = arret.chemin;
     cost = arret.cout;
-    const corps = corpsDuCouple(battle, c);
+    const corps = corpsEntraines(battle, c);
     placerLeCouple(battle, scene, c, stop, get().catalogue);
     noteApproachMove(c, from); // LDB 21 l.27
     displaceSmaller(get, set, geom);

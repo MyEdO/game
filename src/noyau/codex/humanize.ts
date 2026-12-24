@@ -922,7 +922,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'desarconner': return t('codex.op.desarconner');
     case 'deathWard': return t('codex.op.mortSuspendue');
     case 'critiqueFatal': return t('codex.op.critiqueFatal');
-    case 'soulever': return t('codex.op.soulever', { m: o.metres });
+    case 'soulever': return t('codex.op.soulever', { m: o.metres })
+      + (o.attireA === undefined ? '' : t('codex.op.soulever.lanceur', { m: o.attireA }))
+      + (o.tantQueEtat ? t('codex.op.soulever.etat', { etat: refLabel('etats', o.tantQueEtat, undefined, cat) }) : '');
+    case 'changerDeCamp': return t('codex.op.changerDeCamp');
     case 'conditionWard': return t('codex.op.protectionContreLEtat', { etats: o.etats.map((id) => refLabel('etats', { id }, undefined, cat)).join(', ') });
     case 'payerEnObjets': return t('codex.op.depenseDObjet', { n: o.count, objet: refLabel('trappings', o.objet, undefined, cat) });
     case 'apporterDuFret': return t('codex.op.cargaisonAuLieu', { enc: humanizeFormula(o.enc, cat), cargo: refLabel('cargoes', o.cargo, undefined, cat) });
@@ -981,7 +984,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const collision = impact
         ? t(`codex.op.poussee.${impact.personnages ? 'collision' : 'obstacle'}${impact.degats === 'distance' ? '.distance' : ''}` as const, {
           degats: impact.degats === 'distance' ? '' : humanizeFormula(impact.degats, cat),
-        })
+        }) + (impact.attaque ? t('codex.op.poussee.attaque') : '')
         : '';
       return t('codex.op.poussee', {
         distance: deFormule(o.meters, cat), parDR: metresParDR(o.perSL, cat), collision,

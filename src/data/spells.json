@@ -23151,48 +23151,34 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "condition",
-                "id": {
-                  "id": "empetre"
-                },
-                "value": 2,
-                "escapeStrength": {
-                  "charOf": "force-mentale"
-                },
-                "durationRounds": {
-                  "bonusOf": "force-mentale"
-                }
-              },
-              {
-                "op": "soulever",
-                "metres": 2
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empetre"
+            },
+            "value": 2,
+            "escapeStrength": {
+              "charOf": "force-mentale"
+            },
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            }
+          },
+          {
+            "op": "soulever",
+            "metres": 2,
+            "tantQueEtat": {
+              "id": "empetre"
+            },
+            "attireA": 5
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Collet d'Abulla : Au prochain round, la cible est attirée vers vous et reste suspendue à environ 5 mètres au-dessus de vous et à 2 mètres de votre tête. Jusqu'à ce que le Sort s'achève, la cible se déplace avec vous."
-              }
-            ]
-          }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -28112,19 +28098,6 @@
               }
             ]
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Malédiction du Destin : Vous ne pouvez placer qu'une seule malédiction par cible et celle-ci doit être dans votre Ligne de Vue."
-              }
-            ]
-          }
         }
       ]
     },
@@ -28132,6 +28105,7 @@
       "book": "vents-de-la-magie",
       "page": 100
     },
+    "unSeulParCible": true,
     "domainId": {
       "id": "cieux"
     },
@@ -34767,7 +34741,8 @@
                                               "meters": 8,
                                               "direction": "auHasard",
                                               "impact": {
-                                                "degats": "distance"
+                                                "degats": "distance",
+                                                "attaque": true
                                               }
                                             },
                                             {
@@ -34872,6 +34847,58 @@
                         }
                       },
                       {
+                        "op": "rollTable",
+                        "die": {
+                          "n": 1,
+                          "sides": 10
+                        },
+                        "entries": [
+                          {
+                            "min": 1,
+                            "max": 5,
+                            "ops": [
+                              {
+                                "op": "effetDurable",
+                                "effet": "bete-en-fuite",
+                                "passive": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "brise"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "min": 6,
+                            "max": 10,
+                            "ops": [
+                              {
+                                "op": "auCavalier",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "desarconner"
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "op": "changerDeCamp"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
                         "op": "narrative",
                         "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
                       }
@@ -34923,6 +34950,58 @@
                   }
                 },
                 {
+                  "op": "rollTable",
+                  "die": {
+                    "n": 1,
+                    "sides": 10
+                  },
+                  "entries": [
+                    {
+                      "min": 1,
+                      "max": 5,
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "bete-en-fuite",
+                          "passive": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "brise"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "min": 6,
+                      "max": 10,
+                      "ops": [
+                        {
+                          "op": "auCavalier",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "desarconner"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "op": "changerDeCamp"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   "op": "narrative",
                   "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
                 }
@@ -34940,7 +35019,7 @@
       "id": "bete"
     },
     "family": "arcane",
-    "maison": "Paniquée et Amicale : la cible parcourt la Marche d’un humain, 8 mètres (Mouvement 4), et n’agit pas ce Round. Un cavalier jeté de sa monture tombe de 2 mètres. Valeurs maison révisables (#7548)."
+    "maison": "Paniquée et Amicale : la cible parcourt la Marche d’un humain, 8 mètres (Mouvement 4), et n’agit pas ce Round. Un cavalier jeté de sa monture tombe de 2 mètres. L’animal fuit ou se retourne contre les siens, à chances égales (1-5, 6-10 au d10), jusqu’à la dissipation du Sort ; retourné, il jette bas son cavalier. Valeurs maison révisables (#7548)."
   },
   {
     "id": "capuche-vengeresse",

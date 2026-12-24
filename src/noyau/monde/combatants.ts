@@ -178,6 +178,17 @@ export function corpsDuCouple(battle: Pick<BattleState, 'combatants'> | null, c:
   return partenaire ? [c, partenaire] : [c];
 }
 
+/** Est-il tenu au-dessus d'un autre (`ActiveEffect.suspendu`), qu'il suit ? VDM 04 l.306 */
+export const estSuspendu = (c: Combatant, parId?: string): boolean =>
+  !!c.activeEffects?.some(({ suspendu }) => suspendu?.attire && (parId === undefined || suspendu.parId === parId));
+
+/** Les corps que `c` emmène où il va, `c` en tête : son couple (`corpsDuCouple`) et ceux que l'un d'eux tient au-dessus de lui
+ *  (`estSuspendu`). LDB 14 l.179 ; VDM 04 l.306 */
+export function corpsEntraines(battle: Pick<BattleState, 'combatants'> | null, c: Combatant): Combatant[] {
+  const couple = corpsDuCouple(battle, c);
+  return [...couple, ...(battle?.combatants ?? []).filter((x) => !couple.includes(x) && couple.some((k) => estSuspendu(x, k.id)))];
+}
+
 /** Chaque combattant une fois par id : ceux de la bataille d'abord, tels qu'`acteursEnJeu` les rend, puis les porteurs de
  *  `hors` hors de la bataille. */
 export function avecLaBataille(s: Parameters<typeof acteursEnJeu>[0], hors: readonly Combatant[]): Combatant[] {

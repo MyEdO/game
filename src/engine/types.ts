@@ -892,6 +892,13 @@ export interface ActiveEffect {
   critiqueFatal?: boolean;
   /** Les mètres dont le porteur est tenu au-dessus du sol (op `soulever`). VDM 04 l.306 */
   souleveDe?: number;
+  /** Le porteur est attiré au début du Round suivant (`attirerLesSuspendus`), puis tenu à `metres` au-dessus du combattant `parId`, qu'il suit
+   *  (`corpsEntraines`). VDM 04 l.306 */
+  suspendu?: { parId: string; metres: number; attire?: true };
+  /** L'effet s'achève quand son porteur n'a plus cet État (`acheverLesEffetsSansEtat`). VDM 04 l.306 */
+  tantQueEtat?: string;
+  /** Le camp que le porteur retrouve à la fin de l'effet (op `changerDeCamp`). VDM 11 l.267 */
+  campDOrigine?: Pick<Combatant, 'kind' | 'aiControlled'>;
   /** Arme INVOQUÉE temporaire (op `grantWeapon` — Arme aethyrique, Faux de Shyish, Épée ardente) :
    *  l'objet `conjured` est posé dans un SET d'armes DÉDIÉ (réutilise le système de loadouts) rendu
    *  actif. À l'expiration, `dropExpiredGrantedWeapons` retire l'objet ET le set, et réactive le set

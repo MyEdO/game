@@ -565,4 +565,3 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx, avant: 
   const decl = (DES_DUNE_OP as Partial<Record<GameOp['op'], (op: GameOp, t: Combatant, c: OpsCtx, a: readonly GameOp[]) => DeDeclare[]>>)[o.op];
   return decl ? decl(o, target, ctx, avant) : [];
 }
-

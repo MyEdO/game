@@ -11,11 +11,12 @@ import { Scene, sansLesEntites } from './monde/scene';
 import { Pt, footFits, pointDeCase, pushAway, sensDepuis } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { footprintN, footprintTiles, footprintsOverlap, rayonDuCorps } from './monde/footprint';
-import { actorIn, corpsDuCouple } from './monde/combatants';
+import { actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBattleId } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
+import { chuteDe } from '../engine/ops';
 import {
   crossZones,
   ctxDuPoseur,
@@ -55,12 +56,12 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   return pushed ? { pos: dest, moved: pushed } : null;
 }
 
-/** Pose `target` et l'autre corps de son couple (`placerLeCouple`) à la case de son recul (`reculPerturbant`), repoussés
+/** Pose `target` et les corps qu'il emmène (`placerLeCouple`) à la case de son recul (`reculPerturbant`), repoussés
  *  de leur case à celle-ci. */
 export function poserLeRecul(battle: BattleState, scene: Scene, target: Combatant, pos: Pt): void {
   const depart = { ...target.pos! };
   placerLeCouple(battle, scene, target, pos);
-  for (const c of corpsDuCouple(battle, target)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [depart, { ...target.pos! }], allure: 'repousse' });
+  for (const c of corpsEntraines(battle, target)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [depart, { ...target.pos! }], allure: 'repousse' });
 }
 
 const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
@@ -78,7 +79,7 @@ export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean
   if (!battle || !scene || !mover.pos || footprintN(mover) <= 1) return false;
   let moved = false;
   for (const c of battle.combatants) {
-    if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
+    if (c.id === mover.id || c.mountId || estSuspendu(c) || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
     if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
     if (!seChevauchent(scene, mover, c, get().catalogue)) continue; // pas sous l'empreinte du mover
     const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
@@ -102,6 +103,29 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
     !footprintsOverlap(mover.pos!, footprintN(mover, cat), { x, y }, cote) // garder hors empreinte du mover
     && footFits(scene, x, y, cz, cote, blocked, cat));
   return p && pointDeCase(p.x, p.y, cz); // même étage que `c`
+}
+
+/** Attire au-dessus de lui (`ActiveEffect.suspendu`) chaque combattant que l'un de `battle` retient depuis le Round précédent.
+ *  VDM 04 l.306 */
+export function attirerLesSuspendus(battle: BattleState, scene: Scene | null, cat: Catalogue): void {
+  for (const c of battle.combatants) {
+    c.activeEffects = c.activeEffects?.map((e) => {
+      const { suspendu } = e;
+      const porteur = suspendu && !suspendu.attire ? inBattleId(battle, suspendu.parId) : undefined;
+      if (!suspendu || !porteur?.pos || !c.pos) return e;
+      const depart = { ...c.pos };
+      placerLeCouple(battle, scene, c, porteur.pos, cat);
+      bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [depart, { ...c.pos }], allure: 'repousse' });
+      return { ...e, suspendu: { ...suspendu, attire: true as const }, souleveDe: suspendu.metres, flowAtExpiry: chuteDe(suspendu.metres) };
+    });
+  }
+}
+
+/** Pose `c`, que `porteur` ne tient plus au-dessus de lui, à la case libre la plus proche. VDM 04 l.306 */
+export function reposerLeSuspendu(battle: BattleState, scene: Scene, c: Combatant, porteur: Combatant, cat: Catalogue): void {
+  if (!c.pos || !porteur.pos) return;
+  const libre = nearestFreeOutside(scene, battle, c, porteur, cat);
+  if (libre) placerLeCouple(battle, scene, c, libre, cat);
 }
 
 /** L'ancre (coin NO) la plus proche de `corps` d'où son empreinte entière tient (`footFits`, sous `moveEnv`) en couvrant

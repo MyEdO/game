@@ -24,7 +24,7 @@ import {
 } from './footprint';
 import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-import { inBattleId } from './combatants';
+import { estSuspendu, inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
@@ -84,8 +84,8 @@ const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): bo
 const traverseSansArret = (mover: Combatant, cat: Catalogue) => (c: Combatant): boolean =>
   footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && sizeGap(c.size, mover.size, cat) < 0;
 
-/** Le combattant a-t-il un corps posé et debout, que la scène ne porte pas (`porteParLaScene`) ? */
-const tientSaPlace = (c: Combatant): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !isOutOfAction(c) && !!c.pos && !porteParLaScene(c);
+/** Le combattant a-t-il un corps posé et debout, que ni la scène (`porteParLaScene`) ni un autre (`estSuspendu`) ne porte ? */
+const tientSaPlace = (c: Combatant): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !isOutOfAction(c) && !!c.pos && !porteParLaScene(c) && !estSuspendu(c);
 
 /** Les corps des combattants que `retenu` garde (`tientSaPlace`), sur une scène au déplacement libre. */
 export const corpsEnPlace = (scene: Scene, combatants: readonly Combatant[], retenu: (c: Combatant) => boolean, cat: Catalogue): CorpsEnPlace[] =>

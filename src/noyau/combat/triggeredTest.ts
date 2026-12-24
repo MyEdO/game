@@ -36,7 +36,7 @@ import {
   hydrateTR,
 } from '../../engine/tests';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
-import { combatTestPenalty, cransPassifs, type FaitsDeLaPose } from '../../engine/conditions';
+import { combatTestPenalty, cransPassifs, removeActiveEffects, stacks, type FaitsDeLaPose } from '../../engine/conditions';
 import {
   cleDuTeste,
   testValue,
@@ -56,7 +56,7 @@ import {
   type ContexteDOps,
   type OpsCtx,
 } from '../../engine/ops';
-import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
+import { entreeDeFait, nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -116,6 +116,7 @@ import {
   groupeDe,
 } from '../combatEffects';
 import { journaliser } from '../combatLog';
+import { reposerLeSuspendu } from '../combatPlacement';
 import { refuserGeste } from '../refusVisible';
 import { ancreDeLaCascade, pushStep, resoudreOppositionDeCascade, stepOpposedFreeze } from '../cascade';
 import type { Jeu } from '../etat';
@@ -149,7 +150,7 @@ import {
   ouvrirLeDeDuCiblage,
 } from '../triggeredEffects';
 import { emitCombatEvent } from '../combatEvents';
-import { inBattleId, actorIn, coqueParId, rencontreEngagee, porteurParId } from '../monde/combatants';
+import { acteursEnJeu, inBattleId, actorIn, coqueParId, rencontreEngagee, porteurParId } from '../monde/combatants';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { nomDIndividu } from '../monde/sceneNpc';
 import { tenuParUnHumain } from '../sieges';
@@ -614,11 +615,27 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
 export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): EntreeDuJournal[] {
   const fins = echus.flatMap((e) => (e.flowAtExpiry ? [{ e, flow: e.flowAtExpiry }] : []));
   if (!fins.length) return [];
+  const { battle, scene, catalogue } = get();
   for (const { e, flow } of fins) {
+    const porteur = e.suspendu?.attire && battle ? inBattleId(battle, e.suspendu.parId) : undefined;
+    if (battle && scene && porteur) reposerLeSuspendu(battle, scene, c, porteur, catalogue);
     const opsCtx: ContexteDOps = { label: e.label, origineDuCoup: e.origineDuCoup, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
     runCombatFlow({ get, set, target: c, caster: c, label: e.label, opsCtx }, flow);
   }
   return drainPendingLog(get, set).map((e) => e.entree);
+}
+
+/** Achève chaque effet dont le porteur a perdu l'État qui le tenait (`ActiveEffect.tantQueEtat`), et joue sa fin
+ *  (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 04 l.306 */
+export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
+  if (get().net.mode === 'invite') return;
+  for (const c of acteursEnJeu(get())) {
+    const entrees: Applique = [];
+    const echus = removeActiveEffects(c, (e) => e.tantQueEtat !== undefined && !stacks(c, e.tantQueEtat), entrees, get().catalogue);
+    if (!echus.length) continue;
+    journaliser(get, set, [...entrees, ...jouerLesFinsDEffet(get, set, c, echus)], 'sort', { actorId: c.id });
+    set(touchActors(get()));
+  }
 }
 
 /** Rejoue la CONTINUATION `after` d'un `test` (le reste du `sequence`) sur `c` EN COMBAT (peut ré-appender

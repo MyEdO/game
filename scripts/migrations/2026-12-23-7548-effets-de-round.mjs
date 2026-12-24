@@ -86,11 +86,11 @@ const APRES = {
   'bete-indomptee': (s) => ({ effects: tirerAChaqueRound(s.effects) }),
 };
 
-/** La table du comportement, tirée au lancer, l'est à chaque début de Round jusqu'à dissipation ; la Peur vaut son Round. */
+/** La table du comportement, dont chaque rangée prend sur le Round (`loseTurn`), tirée au lancer, l'est à chaque début de Round jusqu'à dissipation ; la Peur vaut son Round. */
 function tirerAChaqueRound(noeud) {
   if (Array.isArray(noeud)) return noeud.map(tirerAChaqueRound);
   if (noeud === null || typeof noeud !== 'object' || noeud.op === 'effetsDeclenches') return noeud;
-  if (noeud.op === 'rollTable') {
+  if (noeud.op === 'rollTable' && noeud.entries.some((r) => r.ops.some((o) => o.op === 'loseTurn'))) {
     const entries = noeud.entries.map((r) => ({ ...r, ops: r.ops.map((o) => (o.op === 'grantTrait' ? { ...o, durationRounds: 1 } : o)) }));
     return { op: 'effetsDeclenches', jusquADissipation: true, effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops('target', { ...noeud, entries }) }] };
   }

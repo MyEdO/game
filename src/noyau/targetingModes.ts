@@ -51,7 +51,7 @@ import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polari
 import { campOf, type Relation } from '../engine/relations';
 import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { pilotedByHuman } from './netOwnership';
-import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
+import { acteursEnJeu, actorIn, corpsEntraines, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -702,7 +702,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     const chargeFrom = { ...active.pos! };
     placerLeCouple(battle, get().scene, active, plan.dest, cat);
     displaceSmaller(get, set, geom); // charge d'un grand : idem dégage les plus petits (85 l.373-374)
-    for (const c of corpsDuCouple(battle, active)) get().orienterSelonLeChemin(c.id, approachPath);
+    for (const c of corpsEntraines(battle, active)) get().orienterSelonLeChemin(c.id, approachPath);
     apresDeplacement = emettreLApproche(battle, active, approachPath, 'charge');
     applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
     journaliserLEscalade(get, active, approachPath);
@@ -723,7 +723,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       const moveFrom = { ...active.pos! };
       placerLeCouple(b, get().scene, active, plan.dest, cat);
       displaceSmaller(get, set, geom);
-      for (const c of corpsDuCouple(b, active)) get().orienterSelonLeChemin(c.id, approachPath);
+      for (const c of corpsEntraines(b, active)) get().orienterSelonLeChemin(c.id, approachPath);
       apresDeplacement = emettreLApproche(b, active, approachPath);
       applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11)
       journaliserLEscalade(get, active, approachPath);
@@ -797,7 +797,7 @@ function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): voi
   placerLeCouple(battle, scene, teleporte, pt, cat);
   displaceSmaller(get, set, mountOf(battle, teleporte) ?? teleporte); // LDB 85 l.373-374
   get().orienterSelonLeChemin(teleporte.id, [from, pt]);
-  for (const c of corpsDuCouple(battle, teleporte)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [{ ...pt }] });
+  for (const c of corpsEntraines(battle, teleporte)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [{ ...pt }] });
   const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) }, cat);
   set({ battle: { ...garanti(get().battle, teleporte.id, 'combat du téléporté'), ...suite, preview: null } });
   bus.emit(EVT.SCENE_DIRTY);

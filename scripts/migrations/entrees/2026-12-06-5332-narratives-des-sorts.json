@@ -8701,48 +8701,34 @@
     "avant": "8eff85d8a250364d",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "empetre"
-                  },
-                  "value": 2,
-                  "escapeStrength": {
-                    "charOf": "force-mentale"
-                  },
-                  "durationRounds": {
-                    "bonusOf": "force-mentale"
-                  }
-                },
-                {
-                  "op": "soulever",
-                  "metres": 2
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "empetre"
+              },
+              "value": 2,
+              "escapeStrength": {
+                "charOf": "force-mentale"
+              },
+              "durationRounds": {
+                "bonusOf": "force-mentale"
+              }
+            },
+            {
+              "op": "soulever",
+              "metres": 2,
+              "tantQueEtat": {
+                "id": "empetre"
+              },
+              "attireA": 5
             }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Collet d'Abulla : Au prochain round, la cible est attirée vers vous et reste suspendue à environ 5 mètres au-dessus de vous et à 2 mètres de votre tête. Jusqu'à ce que le Sort s'achève, la cible se déplace avec vous."
-                }
-              ]
-            }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -11294,19 +11280,6 @@
                 {
                   "id": "non",
                   "label": "Non"
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Malédiction du Destin : Vous ne pouvez placer qu'une seule malédiction par cible et celle-ci doit être dans votre Ligne de Vue."
                 }
               ]
             }
@@ -14716,7 +14689,8 @@
                                                 "meters": 8,
                                                 "direction": "auHasard",
                                                 "impact": {
-                                                  "degats": "distance"
+                                                  "degats": "distance",
+                                                  "attaque": true
                                                 }
                                               },
                                               {
@@ -14821,6 +14795,58 @@
                           }
                         },
                         {
+                          "op": "rollTable",
+                          "die": {
+                            "n": 1,
+                            "sides": 10
+                          },
+                          "entries": [
+                            {
+                              "min": 1,
+                              "max": 5,
+                              "ops": [
+                                {
+                                  "op": "effetDurable",
+                                  "effet": "bete-en-fuite",
+                                  "passive": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "brise"
+                                      },
+                                      "value": 1
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "min": 6,
+                              "max": 10,
+                              "ops": [
+                                {
+                                  "op": "auCavalier",
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "desarconner"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "op": "changerDeCamp"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
                           "op": "narrative",
                           "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
                         }
@@ -14872,6 +14898,58 @@
                     }
                   },
                   {
+                    "op": "rollTable",
+                    "die": {
+                      "n": 1,
+                      "sides": 10
+                    },
+                    "entries": [
+                      {
+                        "min": 1,
+                        "max": 5,
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "bete-en-fuite",
+                            "passive": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "brise"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "min": 6,
+                        "max": 10,
+                        "ops": [
+                          {
+                            "op": "auCavalier",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "desarconner"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "op": "changerDeCamp"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
                     "op": "narrative",
                     "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
                   }
@@ -14880,8 +14958,7 @@
             }
           }
         ]
-      },
-      "desc": "Vous forcez un animal domestique à devenir féroce et entêté. Le MJ décide si l'animal s'enfuit dans la nature ou bien s'il se retourne contre son ancien propriétaire. La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer. Un cavalier doit réussir un Test de **Chevaucher Difficile (−20)** pour éviter d'être jeté de sa monture.\n\nSi vous obtenez +4 DR ou plus lors de votre Test d'Incantation, vous pouvez à la place soumettre un humain à une transformation répugnante. La cible peut y résister en réussissant un Test de **Force Mentale Complexe (−10)**. Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler. Les actions de la cible sont déterminées en lançant 1d10 à chaque Round :\n\n| Résultat | |\n|---|---|\n| 1–3 | Distraite : La cible gratte sa fourrure, se cure le nez ou défèque. |\n| 4–6 | Paniquée : La cible se déplace dans une direction aléatoire et sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent. |\n| 7–9 | Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche. |\n| 10 | Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête). |\n\nPour les deux usages de la *Bête indomptée*, la cible subit les effets de cette malédiction jusqu'à ce qu'elle soit dissipée."
+      }
     }
   },
   {

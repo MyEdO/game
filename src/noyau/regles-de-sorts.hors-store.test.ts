@@ -6,22 +6,27 @@
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { stacks } from '../engine/conditions';
+import { retirerLEtat, stacks } from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
 import { makeRNG } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { mainsNuesSiDesarme } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
 import { fearSourceFor } from '../engine/psychology';
+import { campOf } from '../engine/relations';
 import { skillBaseValue } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
+import { catalogueDuJeu5e } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { applyCriticalToTarget, castCommitZone, crochetDePoussee, crochetDuCavalier, resolveCritSeverity } from './combatFlow';
+import { applyCriticalToTarget, castCommitZone, checkBattleOver, crochetDePoussee, crochetDuCavalier, defenseEnCours, resolveCritSeverity } from './combatFlow';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { runCombatHooks } from './combatHooks';
+import { cliquerSurLeCombattant } from './combatOrParty';
 import { barrierTilesFor, zoneCovers } from './monde/zones';
+import { placerLeCouple } from './monde/spawn';
 import { structureIsDown, type Scene } from './monde/scene';
 import { auCombat, CAT, incanter, prendre, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 
@@ -33,6 +38,8 @@ const poser = ({ banc }: Combat, x: number) => castCommitZone(banc.getState, ban
 const jeterTout = ({ banc }: Combat, de: number) => {
   for (let n = 0; banc.getState().pendingCascade && n < 20; n++) avanceEtapeCascade(banc.getState, () => de);
 };
+/** `scene`, sa colonne `x` murée. */
+const avecMur = (scene: Scene, x: number): Scene => ({ ...scene, walls: Array.from({ length: 8 }, (_, y) => ({ x, y, side: 'E' as const })) });
 const IMMUNISE_AU_FEU = { traits: [{ id: 'immunite', arg: 'magie-flamboyante' }] } as unknown as Partial<Combatant>;
 
 describe('Tempête de flammes', () => {
@@ -126,6 +133,26 @@ describe('Malédiction du Destin', () => {
     applyCriticalToTarget(combat.qui('c'), 'corps', 0, [], combat.banc.setState, { get: combat.banc.getState });
     expect(marquee()).toBe(false);
   });
+  it.each([['4e', CAT], ['5e', catalogueDuJeu5e()]] as const)('au cœur %s, une seule par cible, et la cible est en Ligne de Vue', (_coeur, catalogue) => {
+    const ouvrir = (scene = (s: Scene) => s) => {
+      const combat = auCombat({ id: 'c', x: 5 });
+      combat.banc.recomposer(catalogue);
+      combat.banc.setState({ scene: scene(combat.banc.getState().scene!) });
+      return combat;
+    };
+    /** Le Sort s'ouvre-t-il sur la cible ? */
+    const viser = ({ banc: { getState } }: Combat) => {
+      getState().incanterLeSort('l', 'malediction-du-destin');
+      if (getState().battle!.selectedSpellId) cliquerSurLeCombattant(getState, 'c', { confirm: true });
+      return !!getState().pendingCast;
+    };
+    const combat = ouvrir();
+    incanter(combat, 'malediction-du-destin', 'c');
+    valider(combat.banc);
+    combat.banc.setState({ battle: { ...combat.banc.getState().battle!, acted: false } });
+    const portees = () => combat.qui('c').activeEffects!.filter((e) => e.sourceSpellId === 'malediction-du-destin').length;
+    expect([portees(), viser(combat), viser(ouvrir()), viser(ouvrir((s) => avecMur(s, 4)))]).toEqual([1, false, true, false]);
+  });
 });
 
 describe('Collet d’Abulla', () => {
@@ -144,6 +171,24 @@ describe('Collet d’Abulla', () => {
     for (const { porteur, echus } of dissipateSpell([combat.qui('c')], 'collet-d-abulla', 'l', [], CAT)) jouerLesFinsDEffet(combat.banc.getState, combat.banc.setState, porteur, echus);
     jeterTout(combat, 9);
     expect(combat.qui('c').wounds.current).toBeLessThan(avant);
+  });
+  it('au Round suivant elle est tenue à 5 mètres au-dessus du lanceur et le suit ; sans Empêtré, elle tombe à côté de lui', () => {
+    const combat = auCombat({ id: 'c', x: 6 });
+    incanter(combat, 'collet-d-abulla', 'c');
+    valider(combat.banc);
+    const { getState, setState } = combat.banc;
+    const [c, l] = [() => combat.qui('c'), () => combat.qui('l')];
+    expect(c().pos).toMatchObject({ x: 6, y: 4 });
+    finDuRound(combat);
+    expect([c().pos, c().activeEffects!.flatMap((e) => e.souleveDe ?? [])]).toEqual([l().pos, [5]]);
+    placerLeCouple(getState().battle, getState().scene, l(), { x: 3, y: 5 }, CAT);
+    expect(c().pos).toMatchObject({ x: 3, y: 5 });
+    const avant = c().wounds.current;
+    retirerLEtat(c(), 'empetre', stacks(c(), 'empetre'), CAT);
+    checkBattleOver(getState, setState);
+    jeterTout(combat, 9);
+    expect([c().activeEffects!.some((e) => e.souleveDe), c().wounds.current < avant]).toEqual([false, true]);
+    expect(c().pos).not.toEqual(l().pos);
   });
 });
 
@@ -183,8 +228,8 @@ describe('Appel fissurant', () => {
 });
 
 describe('Bête indomptée', () => {
-  /** Les ops de la rangée `de` du d10 des actions de la cible. */
-  const rangee = (de: number) => {
+  /** Les ops de la rangée `de` du d10 des actions de la cible, ou de celui de l'animal. */
+  const rangee = (de: number, cible: 'humain' | 'animal' = 'humain') => {
     let trouvee: GameOp[] = [];
     const voir = (n: unknown): void => {
       if (Array.isArray(n)) return n.forEach(voir);
@@ -193,14 +238,15 @@ describe('Bête indomptée', () => {
       if (typeof o.min === 'number' && o.min <= de && de <= o.max!) trouvee = o.ops!;
       Object.values(n).forEach(voir);
     };
-    voir(sort('bete-indomptee').effects);
+    const issue = (sort('bete-indomptee').effects as Extract<Flow, { kind: 'sequence' }>).etapes[0] as Extract<Flow, { kind: 'si' }>;
+    voir(cible === 'humain' ? (issue.alors as Extract<Flow, { kind: 'choix' }>).options[0] : issue.sinon);
     return trouvee;
   };
-  const subir = (de: number, ...autres: Parameters<typeof auCombat>) => {
-    const combat = auCombat({ id: 'c', x: 10 }, ...autres);
-    applyOps(combat.qui('c'), rangee(de), { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, catalogue: CAT, label: 'Bête indomptée', source: { kind: 'sort', id: 'bete-indomptee' }, ...crochetDePoussee(combat.banc.getState, combat.banc.setState) } as never);
+  const jouer = (combat: Combat, ops: GameOp[]) => {
+    applyOps(combat.qui('c'), ops, { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, catalogue: CAT, label: 'Bête indomptée', caster: combat.qui('l'), sourceSpellId: 'bete-indomptee', sourceSpell: { spellId: 'bete-indomptee', casterId: 'l', ni: 4, label: 'Bête indomptée' }, source: { kind: 'sort', id: 'bete-indomptee' }, ...crochetDePoussee(combat.banc.getState, combat.banc.setState), ...crochetDuCavalier(combat.banc.getState, combat.banc.setState) } as never);
     return combat;
   };
+  const subir = (de: number, ...autres: Parameters<typeof auCombat>) => jouer(auCombat({ id: 'c', x: 10 }, ...autres), rangee(de));
   it('Distraite : elle perd son Action, pas son Mouvement', () => {
     const c = subir(1).qui('c');
     expect([!!c.loseNextAction, !!c.loseNextMovement]).toEqual([true, false]);
@@ -209,6 +255,22 @@ describe('Bête indomptée', () => {
     const loinDe = (c: Combatant, x: number, y: number) => Math.max(Math.abs(c.pos!.x - x), Math.abs(c.pos!.y - y));
     expect(loinDe(subir(4).qui('c'), 10, 4)).toBeGreaterThan(0);
     expect(subir(7, { id: 'v', x: 16 }).qui('c').pos).toMatchObject({ x: 14, y: 4 });
+  });
+  it('Paniquée : elle attaque la créature qu’elle heurte', () => {
+    const versElle = rangee(4).map((op) => (op.op === 'push' ? { ...op, direction: 'versLePlusProche' as const } : op));
+    const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 12, kind: 'heros' });
+    mainsNuesSiDesarme(combat.qui('c').weapons, false, CAT);
+    expect(defenseEnCours(jouer(combat, versElle).banc.getState())).toBe(true);
+  });
+  it.each([[3, 'elle fuit'], [8, 'elle passe à l’adversaire, son cavalier jeté à bas']])('animal, au %i : %s, jusqu’à dissipation', (de) => {
+    const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 10 });
+    combat.qui('c').riderId = 'v';
+    combat.qui('v').mountId = 'c';
+    jouer(combat, rangee(de, 'animal'));
+    const etat = () => [stacks(combat.qui('c'), 'brise') > 0, campOf(combat.qui('c'))];
+    expect([...etat(), combat.qui('v').mountId]).toEqual(de === 3 ? [true, 'hostile', 'c'] : [false, 'groupe', undefined]);
+    dissipateSpell([combat.qui('c')], 'bete-indomptee', 'l', [], CAT);
+    expect(etat()).toEqual([false, 'hostile']);
   });
   it('Enragée : Peur (1) à tous, sauf au Talent Magie des Arcanes (Bête)', () => {
     const combat = subir(10);

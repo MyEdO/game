@@ -931,8 +931,12 @@ const DECLARATIONS_D_OPS = {
   deathWard: nommerChamps(z.strictObject({ op: z.literal('deathWard') }), { op: { label: "opération" } }),
   /** La prochaine Blessure critique que subit le porteur est la rangée du « 00 » de son tableau. VDM 07 l.340 */
   critiqueFatal: nommerChamps(z.strictObject({ op: z.literal('critiqueFatal') }), { op: { label: "opération" } }),
-  /** La cible est tenue à `metres` du sol, chaque pose du même lancer s'ajoutant, et tombe quand l'effet s'achève. VDM 04 l.306 */
-  soulever: nommerChamps(z.strictObject({ op: z.literal('soulever'), metres: z.number().positive() }), { op: { label: "opération" }, metres: { label: "mètres" } }),
+  /** La cible est tenue à `metres` du sol, chaque pose du même lancer s'ajoutant, et tombe quand l'effet s'achève.
+   *  `tantQueEtat` : la cible est relâchée quand elle n'a plus cet État ; `attireA` : au début du Round suivant, elle est tenue à tant de
+   *  mètres au-dessus du lanceur, et le suit. VDM 04 l.306 */
+  soulever: nommerChamps(z.strictObject({ op: z.literal('soulever'), metres: z.number().positive(), tantQueEtat: refDEtatSchema.optional(), attireA: z.number().positive().optional() }), { op: { label: "opération" }, metres: { label: "mètres" }, tantQueEtat: { label: "tant qu’elle a l’État" }, attireA: { label: "tenue au-dessus du lanceur (m)", hint: "Au début du Round suivant ; elle se déplace avec lui" } }),
+  /** VDM 11 l.267 */
+  changerDeCamp: nommerChamps(z.strictObject({ op: z.literal('changerDeCamp') }), { op: { label: "opération" } }),
   /** Les États que le porteur ne reçoit pas (`immuniseALEtat`). EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
   conditionWard: nommerChamps(z.strictObject({ op: z.literal('conditionWard'), etats: refs('etat', { min: 1 }) }), { op: { label: "opération" }, etats: { label: "États refusés", texte: { regime: "technique" } } }),
 
@@ -1314,7 +1318,9 @@ const DECLARATIONS_D_OPS = {
     impact: nommerChamps(z.strictObject({
       degats: z.union([z.literal('distance'), formulaSchema]),
       personnages: z.literal(true).optional(),
-    }), { degats: { label: "Dégâts", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire, ou la distance parcourue" } }, personnages: { label: "contre un personnage" } }).optional(),
+      /** VDM 11 l.273 */
+      attaque: z.literal(true).optional(),
+    }), { degats: { label: "Dégâts", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire, ou la distance parcourue" } }, personnages: { label: "contre un personnage" }, attaque: { label: "attaque le personnage heurté" } }).optional(),
   }), { op: { label: "opération"  }, meters: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, direction: { label: "direction" }, impact: { label: "impact" } }),
   chain: nommerChamps(z.strictObject({ op: z.literal('chain'), maxBounces: formulaSchema, perSL: formuleParDRSchema.optional(), hopMeters: formulaSchema }), { op: { label: "opération"  }, maxBounces: { label: "rebonds max" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "rebonds par DR" }, hopMeters: { label: "saut (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   teleport: nommerChamps(z.strictObject({
@@ -4583,6 +4589,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   deathWard: 'Suspendre la mort',
   critiqueFatal: 'Prochain Critique subi à « 00 »',
   soulever: 'Soulever du sol (chute à la fin)',
+  changerDeCamp: 'Passer au camp adverse',
   conditionWard: 'Immunité à des États',
   damageArmour: 'Pourrir le cuir (−1 PA)',
   damageWornGear: 'Endommager Armures et Armes portées (1 Dégât)',

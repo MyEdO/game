@@ -147,6 +147,8 @@ const champs = {
   echec: flowDuRituel.optional(),
   /** LDB 46 l.119 */
   plusieursExemplaires: z.literal(true).optional(),
+  /** VDM 07 l.340 */
+  unSeulParCible: z.literal(true).optional(),
 };
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
@@ -194,6 +196,7 @@ const doc = document(
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
     echec: { label: 'Incantation ratée', hint: 'Effets joués quand le Test d’Incantation échoue' },
     plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
+    unSeulParCible: { label: 'Un seul par cible', hint: 'Son lanceur ne peut pas viser une cible qui le porte déjà de lui' },
   },
   {
     codex: { keys: ['spells'] },
