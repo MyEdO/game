@@ -139,6 +139,8 @@ persistance — chaque combat spawn une coque fraîche.
   son `milieu`, et le `milieu` du décor là où aucune zone ne couvre. `milieux` d'une région, avec `provenanceDesMilieux`,
   surcharge le dessin pour ses lieux et ses routes ; une carte sans dessin ne tient son terrain que de ses régions.
   Une route fluviale (`river`) ou de mer (`sea`), et les lieux où elle finit, portent en plus le milieu de cette `voie`.
+  `milieux` d'une scène, avec `provenanceDesMilieux`, remplace ce terrain pour qui s'y tient ; le sol d'une case y ajoute
+  les siens (`terrains.json`). Le terrain d'élection d'un Trait s'y lit (CRB 115 l.292).
 - À l'éditeur de la carte, une région s'ajoute à la zone Logique, ou se trace à l'outil Région : le contour esquissé,
   fermé sur son premier sommet, la crée (`regionNeuve`). Son inspecteur écrit ses champs, sa parente parmi les régions
   qui ne la contiennent pas, retire son contour ; ses sommets se glissent à la sélection. Son renommage se propage aux
@@ -462,7 +464,9 @@ donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire a
 
 À la place d'une échéance d'horloge, `delayedEffect` porte `auProchainInterlude: true` : son `flow` se joue à l'ouverture de
 l'interlude suivant, porté par le héros qui a pris l'offre, sinon par le meneur qui l'a payée. L'aide d'un mercenaire à une
-Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis l'op `modificateurDActivite` (`uneFois`).
+Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis `seFaireAider { carriere, aide }`, dont l'`aide` joue l'op
+`modificateurDActivite` (`uneFois`). La Conscience professionnelle de l'employé se tire d'abord (règle optionnelle
+`conscience-professionnelle`).
 
 L'Activité que le mercenaire mène à la place du héros s'écrit de même : une offre à prix, ce `delayedEffect`, puis
 `confierUneActivite { activite, executant: { profil, carriere, niveau }, revers? }`. L'exécutant jette le Test de l'Activité,
@@ -495,6 +499,11 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   (règle 5), non vide ; **`etats`** (`{ id, label, source?, maison?, forme }`, #2539) — les états de campagne
   (§ 9), provenance `source` (le passage qui pose l'état) OU `maison` (sa raison), exigée comme celle
   d'un billet (`refuserSansProvenance`), `forme` ∈ `heros { identite? }` | `enum { valeurs }`.
+- **Ambitions** (`Ambition`) — chacune a sa `sorte` (`sortesDAmbition.json`), sa `cible` quand la sorte fait tenir un
+  Trait, et ses `etapes`, franchies dès que leur Condition `quand` est vraie. `heritiers` (`{ quand, cible }`, dans
+  l'ordre) dit qui succède à la Cible. La Condition `abattu { cible, min? }` compte les adversaires que le groupe a mis
+  hors de combat ; quand une étape l'attend de la Cible, chaque héritier doit avoir la sienne. Les ops
+  `accorderUneAmbition` et `accomplirUneAmbition` donnent une place de plus au carnet et règlent la plus ancienne.
 - **Registres.** Les listes à `id` du narratif sont déclarées UNE fois, dans `REGISTRES_NARRATIFS`
   (`src/data/schemas/defs-scenes/registres-narratifs.ts`) : schéma (unicité inter-registres,
   anti-collision globale), résolveur (`resolveursDuNarratif.ts`), narratif vide (`emptyNarratif`) et éditeur la

@@ -109,7 +109,7 @@ const catalogue = catalogueDeTest({
       onTick: {
         afterDays: { semaines: 1 },
         test: cycle({ characteristic: 'endurance', difficulty: 'accessible' }, [{
-          op: 'rollTable', die: unDix, addNegativeSL: true,
+          op: 'rollTable', die: unDix, drAjoute: 'negatif',
           entries: [
             { min: 1, max: 2, ops: [{ op: 'charDamage', characteristic: 'initiative', amount: { dice: unDix } }] },
             { min: 13, max: 99, ops: [{ op: 'kill' }] },
@@ -598,10 +598,10 @@ describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescenc
     for (let d = 0; d < 8; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
     const table = steps.map((s) => s.meta?.opsEchec).find((o): o is import('./ops').GameOp[] => Array.isArray(o) && o[0]?.op === 'rollTable')!;
     const dead = fullSick();
-    applyOps(dead, table, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(10), issue: issueDeMarge(-3), catalogue }); // d10=10 + |DR −3| = 13 → Mort
+    opsAuxDes(dead, table, { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-3), catalogue }, deFixe(10)); // d10=10 + |DR −3| = 13 → Mort
     expect(dead.dead).toBe(true);
     const dizzy = fullSick();
-    applyOps(dizzy, table, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([1, 6]), issue: issueDeMarge(0), catalogue }); // 1-2 → −1d10 Initiative
+    opsAuxDes(dizzy, table, { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(0), catalogue }, desEnSuite([1, 6])); // 1-2 → −1d10 Initiative
     expect(dizzy.characteristics.initiative).toBe(24);
   });
 });
@@ -654,11 +654,12 @@ describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
 import { activeDiseaseTestMod } from './disease';
 import { dropExpiredGrantedTraits } from './grantedTraits';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 describe('MSRC 16 — Vers de carie : Traits de table PERMANENTS (l.103)', () => {
   it('grantTrait SANS durée = effet permanent → survit à la guérison + à un balayage d’effets expirés', () => {
     const c = fullSick();
-    applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue }); // rangée 9 de la table
+    applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { auteurId: null, idNeuf: idsDeTest, catalogue }); // rangée 9 de la table
     expect((c.traits ?? []).some((t) => t.id === 'nerveux')).toBe(true);
     const eff = (c.activeEffects ?? []).find((e) => e.grantedTrait?.id === 'nerveux');
     expect(eff?.duration.scale).toBe('permanent'); // ni horloge ni Rounds → jamais purgé (l.103)

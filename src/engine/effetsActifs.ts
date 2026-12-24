@@ -16,6 +16,9 @@ export const EFFET_BATTU = 'battue';
 /** L'adversaire distrait par un Distraire. LDB 10 l.364 ; CRB 021 l.199 */
 export const EFFET_DISTRAIT = 'distrait';
 
+/** L'effet qui tient la manœuvre `id` fermée à qui l'a activée, jusqu'à l'échéance de son `delaiHeures`. CRB 115 l.374 */
+export const effetDuDelai = (id: string): string => `delai-de-manoeuvre-${id}`;
+
 /** `c` est-il distrait (`EFFET_DISTRAIT`). LDB 10 l.364 ; CRB 021 l.199 */
 export const estDistrait = (c: Pick<Combatant, 'activeEffects'>): boolean => effetAgit(c, EFFET_DISTRAIT);
 

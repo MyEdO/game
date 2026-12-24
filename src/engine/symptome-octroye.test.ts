@@ -57,7 +57,7 @@ const MALADIE = {
 const cat = catalogueAvec({ 'symptoms.json': [OCTROYE, CERTAIN, CONTAGIEUX, VISIBLE, TARDIF, PROLONGEANT], 'maladies.json': [MALADIE] });
 
 const ctx = (champs: Partial<OpsCtx> = {}): OpsCtx =>
-  ({ auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat, ...champs });
+  ({ auteurId: null, idNeuf: idsDeTest, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat, ...champs });
 const octroi = (id: string, champs: Record<string, unknown> = { durationHours: 2 }): GameOp =>
   ({ op: 'grantSymptom', symptom: { id }, ...champs }) as GameOp;
 const empoisonne = (id = OCTROYE.id): Combatant => {

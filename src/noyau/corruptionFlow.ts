@@ -17,6 +17,7 @@
  *  - Effets d'éditeur : `corruptionExposure` joue l'op `corruptionExposure` (`crochetsDeCorruption`) ; gain direct
  *    via l'Effet générique `ops` (op `corruption` + champ `align` optionnel).
  */
+import { effetsAgissants } from '../engine/suspension';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -48,12 +49,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
-import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/mecanique';
+import { mutationKindSchema, tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -65,7 +65,7 @@ import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMuta
 import { testValue } from '../engine/skills';
 import type { OpsCtx, SourceDExposition } from '../engine/ops';
 import { partageLaCorruption } from '../engine/possession';
-import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
+import { type Applique, type FaitDeCorruption, type FaitDeReserve, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { pushReveal } from './combatEffects';
@@ -73,7 +73,8 @@ import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
-import { gardeDeDeuxJets, plusHaut, tableStep, rollSansPilote, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
+import { gardeDeDeuxJets, plusHaut, tableStep, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
+import { rollSansPilote } from './testSansFenetre';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -192,11 +193,10 @@ function ouvrirLExposition(get: Get, set: Set, cible: Combatant, level: Exposure
     return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
   }
   const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
-  const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
-  return [
+  return rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
     ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl, cat)),
-  ];
+  ]);
 }
 
 /** Ceux qu'une Exposition de `c` expose aussi, vivants et qui reçoivent la Corruption : le propriétaire de la bête liée
@@ -253,6 +253,13 @@ export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: C
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };
 }
 
+/** La Chance que `depense` retire à `hero` sous l'effet `fortuneCorruptrice` lui donne autant de Points de Corruption, au
+ *  journal. Appelée après chaque dépense. CRB 070 l.203 */
+export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depense: FaitDeReserve | null): void {
+  if (!depense || depense.champ !== 'fortune' || depense.valeur >= 0 || !effetsAgissants(hero).some((e) => e.fortuneCorruptrice)) return;
+  journaliser(get, set, gainCorruption(get, set, hero, -depense.valeur), 'information', { actorId: hero.id });
+}
+
 /**
  * Ajoute `n` Points de Corruption à `hero`, applique seuil → mutation → limites.
  * Mute le héros EN PLACE (l'appelant pousse le patch de re-rendu) et renvoie les
@@ -265,12 +272,11 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   const cat = s.catalogue;
   const fait = faitDuGainDeCorruption(s, hero, n, cat);
   if (!fait) return sortie;
-  const rng = battleRng();
   const lines = sortie;
   sortie.push(entreeDeFait(hero, fait));
   if ('contre' in fait) return sortie;
   hero.corruption = fait.total;
-  sortie.push(...jouerLeGainDeCorruption(get, set, hero, rng));
+  sortie.push(...jouerLeGainDeCorruption(get, set, hero));
 
   // Seuil « Corrompu » (LDB 19 l.70) : à CHAQUE gain au-delà de BFM+BE (+ Âme pure), le Test de la fiche
   // `corrompu` ; succès = contenu « pour cette fois », échec = mutation.
@@ -293,10 +299,10 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   // REPLI AUTO-RÉSOLU — atteint SEULEMENT quand AUCUN siège humain ne tient le porteur (le `return`
   // ci-dessus a déjà emporté tous les autres) : l'automate ne tient aucune modale, ni de seuil, ni de
   // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
-  const tst = rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, rng);
-  lines.push({ sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success });
-  if (tst.success) return sortie;
-  lines.push(...applyMutation(get, set, hero, align));
+  lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
+    { sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success },
+    ...(tst.success ? [] : applyMutation(get, set, hero, align)),
+  ]));
   return sortie;
 }
 
@@ -519,10 +525,9 @@ export function ouvrirLaMutationDEntreeDeNiveau(get: Get, set: Set, hero: Combat
  *  mutation + effets dérivés, journal & révélation, puis LIMITES (l.87) → damné. Les Points sont
  *  déjà débités par `applyMutation` (l.76, « D'abord… »). */
 function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles: readonly string[]): EntreeDuJournal[] {
-  const rng = battleRng();
   const { catalogue: cat } = get();
   const lines: Applique = [];
-  attacherLaMutation(hero, m, rng, lines, cat, cibles);
+  attacherLaMutation(hero, m, cibles, lines, cat);
 
   // LDB 19 l.87-89 ; ADE3 70 l.47
   const bete = possessionEnJeu(get(), hero.id);

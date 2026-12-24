@@ -4,7 +4,7 @@
  * traits/qualités).
  */
 import { document } from '../grammaire/document';
-import { executeesDe } from '../grammaire/mecanique';
+import { executeesDe, refuserLesDes } from '../grammaire/mecanique';
 
 export const file = 'sea-shanties.json';
 export const famille = 'entite';
@@ -24,7 +24,14 @@ const doc = document(
     codex: { keys: ['seaShanties'] },
     edit: { dataset: 'seaShanties' },
   },
-  { exiges: ['desc', 'source'] },
+  {
+    exiges: ['desc', 'source'],
+    affinerEntree: (entree) => entree.superRefine((v, ctx) => {
+      const chanson = v as { crewOps?: unknown[]; captainOps?: unknown[] };
+      refuserLesDes(chanson.crewOps, ctx, 'crewOps');
+      refuserLesDes(chanson.captainOps, ctx, 'captainOps');
+    }),
+  },
 );
 
 export const schema = doc.schema;

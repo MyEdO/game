@@ -20,7 +20,7 @@ describe.each([['4e', catalogueDu({})], ['5e', catalogueDuJeu5e()]] as const)('l
   it.each(rangees.map((r) => [r.label, r.ops] as const))('%s : deux jours d’incubation, un jour de maladie, aucun Test de fin', (_nom, ops) => {
     const c = combattantDeTest({ id: 'h' });
     const ouvrir = auxDes(deFixe(2), cat);
-    applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(2), now: 0, catalogue: cat, onTempsDeMaladie: ouvrir });
+    applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, now: 0, catalogue: cat, onTempsDeMaladie: ouvrir });
     const differes: string[] = [];
     const defer: UpkeepDeferTest = (s) => { differes.push(s.kind); };
     const phases = [1, 2, 3].map(() => {

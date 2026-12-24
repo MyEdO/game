@@ -6,11 +6,12 @@ import { seedBattleRng } from '../battleRng';
 import { draineCascade } from '../cascade.testkit';
 import { createHero } from '../../engine/character';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { hasTalent, talentTestSLBonus } from '../../engine/magic';
+import { hasTalent } from '../../engine/magic';
 import { effectiveTalents } from '../../engine/talentEffects';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { talentTestSLBonus } from '../../engine/drDuPorteur.testkit';
 
 let banc: Banc;
 
@@ -22,7 +23,7 @@ let banc: Banc;
 
 /** Hysh (Domaine de la Lumière) : sa rangée 10 octroie `empreint-de-hysh`, dont la ligne « Tests »
  *  désigne Recherche. */
-const DOMAIN = 'lumiere';
+const SORT = 'bannissement';
 const TALENT = 'empreint-de-hysh';
 
 describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () => {
@@ -54,7 +55,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     for (let s = 0; s < 600; s++) {
       const H = setup();
       seedBattleRng(s);
-      applyMiscast(banc.getState, banc.setState, H, 'mineure', { suppressReveal: true, domainId: DOMAIN });
+      applyMiscast(banc.getState, banc.setState, H, 'mineure', { suppressReveal: true, sort: SORT });
       draineCascade(banc.getState); // le dé du Tableau tombe à SON étape : la Marque n'existe qu'après
       if (effectiveTalents(live(H.id)).some((t) => t.talentId === TALENT)) return s;
     }
@@ -69,7 +70,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(talentTestSLBonus(H, { skill: { id: 'recherche' } })).toBe(0);
 
     seedBattleRng(seed);
-    applyMiscast(banc.getState, banc.setState, H, 'mineure', { suppressReveal: true, domainId: DOMAIN });
+    applyMiscast(banc.getState, banc.setState, H, 'mineure', { suppressReveal: true, sort: SORT });
     draineCascade(banc.getState);
 
     const marque = live(H.id);
@@ -86,7 +87,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     const H = setup();
     for (let i = 0; i < 3; i++) {
       seedBattleRng(seed);
-      applyMiscast(banc.getState, banc.setState, live(H.id), 'mineure', { suppressReveal: true, domainId: DOMAIN });
+      applyMiscast(banc.getState, banc.setState, live(H.id), 'mineure', { suppressReveal: true, sort: SORT });
       draineCascade(banc.getState);
     }
     const marque = live(H.id);

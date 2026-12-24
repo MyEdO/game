@@ -1,4 +1,4 @@
-/** Un motif de zone, une voie d'eau ne désignent qu'un milieu (MyEdO/game#7466). */
+/** Un motif, une voie d'eau ne désignent qu'un milieu (MyEdO/game#7466). */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -21,7 +21,7 @@ describe('le motif d’un milieu (`milieux.json`)', () => {
     expect(fautes(milieu('a', undefined, 'fluvial'), milieu('b', 'eau/mer', 'maritime'), milieu('c'))).toEqual([]);
   });
 
-  it('un motif qui ne couvre pas de zone est refusé', () => {
-    expect(fautes(milieu('a', 'eau/riviere'))).toEqual(['0.motif']);
+  it('un motif posé seul est refusé ; un motif tracé exige sa portée', () => {
+    expect([fautes(milieu('a', 'lieu/tour')), fautes(milieu('a', 'eau/riviere')), fautes({ ...milieu('a', 'eau/riviere'), portee: 5 })]).toEqual([['0.motif'], ['0.portee'], []]);
   });
 });

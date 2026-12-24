@@ -836,7 +836,7 @@ function traceDesTirages(): number[] {
  * séquence a BLOQUÉ — la même étape reste sous le curseur après son geste — (`undefined` = la journée
  * est allée au bout).
  */
-const refuseLeDe: PoseDe = () => null;
+const refuseLeDe: PoseDe = (etape) => (etape.table ? null : undefined);
 function draineJour(pose: boolean): string | undefined {
   for (let i = 0; i < 200 && get().pendingCascade && !get().pendingRest; i++) {
     const cur = etapeCourante();

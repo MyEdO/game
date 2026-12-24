@@ -54,6 +54,7 @@ import { runDailyUpkeep } from './upkeep';
 import { coutDUnJour } from '../engine/trainDeVie';
 import type { ContagionSpec } from './contagion';
 import type { RaisonDuRefus } from '../engine/journal';
+import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 302 };
 const GUERISON = [{ id: 'guerison', advances: 10, characteristic: 'intelligence' as const }];
@@ -625,7 +626,7 @@ describe('le logement de la réserve', () => {
   it('le temps émet pour le membre le début du jour, et le réveil à celui qui a dormi sous un toit seulement', () => {
     const desespere = (id: string) => hero(id, { traits: [{ id: 'desespoir' }] });
     const sporadique = hero('sporadique');
-    attacherLaMutation(sporadique, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7), []);
+    attacherLaMutation(sporadique, { ...findMutationById('haine-sporadique')!, roll: 1 }, ciblesAuxDes({ ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7)), []);
     const banc = bancALaReserve([hero('temoin')], [desespere('aLAbri'), hero('temoinAbri'), desespere('auVillage'), hero('temoinVillage'), sporadique]);
     for (const id of ['aLAbri', 'temoinAbri']) banc.getState().installerLeMembre(id, a('relais'));
     for (const id of ['auVillage', 'temoinVillage']) banc.getState().installerLeMembre(id, a('village'));

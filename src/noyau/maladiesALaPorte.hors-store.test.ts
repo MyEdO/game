@@ -5,7 +5,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { contractDisease, declareDisease, poserLeTemps, sujetDeContraction } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -47,7 +46,7 @@ const get = () => banc.getState();
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1'), heros('h2')] } }); });
 
 const infliger = (c: Combatant) => applyOps(c, [{ op: 'contractDisease', disease: { id: MALADIE } }], {
-  auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CATALOGUE, ...crochetDeMaladie(banc.getState, banc.setState),
+  auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, ...crochetDeMaladie(banc.getState, banc.setState),
 });
 const maladieDe = (id: string) => membreParId(get(), id)!.diseases?.[0];
 const lesTemps: PoseDe = (e) => (e.meta?.tempsDe === 'incubation' ? 3 : e.meta?.tempsDe === 'duree' ? 7 : undefined);

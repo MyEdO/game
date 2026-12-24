@@ -21,8 +21,7 @@ import { tourEnCoursDe } from './etat';
 import type { CascadeStep, PendingCascade, SauvegardeSuite } from './pendings';
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { spellEffectOps } from '../engine/flowCore';
-import { harmOfOps, spellTargetHarm } from './monde/aiSpellValue';
+import { malDeLaManoeuvre, spellTargetHarm } from './monde/aiSpellValue';
 import {
   pickActiveModalKey,
   modalOwnerOf,
@@ -370,14 +369,11 @@ function stepWindowDrive(s: Jeu, siege: number): readonly GesteDuJeu[] | typeof 
 }
 
 /** L'attaque suspendue `suite` met-elle `porteur` à 0 Blessure ou moins, ou lui inflige-t-elle un Critique, à son
- *  estimation : le compte du coup ou du Projectile (`recompteurDuCoup`), le mal d'un sort (`spellTargetHarm`) ou des ops
- *  d'une manœuvre (`harmOfOps`). #6166 */
+ *  estimation : le compte du coup ou du Projectile (`recompteurDuCoup`), le mal d'un sort (`spellTargetHarm`) ou de la
+ *  touche d'une manœuvre (`malDeLaManoeuvre`). #6166 */
 function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue): boolean {
   if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat) >= porteur.wounds.current;
-  if (suite.mode === 'manoeuvre') {
-    const ops = (suite.touche.def.effects ?? []).flatMap((e) => spellEffectOps(e.flow));
-    return harmOfOps(assaillant, porteur, ops, cat, suite.touche.indice) >= porteur.wounds.current;
-  }
+  if (suite.mode === 'manoeuvre') return malDeLaManoeuvre(assaillant, suite.touche.def, porteur, suite.touche.indice, cat) >= porteur.wounds.current;
   const coup = recompteurDuCoup(assaillant, porteur, suite, cat)(0).compte;
   return coup.blessures >= porteur.wounds.current || coup.critiques.length > 0;
 }

@@ -89,7 +89,6 @@ export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = 
   'driving-mishap': { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`entries[]`) — refus au parse à la migration de la famille, Lot C' },
   'incidents-monture': { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`entries[]`) — refus au parse à la migration de la famille, Lot C' },
   'problemes-vehicule': { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`entries[]`) — refus au parse à la migration de la famille, Lot C' },
-  weather: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`conditions[]`) — refus au parse à la migration de la famille, Lot C' },
   'sea-weather': { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`precipitations[]`) — refus au parse à la migration de la famille, Lot C' },
   'water-exposure': { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
 };

@@ -6,7 +6,6 @@ import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { mutationById } from '../../../src/data/mutations';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
-import { makeRNG } from '../../../src/noyau/index';
 import { attacherLaMutation, effectiveChar, weaponFromTrait } from '../../../src/noyau/moteur.testkit';
 import { fautesDuPorteur, porteursDuPaquet } from '../../../src/noyau/spawnMutations.testkit';
 
@@ -23,7 +22,7 @@ describe('mutations au spawn — garde de propriété sur les paquets livrés (#
     const c = knud.spawn();
     expect(effectiveChar(c, 'dexterite')).toBe(19);
     expect(effectiveChar(c, 'sociabilite')).toBe(20);
-    attacherLaMutation(c, mutationById('ecailles-epineuses-edoc')!, makeRNG(1), []);
+    attacherLaMutation(c, mutationById('ecailles-epineuses-edoc')!, [], []);
     expect(effectiveChar(c, 'dexterite'), 'contre-épreuve : une seconde attache se verrait').toBe(9);
   });
   it('Mikael, Tête bestiale (Chien) : Morsure, arme Morsure, Sens aiguisé, Int 20 (EDO 02 ; EDO 11)', () => {

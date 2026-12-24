@@ -32,6 +32,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireWakeTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
+import { issueSansFenetre } from './testSansFenetre';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
@@ -44,7 +45,7 @@ import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import {
   restRecovery,
-  journeeDeRepos,
+  journeesDeRepos,
   applyRecoveryDay,
   solderLaRecuperation,
   testDeRecuperation,
@@ -64,7 +65,7 @@ import {
   issueDeLaPlaie,
   issueDeLInfection,
 } from '../engine/disease';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import type { GameOp, OpsCtx } from '../engine/ops';
 import { issueDeTest } from '../engine/issueDeTest';
 import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd } from '../engine/trauma';
@@ -90,6 +91,7 @@ import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew';
 import { slBonus } from '../engine/formule';
 import { appliquerContagion, appliquerLeRisqueDeContagion, etapesDeContagion, type ContagionSpec } from './contagion';
+import { etapeDuRecalcul } from './jaugesALaPorte';
 import { etapeDeLEpreuve, etapeDuTemps } from './maladiesALaPorte';
 import { membresALaSceneDuGroupe, serviceDuLieu } from './lieuDeLaReserve';
 import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPendantLeVoyage, type GroupeExpose } from './expositionAMaladie';
@@ -118,14 +120,13 @@ import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { differe, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, jouerDesOps, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
 import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
-import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
 
@@ -261,7 +262,7 @@ function pasDeNuit(s: ReturnType<Get>): PasDeNuit {
 /** L'aube du groupe reste indépendante de la clôture du jour, même pour une nuit commencée après minuit. */
 function reveillerLeGroupe(get: Get): void {
   if (momentDeLaRecuperation(get().catalogue) !== 'finDuJour') return;
-  const lignes = fireWakeTriggers(get, { rng: battleRng() }, get().party);
+  const lignes = fireWakeTriggers(get, get().party);
   if (lignes.length) get().ecrireAuJournal(lignes.map(({ entree }) => entree));
 }
 
@@ -409,17 +410,17 @@ function dormirDOffice(get: Get, set: Set, n: number, reposDepuis: number | unde
     if (h.dead) continue;
     const jets: RestRoll[] = [];
     const constats: EntreeDuJournal[] = [];
-    const journees = Array.from({ length: n }, (_, k) => journeeDeRepos(h, { jour: dayIndex(s.gameTime) - n + k, reposDepuis }, s.catalogue));
-    const log = restRecovery(h, rng, journees, { jets, constats }, s.catalogue);
-    const recuperation = testDeRecuperation();
+    const journees = Array.from({ length: n }, (_, k) => ({ jour: dayIndex(s.gameTime) - n + k, reposDepuis }));
+    const log = restRecovery(h, rng, issueSansFenetre(get), journees, { jets, constats }, s.catalogue);
+    const recuperation = testDeRecuperation(h, dayIndex(s.gameTime));
     jets.forEach((r, ri) => {
       entries.push({
         id: `${h.id}-${r.kind}-${ri}`,
         actorId: h.id,
-        icon: r.kind === 'recuperation' ? UPKEEP_STEP_ICON[recuperation.kind] : 'creature/hurlement',
+        icon: r.kind === 'recuperation' ? UPKEEP_STEP_ICON[r.kind] : 'creature/hurlement',
         label: r.kind === 'recuperation' ? recuperation.label : t('rf.nightmaresLabel'),
         // Mêmes Difficultés que les étapes de la cascade de nuit (chemin influençable) — la ligne les DIT.
-        d: { label: r.kind === 'recuperation' ? testSkillLabel(recuperation.test, s.catalogue) ?? SKILL_RESISTANCE(s.catalogue) : SKILL_CALME(s.catalogue), base: r.base, difficulty: r.kind === 'recuperation' ? recuperation.difficulty : 'facile', modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
+        d: { label: r.kind === 'recuperation' ? testSkillLabel(recuperation.test, s.catalogue) ?? SKILL_RESISTANCE(s.catalogue) : SKILL_CALME(s.catalogue), base: r.base, difficulty: r.difficulty, modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
         tone: r.success ? 'reussite' : 'echec',
         reKind: r.kind,
       });
@@ -536,10 +537,10 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
 
 /** Les ops `ops` de `source` (une maladie, ou l'origine d'un symptôme octroyé), jouées à son porteur `hero` : elle est l'entité
  *  SOURCE de ce qu'elles infligent. */
-function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: EffectSource | undefined,
+function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: readonly GameOp[], source: EffectSource | undefined,
   ctx: Pick<OpsCtx, 'location' | 'issue' | 'onTempsDeMaladie'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
-  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...crochetsDeBlessure(get, set), ...ctx });
+  return jouerDesOps(get, set, hero, ops, { idNeuf: forgerUnId, auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx });
 }
 
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
@@ -637,11 +638,19 @@ export function deferredUpkeepSteps(
   const tests = momentDeLaRecuperation(cat) === 'finDuJour' ? [...deferred].sort((a, b) =>
     a.day - b.day || Number(a.kind === 'recuperation') - Number(b.kind === 'recuperation')) : deferred;
   for (const t of tests) {
+    const id = `${t.kind}-${t.heroId}-j${t.day}-${startIndex + steps.length}`;
+    if (t.kind === 'echeance-de-jauge' && t.heroId === WORLD_STEP_OWNER) {
+      pousseSi(steps, etapeDuRecalcul(id, t.heroId, t, t.day));
+      continue;
+    }
     const h = porteurParId(s, t.heroId);
     if (!h || h.dead) continue;
-    const id = `${t.kind}-${t.heroId}-${startIndex + steps.length}`;
     if (t.kind === 'temps-de-maladie') {
       pousseSi(steps, etapeDuTemps(id, h.id, t, { day: t.day }));
+      continue;
+    }
+    if (t.kind === 'echeance-de-jauge') {
+      pousseSi(steps, etapeDuRecalcul(id, h.id, t, t.day));
       continue;
     }
     if (t.kind === 'epreuve-de-maladie') {
@@ -1396,7 +1405,7 @@ export const TABLES = {
       const sortie: Applique = [];
       const { catalogue } = get();
       const jour = {
-        journeeDeRepos: journeeDeRepos(hero, garanti(row.meta?.journee, row.id, 'journée de la récupération'), catalogue),
+        journeesDeRepos: journeesDeRepos(hero, garanti(row.meta?.journee, row.id, 'journée de la récupération'), catalogue),
         ...(momentDeLaRecuperation(catalogue) === 'finDuJour' ? { blessuresARecuperer: solderLaRecuperation(hero, Number(row.meta?.day ?? band.meta?.day)) } : {}),
       };
       applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, catalogue, jour);
@@ -1525,7 +1534,7 @@ export const TABLES = {
       // LDB 20 l.145 ; EDOC 08 l.104-108
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
-      // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
+      // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{drAjoute}` (Vers de carie : « ajoutez le
       // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
       // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
       // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.

@@ -10,7 +10,6 @@ import { applyOups } from './combatFlow';
 import { frapper } from './coupHorsBataille.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { resolveWeaponArea, type AreaHit } from './combatArea';
-import { battleRng } from './battleRng';
 import { fireTriggers } from './triggeredEffects';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -52,7 +51,7 @@ function aire(qualite: 'a-explosion' | 'tir-de-zone', jet: AreaHit['jet'], casqu
   banc.recomposer(cat);
   monter(tireur, cible, nu, coiffee);
   const weapon = { ...ARC, qualities: [{ id: qualite, value: 4 }, ...qualites] } as Weapon;
-  resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee], battleRng());
+  resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee]);
   expect(perdues('nu'), 'chemin : la cible nue est prise').toBe(9);
   return comptes('nu', 'coiffee');
 }
@@ -74,7 +73,7 @@ describe('Explosion et Tir de zone : chaque cible se lit au jet du tir', () => {
       const [tireur, cible] = [coiffe('tireur', 5, null, QUATRE), coiffe('cible', 5, 'coiffe-de-mailles', QUATRE)];
       monter(tireur, cible);
       const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
-      resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 4, jet: { roll, critical: false }, location: 'tete', distanceTiles: 0 }, () => () => [], battleRng());
+      resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 4, jet: { roll, critical: false }, location: 'tete', distanceTiles: 0 }, () => () => []);
       return perdues('cible');
     };
     expect([surcroit(33), surcroit(32)]).toEqual([1, 2]);
@@ -158,7 +157,7 @@ describe('les autres touches du même jet', () => {
       const [lanceur, nu, coiffee] = [coiffe('lanceur', 4, null, QUATRE), coiffe('nu', 5, null, QUATRE), coiffe('coiffee', 5, 'coiffe-de-mailles', QUATRE)];
       monter(lanceur, nu, coiffee);
       const bombe = { ...ARC, onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 10, ignoreTB: false, ignoreAP: false, weaponHit: true }] } } }] } as unknown as Weapon;
-      for (const victim of [nu, coiffee]) fireTriggers(banc.getState, lanceur, 'onHit', { victim, weapon: bombe, jet: jetPourToucherDe({ attackerRoll: roll, critical: false }), location: 'tete', attackType: 'distance', rng: battleRng() });
+      for (const victim of [nu, coiffee]) fireTriggers(banc.getState, lanceur, 'onHit', { victim, weapon: bombe, jet: jetPourToucherDe({ attackerRoll: roll, critical: false }), location: 'tete', attackType: 'distance' });
       return comptes('nu', 'coiffee');
     };
     expect([pris(32), pris(33)]).toEqual([0, 2]);

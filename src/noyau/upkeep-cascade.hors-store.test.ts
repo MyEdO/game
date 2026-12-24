@@ -6,13 +6,14 @@ import { itemFromTrappingById } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { contractDisease } from '../engine/disease';
-import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles, type Convalescence } from '../engine/trauma';
+import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
-const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, s, loc), convalescence, loc);
+const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc);
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
-import { deFixe, desDuTest } from '../engine/dice.testkit';
+import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { FIN } from '../engine/journal.testkit';
 
@@ -113,8 +114,7 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     const t0 = 12 * 60;
     const c = hero({});
     // Buff posé comme le ferait applyCast pour une durée « 1 heure » : durée d horloge (untilTime, sans sentinelle).
-    applyOps(c, [{ op: 'charMod', characteristic: 'force', mod: 10 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      label: 'Tour de force', defaultUntilTime: t0 + 60,
+    applyOps(c, [{ op: 'charMod', characteristic: 'force', mod: 10 }], { auteurId: null, idNeuf: idsDeTest, label: 'Tour de force', defaultUntilTime: t0 + 60,
     });
     banc.setState({ party: [c], gameTime: t0, lastUpkeepDay: 0 });
     banc.getState().avancerLeTemps(30); // 30 min : toujours actif

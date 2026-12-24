@@ -17,7 +17,7 @@ import { poserLeTempsDeLaFiche } from '../engine/rest';
 import type { SujetContextualise } from '../engine/skills';
 import { deDeLaTableTiree } from '../engine/tables';
 import { easeDifficulty } from '../engine/tests';
-import { DIFFICULTY_NAMES, type Combatant, type Difficulty, type UpkeepDeferTest } from '../engine/types';
+import { DIFFICULTY_NAMES, type Combatant, type Difficulty, type TransmetteurDeMaladie, type UpkeepDeferTest } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
@@ -142,17 +142,17 @@ export function ouvrirLesEpreuves(get: Get, set: Set, porteurId: string, aTirer:
 /** La bande du Test de Contraction `test` que doivent `porteurs`. LDB 20 l.25/51 ; EDO App.2 l.228-230 */
 export const bandeDeContraction = (
   id: string, kind: 'maladieDeFinDeCombat' | 'maladieDeLEquipage', label: PlayerText,
-  { disease, difficulty, entry, instant }: { disease: string; difficulty: Difficulty; entry?: ContractionEntry; instant?: boolean },
+  { disease, difficulty, entry, instant, transmetteur }: { disease: string; difficulty: Difficulty; entry?: ContractionEntry; instant?: boolean; transmetteur?: TransmetteurDeMaladie },
   porteurs: BandPorteur[], cat: Catalogue,
 ): BandRowsSpec & { porteurs: BandPorteur[] } => ({
   id, kind, label, icon: 'medical/infection', menace: 'maladie', difficulty, porteurs,
-  meta: { ...(entry ? { entry } : {}), disease, ...(instant ? { instant: true } : {}) },
+  meta: { ...(entry ? { entry } : {}), disease, ...(instant ? { instant: true } : {}), ...(transmetteur ? { transmetteur } : {}) },
   stake: combatStakeRef('combat-fin-maladie', { entryId: disease }, cat),
 });
 
-/** Le porteur `h` d'une rangée de Contraction de `disease`, à son `sujet`. */
-export const porteurDeContraction = (h: Combatant, disease: string, sujet: SujetContextualise, cat: Catalogue): BandPorteur =>
-  ({ actor: h, ligne: ligneDeContraction(h, disease, cat, sujet), menace: 'maladie' });
+/** Le porteur `h` d'une rangée de Contraction de `disease`, à son `sujet`, transmise par `transmetteur`. */
+export const porteurDeContraction = (h: Combatant, disease: string, sujet: SujetContextualise, cat: Catalogue, transmetteur?: TransmetteurDeMaladie): BandPorteur =>
+  ({ actor: h, ligne: ligneDeContraction(h, disease, cat, sujet, transmetteur), menace: 'maladie' });
 
 /** Le Test de Contraction qu'impose l'épreuve de `step`, tombée à `total`. Lustria 79 l.111-126 */
 function contractionTiree(get: Get, set: Set, step: CascadeStep, maladieId: string, total: number, hero: Combatant | undefined): BuiltCascadeStep | undefined {

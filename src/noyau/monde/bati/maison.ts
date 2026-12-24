@@ -11,8 +11,9 @@ import { contourRecule } from '../../../geometry/contour';
 import { appliquer } from './angles';
 import { atelierDeBati, type AtelierDeBati, type PointDeBati } from './atelier';
 import { couvrirDePlanches } from './couverture';
-import { piquesDeFaitage } from './garnitures';
+import { ornerLeFaitage } from './garnitures';
 import { girouette } from './girouette';
+import { rapiecer } from './toitRapiece';
 import { couleur, F, lotDe, type NiveauDeFacade, type Plan, W } from './lot';
 import { baieDePignon } from './menuiserie';
 import { croisements, type Toiture } from './toiture';
@@ -143,7 +144,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
   atelier.rattacher(emprise.id, null, 'masse');
   const lignes = comble.lignes();
   const faitages = maison.visExterieure ? [] : toiture.crest(x, z, a, lignes, color, maison.couverture);
-  if (maison.faitage) piquesDeFaitage(atelier, faitages, i);
+  if (maison.faitage) ornerLeFaitage(atelier, maison.faitage, faitages, i);
   if (maison.girouette) girouette(atelier, faitages, maison.girouette, a);
 
   // versants : triangles du contour par earcut, comme `ShapeUtils.triangulateShape` de three r180, coupés par le comble
@@ -394,4 +395,8 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
   if (maison.couverture === 'planchesARecouvrement') {
     couvrirDePlanches(atelier, emprise.id, versants, color, i, h, rise, maison.ossatureBois ? ring : []);
   } else for (const { pts, uv } of versants) face('roof', color, pts, 1, 1, 0, 0, uv);
+  if (maison.toitRapiece) {
+    atelier.rattacher(emprise.id, null, 'habillage');
+    rapiecer(atelier, versants, maison.toitRapiece, i);
+  }
 }

@@ -37,10 +37,17 @@ import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } fro
 import type { TriggeredEffect } from './flowCore';
 import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated } from './trauma';
-import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, tablesDeCiblesDe, userLePADeMutation, type Mutation } from './corruption';
-import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
+import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, ouvertParSaRegle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  collectionDuCatalogue,
+  entreeDuCoeurDe,
+  entreeDe,
+  type Catalogue,
+  type EntreeDuDataset,
+  ouvertParSaRegle,
+  regleActive,
+} from '../data/schemas/catalogue/catalogue';
 import {
   bandesDe,
   estDotationDObjet,
@@ -72,6 +79,7 @@ import type { EntityAppearance } from './authoringAppearance';
 import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
+import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
@@ -118,7 +126,7 @@ import { applyActiveEffect } from './effetsActifs';
 import { nextEntityId } from '../lib/entityId';
 import { tableTotale } from '../lib/tableTotale';
 import type { FabriqueDId } from './fabriqueDId';
-import { tirerLaFourchette, type TraitInstance, type TraitsDesignes } from './statEntry';
+import { type TraitInstance, type TraitsDesignes } from './statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creatureEquip';
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
@@ -801,12 +809,6 @@ export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuPr
   return objetsAPrix(c, cat).reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
 }
 
-/** Un objet de `c` qui a un prix, tiré au hasard par `rng`, ou `undefined`. CRB 047 l.69 */
-export function objetAuHasard(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
-  const objets = objetsAPrix(c, cat);
-  return objets.length ? objets[rng.int(0, objets.length - 1)] : undefined;
-}
-
 /** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue.
  *  LDB 66 l.20 */
 export const isRation = (it: ItemInstance): boolean => itemCapability(it, 'isRations');
@@ -1362,14 +1364,14 @@ export function lacherLaTenue(
 }
 
 /** La retenue que `c` vient de recevoir (absente d'`avant`) dure tant que dure sa `cause`, et au moins autant que les
- *  effets en Rounds posés avec elle. AA 08 l.236 */
+ *  effets en Rounds posés avec elle (`applyOps`, `OpsCtx.causeDeRetenue`). AA 08 l.236 */
 export function lierLaRetenue(
   c: Combatant,
-  avant: readonly ActiveEffect[],
+  avant: ReadonlySet<ActiveEffect>,
   cause: NonNullable<ActiveEffect['tantQue']>,
-  cat: Catalogue = catalogueDuProcessus(),
+  cat: Catalogue,
 ): void {
-  const neufs = (c.activeEffects ?? []).filter((e) => !avant.includes(e));
+  const neufs = (c.activeEffects ?? []).filter((e) => !avant.has(e));
   const retenue = neufs.find((e) => estUneRetenue(e, cat));
   if (retenue?.duration.scale !== 'rounds') return;
   if (!('sequelles' in cause) || cause.sequelles.length) retenue.tantQue = cause;
@@ -1733,14 +1735,13 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: App
   return change;
 }
 
-/** `c` porte la mutation `m` (`attachMutation`, ses Cibles non données et ses fourchettes tirées), le dit dans `a` par le fait `mutation` (de durée `duree` si elle est
- *  temporaire), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
+/** `c` porte la mutation `m` aux Cibles tirées `cibles`, une par table de `tablesDeCiblesDe` (`attachMutation`), le dit dans `a`
+ *  par le fait `mutation` (de durée `duree` si elle est temporaire), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
 export function attacherLaMutation(
-  c: Combatant, m: Mutation, rng: RNG, a: Applique, cat: Catalogue = catalogueDuProcessus(),
-  cibles: readonly string[] = tablesDeCiblesDe(m).map((table) => tirerUneCible(table, rng, cat)), duree?: DureeDuFait,
+  c: Combatant, m: Mutation, cibles: readonly string[], a: Applique, cat: Catalogue = catalogueDuProcessus(), duree?: DureeDuFait,
 ): Mutation {
   return rapprocherDesMutations(c, () => {
-    const inst = attachMutation(c, m, { cibles, fourchette: (plage, graine) => tirerLaFourchette(plage, graine) }, cat);
+    const inst = attachMutation(c, m, cibles, cat);
     a.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
     return inst;
   }, a, cat);
@@ -2384,9 +2385,9 @@ function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'ep
   return !deja && it.destroyed ? 'brisee' : 'usee';
 }
 
-/** LDB 62 l.135, l.262 */
+/** LDB 62 l.135, l.262 ; LDB 14 l.155 */
 export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
-  if (weapon.natural) return 'intacte';
+  if (weapon.natural || isUnarmed(weapon)) return 'intacte';
   const it = objetSourceDeLArme(c, weapon);
   if (it) {
     const issue = endommagerLObjetArme(it, cat);
@@ -2414,6 +2415,43 @@ export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus())
   }
   const loc = LOCALISATIONS_DE_COUP.find((l) => { const s = sourceDuTraitA(c, l, cat); return s?.matiere === 'leather' && s.pa > 0; });
   return loc ? { loc } : undefined;
+}
+
+/** Un objet qu'un sort peut viser sur `c` : l'arme tenue ou la pièce d'armure portée. CRB 071 l.444 */
+export interface ObjetVise {
+  uid: string;
+  label: NomDeDonnee;
+  porte: boolean;
+}
+
+/** Les objets de métal non magiques de `c` que vise un sort (`SpellData.cibleObjet`), tenus puis portés ; les deux bras, ou les
+ *  deux jambes, sont une seule partie du corps. LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
+export function objetsDeMetal(c: Combatant, vise: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue = catalogueDuProcessus()): ObjetVise[] {
+  const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
+  const tenus = c.weapons
+    .filter((w) => estUneVraieArme(w) && w.uid !== undefined && w.derivedFromItem == null && w.matiere === 'metal' && !estMagique(w, cat))
+    .map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), porte: false }));
+  const portes = [...new Set(LOCALISATIONS_DE_COUP.flatMap((loc) => piecesPorteesA(c, loc)))]
+    .filter((it) => matiereDuGroupe(it.subType, cat) === 'metal' && !estMagique(it, cat) && (vise === 'metalNonMagique' || parties(it) === 1))
+    .map((it): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), porte: true }));
+  return [...tenus, ...portes];
+}
+
+/** L'objet visé d'office parmi `objets` : l'armure dont la frappe `abat` la cible, sinon le premier. CRB 071 l.444 */
+export const objetViseDOffice = (objets: readonly ObjetVise[], abat: boolean): ObjetVise | undefined =>
+  (abat ? objets.find((o) => o.porte) : undefined) ?? objets[0];
+
+/** Détruit l'objet `vise` de `c` : une arme tenue tombe, une pièce d'armure ne protège plus. L'objet reste à l'inventaire,
+ *  détruit. CRB 071 l.444 */
+export function detruireLObjetVise(c: Combatant, vise: ObjetVise, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
+  const arme = vise.porte ? undefined : c.weapons.find((w) => w.uid === vise.uid);
+  const it = arme ? objetSourceDeLArme(c, arme) : (c.items ?? []).find((i) => i.uid === vise.uid);
+  if (!arme && !it) return null;
+  const objet = objetTenu(garanti(arme ?? it, vise.uid, 'objet visé'));
+  if (it) it.destroyed = true;
+  if (arme) lacherLArme(c, arme, cat);
+  else recomputeLoadout(c, cat);
+  return faitDObjet(c, objet, 'brisee');
 }
 
 /** LDB 47 l.238 */

@@ -3,7 +3,9 @@
  * (`src/engine/dice.ts`), semé ou imposé. Aucun test ne forge le sien.
  */
 import { makeRNG, type RNG, type RNGAGraine } from './dice';
-export { deMax } from './dice';
+
+/** Chaque tirage rend la borne haute de sa plage. */
+export const deMax: RNG = { int: (_min, max) => max };
 
 /** RNG semé des tests, pour un jet dont la valeur n'est pas l'objet de l'assertion. */
 export const desDuTest: RNG = makeRNG(1);

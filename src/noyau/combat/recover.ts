@@ -4,13 +4,13 @@
  * (combatFlow) et l'entrave d'un coureur (`poursuiteComplexe.ts`).
  */
 import { nomDe } from '../../engine/nom';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSource } from '../../engine/types';
-import type { TestDesigne } from '../../engine/skills';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type ConditionInstance, type Difficulty, type EffectSource, type Entrave } from '../../engine/types';
+import { testValue, type TestDesigne } from '../../engine/skills';
 import { auDRRequis, type JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
 import { issuesSelonLaTaille } from '../../engine/combat';
-import { isOutOfAction, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
-import { appliquerLesOps, type GameOp } from '../../engine/ops';
+import { isOutOfAction, mettreEnTete, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
+import { applyOps, type GameOp } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -19,7 +19,9 @@ import { oppositionDeLEtape } from '../cascade';
 import type { Get } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import type { CascadeRoll, CascadeStep } from '../pendings';
-import { monoStep, rollSansPilote } from '../rollSeam';
+import { corpsQuiForce } from '../mount';
+import { monoStep } from '../rollSeam';
+import { jetSansPorteur } from '../testSansFenetre';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { rollFrozenOpposedAttacker } from './triggeredTest';
@@ -34,7 +36,7 @@ const FORCE = { characteristic: 'force' } as const satisfies TestDesigne;
 /** L'entrave d'un Test de récupération OPPOSÉ : son libellé, sa Difficulté et son jet. La source vivante jette sur sa
  *  propre fiche ; seule l'entrave FIGÉE, sans porteur, porte sa valeur et sa nue. LDB 16 l.66 ; LDB 12 l.160, l.166 */
 export type RecoverOpposition = {
-  /** Le combattant source de l'État (`sourceId`), ou, sans source au combat, l'État lui-même. */
+  /** Le combattant source de l'État (`Entrave.sourceId`), ou, sans source au combat, l'État lui-même. */
   label: PlayerText;
   /** Difficulté du jet de l'entrave, lue sur l'État (`recover.opposedDifficulty`, `LDB 12 l.166`). */
   difficulty: Difficulty;
@@ -56,19 +58,36 @@ export interface RecoverResolution {
   difficulty: Difficulty;
   /** Test OPPOSÉ (Empêtré contre l'entrave) ; absente : Test simple (En flammes). */
   opposition?: RecoverOpposition;
-  /** Seuil de DR d'un Test NON opposé, `escapeThreshold` FIGÉE sur l'entrée d'État ; exclut `opposition`. ZI 02 l.176 */
+  /** Seuil de DR d'un Test NON opposé, `escapeThreshold` de `entrave` ; exclut `opposition`. ZI 02 l.176 */
   requireSL?: number;
-  /** Aggravation sur ÉCHEC, `entangleOnFail` FIGÉE sur l'entrée d'État. ZI 02 l.176 */
-  entangleOnFail?: boolean;
-  /** Dégâts de débattement, `struggleDamage` FIGÉE sur l'entrée d'État. ZI 02 l.178 */
+  /** L'entrave que ce Test affronte (`entraveLaPlusDure`). LDB 16 l.66 */
+  entrave?: Entrave;
+  /** Dégâts de débattement, les plus forts des entraves présentes (`struggleDamage`). ZI 02 l.178 */
   struggleDamage?: number;
 }
 
+/** L'entrave la plus dure des pions encore présents de `cond` : un DR exigé l'emporte sur une Force, puis le plus grand, à
+ *  égalité la dernière posée ; `source`, son combattant, et `active` s'il est en état d'agir. LDB 16 l.66 ; ZI 02 l.176 */
+function entraveLaPlusDure(cond: ConditionInstance | undefined, combattants: readonly Combatant[], cat: Catalogue) {
+  const enLice = (cond?.pionsLies ?? []).flatMap(({ entrave }) => {
+    if (!entrave) return [];
+    const source = combattants.find((c) => c.id === entrave.sourceId);
+    const active = !!source && !isOutOfAction(source, cat);
+    const force = entrave.escapeStrength ?? (active ? testValue(source, FORCE, undefined, cat) : -1);
+    return [{ entrave, source, active, seuil: entrave.escapeThreshold ?? -1, force }];
+  });
+  return enLice.length ? enLice.reduce((a, b) => ((b.seuil - a.seuil || b.force - a.force) >= 0 ? b : a)) : undefined;
+}
+
+/** Deux pions sont-ils tenus par la même entrave ? LDB 16 l.66 */
+const memeEntrave = (a: Entrave, b: Entrave | undefined): boolean =>
+  a.sourceId === b?.sourceId && a.escapeStrength === b?.escapeStrength && a.escapeThreshold === b?.escapeThreshold;
+
 /**
  * Résout les paramètres du Test de récupération d'un État pour `actor` — depuis `EtatData.recover`.
- * `opposedBy:'source'` (Empêtré) : `escapeThreshold` figé (ZI 02 l.176) en PRIORITÉ ; sinon `escapeStrength` figé (vaut même source absente, ex. FM du
- * lanceur d'un Enchevêtrement) → Test opposé ; sinon Force de la source VIVANTE → Test opposé ; sinon Test
- * simple. Renvoie `null` si l'État ne déclare pas de `recover` (non récupérable par Action).
+ * `opposedBy:'source'` (Empêtré) : contre l'entrave la plus dure (`entraveLaPlusDure`), son `escapeThreshold` d'abord (ZI 02 l.176),
+ * sinon son `escapeStrength`, sinon la Force de sa source en état d'agir ; à défaut, Test simple. Renvoie `null` si l'État ne
+ * déclare pas de `recover` (non récupérable par Action).
  */
 export function resolveRecoverTest(
   actor: Combatant,
@@ -80,33 +99,38 @@ export function resolveRecoverTest(
   if (!etat?.recover) return null;
   const rec = etat.recover;
   let opposition: RecoverOpposition | undefined, requireSL: number | undefined;
-  let entangleOnFail: boolean | undefined, struggleDamage: number | undefined;
+  let entrave: Entrave | undefined, struggleDamage: number | undefined;
   if (rec.opposedBy === 'source') {
     const cond = actor.conditions.find((c) => c.id === state);
-    const source = cond?.sourceId && battle ? battle.combatants.find((c) => c.id === cond.sourceId) : undefined;
-    const src = source && !isOutOfAction(source, cat) ? source : undefined;
-    if (cond?.escapeThreshold != null) { requireSL = cond.escapeThreshold; }
-    else if (cond?.escapeStrength != null) opposition = { value: cond.escapeStrength, base: cond.escapeStrength, label: source ? nomDe(source) : dataLabel(etat.label), difficulty: rec.opposedDifficulty ?? DIFFICULTE_PAR_DEFAUT, jet: { porteur: null, teste: FORCE } };
-    else if (src) opposition = { label: nomDe(src), difficulty: rec.opposedDifficulty ?? DIFFICULTE_PAR_DEFAUT, jet: { porteur: src.id, teste: FORCE } };
-    entangleOnFail = cond?.entangleOnFail;
-    struggleDamage = cond?.struggleDamage;
+    const dure = entraveLaPlusDure(cond, battle?.combatants ?? [], cat);
+    const difficulty = rec.opposedDifficulty ?? DIFFICULTE_PAR_DEFAUT;
+    entrave = dure?.entrave;
+    if (entrave?.escapeThreshold != null) requireSL = entrave.escapeThreshold;
+    else if (entrave?.escapeStrength != null) opposition = { value: entrave.escapeStrength, base: entrave.escapeStrength, label: dure?.source ? nomDe(dure.source) : dataLabel(etat.label), difficulty, jet: { porteur: null, teste: FORCE } };
+    else if (dure?.source && dure.active) opposition = { label: nomDe(dure.source), difficulty, jet: { porteur: dure.source.id, teste: FORCE } };
+    const degats = (cond?.pionsLies ?? []).flatMap((p) => p.entrave?.struggleDamage ?? []);
+    if (degats.length) struggleDamage = Math.max(...degats);
   }
-  return { teste: designeGaranti(rec, state), difficulty: rec.difficulty ?? DIFFICULTE_PAR_DEFAUT, opposition, requireSL, entangleOnFail, struggleDamage };
+  return { teste: designeGaranti(rec, state), difficulty: rec.difficulty ?? DIFFICULTE_PAR_DEFAUT, opposition, requireSL, entrave, struggleDamage };
 }
 
-/** L'issue d'une tentative de récupération, joueur ou IA, et ce que l'État figé y attache. */
-type TentativeDeRecuperation = Pick<RecoverResolution, 'entangleOnFail' | 'struggleDamage'> & { success: boolean; netSL: number };
+/** L'issue d'une tentative de récupération, joueur ou IA, et ce que l'entrave affrontée y attache. */
+type TentativeDeRecuperation = Pick<RecoverResolution, 'entrave' | 'struggleDamage'> & { success: boolean; netSL: number };
 
-/** La tentative `tentative` de `porteur` sur l'État `etat`, au nom du geste `geste`. LDB 16 l.66, l.84 ; ZI 02 l.176, l.178 */
+/** La tentative `tentative` de `porteur` sur l'État `etat`, au nom du geste `geste` : les pions
+ *  de l'entrave affrontée partent d'abord, et un échec qui aggrave ajoute un pion de cette entrave. LDB 16 l.66, l.84 ; ZI 02 l.176, l.178 */
 export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: string, tentative: TentativeDeRecuperation, geste: EffectSource | undefined): Applique {
   const { catalogue, forgerUnId } = get();
+  const { entrave } = tentative;
   const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, entreeDe('etats', etat, catalogue)?.recover?.perSL);
+  if (entrave && retires > 0) mettreEnTete(porteur, etat, (p) => memeEntrave(entrave, p.entrave));
+  const { sourceId = sourceDeLEtat(porteur, etat), ...imposee } = entrave ?? {};
   const ops: GameOp[] = [
     ...(tentative.struggleDamage != null ? [{ op: 'wounds' as const, amount: tentative.struggleDamage, ignoreTB: false }] : []),
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
-    ...(!tentative.success && tentative.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1 }] : []),
+    ...(!tentative.success && entrave?.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1, ...imposee }] : []),
   ];
-  return ops.length ? appliquerLesOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue, source: geste }) : [];
+  return ops.length ? applyOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceId, catalogue, source: geste }) : [];
 }
 
 /** L'étape du Test qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
@@ -120,10 +144,10 @@ export function etapeDeRecuperation(
   const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat), etat, 'Test de récupération admis');
   const entrave = rt.opposition;
   const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
-  const selonLaTaille = source && issuesSelonLaTaille(source, porteur, cat);
+  const selonLaTaille = source && issuesSelonLaTaille(source, corpsQuiForce(battle, porteur), cat);
   const aT = entrave && (entrave.value !== undefined
-    ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
-    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), 0, cat));
+    ? { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
+    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   return monoStep({
     ...carte, actor: porteur, ligne: { test: rt.teste }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
@@ -137,5 +161,5 @@ export function issueDeLaRecuperation(get: Get, porteur: Combatant, step: Cascad
   const etat = String(step.meta?.etat);
   const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue);
   const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
-  return appliquerLaRecuperation(get, porteur, etat, { entangleOnFail: fige?.entangleOnFail, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL }, step.meta?.source);
+  return appliquerLaRecuperation(get, porteur, etat, { entrave: fige?.entrave, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL }, step.meta?.source);
 }

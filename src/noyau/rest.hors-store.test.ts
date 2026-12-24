@@ -14,9 +14,10 @@ import { nomDe, poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
 import { applyRecoveryDay, restRecovery } from '../engine/rest';
-import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles, type Convalescence } from '../engine/trauma';
+import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
-const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, s, loc), convalescence, loc);
+const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc);
 import { contractDisease } from '../engine/disease';
 import { hasCondition, stacks } from '../engine/conditions';
 import { dayPhase, MINUTES_PER_DAY } from '../engine/clock';
@@ -24,7 +25,7 @@ import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { FIN } from '../engine/journal.testkit';
+import { FIN, SANS_ISSUE } from '../engine/journal.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
 import { garanti } from '../lib/garanti';
@@ -43,10 +44,12 @@ const hero = (p: Partial<Combatant>): Combatant =>
     ...p,
   }) as Combatant);
 
+const journee = (repos: boolean) => (repos ? { jour: 0, reposDepuis: 0 } : { jour: 0 });
+
 describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)', () => {
   it('retire TOUS les États Exténué (cadence « nuit complète »)', () => {
     const c = hero({ conditions: [{ id: 'extenue', value: 2 }] });
-    restRecovery(c, deFixe(1));
+    restRecovery(c, deFixe(1), SANS_ISSUE);
     expect(hasCondition(c, 'extenue')).toBe(false);
   });
 
@@ -58,7 +61,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
     { de: 95, repos: true, gain: 4 },
   ])('jet $de, journée de repos $repos : $gain Blessures rendues (LDB 18 l.296)', ({ de, repos, gain }) => {
     const c = hero({ wounds: blessuresDeBase(20, 4) });
-    restRecovery(c, deFixe(de), [repos]);
+    restRecovery(c, deFixe(de), SANS_ISSUE, [journee(repos)]);
     expect(c.wounds.current).toBe(4 + gain);
   });
 
@@ -92,7 +95,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
       }],
     });
 
-    applyRecoveryDay(c, null, [], catalogue, { journeeDeRepos: true });
+    applyRecoveryDay(c, null, [], catalogue, { journeesDeRepos: 1 });
 
     expect(c.wounds.current).toBe(8);
     expect(c.conditions).toMatchObject(etats);
@@ -101,20 +104,20 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('trois nuits, deux journées de repos : le Test chaque nuit, le BE de repos deux fois (LDB 18 l.296)', () => {
     const c = hero({ wounds: blessuresDeBase(100, 0) });
-    restRecovery(c, deFixe(30), [false, true, true]);
+    restRecovery(c, deFixe(30), SANS_ISSUE, [false, true, true].map(journee));
     expect(c.wounds.current).toBe(3 * 7 + 2 * 4);
   });
 
   it('cauchemars : un héros marqué qui échoue regagne l’Exténué malgré le repos (l’ironie du trauma)', () => {
     const c = hero({ nightmares: true, conditions: [{ id: 'extenue', value: 1 }] });
     const fail: RNG = deFixe(90); // Calme +40 : cible 75 ; 90 > 75 → échec
-    restRecovery(c, fail);
+    restRecovery(c, fail, SANS_ISSUE);
     expect(stacks(c, 'extenue')).toBe(1); // l’ancien dissipé, un nouveau gagné
   });
 
   it('un héros Inconscient soigné > 0 PB reprend connaissance (LDB 18 l.15)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 0), conditions: [{ id: 'inconscient', value: 1 }], roundsAtZero: 3 });
-    restRecovery(c, deFixe(30)); // Résistance réussie → soigne 7 PB (>0)
+    restRecovery(c, deFixe(30), SANS_ISSUE); // Résistance réussie → soigne 7 PB (>0)
     expect(c.wounds.current).toBeGreaterThan(0);
     expect(hasCondition(c, 'inconscient')).toBe(false);
     expect(c.roundsAtZero).toBe(0);
@@ -122,7 +125,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('un héros Hémorragique ne trouve pas le repos (LDB 16 l.105) — pas de récup, pas de mort', () => {
     const c = hero({ conditions: [{ id: 'hemorragique', value: 1 }, { id: 'extenue', value: 1 }], fate: 0 });
-    const log = restRecovery(c, deFixe(1));
+    const log = restRecovery(c, deFixe(1), SANS_ISSUE);
     expect(log).toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'instable' } }]);
     expect(hasCondition(c, 'extenue')).toBe(true); // pas dissipé (repos refusé)
     expect(c.dead).not.toBe(true); // restRecovery ne tue pas
@@ -130,7 +133,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('un héros À Terre soigné au réveil se relève (≥1 PB)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 0), conditions: [{ id: 'a-terre', value: 1 }] });
-    restRecovery(c, deFixe(30)); // Résistance réussie → soigne, >0 PB
+    restRecovery(c, deFixe(30), SANS_ISSUE); // Résistance réussie → soigne, >0 PB
     expect(c.wounds.current).toBeGreaterThan(0);
     expect(hasCondition(c, 'a-terre')).toBe(false);
   });
@@ -140,7 +143,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('un mort ne se repose pas', () => {
     const c = hero({ dead: true, conditions: [{ id: 'extenue', value: 1 }] });
-    restRecovery(c, deFixe(1));
+    restRecovery(c, deFixe(1), SANS_ISSUE);
     expect(hasCondition(c, 'extenue')).toBe(true);
   });
 
@@ -150,7 +153,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
     vivreUnJour(c, auxDes(deFixe(10)), () => {}); // jour 1 (cascade #T3) → symptômes déclarés → +1 Exténué (malaise)
     expect(c.diseases![0].phase).toBe('active');
     expect(stacks(c, 'extenue')).toBe(1);
-    restRecovery(c, deFixe(10)); // la nuit de sommeil ne dissipe PAS l'Exténué du malaise
+    restRecovery(c, deFixe(10), SANS_ISSUE); // la nuit de sommeil ne dissipe PAS l'Exténué du malaise
     expect(stacks(c, 'extenue')).toBe(1);
   });
 
@@ -171,15 +174,15 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('munition Empaleuse logée bloque la récupération naturelle (LDB 62 l.250, plafonné SOURCE UNIQUE `applyHealWounds`)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 8), conditions: [{ id: 'munition-logee', value: 1 }] }); // E 40 → BE 4
-    restRecovery(c, deFixe(30)); // Résistance réussie : 7 SANS plafond → 15 (>max)
+    restRecovery(c, deFixe(30), SANS_ISSUE); // Résistance réussie : 7 SANS plafond → 15 (>max)
     expect(c.wounds.current).toBe(11); // plafonné à max(12) − 1 munition logée
   });
 
   it('maladie : un symptôme « blessé » bloque la guérison d’1 PB (LDB 20 l.110)', () => {
     const base = hero({ wounds: blessuresDeBase(20, 4) }); // E 40 → BE 4 ; sans maladie
-    restRecovery(base, deFixe(30));
+    restRecovery(base, deFixe(30), SANS_ISSUE);
     const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!] });
-    restRecovery(sick, deFixe(30)); // blessé Accessible réussi (d100=30 ≤ 60) → pas de Blessure Purulente
+    restRecovery(sick, deFixe(30), SANS_ISSUE); // blessé Accessible réussi (d100=30 ≤ 60) → pas de Blessure Purulente
     expect(sick.wounds.current).toBe(base.wounds.current - 1); // exactement 1 PB de moins (1 symptôme « blessé »)
   });
 });
@@ -275,7 +278,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     const c = hero({ conditions: [{ id: 'empoisonne', value: 1 }], fate: 0 });
     c.wounds.current = 0;
     const bilan = { jets: [], constats: [] as EntreeDuJournal[] };
-    const journal = restRecovery(c, deFixe(1), [false], bilan);
+    const journal = restRecovery(c, deFixe(1), SANS_ISSUE, [journee(false)], bilan);
     const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'soinBloque' } };
     expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
     expect(bilan.constats.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);

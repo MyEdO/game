@@ -11,7 +11,6 @@ import { idDObjet } from '../data/schemas/catalogue/objets';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { estUnPoison } from '../engine/consumables';
-import { desDuTest } from '../engine/dice.testkit';
 import { drDExposition } from '../engine/exposure';
 import { applyHealWounds } from '../engine/healing';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -174,7 +173,7 @@ describe('les Blessures du froid et leur cataplasme (LDB 18 l.330 ; MSRC 04 l.21
     expect(drDExposition(h(banc), 'froid', CAT)).toEqual([]);
     expect(geler(banc, 6)).toContain('expositionDe');
     expect([h(banc).wounds.current, h(banc).blessuresDExposition]).toEqual([12, { froid: 4 }]);
-    applyOps(h(banc), [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT });
+    applyOps(h(banc), [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }], { idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT });
     expect(h(banc).wounds.current).toBe(7);
     banc.actions.utiliserLObjet('a', 'cataplasme');
     expect(h(banc).wounds.current, 'le dé attend à la porte').toBe(7);
@@ -197,10 +196,10 @@ describe('les Blessures du froid et leur cataplasme (LDB 18 l.330 ; MSRC 04 l.21
   it('guéri, le relevé tombe : une perte d’une autre cause ne compte pas au froid', () => {
     const c = heros([], { pb: 14, froid: 6 });
     applyHealWounds(c, 4, [], {}, CAT);
-    applyOps(c, [{ op: 'wounds', amount: 10, ignoreTB: true, ignoreAP: true }], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT });
+    applyOps(c, [{ op: 'wounds', amount: 10, ignoreTB: true, ignoreAP: true }], { idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT });
     expect([c.wounds.current, blessuresDExposition(c, 'froid')]).toEqual([8, 2]);
     applyHealWounds(c, 12, [], {}, CAT);
-    applyOps(c, [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT });
+    applyOps(c, [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }], { idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT });
     expect(blessuresDExposition(c, 'froid')).toBe(0);
   });
 

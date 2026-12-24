@@ -187,9 +187,9 @@ describe('la Toxine survit à la guérison jusqu’à la perte (LDB 20 l.176)', 
 
   it('la perte de la Localisation, d’où qu’elle vienne, emporte la séquelle', () => {
     const c = sequelleA('jambeD');
-    applyOps(c, [{ op: 'amputer', sequels: [pied], loc: 'jambeG' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [{ op: 'amputer', sequels: [pied], loc: 'jambeG' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(c.diseases).toHaveLength(1);
-    applyOps(c, [{ op: 'amputer', sequels: [pied], loc: 'jambeD' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [{ op: 'amputer', sequels: [pied], loc: 'jambeD' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(c.diseases).toEqual([]);
   });
 

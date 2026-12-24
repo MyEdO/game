@@ -191,9 +191,9 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
   it('l’applicateur de l’étape (applyOps sur `onFail`) produit la MÊME échelle d’aggravation', () => {
     const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const onFail = spellOps(diseaseDefs(cat)['pneumonie'].dailyTest!.test.echec, 'target');
-    applyOps(c, onFail, { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
+    applyOps(c, onFail, { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect(fievre(c).severity).toBe('grave');
-    applyOps(c, onFail, { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
+    applyOps(c, onFail, { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect(symptomIds(c)).toContain('toxine');
   });
 });
@@ -215,9 +215,9 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
 
   it('symptôme DÉJÀ à cette sévérité → `deja` : c’est CE cas, et lui seul, qui ouvre l’échelon suivant', () => {
     const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
-    applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue: cat }); // Fièvre → Grave
+    applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, catalogue: cat }); // Fièvre → Grave
     expect(aggraver(c), 'rien ne bouge, rien ne se dit').toEqual(['deja', []]);
-    applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
+    applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect(symptomIds(c)).toContain('toxine');
   });
 
@@ -229,7 +229,7 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
     // L'État *Exténué* que le Malaise PORTE (LDB 20 l.188) est posé d'avance : il n'appartient pas à
     // la chaîne d'aggravation, et ce test-ci ne juge QU'elle.
     syncDerivedConditions(c, cat);
-    const log = applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
+    const log = applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect(symptomIds(c), 'sans Fièvre, la chaîne ne descend pas jusqu’à Toxine').not.toContain('toxine');
     expect(log, 'rien à journaliser non plus').toEqual([]);
   });

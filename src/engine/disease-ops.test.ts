@@ -3,6 +3,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps, opSansObjet, type GameOp } from './ops';
+import { opsAuxDes } from './opsAuxDes.testkit';
 import { cureDiseases } from './rest';
 import { avecSequelles } from './trauma';
 import { contractDisease } from './disease';
@@ -12,9 +13,9 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { MINUTES_PER_DAY } from './clock';
 import { stacks, syncDerivedConditions } from './conditions';
 import type { Combatant } from './types';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
+import { desDuTest } from './dice.testkit';
 
 const vide = catalogueDeTest({});
 const source = { book: 'livre-de-base', page: 188 };
@@ -51,7 +52,7 @@ const catalogue = catalogueDeTest({
   }],
   'etats.json': [{ type: 'etats', id: extenue, label: 'Exténué', marqueCouleur: '#8a8aa0', source: { ...source, page: 169 } }],
 });
-const contexte = { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue };
+const contexte = { idNeuf: idsDeTest, auteurId: null, catalogue };
 
 /**
  * Jalon 2.6 — Ops maladies/soins : Amère catharsis (cureDisease + échelle DR), Bénédiction de
@@ -164,7 +165,7 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
   });
   it("`dice` tire les jours à l'application (Rouille mouchetée : « 1d10 jours », MSRC 04 l.241)", () => {
     const c = dummy({ diseases: [sick('verole-du-tanneur', 15)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', dice: { n: 1, sides: 10 }, disease: { id: 'verole-du-tanneur' } }], contexte);
+    opsAuxDes(c, [{ op: 'reduceDiseaseDays', dice: { n: 1, sides: 10 }, disease: { id: 'verole-du-tanneur' } }], contexte, desDuTest);
     const reduced = 15 - c.diseases![0].minutesLeft / MINUTES_PER_DAY;
     expect(reduced).toBeGreaterThanOrEqual(1);
     expect(reduced).toBeLessThanOrEqual(10);

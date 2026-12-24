@@ -133,13 +133,17 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
   valeur: number;
 }
 
-/** Les gages d'un membre engagé à gages, ou la solde de l'équipage d'un navire : payés, ou impayés (et le membre part
- *  s'il est `depart`). LDB 75 l.5 ; MDG 14 l.143 ; MyEdO/game#5222 */
+/** Pourquoi un employé quitte sa compagnie : impayé, ou sa Conscience professionnelle, escroc ou attaché à sa région.
+ *  LDB 75 l.5 ; AA 09 l.461, l.465 */
+export type CauseDuDepart = 'impaye' | 'escroc' | 'voyage';
+
+/** Les gages d'un membre engagé à gages, ou la solde de l'équipage d'un navire : payés, ou impayés, ou le départ du membre
+ *  (`depart`). LDB 75 l.5 ; MDG 14 l.143 ; MyEdO/game#5222 */
 export interface FaitDeGages extends FaitSurUneCible {
   genre: 'gages';
   /** Ce qui a été payé, en sous de cuivre ; 0 quand rien ne l'est. */
   valeur: number;
-  depart?: true;
+  depart?: CauseDuDepart;
 }
 
 /** La note d'un membre de la réserve logé à un établissement payant : son couchage ou sa pitance payés de sa bourse, ou
@@ -315,7 +319,7 @@ type Appliquee<O> = O extends { op: 'constructeurDEscale' } ? O : Resolue<Omit<O
 export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Appliquee<O> : never) : never;
 
 /** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
-export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' | 'commission' }>;
+export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'loseTurn' | 'commission' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
  *  source de son lot (`sourceDuLot`) ; ou un effet actif qui prend fin (−1) ou est prolongé (0), nommé dans le fait. */
@@ -379,7 +383,7 @@ export interface ObjetTenu {
 }
 
 /** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 ;
- *  ADE3 22 l.13-33 */
+ *  ADE3 22 l.13-33 ; AA 09 l.67 */
 export type ConnaissanceDObjet =
   /** Objet révélé ; `magie` : `magicKnown` posé avec lui. */
   | { issue: 'identifiee'; valeur: 1; magie?: true }
@@ -388,6 +392,8 @@ export type ConnaissanceDObjet =
   /** `magicKnown` posé, l'objet reste non identifié. */
   | { issue: 'magique'; valeur: 1 }
   | { issue: 'sansAura'; valeur: 0 }
+  /** Les Traits Dressé (`traits.json`) d'une bête. AA 09 l.67 */
+  | { issue: 'dressageJuge'; valeur: 1; dressages: readonly { id: string }[] }
   /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 04 l.50-52 */
   | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] }
   /** L'armure faite pour un autre qu'il a essayée. ADE3 22 l.13-33 */
@@ -569,6 +575,8 @@ export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
     valeur: 1;
     /** Les Tests ratés après le fait. */
     total: number;
+    /** Le malus d'ivresse de chaque Caractéristique après le fait. */
+    malus: Partial<Record<CharKey, number>>;
     /** Id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
     ivre?: string;
   }
@@ -678,8 +686,8 @@ export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'kind'>, acquis: Acqui
 export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
   ({ genre: 'chute', cible: cible.id, camp: campOf(cible), valeur: metres, ...(table ? { table } : {}) });
 
-/** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
-export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
+/** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ `depart`. */
+export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: CauseDuDepart): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
 
 /** Le fait de jauge `jauge` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sous le `facteur` qui a joué et

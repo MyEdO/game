@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
-import { mutationTablePlayerLabel, mutationTableRows, rollMutation } from './schemas/catalogue/mutations';
+import { mutationTablePlayerLabel, mutationTableRows } from './schemas/catalogue/mutations';
+import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 
 const livre = { id: 'livre-du-test', type: 'books', label: 'Livre de test', abbr: 'T.+', language: 'VF', folder: null } as const;
 const type = 'mutationTables' as const;
@@ -26,12 +27,12 @@ const catalogue = catalogueDeTest({
 
 describe('Table de Corruption du catalogue', () => {
   it('tire dans la table demandée', () => {
-    expect(rollMutation('table-du-test-toute', desEnSuite([4]), undefined, catalogue).id).toBe('sang-acide');
+    expect(mutationAuxDes('table-du-test-toute', desEnSuite([4]), catalogue).id).toBe('sang-acide');
   });
 
   it('re-tire sur la sous-table de même alignement', () => {
-    expect(rollMutation('table-du-test-toute', desEnSuite([8, 6]), undefined, catalogue).id).toBe('tete-bestiale-araignee-geante');
-    expect(rollMutation('table-du-test-khorne', desEnSuite([8, 5]), undefined, catalogue).id).toBe('tete-bestiale-ours');
+    expect(mutationAuxDes('table-du-test-toute', desEnSuite([8, 6]), catalogue).id).toBe('tete-bestiale-araignee-geante');
+    expect(mutationAuxDes('table-du-test-khorne', desEnSuite([8, 5]), catalogue).id).toBe('tete-bestiale-ours');
   });
 
   it('projette les libellés des mutations et retire la marque de livre du titre joueur', () => {

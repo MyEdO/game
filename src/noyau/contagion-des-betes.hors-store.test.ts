@@ -13,7 +13,6 @@ import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyOps } from '../engine/ops';
 import { contractDisease, type Disease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { campaignStart } from '../engine/clock';
 import type { Possession } from '../engine/possession';
@@ -83,7 +82,7 @@ const maladies = (b: Banc, uid: string): string[] => (possession(b, uid).corps?.
 
 const ECHEC = 96;
 const REUSSITE = 5;
-const ops = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CATALOGUE };
+const ops = { auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE };
 
 /** Le héros `h1` et sa bête `chien` en rencontre contre `adverse`, chacun posé par `poser` (op, marqueur de critique). */
 function enRencontre(adverse: Combatant, poser: (c: Combatant) => void = () => {}): { b: Banc; h: Combatant; chien: Combatant } {
