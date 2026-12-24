@@ -101,10 +101,11 @@ const entreeLocale = (g: GesteDePage, d: DessinsDeLHote, armee = false): string 
 
 /** Le menu de la partie sur les zones `partie.*` : le grand titre, le nom du menu sous le sur-titre de la pause ; la
  *  colonne des entrées : `o.geste`, le geste local qui reprend la partie, armé, et sous lui l'instant de la partie (la
- *  `page` du menu) ; les gestes de la partie, puis ceux que la page y ajoute (`o.raccourcis`) ; sous un trait, le geste
+ *  `page` du menu) ; les gestes de la partie, puis ceux que la page y ajoute (`o.raccourcis`) ; `o.aide`, le geste local
+ *  hors du jeu, à côté du rond du menu, ou après eux sur un écran étroit ; sous un trait, le geste
  *  qui la quitte ; ce que la pause dit de la dernière sauvegarde automatique ; au coin, le rond du menu, armé, qui le
  *  referme. Posé sur le jeu, qu'il voile. */
-export function menuDeLaPartie(z: Partial<Pick<ZonesDeLEcran, 'partie.menu' | 'partie.gestes'> & ZonesDeLaPause>, d: DessinsDeLHote, o: { geste?: GesteDePage; raccourcis?: readonly GesteDePage[] } = {}): string {
+export function menuDeLaPartie(z: Partial<Pick<ZonesDeLEcran, 'partie.menu' | 'partie.gestes'> & ZonesDeLaPause>, d: DessinsDeLHote, o: { geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage } = {}): string {
   const menu = z['partie.menu']?.[0];
   if (!menu) return '';
   const dit = (id: string): string => z['partie.pause']?.find((l) => l.id === id)?.texte ?? '';
@@ -117,6 +118,7 @@ export function menuDeLaPartie(z: Partial<Pick<ZonesDeLEcran, 'partie.menu' | 'p
       principale: o.geste ? entreeLocale(o.geste, d, true) : '',
       reprise: menu.page ? instantRepris(menu.page) : '',
       autres: `${gestes.filter((b) => !sorties.includes(b)).map((b) => bouton(b, d, 'appel')).join('')}${(o.raccourcis ?? []).map((g) => entreeLocale(g, d)).join('')}${
+        o.aide ? `<div class="au-coin">${entreeLocale(o.aide, d)}</div>` : ''}${
         sorties.length ? `${filet({ fondu: true, or: true })}${sorties.map((b) => bouton(b, d, 'appel')).join('')}` : ''}${auto ? `<div class="dernier ombre">${esc(auto)}</div>` : ''}`,
     }),
     o.geste ? coins(rond(d.icone(menu.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(menu.nom), `data-geste="${esc(o.geste.id)}"`, 'grand', { arme: true }), `data-piece="coins" ${place(CADRES.coins)}`) : '',

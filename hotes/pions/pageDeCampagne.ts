@@ -17,12 +17,16 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
-import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
+import { dessinsSansPartie, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
+import { retenuDuFil, SIGNALER, tenirLeFond } from './signalement';
+import type { Retenu } from '../../src/hote/signalement';
+import { ecouterLesErreurs } from '../../src/lib/tracesDePage';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque } from '../kit/kit';
+import { SIGNALEMENT } from '../kit/signalement';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
 import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, rencontresDuPlan, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
@@ -118,6 +122,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
         { id: 'chronique', nom: 'Chronique', icone: dessinDeLIcone('navigation/journal'), contenu: chronique(tours) },
         { id: 'rencontres', nom: 'Rencontres', icone: dessinDeLIcone('action/attaquer'), contenu: listeDesRencontres(rencontres) },
       ],
+      aide: { libelle: SIGNALEMENT.cadres[0].ruban, attrs: `data-geste="${SIGNALER}"`, icone: dessinDeLIcone('interface/signaler') },
       sortie: { libelle: 'Écran titre', attrs: 'data-accueil', icone: dessinDeLIcone('interface/revenir') },
       appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: false },
       avertissement: refus,
@@ -146,6 +151,10 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
     },
   };
 }
+
+/** Ce que le fil de fond dit à sa page : le rendu de sa demande, `null` quand une erreur l'a interrompue, et ce qu'il
+ *  retient pour un signalement. MyEdO/game#7765 */
+interface MessageDuFond { rendu: RenduDeLaPartie | null; retenu: Retenu }
 
 /** La partie du jeu de campagne `partie` au service de sa page : chaque demande (`DemandeALaPartie`) rend son rendu. */
 export function servirLaPartie(partie: PartieDeCampagne): (demande: DemandeALaPartie) => RenduDeLaPartie {
@@ -178,7 +187,9 @@ export function pageDeCampagne(config: Campagne) {
   return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, tirerUneGraine = graineDEntropie) => {
     if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, tirerUneGraine);
     const servir = servirLaPartie(config.partie);
-    addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
+    const poster = (rendu: RenduDeLaPartie | null) => postMessage({ rendu, retenu: retenuDuFil() } satisfies MessageDuFond);
+    addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => poster(servir(data)));
+    ecouterLesErreurs(() => poster(null));
   };
 }
 
@@ -248,7 +259,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     poserLEcran(dans, monterLeGabarit('annonce', { titre, ...vue }, dessins));
   };
   const attendre = (echec: boolean) => dire(racine, echec
-    ? { role: 'alert', texte: 'La campagne n’a pas pu démarrer.', reponses: [{ nom: 'Réessayer', attrs: 'data-recommencer' }] }
+    ? { role: 'alert', texte: 'La campagne n’a pas pu démarrer.', reponses: [{ nom: 'Réessayer', attrs: 'data-recommencer' }, { nom: SIGNALEMENT.cadres[0].ruban, attrs: `data-geste="${SIGNALER}"` }] }
     : { role: 'status', texte: 'Ouverture de la campagne…', reponses: [] });
   const interrompre = () => {
     interrompue = true;
@@ -378,9 +389,6 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   });
 }
 
-/** Les dessins d'un écran hors de toute partie. */
-const dessinsSansPartie = () => dessinsDeLaPage(() => { throw new Error('écran hors de la partie : aucun combattant à dessiner'); });
-
 function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   const dessins = dessinsSansPartie();
   const retourVers = visite.service ? 'au groupe' : 'à la carte';
@@ -453,7 +461,11 @@ function enFond(partie: PartieDeCampagne, adresse: string, rendre: (rendu: Rendu
     fil.terminate();
     interrompre();
   };
-  fil.addEventListener('message', ({ data }: MessageEvent<RenduDeLaPartie>) => rendre(data));
+  fil.addEventListener('message', ({ data: { rendu, retenu } }: MessageEvent<MessageDuFond>) => {
+    tenirLeFond(retenu);
+    if (rendu) rendre(rendu);
+    else couper();
+  });
   fil.onerror = (e) => { e.preventDefault(); couper(); };
   fil.onmessageerror = couper;
   return (demande) => {

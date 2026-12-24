@@ -29,7 +29,7 @@ import { etiquette, glose, nom } from '../kit/textes';
 import { carteFigee, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, fermerLeCombat } from './ecranDeCombat';
 import { installerLaPage } from './page';
-import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, REPRENDRE, repriseDuMenu, type Menu, type OptionsTenues } from './pause';
+import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type Menu, type OptionsTenues } from './pause';
 
 type ZonesDuPanneau = ZonesDeLEcran & Partial<ZonesDeLaSuite>;
 
@@ -523,7 +523,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       const ong = cible.closest<HTMLElement>('[data-a="onglet"]');
       if (ong) return actions.onglet(ong.dataset.k!);
       const geste = cible.closest<HTMLButtonElement>('[data-geste]');
-      if (geste && !geste.disabled && geste.dataset.geste !== OUVRIR_LE_MENU && geste.dataset.geste !== REPRENDRE) return actions.geste(geste.dataset.geste!);
+      if (geste && !geste.disabled && geste.dataset.geste !== OUVRIR_LE_MENU && !refermeLeMenu(geste.dataset.geste)) return actions.geste(geste.dataset.geste!);
       const membre = cible.closest<HTMLElement>('.membre[data-id]');
       if (membre) actions.membre(membre.dataset.id!);
     });

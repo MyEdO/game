@@ -201,6 +201,7 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .ronds-de-la-carte { position: absolute; display: flex; justify-content: flex-end; gap: 10px; }
 .ecran-de-la-carte :is(.ronds-du-zoom, .vues-de-la-carte) { position: absolute; justify-content: flex-end; }
 .vues-de-la-carte { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.vues-de-la-carte > [data-geste] { display: none; }
 .avertissement-de-la-carte { position: absolute; }
 .appel-de-la-carte { position: absolute; display: flex; }
 .appel-de-la-carte .plaque { width: 100%; }

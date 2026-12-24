@@ -136,12 +136,12 @@ describe('l’accueil de la colonie de Lustrie', () => {
     expect(document.querySelectorAll('[data-geste="menu"]'), 'un seul rond du menu de la partie').toHaveLength(1);
     presser('.interlude .scene-fixe > [data-primitive="coins"] > .coin-de-partie [data-geste="menu"]');
     const entrees = () => [...document.querySelectorAll<HTMLElement>('.pause [data-piece="entrees"] button')].map((b) => b.dataset.geste ?? b.dataset.id);
-    expect(entrees(), 'reprendre, les sauvegardes, les options, les pages du comptoir, puis quitter la partie').toEqual(['reprendre', 'sauvegardes', 'reglages', 'colonie', 'carte', 'journal', 'quitter']);
+    expect(entrees(), 'reprendre, les sauvegardes, les options, les pages du comptoir, le signalement, puis quitter la partie').toEqual(['reprendre', 'sauvegardes', 'reglages', 'colonie', 'carte', 'journal', 'signaler', 'quitter']);
     presser('.pause [data-geste="carte"]');
     expect(document.querySelector('.tableau-colonie .carte-de-la-partie [data-lieu]'), 'la carte s’ouvre depuis le menu').not.toBeNull();
     expect(entrees(), 'le menu se referme').toEqual([]);
     presser('.navigation-colonie .coin-de-partie [data-geste="menu"]');
-    expect(entrees(), 'hors de l’écran plein, l’en-tête porte les pages').toEqual(['reprendre', 'sauvegardes', 'reglages', 'quitter']);
+    expect(entrees(), 'hors de l’écran plein, l’en-tête porte les pages').toEqual(['reprendre', 'sauvegardes', 'reglages', 'signaler', 'quitter']);
     presser('.pause [data-id="quitter"]');
     expect(document.querySelector('[data-piece="titre-libre"] .nom')!.textContent, 'quitter la partie ramène à l’écran titre').toBe('Lustrie');
     expect(document.querySelector('.navigation-colonie')!.children, 'l’écran titre couvre l’en-tête').toHaveLength(0);
