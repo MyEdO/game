@@ -94,6 +94,16 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
     expect(tablier.filter((k) => dessous.has(k))).toEqual([]);
   });
 
+  it('pont-vitrine : la rampe du tablier (2 m) arrête le tir et la vue d’un bord à l’autre ; on la gravit et on monte celle du quai à découvert (#5834)', () => {
+    const pont = construite('pont-vitrine');
+    for (const [a, b, ouvert] of [[[0, 7], [15, 7], false], [[0, 7], [4, 7], true], [[0, 11], [15, 11], true]] as const)
+      for (const [[x, y], [vx, vy]] of [[a, b], [b, a]]) {
+        const de = { x, y, z: 0 };
+        const vue = computeVisible(pont, [{ pos: de, z: 0, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT).has(`${vx},${vy},0`);
+        expect([!lineOfSightCover(pont, de, { x: vx, y: vy, z: 0 }, [], undefined, CAT).blocked, vue], `${x},${y} → ${vx},${vy}`).toEqual([ouvert, ouvert]);
+      }
+  });
+
   it('a-bord-de-la-caraque : la hune (10,4,2) couvre le pont (10,4,3) posé plus bas sur une couche d’index plus haut ; son spectateur voit le pont au loin, pas à travers son plancher', () => {
     const caraque = construite('a-bord-de-la-caraque');
     expect(plafondDe(caraque, { x: 10, y: 4, z: 3 }, CAT)).toBe(heightAt(caraque, 10, 4, 2));
