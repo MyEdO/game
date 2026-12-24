@@ -139,6 +139,7 @@ import { spellOps, type Flow } from './flowCore';
 import { passiveMods, passivePartLine } from './trauma';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { effetsAgissants } from './suspension';
 import { sansVoix } from './voix';
 
@@ -826,7 +827,7 @@ export function gardesDesCommandements(c: Combatant): { dieu: string; flow: Flow
 export function fermerLesGestes(c: Pick<Combatant, 'actesReconnus' | 'infractionsConsenties'>, cles: readonly string[], now: number, enCombat: boolean): void {
   const fermes = cles.map(cleDuGesteFerme);
   if (enCombat) c.infractionsConsenties = [...new Set([...c.infractionsConsenties ?? [], ...fermes])];
-  else c.actesReconnus = { ...c.actesReconnus, ...Object.fromEntries(fermes.map((cle) => [cle, now])) };
+  else c.actesReconnus = { ...c.actesReconnus, ...tableTotale(fermes, () => now) };
 }
 
 /** Le geste de clé `cle` est-il fermé à `c` à la minute `now` (`fermerLesGestes`) ? */

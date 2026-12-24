@@ -10,14 +10,15 @@ import { desEnSuite } from './dice.testkit';
 import { deitySkills, priestCult } from './magic';
 import { cibleDeRef } from './psych/ciblage';
 import type { Applique, DureeDuFait, ObjetTenu, OpAppliquee } from './faits';
+import type { Designe } from './journal';
 import { objetTenu, weaponFromItem } from './items';
 import type { TriggeredEffect } from './flowCore';
 import type { Combatant, ItemInstance } from './types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { issueDeMarge } from './issueDeTest';
 
-/** Un fait `effet` attendu : son op appliquée, son sens, sa durée et l'arme qu'elle vise. */
-interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait; arme?: ObjetTenu }
+/** Un fait `effet` attendu : son op appliquée, son sens, sa durée, l'arme qu'elle vise et celui envers qui elle tient. */
+interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait; arme?: ObjetTenu; envers?: Designe }
 
 /** Un cas de la matrice : les ops jouées, le contexte et le porteur qu'elles supposent, et les faits `effet` attendus. */
 interface CasDOpPosee {
@@ -206,6 +207,6 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   },
   {
     nom: 'gardeDesCommandements', ctx: { ...PENDANT_3_ROUNDS, caster: PRETRESSE_BENIE }, ops: [GARDE],
-    attendus: () => unique(GARDE, { rounds: 3 }),
+    attendus: () => [{ op: GARDE, duree: { rounds: 3 }, envers: { id: 'ulric', nom: 'Ulric' } }], // LDB 41 l.76
   },
 ];

@@ -372,7 +372,7 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
     : [];
   const circonstances = [...(spec.surLaCible ?? []), ...precipitationTestMods(spec.pont, t.skill, cat), ...crans.filter((l): l is ModLine => !estLigneDeDR(l))];
   const ameliorations = imposee ? [...split.mods, ...dansLaValeur, ...circonstances].reduce((s, m) => s + Math.max(0, m.value), 0) : 0;
-  const surLaCible = imposee && ameliorations ? [...circonstances, { ...imposee.source, label: tr('ligne.sansAmelioration', { source: imposee.source.label }), value: -ameliorations }] : circonstances;
+  const surLaCible: ModLine[] = imposee && ameliorations ? [...circonstances, { label: tr('ligne.sansAmelioration', { source: imposee.source.label }), value: -ameliorations, famille: 'jet', ref: imposee.source.ref }] : circonstances;
   const brut = surLaCible.reduce((s, m) => s + m.value, 0);
   // Mode plafonné (`LDB 14 l.91-96`) : la combinaison est celle du moteur, et la Difficulté AFFICHÉE
   // est celle que les circonstances composent — MÊME primitive que le post-jet (`bd`, `engine/combat.ts`).

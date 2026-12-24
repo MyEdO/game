@@ -50,7 +50,7 @@ import { spellAffinity } from './targetingModes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 // eslint-disable-next-line murs/marques -- #7680 : l'unique cast de la marque — délivrer le laissez-passer EST le corps de métier de la porte (cf. JSDoc de `LaissezPasser`).
-const delivrer = (motif: 'porte' | SansChoix): LaissezPasser => motif as LaissezPasser;
+const delivrer = (motif: 'franchie' | SansChoix): LaissezPasser => motif as LaissezPasser;
 
 /** Le laissez-passer d'un geste qui n'est pas un choix, pour la raison `raison`. */
 export const sansChoix = (raison: SansChoix): LaissezPasser => delivrer(raison);
@@ -192,7 +192,7 @@ export function franchirLaConscience(get: Get, set: SetFn, c: Combatant, faits: 
     const jouee = ouvrirLEtape(get, set, etape, t('fenetre.conscience'))?.find((s) => s.id === etape.id);
     if (coupRetenu || !jouee || !estJete(jouee.result) || !jouee.result.success) return null;
   }
-  return delivrer('porte');
+  return delivrer('franchie');
 }
 
 /** Le sort `spell` de `lanceur` s'en prend-il à `cible` : `spellAffinity`, et, quand il vise tout le monde, une opposition ou une

@@ -60,7 +60,7 @@ declare const franchie: unique symbol;
 /** Ce qui admet un coup à sa résolution, ou une arme dans une main : la porte d'infraction franchie (`noyau/infraction.ts`, qui
  *  seul en délivre), ou la raison de s'en passer. Sérialisable : il suit le geste jusqu'à son accomplissement. LDB 40 l.25-31 ;
  *  LDB 41 l.76 */
-export type LaissezPasser = ('porte' | SansChoix) & { readonly [franchie]: true };
+export type LaissezPasser = ('franchie' | SansChoix) & { readonly [franchie]: true };
 
 const CONSCIENCE = 'conscience/';
 
