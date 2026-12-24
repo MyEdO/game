@@ -310,13 +310,13 @@ export function cumulerLOuvrage(h: Combatant, uid: string, fait: number, echoue:
  *  son Activité (`appliquerLesOpsDeLActivite`), et l'ouvrage s'éteint ; rend ce qui le dit. `h` est muté, un autre porteur s'écrit. DPG 33 l.9 */
 function poserLOuvrage(get: Get, set: Set, h: Combatant, uid: string, objetUid: string): EntreeDuJournal[] {
   const { catalogue } = get();
-  const { activite, qualites, objet: { spec }, defaut } = garanti(ouvrageEnCours(h, uid), uid, 'ouvrage achevé');
+  const { activite, qualites, objet: { spec }, defaut, phrase } = garanti(ouvrageEnCours(h, uid), uid, 'ouvrage achevé');
   const id = garanti(porteurDeLObjet(get(), objetUid), objetUid, 'porteur de l’objet ouvré');
   const porteur = id === h.id ? h : structuredClone(garanti(membreParId(get(), id), id, 'héros porteur'));
   const def = garanti(activityById(activite, catalogue), activite, 'Activité de l’ouvrage');
   const lignes = appliquerLesOpsDeLActivite(get, porteur, def, [{
     op: 'poserDesQualites', qualites: qualitesDuMultiensemble(qualites, catalogue).map((q) => (spec === undefined ? q : { ...q, arg: spec })), ...(defaut ? { defaut: 'latent' as const } : {}),
-  }], undefined, objetUid);
+  }], undefined, { objet: objetUid, gravure: { par: h.id, ...(phrase === undefined ? {} : { phrase }) } });
   ecrireLOuvrage(h, uid, undefined);
   if (porteur !== h) set(ecrireActeur(get(), id, () => porteur));
   return lignes;

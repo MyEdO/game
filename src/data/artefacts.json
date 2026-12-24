@@ -206,6 +206,7 @@
     },
     "maison": "Le livre laisse le malus d’un support voisin au meneur (DPG 33 l.33) : −20. Il nomme la lance : ses voisins sont les armes d’hast et de cavalerie en métal.",
     "runique": {
+      "eveil": "attaque",
       "supports": {
         "groupes": [
           "bagarre",
@@ -256,6 +257,7 @@
       "note": "DPG 34 l.119, 33 l.29-33"
     },
     "runique": {
+      "eveil": "coup",
       "supports": {
         "objets": [
           "plastron-en-gromril",
@@ -294,6 +296,7 @@
     },
     "maison": "Le livre laisse le malus d’un support voisin au meneur (DPG 33 l.33) : −20. Il nomme la cape : le manteau la suit.",
     "runique": {
+      "eveil": "combat",
       "supports": {
         "objets": [
           "amulette",
@@ -342,6 +345,7 @@
       "note": "DPG 34 l.265, 33 l.29-33, 25 l.114"
     },
     "runique": {
+      "eveil": "combat",
       "supports": {
         "objets": [
           "etendard",
@@ -384,6 +388,7 @@
     },
     "maison": "Le livre laisse le malus d’un support voisin au meneur (DPG 33 l.33) : −20.",
     "runique": {
+      "eveil": "attaque",
       "supports": {
         "engins": [
           "baliste",

@@ -11443,12 +11443,15 @@
     "source": {
       "book": "guide-des-nains",
       "page": 125,
-      "note": "DPG 33 l.17, l.29-33, l.43"
+      "note": "DPG 33 l.17, l.29-33, l.43, l.51-60"
     },
     "maison": "DPG 33 l.17 fait échouer d’office tout Test d’une quatrième rune, sauf le graveur d’un talent « once-in-a-generation » qu’aucune règle ne dit : la quatrième se refuse avant l’Activité.",
     "runesNaines": {
       "parObjet": 3,
-      "majeuresParObjet": 1
+      "majeuresParObjet": 1,
+      "defauts": {
+        "id": "defauts-runiques"
+      }
     }
   }
 ]

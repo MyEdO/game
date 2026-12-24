@@ -1024,9 +1024,9 @@ function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogu
   const apercu = (categorie: string | undefined, id: unknown, nom: string) => (categorie && typeof id === 'string' ? apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) : undefined);
   const aSonLieu = (id: string, forces: ReturnType<typeof forcesAPreparer> = null) => ({ dessin: entreeDe('activities', id, cat)?.icon, ...lieuDUneActivite(etat, h.id, id, forces) });
   return [
-    ...h.composition.map((c): Choix | Formulaire => c.quantite ? formulaireDuNoyau(
+    ...h.composition.map((c): Choix | Formulaire => c.quantite || c.texte ? formulaireDuNoyau(
       `${c.axe}/${h.id}`, t('verbe.valider'), { geste: { verbe: VERBE_DE_CHOIX, args: ['interlude', c.axe] }, refus: null }, [
-        { type: 'saisieNombre', id: 'valeur', ton: 'neutre', nom: 'valeur', optionnel: false, libelle: c.libelle, ...c.quantite },
+        { id: 'valeur', ton: 'neutre', nom: 'valeur', optionnel: false, libelle: c.libelle, ...(c.quantite ? { type: 'saisieNombre', ...c.quantite } : { type: 'saisieTexte', valeur: c.texte?.valeur ?? '' }) },
         { type: 'fixe', id: 'pid', nom: 'pid', optionnel: false, valeur: h.id },
       ], cat,
     ) : ({

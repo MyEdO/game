@@ -27,7 +27,7 @@ import {
 } from './valeurs';
 import { proseNommee } from './prose';
 import { geoleSchema, graviteSchema, issueDuDelitSchema } from './justice';
-import { defautDeRuneSchema } from './fabrication';
+import { issueDeDefautSchema } from './fabrication';
 import { departDuContactSchema, relationDuContactSchema, serviceDuContactSchema } from './contacts';
 import { relationSchema, tenantDeFactionSchema } from './faction';
 import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from './jauge';
@@ -1428,7 +1428,7 @@ const DECLARATIONS_D_OPS = {
     cible: tirageDeCibleSchema.optional(),
     auChoix: polariteSchema.optional(),
     /** DPG 33 l.49 */
-    defaut: defautDeRuneSchema.optional(),
+    defaut: z.literal('latent').optional(),
     jours: formulaSchema.optional(),
     enMunitions: nommerChamps(z.strictObject({ nombre: formulaSchema, objets: refs('trapping', { min: 1 }) }), { nombre: { label: "nombre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objets: { label: "munitions", texte: { regime: "technique" } } }).optional(),
   })
@@ -1446,6 +1446,8 @@ const DECLARATIONS_D_OPS = {
       if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Qualité « ${q.id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent de sa source d’arguments (« ${refuse} »…).` });
     };
   }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, defaut: { label: "défaut de la rune posée" }, enMunitions: { label: "en munitions" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  /** `revelerLeDefaut` — l'issue du défaut caché de la rune (`OpsCtx.source`) qu'a l'objet en jeu (`OpsCtx.objet`). DPG 33 l.51-60 */
+  revelerLeDefaut: nommerChamps(z.strictObject({ op: z.literal('revelerLeDefaut'), issue: issueDeDefautSchema }), { op: { label: "opération" }, issue: { label: "issue du défaut" } }),
   /** `taillerLObjet` — la Taille pour laquelle est fait l'objet en jeu (`OpsCtx.objet`), ou chaque armure du porteur qui
    *  n'est pas à la sienne (`armures`). ADE II 04 l.306, l.322-337 */
   taillerLObjet: nommerChamps(z.strictObject({ op: z.literal('taillerLObjet'), pour: sizeCategorySchema.optional(), armures: z.literal(true).optional(), retire: refs('quality', { min: 1 }).optional() }), {
@@ -4421,6 +4423,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   px: 'Points d’Expérience gagnés',
   objetPerdu: 'Objet perdu',
   poserDesQualites: 'Qualités posées sur l’objet',
+  revelerLeDefaut: 'Défaut révélé d’une rune',
   taillerLObjet: 'Taille pour laquelle l’objet est fait',
   confisquer: 'Biens confisqués',
   ecouler: 'Objet écoulé',

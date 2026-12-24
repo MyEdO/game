@@ -3,7 +3,7 @@
 import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie } from '../engine/magieDesObjets';
-import { combattantsReecrits, type ChampAuxCombattants } from './combattantsDeLEtat';
+import { combattantsMutes, combattantsReecrits } from './combattantsDeLEtat';
 import { isIndoor } from './monde/scene';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -15,7 +15,6 @@ import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat, objetsPoses } from './monde/auras';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { maxBy } from '../engine/pick';
-import { tableTotale } from '../lib/tableTotale';
 import { testValue } from '../engine/skills';
 import { estLieeAuMaitre } from '../engine/possession';
 import { apresLeReport, ecrireActeur } from './monde/combatants';
@@ -59,16 +58,10 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
   const ou = circonstancesDuGroupe(s);
   const avant = circonstancesDuGroupe(prev);
   const cat = catalogueDu(s);
-  const touches = new Set<ChampAuxCombattants>();
-  combattantsReecrits(s, (c, champ) => {
+  return combattantsMutes(s, (c) => {
     const recoltees = synchroniserLesPiecesRecoltees(c, ou.gameTime, cat);
-    if (synchroniserLaMagieDesObjets(c, ou, cat) || recoltees) touches.add(champ);
-    return c;
+    return synchroniserLaMagieDesObjets(c, ou, cat) || recoltees;
   }, ou.gameTime === avant.gameTime && ou.pleinAir === avant.pleinAir ? prev : undefined);
-  return tableTotale([...touches], (champ) => {
-    const valeur = s[champ];
-    return Array.isArray(valeur) ? [...valeur] : { ...valeur };
-  }) as Partial<EtatDeJeu>;
 }
 
 /** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */

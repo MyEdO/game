@@ -997,6 +997,12 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case undefined: return libelle();
     case 'evenementRegional': return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
     case 'rangeeCommune': return ponctuee(t('eff.tirageCommun.ligne', { roll: detail.jet, label: detail.libelle }));
+    case 'defautDeRune': {
+      const noms = { objet: detail.objet, rune: cible.category === 'qualities' ? libelle() : t('rune.inconnue') };
+      if (detail.moment === 'revele') return t('rune.defaut.revele', { ...noms, issue: t(`rune.defaut.${detail.issue}`), jet: detail.jet ?? 0 });
+      if (detail.moment === 'usure') return t(detail.brise ? 'rune.defaut.brise' : 'rune.defaut.degat', noms);
+      return t(detail.issue === 'consumee' ? 'rune.defaut.fin.consumee' : 'rune.defaut.fin', noms);
+    }
     case 'recolteSansRegion': return t('if.marcheRegionInconnue');
     case 'prixDesAlimentsSansRegion': return t('refus.prixDesAlimentsRegionInconnue');
     case 'prose': return codexLookupById(cible.category, cible.id)?.desc ?? libelle();

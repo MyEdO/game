@@ -46129,5 +46129,83 @@
         ]
       }
     ]
+  },
+  {
+    "id": "defauts-runiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Défauts runiques",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 126,
+      "note": "DPG 33 l.51-60"
+    },
+    "maison": "Le livre tire le défaut quand la rune « activates its effects » pour la première fois (DPG 33 l.51), sans dire quand agit une rune passive : au début du premier combat où l’objet est porté, tenu ou posé. Il ne dit pas ce que 1 point de Dégâts fait à un objet qui n’est ni arme ni armure (l.60) : il l’abîme, le suivant le détruit.",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "defaut-runique-consumee",
+        "min": 1,
+        "max": 1,
+        "label": "L’objet se consume",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "consumee"
+          }
+        ]
+      },
+      {
+        "id": "defaut-runique-dissipee",
+        "min": 2,
+        "max": 3,
+        "label": "La rune se dissipe",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "dissipee"
+          }
+        ]
+      },
+      {
+        "id": "defaut-runique-ephemere",
+        "min": 4,
+        "max": 5,
+        "label": "La rune ne tient qu’une aventure",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "ephemere"
+          }
+        ]
+      },
+      {
+        "id": "defaut-runique-usure",
+        "min": 6,
+        "max": 8,
+        "label": "La rune use l’objet",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "usure"
+          }
+        ]
+      },
+      {
+        "id": "defaut-runique-capricieuse",
+        "min": 9,
+        "max": 10,
+        "label": "La rune est capricieuse",
+        "ops": [
+          {
+            "op": "revelerLeDefaut",
+            "issue": "capricieuse"
+          }
+        ]
+      }
+    ]
   }
 ]

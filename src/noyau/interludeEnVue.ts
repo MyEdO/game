@@ -60,6 +60,8 @@ export interface ActiviteEnVue { id: string; activite?: string; libelle: string;
 export interface ChoixDInterlude {
   axe: AxeDe<'interlude'>; libelle: string;
   quantite?: { valeur: number; min: number; max: number; pas: number };
+  /** Un texte libre à saisir, et celui qui l'est. */
+  texte?: { valeur: string };
   valeurs: { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null; choisie: boolean }[];
 }
 
@@ -108,6 +110,7 @@ function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
     ...(r.bornes && typeof r.courant === 'number' ? {
       quantite: { valeur: r.courant, min: r.bornes.min, max: r.bornes.max, pas: r.bornes.pas ?? 1 },
     } : {}),
+    ...(r.texteLibre ? { texte: { valeur: String(r.courant ?? '') } } : {}),
     valeurs: (r.valeurs ?? []).map((v) => ({
       libelle: v.libelle, cout: couts?.get(String(v.valeur)) ?? null, geste: { verbe: VERBE_DE_CHOIX, args: ['interlude', axe, v.valeur, h.id] }, refus: v.refus, choisie: v.valeur === r.courant,
     })),
@@ -121,7 +124,7 @@ const AXES_DE_COMPOSITION = (Object.keys(CHOIX_DES_FENETRES.interlude) as AxeDe<
 function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'composition' | 'pratiquer'> {
   const [pratique] = choix(s, h, 'pratiquer').valeurs;
   return {
-    composition: AXES_DE_COMPOSITION.map((axe) => choix(s, h, axe)).filter((c) => c.quantite || c.valeurs.length > 0),
+    composition: AXES_DE_COMPOSITION.map((axe) => choix(s, h, axe)).filter((c) => c.quantite || c.texte || c.valeurs.length > 0),
     pratiquer: pratique ? { libelle: pratique.libelle, cout: null, geste: pratique.geste, refus: pratique.refus } : null,
   };
 }

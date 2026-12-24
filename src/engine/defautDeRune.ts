@@ -1,0 +1,72 @@
+/**
+ * LE DÉFAUT D'UNE RUNE (`QualityInstance.rune.defaut`) : caché jusqu'à la première activation, puis l'issue que tire sa
+ * table. SEULE lecture et seule écriture de cet état. DPG 33 l.45-60
+ */
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { garanti } from '../lib/garanti';
+import { degatSansRempart, itemLabel } from './items';
+import { entreeDeDonnee, type EntreeDuJournal, type MomentDuDefaut } from './journal';
+import type { IssueDeDefaut, ItemInstance, QualityInstance } from './types';
+
+/** La minute que laissent les deux pires issues, un Round de combat. DPG 33 l.57-58 */
+const DERNIERE_MINUTE = 1;
+
+/** L'issue révélée du défaut de la rune `q`, `undefined` d'une rune sans défaut ou au défaut encore caché. */
+export const defautRevele = ({ rune }: QualityInstance): IssueDeDefaut | undefined => (rune?.defaut === 'latent' ? undefined : rune?.defaut);
+
+/** Ce qui révèle un défaut : l'éveil que déclare le genre de la rune (`runique.eveil`), ou son usage si elle se recharge. DPG 33 l.51 */
+export type EveilDeRune = NonNullable<NonNullable<ReturnType<typeof entreeDe<'artefacts'>>>['runique']>['eveil'] | 'usage';
+
+/** Les runes de `it` au défaut caché que révèle `eveil`, une entrée par exemplaire. DPG 33 l.51 */
+export const runesALEveil = (it: ItemInstance, eveil: EveilDeRune, cat: Catalogue): string[] => it.qualities.flatMap(({ id, rune }) => {
+  if (rune?.defaut !== 'latent') return [];
+  const q = garanti(entreeDe('qualities', id, cat), id, 'rune');
+  return (q.recharge ? 'usage' : (q.artefacts ?? []).flatMap((genre) => entreeDe('artefacts', genre, cat)?.runique?.eveil ?? [])[0]) === eveil ? [id] : [];
+});
+
+/** Ce qui arrive à `it` par le défaut de sa rune `id`, au journal ; d'un objet non identifié, la rune ne se nomme pas. ADE II 04 l.154 */
+const dire = (it: ItemInstance, id: string, issue: IssueDeDefaut, moment: MomentDuDefaut, cat: Catalogue): EntreeDuJournal =>
+  entreeDeDonnee(it.identified === false ? { category: 'regles', id: 'runes-naines-regles' } : { category: 'qualities', id }, { nature: 'defautDeRune', objet: dataLabel(itemLabel(it, cat)), issue, ...moment });
+
+/** La rune `id` de `it`, porté parmi `items`, inflige 1 Dégât à l'objet, que rien ne pare. DPG 33 l.60 ; DPG 34 l.167 */
+const user = (items: readonly ItemInstance[], it: ItemInstance, id: string, cat: Catalogue): EntreeDuJournal =>
+  dire(it, id, 'usure', { moment: 'usure', ...(degatSansRempart(items, it, cat) === 'brisee' ? { brise: true } : {}) }, cat);
+
+/** Écrit l'issue `issue`, tirée au dé `jet` à la minute `maintenant`, sur la première rune `id` au défaut caché de `it`, porté
+ *  parmi `items` ; rend ce qui le dit. DPG 33 l.51-60 */
+export function revelerLeDefaut(items: readonly ItemInstance[], it: ItemInstance, id: string | undefined, issue: IssueDeDefaut, maintenant: number, jet: number | undefined, cat: Catalogue): EntreeDuJournal[] {
+  const revelee = it.qualities.find((q) => q.id === id && q.rune?.defaut === 'latent');
+  if (!revelee?.rune) return [];
+  const { rune } = revelee;
+  const bornee = issue === 'consumee' || issue === 'dissipee';
+  it.qualities = it.qualities.map((q) => (q === revelee ? { ...revelee, rune: { ...rune, defaut: issue }, ...(bornee ? { jusquA: maintenant + DERNIERE_MINUTE } : {}) } : q));
+  return [dire(it, revelee.id, issue, { moment: 'revele', ...(jet === undefined ? {} : { jet }) }, cat), ...(issue === 'usure' ? [user(items, it, revelee.id, cat)] : [])];
+}
+
+/** Éteint les runes de `it` que leur défaut arrête à la minute `a` ; celle qui se consume détruit l'objet et toutes ses
+ *  runes. Rend ce qui le dit, rien quand aucune ne s'arrête. DPG 33 l.57-58 */
+export function finirLesDefauts(it: ItemInstance, a: number, cat: Catalogue): EntreeDuJournal[] {
+  const finies = it.qualities.flatMap((q) => { const issue = q.jusquA !== undefined && q.jusquA <= a ? defautRevele(q) : undefined; return issue ? [{ q, issue }] : []; });
+  const fatale = finies.find((f) => f.issue === 'consumee');
+  if (!fatale) return eteindre(it, finies, cat);
+  it.qualities = it.qualities.filter((q) => !entreeDe('qualities', q.id, cat)?.rune);
+  it.destroyed = true;
+  it.equipped = false;
+  return [dire(it, fatale.q.id, fatale.issue, { moment: 'fin' }, cat)];
+}
+
+/** Clôt l'aventure pour `it`, porté parmi `items` : ses runes éphémères s'éteignent, chacune de celles qui l'usent lui
+ *  inflige 1 Dégât. Rend ce qui le dit. DPG 33 l.59-60 */
+export function defautsALaFinDeLAventure(items: readonly ItemInstance[], it: ItemInstance, cat: Catalogue): EntreeDuJournal[] {
+  if (it.destroyed) return [];
+  const ephemeres = it.qualities.flatMap((q) => (defautRevele(q) === 'ephemere' ? [{ q, issue: 'ephemere' as const }] : []));
+  const usent = it.qualities.filter((q) => defautRevele(q) === 'usure');
+  return [...eteindre(it, ephemeres, cat), ...usent.flatMap(({ id }) => (it.destroyed ? [] : [user(items, it, id, cat)]))];
+}
+
+/** Ôte de `it` les runes `finies` ; rend ce qui le dit. */
+function eteindre(it: ItemInstance, finies: readonly { q: QualityInstance; issue: IssueDeDefaut }[], cat: Catalogue): EntreeDuJournal[] {
+  if (finies.length) it.qualities = it.qualities.filter((q) => !finies.some((f) => f.q === q));
+  return finies.map(({ q, issue }) => dire(it, q.id, issue, { moment: 'fin' }, cat));
+}

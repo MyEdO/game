@@ -25,6 +25,7 @@ const GRAVER = 'graver-une-rune';
 const GRAVURE = 'forgeage-de-runes';
 const [ORDINAIRE, MAITRESSE] = ['magie-des-runes', 'magie-des-runes-maitresses'];
 const [DECOUPE, TRANCHANT, RANCUNE, FER] = ['rune-de-decoupe', 'rune-de-tranchant', 'rune-de-rancune', 'rune-de-fer'];
+const [ALARME, BRAVOURE] = ['rune-d-alarme', 'rune-de-bravoure'];
 const [BRIS, VOL] = ['rune-maitresse-de-bris', 'rune-maitresse-de-vol'];
 const [A, B] = ['A', 'B'];
 const cat = catalogueDuBanc();
@@ -95,7 +96,7 @@ describe('du Talent au coup porté', () => {
     seance(banc, 6);
     expect([lui(banc).ouvrages![0].fait, runes(banc, epee.uid)]).toEqual([6, []]);
     seance(banc, 4);
-    expect([lui(banc).ouvrages ?? [], runes(banc, epee.uid), avant - reste(banc)]).toEqual([[], [{ id: DECOUPE, rune: { le: banc.getState().gameTime } }], 2]);
+    expect([lui(banc).ouvrages ?? [], runes(banc, epee.uid), avant - reste(banc)]).toEqual([[], [{ id: DECOUPE, rune: { le: banc.getState().gameTime, par: A } }], 2]);
     expect(degats(lui(banc)) - nue).toBe(1);
   });
 
@@ -191,7 +192,7 @@ describe('ce que l’instance garde', () => {
     expect(refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, A)).toEqual({ motif: 'choixAFaire', choix: 'groupe' });
     engager(banc, epee.uid, RANCUNE, { groupId: 'peau-verte' as Composee['groupId'] });
     seance(banc, 10);
-    expect(runes(banc, epee.uid)).toEqual([{ id: RANCUNE, arg: 'peau-verte', rune: { le: banc.getState().gameTime } }]);
+    expect(runes(banc, epee.uid)).toEqual([{ id: RANCUNE, arg: 'peau-verte', rune: { le: banc.getState().gameTime, par: A } }]);
   });
 
   it('le défaut volontaire donne 5 DR une seule fois, et la rune le garde caché dans la sauvegarde et chez un autre porteur (DPG 33 l.49)', () => {
@@ -201,13 +202,23 @@ describe('ce que l’instance garde', () => {
     seance(banc, 2, 'non');
     expect(lui(banc).ouvrages![0]).toMatchObject({ fait: 7, defaut: true });
     seance(banc, 3, 'non');
-    const posee = [{ id: DECOUPE, rune: { le: banc.getState().gameTime, defaut: 'latent' } }];
+    const posee = [{ id: DECOUPE, rune: { le: banc.getState().gameTime, defaut: 'latent', par: A } }];
     expect(runes(banc, epee.uid)).toEqual(posee);
     chargerSurLeBanc(banc, sauverLeBanc(banc));
     banc.actions.transmettreLObjet(epee.uid, B);
     expect(runes(banc, epee.uid, B)).toEqual(posee);
     const vue = ficheDuPorteur(banc.getState(), B)!.possessions.find((p) => p.uid === epee.uid)!;
-    expect(vue.runes).toEqual([{ libelle: 'Rune de découpe', renvoi: expect.anything(), le: banc.getState().gameTime }]);
+    expect(vue.runes).toEqual([{ libelle: 'Rune de découpe', renvoi: expect.anything(), le: banc.getState().gameTime, defaut: null }]);
+  });
+
+  it('la phrase d’une Alarme se dicte à la gravure et demeure ; aucune autre rune n’en demande (DPG 34 l.271)', () => {
+    const relique = objet('relique', [], cat);
+    const banc = intermede([connait(forgeron(A, [relique]), ALARME, BRAVOURE)]);
+    const texte = (rune: string) => { composer(banc, relique.uid); banc.actions.fenetreChoisir('interlude', 'ajouterLaQualite', rune, A); const { texteLibre } = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'phrase', A); banc.actions.fenetreChoisir('interlude', 'retirerLaQualite', rune, A); return !!texteLibre; };
+    expect([texte(ALARME), texte(BRAVOURE)]).toEqual([true, false]);
+    engager(banc, relique.uid, ALARME, { phrase: '  Aux armes ! ' });
+    seance(banc, 8);
+    expect(runes(banc, relique.uid)).toEqual([{ id: ALARME, rune: { le: banc.getState().gameTime, par: A, phrase: 'Aux armes !' } }]);
   });
 });
 

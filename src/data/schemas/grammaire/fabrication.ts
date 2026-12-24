@@ -55,15 +55,23 @@ const supportsRuniquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   engins: { label: 'Engins nommés', inverseCodex: true },
 }), admissionRunique('les supports d’une forme de rune : seul le bloc `runique` d’`artefacts.json` les déclare'));
 
+/** Ce que l'alerte d'une rune dit, selon le nombre de ses exemplaires sur un même objet. DPG 34 l.271 */
+const messageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({ phrase: z.number().int().positive(), graveur: z.number().int().positive() }), {
+  phrase: { label: 'Phrase dès', hint: 'Les exemplaires sur un même objet dont l’alerte dit la phrase saisie à la gravure' },
+  graveur: { label: 'Graveur prévenu dès', hint: 'Les exemplaires sur un même objet dont l’alerte atteint aussi leur graveur, où qu’il soit' },
+}), admissionRunique('le message d’une rune : seule la rune d’une Qualité le déclare'));
+
 /** La rune naine : `dr` absent, elle ne s'apprend ni ne se grave. DPG 33 l.19, l.37, l.43, 34 l.13, l.155 */
 export const runeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dr: z.number().int().positive().optional(),
   majeure: z.literal(true).optional(),
   exempteDOrgueil: z.literal(true).optional(),
+  message: messageDeRuneSchema.optional(),
 }), {
   dr: { label: 'DR nécessaires', hint: 'Les DR du Test étendu de gravure ; absent, la rune ne se trouve que sur un objet' },
   majeure: { label: 'Rune maîtresse' },
   exempteDOrgueil: { label: 'Exempte de la Règle de l’Orgueil' },
+  message: { label: 'Message enregistré', hint: 'La gravure demande une phrase, que répète l’alerte de la rune' },
 }), admissionRunique('la rune naine : seule une Qualité la déclare'));
 
 /** Ce qu'un objet ajoute aux Tests étendus des ouvrages d'une Compétence. DPG 26 l.43 */
@@ -75,16 +83,35 @@ export const modDOuvrageSchema = nommerChamps(z.strictObject({
   valeur: { label: 'Modificateur' },
 });
 
-/** Le défaut d'une rune, tu tant qu'elle n'a pas servi. DPG 33 l.49-51 */
-export const defautDeRuneSchema = enumNomme({ latent: 'Défaut caché' });
+const ISSUES_D_UN_DEFAUT = {
+  consumee: 'Consume l’objet en une minute',
+  dissipee: 'S’éteint en une minute',
+  ephemere: 'S’éteint à la fin de l’aventure',
+  usure: 'Use l’objet à chaque aventure',
+  capricieuse: 'Coûte 1 point de Chance par usage',
+} as const;
 
-/** Combien de runes tient un objet. DPG 33 l.17, l.43 */
+/** L'issue d'un défaut de rune révélé. DPG 33 l.57-60 */
+export const issueDeDefautSchema = enumNomme(ISSUES_D_UN_DEFAUT);
+
+/** Le défaut d'une rune, tu tant qu'elle n'a pas servi, puis son issue. DPG 33 l.49-60 */
+export const defautDeRuneSchema = enumNomme({ latent: 'Défaut caché', ...ISSUES_D_UN_DEFAUT });
+
+/** Ce qui révèle le défaut d'une rune sans recharge ; le premier usage révèle celui des autres. DPG 33 l.51 */
+const eveilDeRuneSchema = enumNomme({
+  attaque: 'La première attaque ou le premier tir', coup: 'Le premier coup reçu', combat: 'Le début du premier combat',
+});
+
+/** Combien de runes tient un objet, et la table de leurs défauts. DPG 33 l.17, l.43, l.51-60 */
 export const runesNainesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   parObjet: z.number().int().positive(),
   majeuresParObjet: z.number().int().positive(),
+  /** DPG 33 l.51-60 */
+  defauts: ref('table', undefined, 'tiree'),
 }), {
   parObjet: { label: 'Runes au plus' },
   majeuresParObjet: { label: 'Runes maîtresses au plus' },
+  defauts: { label: 'Table des défauts', hint: 'Tirée quand une rune au défaut caché agit pour la première fois' },
 }), admissionRunique('le nombre de runes d’un objet : seule sa fiche de `regles.json` le déclare'));
 
 /** Une forme de rune naine : ses supports, et la portée de son bienfait. DPG 33 l.29-33, 34 l.265 */
@@ -93,6 +120,7 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   voisins: supportsRuniquesSchema.optional(),
   malusDesVoisins: z.number().int().negative().multipleOf(10).optional(),
   rayonMeters: z.number().positive().optional(),
+  eveil: eveilDeRuneSchema,
   /** DPG 25 l.114 */
   supportsAuRayonDouble: refs('trapping', { min: 1 }).optional(),
   /** DPG 34 l.119 */
@@ -102,6 +130,7 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   supports: { label: 'Supports', hint: 'Les objets sur lesquels la rune se grave' },
   voisins: { label: 'Supports voisins', hint: 'Les objets sur lesquels la rune se grave avec un malus' },
   malusDesVoisins: { label: 'Malus des voisins', hint: 'Le modificateur du Test de gravure sur un support voisin' },
+  eveil: { label: 'Révèle le défaut', hint: 'Ce qui compte pour la première activation d’une rune de cette forme' },
   rayonMeters: { label: 'Rayon (mètres)', hint: 'Absent, la rune n’agit que sur le porteur' },
   supportsAuRayonDouble: { label: 'Supports au rayon doublé', hint: 'Les supports sur lesquels la rune porte deux fois plus loin' },
   etendueA: { label: 'Étendue aux pièces', inverseCodex: true, hint: 'Portées avec un support gravé, ces pièces ont aussi le bienfait de la rune' },

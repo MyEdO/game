@@ -74,6 +74,7 @@ import {
   ouvrageVise,
   refusDAbandonner,
   sortDeLOuvrage,
+  demandeUnePhrase,
   groupesDeLaComposition,
   sortsALier,
   sortsEnCommande,
@@ -284,6 +285,8 @@ const aCommander: LueDeLaComposition = (d) => commandeDOuvrage(d) !== undefined;
 const aLier: LueDeLaComposition = (d, h, cat, c) => (aEngager(d, h, cat, c) || aCommander(d, h, cat, c)) && porteUnSort(entreeDe('trappings', c.ouvrage, cat));
 /** L'ouvrage à engager ou à commander qui demande un Groupe (`groupesDeLaComposition`). ADE II 04 l.468 ; DPG 34 l.53 */
 const aViser: LueDeLaComposition = (d, h, cat, c) => (aEngager(d, h, cat, c) || aCommander(d, h, cat, c)) && groupesDeLaComposition(d, c, cat).length > 0;
+/** La rune à graver qui retient une phrase (`demandeUnePhrase`). DPG 34 l.271 */
+const aDicter: LueDeLaComposition = (d, h, cat, c) => aEngager(d, h, cat, c) && demandeUnePhrase(d, c, cat);
 /** L'artefact en cours du héros, à qui l'Artisanat donne une séance. ADE II 04 l.98 */
 const poursuitUnArtefact: LueDeLaComposition = (d, h, cat, c) => !!ouvrageVise(h, d, c.cibles) && enCreation(d, h, cat, c);
 /** L'invention à planifier (`refusDInvention`). CRB 048 l.163 */
@@ -760,6 +763,12 @@ export const OUVERTS_DU_CHOIX = {
     groupe: reglage('interlude', 'groupe', valeursDeLaCible('groupe', {
       lue: aViser, liste: (_h, def, _s, c, cat) => groupesDeLaComposition(def, c, cat), valeur: (id) => id, libelle: (id, cat) => refLabel('groups', { id }, undefined, cat),
     }), (s, pid, cat) => composee(s, pid, aViser, cat)?.c.cibles.groupId ?? null),
+    // DPG 34 l.271
+    phrase: (s, pid, cat): Reglage => {
+      const base = reglage('interlude', 'phrase', () => [])(s, pid, cat);
+      const lu = composee(s, pid, aDicter, cat);
+      return lu ? { ...base, courant: lu.c.phrase ?? null, valeurs: null, texteLibre: true } : base;
+    },
     traitPsychologique: cibleDuCatalogue('traitPsychologique', 'traitPsy', {
       liste: (h, def, s, _c, cat) => ciblesDActivite({ ...s, catalogue: cat }, h, def).traitsPsy,
       valeur: (x) => x.cle, libelle: (x, cat) => libelleDePsy(x.trait.type, x.trait.cible, undefined, cat),
@@ -922,7 +931,7 @@ export const reglageDuChoixDeFenetre = (
   (OUVERTS_DU_CHOIX[fenetre] as Readonly<Record<string, (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => Reglage>>)[axe](s, pid, cat);
 
 /** Un réglage ouvre-t-il une valeur ? */
-const ouvreUneValeur = (r: Reglage): boolean => !!r.bornes || !!r.valeurs?.length;
+const ouvreUneValeur = (r: Reglage): boolean => !!r.bornes || !!r.texteLibre || !!r.valeurs?.length;
 
 /** Le réglage de la rangée (`pid`) du choix de rangée `axe` de la fenêtre `fenetre` : chaque héros du groupe auquel il
  *  ouvre une valeur. */

@@ -41,6 +41,7 @@ import { isIndoor } from './monde/scene';
 import { meteoDuLieu } from './meteoDuLieu';
 import { battleRng } from './battleRng';
 import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
+import { cloreLAventureDesRunes } from './defautsDeRune';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
 import { noterLesExploitations } from './exploitations';
@@ -373,7 +374,7 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
   return lignes;
 }
 
-/** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`) et de chaque bête possédée, où qu'elle soit, et purge leurs effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
+/** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`) et de chaque bête possédée, où qu'elle soit, mène à terme les défauts de rune (`cloreLAventureDesRunes`), et purge leurs effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
@@ -396,6 +397,7 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   }
   set(touchActors(get()));
   set((s) => ecrireLePorteur(s, betes.map((b) => b.id), (c) => c));
+  expiredLog.push(...cloreLAventureDesRunes(get, set));
   if (expiredLog.length) get().ecrireAuJournal(expiredLog);
   return expiredLog;
 }

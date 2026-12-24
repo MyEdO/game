@@ -531,9 +531,9 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.109, DPG 34 l.167, DPG 34 l.219, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, LDB 10 l.1026, LDB 46 l.156, LSS 25 l.37
+**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.109, DPG 34 l.167, DPG 34 l.219, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, LDB 10 l.1026, LDB 46 l.156, LSS 25 l.37
 
-Dix points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
+Quatorze points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -565,5 +565,13 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **9. Le double d'un Test sauvé** (*maison*). Avec la *Master Rune of Snorri Spangelhelm*, un Test de Corps à corps raté sur un double est une réussite à 0 DR sur un double : un Coup Critique, et plus une Maladresse (DPG 34 l.109).
 
 **10. L'équipage d'une pièce** (*maison*). Les servants d'une pièce gravée sont ceux qui la tiennent, le chef compris, tant que le chef est en état. La couverture de la *Master Rune of Defence* complète un couvert plus léger jusqu'à -30 sans s'y ajouter (DPG 34 l.407, l.419).
+
+**11. La première activation** (*maison*). Le défaut se tire quand la rune « activates its effects » pour la première fois, sans que le livre dise quand agit une rune passive (DPG 33 l.51). Une rune d'arme agit à la première attaque de l'arme, une rune d'armure au premier coup reçu à un Emplacement que la pièce couvre, une rune d'ingénierie au premier tir, une rune à usage compté à son premier usage, un talisman ou une rune de protection au début du premier combat où l'objet est porté, tenu ou posé. Chaque exemplaire d'une même rune a son propre tirage.
+
+**12. L'objet sans arme ni armure** (*maison*). Le défaut d'usure lui inflige des Dégâts sans que le livre dise ce qu'ils lui font (DPG 33 l.60) : le premier l'abîme, le second le détruit.
+
+**13. L'heure de l'usure** (*maison*). Le Dégât du début de chaque aventure (DPG 33 l.60) tombe à la fin de la précédente, quand s'ouvre l'intermède : l'objet peut y être réparé avant de repartir.
+
+**14. L'Alarme à plusieurs exemplaires** (*maison*). La phrase se dicte à la gravure, et peut manquer. À deux exemplaires, l'alerte la dit ; à trois, elle atteint aussi le graveur vivant, où qu'il soit. Son plus proche descendant ne se joue pas : aucune parenté n'est suivie (DPG 34 l.271).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

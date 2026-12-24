@@ -901,6 +901,10 @@ const argumentsDeLaRune = (rune: string | undefined, cat: Catalogue): IdDeGroupe
 export const groupesDeLaComposition = (def: Pick<ActivityDef, 'id' | 'extended'>, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts'>, cat: Catalogue): IdDeGroupe[] =>
   (viseUnObjetPossede(def) ? argumentsDeLaRune(c.atouts[0], cat) : groupesAViser(c.ouvrage, cat));
 
+/** La rune que grave la composition `c` de `def` retient-elle une phrase (`rune.message`) ? DPG 34 l.271 */
+export const demandeUnePhrase = (def: Pick<ActivityDef, 'id' | 'extended'>, c: Pick<CompositionDActivite, 'atouts'>, cat: Catalogue): boolean =>
+  viseUnObjetPossede(def) && entreeDe('qualities', c.atouts[0], cat)?.rune?.message !== undefined;
+
 /** Refus du Groupe `groupe` que vise l'ouvrage `ouvrage` : à choisir quand la composition se conclut, puis hors de
  *  `groupesAViser`. */
 const refusDuGroupeAViser = (ouvrage: string, groupe: IdDeGroupe | undefined, conclue: boolean, cat: Catalogue): RaisonDuRefus | null =>
@@ -2293,6 +2297,8 @@ export interface CompositionDActivite {
   creancier?: IdDeCreancier;
   /** La Compétence que sert l'atelier de l'Entreprise fondée. ADE3 11 l.19 */
   competence?: IdDeCompetenceDAtelier;
+  /** La phrase que retient la rune à graver (`demandeUnePhrase`). DPG 34 l.271 */
+  phrase?: string;
   atouts: IdDeQualiteDArtisanat[];
   defauts: IdDeQualiteDArtisanat[];
 }

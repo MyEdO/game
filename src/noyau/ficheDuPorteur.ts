@@ -8,6 +8,7 @@
  * tout hôte qui montre la partie.
  */
 import type { Jeu } from './etat';
+import { defautRevele } from '../engine/defautDeRune';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -38,6 +39,7 @@ import {
   type HitLocation,
   type ItemInstance,
   type Weapon,
+  type IssueDeDefaut,
 } from '../engine/types';
 import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
@@ -125,8 +127,8 @@ export interface PossessionDeLaFiche extends Renvoyable {
   /** Sa magie dort (`magieEndormie`), et la Particularité connue qui l'endort (`particularite`) ; `null` : éveillée. ADE II 04 l.159-172 */
   dort: { particularite: string | null } | null;
   /** Ses runes naines, une entrée par exemplaire, et la minute où chacune fut gravée (`null` : plus ancienne que la partie) ;
-   *  aucune d'un objet non identifié. DPG 33 l.9, l.37 */
-  runes: (Renvoyable & { le: number | null })[];
+   *  l'issue de son défaut révélé, `null` d'un défaut caché ou d'une rune qui n'en a pas ; aucune d'un objet non identifié. DPG 33 l.9, l.37, l.51-60 */
+  runes: (Renvoyable & { le: number | null; defaut: IssueDeDefaut | null })[];
 }
 
 /** La possession `p` est équipée : tenue par le set actif ou portée. */
@@ -267,7 +269,7 @@ export function enTeteDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: strin
 
 /** Les runes de l'objet `it` (`PossessionDeLaFiche.runes`). */
 const runesDeLObjet = (it: ItemInstance, cat: Catalogue): PossessionDeLaFiche['runes'] =>
-  (it.identified === false ? [] : it.qualities.filter((q) => entreeDe('qualities', q.id, cat)?.rune).map((q) => ({ ...instance('qualities', q.id, qualityRefLabel(q, cat), cat), le: q.rune?.le ?? null })));
+  (it.identified === false ? [] : it.qualities.filter((q) => entreeDe('qualities', q.id, cat)?.rune).map((q) => ({ ...instance('qualities', q.id, qualityRefLabel(q, cat), cat), le: q.rune?.le ?? null, defaut: defautRevele(q) ?? null })));
 
 /** Le nom de la Particularité connue qui endort l'objet `it`, `null` sans elle. */
 const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {

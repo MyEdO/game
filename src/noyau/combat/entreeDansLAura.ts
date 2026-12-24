@@ -10,7 +10,7 @@ import type { PassiveMod } from '../../engine/ops';
 import { effectiveSize, SIZE_ORDER } from '../../engine/size';
 import { passiveMods, passivePartLine } from '../../engine/trauma';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import type { PlayerText } from '../../i18n/playerText';
 import { battleRng } from '../battleRng';
@@ -19,7 +19,7 @@ import { emitCombatEvent } from '../combatEvents';
 import { ev, prolonger } from '../combatLog';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { aurasDuCombat, objetsPoses } from '../monde/auras';
-import { inBattleId } from '../monde/combatants';
+import { inBattleId, porteurOuQuIlSoit } from '../monde/combatants';
 import type { Pt } from '../monde/path';
 import { applyTriggeredEffects, effetsDuPassif } from '../triggeredEffects';
 
@@ -31,18 +31,42 @@ export function effrayerDuBruit(get: Get, set: SetFn, sink: (entree: EntreeDuJou
   }
 }
 
-/** Le signal qu'un passif `m` donne de la présence de `c` : son objet, et s'il fait grand bruit ; `null` hors d'une veille
- *  sans Test, ou sous sa Taille. DPG 34 l.271, l.295 */
-function signalDe(c: Combatant, m: PassiveMod, cat: Catalogue): { objet: PlayerText; bruyante: boolean } | null {
-  const { op } = m;
-  if (op.op !== 'sentinelle' || op.skill || SIZE_ORDER[effectiveSize(c.size)] < SIZE_ORDER[op.tailleMin]) return null;
-  return { objet: dataLabel(passivePartLine(m, 0, cat).label), bruyante: !!op.bruyante };
+/** L'alerte qu'un objet donne d'une présence : sous grand bruit, avec la phrase que ses runes retiennent, et jusqu'à leurs graveurs. DPG 34 l.271, l.295 */
+interface Alerte { objet: PlayerText; bruyante: boolean; phrase?: PlayerText; graveurs: readonly string[] }
+
+/** Les alertes que les passifs `mods` donnent de la présence de `c`, une par veille sans Test qu'atteint sa Taille : les
+ *  exemplaires d'une même rune (`rune.message`) lui font dire sa phrase et prévenir son graveur. DPG 34 l.271, l.295 */
+function alertesDe(c: Combatant, mods: readonly PassiveMod[], cat: Catalogue): Alerte[] {
+  const veilles = new Map<PlayerText, PassiveMod[]>();
+  for (const m of mods) {
+    if (m.op.op !== 'sentinelle' || m.op.skill || SIZE_ORDER[effectiveSize(c.size)] < SIZE_ORDER[m.op.tailleMin]) continue;
+    const objet = dataLabel(passivePartLine(m, 0, cat).label);
+    veilles.set(objet, [...(veilles.get(objet) ?? []), m]);
+  }
+  return [...veilles].map(([objet, donnees]) => {
+    const { src } = donnees[0];
+    const message = src?.category === 'qualities' ? entreeDe('qualities', src.id, cat)?.rune?.message : undefined;
+    const gravures = donnees.flatMap((m) => m.gravure ?? []);
+    const phrase = message && donnees.length >= message.phrase ? gravures.find((g) => g.phrase)?.phrase : undefined;
+    return {
+      objet, bruyante: donnees.some(({ op }) => op.op === 'sentinelle' && op.bruyante), ...(phrase ? { phrase: dataLabel(phrase) } : {}),
+      graveurs: message && donnees.length >= message.graveur ? [...new Set(gravures.map((g) => g.par))] : [],
+    };
+  });
 }
 
-/** Le premier signal que la veille donne de l'un des `rodeurs`, déjà dans son aura. DPG 34 l.271, l.295 */
-export function signalDUnRodeur(rodeurs: readonly Combatant[], cat: Catalogue): { objet: PlayerText; bruyante: boolean } | undefined {
-  const signaux = rodeurs.flatMap((c) => passiveMods(c, cat).flatMap((m) => signalDe(c, m, cat) ?? []));
+/** La première alerte que la veille donne de l'un des `rodeurs`, déjà dans son aura. DPG 34 l.271, l.295 */
+export function signalDUnRodeur(rodeurs: readonly Combatant[], cat: Catalogue): Alerte | undefined {
+  const signaux = rodeurs.flatMap((c) => alertesDe(c, passiveMods(c, cat), cat));
   return signaux.find((s) => s.bruyante) ?? signaux[0];
+}
+
+/** L'alerte atteint chaque graveur vivant de ses runes, où qu'il soit : une entrée du journal à son nom. DPG 34 l.271 */
+export function prevenirLesGraveurs(get: Get, { objet, phrase, graveurs }: Alerte): void {
+  for (const id of graveurs) {
+    const graveur = porteurOuQuIlSoit(get(), id);
+    if (graveur && !graveur.dead) get().ecrireAuJournal(entreeDeSansObjet(nomDe(graveur), { motif: 'graveurPrevenu', objet, ...(phrase === undefined ? {} : { phrase }) }), id);
+  }
 }
 
 /** Joue ce que `mover`, passé de `depart` aux cases de `path`, fait entrer dans une aura : lui dans celles des autres, et les
@@ -76,9 +100,10 @@ export function franchirLesAuras(get: Get, set: SetFn, mover: Combatant, depart:
     const passifs = [...mods.values()].flat();
     const effets = passifs.flatMap(effetsDuPassif);
     for (const entree of applyTriggeredEffects(get, c, effets, 'onEntreeDansLAura', { set, rng: battleRng() })) auJournal(entree);
-    const signaux = new Map(passifs.flatMap((m) => { const s = signalDe(c, m, cat); return s ? [[s.objet, s] as const] : []; }));
-    for (const { objet, bruyante } of signaux.values()) {
-      auJournal(entreeDeSansObjet(nomDe(c), { motif: 'intrusSignale', objet }));
+    for (const alerte of alertesDe(c, passifs, cat)) {
+      const { objet, phrase, bruyante } = alerte;
+      auJournal(entreeDeSansObjet(nomDe(c), { motif: 'intrusSignale', objet, ...(phrase === undefined ? {} : { phrase }) }));
+      prevenirLesGraveurs(get, alerte);
       if (bruyante) effrayerDuBruit(get, set, auJournal);
     }
     battle.log = prolonger(get(), battle.log, drainPendingLog(get, set));

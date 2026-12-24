@@ -9649,7 +9649,11 @@
       "rune-de-protection"
     ],
     "rune": {
-      "dr": 8
+      "dr": 8,
+      "message": {
+        "phrase": 2,
+        "graveur": 3
+      }
     },
     "passive": [
       {

@@ -163,6 +163,18 @@ describe.each(['4e', '5e'] as const)('l’entrée dans l’aura d’une relique,
     };
     expect([affolee(relique(ALARME, undefined)), affolee(relique(DETECTION, 'skaven'))]).toEqual([true, false]);
   });
+  it('Alarme : à deux exemplaires, elle dit sa phrase ; à trois, son graveur l’entend où qu’il soit, vivant (DPG 34 l.271)', () => {
+    const jouer = (n: number, mort = false, rune = ALARME) => {
+      const objet = { ...grave('relique'), qualities: Array.from({ length: n }, () => ({ id: rune, ...(rune === ALARME ? {} : { arg: 'skaven' }), rune: { par: 'graveur', phrase: 'Aux armes !' } })) };
+      const banc = scene(objet, adverse('e', 8, 'skaven'));
+      banc.setState((s) => ({ compagnies: [...s.compagnies, { id: 'autre', label: 'Autre', position: null, reserve: [{ heros: corps('graveur', 0, 'nain', { label: 'Graveur', dead: mort }), lieu: null }] }] }));
+      marche(banc, 'e', 1);
+      return [...banc.getState().battle!.log, ...banc.getState().journal].map((l) => ('entree' in l ? l.entree : l)).flatMap((e) => (e.sorte === 'sansObjet' && 'motif' in e.raison && 'objet' in e.raison ? [[e.raison.motif, e.nom, e.raison.phrase]] : []));
+    };
+    const PHRASE = 'Aux armes !';
+    const [muette, dite, entendue] = [['intrusSignale', 'Combattant de test', undefined], ['intrusSignale', 'Combattant de test', PHRASE], ['graveurPrevenu', 'Graveur', PHRASE]];
+    expect([jouer(1), jouer(2), jouer(3), jouer(3, true), jouer(3, false, DETECTION)]).toEqual([[muette], [dite], [dite, entendue], [dite], [muette]]);
+  });
   it('Détection : ne signale que les peuples décrits, un par rune, de toute Taille (DPG 34 l.295)', () => {
     const signale = (group: string, ...args: string[]) => marche(scene(relique(DETECTION, ...args), adverse('e', 8, group, { size: 'minuscule' })), 'e', 1);
     expect([signale('skaven', 'skaven'), signale('peau-verte', 'skaven'), signale('peau-verte', 'skaven', 'peau-verte'), signale('demon', 'skaven', 'peau-verte', 'demon')]).toEqual([1, 0, 1, 1]);

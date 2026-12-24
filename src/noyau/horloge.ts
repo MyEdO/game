@@ -27,6 +27,7 @@ import { jouerLesToursDesCompagnies } from './piloteDesCompagnies';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { t } from '../i18n';
+import { arreterLesDefautsEchus } from './defautsDeRune';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
@@ -41,6 +42,7 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
       const echeances = echeancesDuPas(get, minutes);
       const avant = comptePorteursDeSuite(get());
       const depuis = get().gameTime;
+      arreterLesDefautsEchus(get, set, depuis + minutes);
       set({ gameTime: depuis + minutes });
       vieillirAuNouvelAn(get, set, depuis);
       fireScheduledEffects(get, set);

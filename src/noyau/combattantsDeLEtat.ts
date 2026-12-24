@@ -5,6 +5,7 @@
  * `transitionDuJeu.ts`) et l'élagage de la save (`elaguerSave`, `persistance/save.ts`) la partagent.
  */
 import type { Combatant } from '../engine/types';
+import { tableTotale } from '../lib/tableTotale';
 import { CHEMINS_DES_COMBATTANTS } from './combattantsDeLEtat.generated';
 
 /** Un champ de premier niveau de l'état qui porte un combattant. */
@@ -48,4 +49,18 @@ export function combattantsReecrits<E extends Readonly<Record<ChampAuxCombattant
     if (suivi !== courant) ecriture[champ] = suivi;
   }
   return ecriture as Partial<E>;
+}
+
+/** L'écriture de `etat` où `f` a muté EN PLACE chaque combattant qu'elle dit changé : un flux qui en tient un le garde, seul le
+ *  champ qui le porte est rendu, copié en surface. `avant` comme `combattantsReecrits`. */
+export function combattantsMutes<E extends Readonly<Record<ChampAuxCombattants, unknown>>>(etat: E, f: (c: Combatant) => boolean, avant?: E): Partial<Pick<E, ChampAuxCombattants>> {
+  const touches = new Set<ChampAuxCombattants>();
+  combattantsReecrits(etat, (c, champ) => {
+    if (f(c)) touches.add(champ);
+    return c;
+  }, avant);
+  return tableTotale([...touches], (champ) => {
+    const valeur = etat[champ];
+    return Array.isArray(valeur) ? [...valeur] : { ...(valeur as object) };
+  }) as Partial<Pick<E, ChampAuxCombattants>>;
 }
