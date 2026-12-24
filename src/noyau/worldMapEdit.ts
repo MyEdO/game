@@ -43,6 +43,7 @@ import { hash32 } from '../lib/hash';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { offresRenommees } from './monde/usable';
 import type { Offre } from '../data/schemas/grammaire/offre';
+import { SEIGNEUR, type Siege } from '../data/schemas/grammaire/gouvernement';
 import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
 
 type Pos = MapPlace['pos'];
@@ -200,6 +201,19 @@ export function offreRenommee(lieu: MapPlace, service: string, de: string, vers:
   const sv = lieu.services?.find((x) => x.id === service);
   const offres = sv?.offres && offresRenommees(sv.offres, de, vers);
   return !offres || offres === sv.offres ? undefined : etablissementEcrit(lieu, { ...sv, offres });
+}
+
+/** Le siège neuf d'un gouvernement qui compte déjà `sieges` : sous le premier identifiant `siege`, `siege-2`… qu'ils laissent libre
+ *  (`uniqueSlugId`), libellé. MyEdO/game#7769 */
+export const siegeNeuf = (sieges: readonly Siege[]): Siege =>
+  ({ id: uniqueSlugId('siege', new Set(sieges.map((s) => s.id))), label: t('ecran.editeur.siege.neuf') });
+
+/** Le patch du lieu `lieu` où le siège `de` de son gouvernement prend l'identifiant `vers`, trimé, le départage qui le désigne avec lui ;
+ *  `undefined` d'un identifiant vide, inchangé, réservé au seigneur (`SEIGNEUR`) ou déjà pris, ou d'un siège absent. MyEdO/game#7769 */
+export function siegeRenomme(lieu: MapPlace, de: string, vers: string): PatchDeLieu | undefined {
+  const id = vers.trim(), g = lieu.gouvernement;
+  if (!g || !id || id === SEIGNEUR || !g.sieges.some((s) => s.id === de) || g.sieges.some((s) => s.id === id)) return undefined;
+  return { gouvernement: { ...g, sieges: g.sieges.map((s) => (s.id === de ? { ...s, id } : s)), ...(g.departage?.id === de ? { departage: { id } } : {}) } };
 }
 
 /** Les couchages d'auberge d'un hébergement : ceux qu'il vend (`vendus`) et ceux de son type (`duType`), à la source

@@ -616,6 +616,9 @@ function jouerLeModificateur(s: SessionDEdition, flux: string, out: EcritureJoue
  *  sa branche `effet`, joués branche par branche (`jouerLesVariantes`), et le formulaire qui change son identifiant. */
 const OFFRE = { ajouter: 'valeur/services/0/offres/ajouter', identifier: 'identifier/offre/', offre: 'valeur/services/0/offres/', flux: 'valeur/services/0/offres/0/flow/kind', effet: 'valeur/services/0/offres/0/flow/effet/type', racine: 'valeur/services/0/offres/0/flow/' } as const;
 
+/** Le siège ajouté au gouvernement du lieu ouvert, et le préfixe d'id de ses champs et de son identifiant. */
+const SIEGE = { ajouter: 'valeur/gouvernement/sieges/ajouter', siege: 'valeur/gouvernement/sieges/0/', identifier: 'identifier/siege/' } as const;
+
 /** La péripétie ajoutée à une route, et le préfixe d'id de son premier Effet. */
 const PERIL = { ajouter: 'valeur/perils/ajouter/', effets: 'valeur/perils/0/effects/ajouter', effet: 'valeur/perils/0/effects/0/' } as const;
 
@@ -721,7 +724,7 @@ function ecrituresDuTirage(out: EcritureJouee[]): void {
  *  (`ecrituresDesRegions`), avant les lieux et les routes qui s'y rangent ; un lieu posé à l'outil Lieu et un ajouté à la zone Logique, un point d'intérêt épinglé à
  *  son plan, deux auberges ajoutées au lieu, le point tourné vers la première, la seconde retirée, leur nom et leur repos joués à l'inspecteur ; une
  *  offre ajoutée à la première (`OFFRE`), chaque branche de son flux et chaque type de son Effet joués, les opérations d'un
- *  souffle joué dans leur propre partie, puis renommée (`identifier`) ; une route tirée à l'outil Chemin, un mode de transport, une péripétie dont le premier Effet joue chacun de
+ *  souffle joué dans leur propre partie, puis renommée (`identifier`) ; un siège ajouté à son gouvernement, joué puis renommé ; une route tirée à l'outil Chemin, un mode de transport, une péripétie dont le premier Effet joue chacun de
  *  ses types (`jouerLesVariantes`) et les charges de sa feuille `ops` (`jouerLesChargesDeLaFeuille`), chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal
  *  (`composerLAdresse`) ; une embuscade sur une scène à points d'entrée, chaque sens de la route ; une route que la
  *  zone Logique relie depuis un lieu ; la carte retirée puis rouverte ; son décor (`ecrituresDuDecor`). Chacun joué à son
@@ -784,6 +787,9 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   out.push(...opsDuSouffle);
   jouerLesChargesEnContexte(souffleDOffre, `${OFFRE.effet.slice(0, -'type'.length)}ops/`, out);
   identifier(offre, inspecteur(offre)['editeur.inspecteur'].find((e) => e.id.startsWith(OFFRE.identifier))!.id, 'offre-jouee', out);
+  const siege = presser(s, premierBouton(s, SIEGE.ajouter));
+  jouerLInspecteur(siege, out, [SIEGE.siege]);
+  identifier(siege, formulairesDIdentifiant(siege).find((id) => id.startsWith(SIEGE.identifier))!, 'siege-joue', out);
   s = presser(jouerLInspecteur(presser(presser(s, 'outil/select'), `logique/lieu/${neuf}`), out), 'lieu/plan');
   const tiree = presser(s, `logique/route/ajouter/${depart.id}`);
   s = cree(s, tiree, 'route', out);
