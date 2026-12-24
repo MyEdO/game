@@ -4452,6 +4452,16 @@ function opsPsyDeLAction(get: Get, battle: BattleState, cibles: readonly Combata
   return cibles.flatMap((c) => appliquerLesOps(c, [op], { idNeuf: get().forgerUnId, auteurId: auteur.id, tourDeLAuteur: tientLeTour(battle, auteur.id), source: { kind: 'action', id: actionId }, label: nomDe(auteur), catalogue: cat }));
 }
 
+/** Fait encaisser à ceux que l'aire du tir `res` prend (`resolveWeaponArea`) ce qu'elle leur fait, sa cible `target` tombée ou non.
+ *  LDB 62 l.254 ; AA 08 l.93 */
+function encaisserLAire(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult): EntreeDuJournal[] {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !res.hit || weapon.type !== 'distance' || res.damage == null || !attacker.pos || !target.pos) return [];
+  return resolveWeaponArea(get, set, {
+    attacker, primaryTarget: target, weapon, damage: res.damage, jet: jetPourToucherDe(res), location: res.location ?? 'corps', distanceTiles: distanceDeCombat(scene, attacker, target, cat), margin: res.netSL,
+  }, battleAreaTargets(get), battleRng()).lines;
+}
+
 /** L'APPLICATION du coup, sans son après-coup. Rend la touche FINALE, celle que les modificateurs de
  *  touche ont pu copier ; `null` quand elle a SUSPENDU (sauvegarde, Déviation) : la reprise ré-entre par
  *  `applyAttackResult`, qui joue alors l'après-coup. */
@@ -4521,6 +4531,7 @@ function appliquerLaTouche(
     const log = [
       ev('attaque', coupSansDefense(attacker, target), attacker.id, target.id),
       ...evLines(surpris, 'information', target.id), ...evLines(mort, 'mort', target.id),
+      ...evLines(encaisserLAire(get, set, attacker, target, weapon, res), 'tir', attacker.id, target.id),
       ...evLines(jouerLAgression(get, set, attacker, target), 'etat', attacker.id),
     ];
     journaliserLeCoup(get, set, b, log, true);
@@ -4709,15 +4720,7 @@ function appliquerLaTouche(
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
   // (−1/touche) ; no-op hors bataille de masse. Réduction PUIS résolue à la victoire (massBattleResumeCombat).
   if (res.hit) massBattleTrackHit(get, set, attacker, target);
-  // Munitions/armes à AIRE (Tir de zone / Explosion) — résolveur UNIQUE partagé avec la bordée navale
-  // (`combatArea.resolveWeaponArea`). Bande de portée + rayon en mètres convertis à l'échelle de la scène ;
-  // les États « infligés par l'arme » sont propagés par le chemin GÉNÉRIQUE onHit (cf. `hitSecondary`).
-  if (battle && res.hit && weapon.type === 'distance' && res.damage != null && attacker.pos && target.pos && !isOutOfAction(target, cat)) {
-    const area = resolveWeaponArea(get, set, {
-      attacker, primaryTarget: target, weapon, damage: res.damage, jet: jetPourToucherDe(res), location: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, cat), margin: res.netSL,
-    }, battleAreaTargets(get), battleRng());
-    log.push(...evLines(area.lines, 'tir', attacker.id, target.id));
-  }
+  log.push(...evLines(encaisserLAire(get, set, attacker, target, weapon, res), 'tir', attacker.id, target.id));
   // Interruption de Focalisation (LDB 46 l.144) : Dégâts subis pendant qu'on focalise
   // → Test de la fiche `interruption-de-focalisation`.
   if (res.hit && res.woundsLost) checkFocusInterruption(get, set, target);
@@ -6201,8 +6204,13 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   if (!tir || !battle || battle.over) return false;
   const tireur = inBattleId(battle, tir.tireurId);
   const cible = inBattleId(battle, bordee.targetId);
-  if (!tireur || !cible || isOutOfAction(cible, get().catalogue)) return false;
+  if (!tireur || !cible) return false;
   const res = toucheAuJetPose(tireur, cible, tir.weapon, tir.jet, tir.jet.sl, { deFace: vientDeFace(get(), tireur, cible), catalogue: get().catalogue });
+  if (isOutOfAction(cible, get().catalogue)) {
+    journaliser(get, set, encaisserLAire(get, set, tireur, cible, tir.weapon, res), 'tir', { actorId: tireur.id, targetId: cible.id });
+    checkBattleOver(get, set);
+    return jouerLesTirsDeBordee(get, set, { ...bordee, tirs });
+  }
   return applyAttackResult(get, set, tireur, cible, tir.weapon, res,
     { suite: { enchainement: { mode: 'bordee', targetId: bordee.targetId, actedAvant: bordee.actedAvant, tirs } } }) === MAIN_RENDUE;
 }
